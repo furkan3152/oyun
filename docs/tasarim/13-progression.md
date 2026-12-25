@@ -30,6 +30,19 @@ The player must never think "the game does not let me yet". They think "I have n
 - **Going back stays open** unless something visible closed it.
 - Test per area: tell the reason for not being there yet in the player's own words. If the sentence contains "locked", "blocked" or "the game", redesign it.
 
+### Breaches in the present beat sheet that must go
+| Where | Now | Direction for the redesign |
+|---|---|---|
+| section 0.7 straying | "doors gently close off the wrong wing" | remove; straying is allowed and answered by the place itself |
+| note 1, c2.04 to c2.10 | three breakers "or the basement stairs stay locked" | stairs are never locked. Nobody wants to go down into the dark without a reason: each breaker brings back something Danny needs (light, phone signal, music that covers his steps), the last one fails, and the sound of the generator below gives the reason |
+| c2.05 | key for the electrical panel | the panel is simply behind the counter mess, or needs a hand tool he already carries |
+| c3.11 | "NIGHT LOCK ACTIVE, release from security office" | the exit refuses once, as the only door that may; the reason to go to security is **who opened it from there a minute ago**, not a release switch |
+| c4.01 to c4.04 | code lock, code under the desk, code minigame | the security room stands open. The pull is the monitors: one shows him from behind, live. He crosses VoltHouse and Toy Kingdom because of what he sees there and because the short way is not empty |
+| c4.05, c4.06 | "Release the night lock" | power and cameras are choices: what he switches on, he can see, and it can see him |
+| c4.90 tape | key from a locker | costume store or boiler room, reached by following a sound |
+| phone album 0614 | four digits | may stay: it is Danny's own secret, optional, and not a door |
+Keep ids and as much recorded dialogue as still makes sense; replace lines that speak of codes and locks.
+
 ## 2. Stages of the night: what the player feels and does
 | Stage | They feel | They do on their own | They go | They hide | The game answers |
 |---|---|---|---|---|---|
