@@ -68,3 +68,4 @@ Format: `docs/tasarim/04-line-format.md`. `Line.HasAudio` / `Line.ClipId` decide
 ## Look
 `docs/tasarim/05-art-direction.md` is binding and replaces every earlier note on the look of characters and places: realistic, grounded psychological horror, not toy-like. File names, material names, bone names, clip names, blendshape names, scale and orientation in this contract stay as they are, so code does not change.
 Mall review: keep the coves, the terrazzo ring and the lettering. By day (`main`) it must be bright, warm and busy, with skylight and lit shops; signs legible at 20 m; judge previews only with props in place.
+`docs/tasarim/08-mall-logic.md` is binding for the building: complete rooms (toilets, back of house, safety equipment), what is open at night and why, lights by circuit. The layout is extended once, after the first mall build, by the mall architect; ids stay valid.
