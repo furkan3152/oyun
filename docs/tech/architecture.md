@@ -64,3 +64,7 @@ EditMode tests for pure logic; PlayMode autoplay: command-line/player flags `-au
 
 ## Lines
 Format: `docs/tasarim/04-line-format.md`. `Line.HasAudio` / `Line.ClipId` decide what is played (`audio_ref` reuses another recording). Timing uses the clip length when it exists.
+
+## Look
+`docs/tasarim/05-art-direction.md` is binding and replaces every earlier note on the look of characters and places: realistic, grounded psychological horror, not toy-like. File names, material names, bone names, clip names, blendshape names, scale and orientation in this contract stay as they are, so code does not change.
+Mall review: keep the coves, the terrazzo ring and the lettering. By day (`main`) it must be bright, warm and busy, with skylight and lit shops; signs legible at 20 m; judge previews only with props in place.

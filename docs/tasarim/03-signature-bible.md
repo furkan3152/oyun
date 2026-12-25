@@ -9,10 +9,10 @@ If a scene, asset or feature breaks a rule here, change the scene, not the rule.
 ## 1. Five signatures
 
 ### 1.1 The silhouette: Peeky
-- Readable at 64 px in solid black: egg head flowing into shoulders, a smile as wide as the head, arms to the floor, two round eyes.
-- Only his hands are white. Only his eyes emit light. Nothing else in the game has a round red dot inside glass, except cameras.
+- Look: `05-art-direction.md` section 2. Readable in solid black: a stooped figure too tall for the door, heavy oval head carried low and forward, arms that end near the floor.
+- Pale mannequin hands. Two glass lenses that catch one reflection. The red tally light shows in one eye, only while he records.
 - He is never fully lit and fully visible in the same shot before c5.01, except in daylight (c1.02).
-- He does not snarl, drool or roar at the lens. He is *pleased to see you*. The horror is affection.
+- He does not snarl, drool, grin or roar at the lens. He is *pleased to see you*. The horror is affection.
 
 ### 1.2 The sound: four notes and a lens
 - **The four notes.** The opening of "Smile at Merryfield" is the game's name in sound: mall muzak, PA chime, toy, ringtone, hummed by Mom, last note of the credits. The fourth note is **withheld** whenever the player is in danger. It resolves only when they are safe. Players will learn this without being told.
