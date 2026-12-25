@@ -14,6 +14,22 @@ The owner: **think hard about the psychology: what happens at which stage, what 
 - **Landmarks:** from most public places the player sees the glass roof, the clock or the lit sign. They always know roughly where they are; they are never sure what is between.
 - **Known places come back changed.** Each main place is visited at least three times: by day, at night, and once more when something is different. The third visit is worse because the player remembers.
 
+## 1b. Areas open through purpose, never through a lock (owner's rule, overrides anything else)
+The owner: **"Do not open the chapters by openly blocking the player. Do it through the logic of the task. No huge lock standing there."**
+The player must never think "the game does not let me yet". They think "I have no business there now", "not without light", or "not while that is standing there". What holds them is one of these, in this order of preference:
+1. **Purpose.** The task makes one place clearly the next one. The other place is simply not interesting yet: seen, plausible, passed by. When the story gives it a meaning, the player goes back by themselves and it was reachable all along.
+2. **Not known.** The way exists but nobody would notice it: a passage behind a clothes rail, a service door that looks like panelling, a ladder behind a banner. A line, a sound, a map or a light reveals it later. A player who finds it early is rewarded, not stopped.
+3. **State of the building.** The thing works as such things work: a lift needs power, a grille motor needs its circuit, a flooded or pitch-dark corridor needs light. Fixing it is the task anyway, and it changes more than one door.
+4. **Fear and risk.** It is open. Something is in there. Going now is possible and unwise; brave players may, get a scene of their own, and can come back out.
+5. **People.** The guard is standing there, the cleaner is mopping, the crowd is queueing.
+6. **One-way movement.** A drop, a slide, a lift that leaves: the story moves on and the way back is closed by what happened, visibly.
+**Forbidden:** padlocks and chains across a route the player will use later; key hunts ("find the red key"); keypads as mere barriers; invisible walls; piles of boxes put there for the player; "It's locked", "I can't go there yet", "I should do X first"; objectives that name an obstacle; doors that open only because a chapter ended.
+- **Ordinary closed doors are fine** when they are part of the building and never needed: staff-only doors, vacant units. They are quiet, look like background, and there are always more interesting things beside them. No red light, no prompt, no refusal line.
+- **The one exception is the way out.** The exit is the story itself: the player should push it, once, and it may refuse. It is the only door in the game that says no.
+- **Early arrival is allowed.** For every area state what happens to a player who gets there too soon: there is something true to see, nothing breaks, the story picks it up later ("you've been here already").
+- **Going back stays open** unless something visible closed it.
+- Test per area: tell the reason for not being there yet in the player's own words. If the sentence contains "locked", "blocked" or "the game", redesign it.
+
 ## 2. Stages of the night: what the player feels and does
 | Stage | They feel | They do on their own | They go | They hide | The game answers |
 |---|---|---|---|---|---|
@@ -32,7 +48,7 @@ Every beat states: **goal, visible route, tempting side route, what a careful pl
 - Inside, there is always something to do: watch, breathe, decide when to leave. Nobody waits in the dark for a timer.
 
 ## 4. Items: few, physical, with a history
-- Around **twelve to sixteen tools and keys** over the whole game, each found where it would really be, each used at least twice in different ways, one later used against its first purpose. Examples: hand crank, grille key, fuse, torch with failing battery, phone, spare camera battery, staff badge with a dead woman's photo, tin of coins, wind-up toy, walkie-talkie, mannequin hand, mascot repair kit, film reel, chalk or tape for marking.
+- Around **twelve to sixteen tools and keys** over the whole game, each found where it would really be, each used at least twice in different ways, one later used against its first purpose. Tools do something to the world; they are not keys to doors. Examples: hand crank, fuse, torch with failing battery, phone, spare camera battery, staff badge with a dead woman's photo, tin of coins, wind-up toy, walkie-talkie, mannequin hand, mascot repair kit, film reel, chalk or tape for marking.
 - Held in the hand and seen in the world. No inventory screen full of icons; what does not fit in the hands or the backpack stays behind.
 - Things carry the story: name labels, wear, notes in a real hand. Optional things reward the eye, never a checklist.
 - Scarcity creates choice, not grind: battery, breath, light, noise.

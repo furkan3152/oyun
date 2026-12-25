@@ -34,11 +34,12 @@ A place is open only with a reason the player can see. Otherwise it is shut, dar
 | Food court | seating area always open, chairs on tables; **every counter has its own shutter down** | public space | walk in; one kitchen door wedged with a crate |
 | Starlite Cinema | foyer open, box office shut | last screening ended after the shops closed; cleaning cart still in the doorway, popcorn machine not emptied yet (so it is warm, for a perfectly good reason) | walk in |
 | Peeky's Playhouse | grille stuck a metre above the floor | motor broken for years, taped note "DON'T FORCE IT" | crouch under |
-| Galaxy Arcade | locked, machines dark | normal closing | breaker job, c2.07 |
+| Galaxy Arcade | grille down, machines dark | normal closing | its breaker is the task: power brings the grille and the noise, c2.07 |
 | Toilets | always reachable | never locked | lights on a motion sensor: they switch on for you, and go off if you sit still |
-| Security | locked | staff only | code, c4.04 |
-| Service doors, stairs | locked, green exit sign above | staff only | the story, one at a time |
+| Security | dark, door ajar once the guard has gone | he left in a hurry on the last day | nobody has a reason to go there until the cameras matter, c4.04; early visitors find something small and true |
+| Service doors, stairs | unlit, look like background | staff areas, no signs for shoppers | the task leads there (power, water, voices); found early they are open, dark and uninviting |
 | Vacant units | locked, papered | nobody has rented them since 2019 | never |
+**Access never feels like a barrier to the player: `13-progression.md` section 1b has the last word.** Where the table says shut or locked, that is how the building looks after closing, not a gate the player has to beat; the way in follows from the task (a breaker that moves the grille, a passage from the shop next door, a grille left half down).
 Doors that never open say so at a glance: chain, papered glass, no handle. Never an invisible rule, never "it won't budge" on a door that looks usable.
 
 ## 4. Light, by circuit
