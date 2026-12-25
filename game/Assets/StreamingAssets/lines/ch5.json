@@ -1,0 +1,377 @@
+{
+  "c5_01_ui_01": {
+    "who": "ui",
+    "text": "Crank the shutter open",
+    "vo": false,
+    "beat": "c5.01_the_crank",
+    "kind": "objective"
+  },
+  "c5_01_ui_01_hint": {
+    "who": "ui",
+    "text": "Crank the shutter open. The crank is by the main doors.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "c5.01_the_crank"
+  },
+  "c5_01_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "good . drink some water too",
+    "vo": false,
+    "beat": "c5.01_the_crank",
+    "when": "reply was not 'come get me'; answers 'I ate, by the way'"
+  },
+  "c5_01_chat_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "ok . one minute",
+    "vo": false,
+    "beat": "c5.01_the_crank",
+    "when": "reply was 'can you come get me'; her last message of the night"
+  },
+  "c5_01_danny_01": {
+    "who": "danny",
+    "text": "If I go out there, I'm not coming back in. ...So.",
+    "dir": "quiet, standing at the edge of the lit area; the 'so' is him starting to walk",
+    "vo": true,
+    "beat": "c5.01_the_crank"
+  },
+  "c5_01_danny_02": {
+    "who": "danny",
+    "text": "...Don't turn around.",
+    "dir": "whisper to himself, hands stop on the crank",
+    "vo": true,
+    "beat": "c5.01_the_crank",
+    "when": "30%, yellow in the glass"
+  },
+  "c5_02_ui_01": {
+    "who": "ui",
+    "text": "RUN",
+    "vo": false,
+    "beat": "c5.02_the_loop",
+    "kind": "objective"
+  },
+  "c5_02_danny_01": {
+    "who": "danny",
+    "text": "Don't look back. Don't look back. Don't look back.",
+    "dir": "running, words landing on footfalls",
+    "vo": true,
+    "beat": "c5.02_the_loop"
+  },
+  "c5_02_danny_02": {
+    "who": "danny",
+    "text": "Yes! Cones! Thank you, me!",
+    "dir": "gasping, wild half laugh",
+    "vo": true,
+    "beat": "c5.02_the_loop",
+    "when": "cones still down from the scooter run"
+  },
+  "c5_02_peeky_01": {
+    "who": "peeky",
+    "speaker": "Danny?",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "vo": false,
+    "beat": "c5.02_the_loop",
+    "audio_ref": "c1_01_danny_08",
+    "when": "half a beat late, from somewhere ahead of the player"
+  },
+  "c5_02_danny_03": {
+    "who": "danny",
+    "text": "Quit doing my bit!",
+    "dir": "shouted, cracking; anger is all he has left",
+    "vo": true,
+    "beat": "c5.02_the_loop",
+    "when": "after Peeky's intro"
+  },
+  "c5_03_danny_01": {
+    "who": "danny",
+    "text": "Don't step on that. Man, please, you're too heavy.",
+    "dir": "pleading, talking to him like a person for the first time",
+    "vo": true,
+    "beat": "c5.03_the_glass"
+  },
+  "c5_03_danny_02": {
+    "who": "danny",
+    "text": "No no no no no—",
+    "dir": "rising, cut by the break",
+    "vo": true,
+    "beat": "c5.03_the_glass"
+  },
+  "c5_04_ui_01": {
+    "who": "ui",
+    "text": "Find another way out",
+    "vo": false,
+    "beat": "c5.04_quiet",
+    "kind": "objective"
+  },
+  "c5_04_ui_01_hint": {
+    "who": "ui",
+    "text": "Find another way out. Clear the rubble from the chapel door.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "c5.04_quiet"
+  },
+  "c5_04_danny_01": {
+    "who": "danny",
+    "text": "I'm okay. I'm okay.",
+    "dir": "flat on his back, winded; answering a question nobody asked",
+    "vo": true,
+    "beat": "c5.04_quiet"
+  },
+  "c5_04_danny_02": {
+    "who": "danny",
+    "text": "...Hey. You still there?",
+    "dir": "to the cracked phone, trying to sound casual; it doesn't work",
+    "vo": true,
+    "beat": "c5.04_quiet",
+    "when": "count is 0"
+  },
+  "c5_04_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "are you hurt",
+    "vo": false,
+    "beat": "c5.04_quiet",
+    "when": "count is 1"
+  },
+  "c5_04_danny_03": {
+    "who": "danny",
+    "text": "I'm good. It looked worse than it was.",
+    "dir": "to the phone, careful, the voice you use on someone who worries",
+    "vo": true,
+    "beat": "c5.04_quiet",
+    "when": "count is 1, after 'are you hurt'"
+  },
+  "c5_04_danny_04": {
+    "who": "danny",
+    "text": "...Hi again.",
+    "dir": "very soft, to the room",
+    "vo": true,
+    "beat": "c5.04_quiet",
+    "when": "player chose 'Sit a minute' in c3.05, and stands by the candles"
+  },
+  "c5_04_danny_05": {
+    "who": "danny",
+    "text": "I'm just borrowing this. I'll bring it back.",
+    "dir": "polite, sincere, lifting the candle in both hands",
+    "vo": true,
+    "beat": "c5.04_quiet",
+    "when": "takes the N candle"
+  },
+  "c5_05_ui_01": {
+    "who": "ui",
+    "text": "Get across the studio",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "kind": "objective"
+  },
+  "c5_05_ui_01_hint": {
+    "who": "ui",
+    "text": "Get across the studio. The eighth plinth is empty.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "c5.05_eight_plinths"
+  },
+  "c5_05_ui_02": {
+    "who": "ui",
+    "text": "8\nDANNY",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "where": "foot tag"
+  },
+  "c5_05_danny_01": {
+    "who": "danny",
+    "text": "...They spelled it right.",
+    "dir": "barely audible; last joke of the game",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "reads the tag"
+  },
+  "c5_05_chat_01": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "UP YOU GO SON",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "when": "N10 flood",
+    "spot": "N10"
+  },
+  "c5_05_chat_02": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "number eight!! number eight!!",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "when": "N10 flood",
+    "spot": "N10"
+  },
+  "c5_05_chat_03": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "honey get the camcorder",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "when": "N10 flood",
+    "spot": "N10"
+  },
+  "c5_05_chat_04": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "told you hed show",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "when": "N10 flood",
+    "spot": "N10"
+  },
+  "c5_05_chat_06": {
+    "who": "chat",
+    "text": "whos making the tags",
+    "user": "lena_kay",
+    "when": "N10 flood",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "spot": "N10"
+  },
+  "c5_05_chat_07": {
+    "who": "chat",
+    "text": "thats his name. thats his actual name",
+    "user": "marcy.g",
+    "when": "N10 flood",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "spot": "N10"
+  },
+  "c5_05_chat_08": {
+    "who": "chat",
+    "text": "finally",
+    "user": "rkowalski_",
+    "when": "N10 flood",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "spot": "N10"
+  },
+  "c5_05_chat_09": {
+    "who": "chat",
+    "text": "danny dont",
+    "user": "notkevin",
+    "when": "N10 flood",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "spot": "N10"
+  },
+  "c5_05_chat_10": {
+    "who": "chat",
+    "text": "do it do it do it",
+    "user": "hallmonitor",
+    "when": "N10 flood",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "spot": "N10"
+  },
+  "c5_05_chat_05": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "please do not get up there danny",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "when": "N10 flood, last message; only if reply was not 'come get me'",
+    "spot": "N10"
+  },
+  "c5_05_ui_03": {
+    "who": "ui",
+    "text": "DON'T MOVE.",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "kind": "objective"
+  },
+  "c5_05_ui_04": {
+    "who": "ui",
+    "text": "Mom\n[{Interact}] Answer",
+    "vo": false,
+    "beat": "c5.05_eight_plinths"
+  },
+  "c5_05_mom_01": {
+    "who": "mom",
+    "text": "Danny? Are you there? ...I can hear you breathing.",
+    "dir": "on a bad line, engine or room tone under it, trying to stay calm",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "player answers; he can't speak"
+  },
+  "c5_05_ui_05": {
+    "who": "ui",
+    "text": "Mom (1)\nNo message.",
+    "vo": false,
+    "beat": "c5.05_eight_plinths"
+  },
+  "c5_05_danny_02": {
+    "who": "danny",
+    "text": "...Sorry, Mom.",
+    "dir": "one breath after he's let himself breathe; thumb on the missed call",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "survived without answering"
+  },
+  "c5_06_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Take his hand",
+    "vo": false,
+    "beat": "c5.06_his_hand",
+    "when": "7 tapes, Peeky outside the center cone; vanishes if centered"
+  },
+  "c5_07_ui_01": {
+    "who": "ui",
+    "text": "Open the door",
+    "vo": false,
+    "beat": "c5.07_the_door",
+    "kind": "objective"
+  },
+  "c5_07_ui_01_hint": {
+    "who": "ui",
+    "text": "Open the door. Keep cranking.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "c5.07_the_door"
+  },
+  "c5_07_danny_01": {
+    "who": "danny",
+    "text": "It gets bored if you don't look. It gets bored if you don't look.",
+    "dir": "whispered on the rhythm of the crank; hers, word for word",
+    "vo": true,
+    "beat": "c5.07_the_door",
+    "when": "crank passes 60%, footsteps behind"
+  },
+  "c5_07_danny_02": {
+    "who": "danny",
+    "text": "...You still got me?",
+    "dir": "turns, looks straight into the camera; seven and twenty-two at once; no fear",
+    "vo": true,
+    "beat": "c5.07_the_door"
+  },
+  "c5_07_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Go",
+    "vo": false,
+    "beat": "c5.07_the_door"
+  },
+  "c5_07_danny_03": {
+    "who": "danny",
+    "text": "...You still there?",
+    "dir": "small, patient",
+    "vo": true,
+    "beat": "c5.07_the_door",
+    "when": "20 s idle"
+  },
+  "c5_07_danny_04": {
+    "who": "danny",
+    "text": "You can go. It's okay.",
+    "dir": "kind; he means it; he's letting us off the hook the way his mother does",
+    "vo": true,
+    "beat": "c5.07_the_door",
+    "when": "60 s idle"
+  }
+}

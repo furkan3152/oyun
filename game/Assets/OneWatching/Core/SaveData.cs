@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
+using UnityEngine;
+namespace OneWatching
+{
+    /// <summary>JSON for saves. Unity structs are stored by their fields only (their properties loop).</summary>
+    public static class SaveJson
+    {
+        sealed class Resolver : DefaultContractResolver
+        {
+            protected override IList<JsonProperty> CreateProperties(Type type, MemberSerialization m)
+            {
+                var all = base.CreateProperties(type, m); if (!type.IsValueType || type.Namespace == null || !type.Namespace.StartsWith("UnityEngine")) return all;
+                var r = new List<JsonProperty>(); foreach (var p in all) if (type.GetField(p.UnderlyingName) != null) r.Add(p); return r;
+            }
+        }
+        public static readonly JsonSerializerSettings Settings = new() { ContractResolver = new Resolver(), Culture = System.Globalization.CultureInfo.InvariantCulture, ObjectCreationHandling = ObjectCreationHandling.Replace, DateParseHandling = DateParseHandling.None };
+        public static readonly JsonSerializer Serializer = JsonSerializer.Create(Settings);
+        public static string Text(object o, bool pretty = false) => JsonConvert.SerializeObject(o, pretty ? Formatting.Indented : Formatting.None, Settings);
+        public static T Parse<T>(string s) => JsonConvert.DeserializeObject<T>(s, Settings);
+    }
+
+    /// <summary>Typed key/value store used for run flags and meta flags.</summary>
+    public sealed class FlagBag
+    {
+        readonly Dictionary<string, object> v = new(StringComparer.Ordinal);
+        public T Get<T>(string key, T fallback = default)
+        {
+            if (!v.TryGetValue(key, out var o) || o == null) return fallback; if (o is T t) return t;
+            try
+            {
+                // numbers and enums written as another type, or raw JSON from a save file
+                T r = (o is JToken j ? j : JToken.FromObject(o, SaveJson.Serializer)).ToObject<T>(SaveJson.Serializer);
+                if (o is JToken) v[key] = r; return r;
+            }
+            catch (Exception x) when (x is JsonException || x is FormatException || x is InvalidCastException || x is OverflowException || x is ArgumentException) { Debug.LogWarning($"flag '{key}' is not a {typeof(T).Name}: {x.Message}"); return fallback; }
+        }
+        public void Set<T>(string key, T value) { if (value == null) v.Remove(key); else v[key] = value; }
+        public bool Has(string key) => v.ContainsKey(key); public void Remove(string key) => v.Remove(key); public void Clear() => v.Clear(); public IEnumerable<string> Keys => v.Keys;
+        /// <summary>A deep copy: later changes to lists in the bag do not touch it.</summary>
+        public JObject ToJson() { var o = new JObject(); foreach (var (k, x) in v) o[k] = x is JToken t ? t.DeepClone() : JToken.FromObject(x, SaveJson.Serializer); return o; }
+        public void Load(JObject o) { v.Clear(); if (o != null) foreach (var (k, x) in o) if (x != null && x.Type != JTokenType.Null) v[k] = x.DeepClone(); }
+    }
+
+    /// <summary>One saved run. Version changes only when old files need conversion in Migrate.</summary>
+    public sealed class SaveData
+    {
+        public const int Current = 1;
+        public int Version = Current, Views; public GameMode Mode; public Difficulty Difficulty; public string Beat; public float RunTime; public string SavedUtc;
+        public JObject Flags = new(); public Dictionary<string, int> Items = new(); public SanityLedger Sanity = new(); public DeathLog Deaths = new();
+        /// <summary>Snapshots at the beats that endings go back to.</summary>
+        public Dictionary<string, SaveData> Branches;
+        static SaveData Migrate(SaveData d) => d; // version 1 is the first format
+
+        // header line: magic, version, checksum of the body; a half-written or edited-by-accident file is refused as a whole
+        const string Magic = "ONEWATCHING-SAVE";
+        public static string Pack(string body) => $"{Magic} {Current} {Crc32(body):x8}\n{body}";
+        public static string Unpack(string file, out int version)
+        {
+            version = 0; int n = file.IndexOf('\n'); if (n < 0) return null; var h = file.Substring(0, n).Trim().Split(' '); string body = file.Substring(n + 1);
+            return h.Length == 3 && h[0] == Magic && int.TryParse(h[1], out version) && h[2] == Crc32(body).ToString("x8") ? body : null;
+        }
+        public string ToText() => Pack(SaveJson.Text(this));
+        public static SaveData FromText(string file)
+        {
+            var body = Unpack(file, out int v); if (body == null || v > Current) return null;
+            var d = SaveJson.Parse<SaveData>(body); return d == null || string.IsNullOrEmpty(d.Beat) || d.Sanity == null || d.Deaths == null ? null : Migrate(d);
+        }
+        static uint[] table;
+        public static uint Crc32(string s)
+        {
+            if (table == null) { var t = new uint[256]; for (uint i = 0; i < 256; i++) { uint c = i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; t[i] = c; } table = t; }
+            uint r = 0xFFFFFFFF; foreach (byte b in Encoding.UTF8.GetBytes(s)) r = table[(r ^ b) & 255] ^ (r >> 8); return r ^ 0xFFFFFFFF;
+        }
+    }
+
+    /// <summary>Files: saves/story.sav, saves/coop.sav, meta.sav. Written on a worker thread, one after another, so a checkpoint never hitches.</summary>
+    public sealed class SaveSystem
+    {
+        public readonly string Root; Task queue = Task.CompletedTask; volatile string error; readonly object gate = new();
+        public bool Recovered { get; private set; }
+        public SaveSystem(string root) { Root = root; }
+        string RunPath(GameMode m) => Path.Combine(Root, "saves", m == GameMode.Coop ? "coop.sav" : "story.sav"); string MetaPath => Path.Combine(Root, "meta.sav");
+        /// <summary>The last write error, once.</summary>
+        public string TakeError() { var e = error; if (e != null) error = null; return e; }
+        void Write(string path, string text) => Enqueue(() => AtomicFile.Write(path, text));
+        void Enqueue(Action a) { lock (gate) queue = queue.ContinueWith(_ => { try { a(); } catch (Exception x) { error = x.Message; } }, TaskScheduler.Default); }
+        /// <summary>Waits for pending writes. Called before reading and when the game quits.</summary>
+        public void Flush() { Task t; lock (gate) t = queue; t.Wait(5000); }
+        public void Write(SaveData d) { if (d.Mode == GameMode.Speedrun) return; Write(RunPath(d.Mode), d.ToText()); }
+        public SaveData Read(GameMode m) { if (m == GameMode.Speedrun) return null; Flush(); var d = AtomicFile.Read(RunPath(m), SaveData.FromText, out bool r); Recovered |= r; return d; }
+        public void Delete(GameMode m) { var p = RunPath(m); Enqueue(() => AtomicFile.Delete(p)); }
+        public void WriteMeta(FlagBag meta) => Write(MetaPath, SaveData.Pack(SaveJson.Text(meta.ToJson())));
+        public FlagBag ReadMeta() { Flush(); var b = new FlagBag(); var o = AtomicFile.Read(MetaPath, t => { var body = SaveData.Unpack(t, out _); return body == null ? null : JObject.Parse(body); }, out bool r); Recovered |= r; if (o != null) b.Load(o); return b; }
+    }
+}

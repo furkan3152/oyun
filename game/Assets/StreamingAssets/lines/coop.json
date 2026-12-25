@@ -1,0 +1,698 @@
+{
+  "co_sys_ui_01": {
+    "who": "ui",
+    "text": "Pull {partner} down",
+    "vo": false,
+    "beat": "sys",
+    "kind": "objective",
+    "when": "partner posed on a plinth, 30 s"
+  },
+  "co_sys_ui_02": {
+    "who": "ui",
+    "text": "{partner} is posing.",
+    "vo": false,
+    "beat": "sys",
+    "when": "partner disconnected"
+  },
+  "co_sys_ui_03": {
+    "who": "ui",
+    "text": "Look",
+    "vo": false,
+    "beat": "sys",
+    "kind": "ping"
+  },
+  "co_sys_ui_04": {
+    "who": "ui",
+    "text": "Don't look",
+    "vo": false,
+    "beat": "sys",
+    "kind": "ping"
+  },
+  "co_sys_ui_05": {
+    "who": "ui",
+    "text": "Wait",
+    "vo": false,
+    "beat": "sys",
+    "kind": "ping"
+  },
+  "co_sys_ui_06": {
+    "who": "ui",
+    "text": "Here",
+    "vo": false,
+    "beat": "sys",
+    "kind": "ping"
+  },
+  "co1_01_ui_01": {
+    "who": "ui",
+    "text": "Film the intro. Together.",
+    "vo": false,
+    "beat": "co1.01_who_goes_first",
+    "kind": "objective"
+  },
+  "co1_01_danny_01": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "dir": "full performance energy",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_zoe_01": {
+    "who": "zoe",
+    "text": "And I'm Zoe After Dark, so this one people will actually see.",
+    "dir": "smooth, practiced, deadpan with a grin under it",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_zoe_02": {
+    "who": "zoe",
+    "text": "My name's first. It's alphabetical.",
+    "dir": "breezy, daring him",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_danny_02": {
+    "who": "danny",
+    "text": "It is not alphabetical.",
+    "dir": "offended whisper, still smiling for camera",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_zoe_03": {
+    "who": "zoe",
+    "text": "By subscribers.",
+    "dir": "sweet as pie",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_danny_03": {
+    "who": "danny",
+    "text": "We clap so we can sync the audio. On three.",
+    "dir": "explaining, professional all of a sudden",
+    "vo": true,
+    "beat": "co1.01_who_goes_first"
+  },
+  "co1_01_zoe_04": {
+    "who": "zoe",
+    "text": "We are so bad at this.",
+    "dir": "laughing",
+    "vo": true,
+    "beat": "co1.01_who_goes_first",
+    "when": "clap missed twice"
+  },
+  "co1_01_chat_01": {
+    "who": "chat",
+    "user": "nightshift_kat",
+    "text": "whos the guy",
+    "vo": false,
+    "beat": "co1.01_who_goes_first",
+    "order": 1
+  },
+  "co1_01_chat_02": {
+    "who": "chat",
+    "user": "zoes_lawyer",
+    "text": "ZOE FIRST ALWAYS",
+    "vo": false,
+    "beat": "co1.01_who_goes_first",
+    "order": 2
+  },
+  "co1_01_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "hello you two . be careful on the stairs",
+    "vo": false,
+    "beat": "co1.01_who_goes_first",
+    "order": 3
+  },
+  "co1_02_ui_01": {
+    "who": "ui",
+    "text": "Best of three",
+    "vo": false,
+    "beat": "co1.02_challenge_night",
+    "kind": "objective"
+  },
+  "co1_02_ui_02": {
+    "who": "ui",
+    "text": "DANNY {a} · ZOE {b}",
+    "vo": false,
+    "beat": "co1.02_challenge_night",
+    "where": "HUD scoreboard, all night"
+  },
+  "co1_02_danny_01": {
+    "who": "danny",
+    "text": "Put it in the title. Put it in the title!",
+    "dir": "crowing, running a victory lap",
+    "vo": true,
+    "beat": "co1.02_challenge_night",
+    "when": "Danny wins a round"
+  },
+  "co1_02_zoe_01": {
+    "who": "zoe",
+    "text": "And that's why I have four thousand subscribers.",
+    "dir": "winded, smug",
+    "vo": true,
+    "beat": "co1.02_challenge_night",
+    "when": "Zoe wins a round"
+  },
+  "co1_02_danny_02": {
+    "who": "danny",
+    "text": "Four thousand one hundred. You said it in the car. Twice.",
+    "dir": "muttering",
+    "vo": true,
+    "beat": "co1.02_challenge_night",
+    "when": "after Zoe's win line"
+  },
+  "co1_03_ui_01": {
+    "who": "ui",
+    "text": "Share the booth",
+    "vo": false,
+    "beat": "co1.03_one_booth",
+    "kind": "objective"
+  },
+  "co1_03_zoe_01": {
+    "who": "zoe",
+    "text": "Your elbow is in my entire face.",
+    "dir": "whispering, trying not to laugh",
+    "vo": true,
+    "beat": "co1.03_one_booth"
+  },
+  "co1_03_crowd_01": {
+    "who": "crowd",
+    "text": "'Night, everybody.",
+    "speaker": "Guard",
+    "audio_ref": "c1_08_crowd_02",
+    "when": "guard walks off; something else is still outside",
+    "vo": false,
+    "beat": "co1.03_one_booth"
+  },
+  "co1_03_danny_01": {
+    "who": "danny",
+    "text": "Both my arms are over here.",
+    "dir": "whispering; laugh stops halfway through",
+    "vo": true,
+    "beat": "co1.03_one_booth"
+  },
+  "co1_03_danny_02": {
+    "who": "danny",
+    "text": "There's three people in this.",
+    "dir": "reading the photo strip, slow",
+    "vo": true,
+    "beat": "co1.03_one_booth"
+  },
+  "co1_03_zoe_02": {
+    "who": "zoe",
+    "text": "...Who's the tall one?",
+    "dir": "no joke in it at all",
+    "vo": true,
+    "beat": "co1.03_one_booth"
+  },
+  "co2_01_ui_01": {
+    "who": "ui",
+    "text": "Move the cart. Keep him busy.",
+    "vo": false,
+    "beat": "co2.01_bait_and_switch",
+    "kind": "objective"
+  },
+  "co2_01_ui_01_hint": {
+    "who": "ui",
+    "text": "Move the fuse cart to the info desk. Whoever looked at him last is the bait.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co2.01_bait_and_switch"
+  },
+  "co2_01_danny_01": {
+    "who": "danny",
+    "text": "Why's he coming at me?",
+    "dir": "high-pitched, backing up",
+    "vo": true,
+    "beat": "co2.01_bait_and_switch",
+    "when": "Danny centered him"
+  },
+  "co2_01_zoe_01": {
+    "who": "zoe",
+    "text": "Because you're looking at him!",
+    "dir": "yelling across an atrium",
+    "vo": true,
+    "beat": "co2.01_bait_and_switch",
+    "when": "after Danny's line"
+  },
+  "co2_02_ui_01": {
+    "who": "ui",
+    "text": "One of them isn't the same for both of you",
+    "vo": false,
+    "beat": "co2.02_two_versions",
+    "kind": "objective"
+  },
+  "co2_02_ui_01_hint": {
+    "who": "ui",
+    "text": "One of them isn't the same for both of you. Describe them out loud.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co2.02_two_versions"
+  },
+  "co2_02_zoe_01": {
+    "who": "zoe",
+    "text": "Describe yours. Like you're talking to a cop.",
+    "dir": "calm, bossy, from the far end of the room",
+    "vo": true,
+    "beat": "co2.02_two_versions"
+  },
+  "co2_02_danny_01": {
+    "who": "danny",
+    "text": "Tall. Naked. Judging me.",
+    "dir": "doing his best",
+    "vo": true,
+    "beat": "co2.02_two_versions"
+  },
+  "co2_03_ui_01": {
+    "who": "ui",
+    "text": "Fix it. Take turns.",
+    "vo": false,
+    "beat": "co2.03_watch_my_back",
+    "kind": "objective"
+  },
+  "co2_03_ui_01_hint": {
+    "who": "ui",
+    "text": "Fix it. One repairs, one watches, then switch.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co2.03_watch_my_back"
+  },
+  "co2_03_zoe_01": {
+    "who": "zoe",
+    "text": "Do not ask me if they're moving.",
+    "dir": "tense, eyes locked on the room",
+    "vo": true,
+    "beat": "co2.03_watch_my_back",
+    "when": "Zoe watches"
+  },
+  "co2_03_danny_01": {
+    "who": "danny",
+    "text": "Are they moving?",
+    "dir": "immediately",
+    "vo": true,
+    "beat": "co2.03_watch_my_back",
+    "when": "after Zoe's line"
+  },
+  "co3_01_ui_01": {
+    "who": "ui",
+    "text": "Be their eyes",
+    "vo": false,
+    "beat": "co3.01_control_room",
+    "kind": "objective"
+  },
+  "co3_01_ui_01_hint": {
+    "who": "ui",
+    "text": "Be their eyes. Talk them to the generator.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co3.01_control_room"
+  },
+  "co3_01_zoe_01": {
+    "who": "zoe",
+    "text": "Zoe to Danny. Over.",
+    "dir": "radio voice, enjoying it a little",
+    "vo": true,
+    "beat": "co3.01_control_room",
+    "when": "Zoe guides"
+  },
+  "co3_01_danny_01": {
+    "who": "danny",
+    "text": "You don't have to say over.",
+    "dir": "whisper into the radio, dark hallway",
+    "vo": true,
+    "beat": "co3.01_control_room"
+  },
+  "co3_01_zoe_02": {
+    "who": "zoe",
+    "text": "...Over.",
+    "dir": "can't resist",
+    "vo": true,
+    "beat": "co3.01_control_room"
+  },
+  "co3_01_danny_02": {
+    "who": "danny",
+    "text": "Danny to Zoe. Go left. Your other left.",
+    "dir": "headset voice, wincing",
+    "vo": true,
+    "beat": "co3.01_control_room",
+    "when": "Danny guides"
+  },
+  "co3_01_zoe_03": {
+    "who": "zoe",
+    "text": "Danny? Camera six is this room.",
+    "dir": "voice drops; very still",
+    "vo": true,
+    "beat": "co3.01_control_room",
+    "when": "Zoe guides, camera 6 appears"
+  },
+  "co3_01_danny_03": {
+    "who": "danny",
+    "text": "Hey, Zo? I'm looking at the back of my own head.",
+    "dir": "trying to keep it light and failing",
+    "vo": true,
+    "beat": "co3.01_control_room",
+    "when": "Danny guides, camera 6 appears"
+  },
+  "co3_01_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i can see you both . he is a little behind you",
+    "vo": false,
+    "beat": "co3.01_control_room",
+    "when": "count is 1, right after camera 6",
+    "note": "reads as Danny on first pass"
+  },
+  "co3_02_ui_01": {
+    "who": "ui",
+    "text": "On three",
+    "vo": false,
+    "beat": "co3.02_two_hands",
+    "kind": "objective"
+  },
+  "co3_02_ui_01_hint": {
+    "who": "ui",
+    "text": "On three. One holds the starter, one keeps the pressure in the green.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co3.02_two_hands"
+  },
+  "co3_02_zoe_01": {
+    "who": "zoe",
+    "text": "On three, or after three?",
+    "dir": "shouting through a wall over machinery",
+    "vo": true,
+    "beat": "co3.02_two_hands"
+  },
+  "co3_02_danny_01": {
+    "who": "danny",
+    "text": "There's a difference?",
+    "dir": "shouting back, alarmed",
+    "vo": true,
+    "beat": "co3.02_two_hands"
+  },
+  "co3_03_ui_01": {
+    "who": "ui",
+    "text": "DON'T MOVE. EITHER OF YOU.",
+    "vo": false,
+    "beat": "co3.03_double_pose",
+    "kind": "objective"
+  },
+  "co3_03_zoe_01": {
+    "who": "zoe",
+    "text": "...Did you move?",
+    "dir": "whisper, after a long held breath",
+    "vo": true,
+    "beat": "co3.03_double_pose",
+    "when": "survived"
+  },
+  "co3_03_danny_01": {
+    "who": "danny",
+    "text": "...Did you?",
+    "dir": "whisper",
+    "vo": true,
+    "beat": "co3.03_double_pose"
+  },
+  "co3_04_ui_01": {
+    "who": "ui",
+    "text": "Play the tape",
+    "vo": false,
+    "beat": "co3.04_clap_for_her",
+    "kind": "objective"
+  },
+  "co3_04_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "co3.04_clap_for_her",
+    "when": "player A only"
+  },
+  "co3_04_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Ask for help",
+    "vo": false,
+    "beat": "co3.04_clap_for_her",
+    "when": "player B only"
+  },
+  "co3_04_zoe_01": {
+    "who": "zoe",
+    "text": "I kept asking somebody to help her.",
+    "dir": "shaken, quiet",
+    "vo": true,
+    "beat": "co3.04_clap_for_her",
+    "when": "Zoe had Ask"
+  },
+  "co3_04_danny_01": {
+    "who": "danny",
+    "text": "All I could do was clap.",
+    "dir": "sick about it",
+    "vo": true,
+    "beat": "co3.04_clap_for_her",
+    "when": "Danny had Clap"
+  },
+  "co3_04_danny_02": {
+    "who": "danny",
+    "text": "I asked everyone. I asked, like, the whole front row.",
+    "dir": "shaken, quiet",
+    "vo": true,
+    "beat": "co3.04_clap_for_her",
+    "when": "Danny had Ask"
+  },
+  "co3_04_zoe_02": {
+    "who": "zoe",
+    "text": "Mine only let me clap.",
+    "dir": "sick about it",
+    "vo": true,
+    "beat": "co3.04_clap_for_her",
+    "when": "Zoe had Clap"
+  },
+  "co4_01_ui_01": {
+    "who": "ui",
+    "text": "DRIVE",
+    "vo": false,
+    "beat": "co4.01_tandem",
+    "kind": "objective"
+  },
+  "co4_01_danny_01": {
+    "who": "danny",
+    "text": "Is he close?",
+    "dir": "yelling over the motor",
+    "vo": true,
+    "beat": "co4.01_tandem",
+    "when": "Danny drives"
+  },
+  "co4_01_zoe_01": {
+    "who": "zoe",
+    "text": "Don't ask me that!",
+    "dir": "yelling, staring at the floor of the cart",
+    "vo": true,
+    "beat": "co4.01_tandem",
+    "when": "Zoe rides"
+  },
+  "co4_01_zoe_02": {
+    "who": "zoe",
+    "text": "Danny, what's behind us?",
+    "dir": "tight, eyes forward",
+    "vo": true,
+    "beat": "co4.01_tandem",
+    "when": "Zoe drives"
+  },
+  "co4_01_danny_02": {
+    "who": "danny",
+    "text": "Nothing! Drive like it's something!",
+    "dir": "terrible liar",
+    "vo": true,
+    "beat": "co4.01_tandem",
+    "when": "Danny rides"
+  },
+  "co4_02_ui_01": {
+    "who": "ui",
+    "text": "Unknown number\nthere's only room for one of you on the thumbnail",
+    "vo": false,
+    "beat": "co4.02_what_she_got",
+    "when": "Danny's phone only"
+  },
+  "co4_02_ui_02": {
+    "who": "ui",
+    "text": "Unknown number\nhe already asked if he could leave without you",
+    "vo": false,
+    "beat": "co4.02_what_she_got",
+    "when": "Zoe's phone only"
+  },
+  "co4_02_zoe_01": {
+    "who": "zoe",
+    "text": "What'd yours say?",
+    "dir": "casual; too casual",
+    "vo": true,
+    "beat": "co4.02_what_she_got"
+  },
+  "co4_02_danny_01": {
+    "who": "danny",
+    "text": "Nothing. Spam.",
+    "dir": "half a second late",
+    "vo": true,
+    "beat": "co4.02_what_she_got"
+  },
+  "co4_02_zoe_02": {
+    "who": "zoe",
+    "text": "...Yeah. Mine too.",
+    "dir": "quiet, turning her screen face down",
+    "vo": true,
+    "beat": "co4.02_what_she_got"
+  },
+  "co4_03_ui_01": {
+    "who": "ui",
+    "text": "Open the door",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "kind": "objective"
+  },
+  "co4_03_ui_01_hint": {
+    "who": "ui",
+    "text": "Open the door. Both of you, on the crank.",
+    "kind": "objective_hint",
+    "when": "objective, 4 min hint",
+    "vo": false,
+    "beat": "co4.03_wait_or_run"
+  },
+  "co4_03_ui_02": {
+    "who": "ui",
+    "text": "Wait",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "kind": "choice"
+  },
+  "co4_03_ui_03": {
+    "who": "ui",
+    "text": "Run",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "kind": "choice"
+  },
+  "co4_03_ui_04": {
+    "who": "ui",
+    "text": "Wait for Zoe",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "kind": "choice",
+    "when": "solo fallback"
+  },
+  "co4_03_ui_05": {
+    "who": "ui",
+    "text": "Go",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "kind": "choice",
+    "when": "solo fallback"
+  },
+  "co4_03_zoe_01": {
+    "who": "zoe",
+    "text": "It's blank. The whole card. Nine hours.",
+    "dir": "parking lot, dawn, starting to laugh",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Wait / Wait"
+  },
+  "co4_03_danny_01": {
+    "who": "danny",
+    "text": "You can go first in the title.",
+    "dir": "laughing, wiped out, means it",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Wait / Wait"
+  },
+  "co4_03_zoe_02": {
+    "who": "zoe",
+    "text": "...You ran.",
+    "dir": "not angry; just looking at him",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Run / Run, first time"
+  },
+  "co4_03_danny_02": {
+    "who": "danny",
+    "text": "You were ahead of me.",
+    "dir": "ashamed",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Run / Run, first time"
+  },
+  "co4_03_ui_06": {
+    "who": "ui",
+    "text": "I SPENT 24 HOURS IN A DEAD MALL (ALONE)\n9.4M views",
+    "vo": false,
+    "beat": "co4.03_wait_or_run",
+    "when": "Run / Wait, runner's screen"
+  },
+  "co4_03_danny_03": {
+    "who": "danny",
+    "text": "No, yeah. It was just me in there.",
+    "dir": "interview voice, smooth, eyes somewhere else",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Danny ran, Zoe waited"
+  },
+  "co4_03_zoe_03": {
+    "who": "zoe",
+    "text": "Nope. I did the whole thing by myself.",
+    "dir": "interview voice, bright, a beat too quick",
+    "vo": true,
+    "beat": "co4.03_wait_or_run",
+    "when": "Zoe ran, Danny waited"
+  },
+  "co4_04_ui_01": {
+    "who": "ui",
+    "text": "Item 1: memory card",
+    "vo": false,
+    "beat": "co4.04_there_is_no_we",
+    "kind": "objective"
+  },
+  "co4_04_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "You keep saying \"we.\"",
+    "dir": "patient, across a table",
+    "vo": true,
+    "beat": "co4.04_there_is_no_we"
+  },
+  "co4_04_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "There's one person on this footage.",
+    "dir": "gentle, turning the screen around",
+    "vo": true,
+    "beat": "co4.04_there_is_no_we"
+  },
+  "co4_04_danny_01": {
+    "who": "danny",
+    "text": "Play the clap again. There's two claps.",
+    "dir": "urgent, sure of it",
+    "vo": true,
+    "beat": "co4.04_there_is_no_we",
+    "when": "Danny's client"
+  },
+  "co4_04_zoe_01": {
+    "who": "zoe",
+    "text": "Go back to the clap. That's two people.",
+    "dir": "urgent, sure of it",
+    "vo": true,
+    "beat": "co4.04_there_is_no_we",
+    "when": "Zoe's client"
+  },
+  "co4_04_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "...Sounds like one to me.",
+    "dir": "replays it once; almost sorry",
+    "vo": true,
+    "beat": "co4.04_there_is_no_we",
+    "when": "reuses the players' own synced clap from co1.01"
+  }
+}

@@ -1,0 +1,25 @@
+using System;
+using UnityEngine;
+namespace OneWatching
+{
+    /// <summary>Signal bus. Raise with Ev.X?.Invoke(...). Cleared on domain reload and by Bootstrap.</summary>
+    public static class Ev
+    {
+        public static Action<string> Checkpoint; public static Action<string, string, Vector3?> ObjectiveChanged; public static Action<string> ObjectiveDone;
+        public static Action<float> SanityChanged; public static Action<int, int> ViewsChanged; public static Action<Vector3, float, string> Noise;
+        public static Action<string> PlayerDied; public static Action PlayerRevived; public static Action<string, LightLayer, float> PowerChanged; public static Action<string> RoomEntered;
+        public static Action<string, int> ItemChanged; public static Action<string, string> ChatMessage; public static Action<string, float> LineStarted; public static Action<string> LineFinished;
+        public static Action<string> Interacted; public static Action<MinigameKind, MinigameResult> MinigameFinished; public static Action<PeekyState> PeekyChanged; public static Action<string> BeatStarted;
+        public static Action<string> EndingReached; public static Action<string> FilmSpotDone; public static Action<BotGoal> BotGoal; public static Action RunStarted; public static Action MenuEntered;
+        // co-op and modes
+        public static Action<bool> PartnerChanged; public static Action<bool, string> CoopCaught; public static Action<bool> CoopRescued; public static Action<PingKind, bool> Pinged; public static Action<VoteInfo> VoteChanged; public static Action<SplitInfo> SplitDone;
+        // player: [Film] pressed (new state), refused in a room, clip progress 0..1 (spot id), pose tell ("move","breath"), breathing set finished, hide spot entered/left (null), carried prop changed
+        public static Action<bool> FilmPressed; public static Action<string> FilmRefused; public static Action<string, float> FilmProgress; public static Action<string> PoseTell; public static Action BreathSetDone; public static Action<string> HideChanged; public static Action<GameObject> CarryChanged;
+        // world: door id + "open","close","slam","lock","unlock","blocked","peek"; one row of lights went (point, what is left); glass floor 0..1; toy alarm; vacuum hit the player
+        public static Action<string, string, Vector3> DoorMoved; public static Action<Vector3, float> LightsRow; public static Action<float> GlassCracked; public static Action GlassShattered; public static Action<Vector3> ToyAlarm; public static Action<Vector3> VacuumHit; public static Action<LightPreset> PresetChanged; public static Action<string> SetShown;
+        // audio: caption for a sound (finished text, where, seconds). minigames: part finished (kind, done, total), a switch moved (kind, index, on), code typed (anchor, code, right)
+        public static Action<string, Vector3?, float> Caption; public static Action<MinigameKind, int, int> MinigameStep; public static Action<MinigameKind, int, bool> MinigameSwitch; public static Action<string, string, bool> CodeEntered;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Reset() { foreach (var f in typeof(Ev).GetFields()) if (typeof(Delegate).IsAssignableFrom(f.FieldType)) f.SetValue(null, null); }
+    }
+}

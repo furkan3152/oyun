@@ -1,0 +1,707 @@
+{
+  "c3_01_obj": {
+    "who": "ui",
+    "text": "Find the generator room",
+    "vo": false,
+    "beat": "c3.01_light_is_looking",
+    "kind": "objective"
+  },
+  "c3_01_obj_hint": {
+    "who": "ui",
+    "text": "Find the generator room. Follow the service hallway through storage.",
+    "vo": false,
+    "beat": "c3.01_light_is_looking",
+    "kind": "objective_hint"
+  },
+  "c3_01_danny_01": {
+    "who": "danny",
+    "text": "Basement. Sure. Where else would it be.",
+    "dir": "Resigned, foot on the last step. Tired humor.",
+    "vo": true,
+    "beat": "c3.01_light_is_looking"
+  },
+  "c3_01_danny_02": {
+    "who": "danny",
+    "text": "I was looking right at you. I was looking at you.",
+    "dir": "To a mannequin under a flickering bulb. Indignant first, then scared. Stress the second 'looking'.",
+    "vo": true,
+    "beat": "c3.01_light_is_looking"
+  },
+  "c3_01_ui_vm": {
+    "who": "ui",
+    "text": "1 new voicemail",
+    "vo": false,
+    "beat": "c3.01_light_is_looking"
+  },
+  "c3_01_danny_03": {
+    "who": "danny",
+    "text": "...I know what day it is.",
+    "dir": "To a phone that's already hung up. Almost no voice. Not angry.",
+    "vo": true,
+    "beat": "c3.01_light_is_looking"
+  },
+  "c3_02_obj": {
+    "who": "ui",
+    "text": "Find the one that isn't on the list",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "kind": "objective"
+  },
+  "c3_02_obj_hint": {
+    "who": "ui",
+    "text": "Find the one that isn't on the list. Check the foot tags against the clipboard.",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "kind": "objective_hint"
+  },
+  "c3_02_danny_01": {
+    "who": "danny",
+    "text": "Sixty. Sixty. Sixty-one. Sixty. 'I'm going home.' Smart guy.",
+    "dir": "Reading a clipboard, picking up speed, then slowing on 'I'm going home'. Dry finish.",
+    "vo": true,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_danny_02": {
+    "who": "danny",
+    "text": "Twenty-nine, thirty... did I count you? I counted you.",
+    "dir": "Counting under his breath, pointing. Losing the thread.",
+    "vo": true,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_danny_03": {
+    "who": "danny",
+    "text": "'Hold.' Hold what? ...That's today.",
+    "dir": "Reading a tag. Mild, then the date registers. Last words nearly silent.",
+    "vo": true,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_danny_04": {
+    "who": "danny",
+    "text": "Hey, everybody.",
+    "dir": "A roomful of faces has turned to him. Tiny, polite, terrified.",
+    "vo": true,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_ngp_danny": {
+    "who": "danny",
+    "text": "Sixty-two. ...It was sixty-one.",
+    "dir": "Matter of fact, then a frown you can hear. He doesn't know how he knows.",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "NG+"
+  },
+  "c3_02_ui_list": {
+    "who": "ui",
+    "text": "STOCK LIST: 60",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_ui_lamps": {
+    "who": "ui",
+    "text": "Two lamps at a time",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_ui_tag": {
+    "who": "ui",
+    "text": "[{Interact}] Tag it",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_hold": {
+    "who": "ui",
+    "text": "HOLD\n06/14",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_01": {
+    "who": "ui",
+    "text": "No. 07 · MENSWEAR · left arm loose",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_02": {
+    "who": "ui",
+    "text": "No. 18 · BRIDAL · do not stack",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_03": {
+    "who": "ui",
+    "text": "No. 22 · JUNIORS · repainted '94",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_04": {
+    "who": "ui",
+    "text": "No. 31 · SWIM · missing thumb",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_05": {
+    "who": "ui",
+    "text": "No. 45 · HOLIDAY · smells like cinnamon",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_tag_06": {
+    "who": "ui",
+    "text": "No. 60 · MENSWEAR · nice hands",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "c3_02_n05_01": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "i got 61 too",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_02": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "RECOUNT",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_03": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "the tag has todays date on it",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_04": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "WHY WOULD YOU GO IN THERE",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_05": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "the one in the back row just fixed its posture",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_06": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "thats a lot of pants",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "they are all looking at you . i dont care for that",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_08": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "HEAD COUNT. AGAIN",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_09": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "im turning my lights on",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_02_n05_10": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "which one is new?",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "spot": "N05"
+  },
+  "c3_03_obj": {
+    "who": "ui",
+    "text": "See what's on the tape",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day",
+    "kind": "objective"
+  },
+  "c3_03_obj_hint": {
+    "who": "ui",
+    "text": "See what's on the tape. The TV cart needs fuses first.",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day",
+    "kind": "objective_hint"
+  },
+  "c3_03_danny_01": {
+    "who": "danny",
+    "text": "Be a cooking show. Please be a cooking show.",
+    "dir": "Pushing in a tape. Hopeful whisper.",
+    "vo": true,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "c3_03_danny_02": {
+    "who": "danny",
+    "text": "Twenty-four hours, standing still. ...That's a better idea than mine.",
+    "dir": "After the tape. Impressed and a little stung. Quiet.",
+    "vo": true,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "c3_03_ui_vcr": {
+    "who": "ui",
+    "text": "PLAY",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "c3_03_ui_charge": {
+    "who": "ui",
+    "text": "Charging",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "c3_04_obj": {
+    "who": "ui",
+    "text": "Find out what happened to them",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine",
+    "kind": "objective"
+  },
+  "c3_04_obj_hint": {
+    "who": "ui",
+    "text": "Find the second tape in the archive office and fix the tracking",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine",
+    "kind": "objective_hint"
+  },
+  "c3_04_danny_01": {
+    "who": "danny",
+    "text": "D, E. Dennis? Derek? ...Good call, Derek.",
+    "dir": "Reading a torn sign-in sheet. Guessing idly, then an approving nod.",
+    "vo": true,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "c3_04_danny_02": {
+    "who": "danny",
+    "text": "She was swaying, right? That was swaying.",
+    "dir": "Asking his one viewer. Wants to be told no.",
+    "vo": true,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "c3_04_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "yes she was",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "c3_04_ui_tracking": {
+    "who": "ui",
+    "text": "TRACKING",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "c3_05_choice_sit": {
+    "who": "ui",
+    "text": "Sit a minute",
+    "vo": false,
+    "beat": "c3.05_chapel"
+  },
+  "c3_05_choice_go": {
+    "who": "ui",
+    "text": "Keep moving",
+    "vo": false,
+    "beat": "c3.05_chapel"
+  },
+  "c3_05_danny_01": {
+    "who": "danny",
+    "text": "I don't really know how this works. ...Hi.",
+    "dir": "Sitting down, ten seconds of nothing first. Shy, sincere, no joke. 'Hi' is almost only breath.",
+    "vo": true,
+    "beat": "c3.05_chapel"
+  },
+  "c3_05_danny_02": {
+    "who": "danny",
+    "text": "...No.",
+    "dir": "He's raised the phone to film and lowers it. Soft, certain, to himself.",
+    "vo": true,
+    "beat": "c3.05_chapel"
+  },
+  "c3_06_obj": {
+    "who": "ui",
+    "text": "Get to the generator",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "kind": "objective"
+  },
+  "c3_06_obj_hint": {
+    "who": "ui",
+    "text": "Get to the generator. Cross under the glass and take the east door.",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "kind": "objective_hint"
+  },
+  "c3_06_danny_01": {
+    "who": "danny",
+    "text": "Don't look up. Don't look up. ...I looked up.",
+    "dir": "Crouch-walking, breath whisper. Long pause, then a tiny defeated confession.",
+    "vo": true,
+    "beat": "c3.06_someone_on_the_glass"
+  },
+  "c3_06_danny_02": {
+    "who": "danny",
+    "text": "Please be thick glass.",
+    "dir": "A hairline crack overhead. Through his teeth.",
+    "vo": true,
+    "beat": "c3.06_someone_on_the_glass"
+  },
+  "c3_06_n06_01": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "WHOSE FEET ARE THOSE",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_02": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "what size shoe is that",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_03": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "those arent shoes",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_04": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "DONT LOOK UP",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_05": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "he looked up",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_06": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "we used to throw pennies on that",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "keep walking . you are almost past",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_08": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "STAY LOW SON",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_09": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "hes lying down now. why is he lying down",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_06_n06_10": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "the glass made a noise",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "spot": "N06"
+  },
+  "c3_07_obj": {
+    "who": "ui",
+    "text": "Start the generator: fuel, pressure, starter",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "kind": "objective"
+  },
+  "c3_07_obj_hint": {
+    "who": "ui",
+    "text": "Start the generator. Fuel can's by the wall, then the valve, then hold the starter.",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "kind": "objective_hint"
+  },
+  "c3_07_sign": {
+    "who": "ui",
+    "text": "1. FUEL.\n2. PRESSURE TO GREEN.\n3. HOLD STARTER 6 SECONDS.\nIt will feel longer. —W.",
+    "vo": false,
+    "beat": "c3.07_generator"
+  },
+  "c3_07_danny_01": {
+    "who": "danny",
+    "text": "It's a lawn mower. It's just a really big lawn mower.",
+    "dir": "Sizing up an industrial generator. Pep talk.",
+    "vo": true,
+    "beat": "c3.07_generator"
+  },
+  "c3_07_danny_02": {
+    "who": "danny",
+    "text": "One, two, three, four... was that four? That was four.",
+    "dir": "Counting out loud over a grinding starter, back to the room. Loses it on 'four'.",
+    "vo": true,
+    "beat": "c3.07_generator"
+  },
+  "c3_07_danny_03": {
+    "who": "danny",
+    "text": "No, no, don't stop. We were doing so good.",
+    "dir": "Engine sputters out. Pleading with it like a nervous horse.",
+    "vo": true,
+    "beat": "c3.07_generator"
+  },
+  "c3_07_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "your hands are shaking",
+    "vo": false,
+    "beat": "c3.07_generator"
+  },
+  "c3_08_obj": {
+    "who": "ui",
+    "text": "Go back up",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "kind": "objective"
+  },
+  "c3_08_obj_hint": {
+    "who": "ui",
+    "text": "Go back up. Through the studio.",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "kind": "objective_hint"
+  },
+  "c3_08_danny_01": {
+    "who": "danny",
+    "text": "Ha! Yes! Eat it, basement!",
+    "dir": "Full-volume joy, first in an hour. Voice cracks. Echoes.",
+    "vo": true,
+    "beat": "c3.08_lights_on"
+  },
+  "c3_08_danny_02": {
+    "who": "danny",
+    "text": "...Okay. So you guys were here.",
+    "dir": "Turning around to twelve mannequins at arm's length. All the air gone. Stress 'here'.",
+    "vo": true,
+    "beat": "c3.08_lights_on"
+  },
+  "c3_08_danny_03": {
+    "who": "danny",
+    "text": "Excuse me. Sorry. Just gonna squeeze past.",
+    "dir": "Sidling between them, sucking in his stomach. Whispered good manners.",
+    "vo": true,
+    "beat": "c3.08_lights_on"
+  },
+  "c3_08_n07_01": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "TWELVE",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_02": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "THEY WERE RIGHT THERE",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_03": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "and he was cheering lmao",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_04": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "look at the hands",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_05": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "one of them was holding your hood",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "were they there the whole time?? oh i dont like that",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_07": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "generator sounds good though",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_08": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "BEST ONE YET. WHATS NEXT",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_09": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "like people reaching for a coat",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_08_n07_10": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "nobody is this unlucky",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "spot": "N07"
+  },
+  "c3_09_obj": {
+    "who": "ui",
+    "text": "DON'T MOVE.",
+    "vo": false,
+    "beat": "c3.09_nells_window",
+    "kind": "objective"
+  },
+  "c3_09_danny_01": {
+    "who": "danny",
+    "text": "I'm a mannequin. I'm a mannequin. I'm a mannequin.",
+    "dir": "Climbing onto the plinth as footsteps approach. Rapid, shrinking whisper that stops dead.",
+    "vo": true,
+    "beat": "c3.09_nells_window"
+  },
+  "c3_09_danny_02": {
+    "who": "danny",
+    "text": "...I can still feel his hand.",
+    "dir": "Long after he's gone. Numb. Not said for anyone.",
+    "vo": true,
+    "beat": "c3.09_nells_window"
+  },
+  "c3_10_obj": {
+    "who": "ui",
+    "text": "Play the last tape",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "kind": "objective"
+  },
+  "c3_10_obj_hint": {
+    "who": "ui",
+    "text": "Play the last tape on the studio control desk",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "kind": "objective_hint"
+  },
+  "c3_10_ngp_danny": {
+    "who": "danny",
+    "text": "Don't clap.",
+    "dir": "Low, before the tape plays, to whoever is holding the controls. An honest request.",
+    "vo": true,
+    "beat": "c3.10_tape_the_line",
+    "when": "NG+"
+  },
+  "c3_11_obj": {
+    "who": "ui",
+    "text": "Get to the exit",
+    "vo": false,
+    "beat": "c3.11_going_up",
+    "kind": "objective"
+  },
+  "c3_11_obj_hint": {
+    "who": "ui",
+    "text": "Get to the exit. Take the service elevator up to the food court floor.",
+    "vo": false,
+    "beat": "c3.11_going_up",
+    "kind": "objective_hint"
+  },
+  "c3_11_ui_load": {
+    "who": "ui",
+    "text": "LOAD: 2",
+    "vo": false,
+    "beat": "c3.11_going_up"
+  },
+  "c3_11_ngp_load": {
+    "who": "ui",
+    "text": "LOAD: 3",
+    "vo": false,
+    "beat": "c3.11_going_up",
+    "when": "NG+"
+  },
+  "c3_11_ui_plate": {
+    "who": "ui",
+    "text": "CAPACITY 12 PERSONS OR 1 PIANO",
+    "vo": false,
+    "beat": "c3.11_going_up"
+  },
+  "c3_11_ui_keypad": {
+    "who": "ui",
+    "text": "NIGHT LOCK ACTIVE. RELEASE FROM SECURITY OFFICE.",
+    "vo": false,
+    "beat": "c3.11_going_up"
+  },
+  "c3_11_danny_01": {
+    "who": "danny",
+    "text": "Security office. ...Sure.",
+    "dir": "Reading a keypad. Flat, emptied out. No bit left in him.",
+    "vo": true,
+    "beat": "c3.11_going_up"
+  },
+  "c3_11_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you are very quiet",
+    "vo": false,
+    "beat": "c3.11_going_up"
+  }
+}

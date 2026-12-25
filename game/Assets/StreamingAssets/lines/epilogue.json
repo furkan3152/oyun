@@ -1,0 +1,132 @@
+{
+  "ep_01_ui_01": {
+    "who": "ui",
+    "text": "Item 1: memory card",
+    "vo": false,
+    "beat": "ep.01_no_footage",
+    "kind": "objective"
+  },
+  "ep_01_ui_02": {
+    "who": "ui",
+    "text": "MERRYFIELD MALL · CCTV · 12 FILES · 0:00",
+    "vo": false,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Mall tapes are blank. All twelve. This is what we got.",
+    "dir": "tired, coffee, end of shift",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "This the kid's intro?",
+    "dir": "chewing something",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Kid says he was alone.",
+    "dir": "reading from a form",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "endings 4, 5, 6, 7"
+  },
+  "ep_01_detective_04": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "His mom says he was alone.",
+    "dir": "reading from a form, a little gentler",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "ending 3 only; replaces the previous line"
+  },
+  "ep_01_detective_05": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Mm-hm.",
+    "dir": "not listening",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_06": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Then how tall is whoever's holding this?",
+    "dir": "just a stray thought; the pause after it is long",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_07": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "There's shelves. Count the shelves.",
+    "dir": "chair creaks forward",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_08": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "...Nine feet?",
+    "dir": "lands wrong in his own mouth",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_09": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "He's out of the shot.",
+    "dir": "quieter",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "footage continues after Danny walks off"
+  },
+  "ep_01_detective_10": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "...So why's it still moving?",
+    "dir": "hard cut to menu on the last syllable",
+    "vo": true,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_ui_03": {
+    "who": "ui",
+    "text": "Item 2",
+    "vo": false,
+    "beat": "ep.01_no_footage",
+    "when": "NG+"
+  },
+  "ep_01_ui_04": {
+    "who": "ui",
+    "text": "{run_length}",
+    "vo": false,
+    "beat": "ep.01_no_footage",
+    "when": "NG+, duration of Item 2"
+  },
+  "ep_01_detective_11": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "There's a second file.",
+    "dir": "flat, uneasy",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "NG+, replaces the last line"
+  }
+}

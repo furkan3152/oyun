@@ -1,0 +1,644 @@
+{
+  "bark_battery_01": {
+    "who": "danny",
+    "text": "Low battery. Yeah. Me too.",
+    "dir": "Glance at the phone, tired smile.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_battery_02": {
+    "who": "danny",
+    "text": "It was just at, like, half.",
+    "dir": "Betrayed, quiet.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_battery_03": {
+    "who": "danny",
+    "text": "Come on, phone. Be a better phone.",
+    "dir": "Muttered coaching, no hope in it.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_battery_04": {
+    "who": "danny",
+    "text": "Don't die. I'm talking to the phone.",
+    "dir": "First part urgent, second part a quick correction to the empty room.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_battery_05": {
+    "who": "danny",
+    "text": "One of us needs to save energy.",
+    "dir": "Dry, catching his breath.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_01": {
+    "who": "danny",
+    "text": "You weren't there. You were not there.",
+    "dir": "Low, fast. The second time slower, sure of it.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_02": {
+    "who": "danny",
+    "text": "Okay, who moved? Be honest.",
+    "dir": "Substitute-teacher voice, shaking slightly.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_03": {
+    "who": "danny",
+    "text": "I can wait. I got nothing going on.",
+    "dir": "Staring one down. Bluffing.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_04": {
+    "who": "danny",
+    "text": "That's closer. That is so much closer.",
+    "dir": "Rising whisper.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_05": {
+    "who": "danny",
+    "text": "I gotta blink. Don't be weird about it.",
+    "dir": "Eyes watering, bargaining.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_moved_06": {
+    "who": "danny",
+    "text": "Didn't see that. Heard it, though.",
+    "dir": "Very quiet, not moving.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_near_01": {
+    "who": "danny",
+    "text": "It got quiet. Why'd it get quiet?",
+    "dir": "Whispered, slowing to a stop.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_near_02": {
+    "who": "danny",
+    "text": "Popcorn. ...Why do I smell popcorn?",
+    "dir": "Sniffs, nearly pleased. Then he remembers who smelled like that.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_near_03": {
+    "who": "danny",
+    "text": "Great floor. Love this floor.",
+    "dir": "Eyes glued down, voice tight and high.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_near_04": {
+    "who": "danny",
+    "text": "He's right there, isn't he.",
+    "dir": "No question mark. Breath only.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_near_05": {
+    "who": "danny",
+    "text": "Shoes. Looking at my shoes.",
+    "dir": "Muttered, clinging to it.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_pose_01": {
+    "who": "danny",
+    "text": "I'm plastic. I'm plastic.",
+    "dir": "Ventriloquist lips, no movement, tiny.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_pose_02": {
+    "who": "danny",
+    "text": "Itch. Itch, itch, itch.",
+    "dir": "Through closed teeth, suffering.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_pose_03": {
+    "who": "danny",
+    "text": "Don't swallow. Why'd I think about swallowing?",
+    "dir": "Lips barely open, instant regret.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_pose_04": {
+    "who": "danny",
+    "text": "Forty percent off. Please don't touch.",
+    "dir": "Frozen, deadpan, almost inaudible.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_breath_01": {
+    "who": "danny",
+    "text": "In, two, three... and out.",
+    "dir": "Guided by his own count, shaky, steadier by the end.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_breath_02": {
+    "who": "danny",
+    "text": "Slower. ...There we go.",
+    "dir": "Coaching himself, kindly.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_breath_03": {
+    "who": "danny",
+    "text": "Okay. Still got lungs.",
+    "dir": "On the exhale, light.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_breath_04": {
+    "who": "danny",
+    "text": "Breathing. Nailed it.",
+    "dir": "Weak self-congratulation, half a laugh.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_hide_01": {
+    "who": "danny",
+    "text": "I'm twenty-two years old.",
+    "dir": "Crammed into a hiding spot. Pure whispered self-disgust.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_hide_02": {
+    "who": "danny",
+    "text": "Please be leaving. Please be leaving.",
+    "dir": "Lips against his sleeve, hardly any voice.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_hide_03": {
+    "who": "danny",
+    "text": "Don't sneeze. Don't sneeze.",
+    "dir": "Pinched nose, desperate.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_hide_04": {
+    "who": "danny",
+    "text": "I'm cutting this part.",
+    "dir": "Dry whisper to the stream.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_hide_05": {
+    "who": "danny",
+    "text": "Nobody's in here. Keep walking.",
+    "dir": "Mouthed more than spoken.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_repair_01": {
+    "who": "danny",
+    "text": "I watched one video about this. One.",
+    "dir": "Hands busy, honest.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_repair_02": {
+    "who": "danny",
+    "text": "Should've gone to trade school.",
+    "dir": "Muttered, focused.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_repair_03": {
+    "who": "danny",
+    "text": "Almost. Almost. Don't rush me.",
+    "dir": "Tense, to nobody who's rushing him.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_repair_04": {
+    "who": "danny",
+    "text": "This'll be, like, three seconds in the edit.",
+    "dir": "Resentful, over a stiff part.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_fixed_01": {
+    "who": "danny",
+    "text": "Got it. Got it!",
+    "dir": "Whisper that breaks into voice on the second one.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_fixed_02": {
+    "who": "danny",
+    "text": "Look at that. Useful.",
+    "dir": "Surprised at himself.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_fixed_03": {
+    "who": "danny",
+    "text": "I did that. That was me.",
+    "dir": "Quietly thrilled, like a kid showing a drawing.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_idle_01": {
+    "who": "danny",
+    "text": "Just, uh. Taking it in.",
+    "dir": "Awkward, filling dead air for the stream.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_idle_02": {
+    "who": "danny",
+    "text": "So, numbers guy. Do anything fun this weekend?",
+    "dir": "Trying small talk. Lonely under it.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_idle_03": {
+    "who": "danny",
+    "text": "If I sit down, I'm not getting up.",
+    "dir": "Plain tiredness.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_idle_04": {
+    "who": "danny",
+    "text": "I could be eating pot roast right now.",
+    "dir": "Wistful, a bit hungry, a bit sorry.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_stray_01": {
+    "who": "danny",
+    "text": "Wasn't that open? ...Okay. Not that way.",
+    "dir": "Noticing a closed door. Decides not to think about it.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_stray_02": {
+    "who": "danny",
+    "text": "I'm stalling. I know I'm stalling.",
+    "dir": "Turning around, caught by himself.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_crowdback_01": {
+    "who": "danny",
+    "text": "Oh my God, hi! Hi, everybody!",
+    "dir": "Lights up completely as the count explodes. Full camera voice.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_crowdback_02": {
+    "who": "danny",
+    "text": "There you are! Where'd you guys go?",
+    "dir": "Big, warm, a little needy.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_clipdone_01": {
+    "who": "danny",
+    "text": "...Okay. That was a good one.",
+    "dir": "Coming down from it, watching the number fall.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_clipdone_02": {
+    "who": "danny",
+    "text": "That was a good one, right?",
+    "dir": "Quieter. The count is back to one. He wants an answer.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_low_01": {
+    "who": "danny",
+    "text": "How many?",
+    "dir": "Dull, checking the count before checking behind him.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_low_02": {
+    "who": "danny",
+    "text": "Still one. Okay.",
+    "dir": "Relieved about the wrong thing.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_low_03": {
+    "who": "danny",
+    "text": "Who's... never mind.",
+    "dir": "Starts to turn, doesn't. Flat.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_low_04": {
+    "who": "danny",
+    "text": "Ha.",
+    "dir": "One dry syllable where a joke used to be.",
+    "vo": true,
+    "beat": "sys"
+  },
+  "bark_whisper_01": {
+    "who": "crowd",
+    "text": "Don't move, sweetheart.",
+    "dir": "Close whisper at the player's ear, slightly behind. Pleasant, as if to a child on stage. ",
+    "vo": true,
+    "beat": "sys",
+    "speaker": "A voice",
+    "voice": "whisper"
+  },
+  "bark_whisper_02": {
+    "who": "crowd",
+    "text": "He's so good at this.",
+    "dir": "Close whisper at the player's ear, slightly behind. Pleasant, as if to a child on stage. ",
+    "vo": true,
+    "beat": "sys",
+    "speaker": "A voice",
+    "voice": "whisper"
+  },
+  "bark_whisper_03": {
+    "who": "crowd",
+    "text": "He blinked.",
+    "dir": "Close whisper at the player's ear, slightly behind. Pleasant, as if to a child on stage. ",
+    "vo": true,
+    "beat": "sys",
+    "speaker": "A voice",
+    "voice": "whisper"
+  },
+  "bark_whisper_04": {
+    "who": "crowd",
+    "text": "Shh. He's working.",
+    "dir": "Close whisper at the player's ear, slightly behind. Pleasant, as if to a child on stage. ",
+    "vo": true,
+    "beat": "sys",
+    "speaker": "A voice",
+    "voice": "whisper"
+  },
+  "bark_whisper_05": {
+    "who": "ricky",
+    "text": "Big smile.",
+    "dir": "Close whisper at the player's ear, slightly behind. Pleasant, as if to a child on stage. ",
+    "vo": true,
+    "beat": "sys",
+    "speaker": "A voice"
+  },
+  "bark_perform_01": {
+    "who": "peeky",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "vo": false,
+    "beat": "sys",
+    "speaker": "Danny",
+    "audio_ref": "c1_01_danny_08",
+    "audio_note": "half a beat late, pitch a hair too steady"
+  },
+  "bark_perform_02": {
+    "who": "peeky",
+    "text": "That was a good one, right?",
+    "vo": false,
+    "beat": "sys",
+    "speaker": "Danny",
+    "audio_ref": "bark_clipdone_02",
+    "audio_note": "half a beat late, then he waits for an answer"
+  },
+  "bark_ngp_closet": {
+    "who": "danny",
+    "text": "Not the closet. I don't know why. Just not the closet.",
+    "dir": "Second playthrough. Stops at a hiding spot, uneasy, talking himself past it.",
+    "vo": true,
+    "beat": "sys",
+    "when": "NG+"
+  },
+  "bark_chat_idle_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "did it freeze",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_idle_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you can sit down . nobody minds",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_idle_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i am still here",
+    "vo": false,
+    "beat": "sys"
+  },
+  "core_dont_look": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "dont look at it",
+    "vo": false,
+    "beat": "sys",
+    "when": "after two deaths in one room"
+  },
+  "bark_chat_back_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "there you are",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_back_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "oh good . i lost you for a minute",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_battery_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "your picture is getting dark . you said it was charged",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_battery_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "its harder to see you now",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_01": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "give it up for him!!",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_02": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "is this part of the show",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_03": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "honey get the camcorder",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_04": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "hes so good at this",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_05": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "THATS IT SON. HOLD IT RIGHT THERE",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_06": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "what number is he",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_07": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "down in front",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_08": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "i heard they get to be on tv",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_chat_sanity_09": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you look so tired . please go home",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_battery_low": {
+    "who": "ui",
+    "text": "Battery low",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_battery_reserve": {
+    "who": "ui",
+    "text": "5% reserve",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_rec": {
+    "who": "ui",
+    "text": "REC",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_pose": {
+    "who": "ui",
+    "text": "Hold still",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_breath": {
+    "who": "ui",
+    "text": "Hold your breath",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_ui_breathe": {
+    "who": "ui",
+    "text": "Breathe",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_scrape": {
+    "who": "ui",
+    "text": "[porcelain scrape]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_scrape_near": {
+    "who": "ui",
+    "text": "[porcelain scrape, close]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_steps": {
+    "who": "ui",
+    "text": "[heavy, padded footsteps]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_steps_back": {
+    "who": "ui",
+    "text": "[one step, moving away]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_lens": {
+    "who": "ui",
+    "text": "[a lens focuses]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_quiet": {
+    "who": "ui",
+    "text": "[everything goes quiet]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_tap": {
+    "who": "ui",
+    "text": "[tapping on glass]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_buzz": {
+    "who": "ui",
+    "text": "[a phone buzzes. Not yours.]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_clap": {
+    "who": "ui",
+    "text": "[one clap]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_tune": {
+    "who": "ui",
+    "text": "[mall music, out of tune]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "bark_cap_note": {
+    "who": "ui",
+    "text": "[one music box note]",
+    "vo": false,
+    "beat": "sys"
+  }
+}

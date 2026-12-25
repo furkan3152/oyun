@@ -1,0 +1,215 @@
+{
+  "e1_danny_01": {
+    "who": "danny",
+    "text": "Mom? I'm here.",
+    "dir": "coming in the front door, bag hitting the floor. the intro line with nothing on it. just a son",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_01": {
+    "who": "mom",
+    "text": "Oh! Good. Sit, sit, it's hot.",
+    "dir": "from the hall, flustered, delighted, a laptop just clicked shut",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_02": {
+    "who": "mom",
+    "text": "You're early!",
+    "dir": "from the hall, caught off guard, thrilled",
+    "when": "short variant, left before the call; replaces 'Oh! Good.'",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_02": {
+    "who": "danny",
+    "text": "Oh. We're still on.",
+    "dir": "noticing us, mild, no performance. walks over and closes the laptop",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_03": {
+    "who": "mom",
+    "text": "You didn't wear your jacket.",
+    "dir": "muffled by the closed lid, next room, plates being set",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_03": {
+    "who": "danny",
+    "text": "Mom. It's June.",
+    "dir": "muffled, mouth already full, grinning",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_04": {
+    "who": "mom",
+    "text": "Your dad filmed your whole third birthday. Forty minutes of you eating a cupcake.",
+    "dir": "muffled, laughing before she gets to the end",
+    "when": "black, forks and glasses",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_04": {
+    "who": "danny",
+    "text": "Who's gonna watch forty minutes of that?",
+    "dir": "muffled, laughing",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_05": {
+    "who": "mom",
+    "text": "I watched it last week.",
+    "dir": "muffled, simple, not sad",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_05": {
+    "who": "danny",
+    "text": "...This is really good, Mom.",
+    "dir": "muffled, quiet, after a while",
+    "when": "last line before credits",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_ui_01": {
+    "who": "ui",
+    "text": "Continue",
+    "when": "menu item, stays lit",
+    "vo": false,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_06": {
+    "who": "danny",
+    "text": "Actually, I gotta run back real quick. I forgot something.",
+    "dir": "muffled, fork going down, chair scraping",
+    "when": "Continue pressed",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_06": {
+    "who": "mom",
+    "text": "It'll get cold.",
+    "dir": "muffled, not a complaint. she knows",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_danny_07": {
+    "who": "danny",
+    "text": "Are we expecting somebody?",
+    "dir": "muffled, counting plates",
+    "when": "NG+, before the birthday story",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e1_mom_07": {
+    "who": "mom",
+    "text": "You never know who's hungry.",
+    "dir": "muffled, warm, setting down a third plate",
+    "when": "NG+",
+    "vo": true,
+    "beat": "end.1_dinner"
+  },
+  "e2_danny_01": {
+    "who": "danny",
+    "text": "Okay. New plan. I live here now.",
+    "dir": "whisper, settling in, reasonable",
+    "when": "1:30",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_02": {
+    "who": "danny",
+    "text": "Rent's good. It's quiet. I could get a little lamp.",
+    "dir": "whisper, warming to it",
+    "when": "2:00",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_03": {
+    "who": "danny",
+    "text": "...Is that a pretzel?",
+    "dir": "whisper, all fear replaced by confusion",
+    "when": "2:30, it slides under the door",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_04": {
+    "who": "danny",
+    "text": "It's warm. Why is it warm? ...Oh, it's so good.",
+    "dir": "whisper, chewing, suspicious, then lost to it",
+    "when": "2:50",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_05": {
+    "who": "danny",
+    "text": "Okay, so we're doing two now.",
+    "dir": "whisper, touched",
+    "when": "NG+, replaces 'Is that a pretzel?'",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_06": {
+    "who": "danny",
+    "text": "...Occupied.",
+    "dir": "polite, tiny, bathroom-stall reflex",
+    "when": "4:00, the door has opened and gently closed",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_danny_07": {
+    "who": "danny",
+    "text": "Still here!",
+    "dir": "muffled through a closet door, mouth full, cheerful",
+    "when": "over credits",
+    "vo": true,
+    "beat": "end.2_closet"
+  },
+  "e2_crowd_01": {
+    "who": "crowd",
+    "text": "[a door opens]",
+    "when": "sound caption",
+    "vo": false,
+    "beat": "end.2_closet"
+  },
+  "e2_crowd_02": {
+    "who": "crowd",
+    "text": "[it closes, politely]",
+    "when": "sound caption",
+    "vo": false,
+    "beat": "end.2_closet"
+  },
+  "e2_chat_01": {
+    "who": "chat",
+    "text": "is there a light in there",
+    "user": "user_4471829",
+    "when": "1:40, count is 1. skip if a voicemail played in the last 60 s",
+    "vo": false,
+    "beat": "end.2_closet"
+  },
+  "e2_chat_02": {
+    "who": "chat",
+    "text": "did you eat it",
+    "user": "user_4471829",
+    "when": "3:10",
+    "vo": false,
+    "beat": "end.2_closet"
+  },
+  "e2_chat_03": {
+    "who": "chat",
+    "text": "you did not say thank you",
+    "user": "user_4471829",
+    "when": "3:20",
+    "vo": false,
+    "beat": "end.2_closet"
+  },
+  "e2_chat_04": {
+    "who": "chat",
+    "text": "it is all right . stay as long as you want",
+    "user": "user_4471829",
+    "when": "3:45",
+    "vo": false,
+    "beat": "end.2_closet"
+  }
+}
