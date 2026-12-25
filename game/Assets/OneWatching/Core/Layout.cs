@@ -24,7 +24,8 @@ namespace OneWatching
         public string RoomAt(Vector3 p)
         {
             string best = null; float area = float.MaxValue;
-            foreach (var r in Rooms.Values) if (p.y > r.Y - 0.6f && p.y < r.Y + r.H + 0.2f && r.XZ.Contains(new Vector2(p.x, p.z)) && r.XZ.width * r.XZ.height < area) { best = r.Id; area = r.XZ.width * r.XZ.height; }
+            // above its ceiling a room only counts when nothing else is there: feet on the glass floor are not in the chapel
+            foreach (var r in Rooms.Values) if (p.y > r.Y - 0.6f && p.y < r.Y + r.H + 0.2f && r.XZ.Contains(new Vector2(p.x, p.z)) && r.XZ.width * r.XZ.height + (p.y > r.Y + r.H ? 1e6f : 0f) < area) { best = r.Id; area = r.XZ.width * r.XZ.height + (p.y > r.Y + r.H ? 1e6f : 0f); }
             return best;
         }
 

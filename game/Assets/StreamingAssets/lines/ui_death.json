@@ -1,0 +1,22 @@
+{
+  "ui_death_meta": {
+    "who": "ui",
+    "text": "DannyIsHere, 3 views, just now",
+    "beat": "sys"
+  },
+  "ui_death_again": {
+    "who": "ui",
+    "text": "Try again",
+    "beat": "sys"
+  },
+  "ui_death_saved": {
+    "who": "ui",
+    "text": "Saved to Pictures",
+    "beat": "sys"
+  },
+  "ui_death_notsaved": {
+    "who": "ui",
+    "text": "Couldn't save it",
+    "beat": "sys"
+  }
+}

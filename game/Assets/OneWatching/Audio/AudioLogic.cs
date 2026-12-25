@@ -1,0 +1,93 @@
+using System;
+using UnityEngine;
+namespace OneWatching.Audio
+{
+    /// <summary>The four notes (signature bible 1.2). The fourth is held back while the player is in danger and is owed until they are safe.</summary>
+    public sealed class FourNotes
+    {
+        public const float SafeSeconds = 2.4f;
+        /// <summary>E5 C5 A4 G4, beats 0, 1.5, 2, 3: the opening of "Smile at Merryfield".</summary>
+        public static readonly int[] Midi = { 76, 72, 69, 67 }; public static readonly float[] Beat = { 0f, 1.5f, 2f, 3f };
+        float safe; public bool Owed { get; private set; } public bool Danger { get; private set; } public bool Withheld => Danger || safe < SafeSeconds;
+        /// <summary>True when this note may sound. Asking for a withheld fourth note leaves it owed.</summary>
+        public bool Allow(int note) { if (note != 3 || !Withheld) return true; Owed = true; return false; }
+        /// <summary>Returns true once, at the moment the owed note resolves.</summary>
+        public bool Tick(float dt, bool danger) { Danger = danger; safe = danger ? 0f : safe + dt; if (!Owed || Withheld) return false; Owed = false; return true; }
+        public void Reset() { safe = SafeSeconds; Owed = false; Danger = false; }
+        public FourNotes() => Reset();
+    }
+
+    /// <summary>Peeky does not add a sound; he takes them away. Layers leave one by one, the most alive first.</summary>
+    public static class Subtraction
+    {
+        /// <param name="amount">0 = the room as it is, 1 = nothing left but you</param><param name="order">0 leaves first</param>
+        public static float LayerGain(float amount, int order, int count) { float w = 1f / Mathf.Max(1, count), t = Mathf.Clamp01((amount - order * w) / (w * .85f)); return 1f - t * t * (3f - 2f * t); }
+        /// <summary>From where he is and what he does. Distance is the walking path of the sound, not the straight line.</summary>
+        public static float FromPeeky(PeekyState s, float distance, float attention)
+        {
+            if (s is PeekyState.Dormant or PeekyState.Led or PeekyState.Sleep) return 0f;
+            float reach = s is PeekyState.Approach or PeekyState.Chase or PeekyState.Inspect ? 17f : 12f, near = Mathf.InverseLerp(reach, 2.2f, distance), look = distance < 32f ? attention * .85f : 0f;
+            if (s == PeekyState.Chase) near = Mathf.Min(near, .7f); // his steps need a floor to land on
+            return Mathf.Clamp01(Mathf.Max(near, look));
+        }
+    }
+
+    /// <summary>Bar arithmetic on the sample clock.</summary>
+    public static class BarClock
+    {
+        /// <summary>Seconds from the current position to the next boundary that is at least 'lead' away.</summary>
+        public static double UntilBoundary(int sample, int frequency, float pitch, float bpm, int beats, double lead, int loopSamples)
+        {
+            if (bpm <= 0 || frequency <= 0) return lead; double unit = 60.0 / bpm * beats, pos = sample / (double)frequency, len = loopSamples / (double)frequency, rate = Math.Max(.05, pitch);
+            double next = Math.Ceiling((pos + lead * rate) / unit - 1e-6) * unit; if (len > 0 && next > len && pos <= len) next = len; // a loop end is always a boundary
+            return Math.Max(lead, (next - pos) / rate);
+        }
+        public static float Pitch(float semitones, float drag, float wowPhase, float wowDepth) => Mathf.Max(.08f, Mathf.Pow(2f, semitones / 12f) * (1f - Mathf.Clamp01(drag) * .82f) * (1f + wowDepth * (Mathf.Sin(wowPhase) * .7f + Mathf.Sin(wowPhase * 6.3f) * .3f)));
+    }
+
+    /// <summary>Heart and lungs. Emits beats and breaths; the director turns them into sound.</summary>
+    public sealed class BodyClock
+    {
+        public enum Out { None, Lub, Dub, In, Exhale, Gasp }
+        float heart, dub = -1, breath; bool inhaled, held; public float Bpm { get; private set; } = 64f; public float HeartLevel { get; private set; } public float BreathLevel { get; private set; }
+        /// <param name="quiet">0..1, how much of the world is gone. In real silence you hear yourself.</param>
+        public Out Tick(float dt, float panic01, float effort01, float quiet, bool holding, float air)
+        {
+            float want = 62f + 74f * Mathf.Max(panic01, effort01 * .75f) + (holding ? (1f - air) * 26f : 0f); Bpm = Mathf.MoveTowards(Bpm, want, dt * (want > Bpm ? 22f : 7f));
+            HeartLevel = Mathf.MoveTowards(HeartLevel, Mathf.Clamp01(Mathf.InverseLerp(.28f, .9f, panic01) + Mathf.InverseLerp(.55f, 1f, quiet) * .55f + (holding ? .25f + (1f - air) * .5f : 0f)), dt * .6f);
+            BreathLevel = Mathf.MoveTowards(BreathLevel, Mathf.Clamp01(Mathf.Max(Mathf.InverseLerp(.15f, .8f, panic01), effort01 * .9f, Mathf.InverseLerp(.5f, 1f, quiet) * .35f)), dt * .5f);
+            Out o = Out.None;
+            if (holding != held) { held = holding; if (holding) { inhaled = true; breath = 0; o = Out.In; } else { inhaled = false; breath = 0; return air < .35f ? Out.Gasp : Out.Exhale; } }
+            heart += dt * Bpm / 60f; if (heart >= 1f) { heart -= Mathf.Floor(heart); dub = .34f; if (o == Out.None) return Out.Lub; }
+            if (dub > 0 && (dub -= dt * Bpm / 60f) <= 0 && o == Out.None) return Out.Dub;
+            if (!holding && o == Out.None)
+            {
+                float rate = Mathf.Lerp(.24f, .85f, Mathf.Max(panic01, effort01)); breath += dt * rate;
+                if (!inhaled && breath >= .55f) { inhaled = true; return Out.In; } if (breath >= 1f) { breath = 0; inhaled = false; return Out.Exhale; }
+            }
+            return o;
+        }
+    }
+
+    /// <summary>Last thing before the headphones: a look-ahead peak limiter, and a slow governor that keeps loud passages from staying loud. No allocation; safe on the audio thread.</summary>
+    public sealed class SafetyLimiter
+    {
+        const int Max = 512; readonly float[] ring = new float[Max * 8]; int write, look, ch, rate; float gain = 1f, power, slow = 1f; public float Ceiling = .84f, Loudest = .20f; public float Reduction => gain * slow;
+        public void Setup(int sampleRate, int channels) { rate = Mathf.Max(8000, sampleRate); ch = Mathf.Clamp(channels, 1, 8); look = Mathf.Clamp(rate * 2 / 1000, 16, Max); Array.Clear(ring, 0, ring.Length); write = 0; gain = slow = target = 1f; hold = 0; power = 0; }
+        public void Process(float[] d, int channels)
+        {
+            if (rate == 0 || channels != ch) Setup(rate == 0 ? 48000 : rate, channels); if (channels > 8) return;
+            float release = 1f - Mathf.Exp(-1f / (.14f * rate)), attack = 1f - Mathf.Exp(-4.6f / look), avg = 1f - Mathf.Exp(-1f / (.4f * rate)), slew = 1f - Mathf.Exp(-1f / (.25f * rate));
+            for (int i = 0; i + ch <= d.Length; i += ch)
+            {
+                float pk = 0, sq = 0; for (int c = 0; c < ch; c++) { float x = d[i + c]; if (float.IsNaN(x) || float.IsInfinity(x)) x = 0; float a = x < 0 ? -x : x; if (a > pk) pk = a; sq += x * x; d[i + c] = x; }
+                power += (sq / ch - power) * avg; float rms = Mathf.Sqrt(power), want = rms > Loudest ? Mathf.Pow(Loudest / rms, .6f) : 1f; slow += (want - slow) * slew;
+                float need = pk * slow > Ceiling ? Ceiling / (pk * slow) : 1f; if (need < target) { target = need; hold = look; } else if (hold > 0) hold--; else target += (1f - target) * release;
+                gain += (target - gain) * (target < gain ? attack : release); int r = write * ch;
+                for (int c = 0; c < ch; c++) { float y = ring[r + c] * gain * slow; ring[r + c] = d[i + c]; d[i + c] = y > .96f ? .96f : y < -.96f ? -.96f : y; }
+                if (++write >= look) write = 0;
+            }
+        }
+        float target = 1f; int hold;
+    }
+}

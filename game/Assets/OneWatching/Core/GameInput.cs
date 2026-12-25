@@ -112,6 +112,8 @@ namespace OneWatching
         public static bool Down(GameAction a) { Tick(); return E(a).Latch.Down; }
         public static bool Held(GameAction a) { Tick(); return E(a).Latch.Held; }
         public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }
+        /// <summary>Really pressed this frame, even while Suspended. For the phone key that must also close the phone.</summary>
+        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame();
         /// <summary>Physically held, ignoring the toggle option.</summary>
         public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
         /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>
@@ -119,6 +121,8 @@ namespace OneWatching
         public static Vector2 Move { get { Tick(); return vMove != default ? vMove : suspended.Count > 0 ? Vector2.zero : Vector2.ClampMagnitude(DeadZone(E(GameAction.Move).Action.ReadValue<Vector2>()), 1f); } }
 
         /// <summary>Raw mouse movement this frame in pixels. For the pose dead zone.</summary>
+        /// <summary>Mouse position in screen pixels. Null on a gamepad or without a mouse.</summary>
+        public static Vector2? Pointer => pad || suspended.Count > 0 || Mouse.current == null ? null : Mouse.current.position.ReadValue();
         public static Vector2 MousePixels { get { Tick(); return suspended.Count > 0 || Mouse.current == null ? Vector2.zero : Mouse.current.delta.ReadValue(); } }
         /// <summary>Right stick -1..1 without a dead zone. For the pose dead zone.</summary>
         public static Vector2 LookStick { get { Tick(); return suspended.Count > 0 ? Vector2.zero : E(GameAction.Look).Action.ReadValue<Vector2>(); } }

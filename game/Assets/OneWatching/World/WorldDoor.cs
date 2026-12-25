@@ -1,0 +1,141 @@
+using UnityEngine;
+using UnityEngine.AI;
+namespace OneWatching.World
+{
+    /// <summary>One door. The motion is DoorMotion; this is its body: leaves, collision, sight, navigation, sound, and what a hand can do with it.</summary>
+    public sealed class WorldDoor : MonoBehaviour, IDoor, IInteractable
+    {
+        MallScene mall; DoorMotion motion; float w, h; int roomA, roomB; bool hide, rubble, pendingClose, eased; float pendingSeconds; bool pendingSlam; Transform[] leaves; Collider[] solid = System.Array.Empty<Collider>(), sight = System.Array.Empty<Collider>(); NavMeshObstacle block; RoomPortals.Portal portal; Material cloth; float side = 1; float shown = -1; Renderer[] rs; Transform bar; float nextRattle; string hideSound;
+        public string Id { get; private set; } public bool IsOpen => motion.Pos > .5f; public bool Locked { get; private set; } public Vector3 Position => transform.position; public float Openness => motion.Pos; public string Kind => motion.Kind.ToString().ToLowerInvariant(); public bool Moving => motion.Moving || pendingClose; public int RoomA => roomA; public int RoomB => roomB; public DoorKind DoorKind => motion.Kind; public bool ForHiding => hide;
+        /// <summary>Set by the service: sends Ev.DoorMoved and Core events.</summary>
+        internal System.Action<WorldDoor, string> Report;
+        bool Opaque => motion.Kind != DoorKind.Glass; float Thick => motion.Kind switch { DoorKind.Shutter => .05f, DoorKind.Curtain => .06f, DoorKind.Glass => .03f, _ => .055f };
+
+        internal void Init(MallScene m, string id, DoorKind kind, float width, float height, int a, int b)
+        {
+            mall = m; Id = id; w = width; h = height; roomA = a; roomB = b; motion = new DoorMotion(kind); motion.Event += OnMotion; foreach (var p in m.Rooms.Portals) if (p.Door == id) portal = p;
+            if (kind != DoorKind.Open) Body(); rs = GetComponentsInChildren<Renderer>(true); int zone = Mathf.Max(a, b >= 0 && a < 0 ? b : a); foreach (var r in rs) { MaterialBank.SetZone(r, zone); r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
+            Default(); if (kind is DoorKind.Wood or DoorKind.Metal or DoorKind.Glass or DoorKind.Exit) Interactables.Add(this);
+        }
+        void OnDestroy() => Interactables.Remove(this);
+        /// <summary>The state at the start of a run: shops open, everything else shut.</summary>
+        public void Default()
+        {
+            Locked = motion.Kind == DoorKind.Exit || rubble; pendingClose = false; motion.Snap(motion.Kind is DoorKind.Open or DoorKind.Shutter || hide && motion.Kind == DoorKind.Curtain ? 1 : 0); shown = -1; Apply();
+        }
+
+        // ------------------------------------------------------------------ body
+        void Body()
+        {
+            var bank = mall.Bank; var k = motion.Kind; string model = mall.Manifest.Doors.TryGetValue(Id, out var mm) ? mm : mall.Manifest.Doors.TryGetValue(k.ToString().ToLowerInvariant(), out mm) ? mm : "door_leaf_" + k.ToString().ToLowerInvariant(); var prefab = AssetCatalog.Get<GameObject>(model);
+            int n = k is DoorKind.Glass or DoorKind.Lift ? 2 : k is DoorKind.Shutter or DoorKind.Curtain or DoorKind.Vent ? 1 : w > 1.5f ? 2 : 1; leaves = new Transform[n]; float lw = w / n; var cs = new Collider[n]; var ss = new Collider[Opaque ? n : 0];
+            for (int i = 0; i < n; i++)
+            {
+                // Leaf origin: the hinge or the closed outer edge, on the floor. Its inside runs along +x.
+                var leaf = new GameObject("leaf") { layer = Lay.World }.transform; leaf.SetParent(transform, false); bool right = i == 1; leaf.localPosition = new Vector3(right ? w / 2 : -w / 2, 0, 0); leaf.localRotation = right ? Quaternion.Euler(0, 180, 0) : Quaternion.identity; leaves[i] = leaf;
+                if (k == DoorKind.Shutter) { leaf.localPosition = new Vector3(0, h, 0); leaf.localRotation = Quaternion.identity; }
+                if (prefab && k != DoorKind.Shutter && k != DoorKind.Curtain) { var g = Instantiate(prefab, leaf); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Destroy(c); g.transform.localPosition = new Vector3(lw / 2, 0, 0); bank.Dress(g, 0, default, false); } else Leaf(leaf, lw, k);
+                var box = leaf.gameObject.AddComponent<BoxCollider>(); box.center = k == DoorKind.Shutter ? new Vector3(0, -h / 2, 0) : new Vector3(lw / 2, h / 2, 0); box.size = new Vector3(k == DoorKind.Shutter ? w : lw, h, Mathf.Max(.08f, Thick)); cs[i] = box;
+                if (Opaque) { var s = new GameObject("sight") { layer = Lay.Sight }; s.transform.SetParent(leaf, false); var sb = s.AddComponent<BoxCollider>(); sb.center = box.center; sb.size = box.size; ss[i] = sb; }
+            }
+            solid = cs; sight = ss; var o = new GameObject("nav block"); o.transform.SetParent(transform, false); block = o.AddComponent<NavMeshObstacle>(); block.shape = NavMeshObstacleShape.Box; block.center = new Vector3(0, 1, 0); block.size = new Vector3(w, 2, .5f); block.carving = true; block.carveOnlyStationary = false; block.enabled = false;
+        }
+        void Leaf(Transform leaf, float lw, DoorKind k)
+        {
+            var b = new Shell.Builder(); var bank = mall.Bank; float t = Thick, gap = .008f; var c = new Vector3(lw / 2, h / 2, 0);
+            switch (k)
+            {
+                case DoorKind.Wood: Panel("mat_wood_walnut"); for (int s = -1; s <= 1; s += 2) { b.Box("mat_brass", new Vector3(lw - .09f, 1.02f, s * (t / 2 + .035f)), new Vector3(.13f, .025f, .025f)); b.Box("mat_brass", new Vector3(lw - .045f, 1.02f, s * (t / 2 + .005f)), new Vector3(.05f, .2f, .01f)); b.Box("mat_wood_oak", new Vector3(lw / 2, 1.62f, s * (t / 2 + .004f)), new Vector3(lw - .3f, .9f, .012f)); b.Box("mat_wood_oak", new Vector3(lw / 2, .58f, s * (t / 2 + .004f)), new Vector3(lw - .3f, .7f, .012f)); } break;
+                case DoorKind.Metal: Panel("mat_metalpaint_green"); for (int s = -1; s <= 1; s += 2) { b.Box("mat_steel", new Vector3(lw / 2, .16f, s * (t / 2 + .003f)), new Vector3(lw - .06f, .28f, .006f)); b.Box("mat_steel", new Vector3(lw - .1f, 1.04f, s * (t / 2 + .035f)), new Vector3(.15f, .03f, .03f)); b.Box("mat_steel", new Vector3(lw - .05f, 1.04f, s * (t / 2 + .005f)), new Vector3(.07f, .18f, .01f)); } break;
+                case DoorKind.Exit: Panel("mat_metalpaint_red"); for (int s = -1; s <= 1; s += 2) { b.Box("mat_steel", new Vector3(lw / 2, 1.0f, s * (t / 2 + .05f)), new Vector3(lw - .16f, .07f, .06f)); b.Box("mat_steel", new Vector3(lw / 2, .2f, s * (t / 2 + .003f)), new Vector3(lw - .06f, .36f, .006f)); } break;
+                case DoorKind.Lift: Panel("mat_steel"); break;
+                case DoorKind.Glass: b.Box("glass", c, new Vector3(lw - .1f, h - .16f, .012f)); foreach (float x in new[] { .025f, lw - .025f }) b.Box("mat_steel", new Vector3(x, h / 2, 0), new Vector3(.05f, h, .045f)); foreach (float y in new[] { .04f, h - .04f }) b.Box("mat_steel", new Vector3(lw / 2, y, 0), new Vector3(lw, .08f, .045f)); b.Box("mat_steel", new Vector3(lw - .11f, 1.15f, .06f), new Vector3(.03f, .9f, .03f)); b.Box("mat_steel", new Vector3(lw - .11f, 1.15f, -.06f), new Vector3(.03f, .9f, .03f)); break;
+                case DoorKind.Shutter: Sheet(leaf, "mat_corrugated", new Vector3(-w / 2, 0, 0), w, -h, .0f, 1); var box = new Shell.Builder(); box.Box("mat_steel", new Vector3(0, h - .02f, 0), new Vector3(w + .1f, .34f, .3f)); for (int s = -1; s <= 1; s += 2) box.Box("mat_darkmetal", new Vector3(s * (w / 2 - .02f), h / 2, 0), new Vector3(.05f, h, .1f)); box.Build("housing", transform, bank.Shared); var bb = new Shell.Builder(); bb.Box("mat_darkmetal", Vector3.zero, new Vector3(w - .04f, .07f, .07f)); bar = bb.Build("bar", transform, bank.Shared).transform; return;
+                case DoorKind.Curtain: Sheet(leaf, "mat_velvet_teal", new Vector3(0, h, 0), lw, -h + .04f, .045f, 40); var rod = new Shell.Builder(); rod.Box("mat_brass", new Vector3(0, h + .02f, 0), new Vector3(w + .06f, .025f, .025f)); rod.Build("rod", transform, bank.Shared); return;
+                case DoorKind.Vent: Panel("mat_steel"); break;
+            }
+            b.Build("body", leaf, n => n == "glass" ? bank.Glass("door_glass", new Color(.74f, .88f, .85f, .06f), .5f, -1) : bank.Shared(n)); void Panel(string mat) => b.Box(mat, c, new Vector3(lw - gap, h - gap, t));
+        }
+        // Cloth or slats: a sheet whose texture belongs to its lower or free edge, so it can be drawn together without stretching the picture.
+        void Sheet(Transform leaf, string mat, Vector3 top, float width, float height, float wave, int cols)
+        {
+            var mesh = new Mesh { name = "sheet" }; var P = new Vector3[(cols + 1) * 2]; var U = new Vector2[P.Length]; var T = new int[cols * 6]; for (int i = 0; i <= cols; i++) { float k = i / (float)cols, z = wave * Mathf.Sin(k * Mathf.PI * 2 * 7) * (1 + .3f * Mathf.Sin(k * 31)); P[i * 2] = top + new Vector3(k * width, 0, z * .6f); P[i * 2 + 1] = top + new Vector3(k * width, height, z); U[i * 2] = new Vector2(k, 1); U[i * 2 + 1] = new Vector2(k, 0); if (i == cols) break; int a = i * 2, t = i * 6; T[t] = a; T[t + 1] = a + 2; T[t + 2] = a + 1; T[t + 3] = a + 2; T[t + 4] = a + 3; T[t + 5] = a + 1; }
+            mesh.vertices = P; mesh.uv = U; mesh.triangles = T; mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds(); var g = new GameObject("sheet") { layer = Lay.World }; g.transform.SetParent(leaf, false); g.AddComponent<MeshFilter>().sharedMesh = mesh; cloth = new Material(mall.Bank.Shared(mat)) { name = mat }; cloth.SetFloat(Sh.Cull, 0); g.AddComponent<MeshRenderer>().sharedMaterial = cloth;
+        }
+        internal void MakeHide(string kind)
+        {
+            hide = true; hideSound = kind switch { "stall" => "stall", "locker" => "locker", "fridge" => "fridge", _ => null }; Interactables.Remove(this); foreach (var c in solid) c.enabled = false; solid = System.Array.Empty<Collider>(); if (block) Destroy(block.gameObject); block = null; int room = mall.Zone(Position + Vector3.up); bool model = room >= 0 && !mall.Missing.Contains(mall.Rooms[room].Id); roomA = roomB = room; foreach (var r in rs) MaterialBank.SetZone(r, room);
+            if (model && !mall.Manifest.Doors.ContainsKey(Id) && motion.Kind != DoorKind.Curtain) foreach (var r in rs) r.enabled = false; Default();
+        }
+        internal void MakeRubble()
+        {
+            rubble = true; foreach (var r in rs) Destroy(r.gameObject); var b = new Shell.Builder(); var rng = new System.Random(1996); float R(float a, float c) => a + (c - a) * (float)rng.NextDouble();
+            for (int i = 0; i < 46; i++) { float y = Mathf.Pow((float)rng.NextDouble(), 1.25f) * h, spread = Mathf.Lerp(.55f, .16f, y / h), s = R(.16f, .46f); b.Box(i % 3 == 0 ? "mat_brick_paint" : "mat_concrete", new Vector3(R(-w / 2, w / 2), Mathf.Max(s * .3f, y), R(-spread, spread)), new Vector3(s, s * R(.4f, .8f), s * R(.5f, 1)), Quaternion.Euler(R(-40, 40), R(0, 360), R(-40, 40))); }
+            var g = b.Build("rubble", leaves[0], mall.Bank.Shared); g.transform.localPosition = new Vector3(w / 2, 0, 0); rs = new[] { g.GetComponent<Renderer>() }; MaterialBank.SetZone(rs[0], Mathf.Max(0, roomA)); foreach (var c in solid) ((BoxCollider)c).size += Vector3.forward * .7f; Default();
+        }
+
+        // ------------------------------------------------------------------ use
+        public void Open(float seconds = 1f) { if (Locked) { Rattle(); return; } pendingClose = false; ChooseSide(); Say("open"); motion.Go(1, seconds); Sound("open", 1); }
+        public void Close(float seconds = 1f) { if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
+        public void MoveTo(float openness, float seconds = 1f) { ChooseSide(); bool more = openness > motion.Pos; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); Sound(motion.Kind == DoorKind.Shutter ? "open" : "peek", motion.Kind == DoorKind.Shutter ? 1 : .4f); }
+        public void Slam() { if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; Say("slam"); motion.Slam(); }
+        public void Lock() { if (Locked) return; Locked = true; if (motion.Pos < .02f) G.Audio?.Sfx("door_lock", Position + Vector3.up, .6f); Say("lock"); Nav(); } public void Unlock() { if (!Locked) return; Locked = false; G.Audio?.Sfx("door_unlock", Position + Vector3.up, .8f); Say("unlock"); Nav(); }
+        void Say(string what) => Report?.Invoke(this, what);
+        void Rattle() { if (Time.unscaledTime < nextRattle) return; nextRattle = Time.unscaledTime + .8f; G.Audio?.Sfx(motion.Kind switch { DoorKind.Shutter => "shutter_rattle", DoorKind.Vent => "door_locked", DoorKind.Lift => "door_locked_metal", _ => "door_locked_" + Stuff }, Position + Vector3.up, .8f); Say("blocked"); }
+        // It opens away from whoever stands closest to it.
+        void ChooseSide() { if (motion.Pos > .03f || motion.Kind is DoorKind.Glass or DoorKind.Lift) return; var p = G.Player?.Transform; if (p && (p.position - Position).sqrMagnitude < 9) side = Vector3.Dot(p.position - Position, transform.forward) > 0 ? 1 : -1; }
+        bool Occupied() { if (hide) return false; return In(G.Player?.Transform) || In(G.Net?.Partner); }
+        bool In(Transform t) { if (!t) return false; var q = transform.InverseTransformPoint(t.position); return Mathf.Abs(q.x) < w / 2 && Mathf.Abs(q.z) < .42f && q.y > -.5f && q.y < h; }
+        string Stuff => motion.Kind switch { DoorKind.Wood => "wood", DoorKind.Glass => "glass", DoorKind.Lift => "lift", DoorKind.Exit => "exit", DoorKind.Vent => "vent", _ => "metal" };
+        // what: open, close, peek, ease (closing by hand, slowly)
+        void Sound(string what, float volume)
+        {
+            var p = Position + Vector3.up * 1.2f; bool shut = what is "close" or "ease"; switch (motion.Kind) { case DoorKind.Open: return; case DoorKind.Shutter: G.Audio?.Sfx(shut ? "shutter_down" : "shutter_up", p, volume); return; case DoorKind.Curtain: G.Audio?.Sfx(shut ? "curtain_close" : "curtain_open", p, volume * .7f); return; case DoorKind.Vent: G.Audio?.Sfx("door_vent", p, volume); return; }
+            if (hideSound != null) { G.Audio?.Sfx(hideSound + (shut ? "_close" : "_open"), p, volume * .8f); return; } G.Audio?.Sfx("door_" + (what == "ease" ? "peek" : what) + "_" + Stuff, p, volume);
+        }
+        void OnMotion(string e, float speed)
+        {
+            if (e != "stop") return; var p = Position + Vector3.up * 1.2f;
+            if (speed > 2.5f) { G.Audio?.Sfx(motion.Kind switch { DoorKind.Shutter => "shutter_slam", DoorKind.Curtain => "curtain_close", _ => "door_slam_" + Stuff }, p); if (motion.Kind != DoorKind.Curtain) { G.Enemies?.MakeNoise(Position, 1, "door"); if (G.Player != null && (G.Player.EyePos - p).sqrMagnitude < 16) G.Player.Shake(.12f, .18f); } }
+            else if (motion.Kind == DoorKind.Shutter) G.Audio?.Sfx("shutter_stop", p, .7f); else if (eased && motion.Pos < .01f && motion.Kind is DoorKind.Wood or DoorKind.Metal or DoorKind.Exit && !hide) G.Audio?.Sfx("door_latch_" + Stuff, p, .4f);
+        }
+
+        // ------------------------------------------------------------------ IInteractable
+        public string Prompt { get { string id = Locked ? "ui_world_locked" : motion.Pos > .5f ? "ui_world_close" : Crouch ? motion.Pos > .05f ? "ui_world_ease_shut" : "ui_world_peek" : "ui_world_open"; return G.Lines != null && G.Lines.Has(id) ? G.Lines.Get(id).Text : ""; } }
+        static bool Crouch => G.Player != null && G.Player.IsCrouching; public float HoldSeconds => 0; public bool Enabled => isActiveAndEnabled && !motion.Moving && !hide; public Vector3 Focus => Position + Vector3.up * 1.1f + (leaves != null && leaves.Length > 0 && motion.Pos > .5f && w < 1.5f ? leaves[0].right * (w * .7f) - transform.right * (w * .35f) : Vector3.zero); public float Range => 1.9f + w * .25f;
+        public void OnInteract()
+        {
+            if (Locked) { Rattle(); Ev.Interacted?.Invoke(Id); return; } bool run = G.Player != null && G.Player.IsRunning; float noise = Crouch ? .04f : run ? .55f : .18f;
+            if (motion.Pos > .5f) { if (run) Slam(); else Close(Crouch ? 1.9f : .85f); } else if (Crouch) { if (motion.Pos > .05f) Close(1.6f); else MoveTo(.24f, 1.5f); } else Open(run ? .38f : .9f);
+            G.Enemies?.MakeNoise(Position, noise, "player"); Ev.Interacted?.Invoke(Id);
+        }
+
+        // ------------------------------------------------------------------ frame
+        internal void Tick(float dt)
+        {
+            if (pendingClose && !Occupied()) { pendingClose = false; if (pendingSlam) Slam(); else Close(pendingSeconds); }
+            if (!motion.Moving && motion.Pos == shown) return; motion.Tick(dt); Apply();
+        }
+        void Apply()
+        {
+            float p = motion.Pos; bool crossed = shown < 0 || (shown < .004f) != (p < .004f); shown = p; if (leaves != null) Place(p);
+            bool hard = p < .2f && !rubble || rubble && p < .5f; foreach (var c in solid) if (c.enabled != hard && !(hard && Occupied())) c.enabled = hard; if (motion.Kind == DoorKind.Shutter && solid.Length > 0) solid[0].enabled = p < .97f;
+            if (motion.Kind == DoorKind.Shutter || motion.Kind == DoorKind.Curtain) foreach (var c in sight) c.enabled = p < .95f; if (rubble) { foreach (var r in rs) r.enabled = p < .5f; foreach (var c in sight) c.enabled = p < .5f; }
+            if (crossed && portal != null) portal.Blocked = Opaque && motion.Kind != DoorKind.Open && p < .004f; Nav();
+        }
+        void Nav() { if (!block) return; bool closed = motion.Pos < (motion.Kind == DoorKind.Shutter ? .45f : .05f), want = closed && (Locked || motion.Kind is DoorKind.Shutter or DoorKind.Exit or DoorKind.Vent) || rubble && motion.Pos < .5f; if (block.enabled != want) block.enabled = want; }
+        void Place(float p)
+        {
+            switch (motion.Kind)
+            {
+                case DoorKind.Glass: case DoorKind.Lift: for (int i = 0; i < 2; i++) { float s = i == 0 ? -1 : 1; leaves[i].localPosition = new Vector3(s * (w / 2 + p * (w / 2 - .06f)), 0, motion.Kind == DoorKind.Glass ? .05f * p : 0); } break;
+                case DoorKind.Shutter: { float k = Mathf.Max(.02f, 1 - p); leaves[0].localScale = new Vector3(1, k, 1); cloth.SetTextureScale(Sh.BaseMap, new Vector2(w / 1.5f, h * k / 1.5f)); bar.localPosition = new Vector3(0, h * p + .035f - (p > .97f ? .1f : 0), 0); break; }
+                case DoorKind.Curtain: { float k = Mathf.Lerp(1, .2f, p); leaves[0].localScale = new Vector3(k, 1, Mathf.Lerp(1, 2.2f, p)); cloth.SetTextureScale(Sh.BaseMap, new Vector2(w * 1.4f, h)); break; }
+                case DoorKind.Vent: if (!rubble) leaves[0].localRotation = Quaternion.Euler(-100 * p, 0, 0); break;
+                default: for (int i = 0; i < leaves.Length; i++) leaves[i].localRotation = Quaternion.Euler(0, (i == 0 ? 0 : 180) + side * (i == 0 ? 1 : -1) * p * 98, 0); break;
+            }
+        }
+        /// <summary>Hidden together with its two rooms.</summary>
+        internal void Cull(ulong seen) { if (rs == null) return; bool on = roomA < 0 && roomB < 0 || roomA >= 0 && (seen & 1ul << roomA) != 0 || roomB >= 0 && (seen & 1ul << roomB) != 0; for (int i = 0; i < rs.Length; i++) if (rs[i]) rs[i].forceRenderingOff = !on; }
+    }
+}

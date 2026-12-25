@@ -1,0 +1,67 @@
+{
+  "ui_watching": {
+    "who": "ui",
+    "text": "{count} watching",
+    "beat": "sys"
+  },
+  "ui_osd_rec": {
+    "who": "ui",
+    "text": "REC",
+    "beat": "sys"
+  },
+  "ui_osd_stby": {
+    "who": "ui",
+    "text": "STBY",
+    "beat": "sys"
+  },
+  "ui_osd_card": {
+    "who": "ui",
+    "text": "CARD {left}",
+    "beat": "sys"
+  },
+  "ui_osd_date": {
+    "who": "ui",
+    "text": "JUN 14",
+    "beat": "sys"
+  },
+  "ui_osd_date2": {
+    "who": "ui",
+    "text": "JUN 15",
+    "beat": "sys"
+  },
+  "ui_vote_left": {
+    "who": "ui",
+    "text": "{seconds} s left",
+    "beat": "sys"
+  },
+  "ui_views": {
+    "who": "ui",
+    "text": "{count} views",
+    "beat": "sys"
+  },
+  "ui_close": {
+    "who": "ui",
+    "text": "Put it back",
+    "beat": "sys"
+  },
+  "ui_back": {
+    "who": "ui",
+    "text": "Back",
+    "beat": "sys"
+  },
+  "ui_cancel": {
+    "who": "ui",
+    "text": "Cancel",
+    "beat": "sys"
+  },
+  "ui_note_paper": {
+    "who": "ui",
+    "text": "A piece of paper",
+    "beat": "sys"
+  },
+  "ui_pad_lost": {
+    "who": "ui",
+    "text": "The controller is gone. Paused.",
+    "beat": "sys"
+  }
+}

@@ -24,7 +24,7 @@ namespace OneWatching
             if (Root) return;
             Root = new GameObject("OneWatching"); DontDestroyOnLoad(Root); Root.SetActive(true);
             G.Layout = Load("layout.json", () => Layout.Load()); G.Lines = Load("lines", () => LineDb.Load());
-            if (G.Lines != null && G.Lines.Count == 0) Debug.LogWarning("Bootstrap: no lines in StreamingAssets/lines; run OneWatching/Import Lines.");
+            if (G.Lines != null && G.Lines.Count == 0) Debug.LogWarning("Bootstrap: no lines in StreamingAssets/lines; see OneWatching/Check Lines.");
             foreach (var t in Providers(only))
             {
                 var go = new GameObject(t.Name); go.transform.SetParent(Root.transform, false);

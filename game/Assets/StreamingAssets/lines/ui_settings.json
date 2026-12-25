@@ -1,0 +1,737 @@
+{
+  "ui_settings": {
+    "who": "ui",
+    "text": "SETTINGS",
+    "beat": "sys"
+  },
+  "ui_on": {
+    "who": "ui",
+    "text": "On",
+    "beat": "sys"
+  },
+  "ui_off": {
+    "who": "ui",
+    "text": "Off",
+    "beat": "sys"
+  },
+  "ui_tab_access": {
+    "who": "ui",
+    "text": "COMFORT",
+    "beat": "sys"
+  },
+  "ui_tab_access_help": {
+    "who": "ui",
+    "text": "Subtitles, captions, flicker, camera movement, reading size.",
+    "beat": "sys"
+  },
+  "ui_tab_controls": {
+    "who": "ui",
+    "text": "CONTROLS",
+    "beat": "sys"
+  },
+  "ui_tab_controls_help": {
+    "who": "ui",
+    "text": "Mouse and stick speed, and which keys you hold or tap.",
+    "beat": "sys"
+  },
+  "ui_tab_keys": {
+    "who": "ui",
+    "text": "KEYS",
+    "beat": "sys"
+  },
+  "ui_tab_keys_help": {
+    "who": "ui",
+    "text": "Every key and every button.",
+    "beat": "sys"
+  },
+  "ui_tab_audio": {
+    "who": "ui",
+    "text": "SOUND",
+    "beat": "sys"
+  },
+  "ui_tab_audio_help": {
+    "who": "ui",
+    "text": "Headphones are worth it.",
+    "beat": "sys"
+  },
+  "ui_tab_graphics": {
+    "who": "ui",
+    "text": "PICTURE",
+    "beat": "sys"
+  },
+  "ui_tab_graphics_help": {
+    "who": "ui",
+    "text": "Quality and speed.",
+    "beat": "sys"
+  },
+  "ui_tab_display": {
+    "who": "ui",
+    "text": "SCREEN",
+    "beat": "sys"
+  },
+  "ui_tab_display_help": {
+    "who": "ui",
+    "text": "Window, resolution, frame rate, brightness.",
+    "beat": "sys"
+  },
+  "ui_tab_stream": {
+    "who": "ui",
+    "text": "STREAMING",
+    "beat": "sys"
+  },
+  "ui_tab_stream_help": {
+    "who": "ui",
+    "text": "Chat, votes, voice and the run timer.",
+    "beat": "sys"
+  },
+  "ui_set_reset": {
+    "who": "ui",
+    "text": "Reset this page",
+    "beat": "sys"
+  },
+  "ui_set_reset_help": {
+    "who": "ui",
+    "text": "Puts everything on this page back to how it was.",
+    "beat": "sys"
+  },
+  "ui_set_preview": {
+    "who": "ui",
+    "text": "I'm not mad, I just— I made the pot roast, so.",
+    "beat": "sys"
+  },
+  "ui_set_preview_cap": {
+    "who": "ui",
+    "text": "[porcelain scrape, behind you]",
+    "beat": "sys"
+  },
+  "ui_set_toggles": {
+    "who": "ui",
+    "text": "HOLD OR TAP",
+    "beat": "sys"
+  },
+  "ui_toggle_hold": {
+    "who": "ui",
+    "text": "Hold",
+    "beat": "sys"
+  },
+  "ui_toggle_toggle": {
+    "who": "ui",
+    "text": "Tap",
+    "beat": "sys"
+  },
+  "ui_toggle_help": {
+    "who": "ui",
+    "text": "Hold: works while the key is down. Tap: press once to start, again to stop.",
+    "beat": "sys"
+  },
+  "ui_toggle_run": {
+    "who": "ui",
+    "text": "Run",
+    "beat": "sys"
+  },
+  "ui_toggle_crouch": {
+    "who": "ui",
+    "text": "Crouch",
+    "beat": "sys"
+  },
+  "ui_toggle_interact": {
+    "who": "ui",
+    "text": "Use things that take time",
+    "beat": "sys"
+  },
+  "ui_toggle_pose": {
+    "who": "ui",
+    "text": "Pose",
+    "beat": "sys"
+  },
+  "ui_toggle_holdbreath": {
+    "who": "ui",
+    "text": "Hold your breath",
+    "beat": "sys"
+  },
+  "ui_toggle_breathe": {
+    "who": "ui",
+    "text": "Calm breathing",
+    "beat": "sys"
+  },
+  "ui_toggle_skip": {
+    "who": "ui",
+    "text": "Skip",
+    "beat": "sys"
+  },
+  "ui_toggle_talk": {
+    "who": "ui",
+    "text": "Talk",
+    "beat": "sys"
+  },
+  "ui_toggle_peek": {
+    "who": "ui",
+    "text": "Peek through fingers",
+    "beat": "sys"
+  },
+  "ui_set_vol_master": {
+    "who": "ui",
+    "text": "Everything",
+    "beat": "sys"
+  },
+  "ui_set_vol_music": {
+    "who": "ui",
+    "text": "Music",
+    "beat": "sys"
+  },
+  "ui_set_vol_sfx": {
+    "who": "ui",
+    "text": "Effects",
+    "beat": "sys"
+  },
+  "ui_set_vol_voice": {
+    "who": "ui",
+    "text": "Voices",
+    "beat": "sys"
+  },
+  "ui_set_vol_ambience": {
+    "who": "ui",
+    "text": "The building",
+    "beat": "sys"
+  },
+  "ui_set_vol_ui": {
+    "who": "ui",
+    "text": "Menus and phone",
+    "beat": "sys"
+  },
+  "ui_set_vol_partner": {
+    "who": "ui",
+    "text": "Your partner's voice",
+    "beat": "sys"
+  },
+  "ui_set_sens_mouse": {
+    "who": "ui",
+    "text": "Mouse speed",
+    "beat": "sys"
+  },
+  "ui_set_sens_pad": {
+    "who": "ui",
+    "text": "Stick speed",
+    "beat": "sys"
+  },
+  "ui_set_invert_y": {
+    "who": "ui",
+    "text": "Flip up and down",
+    "beat": "sys"
+  },
+  "ui_set_invert_x": {
+    "who": "ui",
+    "text": "Flip left and right",
+    "beat": "sys"
+  },
+  "ui_set_rumble": {
+    "who": "ui",
+    "text": "Controller rumble",
+    "beat": "sys"
+  },
+  "ui_set_fov": {
+    "who": "ui",
+    "text": "Field of view",
+    "beat": "sys"
+  },
+  "ui_set_fov_help": {
+    "who": "ui",
+    "text": "Wider can help against motion sickness. It changes nothing about who can see whom.",
+    "beat": "sys"
+  },
+  "ui_set_shake": {
+    "who": "ui",
+    "text": "Camera shake",
+    "beat": "sys"
+  },
+  "ui_set_head_bob": {
+    "who": "ui",
+    "text": "Walking movement",
+    "beat": "sys"
+  },
+  "ui_set_head_bob_help": {
+    "who": "ui",
+    "text": "How much the picture moves with your steps. Off is fine.",
+    "beat": "sys"
+  },
+  "ui_set_subtitles": {
+    "who": "ui",
+    "text": "Subtitles",
+    "beat": "sys"
+  },
+  "ui_set_subtitle_speakers": {
+    "who": "ui",
+    "text": "Show who is speaking",
+    "beat": "sys"
+  },
+  "ui_set_subtitle_size": {
+    "who": "ui",
+    "text": "Subtitle size",
+    "beat": "sys"
+  },
+  "ui_set_subtitle_back": {
+    "who": "ui",
+    "text": "Subtitle background",
+    "beat": "sys"
+  },
+  "ui_set_captions": {
+    "who": "ui",
+    "text": "Sound captions",
+    "beat": "sys"
+  },
+  "ui_set_captions_help": {
+    "who": "ui",
+    "text": "Writes down the sounds that matter, with an arrow to where they come from. You can play the whole game without hearing it.",
+    "beat": "sys"
+  },
+  "ui_set_rhythm_assist": {
+    "who": "ui",
+    "text": "Rhythm help",
+    "beat": "sys"
+  },
+  "ui_set_rhythm_assist_help": {
+    "who": "ui",
+    "text": "Clapping, dancing and breathing accept any timing.",
+    "beat": "sys"
+  },
+  "ui_set_reduce_flicker": {
+    "who": "ui",
+    "text": "Reduce flickering light",
+    "beat": "sys"
+  },
+  "ui_set_reduce_flicker_help": {
+    "who": "ui",
+    "text": "Lamps fade instead of flickering. Screens stop flashing.",
+    "beat": "sys"
+  },
+  "ui_set_reduce_sensitive": {
+    "who": "ui",
+    "text": "Reduce sensitive content",
+    "beat": "sys"
+  },
+  "ui_set_reduce_sensitive_help": {
+    "who": "ui",
+    "text": "Shortens the moments of grief and of being held. The story still makes sense.",
+    "beat": "sys"
+  },
+  "ui_set_center_dot": {
+    "who": "ui",
+    "text": "Dot in the middle",
+    "beat": "sys"
+  },
+  "ui_set_center_dot_help": {
+    "who": "ui",
+    "text": "A small fixed point also helps against motion sickness.",
+    "beat": "sys"
+  },
+  "ui_set_ui_scale": {
+    "who": "ui",
+    "text": "Size of texts on screen",
+    "beat": "sys"
+  },
+  "ui_set_plain_font": {
+    "who": "ui",
+    "text": "Plain letters",
+    "beat": "sys"
+  },
+  "ui_set_plain_font_help": {
+    "who": "ui",
+    "text": "Replaces the camcorder's dot letters with a font that is easier to read.",
+    "beat": "sys"
+  },
+  "ui_set_gfx_preset": {
+    "who": "ui",
+    "text": "Quality",
+    "beat": "sys"
+  },
+  "ui_set_gfx_preset_help": {
+    "who": "ui",
+    "text": "Sets everything below at once.",
+    "beat": "sys"
+  },
+  "ui_set_gfx_scale": {
+    "who": "ui",
+    "text": "Render resolution",
+    "beat": "sys"
+  },
+  "ui_set_gfx_scale_help": {
+    "who": "ui",
+    "text": "The fastest way to more frames. Text always stays sharp.",
+    "beat": "sys"
+  },
+  "ui_set_gfx_shadows": {
+    "who": "ui",
+    "text": "Shadows",
+    "beat": "sys"
+  },
+  "ui_set_gfx_ao": {
+    "who": "ui",
+    "text": "Contact shadows",
+    "beat": "sys"
+  },
+  "ui_set_gfx_dust": {
+    "who": "ui",
+    "text": "Dust in the air",
+    "beat": "sys"
+  },
+  "ui_set_gfx_aa": {
+    "who": "ui",
+    "text": "Edge smoothing",
+    "beat": "sys"
+  },
+  "ui_set_gfx_bloom": {
+    "who": "ui",
+    "text": "Glow around lamps",
+    "beat": "sys"
+  },
+  "ui_set_gfx_grain": {
+    "who": "ui",
+    "text": "Film grain",
+    "beat": "sys"
+  },
+  "ui_set_gfx_motion_blur": {
+    "who": "ui",
+    "text": "Motion blur",
+    "beat": "sys"
+  },
+  "ui_set_gfx_textures": {
+    "who": "ui",
+    "text": "Textures",
+    "beat": "sys"
+  },
+  "ui_set_gfx_reflections": {
+    "who": "ui",
+    "text": "Reflections",
+    "beat": "sys"
+  },
+  "ui_set_gfx_dynamic_lights": {
+    "who": "ui",
+    "text": "Moving lights with shadows",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_preset_custom": {
+    "who": "ui",
+    "text": "Custom",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_preset_0": {
+    "who": "ui",
+    "text": "Low",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_preset_1": {
+    "who": "ui",
+    "text": "Medium",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_preset_2": {
+    "who": "ui",
+    "text": "High",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_shadows_0": {
+    "who": "ui",
+    "text": "Low",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_shadows_1": {
+    "who": "ui",
+    "text": "Medium",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_shadows_2": {
+    "who": "ui",
+    "text": "High",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_aa_0": {
+    "who": "ui",
+    "text": "Off",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_aa_1": {
+    "who": "ui",
+    "text": "SMAA",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_aa_2": {
+    "who": "ui",
+    "text": "MSAA",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_aa_3": {
+    "who": "ui",
+    "text": "TAA",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_textures_0": {
+    "who": "ui",
+    "text": "Low",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_textures_1": {
+    "who": "ui",
+    "text": "Medium",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_textures_2": {
+    "who": "ui",
+    "text": "High",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_reflections_0": {
+    "who": "ui",
+    "text": "Off",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_reflections_1": {
+    "who": "ui",
+    "text": "Simple",
+    "beat": "sys"
+  },
+  "ui_opt_gfx_reflections_2": {
+    "who": "ui",
+    "text": "Full",
+    "beat": "sys"
+  },
+  "ui_opt_nolimit": {
+    "who": "ui",
+    "text": "No limit",
+    "beat": "sys"
+  },
+  "ui_opt_auto": {
+    "who": "ui",
+    "text": "Automatic",
+    "beat": "sys"
+  },
+  "ui_opt_res_native": {
+    "who": "ui",
+    "text": "Same as screen",
+    "beat": "sys"
+  },
+  "ui_set_vsync": {
+    "who": "ui",
+    "text": "Wait for the screen (VSync)",
+    "beat": "sys"
+  },
+  "ui_set_fps_cap": {
+    "who": "ui",
+    "text": "Frame limit",
+    "beat": "sys"
+  },
+  "ui_set_fullscreen": {
+    "who": "ui",
+    "text": "Fullscreen",
+    "beat": "sys"
+  },
+  "ui_set_res_w": {
+    "who": "ui",
+    "text": "Resolution",
+    "beat": "sys"
+  },
+  "ui_set_brightness": {
+    "who": "ui",
+    "text": "Brightness",
+    "beat": "sys"
+  },
+  "ui_set_brightness_help": {
+    "who": "ui",
+    "text": "Turn it up until you can just see the walls. The dark is part of it, squinting is not.",
+    "beat": "sys"
+  },
+  "ui_set_push_to_talk": {
+    "who": "ui",
+    "text": "Push to talk",
+    "beat": "sys"
+  },
+  "ui_set_push_to_talk_help": {
+    "who": "ui",
+    "text": "Off: your microphone is always open for your partner.",
+    "beat": "sys"
+  },
+  "ui_set_stream_delay": {
+    "who": "ui",
+    "text": "Stream delay",
+    "beat": "sys"
+  },
+  "ui_set_stream_delay_help": {
+    "who": "ui",
+    "text": "How far your viewers are behind you. Votes wait this much longer.",
+    "beat": "sys"
+  },
+  "ui_set_stream_feed": {
+    "who": "ui",
+    "text": "How much chat feeds him",
+    "beat": "sys"
+  },
+  "ui_set_stream_feed_help": {
+    "who": "ui",
+    "text": "0: they can only watch.",
+    "beat": "sys"
+  },
+  "ui_set_stream_filter": {
+    "who": "ui",
+    "text": "Filter names and words",
+    "beat": "sys"
+  },
+  "ui_set_stream_votes": {
+    "who": "ui",
+    "text": "Votes",
+    "beat": "sys"
+  },
+  "ui_set_stream_names": {
+    "who": "ui",
+    "text": "Show names of viewers",
+    "beat": "sys"
+  },
+  "ui_set_stream_viewers": {
+    "who": "ui",
+    "text": "Number of viewers",
+    "beat": "sys"
+  },
+  "ui_set_stream_viewers_help": {
+    "who": "ui",
+    "text": "Only for scaling how strong your chat is. Automatic counts who is typing.",
+    "beat": "sys"
+  },
+  "ui_set_speedrun_timer": {
+    "who": "ui",
+    "text": "Run timer",
+    "beat": "sys"
+  },
+  "ui_keys_keyboard": {
+    "who": "ui",
+    "text": "KEYBOARD, MOUSE",
+    "beat": "sys"
+  },
+  "ui_keys_pad": {
+    "who": "ui",
+    "text": "CONTROLLER",
+    "beat": "sys"
+  },
+  "ui_keys_press": {
+    "who": "ui",
+    "text": "Press the new key. Esc keeps the old one.",
+    "beat": "sys"
+  },
+  "ui_keys_press_pad": {
+    "who": "ui",
+    "text": "Press the new button. Start keeps the old one.",
+    "beat": "sys"
+  },
+  "ui_keys_help": {
+    "who": "ui",
+    "text": "Choose one to change it. A key that is already taken is swapped.",
+    "beat": "sys"
+  },
+  "ui_keys_reset_help": {
+    "who": "ui",
+    "text": "Puts all keys and buttons back.",
+    "beat": "sys"
+  },
+  "ui_act_move": {
+    "who": "ui",
+    "text": "Walk",
+    "beat": "sys"
+  },
+  "ui_act_move_up": {
+    "who": "ui",
+    "text": "Walk forward",
+    "beat": "sys"
+  },
+  "ui_act_move_down": {
+    "who": "ui",
+    "text": "Walk back",
+    "beat": "sys"
+  },
+  "ui_act_move_left": {
+    "who": "ui",
+    "text": "Walk left",
+    "beat": "sys"
+  },
+  "ui_act_move_right": {
+    "who": "ui",
+    "text": "Walk right",
+    "beat": "sys"
+  },
+  "ui_act_look": {
+    "who": "ui",
+    "text": "Look",
+    "beat": "sys"
+  },
+  "ui_act_run": {
+    "who": "ui",
+    "text": "Run",
+    "beat": "sys"
+  },
+  "ui_act_crouch": {
+    "who": "ui",
+    "text": "Crouch",
+    "beat": "sys"
+  },
+  "ui_act_interact": {
+    "who": "ui",
+    "text": "Use",
+    "beat": "sys"
+  },
+  "ui_act_flashlight": {
+    "who": "ui",
+    "text": "Flashlight",
+    "beat": "sys"
+  },
+  "ui_act_pose": {
+    "who": "ui",
+    "text": "Stand still (pose)",
+    "beat": "sys"
+  },
+  "ui_act_holdbreath": {
+    "who": "ui",
+    "text": "Hold your breath",
+    "beat": "sys"
+  },
+  "ui_act_breathe": {
+    "who": "ui",
+    "text": "Calm breathing",
+    "beat": "sys"
+  },
+  "ui_act_film": {
+    "who": "ui",
+    "text": "Film",
+    "beat": "sys"
+  },
+  "ui_act_phone": {
+    "who": "ui",
+    "text": "Phone",
+    "beat": "sys"
+  },
+  "ui_act_pause": {
+    "who": "ui",
+    "text": "Pause",
+    "beat": "sys"
+  },
+  "ui_act_skip": {
+    "who": "ui",
+    "text": "Skip",
+    "beat": "sys"
+  },
+  "ui_act_talk": {
+    "who": "ui",
+    "text": "Talk",
+    "beat": "sys"
+  },
+  "ui_act_peek": {
+    "who": "ui",
+    "text": "Peek through fingers",
+    "beat": "sys"
+  },
+  "ui_act_lookback": {
+    "who": "ui",
+    "text": "Look behind you",
+    "beat": "sys"
+  },
+  "ui_act_throw": {
+    "who": "ui",
+    "text": "Throw",
+    "beat": "sys"
+  }
+}

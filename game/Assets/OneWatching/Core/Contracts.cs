@@ -140,6 +140,8 @@ namespace OneWatching
         bool Recording { get => false; set { } } /** Rooms where Danny lowers the phone again (Ev.FilmRefused). The chapel always does. */ bool RefuseFilm { get => false; set { } }
         Texture2D DeathFrame => null; /** Stands Danny on a plinth as if [Pose] was pressed there; hold=true keeps him until LeavePose. */ void EnterPose(string poseId, bool hold = false) { } void LeavePose() { }
         void HideIn(string hideId) { } void Throw() { } bool Leaning => false;
+        /// <summary>+1 breathing in, -1 breathing out while the player uses [Breathe]; 0 otherwise. The player module plays those breaths itself.</summary>
+        float GuidedBreath => 0f; /** Keeps Danny low where a room asks for it (vents). */ bool ForceCrouch { get => false; set { } }
     }
     public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract(); }
 
@@ -150,16 +152,29 @@ namespace OneWatching
         void SetCrowd(string preset); // "none","mall_day","mall_closing","audience_1996"
         void CalmAll(); void MakeNoise(Vector3 pos, float loudness, string who = "player"); bool AnyoneHunting { get; } float Threat { get; }
         void KillCam(string kind, Action done);
+        // ---- added by the characters module; default bodies keep other implementations valid
+        /// <summary>0..1 pacing curve: it builds while hunted, peaks, then really lets go.</summary>
+        float Tension => Threat;
+        /// <summary>Unscripted sightings of Peeky ask first: under 4 minutes seen before chapter 5, 6 minutes of absence between encounters, nothing within 8 s of a checkpoint, never in view.</summary>
+        bool MayAppear(Vector3 at) => true; /** One of the five jumpscares. False = not now (needs 40 s of quiet). */ bool TryJumpscare() => true;
+        /// <summary>Reaction of the crowd near a point (null = all). kind: "clap","cheer","awe","laugh","look","freeze","stare_one","hush","leave","point","film". strength 0..1 = how many join in.</summary>
+        void CrowdReact(string kind, Vector3? at = null, float strength = 1f) { }
+        /// <summary>A screen shows Peeky: centring it feeds him (chapter 4 on). Null removes it.</summary>
+        void PeekyScreen(string id, Transform screen) { }
     }
     public interface IActor { string Id { get; } Transform Transform { get; } bool Visible { get; set; } void LookAt(Transform t); void SetPose(string pose, float blend = 0f); void Teleport(Vector3 pos, float yaw);
         /// <summary>Last pose given to SetPose. Implement it so co-op guests see the same pose.</summary>
         string PoseName => null; }
-    public interface IMannequin : IActor { MannequinState State { get; set; } float Speed { get; set; } int Number { get; } bool SeenNow { get; } void TurnHeadTo(Vector3 p); }
-    public interface ICharacter : IActor { void Play(string clip, float fade = 0.25f); void MoveTo(Vector3 p, float speed); bool Moving { get; } void Talk(bool on); void Expression(string name); }
+    public interface IMannequin : IActor { MannequinState State { get; set; } float Speed { get; set; } int Number { get; } bool SeenNow { get; } void TurnHeadTo(Vector3 p); /** false: it comes, but keeps two metres and never grabs */ bool Lethal { get => true; set { } } /** 0..1 */ float Cracks { get => 0f; set { } } }
+    public interface ICharacter : IActor { void Play(string clip, float fade = 0.25f); void MoveTo(Vector3 p, float speed); bool Moving { get; } void Talk(bool on); void Expression(string name); /** guard and officers: the player is in their flashlight cone, lit, not hiding and not a mannequin */ bool CanSeePlayer => false; /** walks a round, stopping at each point; null stops */ void Patrol(IReadOnlyList<Vector3> points, float speed, float pause = 2f) { } }
     public interface IPeeky : IActor
     {
         PeekyState State { get; set; } float Attention { get; set; } bool PermanentChase { get; set; } float Smile { get; set; } bool EyesOn { get; set; }
         void Appear(Vector3 pos, float yaw, PeekyState state = PeekyState.Display); void Vanish(); void LeadTo(Vector3 p); float SpeedScale { get; set; } bool AsCameraHolder { get; set; }
+        /// <summary>false: he comes to arm's length and stops there. Set it wherever the beat sheet says "cannot kill". Appear resets it to true.</summary>
+        bool Lethal { get => true; set { } } /** how long the player has centred him since he appeared */ float LookedSeconds => 0f; /** 0..3 slips counted in this inspection */ int Tells => 0; float InspectSeconds { get => 20f; set { } }
+        /// <summary>A hand reaches for the player: "shoulder","chin" (turns the head; turning back counts as a slip),"hair","hand","none".</summary>
+        void Touch(string kind, float seconds = 2f) { } /** suit of 1996, or the friendly daylight face: clean, smile panel closed, REC off */ bool Tame { get => false; set { } }
     }
 
     public interface IAudio

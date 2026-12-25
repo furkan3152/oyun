@@ -1,0 +1,185 @@
+{
+  "co_err_port": {
+    "who": "ui",
+    "text": "Couldn't open a session. Another program may be using the port.",
+    "when": "host: no free port",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_unreachable": {
+    "who": "ui",
+    "text": "Nobody answered. Check the code, and that you're on the same network.",
+    "when": "join timed out",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_lost": {
+    "who": "ui",
+    "text": "The connection dropped.",
+    "when": "guest: line lost and not recovered",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_host_left": {
+    "who": "ui",
+    "text": "Your partner closed the session.",
+    "when": "guest: host left",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_kicked": {
+    "who": "ui",
+    "text": "The connection was closed because the data didn't add up.",
+    "when": "validation failed for too long",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_network": {
+    "who": "ui",
+    "text": "The network connection went away. Check your adapter and try again.",
+    "when": "transport failure",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_pending": {
+    "who": "ui",
+    "text": "{partner} is on the way. They join at the next checkpoint.",
+    "when": "host toast, partner reconnected late",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_you_pending": {
+    "who": "ui",
+    "text": "You join at the next checkpoint.",
+    "when": "guest, waiting",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_back": {
+    "who": "ui",
+    "text": "{partner} is back.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_left": {
+    "who": "ui",
+    "text": "{partner} is posing.",
+    "when": "toast, partner disconnected; a mannequin takes the nearest plinth",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_host_left": {
+    "who": "ui",
+    "text": "{partner} is posing.",
+    "when": "toast on the guest's machine, host disconnected",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_reconnecting": {
+    "who": "ui",
+    "text": "Connection lost. Trying again.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_paused": {
+    "who": "ui",
+    "text": "{partner} is in the menu. The mall isn't waiting.",
+    "when": "toast, partner opened the pause menu",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_caught_me": {
+    "who": "ui",
+    "text": "Don't move. {partner} can pull you down.",
+    "when": "you are posed on a plinth, 30 s",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_freed_me": {
+    "who": "ui",
+    "text": "{partner} pulled you down.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_rescue_prompt": {
+    "who": "ui",
+    "text": "Pull {partner} down",
+    "when": "hold prompt at the plinth",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_rescue_goal": {
+    "who": "ui",
+    "text": "Pull {partner} down",
+    "when": "objective with marker, 30 s",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_ping_look_danny": {
+    "who": "danny",
+    "text": "Look at it!",
+    "dir": "Fast and low, an order between friends. Not a scream.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_look_zoe": {
+    "who": "zoe",
+    "text": "Eyes on it. Now.",
+    "dir": "Clipped, already scared for him.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_dont_danny": {
+    "who": "danny",
+    "text": "Don't look at him.",
+    "dir": "Barely a whisper, teeth together.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_dont_zoe": {
+    "who": "zoe",
+    "text": "Don't look. Do not look.",
+    "dir": "Whisper. The second one is slower.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_wait_danny": {
+    "who": "danny",
+    "text": "Wait. Wait, wait.",
+    "dir": "Under his breath, one hand up.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_wait_zoe": {
+    "who": "zoe",
+    "text": "Hold on. Stop.",
+    "dir": "Quiet and flat, listening.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_here_danny": {
+    "who": "danny",
+    "text": "Over here!",
+    "dir": "Half-whisper that wants to be a shout.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  },
+  "co_ping_here_zoe": {
+    "who": "zoe",
+    "text": "Danny! Here.",
+    "dir": "Loud whisper, then small.",
+    "when": "co-op ping, tap",
+    "vo": true,
+    "beat": "sys"
+  }
+}

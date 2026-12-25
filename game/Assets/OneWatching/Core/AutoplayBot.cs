@@ -64,7 +64,7 @@ namespace OneWatching
                 case "interact": Use(p, ReachForUse); break;
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); if (p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered) Press("HoldBreath", true); else Press("HoldBreath", false); break;
-                case "film": if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); if (!p.IsFilming) Tap("Film"); break;
+                case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;
                 case "choose": Release(); if (goalAge > 0.4f) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
                 case "phone": Release(); if (G.UI != null && !G.UI.PhoneOpen && goalAge > 0.5f) G.UI.OpenPhone(Enum.TryParse(goal.Id, true, out PhonePage page) ? page : PhonePage.Home); break;
                 case "look_away": var away = p.EyePos * 2 - goal.Target; away.y = p.EyePos.y - 0.6f; p.AimAt(away); break;

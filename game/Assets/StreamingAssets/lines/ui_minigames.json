@@ -1,0 +1,357 @@
+{
+  "mg_wires_title": {
+    "who": "ui",
+    "text": "JUNCTION BOX 4",
+    "vo": false
+  },
+  "mg_wires_line": {
+    "who": "ui",
+    "text": "MATCH EACH TAG. HOLD THE SCREW UNTIL IT IS TIGHT.",
+    "vo": false
+  },
+  "mg_fuses_title": {
+    "who": "ui",
+    "text": "FUSE BOARD",
+    "vo": false
+  },
+  "mg_fuses_line": {
+    "who": "ui",
+    "text": "PULL THE BLACK ONES. FIT THE RATING ON THE CARD.",
+    "vo": false
+  },
+  "mg_main": {
+    "who": "ui",
+    "text": "MAIN",
+    "vo": false
+  },
+  "mg_amps": {
+    "who": "ui",
+    "text": "AMPS",
+    "vo": false
+  },
+  "mg_psi": {
+    "who": "ui",
+    "text": "PSI",
+    "vo": false
+  },
+  "mg_breakers_title": {
+    "who": "ui",
+    "text": "CIRCUIT PANEL",
+    "vo": false
+  },
+  "mg_breakers_line1": {
+    "who": "ui",
+    "text": "THE STARRED CABINET NEEDS 20 AMPS. SWITCH OFF THE OTHERS, PULL MAIN.",
+    "vo": false
+  },
+  "mg_breakers_line2": {
+    "who": "ui",
+    "text": "GET THE NEEDLE INSIDE THE BLACK ARC, THEN PULL MAIN.",
+    "vo": false
+  },
+  "mg_breakers_line3": {
+    "who": "ui",
+    "text": "KEEP EVERY STARRED SHOP LIT. BALANCE A AND B, THEN PULL MAIN.",
+    "vo": false
+  },
+  "mg_valve_title": {
+    "who": "ui",
+    "text": "FEED PRESSURE",
+    "vo": false
+  },
+  "mg_valve_line": {
+    "who": "ui",
+    "text": "TURN THE WHEEL. KEEP THE NEEDLE BETWEEN THE POSTS.",
+    "vo": false
+  },
+  "mg_keypad_title": {
+    "who": "ui",
+    "text": "STAFF ONLY",
+    "vo": false
+  },
+  "mg_key_clear": {
+    "who": "ui",
+    "text": "CLR",
+    "vo": false
+  },
+  "mg_key_enter": {
+    "who": "ui",
+    "text": "OK",
+    "vo": false
+  },
+  "mg_signal_title": {
+    "who": "ui",
+    "text": "VoltHouse 13",
+    "vo": false
+  },
+  "mg_signal_line": {
+    "who": "ui",
+    "text": "TURN SLOWLY UNTIL THE PICTURE HOLDS",
+    "vo": false
+  },
+  "mg_knob_tracking": {
+    "who": "ui",
+    "text": "TRACKING",
+    "vo": false
+  },
+  "mg_knob_hold": {
+    "who": "ui",
+    "text": "V. HOLD",
+    "vo": false
+  },
+  "mg_knob_fine": {
+    "who": "ui",
+    "text": "FINE",
+    "vo": false
+  },
+  "mg_phone_none": {
+    "who": "ui",
+    "text": "No service",
+    "vo": false
+  },
+  "mg_phone_hold": {
+    "who": "ui",
+    "text": "Hold still",
+    "vo": false
+  },
+  "mg_crank_title": {
+    "who": "ui",
+    "text": "SHUTTER, HAND DRIVE",
+    "vo": false
+  },
+  "mg_crank_line": {
+    "who": "ui",
+    "text": "PUSH THROUGH THE PAINTED ARC. LET IT COME BACK.",
+    "vo": false
+  },
+  "mg_crank_push": {
+    "who": "ui",
+    "text": "PUSH",
+    "vo": false
+  },
+  "mg_crank_let": {
+    "who": "ui",
+    "text": "LET GO",
+    "vo": false
+  },
+  "mg_projector_title": {
+    "who": "ui",
+    "text": "FILM PATH",
+    "vo": false
+  },
+  "mg_projector_line1": {
+    "who": "ui",
+    "text": "FOLLOW THE DASHES, 1 TO THE LAST REEL. THEN GATE, THEN MOTOR.",
+    "vo": false
+  },
+  "mg_projector_line2": {
+    "who": "ui",
+    "text": "FOLLOW THE DASHES. WAIT AT EACH LOOP. THEN GATE, THEN MOTOR.",
+    "vo": false
+  },
+  "mg_projector_loop": {
+    "who": "ui",
+    "text": "LOOP",
+    "vo": false
+  },
+  "mg_projector_gate": {
+    "who": "ui",
+    "text": "GATE",
+    "vo": false
+  },
+  "mg_projector_motor": {
+    "who": "ui",
+    "text": "MOTOR",
+    "vo": false
+  },
+  "mg_card_title": {
+    "who": "ui",
+    "text": "READ THIS TO YOUR FRIEND",
+    "vo": false
+  },
+  "mg_card_wires": {
+    "who": "ui",
+    "text": "Terminal number and its tag",
+    "vo": false
+  },
+  "mg_card_fuses": {
+    "who": "ui",
+    "text": "Slot and the amps it needs",
+    "vo": false
+  },
+  "mg_card_breakers": {
+    "who": "ui",
+    "text": "Top row first. Star: must stay on",
+    "vo": false
+  },
+  "mg_card_valve": {
+    "who": "ui",
+    "text": "Pressure now, then the safe range",
+    "vo": false
+  },
+  "mg_card_keypad": {
+    "who": "ui",
+    "text": "Door code",
+    "vo": false
+  },
+  "mg_card_signal": {
+    "who": "ui",
+    "text": "Signal strength",
+    "vo": false
+  },
+  "mg_card_crank": {
+    "who": "ui",
+    "text": "How far it is open",
+    "vo": false
+  },
+  "mg_card_projector": {
+    "who": "ui",
+    "text": "Roller: film goes over or under",
+    "vo": false
+  },
+  "mg_card_rhythm": {
+    "who": "ui",
+    "text": "Bites so far",
+    "vo": false
+  },
+  "mg_hint_wires": {
+    "who": "ui",
+    "text": "Hold [{Interact}] to drag and to tighten   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_fuses": {
+    "who": "ui",
+    "text": "Hold [{Interact}] to pull a fuse   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_breakers": {
+    "who": "ui",
+    "text": "[{Interact}] Flip   Hold on MAIN   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_valve": {
+    "who": "ui",
+    "text": "Hold [{Interact}] and turn the wheel   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_keypad": {
+    "who": "ui",
+    "text": "[{Interact}] Press a key   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_signal": {
+    "who": "ui",
+    "text": "Hold [{Interact}] on a knob and move sideways   [{LookBack}] Look behind",
+    "vo": false
+  },
+  "mg_hint_phone": {
+    "who": "ui",
+    "text": "Move the phone until the bars stay",
+    "vo": false
+  },
+  "mg_hint_crank": {
+    "who": "ui",
+    "text": "Hold [{Interact}] to push   Let go when it comes back   [{LookBack}] Look behind",
+    "vo": false
+  },
+  "mg_hint_projector": {
+    "who": "ui",
+    "text": "Hold [{Interact}] and lead the film   [{LookBack}] Look behind   [{Crouch}] Step away",
+    "vo": false
+  },
+  "mg_hint_rhythm": {
+    "who": "ui",
+    "text": "Hold [{Interact}] while the ring fills, let go while it empties",
+    "vo": false
+  },
+  "mg_hint_breath": {
+    "who": "ui",
+    "text": "Hold [{Breathe}] to breathe in, let go to breathe out",
+    "vo": false
+  },
+  "mg_hint_back": {
+    "who": "ui",
+    "text": "Let go of [{LookBack}] to turn around",
+    "vo": false
+  },
+  "mg_cab_1": {
+    "who": "ui",
+    "text": "ASTRO MULE",
+    "vo": false
+  },
+  "mg_cab_2": {
+    "who": "ui",
+    "text": "TURBO LANES",
+    "vo": false
+  },
+  "mg_cab_3": {
+    "who": "ui",
+    "text": "GHOST DINER",
+    "vo": false
+  },
+  "mg_cab_4": {
+    "who": "ui",
+    "text": "MEGA CLAW",
+    "vo": false
+  },
+  "mg_cab_5": {
+    "who": "ui",
+    "text": "PIXEL PATROL",
+    "vo": false
+  },
+  "mg_cab_6": {
+    "who": "ui",
+    "text": "DANCE FLOOR",
+    "vo": false
+  },
+  "mg_cab_7": {
+    "who": "ui",
+    "text": "SKY TAXI",
+    "vo": false
+  },
+  "mg_cab_8": {
+    "who": "ui",
+    "text": "HOOP FEVER",
+    "vo": false
+  },
+  "mg_shop_1": {
+    "who": "ui",
+    "text": "BELLAMY'S",
+    "vo": false
+  },
+  "mg_shop_2": {
+    "who": "ui",
+    "text": "VOLTHOUSE",
+    "vo": false
+  },
+  "mg_shop_3": {
+    "who": "ui",
+    "text": "TOY KINGDOM",
+    "vo": false
+  },
+  "mg_shop_4": {
+    "who": "ui",
+    "text": "CINEMA",
+    "vo": false
+  },
+  "mg_shop_5": {
+    "who": "ui",
+    "text": "PLAYHOUSE",
+    "vo": false
+  },
+  "mg_shop_6": {
+    "who": "ui",
+    "text": "ARCADE",
+    "vo": false
+  },
+  "mg_shop_7": {
+    "who": "ui",
+    "text": "DAILY DRIP",
+    "vo": false
+  },
+  "mg_shop_8": {
+    "who": "ui",
+    "text": "FOOD COURT",
+    "vo": false
+  }
+}

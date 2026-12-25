@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+namespace OneWatching.Tests
+{
+    public class ButtonLatchTests
+    {
+        [Test] public void HoldFollowsTheKey() { var b = new ButtonLatch(); b.Tick(true, true, false); Assert.IsTrue(b.Down && b.Held); b.Tick(true, false, false); Assert.IsTrue(b.Held && !b.Down); b.Tick(false, false, false); Assert.IsTrue(b.Up && !b.Held); b.Tick(false, false, false); Assert.IsFalse(b.Up); }
+        [Test] public void ToggleStaysOnUntilTheNextPress() { var b = new ButtonLatch(); b.Tick(true, true, true); b.Tick(false, false, true); Assert.IsTrue(b.Held); b.Tick(true, true, true); Assert.IsTrue(!b.Held && b.Up); b.Tick(false, false, true); b.Tick(true, true, true); b.ClearToggle(); b.Tick(false, false, true); Assert.IsFalse(b.Held); }
+        [Test] public void AVeryShortRealPressIsSeen() { var b = new ButtonLatch(); b.Tick(false, true, false); Assert.IsTrue(b.Down && b.Up); }
+        [Test] public void FastVirtualTapsAreNotLost() { var b = new ButtonLatch(); b.Virtual(true); b.Virtual(false); b.Virtual(true); b.Virtual(true); int downs = 0, ups = 0; for (int i = 0; i < 5; i++) { b.Tick(false, false, false); if (b.Down) downs++; if (b.Up) ups++; } Assert.AreEqual(2, downs); Assert.AreEqual(1, ups); Assert.IsTrue(b.Held); }
+        [TestCase("interact", true)] [TestCase("HoldBreath", true)] [TestCase("Jump", false)] [TestCase("99", false)] public void ActionNames(string s, bool ok) => Assert.AreEqual(ok, GameInput.TryParse(s, out _));
+    }
+    public class BotLogicTests
+    {
+        [Test] public void StallNeedsRealProgress() { var c = new StallClock(10); for (int i = 0; i < 9; i++) { Assert.IsFalse(c.Tick(1)); c.Progress("goal a"); } Assert.IsFalse(c.Tick(1)); /* first Progress reset it once */ Assert.IsFalse(c.Tick(.9f)); Assert.IsTrue(c.Tick(1)); c.Progress("goal b"); Assert.IsFalse(c.Tick(1)); }
+        [Test] public void WalksTheCornersAndArrives()
+        {
+            var f = new PathFollower(1); f.Set(new List<Vector3> { Vector3.zero, new(5, 0, 0), new(5, 0, 5) }); var p = Vector3.zero; int n = 0;
+            while (!f.Empty && n++ < 2000) p += f.Step(p, .5f, .02f, out _) * (2.6f * .02f); Assert.Less((p - new Vector3(5, 0, 5)).magnitude, .6f); Assert.AreEqual(0, f.Unstuck);
+        }
+        [Test] public void SlipsPastAnObstacle()
+        {
+            // a pillar in the way: moving into it is refused, only sideways steps get past
+            var f = new PathFollower(3); f.Set(new List<Vector3> { Vector3.zero, new(6, 0, 0) }); var p = Vector3.zero; int n = 0; bool asked = false;
+            while (!f.Empty && n++ < 4000) { var q = p + f.Step(p, .5f, .02f, out bool r) * (2.6f * .02f); asked |= r; if ((new Vector2(q.x - 3, q.z)).magnitude > .8f) p = q; }
+            Assert.IsTrue(f.Empty, $"stopped at {p.x:0.0} {p.z:0.0}"); Assert.Greater(f.Unstuck, 0);
+        }
+    }
+    public class CommandLineTests
+    {
+        [Test] public void Parses() { var c = new CommandLine(new[] { "game", "-autoplay", "-speed", "8", "-checkpoint", "c2.03", "-offset", "-3.5", "-mute" }); Assert.IsTrue(c.Autoplay && c.Has("mute")); Assert.AreEqual(8f, c.Num("speed", 1)); Assert.AreEqual("c2.03", c.Str("checkpoint")); Assert.AreEqual(-3.5f, c.Num("offset", 0)); Assert.IsNull(c.Str("mute")); }
+        [Test] public void CatalogIdsIgnoreFoldersAndExtensions() { Assert.AreEqual("peeky", AssetCatalog.Normalize("Chars/Monsters/peeky.fbx")); Assert.AreEqual("a_01", AssetCatalog.Normalize("a_01")); }
+    }
+}

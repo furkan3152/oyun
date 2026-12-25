@@ -1,0 +1,37 @@
+{
+  "ui_world_open": {
+    "who": "ui",
+    "text": "Open",
+    "when": "door prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_close": {
+    "who": "ui",
+    "text": "Close",
+    "when": "door prompt, open door",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_locked": {
+    "who": "ui",
+    "text": "Locked",
+    "when": "door prompt, locked door",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_peek": {
+    "who": "ui",
+    "text": "Peek",
+    "when": "door prompt while crouching",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_ease_shut": {
+    "who": "ui",
+    "text": "Ease it shut",
+    "when": "door prompt while crouching at a door that is ajar",
+    "vo": false,
+    "beat": "sys"
+  }
+}

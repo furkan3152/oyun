@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+namespace OneWatching.Audio
+{
+    public enum Bus { Sfx, Music, Ambience, Voice, Ui, Critical, Body }
+    /// <summary>What the mix needs to know about a sound, by the first matching name prefix.</summary>
+    public sealed class SoundInfo
+    {
+        public string Prefix, Caption; public Bus Bus; public float Distance, Gain, Vary, CaptionEvery, CaptionRange; public int Priority; public bool Critical => Bus == Bus.Critical;
+        public SoundInfo(string prefix, Bus bus, float distance = 22, float gain = 1, float vary = .04f, int priority = 128, string caption = null, float every = 4, float range = 0) { Prefix = prefix; Bus = bus; Distance = distance; Gain = gain; Vary = vary; Priority = priority; Caption = caption; CaptionEvery = every; CaptionRange = range > 0 ? range : distance; }
+    }
+    public static class SoundTable
+    {
+        static readonly SoundInfo Other = new("", Bus.Sfx);
+        /// <summary>Order matters: longer prefixes first. Caption = line id in ui_audio.json. Critical sounds are never culled, stolen or filtered away.</summary>
+        public static readonly SoundInfo[] All =
+        {
+            new("scrape", Bus.Critical, 30, 1, .015f, 0, "cap_scrape", .35f), new("mannequin_step", Bus.Critical, 30, 1, .015f, 0, "cap_scrape", .35f), new("mannequin_scrape", Bus.Critical, 30, 1, .015f, 0, "cap_scrape", .35f), new("porcelain_scrape", Bus.Critical, 30, 1, .015f, 0, "cap_scrape", .35f),
+            new("peeky_step_back", Bus.Critical, 30, 1, .03f, 0, "cap_peeky_back", .5f), new("peeky_step", Bus.Critical, 34, 1, .03f, 0, "cap_peeky_step", .5f), new("peeky_walk", Bus.Critical, 34, 1, .03f, 0, "cap_peeky_step", .5f), new("lens", Bus.Critical, 30, 1, 0, 0, "cap_lens", 1.2f),
+            new("peeky_tap", Bus.Critical, 26, 1, .02f, 8, "cap_glass_tap", 1.5f), new("peeky_clap", Bus.Critical, 30, 1, 0, 8, "cap_clap_one", 1.5f), new("peeky_", Bus.Sfx, 26, 1, .03f, 32),
+            new("mannequin_", Bus.Sfx, 24, 1, .03f, 48), new("glass_crack", Bus.Sfx, 40, 1, .03f, 24, "cap_glass_crack", 1), new("glass_shatter", Bus.Sfx, 60, 1, .02f, 8, "cap_glass_break", 3), new("glass_tap", Bus.Critical, 26, 1, .02f, 8, "cap_glass_tap", 1.5f),
+            new("applause", Bus.Sfx, 34, 1, 0, 24, "cap_applause", 8), new("clap", Bus.Sfx, 26, 1, .02f, 24, "cap_clap_one", 2), new("crowd", Bus.Sfx, 34, 1, 0, 40, "cap_crowd", 12), new("monkey", Bus.Sfx, 26, 1, .03f, 60, "cap_toy", 6), new("toy", Bus.Sfx, 24, 1, .03f, 60, "cap_toy", 6),
+            new("jingle_", Bus.Sfx, 26, .8f, 0, 16), new("pa_", Bus.Sfx, 60, 1, 0, 30, "cap_pa", 10), new("phone_ring", Bus.Sfx, 16, 1, 0, 20, "cap_phone", 4), new("phone_", Bus.Sfx, 14, .8f, 0, 50),
+            new("foot_", Bus.Sfx, 20, .8f, .07f, 150), new("footstep", Bus.Sfx, 20, .8f, .07f, 150), new("steam_", Bus.Sfx, 26, .9f, .03f, 80, "cap_steam", 5), new("knock", Bus.Sfx, 24, 1, .02f, 30, "cap_knock", 2), new("doll_", Bus.Sfx, 14, .9f, 0, 24), new("shutter", Bus.Sfx, 42, 1, .03f, 60, "cap_shutter", 5), new("shutter_slam", Bus.Sfx, 46, 1, .02f, 30, "cap_door_slam", 1),
+            new("door_slam", Bus.Sfx, 40, 1, .03f, 30, "cap_door_slam", 1), new("door_metal_slam", Bus.Sfx, 42, 1, .03f, 30, "cap_door_slam", 1), new("door_wood_slam", Bus.Sfx, 36, 1, .03f, 30, "cap_door_slam", 1), new("door_exit_alarm", Bus.Sfx, 40, .8f, 0, 40, "cap_alarm", 6), new("door_", Bus.Sfx, 26, .9f, .03f, 70, "cap_door", 3, 14),
+            new("vacuum", Bus.Sfx, 18, .8f, .02f, 90, "cap_vacuum", 12), new("generator", Bus.Sfx, 40, 1, 0, 60, "cap_generator", 20), new("arcade", Bus.Sfx, 26, .9f, 0, 110), new("whistle", Bus.Sfx, 30, 1, 0, 60, "cap_whistle", 5),
+            new("mg_spark", Bus.Sfx, 26, .9f, .06f, 40, "cap_spark", 1.5f), new("mg_fuse_blow", Bus.Sfx, 28, .9f, .04f, 40, "cap_spark", 1.5f), new("mg_trip", Bus.Sfx, 34, 1, .02f, 40, "cap_breaker_trip", 1.5f), new("mg_relief", Bus.Sfx, 34, .8f, .02f, 40, "cap_steam", 2), new("mg_crank_slip", Bus.Sfx, 40, 1, .02f, 40, "cap_crank_slip", 1.5f), new("mg_howl", Bus.Sfx, 26, .7f, .03f, 40, "cap_feedback", 2), new("mg_lockout", Bus.Sfx, 26, .6f, 0, 40, "cap_alarm", 5), new("mg_", Bus.Sfx, 14, .8f, .035f, 70),
+            new("breath_in_close", Bus.Critical, 18, 1, .01f, 8, "cap_breath_close", 3), new("heart", Bus.Body, 14, 1, 0, 90), new("breath", Bus.Body, 14, 1, .02f, 90), new("body_", Bus.Body, 1, 1, .02f, 90), new("amb_", Bus.Ambience, 30, 1, 0, 170), new("room_", Bus.Ambience, 30, 1, 0, 170), new("ui_", Bus.Ui, 1, 1, 0, 20), new("vo_", Bus.Voice, 24, 1, 0, 6),
+            new("sting", Bus.Sfx, 60, 1, 0, 10),
+        };
+        /// <summary>Another recording that says the same thing, tried before the synthetic stand-in.</summary>
+        public static string Alias(string name)
+        {
+            switch (name) { case "mg_key": return "keypad_key"; case "mg_key_wrong": return "keypad_error"; case "mg_key_ok": return "keypad_ok"; case "mg_relief": return "steam_burst"; case "body_in": return "breath_in_slow"; case "body_out": return "breath_out_slow"; case "mannequin_step": case "scrape": return "mannequin_scrape"; }
+            return name.StartsWith("footstep_", StringComparison.Ordinal) ? "foot_" + name.Substring(9) : null;
+        }
+        static readonly Dictionary<string, SoundInfo> cache = new(StringComparer.Ordinal);
+        public static SoundInfo Of(string name) { if (cache.TryGetValue(name, out var i)) return i; i = Other; foreach (var s in All) if (name.StartsWith(s.Prefix, StringComparison.OrdinalIgnoreCase)) { i = s; break; } return cache[name] = i; }
+    }
+}

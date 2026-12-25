@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compiles Unity package runtime assemblies from the Editor's bundled sources, for licence-free type-checking.
-usage: packrefs.py <outdir> <AssemblyName> [...]   prints 'ok|FAIL name'"""
+usage: packrefs.py <outdir> <AssemblyName> [...]   prints 'ok|FAIL name'
+PACK_EDITOR=1 builds them as the Editor does: with UNITY_EDITOR and the UnityEditor modules."""
 import json, os, re, subprocess, sys, tarfile, glob
 ED = os.environ.get('UNITY_DATA', '/root/Unity/Hub/Editor/6000.7.1f1/Editor/Data')
 out = sys.argv[1]; want = sys.argv[2:]
@@ -33,6 +34,9 @@ CSC = glob.glob(ED + '/DotNetSdk/sdk/*/Roslyn/bincore/csc.dll')[0]
 base = glob.glob(ED + '/NetStandard/ref/2.1.0/*.dll') + glob.glob(ED + '/Managed/UnityEngine/UnityEngine*.dll') + glob.glob(ED + '/Managed/UnityEngine/Unity.Scripting.dll')
 DEF = ['UNITY_STANDALONE', 'UNITY_STANDALONE_LINUX', 'UNITY_64', 'ENABLE_INPUT_SYSTEM', 'ENABLE_MONO', 'NET_STANDARD', 'NET_STANDARD_2_1', 'NET_STANDARD_2_0', 'CSHARP_7_3_OR_NEWER', 'UNITY_6000', 'ENABLE_UNITYWEBREQUEST', 'ENABLE_AUDIO', 'ENABLE_PHYSICS', 'ENABLE_VR_MODULE']
 DEF += [f'UNITY_{y}_{m}_OR_NEWER' for y in range(2017, 2024) for m in range(1, 4)] + [f'UNITY_6000_{m}_OR_NEWER' for m in range(0, 8)]
+EDITOR = bool(os.environ.get('PACK_EDITOR'))
+if EDITOR:
+    DEF += ['UNITY_EDITOR', 'UNITY_EDITOR_LINUX', 'UNITY_EDITOR_64']; base += glob.glob(ED + '/Managed/UnityEngine/UnityEditor*.dll') + glob.glob(ED + '/NetStandard/Extensions/2.0.0/*.dll') + glob.glob(ED + '/NetStandard/compat/*/shims/netfx/*.dll')
 done = {}
 def ver(s): return tuple(int(x) for x in re.findall(r'\d+', s.split('-')[0])[:3] + ['0'] * 3)[:3]
 def ok(expr, v):
@@ -50,9 +54,9 @@ def build(n):
     done[n] = None
     if n not in asm: return None
     p, j = asm[n]
-    if j.get('includePlatforms') == ['Editor']: return None
+    if j.get('includePlatforms') == ['Editor'] and not EDITOR: return None
     refs = [r for r in (build(x) for x in j.get('references', [])) if r]
-    refs += [done[x] for x in ('UnityEngine.UI', 'Unity.InputSystem') if done.get(x)]
+    refs += [done[x] for x in ('UnityEngine.UI', 'UnityEditor.UI', 'Unity.InputSystem') if done.get(x)]
     allrefs = set(refs)
     for r in refs: allrefs |= trans.get(r, set())
     root = os.path.dirname(p); src = []
@@ -67,7 +71,7 @@ def build(n):
     pr = [names[x] for x in j.get('precompiledReferences', []) if x in names] if j.get('overrideReferences') else [x for x in pre if '/Editor/' not in x.split('PackageManager/')[-1].split('/', 1)[-1] and re.search(r'Newtonsoft.Json.dll|Unsafe.dll|Burst.Unsafe', x) and 'AOT' not in x]
     o = f'{dll}/{n}.dll'; rsp = f'{dll}/{n}.rsp'
     gens = glob.glob(ED + '/Tools/**/Unity.*Generator*.dll', recursive=True) if n.startswith('Unity.InputSystem') else []
-    open(rsp, 'w').write('\n'.join(['-nologo -nostdlib -unsafe -target:library -langversion:preview -nowarn:1701,1702,0618,0649,0169,0414,0108,0067,0672,0612,0436', f'-out:"{o}"', '-define:' + ','.join(sorted(set(defs)))] + [f'-r:"{x}"' for x in base + sorted(allrefs) + pr] + [f'"{x}"' for x in src]))
+    open(rsp, 'w').write('\n'.join(['-nologo -nostdlib -unsafe -target:library -langversion:' + ('9.0' if n == 'UnityEngine.TestRunner' else 'preview') + ' -nowarn:1701,1702,0618,0649,0169,0414,0108,0067,0672,0612,0436', f'-out:"{o}"', '-define:' + ','.join(sorted(set(defs)))] + [f'-r:"{x}"' for x in base + sorted(allrefs) + pr] + [f'"{x}"' for x in src]))
     r = subprocess.run([ED + '/DotNetSdk/dotnet', CSC, '-noconfig', '@' + rsp], capture_output=True, text=True)
     if r.returncode:
         errs = [l for l in r.stdout.splitlines() if 'error' in l]; print('FAIL', n, len(errs)); print('   ' + '\n   '.join(e[-260:] for e in errs[:4])); return None

@@ -1,0 +1,177 @@
+{
+  "tw_privacy": {
+    "who": "ui",
+    "text": "Reads your channel's public chat without logging in. The game never asks for a password and can't write in your chat. Names and messages are only kept in memory and are gone when you quit. Only your channel name is remembered, and you can clear it here.",
+    "when": "privacy note above the connect button",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_off": {
+    "who": "ui",
+    "text": "Off",
+    "when": "streamer mode status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_connecting": {
+    "who": "ui",
+    "text": "Connecting to {channel}",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_live": {
+    "who": "ui",
+    "text": "Reading {channel}",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_retry": {
+    "who": "ui",
+    "text": "Chat dropped. Trying again in {seconds} s.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_nochannel": {
+    "who": "ui",
+    "text": "There's no channel called {channel}.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_badname": {
+    "who": "ui",
+    "text": "Channel names use letters, numbers and _.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_suspended": {
+    "who": "ui",
+    "text": "{channel} can't be read right now.",
+    "when": "status, channel suspended",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_name_hidden": {
+    "who": "ui",
+    "text": "viewer",
+    "when": "chat name replaced by the filter or by the setting",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_open": {
+    "who": "ui",
+    "text": "Chat decides: {prompt}",
+    "when": "toast when a vote opens",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_option": {
+    "who": "ui",
+    "text": "Type {number} for {option}",
+    "when": "pinned chat line, one per option",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_done": {
+    "who": "ui",
+    "text": "Chat picked: {option}",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_none": {
+    "who": "ui",
+    "text": "Nobody voted.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_split": {
+    "who": "ui",
+    "text": "{chapter}  {time}  {delta}",
+    "when": "toast at a split",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rank": {
+    "who": "ui",
+    "text": "{chapter}: {rank}  {time}",
+    "when": "toast at the end of a chapter",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_best": {
+    "who": "ui",
+    "text": "New best time: {time}",
+    "when": "toast at the end of a run",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_final": {
+    "who": "ui",
+    "text": "{time}",
+    "when": "toast at the end of a run, not a best",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_unstuck": {
+    "who": "ui",
+    "text": "Something went wrong. Back to the checkpoint, your clock is refunded.",
+    "when": "anti-softlock",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_practice": {
+    "who": "ui",
+    "text": "Practice run. Times aren't saved.",
+    "when": "run did not start at the beginning or the clock was changed",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_0": {
+    "who": "ui",
+    "text": "11 Views",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_1": {
+    "who": "ui",
+    "text": "Recording",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_2": {
+    "who": "ui",
+    "text": "Good Luck",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_3": {
+    "who": "ui",
+    "text": "The Living Window",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_4": {
+    "who": "ui",
+    "text": "Don't Look",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_5": {
+    "who": "ui",
+    "text": "Hour 24",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  }
+}

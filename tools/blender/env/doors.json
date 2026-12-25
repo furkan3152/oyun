@@ -1,0 +1,150 @@
+{
+ "doors": {
+  "d_bell_toys": "door_metal_120x240",
+  "d_toys_volt": "door_metal_120x240",
+  "d_main": "door_glass_250x300",
+  "d_stairs_g": "door_metal_80x240",
+  "d_stairs_f": "door_metal_80x240",
+  "d_stairs_b": "door_metal_80x240",
+  "d_cinema_hall": "door_cinema_90x240",
+  "d_cinema_hall2": "door_cinema_90x240",
+  "d_play_arcade": "door_metal_120x240",
+  "d_cinema_play": "door_metal_120x240",
+  "d_security": "door_metal_120x240",
+  "d_exit_corr": "door_metal_90x240",
+  "d_exit_lobby": "door_metal_90x240",
+  "d_exit": "door_exit_100x240",
+  "d_storage": "door_metal_120x280",
+  "d_storage_studio": "door_metal_90x240",
+  "d_archive": "door_metal_80x240",
+  "d_archive_load": "door_metal_90x240",
+  "d_studio": "door_studio_120x280",
+  "d_generator": "door_metal_90x240",
+  "d_studio_gen": "door_metal_90x240",
+  "d_boiler": "door_metal_90x240",
+  "d_boiler_load": "door_metal_90x240",
+  "d_chapel": "door_chapel_90x280",
+  "d_lift_g": "door_lift_80x240",
+  "d_lift_f": "door_lift_80x240",
+  "d_lift_b": "door_lift_80x240"
+ },
+ "models": {
+  "door_metal_120x240": {
+   "w": 1.2,
+   "h": 2.4,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_glass_250x300": {
+   "w": 2.5,
+   "h": 3.0,
+   "tris": 3078,
+   "mats": [
+    "mat_brass",
+    "mat_glass",
+    "mat_plastic_yellow"
+   ]
+  },
+  "door_metal_80x240": {
+   "w": 0.8,
+   "h": 2.4,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_cinema_90x240": {
+   "w": 0.9,
+   "h": 2.4,
+   "tris": 7762,
+   "mats": [
+    "mat_velvet_plum",
+    "mat_steel",
+    "mat_brass",
+    "mat_plastic_black"
+   ]
+  },
+  "door_metal_90x240": {
+   "w": 0.9,
+   "h": 2.4,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_exit_100x240": {
+   "w": 1.0,
+   "h": 2.4,
+   "tris": 3274,
+   "mats": [
+    "mat_metalpaint_red",
+    "mat_steel",
+    "mat_metalpaint_black",
+    "mat_plastic_white",
+    "mat_plastic_red"
+   ]
+  },
+  "door_metal_120x280": {
+   "w": 1.2,
+   "h": 2.8,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_studio_120x280": {
+   "w": 1.2,
+   "h": 2.8,
+   "tris": 2660,
+   "mats": [
+    "mat_wood_walnut",
+    "mat_steel",
+    "mat_metalpaint_black",
+    "mat_plastic_black",
+    "mat_wall_mustard",
+    "mat_plastic_cream"
+   ]
+  },
+  "door_chapel_90x280": {
+   "w": 0.9,
+   "h": 2.8,
+   "tris": 4148,
+   "mats": [
+    "mat_planks_old",
+    "mat_rust"
+   ]
+  },
+  "door_lift_80x240": {
+   "w": 0.8,
+   "h": 2.4,
+   "tris": 1904,
+   "mats": [
+    "mat_steel",
+    "mat_diamond",
+    "mat_brass"
+   ]
+  }
+ }
+}

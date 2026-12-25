@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 namespace OneWatching
 {
@@ -17,6 +16,8 @@ namespace OneWatching
         public static CommandLine Args => cmd ??= new CommandLine(Environment.GetCommandLineArgs());
         /// <summary>Where saves and settings live. The bot and "-profile name" use their own folder, so they never touch the player's saves.</summary>
         public static string DataRoot => root ??= Args.Str("profile") is string p ? Path.Combine(Application.persistentDataPath, "profile_" + p) : Args.Autoplay ? Path.Combine(Application.persistentDataPath, "bot") : Application.persistentDataPath;
+        /// <summary>PlayMode tests start the game with their own arguments. Call it before Bootstrap.Run.</summary>
+        public static void UseArgs(params string[] args) { cmd = new CommandLine(args); root = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cmd = null; root = null; }
 
         RunState run = new(); FlagBag meta = new(); SaveSystem disk; readonly StareMeter stare = new(); CancellationTokenSource seq; bool booted;
@@ -50,11 +51,10 @@ namespace OneWatching
                 NewRun(mode, Enum.TryParse(Args.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, at); return;
             }
             if (G.UI == null) { Debug.LogWarning("GameState: no UI service, starting the story directly."); NewRun(GameMode.Story, Difficulty.Creator); return; }
-            if (disk.Recovered) Say("core_save_recovered", 6f);
             if (G.Settings != null && !G.Settings.On(Cfg.WarningSeen)) G.UI.ContentWarning(() => { G.Settings.Set(Cfg.WarningSeen, 1); ShowMenu(); });
             else ShowMenu();
         }
-        void ShowMenu() { inMenu = true; Ev.MenuEntered?.Invoke(); G.UI?.ShowMenu(); }
+        void ShowMenu() { inMenu = true; Ev.MenuEntered?.Invoke(); G.UI?.ShowMenu(); _ = HasSave; if (disk.Recovered && !toldRecovered) { toldRecovered = true; Say("core_save_recovered", 6f); } } bool toldRecovered;
         static void Say(string id, float seconds) { if (G.UI == null) return; if (G.Lines != null && G.Lines.Has(id)) G.UI.Toast(G.Lines.Get(id).Text, seconds); else Debug.LogWarning("GameState: missing line " + id); }
 
         // ---- sanity, panic, views
@@ -135,7 +135,7 @@ namespace OneWatching
         async Awaitable Respawn(string ending, CancellationToken ct)
         {
             G.Story?.Stop(); Paused = false; await FadeBlack(ct); StopEverything();
-            var d = run.Rewind(); Commit(d); panic = 0; stare.Reset(); if (G.Player != null && G.Player.Dead) G.Player.Revive(); GameInput.ResetIdle(); RaiseAll(); Ev.PlayerRevived?.Invoke();
+            var d = run.Rewind(); Commit(d); panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); if (G.Player != null && G.Player.Dead) G.Player.Revive(); else Ev.PlayerRevived?.Invoke(); // Revive raises the event itself
             await StartBeat(ending ?? d.Beat, 0.45f, ct);
         }
         async Awaitable StartBeat(string beat, float fadeIn, CancellationToken ct)
@@ -181,7 +181,7 @@ namespace OneWatching
             if (chapter == 5 && (peeky || mannequin)) { AddSanity(-3, SanityReason.Catch); int c = Get("catches", 0) + 1; Set("catches", c); last = c >= Gaze.FinalCatches(Difficulty); }
             else if (peeky) AddSanity(-2, SanityReason.KilledByPeeky); else if (mannequin) AddSanity(-1, SanityReason.KilledByMannequin);
 
-            var frame = p?.DeathFrame; if (frame == null && p?.Cam != null) frame = Shoot(p.Cam);
+            var frame = p?.DeathFrame;
             float len = DeathLog.KillSeconds(peeky ? run.Deaths.ByPeeky : mannequin ? run.Deaths.ByMannequin : 3);
             if (len >= 0 && G.Enemies != null)
             {
@@ -204,18 +204,6 @@ namespace OneWatching
             if (!dontLook) return;
             while (Time.time - momVoiceAt < 60f || (G.Audio != null && G.Audio.Speaking)) await Awaitable.NextFrameAsync(ct); // never close to Mom's voice
             var l = G.Lines.Has("core_dont_look") ? G.Lines.Get("core_dont_look") : null; if (l != null) { G.UI.Chat(l.User, l.Text); Ev.ChatMessage?.Invoke(l.User, l.Text); }
-        }
-        /// <summary>The death picture without any interface on it.</summary>
-        static Texture2D Shoot(Camera cam)
-        {
-            try
-            {
-                const int w = 960, h = 540; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32); var rq = new RenderPipeline.StandardRequest { destination = rt };
-                if (!RenderPipeline.SupportsRenderRequest(cam, rq)) { RenderTexture.ReleaseTemporary(rt); return null; }
-                RenderPipeline.SubmitRenderRequest(cam, rq); var old = RenderTexture.active; RenderTexture.active = rt;
-                var t = new Texture2D(w, h, TextureFormat.RGB24, false) { name = "DeathFrame" }; t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); return t;
-            }
-            catch (Exception x) { Debug.LogWarning("GameState: no death frame: " + x.Message); return null; }
         }
 
         // ---- time

@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using OneWatching.PlayerLogic;
+namespace OneWatching
+{
+    /// <summary>
+    /// Danny's visible body. His stance, steps and acts are computed (DannyMotion) and put on the shared skeleton; an animation clip of the same name,
+    /// when the catalog has one, is played instead. In first person only what he could see of himself is left.
+    /// </summary>
+    sealed class DannyBody : IDisposable
+    {
+        readonly Transform owner; GameObject model; ClipPlayer clips; bool first, hidden, tried, drawn = true, clipOn; float voice;
+        struct Skin { public SkinnedMeshRenderer R; public Mesh Full, Torso; } readonly List<Skin> skins = new(); readonly List<Renderer> headParts = new(); Renderer[] all = Array.Empty<Renderer>();
+        readonly DannyMotion motion = new(); readonly BodySolver solver = new(); readonly Transform[] bones = new Transform[BodySolver.Count]; readonly Quaternion[] rest = new Quaternion[BodySolver.Count]; bool rigged;
+        struct Finger { public Transform T; public Quaternion Rest; public float Bend; } readonly Finger[][] fingers = { Array.Empty<Finger>(), Array.Empty<Finger>() };
+        struct Shape { public SkinnedMeshRenderer R; public int I; } readonly List<Shape>[] face = { new(), new(), new(), new() }; readonly float[] faceNow = { -1f, -1f, -1f, -1f }; static readonly string[] faceNames = { "blink", "smile", "mouth_open", "fear" };
+        GameObject phone; bool phoneTried;
+        public Transform HandR { get; private set; } public Transform HandL { get; private set; } public GameObject Model => model; /** Between both hands when something large is carried. */ public Transform Between { get; }
+        /// <summary>The legs belong to the story: no footsteps, and walking does not cancel it.</summary>
+        public bool Scripted => motion.Scripted || clipOn; public bool WantsCamera => motion.WantsCamera; /** Danny is the one speaking. */ public bool Speaking;
+        public DannyBody(Transform owner) { this.owner = owner; Between = new GameObject("CarryPoint").transform; Between.SetParent(owner, false); Between.localPosition = new Vector3(0f, 1.0f, 0.42f); }
+
+        public void TryLoad()
+        {
+            if (tried) return; tried = true;
+            var src = AssetCatalog.Get<GameObject>("Danny"); if (src == null) { Debug.LogWarning("Player: model 'Danny' is missing; he has no visible body or hands."); return; }
+            model = UnityEngine.Object.Instantiate(src, owner, false); model.name = "Body"; model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); Phys.SetLayer(model.transform, Phys.Player);
+            foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false;
+            var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in all)
+            {
+                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; skins.Add(new Skin { R = s, Full = s.sharedMesh, Torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso") }); Face(s); }
+                else if (Rig.Under(r.transform, "Head")) headParts.Add(r);
+            }
+            var joints = new Vector3[BodySolver.Count]; rigged = true; Quaternion inv = Quaternion.Inverse(root.rotation);
+            for (int b = 0; b < bones.Length; b++) { var t = bones[b] = Rig.Find(root, BodySolver.Names[b]); if (t == null) { rigged = false; Debug.LogWarning($"Player: Danny has no bone '{BodySolver.Names[b]}'; his body will not move."); break; } joints[b] = root.InverseTransformPoint(t.position); rest[b] = inv * t.rotation; }
+            if (rigged) { solver.SetRest(joints); fingers[0] = Fingers("Left", bones[BodySolver.HandL]); fingers[1] = Fingers("Right", bones[BodySolver.HandR]); }
+            Apply();
+        }
+        void Face(SkinnedMeshRenderer s)
+        {
+            var m = s.sharedMesh; for (int i = 0; i < m.blendShapeCount; i++) { string n = m.GetBlendShapeName(i); n = n.Substring(n.LastIndexOf('.') + 1); int k = Array.IndexOf(faceNames, n); if (k >= 0) face[k].Add(new Shape { R = s, I = i }); }
+        }
+        static Finger[] Fingers(string side, Transform hand)
+        {
+            var l = new List<Finger>(); string[] f = { "Index", "Middle", "Ring" }, j = { "Proximal", "Intermediate", "Distal" }; float[] bend = { 62f, 84f, 52f };
+            for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) { var t = Rig.Find(hand, side + f[a] + j[k]); if (t != null) l.Add(new Finger { T = t, Rest = t.localRotation, Bend = bend[k] * (1f + (a - 1) * 0.1f) }); }
+            return l.ToArray();
+        }
+
+        public void SetFirstPerson(bool on) { first = on; Apply(); }
+        public void SetHidden(bool on) { if (hidden == on) return; hidden = on; Apply(); }
+        void Apply()
+        {
+            if (model == null) return; bool show = !hidden; if (show != drawn) { drawn = show; foreach (var r in all) if (r) r.enabled = show; }
+            foreach (var s in skins) { var m = first && s.Torso != null ? s.Torso : s.Full; if (s.R.sharedMesh != m) s.R.sharedMesh = m; s.R.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; s.R.enabled = show && !(first && s.Torso == null); }
+            foreach (var r in headParts) if (r) r.enabled = show && !first; for (int i = 0; i < faceNow.Length; i++) faceNow[i] = -1f;
+            // In first person the body stands a little behind the eyes, or looking down would show the inside of a collar.
+            model.transform.localPosition = first ? new Vector3(0f, 0f, -0.16f) : Vector3.zero;
+        }
+
+        public void Play(string clip, float fade)
+        {
+            if (string.IsNullOrEmpty(clip) || clip == "idle" || clip == "walk") { Stop(fade); return; }
+            var c = AssetCatalog.Get<AnimationClip>("Danny@" + clip) ?? AssetCatalog.Get<AnimationClip>("danny_" + clip);
+            if (c != null && model != null) { motion.Stop(fade); clips ??= NewClips(); clips.Animator.enabled = true; clipOn = true; bool loops = c.isLooping; clips.Play(c, clips.Current == null ? 0f : fade, 1f, null, false, true, loops ? null : EndClip); return; }
+            EndClip(); if (!motion.Play(clip, fade) && unknown.Add(clip)) Debug.LogWarning($"Player: Danny has no act or clip '{clip}'.");
+        }
+        readonly HashSet<string> unknown = new();
+        ClipPlayer NewClips() { var an = model.GetComponentInChildren<Animator>(true); if (an == null) an = model.AddComponent<Animator>(); return new ClipPlayer(an, "Danny"); }
+        void EndClip() { if (!clipOn) return; clipOn = false; clips.Animator.enabled = false; }
+        public void Stop(float fade = 0.25f) { EndClip(); motion.Stop(fade); }
+
+        public void Tick(BodyInput i, float dt)
+        {
+            if (model == null) return; if (clipOn) { clips.Tick(dt); if (clipOn) return; }
+            voice = Ease.To(voice, Speaking && G.Audio != null ? Mathf.Clamp01(G.Audio.VoiceLevel) : 0f, 0.03f, dt); i.Voice = voice; var f = motion.Tick(i, dt); if (!rigged) return;
+            solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);
+            for (int b = 0; b < bones.Length; b++) bones[b].rotation = q * solver.Rot[b] * rest[b];
+            Curl(0, bones[BodySolver.HandL].rotation * Quaternion.Inverse(rest[BodySolver.HandL]), f.CurlL); Curl(1, bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]), f.CurlR);
+            if (!first) { Set(0, motion.Blink); Set(1, motion.Smile); Set(2, voice * 0.8f); Set(3, Mathf.InverseLerp(0.45f, 0.95f, i.Panic)); }
+            if (motion.Phone && !phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (src != null) { phone = UnityEngine.Object.Instantiate(src, HandR, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); Phys.SetLayer(phone.transform, Phys.Player); } }
+            if (phone) { bool on = motion.Phone && drawn && !first; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Quaternion h = bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]); phone.transform.SetPositionAndRotation(HandR.position, Quaternion.LookRotation(h * Vector3.down, h * Vector3.right)); } }
+        }
+        // T-pose, palms down: a finger bends from pointing outwards towards the floor.
+        void Curl(int side, Quaternion hand, float curl) { Vector3 axis = hand * new Vector3(0f, 0f, side == 0 ? 1f : -1f); var l = fingers[side]; for (int i = 0; i < l.Length; i++) { l[i].T.localRotation = l[i].Rest; l[i].T.rotation = Quaternion.AngleAxis(curl * l[i].Bend, axis) * l[i].T.rotation; } }
+        void Set(int k, float v) { v = Mathf.Clamp01(v); if (Mathf.Abs(v - faceNow[k]) < 0.004f) return; faceNow[k] = v; foreach (var s in face[k]) s.R.SetBlendShapeWeight(s.I, v * 100f); }
+        public void Dispose() { clips?.Dispose(); foreach (var s in skins) if (s.Torso) UnityEngine.Object.Destroy(s.Torso); if (model) UnityEngine.Object.Destroy(model); }
+    }
+
+    /// <summary>Small helpers for the shared humanoid skeleton (Hips, LeftUpperArm, LeftHand, LeftIndexProximal, PropL ...).</summary>
+    static class Rig
+    {
+        public static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) { var f = Find(t.GetChild(i), name); if (f != null) return f; } return null; }
+        public static bool Under(Transform t, string name) { for (; t != null; t = t.parent) if (t.name == name) return true; return false; }
+        public static bool IsArm(string n) => n.EndsWith("Arm", StringComparison.Ordinal) || n.EndsWith("Hand", StringComparison.Ordinal) || n.Contains("Thumb") || n.Contains("Index") || n.Contains("Middle") || n.Contains("Ring") || n.Contains("Little");
+        public static bool IsHead(string n) => n == "Head" || n == "Neck" || n == "Jaw" || n == "LeftEye" || n == "RightEye" || n == "PropHead";
+        /// <summary>A copy of the mesh with only the triangles whose bones pass the test. Null when the mesh cannot be read or nothing is left.</summary>
+        public static Mesh Cut(SkinnedMeshRenderer s, Func<string, bool> keep, string tag)
+        {
+            var src = s.sharedMesh; if (!src.isReadable) { Debug.LogWarning($"Player: mesh '{src.name}' needs Read/Write enabled to show Danny's own hands."); return null; }
+            var bones = s.bones; var ok = new bool[bones.Length]; for (int i = 0; i < ok.Length; i++) ok[i] = bones[i] != null && keep(bones[i].name);
+            var per = src.GetBonesPerVertex(); var w = src.GetAllBoneWeights(); if (per.Length == 0) return null; var good = new bool[per.Length]; int at = 0;
+            for (int v = 0; v < per.Length; v++) { float sum = 0f; for (int k = 0; k < per[v]; k++) { var b = w[at + k]; if (b.boneIndex < ok.Length && ok[b.boneIndex]) sum += b.weight; } at += per[v]; good[v] = sum > 0.5f; }
+            var m = UnityEngine.Object.Instantiate(src); m.name = src.name + "_" + tag; var tri = new List<int>(); var cut = new List<int>(); bool any = false;
+            for (int sub = 0; sub < src.subMeshCount; sub++) { src.GetTriangles(tri, sub); cut.Clear(); for (int i = 0; i + 2 < tri.Count; i += 3) if (good[tri[i]] && good[tri[i + 1]] && good[tri[i + 2]]) { cut.Add(tri[i]); cut.Add(tri[i + 1]); cut.Add(tri[i + 2]); } any |= cut.Count > 0; m.SetTriangles(cut, sub, false); }
+            if (!any) { UnityEngine.Object.Destroy(m); return null; } return m;
+        }
+    }
+}

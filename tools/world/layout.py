@@ -150,6 +150,10 @@ A = {
  'stairs_b_door': ('B', -29.8, 0, -90), 'svc_west_mid': ('B', -20, 0, -90), 'svc_n_mid': ('B', 0, -9, 0), 'svc_s_mid': ('B', 0, 9, 180), 'lift_b_door': ('B', 15.8, 0, -90),
  'storage_door': ('B', -20, -3.5, 0), 'storage_center': ('B', -21, -13, 0), 'storage_back': ('B', -29, -22, 90), 'storage_bench': ('B', -13, -6, -90),
  'archive_door': ('B', -20, 3.5, 180), 'archive_center': ('B', -21, 13, 180), 'archive_vcr': ('B', -28, 21, 90), 'archive_lockers': ('B', -13, 6, -90), 'archive_office': ('B', -14, 21, -90),
+ # two rows of four facing the middle of the studio (chapter 5), and the start of the scooter lap (chapter 1)
+ 'studio_plinth_1': ('B', -4.8, -20.4, -90), 'studio_plinth_2': ('B', -4.8, -18.2, -90), 'studio_plinth_3': ('B', -4.8, -16, -90), 'studio_plinth_4': ('B', -4.8, -13.8, -90),
+ 'studio_plinth_5': ('B', 4.8, -13.8, 90), 'studio_plinth_6': ('B', 4.8, -16, 90), 'studio_plinth_7': ('B', 4.8, -18.2, 90), 'studio_plinth_8': ('B', 4.8, -20.4, 90),
+ 'scooter_start': ('F', -3, -8.8, 90),
  'studio_door': ('B', 0, -12.5, 0), 'studio_center': ('B', 0, -17, 0), 'studio_window': ('B', 0, -22, 180), 'studio_pedestal': ('B', 0, -22.8, 180), 'studio_audience': ('B', 0, -14.5, 0), 'studio_control': ('B', 9.5, -13, -90), 'studio_dressing': ('B', -9.5, -22.5, 90),
  'generator_door': ('B', 14, -3.5, 0), 'generator_main': ('B', 21, -13, 0), 'generator_panel': ('B', 30.3, -13, -90), 'generator_fuel': ('B', 13, -21, 90), 'generator_valve': ('B', 21, -22.8, 0),
  'boiler_door': ('B', 14, 3.5, 180), 'boiler_center': ('B', 21, 13, 180), 'boiler_valve_a': ('B', 30, 6, -90), 'boiler_valve_b': ('B', 13, 21, 90), 'boiler_valve_c': ('B', 27, 22.5, 180),

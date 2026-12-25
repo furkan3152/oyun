@@ -3984,6 +3984,96 @@
    "yaw": -90,
    "room": "archive"
   },
+  "studio_plinth_1": {
+   "storey": "B",
+   "pos": [
+    -4.8,
+    -5.0,
+    -20.4
+   ],
+   "yaw": -90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_2": {
+   "storey": "B",
+   "pos": [
+    -4.8,
+    -5.0,
+    -18.2
+   ],
+   "yaw": -90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_3": {
+   "storey": "B",
+   "pos": [
+    -4.8,
+    -5.0,
+    -16
+   ],
+   "yaw": -90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_4": {
+   "storey": "B",
+   "pos": [
+    -4.8,
+    -5.0,
+    -13.8
+   ],
+   "yaw": -90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_5": {
+   "storey": "B",
+   "pos": [
+    4.8,
+    -5.0,
+    -13.8
+   ],
+   "yaw": 90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_6": {
+   "storey": "B",
+   "pos": [
+    4.8,
+    -5.0,
+    -16
+   ],
+   "yaw": 90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_7": {
+   "storey": "B",
+   "pos": [
+    4.8,
+    -5.0,
+    -18.2
+   ],
+   "yaw": 90,
+   "room": "studio_1996"
+  },
+  "studio_plinth_8": {
+   "storey": "B",
+   "pos": [
+    4.8,
+    -5.0,
+    -20.4
+   ],
+   "yaw": 90,
+   "room": "studio_1996"
+  },
+  "scooter_start": {
+   "storey": "F",
+   "pos": [
+    -3,
+    5.0,
+    -8.8
+   ],
+   "yaw": 90,
+   "room": "concourse_f"
+  },
   "studio_door": {
    "storey": "B",
    "pos": [

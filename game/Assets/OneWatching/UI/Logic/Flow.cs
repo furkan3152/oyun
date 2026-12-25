@@ -1,0 +1,172 @@
+// What is on screen and for how long: subtitles, captions, chat, the menu number, credits that move. No scene access.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+namespace OneWatching.UI
+{
+    /// <summary>Up to two people can talk at once. A new line replaces the old one of the same speaker.</summary>
+    public sealed class SubtitleFlow
+    {
+        public sealed class Row { public string Speaker, Text; public float Left; internal readonly Queue<(string text, float seconds)> Next = new(); }
+        public const int MaxRows = 2; readonly List<Row> rows = new(); public IReadOnlyList<Row> Rows => rows; public int Version { get; private set; }
+        public void Say(string speaker, string text, float seconds, int maxChars)
+        {
+            var parts = SubtitleSplit.Split(text, Mathf.Max(0.5f, seconds), maxChars); if (parts.Count == 0) return; speaker ??= "";
+            rows.RemoveAll(x => x.Speaker == speaker); if (rows.Count >= MaxRows) rows.RemoveAt(0);
+            var r = new Row { Speaker = speaker, Text = parts[0].text, Left = parts[0].seconds }; for (int i = 1; i < parts.Count; i++) r.Next.Enqueue(parts[i]);
+            rows.Add(r); Version++;
+        }
+        public void Clear() { if (rows.Count == 0) return; rows.Clear(); Version++; }
+        public void Tick(float dt)
+        {
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                var r = rows[i]; r.Left -= dt; if (r.Left > 0) continue; Version++;
+                if (r.Next.Count > 0) { var n = r.Next.Dequeue(); r.Text = n.text; r.Left += n.seconds; } else rows.RemoveAt(i);
+            }
+        }
+    }
+
+    /// <summary>Sound captions. The same sound again refreshes its row and counts up: three scrapes are three steps, and a deaf player must be able to count them.</summary>
+    public sealed class CaptionFlow
+    {
+        public sealed class Row { public string Id, Text; public bool Placed; public Vector3 Pos; public float Left; public int Count; }
+        public const int MaxRows = 4; readonly List<Row> rows = new(); public IReadOnlyList<Row> Rows => rows; public int Version { get; private set; }
+        public void Add(string id, string text, Vector3? pos, float seconds)
+        {
+            var r = rows.Find(x => x.Id == id); if (r == null) { if (rows.Count >= MaxRows) rows.RemoveAt(0); rows.Add(r = new Row { Id = id }); }
+            r.Text = text; r.Placed = pos.HasValue; r.Pos = pos ?? default; r.Left = Mathf.Max(1.2f, seconds); r.Count++; Version++;
+        }
+        public void Tick(float dt) { for (int i = rows.Count - 1; i >= 0; i--) if ((rows[i].Left -= dt) <= 0) { rows.RemoveAt(i); Version++; } }
+        public void Clear() { if (rows.Count > 0) { rows.Clear(); Version++; } }
+    }
+
+    /// <summary>The visible part of the chat. Lines that matter (story, the numbers account) are never pushed out by the crowd before they can be read.</summary>
+    public sealed class ChatWindow
+    {
+        public sealed class Row { public string User, Text; public Color? Color; public float Age, Hold; public bool Quiet; public float Alpha { get { float left = Hold - Age; return left >= 1.5f ? 1f : Mathf.Max(0, left / 1.5f); } } }
+        readonly List<Row> rows = new(), all = new(); public IReadOnlyList<Row> Rows => rows; /** everything said, for the phone; newest last */ public IReadOnlyList<Row> History => all; public int Version { get; private set; }
+        public int MaxRows = 6; public const int MaxHistory = 120;
+        /// <summary>People read about 15 characters a second; nothing leaves before that, however fast the room is.</summary>
+        public static float ReadTime(string text) => 2.2f + (text?.Length ?? 0) / 15f;
+        /// <param name="quiet">almost nobody is watching: every message is an event and stays longer</param>
+        public void Add(string user, string text, Color? color, bool quiet)
+        {
+            var r = new Row { User = user, Text = text, Color = color, Quiet = quiet, Hold = quiet ? Mathf.Max(9f, ReadTime(text) + 5f) : Mathf.Max(6.5f, ReadTime(text) + 2f) };
+            rows.Add(r); all.Add(r); if (all.Count > MaxHistory) all.RemoveAt(0); Version++;
+            while (rows.Count > MaxRows)
+            {
+                int i = rows.FindIndex(x => !x.Quiet || x.Age > ReadTime(x.Text)); if (i < 0 || i == rows.Count - 1) i = 0; rows.RemoveAt(i);
+            }
+        }
+        public void Tick(float dt) { for (int i = rows.Count - 1; i >= 0; i--) { rows[i].Age += dt; if (rows[i].Age >= rows[i].Hold) { rows.RemoveAt(i); Version++; } } }
+        public void ClearScreen() { if (rows.Count > 0) { rows.Clear(); Version++; } }
+        public void Forget() { rows.Clear(); all.Clear(); Version++; }
+    }
+
+    /// <summary>The number on the main menu. 1 is the player. It is 0 while the player looks at another window, 0 after The Viewer until a new run starts,
+    /// 2 while a partner waits, and after Viral millions of people leave one by one until only the player is left. It never explains itself.</summary>
+    public sealed class MenuNumber
+    {
+        public const int Viral = 40118002; double crowd; public int Value { get; private set; } = 1; public bool Draining => crowd > 1;
+        public void StartViral() { crowd = Viral; }
+        public bool Tick(float dt, bool focused, bool stoppedWatching, bool partner)
+        {
+            int old = Value;
+            if (crowd > 1) { crowd -= Math.Max(crowd * (1 - Math.Exp(-dt * 0.42)), dt * 1.6); if (crowd < 1) crowd = 1; }
+            Value = stoppedWatching || !focused ? 0 : crowd > 1 ? (int)Math.Ceiling(crowd) : partner ? 2 : 1;
+            return Value != old;
+        }
+    }
+
+    /// <summary>The credits screen that moves with the mouse. It gives way, then swings back like a picture on glass, and remembers how much the player has moved it.</summary>
+    public sealed class ScreenNudge
+    {
+        public const float MaxOffset = 150f, NoticeTravel = 420f; public Vector2 Offset { get; private set; } Vector2 vel; public float Travel { get; private set; } float active; public bool Noticed => Travel >= NoticeTravel && active >= 0.7f;
+        /// <param name="input">mouse or stick movement this frame in reference pixels</param>
+        public void Tick(Vector2 input, float dt)
+        {
+            if (dt <= 0) return; float m = input.magnitude; if (m > 0.4f) { Travel += Mathf.Min(m, 60f); active += dt; }
+            var o = Offset + input * 0.32f; vel += (-o * 26f - vel * 7.5f) * Mathf.Min(dt, 0.05f); o += vel * Mathf.Min(dt, 0.05f); Offset = Vector2.ClampMagnitude(o, MaxOffset);
+        }
+        public void Reset() { Offset = vel = default; Travel = active = 0; }
+    }
+
+    /// <summary>Splits of the current run against the best one.</summary>
+    public sealed class SplitBook
+    {
+        public struct Row { public string Id; public double Time; public double? Delta; public bool Gold; }
+        readonly List<Row> rows = new(); readonly Dictionary<string, double> best; public IReadOnlyList<Row> Rows => rows; public SplitBook(Dictionary<string, double> best = null) { this.best = best ?? new(); }
+        public bool Add(string id, double time)
+        {
+            if (string.IsNullOrEmpty(id) || rows.Exists(r => r.Id == id)) return false;
+            bool has = best.TryGetValue(id, out var b); rows.Add(new Row { Id = id, Time = time, Delta = has ? time - b : null, Gold = has && time < b }); return true;
+        }
+        /// <summary>From the times the speedrun mode keeps.</summary>
+        public static SplitBook From(IReadOnlyList<SplitInfo> l) { var b = new SplitBook(); if (l != null) foreach (var s in l) b.rows.Add(new Row { Id = s.BeatId, Time = s.Time, Delta = s.HasDelta ? s.Delta : (double?)null, Gold = s.Best }); return b; }
+        public Dictionary<string, double> Times() { var d = new Dictionary<string, double>(); foreach (var r in rows) d[r.Id] = r.Time; return d; }
+    }
+
+    /// <summary>Clock on Danny's phone. It moves with the story, not with the player's patience, and from c4.06 on it says 3:12.</summary>
+    public static class PhoneClock
+    {
+        // minute of the evening of June 14, counted from noon; the clock runs in real time from each point but never past the next one
+        static readonly (string beat, int minute)[] at =
+        {
+            ("c0.01", 372), ("c0.02", 372), ("c0.03", 385), ("c1.01", 451), ("c1.02", 457), ("c1.03", 465), ("c1.07", 509), ("c1.08", 540), ("c1.09", 582), ("c1.10", 611), ("c1.11", 668), ("c1.12", 716),
+            ("c2.01", 724), ("c2.03", 733), ("c2.04", 739), ("c2.05", 746), ("c2.06", 757), ("c2.07", 763), ("c2.08", 772), ("c2.09", 778), ("c2.10", 787), ("c3.01", 793), ("c3.02", 799), ("c3.03", 808), ("c3.05", 822), ("c3.06", 829), ("c3.07", 833), ("c3.09", 845), ("c3.10", 853), ("c3.11", 861),
+            ("c4.01", 869), ("c4.02", 874), ("c4.03", 883), ("c4.04", 888), ("c4.05", 897), ("c4.06", 912), ("c5.07", 1041),
+        };
+        public static int Minute(string beat, float secondsInBeat)
+        {
+            int i = -1; string s = Beats.Short(beat);
+            for (int k = 0; k < at.Length; k++) if (string.CompareOrdinal(at[k].beat, s) <= 0) i = k;
+            if (i < 0 || !(s.Length > 1 && s[0] == 'c' && char.IsDigit(s[1]))) return 912;
+            if (at[i].minute == 912) return 912;
+            int limit = i + 1 < at.Length ? at[i + 1].minute - 1 : at[i].minute + 20;
+            return Mathf.Min(at[i].minute + (int)(Mathf.Max(0, secondsInBeat) / 60f), Mathf.Max(at[i].minute, limit));
+        }
+        public static string Text(int minute) { int h = (12 + minute / 60) % 24; int h12 = h % 12 == 0 ? 12 : h % 12; return $"{h12}:{minute % 60:00}"; }
+        public static bool Morning(int minute) => minute >= 720;
+        /// <summary>Camera battery in chapter 1: 97 % at the start, 84 % when it dies. The number is right; the camera dies anyway.</summary>
+        public static int CameraBattery(int minute) => Mathf.RoundToInt(Mathf.Lerp(97, 84, Mathf.InverseLerp(451, 716, minute)));
+    }
+
+    /// <summary>"note_4", "4", "n04", "note_04_stock_count" -> 4. The code note of c4.01 is 11.</summary>
+    public static class NoteIds
+    {
+        public const int Count = 11;
+        public static int Parse(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 0; int i = 0; while (i < id.Length && !char.IsDigit(id[i])) i++;
+            if (i == id.Length) return id.IndexOf("code", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("security", StringComparison.OrdinalIgnoreCase) >= 0 ? 11 : 0;
+            int n = 0; while (i < id.Length && char.IsDigit(id[i]) && n < 1000) n = n * 10 + (id[i++] - '0'); return n >= 1 && n <= Count ? n : 0;
+        }
+    }
+
+    /// <summary>Arrow keys and d-pad: the nearest item in that direction. Items straight ahead win over closer ones off to the side; at the edge the row wraps.</summary>
+    public static class NavMap
+    {
+        public static int Next(IReadOnlyList<Rect> r, int from, Vector2Int dir, bool wrap = true)
+        {
+            if (r.Count == 0) return -1; if (from < 0 || from >= r.Count) return 0; if (dir == Vector2Int.zero) return from;
+            int best = -1; float bestCost = float.MaxValue; var a = r[from]; bool h = dir.x != 0;
+            for (int i = 0; i < r.Count; i++)
+            {
+                if (i == from) continue; var b = r[i]; float along = h ? (b.center.x - a.center.x) * dir.x : (b.center.y - a.center.y) * dir.y; if (along < 2f) continue;
+                float off = h ? Gap(a.yMin, a.yMax, b.yMin, b.yMax) : Gap(a.xMin, a.xMax, b.xMin, b.xMax), side = Mathf.Abs(h ? b.center.y - a.center.y : b.center.x - a.center.x);
+                if (h && off > a.height * 1.5f) continue; // left/right never jumps to another line far away
+                float c = along + off * 4f + side * 0.35f; if (c < bestCost) { bestCost = c; best = i; }
+            }
+            if (best >= 0 || !wrap) return best < 0 ? from : best;
+            float far = 0; int w = from;
+            for (int i = 0; i < r.Count; i++)
+            {
+                if (i == from) continue; var b = r[i]; float off = h ? Gap(a.yMin, a.yMax, b.yMin, b.yMax) : Gap(a.xMin, a.xMax, b.xMin, b.xMax); if (off > 0) continue;
+                float back = h ? (a.center.x - b.center.x) * dir.x : (a.center.y - b.center.y) * dir.y; if (back > far) { far = back; w = i; }
+            }
+            return w;
+        }
+        static float Gap(float a0, float a1, float b0, float b1) => Mathf.Max(0, Mathf.Max(a0, b0) - Mathf.Min(a1, b1));
+    }
+}

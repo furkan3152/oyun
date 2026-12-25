@@ -17,8 +17,10 @@ namespace OneWatching
         public static Action<bool> FilmPressed; public static Action<string> FilmRefused; public static Action<string, float> FilmProgress; public static Action<string> PoseTell; public static Action BreathSetDone; public static Action<string> HideChanged; public static Action<GameObject> CarryChanged;
         // world: door id + "open","close","slam","lock","unlock","blocked","peek"; one row of lights went (point, what is left); glass floor 0..1; toy alarm; vacuum hit the player
         public static Action<string, string, Vector3> DoorMoved; public static Action<Vector3, float> LightsRow; public static Action<float> GlassCracked; public static Action GlassShattered; public static Action<Vector3> ToyAlarm; public static Action<Vector3> VacuumHit; public static Action<LightPreset> PresetChanged; public static Action<string> SetShown;
-        // audio: caption for a sound (finished text, where, seconds). minigames: part finished (kind, done, total), a switch moved (kind, index, on), code typed (anchor, code, right)
+        // audio: a sound was captioned (line id, where, seconds); the UI is told through IUI.Caption. minigames: part finished (kind, done, total), a switch moved (kind, index, on), code typed (anchor, code, right)
         public static Action<string, Vector3?, float> Caption; public static Action<MinigameKind, int, int> MinigameStep; public static Action<MinigameKind, int, bool> MinigameSwitch; public static Action<string, string, bool> CodeEntered;
+        // characters. Peeky: "focus","lose_focus","step_back","arms_length","tell","inspect_done","let_go","led_arrived","chase","search","gave_up","catch","perform_tap","perform_buzz","perform_clap","perform_mimic","touch"; a mannequin took a step (id, where)
+        public static Action<string> PeekyDid; public static Action<string, Vector3> MannequinStepped;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset() { foreach (var f in typeof(Ev).GetFields()) if (typeof(Delegate).IsAssignableFrom(f.FieldType)) f.SetValue(null, null); }
     }

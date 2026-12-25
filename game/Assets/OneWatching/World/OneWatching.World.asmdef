@@ -1,0 +1,15 @@
+{
+  "name": "OneWatching.World",
+  "rootNamespace": "OneWatching",
+  "references": [
+    "OneWatching.Core",
+    "Unity.AI.Navigation",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false
+}
