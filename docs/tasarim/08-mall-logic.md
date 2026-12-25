@@ -65,3 +65,6 @@ The game answers each question once, briefly, in the world and never in a lectur
 - Things stand where somebody put them: trolleys nested, wet-floor sign by the damp patch, bins under the counter, stock in the back room, rubbish bags near the service door.
 - Real dimensions: doors 0.9 to 1.0 m by 2.1 m, counters 0.9 m (bar 1.1 m), corridor 2.4 m or more in public areas, cubicle 0.9 x 1.5 m, seat 0.45 m, handrail 0.9 to 1.0 m, steps 0.17 / 0.28 m.
 - Wrong things are rare, exact and deliberate: at most one per room. Since everything else is right, players will notice.
+
+## 7. Size and progression
+`13-progression.md` is binding together with this file: districts, hiding places, items, tasks, stages of the night. The building grows to about twice the first plan.
