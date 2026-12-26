@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the night on paper, thousands of times, and checks the design of the endings and of the adaptive scares.
 
-  python3 tools/story/simulate.py                 everything (about a minute); exit code 1 when a check fails
+  python3 tools/story/simulate.py                 everything (about a minute and a half of computing); exit code 1 when a check fails
   python3 tools/story/simulate.py --check         only the files: ids, JSON, grammar, beats, anchors, windows, every possible state
   python3 tools/story/simulate.py --runs 60000    more nights          --seed 7   other nights
   python3 tools/story/simulate.py --without late  switch a rule off to see what it is worth (names: RULES below)
@@ -12,7 +12,7 @@ people.py, which is guesswork about players. "sweep" shows how much of the resul
 """
 import argparse, itertools, multiprocessing, os, re, sys, zlib
 from collections import Counter, defaultdict
-from math import exp, log, sqrt
+from math import exp
 import numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import Bad, Condition, Design, HABITS, short
@@ -25,6 +25,7 @@ RULES = {'late': 'an unanswered message can still be answered on the phone until
 WARM = {'end.6_morning', 'end.7_take_his_hand'}
 NAME = {'end.3_number_eight': 'Number 8', 'end.7_take_his_hand': 'Take His Hand', 'end.5_viral': 'Viral', 'end.6_morning': 'Morning', 'end.4_red_light': 'Red Light'}
 SLOT_AT = {'c2.02': .35, 'c2.05': .8, 'c3.02': .85, 'c4.02': .85, 'c3.01': .35}          # where in its beat a scare falls; .5 otherwise
+QUIET = 40 / 60          # ScareQuiet of Director.cs in minutes: a slot that comes sooner after the last scare waits
 sign = lambda s: '+' if s > 0 else '−'
 bad, notes = [], []
 def need(ok, text):
@@ -69,7 +70,7 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
     n = Night(); n.trace = []; say = n.trace.append if trace else (lambda *_: None)
     r = lambda key: u[KEYS[key]]
     def tell(beat, text): say((beat, text))
-    v = d.fresh(); done = defaultdict(set); mind = Mind(d); skill = 1. if perfect else p['skill']; minute = 0.; n.deaths = n.catches = 0; n.slots = []; n.beat_times = []; n.accident = False; entries = 0
+    v = d.fresh(); done = defaultdict(set); mind = Mind(d); skill = 1. if perfect else p['skill']; minute = 0.; n.deaths = n.catches = 0; n.slots = []; n.beat_times = []; n.accident = False; n.squeezed = 0; entries = 0
     def note(h, plus, w=1.):
         nonlocal entries
         if not habits: return
@@ -89,7 +90,7 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
             mind.read()
         length = d.minutes.get(beat, 4.) * p['pace'] * (.88 + .24 * r('len' + beat))
         if habits and beat in slots:
-            i, big, versions = slots[beat]; at = minute + length * SLOT_AT.get(beat, .5); got = mind.pick(versions, at); n.slots.append((i, got, at)); tell(beat, 'scare %d: %s' % (i, got[0] + sign(got[1]) + ' ' + got[2] if got else 'neutral'))
+            i, big, versions = slots[beat]; at = max(minute + length * SLOT_AT.get(beat, .5), n.slots[-1][2] + QUIET if n.slots else 0); n.squeezed += at > minute + length; got = mind.pick(versions, at); n.slots.append((i, got, at)); tell(beat, 'scare %d: %s' % (i, got[0] + sign(got[1]) + ' ' + got[2] if got else 'neutral'))
         used = dict.fromkeys(HABITS, 0)                                                                 # habits already read by an act of this beat
         # ---- she writes, or calls
         if beat in d.counts['night_answers']:
@@ -187,6 +188,10 @@ def check_files(d):
 # ================================================================ 2. every state there can be
 def check_states(d):
     head('STATES: every combination the counters can have (a proof, not a sample)')
+    broken = ['nite_answers >= 7', 'night_answers >=', 'night_answers >= 7 7', 'night_answers', "night_answers >= '7'", "night_text > 'come'", "night_text == 'come", '(night_answers >= 7', 'night_answers >= 7)', 'doll_in_bag and', 'or doll_in_bag', 'doll_in_bag & hand_taken', 'night_answers = 7', 'true or nite_answers >= 7', '']
+    for text in broken:
+        try: Condition(text).eval(d.fresh()); need(False, f'the broken condition "{text}" was accepted')
+        except Bad: pass
     var = d.rules['variables']; order = {short(b): i for i, b in enumerate(d.beats)}; order['c4.90'] = order['c4.04'] + .5
     for k, beats in d.counts.items(): need(len(beats) == var[k]['max'], f"{k}: {len(beats)} opportunities but max is {var[k]['max']}")
     last_text = max(order[short(e['window'])] for e in d.texts)
@@ -208,7 +213,7 @@ def check_states(d):
         warm = v['night_text'] == 'come' or o7; clash['x'] += any(d.ending(short(e['window']), v) == e['id'] and not e['_offer'].eval(v) for e in d.endings[:2])
         if got == 'end.3_number_eight' and warm: clash['a night that had earned Morning or Take His Hand can still end on the plinth'] += 1
     need(not clash['x'], 'an ending plays without being offered'); need(None not in found, f'{found[None]} states have no ending'); need(set(found) - {None} == {e['id'] for e in d.endings}, 'an ending cannot be reached in any state')
-    print(f'{total:,} states, exactly one ending in each. ' + ', '.join(f'{NAME[k]} {v:,}' for k, v in found.most_common() if k))
+    print(f'{total:,} states, exactly one ending in each; {len(broken)} broken conditions refused. ' + ', '.join(f'{NAME[k]} {v:,}' for k, v in found.most_common() if k))
     print('text on the roof -> endings: ' + '; '.join(f"{t}: {', '.join(NAME[e] for (x, e) in by_text if x == t)}" for t in dict.fromkeys(t for t, _ in by_text)))
     for k, n in clash.items():
         if k != 'x': need(False, f'{k} ({n:,} states)')
@@ -323,7 +328,7 @@ def scares(d, crowd, groups):
                 if at - last.get(g[0], -99) < d.rest - 1e-9: early += 1
                 last[g[0]] = at
         b = sorted([x[2] for x, s in zip(n.slots, d.slots) if s[2]] + [m + l * .6 for q, m, l, _ in n.beat_times if q in big_beats]); big += [y - x for x, y in zip(b, b[1:])]
-    print(f'minutes between two scares: shortest {min(gaps):.1f}, 1 in 100 below {np.quantile(gaps, .01):.1f}, usual {np.median(gaps):.1f}. Between two of the five big ones: shortest {min(big):.1f}. A habit turned against the player again before {d.rest:.0f} minutes: {early}.'); need(min(gaps) >= 40 / 60, 'two scares closer together than ScareQuiet (40 s) allows'); need(min(big) >= 3, 'two big scares within three minutes'); need(early == 0, 'a habit is betrayed twice too soon')
+    print(f'minutes between two scares: shortest {min(gaps):.1f}, 1 in 100 below {np.quantile(gaps, .01):.1f}, usual {np.median(gaps):.1f}. Between two of the five big ones: shortest {min(big):.1f}. A habit turned against the player again before {d.rest:.0f} minutes: {early}.'); print(f'scares that had to wait for ScareQuiet and found no room left in their beat: {sum(n.squeezed for n in all_ns)}'); need(not any(n.squeezed for n in all_ns), 'a scare finds no room left in its beat after ScareQuiet'); need(min(big) >= 3, 'two big scares within three minutes'); need(early == 0, 'a habit is betrayed twice too soon')
     # which versions can be seen at all: people with one or two extreme habits, that begin in any chapter
     seen = Counter(((i, *g[:2])) for n in all_ns for i, g, _ in n.slots if g); print('versions that ordinary nights hardly ever show (below 1 in 200): ', end=''); wanted = [(i, h, s) for i, _, _, v in d.slots for h, s in v]; print(', '.join(f'{i} {h}{sign(s)}' for i, h, s in wanted if seen[(i, h, s)] < len(all_ns) / 200) or 'none')
     can = reachable(d) | {k for k in seen}; never = [f'{i} {h}{sign(s)}' for i, h, s in wanted if (i, h, s) not in can]; print(f'versions that nobody saw, neither in these nights nor in 4,374 extreme ways of playing: {len(never)} of {len(wanted)}' + (': ' + ', '.join(never) if never else '')); need(not never, f'{len(never)} versions cannot be reached by any way of playing')
@@ -372,6 +377,7 @@ def second_nights(d, crowd, groups):
 # ================================================================ 5. breath
 def breath(d, crowd, groups, count=30, dt=1., quiet=False, cap='design', air='design'):
     """Director.cs, second by second, over the minutes of real nights. Encounters come and go as people.THREAT assumes."""
+    gone = [b for b, m in d.hunted.items() if m > 0 and (b not in P.THREAT or b[1] in '234' and b not in P.DEATHS)]; need(quiet or not gone, 'people.py knows no danger for beats in which something hunts: ' + ', '.join(gone))
     head('RELIEF: longest time without 28 quiet seconds, and how the pacing of Director.cs holds up'); cap = (float(m.group(1)) * 60 if (m := re.search(r'longer than ([\d.]+) minutes goes to relief', d.m10)) else None) if cap == 'design' else cap; air = 'relief only counts while nothing is near' in d.m10.lower() if air == 'design' else air; print('rule "a build-up ends after a while whatever happens": ' + (f'{cap / 60:.0f} minutes (10, section 7)' if cap else 'not in the design') + '; rule "relief only counts while nothing is near": ' + ('in the design' if air else 'not in the design')); out = {}; chase = {}
     for k in P.PEOPLE:
         ns = groups[k][:count]; m = len(ns); T = int(max(n.minutes for n in ns) * 60 / dt) + 1; g = np.random.default_rng([crowd.seed, 11, len(k)]); hot = np.zeros((m, T)); live = np.zeros((m, T), bool); died, done = np.zeros((m, T), bool), np.zeros((m, T), bool)

@@ -32,8 +32,8 @@ namespace OneWatching.Audio
         void OnDevice(bool changed) { if (changed) RestartMusic(); }
         void OnBeat(string id) { ClaimEar(); }
         void OnDied(string cause) { StopVoice(); foreach (var v in voices) if (v.Busy && v.Loop && v.Info.Bus == Bus.Sfx && v.Follow == null && v.Tracked) Free(v); }
-        void OnMenu() { StopAllLoops(.3f); StopVoice(); WorldMute(0, .5f); ResetParams(); notes.Reset(); }
-        void OnRun() { StopAllLoops(.2f); StopVoice(); WorldMute(0, .2f); ResetParams(); notes.Reset(); }
+        void OnMenu() { StopAllLoops(.3f); StopVoice(); WorldMute(0, .5f); ResetParams(); notes.Reset(); ResetHouse(); }
+        void OnRun() { StopAllLoops(.2f); StopVoice(); WorldMute(0, .2f); ResetParams(); notes.Reset(); ResetHouse(); }
 
         /// <summary>Exactly one listener may exist; cameras made by other modules sometimes bring their own.</summary>
         void ClaimEar() { foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Include)) if (l != listener && l.enabled) l.enabled = false; listener.enabled = true; }
@@ -73,7 +73,7 @@ namespace OneWatching.Audio
             float crit = critDuck * (1f - Burial()) * .42f;
             for (int i = 0; i < bus.Length; i++) bus[i] = busUser[i];
             bus[(int)Bus.Music] *= (1 - crit) * (1 - .5f * speechDuck); bus[(int)Bus.Ambience] *= (1 - crit) * (1 - .35f * speechDuck); bus[(int)Bus.Sfx] *= 1 - crit * .8f; bus[(int)Bus.Body] *= 1 - crit * .7f;
-            TickSpace(); TickVoices(); TickMusic(); TickBody(); TickSpeech();
+            TickSpace(); TickHouse(); TickVoices(); TickMusic(); TickBody(); TickSpeech();
         }
 
         static bool InDanger()

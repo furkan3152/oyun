@@ -91,7 +91,7 @@ def radius(ph, th, eyes=True, detail=True):
             q = P.reshape(d.shape) + FC - C
             rho = np.sqrt(q[..., 0] ** 2 + q[..., 2] ** 2) + 9 * (d[..., 1] > .1)
             r = r - .0115 * np.exp(-(rho / .058) ** 2)
-            r = r + .0050 * np.exp(-((q[..., 2] - .052) / .014) ** 2 - ((q[..., 0]) / .050) ** 2) * (d[..., 1] < -.1)     # the brow hangs over
+            r = r + (.0012 if new else .0050) * np.exp(-((q[..., 2] - .052) / .014) ** 2 - ((q[..., 0]) / .050) ** 2) * (d[..., 1] < -.1)     # the brow hangs over
     return r
 
 

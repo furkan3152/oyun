@@ -76,7 +76,7 @@ A habit can only bend a scare if there were chances to show it before. This is t
 - **A square of tape in front of the mascot**, `PLEASE WAIT HERE`, c1.02 (OBEY), empty hall, nobody queuing. The same square lies among the mannequins in slot 10.
 - **A bell on the info desk**, `PLEASE RING FOR SERVICE`, c2.04 (OBEY). Whoever rings it hears it go through the whole dark building, and nothing comes. Whoever does not, reaches over the counter for the map.
 
-A picked bit of Chapter 1 that was not played (c1.05) gives no entry.
+A picked bit of Chapter 1 that was not played (c1.05) gives no entry. The beats that `14-night-map.md` added (c2.21 to c2.23, c3.21, c4.21 to c4.25, c5.21) are not read and are the same for everybody, with one exception: c4.21 belongs to slot 13.
 
 ---
 
@@ -122,7 +122,7 @@ Marked * are the big scares.
 | 10 | c3.08, lights on | twelve, mid-reach | CARE+ who stands No. 3 up has a door nobody passes any more. OBEY− the short way leads past `STAFF ONLY` and is free | CARE− the figure that lay on the floor among the sixty, and that he stepped over, stands nearest, dust on its cheek. OBEY+ `PLEASE WAIT HERE`, a square of tape on the floor, in the middle of them |
 | 11* | c4.02, all screens | VoltHouse, him from behind, now | CARE+ everything he put right, still right; on the last screen a seamed hand moves the candle a little straighter | LOOK+ on every screen he stands where the eye rests. SHOW+ his own clips of tonight, from the other side. HIDE+ every place he hid in, one per screen, live, empty; in the last one the door is just being closed. HIDE− the hall he ran down, again and again; on one screen half a beat late, and that is not him. PROBE+ the rooms he has not been in, with the light on |
 | 12 | c4.03, toys | toys all over the aisles | HIDE+ a play tent from which one sees the rhythm of the aisle lights. PROBE+ the display switch behind the counter turns off one shelf. LOOK− glass eyes near the floor shine along the free way | HIDE− they lie where one runs; the sides are clear |
-| 13 | c4.06, in the dark | the wall, the count of steps | TALK+ `turn your sound down danny . it listens`. OBEY− the task is in Danny's own words, not on the screen | HIDE+ the kind of place he used most: curtain rings first, then it is taken, warm, somebody breathes. LOOK+ he stands where one would check; only the floor is free. LOOK− for one step the wall under his palm is another palm |
+| 13 | c4.06, in the dark | the wall, the count of steps | TALK+ `turn your sound down danny . it listens`. OBEY− the task is in Danny's own words, not on the screen | HIDE+ here only curtain rings, from the kind of place he used most; in c4.21 it is taken, warm, somebody breathes. LOOK+ he stands where one would check; only the floor is free. LOOK− for one step the wall under his palm is another palm |
 | 14 | c5.02, the loop | figures pointing the way, fallen cones | CARE+ No. 3 stands in Peeky's way, once, one hand up like a doorman: three seconds. HIDE− every door on the way is held open. HIDE+ halfway a door with `OCCUPIED` on it stands open: eight seconds of breath. PROBE+ the gap behind the clothes rail has a light on | LOOK+ in each shop window ahead his reflection comes toward the player while he is behind. SHOW+ the screens in the windows show the run from the front, and the applause swallows his steps |
 
 Slots 3, 8 and 11 are three of the five big scares; the other two, c3.09 (the hand on the chin) and c5.01 (at the crank), are the same for everybody, so that people have something in common to talk about.
@@ -153,12 +153,14 @@ Consistent with the stages in `13-progression.md`, section 2.
 | c2.04 the doll | tenderness, suspicion | that she will talk later | take her, mostly | she does as she is told. Left behind: one quiet "Good luck" to his back |
 | c2.05 wires | exposed back | it moves when I look away | look round after each wire, or rush | first it does not move at all. Then slot 3 |
 | c2.06 the lamp | proud of the new rule | staring holds everything | stare | slot 4. The rule that just saved them pulls him near |
+| c2.22, c2.23 a small room with a door | "door, small room, breathe" | to be found | keep still | shoes under the door, a tap turned off. Then the first thing they have repaired, and 90 s in which nothing comes |
 | c2.95 Occupied | "I'll just stay here" | to be found | wait, joke | a pretzel, then the politest door in the building. Never for people who do not hide long |
 | c2.09 the cinema | ready to scream | it is happening now | sit upright for four minutes | nothing happens. Real relief; the chat is nice; she remembers the ad |
 | c2.10 music | relief | safe for a while | walk upright | slot 6, then dark on the stairs |
 | c3.01 down | trespassing | something at the bottom | light ahead, step by step | slot 7. The rule changes: looking needs light |
 | c3.02 counting | a clever kind of fear | a puzzle with a trick | count twice, touch tags | slot 8 |
 | c3.03, c3.04 the tapes | pleasure, then a bad taste | exposition | clap, because it says so | asks nothing twice. Who does not clap is looked at by one person in the crowd |
+| c3.21 the dock | the biggest hope of the night | a door to the yard | haul the chain | the inside of a trailer. The eighth crate is lined for somebody with a backpack |
 | c3.05 chapel | rest | a cheap scare in a chapel | whisper, stand still | nothing. A draft, one candle. Whoever relights it hears a fourth note |
 | c3.06 feet above | small | him to break through | look up, look down | slot 9 |
 | c3.07, c3.08 light | "never again in the dark" | light means safe | pull the lever, turn round | slot 10. No. 3 on his face |
@@ -166,9 +168,12 @@ Consistent with the stages in `13-progression.md`, section 2.
 | c3.10 the real sound | caught | a revelation in words | wave, because it says so | no music, no comment, no chat for 30 s. The daffodil lies there |
 | c4.01 to c4.03 watched | "that is this room" | somebody behind them | turn round | slots 11 and 12. The favorite kind of place has rung its curtain rings once |
 | c4.06 in the dark | helpless | him, any second | hand on the wall | slot 13 |
+| c4.21 the made-up rooms | tenderness and dread | to be dragged out | hide, or switch the lamps on again | he puts the house to bed. Slot 13, HIDE+ |
 | c4.07 help | hope, so much of it | rescue | hold still, or shout | two men who look and do not see. Longest silence of the night |
 | c4.08 white | "was that all?" | credits | put the pad down | false home, the same take twice |
-| c4.09, c4.10 roof | tired, honest | a boss | sit, read, type | no reading any more, no scare for 9 minutes. The thread shows what they did. The text writes itself |
+| c4.22 to c4.24 his home, his car | curious, then something like pity | that he is a monster after all | look at everything | eight plates, a mended smile, a car that never left. Twice he comes home while they are there |
+| c4.25 to c4.10 above | tired, honest | a boss | sit, read, type | no reading any more, no scare for 9 minutes. The thread shows what they did. The text writes itself |
+| c5.21 last round | "I know this building" | an ambush | walk the known way | nothing can come. Perfect order everywhere, worse than the dark |
 | c5.01 crank | resolve | the last jump scare | not turn round | the scare is fixed. Help and pictures come from slot 14 |
 | c5.02, c5.03 loop, glass | everything at once | to die often | run what they know | slot 14. After the second death the first cone falls by itself |
 | c5.04 quiet | emptied | more | breathe | three minutes. The number says 0 or 1, and now they know who that is |
@@ -252,7 +257,7 @@ Of fourteen slots, A and B share none, A and C two, B and C two. Every one of th
 - `Core/Mind.cs`, plain C#, no engine types: `Note(habit, for, weight)`, `Border()`, `Lean(habit)`, `Pick(slot)`; about 120 lines. State: seven pairs, set of ON habits, last turns, versions used. Saved with the checkpoint; entries carry their beat id, so a repeated beat after a death adds nothing.
 - `StreamingAssets/mind.json` (new, owner: whoever builds it): slots, versions, conditions in the grammar of `endings.json`. The table in section 3 is its content.
 - Eyes and feet report to it: `PeekyBrain` (centered seconds per appearance), hiding places (in, out, threat near), film spots, `StorySpot` (side rooms, returns), prompts (shown, pressed, quiet or danger).
-- `Director` stays the only one who decides **when**; `Mind` only answers **which**. `ScareBudget`, `ScareQuiet`, `FairSpawn`, grace and pace stay as they are. New: the relief length up to 70 s, and two rules, because in the simulation one night in twenty had more than seven minutes without half a minute of quiet, not counting the great chase:
+- `Director` stays the only one who decides **when**; `Mind` only answers **which**. `ScareBudget`, `ScareQuiet`, `FairSpawn`, grace and pace stay as they are. New: the relief length up to 70 s, and two rules, because in the simulation one night in twenty had seven minutes or more without half a minute of quiet, not counting the great chase:
   1. **Relief only counts while nothing is near.** Today `PhaseTime` runs from the moment the phase changes, so an encounter that is still going on eats the whole breath. New: in Relief `PhaseTime` stands still while threat is .15 or more; whoever is near lets go within 10 s (mannequins stay where they are, Peeky walks off); no new encounter begins. The limits stay 28 and 50 s (70 s above STRAIN .7), now counted in quiet seconds.
   2. **A build-up that stays above Tension .3 longer than 4 minutes goes to relief** as if there had been a peak. Somebody who is hunted all the time but never quite caught would otherwise never get one.
   3. Neither holds in c5.01 to c5.03. The great chase is one piece, and three quiet minutes follow it.

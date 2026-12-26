@@ -7,6 +7,12 @@ from peeky_anims import *
 DST = os.path.join(OUT, 'Peeky')
 
 
+POSTURES = {k: dict(zip(('HipY', 'HipZ', 'HipPitch', 'Spine', 'Ground', 'HandX', 'HandZ', 'FootX', 'FootZ', 'Roll'), v)) for k, v in dict(
+    Stand=(-.01, 0, 0, 0, 0, .45, .07, .154, -.02, 0), Walk=(-.05, 0, 2, 3, 0, .45, .07, .12, 0, 0), Gallop=(-.33, .08, 32, 35, 1, .36, .66, .12, .05, 0),
+    Crouch=(-.52, -.16, 18, 34, .5, .44, .55, .17, .06, 0), Peek=(-.035, -.08, 1, 3, 0, .45, .10, .13, -.08, 9), Sit=(-1.105, -.20, -14, 13, 0, .27, .80, .20, .62, 0),
+    Prone=(-1.05, -.75, 82, 4, 1, .52, .80, .17, -1.86, 0), Lean=(-.10, -.09, 17, 33, 0, .42, .20, .154, -.02, 0)).items()}
+
+
 def open_model():
     bpy.ops.wm.open_mainfile(filepath=TMP + '/peeky_model.blend')
     import addon_utils
@@ -59,7 +65,9 @@ def write_json(info, cl):
     parts = dict(BC=ext('peeky_parts_albedo'), N=ext('peeky_parts_normal'), MOS=ext('peeky_parts_mask'))
     j = dict(fbx='Peeky.fbx', animations='Peeky_Anims.fbx', fps=30, scale=1.0, height_rest=2.30, height_straight=2.60,
              materials={'mat_peeky_fur': dict(BC=ext('peeky_fur_albedo'), N=ext('peeky_fur_normal'), MOS=ext('peeky_fur_mask')), 'mat_peeky_parts': parts, 'mat_peeky_porcelain': parts},
-             hidden=['Peeky_Inner'], tris=(info or old).get('tris'), blendshapes=(info or old).get('shapes', old.get('blendshapes')), clips=cl or old.get('clips'))
+             hidden=['Peeky_Inner'], variant_1996=dict(blendshape='suit_1996', textures='_1996', scale=.86),
+             # offsets for the procedural rig (HipY, HipZ metres; HipPitch, Spine, Roll degrees), measured on this body
+             postures=POSTURES, tris=(info or old).get('tris'), blendshapes=(info or old).get('shapes', old.get('blendshapes')), clips=cl or old.get('clips'))
     json.dump(j, open(p, 'w'), indent=1)
 
 

@@ -298,7 +298,7 @@ def doll(tex=True):
         a, b = B0[N + 'UpperArm'][1], B0[N + 'LowerArm'][1]
         d = (b - a) / np.linalg.norm(b - a)
         S[N] = (a + (b - a) * .30, d)
-    R = figure.make(P, 'echo', low=dict(Head=3600, Torso=400, Legs=900, HandL=800, HandR=800), S=S)
+    R = figure.make(P, 'echo', low=dict(Head=3600, Torso=460, Legs=900, HandL=800, HandR=800), S=S)
     bd.log('doll made')
     F, _ = mh.faces('body')
     H = mh.joint(P, 'head')
@@ -365,6 +365,15 @@ def doll(tex=True):
     ax = S['neck'][0]
     lo = B0['LeftLowerLeg'][1][2] + .02
     cast._drop(b, lambda v: (lab_of(v) == 'Body') & (v[:, 2] > lo) & (np.linalg.norm((v - ax) * (1, .9, .8), axis=1) > .125))
+
+    def in_sleeve(v):
+        r = np.zeros(len(v), bool)
+        l_ = lab_of(v)
+        for N in ('Left', 'Right'):
+            a_, b_ = B0[N + 'UpperArm'][1], B0[N + 'LowerArm'][1]
+            r |= (l_ == N + 'Arm') & ((v - a_) @ (b_ - a_) / ((b_ - a_) @ (b_ - a_)) < .44)
+        return r
+    cast._drop(b, in_sleeve)
     # ---- eyelids
     s = kit.Soup()
     for q, N in (('l', 'L'), ('r', 'R')):
@@ -538,7 +547,12 @@ def _feet(s, P, B):
         fw /= np.linalg.norm(fw)
         V = P[:NV]
         side = V[:, 0] * sg > 0
-        for part in ('sock', 'shoe'):
+        edge = lambda t: np.interp(t, [-.12, -.03, .03, .085, .115, .13, .16], [an[2] - .004, an[2] - .016, an[2] - .034, an[2] - .046, an[2] - .030, an[2] + .02, an[2] + .06])
+        toe_ = an + fw * ((V[side & (np.linalg.norm(V - an, axis=1) < .32) & (V[:, 2] < an[2])] - an) @ fw).max()
+        c, cf, _ = kit._last(P, E, an, ball, toe_, fw, sg, 1., ns=19, m=14, edge=edge, pad=.0085, reach=.32, blunt=2.6)
+        uv = [kit.cell('maryjane', a, b) for a, b in zip(np.clip((c @ fw - an @ fw) / .5 + .4, 0, 1), np.clip(c[:, 2] / .2, 0, 1))]
+        s.add(c, cf, uv, 'Body')
+        for part in ('sock',):
             t = (V - an) @ fw
             if part == 'sock':
                 top = np.full(NV, an[2] + .11)
@@ -563,6 +577,7 @@ def _feet(s, P, B):
             t_ = mesh_object('t', Q[us], [tuple(mp[list(f)]) for f in fs])
             line = (lambda v: an[2] + .070 - v[:, 2]) if part == 'sock' else (lambda v: np.interp((v - an) @ fw, [-.12, -.03, .03, .085, .115, .16], [an[2] - .004, an[2] - .016, an[2] - .034, an[2] - .046, an[2] - .030, an[2] - .010]) - v[:, 2])
             cast.cut_level(t_, line)
+            cast.cut_level(t_, lambda v: v[:, 2] - np.array([edge(x) for x in (v - an) @ fw]) + .016)      # nothing under the shoe
             figure.decimate(t_, 300 if part == 'sock' else 420)
             c = verts(t_.data)
             fs_ = [tuple(p.vertices) for p in t_.data.polygons]

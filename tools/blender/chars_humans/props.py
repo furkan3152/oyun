@@ -13,10 +13,10 @@ class Trim:
         if kind == 'brush': b = ndimage.gaussian_filter(np.random.default_rng(k).standard_normal((q, q)), (.6, 14)) * 6; c = c * (1 + .06 * b)[..., None]; h = b * .1
         s.A['BC'][y:y + q, x:x + q] = srgb(np.clip(c, 0, 1)); s.A['N'][y:y + q, x:x + q] = fg.height_normal(h, 1., .25); s.A['MOS'][y:y + q, x:x + q] = np.stack([np.full((q, q), met), np.ones((q, q)), np.zeros((q, q)), np.clip(smo + .05 * nz, 0, 1)], -1); e = 4 / s.res; r = (x / s.res + e, y / s.res + e, (x + q) / s.res - e, (y + q) / s.res - e); return tuple(ex.rect_uv(np.array(r).reshape(2, 2), s.rect).ravel())
     def done(s): s.P.atl.setdefault('_' + s.mat, []).append((s.A, s.rect))
-def cloth_weights(P, v, k=6):
-    "weights from the nearest worn cloth (or skin)"
+def cloth_weights(P, v, k=6, src=None):
+    "weights from the nearest worn cloth (or skin); src = only these pieces"
     t, w = [], []
-    for p in P.pieces:
+    for p in src or P.pieces:
         if p.obj in ('Body',): t.append(p.v); w.append(p.W)
     t, w = np.vstack(t), np.vstack(w); d, i = cKDTree(t).query(v, k=k); q = 1 / (d + .004) ** 2; q /= q.sum(1, keepdims=True); return np.einsum('ij,ijk->ik', q, w[i])
 def one(P, bone, n): W = np.zeros((n, len(P.nm))); W[:, P.nm.index(bone)] = 1; return W
@@ -59,7 +59,7 @@ def rbox(size, seg=2, bev=.5):
                     for a, c in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)): p = [0, 0, 0]; p[ax] = s * [x, y, z][ax]; p[o[0]] = g1[a]; p[o[1]] = g2[c]; q.append(vid(p))
                     F_.append(q)
     V, F_ = np.array(V, float), np.array(F_); uv = np.zeros((len(F_), 4, 2)); s = fg.subdivide(F_, len(V), uv, seg); v = s.S @ V; f = s.f; n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); flip = fg.dot(n, v[f].mean(1)) < 0; f = np.where(flip[:, None], f[:, ::-1], f); n = np.abs(fg.normals(v, f))[f].mean(1); k = n.argmax(1); q = v / (np.abs(v).max(0) * 2) + .5; u = np.stack([np.where(k == 0, q[:, 1][f].T, q[:, 0][f].T).T, np.where(k == 2, q[:, 1][f].T, q[:, 2][f].T).T], -1); return v, f, u
-def ring(P, origin, normal, start, a0, a1, n, width, rows=3, off=.004, thick=.002, relax=3, reach=.45, trees=None):
+def ring(P, origin, normal, start, a0, a1, n, width, rows=3, off=.004, thick=.002, relax=3, reach=.45, trees=None, sink=.35):
     """a band laid on the dressed body: rays leave `origin` inside the plane (normal) and stop on the outermost cloth.
     returns outer grid (n, rows, 3) with outward normals"""
     from mathutils import Vector
@@ -75,7 +75,7 @@ def ring(P, origin, normal, start, a0, a1, n, width, rows=3, off=.004, thick=.00
     m = np.isnan(G[..., 0]); 
     if m.any():
         for j in range(rows): k = ~m[:, j]; r = np.linalg.norm(np.nan_to_num(G[:, j]) - (np.asarray(origin) + N * width * (j / (rows - 1) - .5)), axis=1); r = np.interp(np.arange(n), np.nonzero(k)[0], r[k]); G[:, j] = np.asarray(origin) + N * width * (j / (rows - 1) - .5) + D * r[:, None]
-    for _ in range(relax): R = G.copy(); R[1:-1] = (G[:-2] + G[2:]) / 2; d = fg.dot(R - G, D[:, None]); G = G + D[:, None] * np.maximum(d, d * .35)[..., None]      # a taut band bridges hollows
+    for _ in range(relax): R = G.copy(); R[1:-1] = (G[:-2] + G[2:]) / 2; d = fg.dot(R - G, D[:, None]); G = G + D[:, None] * np.maximum(d, d * sink)[..., None]      # a taut band bridges hollows
     G = G + D[:, None] * off; return G, np.broadcast_to(D[:, None], G.shape)
 def band(P, G, D, thick, rect, W=None, closed=False, **k):
     "closed cross-section strip from a ring grid"
@@ -89,7 +89,7 @@ def headphones(P, tr, shell=(.10, .10, .11), pad=(.06, .06, .065), accent=(.42, 
     q = np.vstack([pt]); v, f, u = tube(q, np.interp(np.arange(21), [0, 3, 10, 17, 20], [.0050, .0062, .0085, .0062, .0050]), 6, flat=.55); add(P, v, f, u, a, W(len(v)), obj='Headphones'); s = pt[4:17] + unit(c - pt[4:17]) * .0045; v, f, u = tube(s, .0072, 6, flat=.6); add(P, v, f, u, b, W(len(v)), obj='Headphones')
     for i, sg in ((0, 1), (-1, -1)):
         o = pt[i] + np.array([sg * .002, -.018, -.012]); ax = unit(np.array([sg * .52, -.80, .30])); e = .037; v, f, u = lathe([(0, .013), (e * .55, .0125), (e * .86, .0095), (e * .97, .004), (e, -.002), (e * .97, -.007), (e * .80, -.009)], o, ax, 16); add(P, v, f, u, a, W(len(v)), obj='Headphones'); v, f, u = lathe([(e * .82, -.007), (e * 1.0, -.010), (e * 1.02, -.016), (e * .92, -.022), (e * .66, -.0235), (e * .52, -.019), (e * .48, -.013), (0, -.012)], o, ax, 16); add(P, v, f, u, b, W(len(v)), obj='Headphones'); v, f, u = lathe([(0, .0142), (e * .40, .0139), (e * .44, .0120)], o, ax, 12); add(P, v, f, u, m, W(len(v)), obj='Headphones'); y = np.stack([pt[i], pt[i] * .5 + (o + ax * .004) * .5 + [0, 0, .006], o + ax * .006]); v, f, u = tube(y, .0042, 6); add(P, v, f, u, m, W(len(v)), obj='Headphones')
-def backpack(P, tr, col=(.17, .20, .21), trim=(.09, .10, .105), rect=None, res=384, under=None):
+def backpack(P, tr, col=(.17, .20, .21), trim=(.09, .10, .105), rect=None, res=384, under=None, on=None):
     "school-bag sized day pack with a front pocket and shoulder straps"
     w = tr.patch(trim, .22, 0, 'web'); z = tr.patch((.30, .30, .31), .55, .7, 'brush'); uc = np.array(P.B['UpperChest'][1]) - P.up; from mathutils import Vector
     ys = [t.ray_cast(Vector((x, .6, uc[2] - .10)), Vector((0, -1, 0)), .6)[0] for t in P.trees for x in (-.05, .05)]; yb = max(h.y for h in ys if h is not None); g = gm.G(); V, F_, U = [], [], []
@@ -100,7 +100,7 @@ def backpack(P, tr, col=(.17, .20, .21), trim=(.09, .10, .105), rect=None, res=3
     for v, f, u in A: add(P, v, f, u, rect, W(len(v)), obj='Backpack')
     hv = np.array([[-.035, yb + .035, uc[2] + .062], [-.030, yb + .036, uc[2] + .088], [0, yb + .037, uc[2] + .096], [.030, yb + .036, uc[2] + .088], [.035, yb + .035, uc[2] + .062]]); v, f, u = tube(hv, .0065, 6, flat=.6); add(P, v, f, u, w, W(len(v)), obj='Backpack')
     for s in (1, -1):
-        G, D = ring(P, (s * .105, .0, uc[2] - .035), (1, s * .10, 0), (0, 1, .55), 0, 214, 26, .055, 4, .003, relax=8, trees=under); th = np.interp(np.arange(26), [0, 3, 15, 19, 25], [.005, .007, .006, .003, .002])[:, None, None]; k = np.interp(np.arange(26), [0, 14, 19, 25], [1, 1, .5, .42])[:, None, None]; m = G.mean(1, keepdims=True); G = m + (G - m) * k; band(P, G, D, th, w, obj='Backpack')
+        G, D = ring(P, (s * .105, .0, uc[2] - .035), (1, s * .10, 0), (0, 1, .55), 0, 214, 26, .055, 4, .0075, relax=8, trees=under, sink=0.); th = np.interp(np.arange(26), [0, 3, 15, 19, 25], [.005, .007, .006, .003, .002])[:, None, None]; k = np.interp(np.arange(26), [0, 14, 19, 25], [1, 1, .5, .42])[:, None, None]; m = G.mean(1, keepdims=True); G = m + (G - m) * k; band(P, G, D, th, w, W=cloth_weights(P, np.concatenate([G + D * th, (G - D * th * .5)[:, ::-1]], 1).transpose(1, 0, 2).reshape(-1, 3), src=on), obj='Backpack')
         e = G[-1].mean(0); L = np.linspace(0, 1, 9)[:, None]; b0 = np.array([s * .125, yb + .015, uc[2] - .33]); side = np.array([s * .205, .015, (e[2] + b0[2]) / 2 - .02]); pth = e * (1 - L) ** 2 + 2 * side * L * (1 - L) + b0 * L ** 2; co = P_coll(P); pth, _, _, _ = co.push(pth, np.full(9, .008)); v, f, u = tube(pth, .011, 6, flat=.18, up=(s, 0, .2)); add(P, v, f, u, w, cloth_weights(P, v), obj='Backpack'); v, f, u = rbox((.034, .010, .024), 1, .4); add(P, v + e + [0, -.004, 0], f, u, z, cloth_weights(P, v + e), obj='Backpack')
 def P_coll(P):
     import hair

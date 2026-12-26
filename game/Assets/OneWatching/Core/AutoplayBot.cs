@@ -5,7 +5,7 @@ using UnityEngine;
 namespace OneWatching
 {
     /// <summary>Plays the game unattended (-autoplay). Follows Ev.BotGoal, logs "BEAT id t=seconds" and quits: 0 on an ending, 2 when nothing moves for 180 game seconds, 3 on an exception.
-    /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -continue plays on after an ending is reached.</summary>
+    /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -until menu when the story has run out and the menu is back, -continue plays on after an ending is reached.</summary>
     [ServiceProvider(1000), DefaultExecutionOrder(900)]
     public sealed class AutoplayBot : MonoBehaviour
     {
@@ -18,11 +18,11 @@ namespace OneWatching
             if (!GameState.Args.Autoplay) { enabled = false; Destroy(gameObject); return; }
             path = new PathFollower((int)GameState.Args.Num("seed", 1)); shotDir = GameState.Args.Str("shotdir"); if (shotDir != null) Directory.CreateDirectory(shotDir);
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
-            Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release;
+            Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
             Ev.LineFinished += id => stall.Progress("line " + id); Ev.Interacted += id => { stall.Progress("use " + id); if (has && goal.Id == id) Finish(); }; Ev.ItemChanged += (id, n) => stall.Progress($"item {id} {n}"); Ev.MinigameFinished += (k, _) => stall.Progress($"minigame {k} {t:0}"); Ev.FilmSpotDone += id => { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }; Ev.ObjectiveDone += id => stall.Progress("done " + id);
         }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
-        void OnDestroy() { Application.logMessageReceived -= OnLog; }
+        void OnDestroy() { Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
 
         void OnLog(string text, string stack, LogType type)
         {
@@ -35,6 +35,8 @@ namespace OneWatching
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
+        /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
+        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
         void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1;
         void OnDeath(string cause) { deaths++; Finish(); Debug.Log($"DEATH {cause} beat={beat} n={deaths} t={t:0.0}"); }
         void OnGoal(BotGoal g)

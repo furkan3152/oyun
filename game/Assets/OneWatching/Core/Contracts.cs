@@ -69,7 +69,7 @@ namespace OneWatching
         Transform Root { get; } string RoomAt(Vector3 p);
         void SetPreset(LightPreset preset, float fade = 1f);
         /// <param name="zone">room id or "*"</param>
-        void SetPower(string zone, LightLayer layer, float value, float fade = 0f, Color? tint = null); float GetPower(string zone, LightLayer layer);
+        void SetPower(string zone, LightLayer layer, float value, float fade = 0f, Color? tint = null); float GetPower(string zone, LightLayer layer); /** main power at a point, 0..1; also knows whether its row of lights is already out */ float PowerAt(Vector3 p) => GetPower(RoomAt(p), LightLayer.Main);
         void Flicker(string zone, float seconds, float strength = 1f, float endValue = -1f);
         /// <summary>0 dark .. 1 fully lit, including flashlight influence when includeFlashlight.</summary>
         float LightAt(Vector3 p, bool includeFlashlight = true);

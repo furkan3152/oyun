@@ -67,7 +67,7 @@ namespace OneWatching.Audio
                 case "mg_trip": return B(1.1f).Hit(0, 1.2f, 88, .16f, Plate).Noise(0, .2f, 1, 1100, .6f).Hit(.01f, .7f, 610, .16f, Plate).Hit(.12f, .5f, 160, .1f, Plate).Noise(.1f, .7f, .18f, 3500, 1, .01f, 50).Peak(.95f);
                 case "mg_valve": return B(.26f).Noise(0, .24f, .8f, 1150, 9, .05f, 38, 1.12f).Noise(0, .2f, .25f, 420, 5, .04f, 21).Peak(.42f);
                 case "mg_relief": { var b = B(2.1f).Noise(0, 2f, 1, 4200, 1.1f, .02f).Tone(0, 1.7f, .35f, 2350, 2180, .3f, .05f, .5f).Tone(0, 1.7f, .22f, 2810, 2590, .2f, .05f, .5f); return b.Peak(.9f); }
-                case "mg_key": return B(.1f).Hit(0, .7f, 340, .016f, Plastic).Noise(0, .02f, .5f, 2200, 1).Tone(.004f, .05f, .16f, 1240, 1240, .3f, .002f, .01f).Peak(.45f);
+                case "mg_key": case "mg_key_soft": case "keypad_key": return B(.1f).Hit(0, .7f, 340, .016f, Plastic).Noise(0, .02f, .5f, 2200, 1).Tone(.004f, .05f, .16f, 1240, 1240, .3f, .002f, .01f).Peak(.45f);
                 case "mg_key_wrong": return B(.62f).Tone(0, .2f, .6f, 196, 194, 1, .003f, .02f).Tone(.28f, .28f, .6f, 185, 182, 1, .003f, .03f).LowPass(2600).Peak(.6f);
                 case "mg_key_ok": return B(.7f).Tone(0, .09f, .4f, 988, 988, .25f, .003f, .02f).Hit(.16f, 1, 120, .07f, Plate).Hit(.165f, .6f, 940, .06f, Steel).Noise(.16f, .06f, .5f, 1800, 1).Peak(.7f);
                 case "mg_lockout": return B(.34f).Tone(0, .15f, .5f, 2050, 2050, .4f, .002f, .01f).Tone(.18f, .15f, .5f, 1630, 1630, .4f, .002f, .01f).Peak(.7f);

@@ -80,6 +80,7 @@ namespace OneWatching.Audio
                 if (outside) Want("amb_outside", .5f, 1); if (G.Player?.HidingIn != null && Clip("amb_wardrobe", false)) Want("amb_wardrobe", .8f, 4); // his own small box of air
             }
             float crowd = music == MusicState.MallDay ? 1 : music == MusicState.MallClosing ? .4f : 0; if (crowd > 0 && !basement && style != "bedroom") Want(style == "concourse" && Clip("amb_mall_day", false) ? "amb_mall_day" : "amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
+            MindLayers(style == "bedroom");
             for (int i = 0; i < ambience.Count; i++)
             {
                 var l = ambience[i]; l.Gain = Mathf.MoveTowards(l.Gain, l.Target, dt * .8f); float g = l.Gain * Subtraction.LayerGain(subtraction, l.Order, AmbOrders) * bus[(int)Bus.Ambience]; l.S.volume = g * .8f;

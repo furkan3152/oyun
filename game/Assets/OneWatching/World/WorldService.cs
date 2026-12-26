@@ -87,6 +87,7 @@ namespace OneWatching.World
         {
             if (zone == "*") { float s = 0; for (int i = 0; i < mall.Rooms.Count; i++) s += rig.Get(i, layer); return s / mall.Rooms.Count; } int z = zone == "bedroom" ? mall.BedZone : mall.Rooms.Index(zone); return z < 0 ? 0 : layer == LightLayer.Main && z < mall.Rooms.Count ? rig.MainAt(z, mall.Rooms[z].Center) : rig.Get(z, layer);
         }
+        public float PowerAt(Vector3 p) { int z = mall.Zone(p); return z < 0 ? 0 : z < mall.Rooms.Count ? rig.MainAt(z, p) : rig.Get(z, LightLayer.Main); }
         public void Flicker(string zone, float seconds, float strength = 1f, float endValue = -1f)
         {
             Each(zone, i => rig.Flicker(i, seconds, strength, endValue)); if (seconds <= 0 || G.Audio == null) return; int z = zone == "*" ? mall.Zone(G.Player?.EyePos ?? Vector3.zero) : mall.Rooms.Index(zone); if (z < 0 || z >= mall.Rooms.Count) return; var eye = G.Player?.EyePos ?? mall.Rooms[z].Center; var at = mall.Rooms[z].Center + Vector3.up * 3.6f; float best = float.MaxValue; for (int i = 0; i < mall.Field.CountIn(z); i++) { var f = mall.Field.At(z, i); float d = (f.Pos - eye).sqrMagnitude; if (f.Layer == LightLayer.Main && d < best) { best = d; at = f.Pos; } } G.Audio.Sfx("lamp_flicker", at, .4f + .5f * strength);

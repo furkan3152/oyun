@@ -216,8 +216,11 @@ def wig_texture(c, base, colour, size=1024, k=.75, tip=None, sm=.42):
     ok = a > .5
     lo, hi = np.percentile(L[ok], (3, 97))
     t = np.clip((L - lo) / (hi - lo + 1e-6), 0, 1)
-    loc = gaussian_filter(np.where(ok, t, 0), 40) / (gaussian_filter(ok * 1., 40) + 1e-3)
-    t = np.clip(.5 + (t - loc) * 1.0 + (loc - .5) * .25, 0, 1)                         # baked highlights go, strands stay
+    m = lambda x, q: gaussian_filter(np.where(ok, x, 0), q) / (gaussian_filter(ok * 1., q) + 1e-3)
+    loc = m(t, 9)
+    dev = np.sqrt(m((t - loc) ** 2, 24)) + .05
+    big = m(t, 60)
+    t = np.clip(.46 + .20 * (t - loc) / dev + (big - .5) * .10, 0, 1)                       # baked highlights go, strands stay
     c1 = hexc(colour)
     col = c1 * (.42 + 1.16 * t[..., None] ** (1 / max(k, .1)) * 1.0)
     if tip is not None:
@@ -239,14 +242,14 @@ OUTFITS = {
     # id: (pattern, colours per piece (largest first), triangles, {options})
     'blouse_rose': ('female_elegantsuit01', {0: dict(c='#6e4a4f', c2='#b9a79a', mode='stripe', cut=(.22, .38)), 1: dict(c='#4a4744', mode='tone', k=.9)}, 2700, {}),
     'suit_brown': ('male_elegantsuit01', {0: dict(c='#4b4138', mode='tone', k=.55, weave=.22), 1: dict(c='#4b4138', mode='tone', k=.55, weave=.22)}, 3900, dict(shirt='#c9c0ae', tie='#6b3f3a')),
-    'kid_play': ('female_casualsuit02', {0: SHIRT('#5e7774'), 1: SHIRT('#5e7774'), 2: dict(c='#7a634c', mode='tone', k=.8), '*': dict(c='#7a634c')}, 3000, {}),
+    'kid_play': ('female_casualsuit02', {0: SHIRT('#66756f'), 1: SHIRT('#6d5945', weave=.2), '*': SHIRT('#6d5945', weave=.2)}, 2700, dict(loose=.007, longer=.085)),
     'curtis': ('male_casualsuit03', {0: SHIRT('#8b98a3', weave=.10), 1: dict(c='#40434a', mode='tone', k=.5)}, 3300, {}),
     'yolanda': ('female_elegantsuit01', {0: SHIRT('#6b4157', weave=.08, sm=.34), 1: dict(c='#8b7f70', mode='tone', k=.9)}, 2700, {}),
     'greg': ('male_casualsuit04', {0: dict(c='#7d8fa0', mode='tone', k=.9), 1: SHIRT('#6b2f2d')}, 3100, {}),
     'missy': ('female_casualsuit01', {0: SHIRT('#c0b4a0'), 1: dict(c='#54616e', mode='tone', k=.9)}, 2900, {}),
-    'arnie': ('male_casualsuit05', {0: dict(c='#5d5340', mode='tone', k=.9), 1: dict(c='#8d7a5f', mode='tone', k=.45), 2: dict(c='#a59a82', c2='#6d5a45', mode='stripe', cut=(.3, .45)), 3: dict(c='#5d5340', mode='tone')}, 4000, {}),
+    'arnie': ('male_casualsuit05', {0: dict(c='#5d5340', mode='tone', k=.9), 1: dict(c='#8d7a5f', mode='tone', k=.45), 2: dict(c='#a59a82', c2='#6d5a45', mode='stripe', cut=(.3, .45)), 3: dict(c='#5d5340', mode='tone')}, 3850, {}),
     'dawn': ('female_elegantsuit01', {0: dict(c='#42605a', c2='#8fa198', mode='stripe', cut=(.30, .5)), 1: dict(c='#33394a', mode='tone', k=.9)}, 2700, {}),
-    'nell': ('female_elegantsuit01', {0: SHIRT('#cdbe86', weave=.10), 1: SHIRT('#cdbe86', weave=.10)}, 3000, dict(dress=True)),
+    'nell': ('female_elegantsuit01', {0: SHIRT('#d2c695', weave=.10), 1: SHIRT('#d2c695', weave=.10)}, 3000, dict(dress=True)),
     'hoodie': ('male_casualsuit02', {0: SHIRT('#8c3f39', weave=.12, fade=.4), 1: dict(c='#4a5360', mode='tone', k=.8)}, 2700, dict(hoodie=True)),
     'shoes_brown': ('shoes02', {'*': dict(c='#4a3426', mode='tone', k=.7, sm=.45)}, 900, {}),
     'shoes_black': ('shoes04', {'*': dict(c='#2b2826', mode='tone', k=.6, sm=.5)}, 900, {}),
@@ -287,6 +290,23 @@ def outfit(oid, R, folder, material, first=None, textures=True):
         low = smooth(B['Hips'][1][2] + .16 * k, B['Hips'][1][2] + .05 * k, V[i0, 2])
         f = nz.fbm(V[i0] * (1, 1, 2.2), 26, 2) - .5
         V[i0] += n[i0] * ((.007 + .008 * f + .012 * low * smooth(.0, .5, .5 + f)) * k)[:, None]
+    if opt.get('loose') or opt.get('longer'):
+        t = mesh_object('t', V, c['F'])
+        n = vnormals(t.data)
+        bpy.data.objects.remove(t)
+        V = V + n * opt.get('loose', 0) * k
+        i1 = np.unique([i for f in ps[1] for i in c['F'][f]])
+        z = V[i1, 2]
+        cr = B['LeftUpperLeg'][1][2] - .04 * k                      # below the seat the legs get longer and hang wider
+        t_ = np.clip((cr - z) / (cr - z.min()), 0, 1)
+        V[i1, 2] -= opt.get('longer', 0) * k * t_
+        for sg, N in ((1, 'Left'), (-1, 'Right')):
+            a_, b_ = B[N + 'UpperLeg'][1], B[N + 'LowerLeg'][1]
+            m_ = V[i1, 0] * sg > 0
+            q = i1[m_]
+            u = np.clip((a_[2] - V[q, 2]) / (a_[2] - b_[2]), 0, 1)[:, None]
+            ax_ = a_ + (b_ - a_) * u
+            V[q, :2] = ax_[:, :2] + (V[q, :2] - ax_[:, :2]) * (1 + .16 * t_[m_])[:, None]
     ob = make(c, P, 'Clothes', mats=[material], V=V)
     if opt.get('dress'):
         _sleeves(ob, B, .62)
@@ -328,14 +348,20 @@ def outfit(oid, R, folder, material, first=None, textures=True):
             return smooth(-.001 * k, .002 * k, e) * fr * .0016 + rib * r * .0012
     if opt.get('tie'):
         def extra(Pp, Nn, pid, col):
-            D = image(find(c, 'diffuse'), extra.size)[::-1, :, :3][extra.mask]
+            from scipy.ndimage import binary_closing, binary_opening
+            I = image(find(c, 'diffuse'), extra.size)[::-1, :, :3]
+            n_ = extra.size
+            box = np.zeros(I.shape[:2], bool)
+            box[int(n_ * .81):, int(n_ * .34):int(n_ * .50)] = True
+            blue = binary_opening((I[..., 2] - I[..., 0] > .035) & box, iterations=1)
+            r_ = max(int(n_ * .009), 3)
+            y_, x_ = np.mgrid[-r_:r_ + 1, -r_:r_ + 1]
+            tie = (binary_closing(blue, structure=x_ ** 2 + y_ ** 2 <= r_ * r_) & box)[extra.mask]
+            D = I[extra.mask]
             L = D @ (.3, .55, .15)
-            sat = np.ptp(D, axis=1)
-            z = Pp[:, 2] > B['Spine'][1][2]
-            wh = (L > .62) & (pid == 0)
-            col[wh] = hexc(opt['shirt']) * (.85 + .15 * L[wh])[:, None]
-            tie = (np.abs(Pp[:, 0]) < .032 * k) & (Nn[:, 1] < -.2) & z & ((sat > .045) | (L > .33)) & ~((L > .62) & (np.abs(Pp[:, 0]) > .018 * k)) & (pid == 0) & (Pp[:, 2] < B['Neck'][1][2] + .02)
-            col[tie] = hexc(opt['tie']) * (.7 + .8 * L[tie])[:, None]
+            wh = (L > .30) & ~tie & (pid == 0)
+            col[wh] = hexc(opt['shirt']) * (.55 + .55 * L[wh])[:, None]
+            col[tie] = mix(np.tile(hexc(opt['tie']), (tie.sum(), 1)) * (.75 + .5 * L[tie])[:, None], hexc('#a89a84'), smooth(.42, .56, L[tie]) * .8)
             return np.zeros(len(Pp))
     size = 1024
     base = os.path.join(folder, 'cloth_' + oid)
@@ -362,13 +388,19 @@ def _sleeves(ob, B, at):
         d = (b - a) / np.linalg.norm(b - a)
         co = a + (b - a) * at
         sg = 1 if N == 'Left' else -1
-        g = [f for f in bm.faces if f.calc_center_median().x * sg > .12]
+        tip = b + d * .32
+        g = []
+        for f in bm.faces:
+            q = np.array(f.calc_center_median())
+            t = np.clip((q - a) @ d / ((tip - a) @ d), 0, 1)
+            if q[0] * sg > .12 and np.linalg.norm(q - (a + (tip - a) * t)) < .12:
+                g.append(f)
         es = {e for f in g for e in f.edges}
         vs = {v for f in g for v in f.verts}
         bmesh.ops.bisect_plane(bm, geom=list(vs) + list(es) + g, dist=1e-5, plane_co=co, plane_no=d, clear_outer=True)
         for v in bm.verts:                                         # hem: a little wider than the arm
             q = np.array(v.co) - co
-            if v.co.x * sg > .12 and abs(q @ d) < .05:
+            if v.co.x * sg > .12 and abs(q @ d) < .05 and np.linalg.norm(q) < .12:
                 r = q - (q @ d) * d
                 v.co = mathutils.Vector(np.array(v.co) + r * .16 * smooth(-.05, 0, q @ d))
     bm.to_mesh(ob.data)
@@ -442,11 +474,15 @@ def _hood(R, k, material):
     return ob
 
 
-def wig(name, R, folder, wid, material, colour, k_=.75, cut=None, perm=False, target=None, textures=True, mirror=0):
+def wig(name, R, folder, wid, material, colour, k_=.75, cut=None, perm=False, target=None, textures=True, mirror=0, keep=None):
     import figure
     P = R['P']
     k = P[:mh_NV, 2].max() / 1.8
     c = load('hair', name)
+    if keep:                                                       # only the largest pieces of the wig, untouched, instead of a thinned out whole
+        ps = pieces(c)
+        o_ = sorted(ps, key=len)[::-1][:keep]
+        c['F'], c['T'] = [c['F'][f] for p_ in o_ for f in p_], [c['T'][f] for p_ in o_ for f in p_]
     V = fit(c, P)
     e = R['eyes']['l']['mid']
     if perm:                                                       # 1996 perm: wide at the sides, flatter on top, down to the jaw

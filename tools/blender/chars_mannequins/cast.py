@@ -46,7 +46,7 @@ def contestant(i, tex=True):
     kind = c['base']
     reset()
     H = hair.Moulded(P, **c['hair']) if c.get('hair') else None
-    R = figure.make(P, 'man', S=S, hair=H, head_only=True)
+    R = figure.make(P, 'man', S=S, hair=H, head_only=True, low={**figure.LOW, 'Head': c.get('head', figure.LOW['Head'])})
     nm = f'contestant_{i}'
     f = specs.PAINT[kind]
     spec = {**f, **c['paint'], 'hair': H}
@@ -55,6 +55,8 @@ def contestant(i, tex=True):
         reskin(os.path.join(bd.OUTM, f'mannequin_{bd.LETTER[kind]}_body_albedo.jpg'), os.path.join(bd.OUTM, nm + '_body_albedo.jpg'), f['skin'], c['paint']['skin'], 512 if bd.FAST else 1024)
     bd.drop_high(R)
     R['low'].update(bd.take_low(kind, ('Body',))[0])
+    if c.get('body'):
+        figure.decimate(R['low']['Body'], c['body'])
     bd.log('made', nm)
     mats = {}
     obs = bd.common(R, nm, kind, mats, number=i)
@@ -78,7 +80,7 @@ def contestant(i, tex=True):
         w = c['wig']
         wid = c['name'].lower()
         left = 14900 - sum(tris(o.data) for o in obs)
-        o, e = wear.wig(w['name'], R, bd.OUTM, wid, bd.mat('mat_wig_' + wid), w['c'], w.get('k', .75), w.get('cut'), w.get('perm', False), target=max(left, 1900), textures=tex)
+        o, e = wear.wig(w['name'], R, bd.OUTM, wid, bd.mat('mat_wig_' + wid), w['c'], w.get('k', .75), w.get('cut'), w.get('perm', False), target=max(left, 1910), textures=tex, keep=w.get('keep'))
         mats['mat_wig_' + wid] = e
         obs.append(o)
     bd.finish(f'Contestant_{i}', R, obs, mats, [('pose_' + c['pose'], c['pose'])], number=i, person=c['name'].title(), dressed=[a, sh])

@@ -45,6 +45,45 @@ namespace OneWatching.Audio
         public static float Pitch(float semitones, float drag, float wowPhase, float wowDepth) => Mathf.Max(.08f, Mathf.Pow(2f, semitones / 12f) * (1f - Mathf.Clamp01(drag) * .82f) * (1f + wowDepth * (Mathf.Sin(wowPhase) * .7f + Mathf.Sin(wowPhase * 6.3f) * .3f)));
     }
 
+    /// <summary>The layers of a cue. The score is delivered as "Chase_1_low", "Chase_2_rhythm", "Stalked_3", "Dread_strings", "Flashback_Loop"; what follows the name of the cue says when the layer plays.</summary>
+    public static class MusicStems
+    {
+        public const string Main = "main", Intro = "jingle", House = "applause";
+        /// <summary>Only these endings are layers; "mom_vm1_03" is a voice line, not a layer of the cue "Mom".</summary>
+        static readonly string[] Roles = { "base", "pad", "bed", "loop", "tension", "high", "danger", "strings", "pulse", "drums", "perc", "low", "calm", "melody", "theme", "fourth", "resolve", "bass", "keys", "choir", "fx", Intro, House };
+        /// <summary>"1_low" -> step 1; "strings" -> step 0, by its role.</summary>
+        public static bool Parse(string suffix, out string role, out int step)
+        {
+            step = 0; role = suffix.ToLowerInvariant(); int i = 0; while (i < role.Length && role[i] is >= '0' and <= '9') i++;
+            if (i == 0) return Array.IndexOf(Roles, role) >= 0; if (i > 1 || i < role.Length && role[i] != '_') return false;
+            step = role[0] - '0'; role = i == role.Length ? "step" : role.Substring(i + 1); return step > 0;
+        }
+        /// <summary>How loud a layer is at this tension. Numbered layers add up: 1 always, 2 from a third, 3 from two thirds.</summary>
+        public static float Gain(string role, int step, float tension) => step > 0 ? step == 1 ? 1f : Ramp(tension, (step - 1) * .33f) : role switch
+        {
+            "pulse" or "drums" or "perc" => Ramp(tension, .33f), "low" => Ramp(tension, .22f), "tension" or "high" or "danger" or "strings" => Ramp(tension, .52f), "calm" or "melody" or "theme" => 1f - Ramp(tension, .2f), House => .4f, _ => 1f
+        };
+        static float Ramp(float t, float from) { float k = Mathf.Clamp01((t - from) / .18f); return k * k * (3f - 2f * k); }
+        /// <summary>Order in a cue: the layer that always plays first (the clock of the cue), an opening last.</summary>
+        public static int Order(string role, int step) => role == Main ? 0 : step > 0 ? step : role is "base" or "bed" or "pad" or "loop" ? 1 : role == Intro ? 90 : role == House ? 80 : 20;
+        /// <summary>Seconds after the opening starts at which the loop comes in: its last bar is only its echo.</summary>
+        public static double IntroLength(float bpm, int beatsPerBar, int bars, double clipSeconds) => bpm > 0 && bars > 1 ? System.Math.Min(clipSeconds, 60.0 / bpm * beatsPerBar * (bars - 1)) : clipSeconds * .62;
+    }
+
+    /// <summary>A closed building is never silent, and never busy. Decides when it says something of its own, and what. It holds its breath as soon as there is a reason to listen.</summary>
+    public sealed class HouseVoice
+    {
+        public static readonly string[] Words = { "roof_tick", "far_creak", "far_bang" }; static readonly float[] weight = { 6, 3, 1 };
+        readonly System.Random rng; float wait; int last = -1; public HouseVoice(int seed) { rng = new System.Random(seed); wait = 25f; }
+        float R(float a, float b) => a + (b - a) * (float)rng.NextDouble();
+        /// <summary>Index into Words, or -1. quiet = nobody hunts, nobody speaks, no cutscene.</summary>
+        public int Tick(float dt, bool quiet)
+        {
+            if (!quiet) { wait = Mathf.Max(wait, 18f); return -1; } wait -= dt; if (wait > 0) return -1; wait = R(38f, 95f);
+            float sum = 0; for (int i = 0; i < weight.Length; i++) if (i != last || i == 0) sum += weight[i]; float k = R(0, sum); for (int i = 0; i < weight.Length; i++) { if (i == last && i != 0) continue; if ((k -= weight[i]) <= 0) return last = i; } return last = 0;
+        }
+    }
+
     /// <summary>Heart and lungs. Emits beats and breaths; the director turns them into sound.</summary>
     public sealed class BodyClock
     {

@@ -79,7 +79,7 @@ CONTESTANTS = {
     7: dict(name='NELL', base='F', age=.385, race={'caucasian': 1.}, weight=.42,
             face={'head/head-oval': .45, '|cheek/cheek-volume-incr': .35, '|cheek/cheek-bones-incr': .2, 'chin/chin-width-decr': .25, '|eyes/eye-scale-incr': .60, '|eyes/eye-height2-incr': .2, 'nose/nose-point-up': .35, 'nose/nose-scale-horiz-decr': .15, 'nose/nose-scale-vert-decr': .15,
                   'mouth/mouth-angles-up': .40, 'mouth/mouth-lowerlip-volume-incr': .35, 'mouth/mouth-upperlip-volume-incr': .15, 'chin/chin-cleft-incr': .15},
-            wig=dict(name='long01', c='#8a653f', k=.7, cut=.30), pose='wave_low',
+            wig=dict(name='long01', c='#7d5f41', k=.7, cut=.30, keep=1), pose='wave_low', head=4200, body=4400,
             paint=dict(skin='#cfae98', gloss=.60, look=dict(lips='#a8625a', lips_a=.7, lip_grow=0., blush='#c07b6a', blush_a=.45, contour=.04, shadow='#9a8580', shadow_a=.3, liner=.8, iris='#5f6e5c', iris_r=.0060, warm='#b87a64', nails='#c39a8a', lower_lashes=.25,
                        brow=dict(c='#7d5f41', w=.0024, line=dict(rise=.0122, arch=.0026)), gaze=(1.5, -.5), freckles=.45, moles=[(.021, .020, .0009)]))),
     8: dict(name='DANNY', base='M', age=.445, race={'caucasian': 1.}, weight=.36,                # same face numbers as tools/blender/chars_humans/cast.py

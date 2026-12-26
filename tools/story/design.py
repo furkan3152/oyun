@@ -78,9 +78,9 @@ class Design:
         self._beats(); self._counts(); self._mind()
 
     def _beats(self):
-        self.beats, self.minutes, self.enemy, self.saves = [], {}, {}, set()
+        self.beats, self.minutes, self.hunted, self.enemy, self.saves = [], {}, {}, {}, set()
         for m in re.finditer(r'^### ((?:c\d|end|ep)\.\S+)(.*?)(?=^### |^## )', self.sheet, re.M | re.S):
-            full, body = m.groups(); b = short(full); self.beats.append(full); g = re.search(r'\*\*Min:\*\* ([\d.]+)', body); self.minutes[b] = float(g.group(1)); e = re.search(r'\*\*Enemy:\*\* ?(.*)', body); self.enemy[b] = e.group(1).split(' **Light')[0] if e else ''
+            full, body = m.groups(); b = short(full); self.beats.append(full); g = re.search(r'\*\*Min:\*\* ([\d.]+)', body); self.minutes[b] = float(g.group(1)); h = re.search(r'\*\*Hunted:\*\* ([\d.]+)', body); self.hunted[b] = float(h.group(1)) if h else 0.; e = re.search(r'\*\*Enemy:\*\* ?(.*)', body); self.enemy[b] = e.group(1).split(' **Light')[0] if e else ''
             if re.search(r'\*\*CP:\*\* yes', body): self.saves.add(b)
         self.known = {short(b): b for b in self.beats}
         self.spots = {m.group(1): m.group(2) for m in re.finditer(r'^\| (N\d\d) \| (c\d\.\d\d) \|', self.sheet, re.M)}

@@ -61,7 +61,7 @@ def unease():
         h.hit(inst.kick(1, r, 41, .35, .16, 0), b, 1); h.hit(inst.kick(1, r, 41, .35, .13, 0), b + .42, .6)
     k = s.track('tick', level=-37, stem='pulse', send={'mall': -3}, bands=[('hp', 600)])
     for b in (3.02, 7.03, 12.5, 15.01, 23.04, 24.1, 31, 38.47, 39.02, 47.01, 55, 56.31, 63.03, 70.5, 71, 79.02, 87, 87.33, 95.01):
-        k.hit(inst.porcelain(.8, r, r.uniform(1000, 1900), .15, 1.2), b, r.uniform(.5, 1), r.uniform(-.8, .8))
+        k.hit(inst.rim(.7, r), b, r.uniform(.5, 1), r.uniform(-.8, .8))
     lp = s.track('lowpiano', level=-30, stem='pulse', send={'void': -8})
     for b, m in ((0, 26), (32, 26), (56, 25), (72, 26)):
         lp.note(inst.piano, b, 22, m, .5); lp.note(inst.piano, b + .03, 20, m + 12, .35)
@@ -69,7 +69,7 @@ def unease():
     st['bed'] = st['bed'] + bed * db(-24 - dsp.lufs(bed)) * 1.0
     st = master_stems(st, -23, match=.35, tilt=-5)
     for a, v in st.items():
-        export('Unease_' + a, v, 60, 'D minor', 24, use='Unease', group='Unease', note=dict(bed='tune smeared to a sixth of its speed, tubes, glass', pulse='single vibraphone note, heartbeat, porcelain ticks')[a])
+        export('Unease_' + a, v, 60, 'D minor', 24, use='Unease', group='Unease', note=dict(bed='tune smeared to a sixth of its speed, tubes, glass', pulse='single vibraphone note, heartbeat, a lamp ticking as it cools')[a])
 
 
 def dread():
@@ -115,7 +115,7 @@ def stalked():
     r = np.random.default_rng(53)
     #      root, triad
     P = [(38, (62, 65, 69)), (38, (62, 65, 70)), (39, (63, 67, 70)), (37, (61, 64, 70)), (38, (62, 68, 69))]  # 8 bars each
-    a = s.track('steps', level=-27, stem='1', send={'hall': -8, 'room': -9}, bands=[('hp', 250)], vhum=.15)
+    a = s.track('steps', level=-27, stem='1', send={'hall': -8, 'room': -9}, bands=[('hp', 80)], vhum=.15)  # skin, not porcelain: a lone porcelain step always means that something moved
     lo = s.track('lowpulse', level=-24, stem='1', bands=[('hp', 34), ('lp', 1100)], send={'room': -18})
     cl = s.track('clock', level=-33, stem='1', pan=-.3, send={'room': -9}, bands=[('hp', 500)])
     ln = s.track('longvla', level=-30, stem='1', send={'hall': -8}, bands=[('hp', 150)])
@@ -132,7 +132,7 @@ def stalked():
         # footsteps that stop when you stop: the pattern keeps losing a step
         step = [(0, 1), (1, .8), (2, 1), (3, .8), (3.5, .5)] if bar % 4 != 3 else [(0, 1), (1, .7)]
         for o, v in step:
-            a.hit(inst.porcelain(1, r, 880 if o % 2 == 0 else 1050, .35, 1.7), b + o, v, .35 if o % 2 else -.35, hum=.006)
+            a.hit(inst.tom(1, r, 128 if o % 2 == 0 else 152, .055), b + o, v, .35 if o % 2 else -.35, hum=.006)
         for o, l, v in ((0, .3, 1), (.75, .2, .6), (2.5, .3, .7)):
             lo.note(inst.synbass, b + o, l, root - 12, v, cut=160, env=420)
         for k in range(8):
@@ -167,7 +167,7 @@ def stalked():
             pc.hit(inst.porcelain(1, r, 1300 + 170 * (k % 3), .7, .9), b + k / 4, .8, (k % 5 - 2) / 3)
     st = master_stems(s.mix(), -16, match=.5, tilt=-4)
     for a, v in st.items():
-        export('Stalked_' + a, v, 120, 'D minor', 40, use='Stalked', group='Stalked', note={'1': 'tension 1: porcelain footsteps, low pulse, clock', '2': 'tension 2: pizzicato FROWN, tremolo', '3': 'tension 3: toms, spiccato, horns on the wrong note'}[a])
+        export('Stalked_' + a, v, 120, 'D minor', 40, use='Stalked', group='Stalked', note={'1': 'tension 1: muffled drum in walking rhythm, low pulse, clock', '2': 'tension 2: pizzicato FROWN, tremolo', '3': 'tension 3: toms, spiccato, horns on the wrong note'}[a])
 
 
 CUES = {'Unease': unease, 'Dread': dread, 'Stalked': stalked}

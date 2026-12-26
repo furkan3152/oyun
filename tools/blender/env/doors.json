@@ -130,8 +130,9 @@
   "door_chapel_90x280": {
    "w": 0.9,
    "h": 2.8,
-   "tris": 4148,
+   "tris": 4160,
    "mats": [
+    "mat_plastic_black",
     "mat_planks_old",
     "mat_rust"
    ]

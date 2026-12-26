@@ -60,7 +60,7 @@ Every opportunity has a beat id and counts **once per run**, the first time. Dyi
 
 The prompt stands under her message for 20 s and leaves without a sound. Answering takes 2 to 3 s, makes noise .35, and the light sinks from the room to the floor meanwhile. Four of the eleven come at a bad moment.
 
-**Late is not too late.** If the prompt went by, it comes back once, by itself, at the next quiet moment (nothing within 18 m), and stays as long as she has not written again. The same after a death, and for a voicemail that was broken off. A late answer counts like any other. So nobody loses Morning because a mannequin was in the way; what counts is whether he wants to answer her. Seven of eleven means: nearly every time it was quiet, or some of the others too. A voicemail heard in an earlier run may be skipped and still counts. Nobody is ever told that she can be answered; the prompt is all there is.
+**Late is not too late.** If the prompt went by, it comes back once, by itself, at the next quiet moment (nothing within 18 m), and stays as long as she has not written again. The same after a death, and for a voicemail that was broken off. A late answer counts like any other. So nobody loses Morning because a mannequin was in the way; what counts is whether he wants to answer her. Seven of eleven means: every time it was quiet, or a few times when it was not instead. **Who has gone back for somebody twice needs one answer less:** six. Otherwise the kind player with slow hands, who missed one prompt and one return, would lose both warm endings by a hair. A voicemail heard in an earlier run may be skipped and still counts. Nobody is ever told that she can be answered; the prompt is all there is.
 
 **`clips_night`, 0 to 10: he made something of it.** The ten film spots of the night. Exists already.
 
@@ -98,7 +98,7 @@ In c4.10 there is one bar of signal and one message. It is **not a menu**. A cur
 | `night_text` | Condition | What his thumbs write |
 |---|---|---|
 | `stage` | `clips_night >= 6` | `can you come get me`, sent. Then a second one: `main doors. leave your headlights on` |
-| `come` | `night_answers >= 7` | `can you come get me`, sent |
+| `come` | `night_answers >= 7 or (night_answers >= 6 and night_returns >= 2)` | `can you come get me`, sent |
 | `fine` | otherwise | `can you co`, deleted letter by letter. "...She hates driving at night." Then `im fine go to bed`, sent |
 
 Untouched for 20 s, it writes itself. A player who has done both, filmed and answered, gets `stage`: he asks her to come, and he already sees it as a shot.
@@ -124,15 +124,15 @@ The file holds the endings in `order`. When the story reaches a `window`, it rea
 
 | | Ordinary first run | If the guesses about people are wrong | Who gets it most |
 |---|---|---|---|
-| Morning | 30% | 23 to 44% | those who care for Mom, careful people, first-time players |
-| The Red Light | 29% | 17 to 38% | sceptics, the reckless, speedrunners |
-| Take His Hand | 17% | 10 to 33% | the kind, completionists |
-| Viral | 17% | 11 to 26% | streamers, camera addicts |
-| Number 8 | 6% | 2 to 12% | careful people who neither answer nor refuse, some who film |
+| Morning | 34% | 21 to 45% | those who care for Mom, careful people, first-time players |
+| The Red Light | 26% | 16 to 36% | sceptics, the reckless, speedrunners |
+| Take His Hand | 18% | 10 to 32% | the kind, completionists |
+| Viral | 17% | 11 to 25% | streamers, camera addicts |
+| Number 8 | 5% | 2 to 11% | careful people who neither answer nor refuse, some who film |
 
 Number 8 is meant to be the rarest: nobody should get it who has not stood there on purpose. Kind people who play badly keep nine of ten warm endings they have earned.
 
-If playtests differ, tune in this order: the 30 s (45 s halves Number 8), the 7 answers (8 moves about ten points from Morning to The Red Light), the 6 clips. Do not touch the order.
+If playtests differ, tune in this order: the 30 s (45 s halves Number 8), the 7 and 6 answers (one more each moves about nine points away from Morning, most of them to The Red Light), the 6 clips (7 moves five points from Viral to Morning and The Red Light). Do not touch the order.
 
 ### 2.4 The file
 ```
@@ -218,6 +218,7 @@ public sealed class Condition
 | streamer | 9 | 8 | 4 | 1 | no | no | no | Viral |
 | obedient | 2 | 3 | 0 | 1 | yes | yes | no | Number 8 |
 | reckless and kind | 4 | 6 | 5 | 4 | yes | no | yes | Take His Hand |
+| kind, with slow hands | 2 | 6 | 2 | 2 | yes | no | no | Morning |
 | kind, and freezes on the plinth | 2 | 4 | 1 | 3 | yes | yes | yes | Take His Hand |
 | kind, but walks past the hand | 2 | 4 | 1 | 3 | yes | yes | no | Red Light |
 
@@ -461,11 +462,11 @@ Her message stands, `[E] Answer` under it. He says it out loud, she writes back 
 | c4.09 | `what are you having for dinner` | "Peanut butter crackers." | `that is not dinner` |
 
 **One queue for everything she says**, voice, voicemails and messages, so that the 60 s rule holds and no answer is lost to a fast player:
-1. 60 s between her voice and any message, in both directions. She cannot write while she talks, and nobody may notice that too early or miss it later.
+1. 60 s between her voice and any message, in both directions. She cannot write while she talks, and nothing in the game points at it.
 2. 40 s between two messages that can be answered. A new one waits until the old prompt has been answered or is gone.
 3. A message that has not come when he leaves the beat goes with him into the next one. Nothing is dropped.
 4. What she writes because of a habit (`mind_mom_*`) and her warnings wait behind the story, and are dropped if they would hold it up. In c3.01 the warning comes at the top of the stairs, voicemail 3 at the bottom.
-5. The tight place is c4.08 to c4.10: "I'll wait for you." (voice), `where did you go`, `what are you having for dinner`, voicemail 5. Usually the queue is empty when c4.10 begins; for the fastest player it can take a minute longer. Voicemail 5 waits for it, so the search for a signal goes on that long.
+5. The tight place is c4.08: "I'll wait for you." (voice), then `where did you go`. In one night of six the message arrives only in c4.22, while he still lies on the floor. That is allowed; it is as true there. On the roof there is time enough: `what are you having for dinner` in c4.09, voicemail 5 in c4.10, and the voicemail would wait.
 
 ---
 

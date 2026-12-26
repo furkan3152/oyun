@@ -77,6 +77,7 @@ namespace OneWatching.Tests
             Assert.AreEqual("c5.01_the_crank", d.Beat); var c = new RunState(); c.Load(d); Assert.AreEqual(0, c.Flags.Get("catches", -1)); Assert.AreEqual(5, c.Flags.Get("tapes", 0)); Assert.AreEqual("c5.05_eight_plinths", r.AfterEnding(Endings.RedLight).Beat);
         }
         [Test] public void DinnerGoesBackToTheCallOnlyWhenItHappened() { var r = Start(); r.Save("c1.01_intro_takes"); Assert.AreEqual("c1.01_intro_takes", r.AfterEnding(Endings.Dinner).Beat); r.Save("c1.07_dinners_ready"); Assert.AreEqual("c1.07_dinners_ready", r.AfterEnding(Endings.Dinner).Beat); }
+        [Test] public void LostRemembersTheWayBackAfterAnEarlyEnding() { var r = Start(Difficulty.Lost); r.Save("c1.07_dinners_ready"); var d = r.AfterEnding(Endings.Dinner); Assert.AreEqual("c1.07_dinners_ready", d.Beat); var c = new RunState(); c.Load(SaveData.FromText(r.Checkpoint.ToText())); Assert.AreEqual("c1.07_dinners_ready", c.AfterEnding(Endings.Dinner).Beat, "also from the file"); }
         [Test] public void BranchesSurviveTheFile() { var r = Start(); r.Save("c5.01_the_crank"); r.Save("c5.05_eight_plinths"); var c = new RunState(); c.Load(SaveData.FromText(r.Checkpoint.ToText())); Assert.AreEqual("c5.01_the_crank", c.AfterEnding(Endings.NumberEight).Beat); }
     }
 }

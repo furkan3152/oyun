@@ -2,22 +2,22 @@
 import numpy as np, person as ps, forge as fg, garment as gm, skin, props as pr, hair as hr
 from forge import lin, smooth
 C = 'sys/clothes/'
-nosock = lambda m, p: p[:, 2].max() < -.55 and len(p) != 144
+nosock = lambda m, p: len(p) != 144
 upper = lambda m, p: m[2] > .15
 lower = lambda m, p: m[2] < .15
 def cau(**k): return dict(race=dict(caucasian=1), **k)
 DANNY_BODY = cau(gender=1, age=.445, muscle=.40, weight=.36, proportions=.72, height=.568)
 def danny(res=2048, quick=False):
-    c = dict(lead=True, skin='young_caucasian_male', tone=(.835, .665, .565), hair=(.235, .165, .115), lips=(.70, .44, .39), brow='eyebrow012', brow_k=1.0, brow_col=(.16, .11, .08), iris=((.13, .11, .075), (.30, .215, .125)), beard=.34, blush=.55, shadow=.55, freckles=.25, tired=.35, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
+    c = dict(lead=True, skin='young_caucasian_male', tone=(.835, .665, .565), hair=(.20, .140, .098), hair_gloss=.42, lips=(.70, .44, .39), brow='eyebrow012', brow_k=1.0, brow_col=(.16, .11, .08), iris=((.13, .11, .075), (.30, .215, .125)), beard=.34, blush=.55, shadow=.55, freckles=.25, tired=.35, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
         body=DANNY_BODY,
-        face={'eyes/@-eye-scale-incr': .30, 'eyes/@-eye-height2-incr': .35, 'nose/nose-hump-incr': .22, 'nose/nose-point-width-incr': .15, 'nose/nose-scale-vert-decr': .15, 'mouth/mouth-scale-horiz-incr': .22, 'mouth/mouth-angles-up': .22, 'head/head-oval': .35, 'chin/chin-width-decr': .22, 'chin/chin-jaw-drop-decr': .15, 'ears/@-ear-wing-incr': .35, 'cheek/@-cheek-volume-decr': .15, 'eyebrows/eyebrows-trans-up': .10, 'neck/neck-scale-horiz-decr': .15})
+        face={'eyes/@-eye-scale-incr': .30, 'eyes/@-eye-height2-incr': .35, 'nose/nose-hump-incr': .22, 'nose/nose-point-width-incr': .15, 'nose/nose-scale-vert-decr': .15, 'mouth/mouth-scale-horiz-incr': .22, 'mouth/mouth-angles-up': .22, 'head/head-oval': .35, 'chin/chin-width-decr': .22, 'chin/chin-jaw-drop-decr': .15, 'ears/@-ear-wing-incr': .35, 'cheek/@-cheek-volume-decr': .15, 'eyebrows/eyebrows-trans-up': .10, 'eyebrows/eyebrows-angle-down': .40, 'neck/neck-scale-horiz-decr': .15})
     P = ps.make('Danny', c)
     P.c['cloth_res'] = res; jeans = dict(col=(.23, .30, .40), kind='twill', rough=.86, src=.85, srcsat=.25, fade=.35, hemline=('ankle',), seamcol=(.62, .50, .34))
     ps.wear(P, C + 'male_casualsuit02', jeans, lower, 2, 1, 2500, rect=(.52, .48, 1, .96), ease=.045, inflate=.004, pins=dict(hem=(1, .05), ankle=(.12, .03)))
-    ps.wear(P, C + 'male_casualsuit02', hoodie, upper, 2, 1, 4000, rect=(0, .48, .52, 1), ease=.065, inflate=.011, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.55, .05)))
-    ps.wear(P, C + 'shoes06', trainers, nosock, 1, 0, 1900, rect=(.26, .22, .52, .48), ease=None, inflate=0, hems=False)
-    under = list(P.trees); ps.wear(P, 'suits02/clothes/donitz_monk_robe_hood_off', dict(col=RED, kind='fleece', rough=.92, fade=.42, dirt=.2), None, 1, 0, 1500, rect=(0, .22, .26, .48), ease=None, inflate=.002, hems=False, hide=False, weights=chesty, pre=hood_fit)
-    tr = pr.Trim(P, 'cloth', (.76, .36, .88, .48)); pr.backpack(P, tr, rect=(.52, .24, .76, .48), res=int(.24 * res), under=under); pr.headphones(P, tr); pr.cords(P, tr); tr.done()
+    ps.wear(P, C + 'male_casualsuit02', hoodie, upper, 2, 1, 3500, rect=(0, .48, .52, 1), ease=.065, inflate=.011, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.55, .05)))
+    shoes(P, C + 'shoes06', trainers, (.26, .22, .52, .48), pick=nosock)
+    under, on = list(P.trees), P.pieces[1:2]; ps.wear(P, 'suits02/clothes/donitz_monk_robe_hood_off', dict(col=RED, kind='fleece', rough=.92, fade=.42, dirt=.2), None, 1, 0, 1500, rect=(0, .22, .26, .48), ease=None, inflate=.002, hems=False, hide=False, weights=chesty, pre=hood_fit)
+    tr = pr.Trim(P, 'cloth', (.76, .36, .88, .48)); pr.backpack(P, tr, rect=(.52, .24, .76, .48), res=int(.24 * res), under=under, on=on); pr.headphones(P, tr); pr.cords(P, tr); tr.done()
     hr.short(P); P.atl['hair'] = hr.texture(P, res // 2); return P
 def chesty(P, v): return pr.one(P, 'UpperChest', len(v)) * .8 + pr.one(P, 'Neck', len(v)) * .2
 def hood_fit(v, g): c = v.mean(0); q = (v - c) * [.92, .72, .80] + c; return q + [0, -.018, -.035]
@@ -63,7 +63,23 @@ def leather(L, col=(.16, .11, .085), rough=.48): return gm.cloth_look(L, col, 'l
 def plain_shoe(col, rough=.6, src=.8, sat=.15): return lambda L: gm.cloth_look(L, col, 'none', rough, src=src, srcsat=sat, seams=False, fade=.12, dirt=.3)
 def tee(col, **k): return dict(dict(col=col, kind='plain', rough=.88, fade=.2, hemline=('cuff', 'hem'), hem_w=.014, rib=('neck',), rib_w=.036), **k)
 def jean(col, **k): return dict(dict(col=col, kind='twill', rough=.86, src=.85, srcsat=.25, fade=.35, hemline=('ankle',), seamcol=(.62, .50, .34)), **k)
-def shoes(P, src, look, rect, mat='cloth', tris=1900, **k): return ps.wear(P, src, look, None, 1, 0, tris, rect=rect, ease=None, inflate=0, hems=False, mat=mat, **k)
+def shoes(P, src, look, rect, mat='cloth', tris=1900, pick=None, bare=False, **k):
+    "footwear; a boot's shaft is cut where the trouser leg covers it, and the trouser hem is lifted off the shoe"
+    g = ps.wear(P, src, look, pick, 1, 0, tris, rect=rect, ease=None, inflate=0, hems=False, mat=mat, **k)
+    if bare or g is None: return g
+    q = P.pieces[-1]; z0 = q.v[:, 2].min(); fz = q.v[np.maximum(q.f, 0)][..., 2].min(1); keep = fz < z0 + .105
+    if not keep.all(): f, ids = fg.compact(q.f[keep], q.v)[:2]; q.v, q.n, q.W, q.ao, q.f, q.uv = q.v[ids], q.n[ids], q.W[ids], q.ao[ids], f, q.uv[keep]
+    from mathutils import Vector; t = fg.bvh(q.v, fg.tris(q.f)[0]); low = [p for p in P.pieces[:-1] if hasattr(p, 'g') and p.v[:, 2].min() < z0 + .16]
+    for p in low:
+        d = np.zeros_like(p.v)
+        for i in np.nonzero(p.v[:, 2] < z0 + .15)[0]:
+            c, n, _, r = t.find_nearest(Vector(p.v[i]), .035)
+            if c is None: continue
+            s_ = (Vector(p.v[i]) - c).dot(n)
+            if s_ < .0035: h = np.array(n) * [1, 1, 0]; d[i] = h * (.0035 - max(s_, -.03))
+        for _ in range(2): e, _, _ = fg.edges(p.f); w = np.zeros((len(p.v), 4)); np.add.at(w, e[:, 0], np.c_[d[e[:, 1]], np.ones(len(e))]); np.add.at(w, e[:, 1], np.c_[d[e[:, 0]], np.ones(len(e))]); a = w[:, :3] / np.maximum(w[:, 3:], 1); m = np.linalg.norm(a, axis=1) > np.linalg.norm(d, axis=1); d[m] = a[m]
+        p.v = p.v + d
+    return g
 # ---------------------------------------------------------------- the other leads
 def zoe(res=2048):
     c = dict(lead=True, cloth_res=res, skin='young_caucasian_female', tone=(.815, .645, .55), hair=(.105, .082, .075), hair_tip=((.13, .42, .44), .70), lips=(.62, .36, .34), brow='eyebrow004', brow_col=(.13, .10, .09), brow_k=1.0, iris=((.20, .25, .24), (.36, .42, .34)), blush=.42, shadow=.34, liner=.95, freckles=0, tired=.2, moles=[(.0225, -.15, .6815, .0011)], lash=1.12, hair_gloss=.56,
@@ -71,7 +87,7 @@ def zoe(res=2048):
     P = ps.make('Zoe', c)
     ps.wear(P, C + 'male_casualsuit02', jean((.105, .11, .125), seamcol=(.20, .19, .18), srcsat=.1, src=.6), lower, 2, 1, 2500, rect=(.52, .48, 1, .96), ease=.03, inflate=.0015, pins=dict(hem=(1, .05), ankle=(.4, .04)))
     ps.wear(P, 'shirts01/clothes/toigo_basic_tucked_t-shirt', tee((.70, .69, .66)), None, 1, 0, 900, rect=(.26, .22, .50, .46), ease=None, inflate=.0015)
-    ps.wear(P, C + 'male_casualsuit02', bomber, upper, 2, 1, 4000, rect=(0, .48, .52, 1), ease=.075, inflate=.014, pins=dict(neck=(1, .035), cuff=(.95, .055), hem=(.75, .06)), pre=lambda v, g: v + np.where((v[:, 2] > .505)[:, None] & (v[:, 1] < -.02)[:, None], 0, 0))
+    ps.wear(P, C + 'male_casualsuit02', bomber, upper, 2, 1, 3700, rect=(0, .48, .52, 1), ease=.075, inflate=.014, pins=dict(neck=(1, .035), cuff=(.95, .055), hem=(.75, .06)), pre=lambda v, g: v + np.where((v[:, 2] > .505)[:, None] & (v[:, 1] < -.02)[:, None], 0, 0))
     shoes(P, 'shoes01/clothes/toigo_ankle_boots_male', lambda L: leather(L, (.13, .12, .12)), (0, .22, .24, .46))
     tr = pr.Trim(P, 'cloth', (.76, .36, .88, .48)); collar(P, tr, (.115, .115, .12)); tr.done(); hr.long(P, length=.215, part=.020, wave=(.0012, .09), n=(150, 240, 170), width=.014, lift=.20, vol=.009, taper=.05, flip=-.008, mess=.04, seg=7, grav=.75); P.atl['hair'] = hr.texture(P, res // 2); return P
 def collar(P, tr, col, h=.030, back=.004):
@@ -82,45 +98,45 @@ def collar(P, tr, col, h=.030, back=.004):
     if fn @ r[0] < 0: f, uv = f[:, ::-1], uv[:, ::-1]
     pr.add(P, v, f, uv * [8, 1] % 1.0001, a, pr.cloth_weights(P, v))
 def nell(res=2048):
-    c = dict(lead=True, cloth_res=res, skin='young_caucasian_female', tone=(.865, .70, .605), hair=(.415, .275, .165), lips=(.74, .42, .41), brow='eyebrow001', brow_col=(.30, .20, .13), brow_k=.9, iris=((.19, .30, .34), (.42, .52, .50)), blush=.85, shadow=.16, liner=.55, freckles=.5, lash=1.1, hair_gloss=.55, teeth=(.84, .80, .73),
+    c = dict(lead=True, cloth_res=res, skin='young_caucasian_female', tone=(.835, .655, .55), hair=(.36, .235, .14), lips=(.74, .42, .41), brow='eyebrow001', brow_col=(.30, .20, .13), brow_k=.9, iris=((.14, .22, .25), (.32, .40, .38)), blush=.85, shadow=.16, liner=.55, freckles=.5, lash=1.1, hair_gloss=.55, teeth=(.84, .80, .73),
         body=cau(gender=.0, age=.43, muscle=.42, weight=.44, proportions=.68, height=.565, cup=.42, firm=.6), face={'eyes/@-eye-scale-incr': .32, 'eyes/@-eye-height2-incr': .25, 'nose/nose-point-up': .25, 'nose/nose-scale-vert-decr': .2, 'nose/nose-curve-concave': .2, 'cheek/@-cheek-volume-incr': .35, 'head/head-oval': .3, 'chin/chin-width-decr': .15, 'mouth/mouth-angles-up': .35, 'mouth/mouth-cupidsbow-incr': .2, 'mouth/mouth-upperlip-volume-incr': .1})
     P = ps.make('Nell', c)
-    ps.wear(P, 'shirts01/clothes/toigo_basic_tucked_t-shirt', tee((.90, .885, .85), rib_w=.030), None, 2, 1, 2400, rect=(.52, .60, .90, .98), ease=.03, inflate=.0025, pins=dict(neck=(1, .03), cuff=(.5, .03), hem=(1, .08)))
-    ps.wear(P, 'dress01/clothes/toigo_camisole_dress_with_full_skirt', daisies, None, 1, 0, 7000, rect=(0, .48, .52, 1), ease=.02, inflate=.0035, pins=dict(neck=(1, .10), cuff=(1, .05), hem=(0, .01)), frames=30)
-    shoes(P, 'shoes01/clothes/toigo_mj_cloth_shoes', lambda L: leather(L, (.33, .20, .13), .5), (0, .26, .20, .46)); socks(P)
+    ps.wear(P, 'shirts01/clothes/toigo_basic_tucked_t-shirt', tee((.90, .885, .85), rib_w=.030), None, 2, 1, 1900, rect=(.52, .60, .90, .98), ease=.02, inflate=.0025, pins=dict(neck=(1, .06), cuff=(.5, .03), hem=(1, .08)))
+    ps.wear(P, 'dress01/clothes/toigo_camisole_dress_with_full_skirt', daisies, None, 1, 0, 5000, rect=(0, .48, .52, 1), ease=.02, inflate=.0035, pins=dict(neck=(1, .10), cuff=(1, .05), hem=(0, .01)), frames=30)
+    shoes(P, 'shoes01/clothes/toigo_mj_cloth_shoes', lambda L: leather(L, (.33, .20, .13), .5), (0, .26, .20, .46), bare=True); socks(P)
     tr = pr.Trim(P, 'cloth', (.76, .36, .88, .48)); sash(P, res); g = P.trees[1]; from mathutils import Vector; hit, n, _, _ = g.ray_cast(Vector((.072, -.4, .405)), Vector((0, 1, 0)), .6); hit = hit or P.trees[0].ray_cast(Vector((.072, -.4, .405)), Vector((0, 1, 0)), .6)[0]; pr.daffodil(P, tr, np.array(hit), np.array([.28, -1, .22])); tr.done()
-    hr.long(P, length=.30, part=-.022, wave=(.0045, .085), n=(150, 230, 170), width=.016, lift=.26, vol=.011, taper=.20, mess=.06, seg=8, grav=.62); P.atl['hair'] = hr.texture(P, res // 2); return P
+    hr.long(P, length=.30, part=-.022, wave=(.0045, .085), n=(130, 215, 160), width=.0165, lift=.26, vol=.011, taper=.20, mess=.06, seg=8, grav=.62); P.atl['hair'] = hr.texture(P, res // 2); return P
 def socks(P): P.c['socks'] = (.90, .89, .86)
 def sash(P, res, text='7'):
     "satin contest sash from the right shoulder to the left hip, with the number seven"
-    o = np.array([0, -.012, .27]); n = fg.unit(np.array([.62, .05, .60])); G, D = pr.ring(P, o, n, (0, -1, 0), 0, 360, 73, .088, 5, .0035, relax=14); G = G[:-1]; D = D[:-1]; i = np.arange(72); V = np.concatenate([G + D * .0011, (G - D * .0008)[:, ::-1]], 1); v = V.transpose(1, 0, 2).reshape(-1, 3); r = 10; f, uv = [], []
+    o = np.array([0, -.012, .27]); n = fg.unit(np.array([.62, .05, .60])); G, D = pr.ring(P, o, n, (0, -1, 0), 0, 360, 57, .088, 5, .0035, relax=14); G = G[:-1]; D = D[:-1]; i = np.arange(56); V = np.concatenate([G + D * .0011, (G - D * .0008)[:, ::-1]], 1); v = V.transpose(1, 0, 2).reshape(-1, 3); r = 10; f, uv = [], []
     for a in range(r):
         b = (a + 1) % r
-        for j in range(72): k = (j + 1) % 72; f.append([a * 72 + j, b * 72 + j, b * 72 + k, a * 72 + k]); w = (a / 4 if a < 4 else .02, b / 4 if b < 5 and a < 4 else .05); uv.append([[j / 72, w[0]], [j / 72, w[1]], [(j + 1) / 72, w[1]], [(j + 1) / 72, w[0]]])
-    f, uv = np.array(f), np.array(uv); fn = np.cross(v[f[72, 1]] - v[f[72, 0]], v[f[72, 2]] - v[f[72, 0]]); fl = fn @ D[0, 0] < 0
+        for j in range(56): k = (j + 1) % 56; f.append([a * 56 + j, b * 56 + j, b * 56 + k, a * 56 + k]); w = (a / 4 if a < 4 else .02, b / 4 if b < 5 and a < 4 else .05); uv.append([[j / 56, w[0]], [j / 56, w[1]], [(j + 1) / 56, w[1]], [(j + 1) / 56, w[0]]])
+    f, uv = np.array(f), np.array(uv); fn = np.cross(v[f[56, 1]] - v[f[56, 0]], v[f[56, 2]] - v[f[56, 0]]); fl = fn @ D[0, 0] < 0
     if fl: f, uv = f[:, ::-1], uv[:, ::-1]
     from PIL import Image, ImageDraw, ImageFont; w, h = int(.76 * res), int(.075 * res); im = Image.new('L', (w * 2, h * 2), 0); dr = ImageDraw.Draw(im); fnt = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'; import glob; fnt = fnt if __import__('os').path.exists(fnt) else (glob.glob('/usr/share/fonts/**/*erif*old*.ttf', recursive=True) + glob.glob('/usr/share/fonts/**/*.ttf', recursive=True))[0]; F1 = ImageFont.truetype(fnt, int(h * 1.35)); F2 = ImageFont.truetype(fnt, int(h * .52)); dr.text((0, 0), '', font=F1)
     L_ = np.linalg.norm(np.diff(np.vstack([G[:, 2], G[:1, 2]]), axis=0), axis=1).sum(); asp = L_ / .088; sx = (w * 2) / (h * 2) / asp; t = Image.new('L', (int(h * 2 * 6), h * 2), 0); d2 = ImageDraw.Draw(t); d2.text((h * .2, h * 1.0), 'CONTESTANT', font=F2, fill=255, anchor='lm'); wd = d2.textlength('CONTESTANT', font=F2); d2.text((h * .5 + wd, h * .98), text, font=F1, fill=255, anchor='lm'); tw = int(h * .5 + wd + d2.textlength(text, font=F1) + h * .2); t = t.crop((0, 0, tw, h * 2)); t = t.resize((int(tw * sx), h * 2), Image.LANCZOS); t = t.transpose(Image.FLIP_LEFT_RIGHT) if P.c.get('sash_flip') else t; pos = P.c.get('sash_at', .0); x0 = int((pos % 1) * w * 2) - t.size[0] // 2
     for q in (-w * 2, 0, w * 2): im.paste(t, (x0 + q, 0))
     m = np.asarray(im.resize((w, h), Image.LANCZOS), 'f')[::-1] / 255; vv = (np.arange(h) + .5)[:, None] / h; e = np.exp(-(np.minimum(vv, 1 - vv) - .07) ** 2 / .018 ** 2) * np.ones((h, w)); nz = fg.noise(h, w, 60, 3); base = lin(np.array((.90, .88, .83))) * (1 + .04 * nz)[..., None]; gold = lin(np.array((.70, .55, .27))); c = base * (1 - e[..., None]) + gold * e[..., None]; c = c * (1 - m[..., None]) + lin(np.array((.20, .17, .26))) * m[..., None]; x = np.arange(w)[None] * np.ones((h, 1)); rect = (.0, .10, .76, .175); img = dict(BC=fg.srgb(c), N=fg.height_normal(1.2 * fg.noise(h, w, 26, 8) + m * .8 + e, 1., .12), MOS=np.stack([c[..., 0] * 0, c[..., 0] * 0 + 1, c[..., 0] * 0, .52 + .1 * nz], -1)); P.atl.setdefault('_cloth', []).append((img, rect)); pr.add(P, v, f, uv, rect, pr.cloth_weights(P, v)); P.trees.append(fg.bvh(v, fg.tris(f)[0]))
 def ricky(res=2048):
-    c = dict(lead=True, cloth_res=res, skin='middleage_caucasian_male', tone=(.80, .565, .415), hair=(.135, .085, .06), lips=(.66, .40, .35), brow='eyebrow008', brow_col=(.12, .08, .06), brow_k=1.1, iris=((.15, .23, .31), (.33, .45, .53)), beard=.16, blush=.42, shadow=.30, liner=.45, tan=(.631, (1.03, .97, .92)), teeth=(.93, .92, .89), hair_gloss=.66, hairline=.790, temple=.010, crease=.0022, oil=1.7, shape_k=1.0, moles=[],
-        body=cau(gender=1, age=.60, muscle=.55, weight=.56, proportions=.70, height=.60), face={'head/head-rectangular': .30, 'chin/chin-prominent-incr': .35, 'chin/chin-cleft-incr': .35, 'chin/chin-width-incr': .15, 'nose/nose-scale-vert-incr': .15, 'nose/nose-hump-incr': .2, 'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-angles-up': .30, 'mouth/mouth-laugh-lines-in': .4, 'cheek/@-cheek-bones-incr': .3, 'eyes/@-eye-bag-incr': .25, 'eyes/@-eye-scale-incr': .10, 'forehead/forehead-scale-vert-incr': .15})
+    c = dict(lead=True, cloth_res=res, skin='middleage_caucasian_male', tone=(.80, .565, .415), hair=(.135, .085, .06), lips=(.66, .40, .35), brow='eyebrow008', brow_col=(.12, .08, .06), brow_k=1.1, iris=((.15, .23, .31), (.33, .45, .53)), beard=.16, blush=.42, shadow=.34, liner=.35, grey=.10, tan=(.631, (1.03, .97, .92)), teeth=(.93, .92, .89), hair_gloss=.66, hairline=.790, temple=.010, crease=.0022, oil=1.7, shape_k=1.0, moles=[],
+        body=cau(gender=1, age=.70, muscle=.52, weight=.58, proportions=.66, height=.585), face={'head/head-rectangular': .30, 'chin/chin-prominent-incr': .35, 'chin/chin-cleft-incr': .35, 'chin/chin-width-incr': .15, 'nose/nose-scale-vert-incr': .15, 'nose/nose-hump-incr': .2, 'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-angles-up': .30, 'mouth/mouth-laugh-lines-in': .4, 'cheek/@-cheek-bones-incr': .3, 'eyes/@-eye-bag-incr': .25, 'eyes/@-eye-scale-incr': .10, 'forehead/forehead-scale-vert-incr': .15})
     P = ps.make('Ricky', c); lk = lambda L: suit(L, (.24, .10, .135), shirt=(.90, .88, .83), tie=((.16, .24, .30), (.78, .64, .34)), stripe=.10, rough=.70)
     ps.wear(P, C + 'male_elegantsuit01', lk, lower, 1, 0, None, rect=(.52, .48, 1, .96), ease=.02, inflate=.002, pins=dict(hem=(1, .06), ankle=(.3, .03)))
     ps.wear(P, C + 'male_elegantsuit01', lk, upper, 1, 0, 8200, rect=(0, .48, .52, 1), ease=.006, inflate=.0015, hold=.35, pins=dict(neck=(1, .08), cuff=(1, .06), hem=(.35, .02)), frames=18, hems=False, body_col=True)
     shoes(P, 'shoes01/clothes/toigo_ankle_boots_male', lambda L: leather(L, (.10, .065, .055), .30), (.26, .22, .50, .46)); tr = pr.Trim(P, 'cloth', (.76, .36, .88, .48)); square(P, tr); tr.done()
-    hr.back_(P, n=(170, 330), width=.015, vol=.010, mess=.05, pull=.0, rise=1.6, lift=.30, seg=7); P.atl['hair'] = hr.texture(P, res // 2); return P
+    hr.back_(P, n=(190, 330), width=.0135, vol=.009, mess=.03, pull=.0, rise=1.3, lift=.20, seg=7); P.atl['hair'] = hr.texture(P, res // 2); return P
 def square(P, tr):
     "folded silk in the breast pocket"
-    a = tr.patch((.78, .64, .34), .45); from mathutils import Vector
-    for i, (dx, h, t) in enumerate(((-.010, .020, -.25), (.004, .026, .05), (.017, .018, .35))): q = [np.array([.088 + dx + x * np.cos(t) - z * np.sin(t), -.4, .372 + x * np.sin(t) + z * np.cos(t)]) for x, z in ((-.012, -.012), (.012, -.012), (.002, h), (-.004, h * .6))]; p = [P.trees[1].ray_cast(Vector(x), Vector((0, 1, 0)), .8)[0] for x in q]; p = np.array([np.array(b) if b is not None else x * [1, 0, 1] + [0, -.13, 0] for x, b in zip(q, p)]) + [0, -.003 - .0012 * i, 0]; v = np.vstack([p, p + [0, .002, 0]]); f = np.array([[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]); uv = np.tile(np.array([[0, 0], [1, 0], [1, 1], [0, 1.]]), (6, 1, 1)); pr.add(P, v, f, uv, a, pr.cloth_weights(P, v))
+    a = tr.patch((.78, .64, .34), .45); from mathutils import Vector; zc = P.B['UpperChest'][1][2] - P.up[2] + .012
+    for i, (dx, h, t) in enumerate(((-.010, .020, -.25), (.004, .026, .05), (.017, .018, .35))): q = [np.array([.088 + dx + x * np.cos(t) - z * np.sin(t), -.4, zc + x * np.sin(t) + z * np.cos(t)]) for x, z in ((-.012, -.012), (.012, -.012), (.002, h), (-.004, h * .6))]; p = [P.trees[1].ray_cast(Vector(x), Vector((0, 1, 0)), .8)[0] for x in q]; p = np.array([np.array(b) if b is not None else x * [1, 0, 1] + [0, -.13, 0] for x, b in zip(q, p)]) + [0, -.003 - .0012 * i, 0]; v = np.vstack([p, p + [0, .002, 0]]); f = np.array([[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]); uv = np.tile(np.array([[0, 0], [1, 0], [1, 1], [0, 1.]]), (6, 1, 1)); pr.add(P, v, f, uv, a, pr.cloth_weights(P, v))
 
 # ---------------------------------------------------------------- the two adults who come later, and the crowd (12k triangles, 1k maps)
 def low_c(**k): return dict(dict(cloth_res=1024, head_tris=3600, hand_tris=900, moles=[]), **k)
 def trousers(P, look, n=1500, **k): ps.wear(P, C + 'male_casualsuit02', look, lower, 2, 0, n, rect=(0, .30, .70, 1), mat='cloth_b', **dict(dict(ease=.045, inflate=.004, pins=dict(hem=(1, .05), ankle=(.12, .03))), **k))
 def wool(P, look, n=1500, **k): ps.wear(P, 'pants01/clothes/toigo_wool_pants', look, None, 1, 0, n, rect=(0, .30, .70, 1), mat='cloth_b', **dict(dict(ease=.03, inflate=.002, pins=dict(hem=(1, .05), ankle=(.15, .03))), **k))
-def crowd_shoes(P, src, look, n=900): shoes(P, src, look, (.70, .30, 1, .60), 'cloth_b', ) if n is None else ps.wear(P, src, look, nosock if 'sys/' in src else None, 1, 0, n, rect=(.70, .30, 1, .60), ease=None, inflate=0, hems=False, mat='cloth_b')
+def crowd_shoes(P, src, look, n=900): shoes(P, src, look, (.70, .30, 1, .60), 'cloth_b', n, nosock if 'sys/' in src else None)
 FULL = (0, 0, 1, 1)
 def slacks(col, **k): return dict(dict(col=col, kind='plain', rough=.80, src=.4, srcsat=0, fade=.14, dirt=.12, hemline=('ankle',), hem_w=.03), **k)
 def glasses(P, col=(.10, .085, .08)):
@@ -130,10 +146,10 @@ def detective(res=2048):
         body=cau(gender=.02, age=.62, muscle=.50, weight=.52, proportions=.60, height=.595, cup=.5, firm=.4), face={'eyes/@-eye-bag-incr': .4, 'nose/nose-hump-incr': .3, 'nose/nose-scale-vert-incr': .15, 'mouth/mouth-angles-down': .25, 'mouth/mouth-laugh-lines-in': .3, 'cheek/@-cheek-bones-incr': .2, 'chin/chin-jaw-drop-incr': .15, 'eyebrows/eyebrows-angle-down': .15})
     P = ps.make('Detective', c); lk = lambda col, sh: (lambda L: fsuit(L, col, sh))
     F = 'suits01/clothes/toigo_female_suit_2'; ps.wear(P, F, slacks((.20, .20, .215)), lambda m, p: m[2] < -.2, 1, 0, 3000, rect=(0, .30, .70, 1), mat='cloth_b', ease=.03, inflate=.001, pins=dict(hem=(1, .06), ankle=(.2, .03)))
-    ps.wear(P, F, dict(col=(.70, .73, .76), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: .3 < m[2] < .52 and abs(m[0]) < .02, 1, 0, 1500, rect=(.70, .55, 1, .85), mat='cloth_a', ease=None, inflate=0, hems=False)
-    ps.wear(P, F, dict(col=(.70, .73, .76), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: abs(m[0]) > .3 and m[2] < .2, 1, 0, 300, rect=(.70, .85, .85, 1), mat='cloth_a', ease=None, inflate=0, hems=False)
+    ps.wear(P, F, dict(col=(.70, .73, .76), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: m[2] > .5 and abs(m[0]) < .02 and np.ptp(p[:, 0]) < .3, 1, 0, 1500, rect=(.70, .55, 1, .85), mat='cloth_a', ease=None, inflate=0, hems=False)
+    ps.wear(P, F, dict(col=(.70, .73, .76), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: abs(m[0]) > .3 and len(p) > 60, 1, 0, 300, rect=(.70, .85, .85, 1), mat='cloth_a', ease=None, inflate=0, hems=False)
     ps.wear(P, F, dict(col=(.355, .315, .27), kind='plain', rough=.84, src=.9, srcsat=0, fade=.25, dirt=.2, wk=1.4), lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6500, rect=(0, .30, .70, 1), mat='cloth_a', ease=.02, inflate=.004, hold=.12, pins=dict(neck=(1, .08), cuff=(.8, .05), hem=(.25, .02)), hems=False)
-    ps.wear(P, 'shoes01/clothes/toigo_ankle_boots_female', lambda L: leather(L, (.12, .10, .09), .42), None, 1, 0, 1600, rect=(.70, .30, 1, .60), ease=None, inflate=0, hems=False, mat='cloth_b')
+    shoes(P, 'shoes01/clothes/toigo_ankle_boots_female', lambda L: leather(L, (.12, .10, .09), .42), (.70, .30, 1, .60), 'cloth_b', 1600)
     tr = pr.Trim(P, 'cloth_a', (.86, .86, .985, .985)); badge(P, tr); tr.done(); hr.back_(P, bun=.030, n=(120, 230), mess=.10, rise=.4, vol=.008); P.atl['hair'] = hr.texture(P, 1024); return P
 def fsuit(L, col, sh): return gm.cloth_look(L, col, 'plain', .82, src=.9, srcsat=0)
 def badge(P, tr, at=(.030, .22), cord=(.10, .13, .20)):
@@ -145,9 +161,9 @@ def doctor(res=2048):
     c = dict(cloth_res=res, res=2048, head_tris=7400, hand_tris=2000, skin='young_asian_female', tone=(.80, .625, .50), hair=(.085, .07, .065), lips=(.64, .40, .37), brow='eyebrow002', brow_col=(.10, .085, .08), iris=((.10, .07, .05), (.26, .17, .11)), blush=.35, shadow=.40, liner=.5, tired=.3, teeth_tris=600, crease=.0016, hair_gloss=.55,
         body=dict(race=dict(asian=1), gender=.03, age=.56, muscle=.46, weight=.44, proportions=.62, height=.55, cup=.45, firm=.5), face={'eyes/@-eye-scale-incr': .12, 'cheek/@-cheek-bones-incr': .15, 'head/head-oval': .25, 'mouth/mouth-angles-up': .05})
     P = ps.make('Doctor', c); F = 'suits01/clothes/toigo_female_suit_2'; ps.wear(P, F, slacks((.235, .25, .275)), lambda m, p: m[2] < -.2, 1, 0, 2600, rect=(0, .30, .70, 1), mat='cloth_b', ease=.03, inflate=.001, pins=dict(hem=(1, .06), ankle=(.2, .03)))
-    ps.wear(P, F, dict(col=(.42, .56, .62), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: .3 < m[2] < .52 and abs(m[0]) < .02, 1, 0, 1500, rect=(.70, .55, 1, .85), mat='cloth_a', ease=None, inflate=0, hems=False)
+    ps.wear(P, F, dict(col=(.42, .56, .62), kind='plain', rough=.82, src=.8, srcsat=0, fade=.05), lambda m, p: m[2] > .5 and abs(m[0]) < .02 and np.ptp(p[:, 0]) < .3, 1, 0, 1500, rect=(.70, .55, 1, .85), mat='cloth_a', ease=None, inflate=0, hems=False)
     ps.wear(P, F, dict(col=(.86, .865, .855), kind='plain', rough=.84, src=.75, srcsat=0, fade=.05, dirt=.12), lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6500, rect=(0, .30, .70, 1), mat='cloth_a', ease=.02, inflate=.010, hold=.06, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=False, pre=coat)
-    ps.wear(P, 'shoes01/clothes/toigo_flats', lambda L: leather(L, (.14, .12, .115), .42), None, 1, 0, 1300, rect=(.70, .30, 1, .60), ease=None, inflate=0, hems=False, mat='cloth_b')
+    shoes(P, 'shoes01/clothes/toigo_flats', lambda L: leather(L, (.14, .12, .115), .42), (.70, .30, 1, .60), 'cloth_b', 1300)
     tr = pr.Trim(P, 'cloth_a', (.86, .86, .985, .985)); steth(P, tr); tr.done(); hr.back_(P, tail=.17, n=(120, 230), mess=.05, rise=.25, vol=.007); P.atl['hair'] = hr.texture(P, 1024); return P
 def coat(v, g):
     "suit jacket pattern -> knee length white coat"
@@ -164,7 +180,7 @@ def crowd_a(res=1024):
 def crowd_b(res=1024):
     P = ps.make('Crowd_B', low_c(skin='young_african_female', tone=(.50, .335, .245), hair=(.055, .043, .038), lips=(.46, .26, .24), brow='eyebrow005', brow_col=(.05, .04, .035), iris=((.07, .045, .03), (.20, .12, .07)), blush=.25, shadow=.25, liner=.6, seed=5, lip_t=(.02, .12), body=dict(race=dict(african=1), gender=.0, age=.53, muscle=.48, weight=.54, proportions=.55, height=.56, cup=.5, firm=.5)))
     trousers(P, jean((.17, .19, .24), srcsat=.1, hemline=())); ps.wear(P, 'shirts01/clothes/toigo_fisherman_sweater', dict(col=(.60, .53, .40), kind='knit', rough=.94, src=.55, srcsat=0, fade=.16, rib=('cuff', 'hem', 'neck'), wk=1.4), None, 2, 1, 3000, rect=(0, .30, .70, 1), mat='cloth_a', ease=.05, inflate=.006, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.5, .04)))
-    ps.wear(P, 'shoes01/clothes/toigo_ankle_boots_female', lambda L: leather(L, (.22, .15, .11), .5), None, 1, 0, 900, rect=(.70, .30, 1, .60), ease=None, inflate=0, hems=False, mat='cloth_b'); hr.back_(P, bun=.040, n=(90, 150), width=.022, vol=.006); P.atl['hair'] = hr.texture(P, 512); return P
+    shoes(P, 'shoes01/clothes/toigo_ankle_boots_female', lambda L: leather(L, (.22, .15, .11), .5), (.70, .30, 1, .60), 'cloth_b', 900); hr.back_(P, bun=.040, n=(90, 150), width=.022, vol=.006); P.atl['hair'] = hr.texture(P, 512); return P
 def crowd_c(res=1024):
     P = ps.make('Crowd_C', low_c(skin='young_asian_male', tone=(.80, .63, .495), hair=(.075, .062, .058), lips=(.64, .42, .37), brow='eyebrow007', brow_col=(.09, .075, .07), iris=((.08, .055, .04), (.22, .14, .09)), beard=.15, blush=.35, shadow=.35, seed=7, body=dict(race=dict(asian=1), gender=1, age=.455, muscle=.45, weight=.42, proportions=.6, height=.54)))
     wool(P, slacks((.25, .24, .235))); ps.wear(P, 'shirts01/clothes/namuhekam_male_polo_shirt', dict(col=(.62, .36, .30), kind='knit', rough=.88, src=0, fade=.15, hemline=('cuff', 'hem'), hem_w=.018, wk=.5), None, 1, 0, 2800, rect=(0, .30, .70, 1), mat='cloth_a', ease=.045, inflate=.005, pins=dict(neck=(1, .05), cuff=(.3, .03), hem=(.2, .02)))
@@ -180,7 +196,7 @@ def check(L, c, h):
 def crowd_f(res=1024):
     P = ps.make('Crowd_F', low_c(skin='old_caucasian_female', tone=(.83, .66, .57), hair=(.66, .64, .61), lips=(.66, .42, .40), brow='eyebrow002', brow_col=(.52, .46, .41), brow_k=.8, iris=((.21, .25, .27), (.45, .50, .52)), blush=.7, shadow=.35, crease=.003, seed=13, scalp=.5, body=cau(gender=.02, age=.86, muscle=.40, weight=.58, proportions=.45, height=.53, cup=.5, firm=.3)))
     ps.wear(P, 'shirts01/clothes/toigo_fisherman_sweater', dict(col=(.52, .42, .50), kind='knit', rough=.94, src=.4, srcsat=0, fade=.14, rib=('cuff', 'hem', 'neck')), None, 1, 0, 2800, rect=(0, .30, .70, 1), mat='cloth_a', ease=.05, inflate=.008, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.5, .04))) if False else None
-    wool(P, slacks((.33, .33, .37))); ps.wear(P, 'shirts01/clothes/toigo_fisherman_sweater', dict(col=(.55, .45, .53), kind='knit', rough=.94, src=.35, srcsat=0, fade=.14, rib=('cuff', 'hem', 'neck')), None, 2, 1, 3000, rect=(0, .30, .70, 1), mat='cloth_a', ease=.05, inflate=.008, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.45, .04))); ps.wear(P, 'shoes01/clothes/toigo_flats', lambda L: leather(L, (.20, .16, .15), .5), None, 1, 0, 800, rect=(.70, .30, 1, .60), ease=None, inflate=0, hems=False, mat='cloth_b'); hr.long(P, length=.165, part=.02, n=(90, 110, 90), width=.024, wave=(.006, .06), seg=6, lift=.45, vol=.020); P.atl['hair'] = hr.texture(P, 512); return P
+    wool(P, slacks((.33, .33, .37))); ps.wear(P, 'shirts01/clothes/toigo_fisherman_sweater', dict(col=(.55, .45, .53), kind='knit', rough=.94, src=.35, srcsat=0, fade=.14, rib=('cuff', 'hem', 'neck')), None, 2, 1, 3000, rect=(0, .30, .70, 1), mat='cloth_a', ease=.05, inflate=.008, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.45, .04))); shoes(P, 'shoes01/clothes/toigo_flats', lambda L: leather(L, (.20, .16, .15), .5), (.70, .30, 1, .60), 'cloth_b', 800); hr.long(P, length=.165, part=.02, n=(90, 110, 90), width=.024, wave=(.006, .06), seg=6, lift=.45, vol=.020); P.atl['hair'] = hr.texture(P, 512); return P
 def kid_a(res=1024):
     P = ps.make('Kid_a', low_c(skin='young_caucasian_female', tone=(.85, .68, .58), hair=(.30, .19, .12), lips=(.74, .45, .43), brow='eyebrow001', brow_col=(.24, .16, .11), brow_k=.7, iris=((.17, .22, .22), (.38, .44, .40)), blush=.8, shadow=.12, liner=.25, freckles=.4, seed=15, hand_tris=800, body=cau(gender=.10, age=.185, muscle=.45, weight=.45, proportions=.5, height=.50, cup=.0, firm=.5)))
     trousers(P, jean((.30, .37, .47), hemline=()), 1500); ps.wear(P, C + 'male_casualsuit02', dict(col=(.68, .56, .34), kind='fleece', rough=.92, fade=.25, rib=('cuff', 'hem', 'neck'), rib_w=.032), upper, 2, 1, 2800, rect=(0, .30, .70, 1), mat='cloth_a', ease=.06, inflate=.007, pins=dict(neck=(1, .03), cuff=(.9, .04), hem=(.55, .04))); crowd_shoes(P, C + 'shoes05', plain_shoe((.70, .66, .64), .5)); hr.back_(P, tail=.15, n=(90, 150), width=.022, vol=.006, height=.755); P.atl['hair'] = hr.texture(P, 512); return P

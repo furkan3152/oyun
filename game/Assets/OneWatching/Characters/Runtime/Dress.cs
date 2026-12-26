@@ -35,7 +35,7 @@ namespace OneWatching.Chars
         public static Material Get(Material from, Skin skin, int seed, Renderer on = null)
         {
             string n = from.name.ToLowerInvariant(); if (made.ContainsValue(from)) return from; bool plain = !(from.HasProperty("_BaseMap") && from.GetTexture("_BaseMap")); int variant = skin == Skin.Person && plain ? seed & 63 : 0; var key = ((Object)from, (int)skin, variant); if (made.TryGetValue(key, out var m) && m) return m;
-            bool peeky = skin is Skin.Peeky or Skin.Peeky1996, glass = n.Contains("glass"), rec = n.StartsWith("emi_"), fur = peeky && n.Contains("fur"), china = skin == Skin.Mannequin || peeky && (n.Contains("porcelain") || n.Contains("teeth") || on && on.name.Contains("Hands"));
+            bool peeky = skin is Skin.Peeky or Skin.Peeky1996, glass = n.Contains("glass"), rec = n.StartsWith("emi_"), fur = peeky && n.Contains("fur"), china = skin == Skin.Mannequin && (plain || !n.Contains("cloth") && (n.EndsWith("_body") || n.EndsWith("_head") || n.Contains("porcelain") || n.Contains("lacquer"))) || peeky && (n.Contains("porcelain") || n.Contains("teeth") || on && on.name.Contains("Hands"));
             m = new Material(Find(glass && peeky ? "Lens" : fur ? "Fur" : china ? "Porcelain" : "Actor")) { name = from.name, hideFlags = HideFlags.DontSave }; made[key] = m;
             if (glass && peeky) return m; Copy(from, m);
             if (peeky)
@@ -46,7 +46,7 @@ namespace OneWatching.Chars
                 if (china) { m.SetFloat("_Coat", 1); m.SetFloat("_CoatSmoothness", .93f); m.SetFloat("_CrackAmount", .05f); }
                 if (rec) { m.SetColor("_BaseColor", new Color(.10f, .006f, .004f)); m.SetColor("_EmissionColor", Color.black); }
             }
-            else if (skin == Skin.Mannequin) { m.SetFloat("_VertexAO", plain ? 1 : 2); if (plain) { m.SetColor("_BaseColor", new Color(.74f, .71f, .66f)); m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", .62f); } m.SetFloat("_Coat", 1); m.SetFloat("_CoatSmoothness", .9f); }
+            else if (skin == Skin.Mannequin && china) { m.SetFloat("_VertexAO", plain ? 1 : 2); if (plain) { m.SetColor("_BaseColor", new Color(.74f, .71f, .66f)); m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", .62f); } m.SetFloat("_Coat", 1); m.SetFloat("_CoatSmoothness", .9f); }
             else if (plain)
             {
                 var c = n.Contains("hair") ? Pick(hairs, seed / 3) : n.Contains("cloth_a") ? Pick(cloths, seed) : n.Contains("cloth_b") ? Pick(trousers, seed / 2) : n.Contains("skin") ? Pick(skins, seed / 5) : from.HasProperty("_BaseColor") ? from.GetColor("_BaseColor") : new Color(.08f, .07f, .065f);
@@ -63,7 +63,12 @@ namespace OneWatching.Chars
         {
             void T(string x, string y) { if (a.HasProperty(x) && b.HasProperty(y)) { var t = a.GetTexture(x); if (t) b.SetTexture(y, t); } }
             T("_BaseMap", "_BaseMap"); T("_BumpMap", "_BumpMap"); T("_MetallicGlossMap", "_MaskMap"); T("_MaskMap", "_MaskMap"); if (a.HasProperty("_BaseColor")) b.SetColor("_BaseColor", a.GetColor("_BaseColor")); if (a.HasProperty("_Cull") && b.HasProperty("_Cull")) b.SetFloat("_Cull", a.GetFloat("_Cull"));
-            bool mask = b.HasProperty("_MaskMap") && b.GetTexture("_MaskMap"); if (b.HasProperty("_Smoothness")) b.SetFloat("_Smoothness", mask ? 1 : .35f); if (b.HasProperty("_Metallic")) b.SetFloat("_Metallic", mask ? 1 : 0);
+            bool mask = b.HasProperty("_MaskMap") && b.GetTexture("_MaskMap"); if (b.HasProperty("_Smoothness")) b.SetFloat("_Smoothness", mask ? 1 : .35f); if (b.HasProperty("_Metallic")) b.SetFloat("_Metallic", mask ? 1 : 0); Clip(a, b);
+        }
+        /// <summary>Hair with holes in its texture keeps them.</summary>
+        public static void Clip(Material a, Material b)
+        {
+            if (!a.IsKeywordEnabled("_ALPHATEST_ON") || !b.HasProperty("_AlphaClip")) return; b.EnableKeyword("_ALPHATEST_ON"); b.SetFloat("_AlphaClip", 1); if (a.HasProperty("_Cutoff")) b.SetFloat("_Cutoff", a.GetFloat("_Cutoff")); b.SetOverrideTag("RenderType", "TransparentCutout"); b.renderQueue = (int)RenderQueue.AlphaTest;
         }
     }
 

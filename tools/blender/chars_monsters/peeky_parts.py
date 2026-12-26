@@ -368,13 +368,13 @@ def mouth_bag(cv):
     n = len(ii)
     rows, js = [], []
     c = H.FC + A_(0, -.010, -.080)
-    prof = [(0, 0, 0), (.22, .012, .04), (.50, .030, .14), (.72, .026, .34), (.80, 0, .5), (.72, -.026, .66), (.50, -.030, .86), (.22, -.012, .96), (1.0, 0, 1)]
+    prof = [(0, 0, 0), (.24, .012, .04), (.56, .030, .14), (.88, .028, .32), (.97, 0, .5), (.88, -.028, .68), (.56, -.030, .86), (.24, -.012, .96), (1.0, 0, 1)]
     for k, (s, dz, j) in enumerate(prof):
         a = U if j < .5 else L if j > .5 else .5 * (U + L)
         if k == len(prof) - 1:
             q = L.copy()
         else:
-            q = a * (1 - s) + (c + (a - c) * A_(.62, .52, .25)) * s
+            q = a * (1 - s) + (c + (a - c) * A_(.62, .24, .25)) * s
             q[:, 2] += dz * np.cos(np.clip(ph / 98, -1, 1) * np.pi / 2) ** .5
         rows.append(q)
         js.append(np.full(n, j))
@@ -403,11 +403,13 @@ def foam_shell(cv):
     e0 = [((q[0] - H.SEAM_T) % 360 + H.SEAM_T, q[1]) for q in e]
     ph = lines(np.linspace(H.SEAM_T, H.SEAM_T + 360, 37), [q[0] + s * w for q in e0 for s in (-1, 1)])
     tl = [q[1] + s * w for q in e0 for s in (-1, 1)]
-    th = lines(np.linspace(-14, 84, 15), [tl[0], tl[1]] if abs(tl[0] - tl[2]) < 3.5 else tl)
+    th = lines(np.linspace(-14, 89.9, 15), [tl[0], tl[1]] if abs(tl[0] - tl[2]) < 3.5 else tl)
     PH, TH = np.meshgrid(ph, th, indexing='ij')
     PH = (PH + 180) % 360 - 180
     PH[0], PH[-1] = H.SEAM_T + .05, H.SEAM_T - .05
-    r = H.radius(PH, TH, eyes=False, detail=False) - .028
+    r0 = H.radius(PH, TH, eyes=False, detail=False)
+    k = np.abs((PH - H.SEAM_T + 180) % 360 - 180)
+    r = r0 - .028 + .021 * np.maximum(np.where(k < 1, 1, 0), smooth(66, 84, TH) * smooth(110, 60, k))        # the shell meets the torn edge, so that nothing shows through
     P = H.FC + H.dirs(PH, TH) * r[..., None]
     g = grid(P, 'foam', flip=True)
     cp, ct = PH.ravel(), TH.ravel()
@@ -421,7 +423,7 @@ def foam_shell(cv):
         g.M = [m for m, k in zip(g.M, keep) if k]
     log_hole = len(keep) - len(g.F)
     assert log_hole >= 2, log_hole
-    X = H.FC + H.dirs(PH, TH) * (r[..., None] + .028)
+    X = H.FC + H.dirs(PH, TH) * r0[..., None]
     with_keys(g)
     for k in H.KEYS:
         g.keys[k] = (g.P + H.disp(X.reshape(-1, 3), np.zeros(len(g.P)), k)).astype(F)

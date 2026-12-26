@@ -32,8 +32,8 @@ def headpos(arm): return (arm.matrix_world @ arm.pose.bones['Head'].matrix).tran
 if __name__ == '__main__':
     name, shot, base = (sys.argv[1].split(':') + ['full', OUT])[:3] if sys.argv[1].count(':') < 2 else sys.argv[1].split(':'); view.reset(); view.world((.55, .62, .75), .06); view.corridor(); arm, objs = load(name, base or OUT); rest(arm); h = headpos(arm)
     kv = dict(a.split('=') for a in sys.argv[2:] if '=' in a); key(objs, **{k: float(v) for k, v in kv.items() if k not in ('yaw', 'spp', 'w', 'h', 'out', 'q')}); arm.rotation_euler.z += math.radians(float(kv.get('yaw', 18))); bpy.context.view_layer.update()
-    if shot == 'face': view.light('AREA', (-1.1, -1.5, h.z + .75), (0, 0, h.z + .08), 16, .7, (1, .90, .78)); view.light('AREA', (1.3, .5, h.z + .5), (0, 0, h.z + .05), 9, .5, (.72, .84, 1)); view.camera((0.12, -1.02, h.z + .13), (0, 0, h.z + .085), 85, fstop=9)
-    elif shot == 'bust': view.light('AREA', (-1.4, -2, h.z + .8), (0, 0, h.z), 40, 1, (1, .90, .78)); view.camera((0.1, -2.1, h.z + .05), (0, 0, h.z - .16), 70)
+    if shot == 'face': view.light('AREA', (-1.1, -1.5, h.z + .75), (0, 0, h.z + .08), 9, .7, (1, .90, .78)); view.light('AREA', (1.3, .5, h.z + .5), (0, 0, h.z + .05), 7, .5, (.72, .84, 1)); view.camera((0.12, -1.02, h.z + .13), (0, 0, h.z + .085), 85, fstop=9)
+    elif shot == 'bust': view.light('AREA', (-1.4, -2, h.z + .8), (0, 0, h.z), 26, 1, (1, .90, .78)); view.camera((0.1, -2.1, h.z + .05), (0, 0, h.z - .16), 70)
     elif shot == 'back': view.light('AREA', (1.4, 2.4, 2.4), (0, 0, 1.2), 70, 1.2, (1, .92, .82)); arm.rotation_euler.z += math.pi; view.camera((0.1, -3.3, 1.3), (0, 0, .92), 50)
     elif shot == 'hand': p = (arm.matrix_world @ arm.pose.bones['LeftHand'].matrix).translation; view.light('AREA', (p.x + .5, -1.5, p.z + .8), p, 20, .6); view.camera((p.x + .35, p.y - .75, p.z + .1), (p.x, p.y, p.z - .06), 70)
     else: view.light('AREA', (-1.6, -2.6, 2.6), (0, 0, 1.0), 80, 1.4, (1, .92, .82)); view.camera((0.1, -3.6, 1.25), (0, 0, .90), 50)

@@ -21,7 +21,7 @@ namespace OneWatching.EditorTools
             var roots = new[] { ArtNames.Art.TrimEnd('/'), ArtNames.Audio.TrimEnd('/') }.Where(AssetDatabase.IsValidFolder).ToArray();
             if (roots.Length > 0) foreach (var path in AssetDatabase.FindAssets("", roots).Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(p => p, StringComparer.Ordinal))
             {
-                if (AssetDatabase.IsValidFolder(path) || path.Contains("/Licenses/")) continue; string id = Path.GetFileNameWithoutExtension(path); var main = AssetDatabase.LoadMainAssetAtPath(path); if (main == null) continue;
+                if (AssetDatabase.IsValidFolder(path) || path.Contains("/Licenses/") || path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) continue; string id = Path.GetFileNameWithoutExtension(path); var main = AssetDatabase.LoadMainAssetAtPath(path); if (main == null) continue;
                 if (Wanted(main)) Add(id, main, path, true);
                 if (main is GameObject) foreach (var c in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal)).OrderBy(c => c.name, StringComparer.Ordinal)) { Add(id + "@" + c.name, c, path, true); Add(c.name, c, path, false); }
             }

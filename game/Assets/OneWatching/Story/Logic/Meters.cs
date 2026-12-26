@@ -97,12 +97,12 @@ namespace OneWatching
     /// <summary>A mall scooter: slow to start, wide to turn, leans into corners.</summary>
     public struct ScooterBody
     {
-        public const float Top = 4.6f, Accel = 3.4f, Coast = 1.6f, Brake = 6f, TurnRate = 105f; public Vector3 Pos; public float Yaw, Speed, Lean;
+        /** faster than he can run (4.6), or nobody would ride it; still turns inside one corridor */ public const float Top = 6.2f, Accel = 3.6f, Coast = 1.6f, Brake = 7f, TurnRate = 115f; public Vector3 Pos; public float Yaw, Speed, Lean;
         public Vector3 Forward => new(Mathf.Sin(Yaw * Mathf.Deg2Rad), 0, Mathf.Cos(Yaw * Mathf.Deg2Rad));
         public Vector3 Step(Vector2 input, float dt)
         {
             float gas = input.y; Speed = gas > 0.05f ? Mathf.MoveTowards(Speed, Top * gas, Accel * dt) : gas < -0.05f ? Mathf.MoveTowards(Speed, Speed > 0.1f ? 0f : -1.4f, Brake * dt) : Mathf.MoveTowards(Speed, 0f, Coast * dt);
-            float grip = Mathf.Clamp01(Mathf.Abs(Speed) / 1.2f) * Mathf.Lerp(1f, 0.62f, Mathf.Abs(Speed) / Top); Yaw += input.x * TurnRate * grip * Mathf.Sign(Speed == 0 ? 1 : Speed) * dt;
+            float grip = Mathf.Clamp01(Mathf.Abs(Speed) / 1.2f) * Mathf.Lerp(1f, 0.7f, Mathf.Abs(Speed) / Top); Yaw += input.x * TurnRate * grip * Mathf.Sign(Speed == 0 ? 1 : Speed) * dt;
             Lean = Mathf.Lerp(Lean, -input.x * 11f * Mathf.Clamp01(Mathf.Abs(Speed) / Top), 1f - Mathf.Exp(-6f * dt)); return Forward * (Speed * dt);
         }
     }

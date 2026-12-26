@@ -64,14 +64,14 @@ namespace OneWatching
             c.Objective("c1_10_ui_01", "scooter_start", "c1_10_ui_01_hint"); var start = StoryContext.At("scooter_start"); var bike = G.World?.Prop("scooter_1"); if (!bike) bike = c.Spawn("scooter", "scooter_start", "scooter_1", keep: true); if (bike) bike.transform.SetPositionAndRotation(start.Pos, Quaternion.Euler(0, start.Yaw, 0));
             await c.Interact("scooter", "scooter_start", "story_ui_ride", 0f, 2.8f); await c.Say("c1_10_danny_01"); c.Chat("c1_10_chat_01"); var route = new List<Vector3>(); foreach (var g in gates) route.Add(StoryContext.Pos(g)); var laps = new LapTracker(route, 5f); var cones = PutCones(c, route);
             using var ride = c.Freeze("scooter", play: true); if (G.Player != null) G.Player.Teleport(start.Pos, start.Yaw); c.Anim("ride_scooter", 0.4f); var body = new ScooterBody { Pos = start.Pos, Yaw = start.Yaw }; var cam = c.Shot(start.Pos + Quaternion.Euler(0, start.Yaw, 0) * new Vector3(0.6f, 2.7f, -3.6f), start.Pos + Vector3.up, 0.8f, 66f);
-            int motor = c.Loop("scooter_motor_loop", G.Player?.Transform, 0.7f); c.ChatAt((9f, "c1_10_chat_02"), (17f, "c1_10_chat_06"), (24f, "c1_10_chat_07"), (30f, "c1_10_chat_03")); c.Viewers(640, 34f); c.Beside(b => b.Say("c1_10_danny_02")); G.Audio?.MusicParam("beat", 1f); c.OnLeave(() => G.Audio?.MusicParam("beat", 0f)); await c.Wait(1.6f);
-            var ghost = c.NG ? new GhostRide(c, route, G.Game?.Meta("best_lap", 34f) ?? 34f) : null; var pilot = new AutoSteer(); int hits = 0; float quiet = 0f; bool counted = false; Vector3 back = Vector3.zero; float t0 = c.Now;
+            c.Sfx("scooter_start", c.Me); int motor = c.Loop("scooter_motor_loop", G.Player?.Transform, 0.7f); int tune = c.Loop("scooter_jingle_loop", G.Player?.Transform, 0.3f); /* its only melody; it dies on him in chapter 2 */ c.ChatAt((7f, "c1_10_chat_02"), (13f, "c1_10_chat_06"), (19f, "c1_10_chat_07"), (25f, "c1_10_chat_03")); c.Viewers(640, 24f); c.Beside(b => b.Say("c1_10_danny_02")); G.Audio?.MusicParam("beat", 1f); c.OnLeave(() => G.Audio?.MusicParam("beat", 0f)); await c.Wait(1.6f);
+            var ghost = c.NG ? new GhostRide(c, route, G.Game?.Meta("best_lap", 19f) ?? 19f) : null; var pilot = new AutoSteer(); int hits = 0; float quiet = 0f; bool counted = false; Vector3 back = Vector3.zero; float t0 = c.Now;
             using (c.Goal("wait", "laps"))
                 while (laps.Laps < 2 && c.Now - t0 < 260f)
                 {
                     await c.Frame(); float dt = c.Dt; if (dt <= 0f) continue; var input = GameInput.Move; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) input = pilot.Steer(c.Me, body.Yaw, laps.NextGate, dt); var want = body.Step(input, dt); var got = c.MoveBody(want); got.y = 0;
                     if (want.magnitude > 0.002f && got.magnitude < want.magnitude * 0.45f) { if (Mathf.Abs(body.Speed) > 1.6f) { c.Sfx("scooter_bump", c.Me); G.Player?.Shake(0.35f, 0.2f); } body.Speed *= 0.25f; }
-                    Vector3 me = c.Me; var turn = Quaternion.Euler(0, body.Yaw, 0); if (G.Player?.Transform) G.Player.Transform.rotation = turn * Quaternion.Euler(0, 0, body.Lean); if (bike) bike.transform.SetPositionAndRotation(me, turn * Quaternion.Euler(0, 0, body.Lean)); G.Audio?.LoopParam(motor, 0.35f + Mathf.Abs(body.Speed) * 0.1f, 0.8f + Mathf.Abs(body.Speed) * 0.11f);
+                    Vector3 me = c.Me; var turn = Quaternion.Euler(0, body.Yaw, 0); if (G.Player?.Transform) G.Player.Transform.rotation = turn * Quaternion.Euler(0, 0, body.Lean); if (bike) bike.transform.SetPositionAndRotation(me, turn * Quaternion.Euler(0, 0, body.Lean)); G.Audio?.LoopParam(motor, 0.35f + Mathf.Abs(body.Speed) * 0.075f, 0.8f + Mathf.Abs(body.Speed) * 0.085f);
                     // the camera is late, like every camera held by somebody who has to run
                     back = Vector3.Lerp(back == Vector3.zero ? body.Forward : back, body.Forward, 1f - Mathf.Exp(-2.6f * dt)); Vector3 eye = me - back.normalized * 3.5f + Vector3.up * 2.7f + Vector3.Cross(Vector3.up, back.normalized) * 0.55f; Vector3 head = me + Vector3.up * 1.5f; if (Physics.SphereCast(head, 0.2f, (eye - head).normalized, out var wall, (eye - head).magnitude, 1 << 8, QueryTriggerInteraction.Ignore)) eye = head + (eye - head).normalized * wall.distance;
                     cam.SetPositionAndRotation(Vector3.Lerp(cam.position, eye, 1f - Mathf.Exp(-7f * dt)), Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(me + Vector3.up * 1.25f + body.Forward * 1.6f - cam.position), 1f - Mathf.Exp(-5.5f * dt))); ghost?.Tick(dt);
@@ -79,13 +79,13 @@ namespace OneWatching
                     if (laps.Tick(me, dt))
                     {
                         c.Sfx("lap_bell", me); G.UI?.Toast(StoryContext.T("c1_10_ui_03") + " " + laps.Laps + "\n" + StoryContext.T("c1_10_ui_02") + "  " + Clock(laps.Best), 4f);
-                        if (laps.Laps == 1) { c.Viewers(960, 22f); c.Beside(b => b.Say("c1_10_danny_04")); c.ChatLater("c1_10_chat_05", 1f); c.ChatLater("c1_10_chat_10", 5f); }
+                        if (laps.Laps == 1) { c.Viewers(960, 17f); c.Beside(b => b.Say("c1_10_danny_04")); c.ChatLater("c1_10_chat_05", 1f); c.ChatLater("c1_10_chat_10", 5f); }
                     }
                     if (!counted && c.S.Count.Shown >= 900) { counted = true; Nine(c); }
                     quiet = Mathf.Abs(body.Speed) < 0.2f ? quiet + dt : 0f; if (quiet > 14f) { quiet = -30f; c.TrySay("c1_10_pa_01"); }
                 }
             float best = laps.Best < 9999f ? laps.Best : 0f; if (best > 0f && G.Game != null) { float old = G.Game.Meta("best_lap", 9999f); if (best < old) G.Game.SetMeta("best_lap", best); } if (!counted) { c.Viewers(960, 3f); await c.Until(() => c.S.Count.Shown >= 900, 6f); Nine(c); }
-            for (float t = 0; t < 1.2f; t += c.Dt) { var d = body.Step(Vector2.down, c.Dt); c.MoveBody(d); await c.Frame(); } await c.Until(() => c.S.Count.Shown >= 900 && !c.S.Speaking, 9f); await c.Wait(2.5f); c.Anim("idle", 0.5f); c.Done(); c.EndShot(1.2f);
+            G.Audio?.StopLoop(tune, 0.4f); G.Audio?.StopLoop(motor, 0.9f); c.Sfx("scooter_stop", c.Me); for (float t = 0; t < 1.2f; t += c.Dt) { var d = body.Step(Vector2.down, c.Dt); c.MoveBody(d); await c.Frame(); } await c.Until(() => c.S.Count.Shown >= 900 && !c.S.Speaking, 9f); await c.Wait(2.5f); c.Anim("idle", 0.5f); c.Done(); c.EndShot(1.2f);
         }
         static void Nine(StoryContext c) { c.ChatAt((0.8f, "c1_10_chat_08"), (2.6f, "c1_10_chat_09"), (4.6f, "c1_10_chat_11"), (7f, "c1_10_chat_12"), (9.5f, "c1_10_chat_13")); c.Anim("smile_soft"); c.Beside(async b => { await b.Wait(0.6f); await b.Say("c1_10_danny_05"); }); }
         public static string Clock(float s) => s >= 9999f ? "-:--.-" : FormattableString.Invariant($"{(int)s / 60}:{(int)s % 60:00}.{(int)(s * 10) % 10}");
@@ -108,7 +108,7 @@ namespace OneWatching
         sealed class GhostRide
         {
             readonly List<Vector3> way = new(); readonly GameObject go; readonly float speed; int i = 1; float gone;
-            public GhostRide(StoryContext c, List<Vector3> route, float lap) { foreach (var p in route) way.Add(p); way.Add(route[0]); float len = 0; for (int k = 1; k < way.Count; k++) len += Vector3.Distance(way[k - 1], way[k]); speed = len / Mathf.Clamp(lap, 15f, 90f); go = c.Spawn("scooter_ghost", route[0], 0f, "scooter_ghost"); }
+            public GhostRide(StoryContext c, List<Vector3> route, float lap) { foreach (var p in route) way.Add(p); way.Add(route[0]); float len = 0; for (int k = 1; k < way.Count; k++) len += Vector3.Distance(way[k - 1], way[k]); speed = len / Mathf.Clamp(lap, 12f, 90f); go = c.Spawn("scooter_ghost", route[0], 0f, "scooter_ghost"); }
             public void Tick(float dt) { if (!go) return; float d = Vector3.Distance(way[i - 1], way[i]); gone += speed * dt; if (gone > d) { gone -= d; i = i + 1 < way.Count ? i + 1 : 1; } Vector3 a = way[i - 1], b = way[i]; go.transform.SetPositionAndRotation(Vector3.MoveTowards(a, b, gone), Quaternion.Slerp(go.transform.rotation, Quaternion.LookRotation(b - a), 4f * dt)); }
         }
 

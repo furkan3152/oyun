@@ -20,7 +20,7 @@
   },
   "texts": [
     { "id": "stage", "order": 1, "window": "c4.10_unique_viewers", "when": "clips_night >= 6" },
-    { "id": "come",  "order": 2, "window": "c4.10_unique_viewers", "when": "night_answers >= 7" },
+    { "id": "come",  "order": 2, "window": "c4.10_unique_viewers", "when": "night_answers >= 7 or (night_answers >= 6 and night_returns >= 2)" },
     { "id": "fine",  "order": 3, "window": "c4.10_unique_viewers", "when": "true" }
   ],
   "endings": [

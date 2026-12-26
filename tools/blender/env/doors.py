@@ -45,7 +45,9 @@ def studio(g, w, h):
     both(g, f)
 def chapel(g, w, h):
     n = 4; p = (w - .01) / n
-    for i in range(n): x = -w / 2 + .005 + i * p; j = (i * 7 % 3 - 1) * .004; g.box(x + .002, .012, -.03 + j, x + p - .002, h - .008 - (i % 2) * .006, .03 + j, 'mat_planks_old', b=.008, seg=2)
+    g.box(-w / 2 + .012, .02, -.018, w / 2 - .012, h - .02, .018, 'mat_plastic_black', b=0)
+    with g.rot():
+        for i in range(n): x = -w / 2 + .005 + i * p; j = (i * 7 % 3 - 1) * .004; g.box(x + .002, .012, -.03 + j, x + p - .002, h - .008 - (i % 2) * .006, .03 + j, 'mat_planks_old', b=.008, seg=2)
     def f(s):
         for y in (.42, h - .5):
             pl = Polygon([(-s * w / 2 * .98, y - .035), (s * w * .3, y - .022), (s * w * .36, y - .05), (s * w * .44, y), (s * w * .36, y + .05), (s * w * .3, y + .022), (-s * w / 2 * .98, y + .035)]); g.extrude(shapely.geometry.polygon.orient(pl), .03, .042, 'mat_rust', bevel=.004); [g.sphere(-s * w / 2 + s * (.1 + i * .17), y, .043, .012, 'mat_rust', 10, 6) for i in range(4)]

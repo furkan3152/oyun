@@ -232,6 +232,7 @@ def load(clean=False, rec=0.0):
             o.data.materials[i] = M[m.name]
         o.data.materials.update() if hasattr(o.data.materials, 'update') else None
     obs['Peeky_Inner'].hide_render = True
+    _m.clear()
     if clean:
         shape(obs, suit_1996=1)
     return bpy.data.objects['Peeky'], obs
@@ -592,7 +593,7 @@ def exit_sign(at, rz=0, k=5.0):
 
 def door():
     """half of him behind a door frame, seen from a dark stock room"""
-    ob, obs = load()
+    ob, obs = load(rec=5.0)
     pose(ob, 'idle_peek', 120)
     shape(obs, lens_iris=.25)
     ob.location = (-.535, .66, 0)
@@ -607,7 +608,7 @@ def door():
     prop('mannequin_torso', (-1.30, -.42, 0), 30)
     prop('mop_bucket', (.95, 2.0, 0), 10)
     # a caged work lamp somewhere behind the camera: weak, warm, from the right
-    light('AREA', (1.7, -2.7, 2.15), (-.35, .0, 1.6), 15, .16, (1, .78, .52))
+    light('AREA', (1.35, -2.75, 2.10), (-.35, .0, 1.75), 27, .20, (1, .80, .56))
     light('AREA', (-1.9, -3.4, 2.6), (0, 0, 1.2), 4.0, 1.6, (.45, .60, .85))
     camera((.52, -2.35, 1.60), (-.20, .1, 1.53), 38, dof=2.62, fstop=2.8)
     shot('v2_peeky_door', 80)
@@ -632,6 +633,25 @@ def torch():
     shot('v2_peeky_torch', 96)
 
 
+def scream():
+    """the seam gives way: the last thing before the picture is lost"""
+    ob, obs = load(rec=3.0)
+    pose(ob, 'kill_lunge', 30)
+    shape(obs, jaw_open=1, lens_iris=0)
+    ob.location = (0, -.55, 0)
+    bpy.context.view_layer.update()
+    c = np.array(ob.matrix_world @ ob.pose.bones['head'].matrix @ ob.data.bones['head'].matrix_local.inverted() @ mathutils.Vector(tuple(HEADC + A_(0, -.15, -.07))))
+    fur(obs['Peeky_Fur'], CNT(520000), box_=(c + A_(0, .2, -.1), .75), width=.00020)
+    corridor_night()
+    tube_light((1.6, 1.35, 2.90), 8, power=30)
+    exit_sign((.62, 2.44, 2.30), k=5)
+    cam = c + A_(.10, -.80, -.12)
+    camera(cam, c + A_(.0, 0, -.03), 28, dof=.80, fstop=5.6)
+    light('SPOT', cam + A_(-.035, .0, .055), c + A_(0, 0, -.03), 15, .004, (1, .965, .90), 80, .75)
+    light('AREA', cam + A_(0, -.25, -.55), c, .2, .6, (.9, .85, .8))
+    shot('v2_peeky_jaw_open', 80)
+
+
 def tear():
     """chapter 5: the seam opens on the shutter. Less than a second in the game."""
     ob, obs = load()
@@ -649,9 +669,9 @@ def tear():
     box((-4, -6, -.1), (4, .4, 0), surf_mat('terrazzo', 1.9, (.9, .85, .8)))
     box((-4, -.2, 2.9), (4, .5, 3.4), surf_mat('wallpaint', 2.4, (.42, .17, .11), rough=.5, key='slab'))
     exit_sign((-1.05, .12, 2.55), k=5)
-    light('AREA', (1.55, -2.5, 2.55), c + A_(.06, 0, 0), 22, .30, (1, .86, .66))
-    light('AREA', (-1.5, -1.9, 2.3), c, 9, .5, (1, .24, .12))
-    light('AREA', (-.3, -3.2, 1.3), c, 5.5, 1.2, (.55, .68, .9))
+    light('AREA', (1.35, -2.75, 2.28), c + A_(.06, 0, .03), 24, .26, (1, .86, .66))
+    light('AREA', (2.1, -.35, 2.5), c, 9, .5, (1, .22, .10))
+    light('AREA', (-1.7, -2.4, 2.5), c, 6.5, .45, (.60, .74, 1))
     camera((.98, -1.93, 2.02), c + A_(.03, 0, -.03), 58, dof=1.3, fstop=5.6)
     shot('v2_peeky_tear', 80)
 
@@ -696,6 +716,7 @@ def chase():
         ob, obs = load(rec=0)
         pose(ob, 'run_chase', f)
         shape(obs, lens_iris=0)
+        ob.location = (.44, 0, 0)                          # his left hand works along the wall
         bpy.context.view_layer.update()
         fur(obs['Peeky_Fur'], CNT(260000), width=.00048, seed=i)
         hall_long()
@@ -703,7 +724,7 @@ def chase():
         tube_light((0, 4.4, 2.90), 6, power=24, along='y')
         exit_sign((0, 9.4, 2.45), k=8)
         light('AREA', (-.4, -5.2, 1.6), (0, 0, 1.0), 3.2, .8, (.62, .74, .95))
-        camera((.62, -4.35, .98), (.04, -.2, 1.06), 34)
+        camera((-.40, -4.1, 1.05), (.40, -.3, .80), 46)
         setup_cycles(12 if DRAFT else 40, 480 // (2 if DRAFT else 1), 400 // (2 if DRAFT else 1), 2)
         bpy.context.scene.view_settings.look = 'AgX - Medium High Contrast'
         p = os.path.join(TMP, f'chase_{i}.png')
@@ -730,7 +751,7 @@ def sil():
     hall_long(10.5)
     tube_light((0, 8.6, 2.90), 9, power=60, along='x')
     tube_light((0, -2.5, 2.90), 2, (1, .9, .75), power=7, along='y')
-    exit_sign((0, 10.4, 2.45), k=8)
+    exit_sign((-.86, 10.4, 2.45), k=8)
     d = 2.27 * (40 / 36 * 960) / 64                      # distance at which he is 64 px tall
     camera((0, 6.0 - min(d, 11.8), 1.55), (0, 6, 1.35), 40 * min(1, 11.8 / d))
     shot('sil_raw', 64)

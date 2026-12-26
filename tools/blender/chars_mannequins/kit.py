@@ -260,7 +260,7 @@ def torso_weights(P, V):
     return {b: m[:, j] for j, b in enumerate(B)}
 
 
-def sash(R, cloth, mat, row=0, rows=8, width=.088, lift=.004, shoulder=-1):
+def sash(R, cloth, mat, row=0, rows=8, width=.088, lift=.0085, shoulder=-1):
     """satin band from one shoulder to the opposite hip, lying on whatever is worn below. shoulder -1: her right"""
     P, B = R['P'], R['B']
     k = P[:NV, 2].max() / 1.8
@@ -317,7 +317,9 @@ def sash(R, cloth, mat, row=0, rows=8, width=.088, lift=.004, shoulder=-1):
     for i in range(n + 1):
         u = (L[i] if i < n else tot) / tot
         for j in range(m):
-            vt.append((u, (row + .03 + .94 * (1 - j / (m - 1))) / rows))
+            v = 1 - j / (m - 1)
+            u_, v = (u, v) if shoulder > 0 else (1 - u, 1 - v)                     # the lettering always runs from left to right for whoever looks at it
+            vt.append((u_, (row + .03 + .94 * v) / rows))
     for i in range(n):
         for j in range(m - 1):
             q = (i * m + j, i * m + j + 1, ((i + 1) % n) * m + j + 1, ((i + 1) % n) * m + j)
@@ -329,12 +331,115 @@ def sash(R, cloth, mat, row=0, rows=8, width=.088, lift=.004, shoulder=-1):
     if nn @ (f0.mean(0) - c) < 0:
         F, T = [f[::-1] for f in F], [f[::-1] for f in T]
     ob = mesh_object('Sash', V, F, T, vt, mats=[mat])
-    for bn, w in torso_weights(P, V).items():
+    # it lies on the cloth, so it moves with the cloth: weights of what is underneath, evened out along the band
+    names, cv, cw = [], [], []
+    for o_ in cloth:
+        nm = {g.index: g.name for g in o_.vertex_groups}
+        for v in o_.data.vertices:
+            cv.append(tuple(v.co))
+            cw.append({nm[g.group]: g.weight for g in v.groups})
+    names = sorted({b for w in cw for b in w if not any(q in b for q in ('LowerArm', 'Hand', 'Proximal', 'Intermediate', 'Distal', 'Leg', 'Foot', 'Toes', 'Head'))})
+    M = np.array([[w.get(b, 0) for b in names] for w in cw])
+    d, i = cKDTree(np.array(cv)).query(V, k=8)
+    q = 1 / (d + .01)
+    W = (M[i] * q[..., None]).sum(1)
+    W = W.reshape(n, m, -1)
+    W = W.mean(1, keepdims=True) * .6 + W * .4
+    for _ in range(6):
+        W = W * .5 + (np.roll(W, 1, 0) + np.roll(W, -1, 0)) * .25
+    W = W.reshape(n * m, -1)
+    top4 = np.sort(W, 1)[:, -4][:, None] if W.shape[1] > 4 else 0
+    W = np.where(W >= top4, W, 0)
+    W /= W.sum(1, keepdims=True)
+    for j, bn in enumerate(names):
         g = ob.vertex_groups.new(name=bn)
-        for i, x in enumerate(w):
-            if x > 1e-3:
-                g.add([i], float(x), 'REPLACE')
-    return ob, dict(front=lambda u: u, tot=tot)
+        for i_ in np.nonzero(W[:, j] > 1e-3)[0]:
+            g.add([int(i_)], float(W[i_, j]), 'REPLACE')
+    return ob, tot
+
+
+def _last(P, E, an, ball, toe, fw, sg, k, ns=17, m=14, edge=None, pad=.0028, reach=.26, blunt=1.9):
+    """shoe upper and sole as one skin lofted over the foot: hull of each slice, one pointed toe box instead of toes, an open throat"""
+    from scipy.spatial import ConvexHull
+    sd = np.cross((0, 0, 1.), fw)
+    Q = np.stack([(P[:NV] - an) @ fw, (P[:NV] - an) @ sd, P[:NV, 2]], 1)
+    near = (P[:NV, 0] * sg > 0) & (np.linalg.norm(P[:NV] - an, axis=1) < reach * k) & (P[:NV, 2] < an[2] + .03 * k)
+    e = E[near[E].all(1)]
+    heel, tip = Q[near & (Q[:, 2] < an[2])][:, 0].min(), Q[near][:, 0].max()
+    bt = (ball - an) @ fw
+    s0 = bt + (tip - bt) * .22                                       # from here on the foot is replaced by a toe box
+    end = tip + .010 * k
+    st = np.r_[heel - .003 * k, heel + .006 * k, heel + .020 * k, np.linspace(heel + .040 * k, s0, ns - 8), np.array([s0 + (end - s0) * u for u in (.30, .58, .80, .94, 1.)])]
+
+    def hull(t):
+        a, b = Q[e[:, 0]], Q[e[:, 1]]
+        m_ = (a[:, 0] - t) * (b[:, 0] - t) < 0
+        a, b = a[m_], b[m_]
+        w = ((t - a[:, 0]) / (b[:, 0] - a[:, 0]))[:, None]
+        q = (a + (b - a) * w)[:, 1:]
+        return q[ConvexHull(q).vertices]
+    V, tw = [], []
+    base = hull(s0)
+    hs = [hull(float(np.clip(t, heel + .005 * k, s0))) for t in st]
+    hs[0] = hs[1] = hs[2]                                           # the counter: closed at the back, a little wider than the tendon
+    y0 = np.array([h[:, 0].min() / 2 + h[:, 0].max() / 2 for h in hs])
+    thr = bt - .012 * k                                             # throat: the vamp closes just behind the toes
+    phi = np.linspace(0, 1, m + 1)
+    for i, t in enumerate(st):
+        h = hs[i]
+        zb, zt = h[:, 1].min(), h[:, 1].max()
+        cy = y0[i]
+        lim = edge(t) if edge else an[2] + .016 * k - smooth(heel + .015 * k, thr - .010 * k, t) * (an[2] - .020 * k) * .60   # height of the edge
+        u = np.clip((t - s0) / (end - s0), 0, 1)
+        zt_ = min(zt, lim) if t < thr or edge else zt
+        cz = zb + (zt_ - zb) * .5
+        d = np.stack([np.sin(2 * np.pi * phi), -np.cos(2 * np.pi * phi)], 1)   # 0 = sole, 1/2 = top
+        H = ConvexHull(h)
+        def ray(d_):
+            den = H.equations[:, :2] @ d_
+            off = H.equations[:, :2] @ np.array((cy, cz)) + H.equations[:, 2]
+            return np.min(np.where(den > 1e-6, -off / np.maximum(den, 1e-6), 1e9))
+        full = i == 0 or (t >= thr if edge is None else lim >= zt)
+        # both halves run from the edge (or the ridge) down to the middle of the sole
+        for side in (-1, 1):
+            if not full:
+                A = np.linspace(.3, np.pi - .02, 60)
+                z = np.array([cz - np.cos(a) * ray(np.array((side * np.sin(a), -np.cos(a)))) for a in A])
+                j_ = np.nonzero(z >= lim)[0]
+                am = A[j_[0]] if len(j_) else np.pi * .97
+                if edge is None:
+                    am = am + (np.pi - am) * smooth(thr - .030 * k, thr, t) ** 2
+            else:
+                am = np.pi
+            row = []
+            for a in np.linspace(am, 0, m // 2 + 1):
+                r = ray(np.array((side * np.sin(a), -np.cos(a)))) + pad * k
+                q = np.array((cy + side * np.sin(a) * r, cz - np.cos(a) * r))
+                row.append(q)
+            row = np.array(row)
+            if u > 0:                                                 # the box: narrows to an almond tip, gets flat
+                w = (1 - u ** 2.3) ** (1 / blunt)
+                row[:, 0] = cy + (row[:, 0] - cy) * max(w, .02)
+                zt2 = zb + (row[:, 1].max() - zb) * (1 - .38 * u)
+                row[:, 1] = zb + (row[:, 1] - zb) * (1 - .38 * u) * (max(w, .02) ** .45) + .004 * k * u * (1 - w ** .3)
+            row[:, 1] = np.maximum(row[:, 1], .0025)
+            if i == 0:                                                # back of the counter: closed, rounded
+                row[:, 0] = cy + (row[:, 0] - cy) * .50
+                row[:, 1] = np.minimum(row[:, 1], lim)
+            if i == 1:
+                row[:, 0] = cy + (row[:, 0] - cy) * .88
+            row = row if side < 0 else row[::-1][1:]
+            for q in row:
+                V.append(an * (1, 1, 0) + fw * (t + (.007 * k * smooth(zb + .02 * k, lim, q[1]) if i < 2 else 0)) + sd * q[0] + np.array((0, 0, q[1])))
+                tw.append(smooth(bt - .01 * k, bt + .015 * k, t))
+    V = np.array(V)
+    n = m + 1
+    F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(st) - 1) for j in range(m)]
+    F += [tuple(range(n))[::-1]]
+    f = V[list(F[m // 2 - 1])]
+    if np.cross(f[1] - f[0], f[2] - f[1])[2] > 0:                       # the sole faces down
+        F = [q[::-1] for q in F]
+    return V, F, np.array(tw)
 
 
 def pumps(R, trim, colour='leather', tris_=760):
@@ -354,38 +459,20 @@ def pumps(R, trim, colour='leather', tris_=760):
         t = rel @ fw
         top = an[2] + .012 * k - smooth(-.01 * k, .055 * k, t) * (an[2] - .010 * k) * .62
         sel = (np.linalg.norm(rel, axis=1) < .24 * k) & (P[:NV, 2] < top) & (P[:NV, 0] * sg > 0)
-        fs = [f for f in F if all(i < NV and sel[i] for i in f)]
-        used = np.unique([i for f in fs for i in f])
+        used = np.nonzero(sel)[0]
         cov.append(used[P[used, 2] < top[used] - .010 * k])
-        # toes melt into one toe box
-        Q = P[:NV].copy()
-        tm = smooth(-.012 * k, .012 * k, (Q - ball) @ fw) * sel
-        Q = laplace(Q, E, tm, 40, .6)
-        n_ = np.zeros((NV, 3))
-        for f in fs:
-            v = Q[list(f)]
-            nn = np.cross(v[1] - v[0], v[2] - v[0])
-            n_[list(f)] += nn
-        n_ /= np.linalg.norm(n_, axis=1, keepdims=True) + 1e-12
-        # inflate, so the smoothed toe box still covers the toes
-        pull = np.maximum(0, ((P[:NV] - Q) * n_).sum(1))
-        pull = laplace(np.repeat(pull[:, None], 3, 1), E, sel * 1., 6, .5)[:, 0]
-        Q = Q + n_ * (.0024 * k + pull * 1.25)[:, None]
-        Q[:, 2] = np.maximum(Q[:, 2], .003)
-        mp = -np.ones(NV, int)
-        mp[used] = np.arange(len(used))
-        sole = Q[used][:, 2] < .012 * k
-        c = Q[used]
-        uv = np.array([cell(colour, u, v) for so, u, v in zip(sole, np.clip((c @ fw - (an @ fw)) / (.25 * k) + .4, 0, 1), np.clip(c[:, 2] / (.12 * k), 0, 1))])
-        s.add(c, [tuple(mp[list(f)]) for f in fs], uv, N + 'Foot')
-        ti = len(s.W) - len(used)
-        tw = smooth(-.01 * k, .015 * k, (c - ball) @ fw)
+        c, cf, tw = _last(P, E, an, ball, toe, fw, sg, k)
+        uv = np.array([cell(colour, u, v) for u, v in zip(np.clip((c @ fw - (an @ fw)) / (.25 * k) + .4, 0, 1), np.clip(c[:, 2] / (.12 * k), 0, 1))])
+        ti = len(s.W)
+        s.add(c, cf, uv, N + 'Foot')
         for i, w in enumerate(tw):
             s.W[ti + i] = {N + 'Foot': 1 - w, N + 'Toes': w}
         # heel
-        bk = c[np.argmin(c @ fw)]
+        rear = c[(c @ fw) < (c @ fw).min() + .02 * k]
+        bk = np.array([rear[:, 0].min() + rear[:, 0].max(), rear[:, 1].min() + rear[:, 1].max(), 0]) / 2
+        bk = bk + fw * ((c @ fw).min() - bk @ fw)
         hz = c[(c @ fw) < (bk @ fw) + .03 * k][:, 2].min()
-        ce = bk + fw * .024 * k
+        ce = bk + fw * .027 * k
         V, Fh = [], []
         for z, r, sh in ((hz + .012 * k, .022, 0), (hz - .004 * k, .019, .001), (hz * .5, .0105, .004), (.0005, .0085, .006)):
             for j in range(10):
@@ -442,8 +529,8 @@ def glasses(R, trim, colour='horn', w=.026, h=.0205, bridge=.0085, r=.0016, drop
     return s.object('Glasses', trim)
 
 
-def brooch(R, cloth, trim, at=(.062, .30)):
-    """enamel daffodil pinned over the heart. at: (x, height above the waist seam) in metres of a 1.8 m figure"""
+def brooch(R, cloth, trim, at=(-.068, .285)):
+    """enamel daffodil pinned on the side the sash leaves free. at: (x, height above the waist seam) in metres of a 1.8 m figure"""
     P = R['P']
     k = P[:NV, 2].max() / 1.8
     bv = [BVHTree.FromPolygons(verts(o.data).tolist(), tri_data(o.data)[1].tolist()) for o in cloth]

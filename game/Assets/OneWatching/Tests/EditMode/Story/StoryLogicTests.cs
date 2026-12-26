@@ -65,8 +65,17 @@ namespace OneWatching.Tests
             var gates = new List<Vector3> { new(0, 0, 0), new(20, 0, 0), new(20, 0, 20), new(0, 0, 20) }; var l = new LapTracker(gates, 3f); Assert.IsFalse(l.Tick(gates[3], 1f)); Assert.IsFalse(l.Tick(gates[0], 1f)); Assert.AreEqual(0, l.Laps);
             for (int lap = 0; lap < 2; lap++) { for (int i = 1; i < 4; i++) Assert.IsFalse(l.Tick(gates[i], 2f)); Assert.IsTrue(l.Tick(gates[0], 2f)); } Assert.AreEqual(2, l.Laps); Assert.AreEqual(8f, l.Best, 0.01f);
         }
-        [Test] public void TheScooterHasAWalkingPaceTopSpeedAndStops() { var b = new ScooterBody(); for (int i = 0; i < 300; i++) b.Step(Vector2.up, 1 / 60f); Assert.AreEqual(ScooterBody.Top, b.Speed, 0.01f); for (int i = 0; i < 120; i++) b.Step(Vector2.down, 1 / 60f); Assert.LessOrEqual(b.Speed, 0f); }
+        [Test] public void TheScooterReachesItsTopSpeedAndStops() { var b = new ScooterBody(); for (int i = 0; i < 300; i++) b.Step(Vector2.up, 1 / 60f); Assert.AreEqual(ScooterBody.Top, b.Speed, 0.01f); for (int i = 0; i < 120; i++) b.Step(Vector2.down, 1 / 60f); Assert.LessOrEqual(b.Speed, 0f); }
         [Test] public void ASockSlideEndsBeforeTheRailing() { var s = SockSlide.Start(Vector3.forward, 4.4f); float way = 0, t = 0; while (s.Moving && t < 10f) { way += s.Step(1 / 60f).magnitude; t += 1 / 60f; } Assert.Less(t, 4f); Assert.That(way, Is.InRange(3f, 9f)); }
+    }
+
+    public class SkipTests
+    {
+        [Test] public void AShortTouchSkipsNothing() { var s = new SkipHold(); for (int i = 0; i < 20; i++) Assert.AreEqual(1f, s.Tick(true, true, 1 / 60f)); for (int i = 0; i < 38; i++) { s.Tick(true, false, 1 / 60f); if (i < 20) Assert.IsFalse(s.Jumped); } }
+        [Test] public void AHoldJumpsOnceAndMustBeHeldAgain() { var s = new SkipHold(); int jumps = 0; for (int i = 0; i < 60; i++) { s.Tick(true, false, 1 / 60f); if (s.Jumped) jumps++; } Assert.AreEqual(1, jumps); s.Tick(false, false, 1 / 60f); for (int i = 0; i < 30; i++) { s.Tick(true, false, 1 / 60f); Assert.IsFalse(s.Jumped); } }
+        [Test] public void APartThatCannotBeLeftOutRunsForward() { var s = new SkipHold(); float top = 0; for (int i = 0; i < 240; i++) { float v = s.Tick(true, true, 1 / 60f); Assert.GreaterOrEqual(v, top); top = v; Assert.IsFalse(s.Jumped); } Assert.AreEqual(SkipHold.Fast, top); Assert.AreEqual(1f, s.Tick(false, true, 1 / 60f)); }
+        [Test] public void TheSpeedrunModeCanAskForIt() { var s = new SkipHold(); s.Push(); Assert.Greater(s.Tick(false, true, 1 / 60f), 1f); for (int i = 0; i < 60; i++) s.Tick(false, true, 1 / 60f); Assert.AreEqual(1f, s.Tick(false, true, 1 / 60f)); }
+        [Test] public void ACutsceneIsKnownFromOutside() { var s = new StoryState(null); Assert.IsFalse(s.InCutscene); s.CutDepth = 1; Assert.IsTrue(s.InCutscene); s.CutDepth = 0; s.Frozen = 1; Assert.IsTrue(s.InCutscene); }
     }
 
     public class HoldStillTests

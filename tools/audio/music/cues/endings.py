@@ -213,10 +213,10 @@ def credits():
         pn.note(pf, 232, 10, m, .5)
     for m in (55, 62, 71, 74, 81):
         st.note(inst.strings, 232, 7, m, .5, att=.4, rel=1.6, bright=.4)
-    # and the music box remembers how it began
+    # and the music box remembers how it began: four notes, and the fourth takes its time
     mb = s.track('box', level=-25, send={'hall': -8}, bands=[('hp', 300)])
-    for b, d, m in tr_mel(SMILE, 12 + G, 236, 1.0):
-        mb.note(inst.musicbox, b, 2, m, .7)
+    for b, m in ((237, 76), (238.6, 72), (239.2, 69), (243, 67)):
+        mb.note(inst.musicbox, b, 3, m + 12 + G, .7)
     # one pair of hands
     cp = s.track('hands', level=-33, send={'hall': -6}, hum=0)
     for k, t in enumerate((0, .95, 1.95)):
@@ -225,7 +225,7 @@ def credits():
     x = dsp.tape(x, 2, .8, .5, .3, -76, 16500, seed=5)
     x = glue(x, -15.5, [('pk', 270, -1.5, .8)], tilt=-4)
     end = int((s.t(252) + 5.5) * SR)
-    export('Credits', dsp.fade(x[:end], .001, 1.0), 100, 'F major -> G major', 64, loop=False, use='Credits', note='one-shot; piano, band, bridge, flugelhorn, modulation, two tutti choruses, tag, music box, one person clapping')
+    export('Credits', dsp.fade(x[:end], .001, 1.0), 100, 'F major -> G major', 64, loop=False, use='Credits', note='one-shot; piano, band, bridge, flugelhorn, modulation, two tutti choruses, tag, music box with the four notes, one person clapping')
 
 
 CUES = {'EndingWarm': warm, 'EndingCold': cold, 'Credits': credits}

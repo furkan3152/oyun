@@ -129,8 +129,8 @@ def chase():
                 if sec_i != 3:
                     br.note(inst.brass, B0 + 28, 3.6, 57, .95, kind='horn', players=3, swell=True); br.note(inst.brass, B0 + 28, 3.6, 58, .8, kind='horn', players=2, swell=True)
         if kind == 'B':
-            for i, b in enumerate(range(0, 32, 4)):  # muzak smile, in minor, through the ceiling speaker, too fast to be sung
-                for (o, d, m) in ((0, .75, 76), (.75, .25, 72), (1, .5, 68), (1.5, .5, 67), (2, .75, 68), (2.75, .25, 72), (3, 1, 73)):
+            for i, b in enumerate(range(0, 32, 4)):  # muzak smile, in minor, through the ceiling speaker, too fast to be sung; the fourth note is missing, as always in danger
+                for (o, d, m) in ((0, .75, 76), (.75, .25, 72), (1, .5, 68), (2, .75, 68), (2.75, .25, 72), (3, 1, 73)):
                     mz.note(inst.glock, B0 + b + o, d, m + (0, 0, 1, 1, -2, 0, -3, -3)[i], .8)
                     mz.note(inst.epiano, B0 + b + o, d, m + (0, 0, 1, 1, -2, 0, -3, -3)[i], .8)
             for i in range(8):

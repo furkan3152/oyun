@@ -116,7 +116,10 @@ Shoppers, studio seats and storage are the numbers the crowd code and the beat s
 | c1.09 to c2.10, night | 0 people; 14 figures in windows, 1 to 3 that can move | |
 | c3.01 to c3.08 | 0; 60 figures in storage, and one more; 2 / 4 / 6 active by difficulty | never more than two within 8 m |
 | Tapes 1, 2, 6 | 59 / 20 (4:06 AM: 3) / 59 | tape 2 shows how empty it gets at night, and that somebody still claps |
-| c4.01 to c4.06 | 0; 9 figures | |
+| c4.01 to c4.05 | 0; 9 figures | |
+| c4.06, the cinema | 0; 60 seated figures | they only turn their heads, in the dark parts of the film; one more stands at the rear door |
+| c4.21, the made-up rooms | 0; 7 figures, six at the table and one at the desk | never more than two that move within 8 m |
+| c4.23, his home | 0; 7 figures at a table laid for eight | they do not move |
 | c4.07 | 2 officers, 1 dispatcher on the radio | their flashlights are the only warm light in an hour |
 | c4.10 | 1, on a phone | |
 | c5.02, the loop | 0; up to 20 figures standing along the way | they do not move; they point |

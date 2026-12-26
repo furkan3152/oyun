@@ -19,7 +19,7 @@ namespace OneWatching.Tests
             Ev.EndingReached -= OnEnd; Assert.AreEqual(0, AutoplayBot.LastExit, AutoplayBot.LastReason); if (wanted != null) Assert.AreEqual(wanted, ending);
             G.Story?.Stop(); Object.DestroyImmediate(Bootstrap.Root); Time.timeScale = 1f; AudioListener.volume = 1f; AutoplayBot.RunningInTests = false; GameState.UseArgs();
         }
-        [UnityTest, Timeout(900000)] public IEnumerator ChapterZeroAndOnePlayThemselves() => Play("c0.01", "c1.12", null);
+        [UnityTest, Timeout(900000)] public IEnumerator ChapterZeroAndOnePlayThemselves() => Play("c0.01", "menu", null);
         [UnityTest, Timeout(300000)] public IEnumerator EveryEveningCheckpointStartsOnItsOwn([Values("c1.07", "c1.09")] string from) => Play(from, from == "c1.07" ? "c1.09" : "c1.11", null);
         [UnityTest, Timeout(300000)] public IEnumerator GoingHomeIsAnEnding() => Play("end.1_dinner", null, "end.1_dinner");
     }

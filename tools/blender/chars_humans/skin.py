@@ -9,6 +9,7 @@ S = mh.PACK + '/sys/'
 # atlas of the `skin` material: (source box in the base uv square) -> (box in the atlas). all with v up
 HEADB, HANDB, FULLB = (.636, .140, 1.0, .824), (.355, .005, .770, .200), (0, 0, 1, 1)
 RECT = dict(head=(0, 0, .532, 1.0), hands=(.540, .784, .995, .998), body=(.540, .325, .995, .780), eye=(.540, .09, .765, .315), teeth=(.772, .09, .995, .315))
+TONE = np.array([.90, .85, .81])      # the tones in cast.py were picked by eye on a bright screen; indoor light wants them a little deeper
 P0 = None
 def neutral():
     global P0
@@ -40,7 +41,7 @@ def paint_head(P, c, res, geo):
     top = smooth(-.006, .006, z - hz + .0035 * geo['n1'] + .002 * geo['n2']) * smooth(-.040, -.075, -y - .0 * z) if False else smooth(-.005, .005, z - hz + .0030 * geo['n1'])
     side = smooth(-.004, .005, (y + .088) + .25 * np.clip(z - .745, -.1, .05) + .003 * geo['n1']) * smooth(.655, .675, z + .45 * np.clip(y + .03, -.1, .1)); scalp = np.clip(np.maximum(top, side), 0, 1)
     ear = blob(P, (.083, -.028, .712), (.014, .022, .034), e=4); scalp = scalp * (1 - np.clip(ear * 1.6, 0, 1)); scalp = G(scalp.astype('f'), 2)
-    face = lin(mean_tone(src)); target = lin(np.array(c['tone'])); sk = a * (target / face)
+    face = lin(mean_tone(src)); target = lin(np.array(c['tone'])) * TONE; sk = a * (target / face)
     # flat skin under the source's hair stubble
     sc0 = smooth(.0, .5, np.clip(1 - L / lum(face), 0, 1)) * np.maximum(smooth(.785, .815, z), smooth(-.075, -.05, y) * smooth(.66, .69, z)); sk = sk * (1 - .9 * sc0[..., None]) + target * .97 * .9 * sc0[..., None]
     m = lum(sk)[..., None]; sk = m + (sk - m) * c.get('sat', .95)
@@ -61,8 +62,8 @@ def paint_head(P, c, res, geo):
     for mx, my, mz, r in c.get('moles', ()): d = np.sqrt((x - mx) ** 2 + (z - mz) ** 2 + (.4 * (y - my)) ** 2); sk = mul(sk, (.42, .30, .26), .85 * smooth(r * 1.35, r * .6, d))
     if 'tan' in c: line, tcol = c['tan']; tm = smooth(line - .004, line + .003, z + .0025 * geo['n1'] - .12 * (y + .06)); sk = sk * (tm[..., None] * np.array(tcol) + (1 - tm[..., None]) * np.array([1.05, 1.03, 1.05]))
     # brows and scalp in the hair colour
-    ba = np.clip(np.clip(geo['brow'], 0, 1) ** .6 * 1.25 * c.get('brow_k', 1.0), 0, 1)[..., None]; bc = lin(np.array(c.get('brow_col', c['hair']))) * .9 + .004; sk = sk * (1 - .92 * ba) + bc * .92 * ba
-    sh = (np.clip(scalp * 1.25, 0, 1) ** 1.6 * min(1., c.get('scalp', .8) * 1.2) * np.clip(.90 + .20 * geo['stub2'], 0, 1))[..., None]; sk = sk * (1 - sh) + (hair * .30 + target * .01) * sh
+    ba = np.clip(smooth(.10, .50, geo['brow']) * c.get('brow_k', 1.0), 0, 1)[..., None]; bc = lin(np.array(c.get('brow_col', c['hair']))) * .9 + .004; sk = sk * (1 - .92 * ba) + bc * .92 * ba
+    sh = (np.clip(scalp * 1.25, 0, 1) ** 1.6 * min(1., c.get('scalp', .8) * 1.2) * np.clip(.95 + .05 * geo['stub2'], .85, 1))[..., None]; sk = sk * (1 - sh) + (hair * .30 + target * .01) * sh
     sk = sk * (.78 + .22 * geo['ao'][..., None] ** 1.2) * np.stack([np.ones((h, w)), .93 + .07 * geo['ao'], .92 + .08 * geo['ao']], -1)
     # relief: only broad things and creases of the source, no pores
     g1 = lum(G(src, 2.0)) - lum(G(src, 9)); hgt = g1 * c.get('crease', .0011) * (1 - scalp) * (1 - .6 * lp[..., 0]); hgt += geo['n3'] * .00001; hgt += lp[..., 0] * .00011 * np.sin((x + .0012 * geo['n2']) * 5200) * smooth(.028, .010, ax); hgt += ba[..., 0] * .0002 - lid * .0001 - seam * .0004; hgt = ndimage.gaussian_filter(hgt.astype('f'), .8)

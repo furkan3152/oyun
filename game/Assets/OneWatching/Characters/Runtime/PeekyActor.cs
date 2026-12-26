@@ -13,6 +13,7 @@ namespace OneWatching.Chars
         readonly EnemyService svc; readonly PeekyBrain brain = new(); readonly Walker walk = new(); readonly List<Vector3> gapPath = new(32);
         GameObject root, model; PeekyRig rig; FurShells fur; Material rec, lens, panel; Light glow; CapsuleCollider body; Renderer[] renderers = Array.Empty<Renderer>(); bool oldSuit, sculpted, visible, scripted, tame, holder;
         Transform lookAt; string pose; float poseTime, poseHold; float? smile; Vector3 scriptTo, velocity, lastPos, playerVel; bool scriptWalk; float scriptSpeed = 1.15f;
+        static readonly string[] breaths = { "peeky_breath_1", "peeky_breath_2", "peeky_breath_3", "peeky_breath_4", "peeky_breath_5", "peeky_breath_6" }; int breathAt; /** in, out, in, out: the odd takes draw air, the even ones let it go */ string Breath() => breaths[breathAt++ % breaths.Length];
         float gapIn, gap, zoneIn, breathIn = 3f, distractIn, actTime, recNow, windClock, jawLate, arms; PerformAct act; Vector3 distract, actPoint, actNormal; bool actGlass, mimicking; int actBeat; Transform mimicMouth;
         string touch = "none"; float touchLeft, touchTime; bool touched; IReadOnlyList<SearchSpot> spots; PeekyState announced = PeekyState.Dormant; int tells; bool inspecting, hugging; Vector3 leadHand;
 
@@ -130,7 +131,7 @@ namespace OneWatching.Chars
         {
             var s = Sense(dt); var was = brain.State; order = brain.Tick(dt, s); var cue = order.Cue; float d = Qx.FlatDist(s.Self, s.Player);
             if ((cue & PeekyCue.Focus) != 0) { rig.FocusPulse(); Env.Sfx("lens_focus", Eye, .9f); G.Game?.AddPanic(5); Did("focus"); } if ((cue & PeekyCue.LoseFocus) != 0) Did("lose_focus");
-            if ((cue & PeekyCue.CloserBand) != 0 && brain.State != PeekyState.Chase) { if (brain.Band <= 1) { Env.Sfx("peeky_breath", Eye, .5f); breathIn = 3.6f; } else Env.Sfx("peeky_fur", s.Self + Vector3.up, Mathf.Lerp(.55f, .2f, brain.Band / 6f)); }
+            if ((cue & PeekyCue.CloserBand) != 0 && brain.State != PeekyState.Chase) { if (brain.Band <= 1) { Env.Sfx(Breath(), Eye, .5f); breathIn = 3.6f; } else Env.Sfx("peeky_fur", s.Self + Vector3.up, Mathf.Lerp(.55f, .2f, brain.Band / 6f)); }
             if ((cue & PeekyCue.StepBack) != 0) { if (CanBack(order)) { Env.Sfx("peeky_step_back", s.Self, .9f); Did("step_back"); } }
             if ((cue & PeekyCue.ArmsLength) != 0) Did("arms_length"); if ((cue & PeekyCue.ChaseStart) != 0) { if (d > 2f) Env.Sfx("peeky_giggle", Eye, .8f); G.Game?.AddPanic(18); Did("chase"); } if ((cue & PeekyCue.SearchStart) != 0) Did("search"); if ((cue & PeekyCue.GaveUp) != 0) Did("gave_up"); if ((cue & PeekyCue.LetGo) != 0) { Env.Sfx("peeky_fur", s.Self + Vector3.up, .5f); Did("let_go"); } if ((cue & PeekyCue.LedArrived) != 0) Did("led_arrived");
             if ((cue & PeekyCue.Tell) != 0) { tells = brain.Inspect.Tells; Env.Sfx(tells == 1 ? "peeky_stitch" : "lens_focus", Eye, .8f); if (tells > 1) rig.FocusPulse(); G.Game?.AddPanic(12); Did("tell"); }
@@ -227,7 +228,7 @@ namespace OneWatching.Chars
             if (mimicking) { float v = G.Audio?.VoiceLevel ?? 0; jawLate = Mathf.Lerp(jawLate, v, Qx.K(3.2f, dt)); rig.JawTarget = Mathf.Clamp01(jawLate * 1.6f); if (actTime > 1f && (G.Audio == null || !G.Audio.Speaking) && jawLate < .03f) mimicking = false; }
             Hands(dt); rig.Tick(dt, velocity, runs ? GaitStyle.Gallop : GaitStyle.Knuckle); Steps(); Lights(dt); fur?.Tick(dist, -rig.BodyLag * .012f - Vector3.ClampMagnitude(velocity, 6f) * .0045f, tame ? .02f : .035f);
             zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .4f; int z = Env.Zone(t.position); foreach (var r in renderers) if (r) Env.SetZone(r, z); }
-            if (!tame && !holder && !hugging && EyesOn && !runs) { breathIn -= dt; if (breathIn <= 0) { breathIn = 4.2f + Mathf.PerlinNoise(windClock, .3f) * 1.6f; if (dist < 3.8f) Env.Sfx("peeky_breath", Eye, Mathf.InverseLerp(4f, 1.2f, dist) * .7f); } }
+            if (!tame && !holder && !hugging && EyesOn && !runs) { breathIn -= dt; if (breathIn <= 0) { breathIn = 4.2f + Mathf.PerlinNoise(windClock, .3f) * 1.6f; if (dist < 3.8f) Env.Sfx(Breath(), Eye, Mathf.InverseLerp(4f, 1.2f, dist) * .7f); } }
         }
         void Steps()
         {
