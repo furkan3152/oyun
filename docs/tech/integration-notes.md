@@ -28,6 +28,10 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
   15. `AutoplayTests` still expects `end.1_dinner` as an ending; it becomes the supper `c1.07b_supper`, which returns to the checkpoint.
   16. The comparison of the C# rules with `tools/story/simulate.py` lies only in a temporary folder; it belongs to `tools/story/`.
   17. Without an owner until now, both for the integrator or a later pass: `NightStills` (pictures of the night for the menu and slot 11), the speedrun of 16 (start, categories, pars; the Modes page reads `best_speedrun` while `ModesService` writes `sr_time_*`).
+  18. **Asked of the lead, handed to the integrator, who may change `Core/{Contracts,Ev}.cs` and `Editor/ImportRules.cs` for it:** `IWorld.StandLift(storey, id)` and `LiftTrip(seconds, stopAt, id)` as default members; the new `PeekyDid` words in `Ev` (`care_<deed>`, `cared`, `led_taken`, `left`, `waits`, `torn`, `composed`) and the seam poses in the contract; mannequin meshes readable (seated figures); comments for `Fake` "typing" and the pages "credits" and "views"; room models with an id space of their own ("Name clash" above), tested over both layouts.
+  19. Walkers and grilles: `DoorMap.Blocking` stops everybody below .8 although the path leads under a grille at 1.1 m; `Lintel` takes the full height of the door; nobody climbs a pulled ladder. A hunter must take the same way as the player or visibly choose another one.
+  20. `StoryContext.Doors(DoorPlan)` runs after `SetStep` and overrides the plan. Night beats pass no `DoorPlan`.
+  21. The relief of the enemies is confirmed as built (28 to 50 s of quiet, 70 s when strained, limit 240 s; none in c5.01 to c5.03).
 - `docs/tasarim/00-decisions.md` settles what the design documents left open.
 
 ## 1. Boot order
