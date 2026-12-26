@@ -113,6 +113,6 @@ namespace OneWatching.Audio
         }
         bool covering; void TickCover() { bool c = JingleCovers; if (c == covering) return; covering = c; if (G.Player != null) G.Player.BreathCovered = c; } // while the notes sound, a breath in a pose is not heard
         float effortNow; SoundInfo gasp;
-        void Body(string name, float v) { var c = Clip(name); if (c) Start(name, c, SoundTable.Of(name), null, null, v * .8f, 1 + Random.Range(-.02f, .02f), false, 1); }
+        void Body(string name, float v) { var c = Clip(name); if (c) Voice(name, c, SoundTable.Of(name), null, null, v * .8f, 1 + Random.Range(-.02f, .02f), false, 1); }
     }
 }

@@ -61,7 +61,7 @@ namespace OneWatching.Audio
         }
         Vx Extra() { var v = NewVoice("Voice critical", true); voices.Add(v); return v; } // a scrape is never dropped
 
-        Vx Start(string name, AudioClip clip, SoundInfo info, Vector3? pos, Transform follow, float vol, float pitch, bool loop, float maxDistance, double at = 0)
+        Vx Voice(string name, AudioClip clip, SoundInfo info, Vector3? pos, Transform follow, float vol, float pitch, bool loop, float maxDistance, double at = 0)
         {
             var v = Acquire(info, name, pos); if (v == null) return null; var s = v.S; bool spatial = pos.HasValue || follow;
             v.Busy = true; v.Loop = loop; v.Name = name; v.Info = info; v.Follow = follow; v.Tracked = follow; v.Spatial = spatial; v.Pos = follow ? follow.position : pos ?? earPos; v.Vol = vol; v.Fade = v.FadeTo = 1; v.FadeRate = 0; v.Handle = 0; v.Born = Time.unscaledTime; v.At = at; v.NextRoom = 0; v.Fresh = true; v.Layer = loop && info.Bus is Bus.Sfx or Bus.Ambience && !name.StartsWith("mg_", StringComparison.Ordinal) ? 2 : -1; v.Loud = loop && (name.StartsWith("arcade", StringComparison.OrdinalIgnoreCase) || name.StartsWith("cabinet", StringComparison.OrdinalIgnoreCase));
@@ -72,11 +72,11 @@ namespace OneWatching.Audio
         public void Sfx(string name, Vector3? pos = null, float volume = 1f, float pitch = 1f)
         {
             var clip = Clip(name); var info = SoundTable.Of(name); if (info.Critical) critDuck = 1f; Caption(info, pos); if (!clip) return;
-            Start(name, clip, info, pos, null, volume, pitch * (1f + UnityEngine.Random.Range(-info.Vary, info.Vary)), false, info.Distance);
+            Voice(name, clip, info, pos, null, volume, pitch * (1f + UnityEngine.Random.Range(-info.Vary, info.Vary)), false, info.Distance);
         }
         public int Loop(string name, Transform follow, float volume = 1f, float maxDistance = 25f)
         {
-            var clip = Clip(name); if (!clip) return 0; var info = SoundTable.Of(name); var v = Start(name, clip, info, null, follow, volume, 1f, true, maxDistance); if (v == null) return 0;
+            var clip = Clip(name); if (!clip) return 0; var info = SoundTable.Of(name); var v = Voice(name, clip, info, null, follow, volume, 1f, true, maxDistance); if (v == null) return 0;
             v.S.timeSamples = UnityEngine.Random.Range(0, Mathf.Max(1, clip.samples - 1)); v.Handle = nextHandle++; v.Fade = 0; v.FadeRate = 5f; Caption(info, follow ? follow.position : null); return v.Handle; // two loops of the same clip never run in step
         }
         public void StopLoop(int handle, float fade = .5f)
@@ -145,7 +145,7 @@ namespace OneWatching.Audio
         {
             string id = NoteName(j.Timbre, n); var c = Clip(id); if (!c) return; var info = SoundTable.Of("jingle_"); Vector3? at = j.At ? j.At.position : null;
             if (n == 0) { captionJingle ??= new SoundInfo("jingle", Bus.Sfx, caption: "cap_jingle", every: 9, range: 30); Caption(captionJingle, at); }
-            Start(id, c, info, null, j.At, .9f, Mathf.Pow(2, j.Detune / 12f), false, info.Distance, when);
+            Voice(id, c, info, null, j.At, .9f, Mathf.Pow(2, j.Detune / 12f), false, info.Distance, when);
         }
         SoundInfo captionJingle; readonly Dictionary<string, string[]> noteNames = new();
         string NoteName(string t, int n) { if (!noteNames.TryGetValue(t, out var a)) { a = new string[4]; for (int i = 0; i < 4; i++) a[i] = "jingle_" + t + "_" + (i + 1); noteNames[t] = a; } return a[n]; }

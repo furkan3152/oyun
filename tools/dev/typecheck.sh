@@ -8,6 +8,13 @@ ED="${UNITY_DATA:-/root/Unity/Hub/Editor/6000.7.1f1/Editor/Data}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; SRC="$ROOT/game/Assets/OneWatching"
 OUT="${TYPECHECK_OUT:-/tmp/ow-typecheck}"; mkdir -p "$OUT/njson"
 NJ="$(find "$OUT/njson" -name Newtonsoft.Json.dll | grep -v AOT | head -1)"
+# package DLLs: a new $OUT borrows the finished ones of the default folder, or builds them once (a few minutes)
+SH="${TYPECHECK_SHARED:-/tmp/ow-typecheck}"
+if [ "$OUT" != "$SH" ]; then
+  [ -e "$OUT/packages" ] || { [ -f "$SH/packages/dll/Unity.RenderPipelines.Universal.Runtime.dll" ] && ln -s "$SH/packages" "$OUT/packages"; }
+  [ -e "$OUT/editor" ] || { [ -f "$SH/editor/dll/Unity.AI.Navigation.dll" ] && mkdir -p "$OUT/editor/tests" && ln -s "$SH/editor/dll" "$OUT/editor/dll" && ln -s "$SH/packages/pkgs" "$OUT/editor/pkgs" && { [ -d "$SH/editor/tests/dll" ] && ln -s "$SH/editor/tests/dll" "$OUT/editor/tests/dll"; true; }; }
+fi
+[ -f "$OUT/packages/dll/Unity.RenderPipelines.Universal.Runtime.dll" ] || python3 "$ROOT/tools/dev/packrefs.py" "$OUT/packages" UnityEngine.UI Unity.InputSystem Unity.RenderPipelines.Core.Runtime Unity.RenderPipelines.Universal.Runtime Unity.AI.Navigation Unity.Netcode.Runtime Unity.Networking.Transport | grep FAIL
 if [ -z "$NJ" ]; then tar -xzf "$ED"/Resources/PackageManager/Editor/com.unity.nuget.newtonsoft-json-*.tgz -C "$OUT/njson"; NJ="$(find "$OUT/njson" -name Newtonsoft.Json.dll | grep -v AOT | head -1)"; fi
 CSC="$(find "$ED/DotNetSdk/sdk" -path '*bincore/csc.dll' | head -1)"
 REFS=(); for d in "$ED"/NetStandard/ref/2.1.0/*.dll "$ED"/Managed/UnityEngine/UnityEngine*.dll "$ED"/Managed/UnityEngine/Unity.Scripting.dll "$OUT"/packages/dll/*.dll "$NJ" ${EXTRA_REFS:-}; do [ -f "$d" ] && REFS+=("-r:$d"); done
