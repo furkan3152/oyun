@@ -1,0 +1,14 @@
+# Credits: interface
+
+Fonts, all under the SIL Open Font License 1.1. The licence text of each one is in `game/Assets/Art/UI/Fonts/Licenses/`. They are also named in the in-game credits (`ui_credits_14`, `ui_credits_15`).
+
+| Font | Used for |
+|---|---|
+| Corben Bold | The number, title cards, menu cards, endings: the mall's sign letters |
+| DotGothic16 | The camcorder: REC, time, settings, pause |
+| Onest Regular, SemiBold | The phone, chat, subtitles |
+| Anton, Bowlby One | Titles on the thumbnails |
+| Courier Prime | Typed papers |
+| Reenie Beanie, Covered By Your Grace, Over the Rainbow, Nothing You Could Do | Handwriting |
+
+Pictures: nothing was downloaded. The shop window and the phone are rendered by `tools/blender/ui/menu_window.py` and cut by `menu_cut.py`, the photos on the phone by `gallery.py` (with the game's own Danny), paper, glass, noise and the Normal album by `ui_textures.py`.

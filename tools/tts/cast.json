@@ -1,0 +1,1024 @@
+{
+ "about": "Casting and voice direction for tools/tts/record.py. Every voice is invented from a written description; no recording of a real person was used. `voice` in the line files picks the entry here, otherwise `who`.",
+ "model": {
+  "id": "openbmb/VoxCPM2",
+  "licence": "Apache-2.0",
+  "sample_rate": 48000
+ },
+ "generation": {
+  "cfg": 2.0,
+  "steps": 10,
+  "takes": 1,
+  "takes_important": 3,
+  "max_retakes": 3,
+  "accept_wer": 0.0,
+  "retake_above": 0.55
+ },
+ "important": {
+  "voices": [
+   "mom",
+   "nell",
+   "dad",
+   "danny_age_7",
+   "sam"
+  ],
+  "beats": "^(c1\\.01|c1\\.12|c3\\.10|c4\\.08|c4\\.09|c4\\.10|c5\\.|end|e\\d|ep\\.|t6|t7)",
+  "ids": [
+   "c1_01_danny_08",
+   "c1_10_danny_05",
+   "c4_04_danny_03",
+   "bark_clipdone_02",
+   "t2_ricky_02",
+   "t1_ricky_01"
+  ]
+ },
+ "loudness_lufs": {
+  "camera": -19,
+  "real": -20.5,
+  "close": -21,
+  "whisper": -27,
+  "note": "Integrated, before the game's own distance and room model. Shouts keep their peaks through a limiter at -1.5 dBFS."
+ },
+ "voices": {
+  "danny": {
+   "role": "Lead. 22, small-time YouTuber, American. Quick, warm, a little nasal, throws lines away, jokes to cover fear. Never a cartoon, never heroic.",
+   "person": "A 22-year-old American man with a warm light tenor voice, slightly nasal, youthful",
+   "registers": {
+    "real": {
+     "style": "quiet, unguarded, conversational",
+     "describe": "quick casual mumbled delivery, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer",
+     "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now."
+    },
+    "camera": {
+     "style": "bright energetic YouTuber on camera, big smile, playful",
+     "describe": "bright YouTuber energy, big smile, fast and playful, close microphone, dry room, natural, not an announcer",
+     "audition": "Merryfield Mall. It's their last day ever. Tonight they lock the doors, and I'm gonna be on the wrong side of them.",
+     "seed_from": "real"
+    },
+    "whisper": {
+     "style": "whispering, breathy, unvoiced, scared, very close to the microphone",
+     "describe": "whispering, breathy, no voice, scared, very close to the microphone",
+     "audition": "That's closer. That is so much closer. Nobody's in here. Keep walking. Please keep walking.",
+     "seed_from": "real"
+    }
+   },
+   "check": {
+    "f0": [
+     95,
+     185
+    ],
+    "wps": [
+     1.6,
+     5.5
+    ]
+   },
+   "person_alt": "A young American guy, 22, friendly and boyish, slightly nasal tenor, relaxed suburban accent",
+   "auditions": 8
+  },
+  "mom": {
+   "role": "Danny's mother, late 40s, American. Tired, tender, ordinary. Talks while doing something else. Never theatrical, never spooky, never a commercial.",
+   "person": "A 48-year-old American mother with a warm, slightly husky, low-key voice",
+   "registers": {
+    "real": {
+     "style": "ordinary, tender, a little tired, unhurried",
+     "describe": "ordinary and tender, a little tired, unhurried, talking to her grown son at home, understated, close microphone, dry room, natural, not an announcer",
+     "audition": "I was thinking about your old closet. You used to be so scared of that closet. Anyway. It's in the oven."
+    },
+    "whisper": {
+     "style": "soft bedtime voice, nearly a whisper",
+     "describe": "soft bedtime voice, nearly a whisper, close microphone, dry room, natural, not an announcer",
+     "audition": "And I'd say, don't look at it, honey. It gets bored if you don't look.",
+     "seed_from": "real"
+    }
+   },
+   "check": {
+    "f0": [
+     150,
+     225
+    ],
+    "wps": [
+     1.5,
+     4.5
+    ]
+   },
+   "person_alt": "An American woman in her late forties, gentle, worn-out, soft-spoken, plain Midwestern accent",
+   "auditions": 8
+  },
+  "zoe": {
+   "role": "Co-op lead, 24, night-explorer channel. Dry, low, quick, deadpan with a grin under it. Bossy because she is good at this.",
+   "person": "A 24-year-old American woman with a low, dry, slightly raspy alto voice",
+   "registers": {
+    "real": {
+     "style": "dry, deadpan, quick",
+     "describe": "dry deadpan delivery, quick, sarcastic, confident, close microphone, dry room, natural, not an announcer",
+     "audition": "My name's first. It's alphabetical. And that's why I have four thousand subscribers. Describe yours, like you're talking to a cop."
+    },
+    "whisper": {
+     "style": "whispering, breathy, tense, close to the microphone",
+     "describe": "whispering, breathy, tense, close to the microphone",
+     "audition": "Your elbow is in my entire face. Do not ask me if they're moving. Did you move?",
+     "seed_from": "real"
+    }
+   },
+   "check": {
+    "f0": [
+     140,
+     215
+    ],
+    "wps": [
+     2.0,
+     5.5
+    ]
+   },
+   "person_alt": "A young American woman, 24, cool low voice, slight vocal fry, unimpressed",
+   "auditions": 8
+  },
+  "ricky": {
+   "role": "Ricky Valentine, invented 1996 mall-show host, 50s. Bright velvet baritone, stretched vowels, always smiling. Horrible because he is so pleased.",
+   "person": "A 52-year-old American man with a rich, bright, polished baritone voice, 1990s television game show host",
+   "registers": {
+    "real": {
+     "style": "beaming game show host, big smile, stretched vowels",
+     "describe": "beaming, big smile, stretched vowels, showman phrasing, riding the applause, clean studio microphone",
+     "audition": "Good evening, Merryfield! Now, the rules are easy, folks. Don't move, and smile. That's it! That's show business!"
+    },
+    "close": {
+     "style": "warm, close, quiet, smiling, sugary, gentle",
+     "describe": "warm, close and quiet, smiling, sugary, gentle, speaking to a nervous child on a stage, clean studio microphone",
+     "audition": "Don't move, sweetheart. You're doing great. Look at that. Nobody's going anywhere.",
+     "seed_from": "real"
+    },
+    "whisper": {
+     "style": "whispering, breathy, pleasant, smiling, right at the ear",
+     "describe": "whispering, breathy, pleasant, smiling, right at the ear",
+     "audition": "Don't move, sweetheart. Big smile. Shh. He's working.",
+     "seed_from": "real"
+    }
+   },
+   "check": {
+    "f0": [
+     95,
+     190
+    ],
+    "wps": [
+     1.4,
+     4.8
+    ]
+   },
+   "person_alt": "An American man in his fifties with a big, resonant, velvety baritone, old-school TV emcee",
+   "auditions": 8
+  },
+  "nell": {
+   "role": "Nell, 19, contestant seven, 1996. Soft, sunny, chatty, kind. Never creepy: the lines are only sad because she does not know.",
+   "person": "A 19-year-old American woman with a soft, light, sweet, sunny voice",
+   "registers": {
+    "real": {
+     "style": "sunny, friendly, a little nervous, giggly",
+     "describe": "sunny, friendly, a little nervous, smiling, chatty, close microphone, dry room, natural, not an announcer",
+     "audition": "Are you nervous? Don't be. You literally just stand there. The big yellow guy's my brother."
+    },
+    "whisper": {
+     "style": "small soft whisper, polite, a little ashamed",
+     "describe": "small soft whisper, polite, a little ashamed, close to the microphone",
+     "audition": "I don't feel good. You don't have to see me. I can see you.",
+     "seed_from": "real"
+    }
+   },
+   "check": {
+    "f0": [
+     190,
+     290
+    ],
+    "wps": [
+     1.6,
+     5.0
+    ]
+   },
+   "person_alt": "A teenage-sounding American girl, 19, gentle airy voice, kind and cheerful, small-town accent",
+   "auditions": 8
+  },
+  "sam": {
+   "role": "Sam, 23, Nell's brother inside the mascot suit. Big-brother warmth, breathless.",
+   "person": "A 23-year-old American man with a deep, husky, gentle, easygoing voice",
+   "registers": {
+    "real": {
+     "style": "warm, playful big brother, a little out of breath",
+     "describe": "warm, playful big brother, unhurried, a little out of breath, close microphone, dry room, natural, not an announcer",
+     "audition": "It smells like soup in here. Are you laughing? I can't tell if you're laughing. Five more hours, okay? Then pancakes."
+    }
+   },
+   "check": {
+    "f0": [
+     80,
+     150
+    ],
+    "wps": [
+     1.5,
+     5.0
+    ]
+   },
+   "auditions": 6
+  },
+  "officer_a": {
+   "role": "Officer 1, 50s, patient, end of shift. Decent, sure of himself, wrong.",
+   "person": "A 55-year-old American policeman with a deep, gravelly, weary voice",
+   "registers": {
+    "real": {
+     "style": "flat, weary, matter of fact",
+     "describe": "flat, weary, matter of fact, end of a long shift, close microphone, dry room, natural, not an announcer",
+     "audition": "Mall tapes are blank. All twelve. This is what we got. They all look real. That's the job."
+    }
+   },
+   "check": {
+    "f0": [
+     70,
+     125
+    ],
+    "wps": [
+     1.5,
+     4.8
+    ]
+   },
+   "auditions": 6
+  },
+  "officer_b": {
+   "role": "Officer 2, 30s, bored, chewing something.",
+   "person": "A 33-year-old American policeman with a mid-range, nasal, blue-collar East Coast accent",
+   "registers": {
+    "real": {
+     "style": "bored, lazy, offhand",
+     "describe": "bored, lazy, offhand, chewing gum, close microphone, dry room, natural, not an announcer",
+     "audition": "Sign says closed. Looks closed. Lady's called six times. Says her son's in here."
+    }
+   },
+   "check": {
+    "f0": [
+     95,
+     165
+    ],
+    "wps": [
+     1.6,
+     5.0
+    ]
+   },
+   "auditions": 6
+  },
+  "creator_tori": {
+   "role": "Tori, 26, night-explorer vlogger. Likeable, bubbly, fast.",
+   "person": "A 26-year-old American woman with a bright, bubbly, high, crisp voice",
+   "registers": {
+    "real": {
+     "style": "upbeat vlogger, bubbly, slightly out of breath",
+     "describe": "upbeat vlogger, bubbly, fast, California uptalk, slightly out of breath, close microphone, dry room, natural, not an announcer",
+     "audition": "What's up, night owls, it's Tori, and we are inside the dead mall. Aw, look at this one. Little red hoodie."
+    }
+   },
+   "check": {
+    "f0": [
+     190,
+     300
+    ],
+    "wps": [
+     2.0,
+     5.8
+    ]
+   },
+   "auditions": 6
+  },
+  "dad": {
+   "role": "Danny's father on an old home video, 30s. Calm, amused, no weight on it.",
+   "person": "A 38-year-old American father with a calm, warm, relaxed, medium-low voice",
+   "registers": {
+    "real": {
+     "style": "calm, amused, gentle, quiet",
+     "describe": "calm, amused, gentle, quiet, holding a home video camera, close microphone, dry room, natural, not an announcer",
+     "audition": "Okay, bud. We're rolling. Buddy, that's a coaster. I got you, bud. Keep going."
+    }
+   },
+   "check": {
+    "f0": [
+     85,
+     145
+    ],
+    "wps": [
+     1.4,
+     4.5
+    ]
+   },
+   "auditions": 3
+  },
+  "danny_age_7": {
+   "role": "Danny at seven, home video. Enormous confidence, missing teeth.",
+   "person": "A seven-year-old American boy with a high, small, excited child voice",
+   "registers": {
+    "real": {
+     "style": "excited little boy showing off",
+     "describe": "excited little boy showing off, slightly lisping, home video",
+     "audition": "Hey! It's Danny, and I'm here! Is this your card? Okay, now close your eyes."
+    }
+   },
+   "check": {
+    "f0": [
+     230,
+     380
+    ],
+    "wps": [
+     1.4,
+     4.8
+    ]
+   },
+   "auditions": 3
+  },
+  "kid": {
+   "role": "A blunt eight-year-old shopper.",
+   "person": "An eight-year-old American girl with a small, flat, blunt child voice",
+   "registers": {
+    "real": {
+     "style": "blunt, curious",
+     "describe": "blunt, genuinely curious, plain, close microphone",
+     "audition": "Are you famous? What are we looking at? Okay."
+    }
+   },
+   "check": {
+    "f0": [
+     220,
+     370
+    ],
+    "wps": [
+     1.4,
+     4.8
+    ]
+   },
+   "auditions": 3
+  },
+  "whisper": {
+   "role": "The voice at your ear when you are losing it. Nobody in particular, pleasant.",
+   "person": "A middle-aged woman with a smooth, airy, pleasant voice",
+   "registers": {
+    "whisper": {
+     "style": "whispering, breathy, pleasant, smiling, right at the ear",
+     "describe": "whispering, breathy, no voice, pleasant, smiling, very close to the microphone, dry",
+     "audition": "Don't move, sweetheart. He's so good at this. He blinked. Shh. He's working."
+    }
+   },
+   "check": {
+    "f0": null,
+    "wps": [
+     1.0,
+     4.5
+    ]
+   },
+   "auditions": 3
+  },
+  "counter_guy": {
+   "role": "Food court worker, 20s, completely flat.",
+   "person": "A 24-year-old American man with a dull, low, monotone slacker voice",
+   "registers": {
+    "real": {
+     "style": "bored, monotone, flat",
+     "describe": "bored, monotone, flat, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     80,
+     150
+    ],
+    "wps": [
+     1.5,
+     5.0
+    ]
+   },
+   "auditions": 3
+  },
+  "pa": {
+   "role": "The mall's own announcer for 34 years, 60s.",
+   "person": "A 64-year-old American woman with a friendly, warm, slightly wavering voice, department store announcer",
+   "registers": {
+    "real": {
+     "style": "friendly shop announcement, a little choked up, slow and clear",
+     "describe": "friendly shop announcement, a little choked up, slow and clear, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     145,
+     240
+    ],
+    "wps": [
+     1.2,
+     4.0
+    ]
+   },
+   "auditions": 3
+  },
+  "dispatcher": {
+   "role": "911, 40s, long night shift.",
+   "person": "A 44-year-old American woman with a level, brisk, professional alto voice",
+   "registers": {
+    "real": {
+     "style": "calm, brisk, professional, tired, emotionless",
+     "describe": "calm, brisk, professional, tired, emotionless, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     145,
+     220
+    ],
+    "wps": [
+     2.0,
+     5.5
+    ]
+   },
+   "auditions": 3
+  },
+  "crowd_man": {
+   "role": "1996 shopper, 40s.",
+   "person": "A 45-year-old American man with a friendly, ordinary, Midwestern voice",
+   "registers": {
+    "real": {
+     "style": "friendly, ordinary, neighborly",
+     "describe": "friendly, ordinary, neighborly, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     95,
+     190
+    ],
+    "wps": [
+     1.6,
+     5.5
+    ]
+   },
+   "auditions": 3
+  },
+  "events_manager": {
+   "role": "Mall events manager, 50s, coffee and a clipboard.",
+   "person": "A 57-year-old American man with a rough, hoarse, smoker's voice",
+   "registers": {
+    "real": {
+     "style": "bored, brusque, managerial",
+     "describe": "bored, brusque, managerial, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     80,
+     180
+    ],
+    "wps": [
+     1.6,
+     5.0
+    ]
+   },
+   "auditions": 3
+  },
+  "clerk": {
+   "role": "Toy store clerk, 70s, gentle.",
+   "person": "A 72-year-old American man with a gentle, thin, kindly, creaky grandfather voice",
+   "registers": {
+    "real": {
+     "style": "gentle, kindly, unhurried",
+     "describe": "gentle, kindly, unhurried, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     95,
+     190
+    ],
+    "wps": [
+     1.3,
+     4.2
+    ]
+   },
+   "auditions": 3
+  },
+  "guard": {
+   "role": "Security guard, 60s, last night on the job.",
+   "person": "A 66-year-old American man with a deep, soft, tired Southern voice",
+   "registers": {
+    "real": {
+     "style": "soft, tired, kind",
+     "describe": "soft, tired, kind, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     70,
+     135
+    ],
+    "wps": [
+     1.0,
+     4.0
+    ]
+   },
+   "auditions": 3
+  },
+  "ad_announcer": {
+   "role": "Regional TV ad voice, 1996.",
+   "person": "A 40-year-old American male radio commercial announcer with a bright, punchy, cheerful voice",
+   "registers": {
+    "real": {
+     "style": "punchy, cheerful, cheesy local television commercial",
+     "describe": "punchy, cheerful, cheesy local television commercial, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     110,
+     240
+    ],
+    "wps": [
+     1.6,
+     5.5
+    ]
+   },
+   "auditions": 3
+  },
+  "crowd_woman": {
+   "role": "Sweet lady in the audience, 60s.",
+   "person": "A 67-year-old American woman with a sweet, soft, thin, grandmotherly voice",
+   "registers": {
+    "real": {
+     "style": "sweet, hushed, grandmotherly",
+     "describe": "sweet, hushed, grandmotherly, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     150,
+     250
+    ],
+    "wps": [
+     1.2,
+     4.5
+    ]
+   },
+   "auditions": 3
+  },
+  "rival_creator": {
+   "role": "The creator who naps in a superstore. Slick.",
+   "person": "A 25-year-old American man with a slick, loud, confident, deep YouTuber voice",
+   "registers": {
+    "real": {
+     "style": "slick, loud, high energy, overconfident",
+     "describe": "slick, loud, high energy, overconfident, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     100,
+     220
+    ],
+    "wps": [
+     2.0,
+     6.0
+    ]
+   },
+   "auditions": 3
+  },
+  "shopper_mom": {
+   "role": "Tired mother, 30s, passing by.",
+   "person": "A 34-year-old American woman with a flat, tired, medium voice",
+   "registers": {
+    "real": {
+     "style": "tired, distracted, walking past",
+     "describe": "tired, distracted, walking past, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     160,
+     250
+    ],
+    "wps": [
+     2.0,
+     5.5
+    ]
+   },
+   "auditions": 3
+  },
+  "scooter": {
+   "role": "A mall scooter's built-in chip voice.",
+   "person": "A cheerful, chirpy, robotic female toy voice, very high pitched",
+   "registers": {
+    "real": {
+     "style": "chirpy, robotic, cheerful product voice",
+     "describe": "chirpy, robotic, cheerful product voice, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     200,
+     380
+    ],
+    "wps": [
+     1.4,
+     5.0
+    ]
+   },
+   "auditions": 3
+  },
+  "crowd_player": {
+   "role": "You, in the 1996 crowd. Young, polite.",
+   "person": "A 20-year-old person with a soft, polite, neutral, androgynous voice",
+   "registers": {
+    "real": {
+     "style": "polite, unsure, trailing off",
+     "describe": "polite, unsure, trailing off, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     120,
+     230
+    ],
+    "wps": [
+     1.0,
+     4.5
+    ]
+   },
+   "auditions": 3
+  },
+  "event_staff": {
+   "role": "Staffer with a headset, 30s.",
+   "person": "A 31-year-old American woman with a busy, kind, slightly husky voice",
+   "registers": {
+    "real": {
+     "style": "kind, busy, distracted",
+     "describe": "kind, busy, distracted, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     160,
+     260
+    ],
+    "wps": [
+     2.0,
+     5.8
+    ]
+   },
+   "auditions": 3
+  },
+  "signup_woman": {
+   "role": "Sign-up table, 50s, gum.",
+   "person": "A 53-year-old American woman with a nasal, brassy, New Jersey voice",
+   "registers": {
+    "real": {
+     "style": "brassy, bored, friendly, chewing gum",
+     "describe": "brassy, bored, friendly, chewing gum, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     160,
+     260
+    ],
+    "wps": [
+     1.6,
+     5.0
+    ]
+   },
+   "auditions": 3
+  },
+  "woman_outside": {
+   "role": "A woman calling from a car, 1996. Must not hint at who she is: cast nobody else's voice here except on purpose.",
+   "person": "A 40-year-old American woman with a clear, bright, carrying voice",
+   "registers": {
+    "real": {
+     "style": "calling out loud from a car window, ordinary, impatient, loving",
+     "describe": "calling out loud from a car window, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     170,
+     380
+    ],
+    "wps": [
+     0.7,
+     4.0
+    ]
+   },
+   "auditions": 3
+  },
+  "girl_back": {
+   "role": "Girl at the back, about 18, not sure she is allowed.",
+   "person": "An 18-year-old American woman with a thin, hesitant, slightly low voice",
+   "registers": {
+    "real": {
+     "style": "hesitant, raised voice, worried",
+     "describe": "hesitant, raised voice, worried, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     170,
+     300
+    ],
+    "wps": [
+     1.3,
+     4.8
+    ]
+   },
+   "auditions": 3
+  }
+ },
+ "register_rules": [
+  {
+   "voices": [
+    "danny",
+    "zoe",
+    "nell"
+   ],
+   "register": "whisper",
+   "match": "whisper|barely (voiced|audible)|all breath|breath only|lips|mouthed|no voice|nearly silent|almost silent|hushed|under his breath, no|inaudible",
+   "unless": "breaks into voice|warped|out loud"
+  },
+  {
+   "voices": [
+    "mom"
+   ],
+   "register": "whisper",
+   "match": "bedtime voice|above a whisper|softest line"
+  },
+  {
+   "voices": [
+    "danny"
+   ],
+   "register": "camera",
+   "match": "camera voice|youtuber|performance energy|game-show|to camera|tour guide|announcer|signature intro|webcam|full volume|full-volume|gleeful|screaming with joy|launch energy|victory lap|director|creator voice|starts huge|nature-documentary|interview voice|boxing|photographer|back to camera|smile snaps|bright",
+   "unless": "wrecked|low, tired|nothing left"
+  },
+  {
+   "voices": [
+    "ricky"
+   ],
+   "register": "whisper",
+   "match": "whisper"
+  },
+  {
+   "voices": [
+    "ricky"
+   ],
+   "register": "close",
+   "match": "close, smiling|half to the crowd|a little too pleased, soft|sugary"
+  }
+ ],
+ "register_ids": {
+  "c1_01_danny_02": "real",
+  "c1_01_danny_03": "camera",
+  "c1_01_danny_05": "camera",
+  "c1_01_danny_06": "camera",
+  "c1_01_danny_10": "camera",
+  "c1_01_danny_11": "real",
+  "c1_01_danny_12": "real",
+  "c1_01_danny_14": "real",
+  "c1_02_danny_02": "camera",
+  "c1_02_danny_04": "real",
+  "c1_08_danny_03": "real",
+  "c1_09_danny_01": "camera",
+  "c1_09_danny_02": "camera",
+  "c1_09_danny_03": "camera",
+  "c1_09_danny_06": "camera",
+  "c1_09_danny_07": "camera",
+  "c1_09_danny_08": "camera",
+  "c1_10_danny_03": "camera",
+  "c1_11_danny_03": "camera",
+  "c1_11_danny_04": "camera",
+  "c2_01_danny_05": "camera",
+  "c1_07_danny_05": "camera",
+  "c0_02_danny_02": "real",
+  "bark_fixed_01": "whisper",
+  "c4_08_danny_02": "camera",
+  "e4_danny_01": "real",
+  "e5_danny_02": "camera",
+  "e5_danny_04": "camera",
+  "t6_doll_01": "whisper",
+  "c2_10_danny_03": "whisper",
+  "c5_07_danny_01": "whisper",
+  "bark_ngp_closet": "real",
+  "c1_04_danny_02": "real",
+  "c1_04_danny_03": "real",
+  "c1_04_danny_04": "real",
+  "c1_03_danny_03": "real",
+  "c1_02_danny_06": "real",
+  "c2_01_danny_06": "real"
+ },
+ "treatment_rules": [
+  {
+   "id": "^mom_(vm|greet)",
+   "chain": [
+    "voicemail"
+   ]
+  },
+  {
+   "id": "^c1_07_mom",
+   "chain": [
+    "phone"
+   ]
+  },
+  {
+   "id": "^c5_05_mom",
+   "chain": [
+    "badline"
+   ]
+  },
+  {
+   "id": "^c2_02_(ngp_)?dispatch",
+   "chain": [
+    "phone"
+   ]
+  },
+  {
+   "id": "^c0_0[23]_mom|^c4_08_mom|^e[45]_mom",
+   "chain": [
+    "door"
+   ]
+  },
+  {
+   "id": "^e1_(mom_0[3-7]|danny_0[3-7])",
+   "chain": [
+    "lid"
+   ]
+  },
+  {
+   "id": "^e6_mom_01",
+   "chain": [
+    "glass"
+   ]
+  },
+  {
+   "id": "^e2_danny_07",
+   "chain": [
+    "door"
+   ]
+  },
+  {
+   "id": "^(e6_danny_02|c1_02_danny_04)",
+   "chain": [
+    "plush"
+   ]
+  },
+  {
+   "id": "^c0_03_crowd_01",
+   "chain": [
+    "laptop"
+   ]
+  },
+  {
+   "id": "^c4_08_danny_02",
+   "chain": [
+    "television"
+   ]
+  },
+  {
+   "id": "^c1_10_pa",
+   "chain": [
+    "tiny"
+   ]
+  },
+  {
+   "id": "^c1_09_danny_0[45]$",
+   "chain": [
+    "pa"
+   ]
+  },
+  {
+   "id": "^c1_0[78]_pa",
+   "chain": [
+    "pa"
+   ]
+  },
+  {
+   "id": "^c2_09_pa",
+   "chain": [
+    "film"
+   ]
+  },
+  {
+   "id": "^co3_01_(danny_0[123]|zoe)",
+   "chain": [
+    "walkie"
+   ]
+  },
+  {
+   "id": "^c4_92_",
+   "chain": [
+    "camcorder"
+   ]
+  },
+  {
+   "id": "^(ep_01|co4_04)_detective",
+   "chain": [
+    "bodycam"
+   ]
+  },
+  {
+   "id": "^c2_04_(ngp_)?doll",
+   "chain": [
+    "doll_worn"
+   ]
+  },
+  {
+   "id": "^t[16]_doll",
+   "chain": [
+    "doll",
+    "vhs"
+   ]
+  },
+  {
+   "id": "^t7_ricky|^t7_crowd",
+   "chain": [
+    "handmic",
+    "through_foam",
+    "vhs"
+   ]
+  },
+  {
+   "id": "^t[47]_sam",
+   "chain": [
+    "foam",
+    "vhs"
+   ]
+  },
+  {
+   "id": "^t\\d_(ngp_)?ricky",
+   "chain": [
+    "handmic",
+    "vhs"
+   ]
+  },
+  {
+   "id": "^t\\d_",
+   "chain": [
+    "vhs"
+   ]
+  },
+  {
+   "id": "^bark_whisper",
+   "chain": [
+    "ear"
+   ]
+  }
+ ],
+ "treatments": {
+  "phone": "300-3500 Hz, 8 kHz, a little grit",
+  "voicemail": "phone plus the room she is standing in",
+  "badline": "phone with dropouts and engine-like hum",
+  "vhs": "slow wow, 90 Hz-9 kHz, tape saturation, hiss",
+  "handmic": "stage microphone through the mall system, slap from the atrium",
+  "pa": "ceiling horn, 320-4600 Hz, driven; the engine adds the mall's echo",
+  "doll": "toy speaker, 8-bit at 12 kHz, honk at 1.1 kHz",
+  "doll_worn": "the same toy 30 years later: pitch wobble",
+  "tiny": "5 cm speaker",
+  "laptop": "compressed small speakers",
+  "television": "TV set in a room",
+  "bodycam": "cheap chest mic with automatic gain in an office",
+  "camcorder": "2000s home video with automatic gain",
+  "foam": "voice inside a foam head",
+  "through_foam": "heard from inside the suit",
+  "door": "next room",
+  "lid": "next room with the laptop closed",
+  "glass": "other side of plate glass",
+  "plush": "face in plush",
+  "walkie": "two-way radio with key-up tail",
+  "film": "warped cinema advert",
+  "ear": "close whisper, no room"
+ },
+ "same_take": {
+  "note": "id: whose performance to reuse",
+  "t1_doll_01": "c2_04_doll_01",
+  "t5_nell_01": "c2_04_doll_01"
+ },
+ "say": {
+  "c1_12_danny_02": "Eighty-four percent. What do you mean, eighty—",
+  "c1_09_danny_01": "Hello? ...Hello! Oh, this is the best thing I've ever done.",
+  "c1_09_danny_03": "I'm twenty-two. I do my own taxes. Cannonball!",
+  "ep_01_detective_05": "Mm-hm."
+ },
+ "act": {
+  "note": "Replaces the direction from the line file when the model needs plainer words. The line file still decides when to re-record."
+ }
+}

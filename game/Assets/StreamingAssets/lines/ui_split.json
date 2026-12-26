@@ -1,0 +1,217 @@
+{
+  "ui_split_c0_02": {
+    "who": "ui",
+    "text": "Eleven views",
+    "beat": "sys"
+  },
+  "ui_split_c1_01": {
+    "who": "ui",
+    "text": "Intro takes",
+    "beat": "sys"
+  },
+  "ui_split_c1_07": {
+    "who": "ui",
+    "text": "Dinner's ready",
+    "beat": "sys"
+  },
+  "ui_split_c1_08": {
+    "who": "ui",
+    "text": "Closing time",
+    "beat": "sys"
+  },
+  "ui_split_c1_09": {
+    "who": "ui",
+    "text": "The mall is yours",
+    "beat": "sys"
+  },
+  "ui_split_c1_12": {
+    "who": "ui",
+    "text": "84 percent",
+    "beat": "sys"
+  },
+  "ui_split_c2_01": {
+    "who": "ui",
+    "text": "First person",
+    "beat": "sys"
+  },
+  "ui_split_c2_03": {
+    "who": "ui",
+    "text": "Voicemail",
+    "beat": "sys"
+  },
+  "ui_split_c2_04": {
+    "who": "ui",
+    "text": "Good luck",
+    "beat": "sys"
+  },
+  "ui_split_c2_05": {
+    "who": "ui",
+    "text": "Three wires",
+    "beat": "sys"
+  },
+  "ui_split_c2_06": {
+    "who": "ui",
+    "text": "Under the lamp",
+    "beat": "sys"
+  },
+  "ui_split_c2_07": {
+    "who": "ui",
+    "text": "Arcade noise",
+    "beat": "sys"
+  },
+  "ui_split_c2_08": {
+    "who": "ui",
+    "text": "Corner of your eye",
+    "beat": "sys"
+  },
+  "ui_split_c2_09": {
+    "who": "ui",
+    "text": "Nothing happens",
+    "beat": "sys"
+  },
+  "ui_split_c2_10": {
+    "who": "ui",
+    "text": "Music is on",
+    "beat": "sys"
+  },
+  "ui_split_c3_01": {
+    "who": "ui",
+    "text": "Light is looking",
+    "beat": "sys"
+  },
+  "ui_split_c3_02": {
+    "who": "ui",
+    "text": "Sixty-one",
+    "beat": "sys"
+  },
+  "ui_split_c3_03": {
+    "who": "ui",
+    "text": "Opening day",
+    "beat": "sys"
+  },
+  "ui_split_c3_05": {
+    "who": "ui",
+    "text": "Chapel",
+    "beat": "sys"
+  },
+  "ui_split_c3_07": {
+    "who": "ui",
+    "text": "Generator",
+    "beat": "sys"
+  },
+  "ui_split_c3_08": {
+    "who": "ui",
+    "text": "Lights on",
+    "beat": "sys"
+  },
+  "ui_split_c3_09": {
+    "who": "ui",
+    "text": "Nell's window",
+    "beat": "sys"
+  },
+  "ui_split_c3_10": {
+    "who": "ui",
+    "text": "The line",
+    "beat": "sys"
+  },
+  "ui_split_c4_01": {
+    "who": "ui",
+    "text": "Night lock",
+    "beat": "sys"
+  },
+  "ui_split_c4_02": {
+    "who": "ui",
+    "text": "TV wall",
+    "beat": "sys"
+  },
+  "ui_split_c4_04": {
+    "who": "ui",
+    "text": "Security office",
+    "beat": "sys"
+  },
+  "ui_split_c4_06": {
+    "who": "ui",
+    "text": "From memory",
+    "beat": "sys"
+  },
+  "ui_split_c4_07": {
+    "who": "ui",
+    "text": "Help arrives",
+    "beat": "sys"
+  },
+  "ui_split_c4_08": {
+    "who": "ui",
+    "text": "Credits",
+    "beat": "sys"
+  },
+  "ui_split_c4_10": {
+    "who": "ui",
+    "text": "One viewer",
+    "beat": "sys"
+  },
+  "ui_split_c5_01": {
+    "who": "ui",
+    "text": "The crank",
+    "beat": "sys"
+  },
+  "ui_split_c5_02": {
+    "who": "ui",
+    "text": "The loop",
+    "beat": "sys"
+  },
+  "ui_split_c5_04": {
+    "who": "ui",
+    "text": "Quiet",
+    "beat": "sys"
+  },
+  "ui_split_c5_05": {
+    "who": "ui",
+    "text": "Eight plinths",
+    "beat": "sys"
+  },
+  "ui_split_c5_07": {
+    "who": "ui",
+    "text": "The door",
+    "beat": "sys"
+  },
+  "ui_split_co1_01": {
+    "who": "ui",
+    "text": "Who goes first",
+    "beat": "sys"
+  },
+  "ui_split_co1_03": {
+    "who": "ui",
+    "text": "One booth",
+    "beat": "sys"
+  },
+  "ui_split_co2_01": {
+    "who": "ui",
+    "text": "Bait and switch",
+    "beat": "sys"
+  },
+  "ui_split_co2_02": {
+    "who": "ui",
+    "text": "Two versions",
+    "beat": "sys"
+  },
+  "ui_split_co3_01": {
+    "who": "ui",
+    "text": "Control room",
+    "beat": "sys"
+  },
+  "ui_split_co3_03": {
+    "who": "ui",
+    "text": "Double pose",
+    "beat": "sys"
+  },
+  "ui_split_co4_01": {
+    "who": "ui",
+    "text": "Tandem",
+    "beat": "sys"
+  },
+  "ui_split_co4_03": {
+    "who": "ui",
+    "text": "Wait or run",
+    "beat": "sys"
+  }
+}

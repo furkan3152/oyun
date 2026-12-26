@@ -1,0 +1,122 @@
+{
+  "note_01_title": {
+    "who": "ui",
+    "text": "Breaker map",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "note_01": {
+    "who": "note",
+    "text": "BREAKERS\nA: Bellamy's\nB: Arcade\nC: Cinema booth\nAll three or the basement stairs stay locked. Don't ask me why.\n—Walt, Maint.",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "note_02_title": {
+    "who": "ui",
+    "text": "Toy box card",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "note_02": {
+    "who": "note",
+    "text": "LITTLE ECHO!\nShe says whatever you whisper!\nHolds 3 messages. 2 AA batteries not included.\nNot a monitoring device.",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "note_03_title": {
+    "who": "ui",
+    "text": "Projector note",
+    "vo": false,
+    "beat": "c2.09_nothing_happens"
+  },
+  "note_03": {
+    "who": "note",
+    "text": "If the reel runs out, just let it. Nobody's ever in here past nine.",
+    "vo": false,
+    "beat": "c2.09_nothing_happens"
+  },
+  "note_04_title": {
+    "who": "ui",
+    "text": "Stock count",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "note_04": {
+    "who": "note",
+    "text": "STOCK COUNT\nCount: 60\nRecount: 60\nRecount: 61\nRecount: 60\nI'm going home.",
+    "vo": false,
+    "beat": "c3.02_sixty_one"
+  },
+  "note_05_title": {
+    "who": "ui",
+    "text": "Official rules",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "note_05": {
+    "who": "note",
+    "text": "THE LIVING WINDOW\nOFFICIAL RULES\n1. Don't move.\n2. Smile.\n<s>3. If you need to stop, raise your hand.</s>  looks bad on camera",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "note_06_title": {
+    "who": "ui",
+    "text": "Contestant sign-in",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "note_06": {
+    "who": "note",
+    "text": "CONTESTANTS (please print)\n1. Curtis Boyd\n2. Yolanda Pruitt\n3. Greg Stahl\n4. Missy Tran\n5. Arnie Fitch\n6. Dawn Weller\n7. Nell Sayer\n8. De",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "note_07_title": {
+    "who": "ui",
+    "text": "Audience sheet",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "note_07": {
+    "who": "note",
+    "text": "STUDIO AUDIENCE, ROW A\nR. Kowalski\nDeb (from Shoes!)\nTina M.\nBig Walt\nMarcy G.\nCoach Phil",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "note_08_title": {
+    "who": "ui",
+    "text": "Dressing room memo",
+    "vo": false,
+    "beat": "c3.09_nells_window"
+  },
+  "note_08": {
+    "who": "note",
+    "text": "Performer says the lenses fog up after twenty minutes and he can't see out. Told him it's a smile, not a window.",
+    "vo": false,
+    "beat": "c3.09_nells_window"
+  },
+  "note_09_title": {
+    "who": "ui",
+    "text": "Staff list",
+    "vo": false,
+    "beat": "c4.04_security_office"
+  },
+  "note_09": {
+    "who": "note",
+    "text": "STAFF, 1997\nMaintenance: Walt\nNights: Gary\nSanta (seasonal): CONFIRM BY NOV\nMASCOT: position eliminated\nSuit: not returned",
+    "vo": false,
+    "beat": "c4.04_security_office"
+  },
+  "note_10_title": {
+    "who": "ui",
+    "text": "Letter, unsent",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "note_10": {
+    "who": "note",
+    "text": "To the family,\nWe regret the event of the 14th. Audience response made it difficult for staff to determine when the performance had ended.\n—Merryfield Guest Relations",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "death_title_01": {
+    "who": "ui",
+    "text": "HE WAS RIGHT BEHIND ME (NOT CLICKBAIT)",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_02": {
+    "who": "ui",
+    "text": "I Tried Hiding In A Ball Pit. Bad Idea.",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_03": {
+    "who": "ui",
+    "text": "DO NOT Make Eye Contact At 3AM",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_04": {
+    "who": "ui",
+    "text": "Mannequin Challenge GONE WRONG",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_05": {
+    "who": "ui",
+    "text": "I Turned Around For ONE Second",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_06": {
+    "who": "ui",
+    "text": "Asking A Mascot To Leave Me Alone",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_07": {
+    "who": "ui",
+    "text": "This Store Has The WORST Customer Service",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_08": {
+    "who": "ui",
+    "text": "24 Hours In A Dead Mall (I Lasted 9)",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_09": {
+    "who": "ui",
+    "text": "I Fixed The Power And Regretted It",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_10": {
+    "who": "ui",
+    "text": "Ranking Every Place I've Died",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_11": {
+    "who": "ui",
+    "text": "He Just Wants A Hug (He Does Not)",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_12": {
+    "who": "ui",
+    "text": "Why I'm Never Buying Pants Again",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_13": {
+    "who": "ui",
+    "text": "POV: You Looked",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_14": {
+    "who": "ui",
+    "text": "Free Popcorn (Not Worth It)",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_15": {
+    "who": "ui",
+    "text": "I Held My Breath And It Didn't Help",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_16": {
+    "who": "ui",
+    "text": "The Basement Tour Nobody Asked For",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_17": {
+    "who": "ui",
+    "text": "Are These Things On A Timer??",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_18": {
+    "who": "ui",
+    "text": "The Toys Snitched On Me",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_19": {
+    "who": "ui",
+    "text": "I Got Beat By A Vacuum",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_20": {
+    "who": "ui",
+    "text": "Rating My Own Screams",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_21": {
+    "who": "ui",
+    "text": "My Phone Died. Then I Did.",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_22": {
+    "who": "ui",
+    "text": "This Is Why Malls Closed",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_23": {
+    "who": "ui",
+    "text": "Trying To Speedrun Leaving",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_title_24": {
+    "who": "ui",
+    "text": "Watch To The End (I Didn't)",
+    "when": "death thumbnail title",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_views": {
+    "who": "ui",
+    "text": "3 views",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_look": {
+    "who": "ui",
+    "text": "You looked for {seconds} seconds.",
+    "when": "Peeky deaths only; true value, one decimal",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_streamer": {
+    "who": "ui",
+    "text": "Killed by {count} people watching.",
+    "when": "Streamer Mode, chat fed him",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_save": {
+    "who": "ui",
+    "text": "Save image",
+    "vo": false,
+    "beat": "sys"
+  },
+  "death_cap_shutter": {
+    "who": "ui",
+    "text": "[camera shutter]",
+    "when": "sound caption",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_title": {
+    "who": "ui",
+    "text": "1 WATCHING",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_wipe": {
+    "who": "ui",
+    "text": "Wipe My Memory",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_wipe_confirm": {
+    "who": "ui",
+    "text": "Danny won't remember you.",
+    "when": "confirm text, above Wipe / Never mind",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_wipe_yes": {
+    "who": "ui",
+    "text": "Wipe",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_wipe_no": {
+    "who": "ui",
+    "text": "Never mind",
+    "vo": false,
+    "beat": "sys"
+  },
+  "menu_danny_01": {
+    "who": "danny",
+    "text": "Hey. First time here?",
+    "dir": "looks up at us, friendly, completely blank. He has no idea. No wink in it",
+    "when": "memory wiped",
+    "vo": true,
+    "beat": "sys"
+  },
+  "diff_viewer": {
+    "who": "ui",
+    "text": "Viewer",
+    "vo": false,
+    "beat": "sys"
+  },
+  "diff_viewer_desc": {
+    "who": "ui",
+    "text": "A task list and a marker. Everything gives you a little more time.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "diff_creator": {
+    "who": "ui",
+    "text": "Creator",
+    "vo": false,
+    "beat": "sys"
+  },
+  "diff_creator_desc": {
+    "who": "ui",
+    "text": "A task list. No marker.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "diff_lost": {
+    "who": "ui",
+    "text": "Lost",
+    "vo": false,
+    "beat": "sys"
+  },
+  "diff_lost_desc": {
+    "who": "ui",
+    "text": "No list, no marker, less battery. Repairs may not hold.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "content_notice": {
+    "who": "ui",
+    "text": "This game has intense fear, tight spaces, grief, and brief hints of self-harm. Nothing graphic is shown. You can turn on \"Reduce sensitive content\" here or in Settings.",
+    "when": "first launch",
+    "vo": false,
+    "beat": "sys"
+  },
+  "set_sensitive": {
+    "who": "ui",
+    "text": "Reduce sensitive content",
+    "vo": false,
+    "beat": "sys"
+  },
+  "core_sender_mom": {
+    "who": "ui",
+    "text": "Mom",
+    "vo": false,
+    "beat": "sys"
+  },
+  "core_save_recovered": {
+    "who": "ui",
+    "text": "Your last save was damaged, so we loaded the one before it.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "core_save_failed": {
+    "who": "ui",
+    "text": "Couldn't save. Check your free disk space.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_code": {
+    "who": "ui",
+    "text": "That code didn't work. Check it and try again.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_online": {
+    "who": "ui",
+    "text": "Can't reach the online service. Check your connection.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_not_ours": {
+    "who": "ui",
+    "text": "That isn't a 1 WATCHING session.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_version": {
+    "who": "ui",
+    "text": "You and your partner are on different versions. Update the game and try again.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_content": {
+    "who": "ui",
+    "text": "Your game files don't match your partner's. Verify the game files and try again.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_full": {
+    "who": "ui",
+    "text": "That session already has two people.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_busy": {
+    "who": "ui",
+    "text": "That session is busy. Try again in a moment.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_danny": {
+    "who": "ui",
+    "text": "Danny",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_mom": {
+    "who": "ui",
+    "text": "Mom",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_nell": {
+    "who": "ui",
+    "text": "Nell",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_sam": {
+    "who": "ui",
+    "text": "Sam",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_ricky": {
+    "who": "ui",
+    "text": "Ricky Valentine",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_peeky": {
+    "who": "ui",
+    "text": "Peeky",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_pa": {
+    "who": "ui",
+    "text": "PA",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_zoe": {
+    "who": "ui",
+    "text": "Zoe",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_detective": {
+    "who": "ui",
+    "text": "Officer",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  },
+  "who_crowd": {
+    "who": "ui",
+    "text": "Crowd",
+    "when": "subtitle speaker label",
+    "vo": false,
+    "beat": "sys"
+  }
+}

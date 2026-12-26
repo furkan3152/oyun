@@ -1,0 +1,92 @@
+{
+  "ui_credits_01": {
+    "who": "ui",
+    "text": "1 WATCHING",
+    "beat": "sys"
+  },
+  "ui_credits_02": {
+    "who": "ui",
+    "text": "A night at\nMERRYFIELD MALL",
+    "beat": "sys"
+  },
+  "ui_credits_03": {
+    "who": "ui",
+    "text": "Filmed by\nTHE CAMERA",
+    "beat": "sys"
+  },
+  "ui_credits_04": {
+    "who": "ui",
+    "text": "In front of it\nDANNY",
+    "beat": "sys"
+  },
+  "ui_credits_05": {
+    "who": "ui",
+    "text": "On the other side of the door\nMOM",
+    "beat": "sys"
+  },
+  "ui_credits_06": {
+    "who": "ui",
+    "text": "Also\nZOE",
+    "beat": "sys"
+  },
+  "ui_credits_07": {
+    "who": "ui",
+    "text": "Inside the suit\nSAM",
+    "beat": "sys"
+  },
+  "ui_credits_08": {
+    "who": "ui",
+    "text": "Who laughed\nNELL",
+    "beat": "sys"
+  },
+  "ui_credits_09": {
+    "who": "ui",
+    "text": "Your host\nRICKY",
+    "beat": "sys"
+  },
+  "ui_credits_10": {
+    "who": "ui",
+    "text": "The Living Window, 1996\nCurtis Boyd\nYolanda Pruitt\nGreg Stahl\nMissy Tran\nArnie Fitch\nDawn Weller\nNell Sayer\nDe",
+    "beat": "sys"
+  },
+  "ui_credits_11": {
+    "who": "ui",
+    "text": "Studio audience, row A\nR. Kowalski\nDeb (from Shoes!)\nTina M.\nBig Walt\nMarcy G.\nCoach Phil",
+    "beat": "sys"
+  },
+  "ui_credits_12": {
+    "who": "ui",
+    "text": "Maintenance\nWALT",
+    "beat": "sys"
+  },
+  "ui_credits_13": {
+    "who": "ui",
+    "text": "Mascot\nposition eliminated",
+    "beat": "sys"
+  },
+  "ui_credits_14": {
+    "who": "ui",
+    "text": "Made with\nUnity\nBlender",
+    "beat": "sys"
+  },
+  "ui_credits_15": {
+    "who": "ui",
+    "text": "Letters\nCorben\nDotGothic16\nOnest\nAnton\nBowlby One\nCourier Prime\nReenie Beanie\nOver the Rainbow\nCovered By Your Grace\nNothing You Could Do",
+    "beat": "sys"
+  },
+  "ui_credits_16": {
+    "who": "ui",
+    "text": "All letters are used under the\nSIL Open Font License 1.1",
+    "beat": "sys"
+  },
+  "ui_credits_17": {
+    "who": "ui",
+    "text": "Dinner is\nin the oven",
+    "beat": "sys"
+  },
+  "ui_credits_watched": {
+    "who": "ui",
+    "text": "Still watching",
+    "beat": "sys"
+  }
+}

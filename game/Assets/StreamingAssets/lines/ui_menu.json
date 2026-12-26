@@ -1,0 +1,447 @@
+{
+  "ui_menu_continue": {
+    "who": "ui",
+    "text": "Continue",
+    "beat": "sys"
+  },
+  "ui_menu_new": {
+    "who": "ui",
+    "text": "New Game",
+    "beat": "sys"
+  },
+  "ui_menu_coop": {
+    "who": "ui",
+    "text": "Two Players",
+    "beat": "sys"
+  },
+  "ui_menu_modes": {
+    "who": "ui",
+    "text": "Modes",
+    "beat": "sys"
+  },
+  "ui_menu_settings": {
+    "who": "ui",
+    "text": "Settings",
+    "beat": "sys"
+  },
+  "ui_menu_quit": {
+    "who": "ui",
+    "text": "Quit",
+    "beat": "sys"
+  },
+  "ui_save_note": {
+    "who": "ui",
+    "text": "Chapter {chapter}, {time}",
+    "beat": "sys"
+  },
+  "ui_foot_move": {
+    "who": "ui",
+    "text": "Arrows: move",
+    "beat": "sys"
+  },
+  "ui_foot_ok": {
+    "who": "ui",
+    "text": "Enter: choose",
+    "beat": "sys"
+  },
+  "ui_foot_back": {
+    "who": "ui",
+    "text": "Esc: back",
+    "beat": "sys"
+  },
+  "ui_pause": {
+    "who": "ui",
+    "text": "PAUSE",
+    "beat": "sys"
+  },
+  "ui_pause_resume": {
+    "who": "ui",
+    "text": "Keep recording",
+    "beat": "sys"
+  },
+  "ui_pause_checkpoint": {
+    "who": "ui",
+    "text": "Restart from checkpoint",
+    "beat": "sys"
+  },
+  "ui_pause_checkpoint_help": {
+    "who": "ui",
+    "text": "Goes back to the last save. Notes, tapes, dolls and clips stay with you.",
+    "beat": "sys"
+  },
+  "ui_pause_checkpoint_ask": {
+    "who": "ui",
+    "text": "Go back to the last checkpoint?",
+    "beat": "sys"
+  },
+  "ui_pause_menu": {
+    "who": "ui",
+    "text": "Quit to menu",
+    "beat": "sys"
+  },
+  "ui_pause_menu_help": {
+    "who": "ui",
+    "text": "The game saves at checkpoints. What you did since the last one is lost.",
+    "beat": "sys"
+  },
+  "ui_pause_menu_help2": {
+    "who": "ui",
+    "text": "Your partner will finish without you.",
+    "beat": "sys"
+  },
+  "ui_pause_menu_ask": {
+    "who": "ui",
+    "text": "Stop here for tonight?",
+    "beat": "sys"
+  },
+  "ui_pause_online": {
+    "who": "ui",
+    "text": "The game keeps running while two of you play.",
+    "beat": "sys"
+  },
+  "ui_quit_ask": {
+    "who": "ui",
+    "text": "Stop watching?",
+    "beat": "sys"
+  },
+  "ui_quit_yes": {
+    "who": "ui",
+    "text": "Stop watching",
+    "beat": "sys"
+  },
+  "ui_quit_no": {
+    "who": "ui",
+    "text": "Stay",
+    "beat": "sys"
+  },
+  "ui_wipe_note": {
+    "who": "ui",
+    "text": "Every ending goes. Your saved run and your settings stay.",
+    "beat": "sys"
+  },
+  "ui_diff_title": {
+    "who": "ui",
+    "text": "How do you want to watch?",
+    "beat": "sys"
+  },
+  "ui_diff_overwrite": {
+    "who": "ui",
+    "text": "This replaces your saved run.",
+    "beat": "sys"
+  },
+  "ui_mode_story": {
+    "who": "ui",
+    "text": "Story",
+    "beat": "sys"
+  },
+  "ui_mode_story_help": {
+    "who": "ui",
+    "text": "One night at Merryfield. Two and a half hours, eight ways out.",
+    "beat": "sys"
+  },
+  "ui_mode_coop": {
+    "who": "ui",
+    "text": "Two Players",
+    "beat": "sys"
+  },
+  "ui_mode_coop_help": {
+    "who": "ui",
+    "text": "Danny and Zoe. Its own story, for two people who can talk to each other.",
+    "beat": "sys"
+  },
+  "ui_mode_speedrun": {
+    "who": "ui",
+    "text": "Speedrun",
+    "beat": "sys"
+  },
+  "ui_mode_speedrun_help": {
+    "who": "ui",
+    "text": "No waiting, no small talk. A split at every checkpoint.",
+    "beat": "sys"
+  },
+  "ui_mode_streamer": {
+    "who": "ui",
+    "text": "Streamer Mode",
+    "beat": "sys"
+  },
+  "ui_mode_streamer_help": {
+    "who": "ui",
+    "text": "Your real chat sits in the audience. What they type can feed him.",
+    "beat": "sys"
+  },
+  "ui_mode_credits": {
+    "who": "ui",
+    "text": "Credits",
+    "beat": "sys"
+  },
+  "ui_mode_credits_help": {
+    "who": "ui",
+    "text": "Who was in the show.",
+    "beat": "sys"
+  },
+  "ui_stream_channel": {
+    "who": "ui",
+    "text": "Channel",
+    "beat": "sys"
+  },
+  "ui_stream_channel_help": {
+    "who": "ui",
+    "text": "The name of your Twitch channel. Reading chat needs no login.",
+    "beat": "sys"
+  },
+  "ui_stream_nochannel": {
+    "who": "ui",
+    "text": "None",
+    "beat": "sys"
+  },
+  "ui_stream_on": {
+    "who": "ui",
+    "text": "Let them in",
+    "beat": "sys"
+  },
+  "ui_stream_on_help": {
+    "who": "ui",
+    "text": "Connects to your chat now. You can do this any time before you start.",
+    "beat": "sys"
+  },
+  "ui_stream_off": {
+    "who": "ui",
+    "text": "Send them home",
+    "beat": "sys"
+  },
+  "ui_stream_settings": {
+    "who": "ui",
+    "text": "Chat settings",
+    "beat": "sys"
+  },
+  "ui_stream_missing": {
+    "who": "ui",
+    "text": "Streamer mode is not installed in this build.",
+    "beat": "sys"
+  },
+  "ui_stream_note_1": {
+    "who": "ui",
+    "text": "While Peeky is on screen, messages with \"look\" or his name in them make him more curious. A small chat counts as much as a big one.",
+    "beat": "sys"
+  },
+  "ui_stream_note_2": {
+    "who": "ui",
+    "text": "Votes never interrupt the quiet parts of the story.",
+    "beat": "sys"
+  },
+  "ui_stream_note_3": {
+    "who": "ui",
+    "text": "Names and messages go through a filter. The stream delay setting keeps votes fair.",
+    "beat": "sys"
+  },
+  "ui_coop_missing": {
+    "who": "ui",
+    "text": "Playing together is not installed in this build.",
+    "beat": "sys"
+  },
+  "ui_coop_host": {
+    "who": "ui",
+    "text": "Open a room",
+    "beat": "sys"
+  },
+  "ui_coop_host_help": {
+    "who": "ui",
+    "text": "You get a code. Read it to your friend.",
+    "beat": "sys"
+  },
+  "ui_coop_join": {
+    "who": "ui",
+    "text": "Enter a code",
+    "beat": "sys"
+  },
+  "ui_coop_join_help": {
+    "who": "ui",
+    "text": "Type the code your friend reads to you.",
+    "beat": "sys"
+  },
+  "ui_coop_address": {
+    "who": "ui",
+    "text": "Connect by address",
+    "beat": "sys"
+  },
+  "ui_coop_address_help": {
+    "who": "ui",
+    "text": "For two computers in the same house, or a friend whose address you know.",
+    "beat": "sys"
+  },
+  "ui_coop_role": {
+    "who": "ui",
+    "text": "You are",
+    "beat": "sys"
+  },
+  "ui_coop_role_help": {
+    "who": "ui",
+    "text": "Danny films. Zoe is better at it. The other player gets the other one.",
+    "beat": "sys"
+  },
+  "ui_coop_opening": {
+    "who": "ui",
+    "text": "......",
+    "beat": "sys"
+  },
+  "ui_coop_waiting": {
+    "who": "ui",
+    "text": "Waiting for one more person.",
+    "beat": "sys"
+  },
+  "ui_coop_here": {
+    "who": "ui",
+    "text": "They're here.",
+    "beat": "sys"
+  },
+  "ui_coop_lan": {
+    "who": "ui",
+    "text": "Same house? They can also use {address}.",
+    "beat": "sys"
+  },
+  "ui_coop_start": {
+    "who": "ui",
+    "text": "Start from the beginning",
+    "beat": "sys"
+  },
+  "ui_coop_start_help": {
+    "who": "ui",
+    "text": "Both of you go in together.",
+    "beat": "sys"
+  },
+  "ui_coop_copy": {
+    "who": "ui",
+    "text": "Copy the code",
+    "beat": "sys"
+  },
+  "ui_coop_copy_help": {
+    "who": "ui",
+    "text": "For sending it in a chat.",
+    "beat": "sys"
+  },
+  "ui_coop_copied": {
+    "who": "ui",
+    "text": "Copied.",
+    "beat": "sys"
+  },
+  "ui_coop_close": {
+    "who": "ui",
+    "text": "Close the room",
+    "beat": "sys"
+  },
+  "ui_coop_leave": {
+    "who": "ui",
+    "text": "Leave",
+    "beat": "sys"
+  },
+  "ui_coop_joining": {
+    "who": "ui",
+    "text": "Looking for the room...",
+    "beat": "sys"
+  },
+  "ui_coop_guest": {
+    "who": "ui",
+    "text": "You're in. Your friend starts the game.",
+    "beat": "sys"
+  },
+  "ui_coop_near": {
+    "who": "ui",
+    "text": "IN THIS HOUSE",
+    "beat": "sys"
+  },
+  "ui_coop_near_help": {
+    "who": "ui",
+    "text": "Join this room.",
+    "beat": "sys"
+  },
+  "ui_coop_version": {
+    "who": "ui",
+    "text": "This room runs a different version of the game.",
+    "beat": "sys"
+  },
+  "ui_coop_full": {
+    "who": "ui",
+    "text": "Full",
+    "beat": "sys"
+  },
+  "ui_coop_failed": {
+    "who": "ui",
+    "text": "That didn't work. Check the code and try again.",
+    "beat": "sys"
+  },
+  "ui_entry_ok": {
+    "who": "ui",
+    "text": "Done",
+    "beat": "sys"
+  },
+  "ui_warn_title": {
+    "who": "ui",
+    "text": "Before you watch",
+    "beat": "sys"
+  },
+  "ui_warn_1": {
+    "who": "ui",
+    "text": "This is a horror game about being watched.",
+    "beat": "sys"
+  },
+  "ui_warn_3": {
+    "who": "ui",
+    "text": "Some lights flicker, and some sounds are sudden.",
+    "beat": "sys"
+  },
+  "ui_warn_go": {
+    "who": "ui",
+    "text": "I'm watching",
+    "beat": "sys"
+  },
+  "ui_warn_later": {
+    "who": "ui",
+    "text": "You can change all of this later, in Settings.",
+    "beat": "sys"
+  },
+  "ui_ending_skip": {
+    "who": "ui",
+    "text": "Enter: skip",
+    "beat": "sys"
+  },
+  "ui_ending_1": {
+    "who": "ui",
+    "text": "Dinner",
+    "beat": "sys"
+  },
+  "ui_ending_2": {
+    "who": "ui",
+    "text": "The Closet",
+    "beat": "sys"
+  },
+  "ui_ending_3": {
+    "who": "ui",
+    "text": "Number 8",
+    "beat": "sys"
+  },
+  "ui_ending_4": {
+    "who": "ui",
+    "text": "The Red Light",
+    "beat": "sys"
+  },
+  "ui_ending_5": {
+    "who": "ui",
+    "text": "Viral",
+    "beat": "sys"
+  },
+  "ui_ending_6": {
+    "who": "ui",
+    "text": "Morning",
+    "beat": "sys"
+  },
+  "ui_ending_7": {
+    "who": "ui",
+    "text": "Take His Hand",
+    "beat": "sys"
+  },
+  "ui_ending_8": {
+    "who": "ui",
+    "text": "The Viewer",
+    "beat": "sys"
+  }
+}

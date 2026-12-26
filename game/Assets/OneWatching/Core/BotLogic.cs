@@ -1,0 +1,38 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+namespace OneWatching
+{
+    /// <summary>The autoplay bot's decisions without Unity services: how long nothing has happened, and how to walk a list of corners without getting stuck.</summary>
+    public sealed class StallClock
+    {
+        public readonly float Limit; public float Quiet { get; private set; } string last;
+        public StallClock(float limit = 180f) { Limit = limit; }
+        /// <summary>A new beat, a finished line, a new goal or an item counts as progress. Repeating the same goal does not.</summary>
+        public void Progress(string what) { if (what == last) return; last = what; Quiet = 0; }
+        public bool Tick(float dt) { Quiet += dt; return Quiet > Limit; }
+    }
+
+    public sealed class PathFollower
+    {
+        readonly List<Vector3> corners = new(); int at; float stuck, side, slip, best = float.MaxValue; readonly System.Random rng; public int Unstuck { get; private set; } public bool Empty => at >= corners.Count;
+        public PathFollower(int seed) { rng = new System.Random(seed); }
+        public void Set(List<Vector3> path) { corners.Clear(); corners.AddRange(path); at = corners.Count > 1 ? 1 : 0; best = float.MaxValue; if (corners.Count == 0) stuck = side = 0; }
+        public void Clear() { corners.Clear(); at = 0; }
+        public Vector3 Next(Vector3 fallback) => Empty ? fallback : corners[at];
+        /// <summary>World direction to walk, zero on arrival. Without progress for a second it slips sideways, alternating sides; after three tries it asks for a new path.</summary>
+        public Vector3 Step(Vector3 pos, float arrive, float dt, out bool replan)
+        {
+            replan = false;
+            while (!Empty) { var d = corners[at] - pos; bool final = at == corners.Count - 1; if (new Vector2(d.x, d.z).magnitude > (final ? arrive : 0.35f) || Mathf.Abs(d.y) > 2.2f) break; at++; best = float.MaxValue; stuck = 0; }
+            if (Empty) return Vector3.zero;
+            var to = corners[at] - pos; to.y = 0; float dist = to.magnitude; if (dist < best - 0.05f) { best = dist; stuck = 0; } else stuck += dt;
+            if (side != 0 && (slip += dt) > 0.75f) { side = 0; stuck = 0; best = dist; }
+            else if (side == 0 && stuck > 1f) { Unstuck++; side = Unstuck % 2 == 0 ? 1f : -1f; slip = 0; if (Unstuck % 3 == 0) replan = true; }
+            var dir = dist < 1e-3f ? Vector3.forward : to / dist;
+            // first a little back, off the thing that blocks, then around it
+            if (side != 0) dir = (dir * (slip < 0.2f ? -0.5f : 0.35f) + Vector3.Cross(Vector3.up, dir) * side * (0.8f + 0.4f * (float)rng.NextDouble())).normalized;
+            return dir;
+        }
+    }
+}

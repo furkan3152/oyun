@@ -1,0 +1,100 @@
+{
+  "ui_player_pose": {
+    "who": "ui",
+    "text": "[{Pose}] Stand still",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hold_breath": {
+    "who": "ui",
+    "text": "[{HoldBreath}] Hold your breath",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_leave": {
+    "who": "ui",
+    "text": "[{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_film": {
+    "who": "ui",
+    "text": "[{Film}] Film it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_any": {
+    "who": "ui",
+    "text": "[{Interact}] Hide",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_booth": {
+    "who": "ui",
+    "text": "[{Interact}] Hide behind the photo booth curtain",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_curtain": {
+    "who": "ui",
+    "text": "[{Interact}] Hide behind the curtain",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_castle": {
+    "who": "ui",
+    "text": "[{Interact}] Crawl into the castle",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_stall": {
+    "who": "ui",
+    "text": "[{Interact}] Lock yourself in",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_locker": {
+    "who": "ui",
+    "text": "[{Interact}] Fit into the locker",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_ballpit": {
+    "who": "ui",
+    "text": "[{Interact}] Sink into the ball pit",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_fridge": {
+    "who": "ui",
+    "text": "[{Interact}] Climb into the dead fridge",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_wardrobe": {
+    "who": "ui",
+    "text": "[{Interact}] Get in with the coats",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_crate": {
+    "who": "ui",
+    "text": "[{Interact}] Fold yourself into the crate",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  }
+}

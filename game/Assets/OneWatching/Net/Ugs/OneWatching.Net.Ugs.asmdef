@@ -1,0 +1,21 @@
+{
+  "name": "OneWatching.Net.Ugs",
+  "rootNamespace": "OneWatching",
+  "references": [
+    "OneWatching.Core",
+    "OneWatching.Net",
+    "Unity.Netcode.Runtime",
+    "Unity.Networking.Transport",
+    "Unity.Services.Core",
+    "Unity.Services.Authentication",
+    "Unity.Services.Multiplayer"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "defineConstraints": [
+    "ONEWATCHING_UGS"
+  ]
+}

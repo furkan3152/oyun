@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Newtonsoft.Json;
+using UnityEngine;
+using UnityEngine.InputSystem;
+namespace OneWatching.Minigames
+{
+    /// <summary>Runs one repair at a time, in the world, with the world still running. Holding [look behind] turns the head away and takes the hands off the work.</summary>
+    [ServiceProvider(20), DefaultExecutionOrder(700)]
+    public sealed class MinigameHub : MonoBehaviour, IMinigames
+    {
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam, Split; public float Hint = 9, LookT, AwayLeft, ClueT, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt, Clue; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; }
+        Run run; readonly Dictionary<string, MgLogic> saved = new(); readonly PartnerCard card = new(); INet net; static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
+        public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
+        /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
+        public static float Ambient { get; private set; } = .4f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { warned.Clear(); Ambient = .4f; }
+        public static string Text(string id) { if (G.Lines != null && G.Lines.Has(id)) return GameInput.Expand(G.Lines.Get(id).Text); if (warned.Add(id)) Debug.LogWarning($"Minigames: text '{id}' is missing"); return ""; }
+
+        public bool Active => run != null; public float Progress => run?.Logic.Progress ?? 0;
+        void Awake() { G.Minigames = this; Ev.RunStarted += Forget; Ev.MenuEntered += Forget; }
+        void OnDestroy() { Ev.RunStarted -= Forget; Ev.MenuEntered -= Forget; if (net != null) net.Message -= OnNet; card.Close(); if (run != null) TearDown(run); if (ReferenceEquals(G.Minigames, this)) G.Minigames = null; }
+        void Forget() { saved.Clear(); card.Close(); if (run != null) run.Stop = true; }
+        /// <summary>Puts the tools down. The work stays as it is and goes on from there the next time.</summary>
+        public void Cancel() { if (run != null) run.Stop = true; }
+        public void AutoSolve() { if (run != null) run.Auto = true; }
+
+        public async Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs args, CancellationToken ct)
+        {
+            args ??= new MinigameArgs(); ct.ThrowIfCancellationRequested(); while (run != null) { run.Stop = true; await Awaitable.NextFrameAsync(ct); }
+            string key = $"{kind}|{args.Anchor}|{args.Level}|{args.Seed}|{args.Code}|{args.From:0.00}|{args.To:0.00}"; var diff = G.Game?.Difficulty ?? Difficulty.Creator; if (!saved.TryGetValue(key, out var logic) || logic.Diff != diff) logic = MgLogic.Create(kind, args, diff, args.Seed); saved.Remove(key);
+            var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); r.Split = logic.Split = args.NeedsPartner && G.Net != null && G.Net.Active && G.Net.PartnerConnected; run = r; bool dead = false;
+            try
+            {
+                Open(r); while (!logic.Done && !r.Stop) await Awaitable.NextFrameAsync(ct);
+                if (logic.Done) { r.End = logic.Ok ? .85f : .5f; while (r.End > 0 && !r.Stop) await Awaitable.NextFrameAsync(ct); } // a moment to see that it holds
+            }
+            catch (OperationCanceledException) { dead = true; throw; }
+            finally { if (!dead && !logic.Done) saved[key] = logic; if (dead) saved.Clear(); TearDown(r); if (run == r) run = null; }
+            var result = new MinigameResult { Ok = logic.Done && logic.Ok, Mistakes = logic.Mistakes, Seconds = logic.Seconds }; if (logic.Done) Ev.MinigameFinished?.Invoke(kind, result); return result;
+        }
+
+        // ---- putting the hardware into the room
+        void Open(Run r)
+        {
+            GameInput.ClearToggle(GameAction.Interact); r.View = MgView.For(r.Logic); r.View.Begin(r.Logic); var root = r.View.K.Root; root.SetParent(transform, false); var p = G.Player; var v = r.View; Vector3 eye = p?.EyePos ?? Vector3.up * 1.6f, fwd = Flat(p != null ? p.LookDir : Vector3.forward);
+            if (!v.InHand)
+            {
+                Vector3 foot; bool known = false; if (!string.IsNullOrEmpty(r.Args.Anchor) && G.Layout != null) { try { var a = G.Layout.Get(r.Args.Anchor); foot = a.Pos; fwd = Flat(a.Forward); known = true; } catch (KeyNotFoundException) { foot = default; if (warned.Add("anchor:" + r.Args.Anchor)) Debug.LogWarning($"Minigames: anchor '{r.Args.Anchor}' does not exist; the panel opens in front of the player"); } } else foot = default;
+                if (!known) foot = p != null ? p.Transform.position : Vector3.zero; var from = foot + Vector3.up * v.Height; var turn = Quaternion.LookRotation(fwd);
+                if (v.Wall && Physics.Raycast(from, fwd, out var hit, 1.5f, 1 << 8, QueryTriggerInteraction.Ignore) && Vector3.Dot(hit.normal, -fwd) > .7f && hit.distance > .35f) root.SetPositionAndRotation(hit.point + hit.normal * .008f, Quaternion.LookRotation(-Flat(hit.normal)));
+                else { root.SetPositionAndRotation(from + fwd * (v.Wall ? .72f : .86f), turn); v.K.Post(v.Height, .1f); }
+                var lamp = new GameObject("work light").AddComponent<Light>(); lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(-.12f, v.Half.y + .1f, -.42f); lamp.type = LightType.Point; lamp.range = 1.5f; lamp.color = new Color(1f, .93f, .84f); lamp.intensity = .32f; lamp.shadows = LightShadows.None; // just enough to read by when the flashlight is dead
+                Vector3 focus = root.TransformPoint(v.Aim); float away = Vector3.Distance(new Vector3(eye.x, focus.y, eye.z), focus), fov = p?.Cam ? p.Cam.fieldOfView : 50, need = Mathf.Clamp((v.Half.y + .03f) / Mathf.Tan(fov * .5f * Mathf.Deg2Rad) - v.Work, .5f, 1.1f); bool near = away > need * .94f && away < need + .35f && Vector3.Angle(focus - eye, root.forward) < 48; p?.Lock("minigame");
+                if (p != null && (p.View != ViewMode.First || !near)) { var c = r.CamPoint = new GameObject("over the shoulder").transform; c.SetParent(root, false); c.localPosition = v.Aim + new Vector3(p.View == ViewMode.First ? 0 : .1f, .1f, p.View == ViewMode.First ? -need : -need - .1f); c.LookAt(focus, Vector3.up); r.Cam = true; p.TakeCamera(c, .45f, 0, true); } else p?.LookAt(focus, .35f);
+            }
+            else Follow(r); if (v.LoopName != null) r.Loop = G.Audio?.Loop(v.LoopName, root, .001f, 9) ?? 0; if (r.Split) Send("mg_open", r);
+        }
+        static Vector3 Flat(Vector3 d) { d.y = 0; return d.sqrMagnitude < 1e-4f ? Vector3.forward : d.normalized; }
+        void TearDown(Run r)
+        {
+            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (r.Split && G.Net != null && G.Net.Active) G.Net.Send("mg_close", "{}"); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
+        }
+        void Follow(Run r) { var c = G.Player?.Cam; if (!c) c = Camera.main; if (c) r.View.K.Root.SetPositionAndRotation(c.transform.position, c.transform.rotation); }
+
+        // ---- each frame
+        void Update()
+        {
+            if (net != G.Net) { if (net != null) net.Message -= OnNet; net = G.Net; if (net != null) net.Message += OnNet; }
+            card.Tick(Time.deltaTime); if (rumbleT > 0 && (rumbleT -= Time.unscaledDeltaTime) <= 0) StopRumble(); var r = run; if (r == null || r.View == null) return; float dt = Time.deltaTime; if (dt <= 0 || (G.Game != null && G.Game.Paused)) { r.HasPoint = false; return; }
+            if (r.Logic.Done) { r.End -= dt; Mix(r); Hint(r, dt); return; }
+            bool phone = G.UI != null && G.UI.PhoneOpen; if (r.Args.Interruptible && !r.Auto && !phone && r.Released && GameInput.Down(GameAction.Crouch)) { r.Stop = true; return; }
+            LookBehind(r, phone, dt); var i = Read(r, dt); if (phone || r.Away || r.AwayLeft > 0) { i = new MgInput { Away = true, Digit = -1 }; } r.Logic.Tick(dt, i, r.Auto); Drain(r); Mix(r); Hint(r, dt);
+            if (r.Split && (r.ClueT -= dt) <= 0) { r.ClueT = .2f; Send("mg_live", r); }
+        }
+        void LookBehind(Run r, bool phone, float dt)
+        {
+            var p = G.Player; if (p == null || r.View.InHand) return; bool want = !r.Auto && !phone && GameInput.Held(GameAction.LookBack); r.AwayLeft -= dt;
+            if (want != r.Away)
+            {
+                r.Away = want; r.HasPoint = false; if (want) { if (r.Cam) p.ReleaseCamera(.3f); p.LookAt(p.EyePos - r.View.K.Root.forward * 4 + Vector3.down * .3f, .3f); } else { r.AwayLeft = .3f; r.Aimed = .4f; if (r.Cam) p.TakeCamera(r.CamPoint, .3f, 0, true); else p.LookAt(r.View.K.Root.TransformPoint(r.View.Aim), .3f); }
+            }
+            else if (!r.Away && !r.Cam && (r.Aimed -= dt) <= 0) { r.Aimed = .5f; var f = r.View.K.Root.TransformPoint(r.View.Aim); if (p.GazeAngle(f) > 2.5f) p.LookAt(f, .4f); } // something turned the head; turn it back
+        }
+        MgInput Read(Run r, float dt)
+        {
+            var g = r.Logic; bool breath = g is Rhythm { Breath: true }; bool held = GameInput.Held(GameAction.Interact) || breath && GameInput.Held(GameAction.Breathe); if (!r.Released) { if (!held) r.Released = true; return new MgInput { Digit = -1 }; } // the press that opened the panel does not count
+            var i = new MgInput { Held = held, Down = GameInput.Down(GameAction.Interact) || breath && GameInput.Down(GameAction.Breathe), Up = GameInput.Up(GameAction.Interact), Digit = g is Keypad ? Digit() : -1 }; Vector2 l = GameInput.Move, s = GameInput.LookStick, stick = l.sqrMagnitude > s.sqrMagnitude ? l : s; bool knob = g is Signal { Active: >= 0 }; if (g is Valve) i.Stick = stick;
+            if (stick.sqrMagnitude > .02f && g is not (Crank or Rhythm or Valve)) { i.Move = stick * (stick.magnitude * (knob ? .12f : .34f) * dt); r.HasPoint = false; return i; }
+            var m = GameInput.Pointer; if (m == null) return i; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; if (!cam) return i;
+            Vector2 point; if (g is Signal { Phone: true }) { var vp = cam.ScreenToViewportPoint(m.Value); point = new Vector2((vp.x - .5f) * .75f, (vp.y - .5f) * .55f); } else if (r.View.InHand) return i; else { var root = r.View.K.Root; var ray = cam.ScreenPointToRay(m.Value); var plane = new Plane(-root.forward, root.TransformPoint(new Vector3(0, 0, r.View.Work))); if (!plane.Raycast(ray, out float d) || d > 4) return i; point = root.InverseTransformPoint(ray.GetPoint(d)); }
+            if (!r.HasPoint) { r.HasPoint = true; r.LastPoint = point; } bool moved = (point - r.LastPoint).sqrMagnitude > 1e-9f; if (knob) i.Move = point - r.LastPoint; else if (moved || !GameInput.UsingGamepad) i.Move = point - g.Ptr; r.LastPoint = point; return i;
+        }
+        static int Digit() { var k = Keyboard.current; if (k == null) return -1; for (int d = 0; d < 10; d++) if (k[d == 0 ? Key.Digit0 : Key.Digit1 + (d - 1)].wasPressedThisFrame || k[Key.Numpad0 + d].wasPressedThisFrame) return d; return -1; }
+
+        void Drain(Run r)
+        {
+            var g = r.Logic; if (g.Out.Count == 0) return; var root = r.View.K.Root;
+            for (int k = 0; k < g.Out.Count; k++)
+            {
+                var e = g.Out[k]; Vector3 at = r.View.InHand ? root.position : root.TransformPoint(new Vector3(e.At.x, e.At.y, r.View.Work));
+                switch (e.Kind)
+                {
+                    case MgOut.Sound: G.Audio?.Sfx(e.Name, at, e.A, e.B); if (e.Name is "mg_tight" or "mg_main" or "mg_lock" or "mg_gate" or "mg_fuse_in" or "mg_breaker" or "mg_ratchet" or "mg_wire_seat") Rumble(.16f, .06f); break;
+                    case MgOut.Noise: if (G.Enemies != null) G.Enemies.MakeNoise(at, e.A); else Ev.Noise?.Invoke(at, e.A, "player"); break;
+                    case MgOut.Step: Ev.MinigameStep?.Invoke(r.Kind, e.I, e.N); break; case MgOut.Switch: Ev.MinigameSwitch?.Invoke(r.Kind, e.I, e.N != 0); break; case MgOut.Code: Ev.CodeEntered?.Invoke(r.Args.Anchor, e.Name, e.I != 0); break;
+                    case MgOut.Shock: r.View.K.Sparks(new Vector3(e.At.x, e.At.y, r.View.Work), LessFlicker ? 3 : 14); G.Player?.Shake(.25f * e.A, .22f); r.View.Jolt(1); Rumble(.7f, .16f); break;
+                }
+            }
+            g.Out.Clear(); if (g.Mistakes > r.Seen) { G.Game?.AddPanic(3f * (g.Mistakes - r.Seen)); r.Seen = g.Mistakes; r.Hint = 6; r.View.Jolt(.6f); }
+        }
+        void Mix(Run r) { if (r.Loop == 0) return; r.View.LoopMix(out float v, out float p); G.Audio?.LoopParam(r.Loop, v, p); }
+        /// <summary>The control line leaves when it is no longer needed and comes back after a mistake.</summary>
+        void Hint(Run r, float dt)
+        {
+            var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
+        }
+        readonly Dictionary<string, string> lines = new(); bool padLines;
+        string Line(string id) { if (padLines != GameInput.UsingGamepad) { padLines = GameInput.UsingGamepad; lines.Clear(); } if (!lines.TryGetValue(id, out var s)) lines[id] = s = Text(id); return s; }
+        static string HintId(MinigameKind k) => k switch { MinigameKind.Wires => "mg_hint_wires", MinigameKind.Fuses => "mg_hint_fuses", MinigameKind.Breakers => "mg_hint_breakers", MinigameKind.Valve => "mg_hint_valve", MinigameKind.Keypad => "mg_hint_keypad", MinigameKind.Signal => "mg_hint_signal", MinigameKind.Crank => "mg_hint_crank", MinigameKind.Projector => "mg_hint_projector", _ => "mg_hint_rhythm" };
+
+        void LateUpdate()
+        {
+            card.Late(); var r = run; if (r == null || r.View == null) return; if ((ambientT -= Time.unscaledDeltaTime) <= 0) { ambientT = .3f; Ambient = Mathf.Clamp(G.World != null ? G.World.LightAt(r.View.K.Root.position - r.View.K.Root.forward * .3f) : .4f, .05f, 1); }
+            if (r.View.InHand) Follow(r); if (Time.deltaTime > 0) r.View.Frame(Time.deltaTime, !r.Logic.Away && (GameInput.Held(GameAction.Interact) || r.Auto));
+            bool hide = !(G.Game != null && G.Game.Paused) && !(G.UI != null && G.UI.PhoneOpen); if (hide && Cursor.visible) { Cursor.visible = false; cursorHidden = true; } else if (!hide && cursorHidden) { Cursor.visible = true; cursorHidden = false; } // the tool is the pointer
+        }
+
+        void Rumble(float a, float t) { float s = G.Settings != null ? G.Settings.Get(Cfg.Rumble, 1f) : 1f; if (s <= 0 || !GameInput.UsingGamepad || Gamepad.current == null) return; rumbleT = t; Gamepad.current.SetMotorSpeeds(a * s, a * s * .7f); }
+        void StopRumble() { if (rumbleT == 0) return; rumbleT = 0; Gamepad.current?.SetMotorSpeeds(0, 0); }
+
+        // ---- two players: the one at the panel lacks a piece of the picture, the other one holds it on paper
+        [Serializable] sealed class Msg { public int kind, level; public string clue; }
+        void Send(string type, Run r) { string c = r.Logic.Clue; if (type == "mg_live" && c == r.Clue) return; r.Clue = c; if (G.Net != null && G.Net.Active) G.Net.Send(type, JsonConvert.SerializeObject(new Msg { kind = (int)r.Kind, level = r.Logic.Level, clue = c }), type != "mg_live"); }
+        void OnNet(string type, string json)
+        {
+            if (type == "mg_close") { card.Close(); return; } if (type is not ("mg_open" or "mg_live")) return; Msg m; try { m = JsonConvert.DeserializeObject<Msg>(json); } catch (JsonException) { return; } if (m == null || m.clue == null || m.clue.Length > 64 || !Enum.IsDefined(typeof(MinigameKind), m.kind)) return;
+            if (type == "mg_open") card.Open((MinigameKind)m.kind, Mathf.Clamp(m.level, 1, 3), m.clue); else card.Live(m.clue);
+        }
+    }
+}

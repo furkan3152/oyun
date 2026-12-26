@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Newtonsoft.Json;
+using UnityEngine;
+using UnityEngine.InputSystem;
+namespace OneWatching
+{
+    public enum GameAction { Move, Look, Run, Crouch, Interact, Flashlight, Pose, HoldBreath, Breathe, Film, Phone, Pause, Skip, Talk, Peek, LookBack, Throw }
+
+    /// <summary>One button: hold or toggle, plus queued virtual presses. At most one virtual change per frame, so a fast down+up is never lost.</summary>
+    public sealed class ButtonLatch
+    {
+        readonly Queue<bool> queue = new(); bool virt, queued, raw, latch;
+        public bool Raw => raw; public bool Held { get; private set; } public bool Down { get; private set; } public bool Up { get; private set; }
+        public void Virtual(bool down) { if (queued == down) return; queued = down; queue.Enqueue(down); }
+        public void Tick(bool realHeld, bool realPressed, bool toggle)
+        {
+            if (queue.Count > 0) virt = queue.Dequeue();
+            bool now = realHeld || virt, was = raw, heldWas = Held; raw = now;
+            Down = realPressed || (now && !was);
+            if (toggle) { if (Down) latch = !latch; Held = latch; } else { latch = false; Held = now; }
+            Up = (heldWas && !Held) || (!toggle && realPressed && !now);
+        }
+        public void ClearToggle() { latch = false; }
+        public void Reset() { queue.Clear(); virt = queued = raw = latch = false; Held = Down = Up = false; }
+    }
+
+    /// <summary>All player input. Actions are built in code; keyboard+mouse and gamepad work at the same time. The bot uses the Virtual* calls.
+    /// Down = pressed this frame. Held = held, or toggled on when the player chose toggle. Up = Held ended this frame.</summary>
+    public static class GameInput
+    {
+        public const float MouseDegreesPerPixel = 0.075f, StickDegreesPerSecond = 170f, StickDeadZone = 0.12f;
+        sealed class Slot { public string Id; public int Index; public bool Pad; public string Default; }
+        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad; }
+
+        static InputActionMap map; static Entry[] entries; static InputActionRebindingExtensions.RebindingOperation op;
+        static readonly HashSet<string> suspended = new(); static int tickFrame = -1; static Vector2 vMove, vLook, vLookNow; static float idle; static bool pad;
+        /// <summary>The prompt glyphs must change: another device is in use, or a binding changed.</summary>
+        public static event Action LabelsChanged;
+        /// <summary>A gamepad that was in use has been unplugged.</summary>
+        public static event Action GamepadLost;
+        static string BindingsPath => Path.Combine(Application.persistentDataPath, "bindings.json");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = false; LabelsChanged = null; GamepadLost = null; }
+
+        static Entry E(GameAction a) { Init(); return entries[(int)a]; }
+        static void Init()
+        {
+            if (map != null) return;
+            map = new InputActionMap("Game"); entries = new Entry[Enum.GetValues(typeof(GameAction)).Length];
+            Vector(GameAction.Move, "<Gamepad>/leftStick", ("up", "<Keyboard>/w"), ("down", "<Keyboard>/s"), ("left", "<Keyboard>/a"), ("right", "<Keyboard>/d"), ("up", "<Keyboard>/upArrow"), ("down", "<Keyboard>/downArrow"), ("left", "<Keyboard>/leftArrow"), ("right", "<Keyboard>/rightArrow"));
+            Vector(GameAction.Look, "<Gamepad>/rightStick");
+            Button(GameAction.Run, Cfg.ToggleRun, "<Keyboard>/leftShift", null, "<Gamepad>/leftStickPress");
+            Button(GameAction.Crouch, Cfg.ToggleCrouch, "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
+            Button(GameAction.Interact, Cfg.ToggleInteract, "<Keyboard>/e", "<Mouse>/leftButton", "<Gamepad>/buttonSouth");
+            Button(GameAction.Flashlight, null, "<Keyboard>/f", null, "<Gamepad>/buttonNorth");
+            Button(GameAction.Pose, Cfg.TogglePose, "<Keyboard>/q", null, "<Gamepad>/leftTrigger");
+            Button(GameAction.HoldBreath, Cfg.ToggleHoldBreath, "<Keyboard>/space", null, "<Gamepad>/rightTrigger");
+            Button(GameAction.Breathe, Cfg.ToggleBreathe, "<Mouse>/rightButton", "<Keyboard>/x", "<Gamepad>/leftShoulder");
+            Button(GameAction.Film, null, "<Keyboard>/r", null, "<Gamepad>/rightShoulder");
+            Button(GameAction.Phone, null, "<Keyboard>/tab", null, "<Gamepad>/dpad/up");
+            Button(GameAction.Pause, null, "<Keyboard>/escape", null, "<Gamepad>/start");
+            Button(GameAction.Skip, Cfg.ToggleSkip, "<Keyboard>/enter", null, "<Gamepad>/buttonWest");
+            Button(GameAction.Talk, Cfg.ToggleTalk, "<Keyboard>/v", null, "<Gamepad>/dpad/right");
+            Button(GameAction.Peek, Cfg.TogglePeek, "<Keyboard>/leftAlt", "<Keyboard>/z", "<Gamepad>/dpad/left");
+            Button(GameAction.LookBack, null, "<Mouse>/middleButton", "<Keyboard>/b", "<Gamepad>/rightStickPress");
+            Button(GameAction.Throw, null, "<Keyboard>/g", null, "<Gamepad>/dpad/down"); // tap: put down, hold and release: throw
+            LoadBindings(); InputSystem.onDeviceChange += OnDevice; map.Enable();
+        }
+        static void Vector(GameAction id, string stick, params (string part, string path)[] keys)
+        {
+            var e = entries[(int)id] = new Entry { Id = id, Action = map.AddAction(id.ToString(), InputActionType.Value, expectedControlLayout: "Vector2") };
+            for (int i = 0; i < keys.Length; i += 4)
+            {
+                var c = e.Action.AddCompositeBinding("2DVector(mode=0)");
+                for (int k = i; k < i + 4; k++) c = c.With(keys[k].part, keys[k].path);
+                for (int k = 0; k < 4; k++) e.Slots.Add(new Slot { Id = keys[i + k].part + (i == 0 ? "" : "2"), Index = i / 4 * 5 + 1 + k, Default = keys[i + k].path });
+            }
+            e.Slots.Add(new Slot { Id = "pad", Index = e.Action.bindings.Count, Pad = true, Default = stick }); e.Action.AddBinding(stick);
+        }
+        static void Button(GameAction id, string toggleKey, string key, string key2, string padPath)
+        {
+            var e = entries[(int)id] = new Entry { Id = id, ToggleKey = toggleKey, Action = map.AddAction(id.ToString(), InputActionType.Button) };
+            void Add(string slot, string path, bool isPad) { e.Slots.Add(new Slot { Id = slot, Index = e.Action.bindings.Count, Pad = isPad, Default = path }); e.Action.AddBinding(path); }
+            Add("key", key, false); Add("key2", key2 ?? "", false); Add("pad", padPath, true);
+        }
+
+        /// <summary>Called once per frame by Bootstrap before everything else. Safe to call more than once.</summary>
+        public static void Tick()
+        {
+            if (tickFrame == Time.frameCount) return; tickFrame = Time.frameCount; Init();
+            vLookNow = vLook; vLook = default; bool active = vLookNow != default || vMove != default, padNow = pad;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                var e = entries[i]; if (e.Id <= GameAction.Look) continue;
+                bool open = suspended.Count == 0 || e.Id == GameAction.Pause || e.Id == GameAction.Skip;
+                bool pressed = open && e.Action.WasPressedThisFrame();
+                e.Latch.Tick(open && e.Action.IsPressed(), pressed, e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey));
+                if (e.Latch.Raw || pressed) active = true;
+                if (pressed && e.Action.activeControl != null) padNow = e.Action.activeControl.device is Gamepad;
+            }
+            var kb = Keyboard.current; var mouse = Mouse.current; var gp = Gamepad.current;
+            if ((kb != null && kb.anyKey.isPressed) || (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed))) { active = true; padNow = false; }
+            if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.09f || gp.rightStick.ReadValue().sqrMagnitude > 0.09f)) { active = true; padNow = true; }
+            if (padNow != pad) { pad = padNow; LabelsChanged?.Invoke(); }
+            if (active) idle = 0; else if (Application.isFocused && !(pad && gp == null)) idle += Time.deltaTime;
+        }
+
+        public static bool Down(GameAction a) { Tick(); return E(a).Latch.Down; }
+        public static bool Held(GameAction a) { Tick(); return E(a).Latch.Held; }
+        public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }
+        /// <summary>Really pressed this frame, even while Suspended. For the phone key that must also close the phone.</summary>
+        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame();
+        /// <summary>Physically held, ignoring the toggle option.</summary>
+        public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
+        /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>
+        public static void ClearToggle(GameAction a) => E(a).Latch.ClearToggle();
+        public static Vector2 Move { get { Tick(); return vMove != default ? vMove : suspended.Count > 0 ? Vector2.zero : Vector2.ClampMagnitude(DeadZone(E(GameAction.Move).Action.ReadValue<Vector2>()), 1f); } }
+
+        /// <summary>Raw mouse movement this frame in pixels. For the pose dead zone.</summary>
+        /// <summary>Mouse position in screen pixels. Null on a gamepad or without a mouse.</summary>
+        public static Vector2? Pointer => pad || suspended.Count > 0 || Mouse.current == null ? null : Mouse.current.position.ReadValue();
+        public static Vector2 MousePixels { get { Tick(); return suspended.Count > 0 || Mouse.current == null ? Vector2.zero : Mouse.current.delta.ReadValue(); } }
+        /// <summary>Right stick -1..1 without a dead zone. For the pose dead zone.</summary>
+        public static Vector2 LookStick { get { Tick(); return suspended.Count > 0 ? Vector2.zero : E(GameAction.Look).Action.ReadValue<Vector2>(); } }
+        /// <summary>Degrees to turn this frame (x yaw right, y pitch up) with sensitivity and inversion applied. Pass unscaled delta time.</summary>
+        public static Vector2 LookDelta(float unscaledDt)
+        {
+            Tick(); var s = G.Settings; float sm = s?.Get(Cfg.SensMouse, 1f) ?? 1f, sp = s?.Get(Cfg.SensPad, 1f) ?? 1f;
+            var st = DeadZone(LookStick); float m = st.magnitude; var d = MousePixels * (MouseDegreesPerPixel * sm) + st * (m * StickDegreesPerSecond * sp * unscaledDt);
+            if (s != null && s.On(Cfg.InvertY)) d.y = -d.y; if (s != null && s.On(Cfg.InvertX)) d.x = -d.x;
+            return d + vLookNow;
+        }
+        static Vector2 DeadZone(Vector2 v) { float m = v.magnitude; return m < StickDeadZone ? Vector2.zero : v / m * Mathf.Min(1f, (m - StickDeadZone) / (1f - StickDeadZone)); }
+
+        /// <summary>The last used device is a gamepad.</summary>
+        public static bool UsingGamepad => pad;
+        /// <summary>Game seconds without any input. Stands still while paused, unfocused, or when the controller is unplugged.</summary>
+        public static float IdleSeconds { get { Tick(); return idle; } }
+        public static void ResetIdle() => idle = 0;
+        /// <summary>Stops real input for gameplay (menus, text fields). Pause and Skip still work, and so does the bot.</summary>
+        public static void Suspend(string reason) => suspended.Add(reason);
+        public static void Resume(string reason) => suspended.Remove(reason);
+        public static bool Suspended => suspended.Count > 0;
+
+        // ---- bot
+        public static bool TryParse(string name, out GameAction a) => Enum.TryParse(name, true, out a) && Enum.IsDefined(typeof(GameAction), a);
+        public static void VirtualPress(GameAction a, bool down) => E(a).Latch.Virtual(down);
+        /// <summary>By action name, e.g. "Interact". Unknown names are reported once per call.</summary>
+        public static void VirtualPress(string action, bool down) { if (TryParse(action, out var a) && a > GameAction.Look) VirtualPress(a, down); else Debug.LogWarning($"GameInput: unknown action '{action}'"); }
+        /// <summary>Stays until changed; zero gives control back to the player.</summary>
+        public static void VirtualMove(Vector2 v) => vMove = Vector2.ClampMagnitude(v, 1f);
+        /// <summary>Extra look degrees for the next frame.</summary>
+        public static void VirtualLook(Vector2 degrees) => vLook += degrees;
+        public static void VirtualReset() { Init(); vMove = vLook = vLookNow = default; foreach (var e in entries) e.Latch.Reset(); }
+
+        // ---- labels
+        /// <summary>The key or button name for prompts, for the device in use: "E", "Left Shift", "A".</summary>
+        public static string Label(GameAction a)
+        {
+            var e = E(a); ref string cache = ref (pad ? ref e.LabelPad : ref e.LabelKbm); if (cache != null) return cache;
+            if (a == GameAction.Look && !pad) return cache = "Mouse";
+            if (a == GameAction.Move && !pad) { var sb = new StringBuilder(); foreach (var n in new[] { "up", "left", "down", "right" }) sb.Append(Text(e, e.Slots.Find(x => x.Id == n))); return cache = sb.ToString(); }
+            foreach (var s in e.Slots) if (s.Pad == pad) { var t = Text(e, s); if (t.Length > 0) return cache = t; }
+            return cache = "?";
+        }
+        static string Text(Entry e, Slot s) => string.IsNullOrEmpty(e.Action.bindings[s.Index].effectivePath) ? "" : e.Action.GetBindingDisplayString(s.Index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+        /// <summary>Replaces {Interact}, {Film} ... in a line with the current key names.</summary>
+        public static string Expand(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
+            var sb = new StringBuilder(text.Length + 8);
+            for (int i = 0; i < text.Length; i++)
+            {
+                int end; if (text[i] == '{' && (end = text.IndexOf('}', i)) > 0 && TryParse(text.Substring(i + 1, end - i - 1), out var a)) { sb.Append(Label(a)); i = end; } else sb.Append(text[i]);
+            }
+            return sb.ToString();
+        }
+
+        // ---- rebinding
+        public struct BindingInfo { public GameAction Action; public string Slot; public bool Pad; public string Label; public bool Changed; }
+        /// <summary>Slots: "key", "key2", "pad"; for Move "up","down","left","right" and "up2".. .</summary>
+        public static List<BindingInfo> Bindings() { Init(); var r = new List<BindingInfo>(); foreach (var e in entries) foreach (var s in e.Slots) r.Add(new BindingInfo { Action = e.Id, Slot = s.Id, Pad = s.Pad, Label = Text(e, s), Changed = e.Action.bindings[s.Index].effectivePath != s.Default }); return r; }
+        public static bool Rebinding => op != null;
+        /// <summary>Waits for the next key and stores it. Escape (or Start) cancels. A key used by another action is swapped with it. done(false) when cancelled.</summary>
+        public static void Rebind(GameAction a, string slot, Action<bool> done)
+        {
+            CancelRebind(); var e = E(a); var s = e.Slots.Find(x => x.Id == slot);
+            if (s == null || (s.Pad && a <= GameAction.Look)) { done?.Invoke(false); return; }
+            map.Disable(); string old = e.Action.bindings[s.Index].effectivePath;
+            void End(bool ok) { op?.Dispose(); op = null; if (ok) { SwapConflict(e, s, old); SaveBindings(); } map.Enable(); BindingsTouched(); done?.Invoke(ok); }
+            op = e.Action.PerformInteractiveRebinding(s.Index).WithExpectedControlType("Button").WithTimeout(8f).OnMatchWaitForAnother(0.05f)
+                .WithCancelingThrough(s.Pad ? "<Gamepad>/start" : "<Keyboard>/escape").WithControlsExcluding("<Pointer>/position").WithControlsExcluding("<Pointer>/delta").WithControlsExcluding("<Keyboard>/anyKey");
+            if (s.Pad) op.WithControlsHavingToMatchPath("<Gamepad>"); else op.WithControlsHavingToMatchPath("<Keyboard>").WithControlsHavingToMatchPath("<Mouse>");
+            op.OnComplete(_ => End(true)).OnCancel(_ => End(false)); op.Start();
+        }
+        public static void CancelRebind() { op?.Cancel(); }
+        static void SwapConflict(Entry e, Slot s, string old)
+        {
+            string path = e.Action.bindings[s.Index].effectivePath;
+            foreach (var o in entries) foreach (var x in o.Slots)
+                if (!(o == e && x == s) && x.Pad == s.Pad && o.Action.bindings[x.Index].effectivePath == path) o.Action.ApplyBindingOverride(x.Index, old);
+        }
+        public static void ResetBindings() { Init(); map.Disable(); foreach (var e in entries) foreach (var s in e.Slots) e.Action.RemoveBindingOverride(s.Index); map.Enable(); SaveBindings(); BindingsTouched(); }
+        static void BindingsTouched() { foreach (var e in entries) e.LabelKbm = e.LabelPad = null; LabelsChanged?.Invoke(); }
+        static void SaveBindings()
+        {
+            var d = new Dictionary<string, string>(); foreach (var e in entries) foreach (var s in e.Slots) { var p = e.Action.bindings[s.Index].effectivePath; if (p != s.Default) d[e.Id + "/" + s.Id] = p; }
+            try { AtomicFile.Write(BindingsPath, JsonConvert.SerializeObject(d, Formatting.Indented)); } catch (Exception x) { Debug.LogWarning("GameInput: cannot save bindings: " + x.Message); }
+        }
+        static void LoadBindings()
+        {
+            var d = AtomicFile.Read(BindingsPath, t => JsonConvert.DeserializeObject<Dictionary<string, string>>(t), out _); if (d == null) return;
+            foreach (var e in entries) foreach (var s in e.Slots) if (d.TryGetValue(e.Id + "/" + s.Id, out var p) && p != null) e.Action.ApplyBindingOverride(s.Index, p);
+        }
+        static void OnDevice(InputDevice d, InputDeviceChange c)
+        {
+            if (d is Gamepad && pad && (c == InputDeviceChange.Disconnected || c == InputDeviceChange.Removed) && Gamepad.all.Count == 0) GamepadLost?.Invoke();
+            foreach (var e in entries) e.LabelKbm = e.LabelPad = null; LabelsChanged?.Invoke();
+        }
+    }
+}

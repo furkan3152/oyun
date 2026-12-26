@@ -1,0 +1,202 @@
+{
+  "mom_greet_mom_01": {
+    "who": "mom",
+    "text": "Hi, you've reached— Danny, is it recording? Danny?",
+    "dir": "voicemail greeting recorded years ago; bright phone voice, then turns away from the phone and calls into the next room",
+    "vo": true,
+    "beat": "c2.02_exit_wont_open",
+    "when": "player calls Mom; plays before 'Call failed'"
+  },
+  "mom_vm1_ui_01": {
+    "who": "ui",
+    "text": "Mom\nVoicemail · 0:24",
+    "vo": false,
+    "beat": "c2.03_the_closet_voicemail"
+  },
+  "mom_vm1_mom_01": {
+    "who": "mom",
+    "text": "Hi, it's Mom. It's your mother.",
+    "dir": "cheerful, a little too loud, someone who has never trusted voicemail",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm1"
+  },
+  "mom_vm1_mom_02": {
+    "who": "mom",
+    "text": "I'm not mad, I just— I made the pot roast, so.",
+    "dir": "light, trying very hard to sound like it doesn't matter",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm1"
+  },
+  "mom_vm1_mom_03": {
+    "who": "mom",
+    "text": "I almost did a contest at that mall once, did I ever tell you that? Your grandma made pot roast.",
+    "dir": "rambling, amused, the memory just floated up",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm1"
+  },
+  "mom_vm1_mom_04": {
+    "who": "mom",
+    "text": "...Anyway. It's in the oven.",
+    "dir": "small sigh, warm, wrapping up",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm1"
+  },
+  "mom_vm2_ui_01": {
+    "who": "ui",
+    "text": "Mom\nVoicemail · 0:31",
+    "vo": false,
+    "beat": "c2.03_the_closet_voicemail"
+  },
+  "mom_vm2_mom_01": {
+    "who": "mom",
+    "text": "Me again. I was thinking about your old closet. You used to be so scared of that closet.",
+    "dir": "quieter than the last one, fond, sitting down now",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm2"
+  },
+  "mom_vm2_mom_02": {
+    "who": "mom",
+    "text": "And I'd say, don't look at it, honey. It gets bored if you don't look.",
+    "dir": "soft bedtime voice, the exact way she used to say it",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm2"
+  },
+  "mom_vm2_mom_03": {
+    "who": "mom",
+    "text": "...I don't know why I thought of that. Wear your jacket.",
+    "dir": "half laugh at herself, then brisk",
+    "vo": true,
+    "beat": "c2.03_the_closet_voicemail",
+    "group": "vm2"
+  },
+  "core_closet_transcript": {
+    "who": "ui",
+    "text": "Transcription (low confidence)\n\"me again i was thinking about your old closet... don't look at it honey it gets board if you don't look... wear your jacket\"",
+    "vo": false,
+    "beat": "c2.03_the_closet_voicemail",
+    "when": "unread transcript, returned after two Peeky deaths"
+  },
+  "mom_vm3_ui_01": {
+    "who": "ui",
+    "text": "Mom\nVoicemail · 0:19",
+    "vo": false,
+    "beat": "c3.01_light_is_looking"
+  },
+  "mom_vm3_mom_01": {
+    "who": "mom",
+    "text": "It's late, so you're probably busy.",
+    "dir": "low, tired, house asleep around her",
+    "vo": true,
+    "beat": "c3.01_light_is_looking",
+    "group": "vm3"
+  },
+  "mom_vm3_mom_02": {
+    "who": "mom",
+    "text": "I set his place, too. I know. I just do it on the fourteenth.",
+    "dir": "plain, no tears, a little embarrassed; pause after 'I know'",
+    "vo": true,
+    "beat": "c3.01_light_is_looking",
+    "group": "vm3"
+  },
+  "mom_vm3_mom_03": {
+    "who": "mom",
+    "text": "You don't have to say anything about it.",
+    "dir": "gentle, letting him off the hook",
+    "vo": true,
+    "beat": "c3.01_light_is_looking",
+    "group": "vm3"
+  },
+  "mom_vm4_ui_01": {
+    "who": "ui",
+    "text": "Mom\nVoicemail · 0:38",
+    "vo": false,
+    "beat": "c4.01_night_lock"
+  },
+  "mom_vm4_mom_01": {
+    "who": "mom",
+    "text": "Okay, I called the police. The man was very nice.",
+    "dir": "keeping it organized, reporting back like an errand",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "group": "vm4"
+  },
+  "mom_vm4_mom_02": {
+    "who": "mom",
+    "text": "He said it sounds like it's part of the show.",
+    "dir": "careful, repeating it exactly",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "group": "vm4"
+  },
+  "mom_vm4_mom_03": {
+    "who": "mom",
+    "text": "I said it's my son's show, and he said, well, there you go.",
+    "dir": "slight stress on 'son's'; confused by how the conversation ended",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "group": "vm4"
+  },
+  "mom_vm4_mom_04": {
+    "who": "mom",
+    "text": "...You told me not to come. So I'm not coming.",
+    "dir": "long pause first; slow, keeping a promise she hates",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "group": "vm4"
+  },
+  "mom_vm4_mom_05": {
+    "who": "mom",
+    "text": "I'm just up.",
+    "dir": "very small, almost casual",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "group": "vm4"
+  },
+  "mom_vm5_ui_01": {
+    "who": "ui",
+    "text": "Mom\nVoicemail · 0:47",
+    "vo": false,
+    "beat": "c4.10_unique_viewers"
+  },
+  "mom_vm5_ui_02": {
+    "who": "ui",
+    "text": "[A quiet room. A laptop speaker. Footsteps on tile.]\n[Danny's voice, small:] \"Go to bed, numbers guy. It's late.\"",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "first five seconds of voicemail 5, no other voice",
+    "audio_ref": "c4_09_danny_05",
+    "group": "vm5",
+    "caption": true
+  },
+  "mom_vm5_mom_01": {
+    "who": "mom",
+    "text": "...I don't really know what I'm looking at. It's mostly dark.",
+    "dir": "barely above a whisper, close to the phone, watching something while she talks; no crying",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "group": "vm5",
+    "when": "after the laptop audio plus one second of room tone"
+  },
+  "mom_vm5_mom_02": {
+    "who": "mom",
+    "text": "I keep it on, though.",
+    "dir": "simple, a fact; long pause after",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "group": "vm5"
+  },
+  "mom_vm5_mom_03": {
+    "who": "mom",
+    "text": "In case you say something.",
+    "dir": "softest line in the game; do not act it, just say it; leave two seconds of room before the hang-up click",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "group": "vm5"
+  }
+}

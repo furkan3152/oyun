@@ -1,0 +1,130 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.RegularExpressions;
+using NUnit.Framework; using OneWatching.UI; using UnityEngine;
+namespace OneWatching.Tests
+{
+    public class UITextTests
+    {
+        [Test] public void Numbers()
+        {
+            Assert.AreEqual("40,118,002", Num.Group(40118002)); Assert.AreEqual("999", Num.Short(999)); Assert.AreEqual("1.2K", Num.Short(1290)); Assert.AreEqual("40.1M", Num.Short(40118002)); Assert.AreEqual("0:21:07", Num.Timecode(1267)); Assert.AreEqual("1:02:03", Num.Clip(3723));
+            Assert.AreEqual("1:02:03.45", Num.Run(3723.45)); Assert.AreEqual("3.45", Num.Run(3.45)); Assert.AreEqual("0.00", Num.Run(-1)); Assert.AreEqual("-1.2", Num.Delta(-1.24)); Assert.AreEqual("+1:03.4", Num.Delta(63.4)); Assert.AreEqual("+0.0", Num.Delta(-.01));
+            Assert.AreEqual("4.2", Num.Looked(4.2f)); Assert.AreEqual("0.1", Num.Looked(0.02f));
+        }
+        [Test] public void FillTakesNamesInOrder()
+        {
+            Assert.AreEqual("Chapter 2, 9:41", Num.Fill("Chapter {chapter}, {time}", 2, "9:41")); Assert.AreEqual("a a b", Num.Fill("{x} {x} {y}", "a", "b")); Assert.AreEqual("only ", Num.Fill("only {x}")); Assert.AreEqual("open { brace", Num.Fill("open { brace", 1)); Assert.AreEqual("", Num.Fill(null)); Assert.AreEqual("{b}", Num.Fill("{a}", "{b}"));
+        }
+        [Test] public void PromptsShowTheBoundKey()
+        {
+            string L(GameAction a) => "<" + a + ">"; var p = PromptText.Parse("[{Interact}] Hide", L); Assert.AreEqual(2, p.Count); Assert.IsTrue(p[0].Key); Assert.AreEqual("<Interact>", p[0].Text); Assert.AreEqual("Hide", p[1].Text);
+            Assert.AreEqual("<Film>", PromptText.Parse("{Film} Stop", L)[0].Text); Assert.AreEqual("<Interact>", PromptText.Parse("Open", L)[0].Text); Assert.AreEqual("<HoldBreath>", PromptText.Parse("[Hold breath]", L)[0].Text); Assert.AreEqual(0, PromptText.Parse(" ", L).Count); Assert.AreEqual("a [b", PromptText.Parse("a [b", L)[1].Text);
+        }
+        [Test] public void LongLinesAreCutWhereABreathIs()
+        {
+            const string s = "Okay. Okay, chat, we are inside. It smells like a swimming pool and pretzels, and I think there is a light on upstairs."; var r = SubtitleSplit.Split(s, 6, 70); Assert.Greater(r.Count, 1); Assert.IsTrue(r[0].text.EndsWith("inside.")); Assert.IsTrue(r.All(x => x.text.Length <= 70)); Assert.AreEqual(6f, r.Sum(x => x.seconds), 1e-3f); Assert.AreEqual(s, string.Join(" ", r.Select(x => x.text)));
+            Assert.AreEqual(1, SubtitleSplit.Split(s, 1f, 40).Count, "no time to show pieces"); Assert.AreEqual(0, SubtitleSplit.Split("  ", 1).Count); Assert.IsTrue(SubtitleSplit.Split(new string('a', 300), 20, 80).All(x => x.text.Length <= 80));
+        }
+        [Test] public void WhereASoundIs()
+        {
+            SoundDirection.Side S(float x, float y, float z) => SoundDirection.Of(Vector3.zero, Vector3.forward, new Vector3(x, y, z)); Assert.AreEqual(SoundDirection.Side.Ahead, S(0, 0, 5)); Assert.AreEqual(SoundDirection.Side.Right, S(5, 0, 0)); Assert.AreEqual(SoundDirection.Side.Left, S(-5, 0, 0)); Assert.AreEqual(SoundDirection.Side.Behind, S(.5f, 0, -5)); Assert.AreEqual(SoundDirection.Side.Above, S(1, 4, 0)); Assert.AreEqual(SoundDirection.Side.Below, S(1, -5, 0)); Assert.AreEqual(SoundDirection.Side.Here, S(.1f, 0, .1f));
+            Assert.AreEqual(90, SoundDirection.Angle(Vector3.zero, Vector3.forward, Vector3.right), .01f); Assert.AreEqual(0, SoundDirection.Angle(Vector3.one, Vector3.right, Vector3.one + Vector3.right), .01f);
+        }
+    }
+
+    public class UIFlowTests
+    {
+        [Test] public void EveryPictureIsThere()
+        {
+            var ids = new System.Collections.Generic.List<string> { "menu_window", "menu_col_8_danny_back", "menu_col_8_danny_front", "app_icon", "ui_crt_bezel", "ui_paper", "ui_paper_tear", "ui_phone_body", "ui_phone_smudge", "ui_reflection", "ui_scanlines", "ui_sensor_noise", "ui_gallery_shocked_left", "ui_gallery_shocked_right", "ui_gallery_pointing", "ui_gallery_soup", "ui_gallery_soup_above", "ui_gallery_lasagna" };
+            for (int i = 1; i <= 8; i++) { foreach (var k in new[] { "empty_on", "full_off", "full_on" }) ids.Add($"menu_col_{i}_{k}"); ids.Add($"ending_{i}_on"); ids.Add($"ending_{i}_off"); if (i <= 4) ids.Add($"ui_gallery_normal_{i}"); }
+            foreach (var id in ids) Assert.IsTrue(System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.png") || System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.jpg"), id);
+        }
+        [Test] public void ChatMovesAboveASubtitle() { Assert.AreEqual(0, HudView.Lift(900, float.MaxValue)); Assert.AreEqual(0, HudView.Lift(900, 940)); Assert.AreEqual(62, HudView.Lift(950, 900)); }
+        [Test] public void OneRowPerSpeaker()
+        {
+            var f = new SubtitleFlow(); f.Say("Danny", "one", 2, 84); f.Say("Danny", "two", 2, 84); Assert.AreEqual(1, f.Rows.Count); f.Say("Mom", "three", 1, 84); f.Say("Ricky", "four", 2, 84); Assert.AreEqual(2, f.Rows.Count); Assert.AreEqual("Mom", f.Rows[0].Speaker); f.Tick(1.1f); Assert.AreEqual(1, f.Rows.Count); f.Tick(5); Assert.AreEqual(0, f.Rows.Count);
+        }
+        [Test] public void CaptionsCount() { var c = new CaptionFlow(); for (int i = 0; i < 3; i++) c.Add("scrape", "[scrape]", Vector3.one, 2); Assert.AreEqual(1, c.Rows.Count); Assert.AreEqual(3, c.Rows[0].Count); for (int i = 0; i < 9; i++) c.Add("x" + i, "[x]", null, 2); Assert.AreEqual(CaptionFlow.MaxRows, c.Rows.Count); c.Tick(3); Assert.AreEqual(0, c.Rows.Count); }
+        [Test] public void TheCrowdNeverPushesOutAQuietLine()
+        {
+            var w = new ChatWindow(); w.Add("user_4471829", "sweetie . . . are you eating", null, true); for (int i = 0; i < 20; i++) { w.Add("u" + i, "LOOK", null, false); w.Tick(.05f); Assert.LessOrEqual(w.Rows.Count, w.MaxRows); }
+            Assert.AreEqual("user_4471829", w.Rows[0].User); w.Tick(4); for (int i = 0; i < 6; i++) w.Add("v", "x", null, false); Assert.AreNotEqual("user_4471829", w.Rows[0].User, "it has been readable by now"); Assert.AreEqual(27, w.History.Count);
+        }
+        [Test] public void MenuNumber()
+        {
+            var m = new MenuNumber(); m.Tick(.1f, true, false, false); Assert.AreEqual(1, m.Value); m.Tick(.1f, false, false, false); Assert.AreEqual(0, m.Value); m.Tick(.1f, true, true, false); Assert.AreEqual(0, m.Value); m.Tick(.1f, true, false, true); Assert.AreEqual(2, m.Value);
+            m.StartViral(); int last = int.MaxValue; float t = 0; while (m.Draining && t < 200) { m.Tick(.1f, true, false, false); Assert.LessOrEqual(m.Value, last); last = m.Value; t += .1f; } Assert.AreEqual(1, m.Value); Assert.That(t, Is.InRange(20f, 90f), "they leave slowly, but they all leave");
+        }
+        [Test] public void CreditsGiveWayAndComeBack() { var n = new ScreenNudge(); for (int i = 0; i < 60; i++) n.Tick(new Vector2(30, 0), 1 / 60f); Assert.Greater(n.Offset.x, 20); Assert.LessOrEqual(n.Offset.magnitude, ScreenNudge.MaxOffset + .01f); Assert.IsTrue(n.Noticed); for (int i = 0; i < 400; i++) n.Tick(default, 1 / 60f); Assert.Less(n.Offset.magnitude, 1); var one = new ScreenNudge(); one.Tick(new Vector2(500, 0), .016f); Assert.IsFalse(one.Noticed, "a bumped desk is not noticing"); for (int i = 0; i < 100; i++) one.Tick(new Vector2(60, 60), 1); Assert.IsFalse(float.IsNaN(one.Offset.x)); }
+        [Test] public void Splits() { var b = new SplitBook(new Dictionary<string, double> { ["a"] = 10 }); Assert.IsTrue(b.Add("a", 9)); Assert.IsFalse(b.Add("a", 9)); Assert.IsTrue(b.Add("b", 20)); Assert.IsTrue(b.Rows[0].Gold); Assert.AreEqual(-1, b.Rows[0].Delta.Value, 1e-6); Assert.IsNull(b.Rows[1].Delta); Assert.AreEqual(0, SplitBook.From(null).Rows.Count); }
+        [Test] public void ThePhoneClockNeverRunsBack()
+        {
+            Assert.AreEqual("6:12", PhoneClock.Text(PhoneClock.Minute("c0.01_cold_open", 0))); Assert.AreEqual("3:12", PhoneClock.Text(PhoneClock.Minute("c4.08_credits", 900))); int last = 0;
+            foreach (var c in Beats.Checkpoints.Where(x => x[0] == 'c' && char.IsDigit(x[1]))) { int m = PhoneClock.Minute(c, 0); Assert.GreaterOrEqual(m, last, c); last = PhoneClock.Minute(c, 6000); Assert.GreaterOrEqual(last, m); }
+        }
+        [Test] public void NoteNames() { Assert.AreEqual(4, NoteIds.Parse("note_04_stock_count")); Assert.AreEqual(4, NoteIds.Parse("4")); Assert.AreEqual(11, NoteIds.Parse("security_code")); Assert.AreEqual(0, NoteIds.Parse("note_99")); Assert.AreEqual(0, NoteIds.Parse(null)); }
+        [Test] public void Arrows()
+        {
+            var r = new List<Rect> { new(0, 0, 100, 40), new(120, 0, 100, 40), new(0, 60, 100, 40), new(120, 60, 100, 40) }; Assert.AreEqual(1, NavMap.Next(r, 0, Vector2Int.right)); Assert.AreEqual(2, NavMap.Next(r, 0, Vector2Int.up)); Assert.AreEqual(0, NavMap.Next(r, 1, Vector2Int.right)); Assert.AreEqual(1, NavMap.Next(r, 1, Vector2Int.right, false)); Assert.AreEqual(0, NavMap.Next(r, 2, Vector2Int.up)); Assert.AreEqual(-1, NavMap.Next(new List<Rect>(), 0, Vector2Int.up)); Assert.AreEqual(0, NavMap.Next(r, 9, Vector2Int.up));
+        }
+        [Test] public void Phone()
+        {
+            var p = new PhoneModel(); Assert.IsTrue(p.AddVoicemail("mom_vm1", 455)); Assert.IsFalse(p.AddVoicemail("mom_vm1", 455)); Assert.AreEqual(1, p.NewVoicemails); p.Heard("mom_vm1"); Assert.AreEqual(0, p.NewVoicemails); Assert.IsTrue(p.AddNote("note_01")); Assert.IsFalse(p.AddNote("note_01")); Assert.IsTrue(p.Unlock("Normal")); Assert.IsTrue(p.Unlocked("normal"));
+            p.AddMessage("Mom", "x", "hi", 460); var q = PhoneModel.FromJson(p.ToJson()); Assert.AreEqual(1, q.Voicemails.Count); Assert.IsTrue(q.Voicemails[0].Heard); Assert.IsTrue(q.Unlocked("normal")); Assert.AreEqual(1, q.Messages.Count); Assert.AreEqual(0, PhoneModel.FromJson("{broken").Notes.Count);
+            var c = new CodeLock(PhoneModel.Code); foreach (int d in new[] { 1, 2, 3 }) Assert.AreEqual(0, c.Press(d)); Assert.AreEqual(-1, c.Press(4)); c.Press(9); c.Back(); foreach (int d in new[] { 0, 6, 1 }) c.Press(d); Assert.AreEqual(1, c.Press(4)); Assert.IsTrue(c.Open);
+        }
+        [Test] public void TheCommentLandsAfterThreeRefreshesAndOnlyWhenAllowed()
+        {
+            bool may = false; var said = new List<string>(); var f = new ChannelFlow(said.Add, () => may); void Load() { Assert.IsTrue(f.Refresh()); Assert.IsFalse(f.Refresh()); for (int i = 0; i < 20 && f.Busy; i++) f.Tick(.1f); } Load(); Load(); Load(); Assert.IsFalse(f.Landed); f.Open(); Assert.IsFalse(f.Opened); may = true; f.Tick(.1f); Assert.IsTrue(f.Landed); f.Open(); f.Open(); f.Subs(); f.Subs();
+            CollectionAssert.AreEqual(new[] { "refresh:1", "refresh:2", "refresh:3", "comment", "comment_open", "subs" }, said);
+            var idle = new ChannelFlow(said.Add, null); for (int i = 0; i < 1200; i++) idle.Tick(.1f); Assert.IsTrue(idle.Landed, "a player who only waits gets there as well"); CollectionAssert.Contains(said, "idle_refresh");
+        }
+        [Test] public void EvidenceStopsOnceAtTheRuler() { var e = new EvidenceFlow(60, .4f); for (int i = 0; i < 300; i++) e.Tick(.1f); Assert.IsTrue(e.Ruler); Assert.IsFalse(e.Playing); Assert.AreEqual(.4f, e.Share, .01f); for (int i = 0; i < 80; i++) e.Tick(.1f); Assert.IsTrue(e.Playing); for (int i = 0; i < 600; i++) e.Tick(.1f); Assert.IsTrue(e.Done); var n = new EvidenceFlow(5, -1); for (int i = 0; i < 60; i++) n.Tick(.1f); Assert.IsTrue(n.Done); Assert.IsFalse(n.Ruler); }
+        [Test] public void MarkerStaysOnScreen() { var g = new System.Random(3); for (int i = 0; i < 5000; i++) { var p = Project.Marker(new Vector3((float)g.NextDouble() * 6 - 3, (float)g.NextDouble() * 6 - 3, (float)g.NextDouble() * 20 - 10), new Vector2(1920, 1080), 90, out _); Assert.That(p.x, Is.InRange(80f, 1840f)); Assert.That(p.y, Is.InRange(80f, 1000f)); } Project.Marker(new Vector3(.5f, .5f, -1), new Vector2(1920, 1080), 90, out var edge); Assert.IsTrue(edge); }
+    }
+
+    public class UIDeathTests
+    {
+        static readonly string[] Causes = { "peeky", "mannequin", "vacuum", "pose", "breath", "toys", "" }, Rooms = { "atrium", "bellamys", "toy_store", "arcade", "cinema", "svc_corridor", "generator", "play_place", "loading_dock" };
+        static bool Hits(ThumbLayout L, Rect r) { var c = L.Circle; float x = Mathf.Clamp(c.x, r.xMin, r.xMax) - c.x, y = Mathf.Clamp(c.y, r.yMin, r.yMax) - c.y; return x * x + y * y < L.CircleRadius * L.CircleRadius * .8f; }
+        [Test] public void TitlesFitTheDeath()
+        {
+            var vac = new DeathTitles.Case { Cause = "vacuum", Room = "atrium", Battery = 1, Chapter = 2, Total = 1 }; int n = 0; for (int s = 0; s < 200; s++) if (DeathTitles.Pick(vac, null, s) == 19) n++; Assert.Greater(n, 150);
+            foreach (var c in Causes) foreach (var r in Rooms) for (int s = 0; s < 20; s++) { var k = new DeathTitles.Case { Cause = c, Room = r, Battery = 1, Chapter = 3, Total = 2, Looked = .5f }; int t = DeathTitles.Pick(k, null, s); Assert.Greater(DeathTitles.Weight(t, k), 0); Assert.AreNotEqual(13, t); }
+        }
+        [Test] public void TitlesDoNotRepeatUntilTheyMust() { var used = new HashSet<int>(); var c = new DeathTitles.Case { Cause = "peeky", Room = "atrium", Battery = 1, Chapter = 4, Total = 5, Looked = 4 }; int all = 0; for (int i = 1; i <= DeathTitles.Count; i++) if (DeathTitles.Weight(i, c) > 0) all++; for (int i = 0; i < all; i++) Assert.IsTrue(used.Add(DeathTitles.Pick(c, used, i))); Assert.That(DeathTitles.Pick(c, used, 1), Is.InRange(1, 24)); }
+        [Test] public void EveryLayoutObeysTheRules()
+        {
+            var titles = LineDb.Load(Path.Combine(Application.dataPath, "StreamingAssets/lines")).Pool("death_title_"); Assert.AreEqual(24, titles.Count); int covered = 0, total = 0; var g = new System.Random(5); var kinds = new HashSet<int>();
+            foreach (var t in titles) for (int s = 0; s < 60; s++)
+            {
+                var L = ThumbLayout.Make(t.Text, new Vector2((float)g.NextDouble(), (float)g.NextDouble()), s); total++; kinds.Add(L.Template); Assert.AreEqual(t.Text.ToUpperInvariant(), string.Join(" ", L.Lines.Select(x => x.Text)));
+                foreach (var l in L.Lines) { Assert.GreaterOrEqual(l.Box.xMin, 20, t.Text); Assert.LessOrEqual(l.Box.xMax, 1262, t.Text); Assert.GreaterOrEqual(l.Box.yMin, 10, t.Text); Assert.LessOrEqual(l.Box.yMax, 712, t.Text); }
+                Assert.GreaterOrEqual(L.FontSize, 60, t.Text); Assert.LessOrEqual(L.PhotoOffset.x, 0); Assert.GreaterOrEqual(L.PhotoOffset.x + 1280 * L.Zoom, 1279.9f); Assert.LessOrEqual(L.PhotoOffset.y, 0); Assert.GreaterOrEqual(L.PhotoOffset.y + 720 * L.Zoom, 719.9f);
+                Assert.That(L.ArrowTip.x, Is.InRange(0f, 1280f)); Assert.That(L.ArrowTail.y, Is.InRange(0f, 720f)); if (Hits(L, L.TitleRect)) covered++;
+            }
+            Assert.AreEqual(5, kinds.Count); Assert.Less(covered, total / 100 + 1, "the title may not cover the circle"); Assert.AreEqual(ThumbLayout.Make("POV: You Looked", Vector2.one / 2, 7).Circle, ThumbLayout.Make("POV: You Looked", Vector2.one / 2, 7).Circle);
+        }
+        [Test] public void DarkFramesBecomeLoud() { var p = new Color32[64 * 36]; for (int i = 0; i < p.Length; i++) p[i] = new Color32((byte)(i % 40), (byte)(i % 30), (byte)(i % 20), 255); float before = (float)p.Average(c => c.r + c.g + c.b); CheapFilter.Apply(p, 64, 36); Assert.Greater((float)p.Average(c => c.r + c.g + c.b), before * 2); var black = new Color32[64 * 36]; CheapFilter.Apply(black, 64, 36); Assert.AreEqual(0, black[0].r); }
+    }
+
+    public class UISettingTests
+    {
+        static string Dir => Path.Combine(Application.dataPath, "StreamingAssets/lines");
+        [Test] public void EverySettingHasAPlaceAndAName()
+        {
+            var db = LineDb.Load(Dir); var seen = new HashSet<string>(); foreach (var g in SettingText.Groups) foreach (var d in SettingText.Rows(g)) { Assert.IsTrue(seen.Add(d.Key)); Assert.IsTrue(db.Has("ui_set_" + d.Key), d.Key); if (SettingText.Of(d) == SettingText.Kind.Named) for (float v = d.Min; v <= d.Max; v++) Assert.IsTrue(db.Has($"ui_opt_{d.Key}_{(v < 0 ? "custom" : ((int)v).ToString())}"), d.Key + v); }
+            foreach (var d in Cfg.All) if (d.Key.StartsWith("toggle_", StringComparison.Ordinal)) Assert.IsTrue(db.Has("ui_" + d.Key), d.Key); foreach (GameAction a in Enum.GetValues(typeof(GameAction))) Assert.IsTrue(db.Has("ui_act_" + a.ToString().ToLowerInvariant()), a.ToString());
+        }
+        [Test] public void EveryValueCanBeReached() { foreach (var d in Cfg.All) { if (d.Key is Cfg.ResWidth or Cfg.ResHeight) continue; float v = d.Min; int n = 0; while (v < d.Max && n++ < 2000) { float w = SettingText.Step(d, v, 1); Assert.Greater(w, v, d.Key); v = w; } Assert.AreEqual(d.Max, v, 1e-3f, d.Key); Assert.AreEqual(d.Min, SettingText.Cycle(d, d.Max, 1), 1e-3f, d.Key); Assert.IsNotEmpty(SettingText.Value(d, d.Value, null)); } }
+        [Test] public void Sizes() { var s = new[] { new Vector2Int(1280, 720), new Vector2Int(1920, 1080) }; Assert.AreEqual(s[0], SettingText.NextSize(s, Vector2Int.zero, 1)); Assert.AreEqual(s[1], SettingText.NextSize(s, Vector2Int.zero, -1)); Assert.AreEqual(Vector2Int.zero, SettingText.NextSize(s, s[1], 1)); Assert.AreEqual(Vector2Int.zero, SettingText.NextSize(s, s[0], -1)); Assert.AreEqual(s[0], SettingText.NextSize(s, s[1], -1)); }
+        [Test] public void Typing() { Assert.AreEqual("AB", TextEntry.Type("A", 'b', TextEntry.CodeKeys, 6, true)); Assert.AreEqual("A", TextEntry.Type("A", 'O', TextEntry.CodeKeys, 6, true)); Assert.AreEqual("", TextEntry.Type("A", '\b', TextEntry.CodeKeys, 6, true)); Assert.AreEqual("ABCDEF", TextEntry.Type("ABCDEF", 'G', TextEntry.CodeKeys, 6, true)); }
+        /// <summary>Every fixed line id in the interface code exists, so no player ever reads an id.</summary>
+        [Test] public void EveryLineOfTheInterfaceExists()
+        {
+            var db = LineDb.Load(Dir); var src = string.Join("\n", Directory.GetFiles(Path.Combine(Application.dataPath, "OneWatching/UI"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText)); int n = 0;
+            foreach (Match m in Regex.Matches(src, "T\\.S\\(\"([a-z0-9_]+)\"[,)]")) { n++; Assert.IsTrue(db.Has(m.Groups[1].Value), m.Groups[1].Value); } Assert.Greater(n, 80); for (int i = 1; i <= NoteIds.Count; i++) if (i < 11) Assert.IsTrue(db.Has($"note_{i:00}") && db.Has($"note_{i:00}_title"), "note " + i);
+        }
+        [Test] public void TheSheetLoadsNothingThatIsMissing() { string dir = Path.Combine(Application.dataPath, "Art/UI"); var css = File.ReadAllText(Path.Combine(dir, "ow_ui.uss")); foreach (Match m in Regex.Matches(css, "url\\(\"([^\"]+)\"\\)")) Assert.IsTrue(File.Exists(Path.Combine(dir, m.Groups[1].Value)), m.Groups[1].Value); }
+    }
+}

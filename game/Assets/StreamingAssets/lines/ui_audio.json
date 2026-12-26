@@ -1,0 +1,147 @@
+{
+  "cap_scrape": {
+    "who": "ui",
+    "text": "[porcelain scraping]",
+    "vo": false
+  },
+  "cap_peeky_back": {
+    "who": "ui",
+    "text": "[soft step, backwards]",
+    "vo": false
+  },
+  "cap_peeky_step": {
+    "who": "ui",
+    "text": "[soft heavy step]",
+    "vo": false
+  },
+  "cap_lens": {
+    "who": "ui",
+    "text": "[camera lens focusing]",
+    "vo": false
+  },
+  "cap_glass_tap": {
+    "who": "ui",
+    "text": "[finger tapping glass]",
+    "vo": false
+  },
+  "cap_clap_one": {
+    "who": "ui",
+    "text": "[a single clap]",
+    "vo": false
+  },
+  "cap_glass_crack": {
+    "who": "ui",
+    "text": "[glass cracking]",
+    "vo": false
+  },
+  "cap_glass_break": {
+    "who": "ui",
+    "text": "[glass shattering]",
+    "vo": false
+  },
+  "cap_applause": {
+    "who": "ui",
+    "text": "[applause]",
+    "vo": false
+  },
+  "cap_crowd": {
+    "who": "ui",
+    "text": "[crowd murmuring]",
+    "vo": false
+  },
+  "cap_toy": {
+    "who": "ui",
+    "text": "[wind-up toy]",
+    "vo": false
+  },
+  "cap_pa": {
+    "who": "ui",
+    "text": "[mall speaker]",
+    "vo": false
+  },
+  "cap_phone": {
+    "who": "ui",
+    "text": "[phone ringing]",
+    "vo": false
+  },
+  "cap_shutter": {
+    "who": "ui",
+    "text": "[shutter rattling]",
+    "vo": false
+  },
+  "cap_door_slam": {
+    "who": "ui",
+    "text": "[door slams]",
+    "vo": false
+  },
+  "cap_door": {
+    "who": "ui",
+    "text": "[door]",
+    "vo": false
+  },
+  "cap_vacuum": {
+    "who": "ui",
+    "text": "[vacuum motor]",
+    "vo": false
+  },
+  "cap_generator": {
+    "who": "ui",
+    "text": "[generator rumbling]",
+    "vo": false
+  },
+  "cap_whistle": {
+    "who": "ui",
+    "text": "[whistling]",
+    "vo": false
+  },
+  "cap_spark": {
+    "who": "ui",
+    "text": "[electric spark]",
+    "vo": false
+  },
+  "cap_breaker_trip": {
+    "who": "ui",
+    "text": "[breaker trips]",
+    "vo": false
+  },
+  "cap_steam": {
+    "who": "ui",
+    "text": "[steam hissing]",
+    "vo": false
+  },
+  "cap_crank_slip": {
+    "who": "ui",
+    "text": "[crank slips, loud clang]",
+    "vo": false
+  },
+  "cap_feedback": {
+    "who": "ui",
+    "text": "[feedback squeal]",
+    "vo": false
+  },
+  "cap_alarm": {
+    "who": "ui",
+    "text": "[alarm]",
+    "vo": false
+  },
+  "cap_jingle": {
+    "who": "ui",
+    "text": "[the Merryfield jingle]",
+    "vo": false
+  },
+  "cap_gasp": {
+    "who": "ui",
+    "text": "[you gasp for air]",
+    "vo": false
+  },
+  "cap_knock": {
+    "who": "ui",
+    "text": "[knocking]",
+    "vo": false
+  },
+  "cap_breath_close": {
+    "who": "ui",
+    "text": "[someone breathing in, close]",
+    "vo": false
+  }
+}

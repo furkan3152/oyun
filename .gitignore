@@ -1,0 +1,17 @@
+game/[Ll]ibrary/
+game/[Tt]emp/
+game/[Oo]bj/
+game/[Bb]uild*/
+game/[Ll]ogs/
+game/[Uu]ser[Ss]ettings/
+game/*.csproj
+game/*.sln
+game/*.slnx
+game/Assets/StreamingAssets/*.tmp
+__pycache__/
+*.pyc
+node_modules/
+*.blend1
+/build/
+/cache/
+.DS_Store

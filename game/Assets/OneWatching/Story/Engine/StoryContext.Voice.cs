@@ -1,0 +1,67 @@
+using System;
+using System.Linq;
+using UnityEngine;
+namespace OneWatching
+{
+    // Talking, chatting, calling.
+    public sealed partial class StoryContext
+    {
+        /// <summary>Speaks a line and waits until it is over. Waits politely for the line before it.</summary>
+        /// <param name="cut">seconds before the end at which the scene already goes on: the next line overlaps</param>
+        public async Awaitable Say(string id, float cut = 0f, float pause = 0.12f)
+        {
+            while (S.Speaking) await Frame();
+            float len = S.StartLine(id); if (len <= 0f) return; await Hold(Mathf.Max(0.05f, len - cut + (cut > 0f ? 0f : pause)));
+        }
+        /// <summary>Several lines in a row.</summary>
+        public async Awaitable Talk(params string[] ids) { foreach (var i in ids) await Say(i); }
+        /// <summary>Speaks at once over whoever is talking (they keep talking).</summary>
+        public float SayOver(string id) => S.StartLine(id);
+        /// <summary>Cuts the running line off mid-word, then speaks.</summary>
+        public Awaitable Interrupt(string id) { S.Hush(); return Say(id); }
+        public void Hush() => S.Hush();
+        /// <summary>Says a line only if nobody is speaking. Never blocks.</summary>
+        public bool TrySay(string id) { if (S.Speaking || !Has(id)) return false; S.StartLine(id); return true; }
+        /// <summary>Once per run (survives death through the flags of the checkpoint).</summary>
+        public bool First(string key) { key = "once." + key; if (Get(key, false)) return false; Set(key, true); return true; }
+        /// <summary>A random short remark from a pool of ids, at most once per cooldown and never over other lines.</summary>
+        public bool Bark(string pool, float cooldown = 25f)
+        {
+            if (S.Speaking || G.Lines == null || !S.Barks.Ready(pool, Now)) return false;
+            var id = S.Barks.Pick(pool, G.Lines.Pool(pool).Where(l => l.Who != "chat" && l.Who != "ui").Select(l => l.Id).ToList(), Now, cooldown); if (id == null) return false; S.StartLine(id); return true;
+        }
+        /// <summary>Sound caption for players who cannot hear it. Shown by the interface only when captions are on.</summary>
+        public void Caption(string id, Vector3? pos = null, float seconds = 2f) { if (Has(id)) G.UI?.Caption(id, pos, seconds); }
+
+        // ---- the stream
+        public void Live(bool on) => S.SetLive(on); public void Rec(bool on) => S.SetRec(on);
+        public void Viewers(int n, float seconds = 0f) { if (seconds <= 0f) { S.Count.Snap(n); if (S.Live) G.UI?.SetViewers(n); } else S.Count.To(n, seconds); }
+        public void Chat(string id, float patience = 12f) => S.Post(id, patience);
+        /// <summary>Also arrives when the next scene has begun by then.</summary>
+        public void ChatLater(string id, float seconds) => S.PostLater(id, seconds);
+        public void Text(string id) { if (!Has(id)) { T(id); return; } G.UI?.AddMessage(T("who_mom"), id); Sfx("phone_message_in", null, 0.7f); }
+        /// <summary>Scripted chat beside the scene. Times are seconds from now.</summary>
+        public void ChatAt(params (float at, string id)[] lines) => Beside(async c => { float t0 = c.Now; foreach (var (at, id) in lines) { while (c.Now - t0 < at) await c.Frame(); c.Chat(id); } });
+        public void Feed(string pools, float rate = 1f) => S.UseFeed(pools, rate);
+        public async Awaitable MomMaySpeak() { while (S.Mom.UntilVoice(Now) > 0f) await Frame(); }
+
+        // ---- phone
+        /// <summary>Rings until answered. The prompt works wherever the player looks. timeout: it stops ringing.</summary>
+        public async Awaitable<bool> Ring(string callerLine, string answerLine, float timeout = 40f)
+        {
+            await MomMaySpeak(); using var g = Goal("interact", "answer_phone", Me); bool answered = false; int ring = G.Audio?.Loop("phone_ringtone_loop", G.Player?.Transform, 0.9f) ?? -1; G.UI?.Toast(T(callerLine), timeout);
+            using var spot = new StorySpot("answer_phone", InFront, () => T(answerLine)) { Range = 60f, Used = _ => answered = true }.Add();
+            try { return await Until(() => answered, timeout); } finally { G.Audio?.StopLoop(ring, 0.05f); G.UI?.Toast("", 0.01f); }
+        }
+        public Vector3 InFront() { var p = G.Player; if (p == null) return Vector3.zero; return p.View == ViewMode.Third && p.Cam ? p.Cam.transform.position + p.Cam.transform.forward * 2.6f : p.EyePos + p.LookDir * 0.9f; }
+        /// <summary>Voicemail n (1 to 5) arrives over the Wi-Fi and plays. Heard to the end it is worth a little sanity, once.</summary>
+        public async Awaitable Voicemail(int n, bool play = true)
+        {
+            string g = "mom_vm" + n + "_mom_"; G.UI?.AddVoicemail("mom_vm" + n); G.Audio?.Sfx("phone_buzz", G.Player?.Transform ? Me : null, 0.8f); await Wait(1.1f); if (!play) return;
+            await MomMaySpeak(); var lines = G.Lines?.Pool(g).Select(l => l.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray() ?? Array.Empty<string>();
+            bool skippable = Get("vm" + n, false) || (NG && Recall("vm" + n) != ""); int before = S.Breaks;
+            foreach (var l in lines) { if (skippable && S.Breaks != before) { Hush(); break; } await Say(l, 0f, 0.55f); }
+            if (!Get("vm" + n, false)) { Keep("vm" + n, true); Remember("vm" + n, "1"); G.Game?.AddSanity(4f, "voicemail:vm" + n); }
+        }
+    }
+}

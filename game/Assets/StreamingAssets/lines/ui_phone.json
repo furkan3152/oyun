@@ -1,0 +1,182 @@
+{
+  "ui_phone_live": {
+    "who": "ui",
+    "text": "Live",
+    "beat": "sys"
+  },
+  "ui_phone_messages": {
+    "who": "ui",
+    "text": "Messages",
+    "beat": "sys"
+  },
+  "ui_phone_voicemail": {
+    "who": "ui",
+    "text": "Voicemail",
+    "beat": "sys"
+  },
+  "ui_phone_gallery": {
+    "who": "ui",
+    "text": "Gallery",
+    "beat": "sys"
+  },
+  "ui_phone_tasks": {
+    "who": "ui",
+    "text": "To do",
+    "beat": "sys"
+  },
+  "ui_phone_notes": {
+    "who": "ui",
+    "text": "Notes",
+    "beat": "sys"
+  },
+  "ui_phone_analytics": {
+    "who": "ui",
+    "text": "Stats",
+    "beat": "sys"
+  },
+  "ui_phone_date": {
+    "who": "ui",
+    "text": "Sunday, June 14",
+    "beat": "sys"
+  },
+  "ui_phone_date2": {
+    "who": "ui",
+    "text": "Monday, June 15",
+    "beat": "sys"
+  },
+  "ui_phone_offline": {
+    "who": "ui",
+    "text": "You're offline",
+    "beat": "sys"
+  },
+  "ui_phone_nochat": {
+    "who": "ui",
+    "text": "Nobody has said anything yet.",
+    "beat": "sys"
+  },
+  "ui_phone_older": {
+    "who": "ui",
+    "text": "Older messages will load when there's a connection.",
+    "beat": "sys"
+  },
+  "ui_phone_failed": {
+    "who": "ui",
+    "text": "Not delivered",
+    "beat": "sys"
+  },
+  "ui_phone_delivered": {
+    "who": "ui",
+    "text": "Delivered",
+    "beat": "sys"
+  },
+  "ui_phone_novm": {
+    "who": "ui",
+    "text": "No voicemails.",
+    "beat": "sys"
+  },
+  "ui_phone_notasks": {
+    "who": "ui",
+    "text": "Nothing on the list. Enjoy it.",
+    "beat": "sys"
+  },
+  "ui_phone_nonotes": {
+    "who": "ui",
+    "text": "Papers you pick up end up here.",
+    "beat": "sys"
+  },
+  "ui_phone_clips": {
+    "who": "ui",
+    "text": "Clips",
+    "beat": "sys"
+  },
+  "ui_phone_delete": {
+    "who": "ui",
+    "text": "Delete",
+    "beat": "sys"
+  },
+  "ui_phone_noservice": {
+    "who": "ui",
+    "text": "No service  WiFi",
+    "beat": "sys"
+  },
+  "ui_phone_wifi": {
+    "who": "ui",
+    "text": "WiFi",
+    "beat": "sys"
+  },
+  "ui_phone_bar": {
+    "who": "ui",
+    "text": "1 bar",
+    "beat": "sys"
+  },
+  "ui_from_mom": {
+    "who": "ui",
+    "text": "Mom",
+    "beat": "sys"
+  },
+  "ui_from_parcel": {
+    "who": "ui",
+    "text": "Parcel Updates",
+    "beat": "sys"
+  },
+  "ui_parcel_1": {
+    "who": "ui",
+    "text": "Your package AUTO-FOLLOW RIG (1) was left at the front door. Reply STOP to opt out.",
+    "beat": "sys"
+  },
+  "ui_parcel_2": {
+    "who": "ui",
+    "text": "STOP",
+    "beat": "sys"
+  },
+  "ui_parcel_3": {
+    "who": "ui",
+    "text": "You have opted in to daily updates!",
+    "beat": "sys"
+  },
+  "ui_parcel_4": {
+    "who": "ui",
+    "text": "no",
+    "beat": "sys"
+  },
+  "ui_an_title": {
+    "who": "ui",
+    "text": "Stats",
+    "beat": "sys"
+  },
+  "ui_an_views": {
+    "who": "ui",
+    "text": "Views",
+    "beat": "sys"
+  },
+  "ui_an_unique": {
+    "who": "ui",
+    "text": "Unique viewers",
+    "beat": "sys"
+  },
+  "ui_an_saved": {
+    "who": "ui",
+    "text": "Couldn't load the rest of this page. Showing what was saved.",
+    "beat": "sys"
+  },
+  "ui_ch_comment0": {
+    "who": "ui",
+    "text": "0 comments",
+    "beat": "sys"
+  },
+  "ui_ch_comment1": {
+    "who": "ui",
+    "text": "1 comment",
+    "beat": "sys"
+  },
+  "ui_ev_play": {
+    "who": "ui",
+    "text": "PLAY",
+    "beat": "sys"
+  },
+  "ui_ev_pause": {
+    "who": "ui",
+    "text": "PAUSE",
+    "beat": "sys"
+  }
+}

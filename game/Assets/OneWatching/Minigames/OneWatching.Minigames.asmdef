@@ -1,0 +1,14 @@
+{
+  "name": "OneWatching.Minigames",
+  "rootNamespace": "OneWatching",
+  "references": [
+    "OneWatching.Core",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false
+}

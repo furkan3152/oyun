@@ -1,0 +1,302 @@
+{
+ "ad_announcer_real": {
+  "f0": 286.9,
+  "f0_range_st": 10.5,
+  "noise_db": -74.4,
+  "prompt": "(A 40-year-old American male radio commercial announcer with a bright, punchy, cheerful voice, punchy, cheerful, cheesy local television commercial, close microphone, dry room, natural, not an announcer)Two floors of fun, free parking, and a friendly face in every window! Smile! You're at Merryfield!",
+  "seed": 93794,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 2.84
+ },
+ "clerk_real": {
+  "f0": 200.6,
+  "f0_range_st": 21.4,
+  "noise_db": -78.7,
+  "prompt": "(A 72-year-old American man with a gentle, thin, kindly, creaky grandfather voice, gentle, kindly, unhurried, close microphone, dry room, natural, not an announcer)First try! That's two. You've got room for one more. Go on, whisper something. She'll say it right back.",
+  "seed": 45640,
+  "take": 2,
+  "wer": 0.0,
+  "wps": 2.6
+ },
+ "counter_guy_real": {
+  "f0": 122.8,
+  "f0_range_st": 5.1,
+  "noise_db": -44.2,
+  "prompt": "(A 24-year-old American man with a dull, low, monotone slacker voice, bored, monotone, flat, close microphone, dry room, natural, not an announcer)It's a card. It's Linda's last day. You gotta sign this first.",
+  "seed": 17073,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 3.8
+ },
+ "creator_tori_real": {
+  "f0": 260.5,
+  "f0_range_st": 7.3,
+  "noise_db": -40.1,
+  "prompt": "(A 26-year-old American woman with a bright, bubbly, high, crisp voice, upbeat vlogger, bubbly, fast, California uptalk, slightly out of breath, close microphone, dry room, natural, not an announcer)What's up, night owls, it's Tori, and we are inside the dead mall. Aw, look at this one. Little red hoodie.",
+  "seed": 14092,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 3.78
+ },
+ "crowd_man_real": {
+  "f0": 203.6,
+  "f0_range_st": 14.4,
+  "noise_db": -61.7,
+  "prompt": "(A 45-year-old American man with a friendly, ordinary, Midwestern voice, friendly, ordinary, neighborly, close microphone, dry room, natural, not an announcer)Is this gonna go much longer? I'm parked in the fire lane. I know! Isn't she good?",
+  "seed": 68540,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 4.43
+ },
+ "crowd_player_real": {
+  "f0": 148.5,
+  "f0_range_st": 4.9,
+  "noise_db": -58.5,
+  "prompt": "(A 20-year-old person with a soft, polite, neutral, androgynous voice, polite, unsure, trailing off, close microphone, dry room, natural, not an announcer)Excuse me, is she...",
+  "seed": 19155,
+  "take": 2,
+  "wer": 0.0,
+  "wps": 1.34
+ },
+ "crowd_woman_real": {
+  "f0": 220.7,
+  "f0_range_st": 3.9,
+  "noise_db": -42.0,
+  "prompt": "(A 67-year-old American woman with a sweet, soft, thin, grandmotherly voice, sweet, hushed, grandmotherly, close microphone, dry room, natural, not an announcer)Shh, honey. She's working. Shh, hon.",
+  "seed": 67248,
+  "take": 2,
+  "wer": 0.167,
+  "wps": 2.05
+ },
+ "dad_real": {
+  "f0": 116.1,
+  "f0_range_st": 6.4,
+  "noise_db": -31.9,
+  "prompt": "(A 38-year-old American father with a calm, warm, relaxed, medium-low voice, calm, amused, gentle, quiet, holding a home video camera, close microphone, dry room, natural, not an announcer)Okay, bud. We're rolling. Buddy, that's a coaster. I got you, bud. Keep going.",
+  "seed": 1267,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 2.51
+ },
+ "danny_age_7_real": {
+  "f0": 475.8,
+  "f0_range_st": 11.2,
+  "noise_db": -54.5,
+  "prompt": "(A seven-year-old American boy with a high, small, excited child voice, excited little boy showing off, slightly lisping, home video)Hey! It's Danny, and I'm here! Is this your card? Okay, now close your eyes.",
+  "seed": 4041,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 3.06
+ },
+ "danny_real": {
+  "f0": 151.4,
+  "f0_range_st": 27.4,
+  "noise_db": -73.4,
+  "prompt": "(A young American guy, 22, friendly and boyish, slightly nasal tenor, relaxed suburban accent, quick casual mumbled delivery, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now.",
+  "seed": 87527,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 4.12
+ },
+ "dispatcher_real": {
+  "f0": 201.8,
+  "f0_range_st": 8.1,
+  "noise_db": -58.8,
+  "prompt": "(A 44-year-old American woman with a level, brisk, professional alto voice, calm, brisk, professional, tired, emotionless, close microphone, dry room, natural, not an announcer)Sir, the alarm company shows that building as empty. We'll send a car when one frees up. Nine one one. What's the address of your emergency?",
+  "seed": 92919,
+  "take": 1,
+  "wer": 0.038,
+  "wps": 3.55
+ },
+ "event_staff_real": {
+  "f0": 239.7,
+  "f0_range_st": 16.0,
+  "noise_db": -40.5,
+  "prompt": "(A 31-year-old American woman with a busy, kind, slightly husky voice, kind, busy, distracted, close microphone, dry room, natural, not an announcer)They can quit any time they want, hon. It's a contest.",
+  "seed": 80157,
+  "take": 2,
+  "wer": 0.091,
+  "wps": 3.18
+ },
+ "events_manager_real": {
+  "f0": 134.1,
+  "f0_range_st": 9.8,
+  "noise_db": -45.3,
+  "prompt": "(A 57-year-old American man with a rough, hoarse, smoker's voice, bored, brusque, managerial, close microphone, dry room, natural, not an announcer)Don't talk in the suit, kid. Peeky doesn't talk. Peeky smiles. All right. You're hired. Don't throw up in it.",
+  "seed": 70155,
+  "take": 2,
+  "wer": 0.0,
+  "wps": 3.29
+ },
+ "girl_back_real": {
+  "f0": 177.2,
+  "f0_range_st": 10.4,
+  "noise_db": -51.3,
+  "prompt": "(An 18-year-old American woman with a thin, hesitant, slightly low voice, hesitant, raised voice, worried, close microphone, dry room, natural, not an announcer)Hey. I think she's sick.",
+  "seed": 30592,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 2.69
+ },
+ "guard_real": {
+  "f0": 83.3,
+  "f0_range_st": 7.8,
+  "noise_db": -39.3,
+  "prompt": "(A 66-year-old American man with a deep, soft, tired Southern voice, soft, tired, kind, close microphone, dry room, natural, not an announcer)'Night, everybody. Kid. Come on.",
+  "seed": 10536,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 1.3
+ },
+ "kid_real": {
+  "f0": 296.7,
+  "f0_range_st": 14.0,
+  "noise_db": -39.8,
+  "prompt": "(An eight-year-old American girl with a small, flat, blunt child voice, blunt, genuinely curious, plain, close microphone)Are you famous? What are we looking at? Okay.",
+  "seed": 49816,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 2.6
+ },
+ "mom_real": {
+  "f0": 198.2,
+  "f0_range_st": 11.0,
+  "noise_db": -44.9,
+  "prompt": "(An American woman in her late forties, gentle, worn-out, soft-spoken, plain Midwestern accent, ordinary and tender, a little tired, unhurried, talking to her grown son at home, understated, close microphone, dry room, natural, not an announcer)I was thinking about your old closet. You used to be so scared of that closet. Anyway. It's in the oven.",
+  "seed": 65608,
+  "take": 7,
+  "wer": 0.0,
+  "wps": 2.59
+ },
+ "nell_real": {
+  "f0": 215.8,
+  "f0_range_st": 13.0,
+  "noise_db": -67.4,
+  "prompt": "(A 19-year-old American woman with a soft, light, sweet, sunny voice, sunny, friendly, a little nervous, smiling, chatty, close microphone, dry room, natural, not an announcer)Are you nervous? Don't be. You literally just stand there. The big yellow guy's my brother.",
+  "seed": 14218,
+  "take": 4,
+  "wer": 0.0,
+  "wps": 2.82
+ },
+ "officer_a_real": {
+  "f0": 113.5,
+  "f0_range_st": 11.0,
+  "noise_db": -77.0,
+  "prompt": "(A 55-year-old American policeman with a deep, gravelly, weary voice, flat, weary, matter of fact, end of a long shift, close microphone, dry room, natural, not an announcer)Mall tapes are blank. All twelve. This is what we got. They all look real. That's the job.",
+  "seed": 80079,
+  "take": 5,
+  "wer": 0.0,
+  "wps": 2.49
+ },
+ "officer_b_real": {
+  "f0": 131.5,
+  "f0_range_st": 3.4,
+  "noise_db": -37.6,
+  "prompt": "(A 33-year-old American policeman with a mid-range, nasal, blue-collar East Coast accent, bored, lazy, offhand, chewing gum, close microphone, dry room, natural, not an announcer)Sign says closed. Looks closed. Lady's called six times. Says her son's in here.",
+  "seed": 19518,
+  "take": 4,
+  "wer": 0.071,
+  "wps": 2.34
+ },
+ "pa_real": {
+  "f0": 206.1,
+  "f0_range_st": 8.6,
+  "noise_db": -83.8,
+  "prompt": "(A 64-year-old American woman with a friendly, warm, slightly wavering voice, department store announcer, friendly shop announcement, a little choked up, slow and clear, close microphone, dry room, natural, not an announcer)Attention, shoppers. Merryfield closes in ten minutes. If you were gonna buy it, now's the time. Attention, shoppers. Merryfield Mall is now closed. Not for the night. Just... closed.",
+  "seed": 3479,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 2.57
+ },
+ "ricky_real": {
+  "f0": 179.5,
+  "f0_range_st": 8.5,
+  "noise_db": -80.3,
+  "prompt": "(An American man in his fifties with a big, resonant, velvety baritone, old-school TV emcee, beaming, big smile, stretched vowels, showman phrasing, riding the applause, clean studio microphone)Good evening, Merryfield! Now, the rules are easy, folks. Don't move, and smile. That's it! That's show business!",
+  "seed": 90656,
+  "take": 5,
+  "wer": 0.0,
+  "wps": 2.41
+ },
+ "rival_creator_real": {
+  "f0": 172.4,
+  "f0_range_st": 8.7,
+  "noise_db": -47.6,
+  "prompt": "(A 25-year-old American man with a slick, loud, confident, deep YouTuber voice, slick, loud, high energy, overconfident, close microphone, dry room, natural, not an announcer)Twenty-four hours in a superstore. It is hour one, and I have already found the beds.",
+  "seed": 96588,
+  "take": 2,
+  "wer": 0.0,
+  "wps": 3.2
+ },
+ "sam_real": {
+  "f0": 156.3,
+  "f0_range_st": 10.1,
+  "noise_db": -28.5,
+  "prompt": "(A 23-year-old American man with a deep, husky, gentle, easygoing voice, warm, playful big brother, unhurried, a little out of breath, close microphone, dry room, natural, not an announcer)It smells like soup in here. Are you laughing? I can't tell if you're laughing. Five more hours, okay? Then pancakes.",
+  "seed": 5799,
+  "take": 5,
+  "wer": 0.0,
+  "wps": 2.91
+ },
+ "scooter_real": {
+  "f0": 543.9,
+  "f0_range_st": 14.6,
+  "noise_db": -89.5,
+  "prompt": "(A cheerful, chirpy, robotic female toy voice, very high pitched, chirpy, robotic, cheerful product voice, close microphone, dry room, natural, not an announcer)Low battery. Just like you!",
+  "seed": 70936,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 2.94
+ },
+ "shopper_mom_real": {
+  "f0": 159.7,
+  "f0_range_st": 12.0,
+  "noise_db": -74.0,
+  "prompt": "(A 34-year-old American woman with a flat, tired, medium voice, tired, distracted, walking past, close microphone, dry room, natural, not an announcer)Who are you waving at? Come on, sweetie.",
+  "seed": 76756,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 3.17
+ },
+ "signup_woman_real": {
+  "f0": 195.7,
+  "f0_range_st": 6.3,
+  "noise_db": -53.0,
+  "prompt": "(A 53-year-old American woman with a nasal, brassy, New Jersey voice, brassy, bored, friendly, chewing gum, close microphone, dry room, natural, not an announcer)Last line, hon. Print it nice and big.",
+  "seed": 24307,
+  "take": 0,
+  "wer": 0.125,
+  "wps": 2.06
+ },
+ "whisper_whisper": {
+  "f0": 194.8,
+  "f0_range_st": 5.9,
+  "noise_db": -77.9,
+  "prompt": "(A middle-aged woman with a smooth, airy, pleasant voice, whispering, breathy, no voice, pleasant, smiling, very close to the microphone, dry)Don't move, sweetheart. He's so good at this. He blinked. Shh. He's working.",
+  "seed": 67131,
+  "take": 1,
+  "wer": 0.077,
+  "wps": 1.72
+ },
+ "woman_outside_real": {
+  "f0": 378.7,
+  "f0_range_st": 18.7,
+  "noise_db": -82.6,
+  "prompt": "(A 40-year-old American woman with a clear, bright, carrying voice, calling out loud from a car window, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer)Hon? Dinner!",
+  "seed": 65567,
+  "take": 2,
+  "wer": 0.5,
+  "wps": 1.06
+ },
+ "zoe_real": {
+  "f0": 162.9,
+  "f0_range_st": 7.7,
+  "noise_db": -61.0,
+  "prompt": "(A young American woman, 24, cool low voice, slight vocal fry, unimpressed, dry deadpan delivery, quick, sarcastic, confident, close microphone, dry room, natural, not an announcer)My name's first. It's alphabetical. And that's why I have four thousand subscribers. Describe yours, like you're talking to a cop.",
+  "seed": 67975,
+  "take": 7,
+  "wer": 0.0,
+  "wps": 3.08
+ }
+}

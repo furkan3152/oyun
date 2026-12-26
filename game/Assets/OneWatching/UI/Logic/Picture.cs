@@ -1,0 +1,72 @@
+// The cheap filter every thumbnail gets: brighter, louder, darker edges. Horror frames are nearly black, so the exposure is found from the picture itself.
+using System;
+using UnityEngine;
+namespace OneWatching.UI
+{
+    public static class CheapFilter
+    {
+        /// <summary>Luma below which the given share of all pixels lies, 0..255.</summary>
+        public static int Percentile(Color32[] p, float share) { var h = new int[256]; int n = 0; for (int i = 0; i < p.Length; i += 3) { h[(p[i].r * 54 + p[i].g * 183 + p[i].b * 19) >> 8]++; n++; } int want = (int)(n * share), sum = 0; for (int i = 0; i < 256; i++) if ((sum += h[i]) >= want) return i; return 255; }
+        public static float Gain(Color32[] p) => Mathf.Clamp(215f / Mathf.Max(12, Percentile(p, .985f)), 1f, 5.5f);
+        public static void Apply(Color32[] p, int w, int h)
+        {
+            float gain = Gain(p); var curve = new float[256]; for (int i = 0; i < 256; i++) { float v = Mathf.Min(1, i / 255f * gain); v = Mathf.Pow(v, .82f); curve[i] = Mathf.Lerp(v, v * v * (3 - 2 * v), .55f) * 255f; }
+            for (int y = 0; y < h; y++)
+            {
+                float dy = (y / (h - 1f) - .5f) * 2; dy *= dy;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x; var c = p[i]; float r = curve[c.r], g = curve[c.g], b = curve[c.b], l = r * .21f + g * .72f + b * .07f, dx = (x / (w - 1f) - .5f) * 2, v = 1f - .42f * Mathf.Max(0, dx * dx + dy - .55f);
+                    p[i] = new Color32(B((l + (r - l) * 1.5f) * v), B((l + (g - l) * 1.45f) * v), B((l + (b - l) * 1.5f) * v), 255);
+                }
+            }
+        }
+        static byte B(float v) => (byte)(v <= 0 ? 0 : v >= 255 ? 255 : v);
+    }
+
+    /// <summary>A camera point as a place on the picture, 0..1 from the top left; the middle when it is behind the camera.</summary>
+    public static class Project
+    {
+        public static Vector2 Point(Vector3 viewport) => viewport.z <= 0.05f ? new Vector2(.5f, .45f) : new Vector2(Mathf.Clamp01(viewport.x), Mathf.Clamp01(1 - viewport.y));
+        /// <summary>Marker position on the panel. Points outside slide along an oval border; edge says so.</summary>
+        public static Vector2 Marker(Vector3 viewport, Vector2 panel, float margin, out bool edge)
+        {
+            Vector2 c = panel / 2, p = new((viewport.x - .5f) * panel.x, (.5f - viewport.y) * panel.y); if (viewport.z < 0) p = p.sqrMagnitude < 1 ? new Vector2(0, 1) : -p; Vector2 half = c - new Vector2(margin, margin);
+            edge = viewport.z < 0 || Mathf.Abs(p.x) > half.x || Mathf.Abs(p.y) > half.y; if (!edge) return c + p; float k = Mathf.Sqrt(p.x * p.x / (half.x * half.x) + p.y * p.y / (half.y * half.y)); return c + p / Mathf.Max(k, 1e-4f);
+        }
+    }
+
+    /// <summary>What the player does on the channel page, as events for the story. The page itself only draws.</summary>
+    public sealed class ChannelFlow
+    {
+        public int Refreshes { get; private set; } public bool Landed { get; private set; } public bool Opened { get; private set; } bool subs; float idle, busy = -1; readonly Action<string> say; readonly Func<bool> may; public const float IdleAfter = 15f, Loading = .7f; public bool Busy => busy >= 0;
+        public ChannelFlow(Action<string> say, Func<bool> may) { this.say = say; this.may = may; }
+        public bool Refresh() { if (Busy) return false; idle = 0; busy = 0; return true; }
+        public void Subs() { idle = 0; if (subs) return; subs = true; say?.Invoke("subs"); }
+        public void Open() { idle = 0; if (!Landed || Opened) return; Opened = true; say?.Invoke("comment_open"); }
+        public void Touch() => idle = 0;
+        /// <returns>true when the page must be drawn again</returns>
+        public bool Tick(float dt)
+        {
+            if (busy >= 0) { busy += dt; if (busy < Loading) return false; busy = -1; Refreshes++; if (!Landed && Refreshes >= 3 && (may?.Invoke() ?? true)) Land(); say?.Invoke("refresh:" + Refreshes); return true; }
+            idle += dt; if (!Landed && Refreshes >= 3 && (may?.Invoke() ?? true)) { Land(); return true; } // it also arrives by itself: the page is live
+            if (idle < IdleAfter || Landed) return false; say?.Invoke("idle_refresh"); Refresh(); return true;
+        }
+        void Land() { Landed = true; say?.Invoke("comment"); }
+    }
+
+    /// <summary>The evidence player: play, pause, scrub. It stops once where the height question is asked.</summary>
+    public sealed class EvidenceFlow
+    {
+        public readonly float Seconds, StopAt; public float T { get; private set; } public bool Playing { get; private set; } = true; public bool Ruler { get; private set; } public bool Done { get; private set; } float held;
+        public EvidenceFlow(float seconds, float rulerAt) { Seconds = Mathf.Max(1, seconds); StopAt = rulerAt; }
+        public float Share => T / Seconds; public void Toggle() { if (!Done) { Playing = !Playing; held = 0; } }
+        public void Seek(float share) { T = Mathf.Clamp01(share) * Seconds; held = 0; if (StopAt >= 0 && Share < StopAt - .02f) Ruler = false; }
+        public void Step(float seconds) => Seek((T + seconds) / Seconds);
+        public void Tick(float dt)
+        {
+            if (Done) return; if (!Playing) { if (Ruler && (held += dt) > 7f) { held = 0; Playing = true; } return; }
+            float before = Share; T = Mathf.Min(Seconds, T + dt); if (StopAt >= 0 && !Ruler && before <= StopAt && Share >= StopAt) { Ruler = true; Playing = false; held = 0; } if (T >= Seconds) { Done = true; Playing = false; }
+        }
+    }
+}
