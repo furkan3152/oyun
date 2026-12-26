@@ -9,12 +9,12 @@ namespace OneWatching
     [ServiceProvider(60)]
     public sealed class StoryRunner : MonoBehaviour, IStory
     {
-        readonly Dictionary<string, Beat> beats = new(); BeatOrder order; StoryState state; CancellationTokenSource cts; int generation; string redirect; bool running; ClosetClock closet = new(); float skipHeld;
-        public string CurrentBeat => state?.Beat?.Id; public string CurrentChapter => state?.Beat?.Chapter.Id; public IReadOnlyList<string> BeatIds => order.Ids; public bool InCutscene => state != null && state.CutDepth > 0; public StoryState State => state;
+        readonly Dictionary<string, Beat> beats = new(); BeatOrder order; StoryState state; CancellationTokenSource cts; int generation; string redirect; bool running; ClosetClock closet = new(); readonly SkipHold skip = new();
+        public string CurrentBeat => state?.Beat?.Id; public string CurrentChapter => state?.Beat?.Chapter.Id; public IReadOnlyList<string> BeatIds => order.Ids; public bool InCutscene => state != null && state.InCutscene; public StoryState State => state;
         /// <summary>Set when a scene threw something that is not a cancellation. The autoplay bot reports it.</summary>
         public Exception LastError { get; private set; }
 
-        void Awake() { if (order == null) Build(); G.Story = this; DontDestroyOnLoad(gameObject); }
+        void Awake() { if (order == null) Build(); G.Story = this; }
         public void Build(IEnumerable<Chapter> chapters = null)
         {
             state = new StoryState(transform); chapters ??= typeof(StoryRunner).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(Chapter).IsAssignableFrom(t)).Select(t => (Chapter)Activator.CreateInstance(t));
@@ -32,7 +32,7 @@ namespace OneWatching
         public void Tick(float dt)
         {
             if (!running) return; state.Tick(dt);
-            bool can = state.CutDepth > 0 || state.Speaking; skipHeld = can && GameInput.Held(GameAction.Skip) ? skipHeld + Time.unscaledDeltaTime : 0f; if (skipHeld > 0.7f) { skipHeld = 0f; GameInput.ClearToggle(GameAction.Skip); SkipCutscene(); }
+            TickSkip(dt);
             var b = state.Beat; if (b == null || !b.Chapter.ClosetOpen || dt <= 0f || state.CutDepth > 0) return;
             var hide = G.Player?.HidingIn; string kind = hide != null && G.Layout != null && G.Layout.Hide.TryGetValue(hide, out var a) ? a.Kind : null;
             if (closet.Tick(hide, ClosetClock.Qualifies(kind), G.Enemies != null && G.Enemies.AnyoneHunting, GameInput.IdleSeconds, dt) && beats.ContainsKey("end.2_closet")) Redirect("end.2_closet");
@@ -42,9 +42,17 @@ namespace OneWatching
         // ---- IStory
         void IStory.Start(string beatId) => Begin(beatId);
         public void Stop() { Halt(); state.Leave(); state.Enter(null, false); state.SetLive(false); state.ForgetObjective(); StoryContext.ForgetStage(); }
-        public void SkipCutscene() => state.Breaks++;
+        /// <summary>Jumps over a part that can be left out. A part that must be seen runs forward instead.</summary>
+        public void SkipCutscene() { state.Breaks++; skip.Push(); }
+        void TickSkip(float dt)
+        {
+            bool open = dt > 0f && !(G.Game?.Paused ?? false), tape = open && state.CutDepth == 0 && state.InCutscene && !(G.Net != null && G.Net.Active), can = open && (tape || state.CutDepth > 0 || state.Speaking);
+            if (!can) GameInput.ClearToggle(GameAction.Skip); // a tap that had nothing to skip must not wait for the next scene
+            float f = skip.Tick(can && GameInput.Held(GameAction.Skip), tape, Time.unscaledDeltaTime); if (skip.Jumped) { GameInput.ClearToggle(GameAction.Skip); state.Breaks++; }
+            if (G.Game != null) G.Game.FastForward = f;
+        }
 
-        void Halt() { generation++; running = false; var c = cts; cts = null; c?.Cancel(); }
+        void Halt() { generation++; running = false; skip.Reset(); if (G.Game != null) G.Game.FastForward = 1f; var c = cts; cts = null; c?.Cancel(); }
         public void Begin(string beatId)
         {
             Halt(); state.Leave(); string id = order.Resolve(beatId) ?? order.Ids.FirstOrDefault(); if (beatId != null && id != null && order.Resolve(beatId) == null) Debug.LogWarning($"Story: beat '{beatId}' does not exist, starting with '{id}'");
@@ -68,7 +76,7 @@ namespace OneWatching
                     if (b.Checkpoint && !loading) G.Game?.SaveCheckpoint(id);
                     Ev.BeatStarted?.Invoke(id);
                     try { b.Setup?.Invoke(c); if (G.Layout != null) c.PutOutDolls(order); if (b.Run != null) await b.Run(c); ok = true; }
-                    catch (OperationCanceledException) { if (gen != generation) { state.Leave(); return; } ok = redirect != null; }
+                    catch (OperationCanceledException) { if (gen != generation) return; ok = redirect != null; } // stopped: whoever stopped it has already cleaned up, the table belongs to the next scene
                     catch (Exception e) { if (gen != generation) return; LastError = e; Debug.LogException(e); }
                     if (gen != generation) return; // stopped or started again while the scene was ending
                     if (ok || ++failures > 1) { try { b.End?.Invoke(c); } catch (Exception e) { LastError = e; Debug.LogException(e); } MarkDone(id); failures = 0; }

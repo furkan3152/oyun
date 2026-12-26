@@ -115,9 +115,12 @@ namespace OneWatching.UI
             // the photo: put the subject into the free part of the picture
             Rect free = L.Template switch { 0 => new(120, 70, 1040, 330), 1 => new(120, 330, 1040, 320), 2 => new(700, 120, 460, 460), 3 => new(120, 120, 460, 460), _ => new(330, 70, 830, 300) };
             L.CircleRadius = R(84, 118); L.CircleSquash = R(.8f, .96f); L.CircleAngle = R(-20, 20);
-            float pad = L.CircleRadius + 6; Vector2 want = new(R(Mathf.Lerp(free.xMin, free.xMax, .3f), Mathf.Lerp(free.xMin, free.xMax, .7f)), R(Mathf.Lerp(free.yMin, free.yMax, .4f), Mathf.Lerp(free.yMin, free.yMax, .6f)));
-            L.Zoom = R(1.18f, 1.55f); L.PhotoOffset = Offset(subject, want, L.Zoom); Vector2 at = new(L.PhotoOffset.x + subject.x * W * L.Zoom, L.PhotoOffset.y + subject.y * H * L.Zoom);
-            L.Circle = new Vector2(Mathf.Clamp(at.x, free.xMin + pad * .5f, free.xMax - pad * .5f), Mathf.Clamp(at.y, Mathf.Max(free.yMin, pad + 8), Mathf.Min(free.yMax, H - pad - 8)));
+            // where the middle of the circle may be: inside the picture and clear of the title. A tall title makes a smaller circle
+            var tr = L.TitleRect; const float gap = 10; Rect room = L.Template switch { 1 => Rect.MinMaxRect(0, tr.yMax, W, H), 2 => Rect.MinMaxRect(tr.xMax, 0, W, H), 3 => Rect.MinMaxRect(0, 0, tr.xMin, H), _ => Rect.MinMaxRect(0, 0, W, tr.yMin - (L.Template == 4 ? 34 : 0)) };
+            L.CircleRadius = Mathf.Max(64, Mathf.Min(L.CircleRadius, Mathf.Min(room.width, room.height) / 2 - gap)); float pad = L.CircleRadius + gap;
+            Vector2 In(Vector2 p) => new(Mid(p.x, room.xMin + pad, room.xMax - pad), Mid(p.y, room.yMin + pad, room.yMax - pad)); static float Mid(float v, float a, float b) => a > b ? (a + b) / 2 : Mathf.Clamp(v, a, b);
+            Vector2 want = In(new Vector2(R(Mathf.Lerp(free.xMin, free.xMax, .3f), Mathf.Lerp(free.xMin, free.xMax, .7f)), R(Mathf.Lerp(free.yMin, free.yMax, .4f), Mathf.Lerp(free.yMin, free.yMax, .6f))));
+            L.Zoom = R(1.18f, 1.55f); L.PhotoOffset = Offset(subject, want, L.Zoom); L.Circle = In(new Vector2(L.PhotoOffset.x + subject.x * W * L.Zoom, L.PhotoOffset.y + subject.y * H * L.Zoom));
             // the arrow: from the roomier side, never over the title
             L.ArrowWidth = R(24, 34); float bestScore = float.MinValue;
             for (int k = 0; k < 24; k++)

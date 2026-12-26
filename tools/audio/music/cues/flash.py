@@ -178,13 +178,13 @@ def flash_applause():
     x = inst.applause(n, r, 130, 1.0, swell=[(0, .85), (.25, 1), (.5, .8), (.75, 1), (1, .85)])
     x = x * db(-21 - dsp.lufs(x))
     ch = np.zeros((n, 2))
-    for _ in range(34):  # woo!
+    for _ in range(60):  # woo!
         d = r.uniform(.5, 1.3)
         m = r.uniform(62, 79)
         y = inst.voice([(0, d * .35, m, .9, 'u'), (d * .35, d, m + r.uniform(3, 8), .9, 'u' if r.random() < .6 else 'a')], r, scale=r.uniform(.9, 1.15), porta=.22, tail=.3, breath=2)
         i = r.integers(0, n); idx = (i + np.arange(len(y))) % n
-        ch[idx] += dsp.pan(y, r.uniform(-.9, .9)) * r.uniform(.2, .8)
-    ch = ch * db(-33 - dsp.lufs(ch))
+        ch[idx] += dsp.pan(y, r.uniform(-.9, .9)) * r.uniform(.25, .5)
+    ch = ch * db(-38 - dsp.lufs(ch))
     y = x + ch + dsp.reverb(x + ch * 1.5, 'studio', True) * db(-5)
     y = glue(tv(y, True, 3), -19, loop=True, match=.35)
     export('Flashback_Applause', y, None, '', None, use='Flashback', group='Flashback', note='happy studio audience, 130 individual clappers; loop')

@@ -32,10 +32,10 @@ namespace OneWatching
         /// <summary>False when this difficulty skips the checkpoint.</summary>
         public bool Save(string beat)
         {
-            Beat = beat; if (Checkpoint != null && !Beats.KeepsCheckpoint(beat, Difficulty, Mode)) return false;
-            Checkpoint = Capture(beat);
+            Beat = beat; bool keep = Checkpoint == null || Beats.KeepsCheckpoint(beat, Difficulty, Mode); if (keep) Checkpoint = Capture(beat);
+            // the way back after an early ending is remembered on every difficulty, also where the checkpoint itself is skipped
             foreach (var e in new[] { Endings.Dinner, Endings.NumberEight }) { var b = Endings.BranchCheckpoint(e); if (Beats.Short(b) == Beats.Short(beat)) branches[b] = Capture(beat); }
-            Checkpoint.Branches = branches.Count > 0 ? new(branches) : null; return true;
+            Checkpoint.Branches = branches.Count > 0 ? new(branches) : null; return keep;
         }
         public void Load(SaveData d)
         {

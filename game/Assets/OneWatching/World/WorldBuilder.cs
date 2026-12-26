@@ -163,8 +163,8 @@ namespace OneWatching.World
             else if (zone >= 0) foreach (var r in holder.GetComponentsInChildren<Renderer>(true)) m.Renderers[zone].Add(r);
             if (zone >= 0 || spawned) foreach (var t in g.GetComponentsInChildren<Transform>(true))
             {
-                if (!t.name.StartsWith("emi_screen_", StringComparison.OrdinalIgnoreCase) || !t.TryGetComponent<MeshRenderer>(out var sr)) continue; string n = t.name.Substring(11), sid = type == "tv_wall" ? "tv_" + n : n == "1" ? holder.name : holder.name + "_" + n;
-                if (!m.Screens.ContainsKey(sid)) m.Screens[sid] = new ScreenSurface(sid, type == "tv_wall" ? "tv_wall" : holder.name, sr, zone, type is "crt_tv" or "atm" or "tv_wall" ? ScreenKind.Crt : ScreenKind.Lcd, true);
+                int cut = t.name.StartsWith("emi_screen_", StringComparison.OrdinalIgnoreCase) ? 11 : t.name.StartsWith("screen_", StringComparison.OrdinalIgnoreCase) ? 7 : 0; if (cut == 0 || !t.TryGetComponent<MeshRenderer>(out var sr)) continue; string n = t.name.Substring(cut), sid = type == "tv_wall" ? "tv_" + n : type == "monitors" ? "monitor_" + n : n == "1" ? holder.name : holder.name + "_" + n;
+                if (!m.Screens.ContainsKey(sid)) m.Screens[sid] = new ScreenSurface(sid, type is "tv_wall" or "monitors" ? type : holder.name, sr, zone, type is "crt_tv" or "atm" or "tv_wall" or "monitors" or "control_desk" or "av_cart" or "tv_camera_1996" or "dance_machine" || type.StartsWith("arcade_", StringComparison.Ordinal) ? ScreenKind.Crt : ScreenKind.Lcd, true);
             }
             if (p.Id != null) m.Props[p.Id] = holder; return holder;
         }

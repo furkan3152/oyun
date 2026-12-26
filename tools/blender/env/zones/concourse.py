@@ -1,7 +1,7 @@
 from lib.arch import *
 Z = {}
 def zone(f): Z[f.__name__] = f; return f
-WARM = '#ffd8a0'
+WARM = '#ffdfb2'
 def front(z, side, x0, x1, fascia, trim='mat_brass', bulk='mat_mosaic_white', pil='mat_mosaic_teal', y0=3.34, y1=4.22, lamps=True, ends=(True, True), dots=None):
     """shopfront dressing in wall frame. returns nothing; sign goes on z=.2"""
     e = z.edge(side)[0]; U = lambda v: z.wu(e, v); a, b = sorted((U(x0), U(x1))); ops = [o for o in e['ops'] if x0 < (o['a'] + o['b']) / 2 < x1]
@@ -62,7 +62,7 @@ def concourse_g(z):
     # ceiling with troughs
     void = sbox(-10, -6, 10, 6); hl = [void]; kw = dict(y=4.4, power=150)
     tr = [(-29.2, -10.2, -16.2, -8.0), (-11.6, -9.9, 11.6, -7.9), (16.2, -10.2, 29.2, -8.0), (-29.2, 8.0, -16.2, 10.2), (-11.6, 7.9, 11.6, 9.9), (16.2, 8.0, 29.2, 10.2), (-29.4, -5.6, -26.4, 5.6), (26.4, -5.6, 29.4, 5.6), (-17.8, -5.4, -12.2, 5.4)]
-    for t in tr: z.cove(*t, 4.4, 14 * ((t[2] - t[0]) + (t[3] - t[1])), color='#ffcb8c'); hl.append(rrect(*t, .35, 5))
+    for t in tr: z.cove(*t, 4.4, 14 * ((t[2] - t[0]) + (t[3] - t[1])), color='#ffdcae'); hl.append(rrect(*t, .35, 5))
     bandc = []
     for t in tr: bandc.append((rrect(*t, .35, 5).buffer(.3), 'mat_wall_peach'))
     z.ceil('mat_ceil_white', hl, shapes=bandc)
@@ -177,8 +177,8 @@ def lift_block(z, st):
     side = sbox(-2, 0, 2, h).difference(sbox(-.8, -1, .8, 2.4))
     with z.at(T(17, y, 0), RY(-90)):
         z.flat(side, '+z', 0, clad)
-        for s in (-1, 1): z.box(s * .8, 0, -.12, s * .94, 2.54, .05, 'mat_steel', b=.01)
-        z.box(-.94, 2.4, -.12, .94, 2.54, .05, 'mat_steel', b=.01); z.box(-.8, -.02, -.24, .8, .004, .0, 'mat_steel', b=.002)
+        for s in (-1, 1): z.box(s * .8, 0, -.25, s * .94, 2.54, .05, 'mat_steel', b=.01)
+        z.box(-.94, 2.4, -.25, .94, 2.54, .05, 'mat_steel', b=.01); z.box(-.8, -.02, -.24, .8, .004, .0, 'mat_steel', b=.002)
         z.box(1.12, 1.0, 0, 1.3, 1.34, .03, 'mat_steel', b=.01); z.flat(circle(1.21, 1.24, .032, 14), '+z', .031, 'emi_sign_orange', w=.2); z.flat(circle(1.21, 1.11, .032, 14), '+z', .031, 'emi_sign_orange', w=.2)
         z.extrude(rrect(-.34, 2.66, .34, 2.92, .05), 0, .05, 'mat_plastic_black', bevel=.01)
         with z.at(T(0, 2.71, .05)): z.letters(dict(g='G', f='2', b='B')[st], .16, 'emi_sign_orange', 'mat_plastic_black', .01, weight=.18)
@@ -248,7 +248,7 @@ def concourse_f(z):
     z.walls([(0, 4.4, 'mat_wall_cream')], sides=dict(e=[(0, 4.4, 'mat_wall_peach'), (0, 1.1, 'mat_wall_coral')], w=[(0, 4.4, 'mat_wall_peach'), (0, 1.1, 'mat_wall_coral')]), reveal='mat_travertine'); z.skirting('mat_travertine', .16, .025)
     # ceiling, skylight well
     top = 9.4; sky = sbox(-9, -5, 9, 5); hl = [sky]; tr = [(-29.2, -10.2, -16.2, -8.0), (-11.6, -10.3, 11.6, -8.4), (16.2, -10.2, 29.2, -8.0), (-29.2, 8.0, -16.2, 10.2), (-11.6, 8.4, 11.6, 10.3), (16.2, 8.0, 29.2, 10.2), (-29, -5.4, -23, 5.4), (23, -5.4, 29, 5.4)]
-    for t in tr: z.cove(*t, top, 14 * ((t[2] - t[0]) + (t[3] - t[1])), color='#ffcb8c'); hl.append(rrect(*t, .35, 5))
+    for t in tr: z.cove(*t, top, 14 * ((t[2] - t[0]) + (t[3] - t[1])), color='#ffdcae'); hl.append(rrect(*t, .35, 5))
     z.ceil('mat_ceil_white', hl, shapes=[(rrect(*t, .35, 5).buffer(.3), 'mat_wall_peach') for t in tr] + [(sbox(-9.7, -5.7, 9.7, 5.7), 'mat_wall_teal'), (sbox(-9.35, -5.35, 9.35, 5.35), 'mat_wall_cream')])
     skylight(z, top)
     for x, zz in [(a, b) for a in (-13.4, 13.4) for b in (-11.1, 11.1)] + [(x, -11.2) for x in (-26, -20, -14.5, -3, 5, 17, 25)] + [(x, 11.1) for x in (2, 9, 13, 18, 24, 29)] + [(a, b) for a in (-20.4, 20.8) for b in (-4.4, 4.4)] + [(a, b) for a in (-11.8, 11.8) for b in (-3, 3)]: z.down(x, zz, power=32)
@@ -313,7 +313,7 @@ def concourse_f(z):
 def skylight(z, top):
     """lightwell 18x10, glazed ridge roof with steel ribs. glass separate"""
     x0, z0, x1, z1 = -9, -5, 9, 5; H = 1.1; ring = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
-    z.sweep(ring, top, [(0, 0), (0, H)][::1], 'mat_wall_cream', closed=True, mats=['mat_wall_cream']); z.sweep(ring, top, [(0, .0), (-.06, .0), (-.06, .1), (0, .1)], 'mat_brass', closed=True)
+    z.sweep(ring, top, [(0, 0), (0, H)][::-1], 'mat_wall_cream', closed=True, mats=['mat_wall_cream']); z.sweep(ring, top, [(0, .0), (-.06, .0), (-.06, .1), (0, .1)], 'mat_brass', closed=True)
     # side faces must look inwards: sweep normal handling flips by profile; add ribs
     yb = top + H; ry = yb + 2.3; n = 9
     for i in range(n + 1):

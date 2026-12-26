@@ -4,6 +4,7 @@ usage: packrefs.py <outdir> <AssemblyName> [...]   prints 'ok|FAIL name'
 PACK_EDITOR=1 builds them as the Editor does: with UNITY_EDITOR and the UnityEditor modules."""
 import json, os, re, subprocess, sys, tarfile, glob
 ED = os.environ.get('UNITY_DATA', '/root/Unity/Hub/Editor/6000.7.1f1/Editor/Data')
+if len(sys.argv) < 3 or sys.argv[1].startswith('-'): sys.exit(__doc__)
 out = sys.argv[1]; want = sys.argv[2:]
 pk = os.path.join(out, 'pkgs'); dll = os.path.join(out, 'dll')
 os.makedirs(pk, exist_ok=True); os.makedirs(dll, exist_ok=True)

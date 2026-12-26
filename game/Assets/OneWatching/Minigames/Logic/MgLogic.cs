@@ -195,7 +195,7 @@ namespace OneWatching.Minigames
     /// <summary>A hand wheel, a needle with a mind of its own, and a band to keep it in.</summary>
     public sealed class Valve : MgLogic
     {
-        public override MinigameKind Kind => MinigameKind.Valve; public float Angle, Pressure = .12f, Centre, Width, Held01, Relief; public int Stage; public readonly int Stages; public bool Grabbed; float lastAng, phase, tick, velocity; readonly float need; const float Turns = 2.2f;
+        public override MinigameKind Kind => MinigameKind.Valve; int squeal; public float Angle, Pressure = .12f, Centre, Width, Held01, Relief; public int Stage; public readonly int Stages; public bool Grabbed; float lastAng, phase, tick, velocity; readonly float need; const float Turns = 2.2f;
         public Valve(int level, Difficulty d, int seed) : base(level, d, seed) { Stages = Level == 3 ? 2 : 1; need = Level == 1 ? 3f : 4f; Width = Pick(.17f, .125f, .095f) - (Level - 1) * .012f; Next(); phase = R(0, 6); Area = new Vector2(.2f, .2f); Ptr = new Vector2(.1f, 0); }
         void Next() { float old = Centre; do Centre = R(.42f, .76f); while (Mathf.Abs(Centre - old) < .15f); }
         public float Open => Mathf.Clamp01(Angle / (Turns * 2 * Mathf.PI)); public bool InBand => Mathf.Abs(Pressure - Centre) <= Width * .5f; public override float Progress => Done ? 1 : (Stage + Held01) / Stages;
@@ -203,7 +203,7 @@ namespace OneWatching.Minigames
         {
             phase += dt; float ang = lastAng; bool stick = i.Stick.magnitude > .55f; Vector2 from = stick ? i.Stick : Ptr; bool on = !i.Away && (stick || (i.Held && Ptr.magnitude > .035f)); if (on) { ang = Mathf.Atan2(from.y, from.x); if (!Grabbed) { lastAng = ang; Sound("mg_grab", .7f); } }
             Grabbed = on; float turn = on ? Mathf.DeltaAngle(lastAng * Mathf.Rad2Deg, ang * Mathf.Rad2Deg) * Mathf.Deg2Rad : 0; lastAng = ang; turn = Mathf.Clamp(turn, -9f * dt, 9f * dt); Angle = Mathf.Clamp(Angle - turn, 0, Turns * 2 * Mathf.PI); // clockwise opens the feed
-            tick += Mathf.Abs(turn); if (tick > .5f) { tick = 0; Sound("mg_valve", .8f, .92f + Pressure * .3f); Noise(.09f); }
+            tick += Mathf.Abs(turn); if (tick > .5f) { tick = 0; if (squeal++ % 3 == 0) Sound("mg_valve", .8f, .92f + Pressure * .3f); Noise(.09f); }
             float drift = Level == 1 ? 0 : Mathf.Sin(phase * .55f) * .026f * Level + Mathf.Sin(phase * 1.7f) * .012f; float want = Mathf.Clamp01(Open * 1.08f + (driftNow = drift * Mathf.Clamp01(Open * 4))); velocity = Mathf.Lerp(velocity, (want - Pressure) * 1.25f, 1 - Mathf.Exp(-dt * 5)); Pressure = Mathf.Clamp01(Pressure + velocity * dt); Relief -= dt;
             if (Pressure > .955f && Relief <= 0) { Relief = 2f; Pressure = .3f; velocity = -.2f; Angle *= .35f; Held01 = 0; Mistake("mg_relief", 1f); }
             if (InBand) { float before = Held01; Held01 += dt / need; if ((int)(before * need) != (int)(Held01 * need)) Sound("mg_knob", .8f, 1 + Held01 * .3f); if (Held01 >= 1) { Stage++; StepDone(Stage, Stages); Held01 = 0; Sound("mg_lock"); if (Stage >= Stages) Finish(); else Next(); } } else Held01 = Mathf.Max(0, Held01 - dt * .35f / need * 2);

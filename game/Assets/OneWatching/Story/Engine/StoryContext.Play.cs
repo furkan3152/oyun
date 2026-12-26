@@ -42,38 +42,34 @@ namespace OneWatching
             using var g = Goal("choose", string.Join("|", options)); if (G.UI == null) return fallback; int r = await G.UI.Choose(text, timeout, Token); return r < 0 || r >= options.Length ? fallback : r;
         }
         /// <summary>Plays a repair until it is solved. Interrupted games can be picked up again where they stand.</summary>
-        public async Awaitable<MinigameResult> Fix(MinigameKind kind, string anchor, int level = 1, string prompt = "story_ui_open_panel", bool walkUp = true)
+        /// <param name="more">code, wire ends and co-op options for the repair; level, anchor and seed are filled in here</param>
+        public async Awaitable<MinigameResult> Fix(MinigameKind kind, string anchor, int level = 1, string prompt = "story_ui_open_panel", bool walkUp = true, Action<MinigameArgs> more = null)
         {
             while (true)
             {
-                if (walkUp) await Interact("fix_" + anchor, anchor, prompt); var r = await PlayOnce(kind, anchor, level); if (r.Ok) return r; await Wait(0.4f);
+                if (walkUp) await Interact("fix_" + anchor, anchor, prompt); var r = await PlayOnce(kind, anchor, level, more: more); if (r.Ok) return r; await Wait(0.4f);
             }
         }
-        public async Awaitable<MinigameResult> PlayOnce(MinigameKind kind, string anchor, int level = 1, int seed = 0, bool interruptible = true)
+        public async Awaitable<MinigameResult> PlayOnce(MinigameKind kind, string anchor, int level = 1, int seed = 0, bool interruptible = true, Action<MinigameArgs> more = null)
         {
             if (G.Minigames == null) { WarnOnce("no minigame module: treated as solved"); return new MinigameResult { Ok = true }; }
-            using var g = Goal("minigame", kind.ToString(), anchor != null ? Pos(anchor) : Me); return await G.Minigames.Play(kind, new MinigameArgs { Level = level, Anchor = anchor, Seed = seed != 0 ? seed : 1 + Runs * 7, Interruptible = interruptible }, Token);
+            using var g = Goal("minigame", kind.ToString(), anchor != null ? Pos(anchor) : Me); var args = new MinigameArgs { Level = level, Anchor = anchor, Seed = seed != 0 ? seed : 1 + Runs * 7, Interruptible = interruptible }; more?.Invoke(args); return await G.Minigames.Play(kind, args, Token);
         }
 
         // ---- body
-        /// <summary>Takes control away until disposed or the scene ends.</summary>
-        public IDisposable Freeze(string reason) { G.Player?.Lock(reason); var f = new Unfreeze { Reason = reason }; OnLeave(f.Dispose); return f; }
-        sealed class Unfreeze : IDisposable { public string Reason; public void Dispose() { if (Reason != null) G.Player?.Unlock(Reason); Reason = null; } }
+        /// <summary>Takes control away until disposed or the scene ends. While the story does the walking the player may run the tape forward with [Skip].</summary>
+        /// <param name="play">he still plays, only with other controls (scooter, cabinet): no fast forward, the clock of a speedrun runs</param>
+        public IDisposable Freeze(string reason, bool play = false) { G.Player?.Lock(reason); if (!play) S.Frozen++; var f = new Unfreeze { Reason = reason, S = play ? null : S }; OnLeave(f.Dispose); return f; }
+        sealed class Unfreeze : IDisposable { public string Reason; public StoryState S; public void Dispose() { if (Reason != null) G.Player?.Unlock(Reason); Reason = null; if (S != null) S.Frozen = Mathf.Max(0, S.Frozen - 1); S = null; } }
         public void Anim(string clip, float fade = 0.2f) => G.Player?.PlayAnim(clip, fade);
         /// <summary>The camera drifts towards something interesting. The player can pull away.</summary>
         public void Glance(Vector3 at, float strength = 0.35f, float seconds = 1.6f) { if (G.Player != null) G.Player.SoftLook(S.Point("glance", at, Quaternion.identity), Vector3.zero, strength, seconds); }
 
-        /// <summary>Keeps the player in the part of the mall the scene needs: one remark, then the doors of the wrong wing swing shut behind him.</summary>
-        public void Fence(string rooms, string closeDoors = null) => Beside(async c =>
+        /// <summary>When the player wanders far from what the scene is about, he says so himself, now and then. Nothing closes, nothing stops him: the mall is his to look at.</summary>
+        public void Fence(string rooms) => Beside(async c =>
         {
-            var ok = new HashSet<string>(rooms.Split(' ', StringSplitOptions.RemoveEmptyEntries)); bool closed = false;
-            while (true)
-            {
-                var r = c.Room; if (r == "" || ok.Contains(r)) { await c.Wait(0.5f); continue; }
-                if (!await c.Until(() => ok.Contains(c.Room), 2.5f)) c.Bark("bark_stray", 90f);
-                await c.Until(() => ok.Contains(c.Room)); if (closed || closeDoors == null) continue; closed = true; await c.Wait(1.2f);
-                foreach (var d in closeDoors.Split(' ')) { var door = G.World?.Door(d); if (door == null) continue; door.Close(1.4f); door.Lock(); }
-            }
+            var ok = new HashSet<string>(rooms.Split(' ', StringSplitOptions.RemoveEmptyEntries)); bool Home() { var r = c.Room; return r == "" || ok.Contains(r); }
+            while (true) { if (Home()) { await c.Wait(0.5f); continue; } if (!await c.Until(Home, 8f)) c.Bark("bark_stray", 90f); await c.Until(Home); }
         });
         public void Allow(bool run = true, bool pose = true, bool hide = true, bool film = true, bool phone = true, bool breathe = true) => G.Player?.AllowAbilities(run, pose, hide, film, phone, breathe);
 

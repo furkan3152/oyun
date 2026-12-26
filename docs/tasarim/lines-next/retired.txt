@@ -1,0 +1,39 @@
+# Existing line ids that are no longer needed. One id per line, then "#" and the reason.
+# Remove them from game/Assets/StreamingAssets/lines (and their recordings) when the new scenes are in the code, not before.
+# ---- cut endings
+e1_ui_01        # Dinner no longer ends the game, so its credits and its lit "Continue" go
+e1_mom_02       # Supper is open from the call on, so he is never early
+e2_danny_07     # was spoken over the credits of The Closet
+e3_crowd_01     # Tori is cut; Zoe stands in front of the glass
+e3_crowd_02     # same
+e3_crowd_03     # same
+e3_crowd_04     # same
+e3_crowd_05     # same
+e3_crowd_06     # same
+e3_danny_01     # the squeezed doll of Danny is cut; his voice now comes from Zoe's phone
+e3_danny_02     # same; replaced by e3_danny_04
+e3_chat_01      # was read on Tori's phone; replaced by e3_chat_03
+e4_danny_05     # there is no "nobody pressed it" ending any more, Mom closes the door instead
+e5_mom_01       # the plate is announced by c0_03_mom_01, one minute before the first retake
+e5_cap_01       # the side window with the lip-sync videos is cut
+e7_danny_05     # replaced by e7_danny_15
+e7_mom_01       # Mom does not walk into the studio any more; she is on the phone
+ui_ending_1     # Dinner is a scene
+ui_ending_2     # The Closet is a scene
+ui_ending_8     # The Viewer is dissolved into the other endings
+c0_03_ui_20     # stream title after Dinner
+c0_03_ui_21     # stream title after The Closet
+c0_03_ui_27     # stream title after The Viewer
+c4_08_ui_10     # showed which endings were seen
+ui_credits_03   # "Filmed by" has a different answer after each ending: ui_filmed_by_3 to ui_filmed_by_7
+# ---- choices that are no longer choices
+c4_10_ui_11     # the text on the roof writes itself; there is no third button
+c4_10_ui_13     # same
+c5_01_chat_02   # she does not answer any more; ui_chat_typing appears and never becomes a message
+c5_07_ui_02     # walking away from Danny is no button; the player walks, or does not
+# ---- crowd
+c1_09_chat_06   # parkinglotgull is cut: twelve names in the chat, not thirteen
+c1_10_chat_04   # same
+c1_11_chat_06   # same
+c2_06_n03_11    # same
+bark_chat_idle_02 # said once, to everybody, in c4.09 (c4_09_chat_03); it may not be worn out before

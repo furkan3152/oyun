@@ -36,11 +36,11 @@ def _(r, i): s = .5; return cloud(s, r, lambda q: modal(strike(.03, q, .9, .6), 
 def _(r, i): return mix(*[(vary(A("metalwood", f"wood_falling_0{1 + (k + i) % 5}"), r, 3), .07 * k + r.uniform(0, .06), -1.5 * k) for k in range(5)])
 @K("toy_xylophone", n=4, src=["xylo|xylophone"], desc="toy xylophone bar touched by something in the dark")
 def _(r, i): return room(mix((pluck(1.2, M([84, 88, 79, 91][i]) * r.uniform(.992, 1.006), r, 1, .22), 0, 0), (modal(strike(.3, r, .7, .5), [2900, 4400], [.02, .012], [1, .6]), 0, -14)), "shop", .4, .7)
-@L("toy_musicbox_loop", dist=16, desc="toy-shelf music box, 8 s original lullaby cell, slightly flat (the score's motif is in Music/)")
+@L("toy_musicbox_loop", dist=16, desc="toy-shelf music box, 8 s: \"Smile at Merryfield\", slightly flat")
 def _(r, i):
-    L_ = 8.0; b = np.zeros(n_(L_ + 3)); seq = [(0, 81), (.5, 86), (1, 88), (1.5, 86), (2, 81), (3, 78), (3.5, 81), (4, 83), (4.5, 86), (5, 83), (5.5, 81), (6, 79), (7, 76)]
+    L_ = 8.0; b = np.zeros(n_(L_ + 3)); seq = [(b * .5, m + 12) for b, _, m in SMILE12]
     for t, m in seq: f = M(m) * .985 * (1 + r.normal(0, .0012)); g = fm(2.6, f, 1, .15, .7) + .28 * fm(2.6, f * 2.756, 1, .1, .25) + .12 * fm(2.6, f * 5.4, 1, .1, .09); add(b, g, t + r.uniform(0, .02), r.uniform(.7, 1)); add(b, tick(r, 2600, .003, 900), t - .015 if t > .015 else t, .05)
-    for t, m in ((0, 62), (2, 57), (4, 59), (6, 55)): add(b, fm(2.6, M(m) * .985, 1, .2, .9), t, .4)
+    for t, m in ((0, 65), (2, 62), (4, 65), (6, 65)): add(b, fm(2.6, M(m) * .985, 1, .2, .9), t, .4)
     y = b[:n_(L_)].copy(); y[:n_(3)] += b[n_(L_):n_(L_ + 3)]; g = make_loop(gears(r, L_ + 1, 11, 1.2), L_, 1 / 11 * 2); return loop_room(norm(y) + .05 * g, "shop", .3, st=False)
 # ---------------------------------------------------------------- arcade
 def chip(r, notes, wave="sq", duty=.5, spd=.06, vib=0.0, dec=.09):
@@ -94,7 +94,7 @@ def pop(r):
 def _(r, i): return room(pop(r), "small", .2, .1)
 @L("popcorn_loop", cls="machine", dist=16, src=["house|boiling"], desc="popcorn machine at full tilt: pops, sizzle, kettle motor (8 s)")
 def _(r, i):
-    s = 8; p = cloud(s, r, pop, lambda t: 13 + 7 * np.sin(TAU * t / s) , (.1, 1), loop=True); si = make_loop(hp(white(s + 1, r), 3500) * (.6 + .4 * smooth_rand(s + 1, r, 40)), s); cr = cloud(s, r, lambda q: svf(q.standard_normal(200), q.uniform(3000, 8000), 3, "bp") * np.exp(-np.arange(200) / 30), 160, (.03, 1), loop=True); t = t_(s); mo = sum(np.sin(TAU * per(60 * k, s) * t + k) / k for k in (1, 2, 3, 4, 7)) * (1 + .2 * np.sin(TAU * per(.5, s) * t)); return p + .10 * norm(si) + .22 * norm(cr) + .012 * hp(mo, 150)
+    s = 8; p = cloud(s, r, pop, lambda t: 13 + 7 * np.sin(TAU * t / s) , (.1, 1), loop=True); si = make_loop(hp(white(s + 1, r), 3500) * (.6 + .4 * smooth_rand(s + 1, r, 40)), s); cr = cloud(s, r, lambda q: svf(q.standard_normal(200), q.uniform(3000, 8000), 3, "bp") * np.exp(-np.arange(200) / 30), 160, (.03, 1), loop=True); t = t_(s); mo = sum(np.sin(TAU * per(60 * k, s) * t + k) / k for k in (1, 2, 3, 4, 7)) * (1 + .2 * np.sin(TAU * per(.5, s) * t)); return p + .10 * norm(si) + .10 * norm(loop_fx(make_loop(S("house", "boilingwater01", 5, 6.2 + s), s), lambda q: hp(q, 1500))) + .22 * norm(cr) + .012 * hp(mo, 150)
 @K("popcorn_scoop", n=2, src=["more202|Plastic", "misc58|Paper_Crunch"], desc="scoop into a paper bag")
 def _(r, i): s = .8; return mix((cloud(s, r, lambda q: svf(q.standard_normal(300), q.uniform(1500, 5200), 1.6, "bp") * np.exp(-np.arange(300) / 45), lambda t: 420 * np.sin(np.pi * t / s) ** 2 + 5, (.05, 1)), 0, 0), (A("misc58", "Paper_Crunch"), .35, -4))
 @K("eat_crunch", n=3, cls="stepsoft", dim="2D", dist=0, src=["misc58|Crunch"], desc="crackers / popcorn eaten (the three quiet minutes)")
@@ -126,14 +126,10 @@ def _(r, i): s = 1.1; import m_feet; return mix((motor(np.interp(t_(s), [0, .8, 
 def _(r, i): return room(mix((modal(strike(.35, r, .25, .4), np.array([120, 210, 340, 560, 910, 1500]) * r.uniform(.94, 1.06), [.018, .015, .012, .009, .007, .005], [1, .9, .7, .5, .35, .2]), 0, 0), (thump(r, 75, .05, .2), 0, -2), (bellt(.8, 1460, r, .25, 1.2), .01, -21)), "atrium", .16, .8)
 @K("scooter_bell", src=["bikebell|bicycle"], desc="scooter bell")
 def _(r, i): return A("bikebell", "bicycle-1")
-@L("scooter_jingle_loop", cls="machine", dist=26, desc="the scooter's one melody, tiny speaker, 7.2 s, original two-voice tune")
+@L("scooter_jingle_loop", cls="machine", dist=26, desc="the scooter's one melody, tiny speaker, 7.2 s, \"Smile at Merryfield\" in two square voices")
 def _(r, i):
-    b = .15; seq = [72, 76, 79, 76, 81, 79, 76, None, 74, 77, 81, 77, 83, 81, 77, None, 76, 79, 84, 79, 83, 79, 76, 74, 72, None, 79, None, 72, None, None, None] ; base_ = [48, 55, 52, 55, 50, 57, 53, 57, 52, 55, 48, 55, 48, 55, 48, None]; bt = 7.2 / 32; o = np.zeros(n_(7.2))
-    for k, m in enumerate(seq):
-        if m: add(o, fades(sg.square(TAU * M(m + 12) * t_(bt * .85), .5) * np.exp(-t_(bt * .85) / .12), .001, .01), k * bt, .7)
-    for k, m in enumerate(base_):
-        if m: add(o, fades(sg.square(TAU * M(m + 12) * t_(bt * .8), .25) * np.exp(-t_(bt * .8) / .08), .001, .01), k * bt * 2, .45)
-    return loop_fx(o, lambda q: speaker(q, "toy"))
+    q = lambda f, d: .7 * fades(sg.square(TAU * f * t_(d * .85), .5) * np.exp(-t_(d * .85) / .16), .001, .01); w = lambda f, d: .4 * fades(sg.square(TAU * f * t_(d * .6), .25) * np.exp(-t_(d * .6) / .08), .001, .01); bt = 7.2 / 16
+    bass = [(k, 1, m) for k, m in enumerate((53, 60, 57, 60, 50, 57, 53, 57, 55, 62, 58, 62, 53, 60, 57, 60))]; return loop_fx(tune(SMILE12 + [(14.5, .5, 72)], bt, q, 7.2, tr=12) + tune(bass, bt, w, 7.2, tr=12), lambda x: speaker(x, "toy"))
 @K("scooter_jingle_die", cls="prop", dist=26, desc="jingle runs out of battery (3 s) - chapter 2 callback")
 def _(r, i): x = REG["scooter_jingle_loop"]["fn"](r, 0)[:n_(3.6)]; return room(lp(tapestop(x, .6, 2.6, 1.3), 5000), "atrium", .3, 1.4)
 # ---------------------------------------------------------------- misc fun

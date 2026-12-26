@@ -65,8 +65,11 @@ def _(r, i):
 def _(r, i): return room(lp(A("breaking", f"glass_falling_0{1 + i}"), 3500), "atrium", 1.1, 3, dry=.15)
 @F("far_music", n=2, desc="two seconds of a toy playing by itself, three rooms away")
 def _(r, i): return room(lp(REG["toy_musicbox_loop"]["fn"](r, 0)[n_(1 + 3 * i):n_(4 + 3 * i)] * seg(3, [(0, 0), (.05, 1), (2.6, .8), (3, 0)]), 1800), "corridor", 1.2, 3, dry=.2)
-@F("roof_tick", n=5, cls="foley", desc="roof steel cools: single tick / pop")
-def _(r, i): return room(modal(strike(.5, r, .7, .3), np.array([430, 790, 1310, 2150, 3300]) * r.uniform(.8, 1.3), [.010, .008, .007, .005, .003], [1, .9, .8, .6, .5]), "atrium", .5, 2.2, dry=.6)
+@F("roof_tick", n=5, cls="foley", src=["metalwood|metal_hit"], desc="roof steel cools: single tick / pop")
+def _(r, i):
+    x = [(vary(A("metalwood", ["metal_hit_02", "metal_sheet_02", "metal_hit_04", "metal_hit_05", "metal_sheet_06"][i]), r, 3), 0, 0), (dust(r, .4, 60, (2500, 8000), .001, lambda q: np.exp(-q / .08)), .01, -16)]
+    if i % 2: x.append((vary(A("metalwood", "metal_hit_02"), r, 3), .11, -9))
+    return room(lp(mix(*x), 5200, 1), "atrium", .3, 2.0, dry=.7)
 @F("thunder", n=3, cls="impact", src=["rainkres|"], desc="distant thunder through the skylight (5-7 s)")
 def _(r, i):
     s = 6.0 + i; t = t_(s); e = np.zeros(len(t)); 

@@ -70,7 +70,7 @@ def _(p):
 @prop('costume_peeky')
 def _(p):
     """empty Peeky suit hanging from a hook: body sagging, head on the shelf hook. sad thing of the wardrobe"""
-    p.lathe(0, 0, .55, [(.24, 0), (.31, .03), (.33, .25), (.30, .55), (.22, .80), (.12, .92), (.10, .94)], 'mat_plush_yellow', seg=26, fn=lambda a, i: (1 + .10 * sin(5 * a + i)) * (.72 if abs(sin(a)) > .7 else 1)); p.lathe(0, 0, .56, [(.10, .93), (.21, .79), (.29, .55), (.31, .25), (.23, .0)], 'mat_pal_matte', 'black', 20, fn=lambda a, i: .72 if abs(sin(a)) > .7 else .97)
+    p.lathe(0, 0, .55, [(.24, 0), (.31, .03), (.33, .25), (.30, .55), (.22, .80), (.12, .92), (.10, .94)], 'mat_plush_yellow', seg=26, fn=lambda a, i: (1 + .10 * sin(5 * a + i)) * (.72 if abs(sin(a)) > .7 else 1)); p.lathe(0, 0, .56, [(.098, .93), (.21, .79), (.29, .55), (.31, .25), (.23, .0)], 'mat_pal_matte', 'black', 26, fn=lambda a, i: .60 if abs(sin(a)) > .7 else .84)
     for s in (-1, 1): p.tube(cr([(s * .20, 0, 1.32), (s * .36, 0, 1.1), (s * .38, -.02, .7), (s * .35, -.03, .36)], 5), [.06] * 10 + [.05] * 6, 'mat_plush_yellow', seg=9); p.tube(cr([(s * .14, 0, .60), (s * .16, .02, .3), (s * .15, -.03, .08)], 5), .085, 'mat_plush_yellow', seg=9)
     p.tube(cr([(0, 0, 1.46), (0, 0, 1.62), (.03, 0, 1.68), (.06, 0, 1.64)], 4), .006, STEEL, 'steel', 6)
 @prop('vanity')
@@ -80,7 +80,7 @@ def _(p):
     p.box(0, .21, .78, 1.2, .04, .95, 'mat_wood_painted', r=.012); p.box(0, .186, .86, 1.0, .006, .79, STEEL, 'steel', r=.002)
     with p.part('emi_bulbs'): [p.ball(x, .175, z, .028, 'emi_warm', seg=12, rings=8) for x in (-.55, .55) for z in (.88, 1.04, 1.20, 1.36, 1.52)] + [p.ball(x, .175, 1.685, .028, 'emi_warm', seg=12, rings=8) for x in (-.36, -.12, .12, .36)]
     for i, c in enumerate(('red', 'pink', 'gold', 'skin', 'burgundy')): p.lathe(-.5 + i * .07, .06 - .03 * (i % 2), .78, [(0, 0), (.017, 0), (.017, .05), (.010, .055), (.010, .08), (0, .08)], 'mat_pal_gloss', c, 12)
-    p.lathe(.40, .0, .78, [(0, 0), (.06, 0), (.062, .03), (.055, .035), (0, .035)], 'mat_pal_gloss', 'white', 20); p.box(.15, -.08, .78, .16, .11, .012, 'mat_pal_plastic', 'black', r=.004); [p.cyl(.10 + (i % 3) * .05, -.10 + (i // 3) * .045, .790, .017, .004, 'mat_pal_matte', c, seg=12, bev=0) for i, c in enumerate(('skin', 'peach', 'red', 'sky', 'mustard', 'white'))]; p.quad(.38, .182, 1.42, .14, .18, 'photo_mom', 'mat_prints_gloss') if 0 else None
+    p.lathe(.40, .0, .78, [(0, 0), (.06, 0), (.062, .03), (.055, .035), (0, .035)], 'mat_pal_gloss', 'white', 20); p.box(.15, -.08, .78, .16, .11, .012, 'mat_pal_plastic', 'black', r=.004); [p.cyl(.10 + (i % 3) * .05, -.10 + (i // 3) * .045, .790, .017, .004, 'mat_pal_matte', c, seg=12, bev=0) for i, c in enumerate(('skin', 'peach', 'red', 'sky', 'mustard', 'white'))]
 @prop('wig_stand')
 def _(p):
     from m_service import mhead

@@ -22,7 +22,8 @@ namespace OneWatching.Coop
             if (startingFromHost || link == CoopLink.Off) return; if (G.Game.Mode != GameMode.Coop) { Leave(); return; }
             if (!IsHost) return; if (G.Game.Cmd == null || G.Game.Cmd.Num("seed", 0) == 0) runSeed = NewSeed(); Fresh(); Tables(); lan.StopAnnounce(); if (partnerWire) { SendBegin(null); Resend(); }
         }
-        void SendBegin(string beat) { w.Begin(Msg.Begin).U32((uint)runSeed).U8((byte)G.Game.Difficulty).Str(beat ?? G.Story?.CurrentBeat ?? ""); Send(true); }
+        /// <summary>The run has not started its first scene yet when this goes out, so the saved checkpoint names it.</summary>
+        void SendBegin(string beat) { beat ??= G.Game.LastCheckpoint; w.Begin(Msg.Begin).U32((uint)runSeed).U8((byte)G.Game.Difficulty).Str(beat != null && KnownBeat(beat) ? beat : ""); Send(true); }
         void ReadBegin(ref WireReader r)
         {
             int seed = (int)r.U32(); int dif = r.U8(); string beat = r.Str(RemoteGuard.MaxKey); if (!r.Ok || dif > (int)Difficulty.Lost || (beat != "" && !KnownBeat(beat))) return;

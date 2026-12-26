@@ -24,7 +24,7 @@ namespace OneWatching
         }
         (UIDocument, PanelSettings) Panel(string n, int order, RenderTexture target)
         {
-            var ps = ScriptableObject.CreateInstance<PanelSettings>(); ps.name = "UI " + n; ps.themeStyleSheet = theme; ps.sortingOrder = order;
+            var made = AssetCatalog.Get<PanelSettings>("ow_panel"); var ps = made != null ? Instantiate(made) : ScriptableObject.CreateInstance<PanelSettings>(); ps.name = "UI " + n; ps.themeStyleSheet = theme; ps.sortingOrder = order;
             if (target == null) { ps.scaleMode = PanelScaleMode.ScaleWithScreenSize; ps.referenceResolution = new Vector2Int(1920, 1080); ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight; ps.match = 1f; }
             else { ps.scaleMode = PanelScaleMode.ConstantPixelSize; ps.scale = 1; ps.targetTexture = target; ps.clearColor = true; ps.colorClearValue = Color.black; }
             var go = new GameObject("UI " + n); go.SetActive(false); go.transform.SetParent(transform, false); var d = go.AddComponent<UIDocument>(); d.panelSettings = ps; go.SetActive(true); return (d, ps);

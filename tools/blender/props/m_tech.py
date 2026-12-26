@@ -10,7 +10,7 @@ def screen(p, n, x, y, z, w, h, reg, bulge=0, face='-y'):
 def _(p):
     p.lathe(0, 0, .012, [(0, 0), (.15, 0), (.165, .01), (.17, .03), (.17, .05), (.163, .062), (.15, .066), (0, .068)], 'mat_pal_gloss', 'white', 36); p.lathe(0, 0, .078, [(.148, 0), (.149, .004), (.12, .006), (0, .006)], 'mat_pal_gloss', 'charcoal', 36); p.lathe(0, .03, .083, [(0, 0), (.045, 0), (.045, .018), (.04, .024), (0, .024)], 'mat_pal_plastic', 'charcoal', 20); p.torus(0, .03, .096, .045, .003, 'mat_pal_metal', 'teal', 20, 6)
     p.lathe(0, 0, .018, [(.168, 0), (.178, .004), (.18, .02), (.178, .036), (.168, .04)], 'mat_pal_matte', 'charcoal', 24, a0=180, a1=360)
-    with p.part('emi_face', (0, -.10, .086)): [p.ball(sx * .028, -.105, .0845, .011, 'emi_blue', sc=(1, 1.3, .25), seg=10, rings=5) for sx in (-1, 1)]; p.tube([(.02 * sin(rad(a)), -.076 - .012 * cos(rad(a)), .085) for a in range(-70, 71, 20)][::1], .002, 'emi_blue', seg=5) if 0 else None
+    with p.part('emi_face', (0, -.10, .086)): [p.ball(sx * .028, -.105, .0845, .011, 'emi_blue', sc=(1, 1.3, .25), seg=10, rings=5) for sx in (-1, 1)]
     for sx in (-1, 1): p.cyl(sx * .13 - .012, .01, .032, .032, .024, 'mat_pal_matte', 'black', seg=16, axis='x'); [p.bar((sx * .10, -.12, .012), (sx * .10 + sx * .07 * cos(a), -.12 - .07 * sin(a), .006), .0025, 'mat_pal_plastic', 'orange', 4) for a in (0, 1.05, 2.1, 3.14, 4.2, 5.2)]
     p.box(.0, .13, .078, .05, .02, .004, 'mat_pal_gloss', 'red', r=.004)
 @prop('vacuum_dock')
@@ -51,7 +51,7 @@ for i in range(1, 5): prop(f'vhs_misc_{i}')(lambda p, i=i: vhs(p, f'vhsg_{i}'))
 @prop('vcr')
 def _(p):
     p.box(0, 0, .012, .43, .32, .095, 'mat_pal_plastic', 'stone', r=.006); p.quad(0, -.1605, .0595, .415, .086, 'vcr_panel'); p.box(-.105, -.162, .073, .19, .004, .026, 'mat_pal_matte', 'black', r=.002); [p.box(sx * .17, sy * .12, 0, .03, .03, .014, 'mat_pal_matte', 'black', r=.003) for sx in (-1, 1) for sy in (-1, 1)]; [p.box(0, -.02 + i * .025, .1065, .34, .01, .002, 'mat_pal_matte', 'charcoal', r=0) for i in range(6)]
-    with p.part('emi_led', (.07, -.162, .06)): p.box(.022, -.1615, .049, .10, .001, .028, 'emi_green', r=0) if 0 else p.cyl(-.077, -.162, .068, .003, .002, 'emi_red', seg=8, axis='y', bev=0)
+    with p.part('emi_led', (.07, -.162, .06)): p.cyl(-.077, -.162, .068, .003, .002, 'emi_red', seg=8, axis='y', bev=0)
 @prop('camcorder')
 def _(p):
     """Danny's camera: chunky consumer camcorder, lens towards the front (-Y / Unity +Z), flip-out screen on its left"""
@@ -111,7 +111,7 @@ def _(p):
         p.quad(x + .09, -.402 + .0, .875, .04, .05, 'pricetag'); p.tube(cr([(x, -.16, .96), (x + .04, -.05, .905), (x, .02, .905)], 4), .003, 'mat_pal_matte', 'white', 5)
     for i, c in enumerate(('red', 'white', 'black')):
         x = -.5 + i * .5
-        with p.at(x, .2, .90): p.cyl(0, 0, 0, .06, .012, 'mat_pal_plastic', 'charcoal', seg=16); p.bar((0, 0, .01), (0, 0, .24), .008, 'mat_pal_metal', 'steel'); p.torus(0, 0, .15, .085, .010, 'mat_pal_plastic', c, 20, 7, axis='y', a0=0, a1=180); [p.cyl(sx * .088 - .018 * (sx > 0), 0, .135, .036, .03, 'mat_pal_plastic', c, seg=14, axis='x') if 0 else p.ball(sx * .08, 0, .14, .036, 'mat_leather_black' if c == 'black' else 'mat_pal_matte', c if c != 'black' else None, sc=(.55, 1, 1.15), seg=12, rings=7) for sx in (-1, 1)]
+        with p.at(x, .2, .90): p.cyl(0, 0, 0, .06, .012, 'mat_pal_plastic', 'charcoal', seg=16); p.bar((0, 0, .01), (0, 0, .24), .008, 'mat_pal_metal', 'steel'); p.torus(0, 0, .15, .085, .010, 'mat_pal_plastic', c, 20, 7, axis='y', a0=0, a1=180); [p.ball(sx * .08, 0, .14, .036, 'mat_leather_black' if c == 'black' else 'mat_pal_matte', c if c != 'black' else None, sc=(.55, 1, 1.15), seg=12, rings=7) for sx in (-1, 1)]
     r = random.Random(3); [p.box(-.6 + i * .22, r.uniform(-.05, .05), .33, .18, .3, r.uniform(.08, .2), 'mat_pal_plastic', r.choice(['white', 'navy', 'orange', 'charcoal', 'sky']), r=.004, seg=1) for i in range(6)]
 @prop('shelf_tech')
 def _(p):
@@ -130,7 +130,7 @@ def _(p):
             x += w + .03
 @prop('tv_box')
 def _(p):
-    p.box(0, 0, 0, 1.2, .18, .75, 'mat_carton', r=.004); p.quad(0, -.0905, .38, 1.0, .583, 'sale_70') if 0 else p.box(0, -.0905, .16, .95, .002, .5, 'mat_pal_matte', 'navy', r=0); p.quad(0, -.0925, .52, .8, .15, 'sign_volt'); p.box(0, 0, .748, 1.2, .06, .004, 'mat_pal_gloss', 'sand', r=0)
+    p.box(0, 0, 0, 1.2, .18, .75, 'mat_carton', r=.004); p.box(0, -.0905, .16, .95, .002, .5, 'mat_pal_matte', 'navy', r=0); p.quad(0, -.0925, .52, .8, .15, 'sign_volt'); p.box(0, 0, .748, 1.2, .06, .004, 'mat_pal_gloss', 'sand', r=0)
 @prop('speaker_tower')
 def _(p):
     p.box(0, 0, .02, .24, .3, 1.0, 'mat_wood_dark', r=.012); p.box(0, -.151, .04, .21, .008, .96, 'mat_pal_matte', 'black', r=.004); [(p.cyl(0, -.155, z, r, .012, 'mat_pal_matte', 'charcoal', seg=24, axis='y'), p.torus(0, -.166, z, r * .92, .007, 'mat_pal_matte', 'black', 24, 6, axis='y'), p.ball(0, -.158, z, r * .4, 'mat_pal_metal', 'steel', sc=(1, .4, 1), seg=14, rings=7)) for z, r in ((.26, .085), (.50, .085), (.76, .05))]; p.box(0, 0, 0, .27, .33, .025, 'mat_pal_matte', 'black', r=.004)

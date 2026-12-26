@@ -31,7 +31,7 @@ def bellamys(z):
     z.floor(carpet, [(path.buffer(.09, join_style=1), 'mat_brass'), (path, 'mat_travertine'), (med.buffer(.06), 'mat_brass'), (med, 'mat_marble_black'), (ellipse(-20, -18, 1.8, 1.05, 44), 'mat_travertine'), (wnd.buffer(.05), 'mat_brass'), (wnd, 'mat_parquet_dark')])
     z.walls([(0, 4.4, 'mat_wall_mauve'), (0, .95, 'mat_wood_cherry')], sides=dict(s=[(0, 4.4, 'mat_wall_cream')]), casing='mat_wood_cherry'); z.skirting('mat_wood_walnut', .16); z.rail('mat_brass', .95, [(0, 0), (.03, .005), (.035, .03), (.03, .055), (0, .06)])
     inn = soffit(z, 2.4, 3.35, 'mat_ceil_white', 'mat_wall_mauve', skip='s', glow=('#ffd2a0', 5)); z.flat(z.reg.intersection(inn).difference(ellipse(-19.5, -17.6, 5.2, 2.7, 48)), '-y', 4.4, 'mat_ceil_white')
-    oval = ellipse(-19.5, -17.6, 5.2, 2.7, 48); big = ellipse(-19.5, -17.6, 5.5, 3.0, 48); rg = lambda p: np.asarray(p.exterior.coords)[:-1].tolist(); z.sweep(rg(shapely.geometry.polygon.orient(oval, 1.)), 4.4, [(0, .08), (0, 0)][::-1], 'mat_brass', closed=True); z.flat(big.difference(oval), '+y', 4.48, 'mat_ceil_white', w=.5); z.sweep(rg(shapely.geometry.polygon.orient(big, 1.)), 4.4, [(0, .38), (0, .08)], 'mat_ceil_white', closed=True); z.flat(big, '-y', 4.78, 'mat_wall_peach'); z.flat(big.buffer(-.06).difference(big.buffer(-.14)), '+y', 4.5, 'emi_cove', w=.1)
+    oval = ellipse(-19.5, -17.6, 5.2, 2.7, 48); big = ellipse(-19.5, -17.6, 5.5, 3.0, 48); rg = lambda p: np.asarray(p.exterior.coords)[:-1].tolist(); z.sweep(rg(shapely.geometry.polygon.orient(oval, 1.)), 4.4, [(0, .08), (0, 0)][::-1], 'mat_brass', closed=True); z.flat(big.difference(oval), '+y', 4.48, 'mat_ceil_white', w=.5); z.sweep(rg(shapely.geometry.polygon.orient(big, 1.)), 4.4, [(0, .08), (0, .38)], 'mat_ceil_white', closed=True); z.flat(big, '-y', 4.78, 'mat_wall_peach'); z.flat(big.buffer(-.06).difference(big.buffer(-.14)), '+y', 4.5, 'emi_cove', w=.1)
     for sx in (-1, 1):
         for sz in (-1, 1): z.light('area', (-19.5 + sx * 2.4, 4.52, -17.6 + sz * 2.62), '#ffcf94', 70, 'main', (4.2, .06), (0, 1, -.3 * sz)); 
     for a in range(6): b = a * math.pi / 3; z.globe(-19.5 + 1.0 * math.cos(b), 3.55, -17.6 + 1.0 * math.sin(b), .13, 26, stem=.0); z.tube([(-19.5, 3.75, -17.6), (-19.5 + .55 * math.cos(b), 3.55, -17.6 + .55 * math.sin(b)), (-19.5 + 1.0 * math.cos(b), 3.74, -17.6 + 1.0 * math.sin(b))], .014, 'mat_brass', 7)
@@ -89,7 +89,7 @@ def toy_kingdom(z):
         for i, c in enumerate(C[::-1]): r0 = 1.5 + i * .24; z.extrude(Polygon(arcpts(0, .8, r0 + .22, 0, 180, 40) + arcpts(0, .8, r0, 180, 0, 40)), 0, .07 + .02 * i, c, bevel=.02)
         with z.at(T(0, 3.34, .47)): z.letters('PLAY LIKE ROYALTY', .3, 'emi_sign_yellow', 'mat_plastic_white', .07, weight=.24, jump=.04)
     # corner towers
-    for x, zz in ((-8.1, -23.1), (10.1, -23.1)):
+    for x, zz in ((-8.58, -23.6), (10.58, -23.6)):
         with z.at(T(x, 0, zz)):
             z.lathe([(.82, 0), (.82, 3.3), (.95, 3.4), (.95, 3.75)], 'mat_wall_cream', 28); z.lathe([(.9, 3.75), (.05, 4.38)], 'mat_plastic_red', 28)
             for a in range(5): b = a * 2 * math.pi / 5; z.box(-.12, 1.6, .78, .12, 2.1, .84, 'mat_plastic_navy', b=.02) if a == 0 else None
@@ -219,7 +219,7 @@ def flight(z, x0, x1, za, zb, ya, yb, n=28, rail=(1, 1)):
     run = (zb - za) / n; ri = (yb - ya) / n; up = yb > ya
     for i in range(n):
         a = za + i * run; h = ya + (i + 1) * ri if up else ya + i * ri; h2 = h
-        z.box(x0, h - .17, a, x1, h, a + run + .02, 'mat_concrete', b=.012, skip='-x+x'); z.box(x0 + .02, h - .003, a + (.0 if up else run - .05), x1 - .02, h + .003, a + (.05 if up else run), 'mat_metalpaint_yellow', b=0, skip='-y', w=.4)
+        z.box(x0, h - .17, a, x1, h, a + run + .02, 'mat_concrete', b=.012); z.box(x0 + .02, h - .003, a + (.0 if up else run - .05), x1 - .02, h + .003, a + (.05 if up else run), 'mat_metalpaint_yellow', b=0, skip='-y', w=.4)
     s = unit(A([zb - za, yb - ya])); 
     lo = Polygon([(za, ya - .17), (zb, yb - .17), (zb, yb - .42), (za, ya - .42)]); 
     for x in (x0, x1): z.flat(Polygon([(za, ya - .5), (zb, yb - .5), (zb, yb + (.0 if up else -ri)), (za, ya + (ri if up else 0))]), '-x' if x == x0 else '+x', x, 'mat_concrete')

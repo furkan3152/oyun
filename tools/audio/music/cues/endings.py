@@ -27,7 +27,7 @@ def warm():
     for t0, v in ((A, .40), (C, .50)):
         for i, c in enumerate(seq1):
             left(lh, t0 + 4 * i, c, vel=v + .01 * i)
-        left(lh, t0 + 24, 'Ebm', 4, v); left(lh, t0 + 26, 'Gb6', 4, v); left(lh, t0 + 28, 'Db', 8 if t0 == A else 4, v - .05)
+        left(lh, t0 + 24, 'Ebm', 4, v); left(lh, t0 + 26, 'Gb6', 4, v); left(lh, t0 + 28, 'Db', 8, v - .05)
     for i, c in enumerate(['Gb', 'Gb6', 'Db/F', 'Edim', 'Ebm', 'Absus']):
         left(lh, B + 4 * i, c, vel=.42)
     left(lh, B + 24, 'Fm', 4, .46); left(lh, B + 26, 'Bb7', 4, .46); left(lh, B + 28, 'Ebm', 4, .42); left(lh, B + 30, 'Ab7', 4, .40)
@@ -75,6 +75,11 @@ def cold():
     dry = inst.applause(n, r, 90, 1.0, swell=[(0, 1), (.35, .7), (.6, .55), (.85, .9), (1, 1)])
     fr = rfftfreq(n, 1 / SR)
 
+    X = rfft(dry, axis=0)
+    # flatten the clapping first, or the low notes of the chord have nothing to feed on
+    P = np.convolve((np.abs(X) ** 2).mean(1), np.ones(8001) / 8001, 'same')
+    W = 1 / np.sqrt(P + P.max() * 1e-5)
+
     def ring(notes, bw=.9):
         H = np.zeros(len(fr))
         for m, g in notes:
@@ -85,8 +90,8 @@ def cold():
                     break
                 b = bw * (1 + .25 * h)
                 lo, hi = np.searchsorted(fr, (f - 60 * b, f + 60 * b))
-                H[lo:hi] += g / h ** .55 / np.sqrt(1 + ((fr[lo:hi] - f) / b) ** 2)
-        y = irfft(rfft(dry, axis=0) * H[:, None], n, axis=0)
+                H[lo:hi] += g / h ** 1.0 / (1 + ((fr[lo:hi] - f) / b) ** 2)
+        y = irfft(X * (H * W)[:, None], n, axis=0)
         return y / np.sqrt((y ** 2).mean())
     t = np.arange(n) / n
     a = ring([(34, 1), (41, .6), (46, .8), (49, .7), (53, .7), (55, .35), (61, .8), (65, .35), (73, .35)])  # Bbm6: the wrong chord
@@ -96,10 +101,10 @@ def cold():
     dw = (.5 + .5 * np.cos(TAU * t))[:, None]
     far = dsp.reverb(dsp.eq(dry, [('lp', 2600), ('hp', 200)], True), 'mall', True)
     x = ton * db(-21 - dsp.lufs(ton)) + far * db(-30 - dsp.lufs(far)) * (.35 + .65 * dw) + dry * db(-34 - dsp.lufs(dry)) * dw ** 2
-    vb = s.track('v', level=-29, send={'void': -4}, bands=[('hp', 200)])
+    vb = s.track('v', level=-32, send={'void': -4}, bands=[('hp', 200)])
     for b_, d, m in [(24, 3, 76), (27, 1, 72), (28, 2, 69), (30, 4, 67), (56, 3, 69), (59, 1, 72), (60, 6, 73)]:   # smile, and it does not come back up
         vb.note(inst.vibes, b_, d + 2, m, .5, depth=.1)
-    q = s.track('c', level=-31, send={'void': -6})
+    q = s.track('c', level=-34, send={'void': -6})
     for b_, m in ((40, 61), (72, 61), (80, 60)):
         q.note(inst.choir, b_, 7, m, .6, vow='m', vow2='u', att=2, rel=2)
     x = x + s.mix()['main']
@@ -155,6 +160,9 @@ def credits():
     for t0, o in ((L1, 0), (L2, 12)):
         for b, d, m in tr_mel(half if o == 0 else heal(half), G, t0):
             st.note(inst.strings, b, d + .1, m + o, .75, att=.10, bright=.6); st.note(inst.strings, b, d + .1, m, .6, att=.12, bright=.55)
+    # the lift doors: strings climb, a roll, and the floor is a tone higher
+    for b, d, m in ((0, 2, 74), (2, 2, 77), (4, 2, 79), (6, 2, 77), (8, 1.5, 77), (9.5, .5, 81), (10, 2, 82), (12, 1, 81), (13, 1, 83), (14, 2, 84)):
+        st.note(inst.strings, X + b, d + .1, m, .55 + .02 * b, att=.12, bright=.55); st.note(inst.strings, X + b, d + .1, m - 12, .5 + .02 * b, att=.14, bright=.5)
     pd = s.track('pad', level=-30, send={'hall': -8}, bands=[('hp', 230)])
     for b, d, _, v in voice_chords(body, 59, 77, n=3):
         if b >= B1:
@@ -194,6 +202,8 @@ def credits():
         for q in range(8):
             hh.hit(inst.hat((.9, .5)[q % 2], r, q == 7), b + q / 2)
     cy = s.track('crash2', level=-31, send={'plate': -10})
+    for k in range(24):
+        sn.hit(inst.snare(.8, r, 185, .07), X + 12 + k / 6, .15 + .035 * k)
     for b in (L1, L2, 208, 232):
         cy.hit(inst.crash(1, r, 1.3), b, .8)
     tb = s.track('tamb', level=-36, pan=.4, send={'room': -8})
@@ -204,14 +214,14 @@ def credits():
     for m in (55, 62, 71, 74, 81):
         st.note(inst.strings, 232, 7, m, .5, att=.4, rel=1.6, bright=.4)
     # and the music box remembers how it began
-    mb = s.track('box', level=-29, send={'hall': -8}, bands=[('hp', 300)])
+    mb = s.track('box', level=-25, send={'hall': -8}, bands=[('hp', 300)])
     for b, d, m in tr_mel(SMILE, 12 + G, 236, 1.0):
         mb.note(inst.musicbox, b, 2, m, .7)
     # one pair of hands
     cp = s.track('hands', level=-33, send={'hall': -6}, hum=0)
     for k, t in enumerate((0, .95, 1.95)):
         cp.put(inst.clap1(r, .9), s.t(252) + t, (.8, 1, .7)[k])
-    x = s.mix(auto=[(0, -2), (V1 - 1, -1), (V1, -1.2), (B1, -.3), (V2, .3), (X, .3), (X + 15, 1), (L1, 1.6), (L2, 2.2), (208, 1.8), (231, .5), (233, -1), (300, -1)])['main']
+    x = s.mix(auto=[(0, -2), (V1 - 1, -1), (V1, -1.2), (B1, -.3), (V2, .3), (X, 1), (X + 15, 2), (L1, 1), (L2, 1.8), (208, 1.6), (231, .5), (233, -.5), (300, -.5)])['main']
     x = dsp.tape(x, 2, .8, .5, .3, -76, 16500, seed=5)
     x = glue(x, -15.5, [('pk', 270, -1.5, .8)], tilt=-4)
     end = int((s.t(252) + 5.5) * SR)

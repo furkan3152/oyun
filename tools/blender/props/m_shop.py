@@ -21,7 +21,7 @@ def folded(p, x, y, z, w, d, n, r, mats=None, h=.035):
         z += hh * .93
     return z
 def tag(p, x, y, z, rz=0):
-    with p.at(x, y, z, rz=rz): p.quad(0, 0, 0, .05, .075, 'pricetag', 'mat_paper'); p.quad(0, .001, 0, .05, .075, 'pricetag', 'mat_paper', face='y')
+    with p.at(x, y, z, rz=rz): p.quad(0, 0, 0, .05, .075, 'pricetag', 'mat_print_paper'); p.quad(0, .001, 0, .05, .075, 'pricetag', 'mat_print_paper', face='y')
 @prop('rack_rail')
 def _(p):
     for sx in (-1, 1):
@@ -91,7 +91,7 @@ def _(p):
         with p.at(q * cos(a), q * sin(a), 0, rz=r.random() * 360): p.grid(f, 26, 7, cs[i], metres=(1.2, .3), closed_u=True, flip=True)
 @prop('counter_shop')
 def _(p):
-    W = 2.1; p.box(0, .04, 0, W - .06, .56, .09, 'mat_pal_matte', 'charcoal', r=.004); p.box(0, .0, .09, W, .62, .84, 'mat_wood_painted', r=.02); p.box(0, 0, .93, W + .06, .7, .05, 'mat_wood_mid', r=.016, seg=3); p.box(.62, .06, 1.13, .8, .40, .035, 'mat_wood_mid', r=.01) if 0 else None
+    W = 2.1; p.box(0, .04, 0, W - .06, .56, .09, 'mat_pal_matte', 'charcoal', r=.004); p.box(0, .0, .09, W, .62, .84, 'mat_wood_painted', r=.02); p.box(0, 0, .93, W + .06, .7, .05, 'mat_wood_mid', r=.016, seg=3)
     for i in range(5): p.box(-.82 + i * .41, -.312, .16, .36, .02, .7, 'mat_wood_light', r=.008)
     p.box(0, -.325, .84, W, .02, .035, 'mat_pal_metal', 'brass', r=.005); p.box(0, -.325, .1, W, .02, .035, 'mat_pal_metal', 'brass', r=.005)
     p.box(-.75, .08, .98, .26, .2, .015, 'mat_pal_plastic', 'charcoal', r=.004); [p.box(-.8 + i * .05, .08, .99 + i * .001, .16, .22, .003, 'mat_pal_matte', 'white', r=.001) for i in range(3)]
@@ -101,7 +101,7 @@ def _(p):
     p.box(0, 0, 0, .42, .44, .11, 'mat_pal_plastic', 'charcoal', r=.012); p.box(0, -.222, .025, .36, .012, .065, 'mat_pal_plastic', 'gunmetal', r=.004); p.cyl(0, -.228, .058, .012, .008, 'mat_pal_metal', 'steel', seg=12, axis='y')
     p.prism(0, 0, .11, [(-.19, 0), (-.19, .05), (.05, .15), (.19, .15), (.19, 0)], .38, 'mat_pal_plastic', 'sand', r=.014, axis='x')
     with p.at(0, -.075, .2155, rx=22.6): p.quad(0, -.0, .001, .3, .2, 'register_keys', face='z')
-    p.box(-.12, .1, .26, .09, .1, .05, 'mat_pal_plastic', 'charcoal', r=.008); p.quad(-.12, .05, .335, .06, .06, None, 'mat_paper') if 0 else p.box(-.12, .09, .3, .06, .002, .09, 'mat_pal_matte', 'white', r=.0005)
+    p.box(-.12, .1, .26, .09, .1, .05, 'mat_pal_plastic', 'charcoal', r=.008); p.box(-.12, .09, .3, .06, .002, .09, 'mat_pal_matte', 'white', r=.0005)
     p.bar((.1, .11, .25), (.1, .11, .36), .014, 'mat_pal_plastic', 'charcoal'); 
     with p.at(.1, .1, .35, rx=-8): p.box(0, 0, 0, .2, .05, .085, 'mat_pal_plastic', 'charcoal', r=.01); p.quad(0, -.0255, .043, .175, .06, 'register', 'emi_prints')
 def pedestal(p, n):

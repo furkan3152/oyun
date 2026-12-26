@@ -24,7 +24,7 @@ def _(c):
     c.grad('0F6B66', '1C2B57'); c.rays(384, 520, 24, '17807A'); c.dots(0, 900, 768, 260, 26, 9, '2BA8A0', .9)
     c.txt(384, 70, 'MERRYFIELD MALL PRESENTS', 34, YEL, 'bold', sp=5); c.txt(384, 160, 'THE LIVING', 100, 'FFFFFF', 'blackit', ow=6, oc=RED, sh=(7, 9), shc='0A1230', rot=2); c.txt(384, 262, 'WINDOW', 142, YEL, 'blackit', ow=8, oc=RED, sh=(8, 10), shc='0A1230', rot=2)
     c.rect(178, 350, 412, 470, 'BFE6FA', 14, 'FBF1D8', 12); c.grad('FFE9B8', 'F7B46A', 196, 368, 376, 434); person(c, 384, 480, 30, top='F088AF', hair='C8963C', long=True, pose=1, skirt='F088AF'); c.rect(290, 744, 188, 58, 'FBF3DA', 8, 'B88A3E', 4); c.txt(384, 773, 'No. 7', 40, NAVY, 'serif')
-    c.poly([(200, 372), (300, 372), (230, 800), (200, 800)], 'FFFFFF38' if 0 else (255, 255, 255, 46))
+    c.poly([(200, 372), (300, 372), (230, 800), (200, 800)], (255, 255, 255, 46))
     c.star(640, 420, 104, 78, 14, RED); c.txt(640, 420, '24\nHOURS', 50, 'FFFFFF', 'black', rot=10, lh=.95); c.txt(384, 872, 'DO NOT MOVE. DO NOT BLINK (MUCH).', 36, 'FFFFFF', 'bold', fit=690); c.txt(384, 936, 'LAST ONE STANDING STILL WINS', 40, YEL, 'black', fit=690); c.txt(384, 1000, '$5,000 + YOUR FACE ON TV!', 48, 'FFFFFF', 'blackit', fit=690); c.txt(384, 1072, 'SAT. OCT. 19, 1996 · DOORS 8 AM · HOST: RICKY VALENTINE', 24, 'BFE6FA', 'bold', fit=690); c.txt(384, 1112, 'Eight windows. Eight stars. One of them is YOU.', 26, 'BFE6FA', 'hand')
 @poster('peeky_smile', aged=.35, seed=4)
 def _(c):
@@ -99,7 +99,7 @@ def _(c):
     T = [('DALE', 'D5322A', '3A2A20'), ('KIM', '6F43AF', '17171B'), ('TRISH', 'EE7A24', 'C8963C'), ('MARCUS', '2963C5', '17171B'), ('JOANNE', '3BA24E', 'A8522A'), ('BERNIE', 'B78858', 'C2C4C8'), ('NELL', 'F088AF', 'C8963C'), ('', '', '')]; S = ['E3AC84', 'F0C8A0', 'F3D0B0', '6A4025', 'F0C8A0', 'E3AC84', 'F5D0B4', '']
     for i, (n, q, h) in enumerate(T):
         x, y = 60 + i % 4 * 262, 140 + i // 4 * 290; c.rect(x, y, 244, 270, 'FBF3DA', 8); c.grad('BFE6FA', '8FC1EA', x + 14, y + 14, 216, 190)
-        if n: person(c, x + 122, y + 92, 34, S[i], h, q, arms=False, legs=False, long=n in ('KIM', 'TRISH', 'NELL')); c.rect(x, y + 204, 244, 66, 'FBF3DA', 8); c.rect(x, y + 250, 244, 160, '0F6B66') if 0 else None
+        if n: person(c, x + 122, y + 92, 34, S[i], h, q, arms=False, legs=False, long=n in ('KIM', 'TRISH', 'NELL')); c.rect(x, y + 204, 244, 66, 'FBF3DA', 8)
         else: c.rect(x + 14, y + 14, 216, 190, '8F9A9A'); c.txt(x + 122, y + 108, 'NO\nSHOW', 54, 'C9D2D2', 'black', rot=12)
         c.d.rectangle(c._b((x, y + 270, x + 244, y + 290)), fill=hx('0F6B66')); c.txt(x + 34, y + 238, str(i + 1), 46, RED, 'serif'); c.txt(x + 146, y + 238, n or '- - -', 34, NAVY, 'black', fit=160)
 @poster('history', aged=.6, seed=22)

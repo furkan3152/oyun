@@ -27,7 +27,7 @@ namespace OneWatching.Chars
     public sealed class PeekyRig
     {
         public readonly RigMap Map; public readonly Gait Gait; readonly Shape smile, jaw, sad, iris; readonly Func<Vector3, Vector3> ground; readonly HandGoal[] goal = new HandGoal[2]; readonly float[] goalW = new float[2]; readonly HandGoal[] goalNow = new HandGoal[2];
-        PeekyPosture now = PeekyPosture.Stand; Spring3 body = new(1.15f, .34f), sway = new(.62f, .16f), armL = new(.95f, .2f), armR = new(.88f, .2f), bow = new(2.6f, .15f); Vector3 lastVel; Quaternion head; Vector2 eyes; float headYaw, headPitch, tiltNow, clock, stoop, irisNow = .15f, irisPulse, smileNow = .25f, jawNow, sadNow; bool first = true;
+        PeekyPosture now = PeekyPosture.Stand; Spring3 body = new(1.15f, .34f), sway = new(.62f, .16f), armL = new(.95f, .2f), armR = new(.88f, .2f), bow = new(2.6f, .15f); Vector3 lastVel; Vector2 eyes; float headYaw, headPitch, tiltNow, clock, stoop, irisNow = .15f, irisPulse, smileNow = .25f, jawNow, sadNow; bool first = true;
 
         // inputs, set by the actor every tick
         public PeekyPosture Posture = PeekyPosture.Stand; public Vector3 LookPoint; public bool HasLook, EyesOn = true, Lit; public float Stoop, Tilt, Attention, SmileTarget = .35f, JawTarget, SadTarget, HeadSpeed = 110f, Lunge;
@@ -42,12 +42,21 @@ namespace OneWatching.Chars
             smile = new Shape(model, "smile_wide"); jaw = new Shape(model, "jaw_open"); sad = new Shape(model, "sad"); iris = new Shape(model, "lens_iris");
         }
         void Homes() { ref var p = ref now; var l = Gait.Limbs; l[0].Home = new(-p.FootX, 0, p.FootZ); l[1].Home = new(p.FootX, 0, p.FootZ); l[2].Home = new(-p.HandX, 0, p.HandZ); l[3].Home = new(p.HandX, 0, p.HandZ * .97f); }
-        public void Cut() { first = true; body.Snap(Vector3.zero); sway.Snap(Vector3.zero); armL.Snap(Vector3.zero); armR.Snap(Vector3.zero); leanNow = LeanTo; now = Posture; goalW[0] = goalW[1] = 0; Homes(); Gait.Snap(Map.Model.position, Map.Model.eulerAngles.y, ground); }
+        public void Cut() { first = true; hugLean = Vector3.zero; body.Snap(Vector3.zero); sway.Snap(Vector3.zero); armL.Snap(Vector3.zero); armR.Snap(Vector3.zero); leanNow = LeanTo; now = Posture; goalW[0] = goalW[1] = 0; Homes(); Gait.Snap(Map.Model.position, Map.Model.eulerAngles.y, ground); }
         /// <summary>The aperture bites and lets go: he has focused.</summary>
         public void FocusPulse() => irisPulse = 1f;
         public void Reach(int s, Vector3 pos, Vector3 forward, Vector3 back, float curl = .15f) => goal[s] = new HandGoal { Pos = pos, Forward = forward, Back = back, Curl = curl, Weight = 1 };
         public void Let(int s) => goal[s].Weight = 0; public bool Reaching(int s) => goal[s].Weight > 0; public float ReachAmount(int s) => goalW[s];
 
+        /// <summary>How far he stands from the eyes of the one he hugs. His face comes the rest of the way.</summary>
+        public const float HugDistance = 1.38f; Vector3 hugLean;
+        /// <summary>The hug, 0..1: hands open at both sides of the view, close behind the head, then the lens arrives. Call it before Tick.</summary>
+        public void Hug(float k, Vector3 eye, Vector3 f, float dt)
+        {
+            var s = Vector3.Cross(Vector3.up, f); float rise = Qx.Smooth(Mathf.Clamp01(k / .28f)), wrap = Qx.Smooth(Mathf.Clamp01((k - .30f) / .28f)), lean = Qx.Smooth(Mathf.Clamp01((k - .52f) / .36f)); HasLook = true; LookPoint = eye; HeadSpeed = 200f; Posture = k < .12f ? PeekyPosture.Stand : PeekyPosture.Lean; Stoop = 0; Tilt = lean * 13f;
+            float o = Mathf.Lerp(Mathf.Lerp(.62f, .34f, rise), .15f, wrap), z = Mathf.Lerp(Mathf.Lerp(-.75f, -.34f, rise), .20f, wrap), y = Mathf.Lerp(Mathf.Lerp(-.42f, -.16f, rise), -.06f, wrap); Reach(0, eye - s * o + f * z + Vector3.up * y, f + s * wrap * .9f, -s + Vector3.up * .2f, .25f); Reach(1, eye + s * o + f * z + Vector3.up * y, f - s * wrap * .9f, s + Vector3.up * .2f, .25f);
+            var goal = eye - f * Mathf.Lerp(.52f, .17f, lean) + Vector3.up * Mathf.Lerp(.24f, .035f, lean); hugLean = k < .12f ? Vector3.zero : Vector3.ClampMagnitude(hugLean + (goal - EyePoint) * Qx.K(6f, dt), 1.3f); LeanTo = hugLean;
+        }
         public void Tick(float dt, Vector3 vel, GaitStyle style)
         {
             if (dt <= 0) return; clock += dt; var m = Map.Model; float speed = Qx.Flat(vel).magnitude; bool gallop = style == GaitStyle.Gallop; Gait.Style = style;

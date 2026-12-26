@@ -1,0 +1,17 @@
+"""python hairtest.py Name out.png : head, neck and hair only, with the skin atlas of the last export (quick look at a haircut)"""
+import sys, numpy as np, view, mh, person as ps, cast, hair as hr, bpy, review, forge as fg, os
+class Stop(Exception): pass
+if __name__ == '__main__':
+    n = sys.argv[1]; out = mh.WORK + '/out/' + n.capitalize(); ps.wear = lambda *a, **k: None
+    for k in ('backpack', 'headphones', 'cords', 'daffodil'): setattr(cast.pr, k, lambda *a, **q: None)
+    cast.shoes = cast.sash = cast.collar = cast.square = cast.extras = lambda *a, **q: None; view.reset(); P = getattr(cast, n)(1024) if '--dbg' not in sys.argv else None; P.hide[:] = P.v[:, 2] < .40; ps.skin_pieces(P, 1024, None if "--paint" in sys.argv else out); os.makedirs(mh.WORK + '/ht', exist_ok=True); P.pieces = [p for p in P.pieces if p.mat in ('skin', 'hair')]
+    for m in ('skin', 'hair'): ps.ex.save_atlas(P.atl[m], mh.WORK + '/ht/' + m)
+    view.world((.5, .55, .65), .12); h = mh.joint(P.v, 'head'); print('hair tris', sum(len(fg.tris(p.f)[0]) for p in P.pieces if p.obj == 'Hair'))
+    for i, yaw in enumerate((-32, 40, 150)):
+        obs = []
+        for p in P.pieces:
+            t, q, c = fg.tris(p.f); o = view.mesh('p', p.v, t, uv=p.uv[q[:, None], c].reshape(-1, 2), mats=[], nrm=p.n); m = bpy.data.materials.get('ht_' + p.mat) or bpy.data.materials.new('ht_' + p.mat); o.data.materials.append(m); obs.append(o)
+            if not m.get('ok'): review.nodes(m, mh.WORK + '/ht', dict(BC=p.mat + '_BC.png', N=p.mat + '_N.png', MOS=p.mat + '_MOS.png', cutout=p.mat == 'hair'), .16 if p.mat == 'skin' else 0); m['ok'] = 1
+        M = view.Matrix.Translation(((i - 1) * .34, 0, 0)) @ view.Matrix.Rotation(np.radians(yaw), 4, 'Z') @ view.Matrix.Translation((0, -h[1], -h[2]))
+        for o in obs: o.matrix_world = M
+    view.light('AREA', (-1.0, -1.4, .9), (0, 0, .05), 24, .6, (1, .92, .82)); view.light('AREA', (1.2, .7, .7), (0, 0, .05), 14, .6, (.75, .86, 1)); view.camera((0, -2.2, .10), (0, 0, .045), 80); c = bpy.context.scene.cycles; c.max_bounces = 3; c.transparent_max_bounces = 10; view.render(sys.argv[2], 860, 400, 8)

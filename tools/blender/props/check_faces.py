@@ -1,5 +1,5 @@
 #!/opt/bl/bin/python
-"""Which visible surfaces are inside out? check_faces.py cache_dir [type...] : casts rays at every prop from 14 directions and lists back faces that are hit first (Unity would cull them)."""
+"""Which visible surfaces are inside out? check_faces.py cache_dir [-v] [type...] : casts rays at every prop from 14 directions and lists back faces that are hit first (Unity would cull them)."""
 import sys, os, math, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy
@@ -7,7 +7,7 @@ from collections import Counter
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mats import MATS
-cache = sys.argv[1]; T = sys.argv[2:] or sorted(os.path.basename(f)[:-6] for f in glob.glob(cache + '/*.blend'))
+cache = sys.argv[1]; T = [x for x in sys.argv[2:] if x != '-v'] or sorted(os.path.basename(f)[:-6] for f in glob.glob(cache + '/*.blend'))
 for t in T:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with bpy.data.libraries.load(f'{cache}/{t}.blend') as (a, b): b.objects = a.objects
@@ -29,6 +29,6 @@ for t in T:
                     h = bv.ray_cast(c - d * R * 3 + s * R * (2 * (i + .5) / N - 1) + u * R * (2 * (j + .5) / N - 1), d)
                     if h[0] is None: continue
                     hit += 1
-                    if h[1].dot(d) > .05 and not tag[h[2]][2]: bad[tag[h[2]][:2]] += 1
+                    if h[1].dot(d) > .05 and not tag[h[2]][2]: bad[tag[h[2]][:2]] += 1; '-v' in sys.argv and print([round(q, 2) for q in h[0]])
     n = sum(bad.values())
     if hit and n / hit > .004: print(f'{t:24s} {100 * n / hit:5.1f}%  {bad.most_common(4)}', flush=True)

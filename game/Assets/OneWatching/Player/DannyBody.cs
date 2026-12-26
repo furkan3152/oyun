@@ -65,8 +65,9 @@ namespace OneWatching
         {
             if (string.IsNullOrEmpty(clip) || clip == "idle" || clip == "walk") { Stop(fade); return; }
             var c = AssetCatalog.Get<AnimationClip>("Danny@" + clip) ?? AssetCatalog.Get<AnimationClip>("danny_" + clip);
+            if (c == null) { EndClip(); if (motion.Play(clip, fade)) return; c = AssetCatalog.Get<AnimationClip>(clip); } // last, the clips everybody shares
             if (c != null && model != null) { motion.Stop(fade); clips ??= NewClips(); clips.Animator.enabled = true; clipOn = true; bool loops = c.isLooping; clips.Play(c, clips.Current == null ? 0f : fade, 1f, null, false, true, loops ? null : EndClip); return; }
-            EndClip(); if (!motion.Play(clip, fade) && unknown.Add(clip)) Debug.LogWarning($"Player: Danny has no act or clip '{clip}'.");
+            if (unknown.Add(clip)) Debug.LogWarning($"Player: Danny has no act or clip '{clip}'.");
         }
         readonly HashSet<string> unknown = new();
         ClipPlayer NewClips() { var an = model.GetComponentInChildren<Animator>(true); if (an == null) an = model.AddComponent<Animator>(); return new ClipPlayer(an, "Danny"); }

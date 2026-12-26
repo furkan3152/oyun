@@ -32,7 +32,7 @@ namespace OneWatching.UI
             back = Col(7, "danny_back"); face = Col(7, "danny_front"); stage.Add(ghost = El.Div("menu-ghost").Pic("ui_reflection").Op(0));
             for (int i = 0; i < 8; i++)
             {
-                int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var card = cards[i] = El.Div(id == "eight" ? "card blank" : can ? "card" : "card spent", El.Div("card-face", id == "eight" ? null : El.Txt(T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "sign card-t"), id == "continue" && can && continueNote != null ? El.Txt(continueNote, "card-s") : null)).At(PictureW / 2 + X[i] - 90, CardY).Turn(cardTurn[i]).In(stage);
+                int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var card = cards[i] = El.Div(id == "eight" ? "card blank" : can ? "card" : "card spent", El.Div("card-face", id == "eight" ? null : El.Txt(T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "sign card-t"), id == "continue" && can && continueNote != null ? El.Txt(continueNote, "card-s") : null)).At(PictureW / 2 + X[i] - 86, CardY).Turn(cardTurn[i]).In(stage);
                 var it = Button(card, () => Pick(n)); it.Enabled = can; it.Muted = id == "eight"; var hot = El.Div("menu-hot").At(PictureW / 2 + X[i] - 84, 330).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (it.Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && it.Enabled) { Focus(n); Submit(); } });
             }
             Add(dark = El.Div("fill menu-dark").Op(0)); dark.Show(false); RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0);
@@ -116,7 +116,7 @@ namespace OneWatching.UI
         public override bool Pointer => false; float t; readonly VisualElement off, on, num; readonly CreditsRoll roll; bool done; readonly bool calm; float skip;
         public EndingPage(int n, IEnumerable<string> credits, bool calm) : base("ending")
         {
-            this.calm = calm; var s = El.Div("ending-plinth").In(this); s.Add(off = El.Div("menu-col").Pic($"menu_col_{n}_empty_off").Op(0)); s.Add(on = El.Div("menu-col").Pic($"menu_col_{n}_full_on").Op(0)); s.Add(num = El.Txt(n.ToString(), "sign ending-n").Op(0)); Add(roll = new CreditsRoll(credits, 62, "ending-roll")); Add(El.Txt(T.S("ui_ending_skip"), "osd ending-skip"));
+            this.calm = calm; var s = El.Div("ending-plinth").In(this); s.Add(off = El.Div("menu-col").Pic($"ending_{n}_off").Op(0)); s.Add(on = El.Div("menu-col").Pic($"ending_{n}_on").Op(0)); s.Add(num = El.Txt(n.ToString(), "sign ending-n").Op(0)); Add(roll = new CreditsRoll(credits, 62, "ending-roll")); Add(El.Txt(T.S("ui_ending_skip"), "osd ending-skip"));
         }
         public override void Submit() { if (t > 3.2f) End(); } public override bool Cancel() { End(); return true; } void End() { if (done) return; done = true; Close(); }
         public override void Tick(float dt) { float was = t; t += dt; off.Op(Mathf.Clamp01(t / 1.2f) * .8f); if (was < 1.6f && t >= 1.6f) Sound?.Invoke("lamp_on"); float a = t < 1.6f ? 0 : calm ? Mathf.Clamp01((t - 1.6f) / .8f) : t is > 1.68f and < 1.74f or > 1.86f and < 1.89f ? .2f : 1; on.Op(a); num.Op(Mathf.Clamp01((t - 2.6f) / .6f)); if (t > 4.2f) roll.Tick(dt); if (roll.Finished) End(); }

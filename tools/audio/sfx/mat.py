@@ -45,13 +45,15 @@ def trapz(sec, up, down, lo, hi, r=None, wig=.0):
     t = t_(sec); e = np.minimum(1, np.minimum(t / up, np.maximum(0, sec - t) / down)); e = e * e * (3 - 2 * e); f = lo + (hi - lo) * e
     return f * (1 + (wig * (smooth_rand(sec, r, 7) - .5) * 2 if r is not None else 0))
 
+_cl = []
 def clap(r, person=None, near=1.0):
     """one hand clap: cupped-hands Helmholtz resonance + flat-palm slap + skin noise (Repp clap modes)"""
     P = person or dict(f=r.uniform(650, 1900), q=r.uniform(1.0, 2.6), tau=r.uniform(.006, .014), flat=r.uniform(.2, 1))
     sec = .09; t = t_(sec); nz = r.standard_normal(len(t)); e = np.minimum(1, t / .0004) * np.exp(-t / P["tau"])
-    f = P["f"] * r.uniform(.94, 1.06); x = nz * e; a = svf(x, f, P["q"], "bp") * 1.6 + svf(x, f * 2.35, 1.2, "bp") * .55 * P["flat"] + hp(x, 3200) * .28 * P["flat"] * near
+    f = P["f"] * r.uniform(.94, 1.06); x = nz * e; a = svf(x, f, P["q"] * .6, "bp") * 1.6 + svf(x, f * 2.35, 1.2, "bp") * .55 * P["flat"] + hp(x, 3200) * .28 * P["flat"] * near
     d = n_(r.uniform(.0015, .005)); b = np.zeros_like(a); b[d:] = a[:-d] * .5
-    return (a + b) * r.uniform(.75, 1.1)
+    if not _cl: _cl.extend(fit(pitch(A("misc58", f"Hand_Clap_0{q}"), k), n_(sec)) for q in (1, 2) for k in (-7, -4, -2, 0, 2, 4.5))      # real palms
+    c = _cl[int(r.integers(len(_cl)))]; c = peq(c, f, 7, 1); return (.32 * norm(a + b) + norm(c)) * r.uniform(.5, .75)
 def person(r): return dict(f=float(np.exp(r.normal(np.log(1080), .33))), q=r.uniform(.9, 2.4), tau=r.uniform(.006, .015), flat=r.uniform(.15, 1), rate=r.normal(3.9, .55), jit=r.uniform(.015, .05), pan=r.uniform(-1, 1), g=r.uniform(.25, 1), off=r.random())
 def cluster(sec, r, N, env=None, sync=None, rate=None, spread=.95, loopable=False):
     """N clappers. env(i)->(start,end) presence; sync(t) 0..1 pulls everyone to a common beat whose rate is rate(t)"""
@@ -104,10 +106,11 @@ def fur(r, sec, env, bright=1.0, pile=1.0):
     n = n_(sec); nz = r.standard_normal(n) * (.6 + .4 * smooth_rand(sec, r, 30)); fc = 500 + 2600 * bright * np.clip(env, 0, 1)
     y = svf(nz, fc, .6, "bp") + .35 * svf(nz, fc * 2.3, .7, "bp"); im = (r.random(n) < 700 * pile / SR) * r.normal(0, 1, n); y += 1.2 * bp(im, 700, 5200, 1); return y * env
 def thump(r, f=70, tau=.06, sec=.3, drop=.5, noise=.2):
-    """floor / body weight: heavily damped, mostly band noise so it never reads as a drum"""
-    t = t_(sec); fr = f * (1 + (drop + .9) * np.exp(-t / .012)) * (1 + .05 * smooth_rand(sec, r, 30)); y = np.sin(phase(fr)) * np.exp(-t / (tau * .55))
-    z = r.standard_normal(len(t)); b = norm(svf(z, f * 1.9, .8, "bp") * np.exp(-t / (tau * .8))); c = norm(svf(z, f * 5.5, .7, "bp") * np.exp(-t / (tau * .3)))
-    return norm((.75 * y + (.75 + noise) * b + (.35 + noise) * c) * np.minimum(1, t / .0015)) * np.minimum(1, (sec - t) / (sec * .3))
+    """floor / body weight: four short inharmonic modes under noise. No gliding sine, that would read as a kick drum"""
+    t = t_(sec); z = r.standard_normal(len(t)); j = 1 + .12 * smooth_rand(sec, r, 60, -1, 1)
+    y = sum(np.sin(phase(f * q * j * (1 + .5 * drop * np.exp(-t / .006))) + r.uniform(0, 6)) * np.exp(-t / (tau * .42 * w)) * w for q, w in ((1, 1), (1.47, .8), (2.09, .6), (2.9, .4)))
+    b = norm(svf(z, f * 1.9, .7, "bp") * np.exp(-t / (tau * .6))); c = norm(svf(z, f * 5.5, .6, "bp") * np.exp(-t / (tau * .3))); d = norm(bp(z, 900, 5000, 1) * np.exp(-t / .006))
+    return norm((.45 * norm(y) + (.9 + noise) * b + (.55 + noise) * c + .16 * d) * np.minimum(1, t / .0015)) * np.minimum(1, (sec - t) / (sec * .3))
 def dust(r, sec, rate, f=(1800, 7000), tau=.002, env=None):
     """tiny debris ticks"""
     return cloud(sec, r, lambda q: svf(q.standard_normal(n_(tau * 6)), q.uniform(*f), 3, "bp") * np.exp(-t_(tau * 6) / tau), rate, (.05, 1), env)
@@ -125,3 +128,15 @@ def babble(sec, r, f0, vowels="aoeiu@", rate=4.2, whisper=False, scale=1.0, paus
     f = np.maximum(30, lp(f - F0, 12, 1) + F0); F = vowel_path(pts or [(0, "@")], sec)
     src = r.standard_normal(n) * .5 if whisper else glottis(f, r, .015, .08) + .015 * r.standard_normal(n)
     return norm(formants(src * amp, F, scale=scale)) + cons * .6
+
+# ================================================================ "Smile at Merryfield": the one melody (score: tools/audio/music/theme.py). beat, length, MIDI
+SMILE = [(0, 1.5, 76), (1.5, .5, 72), (2, 1, 69), (3, 1, 67), (4, 1.5, 69), (5.5, .5, 72), (6, 2, 74)]
+SMILE12 = SMILE + [(8, 1.5, 77), (9.5, .5, 74), (10, 1.5, 72), (11.5, .5, 76), (12, 2, 77)]    # motif + healed cadence: the twelve doll notes
+BEAT = 60 / 112.5
+def hz(m): return 440 * 2 ** ((m - 69) / 12)
+def tune(seq, beat, voice, sec, wrap=True, tr=0):
+    """place a melody; tails wrap round when it is a loop"""
+    n = n_(sec); o = np.zeros(n)
+    for b, d, m in seq:
+        x = voice(hz(m + tr), d * beat); k = int(b * beat * SR) + np.arange(len(x)); ok = np.ones(len(k), bool) if wrap else k < n; np.add.at(o, k[ok] % n, x[ok])
+    return o

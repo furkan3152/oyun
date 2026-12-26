@@ -95,9 +95,9 @@ def mom():
     left(lh, C, 'Gb', 8, .33, hold=.2); left(lh, C + 4, 'Gb6', 8, .29, hold=2.1)
     sing(rh, tr_mel(SMILE[:4], T + 0, C), .40)
     rh.note(inst.piano, C + 4, 1.5, 65, .33); rh.note(inst.piano, C + 5.5, .8, 68, .30); rh.note(inst.piano, C + 6.4, 3.9, 70, .27)
-    lh.note(inst.piano, C + 10, 9, 37, .27); lh.note(inst.piano, C + 10.12, 9, 44, .24); lh.note(inst.piano, C + 10.25, 9, 53, .24)
-    rh.note(inst.piano, C + 10.4, 9, 68, .25); rh.note(inst.piano, C + 13.2, 6, 77, .22); rh.note(inst.piano, C + 14.6, 5, 80, .18)
-    x = s.mix()['main']
+    lh.note(inst.piano, C + 10, 13.5, 37, .27); lh.note(inst.piano, C + 10.12, 13.3, 44, .24); lh.note(inst.piano, C + 10.25, 13.2, 53, .24)
+    rh.note(inst.piano, C + 10.4, 13, 68, .25); rh.note(inst.piano, C + 13.2, 10, 77, .22); rh.note(inst.piano, C + 14.6, 8.8, 80, .18)
+    x = s.mix(auto=[(0, -2), (A, -1.8), (A + 20, -.9), (A + 30, -1.6), (B, -.8), (B + 20, .2), (B + 27, 1), (B + 31, -.2), (A2, .3), (A2 + 14, 1.4), (A2 + 26, 1.6), (A2 + 31, -.4), (C, -1), (C + 10, -1.6), (128, -2)])['main']
     rng = np.random.default_rng(3)  # the room: a little tape air and nothing else
     x = x + dsp.db(-66 - 0) * np.stack([dsp.noise(len(x), rng, 150, 6000, -3) for _ in range(2)], 1)
     x = glue(x, -20, [('pk', 320, -1.5, .8)], ratio=1.35, loop=True, match=.35, tilt=-6)

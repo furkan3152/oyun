@@ -28,7 +28,7 @@ def menu():
     ch = [(0, 8, 2, 'm9'), (8, 8, 10, 'maj9'), (16, 8, 2, 'm9'), (24, 4, 10, 'm6'), (28, 4, 0, '9sus')] + shift(CH_A1, 32) + shift(CH_B[:4], 64) + shift([(16, 8, 7, 'm9'), (24, 8, 10, 'm6')], 64) + \
         [(96, 8, 5, 'maj9'), (104, 8, 2, 'm9'), (112, 8, 10, 'm6'), (120, 8, 9, '7b9')]
     vo = voice_chords(ch, 50, 69)
-    pd = s.track('pad', level=-25, send={'hall': -6}, bands=[('hp', 120), ('pk', 300, -3, .8), ('lp', 3200)])
+    pd = s.track('pad', level=-25, send={'hall': -6}, bands=[('hp', 120), ('pk', 270, -6, .7), ('lp', 4200)])
     for b, d, _, v in vo:
         for m in v:
             pd.note(inst.pad, b, d + .2, m, .6, att=1.8, rel=2.2, cut=1100)
@@ -50,7 +50,7 @@ def menu():
     for b, d, rt, v in vo:
         sb.note(inst.sub, b, d - .3, 26 + (rt - 2) % 12, .7, att=.4, rel=.8, drive=.3)
     # the stream: viewer-count pops and hearts, tuned to the harmony so they belong to the piece
-    ui = s.track('ui', level=-35, send={'room': -10, 'hall': -14}, hum=0, vhum=.2)
+    ui = s.track('ui', level=-27.5, send={'room': -10, 'hall': -14}, hum=0, vhum=.2)
     for b in np.sort(r.uniform(0, 128, 58)):
         v = next(x for x in vo if x[0] <= b < x[0] + x[1])[3]
         m = int(r.choice(v)) + 24
@@ -66,9 +66,9 @@ def menu():
     t = np.arange(n) / SR
     fan = np.stack([dsp.noise(n, r, 90, 900, -4) for _ in range(2)], 1) * db(-50)
     whine = np.sin(TAU * round(15734 * .5 * n / SR) * SR / n * t)[:, None] * db(-66)
-    x = x + crowd * db(-41 - dsp.lufs(crowd)) + fan + whine
+    x = x + crowd * db(-37 - dsp.lufs(crowd)) + fan + whine
     x = dsp.tape(x, 3, 4, .4, 1.0, -70, 13000, seed=8, loop=True)
-    x = glue(x, -20, loop=True, match=.4, tilt=-4.8, ratio=1.5)
+    x = glue(x, -20, [('pk', 260, -3, .7), ('hs', 3000, 2.5)], loop=True, match=.55, tilt=-4.4, ratio=1.5)
     export('Menu', x, 64, 'D minor / F major', 32, use='Menu', note='8 bars room, theme once on felt piano, strings bridge, question; tuned viewer pops; crowd as rain')
 
 

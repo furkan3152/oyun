@@ -33,6 +33,13 @@ namespace OneWatching.Tests
 
     public class UIFlowTests
     {
+        [Test] public void EveryPictureIsThere()
+        {
+            var ids = new System.Collections.Generic.List<string> { "menu_window", "menu_col_8_danny_back", "menu_col_8_danny_front", "app_icon", "ui_crt_bezel", "ui_paper", "ui_paper_tear", "ui_phone_body", "ui_phone_smudge", "ui_reflection", "ui_scanlines", "ui_sensor_noise", "ui_gallery_shocked_left", "ui_gallery_shocked_right", "ui_gallery_pointing", "ui_gallery_soup", "ui_gallery_soup_above", "ui_gallery_lasagna" };
+            for (int i = 1; i <= 8; i++) { foreach (var k in new[] { "empty_on", "full_off", "full_on" }) ids.Add($"menu_col_{i}_{k}"); ids.Add($"ending_{i}_on"); ids.Add($"ending_{i}_off"); if (i <= 4) ids.Add($"ui_gallery_normal_{i}"); }
+            foreach (var id in ids) Assert.IsTrue(System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.png") || System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.jpg"), id);
+        }
+        [Test] public void ChatMovesAboveASubtitle() { Assert.AreEqual(0, HudView.Lift(900, float.MaxValue)); Assert.AreEqual(0, HudView.Lift(900, 940)); Assert.AreEqual(62, HudView.Lift(950, 900)); }
         [Test] public void OneRowPerSpeaker()
         {
             var f = new SubtitleFlow(); f.Say("Danny", "one", 2, 84); f.Say("Danny", "two", 2, 84); Assert.AreEqual(1, f.Rows.Count); f.Say("Mom", "three", 1, 84); f.Say("Ricky", "four", 2, 84); Assert.AreEqual(2, f.Rows.Count); Assert.AreEqual("Mom", f.Rows[0].Speaker); f.Tick(1.1f); Assert.AreEqual(1, f.Rows.Count); f.Tick(5); Assert.AreEqual(0, f.Rows.Count);

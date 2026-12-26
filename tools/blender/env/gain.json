@@ -1,1 +1,258 @@
-{}
+{
+ "*": {
+  "main": {
+   "target": 0.5,
+   "sat": 0.6,
+   "rgb": [
+    0.97,
+    1.0,
+    1.08
+   ],
+   "lift": 0.25,
+   "pivot": 0.5,
+   "knee": 1.4,
+   "top": 3.2
+  },
+  "emer": {
+   "target": 0.045,
+   "max": 14,
+   "sat": 0.8,
+   "rgb": [
+    0.88,
+    0.95,
+    1.2
+   ],
+   "lift": 0.25,
+   "pivot": 0.08,
+   "knee": 0.7,
+   "top": 1.8
+  }
+ },
+ "arcade": {
+  "main": {
+   "target": 0.34,
+   "sat": 0.85
+  },
+  "emer": {
+   "target": 0.05
+  }
+ },
+ "archive": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "generator": {
+  "main": {
+   "target": 0.28
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "boiler": {
+  "main": {
+   "target": 0.28
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "loading": {
+  "main": {
+   "target": 0.28
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "mannequin_storage": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "chapel": {
+  "main": {
+   "target": 0.24,
+   "sat": 0.8
+  },
+  "emer": {
+   "target": 0.05
+  }
+ },
+ "cinema": {
+  "main": {
+   "target": 0.2
+  },
+  "emer": {
+   "target": 0.03
+  }
+ },
+ "cinema_foyer": {
+  "main": {
+   "target": 0.42
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "studio_1996": {
+  "main": {
+   "target": 0.34
+  },
+  "emer": {
+   "target": 0.03
+  }
+ },
+ "fitting": {
+  "main": {
+   "target": 0.4
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "svc_n": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "svc_s": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "svc_w": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "svc_e": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "svc_west": {
+  "main": {
+   "target": 0.26
+  },
+  "emer": {
+   "target": 0.035
+  }
+ },
+ "svc_lift": {
+  "main": {
+   "target": 0.3
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "exit_corridor": {
+  "main": {
+   "target": 0.34
+  },
+  "emer": {
+   "target": 0.045
+  }
+ },
+ "stairs_g": {
+  "main": {
+   "target": 0.36
+  },
+  "emer": {
+   "target": 0.045
+  }
+ },
+ "stairs_f": {
+  "main": {
+   "target": 0.36
+  },
+  "emer": {
+   "target": 0.045
+  }
+ },
+ "stairs_b": {
+  "main": {
+   "target": 0.3
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "bedroom": {
+  "main": {
+   "target": 0.14,
+   "sat": 1
+  },
+  "emer": {
+   "target": 0.03
+  }
+ },
+ "volthouse": {
+  "main": {
+   "target": 0.42
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "coffee": {
+  "main": {
+   "target": 0.45
+  },
+  "emer": {
+   "target": 0.04
+  }
+ },
+ "exterior": {
+  "main": {
+   "target": 0.2
+  },
+  "emer": {
+   "target": 0.05
+  }
+ },
+ "concourse_g": {
+  "main": {
+   "target": 0.5
+  },
+  "emer": {
+   "target": 0.06
+  }
+ },
+ "concourse_f": {
+  "main": {
+   "target": 0.5
+  },
+  "emer": {
+   "target": 0.065
+  }
+ },
+ "security": {
+  "main": {
+   "target": 0.45
+  },
+  "emer": {
+   "target": 0.04
+  }
+ }
+}

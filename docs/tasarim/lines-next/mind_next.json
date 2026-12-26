@@ -1,0 +1,353 @@
+{
+  "mind_mom_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you keep looking at it . look at the floor for me",
+    "vo": false,
+    "beat": "sys",
+    "when": "look, high"
+  },
+  "mind_mom_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you never look round . that is probably smart",
+    "vo": false,
+    "beat": "sys",
+    "when": "look, low"
+  },
+  "mind_mom_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "there were so many people just now . where did they go",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, high; 20 s after a clip"
+  },
+  "mind_mom_04": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "your eyes look sore . is that light very bright",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, high"
+  },
+  "mind_mom_05": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you did not take any pictures . i dont mind",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, low"
+  },
+  "mind_mom_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "is it warm in there",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, high; he is inside a hiding place and nothing hunts him"
+  },
+  "mind_mom_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "take as long as you need",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, high"
+  },
+  "mind_mom_08": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "slow down please . that floor is slippery",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, low"
+  },
+  "mind_mom_09": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you run like somebody is behind you",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, low; nothing is"
+  },
+  "mind_mom_10": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you open every drawer . what are you looking for",
+    "vo": false,
+    "beat": "sys",
+    "when": "probe, high"
+  },
+  "mind_mom_11": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you missed a door . on your left",
+    "vo": false,
+    "beat": "sys",
+    "when": "probe, low; only when there really is an open side room on his left"
+  },
+  "mind_mom_12": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i saw that . that was nice",
+    "vo": false,
+    "beat": "sys",
+    "when": "care, high; after bark_care"
+  },
+  "mind_mom_13": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you left her there",
+    "vo": false,
+    "beat": "sys",
+    "when": "care, low; he walked past the doll twice"
+  },
+  "mind_mom_14": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you do not have to do everything it says",
+    "vo": false,
+    "beat": "sys",
+    "when": "obey, high; at most once, Ch. 4"
+  },
+  "mind_mom_15": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you do not listen . i like that",
+    "vo": false,
+    "beat": "sys",
+    "when": "obey, low"
+  },
+  "mind_mom_16": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i will just be here",
+    "vo": false,
+    "beat": "sys",
+    "when": "answer, low; after two unanswered messages"
+  },
+  "mind_mom_17": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you stopped breathing for a minute . in and out",
+    "vo": false,
+    "beat": "sys",
+    "when": "strain, high"
+  },
+  "mind_mom_18": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "it is only the floor you have to look at",
+    "vo": false,
+    "beat": "sys",
+    "when": "strain, high; after two catches by Peeky"
+  },
+  "mind_mom_19": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "when the bulb goes out stand still . it is six seconds",
+    "vo": false,
+    "beat": "sys",
+    "when": "true warning, c3.01"
+  },
+  "mind_mom_20": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "they only come when the light is off",
+    "vo": false,
+    "beat": "sys",
+    "when": "true warning, c3.08"
+  },
+  "mind_mom_21": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "walk on the carpet . the toys hear you",
+    "vo": false,
+    "beat": "sys",
+    "when": "true warning, c4.03"
+  },
+  "mind_mom_22": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "turn your sound down danny . it listens",
+    "vo": false,
+    "beat": "sys",
+    "when": "true warning, c4.06"
+  },
+  "mind_chat_01": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "you blinked first",
+    "vo": false,
+    "beat": "sys",
+    "when": "look, high"
+  },
+  "mind_chat_02": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "why wont he look at it",
+    "vo": false,
+    "beat": "sys",
+    "when": "look, low"
+  },
+  "mind_chat_03": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "DO THE LIGHT AGAIN",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, high"
+  },
+  "mind_chat_04": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "he holds still for the camera more than for the monsters",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, high"
+  },
+  "mind_chat_05": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "first video tonight. hes been holding out on us",
+    "vo": false,
+    "beat": "sys",
+    "when": "show, low"
+  },
+  "mind_chat_06": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "hes in a locker again",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, high"
+  },
+  "mind_chat_07": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "LEGS DANNY. LEGS",
+    "vo": false,
+    "beat": "sys",
+    "when": "hide, low"
+  },
+  "mind_chat_08": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "he read the whole sign. i respect that",
+    "vo": false,
+    "beat": "sys",
+    "when": "probe, high"
+  },
+  "mind_chat_09": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "he walked right past it",
+    "vo": false,
+    "beat": "sys",
+    "when": "probe, low"
+  },
+  "mind_chat_10": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "aw he stood him back up",
+    "vo": false,
+    "beat": "sys",
+    "when": "care, high; only after No. 3 was stood up"
+  },
+  "mind_chat_11": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "so well behaved",
+    "vo": false,
+    "beat": "sys",
+    "when": "obey, high"
+  },
+  "mind_chat_12": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "sign says one thing. danny says no",
+    "vo": false,
+    "beat": "sys",
+    "when": "obey, low"
+  },
+  "bark_look_01": {
+    "who": "danny",
+    "text": "Stop looking at it. Stop looking at it, Danny.",
+    "dir": "to himself, eyes not obeying",
+    "vo": true,
+    "beat": "sys",
+    "when": "look, high; once per run"
+  },
+  "bark_look_02": {
+    "who": "danny",
+    "text": "I know what's there. I don't have to look.",
+    "dir": "fast, reasonable",
+    "vo": true,
+    "beat": "sys",
+    "when": "look, low; once per run"
+  },
+  "bark_film_01": {
+    "who": "danny",
+    "text": "Again. Do the light again.",
+    "dir": "he has forgotten to be scared",
+    "vo": true,
+    "beat": "sys",
+    "when": "show, high; from the sixth clip on, replaces bark_clipdone_02"
+  },
+  "bark_hidden_01": {
+    "who": "danny",
+    "text": "I'm getting really good at closets.",
+    "dir": "whisper, a little proud",
+    "vo": true,
+    "beat": "sys",
+    "when": "hide, high; third hiding place"
+  },
+  "bark_ran_01": {
+    "who": "danny",
+    "text": "I didn't see it. I ran past it. It's fine.",
+    "dir": "out of breath",
+    "vo": true,
+    "beat": "sys",
+    "when": "hide, low; once per run"
+  },
+  "bark_open_01": {
+    "who": "danny",
+    "text": "I'm gonna regret opening this.",
+    "dir": "already opening it",
+    "vo": true,
+    "beat": "sys",
+    "when": "probe, high; once per chapter at most"
+  },
+  "bark_care_01": {
+    "who": "danny",
+    "text": "There. Nobody saw that.",
+    "dir": "puts something upright and looks round",
+    "vo": true,
+    "beat": "sys",
+    "when": "care, high; mind_mom_12 may follow after 8 s"
+  },
+  "bark_refuse_01": {
+    "who": "danny",
+    "text": "Nope. You first.",
+    "dir": "to a sign, a mannequin or a prompt",
+    "vo": true,
+    "beat": "sys",
+    "when": "obey, low; once per run"
+  },
+  "bark_obey_01": {
+    "who": "danny",
+    "text": "Okay. Okay, I'm doing it.",
+    "dir": "to nobody",
+    "vo": true,
+    "beat": "sys",
+    "when": "obey, high; once per run"
+  },
+  "mind_note_01": {
+    "who": "note",
+    "text": "THIS WAY TO THE SHOW",
+    "vo": false,
+    "beat": "c2.10_music_is_on",
+    "when": "slot 6, obey: a sign over the passage that lights up; all figures point the right way"
+  }
+}

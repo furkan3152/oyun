@@ -114,11 +114,22 @@ def bake(z, layers, a):
         raw, mask = run('DIFFUSE', a.samples * (2 if ly == 'emer' and a.samples < 48 else 1)); f, _ = dilate(raw, mask, 8); dn = denoise(np.minimum(f, 60), dilate(nrm, mask, 8)[0]) if not a.raw else f
         out, m2 = dilate(np.maximum(dn, 0), mask, 6); out[~m2] = np.median(out[mask], 0) if mask.any() else 0; out[~mask & m2] = dilate(np.where(mask[..., None], dn, 0), mask, 6)[0][~mask & m2]
         os.makedirs(CACHE + '/raw', exist_ok=True); np.save(f'{CACHE}/raw/{z}_{ly}.npy', out[::-1].astype(np.float16)); finish(z, ly); q = out[mask].mean(1); print(f'BAKED {z}_{ly} {size}px spp={c.samples} mean={q.mean():.3f} p50={np.median(q):.3f} p99={np.percentile(q, 99):.2f} max={q.max():.1f} {os.path.getsize(f"{LM}/{z}_{ly}.exr") / 1e6:.1f}MB {time.time() - t1:.0f}s cpu={time.process_time():.0f}', flush=True)
+def grade(x, g):
+    """gain.json entry: number, or {target | gain, sat, rgb, lift, pivot, knee, top}: exposure (target = mean of the texels clipped at 6x the median-bright level), saturation, white balance, shadow lift below pivot (l*(l/pivot)^-lift), soft shoulder from knee towards top"""
+    if not isinstance(g, dict): return x * g
+    lum = lambda q: q @ np.array([.2126, .7152, .0722], np.float32)
+    if 'target' in g and 'gain' not in g: q = lum(x); g = {**g, 'gain': float(np.clip(g['target'] / max(float(np.minimum(q, 6 * q.mean()).mean()), 1e-5), .3, g.get('max', 12)))}
+    x = x * g.get('gain', 1); y = lum(x)[..., None]; x = np.maximum(y + (x - y) * g.get('sat', 1), 0) * np.array(g.get('rgb', (1, 1, 1)), np.float32); l = np.maximum(x @ np.array([.2126, .7152, .0722], np.float32), 1e-6); m = l.copy(); pv, li, k, top = g.get('pivot', .5), g.get('lift', 0), g.get('knee', 2.), g.get('top', 5.)
+    if li: m = np.where(m < pv, m * ((m + pv * .004) / pv) ** -li, m)
+    m = np.where(m > k, k + (m - k) / (1 + (m - k) / (top - k)), m); return x * (m / l)[..., None]
 def finish(z, ly):
-    """raw bake * artistic gain (gain.json) -> EXR. python bake.py --finish re-applies gain.json without baking"""
-    g = json.load(open(HERE + '/gain.json')).get(z, {}).get(ly, 1); exr.write(f'{LM}/{z}_{ly}.exr', np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32) * g)
+    """raw bake * artistic grade (gain.json) -> EXR. python bake.py --finish re-applies gain.json without baking"""
+    G = json.load(open(HERE + '/gain.json')); d = G.get('*', {}).get(ly, 1); e = G.get(z, {}).get(ly)
+    if isinstance(d, dict): d = {**d, **(e if isinstance(e, dict) else {'gain': e} if e else {})}
+    else: d = e if e is not None else d
+    exr.write(f'{LM}/{z}_{ly}.exr', grade(np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32), d).astype(np.float32))
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--zones'); ap.add_argument('--layers', default='main,emer'); ap.add_argument('--samples', type=int, default=24); ap.add_argument('--size', type=int, default=0); ap.add_argument('--div', type=int, default=1); ap.add_argument('--props', type=int, default=0); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--bounces', type=int, default=5); ap.add_argument('--raw', action='store_true'); ap.add_argument('--alone', action='store_true'); ap.add_argument('--skip-existing', action='store_true'); ap.add_argument('--finish', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--zones'); ap.add_argument('--layers', default='main,emer'); ap.add_argument('--samples', type=int, default=24); ap.add_argument('--size', type=int, default=0); ap.add_argument('--div', type=int, default=1); ap.add_argument('--props', type=int, default=0); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--bounces', type=int, default=4); ap.add_argument('--raw', action='store_true'); ap.add_argument('--alone', action='store_true'); ap.add_argument('--skip-existing', action='store_true'); ap.add_argument('--finish', action='store_true'); a = ap.parse_args()
     if a.finish: [finish(*f[:-4].rsplit('_', 1)) for f in sorted(os.listdir(CACHE + '/raw')) if not a.zones or f[:-4].rsplit('_', 1)[0] in a.zones.split(',')]; return
     zs = a.zones.split(',') if a.zones else sorted(f[:-6] for f in os.listdir(CACHE) if f.endswith('.blend'))
     for z in zs:

@@ -22,7 +22,7 @@ def main():
         if not a.nofbx: blend.export_fbx(objs, f'{ENV}/{n}.fbx')
         ls = [l for l in z.lights if l['kind'] != 'none']; [blend.lamp(l, i, c) for i, l in enumerate(ls)]
         json.dump(dict(size=size, tris=z.tris(), density=round(d['density'], 1), mats=sorted(z.mats), objects=[o.name for o in objs], cols=z.cols, glass=[list(map(lambda v: v if isinstance(v, (str, float, int)) else [list(map(float, p)) if hasattr(p, '__len__') else p for p in v], g)) for g in z.glass], rail_glass=z.rail_glass, sky_glass=z.sky_glass,
-                       fixtures=[dict(pos=[round(v, 3) for v in l['pos']], color=l['color'], intensity=round(l['power'], 1), layer=l['layer']) for l in z.lights if l['fixture']], extra=z.extra, named={k: dict(pos=v[1], yaw=v[2]) for k, v in z.objs.items()}), open(f'{CACHE}/{n}.json', 'w'), default=float)
+                       fixtures=[dict(pos=[round(v, 3) for v in l['pos']], color=l['color'], intensity=round(l.get('fi') or l['power'], 1), layer=l['layer']) for l in z.lights if l['fixture']], extra=z.extra, named={k: dict(pos=v[1], yaw=v[2]) for k, v in z.objs.items()}), open(f'{CACHE}/{n}.json', 'w'), default=float)
         bpy.ops.wm.save_as_mainfile(filepath=f'{CACHE}/{n}.blend', compress=False)
         print(f'BUILT {n} tris={z.tris()} charts={len(d["sz"])} texel/m={d["density"]:.1f} size={size} mats={len(z.mats)} lights={len(ls)} {time.time() - t:.1f}s', flush=True)
 if __name__ == '__main__': main()

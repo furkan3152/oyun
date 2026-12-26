@@ -27,12 +27,12 @@ if __name__ == '__main__':
     asp = 16 / 9; tot = sum(max(d.x, .1) * 1.18 + .06 * max(d) for _, d in items); rows = max(1, int(os.environ.get('ROWS', 0)) or round(math.sqrt(tot * .45 / max(.3, max(d.z for _, d in items))))) ; items.sort(key=lambda i: -i[1].z); per = tot / rows; L = [[]]; w = 0
     for it in items:
         dw = max(it[1].x, it[1].y * .6, .05) * 1.15 + .05 * max(it[1])
-        if w + dw > per * 1.12 and len(L) < rows: L.append([]); w = 0
+        if L[-1] and w + dw > per * 1.12 and len(L) < rows: L.append([]); w = 0
         L[-1].append((it, dw)); w += dw
     y = 0; W = max(sum(d for _, d in r) for r in L); ymin = 0
     for r in L:
         dep = max(i[1].y for i, _ in r); x = -sum(d for _, d in r) / 2; y -= dep / 2
-        for (o, d), dw in r: o.location = (x + dw / 2, y, 0); o.rotation_euler.z = math.radians(-yaw if 0 else yaw); x += dw
+        for (o, d), dw in r: o.location = (x + dw / 2, y, 0); o.rotation_euler.z = math.radians(yaw); x += dw
         y -= dep / 2 + .25 * max(.12, dep) + .25 * max(i[1].z for i, _ in r) * .35
     D = -y; top = max(i[1].z for i, _ in L[0])
     me = bpy.data.meshes.new('f'); g = 60; me.from_pydata([(-g, -g, 0), (g, -g, 0), (g, g, 0), (-g, g, 0)], [], [(0, 1, 2, 3)]); f = bpy.data.objects.new('f', me); s.collection.objects.link(f); m = bpy.data.materials.new('floor'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.16, .17, .2, 1); b.inputs['Roughness'].default_value = .45; me.materials.append(m)

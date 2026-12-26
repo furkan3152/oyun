@@ -5,7 +5,7 @@ namespace OneWatching.World
     /// <summary>One door. The motion is DoorMotion; this is its body: leaves, collision, sight, navigation, sound, and what a hand can do with it.</summary>
     public sealed class WorldDoor : MonoBehaviour, IDoor, IInteractable
     {
-        MallScene mall; DoorMotion motion; float w, h; int roomA, roomB; bool hide, rubble, pendingClose, eased; float pendingSeconds; bool pendingSlam; Transform[] leaves; Collider[] solid = System.Array.Empty<Collider>(), sight = System.Array.Empty<Collider>(); NavMeshObstacle block; RoomPortals.Portal portal; Material cloth; float side = 1; float shown = -1; Renderer[] rs; Transform bar; float nextRattle; string hideSound;
+        MallScene mall; DoorMotion motion; float w, h; int roomA, roomB; bool hide, rubble, pendingClose, eased; float pendingSeconds; bool pendingSlam; Transform[] leaves; Collider[] solid = System.Array.Empty<Collider>(), sight = System.Array.Empty<Collider>(); NavMeshObstacle block; RoomPortals.Portal portal; Material cloth; float side = 1; float shown = -1; Renderer[] rs; Transform bar; float nextRattle; string hideSound; bool stale;
         public string Id { get; private set; } public bool IsOpen => motion.Pos > .5f; public bool Locked { get; private set; } public Vector3 Position => transform.position; public float Openness => motion.Pos; public string Kind => motion.Kind.ToString().ToLowerInvariant(); public bool Moving => motion.Moving || pendingClose; public int RoomA => roomA; public int RoomB => roomB; public DoorKind DoorKind => motion.Kind; public bool ForHiding => hide;
         /// <summary>Set by the service: sends Ev.DoorMoved and Core events.</summary>
         internal System.Action<WorldDoor, string> Report;
@@ -34,7 +34,7 @@ namespace OneWatching.World
                 // Leaf origin: the hinge or the closed outer edge, on the floor. Its inside runs along +x.
                 var leaf = new GameObject("leaf") { layer = Lay.World }.transform; leaf.SetParent(transform, false); bool right = i == 1; leaf.localPosition = new Vector3(right ? w / 2 : -w / 2, 0, 0); leaf.localRotation = right ? Quaternion.Euler(0, 180, 0) : Quaternion.identity; leaves[i] = leaf;
                 if (k == DoorKind.Shutter) { leaf.localPosition = new Vector3(0, h, 0); leaf.localRotation = Quaternion.identity; }
-                if (prefab && k != DoorKind.Shutter && k != DoorKind.Curtain) { var g = Instantiate(prefab, leaf); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Destroy(c); g.transform.localPosition = new Vector3(lw / 2, 0, 0); bank.Dress(g, 0, default, false); } else Leaf(leaf, lw, k);
+                if (prefab && k != DoorKind.Shutter && k != DoorKind.Curtain) { var g = Instantiate(prefab, leaf); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Destroy(c); g.transform.localPosition = new Vector3(lw / 2, 0, 0); if (mall.Turn != 0) g.transform.localRotation = Quaternion.Euler(0, mall.Turn, 0) * g.transform.localRotation; bank.Dress(g, 0, default, false); } else Leaf(leaf, lw, k);
                 var box = leaf.gameObject.AddComponent<BoxCollider>(); box.center = k == DoorKind.Shutter ? new Vector3(0, -h / 2, 0) : new Vector3(lw / 2, h / 2, 0); box.size = new Vector3(k == DoorKind.Shutter ? w : lw, h, Mathf.Max(.08f, Thick)); cs[i] = box;
                 if (Opaque) { var s = new GameObject("sight") { layer = Lay.Sight }; s.transform.SetParent(leaf, false); var sb = s.AddComponent<BoxCollider>(); sb.center = box.center; sb.size = box.size; ss[i] = sb; }
             }
@@ -76,15 +76,25 @@ namespace OneWatching.World
 
         // ------------------------------------------------------------------ use
         public void Open(float seconds = 1f) { if (Locked) { Rattle(); return; } pendingClose = false; ChooseSide(); Say("open"); motion.Go(1, seconds); Sound("open", 1); }
-        public void Close(float seconds = 1f) { if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
+        public void Close(float seconds = 1f) { if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; if (seconds > 0 && Held()) { Jam(seconds); return; } eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
         public void MoveTo(float openness, float seconds = 1f) { ChooseSide(); bool more = openness > motion.Pos; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); Sound(motion.Kind == DoorKind.Shutter ? "open" : "peek", motion.Kind == DoorKind.Shutter ? 1 : .4f); }
-        public void Slam() { if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; Say("slam"); motion.Slam(); }
+        public void Slam() { if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; if (Held()) { Jam(.3f); return; } Say("slam"); motion.Slam(); }
         public void Lock() { if (Locked) return; Locked = true; if (motion.Pos < .02f) G.Audio?.Sfx("door_lock", Position + Vector3.up, .6f); Say("lock"); Nav(); } public void Unlock() { if (!Locked) return; Locked = false; G.Audio?.Sfx("door_unlock", Position + Vector3.up, .8f); Say("unlock"); Nav(); }
         void Say(string what) => Report?.Invoke(this, what);
         void Rattle() { if (Time.unscaledTime < nextRattle) return; nextRattle = Time.unscaledTime + .8f; G.Audio?.Sfx(motion.Kind switch { DoorKind.Shutter => "shutter_rattle", DoorKind.Vent => "door_locked", DoorKind.Lift => "door_locked_metal", _ => "door_locked_" + Stuff }, Position + Vector3.up, .8f); Say("blocked"); }
         // It opens away from whoever stands closest to it.
         void ChooseSide() { if (motion.Pos > .03f || motion.Kind is DoorKind.Glass or DoorKind.Lift) return; var p = G.Player?.Transform; if (p && (p.position - Position).sqrMagnitude < 9) side = Vector3.Dot(p.position - Position, transform.forward) > 0 ? 1 : -1; }
         bool Occupied() { if (hide) return false; return In(G.Player?.Transform) || In(G.Net?.Partner); }
+        /// <summary>Something that does not step aside stands in the doorway. The door meets it and stays half open.</summary>
+        bool Held()
+        {
+            if (hide || motion.Kind is DoorKind.Open or DoorKind.Shutter or DoorKind.Curtain) return false; var e = G.Enemies; if (e == null) return false; var p = e.Peeky; if (p != null && p.Visible && In(p.Transform)) return true;
+            var l = e.Mannequins; if (l != null) for (int i = 0; i < l.Count; i++) if (l[i] != null && l[i].Visible && In(l[i].Transform)) return true; return false;
+        }
+        void Jam(float seconds)
+        {
+            Say("blocked"); G.Audio?.Sfx("mannequin_hand", Position + Vector3.up * 1.2f, .8f); if (motion.Pos > .5f) { Sound("close", .5f); motion.Go(.5f, seconds * .6f); } else motion.Go(motion.Pos < .3f ? .3f : motion.Pos, .2f);
+        }
         bool In(Transform t) { if (!t) return false; var q = transform.InverseTransformPoint(t.position); return Mathf.Abs(q.x) < w / 2 && Mathf.Abs(q.z) < .42f && q.y > -.5f && q.y < h; }
         string Stuff => motion.Kind switch { DoorKind.Wood => "wood", DoorKind.Glass => "glass", DoorKind.Lift => "lift", DoorKind.Exit => "exit", DoorKind.Vent => "vent", _ => "metal" };
         // what: open, close, peek, ease (closing by hand, slowly)
@@ -101,8 +111,9 @@ namespace OneWatching.World
         }
 
         // ------------------------------------------------------------------ IInteractable
-        public string Prompt { get { string id = Locked ? "ui_world_locked" : motion.Pos > .5f ? "ui_world_close" : Crouch ? motion.Pos > .05f ? "ui_world_ease_shut" : "ui_world_peek" : "ui_world_open"; return G.Lines != null && G.Lines.Has(id) ? G.Lines.Get(id).Text : ""; } }
-        static bool Crouch => G.Player != null && G.Player.IsCrouching; public float HoldSeconds => 0; public bool Enabled => isActiveAndEnabled && !motion.Moving && !hide; public Vector3 Focus => Position + Vector3.up * 1.1f + (leaves != null && leaves.Length > 0 && motion.Pos > .5f && w < 1.5f ? leaves[0].right * (w * .7f) - transform.right * (w * .35f) : Vector3.zero); public float Range => 1.9f + w * .25f;
+        public string Prompt { get { if (Locked) return ""; string id = motion.Pos > .5f ? "ui_world_close" : Crouch ? motion.Pos > .05f ? "ui_world_ease_shut" : "ui_world_peek" : "ui_world_open"; return G.Lines != null && G.Lines.Has(id) ? G.Lines.Get(id).Text : ""; } }
+        static bool Crouch => G.Player != null && G.Player.IsCrouching; public float HoldSeconds => 0; /// <summary>A shut door that is not his business is part of the wall: no prompt, no handle to rattle. Only the way out may be pushed and refuse.</summary>
+        public bool Enabled => isActiveAndEnabled && !motion.Moving && !hide && (!Locked || motion.Kind == DoorKind.Exit && !rubble); public Vector3 Focus => Position + Vector3.up * 1.1f + (leaves != null && leaves.Length > 0 && motion.Pos > .5f && w < 1.5f ? leaves[0].right * (w * .7f) - transform.right * (w * .35f) : Vector3.zero); public float Range => 1.9f + w * .25f;
         public void OnInteract()
         {
             if (Locked) { Rattle(); Ev.Interacted?.Invoke(Id); return; } bool run = G.Player != null && G.Player.IsRunning; float noise = Crouch ? .04f : run ? .55f : .18f;
@@ -114,12 +125,13 @@ namespace OneWatching.World
         internal void Tick(float dt)
         {
             if (pendingClose && !Occupied()) { pendingClose = false; if (pendingSlam) Slam(); else Close(pendingSeconds); }
-            if (!motion.Moving && motion.Pos == shown) return; motion.Tick(dt); Apply();
+            if (!motion.Moving && motion.Pos == shown) { if (stale && !Occupied()) Apply(); return; } // somebody stood in the closed door: it becomes solid once he is through
+            if (motion.Moving && motion.Target < .05f && motion.Pos is > .05f and < .8f && Held()) Jam(.4f); motion.Tick(dt); Apply();
         }
         void Apply()
         {
             float p = motion.Pos; bool crossed = shown < 0 || (shown < .004f) != (p < .004f); shown = p; if (leaves != null) Place(p);
-            bool hard = p < .2f && !rubble || rubble && p < .5f; foreach (var c in solid) if (c.enabled != hard && !(hard && Occupied())) c.enabled = hard; if (motion.Kind == DoorKind.Shutter && solid.Length > 0) solid[0].enabled = p < .97f;
+            bool hard = p < (motion.Kind is DoorKind.Glass or DoorKind.Lift ? .2f : .3f) && !rubble || rubble && p < .5f; stale = false; foreach (var c in solid) if (c.enabled != hard) { if (hard && Occupied()) stale = true; else c.enabled = hard; } if (motion.Kind == DoorKind.Shutter && solid.Length > 0) solid[0].enabled = p < .97f;
             if (motion.Kind == DoorKind.Shutter || motion.Kind == DoorKind.Curtain) foreach (var c in sight) c.enabled = p < .95f; if (rubble) { foreach (var r in rs) r.enabled = p < .5f; foreach (var c in sight) c.enabled = p < .5f; }
             if (crossed && portal != null) portal.Blocked = Opaque && motion.Kind != DoorKind.Open && p < .004f; Nav();
         }

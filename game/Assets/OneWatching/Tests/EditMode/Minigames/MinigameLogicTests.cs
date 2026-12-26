@@ -81,6 +81,11 @@ namespace OneWatching.Tests
     {
         static void Outward(MeshMaker m, Vector3 c) { for (int i = 0; i < m.Triangles.Count; i += 3) { Vector3 a = m.Points[m.Triangles[i]], b = m.Points[m.Triangles[i + 1]], d = m.Points[m.Triangles[i + 2]], f = Vector3.Cross(b - a, d - a); Assert.Greater(Vector3.Dot(f, m.Normals[m.Triangles[i]]), 0); Assert.Greater(Vector3.Dot(f, (a + b + d) / 3 - c), 0, $"triangle {i / 3} faces inwards"); } }
         [Test] public void BoxesAndTurnedPartsFaceOutwards() { var c = new Vector3(.3f, -.2f, .1f); Outward(new MeshMaker().Box(c, new Vector3(.1f, .04f, .2f), .004f), c); Outward(new MeshMaker().Rod(c, .02f, .1f, .003f), c); }
+        [Test] public void ABittenLayerIsClosedAndShowsItsInside()
+        {
+            const int n = 40; var c = new Vector2(0, .02f); var e = new Vector2[n]; var cut = new bool[n]; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n; e[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * .07f; if (e[i].y < -.03f) { e[i].y = -.03f; cut[i] = true; } }
+            var inner = new MeshMaker(); var m = new MeshMaker().Bitten(c, e, cut, new[] { new Vector3(0, -.05f, .01f), new Vector3(.05f, -.04f, .01f), new Vector3(.07f, -.01f, 0) }, inner); Assert.Greater(inner.Triangles.Count, 0); Outward(m, new Vector3(0, .02f, -.01f)); Outward(inner, new Vector3(0, .02f, -.01f)); foreach (var p in inner.Points) Assert.AreEqual(-.03f, p.y, .02f);
+        }
         [Test] public void EveryTagIsPrintedTowardsThePlayer() { for (int i = 0; i < 8; i++) { var m = new MeshMaker().Symbol(Vector3.zero, .01f, i); Assert.Greater(m.Triangles.Count, 0); foreach (var n in m.Normals) Assert.AreEqual(-1f, n.z, 1e-4f); foreach (var p in m.Points) Assert.Less(p.magnitude, .0165f); } }
         [Test] public void CardsReadLikeSentencesNotCode() { Assert.AreEqual("A:15  B:20  C:5\nD:30", PartnerCard.Format(MinigameKind.Fuses, 2, "15 20 5 30")); Assert.AreEqual("44\n51 - 63", PartnerCard.Format(MinigameKind.Valve, 1, "44 51 63")); StringAssert.Contains("20A*", PartnerCard.Format(MinigameKind.Breakers, 1, "20! 10 10")); Assert.AreEqual("4 7 1 1", PartnerCard.Format(MinigameKind.Keypad, 1, "4711")); }
     }

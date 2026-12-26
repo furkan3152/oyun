@@ -29,7 +29,7 @@ def cinema(z):
     # screen on the west wall with masking and curtains
     with z.at(z.on('w', -20)):
         z.extrude(rrect(-3.3, .75, 3.3, 3.85, .02).difference(rrect(-3.05, .95, 3.05, 3.65, .01)), 0, .12, 'mat_plastic_black', bevel=.02); z.flat(rrect(-3.05, .95, 3.05, 3.65, .01), '+z', .05, 'emi_screen_cinema', w=.4)
-        for s in (-1, 1): z.curtain(s * 3.85, s * 3.1, .05, 4.1, 'mat_velvet_red', 6, .09, .26)
+        for s in (-1, 1): z.curtain(s * 3.85, s * 3.1, .05, 4.1, 'mat_velvet_red', 6, .09, .26, two=True)
         z.curtain(-3.85, 3.85, 3.72, 4.38, 'mat_velvet_red', 26, .06, .3); z.box(-3.9, 4.28, .15, 3.9, 4.4, .42, 'mat_wood_walnut', b=.02)
         z.light('area', (0, 2.3, .2), '#cfdcf2', 95, 'main', (5.8, 2.5), (0, 0, 1), fixture=True)
     # acoustic panels + sconces
@@ -103,7 +103,7 @@ def arcade(z):
     # ceiling light ring frames
     for x, zz, c, c2 in ((16, -17, 'teal', '#2de8d8'), (21, -17.2, 'pink', '#ff5fa8'), (26, -17, 'purple', '#a066ff')):
         with z.at(T(x, y + 3.75, zz)): 
-            rr = [(1.35 * math.cos(t * math.pi / 24), 1.35 * math.sin(t * math.pi / 24)) for t in range(48)]; z.sweep(rr, 0, [(0, 0), (.1, 0), (.1, .1), (0, .1)], 'mat_plastic_black', closed=True, w=.4); z.tube([(a * .955, .05, b * .955) for a, b in rr], .02, 'emi_sign_' + c, 8, closed=True, w=.2)
+            rr = [(1.35 * math.cos(t * math.pi / 24), 1.35 * math.sin(t * math.pi / 24)) for t in range(48)]; z.sweep(rr, 0, [(0, 0), (.1, 0), (.1, .1), (0, .1), (0, 0)], 'mat_plastic_black', closed=True, w=.4); z.tube([(a * .955, .05, b * .955) for a, b in rr], .02, 'emi_sign_' + c, 8, closed=True, w=.2)
             for a in range(4): b = a * math.pi / 2; z.tube([(1.3 * math.cos(b), .1, 1.3 * math.sin(b)), (1.3 * math.cos(b), .65, 1.3 * math.sin(b))], .008, 'mat_darkmetal', 5, w=.3)
         z.light('disk', (x, y + 3.7, zz), c2, 130, 'main', (2.4,), fixture=True)
     for x, zz in ((13.4, -14.2), (28.8, -14.2), (13.2, -21.6), (28.6, -21)): z.down(x, zz, power=60, color='#ffc78a')
@@ -113,7 +113,7 @@ def arcade(z):
 def food_court(z):
     y = z.y; x0, z0, x1, z1 = z.i; S = []; r = random.Random(3); P = ['teal', 'coral', 'mustard', 'mauve']
     for i in range(6): S.append((sbox(-31 + i * 4.67, 12, -31 + i * 4.67 + 2.33, 20.6), 'mat_checker'))
-    S = [(rrect(-28.5, 13.2, -5.5, 19.4, 1.4, 8).buffer(.2), 'mat_terrazzo_coral'), (rrect(-28.5, 13.2, -5.5, 19.4, 1.4, 8), 'mat_checker'), (sbox(-31, 20.6, -3, 20.75), 'mat_terrazzo_mustard'), (sbox(-31, 20.75, -3, 24), 'mat_tile_white')]
+    S = [(rrect(-28.5, 13.2, -5.5, 19.4, 1.4, 8).buffer(.2), 'mat_terrazzo_coral'), (rrect(-28.5, 13.2, -5.5, 19.4, 1.4, 8), 'mat_checker'), (sbox(-31, 21.7, -3, 21.85), 'mat_terrazzo_mustard'), (sbox(-31, 21.85, -3, 24), 'mat_tile_white')]
     z.floor('mat_terrazzo_cream', S); z.walls([(0, 4.4, 'mat_wall_cream'), (0, 1.0, 'mat_mosaic_teal')], sides=dict(s=[(0, 4.4, 'mat_tile_white')], e=[(0, 4.4, 'mat_wall_peach'), (0, 1.0, 'mat_mosaic_coral')], w=[(0, 4.4, 'mat_wall_peach'), (0, 1.0, 'mat_mosaic_coral')])); z.skirting('mat_travertine', .14)
     c = rrect(-27.4, 13.6, -6.6, 18.8, 1.4, 8); z.cove(-27.4, 13.6, -6.6, 18.8, y + 4.4, 620, r=1.4, mat='mat_wall_sky'); z.ceil('mat_ceil_white', [c], shapes=[(c.buffer(.35), 'mat_wall_coral')])
     with z.at(z.on('w', 16)):   # sun mural
@@ -121,22 +121,25 @@ def food_court(z):
         with z.at(T(0, 2.4, .07)): z.smile(.8, 'mat_plastic_black', 'mat_plastic_black', .02)
     with z.at(z.on('e', 16)):
         with z.at(T(0, 2.3, 0)): z.letters('EAT. SMILE. REPEAT.', .36, 'emi_sign_orange', 'mat_brass', .07, weight=.24)
-    # four stalls: counters at z=20.75..21.45, dividers, canopies with menu boards
-    st = [(-29.4, -23.6, 'coral', 'BIG SMILE BURGERS', 8, 'red'), (-23.4, -17.6, 'teal', 'LUCKY NOODLE', 9, 'teal'), (-17.4, -11.6, 'purple', 'SLICE OF LIFE', 10, 'orange'), (-11.4, -5.6, 'pink', 'DAIRY GOOD', 11, 'pink')]; cm = dict(coral='mat_mosaic_coral', teal='mat_mosaic_teal', purple='mat_mosaic_navy', pink='mat_mosaic_pink'); pm = dict(coral='mat_plastic_red', teal='mat_plastic_teal', purple='mat_plastic_purple', pink='mat_plastic_pink')
+    # four stalls: counters at z=21.85..21.45, dividers, canopies with menu boards
+    st = [(-25.9, -20.1, 'teal', 'LUCKY NOODLE', 9, 'teal'), (-19.9, -14.1, 'coral', 'BIG SMILE BURGERS', 8, 'red'), (-13.9, -8.1, 'purple', 'SLICE OF LIFE', 10, 'orange'), (-7.9, -3.3, 'pink', 'DAIRY GOOD', 11, 'pink')]; cm = dict(coral='mat_mosaic_coral', teal='mat_mosaic_teal', purple='mat_mosaic_navy', pink='mat_mosaic_pink'); pm = dict(coral='mat_plastic_red', teal='mat_plastic_teal', purple='mat_plastic_purple', pink='mat_plastic_pink')
     for a, b, k, nm, cell, sg in st:
         m = (a + b) / 2; w = b - a
-        z.box(a + .1, y, 20.85, b - .1, y + .98, 21.5, cm[k], b=.02); z.box(a + .02, y + .98, 20.75, b - .02, y + 1.04, 21.6, 'mat_steel', b=.02); z.col(a, y, 20.75, b, y + 1.04, 21.6)
-        z.box(a, y + 3.0, 20.7, b, y + 4.1, 21.0, pm[k], b=.05, seg=2); z.box(a - .02, y + 2.94, 20.66, b + .02, y + 3.0, 21.02, 'mat_steel', b=.01)
-        with z.at(T(m, y + 3.32, 20.7), RY(180)): z.letters(nm, .44 if len(nm) < 15 else .38, 'emi_sign_' + ('white' if k != 'pink' else 'yellow'), 'mat_plastic_white', .1, weight=.25)
+        z.box(a + .1, y, 21.92, b - .1, y + .98, 22.36, cm[k], b=.02); z.box(a + .02, y + .98, 21.85, b - .02, y + 1.04, 22.42, 'mat_steel', b=.02); z.col(a, y, 21.85, b, y + 1.04, 22.42)
+        z.box(a, y + 3.0, 21.8, b, y + 4.1, 22.1, pm[k], b=.05, seg=2); z.box(a - .02, y + 2.94, 21.76, b + .02, y + 3.0, 22.12, 'mat_steel', b=.01)
+        with z.at(T(m, y + 3.32, 21.8), RY(180)): z.letters(nm, .44 if len(nm) < 15 else .38, 'emi_sign_' + ('white' if k != 'pink' else 'yellow'), 'mat_plastic_white', .1, weight=.25)
         # awning strips
         n = 10
         for i in range(n):
-            u = a + w * i / n; uu = a + w * (i + 1) / n; z.add([[(u, y + 3.0, 20.7), (uu, y + 2.62, 20.1), (u, y + 2.62, 20.1)], [(u, y + 3.0, 20.7), (uu, y + 3.0, 20.7), (uu, y + 2.62, 20.1)]], 'mat_plastic_white' if i % 2 else pm[k]); z.add([[(u, y + 3.0, 20.7), (u, y + 2.62, 20.1), (uu, y + 2.62, 20.1)], [(u, y + 3.0, 20.7), (uu, y + 2.62, 20.1), (uu, y + 3.0, 20.7)]], 'mat_plastic_white' if i % 2 else pm[k])
-            z.flat(Polygon([(u, y + 2.62), (uu, y + 2.62)] + arcpts((u + uu) / 2, y + 2.56, w / n / 2, 0, -180, 6)), '-z', 20.1, 'mat_plastic_white' if i % 2 else pm[k])
-        with z.at(z.on('s', m)): z.poster(0, 2.05, 4.4, 1.1, cell, 'mat_metalpaint_black', .05, lit=True); z.box(-2.6, 1.5, 0, 2.6, 1.54, .3, 'mat_steel', b=.008)
-        z.light('area', (m, y + 2.9, 21.3), WARM, 95, 'main', (w * .8, .3), fixture=True); 
-    for x in (-29.5, -23.5, -17.5, -11.5, -5.5): z.box(x - .1, y, 20.75, x + .1, y + 4.4, z1, 'mat_tile_white', b=.01, skip='+y'); z.col(x - .1, y, 20.75, x + .1, y + 4.4, z1)
-    z.box(x0, y, 22.0, -29.6, y + 1, 22.1, 'mat_tile_white', b=.01) if False else None
+            u = a + w * i / n; uu = a + w * (i + 1) / n; z.add([[(u, y + 3.0, 21.8), (uu, y + 2.62, 21.2), (u, y + 2.62, 21.2)], [(u, y + 3.0, 21.8), (uu, y + 3.0, 21.8), (uu, y + 2.62, 21.2)]], 'mat_plastic_white' if i % 2 else pm[k]); z.add([[(u, y + 3.0, 21.8), (u, y + 2.62, 21.2), (uu, y + 2.62, 21.2)], [(u, y + 3.0, 21.8), (uu, y + 2.62, 21.2), (uu, y + 3.0, 21.8)]], 'mat_plastic_white' if i % 2 else pm[k])
+            z.flat(Polygon([(u, y + 2.62), (uu, y + 2.62)] + arcpts((u + uu) / 2, y + 2.56, w / n / 2, 0, -180, 6)), '-z', 21.2, 'mat_plastic_white' if i % 2 else pm[k]); z.flat(Polygon([(u, y + 2.62), (uu, y + 2.62)] + arcpts((u + uu) / 2, y + 2.56, w / n / 2, 0, -180, 6)), '+z', 21.203, 'mat_plastic_white' if i % 2 else pm[k])
+        with z.at(z.on('s', m)): z.poster(0, 2.05, min(4.4, w - .5), min(4.4, w - .5) / 4, cell, 'mat_metalpaint_black', .05, lit=True); z.box(-w / 2 + .3, 1.5, 0, w / 2 - .3, 1.54, .3, 'mat_steel', b=.008)
+        z.light('area', (m, y + 2.9, 22.5), WARM, 95, 'main', (w * .8, .3), fixture=True); 
+    for x in (-26.0, -20.0, -14.0, -8.0): z.box(x - .1, y, 21.85, x + .1, y + 4.4, z1, 'mat_tile_white', b=.01, skip='+y'); z.col(x - .1, y, 21.85, x + .1, y + 4.4, z1)
+    # kitchen pass on the left: half wall with a steel shelf, way in along the west wall
+    z.box(-28.9, y, 21.92, -26.1, y + 1.1, 22.1, 'mat_tile_white', b=.02); z.box(-28.95, y + 1.1, 21.8, -26.1, y + 1.15, 22.25, 'mat_steel', b=.012); z.box(-30.88, y + 3.0, 21.85, -26.1, y + 4.4, 22.05, 'mat_tile_white', b=.02, skip='+y'); z.box(-30.88, y + 2.96, 21.82, -26.1, y + 3.0, 22.08, 'mat_steel', b=.008); z.col(-28.9, y, 21.85, -26.1, y + 1.15, 22.25)
+    with z.at(T(-28.5, y + 3.35, 21.85), RY(180)): t, w_ = font.text('KITCHEN', .4, .2); z.flat(affinity.translate(t, 0, 0), '+z', .004, 'mat_plastic_teal')
+    z.box(-29.0, y + 1.9, 23.4, -26.2, y + 1.94, 23.86, 'mat_steel', b=.008); z.box(-28.6, y + 2.5, 23.0, -26.4, y + 3.1, 23.86, 'mat_steel', b=.03); z.tube_lamp(-28.4, 22.9, 1.3, y + 4.4, 62, 'x', drop=1.1)
     for x, zz in ((-25, 15.2), (-20, 17.4), (-14, 15.2), (-9, 17.4)): z.dome_lamp(x, y + 2.75, zz, .4, 90, 'mat_metalpaint_red' if x in (-25, -14) else 'mat_metalpaint_green', 1.25)
     for x in (-30, -26, -21, -16, -11, -4): z.down(x, 12.9 if x != -4 else 21.6, power=34)
     for x, zz in ((-30.2, 13), (-3.8, 13), (-3.8, 19.6)): z.planter(x, zz, .5, .5, 'mat_mosaic_mustard', int(-x), kind=1)
@@ -171,3 +174,10 @@ def exit_lobby(z):
         z.exit_sign(0, 2.72, .06, 0, both=False, power=16); t, w = font.outline('ALARM WILL SOUND', .11, 'sans', .03); z.flat(rrect(-1.0, 3.0, 1.0, 3.26, .03), '+z', .003, 'mat_plastic_yellow'); z.flat(affinity.translate(t, 0, 3.075), '+z', .0045, 'mat_plastic_black')
     with z.at(z.on('s', 31)): t, w = font.text('NO RE-ENTRY', .34, .22); z.flat(affinity.translate(t, 0, 1.7), '+z', .004, 'mat_plastic_red')
     z.pipe([(33.6, y, 19.6), (33.6, y + 4.4, 19.6)], .06, 'mat_metalpaint_red', 1.4); z.pipe([(28.4, y + 3.9, 12.5), (33.6, y + 3.9, 12.5), (33.6, y + 3.9, 19.6)], .06, 'mat_metalpaint_red', 2); z.duct(29, 14.3, 29, 19.7, y + 3.6, .5, .4); z.emer_lamp('s', 29.6, 2.7, 18); z.vent('w', 18.4, .3, .7, .4); z.strip([(28.2, 14.75), (31.6, 14.75), (31.6, 17.9)])
+def _closed(z):
+    """sealed units: never entered, a bare shell so that every room has a model"""
+    z.floor('mat_concrete_floor'); z.walls([(0, z.h, 'mat_wall_grime')]); z.ceil('mat_ceil_concrete')
+@zone
+def closed_shop_a(z): _closed(z)
+@zone
+def closed_shop_b(z): _closed(z)

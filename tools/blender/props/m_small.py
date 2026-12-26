@@ -3,7 +3,7 @@ from lib import *
 from m_tech import screen, phone, vhs
 from m_toys import peeky
 STEEL = 'mat_pal_metal'
-def sheet(p, reg, w, mat='mat_paper', curl=.004, z=0.0008, crop=None):
+def sheet(p, reg, w, mat='mat_print_paper', curl=.004, z=0.0008, crop=None):
     """thin paper lying flat, face up, readable from the front"""
     h = w / PRN[reg][4]; p.grid(lambda u, v: ((u - .5) * w, (v - .5) * h, z + curl * ((2 * u - 1) ** 2 * (2 * v - 1) ** 2) + curl * .5 * (2 * v - 1) ** 4), 6, 6, mat, region=reg)
 for i in range(1, 11): prop(f'note_{i}')(lambda p, i=i: sheet(p, f'note_{i}', .21))
@@ -44,10 +44,10 @@ def _(p):
     p.box(0, -.0079, .010, .033, .0008, .016, 'mat_pal_plastic', 'yellow', r=0)
 @prop('battery_pack')
 def _(p):
-    p.box(0, 0, 0, .10, .002, .13, 'mat_pal_matte', 'yellow', r=.001); p.quad(0, -.0012, .095, .034, .068, 'battery') if 0 else None; [p.cyl(-.027 + i * .018, -.010, .015, .0078, .05, 'mat_pal_gloss', 'black', seg=12, bev=.001) for i in range(4)]; [p.cyl(-.027 + i * .018, -.010, .052, .0080, .013, STEEL, 'copper', seg=12, bev=.001) for i in range(4)]; p.box(0, -.0013, .09, .08, .001, .03, 'mat_pal_matte', 'red', r=0)
+    p.box(0, 0, 0, .10, .002, .13, 'mat_pal_matte', 'yellow', r=.001); [p.cyl(-.027 + i * .018, -.010, .015, .0078, .05, 'mat_pal_gloss', 'black', seg=12, bev=.001) for i in range(4)]; [p.cyl(-.027 + i * .018, -.010, .052, .0080, .013, STEEL, 'copper', seg=12, bev=.001) for i in range(4)]; p.box(0, -.0013, .09, .08, .001, .03, 'mat_pal_matte', 'red', r=0)
 def coffee(p, lid=True):
     p.lathe(0, 0, 0, [(0, .004), (.028, .004), (.029, 0), (.040, .105), (.0405, .108), (0, .108)], 'mat_pal_matte', 'white', 24); p.lathe(0, 0, .030, [(.0325, 0), (.0375, .048)], 'mat_pal_matte', 'teal', 24)
-    for a in (-90, 90): p.grid(lambda u, v, a=a: ((.0345 + .0036 * v) * cos(rad(a - 30 + 60 * u)), (.0345 + .0036 * v) * sin(rad(a - 30 + 60 * u)), .036 + .036 * v), 6, 1, 'mat_paper', region='coffee_logo')
+    for a in (-90, 90): p.grid(lambda u, v, a=a: ((.0345 + .0036 * v) * cos(rad(a - 30 + 60 * u)), (.0345 + .0036 * v) * sin(rad(a - 30 + 60 * u)), .036 + .036 * v), 6, 1, 'mat_print_paper', region='coffee_logo')
     if lid: p.lathe(0, 0, .105, [(.042, 0), (.043, .005), (.038, .009), (.037, .016), (.034, .018), (.032, .014), (0, .013)], 'mat_pal_plastic', 'charcoal', 24)
 prop('coffee_cup')(lambda p: coffee(p))
 @prop('coffee_cup_spilled', ao_dist=.05)
@@ -81,7 +81,6 @@ def _(p): REG['scooter'][0](p)
 def _(p):
     """gimbal mount in torn shrink-wrap: arm, clamp, big friendly lens"""
     p.lathe(0, 0, 0, [(0, 0), (.055, 0), (.058, .01), (.05, .03), (.022, .04), (.02, .10), (0, .10)], 'mat_pal_plastic', 'black', 26); p.tube(cr([(0, 0, .09), (0, .03, .13), (0, .035, .19), (0, .0, .22)], 5), .012, 'mat_pal_plastic', 'black', 10); p.cyl(0, .0, .20, .022, .04, 'mat_pal_gloss', 'grey', seg=18, axis='y'); p.box(0, -.045, .15, .09, .014, .13, 'mat_pal_plastic', 'charcoal', r=.006); [p.box(s * .042, -.055, .15, .010, .022, .13, 'mat_pal_plastic', 'black', r=.004) for s in (-1, 1)]
-    p.cyl(0, -.052, .30, .018, .012, 'mat_pal_gloss', 'black', seg=16, axis='y') if 0 else None
     with p.part('emi_led'): p.ball(0, -.054, .285, .004, 'emi_red', seg=8, rings=5)
     p.lathe(0, 0, .002, [(.075, 0), (.078, .06), (.070, .18), (.055, .24)], 'mat_plastic_clear', seg=18, fn=lambda a, i: 1 + .06 * sin(5 * a + i * 2))
 @prop('power_bank')
@@ -89,7 +88,7 @@ def _(p):
     p.box(0, 0, 0, .07, .145, .017, 'mat_pal_plastic', 'black', r=.007, seg=3)
     with p.part('emi_led'): [p.box(-.018 + i * .008, -.055, .0170, .004, .004, .0008, 'emi_blue', r=0, seg=1) for i in range(4)]
 @prop('clipboard')
-def _(p): p.box(0, 0, 0, .23, .32, .004, 'mat_wood_mid', r=.001); p.quad(0, -.01, .0052, .205, .256, 'police_form', 'mat_paper', 'z'); p.box(0, .145, .004, .10, .03, .012, STEEL, 'steel', r=.004)
+def _(p): p.box(0, 0, 0, .23, .32, .004, 'mat_wood_mid', r=.001); p.quad(0, -.01, .0052, .205, .256, 'police_form', 'mat_print_paper', 'z'); p.box(0, .145, .004, .10, .03, .012, STEEL, 'steel', r=.004)
 for i in (1, 2, 3): prop(f'magazine_{i}')(lambda p, i=i: (p.box(0, 0, 0, .205, .27, .004, 'mat_pal_gloss', 'white', r=.001), sheet(p, f'mag_{i}', .206, 'mat_prints_gloss', .001, .0046)))
 @prop('magazines_fan')
 def _(p):
@@ -121,10 +120,10 @@ def _(p): p.box(0, 0, 0, .075, .19, .022, 'mat_pal_plastic', 'white', r=.008); p
 def _(p): sheet(p, 'danny_sticker', .08, curl=0, z=.0006)
 @prop('cork_photo_wall', wall=True)
 def _(p):
-    R = random.Random(4); p.quad(0, 0, .45, .001, .001, 'photo_mom') if 0 else None
+    R = random.Random(4)
     for i in range(7):
         x, z = -.45 + (i % 4) * .30 + R.uniform(-.03, .03), .55 - (i // 4) * .38 + R.uniform(-.03, .03)
-        with p.at(x, -.001 * i, z, ry=R.uniform(-6, 6)): p.box(0, .002, -.13, .22, .002, .26, 'mat_pal_matte', 'white', r=0); p.quad(0, .0004, .015, .19, .19, ['photo_mom', 'zoomies', 'photo_mom', 'corkboard', 'checker', 'photo_mom', 'photo_mom'][i] if 0 else 'photo_mom', 'mat_prints_gloss', crop=(0, .2, 1, .8)); p.box(0, -.001, .115, .05, .001, .02, 'mat_pal_plastic', 'cream', r=0)
+        with p.at(x, -.001 * i, z, ry=R.uniform(-6, 6)): p.box(0, .002, -.13, .22, .002, .26, 'mat_pal_matte', 'white', r=0); p.quad(0, .0004, .015, .19, .19, 'photo_mom', 'mat_prints_gloss', crop=(0, .2, 1, .8)); p.box(0, -.001, .115, .05, .001, .02, 'mat_pal_plastic', 'cream', r=0)
 import glob
 LAND = {'contestants', 'safety'}
 for f in sorted(glob.glob(os.path.join(TEX, 'T_poster_*.jpg'))):

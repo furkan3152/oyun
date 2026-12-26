@@ -246,24 +246,12 @@ THINGS = [dinner, pretzel, hoodie, webcam, ringlight, slippers, daffodil, camcor
 
 
 def danny(front):
-    """Someone in a red hoodie, lit from behind only."""
-    red = mat('fleeceD', '7d1519', .95, bump=.4, bscale=160, sheen=1, var=.2, vscale=4); jean = mat('jean', '20293a', .9, bump=.5, bscale=300); shoe = mat('shoe', '3a3835', .7); s = -1 if front else 1; r = []
-    def meta(name, els, m, res=.022):
-        mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = .35; o = bpy.data.objects.new(name, mb); bpy.context.scene.collection.objects.link(o)
-        for (x, y, z), rad, st in els: e = mb.elements.new(type='ELLIPSOID'); e.co = (x, y, z); e.radius = rad; e.size_x, e.size_y, e.size_z = st; e.stiffness = 2
-        bpy.context.view_layer.update(); d = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(d)); bpy.data.objects.remove(o); return obj(name + 'M', me, m)
-    T = [((0, 0, 1.02), .34, (.62, .42, .5)), ((0, 0, 1.22), .36, (.72, .42, .5)), ((0, 0, 1.38), .30, (.8, .42, .32)), ((0, 0, .9), .30, (.66, .46, .3))]
-    for q in (-1, 1):
-        for i in range(8): t = i / 7; T.append(((q * (.2 + .075 * t ** .7), -.02 * s * t * t, 1.40 - .56 * t), .15, (.52, .5, .7)))
-    T += [((0, .02 * s, 1.62), .29, (.52, .6, .62)), ((0, .06 * s, 1.52), .24, (.62, .6, .5)), ((0, .10 * s, 1.46), .20, (.8, .5, .35))]
-    body = meta('torso', T, red); disp(body, .035, .12, 1); r.append(body)
-    if front: v = bm_obj('void', lambda b: bmesh.ops.create_uvsphere(b, u_segments=40, v_segments=24, radius=.092), mat('void', '020203', 1), loc=(0, -.105, 1.615)); v.scale = (1, .6, 1.24); r.append(v)
-    else: r.append(disp(box('pack', (.3, .14, .4), mat('packm', '23272b', .9, bump=.4, bscale=200), .06, 6, loc=(0, -.17, 1.17)), .02, .1, 1))
-    for q in (-1, 1):
-        L = [((q * (.095 + .02 * t), 0, .86 - .8 * t), .15, (.52, .55, .7)) for t in [i / 8 for i in range(9)]]; r.append(disp(meta(f'leg{q}', L, jean), .025, .09, 1))
-        r.append(disp(box(f'shoe{q}', (.095, .27, .085), shoe, .04, 5, loc=(q * .118, -.05 if front else .05, .045), rot=(0, 0, q * (.12 if front else -.12))), .008, .1, 1))
-        r.append(bm_obj(f'hand{q}', lambda b: bmesh.ops.create_icosphere(b, subdivisions=3, radius=.042), mat('skin', 'b98a72', .6, sss=.3), loc=(q * .283, -.03 * s, .79))); r[-1].scale = (.7, .9, 1.35)
-    return r
+    """Danny, standing the way they stand. He has not noticed anybody yet."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import danny_rig
+    rig, new = danny_rig.load({'smile': .3, 'brow_up': .25, 'blink': .12} if front else {})
+    for side, q in (('Left', 1), ('Right', -1)): danny_rig.aim(rig, side + 'UpperArm', (q * .2, .04, -1)); danny_rig.aim(rig, side + 'LowerArm', (q * .1, -.14, -1)); danny_rig.aim(rig, side + 'Hand', (q * .04, -.1, -1))
+    if front: danny_rig.spin(rig, 'Head', 'X', 6)  # looks down at whoever is at the glass
+    return [o for o in new if o.parent is None]
 
 
 def studio():
@@ -333,8 +321,13 @@ for ps in PASSES:
             for i, f in enumerate(THINGS): o, off, k = f(); top = [q for q in o if q.parent is None]; group(top, f'item{i}', (XS[i] + off[0], YS[i] + off[1], HS[i] + off[2]), 0, k)
             if ps.endswith('on') : bpy.data.materials['ringon'].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, .86, .68, 1); bpy.data.materials['ringon'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 5
         if dan:
-            o = danny(ps == 'danny_front'); group(o, 'dan', (XS[7], YS[7], HS[7]), 0, .98); bpy.data.objects['sp7'].location = (XS[7] - .2, 1.0, 3.0); L = bpy.data.objects['sp7']; L.rotation_euler = (Vector((XS[7], YS[7], HS[7] + .9)) - L.location).to_track_quat('-Z', 'Y').to_euler(); L.data.spot_size = math.radians(40); L.data.energy = 520
+            e = bpy.data.objects.new('dan', None); bpy.context.scene.collection.objects.link(e); e.location = (XS[7], YS[7], HS[7]); e.scale = (.98,) * 3; e.rotation_euler = (0, 0, 0 if ps == 'danny_front' else math.pi)
+            for o in danny(ps == 'danny_front'): o.parent = e
+            at = Vector((XS[7], YS[7], HS[7] + 1.3)); L = bpy.data.objects['sp7']; L.location = (XS[7] - .25, YS[7] - 1.5, 3.9); L.rotation_euler = (at - L.location).to_track_quat('-Z', 'Y').to_euler(); L.data.spot_size = math.radians(38); L.data.energy = 420
+            K = bpy.data.lights.new('danKey', 'AREA'); K.size = .35; K.energy = 11; K.color = (1, .83, .62); q = bpy.data.objects.new('danKey', K); bpy.context.scene.collection.objects.link(q); q.location = (XS[7] - .7, YS[7] - 2.0, HS[7] + 2.4); q.rotation_euler = (at - q.location).to_track_quat('-Z', 'Y').to_euler(); K.spread = math.radians(34)
+            A = bpy.data.lights.new('rim', 'AREA'); A.size = .5; A.energy = 26; A.color = (.55, .72, 1); r = bpy.data.objects.new('rim', A); bpy.context.scene.collection.objects.link(r); r.location = (XS[7] + .7, YS[7] + .6, HS[7] + 1.9); r.rotation_euler = (at - r.location).to_track_quat('-Z', 'Y').to_euler()
     s = bpy.context.scene
     if ps.startswith('danny'):  # only column 8 is used
         c = .5 + (XS[7] * PX) / (W * 1080 / H); s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x = c - .075; s.render.border_max_x = c + .075; s.render.border_min_y = 0; s.render.border_max_y = 1
+    elif ps in ('empty_on', 'full_off'): s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = .17, .83, .25, .8  # the columns are cut from this part
     s.render.filepath = os.path.join(OUT, ps + '.png'); bpy.ops.render.render(write_still=True); print('done', ps, flush=True)

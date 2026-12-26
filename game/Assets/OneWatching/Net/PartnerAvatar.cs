@@ -61,11 +61,11 @@ namespace OneWatching.Coop
 
         void Sound(Pose4 p, float dt)
         {
-            if (G.Audio == null || !Visible) return; float move = new Vector2(p.Pos.x - lastPos.x, p.Pos.z - lastPos.z).magnitude;
+            if (G.Audio == null || !Visible) return; float own = G.Settings?.Get(Cfg.VolPartner, 1f) ?? 1f, move = new Vector2(p.Pos.x - lastPos.x, p.Pos.z - lastPos.z).magnitude;
             if (!p.Jumped && move < 2f) walked += move; bool crouch = Frame.Has(AvatarFlags.Crouch), run = p.Speed > 3.4f; float stride = run ? 1.25f : crouch ? 0.62f : 0.78f;
-            if (walked >= stride) { walked = 0; G.Audio.Sfx("footstep_" + Surface(p.Pos), p.Pos, crouch ? 0.18f : run ? 0.8f : 0.45f, Random.Range(0.95f, 1.05f)); }
+            if (walked >= stride) { walked = 0; G.Audio.Sfx("footstep_" + Surface(p.Pos), p.Pos, own * (crouch ? 0.18f : run ? 0.8f : 0.45f), Random.Range(0.95f, 1.05f)); }
             breathIn -= dt; if (breathIn > 0 || Frame.Has(AvatarFlags.Breath) || Frame.Panic < 45f) return; breathIn = Mathf.Lerp(3.4f, 1.5f, Frame.Panic / 100f);
-            G.Audio.Sfx(Kind + "_breath", Eye, Mathf.Lerp(0.15f, 0.55f, Frame.Panic / 100f));
+            G.Audio.Sfx(Kind + "_breath", Eye, own * Mathf.Lerp(0.15f, 0.55f, Frame.Panic / 100f));
         }
         static string Surface(Vector3 p)
         {

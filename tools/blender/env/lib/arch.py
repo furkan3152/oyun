@@ -118,7 +118,7 @@ class Zone(Geo):
         o = rrect(x0, z0, x1, z1, r, 5); i = rrect(x0 - ledge, z0 - ledge, x1 + ledge, z1 + ledge, r + ledge, 5)
         s.partition(i, [(p, m) for p, m in (top or [])], mat, '-y', y + depth)
         ring = lambda p: np.asarray(shapely.geometry.polygon.orient(p, 1.).exterior.coords)[:-1].tolist()
-        s.sweep(ring(i), y, [(0, depth), (0, lip)], mat, closed=True, w=.6)                         # cavity wall, faces inwards
+        s.sweep(ring(i), y, [(0, lip), (0, depth)], mat, closed=True, w=.6)                         # cavity wall, faces inwards
         s.flat(i.difference(o), '+y', y + lip, mat, w=.5); s.sweep(ring(o), y, [(-.0, lip), (0, 0)][::-1], lipmat, closed=True, w=.6)
         s.sweep(ring(rrect(x0 - .05, z0 - .05, x1 + .05, z1 + .05, r, 5)), y, [(0, 0), (0, -.025), (.03, -.025), (.05, -.012), (.05, 0)], lipmat, closed=True, w=.5)
         k = o.buffer(ledge * .75).difference(o.buffer(ledge * .45)); s.flat(k, '+y', y + lip + .03, 'emi_cove', w=.1)
@@ -166,9 +166,9 @@ class Zone(Geo):
             pr = [(r, 0), (r * .98, .02)] + [(r * math.cos(t * math.pi / 16), .02 + r * .62 * math.sin(t * math.pi / 16)) for t in range(1, 7)] + [(r * .22, r * .68), (r * .16, r * .95), (.01, r * 1.0)]
             s.lathe(pr, mat, 24, crease=30, w=.6); s.lathe([(a - .008, b - .006) for a, b in pr[:-3]], 'mat_plastic_white', 24, flip=True, w=.4); s.sphere(0, .07, 0, r * .28, 'emi_bulb' if lit else 'mat_plastic_white', 14, 8, w=.2)
             if stem: s.tube([(0, r, 0), (0, r + stem, 0)], .008, 'mat_darkmetal', 6, w=.4)
-        if lit: s.light('spot', (x, y - .06, z), color, power, layer, (r * .3,), angle=angle, blend=.5, fixture=True)
+        if lit: s.light('spot', (x, y - .06, z), color, power * 4, layer, (r * .3,), angle=angle, blend=.5, fixture=True, fi=power)
     # ---- emergency
-    def exit_sign(s, x, y, z, yaw=0, hang=.0, arrow=None, power=9, both=True):
+    def exit_sign(s, x, y, z, yaw=0, hang=.0, arrow=None, power=3, both=True):
         with s.at(T(x, y, z), RY(yaw)):
             s.extrude(rrect(-.26, -.11, .26, .11, .03), -.03, .03, 'mat_plastic_white', bevel=.008, back=True)
             t, w = font.outline('EXIT', .115, 'sans', .03); fr = [1] + ([-1] if both else [])
@@ -185,7 +185,7 @@ class Zone(Geo):
             s.box(-.15, -.08, 0, .15, .08, .09, 'mat_plastic_cream', b=.015)
             for q in (-1, 1):
                 with s.at(T(q * .11, .12, .09), RX(38), RY(q * 28)): s.lathe([(.03, -.03), (.055, .0), (.06, .05), (.052, .055)], 'mat_plastic_cream', 16); s.flat(circle(0, 0, .053, 16), '+y', .053, 'emi_em_lamp', w=.1)
-                s.light('spot', (q * .11, .10, .16), '#cfe0ff', power, 'emer', (.05,), (q * .55, -.75, .8), angle=spread, blend=.8, fixture=q == 1)
+                s.light('spot', (q * .11, .10, .16), '#b9d0ff', power * 2.2, 'emer', (.05,), (q * .55, -.75, .8), angle=spread, blend=.8, fixture=q == 1, fi=power * .5)
             s.flat(circle(.1, -.04, .012, 10), '+z', .0915, 'emi_em_exit', w=.1)
     def strip(s, path, mat='emi_em_strip', y=.05, w=.02, power=0):
         """photoluminescent / LED escape strip along a floor path [(x,z)...]"""

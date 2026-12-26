@@ -47,7 +47,7 @@ def _load(p):
     return x
 def S(key, pat, a=0.0, b=None, st=False):
     """CC0 recording from the cache, 48 kHz, [a,b) seconds"""
-    p = _find(key, pat); x = _load(p); x = x[int(a * SR): None if b is None else int(b * SR)]
+    p = _find(key, pat); USED.setdefault(key, set()).add(os.path.basename(p)); x = _load(p); x = x[int(a * SR): None if b is None else int(b * SR)]
     return x.copy() if st and x.shape[1] == 2 else (stereo(x[:, 0]).copy() if st else x.mean(1))
 def trim(x, thr=-45, pre=.002, post=.03):
     e = follow(x, 4); k = np.nonzero(e > e.max() * db(thr))[0]
@@ -87,6 +87,7 @@ def vary(x, r, semi=1.2, tone=2.5):
 def master(x, e, name=""):
     meas, tgt, ceil = CLS[e["cls"]][:3]
     x = np.nan_to_num(np.asarray(x, float))
+    if e["dim"] == "3D" and x.ndim == 2: x = mono(x)          # positional sounds are always mono
     if e["loop"]:
         x = loop_fx(x, dcblock); g = tgt - lufs_i(np.concatenate([x, x[:n_(1)]]))
         x = x * db(g); pk = np.max(np.abs(x)); red = 20 * np.log10(pk / db(ceil)) if pk > 0 else 0

@@ -10,12 +10,12 @@ def _(p):
     p.box(0, .06, .12, W - .12, .03, .28, m, r=.004); p.box(0, .275, .62, 1.5, .012, .16, m, r=.004); [p.box(-.5 + i * .5, .262, .66, .14, .025, .19, 'mat_pal_matte', c, r=.004) for i, c in enumerate(('burgundy', 'navy', 'burgundy'))]; p.col(0, 0, 0, W, .58, .9)
 @prop('pew_broken')
 def _(p):
-    m = 'mat_wood_dark'
-    with p.at(0, 0, 0, ry=9): 
-        with p.at(-.1, 0, .02): p.box(0, -.04, .30, 1.7, .42, .045, m, r=.014); p.prism(-.9, 0, 0, [(-.27, 0), (-.23, .40), (-.27, .50), (.10, .60), (.20, 1.0), (.29, 1.0), (.31, 0)], .06, m, r=.012, axis='x')
-        with p.at(.0, .22, .34, rx=-24, ry=-5): p.box(0, 0, 0, 1.8, .035, .46, m, r=.012)
-    with p.at(.85, -.15, .0, rx=80, rz=40): p.prism(0, 0, 0, [(-.27, 0), (-.23, .40), (-.27, .50), (.10, .60), (.20, 1.0), (.29, 1.0), (.31, 0)], .06, m, r=.012, axis='x')
-    p.col(0, 0, 0, 1.9, .7, .6)
+    m = 'mat_wood_dark'; end = [(-.27, 0), (-.27, .06), (-.23, .10), (-.23, .40), (-.27, .50), (-.24, .60), (-.12, .63), (.10, .66), (.20, 1.02), (.27, 1.04), (.31, 1.0), (.29, .10), (.31, .06), (.31, 0)]
+    p.prism(-.93, 0, 0, end, .06, m, r=.012, axis='x')
+    with p.at(-.93, -.02, .44, ry=13.2): p.box(.93, -.04, -.025, 1.86, .42, .045, m, r=.014, seg=3)   # seat, one end on the floor
+    with p.at(.02, .34, .0, rx=-64, rz=-7): p.box(0, 0, 0, 1.84, .035, .48, m, r=.012, seg=3)      # back leans on nothing any more
+    with p.at(1.12, -.35, .03, ry=90, rz=205): p.prism(0, 0, 0, end, .06, m, r=.012, axis='x')
+    [p.box(x, y, 0, .22, .03, .02, 'mat_wood_raw', r=.002) for x, y in ((.4, -.5), (-.2, -.42))]; p.col(0, 0, 0, 1.9, .7, .6)
 @prop('altar')
 def _(p):
     p.box(0, 0, 0, 1.9, .85, .12, 'mat_marble', r=.02, seg=3); p.box(0, 0, .12, 1.6, .62, .78, 'mat_marble', r=.02, seg=3); p.box(0, 0, .90, 1.8, .76, .09, 'mat_marble', r=.022, seg=3)
@@ -60,12 +60,12 @@ def _(p):
 def angel(p, covered):
     """stone angel on a plinth, 2.3 m. covered = hands over the eyes; otherwise hands lowered, palms open, and polished glass lenses where the eyes should be"""
     S = 'mat_angel_stone'
-    p.box(0, 0, 0, .92, .82, .10, S, r=.015); p.box(0, 0, .10, .78, .68, .34, S, r=.012); p.box(0, 0, .44, .88, .78, .08, S, r=.02, seg=3); p.box(0, -.345, .18, .46, .02, .16, STEEL, 'brass', r=.006) if 0 else None
+    p.box(0, 0, 0, .92, .82, .10, S, r=.015); p.box(0, 0, .10, .78, .68, .34, S, r=.012); p.box(0, 0, .44, .88, .78, .08, S, r=.02, seg=3)
     with p.at(0, 0, .52):
         # robe with folds
-        def robe(a, i): z = Z[i]; k = max(0, 1 - z / 1.05); return 1 + (.085 * sin(11 * a + .7 * sin(3 * a)) + .035 * sin(19 * a + 2)) * k ** .7 + (.030 * sin(9 * a + 2.2 * z) if 1.0 < z < 1.36 else 0)
-        prof = [(0, 0), (.33, 0), (.335, .03), (.30, .14), (.265, .34), (.235, .56), (.205, .76), (.172, .92), (.158, 1.00), (.170, 1.03), (.176, 1.10), (.184, 1.18), (.190, 1.25), (.176, 1.32), (.120, 1.375), (.060, 1.405), (.050, 1.43), (.050, 1.49), (0, 1.50)]; Z = [z for _, z in prof]
-        p.lathe(0, 0, 0, prof, S, seg=66, sq=.78, fn=robe); p.torus(0, 0, 1.00, .152, .013, S, None, 30, 6) if 0 else p.tube([(.156 * cos(t), .156 * .78 * sin(t), 1.0) for t in [k * 2 * pi / 24 for k in range(24)]], .014, S, seg=6, closed=True)
+        def robe(a, i): z = Z[i]; k = max(0, 1 - z / 1.05); return 1 + (.085 * sin(11 * a + .7 * sin(3 * a)) + .035 * sin(19 * a + 2)) * k ** .7 + (.028 * sin(13 * a + 2.2 * z) if 1.0 < z < 1.3 else 0)
+        prof = [(0, 0), (.33, 0), (.335, .03), (.30, .14), (.265, .34), (.235, .56), (.205, .76), (.160, .92), (.140, 1.00), (.150, 1.03), (.160, 1.10), (.174, 1.18), (.186, 1.25), (.176, 1.31), (.120, 1.365), (.066, 1.40), (.050, 1.43), (.050, 1.49), (0, 1.50)]; Z = [z for _, z in prof]
+        p.lathe(0, 0, 0, prof, S, seg=66, sq=.78, fn=robe); p.tube([(.146 * cos(t), .146 * .78 * sin(t), 1.0) for t in [k * 2 * pi / 24 for k in range(24)]], .014, S, seg=6, closed=True)
         for s in (-1, 1): p.tube(cr([(s * .03, -.125, .99), (s * .05, -.17, .85), (s * .04, -.18, .72)], 4), [.016] * 8 + [.022], S, seg=6)
         # head, hair, hood
         hd = 6 if covered else -4
@@ -75,20 +75,20 @@ def angel(p, covered):
             for s in (-1, 1): p.tube([(s * .016, -.076, .148), (s * .036, -.074, .153), (s * .056, -.056, .146)], [.004, .007, .004], S, seg=6)
             # hair parted in the middle, then a veil that falls on the shoulders
             for s in (-1, 1): p.tube(cr([(0, -.062, .205), (s * .040, -.062, .185), (s * .070, -.036, .135), (s * .078, -.020, .075), (s * .072, -.018, .01)], 4), [.012, .017, .020, .022, .023, .023, .023, .022, .022, .021, .020, .019, .018, .016, .014, .010, .006], S, seg=8)
-            def veil(u, v, k=0): a = rad(-128 + 256 * u); t = v; r = (.108 + .012 * sin(8 * a) * t + .085 * t ** 2.2) * (sin(min(1, t * 2.6 + .02) * pi / 2)) ** .75 - k; z = .245 - .055 * min(1, t * 2.6) ** 2 - .30 * max(0, t - .22) - .02 * t; return (sin(a) * r * .95, cos(a) * r * 1.06 + .006, z - k * (t < .3))
-            p.grid(veil, 40, 14, S, metres=(.7, .5), flip=True); p.grid(lambda u, v: veil(u, v, .010), 40, 14, S, metres=(.7, .5)); [p.tube([veil(u, .12 + .88 * j / 10, .005) for j in range(11)], .0075, S, seg=6) for u in (0, 1)]
+            def veil(u, v, k=0): a = rad(-128 + 256 * u); t = v; r = (.108 + .016 * sin(8 * a) * t + .105 * t ** 2.4) * (sin(min(1, t * 2.6 + .02) * pi / 2)) ** .75 - k; z = .245 - .055 * min(1, t * 2.6) ** 2 - .385 * max(0, t - .22) - .02 * t; return (sin(a) * r * .95, cos(a) * r * 1.06 + .006, z - k * (t < .3))
+            p.grid(veil, 40, 14, S, metres=(.7, .5)); p.grid(lambda u, v: veil(u, v, .010), 40, 14, S, metres=(.7, .5), flip=True); [p.tube([veil(u, .12 + .88 * j / 10, .005) for j in range(11)], .0075, S, seg=6) for u in (0, 1)]
         with p.at(0, -.01, 1.46, rx=hd):
             if not covered:
                 for s in (-1, 1): p.torus(s * .034, -.074, .122, .020, .0045, STEEL, 'gunmetal', 20, 6, axis='y'); p.lathe(s * .034, -.074, .122, [(.019, 0), (.011, .006), (0, .008)], 'mat_pal_gloss', 'black', 16, axis='y'); p.ball(s * .034 + .006, -.082, .129, .0032, 'mat_pal_gloss', 'white', seg=6, rings=4)
         # arms
         for s in (-1, 1):
-            if covered: P = [(s * .15, .0, 1.29), (s * .205, -.045, 1.16), (s * .19, -.17, 1.08), (s * .125, -.215, 1.28), (s * .062, -.165, 1.46)]
+            if covered: P = [(s * .15, .0, 1.29), (s * .205, -.045, 1.16), (s * .19, -.17, 1.08), (s * .125, -.215, 1.28), (s * .046, -.158, 1.495)]
             else: P = [(s * .15, .0, 1.29), (s * .23, -.01, 1.14), (s * .245, -.06, .96), (s * .27, -.17, .86), (s * .285, -.26, .84)]
-            Q = cr(P, 5); n = len(Q); p.tube(Q, [.062 - .022 * i / n for i in range(n)], S, seg=12)
-            sl = Q[7:15] if covered else Q[7:16]; p.tube(sl, [.066 + .02 * sin(i) * .3 + .004 * i for i in range(len(sl))], S, seg=12); p.tube(cr([(sl[-1].x * 1.02, sl[-1].y + .01, sl[-1].z - .03), (sl[-1].x * 1.05, sl[-1].y + .03, sl[-1].z - .20), (sl[-3].x * 1.05, sl[-3].y + .05, sl[-3].z - .34)], 4), [.055, .06, .06, .055, .05, .04, .03, .02, .01], S, seg=8)
+            Q = cr(P, 5); n = len(Q); p.ball(Q[0].x * .92, Q[0].y, Q[0].z - .015, .078, S, sc=(.95, .95, 1.05), seg=16, rings=10); p.tube(Q, [.066 - .034 * i / (n - 1) for i in range(n)], S, seg=14)
+            sl = Q[7:15] if covered else Q[7:16]; p.tube(sl, [.064 + .003 * sin(i * 1.7) + .0042 * i for i in range(len(sl))], S, seg=16); p.tube(cr([(sl[-1].x * 1.02, sl[-1].y + .01, sl[-1].z - .03), (sl[-1].x * 1.05, sl[-1].y + .03, sl[-1].z - .20), (sl[-3].x * 1.05, sl[-3].y + .05, sl[-3].z - .34)], 4), [.055, .06, .06, .055, .05, .04, .03, .02, .01], S, seg=8)
             h = Q[-1]
             if covered:
-                with p.at(h.x * .72, h.y + .012, h.z + .055, rx=hd): p.ball(0, 0, .02, .040, S, sc=(1.0, .42, 1.1), seg=12, rings=8); [p.tube([((k - 1.5) * .019, 0, .045), ((k - 1.5) * .020 - s * .008, .002, .088), ((k - 1.5) * .019 - s * .014, .012, .122 - .008 * abs(k - 1.4))], [.0105, .0100, .006], S, seg=7) for k in range(4)]
+                with p.at(h.x, h.y + .004, h.z + .012, rx=-8, ry=-s * 9): p.ball(0, .004, .040, .043, S, sc=(1.0, .46, 1.25), seg=16, rings=10); [p.tube([((k - 1.5) * .0195, .002, .066), ((k - 1.5) * .0205, .006, .106), ((k - 1.5) * .0195, .020, .146 - .009 * abs(k - 1.4)), ((k - 1.5) * .0190, .024, .152 - .009 * abs(k - 1.4))], [.0112, .0108, .0085, .003], S, seg=8) for k in range(4)]; p.tube([(-s * .032, .0, .022), (-s * .050, .004, .055), (-s * .050, .012, .085)], [.012, .0105, .005], S, seg=8)
             else:
                 with p.at(h.x, h.y - .03, h.z, rx=-8, rz=s * 10): p.ball(0, -.02, 0, .042, S, sc=(1, 1.15, .42), seg=12, rings=8); [p.tube([((k - 1.5) * .020, -.05, .0), ((k - 1.5) * .023, -.095, .006), ((k - 1.5) * .024, -.135 + .008 * abs(k - 1.4), .022)], [.0105, .010, .006], S, seg=7) for k in range(4)]; p.tube([(-s * .035, -.01, 0), (-s * .062, -.045, .010), (-s * .066, -.072, .020)], [.011, .010, .006], S, seg=7)
         # wings: three rows of feathers
@@ -111,23 +111,29 @@ def rock(p, x, y, z, r, m='mat_rock', seed=0, sc=(1, 1, .7)):
     for v in bm.verts: v.co += Vector((x, y, z - zmin))
     p.bm(bm, m)
 def rub(p, n, W, D, H, seed):
-    R = random.Random(seed)
+    """rocks are dropped one after the other on the heap below, so nothing floats"""
+    R = random.Random(seed); E = []
+    def top(x, y): return max([0] + [z + h * math.sqrt(max(0, 1 - ((x - a) / rx) ** 2 - ((y - b) / ry) ** 2)) for a, b, rx, ry, z, h in E if ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 < 1])
     for i in range(n):
-        q = math.sqrt(R.random()); a = R.random() * 6.283; k = 1 - q; r = R.uniform(.10, .24) * (1.2 - .5 * q); rock(p, q * cos(a) * W / 2, q * sin(a) * D / 2, max(0, H * k ** .8 - .1) * R.uniform(.55, 1), r, ['mat_rock', 'mat_concrete', 'mat_concrete'][i % 3], seed * 50 + i, (1.25, 1, .75))
+        core = i < 3; q = (.22 * i if core else math.sqrt(R.random())); a = R.random() * 6.283; r = H * (.62 - .1 * i) if core else R.uniform(.10, .22) * (1.15 - .5 * q); x, y = q * cos(a) * W / 2, q * sin(a) * D / 2; sc = (1.35, 1.1, .8); z = 0 if core else max(0, top(x, y) - r * .30)
+        if z + r > H * 1.15: continue
+        rock(p, x, y, z, r, ['mat_rock', 'mat_concrete_block', 'mat_concrete_block'][i % 3], seed * 50 + i, sc); E.append((x, y, r * sc[0] * .85, r * sc[1] * .85, z, r * sc[2] * 1.5))
 @prop('rubble_a')
-def _(p): rub(p, 26, 2.2, 1.4, .75, 1); [p.bar(a, b, .012, 'mat_rust', seg=6) for a, b in (((-.3, 0, .4), (.2, -.5, .95)), ((.4, .1, .3), (.9, .4, .72)))]; [p.box(0, 0, 0, .01, .01, .01, 'mat_rust', r=0) for _ in ()]; p.col(0, 0, 0, 1.6, 1.0, .75)
+def _(p):
+    rub(p, 26, 2.2, 1.4, .75, 1); p.col(0, 0, 0, 1.6, 1.0, .75)
+    [p.bar(a, b, .012, 'mat_rust_metal', seg=6) for a, b in (((-.3, 0, .4), (.2, -.5, .95)), ((.4, .1, .3), (.9, .4, .72)))]
 @prop('rubble_b')
-def _(p): 
+def _(p):
     rub(p, 13, 1.4, 1.0, .30, 2)
-    with p.at(.2, .0, .25, rx=20, ry=-14, rz=30): p.box(0, 0, 0, .9, .5, .10, 'mat_concrete', r=.012)
+    with p.at(.2, .0, .25, rx=20, ry=-14, rz=30): p.box(0, 0, 0, .9, .5, .10, 'mat_concrete_block', r=.012)
 @prop('rubble_small')
 def _(p):
     R = random.Random(5)
-    for i in range(17): a = R.random() * 6.28; q = .7 * math.sqrt(R.random()); rock(p, q * cos(a), q * sin(a), 0, R.uniform(.02, .07), ['mat_rock', 'mat_concrete'][i % 2], 300 + i)
+    for i in range(17): a = R.random() * 6.28; q = .7 * math.sqrt(R.random()); rock(p, q * cos(a), q * sin(a), 0, R.uniform(.02, .07), ['mat_rock', 'mat_concrete_block'][i % 2], 300 + i)
 @prop('beam_fallen')
 def _(p):
-    with p.at(0, 0, .12, ry=-11, rz=6): p.box(0, 0, 0, 2.8, .20, .22, 'mat_wood_dark', r=.015); p.box(-1.38, 0, .03, .08, .15, .14, 'mat_wood_raw', r=.03)
-    rock(p, 1.1, .15, 0, .22, seed=91); rock(p, .8, -.12, 0, .15, 'mat_concrete', 92); p.col(0, 0, 0, 2.7, .3, .6)
+    with p.at(0, 0, .27, ry=-11, rz=6): p.box(0, 0, 0, 2.8, .20, .22, 'mat_wood_dark', r=.015); p.box(-1.38, 0, .03, .08, .15, .14, 'mat_wood_raw', r=.03)
+    rock(p, 1.05, .10, 0, .30, seed=91, sc=(1.1, 1, 1.1)); rock(p, .7, -.12, 0, .19, 'mat_concrete_block', 92); p.col(0, 0, 0, 2.7, .3, .6)
 @prop('hymn_book')
 def _(p): p.box(0, 0, 0, .13, .19, .005, 'mat_pal_matte', 'burgundy', r=.001); p.box(.002, 0, .005, .124, .182, .022, 'mat_pal_matte', 'cream', r=.001); p.box(0, 0, .027, .13, .19, .005, 'mat_pal_matte', 'burgundy', r=.001); p.box(-.063, 0, 0, .006, .19, .032, 'mat_pal_matte', 'burgundy', r=.002); p.box(0, .02, .0322, .014, .07, .0006, 'mat_pal_metal', 'gold', r=0); p.box(0, .034, .0322, .042, .014, .0006, 'mat_pal_metal', 'gold', r=0)
 @prop('hymn_books')
@@ -137,7 +143,7 @@ def _(p):
 @prop('lectern')
 def _(p):
     p.box(0, 0, 0, .52, .44, .06, 'mat_wood_dark', r=.014); p.box(0, .02, .06, .16, .14, .95, 'mat_wood_dark', r=.02)
-    with p.at(0, .0, 1.02, rx=24): p.box(0, 0, 0, .56, .42, .035, 'mat_wood_dark', r=.012); p.box(0, -.20, .035, .52, .02, .03, 'mat_wood_dark', r=.006); [p.box(s * .105, .0, .036, .20, .28, .022, 'mat_pal_matte', 'cream', r=.006) for s in (-1, 1)]; [p.quad(s * .105, 0, .0585, .17, .24, 'newspaper', 'mat_paper', 'z') for s in (-1, 1)]
+    with p.at(0, .0, 1.02, rx=24): p.box(0, 0, 0, .56, .42, .035, 'mat_wood_dark', r=.012); p.box(0, -.20, .035, .52, .02, .03, 'mat_wood_dark', r=.006); [p.box(s * .105, .0, .036, .20, .28, .022, 'mat_pal_matte', 'cream', r=.006) for s in (-1, 1)]; [p.quad(s * .105, 0, .0585, .17, .24, 'newspaper', 'mat_print_paper', 'z') for s in (-1, 1)]
 @prop('coins_scatter')
 def _(p):
     R = random.Random(3)

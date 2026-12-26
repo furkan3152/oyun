@@ -1,15 +1,28 @@
 """Procedural character animation: a clip is a function u(time s) -> Pose controls; IK + FK solve them on the shared skeleton.
 Space: Blender world of the character (x = left, -y = forward, z = up), metres for the 1.76 m adult."""
-import numpy as np, skel
-from sdf import rx, ry, rz, unit, smoothstep
+import numpy as np, functools, mh, skel
+from forge import unit
+def smoothstep(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def _r(i, j, d): a = np.radians(d); m = np.eye(3); m[i, i] = m[j, j] = np.cos(a); m[i, j] = -np.sin(a); m[j, i] = np.sin(a); return m
+rx, ry, rz = (lambda d: _r(1, 2, d)), (lambda d: _r(2, 0, d)), (lambda d: _r(0, 1, d))
 FPS = 30
-B = skel.make(); NAMES = [n for n in B if not n.startswith('Prop')]
+def _body():
+    import cast; v = mh.morph(cast.DANNY_BODY); B, M, up = skel.make(v); return skel.export_bones(B)
+B = _body(); NAMES = [n for n in B if not n.startswith('Prop')]
 HEAD = {n: B[n][1] for n in B}
 SIDES = (('L', 'Left', 1), ('R', 'Right', -1))
 L1 = np.linalg.norm(HEAD['LeftLowerArm'] - HEAD['LeftUpperArm']); L2 = np.linalg.norm(HEAD['LeftHand'] - HEAD['LeftLowerArm'])
 G1 = np.linalg.norm(HEAD['LeftLowerLeg'] - HEAD['LeftUpperLeg']); G2 = np.linalg.norm(HEAD['LeftFoot'] - HEAD['LeftLowerLeg'])
 ANK = HEAD['LeftFoot'][2]
-
+# clips were written for a 1.76 m figure with narrower shoulders and shorter limbs: targets are carried over joint by joint
+SH = HEAD['LeftUpperArm'] - HEAD['UpperChest']; KA = (L1 + L2) / .45; KL = (G1 + G2) / .76; HIP0 = .90
+def tgt(T, space):
+    T = np.asarray(T, float)
+    if space == 'chest': return np.array([T[0] * (1 + (KA - 1) * min(1, abs(T[0]) / .12)), T[1] * KA, (T[2] - .11) * KA + SH[2]])
+    if space == 'head': return np.array([T[0] * .90, T[1] * .94, T[2] * .74 + .004])
+    if space == 'hips': return T * [1.12, 1.10, 1.06]
+    return T
+def hipz(d): return d * (1 if d > -.12 else 1.) if d > -.05 else (HIP0 + d) + .035 - HEAD['Hips'][2] if d < -.18 else d + (HIP0 + .035 - HEAD['Hips'][2]) * (-d - .05) / .13
 def euler(p=0, y=0, r=0):
     "pitch>0 bends forward/down, yaw>0 turns to the character's left, roll>0 leans to the character's left"
     return rz(y) @ rx(p) @ ry(r)
@@ -39,7 +52,7 @@ def solve(c):
     R = {}; pos = {}
     g = lambda k, d: np.array(c.get(k) if c.get(k) is not None else d, float)
     R['Root'] = np.eye(3); pos['Root'] = np.zeros(3)
-    H = HEAD['Hips'] + g('hip', (0, 0, 0)); R['Hips'] = euler(*g('hipr', (0, 0, 0))); pos['Hips'] = H
+    h_ = g('hip', (0, 0, 0)); H = HEAD['Hips'] + np.array([h_[0], h_[1], hipz(h_[2])]); R['Hips'] = euler(*g('hipr', (0, 0, 0))); pos['Hips'] = H
     sp, ch = g('spine', (0, 0, 0)), g('chest', (0, 0, 0)); ne, he = g('neck', (0, 0, 0)), g('head', (0, 0, 0))
     def child(n, p, L): R[n] = R[p] @ L; pos[n] = pos[p] + R[p] @ (HEAD[n] - HEAD[p])
     child('Spine', 'Hips', euler(*(sp * .5))); child('Chest', 'Spine', euler(*(sp * .5 + ch * .4))); child('UpperChest', 'Chest', euler(*(ch * .6)))
@@ -53,7 +66,7 @@ def solve(c):
     for k, n, s in SIDES:
         l = k.lower(); space = c.get(l + 'hs', 'chest')
         F_, O_ = dict(chest=(UC, pos['UpperChest']), world=(np.eye(3), np.zeros(3)), head=(R['Head'], pos['Head']), hips=(R['Hips'], pos['Hips']))[space]
-        T = O_ + F_ @ g(l + 'h', (s * .225, -.03, -.305) if space == 'chest' else (s * .235, 0, .70))
+        T = O_ + F_ @ tgt(g(l + 'h', (s * .225, -.03, -.305) if space == 'chest' else (s * .235, 0, .70)), space)
         fd, pn = c.get(l + 'hr') or ((s * .10, -.12, -1), (-s * 1, .05, 0)); fd, pn = F_ @ unit(fd), F_ @ unit(pn); el = F_ @ unit(c.get(l + 'el') or (s * .55, .8, -.35))
         # clavicle follows the hand
         S0 = PC + UC @ (HEAD[n + 'UpperArm'] - HEAD['UpperChest']); dloc = UC.T @ (T - S0); d1 = unit(dloc); ext = np.linalg.norm(dloc) / (L1 + L2)

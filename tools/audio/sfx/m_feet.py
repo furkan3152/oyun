@@ -64,3 +64,19 @@ def _(r, i):
 def _(r, i): return trim(S("kenney_rpg", ["clothBelt.", "clothBelt2", "beltHandle2"][i]))
 @F("hide_enter", n=2, cls="foley", dist=9, src=["more202|Cloth"], desc="squeezing into a hiding place (add the matching door/curtain sound)")
 def _(r, i): return mix((trim(S("more202", ["Cloth_01", "Cloth_03"][i])), 0, 0), (lp(base(r, i, -4), 900), .5, -4), (lp(base(r, i + 2, -4), 700), .95, -7), (norm(trim(S("kenney_rpg", "cloth1"))), .8, -6))
+
+# the co-op partner asks for footstep_<surface>, which the sound table turns into foot_<surface>
+@F("foot_tile", n=6, desc="ceramic tile (restroom, kitchens): short, hard, small bright room")
+def _(r, i):
+    b = base(r, i + 1); o = onset(b); return room(mix((b, 0, 0), (norm(modal(strike(.1, r, .85, .4), [1150, 2060, 3300, 5200], [.004, .003, .002, .0015], [1, .8, .6, .4])), o, -9), (thump(r, 95, .018, .1), o, -11)), "small", .28, .3)
+@F("foot_vinyl", n=6, desc="vinyl floor (service rooms, bedroom hall): softer heel, faint sole squeak")
+def _(r, i):
+    b = lp(base(r, i + 2, -1), 3800, 1); o = onset(b); L = [(b, 0, 0), (thump(r, 78, .024, .12), o, -6), (norm(bp(r.standard_normal(n_(.06)), 900, 4000, 1) * np.exp(-t_(.06) / .014)), o, -14)]
+    if i in (1, 4): L.append((rubber(r, .06), o + .05, -20))
+    return room(mix(*L), "small", .15, .2)
+@F("foot_concrete", n=6, desc="bare concrete (loading bay, storage): dull knock and grit")
+def _(r, i):
+    b = lp(base(r, i + 4, -1.5), 5200, 1); o = onset(b); g = norm(cloud(.16, r, lambda q: svf(q.standard_normal(90), q.uniform(2500, 7000), 2, "bp") * np.exp(-np.arange(90) / 22), 160, (.05, 1)) * np.exp(-t_(.16) / .05)); return room(mix((b, 0, 0), (thump(r, 70, .026, .14), o, -6), (g, o + .008, -13)), "tunnel", .13, .6)
+@F("foot_foam", n=6, cls="stepsoft", dist=8, desc="soft-play foam mats: a dull press and the vinyl skin letting go")
+def _(r, i):
+    d = r.uniform(.2, .26); e = np.sin(np.pi * t_(d) / d) ** 1.4; return mix((thump(r, 62, .045, .2), 0, 0), (norm(lp(bp(r.standard_normal(n_(d)), 200, 1500, 1), 1300) * e), .01, -6), (norm(friction(d, r, .25 * e, .8, 420, 9, .4) * e), .06, -15))

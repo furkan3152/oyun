@@ -62,11 +62,10 @@ namespace OneWatching
                 if (skipped && !Speedrun) { Hush(); await Fade(1f, 0.15f); }
                 end?.Invoke(); G.Game?.SetMeta(key, true); if (skipped && !Speedrun) await Fade(0f, 0.3f);
             }
-            finally { S.CutDepth = Mathf.Max(0, S.CutDepth - 1); if (letterbox) G.UI?.Letterbox(false); hold.Dispose(); if (cameraTaken) EndShot(0.6f); }
+            finally { S.CutDepth = Mathf.Max(0, S.CutDepth - 1); if (letterbox) G.UI?.Letterbox(false); hold.Dispose(); if (S.CameraTaken) EndShot(0.6f); }
         }
-        bool cameraTaken;
         /// <summary>Moves the story camera to a place, looking at a point.</summary>
-        public Transform Shot(Vector3 from, Vector3 lookAt, float blend = 0f, float fov = 0f, bool handheld = true) { var t = S.Point("shot", from, Quaternion.LookRotation((lookAt - from).sqrMagnitude > 1e-4f ? lookAt - from : Vector3.forward)); G.Player?.TakeCamera(t, blend, fov, handheld); cameraTaken = true; OnLeave(() => G.Player?.ReleaseCamera(0f)); return t; }
+        public Transform Shot(Vector3 from, Vector3 lookAt, float blend = 0f, float fov = 0f, bool handheld = true) { var t = S.Point("shot", from, Quaternion.LookRotation((lookAt - from).sqrMagnitude > 1e-4f ? lookAt - from : Vector3.forward)); G.Player?.TakeCamera(t, blend, fov, handheld); S.CameraTaken = true; OnLeave(() => G.Player?.ReleaseCamera(0f)); return t; }
         /// <summary>The camera of chapter 1, on Danny: 2.7 m up, a little down, with room for a second person beside him.</summary>
         /// <param name="yaw">the way he faces</param>
         public Transform Held(Vector3 danny, float yaw, float blend = 0f, float distance = 3.1f) { var q = Quaternion.Euler(0, yaw, 0); return Shot(danny + q * new Vector3(0.45f, 2.7f, distance), danny + q * new Vector3(0.42f, 1.32f, 0f), blend); }
@@ -83,7 +82,7 @@ namespace OneWatching
             Anim("walk"); for (float t = 0, limit = (to - Me).magnitude / speed * 1.6f + 1f; t < limit; t += S.Dt) { var d = to - Me; d.y = 0; if (d.magnitude < 0.08f) break; var tr = G.Player.Transform; tr.rotation = Quaternion.RotateTowards(tr.rotation, Quaternion.LookRotation(d), 260f * S.Dt); MoveBody(Vector3.ClampMagnitude(d.normalized * (speed * S.Dt), d.magnitude)); await Frame(); }
             Anim("idle", 0.35f);
         }
-        public void EndShot(float blend = 0.8f) { cameraTaken = false; G.Player?.ReleaseCamera(blend); }
+        public void EndShot(float blend = 0.8f) { S.CameraTaken = false; G.Player?.ReleaseCamera(blend); }
         public async Awaitable Fade(float alpha, float seconds) { if (G.UI == null) return; await G.UI.Fade(alpha, seconds, Token); }
 
         // ---- 1996

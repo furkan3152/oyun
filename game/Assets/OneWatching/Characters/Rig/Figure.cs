@@ -50,7 +50,7 @@ namespace OneWatching.Chars
             // smooth normals inside the part; the seam column is welded, the seam between parts stays hard
             int end = V.Count, t0 = cur.Count - (all.Count - 1) * sides * 6; for (int t = t0; t < cur.Count; t += 3) { var n = Vector3.Cross(V[cur[t + 1]] - V[cur[t]], V[cur[t + 2]] - V[cur[t]]); for (int k = 0; k < 3; k++) N[cur[t + k]] += n; }
             for (int i = 0; i < all.Count; i++) { int a = start + i * w, b = a + sides; var n = N[a] + N[b]; N[a] = N[b] = n; }
-            for (int i = start; i < end; i++) N[i] = N[i].sqrMagnitude < 1e-16f ? axis : N[i].normalized; uv0 += .37f;
+            for (int i = start; i < end; i++) N[i] = N[i].sqrMagnitude < 1e-20f ? axis : N[i] / N[i].magnitude; uv0 += .37f;
         }
         void Ball(Vector3 p, float r, int bone, float squash = 1f) => Loft(new[] { new Ring(p, r, r, K(bone)) }, Vector3.right, Vector3.forward, 14, r * squash, r * squash);
 

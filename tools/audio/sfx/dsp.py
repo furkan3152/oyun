@@ -295,7 +295,9 @@ def ir(room, seed=3):
         for q in ts:
             i = int(q * SR); g = r.choice([-1, 1]) * (R["pre"] / q) ** .55 * r.uniform(.4, 1); b = r.integers(3, 14); e[i:i + b] += g * np.hanning(b + 2)[1:-1] / b * 3
         if "flutter" in R:
-            for m in range(1, 26): i = int(m * R["flutter"] * SR * (1 + .002 * c)); e[i] += .55 * .8 ** m if i < n else 0
+            for m in range(1, 16):       # parallel walls: scattered, not a comb (a perfect flutter echo rings like a string)
+                i = int(m * R["flutter"] * SR * (1 + r.uniform(-.16, .16))); b = 6 + 5 * m
+                if i + b < n: e[i:i + b] += .34 * .78 ** m * np.hanning(b + 2)[1:-1] * r.uniform(.6, 1.2, b) * 6 / b
         e = lp(e, 9000, 1); e /= np.sqrt(np.sum(e ** 2)) + 1e-9; out[:, c] = .62 * e + .8 * tail
     out /= np.sqrt((out ** 2).sum(0).mean()); _ir[k] = out; return out
 def room(x, name, wet=.35, tail=None, st=False, dry=1.0, hpf=170, seed=3):

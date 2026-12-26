@@ -50,6 +50,7 @@ namespace OneWatching
                 if (n >= 2) { c.Set("dinner_early", c.S.Beat.Prefix != "c1.07" || !c.Get("mom_called", false)); c.Jump("end.1_dinner"); return; }
                 near = true; if (door != null && !c.NG) { door.MoveTo(0.14f, 0.35f); c.Timeline((0.9f, () => door.MoveTo(0f, 0.8f))); } if (!c.S.Speaking) c.SayOver("c1_07_danny_06");
             }, 0.35f, once: false);
+            var sill = StoryContext.At("main_doors"); c.Beside(async b => { await b.Until(() => { var d = b.Me - sill.Pos; return Vector3.Dot(d, sill.Forward) > 1.4f && Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, sill.Forward))) < 3f; }); b.Set("dinner_early", b.S.Beat.Prefix != "c1.07" || !b.Get("mom_called", false)); b.Jump("end.1_dinner"); }); // propped open doors are doors: whoever walks out has gone home
             c.Beside(async b => { while (true) { await b.Until(() => near && !b.Near(at, 7f)); near = false; if (b.Get("mom_called", false) && b.First("doors_left")) b.TrySay("c1_07_danny_07"); } });
         }
         /// <summary>Second playthrough: somebody walks half a step behind him, all day.</summary>
@@ -195,7 +196,7 @@ namespace OneWatching
             c.Objective("c1_05_ui_01", "panel_arcade", "c1_05_ui_01_hint"); Vector3 cab = StoryContext.Up("arcade_cabinet", 1.35f); var screen = new CabinetScreen(c); screen.Show(false); await c.Go("panel_arcade", 2.2f); c.Chat("c1_05_chat_07"); c.Beside(b => b.Say("c1_05_danny_01"));
             G.UI?.Toast(StoryContext.T("c1_05_ui_02"), 4f); c.ChatAt((7f, "c1_05_chat_01")); await c.Fix(MinigameKind.Breakers, "panel_arcade"); c.Sfx("arcade_wake", cab); screen.Show(true); c.Glance(cab, 0.4f, 1.5f);
             await c.Say("c1_05_danny_02"); await c.Wait(1.2f); await c.Say("c1_05_danny_03"); c.ChatLater("c1_05_chat_08", 1f); c.Beside(async b => { await b.Wait(5f); await b.Until(() => !b.S.Speaking); b.Text("c1_05_mom_01"); await b.Wait(6f); G.UI?.AddMessage(StoryContext.T("who_danny"), "c1_05_danny_05"); });
-            await c.Interact("play_hold_still", "arcade_cabinet", "story_ui_play", 0f, 2.4f); using (c.Freeze("arcade")) await screen.Play();
+            await c.Interact("play_hold_still", "arcade_cabinet", "story_ui_play", 0f, 2.4f); using (c.Freeze("arcade", play: true)) await screen.Play();
             await c.Say("c1_05_danny_04"); c.ChatAt((0.6f, "c1_05_chat_02"), (4f, "c1_05_chat_03"), (7f, "c1_05_chat_04"), (10f, "c1_05_chat_05"), (13.5f, "c1_05_chat_06")); c.Done(); Claw(c); await PickNext(c, 2);
         }
         /// <summary>The claw is loose like all claws. The third try is always the good one.</summary>

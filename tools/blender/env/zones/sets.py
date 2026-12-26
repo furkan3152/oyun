@@ -63,7 +63,7 @@ def bedroom(z):
     with z.at(T(bx, .455, bz - .74), RX(9), RY(3)): pillow(z, .66, .15, .42, 'mat_cloth_cream')
     wr_ = lambda u, v: .035 * min(1, 9 * v) * min(1, 7 * (1 - v) + .3) + .009 * math.sin(11 * u + 5 * v) * math.sin(8 * v + 1) - .33 * max(0, (u - .93) / .07) ** 1.6 - .30 * max(0, (.05 - u) / .05) ** 1.6
     sheet(z, bx - .525, bx + .535, bz - .48, bz + 1.0, .47, 'mat_cloth_navy', wr_, 40, 30); z.box(bx - .49, .475, bz - .56, bx + .49, .52, bz - .4, 'mat_cloth_plaid', b=.02, seg=2)
-    with z.at(T(bx + .22, .53, bz + .55), RY(28)): pillow(z, .5, .05, .42, 'mat_cloth_red')   # hoodie, folded by Mom
+    with z.at(T(bx - .2, .52, bz + .62), RY(28)): pillow(z, .5, .05, .42, 'mat_cloth_red')   # hoodie, folded by Mom
     # night stand + lamp
     nx, nz = -.68, -3.46; z.box(nx - .2, .06, nz - .2, nx + .2, .48, nz + .2, 'mat_wood_walnut', b=.012); z.box(nx - .22, .48, nz - .22, nx + .22, .505, nz + .22, 'mat_wood_walnut', b=.008); z.box(nx - .17, .28, nz + .2, nx + .17, .45, nz + .212, 'mat_wood_walnut', b=.005); z.sphere(nx, .365, nz + .222, .013, 'mat_brass', 12, 8); [z.box(nx + a - .015, 0, nz + b - .015, nx + a + .015, .06, nz + b + .015, 'mat_wood_walnut', b=.003) for a in (-.17, .17) for b in (-.17, .17)]
     with z.at(T(nx, .505, nz - .02)): z.lathe([(.001, 0), (.06, 0), (.065, .012), (.03, .03), (.045, .08), (.055, .12), (.03, .17), (.01, .19), (.01, .24), (.001, .24)][::-1], 'mat_plastic_teal', 24); z.lathe([(.12, .2), (.085, .37), (.083, .37), (.118, .2)], 'mat_cloth_cream', 28); z.sphere(0, .27, 0, .028, 'emi_bulb', 12, 8, w=.3)

@@ -34,7 +34,7 @@ namespace OneWatching.UI
     public sealed class HudView : VisualElement
     {
         public readonly RecView Rec = new(); /** the part that stays readable over a black screen */ public readonly VisualElement Over = El.Div("fill over"); readonly VisualElement parts; readonly VisualElement chat, tasks, prompt, promptKeys, promptBar, promptFill, subs, caps, toast, title, titleLine, barTop, barBottom, marker, run, vote, order, dot, noise; readonly Label toastText, titleSmall, markerText, runTime, voteTitle, voteLeft, orderText, titlePlain;
-        readonly List<ChatRow> chatRows = new(); readonly List<Label> letters = new(); readonly List<float> letterAt = new(); readonly VisualElement voteRows, runSplits, taskRows;
+        readonly List<ChatRow> chatRows = new(); readonly List<Label> letters = new(); readonly List<float> letterAt = new(); readonly VisualElement voteRows, runSplits, taskRows, skip, skipKeys, skipMarks;
         sealed class ChatRow : VisualElement { public readonly Label Text; public ChatWindow.Row Of; public ChatRow() { this.Cls("chat-row"); pickingMode = PickingMode.Ignore; Add(Text = El.Txt("", "chat-text")); } }
 
         public HudView()
@@ -45,14 +45,16 @@ namespace OneWatching.UI
             parts.Add(chat = El.Div("chat")); parts.Add(tasks = El.Div("tasks", taskRows = El.Div())); parts.Add(run = El.Div("run", runTime = El.Txt("", "run-time"), runSplits = El.Div("run-splits")));
             parts.Add(vote = El.Div("vote", voteTitle = El.Txt("", "vote-title"), voteRows = El.Div(), voteLeft = El.Txt("", "vote-left")));
             parts.Add(prompt = El.Div("prompt", promptKeys = El.Div("row"), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
+            parts.Add(skip = El.Div("skip row", skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
             o.Add(order = El.Div("order", orderText = El.Txt("", "sign order-text"))); o.Add(caps = El.Div("fill")); o.Add(subs = El.Div("subs")); o.Add(toast = El.Div("toast", toastText = El.Txt("", "toast-text")));
             o.Add(title = El.Div("title", titleSmall = El.Txt("", "sign title-small"), titleLine = El.Div("title-line"), titlePlain = El.Txt("", "sign title-big plain")));
-            foreach (var e in new[] { noise, Rec, marker, dot, run, vote, prompt, order, toast, title }) e.Show(false);
+            foreach (var e in new[] { noise, Rec, marker, dot, run, vote, prompt, order, toast, title, skip }) e.Show(false);
+            subs.RegisterCallback<GeometryChangedEvent>(_ => LiftChat()); chat.RegisterCallback<GeometryChangedEvent>(_ => LiftChat());
         }
 
         /// <summary>Everything except speech and orders.</summary>
         public void Parts(bool on) { if (parts.visible != on) parts.visible = on; parts.Show(on); marker.Op(on ? 1 : 0); if (!on) { marker.Show(false); dot.Show(false); } }
-        public void Scale(float s) { foreach (var e in new[] { chat, tasks, prompt, run, vote, toast }) e.Zoom(s); }
+        public void Scale(float s) { foreach (var e in new[] { chat, tasks, prompt, run, vote, toast, skip }) e.Zoom(s); }
 
         // ---- camcorder
         int noiseStep;
@@ -76,7 +78,15 @@ namespace OneWatching.UI
             for (int i = 0; i < w.Rows.Count && i < chatRows.Count; i++) { var m = w.Rows[i]; float a = m.Alpha * Mathf.Clamp01(m.Age * 6f + .2f); chatRows[i].Op(a); chatRows[i].Move(0, m.Age < .16f ? (1 - m.Age / .16f) * 14f : 0); }
         }
         public static string Line(ChatWindow.Row m) => string.IsNullOrEmpty(m.User) ? El.Safe(m.Text) : $"<color={El.Hex(m.Color ?? Pal.Name(m.User))}><b>{El.Safe(m.User)}</b></color>  {El.Safe(m.Text)}";
-        public void ChatAt(bool rec, bool letterbox) { chat.Is("in-rec", rec); chat.Is("in-bars", letterbox); subs.Is("in-bars", letterbox); }
+        public void ChatAt(bool rec, bool letterbox) { chat.Is("in-rec", rec); chat.Is("in-bars", letterbox); subs.Is("in-rec", rec); subs.Is("in-bars", letterbox); }
+
+        /// <summary>A long subtitle never lies on top of the chat: the chat moves up while it is there.</summary>
+        void LiftChat()
+        {
+            var c = chat.worldBound; if (!(c.width > 0)) return; float top = float.MaxValue; for (int i = 0; i < subs.childCount; i++) { var row = subs[i]; if (row.worldBound.xMin < c.xMax && row.worldBound.width > 0) top = Mathf.Min(top, subs.layout.y + row.layout.y); }
+            float want = Lift(chat.layout.yMax, top); if (want == lift) return; lift = want; chat.Move(0, -want);
+        }
+        public static float Lift(float chatBottom, float subtitleTop) => Mathf.Max(0, Mathf.Round(chatBottom + 12f - subtitleTop)); float lift;
 
         // ---- tasks and orders
         float taskAge = 99f; string taskKey = "";
@@ -102,6 +112,15 @@ namespace OneWatching.UI
                 prompt.Show(promptKeys.childCount > 0);
             }
             if (hold != promptHold) { promptHold = hold; promptBar.style.visibility = hold > 0.001f ? Visibility.Visible : Visibility.Hidden; promptFill.PctW(Mathf.Clamp01(hold) * 100f); }
+        }
+
+        // ---- the way through a part without control: shown when he reaches for something, and while the tape runs forward
+        float skipFor; string skipKey; bool skipOn;
+        public void Skip(bool possible, bool wake, bool running, float udt, System.Func<GameAction, string> label)
+        {
+            skipFor = !possible ? 0f : wake ? 2.8f : Mathf.Max(0f, skipFor - udt); bool on = possible && (running || skipFor > 0f); if (on != skipOn) { skipOn = on; skip.Show(on); } if (!on) return;
+            string k = label(GameAction.Skip); if (k != skipKey) { skipKey = k; skipKeys.Clear(); foreach (var p in PromptText.Parse(T.S("ui_skip_hint"), label)) skipKeys.Add(p.Key ? El.Div(p.Text.Length > 1 ? "key wide" : "key", El.Txt(p.Text, "key-text")) : El.Txt(El.Safe(p.Text), "prompt-text")); }
+            skip.Op(running ? 1f : Mathf.Clamp01(skipFor * 2.5f)); skipKeys.Show(!running); skipMarks.Op(running ? 1f : .75f);
         }
 
         // ---- subtitles

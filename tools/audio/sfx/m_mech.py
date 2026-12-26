@@ -58,12 +58,12 @@ def _(r, i):
     for t, g in ((.12, -6), (.34, -3), (.5, -8)): x.append((sheet(r, 120, 40, .12, .4, .4), t + r.uniform(-.02, .02), g)); x.append((thump(r, 88, .03, .12), t, g - 2))
     return room(mix(*x), "corridor", .25, .6)
 @K("door_slam_metal", cls="scare", dist=45, src=["metalwood|metal_slam", "metalwood|metal_close"], desc="steel door slams, long corridor tail")
-def _(r, i): return room(mix((A("metalwood", "metal_slam_01"), 0, 0), (A("metalwood", "metal_close_01"), 0, -1), (sheet(r, 74, 80, .55, .45, 1.8), 0, -1), (sheet(r, 117, 60, .4, .6, 1.3, 9), .004, -7), (thump(r, 46, .14, .7, 1), 0, 2)), "corridor", .65, 2)
+def _(r, i): return room(mix((A("metalwood", "metal_slam_01"), 0, 0), (A("metalwood", "metal_close_01"), 0, -1), (sheet(r, 74, 80, .55, .45, 1.8), 0, -7), (sheet(r, 117, 60, .4, .6, 1.3, 9), .004, -12), (thump(r, 46, .10, .6, 1), 0, 0)), "corridor", .42, 1.8)
 # ---------------------------------------------------------------- emergency exit with crash bar and chain
 @K("door_open_exit", dist=30, cls="impact", src=["metalwood|metal_open", "metalwood|metal_close"], desc="crash bar gives way, exit door swings to the outside")
-def _(r, i): return room(mix((A("metalwood", "metal_close_01"), 0, -3), (thump(r, 80, .05, .2), 0, -3), (sheet(r, 105, 60, .3, .4, 1), .03, -5), (A("metalwood", "metal_open_01"), .1, -2), (creak(r, 1.3, 46, .2 + bell_env(1.3, .3)), .25, -14), (whoosh(r, 1.6, 150, 1500, .3), .2, -13)), "corridor", .4, 1.3)
+def _(r, i): return room(mix((A("metalwood", "metal_close_01"), 0, -3), (thump(r, 80, .05, .2), 0, -3), (sheet(r, 105, 60, .3, .4, 1), .03, -11), (A("metalwood", "metal_open_01"), .1, -2), (creak(r, 1.3, 46, .2 + bell_env(1.3, .3)), .25, -14), (whoosh(r, 1.6, 150, 1500, .3), .2, -13)), "corridor", .25, 1.3)
 @K("door_locked_exit", n=3, dist=25, src=["rpg80|chain", "metalwood|metal_sheet"], desc="crash bar slams against the lock and the chain outside answers")
-def _(r, i): return room(mix((A("metalwood", "metal_sheet_03"), 0, -4), (sheet(r, 100, 60, .25, .45, .8), .005, -1), (thump(r, 72, .06, .25), 0, 0), (A("rpg80", f"chain_0{i + 1}"), .06, -5), (vary(A("rpg80", "chain_03"), r, 2), .22, -11)), "corridor", .35, 1)
+def _(r, i): return room(mix((A("metalwood", "metal_sheet_03"), 0, 0), (sheet(r, 100, 60, .25, .45, .8), .005, -8), (thump(r, 72, .05, .2), 0, -4), (A("rpg80", f"chain_0{i + 1}"), .06, -1), (vary(A("rpg80", "chain_03"), r, 2), .22, -11)), "corridor", .35, 1)
 @K("door_exit_alarm", cls="impact", dist=60, desc="exit alarm chirp: piezo horn, 1.2 s, loopable by retrigger")
 def _(r, i): t = t_(1.2); f = np.where((t * 8) % 1 < .5, 2730, 3110); x = sg.square(phase(f)) * (np.minimum(1, (1.2 - t) / .02)); return room(speaker(x, "cam"), "corridor", .4, .8)
 # ---------------------------------------------------------------- glass entrance, lift, vent, curtain, open
@@ -91,9 +91,9 @@ def _(r, i): return mix((rings(r, .75), .02, -6), (norm(fur(r, .9, bell_env(.9, 
 def _(r, i): return mix((rings(r, 1.0), .02, -8), (norm(fur(r, 1.2, bell_env(1.2, .4), .9)), 0, -3), (A("more202", "Cloth_03"), .1, 0))
 # ---------------------------------------------------------------- hiding places
 @K("locker_open", n=2, cls="foley", dist=16, src=["metalwood|metal_open", "metalwood|metal_sheet"], desc="steel locker opened carefully")
-def _(r, i): return room(mix((A("doorlock", "UnlockDoor"), 0, -5), (sheet(r, 178, 50, .14, .4, .5, 31), .16, 0), (vary(A("metalwood", "metal_sheet_02"), r, 2), .17, -4), (creak(r, .8, 70, bell_env(.8, .4), body=((700, 9, 4), (1900, 8, 3))), .25, -15)), "small", .3, .3)
+def _(r, i): return room(mix((A("doorlock", "UnlockDoor"), 0, -5), (sheet(r, 178, 50, .14, .4, .5, 31), .16, -8), (vary(A("metalwood", "metal_sheet_02"), r, 2), .17, 0), (creak(r, .8, 70, bell_env(.8, .4), body=((700, 9, 4), (1900, 8, 3))), .25, -15)), "small", .3, .3)
 @K("locker_close", n=2, cls="foley", dist=16, src=["metalwood|metal_sheet"], desc="locker closed from the inside")
-def _(r, i): return room(mix((creak(r, .5, 74, bell_env(.5, .5), body=((700, 9, 4), (1900, 8, 3))), 0, -15), (sheet(r, 170, 50, .2, .35, .6, 31), .42, 0), (vary(A("metalwood", "metal_sheet_04"), r, 1), .42, -5), (A("doorlock", "DoorLock"), .5, -8)), "small", .3, .35)
+def _(r, i): return room(mix((creak(r, .5, 74, bell_env(.5, .5), body=((700, 9, 4), (1900, 8, 3))), 0, -15), (sheet(r, 170, 50, .2, .35, .6, 31), .42, -8), (vary(A("metalwood", "metal_sheet_04"), r, 1), .42, 0), (A("doorlock", "DoorLock"), .5, -8)), "small", .3, .35)
 @K("locker_bump", n=2, cls="prop", dist=18, src=["metalwood|metal_sheet"], desc="something leans against the locker you are in")
 def _(r, i): return room(mix((sheet(r, 142, 60, .35, .12, .9, 31), 0, 0), (thump(r, 66, .07, .3), 0, 0), (porc_hit(r, 1.6, .5, 1.2, .2), .11, -11)), "small", .35, .5)
 @K("stall_open", cls="foley", dist=14, src=["kenney_rpg|doorOpen_2"], desc="restroom stall door")
@@ -123,7 +123,7 @@ def _(r, i):
     s = 3.0; v = seg(s, [(0, 0), (.2, .6), (.7, .95), (2.8, 1.15), (2.85, 0), (s, 0)]); return room(mix((shut(r, s, v), 0, -2), (sheet(r, 71, 90, .6, .5, 1.6, 64), 2.84, 1), (A("metalwood", "metal_slam_01"), 2.84, -1), (thump(r, 48, .13, .6, .8), 2.84, 2), (slats(r, .5, np.exp(-t_(.5) / .12)), 2.88, -9)), "atrium", .4, 2.6)
 @K("shutter_rattle", n=3, dist=25, src=["metalwood|metal_sheet"], desc="closed shutter shaken by hand")
 def _(r, i):
-    s = .9; v = np.abs(np.sin(TAU * (3.3 + .3 * i) * t_(s))) ** 2 * np.exp(-t_(s) / .5); return room(mix((slats(r, s, v * 1.6, .4), 0, 0), (sheet(r, 95, 60, .2, .4, .6, 64), 0, -4), (vary(A("metalwood", "metal_sheet_06"), r, 2), .16, -7)), "atrium", .22, 1.2)
+    s = .9; v = np.abs(np.sin(TAU * (3.3 + .3 * i) * t_(s))) ** 2 * np.exp(-t_(s) / .5); return room(mix((slats(r, s, v * 1.6, .4), 0, 0), (sheet(r, 95, 60, .2, .4, .6, 64), 0, -11), (vary(A("metalwood", "metal_sheet_06"), r, 2), .16, -3), (vary(A("metalwood", "metal_sheet_02"), r, 2), .32, -6)), "atrium", .22, 1.2)
 @K("shutter_slam", cls="scare", dist=60, src=["metalwood|metal_slam", "workshop|loud clatter"], desc="shutter drops all at once (trap / chase)")
 def _(r, i):
     v = seg(.7, [(0, .3), (.55, 2.2), (.7, 2.2)]); return room(mix((slats(r, .7, v), 0, -5), (sheet(r, 62, 100, .9, .55, 2.4, 64), .68, 2), (A("metalwood", "metal_slam_01"), .68, 0), (thump(r, 41, .2, .9, 1.2, .4), .68, 4), (A("workshop", "loud clatter"), .74, -8)), "atrium", .55, 3)
@@ -137,7 +137,7 @@ def _(r, i):
     sq = make_loop(creak(r, s + 1, 160, .25 + .75 * (np.sin(TAU * per(1.25, s) * t_(s + 1)) > .93), body=((1900, 9, 6),)), s, .5)
     return loop_room(norm(bed) + .16 * norm(hum) * (.8 + .2 * w) + .3 * norm(k) + .045 * norm(sq), "shop", .22, st=False)
 @M("escalator_stop", cls="impact", dist=30, src=["machdown|MachinePowerOff"], desc="escalator loses power and jerks to a halt")
-def _(r, i): return room(mix((A("breaker", "switch off"), 0, -6), (norm(S("machdown", "MachinePowerOff")), .02, 0), (sheet(r, 88, 50, .3, .35, .8), 1.55, -3), (thump(r, 60, .08, .3), 1.55, 0)), "atrium", .3, 1.6)
+def _(r, i): return room(mix((A("breaker", "switch off"), 0, -6), (norm(S("machdown", "MachinePowerOff")), .02, 0), (sheet(r, 88, 50, .3, .35, .8), 1.55, -9), (thump(r, 60, .08, .3), 1.55, 0)), "atrium", .3, 1.6)
 @M("lift_ding", cls="prop", dist=25, desc="lift arrival bell (two-partial strike, slightly tired)")
 def _(r, i): return room(mix((bellt(2.2, 830, r, .9, 1.2), 0, 0)), "atrium", .25, 1.4)
 @M("lift_button", cls="foley", dist=6, desc="lift call button")
@@ -191,7 +191,8 @@ def _(r, i):
     for k, g in ((1, 1), (2, .6), (3, .25), (4, .3), (7, .3), (14, .12)): m += g * np.sin(TAU * per(412 * k, s) * t + k * w * 40 + k)
     b = make_loop(bp(pink(s + 1, r), 500, 9000, 1) + .5 * bp(white(s + 1, r), 2500, 6000), s); br = .5 + .5 * np.sin(TAU * per(23, s) * t) ** 3; wh = np.zeros(len(t)); p = TAU * per(118, s) * t
     for k in range(1, 8): wh += np.sin(k * p + r.uniform(0, 6)) / k ** .8
-    return norm(m) * .28 + norm(b) * (.72 + .28 * br) * .9 + norm(wh) * .22
+    v = S("house", "vacuumcleaner01", 4, 4 + s + 1.4); v = norm(loop_fx(make_loop(pitch(v, 5) if len(pitch(v, 5)) >= n_(s + 1.2) else np.tile(pitch(v, 5), 2), s, 1.2), lambda q: hp(q, 250)))
+    return .8 * v + norm(m) * .28 + norm(b) * (.72 + .28 * br) * .9 + norm(wh) * .22
 @M("vacuum_bump", n=4, cls="foley", dist=16, src=["more202|Plastic"], desc="robot vacuum bumps a skirting board and re-plans")
 def _(r, i): return mix((modal(strike(.2, r, .3, .3), np.array([260, 470, 820, 1500, 2300]) * r.uniform(.93, 1.07), [.02, .016, .012, .008, .006], [1, .8, .6, .4, .3]), 0, 0), (tick(r, 1900, .003, 500), .012, -8), (motor(trapz(.5, .08, .2, 90, 330), r, 7, 6, .4), .22, -13))
 @M("vacuum_chirp", n=3, cls="device", dist=14, desc="robot vacuum voice chip: start / confused / dying")
@@ -222,7 +223,7 @@ def _(r, i): return room(mix((A("more202", "Key_Lock_Door_48", .3), 0, 0), (pane
 @K("door_slam_exit", cls="scare", dist=45, src=["metalwood|metal_slam"], desc="exit door slams, chain answers")
 def _(r, i): return mix((again("door_slam_metal", r), 0, 0), (room(A("rpg80", "chain_01"), "corridor", .6, 1.2), .07, -10))
 @K("door_slam_lift", cls="scare", dist=40, src=["metalwood|metal_close"], desc="lift doors crash shut")
-def _(r, i): return room(mix((A("metalwood", "metal_close_01"), 0, 0), (sheet(r, 70, 70, .4, .4, 1.3), 0, 0), (sheet(r, 96, 50, .3, .4, 1), .06, -5), (thump(r, 55, .1, .5), 0, -1)), "corridor", .5, 1.5)
+def _(r, i): return room(mix((A("metalwood", "metal_close_01"), 0, 0), (sheet(r, 70, 70, .4, .4, 1.3), 0, -8), (sheet(r, 96, 50, .3, .4, 1), .06, -11), (thump(r, 55, .1, .5), 0, -1)), "corridor", .32, 1.5)
 @K("door_slam_vent", cls="impact", dist=35, src=["metalwood|metal_sheet"], desc="vent grille slams")
 def _(r, i): return room(mix((A("metalwood", "metal_sheet_05"), 0, 0), (sheet(r, 170, 50, .25, .5, .8), 0, -4)), "tunnel", .5, 1)
 @K("door_lock", n=2, cls="foley", dist=16, src=["more202|Key_Lock", "doorlock|DoorLock"], desc="bolt thrown")

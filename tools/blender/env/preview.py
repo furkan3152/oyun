@@ -39,7 +39,7 @@ def glass(zones, bake=False):
     v, f = [], []
     for q in quads: f.append(list(range(len(v), len(v) + len(q)))); v += [(p[0], -p[2], p[1]) for p in q]
     me = bpy.data.meshes.new('glass'); me.from_pydata(v, [], f); me.materials.append(m); ob = bpy.data.objects.new('glass', me); bpy.context.scene.collection.objects.link(ob); return ob
-MOON = dict(sun=('#9db8ff', .10, (.35, -1, .42)), sky=('#22335e', .055)); DAY = dict(sun=('#ffd9a0', 3.2, (.55, -1, .38)), sky=('#ffd8b8', 1.1))
+MOON = dict(sun=('#7fa2ff', .55, (.35, -1, .42)), sky=('#1d3570', .16)); DAY = dict(sun=('#ffd9a0', 3.2, (.55, -1, .38)), sky=('#ffd8b8', 1.1))
 def setlayer(layer, only=None):
     S = bpy.context.scene
     for o in bpy.data.objects:
@@ -82,15 +82,24 @@ def baked(layer, k=1.0, zones=()):
             s.material = m
     for o in bpy.data.objects:
         if o.type == 'LIGHT': o.hide_render = True
+def check():
+    """unlit look at the geometry; back faces magenta (they would be holes in the game)"""
+    for m in bpy.data.materials:
+        if not m.node_tree or 'ALB' not in m.node_tree.nodes: continue
+        nt = m.node_tree; N, K = nt.nodes, nt.links; out = next(x for x in N if x.type == 'OUTPUT_MATERIAL'); g = N.new('ShaderNodeNewGeometry'); lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; mr = N.new('ShaderNodeMapRange'); mr.inputs[3].default_value = 1.0; mr.inputs[4].default_value = .25; K.new(lw.outputs['Facing'], mr.inputs[0]); e = N.new('ShaderNodeEmission'); K.new(N['ALB'].outputs[2], e.inputs[0]); K.new(mr.outputs[0], e.inputs[1])
+        if m.get('estr'): e.inputs[1].default_value = 3
+        b = N.new('ShaderNodeEmission'); b.inputs[0].default_value = (1, 0, 1, 1); b.inputs[1].default_value = 3; mx = N.new('ShaderNodeMixShader'); K.new(g.outputs['Backfacing'], mx.inputs[0]); K.new(e.outputs[0], mx.inputs[1]); K.new(b.outputs[0], mx.inputs[2]); K.new(mx.outputs[0], out.inputs[0])
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT': o.hide_render = True
 def camera(v):
     s = bpy.context.scene; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam; e, t = v[1], v[2]; cam.location = (e[0], -e[2], e[1]); cam.rotation_euler = (Vector((t[0], -t[2], t[1])) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = v[3] if len(v) > 3 else 20; cam.data.clip_start = .05; return cam
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('views'); ap.add_argument('--layer', default='main'); ap.add_argument('--spp', type=int, default=32); ap.add_argument('--baked', action='store_true'); ap.add_argument('--out'); ap.add_argument('--exp', type=float); ap.add_argument('--w', type=int, default=960); a = ap.parse_args(); last = None
+    ap = argparse.ArgumentParser(); ap.add_argument('views'); ap.add_argument('--layer', default='main'); ap.add_argument('--spp', type=int, default=32); ap.add_argument('--baked', action='store_true'); ap.add_argument('--check', action='store_true'); ap.add_argument('--props', action='store_true'); ap.add_argument('--out'); ap.add_argument('--exp', type=float); ap.add_argument('--w', type=int, default=960); a = ap.parse_args(); last = None
     for vn in a.views.split(','):
         v = V[vn]; t0 = time.time()
-        if v[0] != last: cols = load([z for z in v[0] if os.path.exists(f'{CACHE}/{z}.blend')]); glass([z for z in v[0] if os.path.exists(f'{CACHE}/{z}.json')]); setlayer(a.layer); last = v[0]; (baked(a.layer) if a.baked else None)
-        cycles(1 if a.baked else a.spp, w=a.w, h=a.w * 9 // 16, bounces=4); s = bpy.context.scene; camera(v)
-        if a.baked: s.cycles.samples = 6; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.world = None
-        s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = a.exp if a.exp is not None else dict(main=.45, day=.2, emer=2.6)[a.layer]
-        s.render.filepath = f'{PV}/{a.out or vn}{"_baked" if a.baked else ""}{"" if a.layer == "main" else "_" + a.layer}.png'; bpy.ops.render.render(write_still=True); print('VIEW', vn, s.render.filepath, f'{time.time() - t0:.0f}s', flush=True)
+        if v[0] != last: cols = load([z for z in v[0] if os.path.exists(f'{CACHE}/{z}.blend')]); glass([z for z in v[0] if os.path.exists(f'{CACHE}/{z}.json')]); setlayer(a.layer); last = v[0]; (__import__('props_bake').place(v[0]) if a.props else None); (baked(a.layer) if a.baked else None); (check() if a.check else None)
+        cycles(1 if a.baked or a.check else a.spp, w=a.w, h=a.w * 9 // 16, bounces=4); s = bpy.context.scene; camera(v)
+        if a.baked or a.check: s.cycles.samples = 6; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.world = None
+        s.view_settings.view_transform = 'Khronos PBR Neutral' if a.baked else 'AgX'; s.view_settings.look = 'None' if a.baked else 'AgX - Medium High Contrast'; s.view_settings.exposure = a.exp if a.exp is not None else .12 if a.baked else dict(main=.45, day=.2, emer=2.6)[a.layer]
+        s.render.filepath = f'{PV}/{a.out or vn}{"_baked" if a.baked else "_check" if a.check else ""}{"" if a.layer == "main" else "_" + a.layer}.png'; bpy.ops.render.render(write_still=True); print('VIEW', vn, s.render.filepath, f'{time.time() - t0:.0f}s', flush=True)
 if __name__ == '__main__': main()

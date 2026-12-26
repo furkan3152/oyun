@@ -1,0 +1,602 @@
+{
+  "c0_03_zoe_01": {
+    "who": "zoe",
+    "speaker": "Zoe After Dark",
+    "text": "Merryfield's dead by Saturday. You and me, night owls. Do not go without me, I'll know.",
+    "dir": "voice message on his phone; dry, bossy, looking forward to it",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "first look at the phone, solo story only"
+  },
+  "c0_03_ui_29": {
+    "who": "ui",
+    "text": "saturday!!",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "he types it to her with one thumb while he picks up his bag"
+  },
+  "c0_03_danny_10": {
+    "who": "danny",
+    "text": "Yeah. It's on.",
+    "dir": "grinning; then not",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "answer to \"...Is it on right now?\""
+  },
+  "c0_03_mom_04": {
+    "who": "mom",
+    "text": "...Oh. Hi.",
+    "dir": "through the door; shy; to the camera, not to him",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_11": {
+    "who": "danny",
+    "text": "...Nah. Not usable.",
+    "dir": "deletes the clip",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_mom_05": {
+    "who": "mom",
+    "text": "Do you need it again?",
+    "dir": "through the door, ready, standing by",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "NG+, after Viral; before he has asked for anything"
+  },
+  "c0_03_ui_30": {
+    "who": "ui",
+    "text": "Delete clip",
+    "vo": false,
+    "beat": "c0.03_go_live"
+  },
+  "c1_01_danny_17": {
+    "who": "danny",
+    "text": "One for safety.",
+    "dir": "breezy; crew talk he learned from videos",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "before the part that starts \"Merryfield Mall.\""
+  },
+  "c1_02_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Pick it up",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "the kid's cap on the tiles; the family is walking away, 25 s"
+  },
+  "c1_02_crowd_02": {
+    "who": "crowd",
+    "speaker": "Kid",
+    "voice": "kid",
+    "text": "That's my hat.",
+    "dir": "eight, blunt",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_07": {
+    "who": "danny",
+    "text": "I know. That's why I'm holding it.",
+    "dir": "crouches to say it",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_crowd_03": {
+    "who": "crowd",
+    "speaker": "Kid",
+    "voice": "kid",
+    "text": "You can have this. I have two.",
+    "dir": "eight, businesslike, hands over a gold star sticker",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_08": {
+    "who": "danny",
+    "text": "Huh. Short hug.",
+    "dir": "almost disappointed",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie",
+    "when": "NG+, after Take His Hand; he let go at once and held out his hand"
+  },
+  "c1_02_note_02": {
+    "who": "note",
+    "text": "PLEASE WAIT HERE",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "a square of tape on the floor in front of the mascot; nobody is queuing. The same square lies in c3.08 (slot 10)"
+  },
+  "c1_07_mom_07": {
+    "who": "mom",
+    "text": "Do you want me to come get you, after? It's just, it'll be dark.",
+    "dir": "phone; offers it as if it were nothing; she hates night driving",
+    "vo": true,
+    "beat": "c1.07_dinners_ready",
+    "when": "before \"Don't come down here, okay?\""
+  },
+  "c1_07_ui_06": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: End call",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "there from \"Where are you?\" on"
+  },
+  "c1_07_note_01": {
+    "who": "note",
+    "text": "HANDOVER\nCHAIN AFTER LAST PERSON OUT",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "the chain hangs open on the outside handle of the main doors"
+  },
+  "c1_07_danny_08": {
+    "who": "danny",
+    "text": "'After last person out.' Cozy.",
+    "dir": "reads it, moves on",
+    "vo": true,
+    "beat": "c1.07_dinners_ready",
+    "when": "looks at the tag"
+  },
+  "c1_07_crowd_01": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Forget something?",
+    "dir": "holding the half-closed grille up with one arm",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "Danny comes back from supper"
+  },
+  "c1_07_danny_09": {
+    "who": "danny",
+    "text": "...Yeah.",
+    "dir": "does not know what",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "c1_07_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Put it in the box",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "at the info desk with the stuffed rabbit from the edge of the fountain, or with the cap if the family is gone; until closing"
+  },
+  "c1_07_note_02": {
+    "who": "note",
+    "text": "LOST & FOUND",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "on the box on the info desk"
+  },
+  "c1_11_danny_07": {
+    "who": "danny",
+    "text": "She's waving. ...Hi.",
+    "dir": "waves back without thinking",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "No. 7 is in the picture, one hand half raised"
+  },
+  "c2_01_reply_01": {
+    "who": "danny",
+    "text": "Camera died. You're on my phone now. ...Hi.",
+    "dir": "low; embarrassed by how glad he is",
+    "vo": true,
+    "beat": "c2.01_first_person",
+    "when": "[Interact] Answer"
+  },
+  "c2_01_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "hello danny",
+    "vo": false,
+    "beat": "c2.01_first_person",
+    "when": "4 s after the answer"
+  },
+  "c2_01_ngp_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i am comi",
+    "vo": false,
+    "beat": "c2.01_first_person",
+    "when": "NG+, after Morning; appears in her box, is deleted letter by letter, then c2_01_chat_01"
+  },
+  "c2_04_ui_take": {
+    "who": "ui",
+    "text": "[{Interact}] Take her",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_04_danny_06": {
+    "who": "danny",
+    "text": "Fine. You can hold the flashlight.",
+    "dir": "tucks her into the bag so that her face looks out",
+    "vo": true,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_04_doll_02": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "audio_ref": "c2_04_doll_01",
+    "audio_note": "from the shelf, very quiet, behind him",
+    "when": "he walks out without her; once"
+  },
+  "c2_04_note_bell": {
+    "who": "note",
+    "text": "PLEASE RING FOR SERVICE",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "next to the bell on the info desk"
+  },
+  "c2_04_ui_bell": {
+    "who": "ui",
+    "text": "[{Interact}] Ring",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_07_reply_01": {
+    "who": "danny",
+    "text": "I turned most of it off. Is that better?",
+    "dir": "raised voice over the last cabinets; a mannequin is moving somewhere",
+    "vo": true,
+    "beat": "c2.07_arcade_noise",
+    "when": "[Interact] Answer"
+  },
+  "c2_07_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "yes thank you",
+    "vo": false,
+    "beat": "c2.07_arcade_noise",
+    "when": "4 s after the answer"
+  },
+  "c2_09_reply_01": {
+    "who": "danny",
+    "text": "It's an ad for this place. From, like, the nineties.",
+    "dir": "easy, chatty",
+    "vo": true,
+    "beat": "c2.09_nothing_happens",
+    "when": "[Interact] Answer"
+  },
+  "c2_09_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i remember it",
+    "vo": false,
+    "beat": "c2.09_nothing_happens",
+    "when": "6 s after the answer"
+  },
+  "c2_95_note_01": {
+    "who": "note",
+    "text": "OCCUPIED",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "hand-lettered card that hangs on that hiding place from now on"
+  },
+  "c3_01_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "vo": false,
+    "beat": "c3.01_light_is_looking",
+    "audio_ref": "c2_04_doll_01",
+    "audio_note": "from the bag, muffled, at the worst moment",
+    "when": "doll in the bag; one mannequin wakes"
+  },
+  "c3_01_danny_04": {
+    "who": "danny",
+    "text": "Not now.",
+    "dir": "hissed at the bag",
+    "vo": true,
+    "beat": "c3.01_light_is_looking",
+    "when": "after c3_01_doll_01"
+  },
+  "t1_nell_02": {
+    "who": "nell",
+    "text": "What if I gotta stop?",
+    "dir": "bright, only being practical",
+    "vo": true,
+    "beat": "c3.03_tape_opening_day",
+    "when": "after \"That's show business!\""
+  },
+  "t1_ricky_08": {
+    "who": "ricky",
+    "text": "Then you raise your hand, sweetheart! But you won't!",
+    "dir": "to the crowd, not to her; huge smile",
+    "vo": true,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t2_crowd_06": {
+    "who": "crowd",
+    "speaker": "Night guard",
+    "voice": "guard_young",
+    "text": "You all right, miss?",
+    "dir": "thirty-six, Southern, shy; a night guard on his round, he has stopped in front of the window",
+    "vo": true,
+    "beat": "c3.04_tape_hour_nine",
+    "when": "4:06 AM part, the crowd is thin"
+  },
+  "t2_nell_01": {
+    "who": "nell",
+    "text": "I'm fine.",
+    "dir": "lips not moving; bright on the surface, no air under it",
+    "vo": true,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_07": {
+    "who": "crowd",
+    "speaker": "Night guard",
+    "voice": "guard_young",
+    "text": "Okay. ...'Night, everybody.",
+    "dir": "wants to believe it; whistle knocks on a zipper as he walks off",
+    "vo": true,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "c3_05_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Light it again",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "the draft of the door has blown out the N candle"
+  },
+  "c3_07_reply_01": {
+    "who": "danny",
+    "text": "It's cold down here. That's all that is.",
+    "dir": "teeth; not convincing",
+    "vo": true,
+    "beat": "c3.07_generator",
+    "when": "[Interact] Answer"
+  },
+  "c3_07_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you have a jacket . it is on the door in all your videos",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "when": "5 s after the answer"
+  },
+  "c3_08_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Stand him up",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "No. 3 lies face down in the generator doorway"
+  },
+  "c3_08_danny_04": {
+    "who": "danny",
+    "text": "There you go, man.",
+    "dir": "to a mannequin, with effort",
+    "vo": true,
+    "beat": "c3.08_lights_on"
+  },
+  "t6_ricky_03": {
+    "who": "ricky",
+    "text": "Look at that, she's waving! Wave back, folks!",
+    "dir": "delighted; half a beat too fast",
+    "vo": true,
+    "beat": "c3.10_tape_the_line",
+    "when": "Nell has raised one hand"
+  },
+  "t6_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Wave",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "when": "replaces the clap prompt"
+  },
+  "t6_crowd_03": {
+    "who": "crowd",
+    "speaker": "Girl at the back",
+    "voice": "girl_back",
+    "text": "She's not—",
+    "dir": "louder than before, cut off by the roar",
+    "vo": true,
+    "beat": "c3.10_tape_the_line",
+    "when": "while everybody waves"
+  },
+  "c3_10_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Pick it up",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "when": "a daffodil on the studio floor, thirty years dry"
+  },
+  "c3_10_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Lay it down",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "when": "with the daffodil at Nell's window; again in c5.05, on the way in, if it is still in the bag"
+  },
+  "c3_11_reply_01": {
+    "who": "danny",
+    "text": "I saw something. I don't want to do a bit about it.",
+    "dir": "elevator; flat, honest",
+    "vo": true,
+    "beat": "c3.11_going_up",
+    "when": "[Interact] Answer"
+  },
+  "c3_11_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you do not have to",
+    "vo": false,
+    "beat": "c3.11_going_up",
+    "when": "8 s after the answer"
+  },
+  "c4_04_note_01": {
+    "who": "note",
+    "text": "AFTER HOURS THIS RINGS AT GARY'S",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "when": "card under the glass of the desk phone"
+  },
+  "c4_04_ui_04": {
+    "who": "ui",
+    "text": "[{Interact}] Eat the yogurt",
+    "vo": false,
+    "beat": "c4.04_security_office"
+  },
+  "c4_04_danny_08": {
+    "who": "danny",
+    "text": "Sorry, Gary.",
+    "dir": "mouth full",
+    "vo": true,
+    "beat": "c4.04_security_office"
+  },
+  "c4_06_reply_01": {
+    "who": "danny",
+    "text": "I got it. I got the wall.",
+    "dir": "whisper; his palm is really on the wall",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "[Interact] Answer"
+  },
+  "c4_06_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "good",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "3 s after the answer"
+  },
+  "c4_07_detective_09": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "And put the chain back. It's not our mall.",
+    "dir": "walking away",
+    "vo": true,
+    "beat": "c4.07_help_arrives",
+    "when": "after \"Put the shutter down, would ya?\"; then the chain, link by link"
+  },
+  "c4_08_reply_01": {
+    "who": "danny",
+    "text": "I thought I was home.",
+    "dir": "still shaking; no joke comes",
+    "vo": true,
+    "beat": "c4.08_credits",
+    "when": "[Interact] Answer"
+  },
+  "c4_08_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "not yet",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "when": "6 s after the answer"
+  },
+  "c4_09_reply_01": {
+    "who": "danny",
+    "text": "Peanut butter crackers.",
+    "dir": "presenting it like a menu",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "[Interact] Answer"
+  },
+  "c4_09_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "that is not dinner",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "4 s after the answer"
+  },
+  "c4_09_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you can sit down . nobody minds",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "everybody sees this one; before he sits down"
+  },
+  "c4_92_danny_05": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "The camera too!",
+    "dir": "seven, strict; this is important",
+    "vo": true,
+    "beat": "c4.92_normal_album",
+    "when": "last clip, after 'Okay, now close your eyes.'"
+  },
+  "c4_92_crowd_05": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "It's closed, bud. I got you. Keep going.",
+    "dir": "his palm is over the lens; smiling in the dark",
+    "vo": true,
+    "beat": "c4.92_normal_album",
+    "when": "last line of the last clip"
+  },
+  "c4_10_ui_14": {
+    "who": "ui",
+    "text": "can you co",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "appears as the player presses keys, stops, is deleted letter by letter; night_text fine"
+  },
+  "c4_10_danny_05": {
+    "who": "danny",
+    "text": "...She hates driving at night.",
+    "dir": "an excuse, and true, and full of love",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "when": "while the letters are being deleted"
+  },
+  "c4_10_ui_15": {
+    "who": "ui",
+    "text": "main doors. leave your headlights on",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "second message, right after \"can you come get me\"; night_text stage"
+  },
+  "c4_10_ui_16": {
+    "who": "ui",
+    "text": "[{Interact}] Send",
+    "vo": false,
+    "beat": "c4.10_unique_viewers"
+  },
+  "c5_02_ui_02": {
+    "who": "ui",
+    "text": "8",
+    "vo": false,
+    "beat": "c5.02_the_loop",
+    "when": "round sticker on the toe of his right shoe after the second catch"
+  },
+  "c5_05_danny_03": {
+    "who": "danny",
+    "text": "Nope. I'm done.",
+    "dir": "steps down by himself; the voice of somebody who has said no before tonight",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "4 s after the red light went out, night_refusals >= 3"
+  },
+  "c5_05_danny_04": {
+    "who": "danny",
+    "text": "...How'd I get up here?",
+    "dir": "lips closed",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "woke up on plinth 8 after the last catch"
+  },
+  "c5_05_danny_05": {
+    "who": "danny",
+    "text": "I gotta go. My mom's picking me up.",
+    "dir": "lips closed for the first half, then out loud; steps down; polite, like a kid leaving a party early",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "4 s after the red light went out, night_text come; goes before c5_05_danny_03"
+  },
+  "c5_05_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "vo": false,
+    "beat": "c5.05_eight_plinths",
+    "audio_ref": "c2_04_doll_01",
+    "audio_note": "from the bag, small",
+    "when": "4 s after the red light went out, doll in the bag and three returns, night_text not come; he steps down without a word; goes before c5_05_danny_03"
+  }
+}

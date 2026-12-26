@@ -17,7 +17,7 @@ namespace OneWatching.Chars
         public MannequinActor(EnemyService s, string id, Vector3 pos, float yaw, string pose, int number)
         {
             svc = s; Id = id; Number = number; seed = Hash(id) + number; brain = new MannequinBrain(seed); homePose = string.IsNullOrEmpty(pose) ? "idle" : pose; sentence = new PoseSentence(homePose, seed); if (!Poses.Has(homePose)) Env.Warn($"mannequins have no pose '{homePose}'; 'stand' is used");
-            root = new GameObject("Mannequin " + id) { layer = Env.LEnemy }; root.transform.SetParent(s.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .22f; body.height = 1.8f; body.center = new Vector3(0, .92f, 0); model = Bodies.Mannequin(root.transform, seed); rig = new HumanRig(model.transform, seed, Env.Ground); if (number > 0) tag = Bodies.HangTag(rig.Map, number, out tagMaterial);
+            root = new GameObject("Mannequin " + id) { layer = Env.LEnemy }; root.transform.SetParent(s.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .22f; body.height = 1.8f; body.center = new Vector3(0, .92f, 0); model = Bodies.Mannequin(root.transform, seed, number); rig = new HumanRig(model.transform, seed, Env.Ground); if (number > 0) tag = Bodies.HangTag(rig.Map, number, out tagMaterial);
             renderers = model.GetComponentsInChildren<Renderer>(true); foreach (var r in renderers) { r.gameObject.layer = Env.LEnemy; if (r is SkinnedMeshRenderer k) { var b = k.localBounds; b.Expand(1f); k.localBounds = b; } } home = Env.GroundAt(pos); homeYaw = yaw; Put(home, yaw); Strike(homePose);
         }
         public static int Hash(string s) { int h = 17; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; }

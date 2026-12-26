@@ -7,7 +7,8 @@ namespace OneWatching.Minigames
     {
         readonly List<Vector3> v = new(), n = new(); readonly List<Vector2> uv = new(); readonly List<int> t = new();
         public int Vertices => v.Count; public IReadOnlyList<Vector3> Points => v; public IReadOnlyList<Vector3> Normals => n; public IReadOnlyList<int> Triangles => t;
-        public Mesh Bake(string name) { var m = new Mesh { name = name }; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds(); m.RecalculateTangents(); v.Clear(); n.Clear(); uv.Clear(); t.Clear(); return m; }
+        public Mesh Bake(string name) => Bake(new Mesh { name = name });
+        public Mesh Bake(Mesh m) { m.Clear(); m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds(); m.RecalculateTangents(); v.Clear(); n.Clear(); uv.Clear(); t.Clear(); return m; }
         int V(Vector3 p, Vector3 nn, Vector2 u) { v.Add(p); n.Add(nn); uv.Add(u); return v.Count - 1; }
         void Tri(int a, int b, int c, Vector3 outward) { var x = Vector3.Cross(v[b] - v[a], v[c] - v[a]); if (x.sqrMagnitude < 1e-16f) return; if (Vector3.Dot(x, outward) < 0) (b, c) = (c, b); t.Add(a); t.Add(b); t.Add(c); }
         static Vector2 Flat(Vector3 p, Vector3 nn) { var a = new Vector3(Mathf.Abs(nn.x), Mathf.Abs(nn.y), Mathf.Abs(nn.z)); return (a.z >= a.x && a.z >= a.y ? new Vector2(p.x, p.y) : a.x >= a.y ? new Vector2(p.z, p.y) : new Vector2(p.x, p.z)) * 4f; }
@@ -47,6 +48,30 @@ namespace OneWatching.Minigames
                 }
             return this;
         }
+        /// <summary>A round layer with something bitten out of it. Seen from the point c each edge point is reached by a straight line; profile = (distance from the axis, near z, far z).
+        /// Walls along bitten edges go to the other maker, because the inside has another colour than the crust.</summary>
+        public MeshMaker Bitten(Vector2 c, Vector2[] edge, bool[] cut, Vector3[] profile, MeshMaker inner)
+        {
+            Vector2 Z(float d) { for (int i = 1; i < profile.Length; i++) if (d <= profile[i].x) { float k = Mathf.Clamp01((d - profile[i - 1].x) / Mathf.Max(1e-5f, profile[i].x - profile[i - 1].x)); return new Vector2(Mathf.Lerp(profile[i - 1].y, profile[i].y, k), Mathf.Lerp(profile[i - 1].z, profile[i].z, k)); } var q = profile[profile.Length - 1]; return new Vector2(q.y, q.z); }
+            const int Rings = 7; int count = edge.Length;
+            for (int face = 0; face < 2; face++)
+            {
+                int s = v.Count; for (int r = 0; r <= Rings; r++) for (int i = 0; i < count; i++)
+                    {
+                        float f = r / (float)Rings; f = 1 - (1 - f) * (1 - f); var p = c + (edge[i] - c) * f; float d = p.magnitude; Vector2 z = Z(d), z2 = Z(d + .002f), z1 = Z(Mathf.Max(0, d - .002f)); float slope = face == 0 ? (z2.x - z1.x) / .004f : (z1.y - z2.y) / .004f; var o = d > 1e-4f ? p / d : Vector2.zero;
+                        V(new Vector3(p.x, p.y, face == 0 ? z.x : z.y), new Vector3(o.x * slope, o.y * slope, face == 0 ? -1 : 1).normalized, p * 8);
+                    }
+                for (int r = 0; r < Rings; r++) for (int i = 0; i < count; i++) { int a = s + r * count + i, b = s + r * count + (i + 1) % count, u = a + count, w = b + count; var o = face == 0 ? Vector3.back : Vector3.forward; Tri(a, b, w, o); Tri(a, w, u, o); }
+            }
+            for (int i = 0; i < count; i++)
+            {
+                int j = (i + 1) % count; Vector2 a = edge[i], b = edge[j], za = Z(a.magnitude), zb = Z(b.magnitude); var o = new Vector3(b.y - a.y, a.x - b.x, 0).normalized; if (Vector3.Dot(o, (Vector3)((a + b) * .5f - c)) < 0) o = -o; var m = cut[i] || cut[j] ? inner ?? this : this;
+                int q = m.V(new Vector3(a.x, a.y, za.x), o, new Vector2(i, 0)); m.V(new Vector3(b.x, b.y, zb.x), o, new Vector2(i + 1, 0)); m.V(new Vector3(b.x, b.y, zb.y), o, new Vector2(i + 1, 1)); m.V(new Vector3(a.x, a.y, za.y), o, new Vector2(i, 1)); m.Tri(q, q + 1, q + 2, o); m.Tri(q, q + 2, q + 3, o);
+            }
+            return this;
+        }
+        /// <summary>A sesame seed lying on the bun, pointing along the given direction.</summary>
+        public MeshMaker Seed(Vector3 c, Vector2 along) { along = along.normalized; var x = new Vector3(along.x, along.y, 0) * .0034f; var y = new Vector3(-along.y, along.x, 0) * .0017f; var top = new Vector3(0, 0, -.0013f); for (int i = 0; i < 6; i++) { float a = i * 60 * Mathf.Deg2Rad, b = a + 60 * Mathf.Deg2Rad; Poly(c + Vector3.forward * .01f, c + top, c + x * Mathf.Cos(a) + y * Mathf.Sin(a), c + x * Mathf.Cos(b) + y * Mathf.Sin(b)); } return this; }
         public MeshMaker Rod(Vector3 c, float r, float len, float bevel = .001f, int seg = 20) => Lathe(c, seg, 0, 360, new Vector2(0, -len / 2), new Vector2(r - bevel, -len / 2), new Vector2(r, -len / 2 + bevel), new Vector2(r, len / 2 - bevel), new Vector2(r - bevel, len / 2), new Vector2(0, len / 2));
         public MeshMaker Ring(Vector3 c, float R, float r, int seg = 40, int sides = 10)
         {

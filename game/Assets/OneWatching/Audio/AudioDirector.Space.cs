@@ -77,16 +77,16 @@ namespace OneWatching.Audio
             if (style != null)
             {
                 Want(Bed(style), 1f, 2); Want("amb_tone", .5f, 4); if (style != "bedroom") Want(basement ? "amb_air_basement" : "amb_air", basement ? .7f : .55f, 3); if (power > .04f && style != "bedroom" && style != "chapel") Want("amb_hum", .3f * Mathf.Clamp01(power), 1);
-                if (outside) Want("amb_outside", .5f, 1);
+                if (outside) Want("amb_outside", .5f, 1); if (G.Player?.HidingIn != null && Clip("amb_wardrobe", false)) Want("amb_wardrobe", .8f, 4); // his own small box of air
             }
-            float crowd = music == MusicState.MallDay ? 1 : music == MusicState.MallClosing ? .4f : 0; if (crowd > 0 && !basement && style != "bedroom") Want("amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
+            float crowd = music == MusicState.MallDay ? 1 : music == MusicState.MallClosing ? .4f : 0; if (crowd > 0 && !basement && style != "bedroom") Want(style == "concourse" && Clip("amb_mall_day", false) ? "amb_mall_day" : "amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
             for (int i = 0; i < ambience.Count; i++)
             {
                 var l = ambience[i]; l.Gain = Mathf.MoveTowards(l.Gain, l.Target, dt * .8f); float g = l.Gain * Subtraction.LayerGain(subtraction, l.Order, AmbOrders) * bus[(int)Bus.Ambience]; l.S.volume = g * .8f;
                 if (l.Gain <= 0 && l.S.isPlaying) l.S.Stop(); else if (l.Gain > 0 && !l.S.isPlaying) { l.S.timeSamples = Random.Range(0, Mathf.Max(1, l.S.clip.samples - 1)); l.S.Play(); }
             }
         }
-        readonly Dictionary<string, string> beds = new(); static readonly Dictionary<string, string> alike = new() { ["entrance"] = "concourse", ["fitting"] = "fashion", ["cinema_hall"] = "cinema", ["closed"] = "service", ["loading"] = "service", ["stairs"] = "service", ["storage"] = "service", ["archive"] = "service", ["boiler"] = "generator", ["food"] = "concourse", ["coffee"] = "concourse", ["toys"] = "fashion", ["electronics"] = "fashion", ["playhouse"] = "arcade" };
+        readonly Dictionary<string, string> beds = new(); static readonly Dictionary<string, string> alike = new() { ["entrance"] = "concourse", ["fitting"] = "fashion", ["cinema_hall"] = "cinema", ["closed"] = "service", ["loading"] = "service", ["stairs"] = "service", ["storage"] = "service", ["archive"] = "service", ["boiler"] = "generator", ["food"] = "concourse", ["coffee"] = "concourse", ["toys"] = "fashion", ["electronics"] = "fashion", ["playhouse"] = "arcade", ["kiosk"] = "concourse", ["escalator"] = "concourse", ["lift"] = "service" };
         /// <summary>The recorded bed of a room, its nearest relative, or null (tone and air still play).</summary>
         string Bed(string style) { if (beds.TryGetValue(style, out var id)) return id; foreach (var s in new[] { style, alike.TryGetValue(style, out var a) ? a : null }) if (s != null) foreach (var pre in new[] { "amb_", "room_", "roomtone_" }) if (id == null && Clip(pre + s, false)) id = pre + s; if (id == null) WarnOnce("bed:" + style, $"Audio: no room bed for '{style}' (amb_{style})"); return beds[style] = id; }
         void Want(string id, float gain, int order)

@@ -133,7 +133,7 @@ class Prop:
         for j in range(n + 1):
             for i in range(n + 1): u, v = i / n, j / n; c = max(0, u + (1 - v) - 1.72) ** 1.4 * .22 + max(0, (1 - u) + v - 1.80) ** 1.4 * .16; vs.append(((u - .5) * w, -.0025 - c, v * h)); uv.append((u, v))
         s.add(vs, [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(n) for i in range(n)], mat, uv=uv)
-        for x, z in ((-1, .985), (1, .015)): s.box(x * (w / 2 - .02), -.0032, z * h - .012, .05, .0012, .022, 'mat_pal_plastic', 'cream', r=0) if 0 else None
+        for x, z in ((-1, .985), (1, .015)): None
     def _reg(s, region, mat):
         if region is None: return (0, 0, 1, 1)
         return (EMI if mat.startswith('emi') else PRN)[region][:4]

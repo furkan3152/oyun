@@ -12,6 +12,25 @@ namespace OneWatching
         public bool Tick(bool on, float dt) { Value = on ? Value + dt : Mathf.Max(0f, Value - dt * Drain); return Full; } public void Clear() => Value = 0f;
     }
 
+    /// <summary>The skip key. A part that can be left out is jumped after a firm hold; a part that has to be seen runs forward like a tape for as long as the key is down: first slow enough to hear, then fast.</summary>
+    public sealed class SkipHold
+    {
+        public const float Grip = 0.35f, Jump = 0.7f, CueFor = 1.2f, Cue = 3f, Fast = 8f, PushFor = 0.5f; float held, run, push;
+        /// <summary>True on the frame a hold has jumped over the part.</summary>
+        public bool Jumped { get; private set; }
+        /// <summary>Somebody else asks (the speedrun mode, several times a second).</summary>
+        public void Push() => push = PushFor;
+        /// <param name="tape">the running part cannot be left out, only run forward</param>
+        /// <returns>speed of time</returns>
+        public float Tick(bool pressed, bool tape, float dt)
+        {
+            Jumped = false; push = Mathf.Max(0f, push - dt); held = pressed ? held + dt : 0f;
+            if (tape) { if (held < Grip && push <= 0f) { run = 0f; return 1f; } run += dt; return run < CueFor ? Cue : Fast; }
+            run = 0f; if (held >= Jump) { held = 0f; Jumped = true; } return 1f;
+        }
+        public void Reset() { held = run = push = 0f; Jumped = false; }
+    }
+
     /// <summary>Notices that the player moved: the body by centimetres, the view by degrees per second. Sensor jitter below the dead zone is ignored.</summary>
     public sealed class StillMeter
     {

@@ -38,7 +38,7 @@ M['emi_posters']['etex'] = 'posters'; M['emi_screens']['etex'] = 'screens'
 # --- emissives. light=False: the lamp geometry only glows, energy comes from hidden area lights in the bake
 emi('emi_screen_cinema', '#cfdcf2', 2.0, light=False); emi('emi_panel_warm', '#ffe3b3', 5., light=False); emi('emi_cove', '#ffd08a', 4.5, light=False); emi('emi_tube_cool', '#dff0e6', 6., light=False); emi('emi_tungsten', '#ffc173', 14., light=False); emi('emi_bulb', '#ffcf7d', 9., light=False); emi('emi_skylight_glow', '#ffdca0', 3., light=False)
 for k, c, e in (('red', '#ff3a26', 5.), ('teal', '#1fe0cf', 4.5), ('yellow', '#ffbe26', 6.), ('white', '#fff1d6', 5.5), ('pink', '#ff4f9a', 5.), ('blue', '#3c7bff', 5.5), ('orange', '#ff7a22', 5.5), ('green', '#46e070', 4.5), ('purple', '#9a55ff', 5.5)): emi('emi_sign_' + k, c, e)
-emi('emi_em_exit', '#22ff77', 3.5, 'emer'); emi('emi_em_lamp', '#e9f2ff', 12., 'emer', light=False); emi('emi_em_strip', '#cfe2ff', 4., 'emer'); emi('emi_em_red', '#ff2314', 4., 'emer'); emi('emi_em_candle', '#ffb14a', 10., 'emer', light=False)
+emi('emi_em_exit', '#22ff77', 2.2, 'emer'); emi('emi_em_lamp', '#e9f2ff', 12., 'emer', light=False); emi('emi_em_strip', '#bcd4ff', 1.0, 'emer'); emi('emi_em_red', '#ff2314', 4., 'emer'); emi('emi_em_candle', '#ffb14a', 10., 'emer', light=False)
 def tile(n): return M[n]['tile']
 
 emi('emi_sky', '#6f8fd8', .7, 'emer', light=False); emi('emi_door_gap', '#ffb468', 6., light=False); emi('emi_led_blue', '#4a7dff', 5., light=False)

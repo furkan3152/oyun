@@ -79,3 +79,14 @@ The mall must be a place the player has been in. Daytime: bright, warm, busy, a 
 
 ## 7. Rejection list for reviewers
 Emoji grin; glowing red eyes; big heads; stubby legs; mitten hands; saturated flat colour; smooth plastic skin; photo-scanned skin or uncanny hyper-realism; a threat that does not belong to the room it is in; light without a source; clean new fur; helmet hair; symmetrical teeth on display; posed "monster" stances; characters lit differently from the room they stand in.
+
+## 8. Review of the second character pass (binding for whoever touches characters next)
+**Right, do not touch the idea:** Peeky's torch-lit head (worn fleece, hand-sewn mouth, wet black eyes), the painted face behind the tear, the clean 1996 suit in daylight, Little Echo, the cracked fibreglass mannequin with the hole in its head, the worn plush with its price tag.
+**Change**
+1. **Zoe:** the fringe hides her eyes and the parting shows a patch of bare scalp. She is a person the player must care about: both eyes visible, a natural parting, less volume, dyed ends kept.
+2. **Danny:** good face; the hair is a spiky cap with loose tufts at the ears and neck. Fewer, larger, softer locks; clean hairline and neck. The jacket collar floats away from the neck.
+3. **Nell:** head too large and hair too wide for the body; check proportions next to a door and next to Danny.
+4. **All humans:** relaxed hands and shoulders in the default pose, weight on one leg; nobody stands like a figure in a box.
+5. **Peeky:** the brightness of the suit in full light is close to a toy again. In the present day he is never seen in even bright light; dirt, grease and flattened pile stay visible in every state except 1996.
+6. **Peeky at the door:** in the picture almost nothing can be read. The first glance shows a door, the second shows fingers and half a head. Give the edge of the head a thin rim of light.
+7. **Child mannequins are always fully dressed**, in every scene, preview and store picture. Adult mannequins without clothes have the smooth, featureless body of a shop figure and stand only in store rooms and repair scenes.

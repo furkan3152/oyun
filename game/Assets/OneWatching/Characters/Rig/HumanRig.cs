@@ -9,7 +9,7 @@ namespace OneWatching.Chars
     public sealed class HumanRig
     {
         public readonly RigMap Map; readonly Gait gait = new(new Vector3[2]) { Style = GaitStyle.Human }; readonly Func<Vector3, Vector3> ground;
-        BodyPose from, to, shown, gestureA, gestureB; string poseName = "stand"; float blend = 1, blendTime, gestureW, gestureTo, gestureRate, gesturePhase, gestureLeft, moveW, clock, shift = 8f, shiftT = 1f; bool gestureCycle, mirrored; Rng rng;
+        BodyPose from, to, shown, gestureA, gestureB; string poseName = "stand"; float blend = 1, blendTime, gestureW, gestureTo, gestureRate, gesturePhase, gestureLeft, moveW, clock, shift = 8f; bool gestureCycle, mirrored; Rng rng;
         Vector2 look; float lookW; public Vector3? LookAt; public float LookLimit = 72f; public string Pose => poseName; public bool Landed { get; private set; } public Vector3 LandedAt { get; private set; } public Gait Gait => gait;
 
         public HumanRig(Transform model, int seed, Func<Vector3, Vector3> ground) { Map = new RigMap(model); this.ground = ground; rng = new Rng(seed); from = to = shown = Poses.Get("stand"); clock = rng.Range(0, 40f); shift = rng.Range(3f, 12f); Homes(); gait.Snap(model.position, model.eulerAngles.y, ground); }
@@ -45,7 +45,7 @@ namespace OneWatching.Chars
             if (gestureW > .001f)
             {
                 gesturePhase = Mathf.Repeat(gesturePhase + dt * gestureRate, 1f); float k = gestureCycle ? .5f - .5f * Mathf.Cos(gesturePhase * 2 * Mathf.PI) : 0; if (gestureCycle) k = k * k; var g = gestureCycle ? BodyPose.Lerp(gestureA, gestureB, k) : gestureA;
-                g.Hip = p.Hip; g.HipRot = p.HipRot; g.FootL = p.FootL; g.FootR = p.FootR; g.FootTurnL = p.FootTurnL; g.FootTurnR = p.FootTurnR; g.KneeL = p.KneeL; g.KneeR = p.KneeR; p = BodyPose.Lerp(p, g, Qx.Smooth(gestureW));
+                var sunk = p.Hip - g.Hip; g.HandL += sunk; g.HandR += sunk; g.Hip = p.Hip; g.HipRot = p.HipRot; g.FootL = p.FootL; g.FootR = p.FootR; g.FootTurnL = p.FootTurnL; g.FootTurnR = p.FootTurnR; g.KneeL = p.KneeL; g.KneeR = p.KneeR; p = BodyPose.Lerp(p, g, Qx.Smooth(gestureW));
             }
             float br = Mathf.Sin(clock * 1.55f), slow = Mathf.Sin(clock * .37f) + .5f * Mathf.Sin(clock * .83f + 1.7f); p.SpineRot.x += br * .7f; p.HandL.y += br * .004f; p.HandR.y += br * .0035f; p.Hip.x += slow * .006f; p.HeadRot += new Vector3(slow * .8f, Mathf.Sin(clock * .29f + 2f) * 1.6f, slow * .7f);
             var want = LookAt.HasValue ? LookAngles(LookAt.Value) : Vector2.zero; bool canLook = LookAt.HasValue && Mathf.Abs(want.y) < LookLimit + 45f; lookW = Mathf.MoveTowards(lookW, canLook ? 1 : 0, dt * 2.2f);

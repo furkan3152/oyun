@@ -1,0 +1,1516 @@
+{
+ "applause_hall": {
+  "title": "Applause in a large hall or church",
+  "author": "eXpl0it3r",
+  "page": "https://opengameart.org/content/applause-in-a-large-hall-or-church",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/applause-clapping-church-crowd-immersive.wav"
+  ]
+ },
+ "crowdshout": {
+  "title": "Crowd Shouting/Speaking Ambience",
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/crowd-shoutingspeaking-ambience",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/crowd_shouting_0.ogg"
+  ]
+ },
+ "rpgpack": {
+  "title": "RPG Sound Pack",
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+  ]
+ },
+ "cc0_1": {
+  "title": "100 CC0 SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip"
+  ]
+ },
+ "cc0_2": {
+  "title": "100 CC0 SFX #2",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+  ]
+ },
+ "breaking": {
+  "title": "75 CC0 breaking / falling / hit sfx",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+  ]
+ },
+ "metalwood": {
+  "title": "100 CC0 metal and wood SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+  ]
+ },
+ "rpg80": {
+  "title": "80 CC0 RPG SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+  ]
+ },
+ "creature1": {
+  "title": "80 CC0 creature SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+  ]
+ },
+ "creature2": {
+  "title": "80 CC0 creture SFX #2",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/80-CC0-creature-sfx-2.zip"
+  ]
+ },
+ "loops30": {
+  "title": "30 CC0 SFX loops",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/30-cc0-sfx-loops",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sfx_loops.zip"
+  ]
+ },
+ "water40": {
+  "title": "40 CC0 water / splash / slime SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+  ]
+ },
+ "scifi60": {
+  "title": "60 CC0 Sci-Fi SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/60-cc0-sci-fi-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/60-sci-fi-sfx_0.zip"
+  ]
+ },
+ "retro50": {
+  "title": "50 CC0 retro / synth SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/50-cc0-retro-synth-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/50-CC0-retro-synth-SFX.zip"
+  ]
+ },
+ "kenney_rpg": {
+  "title": "50 RPG sound effects",
+  "author": "Kenney",
+  "page": "https://opengameart.org/content/50-rpg-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+  ]
+ },
+ "kenney_ui": {
+  "title": "51 UI sound effects (buttons, switches and clicks)",
+  "author": "Kenney",
+  "page": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/UI_SFX_Set.zip"
+  ]
+ },
+ "kenney_if": {
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "page": "https://opengameart.org/content/interface-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+  ]
+ },
+ "doorset": {
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/door-open-door-close-set",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodup-DoorSet.7z"
+  ]
+ },
+ "dooriwan": {
+  "title": "Door open, door close",
+  "author": "Iwan Gabovitch",
+  "page": "https://opengameart.org/content/door-open-door-close",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/door.7z"
+  ]
+ },
+ "more202": {
+  "title": "202 More Sound Effects",
+  "author": "OwlishMedia",
+  "page": "https://opengameart.org/content/202-more-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/MoreSounds.zip"
+  ]
+ },
+ "doorlock": {
+  "title": "Door Lock Sounds",
+  "author": "Cough-E",
+  "page": "https://opengameart.org/content/door-lock-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/DoorLockSounds.zip"
+  ]
+ },
+ "creaky": {
+  "title": "Creaky Door Hinge Spooky",
+  "author": "w.forster.1",
+  "page": "https://opengameart.org/content/creaky-door-hinge-spooky",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/creaky_door_hinge.wav"
+  ]
+ },
+ "doorcl4": {
+  "title": "4 Door Closes",
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/4-door-closes",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/door_close_-_starninjas.zip"
+  ]
+ },
+ "dooropen": {
+  "title": "Door Open SFX",
+  "author": "Oiboo",
+  "page": "https://opengameart.org/content/door-open-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/door_open.wav"
+  ]
+ },
+ "openlock": {
+  "title": "Opening lock and door",
+  "author": "RPG",
+  "page": "https://opengameart.org/content/opening-lock-and-door",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/door_open_1.mp3"
+  ]
+ },
+ "elevdoor": {
+  "title": "Elevator_Door",
+  "author": "PagDev",
+  "page": "https://opengameart.org/content/elevatordoor",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/elevator_door.wav"
+  ]
+ },
+ "oldelev": {
+  "title": "old elevator door",
+  "author": "sinny",
+  "page": "https://opengameart.org/content/old-elevator-door",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/old_elevator_door.mp3"
+  ]
+ },
+ "elevding": {
+  "title": "Elevator ding",
+  "author": "fvcalderan",
+  "page": "https://opengameart.org/content/elevator-ding",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/elevatording_0.ogg"
+  ]
+ },
+ "metalint": {
+  "title": "Metal Interactions",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/metal-interactions",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/metal_interactions.7z"
+  ]
+ },
+ "workshop": {
+  "title": "68 Workshop Sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/68-workshop-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/workshop.7z"
+  ]
+ },
+ "pans": {
+  "title": "33 metal clang sounds from cast iron pans",
+  "author": "bart",
+  "page": "https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/cast_iron_clangs.7z"
+  ]
+ },
+ "pings": {
+  "title": "31 pings and metal filing sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/31-pings-and-metal-filing-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/pings_and_scrapes.7z"
+  ]
+ },
+ "bmac_metal": {
+  "title": "Metal Impact Sounds",
+  "author": "BMacZero",
+  "page": "https://opengameart.org/content/metal-impact-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/bing1.wav",
+   "https://opengameart.org/sites/default/files/bong1.wav",
+   "https://opengameart.org/sites/default/files/clink1_0.wav",
+   "https://opengameart.org/sites/default/files/clink2.wav",
+   "https://opengameart.org/sites/default/files/clink3.wav",
+   "https://opengameart.org/sites/default/files/thud2.wav",
+   "https://opengameart.org/sites/default/files/thud3.wav"
+  ]
+ },
+ "bmac_mech": {
+  "title": "Mechanical Sounds",
+  "author": "BMacZero",
+  "page": "https://opengameart.org/content/mechanical-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/clank1.wav",
+   "https://opengameart.org/sites/default/files/lightclunk1.wav",
+   "https://opengameart.org/sites/default/files/lightclunk2.wav",
+   "https://opengameart.org/sites/default/files/rattle1.wav",
+   "https://opengameart.org/sites/default/files/squeakyclick1.wav",
+   "https://opengameart.org/sites/default/files/squeakyclick2.wav",
+   "https://opengameart.org/sites/default/files/mechanical1.wav",
+   "https://opengameart.org/sites/default/files/mechanical2.wav",
+   "https://opengameart.org/sites/default/files/typewriter.wav"
+  ]
+ },
+ "bmac_elec": {
+  "title": "Electricity Sound Effects",
+  "author": "BMacZero",
+  "page": "https://opengameart.org/content/electricity-sound-effects-0",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/continuousspark.wav",
+   "https://opengameart.org/sites/default/files/spark.wav"
+  ]
+ },
+ "bmac_clock": {
+  "title": "Clock Wind Sounds",
+  "author": "BMacZero",
+  "page": "https://opengameart.org/content/clock-wind-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/singlewind3.wav",
+   "https://opengameart.org/sites/default/files/singlewind2.wav",
+   "https://opengameart.org/sites/default/files/singlewind1.wav",
+   "https://opengameart.org/sites/default/files/multiwind2.wav",
+   "https://opengameart.org/sites/default/files/multiwind1.wav",
+   "https://opengameart.org/sites/default/files/tickloop-amp.wav"
+  ]
+ },
+ "winch": {
+  "title": "Chain winch sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/chain-winch-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/winch.zip"
+  ]
+ },
+ "clang": {
+  "title": "Metal clang sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/metal-clang-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/clangs.zip"
+  ]
+ },
+ "foot_gbox": {
+  "title": "Footsteps",
+  "author": "GboxMikeFozzy",
+  "page": "https://opengameart.org/content/footsteps-0",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/01-footstep_0.ogg",
+   "https://opengameart.org/sites/default/files/02-footstep.ogg",
+   "https://opengameart.org/sites/default/files/03-footstep.ogg",
+   "https://opengameart.org/sites/default/files/04-footstep.ogg",
+   "https://opengameart.org/sites/default/files/05-footstep.ogg",
+   "https://opengameart.org/sites/default/files/06-footstep.ogg"
+  ]
+ },
+ "foot_haeldb": {
+  "title": "Footsteps Leather, Cloth, Armor",
+  "author": "HaelDB",
+  "page": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+  "licences": [
+   "OGA-BY 3.0",
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/footsteps.zip"
+  ]
+ },
+ "foot_tiny": {
+  "title": "Different steps on wood, stone, leaves, gravel and mud",
+  "author": "TinyWorlds",
+  "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/%5Bkdd%5DDifferentSteps_0.zip"
+  ]
+ },
+ "foot_fant": {
+  "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "author": "Fantozzi",
+  "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z"
+  ]
+ },
+ "foot_metal": {
+  "title": "Metal footsteps on concrete",
+  "author": "Thimras",
+  "page": "https://opengameart.org/content/metal-footsteps-on-concrete",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/metal_steps_48k24b.7z"
+  ]
+ },
+ "breath_tired": {
+  "title": "Breathing Tired",
+  "author": "mikeask",
+  "page": "https://opengameart.org/content/breathing-tired",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/breathing%20tired.wav"
+  ]
+ },
+ "breath_horror": {
+  "title": "horror breathing",
+  "author": "primbal",
+  "page": "https://opengameart.org/content/horror-breathing",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/horrorbreathing.zip"
+  ]
+ },
+ "ghostbreath": {
+  "title": "Ghost breath",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/ghost-breath",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/ghostbreath.flac"
+  ]
+ },
+ "heart": {
+  "title": "Heartbeat sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/heartbeat-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/heartbeat_slow_0.wav",
+   "https://opengameart.org/sites/default/files/heartbeat_fast_0.wav",
+   "https://opengameart.org/sites/default/files/heartbeat_slow_reverb.wav",
+   "https://opengameart.org/sites/default/files/heartbeat_fast_reverb.wav",
+   "https://opengameart.org/sites/default/files/heartbeat.flp"
+  ]
+ },
+ "heart1": {
+  "title": "Heartbeat (single sound)",
+  "author": "Independent.nu",
+  "page": "https://opengameart.org/content/heartbeat-single-sound",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/heartbeat.mp3_.flac"
+  ]
+ },
+ "nhfea": {
+  "title": "NHFEA: Sound",
+  "author": "Roars Games",
+  "page": "https://opengameart.org/content/nhfea-sound",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sound.zip"
+  ]
+ },
+ "zipper": {
+  "title": "Zipper",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/zipper",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/zipper-1_0.ogg",
+   "https://opengameart.org/sites/default/files/zipper-1.wav"
+  ]
+ },
+ "balloon": {
+  "title": "Balloon Sounds",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/balloon-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/balloon_inflate_0.ogg",
+   "https://opengameart.org/sites/default/files/balloon_inflate.flac",
+   "https://opengameart.org/sites/default/files/balloon_pop_0.ogg",
+   "https://opengameart.org/sites/default/files/balloon_pop.flac"
+  ]
+ },
+ "squeaktoy": {
+  "title": "Squeak toy sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/squeak-toy-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/squeak_toy.zip"
+  ]
+ },
+ "bikehorn": {
+  "title": "Bicycle Horn",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/bicycle-horn",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/bicycle-horn-1.wav"
+  ]
+ },
+ "xylo": {
+  "title": "Children's Xylophone",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/childrens-xylophone",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/child%27s_xylophone.zip"
+  ]
+ },
+ "bikebell": {
+  "title": "Rotating Bicycle Bell",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/rotating-bicycle-bell",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/bicycle-1.wav"
+  ]
+ },
+ "giggle_group": {
+  "title": "Group giggling",
+  "author": "Nocturnal_Vanguard",
+  "page": "https://opengameart.org/content/group-giggling",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/group_giggling.ogg"
+  ]
+ },
+ "scrapes": {
+  "title": "Scrapes",
+  "author": "AntumDeluge",
+  "page": "https://opengameart.org/content/scrapes",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/scrapes.zip"
+  ]
+ },
+ "stonedoor": {
+  "title": "Stone Door",
+  "author": "bonebrah",
+  "page": "https://opengameart.org/content/stone-door",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/stone_door.ogg"
+  ]
+ },
+ "boulder": {
+  "title": "Moving Boulder",
+  "author": "themightyglider",
+  "page": "https://opengameart.org/content/moving-boulder",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/boulder_drop_0.ogg",
+   "https://opengameart.org/sites/default/files/move_boulder_0.ogg"
+  ]
+ },
+ "ratsqueak": {
+  "title": "Squeaky Rat",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/squeaky-rat",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodupSqueakyRat.7z"
+  ]
+ },
+ "kbd": {
+  "title": "Keyboard Soundpack #1 [Typing and Single Keystrokes]",
+  "author": "unicaegames",
+  "page": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/unicae_games_keyboard_soundpack_1_0.zip"
+  ]
+ },
+ "typing": {
+  "title": "typing soundeffect",
+  "author": "johndekale",
+  "page": "https://opengameart.org/content/typing-soundeffect",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/typing_0.ogg"
+  ]
+ },
+ "clicks10": {
+  "title": "10 Clicks and Switches",
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-clicks-and-switches",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/10_clicks_and_switches.zip"
+  ]
+ },
+ "clips87": {
+  "title": "87 Clickety Clips",
+  "author": "OwlishMedia",
+  "page": "https://opengameart.org/content/87-clickety-clips",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Click_Clips.zip"
+  ]
+ },
+ "mech7": {
+  "title": "7 mechanical clicks and buzzes",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/mechanical.7z"
+  ]
+ },
+ "breaker": {
+  "title": "SFX - Circuit breaker",
+  "author": "CleytonKauffman",
+  "page": "https://opengameart.org/content/sfx-circuit-breaker",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Circuit%20Breaker.zip"
+  ]
+ },
+ "plug": {
+  "title": "SFX - Plug In, Plug Out",
+  "author": "CleytonKauffman",
+  "page": "https://opengameart.org/content/sfx-plug-in-plug-out",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Plug%20In%2C%20Plug%20Out.zip"
+  ]
+ },
+ "lightsw": {
+  "title": "Light Switch Turn On And Off SFX",
+  "author": "FunnyDude",
+  "page": "https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/lightswitch_1.zip"
+  ]
+ },
+ "taperec": {
+  "title": "Tape Recorder Opening and Closing Sound Effects",
+  "author": "Spring Spring",
+  "page": "https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/tape_recorder_opening.wav",
+   "https://opengameart.org/sites/default/files/tape_recorder_closing.wav"
+  ]
+ },
+ "camerath": {
+  "title": "Camera",
+  "author": "themightyglider",
+  "page": "https://opengameart.org/content/camera",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/photo.ogg"
+  ]
+ },
+ "eqclick": {
+  "title": "Equipment Click",
+  "author": "LFA",
+  "page": "https://opengameart.org/content/equipment-click",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/equipmentclick.wav"
+  ]
+ },
+ "eqclick2": {
+  "title": "Equipment Clicks II",
+  "author": "LFA",
+  "page": "https://opengameart.org/content/equipment-clicks-ii",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/equipmentclicks.wav"
+  ]
+ },
+ "eqclick3": {
+  "title": "equipment clicks III",
+  "author": "LFA",
+  "page": "https://opengameart.org/content/equipment-clicks-iii",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/equipment_clicks3.wav"
+  ]
+ },
+ "btn16": {
+  "title": "16 button clicks",
+  "author": "Independent.nu",
+  "page": "https://opengameart.org/content/16-button-clicks",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/independent_nu_ljudbank-buttons_and_clicks.7z"
+  ]
+ },
+ "elecpack": {
+  "title": "Electricity Game Sound Pack",
+  "author": "faxcorp",
+  "page": "https://opengameart.org/content/electricity-game-sound-pack",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/charge.wav",
+   "https://opengameart.org/sites/default/files/chargestart.wav",
+   "https://opengameart.org/sites/default/files/crackleelectricityloop.wav",
+   "https://opengameart.org/sites/default/files/death_1.wav",
+   "https://opengameart.org/sites/default/files/deathboom.wav",
+   "https://opengameart.org/sites/default/files/groundhit.wav",
+   "https://opengameart.org/sites/default/files/hit.wav",
+   "https://opengameart.org/sites/default/files/killconfirmed.wav",
+   "https://opengameart.org/sites/default/files/powerdown.wav",
+   "https://opengameart.org/sites/default/files/powerup.wav",
+   "https://opengameart.org/sites/default/files/recharge.wav",
+   "https://opengameart.org/sites/default/files/shieldhit.wav",
+   "https://opengameart.org/sites/default/files/shieldloop.wav",
+   "https://opengameart.org/sites/default/files/snaploop.wav",
+   "https://opengameart.org/sites/default/files/teleport_1.wav",
+   "https://opengameart.org/sites/default/files/turbo.wav"
+  ]
+ },
+ "buzzgrid": {
+  "title": "Buzz Grid sounds",
+  "author": "nosycat",
+  "page": "https://opengameart.org/content/buzz-grid-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/buzz-grid-sounds-wav.zip"
+  ]
+ },
+ "defmotor": {
+  "title": "(defect) motor loop",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/defect-motor-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/fan_interval.wav"
+  ]
+ },
+ "genloop": {
+  "title": "Generator (loop)",
+  "author": "YCbCr",
+  "page": "https://opengameart.org/content/generator-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/loop_generator_1.mp3"
+  ]
+ },
+ "steam": {
+  "title": "Steam release sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/steam-release-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/steam_hisses.zip"
+  ]
+ },
+ "boiler": {
+  "title": "Steam boiler sound loop",
+  "author": "bart",
+  "page": "https://opengameart.org/content/steam-boiler-sound-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/generator_loop.wav"
+  ]
+ },
+ "machdown": {
+  "title": "Machine shutting down",
+  "author": "Cough-E",
+  "page": "https://opengameart.org/content/machine-shutting-down",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/MachinePowerOff.ogg"
+  ]
+ },
+ "drill": {
+  "title": "Quick Drill Fix",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/quick-drill-fix",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/roboticsqueeze.flac"
+  ]
+ },
+ "fridge": {
+  "title": "Fridge Loop 1",
+  "author": "Kresiek The Furry",
+  "page": "https://opengameart.org/content/fridge-loop-1",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/amb_fridge_loop_1_0.mp3",
+   "https://opengameart.org/sites/default/files/amb_fridge_loop_1.ogg",
+   "https://opengameart.org/sites/default/files/amb_fridge_loop_1.wav"
+  ]
+ },
+ "devloop": {
+  "title": "Electronic device loop",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/electronic-device-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodup-edev.flac"
+  ]
+ },
+ "steamboat": {
+  "title": "Steamboat Engine Sound",
+  "author": "Spring Spring",
+  "page": "https://opengameart.org/content/steamboat-engine-sound",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/steamboat_engine.wav"
+  ]
+ },
+ "carstart": {
+  "title": "Car engine start 01",
+  "author": "looneybits",
+  "page": "https://opengameart.org/content/car-engine-start-01",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/generic_car_startengine.wav",
+   "https://opengameart.org/sites/default/files/generic_car_startengine_1.wav"
+  ]
+ },
+ "enginesp": {
+  "title": "Engine sounds(2)",
+  "author": "pauliuw",
+  "page": "https://opengameart.org/content/engine-sounds2",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/engine_sound.mp3",
+   "https://opengameart.org/sites/default/files/engine_sound_1.mp3"
+  ]
+ },
+ "rain1": {
+  "title": "Rain (loopable)",
+  "author": "Ylmir",
+  "page": "https://opengameart.org/content/rain-loopable",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Rain%20MP3.zip",
+   "https://opengameart.org/sites/default/files/Rain%20OGG.zip"
+  ]
+ },
+ "raingut": {
+  "title": "Rain in the Gutter Loop",
+  "author": "Ogrebane",
+  "page": "https://opengameart.org/content/rain-gutter-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/rain-gutter-loop_0.mp3"
+  ]
+ },
+ "rainlong": {
+  "title": "Rain (Ambient, Not Loopable) 2 Versions Available.",
+  "author": "OveMelaa",
+  "page": "https://opengameart.org/content/rain-ambient-not-loopable-2-versions-available",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Ove%20Melaa%20-%20Rainy%20%28NOT%20loopable%29.ogg",
+   "https://opengameart.org/sites/default/files/Ove%20Melaa%20-%20Rainy%20%28NOT%20loopable%29%20Long%20Version.ogg"
+  ]
+ },
+ "rainkres": {
+  "title": "AMB Rain Loop 1",
+  "author": "Kresiek The Furry",
+  "page": "https://opengameart.org/content/amb-rain-loop-1",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/amb_rain_loop_1.wav",
+   "https://opengameart.org/sites/default/files/amb_rain_loop_1_0.mp3",
+   "https://opengameart.org/sites/default/files/amb_rain_loop_1.ogg"
+  ]
+ },
+ "wind": {
+  "title": "wind whoosh loop",
+  "author": "SketchMan3",
+  "page": "https://opengameart.org/content/wind-whoosh-loop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg"
+  ]
+ },
+ "clocktick": {
+  "title": "Ticking clock.",
+  "author": "bart",
+  "page": "https://opengameart.org/content/ticking-clock",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/ticking_clock.wav",
+   "https://opengameart.org/sites/default/files/ticks.zip"
+  ]
+ },
+ "clock2": {
+  "title": "Tick and Tock",
+  "author": "cemkalyoncu",
+  "page": "https://opengameart.org/content/tick-and-tock",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/tick.wav",
+   "https://opengameart.org/sites/default/files/tick2.wav"
+  ]
+ },
+ "glassbreak": {
+  "title": "Glass Break",
+  "author": "Till Behrend",
+  "page": "https://opengameart.org/content/glass-break",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/glass_breaking.wav"
+  ]
+ },
+ "static": {
+  "title": "Static",
+  "author": "xhunterko",
+  "page": "https://opengameart.org/content/static",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/ScatterNoise1.mp3"
+  ]
+ },
+ "radio": {
+  "title": "Zombie news in Radio",
+  "author": "zisongbr",
+  "page": "https://opengameart.org/content/zombie-news-in-radio",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/radio_news_zombies.mp3"
+  ]
+ },
+ "coins": {
+  "title": "coin sounds",
+  "author": "syncopika",
+  "page": "https://opengameart.org/content/coin-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/coinsounds011015_0.ogg",
+   "https://opengameart.org/sites/default/files/coinsounds011015.wav"
+  ]
+ },
+ "coindrop": {
+  "title": "Coin Drop",
+  "author": "Vinrax",
+  "page": "https://opengameart.org/content/coin-drop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/coin_drop.wav",
+   "https://opengameart.org/sites/default/files/coin_drop_0.mp3",
+   "https://opengameart.org/sites/default/files/coin_drop.ogg",
+   "https://opengameart.org/sites/default/files/coin_drop.flac"
+  ]
+ },
+ "towel": {
+  "title": "12 wet towel hitting/falling/punching floor sounds",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/wet_towel_on_floor.7z"
+  ]
+ },
+ "springs": {
+  "title": "Spring sounds",
+  "author": "bart",
+  "page": "https://opengameart.org/content/spring-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/door_springs.7z"
+  ]
+ },
+ "trev": {
+  "title": "Reversing Time / Stuck in Time",
+  "author": "isaiah658",
+  "page": "https://opengameart.org/content/reversing-time-stuck-in-time",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Reverse-Time-Loop-isaiah658_0.ogg",
+   "https://opengameart.org/sites/default/files/Reverse-Time-Loop-isaiah658.wav"
+  ]
+ },
+ "chant": {
+  "title": "Creepy Incoherent Chanting",
+  "author": "OwlishMedia",
+  "page": "https://opengameart.org/content/creepy-incoherent-chanting",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Creepychanting.zip"
+  ]
+ },
+ "spring60": {
+  "title": "Various Sound Effects",
+  "author": "laleksic",
+  "page": "https://opengameart.org/content/various-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": []
+ },
+ "laleksic": {
+  "title": "Various Sound Effects",
+  "author": "laleksic",
+  "page": "https://opengameart.org/content/various-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sounds_8.zip"
+  ]
+ },
+ "shop": {
+  "title": "The Shop",
+  "author": "LEGIT Audio",
+  "page": "https://opengameart.org/content/the-shop",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/legit_audio_-_the_shop_free_sfx_mp3.zip"
+  ]
+ },
+ "misc58": {
+  "title": "58 Random Sound Effects",
+  "author": "TokyoGeisha",
+  "page": "https://opengameart.org/content/58-random-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/Sound%20Effects.zip"
+  ]
+ },
+ "bowl": {
+  "title": "Bowling Ball Rolling",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/bowling-ball-rolling",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodup-bowling-roll.7z"
+  ]
+ },
+ "girlgo": {
+  "title": "Little Girl saying Game Over",
+  "author": "freestockimages",
+  "page": "https://opengameart.org/content/little-girl-saying-game-over",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/horror-go_0.mp3"
+  ]
+ },
+ "femvoice": {
+  "title": "Female RPG Voice Starter Pack",
+  "author": "cicifyre",
+  "page": "https://opengameart.org/content/female-rpg-voice-starter-pack",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/RPG%20Voice%20Starter%20Pack.zip"
+  ]
+ },
+ "femgrunt": {
+  "title": "Female Hurt Grunts & Groans",
+  "author": "Nocturnal_Vanguard",
+  "page": "https://opengameart.org/content/female-hurt-grunts-groans",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/female_hurt_grunts_groans_1.ogg"
+  ]
+ },
+ "zippo": {
+  "title": "Zippo click sound",
+  "author": "dawith",
+  "page": "https://opengameart.org/content/zippo-click-sound",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/zipclick.flac"
+  ]
+ },
+ "phones": {
+  "title": "Modern Ringtone [Chirptone]",
+  "author": "Zane Little Music",
+  "page": "https://opengameart.org/content/modern-ringtone-chirptone",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/chirptone.wav"
+  ]
+ },
+ "ecriv": {
+  "title": "Random SFX",
+  "author": "Écrivain",
+  "page": "https://opengameart.org/content/random-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/SFX.zip"
+  ]
+ },
+ "hurt15": {
+  "title": "15 vocal male strain/hurt/pain/jump sounds",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/slightscreams.7z"
+  ]
+ },
+ "kids": {
+  "title": "Children voices",
+  "author": "Yaroslav_Novikov",
+  "page": "https://opengameart.org/content/children-voices",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/children.wav"
+  ]
+ },
+ "footwood": {
+  "title": "Steps in wood floor",
+  "author": "mikeask",
+  "page": "https://opengameart.org/content/steps-in-wood-floor",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/steps%20in%20wood%20floor.wav"
+  ]
+ },
+ "boil": {
+  "title": "boiling water loops",
+  "author": "TinyWorlds",
+  "page": "https://opengameart.org/content/boiling-water-loops",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/cooking_with_cover_01.ogg",
+   "https://opengameart.org/sites/default/files/cooking_without_cover_01_0.ogg"
+  ]
+ },
+ "snaps": {
+  "title": "Snap of the fingers sounds",
+  "author": "Vinrax",
+  "page": "https://opengameart.org/content/snap-of-the-fingers-sounds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers1.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers2.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers3.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers4.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers5.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers6.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers7.wav",
+   "https://opengameart.org/sites/default/files/snap_of_the_fingers8.wav"
+  ]
+ },
+ "atmint": {
+  "title": "Atmospheric Interaction Sound Pack",
+  "author": "legoluft",
+  "page": "https://opengameart.org/content/atmospheric-interaction-sound-pack",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/krank_sounds.7z"
+  ]
+ },
+ "lego": {
+  "title": "Lego Bricks",
+  "author": "zq",
+  "page": "https://opengameart.org/content/lego-bricks",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/bricks_3.zip"
+  ]
+ },
+ "paperlu": {
+  "title": "Various Paper Sound Effects",
+  "author": "Luckius",
+  "page": "https://opengameart.org/content/various-paper-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/sounds_6.zip",
+   "https://opengameart.org/sites/default/files/paper_crushed_-_1.mp3",
+   "https://opengameart.org/sites/default/files/paper_crushed_-_2.mp3",
+   "https://opengameart.org/sites/default/files/paper_ripped_-_1.mp3",
+   "https://opengameart.org/sites/default/files/paper_sound_-_1.mp3",
+   "https://opengameart.org/sites/default/files/paper_sound_-_2.mp3",
+   "https://opengameart.org/sites/default/files/paper_sound_-_3.mp3",
+   "https://opengameart.org/sites/default/files/paper_sound_-_4.mp3"
+  ]
+ },
+ "horrorhit": {
+  "title": "Horror Hit Soundpack 1",
+  "author": "psychhead_",
+  "page": "https://opengameart.org/content/horror-hit-soundpack-1",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/horror_hit_soundpack_1.zip"
+  ]
+ },
+ "bang25": {
+  "title": "25 CC0 bang / firework SFX",
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip"
+  ]
+ },
+ "woodrattle": {
+  "title": "Wood Wobbling & Rattling",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/wood-wobbling-rattling",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodup-wobble.7z"
+  ]
+ },
+ "wood35": {
+  "title": "35 wooden cracks/hits/destructions",
+  "author": "Independent.nu",
+  "page": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/independent_nu_ljudbank-wood_crack_hit_destruction.7z"
+  ]
+ },
+ "leaves": {
+  "title": "20 Rustles of dry leaves",
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+  ]
+ },
+ "bones": {
+  "title": "Bones rattle",
+  "author": "congusbongus",
+  "page": "https://opengameart.org/content/bones-rattle",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/bones_rattle.zip"
+  ]
+ },
+ "house": {
+  "title": "General Household Sound Effects",
+  "author": "bretbernhoft",
+  "page": "https://opengameart.org/content/general-household-sound-effects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://opengameart.org/sites/default/files/boilingwater01.wav",
+   "https://opengameart.org/sites/default/files/airconditioner01.wav",
+   "https://opengameart.org/sites/default/files/microwave01.wav",
+   "https://opengameart.org/sites/default/files/washer01.wav",
+   "https://opengameart.org/sites/default/files/kitchensink01.wav",
+   "https://opengameart.org/sites/default/files/vacuumcleaner01.wav",
+   "https://opengameart.org/sites/default/files/kitchencuttingboard01.wav",
+   "https://opengameart.org/sites/default/files/clangingglass01.wav",
+   "https://opengameart.org/sites/default/files/clangingglass02.wav",
+   "https://opengameart.org/sites/default/files/shakingcoffeegrounds01.wav",
+   "https://opengameart.org/sites/default/files/forkonplate01.wav",
+   "https://opengameart.org/sites/default/files/crunchingpapertowels01.wav",
+   "https://opengameart.org/sites/default/files/poppingbubbles01.wav",
+   "https://opengameart.org/sites/default/files/kitchenstovefan01.wav",
+   "https://opengameart.org/sites/default/files/computerfans01.wav",
+   "https://opengameart.org/sites/default/files/industrialblower01.wav"
+  ],
+  "first_bytes": 13000001
+ }
+}

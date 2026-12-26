@@ -42,7 +42,7 @@ namespace OneWatching
         public void SetViewers(int n) { n = Mathf.Max(0, n); if (n == viewers) return; int was = viewers; viewers = n; counter?.Set(n); if (n == 1 && was > 1 && live && Playing) G.Audio?.Sfx("ui_viewer_one", null, .8f); }
         public void Hud(bool visible) => hudOn = visible; public void Letterbox(bool on) => hud.Letterbox(on);
         string promptRaw;
-        public void Prompt(string text, float hold01 = 0f) { promptRaw = text; hud.Prompt(text, hold01, GameInput.Label); }
+        static readonly Func<GameAction, string> keyName = GameInput.Label; public void Prompt(string text, float hold01 = 0f) { promptRaw = text; hud.Prompt(text, hold01, keyName); }
         public void Toast(string text, float seconds = 3f) => hud.Toast(text, seconds);
         void OnVote(VoteInfo v) => Vote(v.Open ? v.Prompt : null, v.Options, v.Counts, v.SecondsLeft); public void Vote(string prompt, string[] options, int[] counts, float secondsLeft) => hud.Vote(prompt, options, counts, secondsLeft);
 
@@ -206,10 +206,18 @@ namespace OneWatching
             hud.ChatAt(rec, hud.BarsOn); if (show && live && !phoneUp) hud.Chat(chat); hud.Tick(dt, show && live && !phoneUp); hud.Subtitles(subtitles, On(Cfg.SubtitleSpeakers, true), On(Cfg.Subtitles, true) ? Val(Cfg.SubtitleSize, 1f) : 0, Val(Cfg.SubtitleBack, .6f));
             var cam = G.Player?.Cam; var size = new Vector2(root.layout.width, root.layout.height); if (float.IsNaN(size.x) || size.x < 1) size = new Vector2(1920, 1080); if (cam != null) hud.Captions(captions, cam.transform.position, cam.transform.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size); else hud.Captions(captions, Vector3.zero, Vector3.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size);
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
-            bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, GameInput.Label); TickRun(show);
+            bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
             counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage)) || Top is EndingPage);
             if (phone != null && (phoneUp || !phone.Gone)) { Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt); if (phone.Gone) phone.Show(false); if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); } }
             if (fake != null) { nudge.Tick(GameInput.MousePixels + GameInput.LookStick * udt * 900f, dt); fake.Move(nudge.Offset); if ((fakeLeft -= dt) <= 0) EndFake(); } if (creditsRoll != null && creditsWanted) creditsRoll.Tick(dt);
+        }
+        bool wasCut; float cutFor;
+        /// <summary>The first two times he loses the controls he is told how to run it forward; later only when he presses something.</summary>
+        void TickSkip(bool show, float udt)
+        {
+            bool cut = show && G.Story != null && G.Story.InCutscene && !(G.Net != null && G.Net.Active) && G.Game.Mode != GameMode.Speedrun && !G.Game.Paused, wake = false;
+            if (cut) { cutFor += udt; if (!wasCut && cutFor > 2.5f) { wasCut = true; int n = G.Game.Meta("skip_hints", 0); if (n < 2) { G.Game.SetMeta("skip_hints", n + 1); wake = true; } } wake |= GameInput.Down(GameAction.Interact) || GameInput.Down(GameAction.Skip) || GameInput.Down(GameAction.Breathe) || GameInput.Down(GameAction.Crouch) || GameInput.Down(GameAction.HoldBreath); } else { wasCut = false; cutFor = 0; }
+            hud.Skip(cut, wake, cut && G.Game.FastForward > 1.01f, udt, keyName);
         }
         void Marker(bool show, Camera cam, Vector2 size)
         {

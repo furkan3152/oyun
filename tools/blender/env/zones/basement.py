@@ -96,7 +96,7 @@ def studio_1996(z):
         for i in range(n):
             u, v = -4.2 + 8.4 * i / n, -4.2 + 8.4 * (i + 1) / n; m = 'mat_plastic_cream' if i % 2 else 'mat_plastic_red'
             for q in ([(u, 3.18, .02), (u, 2.92, .62), (v, 2.92, .62)], [(u, 3.18, .02), (v, 2.92, .62), (v, 3.18, .02)]): z.add([q], m); z.add([q[::-1]], m)
-            z.flat(Polygon([(u, 2.92), (v, 2.92)] + arcpts((u + v) / 2, 2.86, 8.4 / n / 2, 0, -180, 6)), '+z', .62, m)
+            z.flat(Polygon([(u, 2.92), (v, 2.92)] + arcpts((u + v) / 2, 2.86, 8.4 / n / 2, 0, -180, 6)), '+z', .62, m); z.flat(Polygon([(u, 2.92), (v, 2.92)] + arcpts((u + v) / 2, 2.86, 8.4 / n / 2, 0, -180, 6)), '-z', .617, m)
         # title board with chase bulbs
         z.extrude(rrect(-4.0, 3.2, 4.0, 4.05, .14), 0, .14, 'mat_plastic_navy', bevel=.03)
         with z.at(T(0, 3.42, .14)): z.letters('THE LIVING WINDOW', .42, 'emi_sign_yellow', 'mat_plastic_white', .07, weight=.23)
@@ -112,7 +112,7 @@ def studio_1996(z):
         for x in (-6.0, 6.0): z.tube([(x, 2.9, -.14), (x, .05, -1.5)], .03, 'mat_wood_oak', 4); z.box(x - .05, 0, -1.6, x + .05, .06, -.14, 'mat_wood_oak', b=.006)
     z.col(-6.6, y, zs - .12, -3.6, y + 3.7, zs); z.col(3.6, y, zs - .12, 6.6, y + 3.7, zs); z.col(-3.6, y, zs - .12, 3.6, y + .42, zs + .1); z.col(-fx - .06, y, -24, -fx, y + 3.7, zs); z.col(fx, y, -24, fx + .06, y + 3.7, zs)
     # --- audience risers either side of the aisle
-    for a, b in ((-10.0, -2.0), (2.0, 7.4)):
+    for a, b in ((-10.4, -6.0), (6.0, 8.2)):
         for i in range(3):
             z0 = -15.0 + i * 1.05; h = .22 * (i + 1) - .1; z.box(a, y, z0, b, y + h, -11.6, 'mat_carpet_red', b=.015, skip='-y'); z.box(a, y + h - .03, z0 - .012, b, y + h + .004, z0 + .02, 'mat_brass', b=.004, w=.5); z.col(a, y, z0, b, y + h, -11.6); n = int((b - a - .6) / .56)
             for k in range(n):

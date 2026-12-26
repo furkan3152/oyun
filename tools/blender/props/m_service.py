@@ -14,18 +14,18 @@ def _(p):
         p.cyl(.33, -.02, 0, .05, .02, 'mat_pal_plastic', 'black', seg=18); p.bar((.33, -.02, .02), (.34, -.03, .12), .010, STEEL, 'steel'); p.ball(.34, -.032, .13, .022, 'mat_pal_plastic', 'black', seg=12)
     with p.part('emi_leds'): [p.box(-.42 + c * .072, .115, .852 + .012, .02, .008, .004, 'emi_green' if c % 3 else 'emi_red', r=0, seg=1) for c in range(8)]
     p.lathe(.62, -.16, .76, [(0, 0), (.04, 0), (.042, .09), (.038, .09), (.036, .012), (0, .012)], 'mat_pal_gloss', 'white', 18); p.torus(.67, -.16, .805, .026, .006, 'mat_pal_gloss', 'white', 14, 6, axis='y'); p.lathe(.62, -.16, .835, [(.037, 0), (0, .001)], 'mat_pal_gloss', 'brown', 14)
-    p.box(-.82, -.1, .76, .22, .30, .012, 'mat_wood_mid', r=.003); p.quad(-.82, -.1, .7726, .20, .27, 'police_form', 'mat_paper', 'z'); p.bar((-.72, -.2, .778), (-.62, -.06, .778), .004, 'mat_pal_gloss', 'blue')
+    p.box(-.82, -.1, .76, .22, .30, .012, 'mat_wood_mid', r=.003); p.quad(-.82, -.1, .7726, .20, .27, 'police_form', 'mat_print_paper', 'z'); p.bar((-.72, -.2, .778), (-.62, -.06, .778), .004, 'mat_pal_gloss', 'blue')
     # walkie charging stand
     p.box(.95, .12, .76, .14, .12, .05, 'mat_pal_plastic', 'black', r=.012); p.box(.95, .12, .79, .055, .035, .15, 'mat_pal_plastic', 'charcoal', r=.010); p.bar((.968, .12, .94), (.968, .12, 1.06), .006, 'mat_pal_plastic', 'black'); p.box(.95, .098, .83, .035, .006, .05, 'mat_pal_plastic', 'black', r=.002)
     p.col(0, 0, 0, W, D, .76)
 @prop('monitors', wall=True, ao_dist=.3)
 def _(p):
-    """fits the frame on the south wall of the security room (4.9 x 1.8 m): 6 CCTV tubes = screen_1..6 (2 rows of 3) + recorder rack"""
-    W, H = 4.9, 1.78; p.box(0, .12, 0, W, .04, H, 'mat_pal_matte', 'black', r=.004); regs = [f'cam_{i}' for i in range(1, 7)]; p.box(0, -.05, .84, W - .1, .34, .03, STEEL, 'gunmetal', r=.006); p.box(0, -.05, .02, W - .1, .34, .03, STEEL, 'gunmetal', r=.006)
+    """fits the frame on the south wall of the security room (4.9 x 1.8 m): 8 CCTV tubes = screen_1..8 (2 rows of 4) + recorder rack"""
+    W, H = 4.9, 1.78; p.box(0, .12, 0, W, .04, H, 'mat_pal_matte', 'black', r=.004); regs = [f'cam_{i % 6 + 1}' for i in range(8)]; p.box(0, -.05, .84, W - .1, .34, .03, STEEL, 'gunmetal', r=.006); p.box(0, -.05, .02, W - .1, .34, .03, STEEL, 'gunmetal', r=.006)
     for r_ in range(2):
-        for c in range(3):
-            x, z = -1.75 + c * 1.12, .87 + .05 - r_ * .82; w, h = 1.02, .72; p.box(x, -.04, z, w, .30, h, 'mat_pal_plastic', 'charcoal', r=.03, seg=3); p.box(x, -.19, z + .075, w - .10, .02, h - .10, 'mat_pal_gloss', 'black', r=.02); screen(p, r_ * 3 + c + 1, x, -.2015, z + .39, w - .17, h - .17, regs[r_ * 3 + c], bulge=.018)
-            p.quad(x - .36, -.1912, z + .037, .14, .03, 'sticker_cam' if 'sticker_cam' in PRN else 'stencil_fragile') if 0 else None; [p.cyl(x + .30 + i * .05, -.19, z + .037, .010, .012, 'mat_pal_plastic', 'grey', seg=10, axis='y') for i in range(3)]
+        for c in range(4):
+            x, z = -1.93 + c * .97, .87 + .05 - r_ * .82; w, h = .93, .72; p.box(x, -.04, z, w, .30, h, 'mat_pal_plastic', 'charcoal', r=.03, seg=3); p.box(x, -.19, z + .075, w - .10, .02, h - .10, 'mat_pal_gloss', 'black', r=.02); screen(p, r_ * 4 + c + 1, x, -.2015, z + .39, w - .17, h - .17, regs[r_ * 4 + c], bulge=.018)
+            [p.cyl(x + .30 + i * .05, -.19, z + .037, .010, .012, 'mat_pal_plastic', 'grey', seg=10, axis='y') for i in range(3)]
             with p.part('emi_leds'): p.ball(x + .20, -.192, z + .037, .007, 'emi_green', seg=8, rings=4)
     p.box(1.95, -.05, .06, .78, .32, 1.66, STEEL, 'gunmetal', r=.012)
     for i in range(6):
@@ -41,11 +41,11 @@ def _(p):
 def _(p):
     W, D = 1.5, .75; p.box(0, 0, .72, W, D, .035, 'mat_wood_mid', r=.01); p.box(W / 2 - .24, 0, 0, .44, D - .06, .72, STEEL, 'sand', r=.01); p.box(-W / 2 + .03, 0, 0, .03, D - .06, .72, STEEL, 'sand', r=.006); p.box(0, D / 2 - .06, .28, W - .1, .02, .44, STEEL, 'sand', r=.004)
     for i in range(3): p.box(W / 2 - .24, -D / 2 + .035, .06 + i * .22, .40, .014, .20, STEEL, 'bone', r=.006); p.box(W / 2 - .24, -D / 2 + .025, .18 + i * .22, .10, .016, .014, STEEL, 'steel', r=.005)
-    p.box(-.45, .08, .755, .30, .22, .03, 'mat_pal_matte', 'white', r=.002); p.quad(-.45, .08, .7856, .28, .20, 'police_form', 'mat_paper', 'z') if 0 else None; [p.box(-.45, .08, .785 + i * .012, .28 - i * .01, .20, .011, 'mat_pal_matte', ['cream', 'white', 'sand'][i % 3], r=.001) for i in range(4)]; p.lathe(.1, .18, .755, [(0, 0), (.035, 0), (.038, .09), (.034, .09), (.03, .01), (0, .01)], 'mat_pal_gloss', 'teal', 14); [p.bar((.1, .18, .76), (.1 + .05 * cos(i * 1.7), .18 + .05 * sin(i * 1.7), .92), .004, 'mat_pal_gloss', c, seg=6) for i, c in enumerate(('yellow', 'red', 'blue', 'black'))]
+    p.box(-.45, .08, .755, .30, .22, .03, 'mat_pal_matte', 'white', r=.002); [p.box(-.45, .08, .785 + i * .012, .28 - i * .01, .20, .011, 'mat_pal_matte', ['cream', 'white', 'sand'][i % 3], r=.001) for i in range(4)]; p.lathe(.1, .18, .755, [(0, 0), (.035, 0), (.038, .09), (.034, .09), (.03, .01), (0, .01)], 'mat_pal_gloss', 'teal', 14); [p.bar((.1, .18, .76), (.1 + .05 * cos(i * 1.7), .18 + .05 * sin(i * 1.7), .92), .004, 'mat_pal_gloss', c, seg=6) for i, c in enumerate(('yellow', 'red', 'blue', 'black'))]
     # banker lamp
     p.cyl(.45, .12, .755, .07, .02, STEEL, 'brass', seg=20); p.bar((.45, .12, .77), (.45, .12, 1.06), .009, STEEL, 'brass')
     with p.part('emi_lamp'): p.cyl(.36, .10, 1.045, .022, .18, 'emi_warm', axis='x', seg=10)
-    p.lathe(.33, .10, 1.055, [(.02, -.0), (.075, -.02), (.08, .02), (.05, .055), (0, .065)], 'mat_pal_gloss', 'darkgreen', 16) if 0 else p.box(.45, .10, 1.05, .28, .13, .055, 'mat_pal_gloss', 'darkgreen', r=.026, seg=3)
+    p.box(.45, .10, 1.05, .28, .13, .055, 'mat_pal_gloss', 'darkgreen', r=.026, seg=3)
 @prop('locker')
 def _(p): lock(p, 1, True)
 def lock(p, n, hide=False, H=2.02):
@@ -61,7 +61,7 @@ def _(p):
         x = (i - (n - 1) / 2) * w
         with p.part(f'door_{i + 1}', (x - w / 2 + .01, -D / 2 + .01, 0)):
             p.box(x, -D / 2 + .004, .11, w - .018, .018, H - .14, 'mat_paint_worn_blue', r=.005); [p.box(x, -D / 2 - .008, H - .30 - k * .035, .16, .008, .012, 'mat_pal_plastic', 'darkteal', r=.003) for k in range(4)]; [p.box(x, -D / 2 - .008, .24 + k * .035, .16, .008, .012, 'mat_pal_plastic', 'darkteal', r=.003) for k in range(3)]; p.box(x + .10, -D / 2 - .012, 1.02, .022, .02, .11, STEEL, 'steel', r=.006); p.box(x, -D / 2 - .0065, 1.44, .07, .004, .035, STEEL, 'brass', r=.001)
-            if i == 1: p.quad(x - .02, -D / 2 - .0060, 1.24, .12, .17, 'note_10' if 'note_10' in PRN else 'photo_mom', 'mat_paper')
+            if i == 1: p.quad(x - .02, -D / 2 - .0060, 1.24, .12, .17, 'note_10' if 'note_10' in PRN else 'photo_mom', 'mat_print_paper')
             if i == 3: p.quad(x, -D / 2 - .0060, 1.22, .10, .10, 'danny_sticker')
             if i in (0, 2, 4): p.cyl(x + .10, -D / 2 - .026, .985, .016, .012, STEEL, 'brass', seg=12, axis='y')
 @prop('keypad', wall=True)
@@ -92,7 +92,7 @@ def _(p):
     p.cyl(0, b - .06, H - .002, .03, .22, STEEL, 'grey', seg=14)
     with p.part('door', (-W / 2, -b, 0)):
         p.box(0, -b - .008, .008, W - .008, .018, H - .016, 'mat_paint_worn_green', r=.006); p.quad(0, -b - .0178, .60, .24, .24, 'hazard_elec'); p.box(W / 2 - .05, -b - .026, .40, .03, .025, .08, STEEL, 'steel', r=.008); [p.box(0, -b - .02, .14 + i * .03, .30, .008, .012, STEEL, 'gunmetal', r=.003) for i in range(4)]; [p.cyl(-W / 2 + .006, -b - .008, z, .010, .06, STEEL, 'steel', seg=10) for z in (.12, .68)]
-def fuse(p, x, y, z, new=False): p.cyl(x, y, z, .024, .17, 'mat_plastic_clear' if 0 else 'mat_pal_gloss', 'orange' if new else 'bone', seg=16, bev=.003); [p.cyl(x, y, zz, .028, .032, STEEL, 'brass', seg=16, bev=.004) for zz in (z - .002, z + .14)]; p.box(x, y - .0238, z + .055, .025, .002, .06, 'mat_pal_matte', 'red', r=0)
+def fuse(p, x, y, z, new=False): p.cyl(x, y, z, .024, .17, 'mat_pal_gloss', 'orange' if new else 'bone', seg=16, bev=.003); [p.cyl(x, y, zz, .028, .032, STEEL, 'brass', seg=16, bev=.004) for zz in (z - .002, z + .14)]; p.box(x, y - .0238, z + .055, .025, .002, .06, 'mat_pal_matte', 'red', r=0)
 @prop('fuse')
 def _(p):
     with p.at(0, 0, .028, rx=0, ry=90): fuse(p, 0, 0, -.085, True)
@@ -104,7 +104,7 @@ def _(p):
 def _(p):
     """main breaker cabinet; parts handle (throw up 100 deg about X), emi_ok, emi_bad, gauge needle"""
     W, H, D = 1.5, 2.0, .42; b = -D / 2; p.box(0, 0, .06, W, D, H - .06, 'mat_paint_worn_green', r=.02); p.box(0, .0, 0, W - .1, D - .08, .06, 'mat_pal_matte', 'black', r=.004); p.box(0, b - .004, .10, .012, .012, H - .16, 'mat_pal_matte', 'black', r=0)
-    p.box(-.375, b - .01, 1.02, .58, .02, .82, STEEL, 'grey', r=.008); p.quad(-.375, b - .0205, 1.72, .50, .18, 'breaker_labels', 'mat_prints') if 0 else None
+    p.box(-.375, b - .01, 1.02, .58, .02, .82, STEEL, 'grey', r=.008)
     for r_ in range(4):
         for c in range(6): x, z = -.375 + (c - 2.5) * .085, 1.10 + r_ * .13; p.box(x, b - .035, z, .055, .035, .085, 'mat_pal_plastic', 'black', r=.006); p.box(x, b - .058, z + (.045 if (c + r_ * 2) % 5 else .015), .024, .02, .026, 'mat_pal_plastic', 'white' if (c + r_ * 2) % 5 else 'red', r=.004)
     p.quad(-.375, b - .0205, 1.72, .5, .5 / PRN['breaker_labels'][4], 'breaker_labels', 'mat_prints')
@@ -121,8 +121,8 @@ def _(p):
     p.box(0, 0, 0, 2.9, 1.1, .16, STEEL, 'gunmetal', r=.02); [p.box(s * 1.2, 0, 0, .18, 1.24, .10, STEEL, 'black', r=.015) for s in (-1, 1)]
     # engine block
     p.box(-.25, .02, .22, 1.25, .56, .52, 'mat_paint_worn_green', r=.05, seg=3); p.box(-.25, .02, .74, 1.15, .36, .20, 'mat_paint_worn_green', r=.05, seg=3)
-    for i in range(4): x = -.70 + i * .30; p.box(x, .02, .93, .22, .34, .10, STEEL, 'gunmetal', r=.025, seg=3); p.cyl(x, .02, 1.02, .02, .03, STEEL, 'steel', seg=6); p.tube(cr([(x, .30, .86), (x, .42, .90), (x + .05, .46, 1.0)], 4), .04, 'mat_rust', None, 10); p.tube(cr([(x, -.17, .96), (x + .02, -.30, .92), (x + .02, -.29, .66)], 4), .010, STEEL, 'copper', 6)
-    p.cyl(-.75, .46, 1.02, .062, 1.25, 'mat_rust', axis='x', seg=16); p.tube(cr([(.30, .46, 1.02), (.52, .46, 1.05), (.56, .46, 1.30), (.56, .46, 1.72)], 5), .062, 'mat_rust', None, 14); p.torus(.56, .46, 1.72, .07, .014, STEEL, 'steel', 18, 6)
+    for i in range(4): x = -.70 + i * .30; p.box(x, .02, .93, .22, .34, .10, STEEL, 'gunmetal', r=.025, seg=3); p.cyl(x, .02, 1.02, .02, .03, STEEL, 'steel', seg=6); p.tube(cr([(x, .30, .86), (x, .42, .90), (x + .05, .46, 1.0)], 4), .04, 'mat_rust_metal', None, 10); p.tube(cr([(x, -.17, .96), (x + .02, -.30, .92), (x + .02, -.29, .66)], 4), .010, STEEL, 'copper', 6)
+    p.cyl(-.75, .46, 1.02, .062, 1.25, 'mat_rust_metal', axis='x', seg=16); p.tube(cr([(.30, .46, 1.02), (.52, .46, 1.05), (.56, .46, 1.30), (.56, .46, 1.72)], 5), .062, 'mat_rust_metal', None, 14); p.torus(.56, .46, 1.72, .07, .014, STEEL, 'steel', 18, 6)
     # radiator + fan at the left end
     p.box(-1.22, 0, .18, .16, .94, 1.0, 'mat_pal_plastic', 'black', r=.03); [p.box(-1.305, 0, .26 + i * .065, .02, .80, .03, STEEL, 'gunmetal', r=.006) for i in range(13)]; p.box(-1.22, 0, 1.16, .22, 1.0, .10, STEEL, 'gunmetal', r=.03); p.cyl(-1.22, .2, 1.25, .045, .04, STEEL, 'steel', seg=16); p.torus(-1.08, 0, .68, .36, .02, STEEL, 'yellow', 30, 6, axis='x')
     with p.part('fan', (-1.06, 0, .68)):
@@ -153,18 +153,18 @@ def _(p):
 @prop('valve', wall=True)
 def _(p):
     """gate valve on a stub pipe out of the wall; part wheel spins about local Z"""
-    p.cyl(0, .16, .20, .07, .20, 'mat_rust', seg=18, axis='y') if 0 else p.bar((0, .17, .22), (0, -.02, .22), .055, 'mat_paint_worn', seg=16); p.cyl(0, .17, .22, .10, .025, STEEL, 'gunmetal', seg=20, axis='y'); p.ball(0, -.02, .22, .095, 'mat_paint_worn', sc=(1.1, 1, 1), seg=18); [p.cyl(s * .10 - (.03 if s > 0 else 0), -.02, .22, .085, .03, STEEL, 'gunmetal', seg=18, axis='x') for s in (-1, 1)]; p.bar((0, -.10, .22), (0, -.22, .22), .018, STEEL, 'steel')
+    p.bar((0, .17, .22), (0, -.02, .22), .055, 'mat_paint_worn', seg=16); p.cyl(0, .17, .22, .10, .025, STEEL, 'gunmetal', seg=20, axis='y'); p.ball(0, -.02, .22, .095, 'mat_paint_worn', sc=(1.1, 1, 1), seg=18); [p.cyl(s * .10 - (.03 if s > 0 else 0), -.02, .22, .085, .03, STEEL, 'gunmetal', seg=18, axis='x') for s in (-1, 1)]; p.bar((0, -.10, .22), (0, -.22, .22), .018, STEEL, 'steel')
     with p.part('wheel', (0, -.22, .22)):
-        p.torus(0, -.22, .22, .17, .017, 'mat_pal_gloss', 'red', 32, 8, axis='y'); p.cyl(0, -.235, .22, .036, .04, 'mat_pal_gloss', 'red', seg=16, axis='-y' if 0 else 'y'); [p.bar((0, -.225, .22), (.165 * cos(a), -.22, .22 + .165 * sin(a)), .012, 'mat_pal_gloss', 'red') for a in [k * 2 * pi / 5 + .3 for k in range(5)]]
+        p.torus(0, -.22, .22, .17, .017, 'mat_pal_gloss', 'red', 32, 8, axis='y'); p.cyl(0, -.235, .22, .036, .04, 'mat_pal_gloss', 'red', seg=16, axis='y'); [p.bar((0, -.225, .22), (.165 * cos(a), -.22, .22 + .165 * sin(a)), .012, 'mat_pal_gloss', 'red') for a in [k * 2 * pi / 5 + .3 for k in range(5)]]
 @prop('pipes_wall', wall=True)
 def _(p):
-    for i, (z, r, m) in enumerate(((.30, .07, 'mat_rust'), (.55, .05, 'mat_paint_worn'), (.75, .035, 'mat_paint_worn_blue'))):
+    for i, (z, r, m) in enumerate(((.30, .07, 'mat_rust_metal'), (.55, .05, 'mat_paint_worn'), (.75, .035, 'mat_paint_worn_blue'))):
         p.bar((-1.5, 0, z), (1.5, 0, z), r, m, seg=14); [p.cyl(x - .02, 0, z, r * 1.35, .04, STEEL, 'gunmetal', seg=16, axis='x') for x in (-1.0, .1, 1.1)]
     [p.box(x, .06, .15, .04, .05, .72, STEEL, 'gunmetal', r=.004) for x in (-1.2, 1.25)]; p.ball(.6, -.08, .55, .03, 'mat_pal_gloss', 'red')
 @prop('pipe_loose')
 def _(p): 
     for i, (x, y, z, L, a) in enumerate(((0, 0, .05, 1.8, 2), (.1, .12, .05, 1.5, -4), (-.05, .06, .14, 1.6, 5))):
-        with p.at(x, y, z, rz=a): p.bar((-L / 2, 0, 0), (L / 2, 0, 0), .05, 'mat_rust' if i else 'mat_paint_worn', seg=12)
+        with p.at(x, y, z, rz=a): p.bar((-L / 2, 0, 0), (L / 2, 0, 0), .05, 'mat_rust_metal' if i else 'mat_paint_worn', seg=12)
 @prop('wire_spool')
 def _(p):
     for z in (0, .40): p.cyl(0, 0, z, .36, .04, 'mat_wood_raw', seg=32, bev=.008); p.cyl(0, 0, z + (.038 if z else -.0), .06, .006, STEEL, 'gunmetal', seg=16)
@@ -189,15 +189,15 @@ def _(p):
     """tipped lid, packing straw and a porcelain hand"""
     crate(p, 1.0, .8, .7, lid=False); p.grid(lambda u, v: ((u - .5) * .94, (v - .5) * .74, .56 + .05 * sin(u * 9 + 1) * sin(v * 8) + .02 * sin(u * 31) * cos(v * 27)), 16, 12, 'mat_pal_matte', 'sand')
     R = p.rnd
-    for i in range(46): a = R.random() * 6.28; x, y = R.uniform(-.42, .42), R.uniform(-.32, .32); p.box(x, y, .57 + R.uniform(-.02, .05), .16, .006, .004, 'mat_pal_matte', R.choice(('sand', 'gold', 'cream')), r=0) if 0 else p.bar((x, y, .58 + R.uniform(-.01, .04)), (x + .10 * cos(a), y + .10 * sin(a), .59 + R.uniform(0, .05)), .003, 'mat_pal_matte', R.choice(('sand', 'mustard', 'cream')), 4)
+    for i in range(46): a = R.random() * 6.28; x, y = R.uniform(-.42, .42), R.uniform(-.32, .32); p.bar((x, y, .58 + R.uniform(-.01, .04)), (x + .10 * cos(a), y + .10 * sin(a), .59 + R.uniform(0, .05)), .003, 'mat_pal_matte', R.choice(('sand', 'mustard', 'cream')), 4)
     with p.at(.12, -.05, .54, rx=14, rz=30): hand(p)
     with p.at(-.62, .05, .0, rx=0, ry=-20): [p.box(0, -.3 + i * .125, 0, .022, .118, 1.0, 'mat_wood_raw', r=.003) for i in range(6)]
-def hand(p, m='mat_porcelain', s=1.0):
+def hand(p, m='mat_porcelain', s=1.0, lo=False):
     """standing porcelain hand, about .22 high"""
     with p.at(sc=s):
-        p.lathe(0, 0, 0, [(0, 0), (.030, 0), (.030, .02), (.026, .06), (.030, .09)], m, seg=16); p.ball(0, 0, .125, .042, m, sc=(1.0, .48, 1.15), seg=16, rings=10)
-        for i, (x, a, l) in enumerate(((-.030, -9, .070), (-.010, -2, .084), (.011, 4, .078), (.030, 12, .060))): t = rad(a); p.tube([(x, 0, .150), (x + l * .5 * sin(t), -.003, .15 + l * .5), (x + l * sin(t), -.012, .15 + l), (x + l * 1.06 * sin(t), -.014, .15 + l * 1.08)], [.0095, .0092, .0078, .003], m, seg=8)
-        p.tube([(-.034, 0, .10), (-.058, -.008, .135), (-.064, -.016, .165), (-.064, -.018, .172)], [.012, .0105, .009, .003], m, seg=8); p.torus(0, 0, .0, .031, .003, 'mat_pal_metal', 'brass', 16, 5)
+        p.lathe(0, 0, 0, [(0, 0), (.030, 0), (.030, .02), (.026, .06), (.030, .09)], m, seg=8 if lo else 16); p.ball(0, 0, .125, .042, m, sc=(1.0, .48, 1.15), seg=9 if lo else 16, rings=5 if lo else 10)
+        for i, (x, a, l) in enumerate(((-.030, -9, .070), (-.010, -2, .084), (.011, 4, .078), (.030, 12, .060))): t = rad(a); p.tube([(x, 0, .150), (x + l * .5 * sin(t), -.003, .15 + l * .5), (x + l * sin(t), -.012, .15 + l), (x + l * 1.06 * sin(t), -.014, .15 + l * 1.08)], [.0095, .0092, .0078, .003], m, seg=5 if lo else 8)
+        p.tube([(-.034, 0, .10), (-.058, -.008, .135), (-.064, -.016, .165), (-.064, -.018, .172)], [.012, .0105, .009, .003], m, seg=5 if lo else 8); p.torus(0, 0, .0, .031, .003, 'mat_pal_metal', 'brass', 10 if lo else 16, 3 if lo else 5)
 @prop('porcelain_hand')
 def _(p):
     with p.at(0, 0, .02, rx=90): hand(p)
@@ -246,15 +246,15 @@ def _(p):
     for j, z in enumerate((.725, 1.275)):
         for i in range(7): c = ['sky', 'green', 'white', 'yellow', 'pink', 'white', 'orange'][(i + j * 3) % 7]; p.lathe(-.48 + i * .155, 0, z, [(0, 0), (.045, 0), (.05, .02), (.05, .17), (.02, .22), (.02, .26), (0, .26)], 'mat_pal_plastic', c, 14); p.box(-.48 + i * .155, -.049, z + .05, .055, .003, .08, 'mat_pal_matte', 'white', r=0)
     [p.lathe(-.35 + i * .35, 0, .175, [(0, 0), (.12, 0), (.15, .26), (.145, .26), (.115, .012), (0, .012)], 'mat_pal_plastic', c, 20) for i, c in enumerate(('red', 'blue', 'yellow'))]; [p.lathe(-.4 + i * .13, 0, 1.775, [(.02, 0), (.055, 0), (.055, .10), (.02, .10), (.02, 0)], 'mat_pal_matte', 'white', 16) for i in range(6)]
-def mhead(p, m='mat_porcelain', s=1.0, face=True):
+def mhead(p, m='mat_porcelain', s=1.0, face=True, lo=False):
     """faceless display head, about .32 high from the neck base"""
-    with p.at(sc=s): p.meta([(0, .012, .215, .098, .86, 1.02, 1.12), (0, -.026, .165, .072, .82, .92, 1.0), (0, -.050, .118, .036, 1.0, .8, .8)], m, res=.022, tris=420); p.lathe(0, .012, 0, [(0, 0), (.055, 0), (.052, .02), (.046, .07), (.05, .13), (0, .15)], m, seg=18); p.ball(0, -.106, .182, .014, m, sc=(.8, .9, 1.7), seg=10) if face else None
+    with p.at(sc=s): p.meta([(0, .012, .215, .098, .86, 1.02, 1.12), (0, -.026, .165, .072, .82, .92, 1.0), (0, -.050, .118, .036, 1.0, .8, .8)], m, res=.022, tris=190 if lo else 420); p.lathe(0, .012, 0, [(0, 0), (.055, 0), (.052, .02), (.046, .07), (.05, .13), (0, .15)], m, seg=10 if lo else 18); p.ball(0, -.106, .182, .014, m, sc=(.8, .9, 1.7), seg=10) if face else None
 def mtorso(p, m='mat_porcelain'):
     p.meta([(0, 0, .50, .135, 1.42, .80, .95), (0, 0, .36, .125, 1.15, .82, 1), (0, 0, .22, .11, 1.02, .82, 1), (0, .005, .08, .13, 1.15, .95, .8), (-.055, -.055, .44, .07, 1, .8, 1), (.055, -.055, .44, .07, 1, .8, 1)], m, res=.03, tris=900); p.lathe(0, 0, .60, [(.06, 0), (.052, .04), (.05, .07), (0, .07)], m, seg=18); [p.cyl(s * .185 - (.02 if s > 0 else 0), 0, .54, .048, .02, STEEL, 'steel', seg=16, axis='x') for s in (-1, 1)]
-def marm(p, m='mat_porcelain'):
+def marm(p, m='mat_porcelain', lo=False):
     """arm lying along +X, .62 long"""
-    p.tube([(0, 0, .045), (.03, 0, .045), (.16, 0, .045), (.27, .005, .042), (.36, .01, .040), (.47, .012, .036), (.50, .012, .034)], [.046, .050, .046, .036, .037, .026, .024], m, seg=12); 
-    with p.at(.49, .012, .034, ry=90, rz=0): hand(p, m)
+    p.tube([(0, 0, .045), (.03, 0, .045), (.16, 0, .045), (.27, .005, .042), (.36, .01, .040), (.47, .012, .036), (.50, .012, .034)], [.046, .050, .046, .036, .037, .026, .024], m, seg=8 if lo else 12); 
+    with p.at(.49, .012, .034, ry=90, rz=0): hand(p, m, lo=lo)
 def mleg(p, m='mat_porcelain'):
     """leg standing, .86 high"""
     p.tube([(0, 0, .86), (0, 0, .80), (0, -.004, .62), (0, .0, .44), (0, .012, .30), (0, .006, .12), (0, 0, .07)], [.078, .082, .074, .050, .056, .034, .036], m, seg=14); p.meta([(0, .01, .045, .042, 1, 1, .9), (0, -.06, .034, .036, 1.1, 1.4, .8), (0, -.12, .025, .030, 1.2, 1.3, .7)], m, res=.018, tris=300); p.cyl(0, 0, .86, .07, .012, STEEL, 'steel', seg=18)
@@ -280,11 +280,11 @@ def _(p):
     shelf(p, 1.8, .60, 2.1, (.10, .72, 1.32, 1.92), 'gunmetal')
     for i in range(8):
         if i == 5: p.box(-.77 + i * .22, 0, 1.3455, .13, .13, .0008, 'mat_pal_matte', 'charcoal', r=0); continue
-        with p.at(-.77 + i * .22, .0, 1.345, rz=0 if i != 2 else 24): mhead(p, face=True)
+        with p.at(-.77 + i * .22, .0, 1.345, rz=0 if i != 2 else 24): mhead(p, lo=True)
     for i in range(5):
-        with p.at(-.80, -.18 + i * .09, .745 + .0 * i, rz=0): marm(p)
+        with p.at(-.80, -.18 + i * .09, .745, rz=0): marm(p, lo=True)
     for i in range(4):
-        with p.at(.10, -.16 + i * .10, .745): marm(p)
+        with p.at(.10, -.16 + i * .10, .745): marm(p, lo=True)
     for i in range(2):
         with p.at(-.48 + i * .85, .0, .125, rz=[8, -14][i]): mtorso(p)
     with p.at(.0, .06, 1.945): p.box(-.4, 0, 0, .7, .42, .16, 'mat_carton', r=.004); p.box(.42, 0, 0, .5, .4, .13, 'mat_carton', r=.004)
@@ -328,7 +328,7 @@ def _(p):
 def _(p):
     p.lathe(0, 0, .16, [(0, 0), (.30, 0), (.42, .06), (.45, .16), (.45, 1.40), (.42, 1.50), (.30, 1.56), (0, 1.58)], 'mat_paint_worn', seg=28); [p.torus(0, 0, z, .455, .016, STEEL, 'gunmetal', 30, 6) for z in (.40, 1.0, 1.52)]; [p.cyl(.33 * cos(a), .33 * sin(a), 0, .03, .22, STEEL, 'gunmetal', seg=10) for a in (.8, 2.4, 3.9, 5.5)]; p.cyl(0, 0, 1.72, .05, .25, STEEL, 'copper', seg=14)
     p.cyl(0, -.44, 1.18, .075, .05, STEEL, 'steel', seg=22, axis='y'); p.quad(0, -.4915, 1.18, .125, .125, 'gauge', 'mat_prints_gloss'); p.box(0, -.47, .42, .26, .06, .26, STEEL, 'gunmetal', r=.02)
-    with p.part('emi_glow'): p.box(0, -.5005, .49, .16, .004, .05, 'emi_candle' if 0 else 'emi_warm', r=0)
+    with p.part('emi_glow'): p.box(0, -.5005, .49, .16, .004, .05, 'emi_warm', r=0)
 @prop('workbench')
 def _(p):
     W, D = 1.8, .7; p.box(0, 0, .84, W, D, .06, 'mat_wood_mid', r=.008); p.legs4(W - .16, D - .14, .84, .035, STEEL, 'gunmetal'); p.box(0, 0, .22, W - .1, D - .1, .025, STEEL, 'grey', r=.004); p.box(0, D / 2 - .012, .90, W, .02, .72, 'mat_wood_raw', r=.003)
@@ -338,7 +338,7 @@ def _(p):
     with p.at(-.35, -.05, .90, rz=20): p.box(0, 0, 0, .36, .19, .15, 'mat_pal_gloss', 'red', r=.012)
     cbox(p, .3, 0, .245, .5, .4, .30, 4); cbox(p, -.4, 0, .245, .42, .4, .24, -6, lab=False); [p.lathe(.1 + i * .1, .12, .90, [(0, 0), (.036, 0), (.036, .10), (0, .10)], STEEL, c, 14) for i, c in enumerate(('grey', 'red'))]
 @prop('barrel')
-def _(p): p.lathe(0, 0, 0, [(0, .015), (.27, .015), (.285, 0), (.29, .02), (.285, .05), (.285, .28), (.297, .30), (.285, .32), (.285, .56), (.297, .58), (.285, .60), (.285, .84), (.29, .87), (.275, .88), (.27, .865), (0, .865)], 'mat_paint_worn_blue', seg=30); p.cyl(.16, 0, .865, .035, .02, STEEL, 'steel', seg=14); p.quad(0, -.2865, .44, .20, .20, 'hazard_elec') if 0 else None
+def _(p): p.lathe(0, 0, 0, [(0, .015), (.27, .015), (.285, 0), (.29, .02), (.285, .05), (.285, .28), (.297, .30), (.285, .32), (.285, .56), (.297, .58), (.285, .60), (.285, .84), (.29, .87), (.275, .88), (.27, .865), (0, .865)], 'mat_paint_worn_blue', seg=30); p.cyl(.16, 0, .865, .035, .02, STEEL, 'steel', seg=14)
 @prop('filing_cabinet')
 def _(p):
     p.box(0, 0, .03, .46, .60, 1.30, STEEL, 'sand', r=.012); p.box(0, 0, 0, .42, .54, .04, 'mat_pal_matte', 'black', r=.004)
@@ -366,7 +366,6 @@ def _(p):
     """LOST & FOUND shelf: one of everything, and a row of single children's shoes"""
     shelf(p, 2.0, .45, 1.7, (.12, .62, 1.12, 1.62), 'gunmetal'); 
     for i, c in enumerate(('red', 'navy', 'pink', 'teal', 'white', 'mustard', 'purple')): x = -.84 + i * .235; p.box(x, 0, 1.145, .075, .19, .022, 'mat_pal_plastic', 'white', r=.008); p.ball(x, .035, 1.18, .05, 'mat_pal_gloss', c, sc=(.75, 1.1, .8), seg=12); p.ball(x, -.05, 1.175, .042, 'mat_pal_gloss', c, sc=(.85, 1.1, .6), seg=12)
-    p.tube(cr([(-.7, 0, .645), (-.7, 0, .75), (-.68, 0, .95), (-.60, 0, 1.0), (-.55, 0, .95)], 4), .012, 'mat_wood_dark', seg=7) if 0 else None
     p.lathe(-.72, 0, .645, [(0, 0), (.02, 0), (.10, .20), (.07, .24), (.02, .26), (0, .26)], 'mat_fabric_red', seg=16); p.box(-.35, 0, .645, .30, .16, .26, 'mat_leather_tan', r=.04, seg=3); p.torus(-.35, 0, .90, .08, .010, 'mat_leather_tan', None, 18, 6, axis='y'); p.lathe(.05, 0, .645, [(0, 0), (.13, 0), (.14, .01), (.07, .02), (.075, .10), (.05, .12), (0, .12)], 'mat_pal_matte', 'sand', 22); p.box(.38, 0, .645, .24, .18, .28, 'mat_pal_plastic', 'sky', r=.05, seg=3); p.box(.38, -.095, .69, .16, .02, .12, 'mat_pal_plastic', 'pink', r=.02); p.box(.75, 0, .645, .25, .30, .10, 'mat_plaid', r=.03, seg=3)
     cbox(p, -.6, 0, .145, .55, .38, .30, 2); cbox(p, .1, 0, .145, .5, .36, .26, -5); p.box(.68, 0, .145, .36, .28, .20, 'mat_pal_plastic', 'red', r=.03); cbox(p, .4, 0, 1.645, .5, .36, .24, 3, lab=False); [p.bar((-.75 + i * .07, .05, 1.655), (-.40 + i * .07, -.02, 1.69), .016, 'mat_pal_matte', c) for i, c in enumerate(('black', 'navy', 'red'))]
     p.col(0, 0, 0, 2, .45, 1.7)
@@ -374,7 +373,8 @@ def _(p):
 def _(p): p.box(0, 0, 0, 1.3, .03, .9, 'mat_wood_mid', r=.008); p.quad(0, -.0158, .45, 1.22, .82, 'corkboard', 'mat_prints')
 @prop('clock_wall', wall=True)
 def _(p):
-    p.cyl(0, .03, .17, .17, .05, 'mat_pal_plastic', 'black', seg=36, axis='y', bev=.012); p.quad(0, -.0212, .17, .30, .30, 'clock', 'mat_prints')
+    p.cyl(0, .03, .17, .17, .05, 'mat_pal_plastic', 'black', seg=36, axis='y', bev=.012); u0, v0, u1, v1 = p._reg('clock', 'mat_prints'); q = [(cos(k * pi / 18), sin(k * pi / 18)) for k in range(36)]
+    p.add([(.150 * c, -.0212, .17 + .150 * d) for c, d in q], [list(range(36))], 'mat_prints', uv=[((u0 + u1) / 2 + c * (u1 - u0) / 2, (v0 + v1) / 2 + d * (v1 - v0) / 2) for c, d in q])
     with p.part('hand_hour', (0, -.024, .17)): p.box(0, -.024, .165, .014, .003, .085, 'mat_pal_matte', 'black', r=0)
     with p.part('hand_minute', (0, -.027, .17)): p.box(0, -.027, .165, .009, .003, .125, 'mat_pal_matte', 'black', r=0)
 @prop('trash_bag')
@@ -382,7 +382,7 @@ def _(p): p.meta([(0, 0, .20, .25, 1, .95, .8), (.10, .05, .14, .18), (-.12, .03
 @prop('crank_box', wall=True)
 def _(p):
     """hand crank for the entrance shutter; part crank spins about local Z"""
-    p.box(0, 0, 0, .34, .20, .46, 'mat_paint_worn', r=.02); p.quad(0, -.1012, .36, .26, .08, 'push_bar'); p.cyl(0, -.10, .18, .06, .03, STEEL, 'steel', seg=18, axis='y'); [p.cyl(s * .14, -.10, z, .010, .008, STEEL, 'steel', seg=6, axis='y') for s in (-1, 1) for z in (.03, .43)]
+    p.box(0, 0, 0, .34, .20, .46, 'mat_paint_worn', r=.02); p.quad(0, -.1012, .36, .26, .08, 'crank_label'); p.cyl(0, -.10, .18, .06, .03, STEEL, 'steel', seg=18, axis='y'); [p.cyl(s * .14, -.10, z, .010, .008, STEEL, 'steel', seg=6, axis='y') for s in (-1, 1) for z in (.03, .43)]
     with p.part('crank', (0, -.15, .18)): p.cyl(0, -.13, .18, .03, .05, STEEL, 'gunmetal', seg=14, axis='y'); p.bar((0, -.165, .18), (0, -.165, .38), .013, STEEL, 'steel'); p.cyl(0, -.165, .38, .022, .11, 'mat_pal_plastic', 'red', seg=14, axis='y')
 @prop('lever_release', wall=True)
 def _(p):
@@ -390,7 +390,7 @@ def _(p):
     p.box(0, 0, 0, .22, .07, .34, 'mat_pal_plastic', 'yellow', r=.014); p.box(0, -.03, .03, .16, .02, .26, 'mat_pal_plastic', 'black', r=.008)
     with p.part('lever', (0, -.045, .10)):
         with p.at(0, -.045, .10, rx=20): p.bar((0, 0, 0), (0, 0, .14), .011, STEEL, 'steel'); p.box(0, 0, .12, .10, .03, .035, 'mat_pal_gloss', 'red', r=.014, seg=3)
-    with p.part('flap', (0, -.04, .30)): p.box(0, -.13, .02, .19, .005, .29, 'mat_plastic_clear', r=.002) if 0 else p.box(0, -.125, .03, .18, .006, .27, 'mat_plastic_clear', r=.002); [p.box(s * .09, -.08, .03, .006, .09, .27, 'mat_plastic_clear', r=.002) for s in (-1, 1)]
+    with p.part('flap', (0, -.04, .30)): p.box(0, -.125, .03, .18, .006, .27, 'mat_plastic_clear', r=.002); [p.box(s * .09, -.08, .03, .006, .09, .27, 'mat_plastic_clear', r=.002) for s in (-1, 1)]
 @prop('av_cart')
 def _(p):
     """rolling TV + VCR cart (tape station). parts screen_1, emi_led, deck_slot"""

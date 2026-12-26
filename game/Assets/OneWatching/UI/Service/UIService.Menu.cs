@@ -17,7 +17,7 @@ namespace OneWatching
         public void ShowMenu()
         {
             CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; menu = Push(new MainMenu(Seen, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct)); menu.Calm = Calm; menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
-            if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); ShowFade(); if (chat != null) chat.Forget();
+            if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
         }
         static bool Seen(int n) => G.Game != null && n >= 1 && n <= 8 && G.Game.EndingSeen(Endings.All[n - 1]);
         /// <summary>"Chapter 2 · 0:48:10"</summary>

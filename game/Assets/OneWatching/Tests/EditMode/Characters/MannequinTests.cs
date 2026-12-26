@@ -70,7 +70,7 @@ namespace OneWatching.Tests.Characters
         [Test] public void EveryPoseKeepsHandsAndFeetInReach()
         {
             // shoulder and hip of the shared skeleton, arm .545 m, leg .80 m
-            foreach (var n in Poses.Names) { if (n == "lie") continue; var p = Poses.Get(n); foreach (var (h, sx) in new[] { (p.HandL, -1), (p.HandR, 1) }) Assert.Less(Vector3.Distance(h, p.Hip + new Vector3(sx * .17f, 1.385f, 0)), .80f, n); foreach (var f in new[] { p.FootL, p.FootR }) Assert.Less(Vector3.Distance(f, p.Hip + new Vector3(0, .89f, 0)), 1.05f, n); }
+            foreach (var n in Poses.Names) { if (n.StartsWith("lie")) continue; /* lying down, the shoulder is not above the hip */ var p = Poses.Get(n); foreach (var (h, sx) in new[] { (p.HandL, -1), (p.HandR, 1) }) Assert.Less(Vector3.Distance(h, p.Hip + new Vector3(sx * .17f, 1.385f, 0)), .80f, n); foreach (var f in new[] { p.FootL, p.FootR }) Assert.Less(Vector3.Distance(f, p.Hip + new Vector3(0, .89f, 0)), 1.05f, n); }
         }
         [Test] public void SpringIsStableAtEightTimesSpeed() { var s = new Spring3(3f, .2f); for (int i = 0; i < 400; i++) { s.Tick(new Vector3(i % 40 < 20 ? 1 : -1, 0, 0), .133f); Assert.Less(s.X.magnitude, 4f); } }
     }

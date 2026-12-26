@@ -82,66 +82,119 @@ def saw(freq, ph):
 
 
 @njit(cache=True, fastmath=True)
+def saw_ctl(f, a, hop, n, ph, out, gl, gr):
+    """PolyBLEP saw with control-rate pitch and level, mixed straight into a stereo buffer."""
+    p = ph % 1.0
+    F = len(f)
+    for i in range(n):
+        j = min(i // hop, F - 2)
+        x = (i - j * hop) / hop
+        dt = (f[j] + (f[j + 1] - f[j]) * x) / 48000.0
+        am = a[j] + (a[j + 1] - a[j]) * x
+        v = 2.0 * p - 1.0
+        if p < dt:
+            t = p / dt
+            v -= t + t - t * t - 1.0
+        elif p > 1.0 - dt:
+            t = (p - 1.0) / dt
+            v -= t * t + t + t + 1.0
+        out[i, 0] += v * am * gl
+        out[i, 1] += v * am * gr
+        p += dt
+        if p >= 1.0:
+            p -= 1.0
+
+
+@njit(cache=True, fastmath=True)
 def modal(freqs, amps, taus, phases, n):
-    """Sum of exponentially decaying sines (complex rotation, exact)."""
+    """Sum of exponentially decaying sines (complex rotation, exact). Partials are the SIMD axis; dead ones drop out per block."""
     out = np.zeros(n)
     floor = np.abs(amps).max() * 6e-5
-    for k in range(len(freqs)):
+    K = 0
+    M = len(freqs)
+    re, im, cr, ci, end = np.zeros(M), np.zeros(M), np.zeros(M), np.zeros(M), np.zeros(M)
+    for k in range(M):
         if freqs[k] > 21000.0 or abs(amps[k]) < floor:
             continue
         w = 2 * np.pi * freqs[k] / 48000.0
         d = np.exp(-1.0 / (taus[k] * 48000.0))
-        cr, ci = d * np.cos(w), d * np.sin(w)
-        re, im = amps[k] * np.cos(phases[k]), amps[k] * np.sin(phases[k])
-        m = min(n, int(taus[k] * 48000 * 9))
-        for i in range(m):
-            out[i] += im
-            re, im = re * cr - im * ci, re * ci + im * cr
+        cr[K], ci[K] = d * np.cos(w), d * np.sin(w)
+        re[K], im[K] = amps[k] * np.cos(phases[k]), amps[k] * np.sin(phases[k])
+        end[K] = taus[k] * 48000 * 9
+        K += 1
+    i0 = 0
+    while i0 < n and K > 0:
+        i1 = min(n, i0 + 2048)
+        for i in range(i0, i1):
+            s = 0.0
+            for k in range(K):
+                s += im[k]
+                a = re[k] * cr[k] - im[k] * ci[k]
+                im[k] = re[k] * ci[k] + im[k] * cr[k]
+                re[k] = a
+            out[i] = s
+        j = 0
+        for k in range(K):
+            if end[k] > i1:
+                re[j], im[j], cr[j], ci[j], end[j] = re[k], im[k], cr[k], ci[k], end[k]
+                j += 1
+        K = j
+        i0 = i1
     return out
 
 
-_TAB = np.sin(TAU * np.arange(8193) / 8192)
+_u = np.linspace(-1, 1, 4001)[1:-1]
+_SINP = np.linalg.lstsq(np.stack([_u * (1 - _u ** 2) * _u ** (2 * k) for k in range(5)], 1), np.sin(np.pi * _u), rcond=None)[0]  # sin(pi u), err < 1e-6
 
 
 @njit(cache=True, fastmath=True)
-def additive(f0, amps, hop, n, ph0, tab):
-    """Harmonic synth. f0[frames] Hz and amps[frames, H] at control rate (hop samples), linear interp."""
+def additive(f0, amps, hop, n, ph0, c):
+    """Harmonic synth. f0[frames] Hz and amps[frames, H] at control rate (hop samples), linear interp.
+    The inner loop over harmonics is pure arithmetic so it vectorises."""
     out = np.zeros(n)
     F, H = amps.shape
-    ph = np.zeros(H)
-    for h in range(H):
-        ph[h] = ph0[h] % 1.0
-    for i in range(n):
-        x = i / hop
-        j = int(x)
-        if j >= F - 1:
-            j = F - 2
-            a = 1.0
-        else:
-            a = x - j
-        f = (f0[j] + (f0[j + 1] - f0[j]) * a) / 48000.0
-        s = 0.0
+    c0, c1, c2, c3, c4 = c[0], c[1], c[2], c[3], c[4]
+    ph = 0.0
+    j = 0
+    A = np.zeros(H)
+    D = np.zeros(H)
+    k = np.arange(1, H + 1).astype(np.float64)
+    p0 = ph0.copy()
+    i = 0
+    ihop = int(hop)
+    while i < n:
+        j = min(i // ihop, F - 2)
+        fa, fb = f0[j] / 48000.0, f0[j + 1] / 48000.0
+        top = max(fa, fb)
+        K = 0
+        mx = 0.0
         for h in range(H):
-            hf = f * (h + 1)
-            if hf > 0.42:
+            if (h + 1) * top > 0.42:
                 break
-            p = ph[h] + hf
-            if p >= 1.0:
-                p -= 1.0
-            ph[h] = p
-            am = amps[j, h] + (amps[j + 1, h] - amps[j, h]) * a
-            if am > 1e-6:
-                q = p * 8192.0
-                k = int(q)
-                s += am * (tab[k] + (tab[k + 1] - tab[k]) * (q - k))
-        out[i] = s
+            A[h] = amps[j, h]
+            D[h] = (amps[j + 1, h] - amps[j, h]) / ihop
+            mx = max(mx, amps[j, h], amps[j + 1, h])
+            K = h + 1
+        e = min(n, i + ihop)
+        for q in range(e - i):
+            ph += fa + (fb - fa) * q / ihop
+            ph -= np.floor(ph)
+            if mx > 1e-6:
+                s = 0.0
+                for h in range(K):
+                    x = ph * k[h] + p0[h]
+                    u = 2.0 * (x - np.floor(x + 0.5))
+                    w = u * u
+                    s += (A[h] + D[h] * q) * u * (1.0 - w) * (c0 + w * (c1 + w * (c2 + w * (c3 + w * c4))))
+                out[i + q] = s
+        i = e
     return out
 
 
 def harm(f0, amps, hop, n, rng=None):
     H = amps.shape[1]
     ph = np.zeros(H) if rng is None else rng.random(H)
-    return additive(np.asarray(f0, float), np.asarray(amps, float), float(hop), n, ph, _TAB)
+    return additive(np.asarray(f0, float), np.ascontiguousarray(amps, float), float(hop), n, ph, _SINP)
 
 
 @njit(cache=True, fastmath=True)
@@ -184,6 +237,10 @@ def pluck(f, dur, t60, damp, soft, pos, rng, noise=0.15, rel=0.06, tail=0.25):
     exc = np.zeros(w + L + 1)
     exc[:w] += pulse
     exc[L:L + w] -= pulse
+    exc = np.concatenate([exc, np.zeros(160)])
+    for c in (.62, .55, -.35, .48, .40):  # dispersion: a real string never delivers a clean click
+        exc = signal.lfilter([c, 1], [1, c], exc)
+    exc = signal.lfilter(*signal.butter(2, 5200 / (SR / 2)), exc)  # flesh and felt: no hiss above the string
     n = sec(dur + tail)
     g = 10 ** (-3.0 / (f * t60))
     y = _ks(exc * 8, n, P, g, damp, 0.0)
@@ -516,13 +573,15 @@ def stretch(x, n_out, win=0.35, seed=0, loop=True):
     hop = W // 4
     F = int(np.ceil(n_out / hop))
     w = np.hanning(W + 1)[:-1]
-    out = np.zeros((F * hop, 2))
+    out = np.zeros((F * hop + W, 2))
     for i in range(F):
         c = int(i / F * len(x))
         seg = x[np.arange(c, c + W) % len(x)] * w[:, None]
         X = np.abs(rfft(seg, axis=0))
         y = irfft(X * np.exp(1j * TAU * rng.random(X.shape)), W, axis=0) * w[:, None]
-        np.add.at(out, np.arange(i * hop, i * hop + W) % len(out), y)
+        out[i * hop:i * hop + W] += y
+    out[:W] += out[F * hop:]
+    out = out[:F * hop]
     if len(out) != n_out:  # resample circularly to the exact length
         out = signal.resample(out, n_out, axis=0)
     return out / (np.sqrt((out ** 2).mean()) + 1e-12)

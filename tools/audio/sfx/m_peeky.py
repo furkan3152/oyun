@@ -65,7 +65,7 @@ def knuckles(r, sec=.34, amt=1.0):
     for k in range(int(r.integers(2, 5))): x.append((porc_hit(r, r.uniform(.45, .7), .75, 1.5, .1, .25), r.uniform(.03, sec), -5 - r.uniform(0, 7)))
     return mix(*x)
 @K("peeky_step", n=8, dist=34, src=SCR, desc="Peeky walks: heavy plush thud, then the porcelain knuckles drag after it")
-def _(r, i): return room(mix((plush(r), 0, 0), (knuckles(r, r.uniform(.26, .4)), .13 + r.uniform(0, .05), -7.5)), "atrium", .2, 1.3)
+def _(r, i): return room(mix((plush(r), 0, 0), (norm(fur(r, .35, np.exp(-t_(.35) / .09), .9)), .005, -9), (knuckles(r, r.uniform(.26, .4)), .13 + r.uniform(0, .05), -6)), "atrium", .15, 1.1)
 @K("peeky_step_run", n=6, dist=42, src=SCR, desc="Peeky at full speed: harder thud, hand slaps the floor")
 def _(r, i): return room(mix((plush(r, 3, .3), 0, 0), (porc_hit(r, 1.1, .85, 1.2, .25, .6), .07, -7), (knuckles(r, .14), .08, -10)), "atrium", .24, 1.4)
 @K("peeky_step_back", n=5, dist=30, desc="Peeky steps back because you looked: lighter, fur only, one knuckle tick")
@@ -73,9 +73,9 @@ def _(r, i): return room(mix((plush(r, -2, .5), 0, 0), (norm(fur(r, .6, np.sin(n
 @K("peeky_step_soft", n=4, dist=16, desc="Peeky tiptoes (peekaboo): stuffing creaks, floor barely answers")
 def _(r, i): return room(mix((lp(plush(r, -4, .6), 700), 0, -3), (norm(fur(r, .7, np.sin(np.pi * t_(.7) / .7), .8)), 0, -5)), "shop", .2, .5)
 @K("peeky_tap", n=3, dist=26, desc="one patient porcelain fingertip on a door / table (tap ... he waits)")
-def _(r, i): return room(mix((porc_hit(r, .62, .75, 1.5, .12, .3), 0, 0), (thump(r, 190, .018, .1), .001, -7)), "shop", .3, .6)
+def _(r, i): return room(sat(1.4 * norm(mix((porc_hit(r, .62, .75, 1.5, .12, .3), 0, 0), (thump(r, 190, .018, .1), .001, -7))), 2.2), "shop", .3, .6)
 @K("peeky_clap", dist=30, src=["misc58|Hand_Clap"], desc="one clap of two big porcelain hands in fur mittens; identical every time")
-def _(r, i): return room(mix((norm(clap(r, dict(f=640, q=1.3, tau=.014, flat=1))), 0, 0), (A("misc58", "Hand_Clap_02"), 0, -5), (porc_hit(r, 1.4, .8, 1.3, .3, .8), .001, -5), (thump(r, 110, .03, .15), 0, -6)), "atrium", .42, 2)
+def _(r, i): return room(sat(1.4 * norm(mix((norm(clap(r, dict(f=640, q=1.3, tau=.014, flat=1))), 0, -5), (pitch(A("misc58", "Hand_Clap_02"), -4), 0, 0), (porc_hit(r, 1.4, .8, 1.3, .3, .8), .001, -7), (thump(r, 110, .03, .15), 0, -6))), 2.2), "atrium", .2, 1.6)
 @K("peeky_fur", n=5, cls="foley", dist=12, src=["more202|Cloth"], desc="fur and stuffing shift when he leans, crouches or tilts his head")
 def _(r, i): s = r.uniform(.6, 1.2); e = np.sin(np.pi * t_(s) / s) ** 1.2 * (.5 + .7 * smooth_rand(s, r, 7)); return mix((norm(fur(r, s, e, .85, 1.4)), 0, 0), (lp(brown(s, r), 260) * e, 0, -16))
 @K("peeky_squeeze", n=3, dist=22, src=["creaky|creaky", "more202|Cloth"], desc="far too much body goes through a doorway: fur drags, frame creaks, seams strain (2.4 s)")
@@ -114,7 +114,7 @@ def pa_talk(r, sec, f0=96, rate=3.1, wh=.0, seq="aoe@ou"):
     v = babble(sec, r, f0, seq, rate, scale=.86); w = babble(sec, r, f0 * 1.013, seq, rate, whisper=True, scale=.86); return norm(v) + wh * norm(w)
 @K("peeky_voice", n=6, dist=30, desc="detuned shop-PA voice noises (no words): 1-2 greeting shapes, 3-4 questions, 5 pleased, 6 disappointed")
 def _(r, i):
-    d = [1.2, 1.5, 1.1, 1.4, .9, 1.8][i]; t = t_(d); c = [[1, 1.12, .95], [1, .9, 1.1], [.95, 1, 1.32], [.9, .95, 1.28], [1.1, 1.3, 1.18], [1.05, .85, .6]][i]; f = 104 * np.interp(t / d, [0, .5, 1], c); x = pa_talk(r, d, f, 3.4, .25); x = fit(x, n_(d)) * seg(d, [(0, 0), (.04, 1), (d - .12, .8), (d, 0)]); y = .6 * x + .5 * pitch(np.concatenate([x, np.zeros(n_(.2))]), -.45)[:len(x)] + .35 * x * np.sin(TAU * 57 * t); return room(speaker(tape(sat(y, 1.6), r, .015, .004), "pa"), "atrium", .3, 1.4)
+    d = [1.2, 1.5, 1.1, 1.4, .9, 1.8][i]; t = t_(d); c = [[1, 1.12, .95], [1, .9, 1.1], [.95, 1, 1.32], [.9, .95, 1.28], [1.1, 1.3, 1.18], [1.05, .85, .6]][i]; f = 104 * np.interp(t / d, [0, .5, 1], c); x = pa_talk(r, d, f, 3.4, .25); x = fit(x, n_(d)) * seg(d, [(0, 0), (.04, 1), (d - .12, .8), (d, 0)]); y = .6 * x + .5 * pitch(np.concatenate([x, np.zeros(n_(.2))]), -.45)[:len(x)] + .35 * x * np.sin(TAU * 57 * t); return room(speaker(tape(sat(y, 1.6), r, .015, .004), "pa"), "atrium", .16, 1.4)
 @K("peeky_hum", dist=24, desc="Peeky hums the four notes to himself, the last one missing (3.6 s)")
 def _(r, i):
     b = 60 / 112.5 * 1.35; o = np.zeros(n_(b * 3 + 1.2))
@@ -130,12 +130,12 @@ def friction_low(r, s): v = np.interp(t_(s), [0, 1.7, s], [.1, 1, 0]) * (.6 + .5
 @K("peeky_giggle", n=3, dist=30, src=["giggle_group|group"], desc="peekaboo giggle: old children's laughter played back by a shop loudspeaker, slightly slow; stops too suddenly")
 def _(r, i):
     a, d, st = [(.1, 1.25, 4.5), (1.9, 1.5, 3.5), (3.6, 1.35, 5.5)][i]; x = fades(norm(S("giggle_group", "group", a, a + d)), .02, .015); x = tape(pitch(x, st), r, .02, .005); n = len(x); c = np.interp(np.arange(n), [0, n * .75, n], [1, 1, .82]); x = warp(x, c); t = np.arange(len(x)) / SR
-    return room(speaker(sat(x * (1 + .22 * np.sin(TAU * 61 * t)), 1.3), "pa"), "atrium", .22, 1.2)
+    return room(speaker(sat(x * (1 + .22 * np.sin(TAU * 61 * t)), 1.3), "pa"), "atrium", .14, 1.0)
 @K("peeky_tapestop", cls="enemy", dist=34, desc="his voice / music runs down like a stopped tape (1.3 s)")
 def _(r, i): x = pa_talk(r, 1.6, 110, 3.4, .2); x = fit(x, n_(1.6)) + .5 * sum(sg.sawtooth(TAU * f * t_(1.6)) for f in (220, 277, 330)) / 3; return room(speaker(tapestop(x, .15, 1.15, 1.5), "pa"), "atrium", .35, 1.4)
 def roar(r, s, i):
     """the chase roar: a whole hall clapping, pitched down and dragged to a stop, over an animal low end"""
-    t = t_(s); h = norm(mono(S("applause_hall", "applause", 3 + 4 * i, 3 + 4 * i + s * 1.6))); near = norm(mono(cluster(s * 1.6, r, 34))); rt = np.interp(t, [0, .12, .5 * s, .8 * s, s], [1.35, 1.0, .60, .34, .10]); a = fit(warp(.7 * h + 1.0 * near, rt), n_(s)); a = sat(a / (np.abs(a).max() + 1e-9) * 1.6, 1.2); a = svf(a, np.interp(t, [0, .1, .7 * s, s], [4000, 15000, 6500, 700]))
+    t = t_(s); h = norm(mono(S("applause_hall", "applause", 3 + 4 * i, 3 + 4 * i + s * 1.6))); near = norm(mono(cluster(s * 1.6, r, 15))); rt = np.interp(t, [0, .12, .5 * s, .8 * s, s], [1.35, 1.0, .60, .34, .10]); a = fit(warp(.45 * h + 1.25 * near, rt), n_(s)); a = sat(a / (np.abs(a).max() + 1e-9) * 1.6, 1.2); a = svf(a, np.interp(t, [0, .1, .7 * s, s], [4000, 15000, 6500, 700]))
     vf = np.interp(t, [0, .15, .45 * s, s], [70, 128, 92, 34]) * (1 + .05 * smooth_rand(s, r, 30, -1, 1)); g = glottis(vf, r, .09, .4, .5, 5000); g = g + .7 * glottis(vf * .502, r, .06, .3, .5, 3000); v = sat(formants(norm(g) + .25 * r.standard_normal(n_(s)), (520, 1050, 2300, 3300), (150, 220, 350, 500), (1, .85, .6, .4), .78), 3); c = norm(pitch(trim(S("nhfea", "as_d_roar"), -40), -5)); c = fit(c, n_(s)); sub = np.sin(phase(np.interp(t, [0, .2, s], [44, 58, 26]))) * np.interp(t, [0, .1, .7 * s, s], [0, 1, .7, 0]); e = np.interp(t, [0, .05, .75 * s, s], [0, 1, .8, 0]); return mix((norm(a) * e, 0, 0), (norm(v) * e, 0, -7), (norm(c) * e, 0, -7), (sub, 0, -10), (norm(bp(a, 1800, 5200)) * e, 0, -7))
 @K("peeky_roar", n=2, cls="scare", dist=60, src=["applause_hall|applause", "nhfea|as_d_roar"], desc="chase roar: hundreds of clapping hands dragged down like a dying tape (2.4 / 3.2 s). Max once per chase")
 def _(r, i): return room(roar(r, 2.4 + .8 * i, i), "atrium", .16, 2.0, hpf=90)
@@ -144,3 +144,13 @@ def _(r, i): s = .55; h = mono(S("applause_hall", "applause", 7 + i, 7 + i + s))
 @K("peeky_catch", cls="scare", dim="2D", dist=0, src=["applause_hall|applause", "breath_horror|"], desc="game over: hug slams shut, applause swells inside the fur, one click (4 s)")
 def _(r, i):
     s = 4.0; t = t_(s); h = norm(S("applause_hall", "applause", 8, 8 + s, st=True)); lo = np.stack([svf(h[:, k], np.interp(t, [0, 2.8, 3.4, s], [300, 1100, 7000, 9000])) for k in (0, 1)], 1) * np.interp(t, [0, .3, 3.4, 3.45, s], [0, .25, 1, 0, 0])[:, None]; f = np.stack([norm(fur(r, s, np.exp(-t / .5), 1, 1.7)) for _ in (0, 1)], 1); return mix((pan(plush(r, 5), 0), 0, 0), (f, 0, -5), (norm(lo), 0, -2), (pan(REG["lens"]["fn"](rng_for("lens"), 0), 0), 3.55, -12))
+
+@K("lens_focus", n=3, cls="device", dist=20, desc="his eye hunts and finds focus: tiny servo forth and back. Not `lens`: that click stays unique")
+def _(r, i):
+    a, b = .13 + .03 * i, .09; f = lambda d, p, q: norm(motor(trapz(d, .02, .03, p, q, r, .05), r, 13, 6, 1.6, .05, .5)) * trapz(d, .01, .03, 0, 1); g = lambda d: norm(sum((lambda y: np.pad(y, (int(k * d * SR / 9), 0))[:n_(d)])(np.pad(tick(r, r.uniform(2200, 4200), .0012, 1100, .02), (0, n_(d)))) * r.uniform(.4, 1) for k in range(9)))
+    return room(mix((f(a, 700, 1350 + 80 * i), 0, -5), (g(a), 0, 0), (f(b, 1200, 640), a + .05, -9), (g(b), a + .05, -4), (tick(r, 2300, .0016, 900, .03), a + b + .06, -5)), "small", .12, .2)
+@K("knock", n=3, cls="enemy", dist=26, src=["breaking|wood_hit"], desc="Peeky knocks: three polite porcelain knuckles on a door. He waits after the third")
+def _(r, i):
+    x = []; t = 0
+    for k in range(3): x += [(porc_hit(r, .95, .6, 1.4, .15, .5), t, -7), (modal(strike(.25, r, .45, .8), np.array([171, 262, 410, 660, 1040]) * r.uniform(.98, 1.02), [.014, .012, .009, .007, .005], [1, .9, .7, .5, .35]), t, -4), (vary(A("breaking", f"wood_hit_0{[2, 3, 2][k]}"), r, 1), t, 0)]; t += .40 + r.uniform(-.01, .01)
+    return room(mix(*x), "corridor", .22, .9)

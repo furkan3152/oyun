@@ -10,7 +10,12 @@ namespace OneWatching
         public readonly LiveCount Count = new(7); public readonly ChatFeed Feed = new(11); public readonly MomClock Mom = new(); public readonly BarkBook Barks = new(5); public readonly Transform Root;
         /// <summary>Game seconds since the story module started. Stops while paused.</summary>
         public float Now { get; private set; } public float Dt { get; private set; } public float BeatTime { get; private set; }
-        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks; /// <summary>The scene was an ending: the runner stops after it.</summary>
+        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen;
+        /// <summary>The story moves the camera. Shared by all parallel parts of a scene, so that whoever ends the shot really ends it.</summary>
+        internal bool CameraTaken;
+        /// <summary>The story has the controls and waits for nothing from the player: an answer, a press or a repair in the middle of such a part is play.</summary>
+        public bool InCutscene => CutDepth > 0 || Frozen > 0 && (goals.Count == 0 || goals[goals.Count - 1].Kind == "wait");
+        /// <summary>The scene was an ending: the runner stops after it.</summary>
         public bool EndRun; public float ClosetSeconds;
         public StoryState(Transform root) { Root = root; }
 
@@ -33,7 +38,7 @@ namespace OneWatching
         internal void Leave()
         {
             for (int i = scope.Count - 1; i >= 0; i--) { try { scope[i](); } catch (Exception e) { Debug.LogException(e); } }
-            scope.Clear(); goals.Clear(); CutDepth = 0;
+            scope.Clear(); goals.Clear(); CutDepth = Frozen = 0; CameraTaken = false;
         }
 
         // ---- goals (autoplay bot, stall watch)

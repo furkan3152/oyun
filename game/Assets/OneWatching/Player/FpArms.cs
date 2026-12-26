@@ -8,7 +8,7 @@ namespace OneWatching
     /// <summary>What the hands are asked to do this frame.</summary>
     struct HandsInput { public float Run, Crouch, Film, Peek, PeekSide, Mouth, Chest, Reach, Pose, Struggle, GaitPhase, GaitAmount, Breath, Panic, Phone; public bool Torch, CarryOne, CarryTwo, Dead; public Vector3 ReachAt; public Vector2 LookRate; public Vector3 LocalVel; public float WallAhead; }
 
-    /// <summary>Danny's own arms, cut from his body mesh and reached into view. They lag the head, swing with his steps, and are never not there.</summary>
+    /// <summary>Danny's own arms, reached into view. They lag the head, swing with his steps, and are never not there.</summary>
     sealed class FpArms : IDisposable
     {
         sealed class Arm
@@ -25,12 +25,15 @@ namespace OneWatching
         public void TryLoad(DannyBody body)
         {
             if (tried || body.Model == null) return; tried = true;
-            var src = AssetCatalog.Get<GameObject>("Danny"); if (src == null) return;
-            model = UnityEngine.Object.Instantiate(src, cam, false); model.name = "Arms"; model.transform.SetLocalPositionAndRotation(new Vector3(0f, -1.55f, -0.05f), Quaternion.identity); foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) UnityEngine.Object.Destroy(a);
+            bool own = AssetCatalog.Has<GameObject>("Danny_FP"); // sleeves and hands made for this view, origin at the eye; without them the arms are cut from the body
+            var src = AssetCatalog.Get<GameObject>(own ? "Danny_FP" : "Danny"); if (src == null) return;
+            model = UnityEngine.Object.Instantiate(src, cam, false); model.name = "Arms"; model.transform.SetLocalPositionAndRotation(own ? Vector3.zero : new Vector3(0f, -1.55f, -0.05f), Quaternion.identity); foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) UnityEngine.Object.Destroy(a);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is SkinnedMeshRenderer s) || s.sharedMesh == null) { r.enabled = false; continue; }
-                var m = Rig.Cut(s, Rig.IsArm, "arms"); if (m == null) { s.enabled = false; continue; } made.Add(m); s.sharedMesh = m; s.updateWhenOffscreen = true; s.shadowCastingMode = ShadowCastingMode.Off; s.receiveShadows = true; skins.Add(s);
+                if (own) { if (r.name.IndexOf("phone", StringComparison.OrdinalIgnoreCase) >= 0) { r.enabled = false; continue; } } // the phone prop has the live screen
+                else { var m = Rig.Cut(s, Rig.IsArm, "arms"); if (m == null) { s.enabled = false; continue; } made.Add(m); s.sharedMesh = m; }
+                s.updateWhenOffscreen = true; s.shadowCastingMode = ShadowCastingMode.Off; s.receiveShadows = true; skins.Add(s);
             }
             Setup(left, "Left", "PropL"); Setup(right, "Right", "PropR"); if (skins.Count == 0 || !Ready) { Debug.LogWarning("Player: Danny's arm bones or meshes were not found; first person has no hands."); left.Ok = right.Ok = false; }
             phone = Prop("phone", left); flash = Prop("flashlight", right); TorchTip = new GameObject("TorchTip").transform; TorchTip.SetParent(right.Prop != null ? right.Prop : cam, false);

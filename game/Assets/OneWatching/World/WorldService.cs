@@ -95,7 +95,7 @@ namespace OneWatching.World
         void OnRow(float distance, float left)
         {
             // Each row falls where he can hear the direction: along the corridor he faces the length of.
-            var c = new Vector3(rig.Centre.x, G.Player?.Transform ? G.Player.Transform.position.y : 0, rig.Centre.y); int side = Mathf.RoundToInt(distance / LightRig.RowStep) & 1; var p = c + new Vector3(side == 0 ? distance : -distance, 4, 0); p.x = Mathf.Clamp(p.x, bounds.min.x, bounds.max.x); if (distance < 32) G.Audio?.Sfx(distance < .5f ? "breaker_clunk" : "lamp_off", p, Mathf.Lerp(1, .45f, distance / 32)); Ev.LightsRow?.Invoke(p, left); ambientMoves = true;
+            var c = new Vector3(rig.Centre.x, G.Player?.Transform ? G.Player.Transform.position.y : 0, rig.Centre.y); int side = Mathf.RoundToInt(distance / LightRig.RowStep) & 1; var p = c + new Vector3(side == 0 ? distance : -distance, 4, 0); p.x = Mathf.Clamp(p.x, bounds.min.x, bounds.max.x); if (distance < 32) G.Audio?.Sfx("light_row_off", p, Mathf.Lerp(1, .45f, distance / 32)); Ev.LightsRow?.Invoke(p, left); ambientMoves = true;
         }
         void OnWaveDone() { var then = after; CommitRows(); if (then is { } p) SetPreset(p, 1.4f); }
         // What the rows left behind becomes the normal state, without a jump in the picture.

@@ -41,6 +41,7 @@ def main(only=None):
         if r["warn"]: print(f"{r['file']:28s} {r['sec']:6.2f}s pk{r['peak']:6.1f} L{r['lufs']:6.1f} ({r['target']}) {r['warn']}")
     kb = sum(r["kb"] for r in rows); print(len(rows), "files", kb // 1024, "MB", f"{sum(r['sec'] for r in rows)/60:.1f} min,", sum(1 for r in rows if r["warn"]), "with notes", miss, "missing")
     if only: return
-    with open(os.environ.get("OW_SFX_CSV", "/tmp/claude-0/s/282951432626/scratchpad/sfx/analysis.csv"), "w") as fh: w = csv.DictWriter(fh, rows[0].keys()); w.writeheader(); w.writerows(rows)
+    p = os.environ.get("OW_SFX_CSV", os.path.join(os.path.dirname(CACHE), "analysis.csv")); os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as fh: w = csv.DictWriter(fh, rows[0].keys()); w.writeheader(); w.writerows(rows)
     import readme; readme.write({r["file"]: r for r in rows})
 if __name__ == "__main__": main(sys.argv[1:] or None)

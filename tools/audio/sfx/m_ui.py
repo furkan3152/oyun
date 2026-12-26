@@ -86,12 +86,9 @@ def _(r, i): return mix((tick(r, 2900, .002, 700), 0, 0), (tick(r, 2300, .002, 6
 @sfx("phone_lock", cls="device", dim="2D", dist=0, group=G, desc="screen off")
 def _(r, i): return mix((tick(r, 2100, .003, 500), 0, 2), (tick(r, 1500, .003, 380), .05, 0))
 RING = [(0, 76), (.18, 79), (.36, 83), (.72, 81), (.9, 79), (1.26, 74), (1.62, 76), (1.8, 79), (1.98, 81), (2.34, 79), (2.7, 71), (2.88, 74), (3.24, 76)]
-@loop("phone_ringtone_loop", cls="device", dim="2D", dist=0, group=G, desc="Danny's ringtone (Mom calling): original kalimba phrase through a phone speaker, 5.76 s loop")
+@loop("phone_ringtone_loop", cls="device", dim="2D", dist=0, group=G, desc="Danny's ringtone (Mom calling): 'Smile at Merryfield' on a kalimba, phone speaker, 5.76 s loop")
 def _(r, i):
-    L = 5.76; b = np.zeros(n_(L)); f = lambda m: 440 * 2 ** ((m - 69) / 12)
-    for a, m in RING: g = pluck(1.5, f(m), r, .7, .28); add(b, g[:n_(L - a)], a, .8); add(b, pluck(1.5, f(m - 12), r, .3, .3)[:n_(L - a)], a, .3)
-    for a in (0, 1.44, 2.88): add(b, pluck(1.4, f([52, 55, 47][int(a / 1.44)]), r, .3, .4)[:n_(L - a)], a, .5)
-    return fades(speaker(b), .001, .02)
+    v = lambda f, d: pluck(1.3, f, r, .7, .28) + .35 * pluck(1.3, f / 2, r, .3, .3); return speaker(tune(SMILE, .62, v, 5.76))
 @sfx("phone_ring_far", cls="device", dist=22, group=G, desc="3D ring of the same phone in another room (one phrase)")
 def _(r, i): x = REG["phone_ringtone_loop"]["fn"](r, 0); return room(lp(x, 4200, 1), "corridor", .55, 1.2)
 @loop("phone_call_tone_loop", cls="device", dim="2D", dist=0, group=G, desc="outgoing call ringback (440+480 Hz, 2 s on / 4 s off)")

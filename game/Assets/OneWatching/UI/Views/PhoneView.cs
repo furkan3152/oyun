@@ -49,11 +49,11 @@ namespace OneWatching.UI
 
         public void Build()
         {
-            int keep = Index; ClearItems(); content.Clear(); foot.Clear(); screen.Is("ph-home", At == PhonePage.Home); screen.Is("ph-dark", sub == "code" || sub == "normal"); code = null; modelVersion = S.Model.Version; chatVersion = S.Chat.Version; tasksRef = S.Tasks; viewers = S.Viewers; scroll.Reset(); bool end = false; draftBox = null;
-            string title = T.S("ui_phone_" + At.ToString().ToLowerInvariant());
+            int keep = Index; ClearItems(); content.Clear(); foot.Clear(); screen.Is("ph-home", At == PhonePage.Home); screen.Is("ph-dark", At == PhonePage.Live || sub == "code" || sub == "normal"); code = null; modelVersion = S.Model.Version; chatVersion = S.Chat.Version; tasksRef = S.Tasks; viewers = S.Viewers; scroll.Reset(); bool end = false; draftBox = null;
+            string title = At == PhonePage.Home ? null : T.S("ui_phone_" + At.ToString().ToLowerInvariant());
             switch (At)
             {
-                case PhonePage.Home: title = null; Home(); break;
+                case PhonePage.Home: Home(); break;
                 case PhonePage.Live: end = true; Live(); break;
                 case PhonePage.Messages: if (sub == null) Threads(); else { title = Who(sub); end = true; Thread(sub); } break;
                 case PhonePage.Voicemail: Voicemail(); break;

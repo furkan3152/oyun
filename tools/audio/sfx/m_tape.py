@@ -71,7 +71,7 @@ def proj(r, sec, fps, flap=1.0):
     y = modal(x, [310, 720, 1240, 1980, 2900, 4300, 6300], [.007, .006, .005, .004, .003, .002, .0015], [.8, 1, .9, .8, .7, .5, .35]); return norm(y) + .22 * flap * norm(bp(fl, 1200, 7000, 1))
 @L("projector_loop", cls="machine", dist=18, src=["house|computerfans"], desc="35 mm projector running: claw, shutter, film flap, lamp fan (5 s)")
 def _(r, i):
-    s = 5; p = proj(r, s + 1, 24); p = make_loop(p, s, .25); fan = make_loop(bp(pink(s + 1, r), 120, 3500, 1), s); return p + .30 * norm(fan) + .07 * mains(s, r)
+    s = 5; p = proj(r, s + 1, 24); p = make_loop(p, s, .25); fan = loop_fx(make_loop(S("house", "computerfans01", 3, 4 + s), s), lambda q: bp(q, 120, 3500, 1)); return p + .30 * norm(fan) + .07 * mains(s, r)
 @K("projector_start", cls="prop", dist=22, src=["clips87|click"], desc="projector switched on and runs up (2.4 s)")
 def _(r, i): s = 2.4; f = np.interp(t_(s), [0, 1.4, s], [2, 24, 24]); return room(mix((A("breaker", "switch on"), 0, -4), (proj(r, s, f) * seg(s, [(0, .4), (1.4, 1), (2.0, 1), (s, 0)]), .08, 0), (motor(f * 9, r, 9, 7, .5) * seg(s, [(0, 0), (.3, 1), (2, .7), (s, 0)]), .05, -12)), "shop", .2, .4)
 @K("projector_stop", cls="prop", dist=22, desc="film runs out: tail slaps the reel, motor coasts down (3 s)")

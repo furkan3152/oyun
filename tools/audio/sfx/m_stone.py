@@ -44,7 +44,7 @@ def _(r, i):
     import m_mech; return room(mix((crack(r, 1 + .3 * (i % 3)), 0, 0), (B("glass_hit_01" if i % 2 else "glass_hit_02"), 0, -4), (vary(S("glassbreak", "glass_breaking", 0, .16), r, 3), .002, -5), (m_mech.pane(r, .8, [(0, 1)], 62), 0, -2)), "atrium", .3, 1.8)
 @K("glass_stress", n=4, cls="prop", dist=30, src=["creaky|creaky"], desc="glass floor groans under weight before it cracks: low bow + tick")
 def _(r, i):
-    import m_mech; s = 1.3; v = np.sin(np.pi * t_(s) / s) * (.35 + .8 * smooth_rand(s, r, 6)); g = pitch(np.pad(m_mech.creak(r, s, 30, v), (0, n_(.5))), 5 + 2 * i)[:n_(s)]; return room(mix((norm(modal(hp(g, 400), [410, 733, 1130, 1820, 2700, 3900], [.035, .03, .025, .02, .012, .008], [1, .9, .7, .6, .4, .3])), 0, 0), (norm(lp(hp(brown(s, r), 45), 140) * v), 0, -6), (crack(r, .4), r.uniform(.5, .8), -4)), "atrium", .35, 1.8)
+    import m_mech; s = 1.3; v = np.sin(np.pi * t_(s) / s) * (.35 + .8 * smooth_rand(s, r, 6)); g = fit(pitch(np.pad(m_mech.creak(r, s, 30, v), (0, n_(1.0))), 5 + 2 * i), n_(s)); return room(mix((norm(peq(peq(hp(g, 500), 2300, 7, 2), 5200, 5, 2) + .35 * norm(hp(r.standard_normal(n_(s)) * v ** 2, 3500))), 0, -4), (norm(lp(hp(brown(s, r), 45), 140) * v), 0, -6), *[(crack(r, .25), r.uniform(.15, 1.1), -r.uniform(3, 13)) for _ in range(9)], (crack(r, .4), r.uniform(.6, .9), 0)), "atrium", .16, 1.5)
 @K("glass_shatter", cls="scare", dist=60, src=["breaking|glass", "glassbreak|glass_breaking", "wood35|"], desc="the big atrium glass floor lets go: crack, boom, two storeys of falling glass (5 s). Stops the music")
 def _(r, i):
     s = 5.0; o = []; bank = [B(f"glass_breaking_0{k}") for k in range(1, 7)] + [A("glassbreak", "glass_breaking")] + [B(f"glass_falling_0{k}") for k in range(1, 5)]

@@ -32,8 +32,8 @@ namespace OneWatching
             new(GfxPreset, "graphics", 1, -1, 2, 1), new(RenderScale, "graphics", 1f, .5f, 1.5f, .05f), new(Shadows, "graphics", 1, 0, 2, 1), new(Ao, "graphics", 1), new(Dust, "graphics", .6f, 0, 1, .1f), new(Aa, "graphics", 1, 0, 3, 1), new(Bloom, "graphics", 1), new(Grain, "graphics", 1f, 0, 1, .1f), new(MotionBlur, "graphics", 0),
             new(Textures, "graphics", 2, 0, 2, 1), new(Reflections, "graphics", 1, 0, 2, 1), new(DynamicLights, "graphics", 4, 2, 6, 1),
             new(VSync, "display", 1), new(FpsCap, "display", 0, 0, 240, 10), new(Fullscreen, "display", 1), new(ResWidth, "display", 0, 0, 16384, 1), new(ResHeight, "display", 0, 0, 16384, 1), new(Brightness, "display", 1f, .6f, 1.6f, .05f),
-            new(PushToTalk, "stream", 1), new(StreamDelay, "stream", 0, 0, 60, 1), new(StreamFeed, "stream", .5f, 0, 1, .1f), new(StreamFilter, "stream", 1), new(StreamVotes, "stream", 0), new(StreamNames, "stream", 1), new(StreamViewers, "stream", 0, 0, 100000, 10), new(SpeedrunTimer, "stream", 1),
-            new(WarningSeen, "hidden", 0),
+            new(StreamDelay, "stream", 0, 0, 60, 1), new(StreamFeed, "stream", .5f, 0, 1, .1f), new(StreamFilter, "stream", 1), new(StreamVotes, "stream", 0), new(StreamNames, "stream", 1), new(StreamViewers, "stream", 0, 0, 100000, 10), new(SpeedrunTimer, "stream", 1),
+            new(WarningSeen, "hidden", 0), new(PushToTalk, "hidden", 1), // shown again when voice chat exists; until then partners use pings
         };
         static Dictionary<string, Def> index;
         public static bool TryGet(string key, out Def d) { if (index == null) { var m = new Dictionary<string, Def>(); foreach (var x in All) m[x.Key] = x; index = m; } return index.TryGetValue(key, out d); }

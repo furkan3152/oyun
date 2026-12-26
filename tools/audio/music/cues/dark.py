@@ -42,8 +42,8 @@ def unease():
     n, r = s.N, np.random.default_rng(51)
     bed = ghost(n, r, [(0, 16, (50, 57, 64, 69)), (16, 16, (50, 58, 61, 65)), (32, 16, (50, 57, 64, 72)), (48, 16, (49, 55, 61, 64))], inst.strings, .7, 3) * db(-22)
     bed = dsp.eq(bed, [('hp', 110), ('lp', 2600), ('pk', 300, -3, .8)], True)
-    gl = ghost(n, r, [(b * 2, d * 2.2, (m,)) for b, d, m in A6 + [(24, 6, 73)]], inst.vibes, .25, 5) * db(-29)  # the tune, eight times too slow
-    dr = drone(n, [(26, .5, 2), (38, .32, 3), (45, .10, 5), (62, .012, 4)], r) * .10
+    gl = ghost(n, r, [(b * 2, d * 2.2, (m,)) for b, d, m in A6 + [(24, 6, 73)]], inst.vibes, .25, 5) * db(-29)  # the tune, about six times too slow
+    dr = drone(n, [(26, .3, 2), (38, .32, 3), (45, .10, 5), (62, .012, 4)], r) * .10
     t = np.arange(n) / SR
     hum = sum(g * np.sin(TAU * round(60 * h * n / SR) * SR / n * t) for h, g in ((2, .5), (4, .22), (6, .10), (10, .05))) * .007 * lfo(n, 7, .2, .5, 1)  # fluorescent tubes
     air = np.stack([dsp.noise(n, r, 250, 1800, -3) for _ in range(2)], 1) * db(-46) * lfo(n, 3, .4, .3, 1)[:, None]
@@ -63,13 +63,13 @@ def unease():
     for b in (3.02, 7.03, 12.5, 15.01, 23.04, 24.1, 31, 38.47, 39.02, 47.01, 55, 56.31, 63.03, 70.5, 71, 79.02, 87, 87.33, 95.01):
         k.hit(inst.porcelain(.8, r, r.uniform(1000, 1900), .15, 1.2), b, r.uniform(.5, 1), r.uniform(-.8, .8))
     lp = s.track('lowpiano', level=-30, stem='pulse', send={'void': -8})
-    for b, m in ((0, 26), (32, 26), (56, 25), (64, 26)):
-        lp.note(inst.piano, b, 9, m, .5); lp.note(inst.piano, b + .03, 9, m + 12, .35)
+    for b, m in ((0, 26), (32, 26), (56, 25), (72, 26)):
+        lp.note(inst.piano, b, 22, m, .5); lp.note(inst.piano, b + .03, 20, m + 12, .35)
     st = s.mix()
     st['bed'] = st['bed'] + bed * db(-24 - dsp.lufs(bed)) * 1.0
     st = master_stems(st, -23, match=.35, tilt=-5)
     for a, v in st.items():
-        export('Unease_' + a, v, 60, 'D minor', 24, use='Unease', group='Unease', note=dict(bed='tune smeared 8x, tubes, glass', pulse='single vibraphone note, heartbeat, porcelain ticks')[a])
+        export('Unease_' + a, v, 60, 'D minor', 24, use='Unease', group='Unease', note=dict(bed='tune smeared to a sixth of its speed, tubes, glass', pulse='single vibraphone note, heartbeat, porcelain ticks')[a])
 
 
 def dread():
@@ -82,7 +82,7 @@ def dread():
     met = dsp.eq(met, [('hp', 500), ('lp', 6500)], True) * lfo(n, 5, .7, .1, 1)[:, None] ** 2
     fc = 280 * 2 ** (2.2 * lfo(n, 4, .3)) + 40
     wind = np.stack([dsp.svf(np.tile(dsp.noise(n, r), 2), np.tile(fc, 2), 3.0, 1)[n:] for _ in range(2)], 1) * lfo(n, 4, .35, .2, 1)[:, None]
-    x = bed * db(-20 - dsp.lufs(bed)) + met * db(-29 - dsp.lufs(met)) + wind * db(-31 - dsp.lufs(wind)) + drone(n, [(26, .5, 2), (27, .16, 5), (38, .25, 3), (44, .06, 7)], r, .3) * .09
+    x = bed * db(-20 - dsp.lufs(bed)) + met * db(-29 - dsp.lufs(met)) + wind * db(-31 - dsp.lufs(wind)) + drone(n, [(26, .3, 2), (27, .16, 5), (38, .25, 3), (44, .06, 7)], r, .3) * .09
     # strings: FROWN eight times slower, always a semitone higher when it returns
     sp = s.track('pont', level=-23, stem='strings', send={'void': -8, 'hall': -8}, bands=[('hp', 150), ('pk', 2800, -2, 1)])
     gl = s.track('gliss', level=-27, stem='strings', send={'void': -6}, bands=[('hp', 200)])

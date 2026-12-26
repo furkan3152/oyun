@@ -1,0 +1,70 @@
+# Existing lines whose words and recordings stay, but whose field changes. For the owner of StreamingAssets/lines.
+# id | field | new value
+e1_danny_01     | beat | c1.07b_supper
+e1_mom_01       | beat | c1.07b_supper
+e1_danny_02     | beat | c1.07b_supper
+e1_mom_03       | beat | c1.07b_supper
+e1_danny_03     | beat | c1.07b_supper
+e1_mom_04       | beat | c1.07b_supper
+e1_danny_04     | beat | c1.07b_supper
+e1_mom_05       | beat | c1.07b_supper
+e1_danny_05     | beat | c1.07b_supper
+e1_danny_05     | when | last line; the forks go on until the player presses anything
+e1_danny_06     | beat | c1.07b_supper
+e1_danny_06     | when | the player presses anything
+e1_mom_06       | beat | c1.07b_supper
+e1_danny_07     | beat | c1.07b_supper
+e1_mom_07       | beat | c1.07b_supper
+e2_danny_01     | beat | c2.95_occupied
+e2_danny_01     | when | 20 s in the same hiding place, nothing hunts him
+e2_danny_02     | beat | c2.95_occupied
+e2_danny_02     | when | 32 s
+e2_danny_03     | beat | c2.95_occupied
+e2_danny_03     | when | 45 s, it slides under the door or curtain
+e2_danny_04     | beat | c2.95_occupied
+e2_danny_04     | when | 52 s
+e2_danny_05     | beat | c2.95_occupied
+e2_danny_06     | beat | c2.95_occupied
+e2_danny_06     | when | 75 s, No. 3 has opened and gently closed
+e2_crowd_01     | beat | c2.95_occupied
+e2_crowd_02     | beat | c2.95_occupied
+e2_chat_01      | beat | c2.95_occupied
+e2_chat_01      | when | 25 s, count is 1. skip if a voicemail played in the last 60 s
+e2_chat_02      | beat | c2.95_occupied
+e2_chat_02      | when | 58 s
+e2_chat_03      | beat | c2.95_occupied
+e2_chat_03      | when | 64 s
+e2_chat_04      | beat | c2.95_occupied
+e2_chat_04      | when | 70 s
+e5_danny_02     | beat | c0.03_go_live
+e5_danny_02     | when | right after c0_03_mom_01, he is filming himself packing
+e5_mom_02       | beat | c0.03_go_live
+e5_danny_03     | beat | c0.03_go_live
+e5_mom_03       | beat | c0.03_go_live
+e5_danny_04     | beat | c0.03_go_live
+e5_mom_04       | beat | c0.03_go_live
+e5_mom_04       | when | long pause; then c0_03_danny_10
+e8_mom_01       | beat | end.6_morning
+e8_mom_01       | when | black screen; the same take is played over the picture in end.5, take three
+e8_danny_01     | beat | end.6_morning
+e8_danny_01     | when | black screen; the same take is played over the picture in end.5, take three
+e8_mom_02       | beat | end.6_morning
+e8_danny_02     | beat | end.6_morning
+e8_ui_01        | beat | sys
+e8_ui_01        | when | main menu after Morning, in place of the title
+e6_mom_01       | when | outside the glass; also in end.5
+e6_mom_02       | when | also in end.5, the same take
+e6_danny_02     | when | black screen, after "Starving."
+e5_danny_01     | when | before takes two and three; waits for [Film]
+c1_03_danny_04  | when | halfway through the burger; everybody hears it, whether he finishes or not
+c5_05_chat_05   | when | N10 flood, last message; only when night_text is fine
+c5_01_chat_01   | when | night_text is fine; answers "I ate, by the way"
+c5_07_danny_03  | when | 8 s after c5_07_danny_02, still looking into the camera
+c5_07_danny_04  | when | end.4: on the threshold, over his shoulder, to the camera
+c5_07_danny_04  | beat | end.4_red_light
+c4_10_danny_04  | when | after the text has been sent; stream still live, count 1
+c4_10_ui_09     | when | typed text, night_text fine
+c4_10_ui_10     | when | typed text, night_text come and stage
+ep_01_detective_03 | when | endings 4, 5 and 7
+ui_wipe_note    | text | Everything it remembers about you goes. Your saved run and your settings stay.
+ui_mode_story_help | text | One night at Merryfield. About two and a half hours.

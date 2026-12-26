@@ -46,7 +46,7 @@ _tk = {}
 def takes(kind):
     if kind not in _tk: _tk[kind] = [norm(fades(hp(denoise(x, red=12) if k == "breath_tired" else x, 420, 3), .015, .05)) for k, p, a, b in CUTS[kind] for x in [S(k, p, a, b)]]
     return _tk[kind]
-def breath(r, d, kind="in", bright=1.0, trem=0, voice=0, real_db=2.0):
+def breath(r, d, kind="in", bright=1.0, trem=0, voice=0, real_db=6.0):
     """a real CC0 breath (stretched as noise, so no phasiness) with the modelled airflow under it"""
     b = takes("out" if kind == "out" else "in"); h = b[int(r.integers(len(b)))]; h = pitch(h, r.uniform(-1.5, .5)); k = d * SR / len(h); h = fit(stretch(h, k, .045, r) if k > 1.25 else h, n_(d)); n = len(h); t = np.arange(n) / n
     if trem: h = h * (1 + trem * .8 * np.sin(phase(np.full(n, 8.0))) * (t > .15))
@@ -57,9 +57,9 @@ def _(r, i): return breath(r, r.uniform(.8, 1.0), "in", .9)
 @K("breath_out", n=4, src=BS, desc="ordinary / rushed breath out, 0.9 s")
 def _(r, i): return breath(r, r.uniform(.8, 1.0), "out", 1)
 @K("breath_in_slow", n=3, src=BS, desc="guided calm breath in through the nose, 1.9 s (breathing rhythm)")
-def _(r, i): return breath(r, 1.9, "in", .45, real_db=0)
+def _(r, i): return breath(r, 1.9, "in", .45, real_db=5)
 @K("breath_out_slow", n=3, src=BS, desc="long relieved breath out, 2.4 s (breathing rhythm)")
-def _(r, i): return breath(r, 2.4, "out", .7, real_db=0)
+def _(r, i): return breath(r, 2.4, "out", .7, real_db=5)
 @K("body_in", n=5, src=BS, desc="automatic breath in under stress (first person)")
 def _(r, i): return breath(r, r.uniform(.55, .75), "in", 1.2, .12)
 @K("body_out", n=5, src=BS, desc="automatic breath out under stress (first person)")
@@ -83,7 +83,7 @@ def _(r, i):
     return mix(*x)
 @L("danny_breath_calm_loop", cls="quietloop", src=BS, desc="calm breathing 14/min (2 breaths, 8.6 s)")
 def _(r, i):
-    o = np.zeros(n_(8.6)); [add(o, breath(r, d, k, .5, real_db=0), a, g) for a, d, k, g in ((.1, 1.5, "in", .7), (1.8, 1.9, "out", .8), (4.4, 1.5, "in", .65), (6.1, 1.9, "out", .85))]; return o
+    o = np.zeros(n_(8.6)); [add(o, breath(r, d, k, .5, real_db=5), a, g) for a, d, k, g in ((.1, 1.5, "in", .7), (1.8, 1.9, "out", .8), (4.4, 1.5, "in", .65), (6.1, 1.9, "out", .85))]; return o
 @L("danny_breath_scared_loop", src=BS, desc="scared breathing 38/min (6 breaths, 9.5 s)")
 def _(r, i):
     s = 9.5; o = np.zeros(n_(s)); T = s / 6
@@ -96,3 +96,9 @@ def _(r, i):
     return peq(lp(o, 1900, 2), 700, 5, 1.2)
 @K("breath_in_close", dim="3D", cls="enemy", dist=18, src=BS + ["nhfea|as_d_near"], desc="someone breathes in right behind the camera (cold open, critical cue)")
 def _(r, i): h = trim(S("nhfea", "as_d_near"), -34); h = fades(pitch(h, 1.0)[:n_(1.25)], .15, .08); return room(mix((breath(r, 1.25, "in", 1.1, .05), 0, 0), (norm(hp(h, 200)), 0, -6), (lp(hp(brown(1.25, r), 60), 160) * np.sin(np.pi * t_(1.25) / 1.25), 0, -24)), "small", .08, .2)
+
+# the second player (Zoe): same airflow, shorter tract, lighter voice
+@K("zoe_breath", n=4, dim="3D", cls="stepsoft", dist=8, src=["nhfea|as_h_breath", "creature1|breath"], desc="co-op partner Zoe breathing, one in-out (scaled by panic in the code)")
+def _(r, i): a, b = r.uniform(.45, .6), r.uniform(.55, .8); return pitch(mix((breath(r, a, "in", 1.35), 0, 0), (breath(r, b, "out", 1.2, 0, .12), a + r.uniform(.04, .12), -1)), 2.5)
+@K("zoe_gasp", n=2, dim="3D", dist=14, src=["nhfea|as_h_breath"], desc="Zoe catches her breath")
+def _(r, i): return pitch(breath(r, .42 + .1 * i, "gasp", 1.3), 2)

@@ -71,7 +71,9 @@
      1.6,
      5.5
     ]
-   }
+   },
+   "person_alt": "A young American guy, 22, friendly and boyish, slightly nasal tenor, relaxed suburban accent",
+   "auditions": 8
   },
   "mom": {
    "role": "Danny's mother, late 40s, American. Tired, tender, ordinary. Talks while doing something else. Never theatrical, never spooky, never a commercial.",
@@ -98,7 +100,9 @@
      1.5,
      4.5
     ]
-   }
+   },
+   "person_alt": "An American woman in her late forties, gentle, worn-out, soft-spoken, plain Midwestern accent",
+   "auditions": 8
   },
   "zoe": {
    "role": "Co-op lead, 24, night-explorer channel. Dry, low, quick, deadpan with a grin under it. Bossy because she is good at this.",
@@ -125,7 +129,9 @@
      2.0,
      5.5
     ]
-   }
+   },
+   "person_alt": "A young American woman, 24, cool low voice, slight vocal fry, unimpressed",
+   "auditions": 8
   },
   "ricky": {
    "role": "Ricky Valentine, invented 1996 mall-show host, 50s. Bright velvet baritone, stretched vowels, always smiling. Horrible because he is so pleased.",
@@ -158,7 +164,9 @@
      1.4,
      4.8
     ]
-   }
+   },
+   "person_alt": "An American man in his fifties with a big, resonant, velvety baritone, old-school TV emcee",
+   "auditions": 8
   },
   "nell": {
    "role": "Nell, 19, contestant seven, 1996. Soft, sunny, chatty, kind. Never creepy: the lines are only sad because she does not know.",
@@ -185,7 +193,9 @@
      1.6,
      5.0
     ]
-   }
+   },
+   "person_alt": "A teenage-sounding American girl, 19, gentle airy voice, kind and cheerful, small-town accent",
+   "auditions": 8
   },
   "sam": {
    "role": "Sam, 23, Nell's brother inside the mascot suit. Big-brother warmth, breathless.",
@@ -206,7 +216,8 @@
      1.5,
      5.0
     ]
-   }
+   },
+   "auditions": 6
   },
   "officer_a": {
    "role": "Officer 1, 50s, patient, end of shift. Decent, sure of himself, wrong.",
@@ -227,7 +238,8 @@
      1.5,
      4.8
     ]
-   }
+   },
+   "auditions": 6
   },
   "officer_b": {
    "role": "Officer 2, 30s, bored, chewing something.",
@@ -248,7 +260,8 @@
      1.6,
      5.0
     ]
-   }
+   },
+   "auditions": 6
   },
   "creator_tori": {
    "role": "Tori, 26, night-explorer vlogger. Likeable, bubbly, fast.",
@@ -269,7 +282,8 @@
      2.0,
      5.8
     ]
-   }
+   },
+   "auditions": 6
   },
   "dad": {
    "role": "Danny's father on an old home video, 30s. Calm, amused, no weight on it.",
@@ -290,7 +304,8 @@
      1.4,
      4.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "danny_age_7": {
    "role": "Danny at seven, home video. Enormous confidence, missing teeth.",
@@ -311,7 +326,8 @@
      1.4,
      4.8
     ]
-   }
+   },
+   "auditions": 3
   },
   "kid": {
    "role": "A blunt eight-year-old shopper.",
@@ -332,7 +348,8 @@
      1.4,
      4.8
     ]
-   }
+   },
+   "auditions": 3
   },
   "whisper": {
    "role": "The voice at your ear when you are losing it. Nobody in particular, pleasant.",
@@ -350,7 +367,8 @@
      1.0,
      4.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "counter_guy": {
    "role": "Food court worker, 20s, completely flat.",
@@ -371,7 +389,8 @@
      1.5,
      5.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "pa": {
    "role": "The mall's own announcer for 34 years, 60s.",
@@ -392,7 +411,8 @@
      1.2,
      4.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "dispatcher": {
    "role": "911, 40s, long night shift.",
@@ -413,7 +433,8 @@
      2.0,
      5.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "crowd_man": {
    "role": "1996 shopper, 40s.",
@@ -434,7 +455,8 @@
      1.6,
      5.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "events_manager": {
    "role": "Mall events manager, 50s, coffee and a clipboard.",
@@ -455,7 +477,8 @@
      1.6,
      5.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "clerk": {
    "role": "Toy store clerk, 70s, gentle.",
@@ -476,7 +499,8 @@
      1.3,
      4.2
     ]
-   }
+   },
+   "auditions": 3
   },
   "guard": {
    "role": "Security guard, 60s, last night on the job.",
@@ -497,7 +521,8 @@
      1.0,
      4.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "ad_announcer": {
    "role": "Regional TV ad voice, 1996.",
@@ -518,7 +543,8 @@
      1.6,
      5.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "crowd_woman": {
    "role": "Sweet lady in the audience, 60s.",
@@ -539,7 +565,8 @@
      1.2,
      4.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "rival_creator": {
    "role": "The creator who naps in a superstore. Slick.",
@@ -560,7 +587,8 @@
      2.0,
      6.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "shopper_mom": {
    "role": "Tired mother, 30s, passing by.",
@@ -581,7 +609,8 @@
      2.0,
      5.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "scooter": {
    "role": "A mall scooter's built-in chip voice.",
@@ -602,7 +631,8 @@
      1.4,
      5.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "crowd_player": {
    "role": "You, in the 1996 crowd. Young, polite.",
@@ -623,7 +653,8 @@
      1.0,
      4.5
     ]
-   }
+   },
+   "auditions": 3
   },
   "event_staff": {
    "role": "Staffer with a headset, 30s.",
@@ -644,7 +675,8 @@
      2.0,
      5.8
     ]
-   }
+   },
+   "auditions": 3
   },
   "signup_woman": {
    "role": "Sign-up table, 50s, gum.",
@@ -665,7 +697,8 @@
      1.6,
      5.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "woman_outside": {
    "role": "A woman calling from a car, 1996. Must not hint at who she is: cast nobody else's voice here except on purpose.",
@@ -686,7 +719,8 @@
      0.7,
      4.0
     ]
-   }
+   },
+   "auditions": 3
   },
   "girl_back": {
    "role": "Girl at the back, about 18, not sure she is allowed.",
@@ -707,7 +741,8 @@
      1.3,
      4.8
     ]
-   }
+   },
+   "auditions": 3
   }
  },
  "register_rules": [
@@ -726,7 +761,7 @@
     "mom"
    ],
    "register": "whisper",
-   "match": "bedtime voice"
+   "match": "bedtime voice|above a whisper|softest line"
   },
   {
    "voices": [
@@ -783,7 +818,13 @@
   "t6_doll_01": "whisper",
   "c2_10_danny_03": "whisper",
   "c5_07_danny_01": "whisper",
-  "bark_ngp_closet": "real"
+  "bark_ngp_closet": "real",
+  "c1_04_danny_02": "real",
+  "c1_04_danny_03": "real",
+  "c1_04_danny_04": "real",
+  "c1_03_danny_03": "real",
+  "c1_02_danny_06": "real",
+  "c2_01_danny_06": "real"
  },
  "treatment_rules": [
   {
@@ -965,6 +1006,11 @@
   "walkie": "two-way radio with key-up tail",
   "film": "warped cinema advert",
   "ear": "close whisper, no room"
+ },
+ "same_take": {
+  "note": "id: whose performance to reuse",
+  "t1_doll_01": "c2_04_doll_01",
+  "t5_nell_01": "c2_04_doll_01"
  },
  "say": {
   "c1_12_danny_02": "Eighty-four percent. What do you mean, eighty—",

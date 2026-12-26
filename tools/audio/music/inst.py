@@ -3,7 +3,7 @@ Phrase instruments (`lead`) take a whole legato line, because that is where real
 import numpy as np
 from scipy import signal
 
-from dsp import (SR, TAU, body, db, env_points, eq, fade, harm, modal, mtof, noise, pan, pluck, saw, sec, st, svf)
+from dsp import (SR, TAU, body, bowed, db, env_points, eq, fade, harm, modal, mtof, noise, pan, pluck, saw, saw_ctl, sec, st, svf)
 
 HOP = 96  # 2 ms control rate
 
@@ -175,7 +175,7 @@ def nylon(m, dur, vel, rng):
 
 def steel(m, dur, vel, rng):
     f = float(mtof(m))
-    y = pluck(f, dur, np.interp(m, [40, 76], [6.5, 2.4]), 0.22 - 0.08 * vel, 0.5 - 0.25 * vel, 0.14, rng, 0.35, 0.05)
+    y = pluck(f, dur, np.interp(m, [40, 76], [6.5, 2.4]), 0.30 - 0.10 * vel, 0.85 - 0.40 * vel, 0.16, rng, 0.35, 0.05)
     return _lev(fade(body(y, GTR_BODY, 0.4), 0.0005, 0.02), vel)
 
 
@@ -221,7 +221,7 @@ def strings(m, dur, vel, rng, att=0.14, rel=0.28, voices=7, bright=0.5, trem=0.0
             swell=None, pont=False, sect=None):
     """Section of independently bowing players: PolyBLEP saws + body resonances + bow noise."""
     n = sec(dur + rel * 5)
-    t = np.arange(n) / SR
+    t = np.arange(n // HOP + 2) * HOP / SR
     f0 = float(mtof(m))
     out = np.zeros((n, 2))
     sect = sect or ('vln' if m >= 62 else 'vla' if m >= 53 else 'vc' if m >= 40 else 'cb')
@@ -232,7 +232,6 @@ def strings(m, dur, vel, rng, att=0.14, rel=0.28, voices=7, bright=0.5, trem=0.0
             + 3 * np.sin(TAU * rng.uniform(.3, .8) * t + rng.random() * 6)
         if gliss:
             ce = ce + 100 * gliss * np.clip(t / max(dur, .01), 0, 1) ** 1.2
-        y = saw(f0 * 2 ** (ce / 1200), rng.random())
         e = (1 - np.exp(-np.maximum(t - on, 0) / (att * 0.45)))
         off = dur + rng.normal(0, .01)
         e *= np.where(t < off, 1, np.exp(-np.maximum(t - off, 0) / (rel * .6)))
@@ -240,8 +239,8 @@ def strings(m, dur, vel, rng, att=0.14, rel=0.28, voices=7, bright=0.5, trem=0.0
             r = trem * rng.uniform(.9, 1.1)
             tr = np.abs(np.sin(np.pi * r * t + rng.random() * 3 + .5 * np.sin(TAU * .9 * t + rng.random() * 6))) ** .6
             e *= .15 + .85 * tr
-        y = y * e
-        out += pan(y, spread * (2 * (v + .5) / voices - 1))
+        g = (spread * (2 * (v + .5) / voices - 1) + 1) * np.pi / 4
+        saw_ctl(f0 * 2 ** (ce / 1200), e, HOP, n, rng.random(), out, np.cos(g) * 1.4142, np.sin(g) * 1.4142)
     out /= np.sqrt(voices)
     lp = (900 + 5200 * bright * (.35 + .65 * vel)) + f0 * 1.5
     mids = SECT[sect]
@@ -250,7 +249,7 @@ def strings(m, dur, vel, rng, att=0.14, rel=0.28, voices=7, bright=0.5, trem=0.0
     else:
         b = [('pk', f, g, q) for f, g, q in mids] + [('lp', lp, 0, .6), ('hp', f0 * .6)]
     out = eq(out, b)
-    nz = eq(rng.standard_normal(n), [('bp', 3400, 0, .5)]) * np.abs(out).mean(1) * (1.1 if pont else .10)
+    nz = eq(rng.standard_normal(n), [('bp', 3400, 0, .7), ('lp', 7500)]) * np.abs(out).mean(1) * (.32 if pont else .10)
     out += st(nz)
     if swell is not None:
         out *= env_points(n, [(a * dur, b) for a, b in swell])[:, None]
@@ -642,7 +641,7 @@ def boom(vel, rng, f=36, tau=1.3):
     t = np.arange(n) / SR
     y = np.sin(TAU * (f * t + f * .10 * (1 - np.exp(-t / .06)))) * np.exp(-t / tau)
     y += .35 * np.sin(TAU * f * 2.03 * t) * np.exp(-t / (tau * .4)) + .5 * _hit(n, rng, .05, [('lp', 320), ('hp', 40)])
-    return fade(np.tanh(1.6 * y), .002, .3) * vel
+    return fade(np.tanh(1.6 * y), .006, .3) * vel
 
 
 def _round_robin(fn, takes=7):

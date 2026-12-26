@@ -1,0 +1,356 @@
+{
+ "applause_hall": [
+  "applause-clapping-church-crowd-immersive.wav"
+ ],
+ "balloon": [
+  "balloon_pop.flac"
+ ],
+ "bikebell": [
+  "bicycle-1.wav"
+ ],
+ "bikehorn": [
+  "bicycle-horn-1.wav"
+ ],
+ "bmac_clock": [
+  "multiwind1.wav",
+  "multiwind2.wav",
+  "singlewind1.wav"
+ ],
+ "bmac_elec": [
+  "spark.wav"
+ ],
+ "bmac_mech": [
+  "squeakyclick1.wav",
+  "squeakyclick2.wav"
+ ],
+ "boil": [
+  "cooking_with_cover_01.ogg"
+ ],
+ "boiler": [
+  "generator_loop.wav"
+ ],
+ "breaker": [
+  "switch off.wav",
+  "switch on.wav"
+ ],
+ "breaking": [
+  "bfh1_glass_breaking_01.ogg",
+  "bfh1_glass_breaking_02.ogg",
+  "bfh1_glass_breaking_03.ogg",
+  "bfh1_glass_breaking_04.ogg",
+  "bfh1_glass_breaking_05.ogg",
+  "bfh1_glass_breaking_06.ogg",
+  "bfh1_glass_falling_01.ogg",
+  "bfh1_glass_falling_02.ogg",
+  "bfh1_glass_falling_03.ogg",
+  "bfh1_glass_falling_04.ogg",
+  "bfh1_glass_hit_01.ogg",
+  "bfh1_glass_hit_02.ogg",
+  "bfh1_hit_03.ogg",
+  "bfh1_hit_05.ogg",
+  "bfh1_hit_06.ogg",
+  "bfh1_hit_07.ogg",
+  "bfh1_rock_falling_01.ogg",
+  "bfh1_rock_falling_02.ogg",
+  "bfh1_rock_falling_03.ogg",
+  "bfh1_rock_falling_04.ogg",
+  "bfh1_rock_falling_05.ogg",
+  "bfh1_rock_falling_06.ogg",
+  "bfh1_wood_hit_01.ogg",
+  "bfh1_wood_hit_02.ogg",
+  "bfh1_wood_hit_03.ogg"
+ ],
+ "breath_tired": [
+  "breathing tired.wav"
+ ],
+ "camerath": [
+  "photo.ogg"
+ ],
+ "carstart": [
+  "generic_car_startengine.wav"
+ ],
+ "chant": [
+  "ethereal_chant_Subclip 09_09.wav"
+ ],
+ "clicks10": [
+  "click.1.ogg",
+  "click.2.ogg",
+  "click.3.ogg",
+  "click.5.ogg"
+ ],
+ "clips87": [
+  "click12.wav",
+  "click19.wav",
+  "click20.wav",
+  "click33.wav",
+  "click47.wav",
+  "click49.wav",
+  "click53.wav",
+  "click54.wav",
+  "click60.wav",
+  "click64.wav",
+  "click75.wav",
+  "click79.wav",
+  "click8.wav",
+  "click84.wav"
+ ],
+ "clock2": [
+  "tick.wav"
+ ],
+ "coindrop": [
+  "coin_drop.wav"
+ ],
+ "creaky": [
+  "creaky_door_hinge.wav"
+ ],
+ "creature1": [
+  "breath.ogg"
+ ],
+ "creature2": [
+  "monster_19.ogg"
+ ],
+ "crowdshout": [
+  "crowd_shouting_0.ogg"
+ ],
+ "defmotor": [
+  "fan_interval.wav"
+ ],
+ "doorlock": [
+  "DoorLock.wav",
+  "DoorOpen.wav",
+  "LockedDoorHandleJiggle.wav",
+  "UnlockDoor.wav"
+ ],
+ "foot_fant": [
+  "Fantozzi-StoneL1.ogg",
+  "Fantozzi-StoneL2.ogg",
+  "Fantozzi-StoneL3.ogg",
+  "Fantozzi-StoneR1.ogg",
+  "Fantozzi-StoneR2.ogg",
+  "Fantozzi-StoneR3.ogg"
+ ],
+ "foot_haeldb": [
+  "step_cloth1.ogg",
+  "step_cloth2.ogg",
+  "step_cloth3.ogg",
+  "step_cloth4.ogg"
+ ],
+ "foot_tiny": [
+  "wood01.ogg",
+  "wood02.ogg",
+  "wood03.ogg"
+ ],
+ "fridge": [
+  "amb_fridge_loop_1.wav"
+ ],
+ "genloop": [
+  "loop_generator_1.mp3"
+ ],
+ "giggle_group": [
+  "group_giggling.ogg"
+ ],
+ "glassbreak": [
+  "glass_breaking.wav"
+ ],
+ "house": [
+  "airconditioner01.wav",
+  "boilingwater01.wav",
+  "clangingglass02.wav",
+  "computerfans01.wav",
+  "forkonplate01.wav",
+  "industrialblower01.wav",
+  "kitchensink01.wav",
+  "kitchenstovefan01.wav",
+  "vacuumcleaner01.wav"
+ ],
+ "kenney_rpg": [
+  "beltHandle2.ogg",
+  "cloth1.ogg",
+  "cloth2.ogg",
+  "cloth3.ogg",
+  "cloth4.ogg",
+  "clothBelt.ogg",
+  "clothBelt2.ogg",
+  "creak3.ogg",
+  "doorClose_1.ogg",
+  "doorClose_2.ogg",
+  "doorClose_3.ogg",
+  "doorClose_4.ogg",
+  "doorOpen_1.ogg",
+  "doorOpen_2.ogg",
+  "footstep00.ogg",
+  "footstep01.ogg",
+  "footstep02.ogg",
+  "footstep03.ogg",
+  "footstep04.ogg",
+  "footstep05.ogg",
+  "footstep06.ogg",
+  "footstep07.ogg",
+  "footstep08.ogg",
+  "footstep09.ogg"
+ ],
+ "kenney_ui": [
+  "switch10.wav",
+  "switch11.wav",
+  "switch2.wav",
+  "switch3.wav"
+ ],
+ "kids": [
+  "children.wav"
+ ],
+ "laleksic": [
+  "grind_stone.wav",
+  "match.wav"
+ ],
+ "lego": [
+  "Brick 02.wav",
+  "Brick 06.wav"
+ ],
+ "lightsw": [
+  "light_switch_turn_off.mp3",
+  "light_switch_turn_on.mp3"
+ ],
+ "machdown": [
+  "MachinePowerOff.ogg"
+ ],
+ "metalint": [
+  "metal_button_press1.wav",
+  "metal_button_press2.wav"
+ ],
+ "metalwood": [
+  "keys_05.ogg",
+  "keys_06.ogg",
+  "metal_close_01.ogg",
+  "metal_falling_01.ogg",
+  "metal_falling_02.ogg",
+  "metal_hit_01.ogg",
+  "metal_hit_02.ogg",
+  "metal_hit_03.ogg",
+  "metal_hit_04.ogg",
+  "metal_hit_05.ogg",
+  "metal_open_01.ogg",
+  "metal_sheet_01.ogg",
+  "metal_sheet_02.ogg",
+  "metal_sheet_03.ogg",
+  "metal_sheet_04.ogg",
+  "metal_sheet_05.ogg",
+  "metal_sheet_06.ogg",
+  "metal_slam_01.ogg",
+  "metal_spring_01.ogg",
+  "wood_falling_01.ogg",
+  "wood_falling_02.ogg",
+  "wood_falling_03.ogg",
+  "wood_falling_04.ogg",
+  "wood_falling_05.ogg",
+  "wood_hit_01.ogg",
+  "wood_hit_03.ogg",
+  "wood_misc_09.ogg",
+  "wood_slam_01.ogg",
+  "wood_squeak_01.ogg"
+ ],
+ "misc58": [
+  "Crunch_01.wav",
+  "Crunch_02.wav",
+  "Crunch_03.wav",
+  "Hand_Clap_01.wav",
+  "Hand_Clap_02.wav",
+  "Hand_Clap_03.wav",
+  "Paper_Crunch_01.wav"
+ ],
+ "more202": [
+  "Cloth_01.wav",
+  "Cloth_02.wav",
+  "Cloth_03.wav",
+  "Cloth_04.wav",
+  "Cloth_06.wav",
+  "Cloth_07.wav",
+  "Key_Lock_Door_01.wav",
+  "Key_Lock_Door_08.wav",
+  "Key_Lock_Door_12.wav",
+  "Key_Lock_Door_48.wav",
+  "Kitchen_08.wav",
+  "Kitchen_09.wav",
+  "Kitchen_12.wav",
+  "Kitchen_16.wav",
+  "Kitchen_24.wav",
+  "Plastic_01.wav",
+  "Plastic_02.wav",
+  "Plastic_03.wav",
+  "Plastic_04.wav",
+  "Velcro_01.wav",
+  "Velcro_03.wav"
+ ],
+ "nhfea": [
+  "as_d_near.wav",
+  "as_d_roar.wav",
+  "as_h_breath.wav",
+  "as_h_heart.wav"
+ ],
+ "oldelev": [
+  "old_elevator_door.mp3"
+ ],
+ "radio": [
+  "radio_news_zombies.mp3"
+ ],
+ "rain1": [
+  "3.ogg"
+ ],
+ "rpg80": [
+  "book_01.ogg",
+  "chain_01.ogg",
+  "chain_02.ogg",
+  "chain_03.ogg"
+ ],
+ "rpgpack": [
+  "cloth.wav"
+ ],
+ "scrapes": [
+  "scrape-1.wav",
+  "scrape-2.wav",
+  "scrape-3.wav",
+  "scrape-4.wav",
+  "scrape-5.wav",
+  "scrape-6.wav",
+  "scrape-7.wav",
+  "scrape-8.wav"
+ ],
+ "springs": [
+  "door spring - Region #1.wav"
+ ],
+ "squeaktoy": [
+  "squeak toy - squeak1.wav",
+  "squeak toy - squeak2.wav",
+  "squeak toy - squeak3.wav",
+  "squeak toy - squeak5.wav"
+ ],
+ "steam": [
+  "steam hisses - Marker #1.wav",
+  "steam hisses - Marker #2.wav",
+  "steam hisses - Marker #3.wav"
+ ],
+ "stonedoor": [
+  "stone_door.ogg"
+ ],
+ "taperec": [
+  "tape_recorder_closing.wav",
+  "tape_recorder_opening.wav"
+ ],
+ "trev": [
+  "Reverse-Time-Loop-isaiah658.wav"
+ ],
+ "water40": [
+  "loop_water_01.ogg",
+  "loop_water_02.ogg",
+  "loop_water_03.ogg",
+  "splash_01.ogg"
+ ],
+ "workshop": [
+  "workshop - dragging metal.wav",
+  "workshop - loud clatter.wav",
+  "workshop - quiet scrape.wav",
+  "workshop - scrape2.wav",
+  "workshop - scrape3.wav",
+  "workshop - scrape4.wav",
+  "workshop - scrape5.wav"
+ ]
+}

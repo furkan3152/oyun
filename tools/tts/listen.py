@@ -1,7 +1,7 @@
 """Ears for record.py. Runs in the /opt/asr venv; one JSON request per stdin line, one JSON answer per stdout line.
 Request: {"wav": path, "text": expected words, "ref": optional reference wav}. Answer: heard, wer, similarity, pitch and artefact measures."""
 import json, re, sys, os
-os.environ.setdefault("OMP_NUM_THREADS", "2")
+os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE") # spinning threads cost 3x on a busy machine
 import numpy as np, soundfile as sf, scipy.signal as ss
 import parselmouth, onnxruntime as ort, kaldi_native_fbank as knf
 from faster_whisper import WhisperModel
@@ -33,8 +33,8 @@ def wer(a, b):
         for j, y in enumerate(b, 1): d[j] = min(p[j] + 1, d[j - 1] + 1, p[j - 1] + (x != y))
     return float(d[-1] / max(1, len(a)))
 
-asr = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
-_o = ort.SessionOptions(); _o.intra_op_num_threads = 2; _o.inter_op_num_threads = 1
+asr = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=1)
+_o = ort.SessionOptions(); _o.intra_op_num_threads = 1; _o.inter_op_num_threads = 1
 spk = ort.InferenceSession(hf_hub_download("Wespeaker/wespeaker-voxceleb-resnet34-LM", "voxceleb_resnet34_LM.onnx"), _o)
 def embed(x16):
     o = knf.FbankOptions(); o.frame_opts.samp_freq = 16000; o.frame_opts.dither = 0; o.frame_opts.window_type = "hamming"; o.mel_opts.num_bins = 80; o.energy_floor = 0
@@ -53,7 +53,7 @@ def measure(q):
     x16, x, sr = load16(q["wav"]); r = {"seconds": round(len(x) / sr, 3)}
     if len(x16) < 3200: return {**r, "heard": "", "wer": 1.0, "short": True}
     want = words(q["text"])
-    segs, _ = asr.transcribe(np.pad(x16, 4800), language="en", beam_size=3, condition_on_previous_text=False, temperature=0.0, initial_prompt=q.get("prompt"), word_timestamps=False)
+    segs, _ = asr.transcribe(np.pad(x16, 4800), language="en", beam_size=3, condition_on_previous_text=False, temperature=0.0, initial_prompt=q.get("prompt"), without_timestamps=True)
     segs = list(segs); r["heard"] = " ".join(s.text.strip() for s in segs); r["wer"] = round(wer(want, words(r["heard"])), 3); r["conf"] = round(float(np.mean([s.avg_logprob for s in segs])) if segs else -9, 3)
     n = int(.02 * sr); fr = x[: len(x) // n * n].reshape(-1, n); db = 10 * np.log10((fr ** 2).mean(1) + 1e-12); top = np.percentile(db, 95)
     r["noise_db"] = round(float(np.percentile(db, 5) - top), 1); r["peak"] = round(float(np.abs(x).max()), 3); r["clipped"] = int((np.abs(x) > .985).sum())

@@ -106,7 +106,6 @@ def _(p):
             x, y = sx * (W / 2 - .1), sy * D / 2; h = 2.0 if sy > 0 else 1.75
             p.lathe(x, y, 0, [(0, 0), (.30, 0), (.31, .02), (.31, .1), (.27, .13), (.26, h - .12), (.31, h - .06), (.32, h), (.30, h + .02), (0, h + .02)], *pk, seg=20); p.lathe(x, y, h + .02, [(.0, 0), (.36, 0), (.36, .03), (.22, .28), (.09, .55), (.02, .68), (0, .69)], 'mat_pal_plastic', 'purple' if sy > 0 else 'teal', 20); p.ball(x, y, h + .73, .04, 'mat_pal_gloss', 'yellow')
             for k in range(3): p.box(x + sx * 0, y - .262 if sy < 0 else y + .262, .5 + k * .42, .11, .02, .2, 'mat_pal_matte', 'plum', r=.03) if k < 3 and h - .3 > .5 + k * .42 else None
-    p.box(0, -D / 2 - .068, 1.23 + .12, .9, .02, .001, *pk, r=0) if 0 else None
     for x, z, w, c in ((-.85, .35, .3, 'lilac'), (-.8, .95, .34, 'lilac'), (.85, .2, .3, 'lilac'), (.78, .72, .34, 'lilac'), (.9, 1.2, .26, 'lilac'), (-.95, 1.24, .22, 'lilac')): p.box(x, -D / 2 - T / 2, z, w, .02, .16, 'mat_pal_plastic', c, r=.01)
     with p.at(0, -D / 2 - T / 2 - .01, 1.33): [p.ball(.09 * cos(a), 0, .09 * sin(a), .035, 'mat_pal_gloss', 'yellow', sc=(1, .4, 1), seg=8, rings=5) for a in (i * pi / 2.5 for i in range(5))]; p.ball(0, 0, 0, .06, 'mat_pal_gloss', 'orange', sc=(1, .4, 1), seg=12, rings=6)
     p.box(0, 0, 0, W - .3, D - .1, .02, 'mat_plush_purple', r=.005); [p.box(x, .55, .02, .5, .42, .12, m, r=.05, seg=3) for x, m in ((-.6, 'mat_fabric_mustard'), (.3, 'mat_fabric_teal'))]
@@ -117,7 +116,7 @@ def _(p):
     p.box(0, 0, .055, .10, .07, .10, 'mat_pal_metal', 'teal', r=.01); p.box(0, 0, .163, .075, .06, .055, 'mat_pal_metal', 'red', r=.01); p.box(0, -.036, .08, .06, .004, .04, 'mat_pal_plastic', 'black', r=.004); [p.cyl(-.018 + i * .018, -.038, .1, .006, .004, 'mat_pal_gloss', ['green', 'yellow', 'orange'][i], seg=8, axis='y') for i in range(3)]
     for sx in (-1, 1): p.cyl(sx * .018, -.03, .193, .010, .006, 'mat_pal_gloss', 'yellow', seg=12, axis='y'); p.box(sx * .028, -.008, 0, .038, .07, .058, 'mat_pal_metal', 'steel', r=.008); p.box(sx * .062, -.005, .07, .02, .03, .07, 'mat_pal_metal', 'steel', r=.007); p.torus(sx * .062, -.014, .062, .012, .004, 'mat_pal_metal', 'red', 10, 5, axis='y', a0=-60, a1=240)
     p.bar((0, 0, .218), (0, 0, .24), .003, 'mat_pal_metal', 'steel'); p.ball(0, 0, .243, .007, 'mat_pal_gloss', 'red', seg=8, rings=6)
-    with p.part('key', (0, .036, .11)): p.bar((0, .034, .11), (0, .062, .11), .004, 'mat_pal_metal', 'brass'); [p.torus(sx * .015, .062, .11, .011, .004, 'mat_pal_metal', 'brass', 12, 6, axis='x' if 0 else 'y') for sx in (-1, 1)]
+    with p.part('key', (0, .036, .11)): p.bar((0, .034, .11), (0, .062, .11), .004, 'mat_pal_metal', 'brass'); [p.torus(sx * .015, .062, .11, .011, .004, 'mat_pal_metal', 'brass', 12, 6, axis='y') for sx in (-1, 1)]
 @prop('windup_duck')
 def _(p):
     p.ball(0, .005, .05, .045, 'mat_pal_gloss', 'yellow', sc=(.85, 1.25, .85), seg=16, rings=10); p.ball(0, -.03, .105, .032, 'mat_pal_gloss', 'yellow', seg=14, rings=9); p.ball(0, -.066, .1, .014, 'mat_pal_gloss', 'orange', sc=(1.2, 1.1, .5), seg=10, rings=6); [p.ball(sx * .014, -.055, .113, .006, 'mat_pal_gloss', 'black', seg=6, rings=5) for sx in (-1, 1)]
@@ -178,7 +177,7 @@ def toy_shelf(p, seed, wall, col, mixes):
             if i: p.box(0, y, z - .025, W - .06, dd, .025, 'mat_pal_plastic', 'white', r=.004)
             p.box(0, y - (dd / 2 + .003) * (1 if front else -1), z - .035, W - .06, .012, .04, 'mat_pal_plastic', 'red' if i % 2 else 'yellow', r=.003); goods(p, mixes[(i + front) % len(mixes)], r, -W / 2 + .05, W / 2 - .05, y - .06 * (1 if front else -1), z, front)
     p.box(0, 0 if not wall else D / 2 - .1, H, W, .10 if not wall else .2, .1, 'mat_pal_plastic', col, r=.02)
-prop('shelf_toys_a', sharp=50)(lambda p: toy_shelf(p, 1, True, 'blue', [(1, 2, 5), ('a', 'k', 'a'), (2, 3), (5, 6, 1)])); prop('shelf_toys_b', sharp=50)(lambda p: toy_shelf(p, 5, True, 'red', [(3, 6), (4, 4, 6), ('a', 'k', 'b'), (1, 2, 5)])); prop('shelf_toys_echo', sharp=50)(lambda p: toy_shelf(p, 8, True, 'magenta', [(4,), (4, 'a'), (4,), (4, 6)])); prop('gondola_toys', sharp=50)(lambda p: toy_shelf(p, 3, False, 'green', [(1, 5, 3), (2, 6, 'b', 'r'), ('k', 'a')]))
+prop('shelf_toys_a', sharp=50)(lambda p: toy_shelf(p, 1, True, 'blue', [(1, 2, 5), ('a', 'k', 'a'), (2, 3), (5, 6, 1)])); prop('shelf_toys_b', sharp=50)(lambda p: toy_shelf(p, 5, True, 'red', [(3, 6), (4, 4, 6), ('a', 'k', 'b'), (1, 2, 5)])); prop('shelf_toys_echo', sharp=50)(lambda p: toy_shelf(p, 8, True, 'magenta', [(4,), (4, 'a'), (4,), (4, 6)])); prop('gondola_toys', sharp=50)(lambda p: toy_shelf(p, 3, False, 'green', [(1, 5, 3), (2, 6, 3, 'r'), (1, 6, 3, 'a')]))
 @prop('ball_bin')
 def _(p):
     r = random.Random(2); p.torus(0, 0, .02, .33, .012, 'mat_pal_metal', 'steel', 24, 6); p.torus(0, 0, .45, .36, .012, 'mat_pal_metal', 'steel', 24, 6); p.torus(0, 0, .8, .38, .014, 'mat_pal_metal', 'steel', 24, 6); p.cyl(0, 0, .015, .33, .015, 'mat_pal_metal', 'steel', seg=24)
@@ -187,7 +186,7 @@ def _(p):
 @prop('rocking_horse')
 def _(p):
     R = 1.1
-    for sx in (-1, 1): p.tube([(sx * .17, R * sin(rad(a)), R - R * cos(rad(a)) + .025) for a in range(-32, 33, 8)], .024, 'mat_pal_plastic', 'red', 8, sx=1.2); [p.bar((sx * .17, y, .06), (sx * .10, y * .72, .52), .026, 'mat_wood_light', r2=0) if 0 else p.bar((sx * .17, y, .09), (sx * .10, y * .72, .52), .026, 'mat_wood_light') for y in (-.34, .34)]
+    for sx in (-1, 1): p.tube([(sx * .17, R * sin(rad(a)), R - R * cos(rad(a)) + .025) for a in range(-32, 33, 8)], .024, 'mat_pal_plastic', 'red', 8, sx=1.2); [p.bar((sx * .17, y, .09), (sx * .10, y * .72, .52), .026, 'mat_wood_light') for y in (-.34, .34)]
     [p.bar((-.17, y, .10), (.17, y, .10), .018, 'mat_wood_light') for y in (-.3, .3)]
     p.ball(0, 0, .58, .16, 'mat_plush_white', sc=(.85, 2.1, .9), seg=16, rings=10); p.tube(cr([(0, -.24, .62), (0, -.36, .80), (0, -.40, .95)], 4), [.13, .125, .12, .115, .11, .105, .10, .095, .09], 'mat_plush_white', seg=12); p.ball(0, -.48, .97, .095, 'mat_plush_white', sc=(.8, 1.6, .85), seg=12, rings=8)
     for i in range(6): p.ball(0, -.24 - i * .028, .74 + i * .058, .05, 'mat_plush_brown', sc=(.7, 1.2, 1.1), seg=8, rings=6)

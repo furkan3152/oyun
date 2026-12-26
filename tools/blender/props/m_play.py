@@ -66,13 +66,13 @@ def _(p):
     W, D, H = .92, .86, 1.96; p.box(0, 0, 0, W, D, .10, 'mat_pal_matte', 'black', r=.01); p.box(0, 0, .10, W, D, .66, 'mat_pal_gloss', 'magenta', r=.03, seg=3); p.box(0, 0, .74, W + .02, D + .02, .05, 'mat_pal_gloss', 'yellow', r=.015)
     for sx in (-1, 1):
         for sy in (-1, 1): p.box(sx * (W / 2 - .03), sy * (D / 2 - .03), .78, .06, .06, .90, 'mat_pal_gloss', 'yellow', r=.012)
-    p.box(0, 0, 1.66, W + .02, D + .02, .30, 'mat_pal_gloss', 'magenta', r=.03, seg=3); p.quad(0, .38, 1.2, W - .1, .86, 'toybox_1', 'mat_prints', '-y') if 0 else p.box(0, D / 2 - .04, .78, W - .1, .015, .9, 'mat_pal_plastic', 'lilac', r=.002)
+    p.box(0, 0, 1.66, W + .02, D + .02, .30, 'mat_pal_gloss', 'magenta', r=.03, seg=3); p.box(0, D / 2 - .04, .78, W - .1, .015, .9, 'mat_pal_plastic', 'lilac', r=.002)
     with p.part('emi_sign'): p.quad(0, -D / 2 - .0115, 1.81, W - .10, .20, 'claw_sign', 'emi_prints')
     with p.part('emi_lamp'): p.box(0, 0, 1.65, W - .2, .10, .012, 'emi_white', r=.004); [p.box(s * (W / 2 - .065), -D / 2 + .06, .8, .012, .012, .84, 'emi_pink', r=.003) for s in (-1, 1)]
-    with p.part('glass'): p.box(0, -D / 2 + .03, .79, W - .12, .006, .87, 'mat_glass', r=0); [p.box(s * (W / 2 - .03), 0, .79, .006, D - .12, .87, 'mat_glass', r=0) for s in (-1, 1)]
+    with p.part('glass'): p.box(0, -D / 2 + .03, .79, W - .12, .006, .87, 'mat_pane', r=0); [p.box(s * (W / 2 - .03), 0, .79, .006, D - .12, .87, 'mat_pane', r=0) for s in (-1, 1)]
     # chute + prizes
     p.box(-.27, -.22, .78, .26, .26, .16, 'mat_plastic_clear', r=.004); R = p.rnd
-    for i in range(17):
+    for i in range(11):
         x, y = R.uniform(-.34, .34), R.uniform(-.16, .32); 
         if x < -.08 and y < -.02: x = abs(x)
         with p.at(x, y, .80 + R.random() * .10, R.uniform(-35, 35), R.uniform(-35, 35), R.uniform(0, 360), .92): animal_lo(p, ['bear', 'bunny', 'elephant'][i % 3], ['blue', 'pink', 'green', 'purple', 'brown', 'white'][i % 6], 'cream', .21)
@@ -87,7 +87,7 @@ def _(p):
 def _(p):
     p.box(0, -.45, 0, 1.70, 1.15, .16, 'mat_pal_plastic', 'black', r=.02); p.box(0, -.45, .16, 1.66, 1.11, .012, 'mat_pal_metal', 'gunmetal', r=.004)
     with p.part('emi_pads'):
-        for s in (-1, 1): p.quad(s * .42, -.45, .1738, .78, .78, 'dance_pad', 'emi_prints' if 0 else 'mat_prints_gloss', 'z')
+        for s in (-1, 1): p.quad(s * .42, -.45, .1738, .78, .78, 'dance_pad', 'mat_prints_gloss', 'z')
     for s in (-1, 1):
         for i in range(3): p.box(s * .42 + (i - 1) * .27, -.45, .1745, .006, .8, .004, 'mat_pal_metal', 'steel', r=0); p.box(s * .42, -.45 + (i - 1) * .27, .1745, .8, .006, .004, 'mat_pal_metal', 'steel', r=0)
         p.tube(cr([(s * .42 - .33, .05, .16), (s * .42 - .33, .06, .95), (s * .42 - .22, .06, 1.08), (s * .42 + .22, .06, 1.08), (s * .42 + .33, .06, .95), (s * .42 + .33, .05, .16)], 5), .026, 'mat_pal_gloss', 'red' if s < 0 else 'blue', 10)
@@ -122,7 +122,7 @@ def _balls(p, w, d, r, z, n=7, seedcol=RB, und=.05):
 @prop('ballpit', ao_dist=.14)
 def _(p):
     """fills the soft-block pool of the playhouse zone (6.8 x 5.6 m inside); surface .30-.42 m high"""
-    p.box(0, 0, 0, 6.78, 5.58, .26, 'mat_pal_matte', 'navy', r=0); _balls(p, 6.78, 5.58, .078, .285, 6)
+    p.box(0, 0, 0, 6.78, 5.58, .26, 'mat_pal_matte', 'navy', r=0); _balls(p, 6.78, 5.58, .088, .27, 5)
 @prop('ballpit_small')
 def _(p):
     p.lathe(0, 0, 0, [(1.0, 0), (1.15, 0), (1.2, .05), (1.2, .40), (1.15, .46), (1.05, .46), (1.0, .40), (1.0, 0)], 'mat_pal_plastic', 'yellow', 40); R = p.rnd
@@ -155,17 +155,17 @@ def _(p):
     p.col(0, 0, 0, 2.8, .98, 1.04)
 @prop('stage_play')
 def _(p):
-    """low playhouse stage, 4.6 x 1.7, .28 high with a step and footlights"""
-    p.box(0, .1, 0, 4.6, 1.5, .25, 'mat_pal_plastic', 'red', r=.03); p.box(0, .1, .25, 4.64, 1.54, .035, 'mat_wood_light', r=.01); p.box(0, -.80, 0, 1.5, .32, .14, 'mat_pal_plastic', 'yellow', r=.02)
-    for i in range(11):
-        x = -2.05 + i * .41
+    """low playhouse stage, 3.5 x 1.7, .28 high with a step and footlights"""
+    p.box(0, .1, 0, 3.5, 1.5, .25, 'mat_pal_plastic', 'red', r=.03); p.box(0, .1, .25, 3.54, 1.54, .035, 'mat_wood_light', r=.01); p.box(0, -.80, 0, 1.5, .32, .14, 'mat_pal_plastic', 'yellow', r=.02)
+    for i in range(9):
+        x = -1.6 + i * .4
         if abs(x) > .8: p.prism(x, -.655, .125, [(.09 * sin(a) * (1 if k % 2 == 0 else .45), .09 * cos(a) * (1 if k % 2 == 0 else .45)) for k in range(10) for a in [k * pi / 5]], .014, 'mat_pal_gloss', 'yellow', r=.003); 
         p.lathe(x, -.58, .285, [(.0, 0), (.045, 0), (.05, .02), (.04, .05), (0, .05)], 'mat_pal_gloss', 'navy', 12); 
-    with p.part('emi_lights'): [p.ball(-2.05 + i * .41, -.55, .315, .028, 'emi_warm', seg=8, rings=6) for i in range(11)]
-    p.col(0, .1, 0, 4.64, 1.54, .285); p.col(0, -.8, 0, 1.5, .32, .14)
+    with p.part('emi_lights'): [p.ball(-1.6 + i * .4, -.55, .315, .028, 'emi_warm', seg=8, rings=6) for i in range(9)]
+    p.col(0, .1, 0, 3.54, 1.54, .285); p.col(0, -.8, 0, 1.5, .32, .14)
 @prop('party_table')
 def _(p):
-    p.box(0, 0, .50, 1.7, .72, .035, 'mat_pal_plastic', 'yellow', r=.015); p.legs4(1.45, .52, .50, .022, 'mat_pal_metal', 'steel', splay=.03); p.grid(lambda u, v: ((u - .5) * 1.5, (v - .5) * .56, .537 + .002 * sin(u * 30)), 10, 4, 'mat_paper', region='tray_paper', closed_u=False)
+    p.box(0, 0, .50, 1.7, .72, .035, 'mat_pal_plastic', 'yellow', r=.015); p.legs4(1.45, .52, .50, .022, 'mat_pal_metal', 'steel', splay=.03); p.grid(lambda u, v: ((u - .5) * 1.5, (v - .5) * .56, .537 + .002 * sin(u * 30)), 10, 4, 'mat_print_paper', region='tray_paper', closed_u=False)
     for i, (x, y) in enumerate(((-.6, -.2), (0, -.22), (.6, -.2), (-.6, .2), (.55, .22))): p.lathe(x, y, .54, [(0, 0), (.07, 0), (.10, .012), (.098, .016), (.07, .006), (0, .006)], 'mat_pal_plastic', RB[i], 18); p.lathe(x + .15, y, .54, [(0, 0), (.026, 0), (.034, .08), (.03, .08), (.024, .01), (0, .01)], 'mat_pal_matte', 'white', 12)
     p.lathe(0, .06, .54, [(0, 0), (.16, 0), (.16, .02), (0, .02)], 'mat_pal_plastic', 'white', 26); p.lathe(0, .06, .56, [(0, 0), (.14, 0), (.142, .10), (.13, .115), (0, .115)], 'mat_pal_matte', 'pink', 26); [p.ball(.12 * cos(a * .628), .06 + .12 * sin(a * .628), .675, .02, 'mat_pal_matte', 'white', seg=8, rings=5) for a in range(10)]
     for i in range(7): a = i * .898; p.cyl(.065 * cos(a), .06 + .065 * sin(a), .675, .005, .06, 'mat_pal_matte', RB[i], seg=6, bev=0)
@@ -237,7 +237,7 @@ def _(p):
         p.bar((s * .30, -.22, 0), (s * .30, -.22, .30), .022, 'mat_pal_metal', 'gunmetal'); [p.box(s * .40, t * .25, .785, .035, .035, .86, 'mat_pal_metal', 'brass', r=.008) for t in (-1, 1)]
     p.box(0, 0, 1.64, .92, .62, .06, 'mat_pal_gloss', 'yellow', r=.015); p.box(0, 0, 1.70, .86, .56, .16, 'mat_pal_gloss', 'red', r=.05, seg=3); p.box(0, 0, 1.86, .50, .34, .07, 'mat_pal_gloss', 'red', r=.03); p.ball(0, 0, 1.95, .035, 'mat_pal_metal', 'brass')
     with p.part('emi_sign'): p.quad(0, -.2815, 1.78, .60, .13, 'popcorn_sign', 'emi_prints')
-    with p.part('glass'): p.box(0, -.25, .79, .78, .005, .85, 'mat_glass', r=0); [p.box(s * .40, 0, .79, .005, .47, .85, 'mat_glass', r=0) for s in (-1, 1)]
+    with p.part('glass'): p.box(0, -.25, .79, .78, .005, .85, 'mat_pane', r=0); [p.box(s * .40, 0, .79, .005, .47, .85, 'mat_pane', r=0) for s in (-1, 1)]
     p.box(0, .25, .79, .78, .012, .85, 'mat_pal_metal', 'steel', r=.002)
     p.lathe(.08, .02, 1.28, [(0, 0), (.10, 0), (.13, .03), (.135, .16), (.13, .16), (.12, .03), (0, .015)], 'mat_pal_metal', 'steel', 24); p.box(.08, .02, 1.44, .27, .1, .015, 'mat_pal_metal', 'steel', r=.004); p.bar((.08, .02, 1.45), (.08, .02, 1.64), .012, 'mat_pal_metal', 'steel'); p.bar((.2, .02, 1.36), (.37, .02, 1.36), .010, 'mat_pal_metal', 'steel')
     p.meta([(-.18, .05, .82, .20, 1.3, 1.1, .55), (.15, .02, .80, .22, 1.4, 1.1, .55), (.0, .1, .86, .16, 1.2, 1, .7)], 'mat_pal_matte', 'ivory', res=.05, tris=260); kernels(p, 0, .02, .86, .66, .40, 70, .018)
@@ -257,7 +257,7 @@ def _(p):
 @prop('counter_concession')
 def _(p):
     W = 3.2; p.box(0, .03, 0, W - .08, .62, .1, 'mat_pal_matte', 'black', r=.004); p.box(0, 0, .1, W, .70, .84, 'mat_pal_gloss', 'burgundy', r=.03, seg=3); p.box(0, 0, .94, W + .08, .80, .05, 'mat_marble', r=.018, seg=3); [p.box(0, -.355, z, W - .04, .012, .02, 'mat_pal_metal', 'brass', r=.004) for z in (.18, .88)]
-    p.box(-.7, -.33, .24, 1.5, .05, .58, 'mat_pal_plastic', 'black', r=.01); p.box(-.7, -.362, .27, 1.42, .006, .52, 'mat_glass', r=0)
+    p.box(-.7, -.33, .24, 1.5, .05, .58, 'mat_pal_plastic', 'black', r=.01); p.box(-.7, -.362, .27, 1.42, .006, .52, 'mat_pane', r=0)
     with p.part('emi_case'): p.box(-.7, -.33, .80, 1.4, .03, .012, 'emi_warm', r=.002)
     for r_ in range(3):
         for i in range(9): p.box(-1.32 + i * .155, -.353, .29 + r_ * .17, .12, .01, .11, 'mat_pal_gloss', RB[(i + r_ * 3) % 8], r=.003)
@@ -271,7 +271,7 @@ def _(p):
     p.box(0, 0, 2.16, W + .16, D + .14, .10, 'mat_pal_gloss', 'red', r=.03, seg=3); p.box(0, 0, 2.26, W, D, .16, 'mat_pal_gloss', 'burgundy', r=.06, seg=3)
     with p.part('emi_bulbs'):
         for i in range(12): p.ball(-W / 2 + i * W / 11, -D / 2 - .072, 2.21, .02, 'emi_warm', seg=8, rings=5)
-    with p.part('glass'): p.box(0, -D / 2 + .06, 1.04, W - .14, .008, 1.12, 'mat_glass', r=0)
+    with p.part('glass'): p.box(0, -D / 2 + .06, 1.04, W - .14, .008, 1.12, 'mat_pane', r=0)
     p.cyl(0, -D / 2 + .05, 1.42, .09, .02, 'mat_pal_metal', 'brass', seg=22, axis='y'); [p.cyl(.035 * cos(a), -D / 2 + .028, 1.42 + .035 * sin(a), .008, .004, 'mat_pal_matte', 'black', seg=8, axis='y', bev=0) for a in [k * pi / 3 for k in range(6)]]; p.lathe(.3, -.36, 1.04, [(0, 0), (.05, 0), (.05, .05), (0, .05)], 'mat_pal_matte', 'yellow', 20); p.box(-.35, -.3, 1.04, .22, .16, .12, 'mat_pal_plastic', 'charcoal', r=.02)
     p.col(0, -D / 2 + .06, 0, W, .3, 2.3); p.col(-W / 2 + .05, 0, 0, .1, D, 1); p.col(W / 2 - .05, 0, 0, .1, D, 1)
 @prop('lightbox_nowshowing', wall=True)

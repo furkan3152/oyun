@@ -21,13 +21,14 @@ namespace OneWatching
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cmd = null; root = null; }
 
         RunState run = new(); FlagBag meta = new(); SaveSystem disk; readonly StareMeter stare = new(); CancellationTokenSource seq; bool booted;
-        float panic, envLight = 1f, envAt, idleShown; bool paused, inMenu = true, dying; float baseScale = 1f; bool audioWasPaused;
+        float panic, envLight = 1f, envAt, idleShown; bool paused, inMenu = true, dying, leaving; float baseScale = 1f, forward = 1f; bool audioWasPaused;
         public GameMode Mode => run.Mode; public Difficulty Difficulty => run.Difficulty; public CommandLine Cmd => Args;
         public float Sanity => run.Sanity.Value; public float Panic => panic; public int Views => run.Views; public float RunTime => run.RunTime; public bool InMenu => inMenu;
         public string LastCheckpoint => run.Checkpoint?.Beat; public int DeathsHere => run.Deaths.At(LastCheckpoint); public float EnemyEase => run.Deaths.Ease(LastCheckpoint, Difficulty, Mode);
         public int FinishedRuns => meta.Get("playthroughs", 0); public bool NewGamePlus => FinishedRuns > 0; public bool Busy { get; private set; } public bool HoldBlack { get; set; }
         /// <summary>Speed of game time while playing; the bot raises it. Pausing goes back to this value.</summary>
         public float BaseTimeScale { get => baseScale; set { baseScale = Mathf.Clamp(value, 0.1f, 8f); ApplyTime(); } }
+        public float FastForward { get => forward; set { value = Mathf.Clamp(value, 1f, 8f); if (forward == value) return; forward = value; ApplyTime(); } }
         public DeathLog Deaths => run.Deaths; public SanityLedger Ledger => run.Sanity;
 
         void Awake()
@@ -122,19 +123,20 @@ namespace OneWatching
             try { await step(mine.Token); }
             catch (OperationCanceledException) { }
             catch (Exception x) { Debug.LogException(x); }
-            finally { if (seq == mine) { seq = null; Busy = false; dying = false; } mine.Dispose(); }
+            finally { if (seq == mine) { seq = null; Busy = dying = leaving = false; } mine.Dispose(); }
         }
-        static async Awaitable Fade(float to, float s, CancellationToken ct) { if (G.UI != null) await G.UI.Fade(to, s, ct); }
+        /// <summary>The interface returns quietly when a fade is replaced. The step that was replaced must not go on and load a scene over the new one.</summary>
+        static async Awaitable Fade(float to, float s, CancellationToken ct) { if (G.UI != null) await G.UI.Fade(to, s, ct); ct.ThrowIfCancellationRequested(); }
 
         async Awaitable EnterRun(string beat, bool loadScene, CancellationToken ct)
         {
-            G.Story?.Stop(); Paused = false; await Fade(1, inMenu ? 1.2f : 0.5f, ct); await FadeBlack(ct); StopEverything();
+            leaving = true; Halt(); await Fade(1, inMenu ? 1.2f : 0.5f, ct); await FadeBlack(ct); StopEverything(); leaving = false;
             if (loadScene) await LoadScene(MallScene, ct);
             inMenu = false; panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); Ev.RunStarted?.Invoke(); await StartBeat(beat, 0.9f, ct);
         }
         async Awaitable Respawn(string ending, CancellationToken ct)
         {
-            G.Story?.Stop(); Paused = false; await FadeBlack(ct); StopEverything();
+            Halt(); await FadeBlack(ct); StopEverything(); await Awaitable.NextFrameAsync(ct); // what waited on the old scene ends now, before the new one begins
             var d = run.Rewind(); Commit(d); panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); if (G.Player != null && G.Player.Dead) G.Player.Revive(); else Ev.PlayerRevived?.Invoke(); // Revive raises the event itself
             await StartBeat(ending ?? d.Beat, 0.45f, ct);
         }
@@ -147,10 +149,12 @@ namespace OneWatching
         }
         async Awaitable ToMenu(CancellationToken ct)
         {
-            G.Story?.Stop(); Paused = false; await Fade(1, 0.6f, ct); await FadeBlack(ct); StopEverything(); if (G.Net != null && G.Net.Active) G.Net.Leave();
+            leaving = true; Halt(); await Fade(1, 0.6f, ct); await FadeBlack(ct); StopEverything(); if (G.Net != null && G.Net.Active) G.Net.Leave();
             inMenu = true; panic = 0; FlushMeta(); await LoadScene(BootScene, ct); ShowMenu(); await Fade(0, 0.8f, ct);
         }
-        static async Awaitable FadeBlack(CancellationToken ct) { if (G.UI != null) await G.UI.Fade(1, 0f, ct); }
+        static Awaitable FadeBlack(CancellationToken ct) => Fade(1, 0f, ct);
+        /// <summary>The story stops and an open pause menu closes, whatever comes next.</summary>
+        void Halt() { G.Story?.Stop(); FastForward = 1f; if (paused) { Paused = false; G.UI?.ShowPause(false); } }
         static void StopEverything()
         {
             // one service that fails to clean up must not keep the player from getting back into the game
@@ -171,11 +175,12 @@ namespace OneWatching
         }
 
         // ---- death
-        void OnPlayerDied(string cause) { if (dying || inMenu) return; dying = true; Begin(ct => Die(cause ?? "", ct)); }
+        /// <summary>A death while the picture is already going dark for a new run or the menu does not count.</summary>
+        void OnPlayerDied(string cause) { if (dying || inMenu || leaving) return; dying = true; Begin(ct => Die(cause ?? "", ct)); }
         async Awaitable Die(string cause, CancellationToken ct)
         {
             dying = true; string beat = G.Story?.CurrentBeat ?? run.Beat; int chapter = Beats.Chapter(beat); var p = G.Player; string room = p != null ? G.World?.RoomAt(p.Transform.position) : null;
-            bool peeky = DeathLog.IsPeeky(cause), mannequin = DeathLog.IsMannequin(cause); float looked = stare.Total; G.Story?.Stop(); G.Minigames?.Cancel(); G.UI?.ClosePhone();
+            bool peeky = DeathLog.IsPeeky(cause), mannequin = DeathLog.IsMannequin(cause); float looked = stare.Total; Halt(); G.Minigames?.Cancel(); G.UI?.ClosePhone();
             run.Deaths.Add(cause, LastCheckpoint, room); int here = run.Deaths.At(LastCheckpoint);
             bool last = false;
             if (chapter == 5 && (peeky || mannequin)) { AddSanity(-3, SanityReason.Catch); int c = Get("catches", 0) + 1; Set("catches", c); last = c >= Gaze.FinalCatches(Difficulty); }
@@ -192,7 +197,7 @@ namespace OneWatching
             if (last) { FinishCatch(); await Respawn(Endings.NumberEight, ct); return; } // the story goes on somewhere else: no joke thumbnail here
             if (G.UI != null) await G.UI.ShowDeath(new DeathInfo { Cause = cause, Room = room, Frame = frame, LookedSeconds = peeky ? looked : 0f, DeathsHere = here }, ct);
             bool dontLook = run.Deaths.SendDontLook(room), transcript = run.Deaths.SendTranscript(cause); if (transcript) run.Deaths.TranscriptSent = true;
-            await Respawn(null, ct); dying = false; await Hints(dontLook, transcript, ct);
+            await Respawn(null, ct); dying = Busy = false; await Hints(dontLook, transcript, ct); // the game runs again while the messages wait for their moment
         }
         void FinishCatch() => Set("ended_by_catches", true);
         float momVoiceAt = -999f;
@@ -210,7 +215,7 @@ namespace OneWatching
         /// <summary>In co-op the world goes on; only the menu opens.</summary>
         public bool Paused { get => paused; set { if (paused == value) return; paused = value; ApplyTime(); } }
         bool Frozen => paused && !(G.Net != null && G.Net.Active);
-        void ApplyTime() { Time.timeScale = Frozen ? 0f : baseScale; if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
+        void ApplyTime() { Time.timeScale = Frozen ? 0f : Mathf.Min(8f, baseScale * forward); if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
         void OnApplicationFocus(bool focus)
         {
             if (focus || Args.Autoplay || Application.isEditor || inMenu || Busy || paused || (G.Net != null && G.Net.Active)) return;

@@ -55,7 +55,7 @@ namespace OneWatching.Modes
         void TickSpeedrun()
         {
             if (!clock.Running || G.Game == null) return; bool cut = G.Story != null && G.Story.InCutscene; clock.Tick(Time.deltaTime, G.Game.InMenu || G.Game.Paused || cut || dead);
-            if (clock.Counts && Time.timeScale > 0 && !Mathf.Approximately(Time.timeScale, 1f)) { clock.Practice(); Toast(T(Practice), 5f); }
+            if (clock.Counts && Time.timeScale > 0 && !Mathf.Approximately(Time.timeScale, G.Game.FastForward)) { clock.Practice(); Toast(T(Practice), 5f); }
             if (cut && (skipIn -= Time.unscaledDeltaTime) <= 0) { skipIn = .25f; G.Story.SkipCutscene(); }
         }
 

@@ -33,8 +33,8 @@ MATS = dict(
  # tiling (UV0 in metres x tiling)
  mat_wood_light=T('wood_light', smooth=.45, tile=1.0), mat_wood_mid=T('wood_mid', smooth=.5, tile=1.0), mat_wood_dark=T('wood_dark', smooth=.45, tile=1.0), mat_wood_raw=T('wood_raw', smooth=.25, tile=.8),
  mat_wood_painted=M('EFE7D8', 0, .42, None, 'T_wood_light_N.jpg', .8, 1.0, ms='T_wood_light_MS.png', detail=0), mat_steel=T('steel', smooth=.62, tile=1.0, metallic=1.0), mat_steel_dark=T('steel', '6B7078', smooth=.55, tile=1.0, metallic=1.0),
- mat_rust=T('rust', smooth=.3, tile=.7, metallic=.35), mat_paint_worn=T('paintworn', 'FFFFFF', smooth=.4, tile=.6), mat_paint_worn_green=T('paintworn', '7FA08A', smooth=.4, tile=.6), mat_paint_worn_blue=T('paintworn', '7E9AB8', smooth=.4, tile=.6),
- mat_carton=T('cardboard', smooth=.12, tile=1.2), mat_marble=T('marble', smooth=.8, tile=.6), mat_concrete=T('concrete', 'CFCAC0', smooth=.2, tile=.5), mat_rock=T('rock', 'D8D0C4', smooth=.15, tile=.7),
+ mat_rust_metal=T('rust', smooth=.3, tile=.7, metallic=.35), mat_paint_worn=T('paintworn', 'FFFFFF', smooth=.4, tile=.6), mat_paint_worn_green=T('paintworn', '7FA08A', smooth=.4, tile=.6), mat_paint_worn_blue=T('paintworn', '7E9AB8', smooth=.4, tile=.6),
+ mat_carton=T('cardboard', smooth=.12, tile=1.2), mat_marble=T('marble', smooth=.8, tile=.6), mat_concrete_block=T('concrete', 'CFCAC0', smooth=.2, tile=.5), mat_rock=T('rock', 'D8D0C4', smooth=.15, tile=.7),
  mat_angel_stone=T('concrete', 'E7DECB', smooth=.3, tile=.8), mat_porcelain=M('F4EEE6', smooth=.88, detail=.4),
  mat_leather_red=T('leather', 'C23B34', smooth=.55, tile=2.0), mat_leather_black=T('leather', '3A3A40', smooth=.5, tile=2.0), mat_leather_tan=T('leather', 'A8693D', smooth=.5, tile=2.0), mat_leather_teal=T('leather', '2F9A93', smooth=.55, tile=2.0),
  mat_denim=T('denim', smooth=.1, tile=2.5), mat_plaid=T('plaid', smooth=.1, tile=2.0),
@@ -43,8 +43,8 @@ MATS = dict(
  **{f'mat_plush_{n}': T('fleece', c, smooth=.04, tile=2.5, ns=1.4) for n, c in dict(yellow='E9AC1F', cream='F3E3C0', brown='7A4E30', blue='4F93D0', pink='EE8FB5', white='F5F1EA', green='6DB866', purple='8A63BF', grey='9A9DA6').items()},
  **{f'mat_drape_{n}': T('velvet', c, smooth=.18, tile=1.2, two=True) for n, c in dict(red='A81E24', blue='24407E', purple='5A2F7A', black='232328').items()},
  mat_foil_strip=M('D9A628', 1.0, .8),
- mat_glass=M('DCEBEF', smooth=.95, alpha=.18, detail=.3), mat_glass_tint=M('2A3B42', smooth=.95, alpha=.45, detail=.3), mat_plastic_clear=M('F2F6F8', smooth=.85, alpha=.28, detail=.5), mat_liquid=M('5A2E16', smooth=.95, alpha=.9),
- mat_prints=M(tex='T_props_prints.png', smooth=.42, detail=.5), mat_prints_gloss=M(tex='T_props_prints.png', smooth=.8, detail=.35), mat_paper=M(tex='T_props_prints.png', smooth=.08, two=True, detail=0),
+ mat_pane=M('DCEBEF', smooth=.95, alpha=.18, detail=.3), mat_glass_tint=M('2A3B42', smooth=.95, alpha=.45, detail=.3), mat_plastic_clear=M('F2F6F8', smooth=.85, alpha=.28, detail=.5), mat_liquid=M('5A2E16', smooth=.95, alpha=.9),
+ mat_prints=M(tex='T_props_prints.png', smooth=.42, detail=.5), mat_prints_gloss=M(tex='T_props_prints.png', smooth=.8, detail=.35), mat_print_paper=M(tex='T_props_prints.png', smooth=.08, two=True, detail=0),
  # emissive; "emission" is linear colour * intensity (HDR). Scale by zone power.
  emi_white=M('F4F6FF', smooth=.5, emi=[3.0, 3.1, 3.3]), emi_warm=M('FFE2B0', smooth=.5, emi=[4.2, 2.7, 1.35]), emi_red=M('FF3A2A', smooth=.6, emi=[4.0, .22, .12]), emi_green=M('4DFF88', smooth=.6, emi=[.25, 3.0, .8]),
  emi_blue=M('58A8FF', smooth=.6, emi=[.3, 1.3, 4.0]), emi_pink=M('FF62B4', smooth=.6, emi=[4.0, .5, 2.0]), emi_yellow=M('FFD23A', smooth=.6, emi=[4.0, 2.4, .25]), emi_candle=M('FFC86A', smooth=.4, emi=[7.0, 3.0, .7]),

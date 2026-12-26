@@ -37,6 +37,8 @@ namespace OneWatching.Chars
         /// <summary>Multiplier for mannequin pace. Relief slows them instead of removing them: the scrape is still heard, just less often.</summary>
         public float Pace => Phase == TensionPhase.Peak ? 1.12f : Phase == TensionPhase.Relief ? .62f : Mathf.Lerp(.85f, 1.05f, Mathf.Clamp01(PhaseTime / 45f));
 
+        /// <summary>Length of the death scene: full the first time in a run, short the second, none after that.</summary>
+        public static float KillSeconds(bool peeky, int seen, bool calm) => seen >= 2 ? 0 : peeky ? calm ? 1.2f : seen == 0 ? 3.2f : 1.4f : seen == 0 ? 1.15f : calm ? .5f : .6f;
         /// <summary>Optional, unscripted sightings of Peeky must ask first. Story beats place him directly.</summary>
         public bool MayAppear(bool beforeChapter5) => Grace <= 0 && (!beforeChapter5 || PeekyVisible < VisibleBudget && PeekyAbsent >= AbsenceSeconds);
         public bool TryScare() { if (Scares >= ScareBudget || Quiet < ScareQuiet) return false; Scares++; Quiet = 0; return true; }

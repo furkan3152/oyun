@@ -59,8 +59,9 @@ def tilenoise(seed, octs=((4, 1), (8, .5), (16, .3), (32, .2)), s=S):
 def make_set(name):
     src, tint = SETS[name]; m = fetch(src); a = arr(m['Color'], 'RGB')
     if tint:
-        l = a @ np.array([.3, .59, .11], np.float32); l = l / l.mean(); c = .85 if name in ('terrazzotint', 'foam', 'brick', 'veneer') else .55
+        l = a @ np.array([.3, .59, .11], np.float32); l = l / l.mean(); c = .45 if name == 'terrazzotint' else .85 if name in ('foam', 'brick', 'veneer') else .55
         a = np.repeat((tint * (1 + (l - 1) * c))[..., None], 3, -1)
+    if name == 'terrazzo': u = a.mean((0, 1)); a = u + (a - u) * .5
     ro = arr(m['Roughness'], 'L'); me = arr(m['Metalness'], 'L') if 'Metalness' in m else None
     ao = arr(m['AmbientOcclusion'], 'L') if 'AmbientOcclusion' in m else None; h = arr(m['Displacement'], 'L') if 'Displacement' in m else None
     save(name, a, arr(m['NormalGL'], 'RGB'), ro, me, ao, h)

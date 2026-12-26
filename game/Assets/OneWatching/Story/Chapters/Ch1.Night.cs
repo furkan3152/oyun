@@ -39,7 +39,7 @@ namespace OneWatching
         static async Awaitable Cannonball(StoryContext c, bool first)
         {
             Vector3 pit = StoryContext.Pos("play_ballpit"); if (first) { await c.Until(() => !c.S.Speaking, 3f); c.SayOver("c1_09_danny_03"); await c.Wait(1.9f); }
-            using (c.Freeze("ballpit")) { c.Anim("cannonball"); Vector3 d = pit + (pit - c.Me).normalized * 1.2f - c.Me; d.y = 0; for (float t = 0; t < 0.55f; t += c.Dt) { c.MoveBody(d * (c.Dt / 0.55f)); await c.Frame(); } c.Sfx("ballpit_splash", pit); G.Player?.Shake(0.4f, 0.3f); await c.Wait(1.4f); c.Anim("idle", 0.5f); }
+            using (c.Freeze("ballpit", play: true)) { c.Anim("cannonball"); Vector3 d = pit + (pit - c.Me).normalized * 1.2f - c.Me; d.y = 0; for (float t = 0; t < 0.55f; t += c.Dt) { c.MoveBody(d * (c.Dt / 0.55f)); await c.Frame(); } c.Sfx("ballpit_splash", pit); G.Player?.Shake(0.4f, 0.3f); await c.Wait(1.4f); c.Anim("idle", 0.5f); }
             if (first) c.ChatAt((0.6f, "c1_09_chat_07"), (3f, "c1_09_chat_08"), (6f, "c1_09_chat_09"), (9f, "c1_09_chat_10"));
         }
         static async Awaitable Mic(StoryContext c, int n)
@@ -49,7 +49,7 @@ namespace OneWatching
         }
         static async Awaitable Slide(StoryContext c, bool first)
         {
-            if (first) c.ChatLater("c1_09_chat_14", 0.4f); using (c.Freeze("slide"))
+            if (first) c.ChatLater("c1_09_chat_14", 0.4f); using (c.Freeze("slide", play: true))
             {
                 Vector3 dir = StoryContext.Pos("chapel_glass_above") - c.Me; if (dir.sqrMagnitude < 1f) dir = G.Player?.LookDir ?? Vector3.forward; var body = SockSlide.Start(dir, 4.4f); if (G.Player?.Transform) G.Player.Transform.rotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.z)); c.Anim("sock_slide"); int hiss = G.Audio?.Loop("sock_slide_loop", G.Player?.Transform, 0.8f) ?? -1;
                 if (first) c.Timeline((0.7f, () => c.TrySay("c1_09_danny_06"))); while (body.Moving) { var want = body.Step(c.Dt); var got = c.MoveBody(want); got.y = 0; if (want.magnitude > 1e-4f && got.magnitude < want.magnitude * 0.3f) break; await c.Frame(); }
@@ -63,7 +63,7 @@ namespace OneWatching
         {
             c.Objective("c1_10_ui_01", "scooter_start", "c1_10_ui_01_hint"); var start = StoryContext.At("scooter_start"); var bike = G.World?.Prop("scooter_1"); if (!bike) bike = c.Spawn("scooter", "scooter_start", "scooter_1", keep: true); if (bike) bike.transform.SetPositionAndRotation(start.Pos, Quaternion.Euler(0, start.Yaw, 0));
             await c.Interact("scooter", "scooter_start", "story_ui_ride", 0f, 2.8f); await c.Say("c1_10_danny_01"); c.Chat("c1_10_chat_01"); var route = new List<Vector3>(); foreach (var g in gates) route.Add(StoryContext.Pos(g)); var laps = new LapTracker(route, 5f); var cones = PutCones(c, route);
-            using var ride = c.Freeze("scooter"); if (G.Player != null) G.Player.Teleport(start.Pos, start.Yaw); c.Anim("ride_scooter", 0.4f); var body = new ScooterBody { Pos = start.Pos, Yaw = start.Yaw }; var cam = c.Shot(start.Pos + Quaternion.Euler(0, start.Yaw, 0) * new Vector3(0.6f, 2.7f, -3.6f), start.Pos + Vector3.up, 0.8f, 66f);
+            using var ride = c.Freeze("scooter", play: true); if (G.Player != null) G.Player.Teleport(start.Pos, start.Yaw); c.Anim("ride_scooter", 0.4f); var body = new ScooterBody { Pos = start.Pos, Yaw = start.Yaw }; var cam = c.Shot(start.Pos + Quaternion.Euler(0, start.Yaw, 0) * new Vector3(0.6f, 2.7f, -3.6f), start.Pos + Vector3.up, 0.8f, 66f);
             int motor = c.Loop("scooter_motor_loop", G.Player?.Transform, 0.7f); c.ChatAt((9f, "c1_10_chat_02"), (17f, "c1_10_chat_06"), (24f, "c1_10_chat_07"), (30f, "c1_10_chat_03")); c.Viewers(640, 34f); c.Beside(b => b.Say("c1_10_danny_02")); G.Audio?.MusicParam("beat", 1f); c.OnLeave(() => G.Audio?.MusicParam("beat", 0f)); await c.Wait(1.6f);
             var ghost = c.NG ? new GhostRide(c, route, G.Game?.Meta("best_lap", 34f) ?? 34f) : null; var pilot = new AutoSteer(); int hits = 0; float quiet = 0f; bool counted = false; Vector3 back = Vector3.zero; float t0 = c.Now;
             using (c.Goal("wait", "laps"))
@@ -138,7 +138,7 @@ namespace OneWatching
         {
             G.Audio?.MusicParam("detune", 0.5f); c.OnLeave(() => G.Audio?.MusicParam("detune", 0f)); c.S.ForgetObjective(); var centre = StoryContext.Pos("atrium_center"); await c.Go(centre, 5f, 70f); await c.Until(() => !c.S.Speaking, 6f); await c.Wait(1.2f);
             c.Chat("c1_12_chat_01", 1f); await c.Wait(2.2f); c.Beside(b => b.Say("c1_12_danny_01")); await c.Wait(1.4f); c.Music(MusicState.None, 5f); int note = G.Audio?.Jingle("chime", null, 1) ?? 0;
-            G.World?.ShutRows(c.Me, 9f, 0f, null); c.ChatAt((1.8f, "c1_12_chat_02"), (3.6f, "c1_12_chat_03"), (4.8f, "c1_12_chat_04"), (6.2f, "c1_12_chat_05"), (7.8f, "c1_12_chat_06"), (9.2f, "c1_12_chat_07")); for (int i = 0; i < 5; i++) { await c.Wait(1.8f); c.Sfx("light_row_off", c.Me + Quaternion.Euler(0, 72f * i, 0) * Vector3.forward * (16f - i * 3f), 0.6f + i * 0.08f); }
+            G.World?.ShutRows(c.Me, 9f, 0f, null); c.ChatAt((1.8f, "c1_12_chat_02"), (3.6f, "c1_12_chat_03"), (4.8f, "c1_12_chat_04"), (6.2f, "c1_12_chat_05"), (7.8f, "c1_12_chat_06"), (9.2f, "c1_12_chat_07")); await c.Wait(9f); // the rows go out one by one; the world module gives every row its own sound and place
             await c.Wait(1.2f); c.Anim("tap_camera"); G.UI?.Toast(StoryContext.T("c1_12_ui_01"), 3f); c.Sfx("cam_beep"); await c.Wait(0.8f); await c.Until(() => !c.S.Speaking, 4f); float len = c.SayOver("c1_12_danny_02"); await c.Wait(Mathf.Max(0.4f, len - 0.35f));
             c.Hush(); c.Sfx("cam_battery_die"); G.Audio?.StopLoop(note, 0f); c.Rec(false); c.Live(false); G.UI?.Hud(false); await c.Fade(1f, 0f); await c.Wait(3f); c.Sfx("breath_in", null, 0.7f); await c.Wait(1.5f); c.Sfx("breath_out", null, 0.7f); await c.Wait(1.5f); await c.Say("c1_12_danny_03"); await c.Wait(2.4f);
 

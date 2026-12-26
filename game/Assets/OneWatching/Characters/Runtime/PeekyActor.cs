@@ -11,10 +11,10 @@ namespace OneWatching.Chars
     sealed class PeekyActor : IPeeky
     {
         readonly EnemyService svc; readonly PeekyBrain brain = new(); readonly Walker walk = new(); readonly List<Vector3> gapPath = new(32);
-        GameObject root, model; PeekyRig rig; FurShells fur; Material rec, lens, panel; Light glow; CapsuleCollider body; Renderer[] renderers = Array.Empty<Renderer>(); bool oldSuit, sculpted, visible, scripted, tame, holder, everTame;
+        GameObject root, model; PeekyRig rig; FurShells fur; Material rec, lens, panel; Light glow; CapsuleCollider body; Renderer[] renderers = Array.Empty<Renderer>(); bool oldSuit, sculpted, visible, scripted, tame, holder;
         Transform lookAt; string pose; float poseTime, poseHold; float? smile; Vector3 scriptTo, velocity, lastPos, playerVel; bool scriptWalk; float scriptSpeed = 1.15f;
         float gapIn, gap, zoneIn, breathIn = 3f, distractIn, actTime, recNow, windClock, jawLate, arms; PerformAct act; Vector3 distract, actPoint, actNormal; bool actGlass, mimicking; int actBeat; Transform mimicMouth;
-        string touch = "none"; float touchLeft, touchTime; bool touched; IReadOnlyList<SearchSpot> spots; PeekyState announced = PeekyState.Dormant; int tells; bool inspecting, hugging; float jingleGap; Vector3 leadHand;
+        string touch = "none"; float touchLeft, touchTime; bool touched; IReadOnlyList<SearchSpot> spots; PeekyState announced = PeekyState.Dormant; int tells; bool inspecting, hugging; Vector3 leadHand;
 
         public PeekyActor(EnemyService s) { svc = s; walk.AtDoor = AtDoor; }
 
@@ -47,7 +47,7 @@ namespace OneWatching.Chars
         void Enter(PeekyState s)
         {
             if (s != PeekyState.Dormant) Body(); StopInspect(); act = PerformAct.None; mimicking = false; if (s != PeekyState.Perform && !tame) { scripted = false; scriptWalk = false; } if (tame) scripted = true; pose = null; brain.Difficulty = Env.Difficulty; brain.Spots = spots ??= Spots(); brain.Set(s);
-            if (s == PeekyState.Inspect) { brain.Inspect.Duration = inspectSeconds; tells = 0; inspecting = true; jingleGap = 0; } if (s == PeekyState.Chase && G.Player != null) brain.Know(Target(out _), playerVel); if (s == PeekyState.Sleep) EyesOn = false; walk.Halt(); Announce();
+            if (s == PeekyState.Inspect) { brain.Inspect.Duration = inspectSeconds; tells = 0; inspecting = true; } if (s == PeekyState.Chase && G.Player != null) brain.Know(Target(out _), playerVel); if (s == PeekyState.Sleep) EyesOn = false; walk.Halt(); Announce();
         }
         void Announce() { if (announced == brain.State) return; announced = brain.State; Ev.PeekyChanged?.Invoke(announced); }
         void Did(string what) => Ev.PeekyDid?.Invoke(what);
@@ -71,10 +71,11 @@ namespace OneWatching.Chars
         {
             if (model) { fur?.Destroy(); Kill(rec); Kill(lens); Kill(panel); Object.Destroy(model); } oldSuit = tame; model = Bodies.Peeky(root.transform, oldSuit, out sculpted); foreach (var a in model.GetComponentsInChildren<Animator>(true)) a.enabled = false;
             rig = new PeekyRig(model, Env.Ground); fur = FurShells.Make(model); renderers = model.GetComponentsInChildren<Renderer>(true); rec = lens = panel = null;
+            bool print = System.Array.Exists(renderers, x => x.name.Contains("SmilePanel"));
             foreach (var r in renderers)
             {
                 var ms = r.sharedMaterials; bool change = false; for (int i = 0; i < ms.Length; i++) { if (!ms[i]) continue; if (ms[i].name.StartsWith("emi_rec")) { rec = rec ? rec : new Material(ms[i]); ms[i] = rec; change = true; } else if (ms[i].shader.name == "OneWatching/Lens") { lens = lens ? lens : new Material(ms[i]); ms[i] = lens; change = true; } } if (change) r.sharedMaterials = ms;
-                if (r.name.Contains("SmilePanel")) r.gameObject.SetActive(tame); else if (tame && sculpted && r.name.Contains("Mouth")) r.gameObject.SetActive(false);      // the friendly face is a printed smile over the real one
+                if (r.name.Contains("SmilePanel")) r.gameObject.SetActive(tame); else if (tame && print && r.name.Contains("Mouth")) r.gameObject.SetActive(false);      // the friendly face is a printed smile over the real one
                 if (r is SkinnedMeshRenderer s && sculpted) { var b = s.localBounds; b.Expand(1.6f); s.localBounds = b; }
             }
             var g = new GameObject("Rec"); var head = rig.Map.Has(Bone.Head) ? rig.Map[Bone.Head] : model.transform; g.transform.SetParent(head, true); g.transform.SetPositionAndRotation(rig.EyePoint + model.transform.forward * .16f, model.transform.rotation); glow = g.AddComponent<Light>(); glow.type = LightType.Point; glow.color = new Color(1, .05f, .02f); glow.range = 1.7f; glow.intensity = 0; glow.shadows = LightShadows.None; glow.enabled = false; Layers();
@@ -107,7 +108,7 @@ namespace OneWatching.Chars
             var to = eye - Eye; float d = to.magnitude; if (!s.PlayerHidden && d < 40f && (d < 3f || Vector3.Angle(Qx.Flat(rig.HeadForward), Qx.Flat(to)) < 75f)) s.CanSee = Env.Sight(Eye, eye) || Env.Sight(Eye, at + Vector3.up * .9f);
             gapIn -= dt; if (gapIn <= 0) { gapIn = .2f; gap = Env.Path(self, at, gapPath) ? Env.Length(self, gapPath) : 0; } s.Gap = gap; return s;
         }
-        Vector3 partnerVel, partnerLast;
+        Vector3 partnerVel, partnerLast, closer;
 
         /// <summary>Something made a sound. He knows where, not who.</summary>
         public void Hear(Vector3 at, float loud, string who)
@@ -122,7 +123,7 @@ namespace OneWatching.Chars
             if (!root || !visible) return; if (svc.TameTime && !tame && brain.State != PeekyState.Dormant) Tame = true; poseTime += dt; actTime += dt;
             if (hugging) { velocity = Vector3.zero; return; } if (holder) { HoldCamera(false); return; }
             if (!G.Authority) { Follow(dt); return; } if (brain.State == PeekyState.Dormant) return;
-            brain.Difficulty = Env.Difficulty; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted) Script(dt); else Think(dt); Move(dt); Announce();
+            brain.Difficulty = Env.Difficulty; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted) Script(dt); else Think(dt); if (hugging || !visible) return; Move(dt); Announce();       // a catch starts the hug at once, inside Think
         }
         PeekyOrder order; bool runs;
         void Think(float dt)
@@ -218,7 +219,7 @@ namespace OneWatching.Chars
             {
                 rig.HasLook = !asleep; rig.LookPoint = holder && G.Player?.Cam ? G.Player.Cam.transform.position + G.Player.Cam.transform.forward * 6f : distractIn > 0 ? distract : lookAt ? lookAt.position : st == PeekyState.Search && !scripted ? order.Look + Vector3.up * 1.2f : st == PeekyState.Led ? Vector3.Lerp(brain.LeadTarget + Vector3.up * 1.4f, eye, brain.Attention.Feeding ? 1 : .15f) : eye; if (st == PeekyState.Display && !lookAt && dist > 22f) rig.HasLook = false;
                 rig.HeadSpeed = runs ? 260f : st == PeekyState.Search ? 150f : tame ? 160f : 95f; rig.Tilt = inspecting ? tells * 11f + Mathf.Sin(poseTime * .5f) * 2f : tame ? Mathf.Sin(windClock * 1.1f) * 5f : 0;
-                if (inspecting) { var to = eye - Eye; float near = tells >= 2 ? .34f : tells == 1 ? .62f : .85f; rig.LeanTo = Qx.Flat(to).normalized * Mathf.Clamp(to.magnitude - near, 0, .7f) + Vector3.up * Mathf.Clamp(to.y, -.5f, .1f); } else rig.LeanTo = Vector3.zero;
+                if (inspecting) { var to = eye - Eye; float near = tells >= 2 ? .34f : tells == 1 ? .62f : .85f; var goal = Qx.Flat(to).normalized * (Qx.Flat(to).magnitude - near) + Vector3.up * to.y; closer = Vector3.ClampMagnitude(closer + goal * Qx.K(2.2f, dt), .95f); rig.LeanTo = closer; } else rig.LeanTo = closer = Vector3.zero;
             }
             rig.EyesOn = EyesOn; rig.Attention = brain.Attention.Value; rig.Lit = G.Player != null && G.Player.Flashlight && !tame && dist < 14f && G.Player.FlashlightAt(Eye) > .25f;
             rig.SmileTarget = hugging ? 1f : asleep ? 0 : smile ?? Mathf.Lerp(.30f, 1f, brain.Attention.Value) - (brain.Attention.IgnoredFor > 6f ? .18f : 0); rig.SadTarget = asleep ? 1 : 0; rig.JawTarget = hugging ? .35f : runs ? .3f : 0;
@@ -298,14 +299,9 @@ namespace OneWatching.Chars
         }
 
         // ------------------------------------------------------------------ the hug
-        public void BeginHug(Vector3 camera) { Body(); if (!visible) Show(true); StopInspect(); hugging = true; EyesOn = true; pose = null; act = PerformAct.None; walk.Halt(); velocity = Vector3.zero; var to = Qx.Flat(root.transform.position - camera); if (to.sqrMagnitude < .01f) to = Vector3.forward; to.Normalize(); var at = Env.GroundAt(new Vector3(camera.x, root.transform.position.y, camera.z) + to * .92f); root.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-to)); rig.Cut(); body.enabled = false; }
+        public void BeginHug(Vector3 camera) { Body(); if (!visible) Show(true); StopInspect(); hugging = true; EyesOn = true; pose = null; act = PerformAct.None; walk.Halt(); velocity = Vector3.zero; var to = Qx.Flat(root.transform.position - camera); if (to.sqrMagnitude < .01f) to = Vector3.forward; to.Normalize(); var at = Env.GroundAt(new Vector3(camera.x, root.transform.position.y, camera.z) + to * PeekyRig.HugDistance); root.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-to)); rig.Cut(); body.enabled = false; }
         /// <param name="k">0..1 through the hug</param>
-        public void Hug(float k, Vector3 cam)
-        {
-            if (rig == null) return; var f = root.transform.forward; var s = root.transform.right; rig.HasLook = true; rig.LookPoint = cam; rig.HeadSpeed = 200f; rig.Posture = PeekyPosture.Lean; rig.Stoop = 0; float rise = Qx.Smooth(Mathf.Clamp01(k / .28f)), wrap = Qx.Smooth(Mathf.Clamp01((k - .30f) / .28f)), lean = Qx.Smooth(Mathf.Clamp01((k - .55f) / .33f)); rig.Tilt = lean * 13f;
-            float o = Mathf.Lerp(Mathf.Lerp(.50f, .23f, rise), .15f, wrap), z = Mathf.Lerp(-.30f, .20f, wrap), y = Mathf.Lerp(-.30f, -.06f, wrap); rig.Reach(0, cam - s * o + f * z + Vector3.up * y, f + s * wrap * .9f, -s + Vector3.up * .2f, .25f); rig.Reach(1, cam + s * o + f * z + Vector3.up * y, f - s * wrap * .9f, s + Vector3.up * .2f, .25f);
-            var d = cam - rig.EyePoint; rig.LeanTo = Vector3.ClampMagnitude(d, 1.1f) * lean + Vector3.up * (Mathf.Min(0, d.y) * .8f * Mathf.Max(rise * .3f, lean)); brain.Attention.Set(1);
-        }
+        public void Hug(float k, Vector3 cam, float dt) { if (rig == null) return; rig.Hug(k, cam, root.transform.forward, dt); brain.Attention.Set(1); }
         public void EndHug() { if (!hugging) return; hugging = false; if (rig != null) { rig.Let(0); rig.Let(1); rig.LeanTo = Vector3.zero; } }
     }
 }

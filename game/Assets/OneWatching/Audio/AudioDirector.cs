@@ -60,7 +60,7 @@ namespace OneWatching.Audio
 
         void Update()
         {
-            BindSettings(); paused = G.Game != null && G.Game.Paused; if (AudioListener.pause != paused) AudioListener.pause = paused; AudioListener.volume = mute ? 0f : master;
+            BindSettings(); paused = G.Game != null && G.Game.Paused && !(G.Net != null && G.Net.Active); if (AudioListener.pause != paused) AudioListener.pause = paused; AudioListener.volume = mute ? 0f : master;
             dt = paused ? 0f : Mathf.Min(.1f, Time.unscaledDeltaTime); if (notes.Tick(dt, InDanger())) ResolveFourth();
         }
 

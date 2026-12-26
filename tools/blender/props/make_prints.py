@@ -49,7 +49,7 @@ def brand_icon(c, b, x, y, s):
         c.d.pieslice(c._b((x - s, y - s, x + s, y + s * .7)), 180, 360, fill=hx('CF8B3F')); c.rect(x - s * 1.05, y - s * .15, s * 2.1, s * .2, '76B63E', s * .1); c.rect(x - s, y + s * .02, s * 2, s * .28, '4F2C1B', s * .1); c.poly([(x - s * .8, y + s * .02), (x + s * .5, y + s * .02), (x + s * .1, y + s * .32)], 'F8BC3A'); c.rect(x - s, y + s * .3, s * 2, s * .35, 'CF8B3F', s * .16)
         for i in range(5): c.ell(x - s * .6 + i * s * .3, y - s * (.45 + .12 * (i % 2)), s * .06, s * .035, 'FFF0C8')
     elif b == 'noodle':
-        for i in range(9): c.line([(x - s * .8 + i * s * .2, y + math.sin(t / 3 + i) * s * .1 - t * s * .03) for t in range(20)] if 0 else [(x - s * .8 + i * s * .2 + math.sin(t * .7 + i) * s * .06, y - t * s * .045) for t in range(16)], 'F3D98A', s * .09)
+        for i in range(9): c.line([(x - s * .8 + i * s * .2 + math.sin(t * .7 + i) * s * .06, y - t * s * .045) for t in range(16)], 'F3D98A', s * .09)
         c.d.pieslice(c._b((x - s, y - s, x + s, y + s)), 0, 180, fill=hx('D5322A')); c.rect(x - s * 1.06, y - s * .1, s * 2.12, s * .2, 'FFFFFF', s * .1); c.line([(x + s * .1, y - s * .1), (x + s * 1.0, y - s * 1.1)], '8A5A33', s * .08); c.line([(x + s * .3, y - s * .1), (x + s * 1.2, y - s * 1.0)], '8A5A33', s * .08)
     elif b == 'pizza':
         c.poly([(x - s * .8, y - s * .7), (x + s * .8, y - s * .7), (x, y + s)], 'F8BC3A'); c.rect(x - s * .95, y - s * .95, s * 1.9, s * .36, 'C07A36', s * .18)
@@ -120,7 +120,7 @@ def prints():
     for lv, y0, rooms in (('GROUND FLOOR', 170, ((0, 0, 170, 70, "Bellamy's", 'E8A7B8'), (172, 0, 156, 70, 'Toy Kingdom', 'F8D060'), (330, 0, 150, 70, 'VoltHouse', '8FC1EA'), (0, 72, 480, 90, 'ATRIUM', 'FFFFFF'), (0, 164, 108, 60, 'Coffee', 'C9A07A'), (110, 164, 76, 60, 'CLOSED', 'CFCFCF'), (188, 164, 108, 84, 'ENTRANCE', 'A9DDB8'), (298, 164, 76, 60, 'WC', 'C9D6EA'), (376, 164, 104, 60, 'CLOSED', 'CFCFCF'))), ('UPPER FLOOR', 460, ((0, 0, 170, 70, 'Cinema', 'C6A6E0'), (172, 0, 156, 70, "Peeky's Playhouse", 'F8D060'), (330, 0, 150, 70, 'Arcade', 'F19AC6'), (0, 72, 480, 90, 'GALLERY', 'FFFFFF'), (0, 164, 218, 76, 'Food Court', 'F4A968'), (220, 164, 78, 60, 'STAFF', 'CFCFCF')))):
         c.txt(16, y0, lv, 20, NAVY, 'black', 'lm')
         for x, y, w, h, t, q in rooms: c.rect(16 + x, y0 + 16 + y, w - 2, h - 2, q, 5, '6B6B70', 1.5); c.txt(16 + x + w / 2, y0 + 16 + y + h / 2, t, 17, '26262C', 'bold', fit=w - 10)
-    c.ell(268, 310, 11, 11, RED, 'FFFFFF', 3); peeky(c, 440, 712, 17, bust=False) if 0 else None; c.txt(256, 738, 'Smile! You\'re at Merryfield!', 24, '1B9C97', 'serifit'); R(PR, 'map', c)
+    c.ell(268, 310, 11, 11, RED, 'FFFFFF', 3); c.txt(256, 738, 'Smile! You\'re at Merryfield!', 24, '1B9C97', 'serifit'); R(PR, 'map', c)
     # food packaging
     c = Cv(256, 256, 'FFFFFF'); c.stripes(0, 0, 256, 256, 8, RED); R(PR, 'popcorn_stripes', c)
     c = Cv(256, 256, RED); c.stripes(0, 0, 256, 256, 8, 'FFFFFF'); c.rect(30, 74, 196, 108, YEL, 54, '8E1210', 5); c.txt(128, 128, 'POPCORN', 44, RED, 'blackit', ow=2, oc='FFFFFF', fit=176); R(PR, 'popcorn_box', c)
@@ -216,12 +216,14 @@ def prints():
     c = Cv(512, 512, '2963C5'); rnd = random.Random(9)
     for i in range(70):
         x, y, q = rnd.random() * 512, rnd.random() * 512, [YEL, RED, '3BA24E', 'F088AF', '5DBBE6'][i % 5]
-        [c.star(x, y, 26, 11, 5, q, rnd.random() * 6), c.ell(x, y, 15, 15, None, q, 6), c.line([(x + k * 12, y + (k % 2) * 14) for k in range(5)], q, 6)][i % 3] if 0 else ([lambda: c.star(x, y, 26, 11, 5, q, rnd.random() * 6), lambda: c.ell(x, y, 15, 15, None, q, 6), lambda: c.line([(x + k * 12, y + (k % 2) * 14) for k in range(5)], q, 6)][i % 3]())
+        [lambda: c.star(x, y, 26, 11, 5, q, rnd.random() * 6), lambda: c.ell(x, y, 15, 15, None, q, 6), lambda: c.line([(x + k * 12, y + (k % 2) * 14) for k in range(5)], q, 6)][i % 3]()
     R(PR, 'rug_play', c)
     c = Cv(512, 256, RED); c.rect(14, 14, 484, 228, None, 20, YEL, 8); peeky(c, 108, 126, 46, bust=True, rec=False); c.txt(330, 84, "RIDE WITH\nPEEKY!", 58, 'FFFFFF', 'blackit', ow=4, oc='5E1210', fit=280, lh=.95); c.txt(330, 188, '50c · AGES 2 TO 6', 28, YEL, 'bold'); PR['ride_side'] = age(c.done(), .45, 4, False)
     c = Cv(384, 256, '5DBBE6'); c.txt(192, 60, 'ZOOMIES', 72, 'FFFFFF', 'blackit', ow=5, oc=NAVY, skew=-.12); c.txt(192, 128, 'Rent-a-Ride', 40, YEL, 'serifit', ow=3, oc=NAVY); c.txt(192, 200, '10 min · $5 · no racing\n(we mean it)', 24, NAVY, 'bold'); R(PR, 'zoomies', c)
     c = Cv(256, 384, 'F3EEE4'); c.rect(0, 0, 256, 60, RED); c.txt(128, 30, '4 POSES · $3', 30, 'FFFFFF'); [c.rect(24, 76 + i * 72, 60, 64, '3E86C8', 6) for i in range(4)]; c.para(98, 84, '1. Pay\n2. Sit\n3. Close the curtain\n4. Look at the red light\n5. Hold still', 22, 150, '26262C', 'bold', 1.75); R(PR, 'booth_panel', c)
     c = Cv(512, 128, '2E7D4F'); c.txt(256, 64, 'PUSH TO OPEN · ALARM WILL SOUND', 26, 'FFFFFF', 'black'); R(PR, 'push_bar', c)
+    c = Cv(512, 160, 'E8E4D8'); c.rect(8, 8, 496, 144, 'C8362F'); c.rect(14, 14, 484, 132, 'E8E4D8'); c.txt(256, 56, 'SHUTTER · HAND CRANK', 34, '1E2430', 'black'); c.txt(256, 108, 'turn slowly, it is older than you', 22, '1E2430', 'black'); R(PR, 'crank_label', c)
+    c = Cv(768, 96, 'F6C62A'); c.txt(384, 48, 'HALL OF ALMOST', 60, 'C8362F', 'black'); R(PR, 'hall_sign', c)
     c = Cv(256, 320, 'FFFFFF'); c.txt(20, 26, 'MISSING PERSON REPORT', 17, '17171B', 'black', 'lm')
     for i in range(13): c.line([(18, 58 + i * 19), (238 if i % 3 else 190, 58 + i * 19)], 'B5B5B8', 2)
     c.txt(24, 50, 'Name: Daniel', 16, '1E2A60', 'hand', 'lm'); c.txt(176, 280, 'RECEIVED', 24, 'B02020', 'black', rot=12); R(PR, 'police_form', c)
@@ -252,7 +254,7 @@ def emis():
         c.grad('0E1E3E', '1B6B8A'); [c.star(random.Random(i).random() * 256, random.Random(i + 9).random() * 180, 4, 2, 5, 'FFFFFF') for i in range(24)]; [c.ell(50 + (i % 3) * 78, 196 + (i // 3) * 74, 32, 17, '3A2A20') for i in range(6)]; [(c.ell(x, y - 16, 23, 27, '8A5A33'), c.ell(x - 8, y - 22, 4, 5, 'FFFFFF'), c.ell(x + 8, y - 22, 4, 5, 'FFFFFF'), c.ell(x, y - 10, 6, 5, 'F088AF')) for x, y in ((50, 196), (206, 270))]; c.txt(128, 36, 'WHACK THE STAR!', 24, YEL, 'mono', fit=230); c.txt(128, 318, 'INSERT COIN', 24, 'FF6A5A', 'mono')
     E('arc_screen_2', 256, 336, '000000', s2)
     def s3(c):
-        c.grad('F08A3A', '6F43AF', 0, 0, 256, 170); c.grad('3A3B42', '17171B', 0, 170, 256, 166); [c.poly([(128 - 6 - k * 14, 170 + k * k * 9), (128 + 6 + k * 14, 170 + k * k * 9), (128 + 10 + k * 17, 180 + k * k * 9 + 9), (128 - 10 - k * 17, 180 + k * k * 9 + 9)], 'F6C62A' if k % 2 else 'FFFFFF') if 0 else c.rect(126 - k, 176 + k * k * 9, 4 + 2 * k, 8 + k * 4, 'FFFFFF') for k in range(5)]; c.ell(128, 150, 40, 40, YEL); c.rect(88, 248, 80, 44, 'D63680', 12); c.ell(128, 244, 20, 22, 'E8E4DC'); c.rect(92, 280, 16, 20, '000000', 4); c.rect(148, 280, 16, 20, '000000', 4); c.txt(128, 30, '148 MPH', 32, 'FFFFFF', 'mono'); c.txt(200, 62, 'LAP 2/3', 16, YEL, 'mono')
+        c.grad('F08A3A', '6F43AF', 0, 0, 256, 170); c.grad('3A3B42', '17171B', 0, 170, 256, 166); [c.rect(126 - k, 176 + k * k * 9, 4 + 2 * k, 8 + k * 4, 'FFFFFF') for k in range(5)]; c.ell(128, 150, 40, 40, YEL); c.rect(88, 248, 80, 44, 'D63680', 12); c.ell(128, 244, 20, 22, 'E8E4DC'); c.rect(92, 280, 16, 20, '000000', 4); c.rect(148, 280, 16, 20, '000000', 4); c.txt(128, 30, '148 MPH', 32, 'FFFFFF', 'mono'); c.txt(200, 62, 'LAP 2/3', 16, YEL, 'mono')
     E('arc_screen_3', 256, 336, '000000', s3)
     E('dance_screen', 384, 288, '1A0838', lambda c: (c.grad('4A1690', '0A0420'), [c.poly([(60 + i * 88 + dx, 60 + (i * 53) % 150 + dy) for dx, dy in ((0, -28), (28, 0), (12, 0), (12, 26), (-12, 26), (-12, 0), (-28, 0))], [ 'FF5FB0', '5DE0FF', YEL, '7CFF9A'][i]) for i in range(4)], c.txt(192, 250, 'COMBO x40', 42, YEL, 'blackit', ow=3, oc='D63680')))
     E('dance_marquee', 512, 128, 'D63680', lambda c: (c.grad('D63680', '6F43AF'), c.dots(0, 0, 512, 128, 16, 5, 'F9A0D0', .8), c.txt(256, 62, 'STEP FEVER 96', 74, 'FFFFFF', 'blackit', ow=5, oc='2A0A50', fit=480)))

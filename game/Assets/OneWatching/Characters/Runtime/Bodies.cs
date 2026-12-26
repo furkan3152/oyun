@@ -19,16 +19,19 @@ namespace OneWatching.Chars
         {
             GameObject g = null; sculpted = false; foreach (var id in new[] { "Peeky", "Peeky_Rig", "peeky_suit" }) { if (!AssetCatalog.Has<GameObject>(id)) continue; var p = AssetCatalog.Get<GameObject>(id); if (!Skinned(p)) continue; g = Spawn(p, parent); if (new RigMap(g.transform).Complete) { sculpted = true; break; } Env.Warn($"model '{id}' has no usable skeleton"); Object.Destroy(g); g = null; }
             if (!g) { Env.Warn("model 'Peeky' is missing; the turned figure is used"); g = Turn(FigureKind.Peeky, 0, parent); }
+            if (sculpted) { foreach (var r in g.GetComponentsInChildren<Renderer>(true)) if (r.name == "Peeky_Inner") r.gameObject.SetActive(false); /** who is inside stays inside until the head tears */ new Shape(g, "suit_1996").Set(old ? 1 : 0); }
             Dress.Apply(g, old ? Skin.Peeky1996 : Skin.Peeky, 0); return g;
         }
-        public static GameObject Mannequin(Transform parent, int seed)
+        /// <param name="number">1 to 8 are the people who stood in the contest; each has a figure of their own.</param>
+        public static GameObject Mannequin(Transform parent, int seed, int number = 0)
         {
             if (mannequins == null)
             {
                 mannequins = new List<GameObject>(); var seen = new HashSet<GameObject>(); foreach (var p in AssetCatalog.All<GameObject>("mannequin")) if (Skinned(p) && seen.Add(p) && new RigMap(p.transform).Complete) mannequins.Add(p);
                 if (mannequins.Count == 0) Env.Warn("no rigged model named 'mannequin*'; turned figures are used");
             }
-            var g = mannequins.Count > 0 ? Spawn(mannequins[(seed & 0x7fffffff) % mannequins.Count], parent) : Turn(FigureKind.Mannequin, seed & 1, parent); foreach (var a in g.GetComponentsInChildren<Animator>(true)) a.enabled = false; Dress.Apply(g, Skin.Mannequin, seed); return g;
+            string who = "Contestant_" + number; var p1 = number is > 0 and < 9 && AssetCatalog.Has<GameObject>(who) ? AssetCatalog.Get<GameObject>(who) : null; if (p1 && !(Skinned(p1) && new RigMap(p1.transform).Complete)) p1 = null;
+            var g = p1 ? Spawn(p1, parent) : mannequins.Count > 0 ? Spawn(mannequins[(seed & 0x7fffffff) % mannequins.Count], parent) : Turn(FigureKind.Mannequin, seed & 1, parent); foreach (var a in g.GetComponentsInChildren<Animator>(true)) a.enabled = false; Dress.Apply(g, Skin.Mannequin, seed); return g;
         }
         /// <summary>Which model plays a role. The first name that exists wins.</summary>
         public static string[] Cast(string kind)
@@ -92,7 +95,9 @@ namespace OneWatching.Chars
         static Mesh quad; static Mesh Quad { get { if (quad) return quad; quad = new Mesh { name = "tag", hideFlags = HideFlags.DontSave }; quad.vertices = new Vector3[] { new(-.5f, -.5f), new(.5f, -.5f), new(-.5f, .5f), new(.5f, .5f) }; quad.uv = new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) }; quad.triangles = new[] { 0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3 }; quad.RecalculateNormals(); quad.normals = new[] { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward }; quad.tangents = new[] { new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1) }; return quad; } }
         public static Renderer HangTag(RigMap map, int number, out Material material)
         {
-            material = new Material(Dress.Find("Actor")) { name = "tag", hideFlags = HideFlags.DontSave }; material.SetTexture("_BaseMap", Tag(number)); material.SetFloat("_Smoothness", .15f); material.SetFloat("_Metallic", 0); var g = new GameObject("Tag"); g.AddComponent<MeshFilter>().sharedMesh = Quad; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = material;
+            string printed = $"mannequin_number_{number}_albedo"; material = new Material(Dress.Find("Actor")) { name = "tag", hideFlags = HideFlags.DontSave }; material.SetTexture("_BaseMap", AssetCatalog.Has<Texture2D>(printed) ? AssetCatalog.Get<Texture2D>(printed) : Tag(number)); material.SetFloat("_Smoothness", .15f); material.SetFloat("_Metallic", 0);
+            foreach (var t in map.Model.GetComponentsInChildren<Renderer>(true)) if (t.name == "Tag") { t.sharedMaterial = material; return t; } // the shop's own card on its cord
+            var g = new GameObject("Tag"); g.AddComponent<MeshFilter>().sharedMesh = Quad; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = material;
             // tied round the right ankle, hanging over the instep
             var foot = map.Has(Bone.FootR) ? map[Bone.FootR] : map.Model; var m = map.Model; g.transform.SetParent(foot, true); g.transform.SetPositionAndRotation(foot.position + m.rotation * new Vector3(.012f, -.018f, .062f) * map.Scale, m.rotation * Quaternion.Euler(-52f, 0, 5f) * Quaternion.Euler(0, 180, 0)); var s = foot.lossyScale; g.transform.localScale = new Vector3(.058f / Mathf.Max(.001f, s.x), .029f / Mathf.Max(.001f, s.y), 1); return r;
         }

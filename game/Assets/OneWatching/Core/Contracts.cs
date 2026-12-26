@@ -60,6 +60,8 @@ namespace OneWatching
         bool HasSaveFor(GameMode mode) => mode == GameMode.Story && HasSave; void Continue(GameMode mode) => Continue();
         /// <summary>True between a death and the next beat, and while scenes load.</summary>
         bool Busy => false; /** the story wants the screen to stay black after a start; it fades in itself */ bool HoldBlack { get => false; set { } }
+        /// <summary>1 = normal. More while the player holds [Skip] through a part without control: the tape runs forward, nothing is left out. Set by the story, shown by the interface, reset by every scene change.</summary>
+        float FastForward { get => 1f; set { } }
     }
 
     public interface IWorld

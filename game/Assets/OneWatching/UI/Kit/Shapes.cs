@@ -91,10 +91,10 @@ namespace OneWatching.UI
             var g = new System.Random(503); float R(float a, float b) => a + (float)g.NextDouble() * (b - a); var o = V(w * .79f, h * .83f); p.lineCap = LineCap.Butt; p.lineJoin = LineJoin.Miter;
             for (int i = 0; i < 15; i++)
             {
-                float a = i / 15f * Mathf.PI * 2 + R(-.16f, .16f), len = R(.16f, i % 4 == 0 ? 1.1f : .5f) * w; var q = o; p.strokeColor = new Color(1, 1, 1, R(.22f, .55f)); p.lineWidth = R(.7f, 1.8f); p.BeginPath(); p.MoveTo(q); int n = 3 + (int)(len / 60f);
+                float a = i / 15f * Mathf.PI * 2 + R(-.16f, .16f), len = R(.16f, i % 4 == 0 ? 1.1f : .5f) * w; var q = o; p.strokeColor = new Color(.86f, .9f, .92f, R(.45f, .85f)); p.lineWidth = R(1f, 2.6f); p.BeginPath(); p.MoveTo(q); int n = 3 + (int)(len / 60f);
                 for (int s = 0; s < n; s++) { a += R(-.24f, .24f); q += V(Mathf.Cos(a), Mathf.Sin(a)) * (len / n); p.LineTo(q); } p.Stroke();
             }
-            for (int r = 1; r <= 3; r++) { p.strokeColor = new Color(1, 1, 1, .3f / r); p.lineWidth = 1f; p.BeginPath(); for (int i = 0; i <= 15; i++) { float a = i / 15f * Mathf.PI * 2, d = w * .062f * r * R(.8f, 1.2f); var q = o + V(Mathf.Cos(a) * d, Mathf.Sin(a) * d); if (i == 0 || g.Next(5) == 0) p.MoveTo(q); else p.LineTo(q); } p.Stroke(); }
+            for (int r = 1; r <= 3; r++) { p.strokeColor = new Color(.86f, .9f, .92f, .6f / r); p.lineWidth = 1f; p.BeginPath(); for (int i = 0; i <= 15; i++) { float a = i / 15f * Mathf.PI * 2, d = w * .062f * r * R(.8f, 1.2f); var q = o + V(Mathf.Cos(a) * d, Mathf.Sin(a) * d); if (i == 0 || g.Next(5) == 0) p.MoveTo(q); else p.LineTo(q); } p.Stroke(); }
         });
     }
 }

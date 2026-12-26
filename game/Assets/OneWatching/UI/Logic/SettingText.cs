@@ -19,7 +19,8 @@ namespace OneWatching.UI
         /// <summary>Rows of a group in menu order. The height follows the width, and hold-or-toggle rows have their own page.</summary>
         public static IEnumerable<Cfg.Def> Rows(string group) { foreach (var d in Cfg.All) if (d.Group == group && d.Key != Cfg.ResHeight && !IsToggle(d.Key)) yield return d; }
         public static bool IsToggle(string key) => key.StartsWith("toggle_", StringComparison.Ordinal);
-        public static float Step(in Cfg.Def d, float value, int dir) { float s = d.Step <= 0 ? .05f : d.Step; float v = Mathf.Round((value - d.Min) / s) * s + d.Min + dir * s; return Mathf.Clamp((float)Math.Round(v, 3), d.Min, d.Max); }
+        static readonly int[] crowd = { 0, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000 }; // the only range too wide for even steps
+        public static float Step(in Cfg.Def d, float value, int dir) { if (d.Key == Cfg.StreamViewers) { if (dir > 0) { foreach (int c in crowd) if (c > value) return Mathf.Min(c, d.Max); return d.Max; } for (int i = crowd.Length - 1; i >= 0; i--) if (crowd[i] < value) return Mathf.Max(crowd[i], d.Min); return d.Min; } float s = d.Step <= 0 ? .05f : d.Step; float v = Mathf.Round((value - d.Min) / s) * s + d.Min + dir * s; return Mathf.Clamp((float)Math.Round(v, 3), d.Min, d.Max); }
         /// <summary>Named choices and switches go round; bars stop at the end.</summary>
         public static float Cycle(in Cfg.Def d, float value, int dir) { float v = Step(d, value, dir); return Mathf.Abs(v - value) < 1e-4f ? dir > 0 ? d.Min : d.Max : v; }
         public static float Fill(in Cfg.Def d, float v) => Mathf.InverseLerp(d.Min, d.Max, v);

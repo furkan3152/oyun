@@ -201,7 +201,7 @@
   },
   "ui_set_vol_partner": {
     "who": "ui",
-    "text": "Your partner's voice",
+    "text": "Your partner",
     "beat": "sys"
   },
   "ui_set_sens_mouse": {

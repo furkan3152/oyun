@@ -71,14 +71,14 @@ namespace OneWatching.World
         {
             var g = new GameObject(name) { layer = Lay.World }; g.transform.SetParent(parent, false); g.transform.SetPositionAndRotation(pos, rot); var m = new Mesh { name = "screen", vertices = new[] { new Vector3(w / 2, -h / 2), new Vector3(-w / 2, -h / 2), new Vector3(-w / 2, h / 2), new Vector3(w / 2, h / 2) }, normals = new[] { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward }, uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }, triangles = new[] { 0, 2, 1, 0, 3, 2 } }; m.RecalculateBounds(); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; return r;
         }
-        /// <summary>Screens and cameras every chapter can count on. A prop with a child named "screen" and the same id replaces the plain one.</summary>
+        /// <summary>Screens and cameras every chapter can count on. A prop with modelled screens of the same id or group replaces the plain ones.</summary>
         public static void Standard(MallScene m, Cctv cctv, Transform root)
         {
-            var l = m.Layout;
+            var l = m.Layout; var modelled = new HashSet<string>(); foreach (var s in m.Screens.Values) modelled.Add(s.Group);
             // ahead > 0: metres in front of the viewer; below 0: that far off the wall he looks at
             void Set(string id, string group, string anchor, float side, float up, float ahead, float w, float h, ScreenKind kind, bool box)
             {
-                if (m.Screens.ContainsKey(id) || !l.Has(anchor)) return; var a = l.Get(anchor); var f = a.Forward; if (ahead <= 0) ahead = Wall(m, a.Pos + Vector3.up * 1.7f, f) + ahead; var pos = a.Pos + f * ahead + Vector3.Cross(Vector3.up, f) * side + Vector3.up * up; var rot = Quaternion.LookRotation(-f); int zone = m.Rooms.Index(a.Room); if (zone < 0) return; var r = Quad(id, root, pos, rot, w, h);
+                if (m.Screens.ContainsKey(id) || !l.Has(anchor) || modelled.Contains(group)) return; var a = l.Get(anchor); var f = a.Forward; if (ahead <= 0) ahead = Wall(m, a.Pos + Vector3.up * 1.7f, f) + ahead; var pos = a.Pos + f * ahead + Vector3.Cross(Vector3.up, f) * side + Vector3.up * up; var rot = Quaternion.LookRotation(-f); int zone = m.Rooms.Index(a.Room); if (zone < 0) return; var r = Quad(id, root, pos, rot, w, h);
                 if (box) { var b = new Shell.Builder(); float d = kind == ScreenKind.Crt ? Mathf.Min(h * .8f, .38f) : .05f; b.Box("mat_plastic_black", new Vector3(0, 0, -d / 2 - .012f), new Vector3(w + .06f, h + .07f, d)); if (group != "tv_wall" && group != "monitors") b.Box("mat_metalpaint_grey", new Vector3(0, (-up - h / 2) / 2, -.2f), new Vector3(w + .1f, up - h / 2 - .04f, .5f)); var g = b.Build(id + " case", root, m.Bank.Shared); g.transform.SetPositionAndRotation(pos, rot); WorldBuilder.Add(m, g, zone); }
                 m.Screens[id] = new ScreenSurface(id, group, r, zone, kind); m.Renderers[zone].Add(r);
             }

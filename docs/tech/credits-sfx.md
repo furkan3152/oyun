@@ -13,14 +13,13 @@ All 59 source packs are published on OpenGameArt.org under **CC0 1.0** (public d
 | 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 | loop_water_01.ogg, loop_water_02.ogg, loop_water_03.ogg, splash_01.ogg |
 | 50 RPG sound effects | Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 | beltHandle2.ogg, cloth1.ogg, cloth2.ogg, cloth3.ogg, cloth4.ogg, clothBelt.ogg, clothBelt2.ogg, creak3.ogg, doorClose_1.ogg, doorClose_2.ogg, doorClose_3.ogg, doorClose_4.ogg and 12 more |
 | 51 UI sound effects (buttons, switches and clicks) | Kenney | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks | CC0 | switch10.wav, switch11.wav, switch2.wav, switch3.wav |
-| 58 Random Sound Effects | TokyoGeisha | https://opengameart.org/content/58-random-sound-effects | CC0 | Crunch_01.wav, Crunch_02.wav, Crunch_03.wav, Hand_Clap_02.wav, Paper_Crunch_01.wav |
+| 58 Random Sound Effects | TokyoGeisha | https://opengameart.org/content/58-random-sound-effects | CC0 | Crunch_01.wav, Crunch_02.wav, Crunch_03.wav, Hand_Clap_01.wav, Hand_Clap_02.wav, Hand_Clap_03.wav, Paper_Crunch_01.wav |
 | 68 Workshop Sounds | bart | https://opengameart.org/content/68-workshop-sounds | CC0 | workshop - dragging metal.wav, workshop - loud clatter.wav, workshop - quiet scrape.wav, workshop - scrape2.wav, workshop - scrape3.wav, workshop - scrape4.wav, workshop - scrape5.wav |
 | 75 CC0 breaking / falling / hit sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 | bfh1_glass_breaking_01.ogg, bfh1_glass_breaking_02.ogg, bfh1_glass_breaking_03.ogg, bfh1_glass_breaking_04.ogg, bfh1_glass_breaking_05.ogg, bfh1_glass_breaking_06.ogg, bfh1_glass_falling_01.ogg, bfh1_glass_falling_02.ogg, bfh1_glass_falling_03.ogg, bfh1_glass_falling_04.ogg, bfh1_glass_hit_01.ogg, bfh1_glass_hit_02.ogg and 13 more |
 | 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx | CC0 | breath.ogg |
 | 80 CC0 creture SFX #2 | rubberduck | https://opengameart.org/content/80-cc0-creture-sfx-2 | CC0 | monster_19.ogg |
 | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx | CC0 | book_01.ogg, chain_01.ogg, chain_02.ogg, chain_03.ogg |
 | 87 Clickety Clips | OwlishMedia | https://opengameart.org/content/87-clickety-clips | CC0 | click12.wav, click19.wav, click20.wav, click33.wav, click47.wav, click49.wav, click53.wav, click54.wav, click60.wav, click64.wav, click75.wav, click79.wav and 2 more |
-| AMB Rain Loop 1 | Kresiek The Furry | https://opengameart.org/content/amb-rain-loop-1 | CC0 | amb_rain_loop_1.wav |
 | Applause in a large hall or church | eXpl0it3r | https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 | applause-clapping-church-crowd-immersive.wav |
 | Balloon Sounds | AntumDeluge | https://opengameart.org/content/balloon-sounds | CC0 | balloon_pop.flac |
 | Bicycle Horn | AntumDeluge | https://opengameart.org/content/bicycle-horn | CC0 | bicycle-horn-1.wav |
@@ -51,6 +50,7 @@ All 59 source packs are published on OpenGameArt.org under **CC0 1.0** (public d
 | Metal Interactions | qubodup | https://opengameart.org/content/metal-interactions | CC0 | metal_button_press1.wav, metal_button_press2.wav |
 | NHFEA: Sound | Roars Games | https://opengameart.org/content/nhfea-sound | CC0 | as_d_near.wav, as_d_roar.wav, as_h_breath.wav, as_h_heart.wav |
 | old elevator door | sinny | https://opengameart.org/content/old-elevator-door | CC0 | old_elevator_door.mp3 |
+| Rain (loopable) | Ylmir | https://opengameart.org/content/rain-loopable | CC0 | 3.ogg |
 | Reversing Time / Stuck in Time | isaiah658 | https://opengameart.org/content/reversing-time-stuck-in-time | CC0 | Reverse-Time-Loop-isaiah658.wav |
 | Rotating Bicycle Bell | AntumDeluge | https://opengameart.org/content/rotating-bicycle-bell | CC0 | bicycle-1.wav |
 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 | cloth.wav |

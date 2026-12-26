@@ -217,15 +217,49 @@ def master_stems(stems, target, bands=None, ceil=-1.5, loop=True, ratio=1.8, mat
     return {k: limiter(v, ceil, loop=loop) for k, v in stems.items()}
 
 
+def seam_step(x):
+    """(kink at the loop point, 99.5th percentile of kinks around it): second difference, 0.1 s each side."""
+    k = SR // 10
+    d = np.abs(np.diff(np.concatenate([x[-k:], x[:k]]), 2, axis=0)).max(1)
+    return float(d[k - 3:k + 1].max()), float(np.percentile(d, 99.5))
+
+
+def encode(path, x, q, loop):
+    """Vorbis has no idea that the end meets the start: its rounding error can leave a tiny step there, which shows
+    in quiet beds. Measure the step in the decoded file, lean both ends against it over 4 ms, encode again, keep the best."""
+    best = None
+    want = x[0] - x[-1]
+    ramp = (.5 + .5 * np.cos(np.pi * np.arange(192) / 192)).astype(np.float32)[:, None]
+    x = x.copy()
+    for _ in range(7):
+        with sf.SoundFile(path, 'w', SR, 2, format='OGG', subtype='VORBIS', compression_level=1 - q) as f:
+            for i in range(0, len(x), 24000):
+                f.write(x[i:i + 24000])
+        if not loop:
+            return
+        with sf.SoundFile(path) as f:  # straight through: a seek to the end does not decode the same samples
+            a = b = f.read(SR // 10)
+            while len(c := f.read(SR * 4)):
+                b = np.concatenate([b, c])[-(SR // 10):]
+        j, p = seam_step(np.concatenate([a, b]))
+        r = j / (p + 1e-5)
+        if best is None or r < best[0]:
+            best = r, open(path, 'rb').read()
+        if r < .45 or j < 2e-4:
+            break
+        off = (a[0] - b[-1] - want).astype(np.float32) * .5
+        x[:192] -= off * ramp
+        x[-192:] += off * ramp[::-1]
+    open(path, 'wb').write(best[1])
+
+
 def export(name, x, bpm=None, key='', bars=None, bpb=4, loop=True, loop_start=0, loop_end=None, use='', group=None, q=.62, note=''):
     """Write <name>.ogg + float wav for analysis + manifest fragment."""
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(WORK + '/wav', exist_ok=True)
     x = np.asarray(x, dtype=np.float32)
     path = f'{OUT}/{name}.ogg'
-    with sf.SoundFile(path, 'w', SR, 2, format='OGG', subtype='VORBIS', compression_level=1 - q) as f:
-        for i in range(0, len(x), 24000):
-            f.write(x[i:i + 24000])
+    encode(path, x, q, loop)
     sf.write(f'{WORK}/wav/{name}.wav', x, SR, subtype='FLOAT')
     y, _ = sf.read(path)
     assert len(y) == len(x), (name, len(y), len(x))
