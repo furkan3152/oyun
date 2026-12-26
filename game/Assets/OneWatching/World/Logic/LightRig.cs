@@ -5,7 +5,7 @@ namespace OneWatching.World
     /// <summary>Power of every zone and layer: fades, tint, flicker, and the rows that go out one after another. Fills the arrays the shaders read. No scene access.</summary>
     public sealed class LightRig
     {
-        public const int MaxZones = 64; public const float FarFront = 1e5f, RowStep = 4f, RowSoftness = .3f;
+        public const int MaxZones = RoomMask.Size; public const float FarFront = 1e5f, RowStep = 4f, RowSoftness = .3f;
         /// <summary>Never more than three flashes a second, whatever is asked for.</summary>
         public const float MinFlashGap = .36f;
         struct Fade

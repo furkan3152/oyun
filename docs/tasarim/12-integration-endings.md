@@ -65,7 +65,7 @@ If the team has to stop early: 1 to 7 is a complete game with two endings. 8, 9,
 
 **Section 7:** replace 7.1 and `end.1_dinner` to `end.8_viewer` with one line: *Endings: `09-endings.md`.* Keep `ep.01_no_footage` and mark the three places it can stand (09, 3.7). Section 9.8: c4.09 is cut as a scene, its answer prompt is not. Section 9.12, point 3 is settled: thirty seconds. Point 2: see 08 below.
 
-**Length.** 02, 9.7 counts 175 minutes for the core and about 20 more for everything optional; a careful player may need 200. Two to three hours were asked for, so there is no reserve. Aim at 150 to 160 for the core: c3.11 to forty seconds, half of the search in c3.04, about five minutes out of c4.01 to c4.06, c4.03 shortened and not cut. That is a decision for the producer; the endings only need what stands in the tables above.
+**Length.** 02, 9.7 counts 175 minutes for the core and about 20 more for everything optional; a careful player may need 200. The model of 09, with deaths and detours, needs 196 on average, 209 for careful and about 246 for first-time players. Two to three hours were asked for, so the night is too long as it stands. Aim at 150 to 160 for the core: c3.11 to forty seconds, half of the search in c3.04, about five minutes out of c4.01 to c4.06, c4.03 shortened and not cut. That is a decision for the producer; the endings only need what stands in the tables above.
 
 ### For the owners of the other files
 
@@ -92,7 +92,7 @@ Already there and right: `Condition`, `EndingBook`, `NightCounters` (`Core/Endin
 | `Story/Chapters/Endings.Home.cs` | becomes `c1.07b_supper`. No `FinishEnding`, no laptop closed on us. It ends in the mall at 8:52 |
 | the beats | `G.Run.Night.Once(counter, beat)` at every row of 09, 2.1. Refusals only on what somebody meant (the paragraph under the table) |
 | `Core/GameState.cs`, `FinishEnding` | save the id, not a number. `zero_watching` belongs to `end.6_morning`, not to number 8. Conversion for old files: 3 to 7 keep their meaning, 1, 2 and 8 are dropped |
-| `Tests/EditMode/Core/NightRulesTests.cs` | the plinth is offered up to **three** refusals, not two (09, 2.3): somebody who said no in fewer than half of the seven chances. Take all rows of the table in 09, 2.4; the last two under "obedient" are new |
+| `Tests/EditMode/Core/NightRulesTests.cs` | already follows 09, 2.4, also the plinth that is offered up to three refusals. Every row that is added there is a new case here |
 | **Night text** | `EndingBook.NightText("c4.10", ...)` is asked **when the first letter is typed**, after the late answers, and written to the flag `night_text` |
 | **"From where?"** | `SaveData.Branches`: one copy at the first checkpoint of every chapter, on every difficulty. After an ending "Continue" lists them by name. Loading one keeps nothing from later: counters, `night_text`, doll and habits are those of that moment |
 | `UI/Service/UIService.Menu.cs`, `UI/Logic/Flow.cs` | the eight slots and `Seen(n)` go. The window is scenery. Traces come from `menu` of the endings that were played (09, 5) |

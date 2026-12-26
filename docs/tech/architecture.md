@@ -7,7 +7,7 @@ Blender: `/opt/bl/bin/python` (module `bpy` 5.3.1, Cycles CPU). This machine has
 
 ## Repo layout & ownership
 ```
-tools/world/layout.py            SINGLE SOURCE OF TRUTH of the mall → game/Assets/StreamingAssets/layout.json
+tools/world/layout.py            SINGLE SOURCE OF TRUTH of the mall → game/Assets/StreamingAssets/layout.json (the larger mall: layout_next.py, see mall-plan.md; it replaces this one when the world module can load it)
 tools/blender/env/  chars/       model + lightmap generators (reproducible, committed)
 tools/audio/  tools/tts/         sfx+music synthesis, voice generation
 game/Assets/OneWatching/
@@ -34,7 +34,7 @@ Generated binaries are committed; each file < 25 MB, no Git LFS. `Library/ Temp/
 Two scenes: `Boot` (menu, services) and `Mall`. `Editor/SceneBuilder` generates Mall from layout.json + art, so scenes are reproducible and parallel work never conflicts in scene files. The one small set (Danny's room, `bedroom`) is placed at x ≥ 200 in Mall and enabled on demand.
 
 ## Units and space
-Metres. layout.json: x east, y up, **z south**. Unity: x east, y up, **z north** ⇒ `unity.z = -layout.z`, `unityYaw = -layoutYaw`. Only `Layout` (Core/Layout.cs) converts; everyone else uses Unity space from it. Blender: x east, y north, z up. Storeys: B y=-5, G y=0, F y=5. Clear height 4.2–4.4. Player capsule r 0.3, h 1.75, eye 1.62; crouch 1.0/0.85. Walk 2.6 m/s, run 4.6 (stamina), crouch 1.3. Mannequin 1.85 m. Peeky 2.7 m (stoops through doors).
+Metres. layout.json: x east, y up, **z south**. Unity: x east, y up, **z north** ⇒ `unity.z = -layout.z`, `unityYaw = -layoutYaw`. Only `Layout` (Core/Layout.cs) converts; everyone else uses Unity space from it. Blender: x east, y north, z up. Storeys: B y=-5, G y=0, F y=5; in the larger mall also C (above the ceiling) y=10, R (roof) y=13. Ask `Layout.FloorY(storey)`, never a table of your own. Clear height 4.2–4.4. Player capsule r 0.3, h 1.75, eye 1.62; crouch 1.0/0.85. Walk 2.6 m/s, run 4.6 (stamina), crouch 1.3. Mannequin 1.85 m. Peeky 2.7 m (stoops through doors).
 
 ## Layers
 `World`(8) static · `Player`(9) · `Enemy`(10) · `Interactable`(11) · `Prop`(12) · `Trigger`(13) · `SightBlock`(14, opaque only; glass is World but not SightBlock) · `CameraHolder`(15, only rendered by reflection cameras in chapter 1) · `FirstPerson`(16).
@@ -69,3 +69,97 @@ Format: `docs/tasarim/04-line-format.md`. `Line.HasAudio` / `Line.ClipId` decide
 `docs/tasarim/05-art-direction.md` is binding and replaces every earlier note on the look of characters and places: realistic, grounded psychological horror, not toy-like. File names, material names, bone names, clip names, blendshape names, scale and orientation in this contract stay as they are, so code does not change.
 Mall review: keep the coves, the terrazzo ring and the lettering. By day (`main`) it must be bright, warm and busy, with skylight and lit shops; signs legible at 20 m; judge previews only with props in place.
 `docs/tasarim/13-progression.md` (size, districts, hiding, items, tasks) and `docs/tasarim/08-mall-logic.md` are binding for the building: complete rooms (toilets, back of house, safety equipment), what is open at night and why, lights by circuit. The layout is extended once, after the first mall build, by the mall architect; ids stay valid.
+
+## Second wave
+What the night of `14-night-map.md` needs beyond the first wave. The contract members are default members of the interfaces in `Core/Contracts.cs`: they do nothing until the owner of the implementing class writes them, so chapters 0 and 1 and today's mall go on as before. The rules with a decision in them are finished plain classes in Core with EditMode tests; the areas only connect them.
+
+**Data first.** Coordinates, door states, switches, hooks and hiding kinds come from `layout.json` (keys: mall-plan.md, section 8), endings and counters from `endings.json`, habits from `mind.json`. A number that is in a file is not repeated in code. Every new part of `Layout` is optional: with today's file the lists are empty. `-layout <path>` starts the game with another file, `-habits LOOK=.6,HIDE=-.5` with fixed leans (`-habits` alone: all 0).
+
+### Rooms, storeys, steps
+| Addition | Implements | Calls |
+|---|---|---|
+| `RoomMask` (Core/RoomMask.cs): 128 rooms in two words, same operators as a number | done; replaces every `ulong` mask, `LightRig.MaxZones` and `OW_MAX_ZONES` (world) | world |
+| `Layout`: `Storeys, FloorY, Above, Real` (alias), `Group, AreaAt, Steps, Switches, Items, Cameras, Links, Lifts, Ladders, Areas, Circuits, Walkways, Camps, Open, Cover`; `DoorDef.Night`; `Anchor.Family, Eye, Good, Cover, Wave`. Not read yet: lights, bays, exit signs, speakers, drains, parts of props | done, world adds what it needs | all |
+| `NightPlan(Layout)`: `Gap(door, beat, after)` metres open or null = as by day, `Lowered` (a hand above the floor, he can lift it), `Folded(ladder)`, `IsNight`, `Index`, `Step` | done | world; tests and bot |
+| `IWorld.SetStep(beat, after)`: doors, grilles, ladders as a beat finds them | world | `StoryRunner` before every Setup (is in) |
+| `IDoor.OpenBy(metres, seconds)`; `IWorld.LadderDown, PullLadder` | world | tasks, beats |
+| `IWorld.Switch(id)` → `ISwitch` (button, timer, motion); `Stir(at, who)` feeds movement lamps; `Ev.SwitchChanged` | world | `Stir`: hiding for the player, enemies for everybody else |
+| `IWorld.PutOut(order, every, who)`, `SetLamps`, `LampsOn`; `Ev.LampOut` | world | enemies (he puts lamps out), beats |
+
+### The shutter
+| Addition | Implements | Calls |
+|---|---|---|
+| `ShutterDial` (Core): 0 to 140 turns, 40 of slack, `FirstLight` 42 = 30%; `Wind, Tick, Set(turns, slips, limit)`; runs back from 40 unless somebody lets it. The three numbers stand here because no data file has them | done | |
+| `IWorld.Shutter(doorId)` → `IShutter {Dial, Wind, Set}`; `Ev.ShutterTurned, ShutterSlipped` | world (steel, sound, run-back in play) | tasks |
+| `MinigameArgs.Shutter`: `Crank` winds that dial instead of From and To | tasks | beats |
+
+c2.21 and any visit before c5.01: `Set(0, true)`. c5.01: `Set(0, false, FirstLight)`. c5.07: `Set(FirstLight, false)`.
+
+### Hiding
+| Addition | Implements | Calls |
+|---|---|---|
+| `HideKinds` (`Family(kind)`, `Closed(family)`), kinds as data in `Layout.Anchor.Family` | done | all |
+| `HideMemory` = `G.Run.Hides`: `Used(family)` → `HideHabit` Elsewhere, Touches, LooksFirst; every other kind one step back; `First`, `Favourite(2)` (the occupied twin of c4.21) | done | `Used`: enemies, once per hiding with a hunter near and only when `IPlayer.SeenHiding` is false. Read by enemies and beats |
+| `HidePlaces`: `Occupy, Free, By, Mark, Marked`; `Ev.HidePlaceChanged`. Marked = the card OCCUPIED: nobody looks in, it never counts | done; the runner clears it when a scene is loaded, a Setup sets it again | hiding (no prompt), enemies, night (`c2.95`) |
+| `IPlayer.HideFamily, Cover, HideSeconds, SeenHiding, VisibleFrom(eye)`. `HidingIn` alone no longer says whether he can be seen: cover hides from one side | hiding | enemies, night (`ClosetClock`) |
+| `Ev.HideTouched(place, HideHabit)` | enemies raise it | hiding (inside view), world sound |
+
+### Things in the hand
+| Addition | Implements | Calls |
+|---|---|---|
+| `G.Things`, `IThings {Def, Object, Has, Give, Take, Place, Hook, Need}`; `Ev.ThingChanged`. Every item of `layout.json` has its hook | tasks (new service in `Story/Night`) | beats, night, enemies |
+| `PutsBack`: 90 s after the player is more than 25 m away and nobody looks, a thing is on its hook, or at the place where it is needed if the hook is further away than it lay | done | tasks |
+| `IPlayer.Held, Hold(id)`; two-handed things take light, phone and running | hiding (`PlayerController.Hands.cs`, `Player/Things.cs`) | tasks, beats |
+
+### Panels
+| Addition | Implements | Calls |
+|---|---|---|
+| `NightPanels` = `G.Run.Panels`: `Work(id, beat)` (false while it `WaitsFor` another), `Undo(id, beat, who)`, `OnAgain(id, "c4.05")`, `Assume` for Setup, `PutBack` (c4.01: a fuse taken out too early is back). Order from the circuits of `layout.json`; `Ev.PanelChanged` | done; the one handler per panel, with prompt, minigame and lamps, in `Story/Night` | tasks; beats only ask |
+| `Beat.Already` → `StoryContext.Early`: the work was done before the scene began | done | beats |
+
+### Peeky and the figures
+| Addition | Implements | Calls |
+|---|---|---|
+| `PeekyState.Caring, HoldsDown, Occupies`; `IPeeky.Care(deed, at, seconds)`, `Occupy(place)` | enemies | beats, director |
+| Led: `HandOut, HandHeld, HoldHand(on)`: taken, let go and taken again as often as one likes. Today the brain lets it happen once | enemies | hiding (prompt), beats |
+| `ReverseGaze(subject)`, `GazeReversed`: the player is the lens | enemies | c5.05, *The Red Light* |
+| `IEnemies.MoveTheShop(source, target)` false while one of the places is seen; `Ev.ShopMoved` | enemies | beats, director |
+| `SeatFigures(group, seats)`, `SeatedWatch`, `DarkFrame`: up to sixty, heads turn in dark frames only; `MannequinState.Seated` | enemies | c4.06, c4.23, c5.05 |
+| `FillHide(place)`: a figure in a hiding place | enemies | c4.21 |
+
+### What the night remembers
+| Addition | Implements | Calls |
+|---|---|---|
+| `G.Run` = `NightRun {Night, Mind, Hides, Panels}`, saved in the run flags. Counters and habits survive a death, hiding and panels go back to the checkpoint. Ask `G.Run` each time, never keep a part of it: a load makes new ones | done | all |
+| `NightCounters.Once(counter, beat)`: once per run, only for beats that `counts` in `endings.json` lists; `Ev.NightCounted` | done | night, beats |
+| `Condition`, `EndingBook`: `NightText(window, value)`, `Resolve(window, value)`, `Offered(ending, value)`. A wrong condition throws when the file is read. `Ev.EndingDecided` before the scene | done; night asks at the end of c5.05, c5.06, c5.07 and retires the old list `Endings` in Core/Rules.cs | night, beats |
+| `Mind`: `Note(habit, for, "beat.what")`, `Lean`, `On`, `Pick(slot, runTime)` → version or "neutral", `StartFrom(last run)`, `Seen`, `AlwaysNeutral`, `Strain`. `MindBook` reads `mind.json`; without the file everything is neutral | done; `mind.json`: night | `Border` and `ReadAtBeat`: runner (is in). `Note`: hiding (places, film spots), enemies (looks), tasks (side rooms), night (prompts, voicemails). `Pick`: beats. `Strain`: enemies (length of relief) |
+| `IGame.ChapterStarts, ContinueFrom(beat)`: "From where?" | night | night (menu) |
+
+### Phone and chat
+| Addition | Implements | Calls |
+|---|---|---|
+| `IUI.AnswerPrompt(id, seconds, under)`, `Answering`; `Ev.Answered`. When a question comes back, the third chance on the roof and `im fine` are a component of its own above it (that component: night) | tasks | night, beats |
+| Page "write" with `PageArgs.Write` (`WriteStep`), `WriteAlone`, `Thread`: any key, his letters | tasks | c4.10 |
+| `IUI.PhoneList(ListLine[])`: the list in his own hand, the only quest log | tasks | beats |
+| `IUI.Signal` (`PhoneSignal`), `VoicemailHeard(id)`; `Ev.VoicemailStopped`: voicemails as sound files over Wi-Fi, "Not delivered" without a signal | tasks | beats |
+| `Side.Pick(danny, zoe)`, `Side.Line(id)`: another prompt, text or figure on each machine; alone everybody is Danny | done | all |
+
+### Who owns which file
+**Changed by the lead on 26 December, 01:54, after questions from two areas:** (1) `Player/{PlayerController.Hands,Things}.cs` belong to hiding. (2) The phone belongs to tasks, with the files named below; night keeps the rest of `UI/**`, the counters, windows, endings, menu and credits, and only calls `AnswerPrompt`, `PhoneList`, `Signal`. Where the phone needs one line in `UIService*.cs` (a page, a member that moves), tasks makes that small edit itself, never a rewrite of the file; night does the same. Tests of the phone: `EditMode/Tasks/Phone*.cs`.
+
+Paths below `game/Assets/OneWatching` unless they start otherwise. `**` = everything in it, new files too. Everything else is only read. New lines go into the line files named here.
+
+**world**: `World/**`, `Editor/**`, `Audio/**`, `Core/{Layout,RoomMask,NightPlan,AssetCatalog,BuildsSceneAttribute}.cs`, `game/Assets/Art/Shaders/**`, `game/Assets/StreamingAssets/layout.json`, `lines/{ui_world,ui_audio}.json`; tests `EditMode/{World,Audio}/**`, `EditMode/Core/{MallPlanTests,EditorToolTests}.cs`.
+
+**hiding**: `Player/**` (all of it, `PlayerController.Hands.cs` and `Things.cs` too: pick up, carry, put down, hang back, bag, torch, handle, can), `Core/{Hiding,PlayerContracts,GameInput}.cs`, `lines/ui_player.json`; tests `EditMode/Player/**`, `EditMode/Core/HidingTests.cs`.
+
+**enemies**: `Characters/**`, `lines/barks.json`; tests `EditMode/Characters/**`.
+
+**night**: `UI/**` without the phone files of tasks, `Net/**`, `Modes/**`, `Story/Logic/**`, `Story/Engine/**` without the two files of tasks, `Core/{Mind,EndingRules,NightRun,RunState,GameState,SaveData,Rules,Coop,LineDb,AtomicFile,CommandLine,SettingsService,SettingsStore,Cfg,ClipPlayer}.cs`, `game/Assets/StreamingAssets/{endings,mind}.json`, `lines/{ui_coop,ui_credits,ui_death,ui_hud,ui_menu,ui_modes,ui_settings,ui_split,ui_story,system}.json`; tests `EditMode/{UI,Net,Modes,Story}/**`, `EditMode/Core/{NightRulesTests,RunRulesTests,SaveTests}.cs`.
+
+**tasks**: the phone (`UI/Views/Phone*.cs`, `UI/Logic/Phone*.cs`, new `UI/Service/UIService.Phone.cs`, `lines/ui_phone.json`: list, answers, self-writing text, signal, voicemails, albums, calls), `Minigames/**`, `Story/Night/**` (new: things, panels, shutter job), `Story/Engine/{StorySpot,StoryContext.World}.cs`, `Core/{Things,Panels,ShutterDial,AutoplayBot,BotLogic}.cs`, `lines/{ui_minigames,ui_things}.json` (the second is new); tests `EditMode/{Minigames,Tasks}/**`, `EditMode/Core/{NightThingsTests,InputAndBotTests}.cs`, `PlayMode/**`.
+
+**lead, nobody else**: `Core/{Contracts,Ev,Bootstrap}.cs`, `Core/link.xml`, assembly definitions, `.meta` files, this file, all other line files. `Story/Chapters/**` rests during this wave.
+
+Between the areas: a door is moved only by world, a lamp only by world, a flag of the night only through `G.Run`. Co-op copies what the `Ev` signals above report; whoever adds a state that the partner must see raises one of them. A sound that does not exist yet is called by its name all the same and reported to the lead.

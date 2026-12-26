@@ -1,3 +1,4 @@
+// OWNER IN THIS WAVE: area "night". The phone (AnswerPrompt, page "write", PhoneList, Signal, voicemails, albums, calls) is written by area "tasks" in UIService.Phone.cs, see docs/tech/architecture.md. Night removes this line when done.
 // The interface of the game: layers, input, and who has the screen. What things look like is in Views and ow_ui.uss.
 using System;
 using System.Collections.Generic;

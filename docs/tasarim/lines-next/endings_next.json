@@ -817,7 +817,7 @@
   "e7_danny_11": {
     "who": "danny",
     "text": "Yeah. You can sit down. Nobody minds.",
-    "dir": "to all of them; he does not know he is quoting anybody",
+    "dir": "up to one person, quietly; he does not know he is quoting anybody",
     "vo": true,
     "beat": "end.7_take_his_hand",
     "when": "the six others have sat down, Nell has not; said up to her. After it she sits down too"

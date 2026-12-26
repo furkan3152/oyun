@@ -33,7 +33,7 @@ namespace OneWatching.World
             dust = new Material(Sh.Get("OneWatching/Dust", "OneWatchingDust")) { name = "dust" }; var d = new GameObject("Dust"); d.transform.SetParent(root, false); d.AddComponent<MeshFilter>().sharedMesh = DustMesh(900); dustR = d.AddComponent<MeshRenderer>(); dustR.sharedMaterial = dust; dustR.shadowCastingMode = ShadowCastingMode.Off; dustR.lightProbeUsage = LightProbeUsage.Off; dustR.reflectionProbeUsage = ReflectionProbeUsage.Off;
             // Moonlight through the skylight, and the evening through the main doors.
             int f = m.Rooms.Index("concourse_f"), e = m.Rooms.Index("entrance"); var moon = C(.52f, .66f, 1); for (int i = -1; i <= 1; i++) shafts.Add((LightKit.Shaft("moon " + i, root, new Vector3(i * 5.6f, 9.6f, .8f), new Vector3(.09f, -1, -.05f), 9.7f, 1.6f, 2.5f, moon, .2f, 1, f), false, .2f)); shafts.Add((LightKit.Shaft("evening", root, new Vector3(0, 2.6f, -23.8f), new Vector3(.1f, -.33f, 1), 8.5f, 1.4f, 2.2f, C(1, .74f, .46f), .2f, 1, e), true, .2f));
-            ulong Bit(int i) => i < 0 ? 0 : 1ul << i; foreach (var s in shafts) m.Shared.Add((s.r, s.sun ? Bit(e) | Bit(m.StreetZone) : Bit(f) | Bit(m.Rooms.Index("concourse_g")) | Bit(m.Rooms.Index("chapel"))));
+            static RoomMask Bit(int i) => RoomMask.Bit(i); foreach (var s in shafts) m.Shared.Add((s.r, s.sun ? Bit(e) | Bit(m.StreetZone) : Bit(f) | Bit(m.Rooms.Index("concourse_g")) | Bit(m.Rooms.Index("chapel"))));
 Claim(); air = airTo; Apply(0);
         }
         /// <summary>Render settings belong to the active scene, so they are taken again after every scene load.</summary>

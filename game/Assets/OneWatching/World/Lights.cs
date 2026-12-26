@@ -32,7 +32,7 @@ namespace OneWatching.World
         sealed class Slot { public Light Light; public LightField.Fixture F; public bool Used; public float W; }
         readonly List<Slot> slots = new(); readonly LightField.Fixture[] want = new LightField.Fixture[8], have = new LightField.Fixture[8]; float next; public int Max = 4;
         public LightPool(Transform root) { for (int i = 0; i < 6; i++) { var g = new GameObject("fixture light"); g.transform.SetParent(root, false); var l = g.AddComponent<Light>(); l.type = LightType.Point; l.range = Sh.PoolRange; l.shadows = LightShadows.None; l.enabled = false; slots.Add(new Slot { Light = l }); } }
-        public void Tick(float dt, Vector3 focus, LightField field, LightRig rig, ulong near)
+        public void Tick(float dt, Vector3 focus, LightField field, LightRig rig, RoomMask near)
         {
             next -= dt; if (next <= 0)
             {

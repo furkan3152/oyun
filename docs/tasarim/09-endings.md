@@ -133,13 +133,13 @@ The file holds the endings in `order`. When the story reaches a `window`, it rea
 
 | | Ordinary first run | If the guesses about people are wrong | Who gets it most |
 |---|---|---|---|
-| Morning | 37% | 22 to 46% | those who care for Mom, careful people, people who take breaks |
-| The Red Light | 24% | 15 to 33% | sceptics, the reckless, everybody in a hurry |
-| Take His Hand | 20% | 12 to 34% | the kind, completionists |
-| Viral | 12% | 8 to 20% | streamers, camera addicts |
-| Number 8 | 6% | 4 to 12% | camera addicts and streamers, careful people who answer little |
+| Morning | 37% | 22 to 48% | those who care for Mom, careful people, people who take breaks |
+| The Red Light | 24% | 14 to 33% | sceptics, the reckless, everybody in a hurry |
+| Take His Hand | 20% | 12 to 35% | the kind, completionists |
+| Viral | 12% | 8 to 21% | streamers, camera addicts |
+| Number 8 | 6% | 3 to 12% | camera addicts and streamers, careful people who answer little |
 
-Number 8 is meant to be the rarest: nobody should get it who has not stood there on purpose. In the model 4 of 1,497 were not at the controls. Kind people who play badly keep more than nine of ten warm endings they have earned. **First-time players do worse:** what they wanted deserved a warm ending in 88 of 100 nights, and they get one in 62. The rest is lost to missed prompts, slips and deaths. If tests show the same, the first thing to change is not a number but how long `[E] Answer` can be seen.
+Number 8 is meant to be the rarest: nobody should get it who has not stood there on purpose. In three runs of the model never more than 5 of 1,400 were not at the controls. Kind people who play badly keep more than nine of ten warm endings they have earned. **First-time players do worse:** what they wanted deserved a warm ending in 88 of 100 nights, and they get one in 62. The rest is lost to missed prompts, slips and deaths. If tests show the same, the first thing to change is not a number but how long `[E] Answer` can be seen.
 
 If playtests differ, tune in this order (what each step does in the model):
 1. the 30 s on the plinth: at 50 s Number 8 falls to 4%, at 19 s it rises to 12%;

@@ -52,7 +52,7 @@ namespace OneWatching
         public void ReadAtBeat() { for (int h = 0; h < Kinds; h++) { float l = Lean((Habit)h); int s = l > 0 ? 1 : -1; if (Math.Abs(l) >= OnFrom - 1e-4f) on[h] = s; else if (Math.Abs(l) < OffBelow || on[h] != s) on[h] = 0; } }
         /// <summary>Second playthrough: a part of what the last run left.</summary>
         public void StartFrom(Mind last) { for (int h = 0; h < Kinds; h++) { pro[h] = last.pro[h] * SecondRun; con[h] = last.con[h] * SecondRun; } }
-        /// <summary>"-habits LOOK=.6,HIDE=-.5". The others are 0.</summary>
+        /// <summary>"LOOK=.6,HIDE=-.5": these leans, the others 0, whatever the player does.</summary>
         public void Force(string leans)
         {
             forced = new float[Kinds]; foreach (var part in (leans ?? "").Split(',')) { var kv = part.Split('='); if (kv.Length == 2 && Enum.TryParse(kv[0].Trim(), true, out Habit h) && float.TryParse(kv[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v)) forced[(int)h] = Math.Clamp(v, -1f, 1f); } ReadAtBeat();

@@ -20,3 +20,5 @@
 | 9 | Mental hospital as an ending | no; *The Red Light* carries that fear in his own room | nobody ill is the punchline. The owner first asked for it: to be reported to him |
 | 10 | Album "Posted" with the edited pictures | comes into c0.03 and Chapter 2 as in 02 section 9.9 | the owner's note about social media |
 | 11 | Time on the plinth | 30 s as in 09 | tuned in the simulation |
+| 12 | The night is too long: 175 minutes on paper, about 200 on average in the model, about 245 for somebody new to horror. The owner asked for two to three hours | core 150 to 160 minutes with the cuts of 12 ("Length"); whatever is not needed for an ending or for a later scare is optional and lies beside the way. Menu text: "One night at Merryfield. Two to three hours." | his number wins. A shorter night that people finish is worth more than a longer one they leave |
+| 13 | Who may be kind and still miss a warm ending: 88 of 100 first players deserve one, about 61 get one | `[E] Answer` stays on screen longer (first two questions 14 s instead of the usual time) before any number is touched | nobody should lose an ending because he did not see a prompt |

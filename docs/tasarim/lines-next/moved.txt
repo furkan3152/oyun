@@ -75,4 +75,4 @@ c4_10_ui_12     | text | Delivered 4:41 AM
 c4_10_ui_12     | when | with the winding handle in his hand; one buzz; stands under the text he sent from the roof
 c0_02_ui_05     | when | analytics, NG+; and, alone on black, the last thing after every ending: c0_02_ui_04 turns into it with one mouse click
 ui_wipe_note    | text | Everything it remembers about you goes. Your saved run and your settings stay.
-ui_mode_story_help | text | One night at Merryfield. About two and a half hours.
+ui_mode_story_help | text | One night at Merryfield. Two to three hours.

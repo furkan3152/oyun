@@ -87,10 +87,12 @@ namespace OneWatching
         void Commit(SaveData d) { if (d == null || d.Mode == GameMode.Speedrun) return; saves[d.Mode] = d; disk.Write(d); }
 
         // ---- runs
+        /// <summary>"-habits LOOK=.6,HIDE=-.5" for tests; "-habits" alone sets all of them to 0.</summary>
+        void ForceHabits() { if (Args.Has("habits")) run.Night.Mind.Force(Args.Str("habits")); }
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
             run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
-            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false);
+            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); ForceHabits(); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false);
             string beat = startBeat ?? (mode == GameMode.Coop ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
         }
@@ -98,7 +100,7 @@ namespace OneWatching
         public void Continue(GameMode mode)
         {
             var d = Saved(mode); if (d == null) { Debug.LogWarning("GameState: nothing to continue"); return; }
-            run = new RunState(); run.Load(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+            run = new RunState(); run.Load(d); ForceHabits(); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
         }
         public void RestartFromCheckpoint() { if (run.Checkpoint == null || inMenu) return; Begin(ct => Respawn(null, ct)); }
         public void QuitToMenu() => Begin(ToMenu);

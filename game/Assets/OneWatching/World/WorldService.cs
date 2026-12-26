@@ -41,7 +41,7 @@ namespace OneWatching.World
             if (!ready) return; float dt = Time.deltaTime; var cam = G.Player?.Cam; if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; culler.Look(cam); var eye = cam ? cam.transform.position : Vector3.zero; bool set = eye.x > 150; int zone = set ? mall.BedZone : mall.Rooms.Index(mall.Layout.RoomAt(eye)); if (zone < 0 && eye.z < -23.5f) zone = mall.StreetZone;
             Ambient(dt); Upload(); int z = Mathf.Max(0, zone); var look = new LightPresets.ZoneLook { Sky = (Color)sky[z], Ground = (Color)ground[z] }; air.Tick(dt, zone, rig, look, zone >= 0 && kinds[zone] is LightPresets.Kind.Service or LightPresets.Kind.Exit, set);
             // The pool serves people, so it follows Danny, not a camera that hangs somewhere else.
-            var focus = G.Player?.Transform && !set ? G.Player.Transform.position + Vector3.up * 1.4f : eye; int at = mall.Zone(focus); pool.Tick(dt, focus, mall.Field, rig, set ? 0 : mall.Rooms.Neighbours(at) & mall.Rooms.All); Shadows(eye, dt); cctv.Tick(cam, dt);
+            var focus = G.Player?.Transform && !set ? G.Player.Transform.position + Vector3.up * 1.4f : eye; int at = mall.Zone(focus); pool.Tick(dt, focus, mall.Field, rig, set ? RoomMask.None : mall.Rooms.Neighbours(at) & mall.Rooms.All); Shadows(eye, dt); cctv.Tick(cam, dt);
         }
         void Upload()
         {

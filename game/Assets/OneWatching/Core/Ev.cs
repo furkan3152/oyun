@@ -10,7 +10,7 @@ namespace OneWatching
         public static Action<string> PlayerDied; public static Action PlayerRevived; public static Action<string, LightLayer, float> PowerChanged; public static Action<string> RoomEntered;
         public static Action<string, int> ItemChanged; public static Action<string, string> ChatMessage; public static Action<string, float> LineStarted; public static Action<string> LineFinished;
         public static Action<string> Interacted; public static Action<MinigameKind, MinigameResult> MinigameFinished; public static Action<PeekyState> PeekyChanged; public static Action<string> BeatStarted;
-        public static Action<string> EndingReached; public static Action<string> FilmSpotDone; public static Action<BotGoal> BotGoal; public static Action RunStarted; public static Action MenuEntered;
+        /** an ending is certain, before its scene: the clock of a speedrun stops here */ public static Action<string> EndingDecided; public static Action<string> EndingReached; public static Action<string> FilmSpotDone; public static Action<BotGoal> BotGoal; public static Action RunStarted; public static Action MenuEntered;
         // co-op and modes
         public static Action<bool> PartnerChanged; public static Action<bool, string> CoopCaught; public static Action<bool> CoopRescued; public static Action<PingKind, bool> Pinged; public static Action<VoteInfo> VoteChanged; public static Action<SplitInfo> SplitDone;
         // player: [Film] pressed (new state), refused in a room, clip progress 0..1 (spot id), pose tell ("move","breath"), breathing set finished, hide spot entered/left (null), carried prop changed

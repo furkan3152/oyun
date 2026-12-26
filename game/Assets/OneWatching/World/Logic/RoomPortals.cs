@@ -8,8 +8,8 @@ namespace OneWatching.World
     {
         public sealed class Portal { public int A, B; public Vector3 P0, P1, P2, P3; /** null for windows and open borders */ public string Door; /** nothing can be seen through it now */ public bool Blocked; public bool Walkable; public Vector3 WalkA, WalkB; public float Cost; public Plane Plane; public Vector3 Mid => (P0 + P2) * .5f; public float Reach => (P2 - P0).magnitude * .5f; }
         readonly List<Layout.Room> rooms = new(); readonly Dictionary<string, int> index = new(); public readonly List<Portal> Portals = new(); List<int>[] byRoom;
-        public int Count => rooms.Count; public Layout.Room this[int i] => rooms[i]; public int Index(string id) => id != null && index.TryGetValue(id, out int i) ? i : -1; public ulong All => rooms.Count >= 64 ? ulong.MaxValue : (1ul << rooms.Count) - 1;
-        readonly Vector4[] clipA = new Vector4[12], clipB = new Vector4[12]; int budget; ulong visible; Vector3 eye; Matrix4x4 vp;
+        public int Count => rooms.Count; public Layout.Room this[int i] => rooms[i]; public int Index(string id) => id != null && index.TryGetValue(id, out int i) ? i : -1; public RoomMask All => RoomMask.First(rooms.Count);
+        readonly Vector4[] clipA = new Vector4[12], clipB = new Vector4[12]; int budget; RoomMask visible; Vector3 eye; Matrix4x4 vp;
 
         public RoomPortals(Layout l)
         {
@@ -56,19 +56,19 @@ namespace OneWatching.World
             Quad(up, down, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMax, y, r.yMin), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMin, y, r.yMax), null, walk, hi, lo, 10);
         }
 
-        /// <summary>Bit mask of the rooms a camera can see. room below 0 or a hopeless case returns everything.</summary>
-        public ulong Visible(int room, Vector3 eyePos, Matrix4x4 viewProjection)
+        /// <summary>The rooms a camera can see. room below 0 or a hopeless case returns everything.</summary>
+        public RoomMask Visible(int room, Vector3 eyePos, Matrix4x4 viewProjection)
         {
-            if (room < 0) return All; eye = eyePos; vp = viewProjection; budget = 1500; visible = 1ul << room; Walk(room, visible, -1, -1, 1, 1, 0); return budget <= 0 ? All : visible;
+            if (room < 0) return All; eye = eyePos; vp = viewProjection; budget = 1500; visible = RoomMask.Bit(room); Walk(room, visible, -1, -1, 1, 1, 0); return budget <= 0 ? All : visible;
         }
-        void Walk(int room, ulong path, float x0, float y0, float x1, float y1, int depth)
+        void Walk(int room, RoomMask path, float x0, float y0, float x1, float y1, int depth)
         {
             if (depth > 9) return; var l = byRoom[room];
             for (int i = 0; i < l.Count; i++)
             {
-                if (--budget <= 0) return; var p = Portals[l[i]]; if (p.Blocked) continue; int to = p.A == room ? p.B : p.A; if ((path & (1ul << to)) != 0) continue; float a = x0, b = y0, c = x1, d = y1;
+                if (--budget <= 0) return; var p = Portals[l[i]]; if (p.Blocked) continue; int to = p.A == room ? p.B : p.A; if (path.Has(to)) continue; float a = x0, b = y0, c = x1, d = y1;
                 bool near = Mathf.Abs(p.Plane.GetDistanceToPoint(eye)) < .6f && (eye - p.Mid).magnitude < p.Reach + .8f; // standing in the doorway
-                if (!near && !Clip(p, ref a, ref b, ref c, ref d)) continue; visible |= 1ul << to; Walk(to, path | (1ul << to), a, b, c, d, depth + 1);
+                if (!near && !Clip(p, ref a, ref b, ref c, ref d)) continue; visible |= RoomMask.Bit(to); Walk(to, path | RoomMask.Bit(to), a, b, c, d, depth + 1);
             }
         }
         bool Clip(Portal p, ref float x0, ref float y0, ref float x1, ref float y1)
@@ -79,7 +79,7 @@ namespace OneWatching.World
             x0 = Mathf.Max(x0, mx - .02f); y0 = Mathf.Max(y0, my - .02f); x1 = Mathf.Min(x1, Mx + .02f); y1 = Mathf.Min(y1, My + .02f); return x1 > x0 && y1 > y0;
         }
         /// <summary>Rooms next to a room, itself included.</summary>
-        public ulong Neighbours(int room) { if (room < 0) return All; ulong m = 1ul << room; foreach (int i in byRoom[room]) m |= 1ul << (Portals[i].A == room ? Portals[i].B : Portals[i].A); return m; }
+        public RoomMask Neighbours(int room) { if (room < 0) return All; var m = RoomMask.Bit(room); foreach (int i in byRoom[room]) m |= RoomMask.Bit(Portals[i].A == room ? Portals[i].B : Portals[i].A); return m; }
 
         /// <summary>Route through doorways, for the time before the NavMesh exists. canPass gets the door id.</summary>
         public bool Route(int from, int to, Vector3 a, Vector3 b, Func<string, bool> canPass, List<Vector3> corners)

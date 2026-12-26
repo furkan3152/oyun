@@ -31,12 +31,12 @@ namespace OneWatching.World
             { var c = new Vector2(r.xMin + (x + .5f) * r.width / nx, r.yMin + (z + .5f) * r.height / nz); if (free == null || free(c)) Add(new Fixture { Pos = new Vector3(c.x, ceiling - .06f, c.y), Color = Color.white, Intensity = intensity, Range = 7.5f, Layer = LightLayer.Main, Zone = zone }); }
         }
         /// <summary>The strongest fixtures around a point, for the light pool. Fixtures in use get a bonus so that lights do not hop.</summary>
-        public int Nearest(Vector3 p, LightRig rig, ulong zonesNear, Fixture[] result, int max, Fixture[] current, int currentCount)
+        public int Nearest(Vector3 p, LightRig rig, RoomMask zonesNear, Fixture[] result, int max, Fixture[] current, int currentCount)
         {
             max = Mathf.Min(max, Mathf.Min(best.Length, result.Length)); int n = 0;
             for (int z = 0; z < byZone.Length; z++)
             {
-                if ((zonesNear & (1ul << z)) == 0) continue; var l = byZone[z]; float emer = rig.Get(z, LightLayer.Emergency);
+                if (!zonesNear.Has(z)) continue; var l = byZone[z]; float emer = rig.Get(z, LightLayer.Emergency);
                 for (int i = 0; i < l.Count; i++)
                 {
                     var f = l[i]; float k = f.Layer == LightLayer.Main ? rig.MainAt(z, f.Pos) : emer; if (k < .01f) continue;

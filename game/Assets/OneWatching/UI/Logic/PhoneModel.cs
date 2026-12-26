@@ -1,3 +1,4 @@
+// OWNER IN THIS WAVE: area "tasks" (docs/tech/architecture.md, "Who owns which file"). Night: please do not write here. Tasks removes this line when done.
 // What is on Danny's phone. Saved with the run and kept through death: messages do not un-arrive.
 using System;
 using System.Collections.Generic;

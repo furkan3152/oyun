@@ -1,3 +1,4 @@
+// OWNER IN THIS WAVE: area "tasks" (docs/tech/architecture.md, "Who owns which file"). Night: please do not write here. Tasks removes this line when done.
 // Danny's phone. Small, scuffed, in a cheap case. It is the warmest thing in the building, so it moves like something with weight and never opens over the middle of the picture.
 using System;
 using System.Collections.Generic;

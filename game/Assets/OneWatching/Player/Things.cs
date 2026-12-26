@@ -1,3 +1,4 @@
+// OWNER IN THIS WAVE: area "hiding" alone (docs/tech/architecture.md). Area "tasks": do not write here, use IPlayer.Held/Hold and Ev.ThingChanged. Hiding removes this line when done.
 using UnityEngine;
 using OneWatching.PlayerLogic;
 namespace OneWatching

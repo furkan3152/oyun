@@ -10,7 +10,7 @@ namespace OneWatching.World
         public Transform Root, Static, Moving; public Layout Layout; public WorldManifest Manifest; internal MaterialBank Bank; public RoomPortals Rooms; public LightField Field; public List<Solid> Solids; internal MaterialBank.Zone[] Looks;
         /// <summary>Renderers by zone index, for culling: the rooms, then the bedroom set, then the street in front of the main doors.</summary>
         public List<Renderer>[] Renderers; public readonly Dictionary<string, WorldDoor> Doors = new(StringComparer.Ordinal); public readonly Dictionary<string, GameObject> Props = new(StringComparer.Ordinal); public readonly List<GlassPane> Panes = new(); public readonly Dictionary<string, ScreenSurface> Screens = new(StringComparer.Ordinal); public readonly List<string> Missing = new(); public GlassPane AtriumGlass; public BoxCollider AtriumCollider;
-        /** degrees the importer turned every room model by */ public float Turn; public readonly List<LooseProp> Loose = new(); public ulong Seen = ulong.MaxValue; /** seen when any of these rooms is */ public readonly List<(Renderer r, ulong rooms)> Shared = new(); public ulong GlassRooms; public int BedZone => Rooms.Count; public int StreetZone => Rooms.Count + 1;
+        /** degrees the importer turned every room model by */ public float Turn; public readonly List<LooseProp> Loose = new(); public RoomMask Seen = RoomMask.All; /** seen when any of these rooms is */ public readonly List<(Renderer r, RoomMask rooms)> Shared = new(); public RoomMask GlassRooms; public int BedZone => Rooms.Count; public int StreetZone => Rooms.Count + 1;
         public int Zone(Vector3 p) => p.x > 150 ? BedZone : Rooms.Index(Layout.RoomAt(p));
     }
     /// <summary>A pane that can be fogged and cracked.</summary>
@@ -108,7 +108,7 @@ namespace OneWatching.World
                 if (zone >= 0) m.Renderers[zone].Add(r); else if (other >= 0) m.Renderers[other].Add(r); var p = new GlassPane { Id = id, Bounds = new Bounds(c, size), Renderer = r, Material = mat }; m.Panes.Add(p); return p;
             }
             foreach (var w in m.Layout.Glass) { bool x = w.Size.x > w.Size.z; var n = x ? Vector3.forward : Vector3.right; int a = m.Zone(w.Center + n * .5f), b = m.Zone(w.Center - n * .5f); int pub = a >= 0 && m.Rooms[a].Style == "concourse" ? a : b >= 0 ? b : a; Pane(w.Id, w.Center, x ? new Vector3(w.Size.x, w.Size.y, .02f) : new Vector3(.02f, w.Size.y, w.Size.z), .35f, pub, a, new Color(.74f, .88f, .85f, .06f)); }
-            foreach (var s in m.Solids) if (s.Kind == "glass_floor") { m.AtriumGlass = Pane("glass_floor", s.Center + Vector3.up * .01f, new Vector3(s.Size.x, .06f, s.Size.z), .8f, -1, -1, new Color(.66f, .84f, .82f, .12f)); int up = m.Zone(s.Center + Vector3.up * .5f), down = m.Zone(s.Center + Vector3.down * 1.2f); m.GlassRooms = (up >= 0 ? 1ul << up : 0) | (down >= 0 ? 1ul << down : 0); }
+            foreach (var s in m.Solids) if (s.Kind == "glass_floor") { m.AtriumGlass = Pane("glass_floor", s.Center + Vector3.up * .01f, new Vector3(s.Size.x, .06f, s.Size.z), .8f, -1, -1, new Color(.66f, .84f, .82f, .12f)); int up = m.Zone(s.Center + Vector3.up * .5f), down = m.Zone(s.Center + Vector3.down * 1.2f); m.GlassRooms = RoomMask.Bit(up) | RoomMask.Bit(down); }
             var bs = new Dictionary<int, Shell.Builder>(); Shell.Builder B(int zone) { if (!bs.TryGetValue(zone, out var b)) bs[zone] = b = new Shell.Builder(); return b; } void Two(int zone, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => B(zone).Quad("glass", a, b, c, d);
             foreach (var (id, z) in m.Manifest.Zones)
             {
@@ -182,7 +182,7 @@ namespace OneWatching.World
         void OnDestroy() => mall?.Loose.Remove(this);
         /// <summary>Back to where the day began.</summary>
         internal void Home() { transform.SetParent(homeParent, true); transform.SetPositionAndRotation(homePos, homeRot); if (TryGetComponent<Rigidbody>(out var b)) { if (!b.isKinematic) { b.linearVelocity = Vector3.zero; b.angularVelocity = Vector3.zero; } b.isKinematic = true; } }
-        internal void Show() { bool hide = zone >= 0 && (mall.Seen & 1ul << zone) == 0; if (hide == hidden) return; hidden = hide; foreach (var r in rs) if (r) r.forceRenderingOff = hide; }
+        internal void Show() { bool hide = zone >= 0 && !mall.Seen.Has(zone); if (hide == hidden) return; hidden = hide; foreach (var r in rs) if (r) r.forceRenderingOff = hide; }
         void Update() { if (mall == null || Time.time < next) return; next = Time.time + .2f; if ((transform.position - last).sqrMagnitude < .04f) return; last = transform.position; int z = mall.Zone(last + Vector3.up * .2f); if (z < 0 || z == zone) return; zone = z; foreach (var r in rs) if (r) MaterialBank.SetZone(r, z); Show(); }
     }
 }

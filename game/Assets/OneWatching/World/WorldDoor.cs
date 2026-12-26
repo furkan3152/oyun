@@ -148,6 +148,6 @@ namespace OneWatching.World
             }
         }
         /// <summary>Hidden together with its two rooms.</summary>
-        internal void Cull(ulong seen) { if (rs == null) return; bool on = roomA < 0 && roomB < 0 || roomA >= 0 && (seen & 1ul << roomA) != 0 || roomB >= 0 && (seen & 1ul << roomB) != 0; for (int i = 0; i < rs.Length; i++) if (rs[i]) rs[i].forceRenderingOff = !on; }
+        internal void Cull(RoomMask seen) { if (rs == null) return; bool on = roomA < 0 && roomB < 0 || seen.Has(roomA) || seen.Has(roomB); for (int i = 0; i < rs.Length; i++) if (rs[i]) rs[i].forceRenderingOff = !on; }
     }
 }
