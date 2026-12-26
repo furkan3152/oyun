@@ -9,14 +9,15 @@ namespace OneWatching
         /// <summary>Lets the player use these things until "until" is true. The prompt names the one that is picked out.</summary>
         public async Awaitable Desk(IReadOnlyList<StorySpot> things, Func<bool> until)
         {
-            using var g = Goal("press", "Interact"); int at = -1; bool stepped = false; Vector2 last = GameInput.Pointer ?? default; string shown = null;
+            using var g = Goal("press", "Interact"); int at = -1; bool stepped = false; Vector2? last = GameInput.Pointer; string shown = null;
             try
             {
                 while (!until())
                 {
                     var cam = G.Player?.Cam; var ptr = GameInput.Pointer; float x = GameInput.Move.x;
                     if (at >= 0 && !things[at].Enabled) at = -1;
-                    if (ptr is Vector2 m && cam && (m - last).sqrMagnitude > 4f)
+                    if (last == null) last = ptr; // it was hidden until now: where it shows up is not a choice
+                    if (ptr is Vector2 m && cam && (m - last.Value).sqrMagnitude > 4f)
                     {
                         last = m; int best = -1; float bd = Screen.height * 0.16f; bd *= bd;
                         for (int i = 0; i < things.Count; i++) { if (!things[i].Enabled) continue; Vector3 s = cam.WorldToScreenPoint(things[i].Focus); if (s.z <= 0f) continue; float d = ((Vector2)s - m).sqrMagnitude; if (d < bd) { bd = d; best = i; } }

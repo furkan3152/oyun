@@ -7,10 +7,21 @@ State of the eight code areas after they were put together. Everything here was 
 First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends with PROJECT SETUP OK; 2,469 assets in the catalog; EditMode tests pass with art and sound in place. To fix or to know:
 - **Name clash:** the room model `Env/generator.fbx` and the prop `Props/Models/generator.fbx` share one id, the first one wins, so the machine would appear as a whole room. Room models and props need separate id spaces (for example `room:<id>` first, then plain id), with a test over both layouts.
 - A MonoBehaviour must not have its own method named like a Unity message with parameters (`Start(...)`, `Reset(...)`): the Editor refuses the script message. Fixed in the sound code; keep it in mind.
-- **PlayMode, first run (26 December, 01:44 to 02:00):** the bot plays c0.01 and c0.02 and then stalls in **c0.03_go_live** (`BOT EXIT 2 stalled, goal press Interact`, no errors, no deaths). Two things to look at:
-  1. `StoryContext.Desk`: the pointer is null in the first frame (the channel page has only just closed), `last` starts at (0, 0), so a mouse that never moved counts as moved and picks whatever lies nearest to it. If that is the phone (never used up), the bot opens and closes it for ever. Start `last` with the first real position instead, and let the bot step to the next thing.
-  2. The picture of that scene (`Logs/autoplay/006_c0.03_go_live_b.png`) is black apart from one prompt that has no layout yet. The set itself is fine: from the lens one sees the room in every direction. To be checked in a player build.
-- **PlayMode tests run into their own time limit** on a machine without a graphics card: c1.07 did not reach c1.09 within 300 s of real time. The limit has to be game time (the bot's stall clock already does that) with a generous limit in real time, not 300 s.
+- **PlayMode, first run (26 December):** five tests, one passed (going home is an ending), one real stall, three stopped by a limit in real time that is too short for a machine without a graphics card (limits raised in `AutoplayTests`, `BootTests`).
+  The stall in **c0.03_go_live**: `StoryContext.Desk` took the place where the pointer first shows up as a choice, picked the phone and the bot opened and closed it for ever. Changed by the lead: the first position is only remembered. The "black" picture of that scene was most likely the phone page that had just opened. A player build with pictures from c0.02 on is on its way.
+- **Shader diet** (`Editor/ShaderDiet.cs`, lead): leaves the versions of the post effects out of a build that the game cannot switch on. `ShaderDietTests` reads the sources and complains when somebody starts to use one.
+- **Open requests between the areas of the second wave. The integrator settles them:**
+  1. `IThings` needs the place of a hook: `Vector3? HookPos(string id)` (Contracts, default `null`; `NightThings` answers; hiding uses it for "put it back" after `Hook(id, anchor)`).
+  2. `IAudio.WorldMute` has two callers, the deaf hiding places and the story, and the last call wins. Make it a request per caller; the quietest wins.
+  3. `WorldService.Lamps` asks only the plan. It has to follow `G.Run.Panels`, `Ev.PanelChanged` and `Ev.SwitchChanged("section_...")`; cameras follow the sections too.
+  4. The engine must be usable while the fuel can is in both hands; a prompt that needs both hands free must say so by not being there, not by a refusal.
+  5. The partner sees nothing of the night's work: `Net` has to copy and raise `PanelChanged`, `ThingChanged`, `SwitchChanged` and the flag `engine_job` with who = "partner".
+  6. Box, hamper and sheet move with the player while `HidingIn` is their id; `WindToy` gets the object that runs; plinths lose their dust with `plinth_dusted`.
+  7. No collider between the opening of a hiding place and the room, or `VisibleFrom` always answers "hidden".
+  8. `HandUses` for map, chalk, doll and walkie are not registered by anybody.
+  9. The twin table (`HideTwins` in `Core/Hiding.cs`) belongs into the layout data.
+  10. The strokes of the crank in code (10/13/16, plus 2 per level) and the 140/42/98 turns of the text have to be one system: one stroke = one turn of the dial.
+  11. Sounds called by name without a file: carton_in, carton_shift, coin_land, coins_rattle, dust_cloth, dust_sheet, fuel_can_down, fuel_can_lift, fuel_drip, garment_bags, handle_drop, hangers_ring, ladder_step, popcorn_crunch, porcelain_drop, porcelain_set, seat_flip, jingle_<toy|chime|box|phone>_1..4.
 - `docs/tasarim/00-decisions.md` settles what the design documents left open.
 
 ## 1. Boot order

@@ -16,7 +16,7 @@ namespace OneWatching.Tests
         }
         [UnityTearDown] public IEnumerator Clean() { if (Bootstrap.Root) Object.Destroy(Bootstrap.Root); GameState.UseArgs(); AutoplayBot.RunningInTests = false; Time.timeScale = 1f; AudioListener.pause = false; yield return null; }
 
-        [UnityTest, Timeout(60000)]
+        [UnityTest, Timeout(600000)]
         public IEnumerator EveryServiceIsThere()
         {
             yield return Fresh("-profile", "test", "-wipe"); for (int i = 0; i < 10; i++) yield return null;
