@@ -130,6 +130,7 @@ def studio_1996(z):
                 with z.at(RY(k * 90), T(0, -.14, .13), RX(-28)): z.box(-.11, -.17, -.004, .11, 0, .004, 'mat_metalpaint_black', b=0, w=.4)
         if on: z.light('spot', tuple(p + d * .16), col_, power, 'main', (.1,), tuple(d), angle=ang, blend=.45, fixture=True)
     fresnel(-3.2, -19.6, (0, y + 1.1, -22.8), 430, '#ffc873'); fresnel(3.2, -19.6, (0, y + 1.1, -22.8), 430, '#ffc873'); fresnel(0, -17.4, (0, y + .2, -20), 300); fresnel(-6.2, -17.4, (-4, y, -19), 190); fresnel(6.2, -17.4, (4, y, -19), 190); fresnel(-7.4, -15.2, (-6, y, -12.6), 90, ang=80); fresnel(5, -15.2, (5, y, -12.6), 90, ang=80); fresnel(8.6, -19.6, (0, 0, 0), 0, on=False); fresnel(-8.6, -19.6, (0, 0, 0), 0, on=False)
+    z.light('area', (0, y + 3.7, -18.4), '#ffd6a0', 620, 'main', (13, 3), (0, -1, -.45)); z.light('area', (0, y + 3.7, -13.6), '#ffc98c', 170, 'main', (17, 2), (0, -1, .1))
     # signs over the audience
     for sd, v, tx, c in (('s', -5.6, 'APPLAUSE', 'red'), ('s', 5.2, 'SMILE', 'yellow')):
         with z.at(z.on(sd, v)):

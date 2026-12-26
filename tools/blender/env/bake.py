@@ -127,10 +127,13 @@ def finish(z, ly):
     G = json.load(open(HERE + '/gain.json')); d = G.get('*', {}).get(ly, 1); e = G.get(z, {}).get(ly)
     if isinstance(d, dict): d = {**d, **(e if isinstance(e, dict) else {'gain': e} if e else {})}
     else: d = e if e is not None else d
-    exr.write(f'{LM}/{z}_{ly}.exr', grade(np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32), d).astype(np.float32))
+    x = np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32); f = f'{CACHE}/raw/{z}_{ly}.clean.npy'
+    if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(f'{CACHE}/raw/{z}_{ly}.npy'): import smooth; x, n = smooth.clean(x, z); np.save(f, x.astype(np.float16)); print('CLEAN', z, ly, n, 'narrow islands', flush=True)
+    else: x = np.load(f).astype(np.float32)
+    exr.write(f'{LM}/{z}_{ly}.exr', grade(x, d).astype(np.float32))
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--zones'); ap.add_argument('--layers', default='main,emer'); ap.add_argument('--samples', type=int, default=24); ap.add_argument('--size', type=int, default=0); ap.add_argument('--div', type=int, default=1); ap.add_argument('--props', type=int, default=0); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--bounces', type=int, default=4); ap.add_argument('--raw', action='store_true'); ap.add_argument('--alone', action='store_true'); ap.add_argument('--skip-existing', action='store_true'); ap.add_argument('--finish', action='store_true'); a = ap.parse_args()
-    if a.finish: [finish(*f[:-4].rsplit('_', 1)) for f in sorted(os.listdir(CACHE + '/raw')) if not a.zones or f[:-4].rsplit('_', 1)[0] in a.zones.split(',')]; return
+    if a.finish: [finish(*f[:-4].rsplit('_', 1)) for f in sorted(os.listdir(CACHE + '/raw')) if f.count('.') == 1 and (not a.zones or f[:-4].rsplit('_', 1)[0] in a.zones.split(','))]; return
     zs = a.zones.split(',') if a.zones else sorted(f[:-6] for f in os.listdir(CACHE) if f.endswith('.blend'))
     for z in zs:
         ls = [l for l in a.layers.split(',') if l != 'day' or z in ('concourse_g', 'concourse_f', 'entrance', 'exterior')]

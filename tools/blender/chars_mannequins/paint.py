@@ -354,7 +354,7 @@ def face(T, L, look):
         jaw = smooth(mz + .016 * k, mz + .002 * k, z) * smooth(mz - .075 * k, mz - .045 * k, z) * (a < .1) * smooth(J('head')[1] + .02, J('head')[1] - .02, y)
         T.lay(hx(look.get('stubble_c', '#4d4640')), jaw * look['stubble'] * (.55 + .9 * (n(P, 1600) > .45)) * spray)
     ms = look.get('moustache')
-    if ms:
+    if ms is not None:
         up = lp[:, 1].max()
         cx = np.abs(x)
         top, wd = mz + (up - mz) + .0062 * k, .026 * k

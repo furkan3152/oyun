@@ -167,7 +167,7 @@ class Geo:
         return min(c)[1] if c else None
 
 ENTER_FREE = {'stall': .8, 'curtain': 1.2, 'locker': 1.2, 'booth': 1.2, 'deaf': 1.2}      # kinds with a leaf or a curtain: free floor in front of them
-INSIDE = {'bench_w', 'bench_e', 'photo_booth_inside', 'cinema_seat', 'pedestal_8', 'studio_pedestal', 'scooter_start', 'security_locker', 'peeky_statue', 'play_stage', 'fitting_2', 'info_desk', 'generator_panel', 'security_monitors', 'play_ballpit', 'boiler_valve_c', 'toys_castle', 'security_fuse', 'home_desk_14', 'restroom_stall', 'food_kitchen'}
+INSIDE = {'bench_w', 'bench_e', 'photo_booth_inside', 'cinema_seat', 'pedestal_8', 'studio_pedestal', 'scooter_start', 'security_locker', 'peeky_statue', 'play_stage', 'fitting_2', 'info_desk', 'generator_panel', 'security_monitors', 'play_ballpit', 'boiler_valve_c', 'toys_castle', 'section_switches', 'console_fuse', 'home_14', 'restroom_stall', 'food_kitchen'}
 STAGED = {'peeky_statue', 'studio_window', 'studio_pedestal', 'pose_studio'}      # the story puts people there
 SIZES = {'wood': ((.9, 2.4), (2.1, 2.8)), 'metal': ((.9, 2.4), (2.1, 2.8)), 'glass': ((1.6, 5.0), (2.1, 3.0)), 'shutter': ((2.2, 5.0), (2.6, 3.2)), 'lift': ((1.0, 1.6), (2.1, 2.4)), 'exit': ((1.6, 2.0), (2.1, 2.4)), 'open': ((1.0, 22.0), (2.1, 3.6))}
 class Report:
@@ -290,6 +290,12 @@ def check(d, quick=False):
             for q, c in S:
                 if q['id'] != p['id'] and (p['id'] < q['id'] or not q.get('new')) and c[4] < b[5] - .05 and c[5] > b[4] + .05 and abs(c[0] - b[0]) < 5 and abs(c[1] - b[1]) < 5 and depth(b, c) > .06: R.ok(False, f'{p["id"]} and {q["id"]} overlap {depth(b, c):.2f} m at {st} {b[0]:.1f}, {b[1]:.1f}')
 
+    for p in d['props']:      # what hangs on a wall must not hang on glass or in a doorway
+        if not d['new_types'].get(p['type'], {}).get('wall'): continue
+        x, y, z = p['pos']; st = next(k for k in sorted(d['storeys'], key=lambda k: -d['storeys'][k]['y']) if d['storeys'][k]['y'] <= y + .05); y -= d['storeys'][st]['y']
+        for n, w in d['windows'].items():
+            if d['windows'][n].get('storey', st) != st: continue
+            q = w['rect']; c0, c1 = max(q[0], min(x, q[2])), max(q[1], min(z, q[3])); R.ok(math.hypot(c0 - x, c1 - z) > .28 or y > w['y1'] - d['storeys'][st]['y'] or y + p['size'][1] < w['y0'] - d['storeys'][st]['y'] or abs(w['y0'] - d['storeys'][st]['y']) > 4, f"{p['id']} hangs on window {n}")
     R.head('step by step: what can be reached, what cannot'); cache = {}; phases = []
     def world(closed, folded, r=BODY):
         k = (tuple(sorted(closed)), tuple(folded), r)
@@ -344,7 +350,7 @@ def check(d, quick=False):
         R.ok(.24 < m_ < 1., f'cover {n}: ' + ('stands inside something' if m_ <= .24 else f'nothing to crouch behind within {m_:.1f} m'))
     kinds = collections.Counter(p['family'] for p in d['hide'].values()); print('  by family:', dict(kinds), '+ cover', len(d['cover']))
 
-    R.head('rooms with a hunt: ways out, two places within 8 m, a good one within 14 m')
+    R.head('rooms with a hunt: ways out; hiding places in walking distance of every point of the floor (8 m = 1.7 s at a run, 14 m = 3 s)')
     e2 = [q for q in e if q[0] not in ('d_chapel_n',)]
     for s in d['steps']:
         if not s['hunt']: continue
@@ -360,13 +366,13 @@ def check(d, quick=False):
         for b in block:
             r = rooms[b]; o = g.i[r['storey']] * N
             pts += [g.cell(r['storey'], x, z) for x in np.arange(r['rect'][0] + 1, r['rect'][2], 2.) for z in np.arange(r['rect'][1] + 1, r['rect'][3], 2.) if f[g.cell(r['storey'], x, z)] and g.room(r['storey'], x, z) == b]
-        pts = np.array(sorted(set(pts))); one = np.zeros(len(pts), int); good = np.zeros(len(pts), bool); lim = 10 / CELL
+        pts = np.array(sorted(set(pts))); one = np.zeros(len(pts), int); two = one.copy(); good = np.zeros(len(pts), bool); lim = 10 / CELL
         for n, p in pl:
             c = g.snap(a3, p['storey'], p['pos'][0], p['pos'][2], 1.25)
             if c is None: continue
-            D = g.flood(a3, c, {}, dist=True); one += D[pts] <= 8 * lim; good |= (D[pts] <= 14 * lim) & (p.get('quality') == 'good')
-        s1, s2, s3 = (one >= 1).mean(), (one >= 2).mean(), good.mean(); print(f"  {s['id']:8s} {'+'.join(sorted(block))[:44]:44s} {len(set(ways))} ways out, {len(pl):2d} places; one within 8 m {s1:4.0%}, two {s2:4.0%}, good within 14 m {s3:4.0%}")
-        R.ok(len(set(ways)) >= 2, f"{s['id']}: only {ways} lead out of the hunt"); R.ok(s1 >= .9, f"{s['id']}: one place within 8 m on {s1:.0%} of the floor"); far = pts[one == 0]; print('           nothing within 8 m around', ', '.join(f'{x:.0f} {z:.0f}' for _, x, z in map(g.where, far[::max(1, len(far) // 6)]))) if s1 < .97 else None; s['cover_share'] = [round(float(q), 2) for q in (s1, s2, s3)]
+            D = g.flood(a3, c, {}, dist=True); one += D[pts] <= 8 * lim; two += D[pts] <= 14 * lim; good |= (D[pts] <= 14 * lim) & (p.get('quality') == 'good')
+        s1, s2, s3, s4 = (one >= 1).mean(), (one >= 2).mean(), good.mean(), (two >= 2).mean(); print(f"  {s['id']:8s} {'+'.join(sorted(block))[:44]:44s} {len(set(ways))} ways out, {len(pl):2d} places; one within 8 m {s1:4.0%}, two {s2:4.0%}, good within 14 m {s3:4.0%}, two within 14 m {s4:4.0%}")
+        R.ok(len(set(ways)) >= 2, f"{s['id']}: only {ways} lead out of the hunt"); R.ok(s1 >= .9, f"{s['id']}: one place within 8 m on {s1:.0%} of the floor"); R.ok(s4 >= .95, f"{s['id']}: two places within 14 m on {s4:.0%} of the floor"); far = pts[one == 0]; print('           nothing within 8 m around', ', '.join(f'{x:.0f} {z:.0f}' for _, x, z in map(g.where, far[::max(1, len(far) // 6)]))) if s1 < .97 else None; s['cover_share'] = [round(float(q), 2) for q in (s1, s2, s3, s4)]
 
     R.head(f'where one runs: {2 * CHASE:.1f} m wide all the way')
     for s in d['steps']:
@@ -514,10 +520,11 @@ def draw(d, folder):
             if sheet == 'plan':
                 for n, r in rs.items():
                     if r['style'] == 'roof' and st != 'R': continue
+                    if n in ('home_floor', 'home_beds'): text((r['rect'][0] + r['rect'][2]) / 2 - (3 if n == 'home_floor' else 0), -40, f"{r['name']}   {r['unit']}   {(r['rect'][2] - r['rect'][0]) * (r['rect'][3] - r['rect'][1]):.0f} m2", 22 if n == 'home_floor' else 17, bold=True, move=False); continue
                     x0, z0, x1, z1 = r['rect']; kids = [k['rect'] for m, k in rs.items() if m != n and k['rect'][0] >= x0 and k['rect'][1] >= z0 and k['rect'][2] <= x1 and k['rect'][3] <= z1]; A_ = (x1 - x0) * (z1 - z0) - sum((k[2] - k[0]) * (k[3] - k[1]) for k in kids); z1 = min([k[1] for k in kids if k[1] > z0] + [z1]) if kids and len(kids) > 2 else z1; wide = (x1 - x0) > 5 or (z1 - z0) < 3; nm = r['name'] if (x1 - x0) * 1.9 > len(r['name']) * .5 or not wide else r['name'].replace(' ', '\n', 1)
                     text((x0 + x1) / 2, (z0 + z1) / 2 if A_ > 40 else z0 + (z1 - z0) * .3, nm + (f"\n{r['unit']}" if r['unit'] else '') + (f'\n{A_:.0f} m2' if A_ > 15 else ''), 34 if A_ > 300 else 26 if A_ > 60 else 18, '#222222' if n not in shut else '#555555', True)
                 for n, a in d.get('areas', {}).items():
-                    if d['rooms'][a['room']]['storey'] == st and n.startswith('home_'): text((a['rect'][0] + a['rect'][2]) / 2, a['rect'][1] + .75, n[5:] + ' ' + a['name'], 17, '#9a3c52', True)
+                    if d['rooms'][a['room']]['storey'] == st and n[5:].isdigit(): text((a['rect'][0] + a['rect'][2]) / 2, a['rect'][1] + .75, n[5:] + ' ' + a['name'], 17, '#9a3c52', True)
                 for n, p in list(d['hide'].items()) + [(n, d['anchors'][n]) for n in d['cover']]:
                     if p['storey'] != st: continue
                     x, y = P(p['pos'][0], p['pos'][2]); cov = n in d['cover']; col = '#ff9d00' if cov or p['quality'] == 'poor' else '#16a34a'; r = 13

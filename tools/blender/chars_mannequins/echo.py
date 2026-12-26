@@ -8,7 +8,7 @@ from mq import *
 import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble
 import build as bd
 import cast
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 NV = sculpt.NV
 SIZE = .45
@@ -364,16 +364,22 @@ def doll(tex=True):
     obs = [h, b]
     ax = S['neck'][0]
     lo = B0['LeftLowerLeg'][1][2] + .02
-    cast._drop(b, lambda v: (lab_of(v) == 'Body') & (v[:, 2] > lo) & (np.linalg.norm((v - ax) * (1, .9, .8), axis=1) > .125))
 
-    def in_sleeve(v):
+    def unseen(v):
+        l_ = lab_of(v)
+        r = (l_ == 'Body') & (v[:, 2] > lo) & (np.linalg.norm((v - ax) * (1, .9, .8), axis=1) > .112)
+        r |= (l_ == 'Body') & (v[:, 2] < B0['LeftFoot'][1][2] + .05)                                # inside socks and shoes
+        return r
+
+    def upper_arm(v):
         r = np.zeros(len(v), bool)
         l_ = lab_of(v)
         for N in ('Left', 'Right'):
             a_, b_ = B0[N + 'UpperArm'][1], B0[N + 'LowerArm'][1]
             r |= (l_ == N + 'Arm') & ((v - a_) @ (b_ - a_) / ((b_ - a_) @ (b_ - a_)) < .44)
         return r
-    cast._drop(b, in_sleeve)
+    cast._drop(b, unseen)
+    cast._drop(b, upper_arm)
     # ---- eyelids
     s = kit.Soup()
     for q, N in (('l', 'L'), ('r', 'R')):
@@ -596,10 +602,23 @@ def _feet(s, P, B):
             return out
         s.add(*kit.pipe(ring(an[2] + .080, .004), .0125, 8, True), 'sock', 'Body')
         s.add(*kit.pipe(ring(an[2] + .058, .006), .0095, 8, True), 'sock', 'Body')
-        st = ring(an[2] - .006, .010, .02)
-        s.add(*kit.pipe(st, .0058, 6, True), 'maryjane', 'Body')
-        o = max(st, key=lambda p: p[0] * sg)
-        s.add(*kit.pipe([np.array(o) + (sg * .002, 0, 0), np.array(o) + (sg * .010, 0, 0)], .008, 10), 'ring', 'Body')
+        # strap: over the instep from edge to edge, button on the outside
+        t0 = .070
+        sd = np.cross((0, 0, 1.), fw)
+        sl = V[side & (np.abs((V - an) @ fw - t0) < .014) & (np.linalg.norm(V - an, axis=1) < .32) & (V[:, 2] < an[2] + .06)]
+        q = np.stack([(sl - an) @ sd, sl[:, 2]], 1)
+        c = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, edge(t0) - .010])
+        q = q[q[:, 1] > c[1] - .012]
+        H = ConvexHull(q)
+        st = []
+        for a in np.linspace(0, np.pi, 13):
+            d = np.array((np.cos(a), np.sin(a)))
+            den = H.equations[:, :2] @ d
+            x = c + d * (np.min(np.where(den > 1e-6, -(H.equations[:, :2] @ c + H.equations[:, 2]) / np.maximum(den, 1e-6), 1e9)) + .0095)
+            st.append(an * (1, 1, 0) + fw * (t0 + .010 * np.sin(a)) + sd * x[0] + np.array((0, 0, x[1])))
+        s.add(*kit.pipe(st, .0068, 6), 'maryjane', 'Body')
+        o = max(st[1:-1:10], key=lambda p: p[0] * sg)
+        s.add(*kit.pipe([np.array(o) + (sg * .002, 0, 0), np.array(o) + (sg * .011, 0, 0)], .0085, 10), 'ring', 'Body')
 
 
 def doll_hook(P, B):

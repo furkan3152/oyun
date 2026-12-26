@@ -336,7 +336,7 @@ def damaged(tex=True):
     bd.finish('DamagedMannequin', R, obs, mats, bd.ALLCLIPS, missing=['left hand', 'right index, ring and little finger ends'])
 
 
-def _drop(ob, sel):
+def _drop(ob, sel, some=all):
     me = ob.data
     cn = np.zeros(len(me.loops) * 3, np.float32)
     me.corner_normals.foreach_get('vector', cn)
@@ -349,7 +349,7 @@ def _drop(ob, sel):
     for f in bm.faces:
         for l in f.loops:
             l[lay] = cn[l.index]
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(s[v.index] for v in f.verts)], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if some(s[v.index] for v in f.verts)], context='FACES')
     bm.to_mesh(me)
     bm.free()
     q = np.zeros(len(me.loops) * 3, np.float32)

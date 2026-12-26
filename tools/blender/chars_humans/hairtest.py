@@ -7,7 +7,7 @@ if __name__ == '__main__':
     def mk(*a): P = make(*a); P.trees = [fg.bvh(P.v, P.bt)] * 3; return P
     ps.make = mk
     for k in ('backpack', 'headphones', 'cords', 'daffodil'): setattr(cast.pr, k, lambda *a, **q: None)
-    cast.shoes = cast.sash = cast.collar = cast.square = cast.extras = lambda *a, **q: None; view.reset(); P = getattr(cast, n)(1024) if '--dbg' not in sys.argv else None; P.hide[:] = P.v[:, 2] < .40; ps.skin_pieces(P, 1024, None if "--paint" in sys.argv else out); os.makedirs(mh.WORK + '/ht', exist_ok=True); P.pieces = [p for p in P.pieces if p.mat in ('skin', 'hair')]
+    cast.shoes = cast.badge = cast.steth = cast.glasses = cast.sash = cast.collar = cast.square = cast.extras = lambda *a, **q: None; view.reset(); P = getattr(cast, n)(1024) if '--dbg' not in sys.argv else None; P.hide[:] = P.v[:, 2] < .40; ps.skin_pieces(P, 1024, None if "--paint" in sys.argv else out); os.makedirs(mh.WORK + '/ht', exist_ok=True); P.pieces = [p for p in P.pieces if p.mat in ('skin', 'hair')]
     for m in ('skin', 'hair'): ps.ex.save_atlas(P.atl[m], mh.WORK + '/ht/' + m)
     view.world((.5, .55, .65), .12); h = mh.joint(P.v, 'head'); print('hair tris', sum(len(fg.tris(p.f)[0]) for p in P.pieces if p.obj == 'Hair'))
     ex_ = [dict((k, float(v)) for k, v in (b.split('=') for b in a.split(',') if b)) for a in sys.argv[-1].split('|')] if '|' in sys.argv[-1] else None

@@ -9,7 +9,7 @@ def frame(x, n):
     x = unit(np.asarray(x, float)); n = np.asarray(n, float); n = unit(n - x * (n @ x)); return np.stack([x, np.cross(n, x), n], 1)
 FING = dict(Thumb=1, Index=2, Middle=3, Ring=4, Little=5); PH = ('Proximal', 'Intermediate', 'Distal'); SPREAD = dict(Index=-3.5, Middle=0., Ring=3.5, Little=8.)
 ORDER = ['Root', 'Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head', 'Jaw', 'LeftEye', 'RightEye']
-def make(v):
+def make(v, sole=.016):
     """v: morphed base (A-pose). returns B {name: (parent, head, tail)} in the rest pose and M {name: 4x4 rest -> A-pose}; 'Little' bones are helpers and are not exported"""
     J = lambda n: mh.joint(v, n); ground = v[mh.group('body')][:, 2].min(); B, M = {}, {}
     def put(n, p, h, t, R=np.eye(3), hA=None):
@@ -20,7 +20,7 @@ def make(v):
         H, K, A, F1, F2 = (J(f'{s}-{k}') for k in ('upper-leg', 'knee', 'ankle', 'foot-1', 'foot-2')); d1, d2 = K - H, A - K; l1, l2 = np.linalg.norm(d1), np.linalg.norm(d2); sg = 1 if s == 'l' else -1
         t1 = unit(np.array([sg * .012, d1[1] / l1, -1])); t2 = unit(np.array([sg * .010, d2[1] / l2, -1])); L[S] = (H, K, A, F1, F2, t1 * l1, t2 * l2)
     drop = np.mean([(H + a + b)[2] - A[2] for H, K, A, F1, F2, a, b in L.values()])      # negative: the straight leg reaches lower
-    up = np.array([0, 0, -ground - drop]); fl = -ground
+    up = np.array([0, 0, -ground - drop + sole])      # everybody stands on shoes
     c = lambda p: np.asarray(p, float) + up; pv, s4, s2, s1, nk, hd, hd2 = (J(k) for k in ('pelvis', 'spine-4', 'spine-2', 'spine-1', 'neck', 'head', 'head-2')); s3 = J('spine-3')
     put('Root', None, (0, 0, 0), (0, 0, .15)); T = lambda n, p, h, t: put(n, p, c(h), c(t), hA=h)
     pv = np.array([0, pv[1], J('l-upper-leg')[2] - .020]); T('Hips', 'Root', pv, s4); T('Spine', 'Hips', s4, (s3 + s2) / 2); T('Chest', 'Spine', (s3 + s2) / 2, s1); T('UpperChest', 'Chest', s1, nk)

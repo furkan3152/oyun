@@ -6,6 +6,7 @@ import peeky_head as H
 NA, NB, NC = Noise(3), Noise(41), Noise(97)
 FC = H.FC.astype(F)
 hx = hexc
+GREY = .12
 
 
 def seg2(p, a, b):
@@ -308,7 +309,9 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     rough = .92 - .16 * m * (0 if clean else 1) - .14 * f['wet'] + .04 * f['dust'] - .05 * st
     rough = np.where(tooth > .5, .45, rough)
     dirt = np.clip(.75 * f['hem'] + .45 * m + .5 * f['tide'] + .35 * f['eye'], 0, 1)
-    return np.clip(c, 0, 1), h, np.clip(rough, .3, 1), dirt.astype(F), (tooth > .5) * .7
+    c = np.clip(c, 0, 1)
+    c = c + (c.mean(1, keepdims=True) - c) * GREY                                         # thirty years of dust in the pile
+    return c, h, np.clip(rough, .3, 1), dirt.astype(F), (tooth > .5) * .7
 
 
 # ================================================================= everything that is not fur

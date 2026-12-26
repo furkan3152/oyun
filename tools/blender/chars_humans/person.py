@@ -12,7 +12,7 @@ SHAPES = dict(
     mouth_open=[(U + 'mouth-open', .75), (U + 'mouth-part-later', .3)],
     mouth_wide=[(U + 'mouth-retraction', .75), (U + 'mouth-parling', .5), (U + 'mouth-open', .16)],
     mouth_o=[(U + 'mouth-protusion', .7), (U + 'mouth-pursing', .45), (U + 'mouth-open', .34)],
-    smile=[(U + 'mouth-corner-puller', .95), (U + 'mouth-parling', .34), (U + 'mouth-upward-retraction', .34), (U + 'mouth-part-later', .10)] + both('eye-@-slit', .24) + both('eyebrows-@-up', .22),
+    smile=[(U + 'mouth-corner-puller', .95), (U + 'mouth-parling', .34), (U + 'mouth-upward-retraction', .55), (U + 'mouth-part-later', .10)] + both('eye-@-slit', .24) + both('eyebrows-@-up', .22),
     sad=[(U + 'mouth-depression', .75), (U + 'mouth-compression', .3)] + both('eyebrows-@-inner-up', .95) + both('eye-@-slit', .22) + both('eyebrows-@-down', .12),
     fear=[(U + 'mouth-depression-retraction', .50), (U + 'mouth-open', .20), (U + 'mouth-parling', .15)] + both('eyebrows-@-inner-up', 1.5) + both('eyebrows-@-up', .40) + both('eye-@-opened-up', 1.0),
     brow_up=both('eyebrows-@-up', .9) + both('eyebrows-@-inner-up', .35) + both('eye-@-opened-up', .15), brow_down=both('eyebrows-@-down', 1.0) + both('eye-@-slit', .18))
@@ -21,7 +21,7 @@ class Person: pass
 def make(name, c):
     P = Person(); P.name, P.c = name, c; t = time.time(); P.v = mh.morph(c['body'], c.get('face', {}))
     # light stylisation: a hair larger eyes and a cleaner lid line, nothing more
-    P.B, P.M, P.up = skel.make(P.v); P.Wb = skel.base_weights(P.B); P.pieces = []; P.atl = {}; P.trees = []; P.cols = []; P.hide = np.zeros(len(P.v), bool); P.nm = skel.names(P.B); f = mh.base().f[mh.faces('body')]; P.bt = fg.tris(f)[0]; P.bf = f; P.eyes = [skin.eye_mesh(P.v, s) for s in (1, -1)]; T(f'{name} body {P.v[mh.group("body")][:, 2].max() - P.v[mh.group("body")][:, 2].min():.3f} m', t); return P
+    P.B, P.M, P.up = skel.make(P.v, c.get('sole', .016)); P.Wb = skel.base_weights(P.B); P.pieces = []; P.atl = {}; P.trees = []; P.cols = []; P.hide = np.zeros(len(P.v), bool); P.nm = skel.names(P.B); f = mh.base().f[mh.faces('body')]; P.bt = fg.tris(f)[0]; P.bf = f; P.eyes = [skin.eye_mesh(P.v, s) for s in (1, -1)]; T(f'{name} body {P.v[mh.group("body")][:, 2].max() - P.v[mh.group("body")][:, 2].min():.3f} m', t); return P
 def bone(P, n, k): W = np.zeros((k, len(P.nm))); W[:, P.nm.index(n)] = 1; return W
 def shape_delta(P, spec, names=None):
     d = np.zeros_like(P.v)
@@ -107,6 +107,8 @@ def teeth(P, A, res, sh):
     # teeth are bone: the upper row never moves, the lower row turns with the chin round the jaw joint
     ce = p.mean(0); tr = p[np.maximum(c.f, 0)].mean(1); fn = np.cross(p[c.f[:, 1]] - p[c.f[:, 0]], p[c.f[:, 2]] - p[c.f[:, 0]]); rad = unit((tr - [ce[0], tr[:, 1].max(), 0]) * [1, 1, 0]); keep = (fg.dot(unit(fn), rad) > -.25) & (tr[:, 1] < tr[:, 1].min() + .052); f0, ids = fg.compact(c.f[keep], p)[:2]; p, uv, W = p[ids], uv[keep], W[ids]; ll = gm.comps(c.f, int(max(c.f.max() + 1, len(ids) and ids.max() + 1)))[ids]
     n0 = skin.neutral(); chin = np.argsort(np.linalg.norm(n0[:13380] - [0, -.150, .628], axis=1))[:12]; tmj = np.array([0, P.v[chin, 1].mean() + .105, P.v[chin, 2].mean() + .085]); r = P.v[chin].mean(0) - tmj; big = np.bincount(ll).argmax(); zc = np.array([p[ll == i, 2].mean() if (ll == i).any() else np.nan for i in range(ll.max() + 1)]); zz = np.sort(zc[(~np.isnan(zc)) & (np.arange(len(zc)) != big)]); g_ = np.diff(zz); m_ = len(zz) // 4; cut = zz[m_ + g_[m_:-m_].argmax()] + g_[m_:-m_].max() / 2; tgt = P.c.get('teeth_tris', 900 if P.c.get('lead') else 260)
+    # the upper front teeth end just under the line where the lips meet
+    mo = shape_delta(P, [(U + 'mouth-open', 1.)]); fr = np.nonzero((np.abs(n0[:13380, 0]) < .006) & (n0[:13380, 1] < -.140) & (np.abs(n0[:13380, 2] - .667) < .020))[0]; mv = mo[fr, 2] < mo[chin, 2].mean() * .5; line = (P.v[fr[~mv], 2].min() + P.v[fr[mv], 2].max()) / 2 if mv.any() and (~mv).any() else cut; dz = float(np.clip(line - .0065 - cut, -.010, .008)); print('  teeth moved %.1f mm' % (dz * 1000)); p = p + [0, 0, dz]; zc = zc + dz; cut += dz
     v2, f2, u2, W2 = gm.decimate(p, f0, uv, W, tgt); lab = ll[cKDTree(p).query(v2)[1]]; low = np.where(lab == big, smooth(cut + .001, cut - .001, v2[:, 2]), np.where(zc[lab] < cut, 1., 0.)); D = {}
     for k, a in sh.items():
         q = a[chin].mean(0); th = (r[1] * q[2] - r[2] * q[1]) / (r[1] ** 2 + r[2] ** 2); x = v2 - tmj; D[k] = np.stack([x[:, 0] * 0, x[:, 1] * (np.cos(th) - 1) - x[:, 2] * np.sin(th), x[:, 1] * np.sin(th) + x[:, 2] * (np.cos(th) - 1)], 1) * low[:, None]
