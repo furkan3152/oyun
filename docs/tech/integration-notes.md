@@ -22,6 +22,12 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
   9. The twin table (`HideTwins` in `Core/Hiding.cs`) belongs into the layout data.
   10. The strokes of the crank in code (10/13/16, plus 2 per level) and the 140/42/98 turns of the text have to be one system: one stroke = one turn of the dial.
   11. Sounds called by name without a file: carton_in, carton_shift, coin_land, coins_rattle, dust_cloth, dust_sheet, fuel_can_down, fuel_can_lift, fuel_drip, garment_bags, handle_drop, hangers_ring, ladder_step, popcorn_crunch, porcelain_drop, porcelain_set, seat_flip, jingle_<toy|chime|box|phone>_1..4.
+  12. Habits: `mind.json` stays "neutral" until somebody notes them. Player code: HIDE and SHOW-, `Mind.AddStrain(Mind.By.FailedBreath)`; enemies: LOOK; tasks: PROBE for side rooms and work nobody asked for. OBEY+ and CARE- come with the chapters.
+  13. While he writes an answer the light sinks for 2 to 3 s: hiding offers it, the phone asks for it.
+  14. On the roof (c4.10) the first letter fixes the text, and holding [E] to answer a late question types a letter as well. The answer key must stay free as long as a question is open.
+  15. `AutoplayTests` still expects `end.1_dinner` as an ending; it becomes the supper `c1.07b_supper`, which returns to the checkpoint.
+  16. The comparison of the C# rules with `tools/story/simulate.py` lies only in a temporary folder; it belongs to `tools/story/`.
+  17. Without an owner until now, both for the integrator or a later pass: `NightStills` (pictures of the night for the menu and slot 11), the speedrun of 16 (start, categories, pars; the Modes page reads `best_speedrun` while `ModesService` writes `sr_time_*`).
 - `docs/tasarim/00-decisions.md` settles what the design documents left open.
 
 ## 1. Boot order
