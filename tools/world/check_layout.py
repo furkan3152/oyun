@@ -5,7 +5,7 @@ Works on the finished JSON alone: walls, doors, blocks, holes, stairs, furniture
 furniture baked into finished rooms (game/Assets/Art/Env/manifest.json, except zones listed under `rebuild`).
 A body of 0.4 m radius is flooded over a 0.1 m grid through all storeys at once; stairs, lift and ladders are links.
 Ends with exit code 1 when a rule is broken. Reads files, writes nothing except the plans asked for with --plans."""
-import json, math, os, sys, collections
+import collections, heapq, json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 DEF = '/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json'
@@ -170,6 +170,39 @@ ENTER_FREE = {'stall': .8, 'curtain': 1.2, 'locker': 1.2, 'booth': 1.2, 'deaf': 
 INSIDE = {'bench_w', 'bench_e', 'photo_booth_inside', 'cinema_seat', 'pedestal_8', 'studio_pedestal', 'scooter_start', 'security_locker', 'peeky_statue', 'play_stage', 'fitting_2', 'info_desk', 'generator_panel', 'security_monitors', 'play_ballpit', 'boiler_valve_c', 'toys_castle', 'section_switches', 'console_fuse', 'home_14', 'restroom_stall', 'food_kitchen'}
 STAGED = {'peeky_statue', 'studio_window', 'studio_pedestal', 'pose_studio'}      # the story puts people there
 SIZES = {'wood': ((.9, 2.4), (2.1, 2.8)), 'metal': ((.9, 2.4), (2.1, 2.8)), 'glass': ((1.6, 5.0), (2.1, 3.0)), 'shutter': ((2.2, 5.0), (2.6, 3.2)), 'lift': ((1.0, 1.6), (2.1, 2.4)), 'exit': ((1.6, 2.0), (2.1, 2.4)), 'open': ((1.0, 22.0), (2.1, 3.6))}
+def near_field(a, nx, c, far):
+    """way over free cells from c, tenths of a cell, no farther than `far`: small windows, for hiding places"""
+    D = np.full(len(a), 1 << 30, np.int32); D[c] = 0; B = {0: [np.array([c])]}; heap = [0]; done = np.zeros(len(a), bool); off = ((np.array([1, -1, nx, -nx]), 10), (np.array([nx + 1, nx - 1, -nx + 1, -nx - 1]), 14))
+    while heap:
+        v = heapq.heappop(heap)
+        if v > far: break
+        f = np.unique(np.concatenate(B.pop(v))); f = f[(D[f] == v) & ~done[f]]; done[f] = True
+        for o, w in off:
+            n = (f[:, None] + o).ravel(); n = n[(n >= 0) & (n < len(a))]; n = n[a[n]]; n = n[D[n] > v + w]
+            if len(n):
+                D[n] = v + w
+                if v + w not in B: B[v + w] = []; heapq.heappush(heap, v + w)
+                B[v + w].append(n)
+    return D
+def in_hunt(g, s):
+    """hiding places, cover and (Level P) pillars inside the rooms of a hunt: [(id, place)]"""
+    d = g.d; rooms = d['rooms']; block = set(s['hunt']); every = {**d['hide'], **{n: dict(d['anchors'][n], quality='poor', family='cover') for n in d['cover']}}
+    pl = [(n, p) for n, p in every.items() if p.get('zone') in block or any(p['storey'] == rooms[b]['storey'] and rooms[b]['rect'][0] <= p['pos'][0] <= rooms[b]['rect'][2] and rooms[b]['rect'][1] <= p['pos'][2] <= rooms[b]['rect'][3] for b in block)]
+    return pl, [(f'pillar {i}', dict(storey=c['storey'], pos=[c['pos'][0], 0, c['pos'][2] + .75], quality='poor', family='cover')) for i, c in enumerate(d['columns']) if c['storey'] == 'B' and c['pos'][0] > 37 and 'car_park' in block]
+def shares(g, s, a, f):
+    """share of a hunted floor (points every 2 m) with one place within 8 m, two within 8 m, a good one within 14 m, two within 14 m of way; and the points without any. a: free floor of a body 0.3 m, f: floor one can reach"""
+    d = g.d; rooms = d['rooms']; pl = sum(in_hunt(g, s), []); pts = []
+    for b in s['hunt']:
+        r = rooms[b]; pts += [g.cell(r['storey'], x, z) for x in np.arange(r['rect'][0] + 1, r['rect'][2], 2.) for z in np.arange(r['rect'][1] + 1, r['rect'][3], 2.) if f[g.cell(r['storey'], x, z)] and g.room(r['storey'], x, z) == b]
+    pts = np.array(sorted(set(pts))); one = np.zeros(len(pts), int); two = one.copy(); good = np.zeros(len(pts), bool); lim = 10 / CELL; R_ = int(15 / CELL)
+    for n, p in pl:
+        c = g.snap(a, p['storey'], p['pos'][0], p['pos'][2], 1.25)
+        if c is None: continue
+        o = g.i[p['storey']] * N; k, i = divmod(c - o, NX); k0, k1, i0, i1 = max(0, k - R_), min(NZ, k + R_), max(0, i - R_), min(NX, i + R_); w = a[o:o + N].reshape(NZ, NX)[k0:k1, i0:i1].copy(); w[[0, -1]] = False; w[:, [0, -1]] = False
+        D = near_field(w.ravel(), i1 - i0, (k - k0) * (i1 - i0) + i - i0, 14 * lim + 1); q = pts - o; pk, pi = np.divmod(q, NX); ok = (q >= 0) & (q < N) & (pk >= k0) & (pk < k1) & (pi >= i0) & (pi < i1); v = np.full(len(pts), 1 << 30); v[ok] = D[(pk[ok] - k0) * (i1 - i0) + pi[ok] - i0]
+        one += v <= 8 * lim; two += v <= 14 * lim; good |= (v <= 14 * lim) & (p.get('quality') == 'good')
+    return ((one >= 1).mean(), (one >= 2).mean(), good.mean(), (two >= 2).mean()), [g.where(c) for c in pts[one == 0]], [g.where(c) for c in pts[one < 2]], len(pl)
+
 class Report:
     def __init__(r): r.bad = []; r.n = 0
     def head(r, t): print(f'\n== {t}')
@@ -326,8 +359,8 @@ def check(d, quick=False):
             elif r['storey'] in 'CR' and not top and s['minute'] > 22: R.ok(got == 0, f"{s['id']}: {n} is reached before the lift runs")
             elif not (r['storey'] in 'CR') and not (n == 'trailer' and 'd_dock' in s['closed']) and s['minute'] >= 22: R.ok(got > 0, f"{s['id']}: {n} cannot be reached")
         print(f"  from {s['id']:8s} {len(s['closed']):2d} doors shut, {sum(v > 0 for v in share.values())} rooms open, {f.sum() * CELL * CELL:.0f} m2 to stand on; not open: {', '.join(n for n, v in share.items() if not v and n not in shut)}")
-    last = d['steps'][-1]; a, f, L_ = world([n for n in d['steps'][-3]['closed'] if n not in ('d_toys', 'd_volt', 'd_arcade')], []); full = f
-    slim = world([n for n in d['steps'][-3]['closed'] if n not in ('d_toys', 'd_volt', 'd_arcade')], [], .3)[1]; tight = []
+    last = d['steps'][-1]; a, f, L_ = world(d['steps'][-3]['closed'], []); full = f
+    slim = world(d['steps'][-3]['closed'], [], .3)[1]; tight = []
     for n, p in {**d['anchors'], **d['pose']}.items():
         if n in STAGED: continue
         lim = 1.25 if n in INSIDE or n in d['pose'] or p.get('cover') else .5
@@ -361,18 +394,9 @@ def check(d, quick=False):
             w = [n for n, p, q in e2 if b in (p, q) and n not in s['closed']]; hid = [n for n, p in pl if rooms[b]['rect'][0] <= p['pos'][0] <= rooms[b]['rect'][2] and rooms[b]['rect'][1] <= p['pos'][2] <= rooms[b]['rect'][3] and p['storey'] == rooms[b]['storey']]
             R.ok(len(set(w)) >= 2 or (w and hid), f"{s['id']}: {b} has {len(w)} ways out and {len(hid)} places")
         if quick or s['id'] == 'c5.02': continue      # in the last chase hiding means staying (14, 7)
-        a3, f3, _ = world(s['closed'], s['folded'], .3); pl += [(f'pillar {i}', dict(storey=c['storey'], pos=[c['pos'][0], 0, c['pos'][2] + .75], quality='poor')) for i, c in enumerate(d['columns']) if c['storey'] == 'B' and 'car_park' in block]
-        pts = []
-        for b in block:
-            r = rooms[b]; o = g.i[r['storey']] * N
-            pts += [g.cell(r['storey'], x, z) for x in np.arange(r['rect'][0] + 1, r['rect'][2], 2.) for z in np.arange(r['rect'][1] + 1, r['rect'][3], 2.) if f[g.cell(r['storey'], x, z)] and g.room(r['storey'], x, z) == b]
-        pts = np.array(sorted(set(pts))); one = np.zeros(len(pts), int); two = one.copy(); good = np.zeros(len(pts), bool); lim = 10 / CELL
-        for n, p in pl:
-            c = g.snap(a3, p['storey'], p['pos'][0], p['pos'][2], 1.25)
-            if c is None: continue
-            D = g.flood(a3, c, {}, dist=True); one += D[pts] <= 8 * lim; two += D[pts] <= 14 * lim; good |= (D[pts] <= 14 * lim) & (p.get('quality') == 'good')
-        s1, s2, s3, s4 = (one >= 1).mean(), (one >= 2).mean(), good.mean(), (two >= 2).mean(); print(f"  {s['id']:8s} {'+'.join(sorted(block))[:44]:44s} {len(set(ways))} ways out, {len(pl):2d} places; one within 8 m {s1:4.0%}, two {s2:4.0%}, good within 14 m {s3:4.0%}, two within 14 m {s4:4.0%}")
-        R.ok(len(set(ways)) >= 2, f"{s['id']}: only {ways} lead out of the hunt"); R.ok(s1 >= .9, f"{s['id']}: one place within 8 m on {s1:.0%} of the floor"); R.ok(s4 >= .95, f"{s['id']}: two places within 14 m on {s4:.0%} of the floor"); far = pts[one == 0]; print('           nothing within 8 m around', ', '.join(f'{x:.0f} {z:.0f}' for _, x, z in map(g.where, far[::max(1, len(far) // 6)]))) if s1 < .97 else None; s['cover_share'] = [round(float(q), 2) for q in (s1, s2, s3, s4)]
+        a3, f3, _ = world(s['closed'], s['folded'], .3); (s1, s2, s3, s4), far, _, count = shares(g, s, a3, f)
+        print(f"  {s['id']:8s} {'+'.join(sorted(block))[:44]:44s} {len(set(ways))} ways out, {count:2d} places; one within 8 m {s1:4.0%}, two {s2:4.0%}, good within 14 m {s3:4.0%}, two within 14 m {s4:4.0%}")
+        R.ok(len(set(ways)) >= 2, f"{s['id']}: only {ways} lead out of the hunt"); R.ok(s1 >= .9, f"{s['id']}: one place within 8 m on {s1:.0%} of the floor"); R.ok(s4 >= .95, f"{s['id']}: two places within 14 m on {s4:.0%} of the floor"); print('           nothing within 8 m around', ', '.join(f'{x:.0f} {z:.0f}' for _, x, z in far[::max(1, len(far) // 6)])) if s1 < .97 else None; s['cover_share'] = [round(float(q), 2) for q in (s1, s2, s3, s4)]
 
     R.head(f'where one runs: {2 * CHASE:.1f} m wide all the way')
     for s in d['steps']:
@@ -389,13 +413,14 @@ def check(d, quick=False):
     for n, st, p, q in (('svc_g_n', 'G', (-17.8, -25.4), (29.8, -25.4)), ('svc_f_n', 'F', (-24.8, -25.4), (29.8, -25.4)), ('ew_rear', 'G', (32.4, -17.4), (79.8, -17.2)), ('svc_b_n', 'B', (-29.8, -25.4), (9.8, -25.4)), ('home main aisle', 'F', (-29.8, -40), (7.8, -40)), ('ew_street', 'G', (32, 0), (74, 0))):
         c0, c1 = g.snap(a, st, *p, .8), g.snap(a, st, *q, .8); R.ok(c0 is not None and c1 is not None and g.flood(a, c0, {})[c1], f'{n} is narrower than 1.4 m somewhere')
 
-    R.head('walks between beats'); prev = None
+    R.head('from beat to beat (times and events: walk_night.py)'); prev = None; ways_ = 0
     for s in d['steps']:
         if not s['pos']: continue
         if prev and s['minute'] >= 22 and not quick:
-            a, f, L_ = world(s['closed'], s['folded']); c0, c1 = (g.snap(a, q['storey'], q['pos'][0], q['pos'][2], .8) for q in (prev, s))
-            if c0 is not None and c1 is not None: D = g.flood(a, c0, L_, stop=c1, dist=True, down=s['folded']); t = g.seconds(int(D[c1])); s['walk'] = round(t, 1); R.ok(t < 1e4, f"{prev['id']} to {s['id']}: no way"); print(f"  {prev['id']} -> {s['id']} {t:.0f} s" + (f": {s.get('on_the_way')}" if t > 25 else '')); R.ok(t <= 25 or s.get('on_the_way'), f"{prev['id']} to {s['id']}: {t:.0f} s and nothing happens")
+            a, f, L_ = world(s['closed'], s['folded']); c0, c1 = (g.snap(a, q['storey'], q['pos'][0], q['pos'][2], .8) for q in (prev, s)); ways_ += 1
+            if c0 is not None and c1 is not None: R.ok(g.flood(a, c0, L_, down=s['folded'])[c1], f"{prev['id']} to {s['id']}: no way")
         prev = s
+    print(f'  {ways_} ways, all open')
 
     R.head('nobody can be stuck'); door_ids = [n for n, _, _ in e2 if not n.startswith('open')]; allr = {n for n in rooms if n not in shut}; base = reach(e, 'concourse_g'); R.ok(not allr - base, f'never reached: {allr - base}')
     need = dict(panel_A='bellamys', panel_B='arcade', panel_C='cinema', engine='generator', can='loading', cart='studio_1996', tape='archive', console='security', desk='concourse_g', doors='entrance', roof='roof', chapel='chapel', cameras='volthouse')

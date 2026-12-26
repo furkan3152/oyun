@@ -32,7 +32,7 @@ def run(d, need, notes):
     for e in d.endings:
         for k in ('window', 'scene'): need(e[k] in beats, f"{e['id']}: unknown {k} {e[k]}")
         for k in ('title', 'filmed_by'): need(e[k] in lines and e[k] not in retired, f"{e['id']}: no line {e[k]}")
-        need(e['menu'] in menus, f"{e['id']}: menu trace {e['menu']} is not in 09, section 5")
+        need(e.get('epilogue') in ('middle', 'after', 'coda'), f"{e['id']}: epilogue is middle, after or coda, not {e.get('epilogue')}"); need(e['menu'] in menus, f"{e['id']}: menu trace {e['menu']} is not in 09, section 5")
     need(4 <= len(d.endings) <= 5, f'{len(d.endings)} endings, 4 or 5 were asked for'); need(len({e['id'] for e in d.endings}) == len(d.endings) and [e['order'] for e in d.endings] == list(range(1, len(d.endings) + 1)), 'endings.json: ids or order')
     T = __import__('design').table; strip = lambda c: c.replace('`', '').strip()
     need([(strip(r[1]), strip(r[2]), strip(r[3])) for r in T(d.e09, '### 2.3')] == [(e['id'], short(e['window']), e['when']) for e in d.endings], '09, 2.3 and endings.json say different things'); need([(strip(r[0]), strip(r[1])) for r in T(d.e09, '### 2.2')][:2] == [(e['id'], e['when']) for e in d.texts][:2], '09, 2.2 and endings.json say different things')
@@ -40,14 +40,14 @@ def run(d, need, notes):
     for r in T(d.e09, '| Night | clips'): pass
     nights = T(d.e09, '**Tests to add:**')
     for r in nights:
-        v = d.fresh(); v |= dict(clips_night=int(r[1]), night_answers=int(r[2]), night_refusals=int(r[3]), night_returns=int(r[4]), doll_in_bag=r[5] == 'yes'); v['night_text'] = d.text(v); stays = r[6] == 'yes' and d.offers('end.3_number_eight', v); v |= dict(plinth_seconds=d.plinth if stays else 5, plinth_input=stays, hand_taken=r[7] == 'yes' and d.offers('end.7_take_his_hand', v))
+        v = d.fresh(); v |= dict(clips_night=int(r[1]), night_answers=int(r[2]), night_refusals=int(r[3]), night_returns=int(r[4]), doll_in_bag=r[5] == 'yes'); v['night_text'] = d.text(v); stays = r[6] == 'yes' and d.offers('end.3_number_eight', v); v |= dict(plinth_seconds=d.plinth if stays else 5, plinth_input=stays, hand_taken=r[7] == 'yes')
         got = next(x for x in (d.ending(short(w), v) for w in d.windows) if x); title = {'end.4_red_light': 'Red Light', 'end.6_morning': 'Morning', 'end.5_viral': 'Viral', 'end.3_number_eight': 'Number 8', 'end.7_take_his_hand': 'Take His Hand'}[got]; need(title == r[8], f'09, test night "{r[0]}": the rules give {title}, the table says {r[8]}')
     # ---- 10: slots and chances
     need(len(d.slots) == 14, f'{len(d.slots)} slots'); [need(b in d.known, f'10, slot {i}: unknown beat {b}') for i, b, *_ in d.slots]; [need(b in d.known or b == 'c4.90', f'10, 1.3: unknown beat {b}') for b in d.chances]; order = [short(b) for b in d.beats]; need([order.index(b) for _, b, *_ in d.slots] == sorted(order.index(b) for _, b, *_ in d.slots), '10: slots are not in the order of the night')
     first = {}
     for b in sorted(d.chances, key=lambda b: order.index(b) if b in order else 99): [first.setdefault(h, []).append(b) for h in d.chances[b]]
     # ---- every id that 09, 10 and 11 mention
-    places = set().union(*(d.layout[k] for k in ('anchors', 'hide', 'pose', 'doors', 'rooms', 'windows') if isinstance(d.layout[k], dict))); named = lines.keys() | places | beats | set(rules['variables']) | menus | {e['id'] for e in d.texts} | {f for f in FIELDS} | users | NEW_VOICES | set(d.rules['endings'][0]); heard = [plain(x['text']) for x in lines.values()]; joined = '\n'.join(' '.join(h) for h in heard); unknown, quotes, silent, signs = set(), 0, [], []
+    places = set().union(*(d.layout[k] for k in ('anchors', 'hide', 'pose', 'doors', 'rooms', 'windows') if isinstance(d.layout[k], dict))); named = lines.keys() | places | beats | set(rules['variables']) | menus | {e['id'] for e in d.texts} | {f for f in FIELDS} | users | NEW_VOICES | set(d.rules['endings'][0]); heard = [plain(x['text']) for x in lines.values()] + [plain(r[2]) for r in d.moved if r[1] == 'text']; joined = '\n'.join(' '.join(h) for h in heard); unknown, quotes, silent, signs = set(), 0, [], []
     for name, text in (('09', d.e09), ('10', d.m10), ('11', d.c11)):
         prose = re.sub(r'```.*?```', '', text, flags=re.S)
         for tok in re.findall(r'`([^`\n]+)`', prose):

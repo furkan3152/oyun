@@ -29,7 +29,7 @@ namespace OneWatching
         /// <summary>Speed of game time while playing; the bot raises it. Pausing goes back to this value.</summary>
         public float BaseTimeScale { get => baseScale; set { baseScale = Mathf.Clamp(value, 0.1f, 8f); ApplyTime(); } }
         public float FastForward { get => forward; set { value = Mathf.Clamp(value, 1f, 8f); if (forward == value) return; forward = value; ApplyTime(); } }
-        public DeathLog Deaths => run.Deaths; public SanityLedger Ledger => run.Sanity;
+        public NightRun Run => run.Night; public DeathLog Deaths => run.Deaths; public SanityLedger Ledger => run.Sanity;
 
         void Awake()
         {
@@ -90,7 +90,7 @@ namespace OneWatching
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
             run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
-            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false);
+            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false);
             string beat = startBeat ?? (mode == GameMode.Coop ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
         }
@@ -162,7 +162,7 @@ namespace OneWatching
             Try(() => G.Minigames?.Cancel()); Try(() => G.Audio?.StopVoice()); Try(() => G.Audio?.WorldMute(0, 0.3f)); Try(() => G.Enemies?.DespawnAll()); Try(() => G.Enemies?.SetCrowd("none"));
             Try(() => { if (G.UI == null) return; G.UI.ClosePhone(); G.UI.ClearSubtitles(); G.UI.Letterbox(false); G.UI.Prompt(null); });
             Try(() => { if (G.Player == null) return; G.Player.LeaveHiding(); G.Player.LeavePose(); G.Player.Release(); G.Player.EndSoftLook(0); G.Player.ReleaseCamera(0); if (G.Player.Carried) G.Player.Drop(); });
-            Try(() => { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); }); Try(FilmSpots.Clear);
+            Try(() => { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); }); Try(FilmSpots.Clear); Try(HidePlaces.Clear);
         }
         void RaiseAll() { Ev.SanityChanged?.Invoke(Sanity); Ev.ViewsChanged?.Invoke(Views, 0); }
 

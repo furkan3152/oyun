@@ -1,5 +1,7 @@
 # 1 WATCHING: Space, Tasks, Items, Hiding (binding)
 
+`00-decisions.md` says which document wins where two differ, and which open questions are decided.
+
 The owner: **think hard about the psychology: what happens at which stage, what the player does, where they go, where they hide. Not one small box of a place. Items and tasks that build up step by step.**
 
 ## 1. Size: a mall you can get lost in once and never again

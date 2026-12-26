@@ -11,6 +11,15 @@ namespace OneWatching
     /// <summary>Solo = a co-op run whose partner is gone: beats use their solo fallback. Pending = partner is back, joins at the next checkpoint.</summary>
     public enum CoopLink { Off, Hosting, Joining, Together, Reconnecting, Pending, Solo }
 
+    /// <summary>Two machines, two texts: a prompt, a figure or a file that is not the same for both. Alone, everybody is Danny.</summary>
+    public static class Side
+    {
+        public static CoopRole Role => G.Coop != null && G.Coop.Active ? G.Coop.Role : CoopRole.Danny;
+        public static T Pick<T>(T danny, T zoe) => Role == CoopRole.Zoe ? zoe : danny;
+        /// <summary>The line of this player: "x_zoe" on Zoe's machine when it exists, else "x".</summary>
+        public static string Line(string id) => Role == CoopRole.Zoe && G.Lines != null && G.Lines.Has(id + "_zoe") ? id + "_zoe" : id;
+    }
+
     /// <summary>What the other player is doing, as last reported by their machine. Positions are Unity space.</summary>
     public struct PartnerState
     {

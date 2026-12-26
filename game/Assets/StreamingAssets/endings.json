@@ -2,7 +2,7 @@
   "schema": 1,
   "about": "Which ending plays. Grammar, meaning of every variable and test nights: docs/tasarim/09-endings.md, section 2.",
   "variables": {
-    "clips_night":    { "type": "int",  "default": 0, "min": 0, "max": 10 },
+    "clips_night":    { "type": "int",  "default": 0, "min": 0, "max": 9 },
     "night_answers":  { "type": "int",  "default": 0, "min": 0, "max": 11 },
     "night_refusals": { "type": "int",  "default": 0, "min": 0, "max": 7 },
     "night_returns":  { "type": "int",  "default": 0, "min": 0, "max": 5 },
@@ -14,13 +14,13 @@
   },
   "counts": {
     "night_answers":  ["c1.07", "c2.01", "c2.07", "c2.09", "c3.01", "c3.07", "c3.11", "c4.01", "c4.06", "c4.08", "c4.09"],
-    "clips_night":    ["c2.04", "c2.05", "c2.06", "c2.07", "c3.02", "c3.06", "c3.08", "c4.02", "c4.04", "c5.05"],
+    "clips_night":    ["c2.04", "c2.05", "c2.06", "c2.07", "c3.02", "c3.06", "c3.08", "c4.02", "c4.04"],
     "night_refusals": ["c0.01", "c1.08", "c3.03", "c3.04", "c3.10", "c4.07", "pose"],
     "night_returns":  ["c1.02", "c3.05", "c3.08", "c3.10", "c4.90"]
   },
   "texts": [
-    { "id": "stage", "order": 1, "window": "c4.10_unique_viewers", "when": "clips_night >= 6" },
-    { "id": "come",  "order": 2, "window": "c4.10_unique_viewers", "when": "night_answers >= 7 or (night_answers >= 6 and night_returns >= 2)" },
+    { "id": "stage", "order": 1, "window": "c4.10_unique_viewers", "when": "clips_night >= 7 or (clips_night >= 6 and clips_night >= night_answers)" },
+    { "id": "come",  "order": 2, "window": "c4.10_unique_viewers", "when": "night_answers >= 8 or (night_answers >= 7 and night_returns >= 2)" },
     { "id": "fine",  "order": 3, "window": "c4.10_unique_viewers", "when": "true" }
   ],
   "endings": [
@@ -28,10 +28,10 @@
       "id": "end.3_number_eight",
       "order": 1,
       "window": "c5.05_eight_plinths",
-      "offer": "night_refusals <= 2 and night_text != 'come' and not (doll_in_bag and night_returns >= 3)",
-      "when": "night_refusals <= 2 and night_text != 'come' and not (doll_in_bag and night_returns >= 3) and plinth_seconds >= 30 and plinth_input",
+      "offer": "night_refusals <= 3 and night_text != 'come' and not (doll_in_bag and night_returns >= 3)",
+      "when": "night_refusals <= 3 and night_text != 'come' and not (doll_in_bag and night_returns >= 3) and plinth_seconds >= 30 and plinth_input",
       "scene": "end.3_number_eight",
-      "epilogue": true,
+      "epilogue": "after",
       "title": "ui_ending_3",
       "filmed_by": "ui_filmed_by_3",
       "menu": "raised_hand"
@@ -43,7 +43,7 @@
       "offer": "doll_in_bag and night_returns >= 3",
       "when": "doll_in_bag and night_returns >= 3 and hand_taken",
       "scene": "end.7_take_his_hand",
-      "epilogue": true,
+      "epilogue": "after",
       "title": "ui_ending_7",
       "filmed_by": "ui_filmed_by_7",
       "menu": "sitting"
@@ -54,7 +54,7 @@
       "window": "c5.07_the_door",
       "when": "night_text == 'stage'",
       "scene": "end.5_viral",
-      "epilogue": true,
+      "epilogue": "after",
       "title": "ui_ending_5",
       "filmed_by": "ui_filmed_by_5",
       "menu": "red_circle"
@@ -65,7 +65,7 @@
       "window": "c5.07_the_door",
       "when": "night_text == 'come'",
       "scene": "end.6_morning",
-      "epilogue": false,
+      "epilogue": "coda",
       "title": "ui_ending_6",
       "filmed_by": "ui_filmed_by_6",
       "menu": "door_handle"
@@ -76,7 +76,7 @@
       "window": "c5.07_the_door",
       "when": "true",
       "scene": "end.4_red_light",
-      "epilogue": true,
+      "epilogue": "middle",
       "title": "ui_ending_4",
       "filmed_by": "ui_filmed_by_4",
       "menu": "black_tape"

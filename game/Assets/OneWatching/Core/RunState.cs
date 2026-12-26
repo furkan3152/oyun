@@ -8,12 +8,12 @@ namespace OneWatching
     public sealed class RunState
     {
         public GameMode Mode; public Difficulty Difficulty; public string Beat; public float RunTime; public int Views;
-        public readonly FlagBag Flags = new(); public Dictionary<string, int> Items = new(); public SanityLedger Sanity = new(); public DeathLog Deaths = new();
+        public readonly FlagBag Flags = new(); public Dictionary<string, int> Items = new(); public SanityLedger Sanity = new(); public DeathLog Deaths = new(); /** counters, habits, hiding, panels */ public readonly NightRun Night = new();
         public SaveData Checkpoint { get; private set; } Dictionary<string, SaveData> branches = new(); readonly HashSet<string> kept = new();
         const string KeptKey = "kept_keys";
 
         // things that survive death: tapes, notes, dolls, voicemails, clips, replies (beat sheet 0.6)
-        static readonly string[] keepWords = { "tape", "note", "doll", "voicemail", "vm", "clip", "film", "reply", "catch", "album", "heard", "seen" };
+        static readonly string[] keepWords = { "tape", "note", "doll", "voicemail", "vm", "clip", "film", "reply", "catch", "album", "heard", "seen", "night", "mind" };
         public void Keep(string key) { if (kept.Add(key)) Flags.Set(KeptKey, kept.ToList()); }
         /// <summary>A key is kept when its first word is one of the lasting things ("tape_3", "clips_night", "dolls") or when Keep was called.</summary>
         public bool Keeps(string key)
@@ -26,7 +26,7 @@ namespace OneWatching
 
         SaveData Capture(string beat)
         {
-            var d = new SaveData { Mode = Mode, Difficulty = Difficulty, Beat = beat, RunTime = RunTime, Views = Views, Flags = Flags.ToJson(), Items = new(Items), SavedUtc = DateTime.UtcNow.ToString("o") };
+            Night.Write(Flags); var d = new SaveData { Mode = Mode, Difficulty = Difficulty, Beat = beat, RunTime = RunTime, Views = Views, Flags = Flags.ToJson(), Items = new(Items), SavedUtc = DateTime.UtcNow.ToString("o") };
             d.Sanity = SaveJson.Parse<SanityLedger>(SaveJson.Text(Sanity)); d.Deaths = SaveJson.Parse<DeathLog>(SaveJson.Text(Deaths)); return d;
         }
         /// <summary>False when this difficulty skips the checkpoint.</summary>
@@ -41,7 +41,7 @@ namespace OneWatching
         {
             Mode = d.Mode; Difficulty = d.Difficulty; Beat = d.Beat; RunTime = d.RunTime; Views = d.Views; Flags.Load(d.Flags); Items = new(d.Items ?? new());
             Sanity = SaveJson.Parse<SanityLedger>(SaveJson.Text(d.Sanity)); Deaths = SaveJson.Parse<DeathLog>(SaveJson.Text(d.Deaths));
-            Checkpoint = d; branches = d.Branches != null ? new(d.Branches) : new(); kept.Clear(); foreach (var k in Flags.Get(KeptKey, new List<string>())) kept.Add(k);
+            Checkpoint = d; branches = d.Branches != null ? new(d.Branches) : new(); kept.Clear(); foreach (var k in Flags.Get(KeptKey, new List<string>())) kept.Add(k); Night.Read(Flags);
         }
         /// <summary>Back to the checkpoint. Lasting things stay as they are now, and so does what was paid for them.</summary>
         public SaveData Rewind()

@@ -14,7 +14,7 @@ namespace OneWatching
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Root = null; G.Game = null; G.World = null; G.Player = null; G.Enemies = null; G.Audio = null; G.UI = null; G.Story = null; G.Net = null; G.Minigames = null; G.Modes = null; G.Settings = null; G.Layout = null; G.Lines = null;
+            Root = null; G.Game = null; G.World = null; G.Player = null; G.Enemies = null; G.Audio = null; G.UI = null; G.Story = null; G.Net = null; G.Minigames = null; G.Modes = null; G.Things = null; G.Settings = null; G.Layout = null; G.Lines = null;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Auto() { if (!Manual) Run(); }
@@ -23,7 +23,7 @@ namespace OneWatching
         {
             if (Root) return;
             Root = new GameObject("OneWatching"); DontDestroyOnLoad(Root); Root.SetActive(true);
-            G.Layout = Load("layout.json", () => Layout.Load()); G.Lines = Load("lines", () => LineDb.Load());
+            G.Layout = Load("layout.json", () => Layout.Load(GameState.Args.Str("layout"))); G.Lines = Load("lines", () => LineDb.Load());
             if (G.Lines != null && G.Lines.Count == 0) Debug.LogWarning("Bootstrap: no lines in StreamingAssets/lines; see OneWatching/Check Lines.");
             foreach (var t in Providers(only))
             {

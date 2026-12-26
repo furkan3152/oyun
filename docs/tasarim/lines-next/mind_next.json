@@ -106,7 +106,7 @@
   "mind_mom_14": {
     "who": "chat",
     "user": "user_4471829",
-    "text": "you do not have to do everything it says",
+    "text": "you can say no thank you",
     "vo": false,
     "beat": "sys",
     "when": "obey, high; at most once, Ch. 4"
@@ -125,7 +125,7 @@
     "text": "i will just be here",
     "vo": false,
     "beat": "sys",
-    "when": "answer, low; after two unanswered messages"
+    "when": "answer, low; once, after his thumb has sent the second \"im fine\""
   },
   "mind_mom_17": {
     "who": "chat",
@@ -202,7 +202,7 @@
   "mind_chat_04": {
     "who": "chat",
     "user": "hallmonitor",
-    "text": "he holds still for the camera more than for the monsters",
+    "text": "hes posing again lol",
     "vo": false,
     "beat": "sys",
     "when": "show, high"
@@ -297,7 +297,7 @@
   },
   "bark_hidden_01": {
     "who": "danny",
-    "text": "I'm getting really good at closets.",
+    "text": "I'm getting really good at being furniture.",
     "dir": "whisper, a little proud",
     "vo": true,
     "beat": "sys",
@@ -313,8 +313,8 @@
   },
   "bark_open_01": {
     "who": "danny",
-    "text": "I'm gonna regret opening this.",
-    "dir": "already opening it",
+    "text": "Hi. Don't be anything.",
+    "dir": "to a cupboard, hand already on the door",
     "vo": true,
     "beat": "sys",
     "when": "probe, high; once per chapter at most"

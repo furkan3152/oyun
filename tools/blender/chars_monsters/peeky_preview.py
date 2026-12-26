@@ -220,7 +220,7 @@ def load(clean=False, rec=0.0):
     def mk(name, base, **k):
         m = tex_mat(name, os.path.join(TEX, base + sfx), **k)
         return m
-    M = {'mat_peeky_fur': mk('r_fur', 'peeky_fur', sheen=.12, spec=.18, sat=.66), 'mat_peeky_parts': mk('r_parts', 'peeky_parts'), 'mat_peeky_porcelain': mk('r_porc', 'peeky_parts', coat=.35),
+    M = {'mat_peeky_fur': mk('r_fur', 'peeky_fur', sheen=.12, spec=.18, sat=.80), 'mat_peeky_parts': mk('r_parts', 'peeky_parts'), 'mat_peeky_porcelain': mk('r_porc', 'peeky_parts', coat=.35),
          'mat_peeky_glass': glass_material('r_glass', (.93, .95, .95)), 'emi_rec': flat_material('r_rec', (.45, .02, .015), .3, emis=0)}
     if rec:
         b = M['emi_rec'].node_tree.nodes['Principled BSDF']
@@ -359,7 +359,7 @@ def fur(ob, count, clean=False, box_=None, width=.00030, length=.042, seed=1, cl
     from PIL import Image
     im = np.asarray(Image.open(tex_file(os.path.join(TEX, 'peeky_fur' + ('_1996' if clean else '') + '_albedo'))).convert('RGB').resize((2048, 2048)), F)[::-1] / 255
     col = lin(sample(im, q[:, 0], q[:, 1])) * g.uniform(.80, 1.20, (m, 1)).astype(F)
-    col = col + (col.mean(1, keepdims=True) - col) * .27          # light that bounces between strands saturates; the shells of the game do not
+    col = col + (col.mean(1, keepdims=True) - col) * .13          # light that bounces between strands saturates; the shells of the game do not
     a = hc.attributes.new('col', 'FLOAT_COLOR', 'CURVE')
     a.data.foreach_set('color', np.concatenate([col, np.ones((m, 1), F)], 1).astype(F).ravel())
     o = bpy.data.objects.new('fur_preview', hc)
@@ -570,7 +570,7 @@ def day(clean=False):
     bpy.context.view_layer.update()
     fur(obs['Peeky_Fur'], CNT(520000), clean, width=.00042)
     atrium()
-    person((-1.02, -.35, 0) if not clean else (-.95, .10, 0), 180 + 52 if not clean else 78)
+    person((-1.02, -.35, 0) if not clean else (-1.34, -.28, 0), 180 + 52 if not clean else 62)
     camera((1.15, -5.0, 1.52), (-.30, .2, 1.24), 38, dof=5.3, fstop=4.0)
     light('AREA', (-3.4, -3.6, 4.2), (0, 0, 1.4), 60, 2.2, (.86, .93, 1))
     shot('v2_peeky_1996' if clean else 'v2_peeky_day', 56)
@@ -612,7 +612,8 @@ def door():
     prop('mannequin_torso', (-1.30, -.42, 0), 30)
     prop('mop_bucket', (.95, 2.0, 0), 10)
     # a caged work lamp somewhere behind the camera: weak, warm, from the right
-    light('AREA', (1.35, -2.75, 2.10), (-.35, .0, 1.75), 27, .20, (1, .80, .56))
+    light('SPOT', (1.35, -2.75, 2.10), (-.30, .10, 1.78), 95, .05, (1, .80, .56), 30, 1.0)
+    light('AREA', (.75, -2.30, 1.95), (-.35, .2, 2.0), 1.1, .07, (1, .92, .80))
     light('AREA', (-1.9, -3.4, 2.6), (0, 0, 1.2), 4.0, 1.6, (.45, .60, .85))
     camera((.52, -2.35, 1.60), (-.20, .1, 1.53), 38, dof=2.62, fstop=2.8)
     shot('v2_peeky_door', 56)

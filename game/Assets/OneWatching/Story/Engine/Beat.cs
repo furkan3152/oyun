@@ -9,6 +9,8 @@ namespace OneWatching
     public sealed class Beat
     {
         public string Id; public bool Checkpoint; public Action<StoryContext> Setup, End, Assume; public Func<StoryContext, Awaitable> Run; public Func<StoryContext, bool> When;
+        /// <summary>The player has done the work of this scene before it began (G.Run.Panels, G.Things). The scene is played all the same; c.Early tells it to leave the work out. Asked once, before Setup.</summary>
+        public Func<StoryContext, bool> Already;
         /// <summary>Filled by the runner.</summary>
         public Chapter Chapter { get; internal set; } public int CheckpointIndex { get; internal set; } = -1;
         public string Prefix { get { int u = Id.IndexOf('_'); return u < 0 ? Id : Id.Substring(0, u); } }

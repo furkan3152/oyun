@@ -2,7 +2,7 @@
 import sys, os, glob, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, addon_utils
 from io_scene_fbx import parse_fbx
-OUT = '/home/user/oyun/game/Assets/Art/Chars/Humans'
+from paths import OUT
 U = ['Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head', 'Jaw', 'LeftEye', 'RightEye'] + [s + b for s in ('Left', 'Right') for b in ('Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes')] + [s + f + j for s in ('Left', 'Right') for f in ('Thumb', 'Index', 'Middle', 'Ring') for j in ('Proximal', 'Intermediate', 'Distal')]
 def props70(e): return {p.props[0].decode(): p.props[4:] for c in e.elems if c.id == b'Properties70' for p in c.elems}
 def E(r):

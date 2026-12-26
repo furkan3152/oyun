@@ -48,7 +48,7 @@ namespace OneWatching.Chars
         public PeekyOrder Tick(float dt, in PeekySenses s)
         {
             var o = new PeekyOrder { Move = PeekyMove.Hold, Target = s.Self, Look = s.Player }; StateTime += dt;
-            if (State == PeekyState.Dormant || State == PeekyState.Sleep) { o.Look = s.Self; return o; }
+            if (State is PeekyState.Dormant or PeekyState.Sleep or PeekyState.HoldsDown or PeekyState.Occupies) { o.Look = s.Self; return o; }
             var ev = Attention.Tick(dt, s.Centred && !s.PlayerDead, Gaze.PeekyDwell(Difficulty));
             if ((ev & AttentionEvent.FocusGained) != 0) o.Cue |= PeekyCue.Focus; if ((ev & AttentionEvent.FocusLost) != 0) o.Cue |= PeekyCue.LoseFocus;
             float dist = Qx.FlatDist(s.Self, s.Player); if (Mathf.Abs(s.Self.y - s.Player.y) > 2.2f) dist += 12f;

@@ -93,7 +93,8 @@ class Design:
         self.tables = {}
         for name in ('night_answers', 'night_refusals', 'night_returns'):
             self.tables[name] = ['pose' if 'pose' in r[0] else re.match(r'c\d\.\d\d', r[0]).group(0) for r in table(self.e09, f'**`{name}`')]
-        self.tables['clips_night'] = list(self.spots.values()); self.counts = {k: [short(b) for b in v] for k, v in self.rules['counts'].items()} if 'counts' in self.rules else self.tables
+        roof = min(short(e['window']) for e in self.rules['texts']); self.tables['clips_night'] = [b for b in self.spots.values() if b < roof]   # a clip after the text can no longer say anything
+        self.counts = {k: [short(b) for b in v] for k, v in self.rules['counts'].items()} if 'counts' in self.rules else self.tables
         self.texts = sorted(self.rules['texts'], key=lambda e: e['order']); self.endings = sorted(self.rules['endings'], key=lambda e: e['order'])
         for e in self.texts + self.endings: e['_when'] = Condition(e['when']); e['_offer'] = Condition(e.get('offer', 'true'))
         self.plinth = int(re.search(r'plinth_seconds >= (\d+)', self.rules['endings'][0]['when']).group(1)); self.windows = []
@@ -109,6 +110,7 @@ class Design:
         self.k = num(r'against \+ ([\d.]+)\)', 3); self.on = num(r'ON from (\.\d+)', .4); self.off = num(r'OFF again below (\.\d+)', .25); self.fade = num(r'for and against × (\.\d+)', 1)
         self.fade_from = int(num(r'into Chapter (\d) on: for and against', 1)); self.rest = num(r'needs (\d+) minutes since', 10); self.running = int(num(r'at most (\d+) slots running', 99)); self.quota = int(num(r'at most (\d+) of the 14', 99))
         self.near = num(r'as strong \(within (\.\d+)\)', .15); self.chances = {}                                     # beat -> [habit, ...]
+        m = re.search(r'Slots ([\d, and]+) are never neutral[^|]*?from (\.\d+)[^|]*?at least (\w+) entries', t); self.eager, self.eager_from, self.eager_least = (set(map(int, re.findall(r'\d+', m.group(1)))), float(m.group(2)), {'two': 2, 'three': 3, 'four': 4}[m.group(3)]) if m else (set(), 1., 99)
         for row in table(t, '### 1.3'):
             h = re.sub(r'\W', '', row[0])
             for cell in row[1:]:

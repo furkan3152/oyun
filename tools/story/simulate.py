@@ -19,6 +19,8 @@ from design import Bad, Condition, Design, HABITS, short
 import people as P
 
 RULES = {'late': 'an unanswered message can still be answered on the phone until she writes again (09, 2.1)',
+         'roof': 'up to three questions he never answered come in again on the roof, as texts, and can be answered there (09, 2.1)',
+         'doll': 'who left the doll behind meets her again in c4.03 (09, 2.1)',
          'second': 'a return that was begun can be finished later the same night (09, 2.1)',
          'meant': 'trembling, letting go of the button or testing the mouse is no refusal (09, 2.1)',
          'awake': 'staying on the plinth needs a deliberate input near its end (09, 3.4)'}
@@ -35,8 +37,8 @@ def head(text): print('\n' + text + '\n' + '-' * len(text))
 
 # ================================================================ the habits, 10 sections 1.1 and 3
 class Mind:
-    def __init__(self, d, seen=()): self.d, self.e, self.state, self.turned, self.last, self.used, self.seen, self.log = d, {h: [0., 0.] for h in HABITS}, dict.fromkeys(HABITS, 0), {}, [], Counter(), set(seen), []
-    def note(self, h, plus, w=1.): self.e[h][0 if plus else 1] += w
+    def __init__(self, d, seen=()): self.d, self.e, self.state, self.turned, self.last, self.used, self.seen, self.log, self.acts = d, {h: [0., 0.] for h in HABITS}, dict.fromkeys(HABITS, 0), {}, [], Counter(), set(seen), [], {h: [0, 0] for h in HABITS}
+    def note(self, h, plus, w=1.): self.e[h][0 if plus else 1] += w; self.acts[h][0 if plus else 1] += 1
     def border(self, chapter):
         if chapter >= self.d.fade_from:
             for v in self.e.values(): v[0] *= self.d.fade; v[1] *= self.d.fade
@@ -46,13 +48,16 @@ class Mind:
             x = self.lean(h); s = 1 if x > 0 else -1
             if abs(x) >= self.d.on - 1e-9: self.state[h] = s
             elif abs(x) < self.d.off or s != self.state[h]: self.state[h] = 0
-    def pick(self, versions, minute):
+    def pick(self, versions, minute, number=0):
         """what this slot shows: (habit, sign, kind) or None for the neutral version"""
         d, last = self.d, self.last; before = last[-1] if last else None; c = []
         for (h, s), (kind, _) in versions.items():
             if self.state[h] != s or kind == 'turn' and minute - self.turned.get(h, -99) < d.rest: continue
             if self.used[h] >= d.quota or len(last) >= d.running and all(x and x[0] == h for x in last[-d.running:]): continue
             c.append((h, s, kind))
+        if not c and number in d.eager:                                                   # 10, section 3, rule 6: the four slots people talk about take a weaker lean
+            for (h, s), (kind, _) in versions.items():
+                if self.lean(h) * s >= d.eager_from - 1e-9 and self.acts[h][0 if s > 0 else 1] >= d.eager_least and self.used[h] < d.quota and not (kind == 'turn' and minute - self.turned.get(h, -99) < d.rest) and not (len(last) >= d.running and all(x and x[0] == h for x in last[-d.running:])): c.append((h, s, kind))
         gift_first = before is not None and before[2] == 'turn'
         c.sort(key=lambda v: (v[2] == 'turn' if gift_first else 0, -round(abs(self.lean(v[0])), 6), HABITS.index(v[0])))
         got = c[0] if c else None
@@ -70,7 +75,7 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
     n = Night(); n.trace = []; say = n.trace.append if trace else (lambda *_: None)
     r = lambda key: u[KEYS[key]]
     def tell(beat, text): say((beat, text))
-    v = d.fresh(); done = defaultdict(set); mind = Mind(d); skill = 1. if perfect else p['skill']; minute = 0.; n.deaths = n.catches = 0; n.slots = []; n.beat_times = []; n.accident = False; n.squeezed = 0; entries = 0
+    v = d.fresh(); done = defaultdict(set); mind = Mind(d); skill = 1. if perfect else p['skill']; minute = 0.; n.deaths = n.catches = 0; n.slots = []; n.beat_times = []; n.accident = False; n.squeezed = n.roof = 0; entries = 0
     def note(h, plus, w=1.):
         nonlocal entries
         if not habits: return
@@ -90,7 +95,7 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
             mind.read()
         length = d.minutes.get(beat, 4.) * p['pace'] * (.88 + .24 * r('len' + beat))
         if habits and beat in slots:
-            i, big, versions = slots[beat]; at = max(minute + length * SLOT_AT.get(beat, .5), n.slots[-1][2] + QUIET if n.slots else 0); n.squeezed += at > minute + length; got = mind.pick(versions, at); n.slots.append((i, got, at)); tell(beat, 'scare %d: %s' % (i, got[0] + sign(got[1]) + ' ' + got[2] if got else 'neutral'))
+            i, big, versions = slots[beat]; at = max(minute + length * SLOT_AT.get(beat, .5), n.slots[-1][2] + QUIET if n.slots else 0); n.squeezed += at > minute + length; got = mind.pick(versions, at, i); n.slots.append((i, got, at)); tell(beat, 'scare %d: %s' % (i, got[0] + sign(got[1]) + ' ' + got[2] if got else 'neutral'))
         used = dict.fromkeys(HABITS, 0)                                                                 # habits already read by an act of this beat
         # ---- she writes, or calls
         if beat in d.counts['night_answers']:
@@ -105,7 +110,8 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
         spot = next((s for s, b in d.spots.items() if b == beat), None)
         if spot:
             took = r('f' + spot) < P.push(p['film'], P.CLIP[spot])
-            if took: count('clips_night', beat); tell(beat, 'films ' + spot)
+            if took and beat in d.counts['clips_night']: count('clips_night', beat)
+            if took: tell(beat, 'films ' + spot)
             if beat in d.chances and 'SHOW' in d.chances[beat]: note('SHOW', took); used['SHOW'] += 1
         # ---- told to do something. c4.07, tape prompts, signs
         for key in ([beat] if beat in d.counts['night_refusals'] else []) + (['pose'] if beat == 'c3.09' and 'pose' in d.counts['night_refusals'] else []):
@@ -121,6 +127,7 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
             used['CARE'] += 1
         if beat == 'c2.04':
             v['doll_in_bag'] = bool(r('doll') < P.doll(p)); note('CARE', v['doll_in_bag']); used['CARE'] += 1; tell(beat, 'takes the doll' if v['doll_in_bag'] else 'leaves the doll')
+        if beat == 'c4.03' and rules['doll'] and not v['doll_in_bag'] and r('doll again') < P.doll_again(p): v['doll_in_bag'] = True; tell(beat, 'takes the doll after all')
         # ---- everything else that is read
         for j, h in enumerate(d.chances.get(beat, ()) if habits else ()):
             if used[h] > 0: used[h] -= 1; continue
@@ -136,6 +143,11 @@ def play(d, p, u, z, rules, perfect=False, brave=False, flip=None, trace=False, 
         if beat in P.CATCHES and not perfect: n.catches += sum(r(f'k{beat}{j}') < P.CATCHES[beat] * (1.3 - skill) for j in range(3))
         n.beat_times.append((beat, minute, length, lost)); minute += length * (1 + .45 * lost)
         # ---- the roof: his thumbs write
+        if beat in texts and rules['roof']:
+            open_ = [b for b in d.counts['night_answers'] if b not in P.HEARD and b not in done['night_answers']][-3:]
+            if open_ and (perfect or r('reads thread') < P.reads_thread(p)):
+                for b in open_:
+                    if r('a6' + b) < P.roof_answer(p): count('night_answers', b); n.roof += 1; tell(beat, f'answers {b} on the roof')
         if beat in texts: v['night_text'] = d.text(v); tell(beat, f"writes: {v['night_text']} (answers {v['night_answers']}, clips {v['clips_night']})")
         # ---- the three windows
         if beat in windows:
@@ -155,8 +167,8 @@ def mixture(g):
     types = g.choice(len(P.PEOPLE), size=g.integers(2, 4), replace=False); w = g.dirichlet(np.ones(len(types))); who = list(P.PEOPLE.values()); return {k: float(sum(a * who[t][k] for a, t in zip(w, types))) for k in P.T}
 KEYS = {}                                                                               # name of a decision -> its random number, the same in every version of one night
 def names(d):
-    d.night = [short(b) for b in d.beats if re.match(r'c\d', b)]; d.night.insert(d.night.index('c4.05'), 'c4.90'); one = ['third', 'fourth', 'goes c4.90', 'doll', 'away', 'bump', 'hand', 'r1pose', 'r2pose'] + ['f' + s for s in d.spots]
-    for b in d.night: one += [x + b for x in ('pick', 'len', 'a1', 'a2', 'a3', 'a4', 'a5', 'r1', 'r2', 'c1', 'c2', 'c3', 'c4', 'd')] + [f'k{b}{j}' for j in range(3)] + [f'h{i}{b}{j}' for i in (1, 2, 3) for j in range(len(d.chances.get(b, ())))]
+    d.night = [short(b) for b in d.beats if re.match(r'c\d', b)]; d.night.insert(d.night.index('c4.05'), 'c4.90'); one = ['third', 'fourth', 'goes c4.90', 'doll', 'doll again', 'reads thread', 'away', 'bump', 'hand', 'r1pose', 'r2pose'] + ['f' + s for s in d.spots]
+    for b in d.night: one += [x + b for x in ('pick', 'len', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'r1', 'r2', 'c1', 'c2', 'c3', 'c4', 'd')] + [f'k{b}{j}' for j in range(3)] + [f'h{i}{b}{j}' for i in (1, 2, 3) for j in range(len(d.chances.get(b, ())))]
     KEYS.clear(); KEYS.update({k: i for i, k in enumerate(one)})
 class Crowd:
     """many nights of many people. The luck of a night depends only on seed, name and number, so the same night can be played again with one thing changed"""
@@ -208,7 +220,7 @@ def check_states(d):
     for c, a, f, ret, doll, sec, inp, hand in itertools.product(clips, range(var['night_answers']['max'] + 1), range(var['night_refusals']['max'] + 1), range(var['night_returns']['max'] + 1), (False, True), (0, d.plinth - 1, d.plinth), (False, True), (False, True)):
         v = d.fresh() | dict(clips_night=c, night_answers=a, night_refusals=f, night_returns=ret, doll_in_bag=doll); v['night_text'] = d.text(v)
         if not need(v['night_text'], f'no text for {v}'): break
-        o8, o7 = d.offers('end.3_number_eight', v), d.offers('end.7_take_his_hand', v); v |= dict(plinth_seconds=sec if o8 else 4, plinth_input=inp, hand_taken=hand and o7); total += 1
+        o8, o7 = d.offers('end.3_number_eight', v), d.offers('end.7_take_his_hand', v); v |= dict(plinth_seconds=sec if o8 else 4, plinth_input=inp, hand_taken=hand); total += 1
         got = next((x for x in (d.ending(short(w), v) for w in d.windows) if x), None); found[got] += 1; by_text[(v['night_text'], got)] += 1
         warm = v['night_text'] == 'come' or o7; clash['x'] += any(d.ending(short(e['window']), v) == e['id'] and not e['_offer'].eval(v) for e in d.endings[:2])
         if got == 'end.3_number_eight' and warm: clash['a night that had earned Morning or Take His Hand can still end on the plinth'] += 1
@@ -341,7 +353,7 @@ def reachable(d):
             for b in beats:
                 if int(b[1]) != chapter: chapter = int(b[1]); m.border(chapter)
                 m.read()
-                if b in slots and (got := m.pick(slots[b][3], t)): out.add((slots[b][0], *got[:2]))
+                if b in slots and (got := m.pick(slots[b][3], t, slots[b][0])): out.add((slots[b][0], *got[:2]))
                 if chapter >= start: [m.note(h, does[h] > 0) for h in d.chances.get(b, ()) if does[h]]
                 t += d.minutes[b]
     return out
@@ -358,7 +370,7 @@ def three_nights(d):
                 chapter = int(b[1]); m.border(chapter)
                 if chapter > 1: print(f'  {chapter} ' + ''.join(f'{m.lean(h):7.2f}' for h in HABITS))
             m.read(); hit = next((x for x in d.slots if x[1] == b), None)
-            if hit: got = m.pick(hit[3], t + d.minutes[b] * SLOT_AT.get(b, .5)); shown.append(f'{hit[0]} ' + (got[0] + sign(got[1]) if got else 'neutral'))
+            if hit: got = m.pick(hit[3], t + d.minutes[b] * SLOT_AT.get(b, .5), hit[0]); shown.append(f'{hit[0]} ' + (got[0] + sign(got[1]) if got else 'neutral'))
             for h in d.chances.get(b, ()):
                 c = left[h].pop(0) if left[h] else '.'
                 if c != '.': m.note(h, c == '+')

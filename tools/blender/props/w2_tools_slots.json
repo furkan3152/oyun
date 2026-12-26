@@ -1,0 +1,110 @@
+{
+"bandage_roll": [
+"tools",
+3584,
+1024,
+512
+],
+"car_key": [
+"tools",
+3584,
+1536,
+512
+],
+"coin": [
+"tools",
+2048,
+512,
+256
+],
+"coin_tin": [
+"tools",
+1024,
+1024,
+1024
+],
+"diesel_can": [
+"tools",
+0,
+1024,
+1024
+],
+"fuse_card": [
+"tools",
+3072,
+1536,
+512
+],
+"gary_torch": [
+"tools",
+1024,
+0,
+1024
+],
+"gary_torch_cradle": [
+"tools",
+2048,
+0,
+512
+],
+"mannequin_hand": [
+"tools",
+2048,
+1024,
+1024
+],
+"plaster": [
+"tools",
+2560,
+512,
+512
+],
+"plaster_box": [
+"tools",
+3072,
+1024,
+512
+],
+"reel_last": [
+"tools",
+0,
+2048,
+1024
+],
+"repair_kit": [
+"tools",
+2048,
+2048,
+1024
+],
+"section_console": [
+"house",
+0,
+0,
+1024
+],
+"walkie": [
+"tools",
+3072,
+0,
+1024
+],
+"walkie_cradle": [
+"tools",
+2560,
+0,
+512
+],
+"winding_handle": [
+"tools",
+0,
+0,
+1024
+],
+"windup_mouse": [
+"tools",
+1024,
+2048,
+1024
+]
+}

@@ -13,9 +13,11 @@ namespace OneWatching
     public enum LightLayer { Main, Emergency }
     public enum Era { Now, Y1996 }
     public enum MusicState { None, MallDay, MallClosing, NightFun, Unease, Dread, Stalked, Chase, Flashback, Chapel, Mom, Menu, MenuMorning, EndingWarm, EndingCold, Credits }
-    public enum PeekyState { Dormant, Display, Lurk, Approach, Search, Chase, Inspect, Led, Sleep, Perform }
-    public enum MannequinState { Prop, Stalker, Hunting, Returned }
+    public enum PeekyState { Dormant, Display, Lurk, Approach, Search, Chase, Inspect, Led, Sleep, Perform, /** does one small kind thing and does not hunt; looking at him neither feeds nor drives him */ Caring, /** stands at a button and keeps it pressed: absent from everywhere else */ HoldsDown, /** sits in somebody's place (a hiding place, a chair) and was there first; does nothing */ Occupies }
+    public enum MannequinState { Prop, Stalker, Hunting, Returned, /** never leaves the seat; only the head turns, and only in a dark frame */ Seated }
     public enum PhonePage { Home, Messages, Voicemail, Gallery, Tasks, Live, Notes, Analytics }
+    /// <summary>What the phone gets. Wifi: files, chat and stream, but no calls. OneBar: only on the roof. WifiCalling: from the roof to the end, she can ring.</summary>
+    public enum PhoneSignal { Full, None, Wifi, OneBar, WifiCalling }
     public enum MinigameKind { Wires, Fuses, Breakers, Valve, Keypad, Signal, Crank, Projector, Rhythm }
 
     /// <summary>Service hub. Filled by Bootstrap; modules register themselves with [ServiceProvider] factories.</summary>
@@ -23,7 +25,9 @@ namespace OneWatching
     {
         public static IGame Game; public static IWorld World; public static IPlayer Player; public static IEnemies Enemies;
         public static IAudio Audio; public static IUI UI; public static IStory Story; public static INet Net; public static IMinigames Minigames; public static IModes Modes;
-        public static ISettings Settings; public static Layout Layout; public static LineDb Lines;
+        public static IThings Things; public static ISettings Settings; public static Layout Layout; public static LineDb Lines;
+        /// <summary>What this night remembers: Run.Night (counters), Run.Mind (habits), Run.Hides (what he learned about hiding), Run.Panels. Null without a game. Never keep one: a load brings new ones.</summary>
+        public static NightRun Run => Game?.Run;
         /// <summary>Same object as Net. Null when the Net module is missing.</summary>
         public static ICoop Coop => Net as ICoop;
         /// <summary>False only on a co-op guest: the host simulates enemies, hazards and loose props; a guest shows what it is told.</summary>
@@ -46,7 +50,8 @@ namespace OneWatching
         void SaveCheckpoint(string beatId); bool HasSave { get; }
         void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null); void Continue();
         void RestartFromCheckpoint(); void FinishEnding(string endingId); void QuitToMenu();
-        float RunTime { get; } bool Paused { get; set; } bool InMenu { get; }        // ---- added by the core services; default bodies keep other implementations valid.
+        float RunTime { get; } bool Paused { get; set; } bool InMenu { get; }
+        // ---- added by the core services; default bodies keep other implementations valid.
         // GameState owns the death sequence. On Ev.PlayerDied (raise it from IPlayer.Die, nothing else) it stops the story, books the sanity loss, runs IEnemies.KillCam and IUI.ShowDeath,
         // rewinds the flags and calls IStory.Start(checkpoint). In chapter 5 the last allowed catch starts "end.3_number_eight" instead; the count is the flag "catches".
         // It also owns fades between runs: the picture is black when IStory.Start is called and fades in after the beat's Setup, unless the beat calls IUI.Fade itself or HoldBlack is set.
@@ -62,6 +67,10 @@ namespace OneWatching
         bool Busy => false; /** the story wants the screen to stay black after a start; it fades in itself */ bool HoldBlack { get => false; set { } }
         /// <summary>1 = normal. More while the player holds [Skip] through a part without control: the tape runs forward, nothing is left out. Set by the story, shown by the interface, reset by every scene change.</summary>
         float FastForward { get => 1f; set { } }
+        // ---- second wave
+        NightRun Run => null;
+        /// <summary>"From where?" after an ending: the first checkpoint of every chapter this run has reached, in order.</summary>
+        IReadOnlyList<string> ChapterStarts => Array.Empty<string>(); /** goes on from one of them, as it was then */ void ContinueFrom(string beatId) => Continue();
     }
 
     public interface IWorld
@@ -94,12 +103,37 @@ namespace OneWatching
         void AddCamera(string id, Vector3 pos, Vector3 lookAt, float fov = 70f) { } /** cameraId null = back to the texture of SetScreen */ void ShowCamera(string screenId, string cameraId) { } Texture CameraFeed(string cameraId) => null;
         /// <summary>Breath on the nearest glass pane, and a smile drawn into it (0..1 = how far it is drawn). breath 0 clears it.</summary>
         void FogGlass(Vector3 point, float radius, float breath, float smile = 0f) { }
+        // ---- second wave
+        /// <summary>Doors, grilles and ladders as a beat finds them (Core/NightPlan.cs, from the steps of layout.json), called at the start of every beat. Behind the black everything changes at once, in play only what the player cannot see, the rest as soon as he looks away. after: as the beat leaves them. Null: the day. Does nothing in a mall without steps.</summary>
+        void SetStep(string beatId, bool after = false) { }
+        bool LadderDown(string id) => false; /** a folded ladder comes down, with noise; it stays down */ void PullLadder(string id) { }
+        /// <summary>The front shutter with its dial, by the id of its door ("d_main"). Null in a mall without it.</summary>
+        IShutter Shutter(string doorId) => null;
+        /// <summary>A button, timer or movement lamp of layout.json. Null if missing.</summary>
+        ISwitch Switch(string id) => null;
+        /// <summary>Somebody moves there: movement lamps that see the point light up, for him as for the player. The player module reports the player, the characters module everybody else.</summary>
+        void Stir(Vector3 at, string who = "player") { }
+        /// <summary>Lamps go out one after another in the given order (area, room or lamp ids), one every so many seconds; Ev.LampOut for each. A new order replaces the old one, null stops it. What is out stays out until SetLamps or ResetState.</summary>
+        void PutOut(IReadOnlyList<string> order, float every, string who = "peeky") { }
+        /// <summary>Switches the lamps of an area, a room or one lamp by hand, any time.</summary>
+        void SetLamps(string id, bool on, string who = "player") { } bool LampsOn(string id) => true;
+    }
+    /// <summary>A lamp that lights for somebody and goes out by itself.</summary>
+    public interface ISwitch { string Id { get; } /** "button","timer","motion" */ string Kind { get; } bool On { get; } float SecondsLeft { get; } /** false: a broken one, or no power */ bool Works { get; set; } void Press(string who = "player"); void Off(); }
+    /// <summary>The steel shutter that is wound by hand. Raises Ev.ShutterTurned while the dial moves and Ev.ShutterSlipped when it starts to run back.</summary>
+    public interface IShutter
+    {
+        ShutterDial Dial { get; } /** turns of the dial; returns how many were made */ float Wind(float turns);
+        /// <summary>For Setup, at once. c5.01: Set(0, false, ShutterDial.FirstLight). c5.07: Set(ShutterDial.FirstLight, false).</summary>
+        void Set(float turns, bool slipsBack, float limit = ShutterDial.Full);
     }
     /// <summary>One controllable light of the world.</summary>
     public interface ILamp { string Id { get; } bool On { get; set; } float Intensity { get; set; } Color Color { get; set; } Vector3 Position { get; set; } /** On for onSeconds of every period. 0 = steady. The period is readable, never a strobe. */ void Blink(float period, float onSeconds); }
     public interface IDoor { string Id { get; } bool IsOpen { get; } bool Locked { get; } Vector3 Position { get; } void Open(float seconds = 1f); void Close(float seconds = 1f); void Slam(); void Lock(); void Unlock();
         /// <summary>0 closed .. 1 open, live.</summary>
-        float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); } }
+        float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); }
+        /// <summary>Metres of opening, 0 shut: a grille that hangs 1.1 m up, a door that stands ajar.</summary>
+        void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); }
     public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor();
         /// <summary>Cracks in the atrium glass, 0..1, growing from a point. Never shrinks except by ResetState.</summary>
         void CrackGlassFloor(float amount, Vector3? from = null) { } float GlassCrack => 0f; bool GlassBroken => false; /** Winds up a toy at a point: a throwable decoy that walks, claps and sets off its neighbours. */ void WindToy(Vector3 pos) { } }
@@ -144,6 +178,14 @@ namespace OneWatching
         void HideIn(string hideId) { } void Throw() { } bool Leaning => false;
         /// <summary>+1 breathing in, -1 breathing out while the player uses [Breathe]; 0 otherwise. The player module plays those breaths itself.</summary>
         float GuidedBreath => 0f; /** Keeps Danny low where a room asks for it (vents). */ bool ForceCrouch { get => false; set { } }
+        // ---- second wave: hiding
+        /// <summary>Kind of the present hiding as he remembers it: Layout.Anchor.Family, HideKinds.Cover while crouching behind a counter, HideKinds.Pose on a plinth he chose himself. Null in the open.</summary>
+        string HideFamily => null; /** the piece of cover he crouches at, or null */ string Cover => null; float HideSeconds => 0f; /** somebody looked at him while he climbed in: this is not hiding */ bool SeenHiding { get => false; set { } }
+        /// <summary>False when a place or the cover lies between the eye and the player. Everybody who looks for the player asks this, never HidingIn alone.</summary>
+        bool VisibleFrom(Vector3 eye) => HidingIn == null;
+        // ---- second wave: things in the hand
+        /// <summary>Id of the thing in the right hand (IThings), or null. Hold shows it, null puts it into the bag. Things for two hands: no light, no phone, no running.</summary>
+        string Held => null; void Hold(string thingId) { }
     }
     public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract(); }
 
@@ -163,6 +205,15 @@ namespace OneWatching
         void CrowdReact(string kind, Vector3? at = null, float strength = 1f) { }
         /// <summary>A screen shows Peeky: centring it feeds him (chapter 4 on). Null removes it.</summary>
         void PeekyScreen(string id, Transform screen) { }
+        // ---- second wave
+        /// <summary>He moves something in the shop: his lens whirs at the source and does not turn to the player, then one scrape at the target. source: a figure id or an anchor; target: an anchor. False, and nothing happens, while one of the two places is seen. Ev.ShopMoved when it stands.</summary>
+        bool MoveTheShop(string source, string target) => false;
+        /// <summary>A full house: figures that sit (up to sixty), cheap, not in Mannequins. Null seats remove the group.</summary>
+        void SeatFigures(string group, IReadOnlyList<Layout.Anchor> seats) { } /** whom their heads turn to; null = back to the screen */ void SeatedWatch(string group, Transform target) { }
+        /// <summary>The film shows a dark frame. Heads of seated figures turn now and only now; whoever moves in it is heard by them.</summary>
+        bool DarkFrame { get => false; set { } }
+        /// <summary>A figure in a hiding place, in the posture of the player. It does nothing. Marks the place in HidePlaces.</summary>
+        IMannequin FillHide(string hideId) => null;
     }
     public interface IActor { string Id { get; } Transform Transform { get; } bool Visible { get; set; } void LookAt(Transform t); void SetPose(string pose, float blend = 0f); void Teleport(Vector3 pos, float yaw);
         /// <summary>Last pose given to SetPose. Implement it so co-op guests see the same pose.</summary>
@@ -177,6 +228,13 @@ namespace OneWatching
         bool Lethal { get => true; set { } } /** how long the player has centred him since he appeared */ float LookedSeconds => 0f; /** 0..3 slips counted in this inspection */ int Tells => 0; float InspectSeconds { get => 20f; set { } }
         /// <summary>A hand reaches for the player: "shoulder","chin" (turns the head; turning back counts as a slip),"hair","hand","none".</summary>
         void Touch(string kind, float seconds = 2f) { } /** suit of 1996, or the friendly daylight face: clean, smile panel closed, REC off */ bool Tame { get => false; set { } }
+        // ---- second wave
+        /// <summary>Goes there, does one small kind thing and goes on: "tap","towel","sleeve","tuck","curtain","lamp","cone","button","sit". PeekyDid "cared" when it is done. State is Caring meanwhile.</summary>
+        void Care(string deed, Vector3 at, float seconds = 3f) { } /** he is in that hiding place or on that chair; State is Occupies */ void Occupy(string placeId) { }
+        /// <summary>Led: his hand is out. It can be taken, let go of and taken again as often as the player likes; looking at him lets go. PeekyDid "led_taken","let_go".</summary>
+        bool HandOut { get => false; set { } } bool HandHeld => false; void HoldHand(bool on) { }
+        /// <summary>The rule turned round: the player is the lens. Centring the subject feeds it (Attention rises, the room falls silent), looking anywhere else lets go. Null: the normal rule.</summary>
+        void ReverseGaze(Transform subject) { } bool GazeReversed => false;
     }
 
     public interface IAudio
@@ -219,15 +277,27 @@ namespace OneWatching
         UnityEngine.UIElements.VisualElement OpenMinigame(string title, string hint) => null; void CloseMinigame() { }
         /// <summary>Audience vote (streamer mode). Call when the numbers change; a null prompt hides it.</summary>
         void Vote(string prompt, string[] options, int[] counts, float secondsLeft) { }
+        // ---- second wave
+        /// <summary>[E] Answer under the last line of the chat, for some seconds (0 = until it is taken away). under: the id of a message in the phone thread, then the prompt stands there once the player has rested on it. Null as id takes it away without a sound. Held for .4 s, and only while nothing else is in focus. Ev.Answered with the id.</summary>
+        void AnswerPrompt(string id, float seconds = 20f, string under = null) { } /** id of the prompt that stands now, or null */ string Answering => null;
+        /// <summary>The list on his phone, in his own hand: PhonePage.Tasks shows it instead of the task list. It is the only quest log. Null: the normal task list.</summary>
+        void PhoneList(IReadOnlyList<ListLine> lines) { }
+        /// <summary>What stands where the bars are. Without a signal messages say "Not delivered"; voicemails come in as sound files while there is Wi-Fi.</summary>
+        PhoneSignal Signal { get => PhoneSignal.Full; set { } } /** 0..1 how far a voicemail was heard at most; Ev.VoicemailStopped when it ends or is broken off */ float VoicemailHeard(string id) => 0f;
         /// <summary>Autoplay: answers the open Choose or Page.</summary>
         void BotChoose(int index) { }
     }
 
-    /// <summary>Input of IUI.Page. Evidence: Frame is redrawn by the story while Seek(0..1) follows the player's scrubbing; Item is the number on the label.</summary>
+    /// <summary>One line of the handwritten list. Squeezed: written in later, small, between the lines.</summary>
+    public struct ListLine { public string Text; public bool Struck, Squeezed; public ListLine(string text, bool struck = false, bool squeezed = false) { Text = text; Struck = struck; Squeezed = squeezed; } }
+    /// <summary>One step of a text that writes itself: these letters appear, or so many are deleted again, then it waits.</summary>
+    public struct WriteStep { public string Text; public int Delete; public float Pause; /** the message goes out here */ public bool Send; }
+    /// <summary>Input of IUI.Page. "write": the phone with a thread and a cursor; whatever keys the player presses, the letters of Write appear. Evidence: Frame is redrawn by the story while Seek(0..1) follows the player's scrubbing; Item is the number on the label.</summary>
     public class PageArgs {
         /// <summary>"channel": the page reports what the player does, once each time: "refresh:1".."refresh:n", "comment" (landed), "comment_open", "subs" (hovers the subscriber count), "idle_refresh". The story answers with Danny's voice.</summary>
         public Action<string> Event; /** "channel": the page asks before it lets the comment land. The story keeps it 60 s away from Mom's voice. Null = whenever. */ public Func<bool> MayComment;
-        public Texture Frame; public float Seconds = 60f; public Action<float> Seek; public int Item = 1; /** 0..1 where the height question is asked and the ruler appears, -1 = never */ public float RulerAt = -1f; public Rect RulerArea = new(.42f, .12f, .16f, .7f); public float RulerFeet = 9f; }
+        public Texture Frame; public float Seconds = 60f; public Action<float> Seek; public int Item = 1; /** 0..1 where the height question is asked and the ruler appears, -1 = never */ public float RulerAt = -1f; public Rect RulerArea = new(.42f, .12f, .16f, .7f); public float RulerFeet = 9f;
+        /** "write": what his thumbs write. Untouched for WriteAlone seconds it goes on by itself; completes with "sent" */ public IReadOnlyList<WriteStep> Write; public float WriteAlone = 20f; /** "write": line ids above it, "me:" in front of his own, "" for a message that was never answered */ public IReadOnlyList<string> Thread; }
     public struct DeathInfo { public string Cause; public string Room; public Texture2D Frame; /// <summary>Peeky deaths: how long the player looked at him.</summary>
         public float LookedSeconds; public int DeathsHere; }
 
@@ -243,8 +313,18 @@ namespace OneWatching
     }
 
     public interface IMinigames { Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs args, CancellationToken ct); bool Active { get; } void Cancel(); void AutoSolve(); /** 0..1 of the running minigame (shutter height while cranking) */ float Progress => 0f; }
-    [Serializable] public class MinigameArgs { public int Level = 1; public string Anchor; public string Code; public bool Interruptible = true; public int Seed; public bool NeedsPartner; /** Crank: where the shutter starts and stops, 0..1 */ public float From; public float To = 1f; }
+    [Serializable] public class MinigameArgs { public int Level = 1; public string Anchor; public string Code; public bool Interruptible = true; public int Seed; public bool NeedsPartner; /** Crank: where the shutter starts and stops, 0..1 */ public float From; public float To = 1f; /** Crank: door whose dial it winds (IWorld.Shutter). From and To are not used then: the dial knows where it stands, where it ends and whether it slips. */ public string Shutter; }
     public struct MinigameResult { public bool Ok; public int Mistakes; public float Seconds; }
+
+    /// <summary>The things of the night that are held in the hand. Each has a hook in layout.json (items); whatever lies about is on its hook again after a while, and never further from where it is needed than it was.</summary>
+    public interface IThings
+    {
+        Layout.ItemDef Def(string id); /** the object in the world or in the hand, null before it is placed */ GameObject Object(string id);
+        /// <summary>In the hand or in the bag.</summary>
+        bool Has(string id); /** picked up, or for Setup: he has it already */ void Give(string id); /** used up, or taken from him: it is gone until Place */ void Take(string id);
+        /// <summary>Stands there now. Without a place: on its hook.</summary>
+        void Place(string id, Vector3? pos = null, float yaw = 0f); /** another anchor is its hook from now on */ void Hook(string id, string anchor); /** where it will be used next, or null */ void Need(string id, string anchor);
+    }
 
     public interface IStory { string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
     public interface INet

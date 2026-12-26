@@ -54,7 +54,7 @@ def portrait(name, tag, sh, spp, w, mood='day', clip='stand_still_smile', t=1.0,
     dark = mood == 'phone'; room(['concourse_g'], 'emer' if dark else 'main', 1.1 if dark else .25); at = Vector((-6.5, -7.6, 0)); f = Vector((0, -1, 0)); a, o = person(name, at, at + f, clip, t, sh); h = head(a); c = h + Vector((0, 0, .075)); r = math.radians(turn); cam = c + Vector((math.sin(r), -math.cos(r), .03)) * dist
     if eye: aim_head(a, cam, .55); eyes(a, cam)
     if dark:                    # a phone held low in front of the chest is the only light
-        view.light('AREA', c + Vector((-.06, -.34, -.33)), c + Vector((0, 0, -.02)), 1.15, .075, (.70, .84, 1), .15); view.light('AREA', c + Vector((1.1, 1.0, .7)), c, 1.6, .5, (.45, .60, 1))
+        view.light('AREA', c + Vector((-.05, -.40, -.27)), c + Vector((0, 0, -.01)), 1.5, .085, (.70, .84, 1), .15); view.light('AREA', c + Vector((1.1, 1.0, .7)), c, 1.6, .5, (.45, .60, 1))
     else:                       # the tall windows of the entrance on his right, warm mall light from behind
         view.light('AREA', c + Vector((-1.5, -1.1, .55)), c, 27, 1.3, (.84, .92, 1), 2.0); view.light('AREA', c + Vector((1.2, .9, .9)), c, 9, .8, (1, .82, .62)); view.light('AREA', c + Vector((1.6, -1.4, .1)), c, 2.2, 1.4, (1, .92, .84))
     shoot(tag, cam, c + Vector((0, 0, -.015)), lens, spp, w, w * 9 // 16, fst)

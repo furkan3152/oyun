@@ -3,7 +3,7 @@ import json, os
 import numpy as np
 import bpy, bmesh, mathutils
 from mq import *
-import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble
+import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble, locks
 import build as bd
 
 NV = sculpt.NV
@@ -79,8 +79,14 @@ def contestant(i, tex=True):
     if c.get('wig'):
         w = c['wig']
         wid = c['name'].lower()
-        left = 14900 - sum(tris(o.data) for o in obs)
-        o, e = wear.wig(w['name'], R, bd.OUTM, wid, bd.mat('mat_wig_' + wid), w['c'], w.get('k', .75), w.get('cut'), w.get('perm', False), target=max(left, 1910), textures=tex, keep=w.get('keep'))
+        if w.get('style'):
+            o = locks.wig(R['P'], R['eyes'], bd.mat('mat_wig_' + wid), w['style'])
+            if tex:
+                locks.texture(os.path.join(bd.OUTM, 'wig_' + wid), w['c'], 1024, **w.get('tex', {}))
+            e = bd.ent('wig_' + wid, 'png', cutout=True, double_sided=True)
+        else:
+            left = 14900 - sum(tris(o.data) for o in obs)
+            o, e = wear.wig(w['name'], R, bd.OUTM, wid, bd.mat('mat_wig_' + wid), w['c'], w.get('k', .75), target=max(left, 1910), textures=tex)
         mats['mat_wig_' + wid] = e
         obs.append(o)
     bd.finish(f'Contestant_{i}', R, obs, mats, [('pose_' + c['pose'], c['pose'])], number=i, person=c['name'].title(), dressed=[a, sh])

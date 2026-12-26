@@ -11,6 +11,9 @@ E = os.path.join(OUT, 'Echo')
 
 def done(name, cam, target, lens, spp=None, dof=None, w=960, h=540, fstop=2.8):
     setup_cycles(spp or SPP, w, h)
+    if dof is not None:                                            # a point -> its distance along the view axis
+        c, f = np.array(cam, float), np.array(target, float) - np.array(cam, float)
+        dof = float((np.array(dof) - c) @ f / np.linalg.norm(f))
     camera(cam, target, lens, dof=dof, fstop=fstop)
     render(os.path.join(PREV, f'v2_mannequins_{name}.png'))
 
@@ -57,7 +60,7 @@ def damaged():
     reset()
     stage('night')
     place('DamagedMannequin', 'talking', (0, 0), 24)
-    done('damaged', (.30, -1.75, 1.52), (.02, 0, 1.38), 42)
+    done('damaged', (.30, -1.85, 1.55), (.04, 0, 1.40), 39)
 
 
 def damaged_full():
@@ -132,8 +135,8 @@ def _shelf(kind='warm'):
     box('floor', (-4, -6, -1.1), (4, .2, -1.05), env_mat('terrazzo', 1., rough=.2))
     world((.02, .018, .016))
     rng = np.random.default_rng(3)
-    x = .40
-    for i, (w, h, c) in enumerate(((.15, .20, (.30, .16, .13)), (.12, .26, (.20, .24, .27)), (.16, .17, (.36, .30, .20)))):
+    x = .17
+    for i, (w, h, c) in enumerate(((.15, .20, (.30, .16, .13)), (.12, .29, (.20, .24, .27)), (.16, .17, (.36, .30, .20)))):
         box('carton', (x, -.02 + rng.uniform(-.02, .02), 0), (x + w, .17, h), principled('carton%d' % i, rough=.7, color=c), .002)
         x += w + .012
     light('AREA', (-.55, -.95, 1.15), (0, 0, .2), 9.5, .28, (1., .84, .66))
@@ -146,7 +149,7 @@ def echo():
     _shelf()
     obs, arm, _ = assemble.load(os.path.join(E, 'LittleEcho.fbx'))
     pose_bones(arm, {'EyelidL': ('x', 24), 'Head': ('z', 5)}, (-.08, -.03, 0), -8)
-    done('little_echo', (.03, -1.02, .345), (-.03, 0, .245), 58, dof=(-.08, -.06, .36), fstop=5.6)
+    done('little_echo', (.10, -1.05, .36), (.06, 0, .235), 47, dof=(-.08, -.06, .36), fstop=5.6)
 
 
 def echo_face():
@@ -154,7 +157,7 @@ def echo_face():
     _shelf()
     obs, arm, _ = assemble.load(os.path.join(E, 'LittleEcho.fbx'))
     pose_bones(arm, {'EyelidL': ('x', 24), 'Head': ('x', 3)}, (0, -.03, 0), 10)
-    done('little_echo_face', (.06, -.50, .405), (0, 0, .370), 62, dof=(0, -.075, .38), fstop=5.6)
+    done('little_echo_face', (.06, -.52, .405), (.015, 0, .366), 58, dof=(0, -.075, .38), fstop=5.6)
 
 
 def pose_bones(arm, P, at, yaw):
@@ -176,7 +179,7 @@ def plush():
     G = mathutils.Matrix.Translation((-.05, -.05, 0)) @ mathutils.Matrix.Rotation(np.radians(12), 4, 'Z')
     for o in obs:
         o.matrix_world = G @ o.matrix_world
-    done('peeky_plush', (.12, -.74, .25), (-.03, 0, .115), 62, dof=(-.05, -.1, .15), fstop=5.6)
+    done('peeky_plush', (.14, -.78, .27), (.01, 0, .128), 50, dof=(-.05, -.1, .15), fstop=5.6)
 
 
 if __name__ == '__main__':

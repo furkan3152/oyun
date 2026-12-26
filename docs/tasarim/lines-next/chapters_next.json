@@ -167,6 +167,21 @@
     "beat": "c1.07_dinners_ready",
     "when": "on the box on the info desk"
   },
+  "c1_07_zoe_01": {
+    "who": "zoe",
+    "text": "saturday question. do you own any light that is not a ring",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "banner at the top of his phone, before the call; he swipes it away. A text, no voice"
+  },
+  "c1_07_danny_10": {
+    "who": "danny",
+    "text": "I'll be back before it's cold.",
+    "dir": "over his shoulder, front door already open; means it",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "after \"It'll get cold.\""
+  },
   "c1_11_danny_07": {
     "who": "danny",
     "text": "She's waving. ...Hi.",
@@ -198,6 +213,21 @@
     "vo": false,
     "beat": "c2.01_first_person",
     "when": "NG+, after Morning; appears in her box, is deleted letter by letter, then c2_01_chat_01"
+  },
+  "c2_01_reply_02": {
+    "who": "danny",
+    "text": "I'm talking. ...Hi. I'm talking now.",
+    "dir": "on the roof, to one person; out of practice",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to c2_01_chat_01"
+  },
+  "c2_02_ui_text_zoe": {
+    "who": "ui",
+    "text": "hey. funny story. are you near merryfield",
+    "vo": false,
+    "beat": "c2.02_exit_wont_open",
+    "when": "he types it to Zoe after 911 and Mom; ui_phone_failed stands under it"
   },
   "c2_04_ui_take": {
     "who": "ui",
@@ -250,6 +280,14 @@
     "vo": false,
     "beat": "c2.07_arcade_noise",
     "when": "4 s after the answer"
+  },
+  "c2_07_reply_02": {
+    "who": "danny",
+    "text": "That was the arcade. It's off.",
+    "dir": "roof, wind; reports it like something that has been taken care of",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to `is it always that loud`"
   },
   "c2_09_reply_01": {
     "who": "danny",
@@ -356,6 +394,14 @@
     "beat": "c3.07_generator",
     "when": "5 s after the answer"
   },
+  "c3_07_reply_02": {
+    "who": "danny",
+    "text": "They stopped.",
+    "dir": "roof; looks at his hands first",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to `your hands are shaking`"
+  },
   "c3_08_ui_01": {
     "who": "ui",
     "text": "[{Interact}] Stand him up",
@@ -445,6 +491,14 @@
     "vo": true,
     "beat": "c4.04_security_office"
   },
+  "c4_03_danny_04": {
+    "who": "danny",
+    "text": "...Okay. Come here.",
+    "dir": "crouching; no joke for her this time",
+    "vo": true,
+    "beat": "c4.03_toy_alarm",
+    "when": "he had left the doll behind in c2.04; she sits at the stock-room door, facing the way he went; prompt is c2_04_ui_take"
+  },
   "c4_06_reply_01": {
     "who": "danny",
     "text": "I got it. I got the wall.",
@@ -460,6 +514,14 @@
     "vo": false,
     "beat": "c4.06_walk_it_from_memory",
     "when": "3 s after the answer"
+  },
+  "c4_06_reply_02": {
+    "who": "danny",
+    "text": "I did. The whole way.",
+    "dir": "roof; proud, like after a swimming lesson",
+    "vo": true,
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to `it is so dark now .. keep a hand on the wall`"
   },
   "c4_07_detective_09": {
     "who": "detective",
@@ -558,6 +620,27 @@
     "vo": false,
     "beat": "c4.10_unique_viewers"
   },
+  "c4_10_ui_17": {
+    "who": "ui",
+    "text": "Sending...",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "under the text, 3:12; stays until c5.21"
+  },
+  "c4_10_ui_18": {
+    "who": "ui",
+    "text": "Wi-Fi calling is on. Add an emergency address to make calls.",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "he tries to ring her after the text; again whenever he tries to call out later"
+  },
+  "c4_10_zoe_01": {
+    "who": "zoe",
+    "text": "saturday still on? bringing the good light",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "the first message the one bar lets in, sent 11:40 PM; he does not open it. A text, no voice"
+  },
   "c5_02_ui_02": {
     "who": "ui",
     "text": "8",
@@ -571,7 +654,7 @@
     "dir": "steps down by himself; the voice of somebody who has said no before tonight",
     "vo": true,
     "beat": "c5.05_eight_plinths",
-    "when": "4 s after the red light went out, night_refusals >= 3"
+    "when": "4 s after the red light went out, night_refusals >= 4"
   },
   "c5_05_danny_04": {
     "who": "danny",

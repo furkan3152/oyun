@@ -268,7 +268,7 @@ DOORS = {
  'd_ew_rear_end': ('G', 76.1, -16, 'x', 1.0, 2.1, 'metal', {}),
  'd_cin_rear': ('F', -14, -24, 'x', 1.6, 2.1, 'metal', {'closer': True}),
  'd_play_rear':('F', -2.0, -24, 'x', 1.2, 2.1, 'metal', {'closer': True}),
- 'd_arc_rear': ('F', 19.4, -24, 'x', 1.2, 2.1, 'metal', {'closer': True}),
+ 'd_arc_rear': ('F', 27.6, -24, 'x', 1.2, 2.1, 'metal', {'closer': True}),
  'd_home_f':   ('F', -13, -27, 'x', 1.6, 2.1, 'metal', {'closer': True}),
  'd_homestock_f':('F', 5, -27, 'x', 1.6, 2.1, 'metal', {'closer': True}),
  'd_home_stock2':('F', 6.5, -36, 'x', 1.6, 2.1, 'wood', {'closer': True}),
@@ -465,6 +465,9 @@ HIDE = {
  'hide_table_8': ('G', 49.7, 10.2, 0, 'under', 'under', 'p', 2, .35), 'hide_sheet_5': ('G', 76.0, 9.2, -90, 'sheet', 'sheet', 'p', 2, 1.1),
  # Level P
  'hide_boot': ('B', 61.75, 7.75, -58, 'deaf', 'deaf', 'g', 1, .6), 'hide_under_car': ('B', 59.9, 9.45, 180, 'under', 'under', 'p', 1, .2), 'hide_booth_p': ('B', 40.4, 15.5, -90, 'booth', 'booth', 'g', 2, 1.1), 'hide_tarp': ('B', 57.1, -3.2, -90, 'sheet', 'sheet', 'g', 1, .8),
+ # added after the walk of the night (walk_night.py): a second choice within 8 m where a hunt had only one
+ 'hide_rack_4': ('G', -24.6, -15.8, 90, 'rack', 'rack', 'p', 2, 1.3), 'hide_wardrobe_2': ('F', -19.2, -42.9, -90, 'locker', 'locker', 'g', 2, 1.5), 'hide_desk_9': ('F', -20.35, -44.7, 90, 'under', 'under', 'p', 2, .35), 'hide_tea_table': ('F', -3.5, -42.9, 0, 'under', 'under', 'p', 2, .3),
+ 'hide_p_locker': ('B', 37.5, -9, -90, 'locker', 'locker', 'g', 2, 1.5), 'hide_p_cage': ('B', 80.2, 9, 90, 'box', 'box', 'g', 2, 1.2), 'hide_dock_cage': ('B', 7.6, 21.5, 90, 'box', 'box', 'g', 2, 1.2),
 }
 # cover: nothing to enter and no prompt, only a place behind something. id: (storey, x, z, yaw, wave)
 COVER = {
@@ -476,6 +479,10 @@ COVER = {
  'hide_store_aisle': ('B', -19.6, -11.6, 0, 1), 'hide_store_boxes': ('B', -23.4, -13.0, 180, 2), 'hide_archive_shelf': ('B', -15.1, 12.4, 90, 1), 'hide_gen_tank': ('B', 14.2, -18.0, 180, 1), 'hide_gen_drums': ('B', 13.55, -8.6, 0, 1), 'hide_gen_battery': ('B', 28.1, -9.9, 180, 1), 'hide_gen_block': ('B', 21, -15.3, 180, 1),
  'hide_control': ('B', 9.6, -14.4, -90, 1), 'hide_studio_flat': ('B', 5.0, -22.15, 180, 1),
  'hide_salon_basin': ('G', 36.6, -13.4, 180, 1), 'hide_portrait_desk': ('G', 44.4, -6.4, -90, 2), 'hide_pets_till': ('G', 54.8, -7.4, -90, 2), 'hide_travel': ('G', 70, -10.4, 180, 2), 'hide_ew_planter': ('G', 35, 2.4, 0, 2), 'hide_fountain': ('G', 54.6, 11.35, 0, 2),
+ # second choices, as above
+ 'hide_claw': ('F', 11.9, -14.1, 180, 2), 'hide_volt_tables': ('G', 17.0, -16.3, 90, 2), 'hide_gondola': ('G', 4.6, -18.4, 180, 2), 'hide_gondola_2': ('G', 4.4, -13.7, 180, 2),
+ 'hide_flatpack': ('F', 2.45, -36.7, 90, 2), 'hide_store_crates': ('B', -26.0, -3.4, 180, 2), 'hide_store_open': ('B', -15.3, -19.7, 180, 2), 'hide_tv_camera': ('B', -2.7, -14.5, 0, 2), 'hide_vanity': ('B', -6.8, -23.35, 180, 2), 'hide_studio_crate': ('B', 8.7, -23.35, 90, 2),
+ 'hide_ew_shelf': ('G', 51.95, -13.0, -90, 2), 'hide_pets_gondola': ('G', 58.0, -12.2, 90, 2), 'hide_travel_2': ('G', 71.45, -9.5, 90, 2), 'hide_ew_planter_2': ('G', 71.5, 2.4, 0, 2), 'hide_pallets': ('B', 71.9, -16.75, 180, 2),
 }
 # window display plinths where the player can POSE (id: storey,x,z,yaw)
 POSE = {
@@ -497,6 +504,7 @@ AREAS = {
 # ==================================================================== FURNITURE OF THE NEW ROOMS
 # types that nobody has modelled yet: name: (w, h, d, wall, solid). Until the model exists the game shows a grey box of this size
 NEW_TYPES = {
+ 'street_clock': (.95, 1.0, .95, 0, 0),       # four faces, hung from the roof frame over the west end of the opening; runs on the mains, so it stands at 23:41 until 01:47 and is 2 h 06 min slow from then on
  'shutter_stand': (1.3, 1.55, .32, 0, 1), 'charge_post': (.24, 1.15, .24, 0, 1),
  # hiding places for finished rooms
  'train_table': (1.8, .62, 1.15, 0, 1), 'tv_carton': (1.5, 1.25, .85, 0, 1), 'sim_cabinet': (1.05, 1.95, 1.75, 0, 1), 'stock_cage': (1.3, 1.95, 1.1, 0, 1), 'figure_wrapped': (.7, 1.95, .6, 0, 1), 'vac_island': (2.0, .95, 1.1, 0, 1),
@@ -534,10 +542,11 @@ def stalls(xs, x0, x1, zs, back):
     for a, b in zip(zs, zs[1:]): o.append(('cubicle_front', fx, (a + b) / 2, 90, dict(w=b - a))); o.append(('wc_pan', (x0 + .38) if back < 0 else (x1 - .38), (a + b) / 2, -90 if back < 0 else 90, {}))
     return o
 FURN = {
+ 'loading': [('stock_cage', 7.75, 21.5, 90, dict(hide='hide_dock_cage'))],       # bales of cardboard, for the paper man
  'bellamys': [('wardrobe', -9.56, -18.2, 90, dict(hide='hide_bell_cupboard'))],
  'toy_kingdom': [('train_table', 2.7, -17.0, 180, dict(hide='hide_train_table')), ('toy_train', 2.7, -17.0, 90, HI(.62)), ('play_tent', 8.9, -19.6, 180, dict(hide='hide_toy_tent'))],
  'volthouse': [('tv_carton', 14.6, -21.2, 180, dict(hide='hide_volt_carton')), ('vac_island', 19.2, -16.9, 0, dict(cover='hide_volt_island'))],
- 'concourse_g': [('cleaning_cart', 9.15, 3.0, 90, dict(cover='hide_cart_g'))], 'entrance': [('shutter_stand', -3.4, 23.62, 0, {})], 'concourse_f': [('bench', 16.4, -11.45, 180, {}), ('charge_post', 17.6, -11.6, 0, {}), ('cleaning_cart', -16.3, -11.2, 90, dict(cover='hide_cart_f'))],
+ 'concourse_g': [('cleaning_cart', 9.15, 3.0, 90, dict(cover='hide_cart_g')), ('street_clock', -6.5, 0, 0, dict(h=4.3, id='street_clock', hangs=True))], 'entrance': [('shutter_stand', -3.4, 23.62, 0, {})], 'concourse_f': [('bench', 16.4, -11.45, 180, {}), ('charge_post', 17.6, -11.6, 0, {}), ('cleaning_cart', -16.3, -11.2, 90, dict(cover='hide_cart_f'))],
  'arcade': [('sim_cabinet', 25.65, -19.6, 90, dict(hide='hide_sim')), ('counter_shop', 13.9, -21.95, 180, dict(cover='hide_prize'))],
  'mannequin_storage': [('garment_rail_long', -14.2, -9.4, 90, dict(hide='hide_store_rail')), ('crate_open', -28.9, -7.4, 180, dict(hide='hide_store_crate')), ('stock_cage', -13.3, -16.7, 90, dict(hide='hide_store_cage')), ('figure_wrapped', -20.3, -11.6, 0, dict(cover='hide_store_aisle')), ('figure_wrapped', -18.9, -11.6, 12, dict(cover='hide_store_aisle')),
                        ('figure_wrapped', -17.55, -5.6, 90, dict(hide='hide_store_wrap')), ('figure_wrapped', -17.6, -4.8, 70, dict(hide='hide_store_wrap'))],
@@ -584,7 +593,7 @@ FURN = {
     ('bed_double', -2.2, -50.8, 180, dict(hide='hide_guest')), ('nightstand', -3.35, -51.6, 180, {}), ('lamp_table', -3.35, -51.6, 180, HI(.52, lamp=15)), ('dresser', -4.0, -46.84, 0, {}),
     ('cot', 8.18, -45.4, 90, {}), ('armchair', 6.05, -45.05, -135, {}), ('dresser', 8.62, -43.2, 90, {}), ('lamp_table', 8.62, -43.2, 90, HI(.93, lamp=16)), ('plush_bear', 6.2, -42.0, 20, {}),
     ('cinema_seats', 5.1, -49.45, 0, dict(cover='hide_home_seats')), ('cinema_seats', 5.1, -48.0 + .55, 0, {}), ('tv_bench', 5.1, -51.6, 180, {}), ('living_window', 5.1, -51.78, 180, HI(.5)), ('speaker_tower', 3.6, -51.6, 180, {}), ('speaker_tower', 6.6, -51.6, 180, {}), ('popcorn_machine', 8.5, -47.2, 90, {}), ('lamp_table', 8.6, -51.6, 180, HI(.0, lamp=17)),
-    ('tape_outline', -1.4, -37.5, 0, dict(lamp=20)), ('set_sign', .9, -38.5, 0, {}), ('set_sign', 8.5, -39.4, 60, {})],
+    ('tape_outline', -1.4, -37.5, 0, dict(lamp=20)), ('box_furniture', 3.4, -36.65, 0, dict(cover='hide_flatpack')), ('set_sign', .9, -38.5, 0, {}), ('set_sign', 8.5, -39.4, 60, {})],
  'home_stock': rep('pallet_rack', (-3.2, -.4), (-35.3,), 180) + [('pallet_rack', -4.3, -32.2, -90, {}), ('pallet_rack', -4.3, -29.3, -90, {}), ('mattress_stack', 2.9, -35.0, 180, {}), ('pallet_rack', -.6, -31.4, 90, {}), ('box_furniture', 7.6, -30.5, 90, dict(hide='hide_home_stock')), ('box_furniture', 8.3, -29.3, 80, {}), ('box_furniture', 7.9, -31.9, 95, {}), ('hand_truck', 8.4, -34.6, 90, {}), ('pallet_boxes', 2.6, -27.75, 0, {})],
  'svc_b_n': [('rack_rail', -28.6, -26.5, 180, {}), ('mannequin_crate', -30.4, -25.6, -90, {}), ('cage_trolley', -16.2, -26.5, 180, {}), ('laundry_hamper', -15.0, -26.45, 180, {}), ('rack_rail', -5.4, -26.5, 180, {}), ('dress_form', -4.0, -26.5, 180, {}), ('road_case', 5.6, -26.5, 180, {}), ('studio_light', 7.2, -26.4, 180, {})],
  'workshop': [('industrial_washer', -22.35, -30.2, -90, {}), ('industrial_washer', -22.35, -31.3, -90, {}), ('industrial_washer', -22.35, -32.4, -90, {}), ('laundry_hamper', -20.5, -33.5, 180, dict(hide='hide_hamper')), ('laundry_hamper', -21.6, -33.75, 170, {}), ('steam_press', -18.6, -34.4, 180, {}), ('sewing_table', -15.6, -34.5, 180, {}), ('stool', -15.6, -33.85, 0, {}),
@@ -593,7 +602,7 @@ FURN = {
  'trailer': [('mannequin_crate', 1.56, z, -90, {}) for z in (25.75, 26.9, 28.05, 29.2, 30.35, 31.5, 32.65)] + [('crate_open', 2.2, 36.2, 0, dict(crate=8))],
  'svc_b_e': [('pallet_boxes', 23.6, -1.4, 180, {}), ('barrel', 25.0, -1.55, 180, {}), ('barrel', 25.65, -1.5, 180, {}), ('shelf_metal', 27.6, -1.6, 180, {})],
  'park_lobby': [('vending_machine', 32.6, -3.42, 180, {}), ('pay_machine', 34.6, -3.55, 180, {}), ('bench', 34.4, 3.5, 0, {}), ('mall_map', 32.6, 3.6, 0, {}), ('trash_bin', 36.4, -3.5, 180, {}), ('payphone', 36.0, 3.67, 0, HI(.72))],
- 'car_park': [('wagon', 60.4, 8.6, 122, dict(hide='hide_boot', hides=['hide_boot', 'hide_under_car'])), ('cones_tarp', 56.7, -3.2, 0, dict(hide='hide_tarp')), ('pay_machine', 41.4, 13.75, 0, {}), ('barrier_post', 42.35, 15.6, 0, {}), ('barrier_post', 45.5, 15.6, 0, {}), ('stool', 40.4, 15.15, 0, {}), ('sewing_table', 40.9, 14.75, 180, {}), ('trash_bin', 37.5, -2.2, -90, {}), ('trash_bin', 76.2, -13.4, 90, {}), ('traffic_cone', 47.2, 18.2, 0, {}), ('traffic_cone', 48.6, 17.4, 0, {}), ('wire_spool', 72.5, 17.0, 20, {}), ('pallet_wrapped', 71.2, -17.6, 0, {}), ('pallet_wrapped', 72.6, -17.5, 8, {})]
+ 'car_park': [('wagon', 60.4, 8.6, 122, dict(hide='hide_boot', hides=['hide_boot', 'hide_under_car'])), ('cones_tarp', 56.7, -3.2, 0, dict(hide='hide_tarp')), ('pay_machine', 41.4, 13.75, 0, {}), ('barrier_post', 42.35, 15.6, 0, {}), ('barrier_post', 45.5, 15.6, 0, {}), ('stool', 40.4, 15.15, 0, {}), ('sewing_table', 40.9, 14.75, 180, {}), ('trash_bin', 37.5, -2.2, -90, {}), ('trash_bin', 76.2, -13.4, 90, {}), ('traffic_cone', 47.2, 18.2, 0, {}), ('traffic_cone', 48.6, 17.4, 0, {}), ('wire_spool', 72.5, 17.0, 20, {}), ('pallet_wrapped', 71.2, -17.6, 0, {}), ('pallet_wrapped', 72.6, -17.5, 8, {}), ('lockers_row', 37.4, -9, -90, dict(hide='hide_p_locker')), ('stock_cage', 80.35, 9, 90, dict(hide='hide_p_cage'))]
     + [('bollard', 38.2, z, 0, {}) for z in (-1.7, 1.7)],
  'ew_street': [('bench_sheeted', 42.0, 1.8, 0, dict(hide='hide_sheet_1')), ('tall_sheeted', 51.6, -2.0, 180, dict(hide='hide_sheet_2')), ('bench_sheeted', 60.0, 1.8, 0, dict(hide='hide_sheet_3')), ('tall_sheeted', 67.0, -1.9, 180, dict(hide='hide_sheet_4')), ('planter_box', 35.0, 1.5, 0, dict(cover='hide_ew_planter')), ('planter_palm', 46.5, -1.6, 0, {}), ('planter_palm', 64.2, 1.6, 0, {}), ('planter_box', 71.5, 1.6, 0, {}), ('gumball_machine', 38.0, 3.6, 0, {}), ('mall_map', 33.2, -3.5, 180, {}), ('hoarding_poster', 31.13, 2.4, -90, HI(1.0))],
  'ew_court': [('fountain_rim', 54.6 + 2.2 * math.sin(math.radians(a)), 10.3 - 2.2 * math.cos(math.radians(a)), a + 180 if a % 90 else (180 if a == 0 else a + 180), dict(rot=-a)) for a in (45, 90, 135, 180, 225, 270, 315)]
@@ -674,7 +683,7 @@ CAMERAS = {
  'cam_1': ('G', 6.3, 3.5, 23.2, 'main_doors', 'WEST', 'live'), 'cam_2': ('G', -24.7, 3.4, -18.8, 'panel_bellamys', 'WEST', 'live'), 'cam_3': ('G', -12.4, 3.9, 10.9, 'atrium_center', 'WEST', 'live'), 'cam_4': ('F', -2.6, 2.6, 12.6, 'security_desk', 'UPPER', 'live'), 'cam_5': ('G', 12, 3.6, -13, 'volt_tvwall', 'EAST', 'live'), 'cam_6': ('F', 6.5, 2.6, 12.7, 'security_monitors', 'UPPER', 'live'), 'cam_7': ('G', 9.6, 3.6, -13, 'toys_center', 'EAST', 'live'),
  'cam_8': ('F', 12.6, 3.8, -11, 'gallery_n', 'UPPER', 'live'), 'cam_9': ('F', 12, 3.6, -13, 'arcade_center', 'UPPER', 'live'), 'cam_10': ('F', -4, 3.4, 13, 'food_center', 'UPPER', 'live'), 'cam_11': ('F', 27.4, 2.9, 14.4, 'exit_corridor_mid', 'UPPER', 'live'), 'cam_12': ('B', -11.8, 3.4, -1.5, 'svc_west_mid', 'BELOW', 'live'), 'cam_13': ('B', 11.7, 3.6, -3.2, 'generator_main', 'BELOW', 'live'), 'cam_14': ('B', 7.5, 3.5, -6.4, 'svc_e', 'BELOW', 'live'),
  'cam_15': ('G', -18.6, 2.9, -24.4, 'svc_g_mid', 'WEST', 'live'), 'cam_16': ('F', 30.6, 2.9, -24.4, 'svc_f_mid', 'UPPER', 'live'), 'cam_17': ('F', -12.3, 3.6, -27.5, 'home_cross', 'UPPER', 'live'), 'cam_18': ('F', 8.5, 3.6, -40.6, 'home_aisle_w', 'UPPER', 'live'), 'cam_19': ('B', -10.5, 3.6, 11.6, 'dock_door', 'BELOW', 'live'), 'cam_20': ('B', -10.4, 3.2, -24.5, 'backstage_w', 'BELOW', 'turned to the wall, politely'),
- 'cam_21': ('G', 74.5, 3.6, 3.5, 'ew_site', 'EAST', 'dead since 2019: grey picture, clock still runs'), 'cam_22': ('B', 37.5, 3.4, -4.6, 'park_mid', 'BELOW', 'dead since 2019'), 'cam_23': ('B', 80.5, 3.4, 14.0, 'park_mid', 'BELOW', 'dead since 2019'), 'cam_24': ('G', 30.6, 3.6, 10.6, 'corridor_g_e', 'EAST', 'live'),
+ 'cam_21': ('G', 74.5, 3.6, 3.5, 'ew_site', 'EAST', 'dead since 2019: grey picture, clock still runs'), 'cam_22': ('B', 37.5, 3.4, -4.6, 'park_mid', 'BELOW', 'entered as dead in 2019; there is a picture all the same, somebody has mended it'), 'cam_23': ('B', 80.5, 3.4, 14.0, 'park_mid', 'BELOW', 'dead since 2019'), 'cam_24': ('G', 30.6, 3.6, 10.6, 'corridor_g_e', 'EAST', 'live'), 'cam_25': ('B', -11.6, 3.4, -5.6, 'storage_center', 'BELOW', 'live'),
 }
 SPEAKER_GRID = {'concourse_g': 11, 'concourse_f': 11, 'entrance': 7, 'food_court': 9, 'bellamys': 11, 'toy_kingdom': 11, 'volthouse': 11, 'cinema_foyer': 11, 'playhouse': 11, 'restrooms': 9, 'wc_f': 9, 'coffee': 8, 'home_floor': 12, 'home_beds': 11, 'exit_corridor': 11, 'svc_g_n': 16, 'svc_f_n': 16, 'svc_west': 18, 'ew_street': 14, 'car_park': 18, 'staff_room': 9, 'loading': 14}
 DRAINS = [('G', 9.6, 16.4, 'floor'), ('G', 12.3, 16.0, 'floor'), ('G', 15.0, 17.6, 'floor'), ('G', 16.0, 13.4, 'mop sink'), ('F', 9.6, 20.2, 'floor'), ('F', 12.4, 20.6, 'floor'), ('F', 8.4, 16.2, 'floor'), ('F', -28.0, 23.2, 'kitchen channel'), ('F', -17.0, 23.3, 'kitchen channel'), ('F', -8.8, -48.8, 'show only, not connected'),
@@ -707,17 +716,17 @@ STEPS = [
  ('c2.08', 'corner_of_your_eye', '00:31', 2.0, ('F', 1, -10.5), 7, 'walk', ['hide_ball_wall', 'hide_slide'], [], {}), ('c2.09', 'nothing_happens', '00:35', 4.5, ('F', -10.6, -20.4), 6, 'still', ['hide_row_mid', 'hide_row_back'], [], {}),
  ('c2.10', 'music_is_on', '00:44', 3.0, ('G', -29.8, -5), 8, 'walk', ['hide_rack_2', 'hide_photo_booth'], [], dict(chase=[('F', -13.8, -20), ('F', -14, -14), ('F', -20, -10), ('F', -28, 0), ('F', -29.8, 8.5), ('F', -32.3, 8.4)])), ('c3.01', 'light_is_looking', '00:50', 3.0, ('B', -20, 0), 6, 'look', ['hide_store_wrap', 'hide_archive'], [], {}),
  ('c3.02', 'sixty_one', '00:56', 4.5, ('B', -21, -13), 7, 'think', ['hide_store_aisle', 'hide_store_cage'], ['chalk', 'stock_list'], dict(hunt=['mannequin_storage'])), ('c3.03', 'tape_opening_day', '01:04', 3.5, ('B', 9.2, -12.6), 2, 'play', ['hide_control', 'hide_risers'], [], {}),
- ('c3.21', 'the_dock', '01:12', 3.5, ('B', 1.8, 22.4), 7, 'hands', ['hide_loading', 'hide_archive_shelf'], ['fuel_can', 'mannequin_hand', 'consignment_note'], dict(open=['d_dock'])), ('c3.04', 'tape_hour_nine', '01:20', 3.5, ('B', -14, 20.4), 5, 'look', ['hide_archive_shelf', 'hide_archive'], [], {}), ('c3.05', 'chapel', '01:28', 2.5, ('B', 0, 1), 1, 'still', [], [], {}),
+ ('c3.21', 'the_dock', '01:12', 3.5, ('B', 1.8, 22.4), 7, 'hands', ['hide_loading', 'hide_dock_cage'], ['fuel_can', 'mannequin_hand', 'consignment_note'], dict(open=['d_dock'])), ('c3.04', 'tape_hour_nine', '01:20', 3.5, ('B', -14, 20.4), 5, 'look', ['hide_archive_shelf', 'hide_archive'], [], {}), ('c3.05', 'chapel', '01:28', 2.5, ('B', 0, 1), 1, 'still', [], [], {}),
  ('c3.06', 'someone_on_the_glass', '01:33', 1.5, ('B', 9, 0), 7, 'walk', ['hide_gen_drums', 'hide_gen_grate'], [], {}), ('c3.07', 'generator', '01:38', 4.5, ('B', 21, -12.6), 8, 'hands', ['hide_gen_block', 'hide_gen_grate'], [], dict(hunt=['generator'])), ('c3.08', 'lights_on', '01:47', 1.5, ('B', 21, -12.6), 6, 'look', ['hide_gen_block', 'hide_gen_grate'], [], dict(open=['d_lift_g', 'd_lift_f', 'd_lift_b', 'd_lift_b_e', 'd_lift_m'])),
- ('c3.09', 'nells_window', '01:50', 3.0, ('B', 0, -20.6), 9, 'still', ['hide_studio_flat', 'hide_studio'], [], dict(hunt=['studio_1996'])), ('c3.10', 'tape_the_line', '01:56', 3.0, ('B', 9.2, -12.6), 6, 'listen', ['hide_control', 'hide_studio_flat'], [], {}), ('c3.11', 'going_up', '02:02', 1.5, ('B', 15.8, 0), 3, 'still', ['hide_gen_drums', 'hide_gen_grate'], [], {}),
- ('c4.01', 'night_lock', '02:04', 2.5, ('G', 6.2, 18), 6, 'hands', ['hide_info', 'hide_photo_booth'], [], {}), ('c4.02', 'tv_wall', '02:08', 4.0, ('G', 21, -21.6), 7, 'think', ['hide_volt_island', 'hide_volt_carton'], [], dict(open=['d_volt'], hunt=['volthouse'])), ('c4.03', 'toy_alarm', '02:14', 1.5, ('G', 1, -18), 7, 'walk', ['hide_train_table', 'hide_castle'], ['windup_mouse'], dict(hunt=['toy_kingdom'])),
+ ('c3.09', 'nells_window', '01:50', 3.0, ('B', 0, -20.6), 9, 'still', ['hide_studio_flat', 'hide_studio'], [], dict(hunt=['studio_1996'])), ('c3.10', 'tape_the_line', '01:56', 3.0, ('B', 9.2, -12.6), 6, 'listen', ['hide_control', 'hide_risers'], [], {}), ('c3.11', 'going_up', '02:02', 1.5, ('B', 15.8, 0), 3, 'still', ['hide_gen_drums', 'hide_gen_grate'], [], {}),
+ ('c4.01', 'night_lock', '02:04', 2.5, ('G', -3.0, 22.9), 6, 'hands', ['hide_info', 'hide_photo_booth'], [], {}), ('c4.02', 'tv_wall', '02:08', 4.0, ('G', 21, -21.6), 7, 'think', ['hide_volt_island', 'hide_volt_carton'], [], dict(open=['d_volt'], hunt=['volthouse'])), ('c4.03', 'toy_alarm', '02:14', 1.5, ('G', 1, -18), 7, 'walk', ['hide_train_table', 'hide_castle'], ['windup_mouse'], dict(hunt=['toy_kingdom'])),
  ('c4.04', 'security_office', '02:18', 3.5, ('F', 1, 17), 3, 'talk', ['hide_locker_sec', 'hide_wc_f'], [], {}), ('c4.05', 'four_feeds', '02:24', 3.0, ('F', 1, 17), 6, 'think', ['hide_locker_sec', 'hide_wc_f'], ['fuse_down'], dict(open=['d_cin_rear'])),
  ('c4.06', 'walk_it_from_memory', '02:29', 3.5, ('F', -13.4, -22.6), 7, 'walk', ['hide_row_mid', 'hide_row_back'], [], dict(hunt=['cinema'], chase=[('F', -14, 0), ('F', -17, -10), ('F', -14, -14), ('F', -13.6, -20), ('F', -14, -23), ('F', -14, -25.4), ('F', -13, -28.4)])),
- ('c4.21', 'good_night', '02:33', 5.0, ('F', -16.8, -36), 8, 'hide', ['hide_bed_14', 'hide_closet_14'], [], dict(hunt=['home_floor', 'home_beds'])), ('c4.07', 'help_arrives', '02:40', 3.5, ('G', -14.5, -14.6), 9, 'still', ['hide_rack_1', 'hide_rack_2'], [], {}), ('c4.08', 'credits', '02:50', 2.5, ('G', 21, -17), 4, 'fast', ['hide_volt_island', 'hide_volt_carton'], [], {}), ('c4.22', 'eight_plates', '02:53', 1.5, ('G', 21, -20), 2, 'listen', ['hide_volt_island', 'hide_volt_carton'], [], {}),
+ ('c4.21', 'good_night', '02:33', 5.0, ('F', -16.8, -36), 8, 'hide', ['hide_bed_14', 'hide_closet_14'], [], dict(hunt=['home_floor', 'home_beds'])), ('c4.07', 'help_arrives', '02:40', 3.5, ('G', -14.5, -14.6), 9, 'still', ['hide_rack_1', 'hide_bell_cupboard'], [], {}), ('c4.08', 'credits', '02:50', 2.5, ('G', 21, -17), 4, 'fast', ['hide_volt_island', 'hide_volt_carton'], [], {}), ('c4.22', 'eight_plates', '02:53', 1.5, ('G', 21, -20), 2, 'listen', ['hide_volt_island', 'hide_volt_carton'], [], {}),
  ('c4.23', 'he_lives_here', '02:55', 5.0, ('G', 37, -9.8), 7, 'hide', ['hide_salon_dryer', 'hide_salon_back'], ['repair_kit', 'car_key', 'appointment_book', 'crackers'], dict(hunt=['ew_street', 'ew_court', 'ew_salon', 'ew_portrait', 'ew_pets', 'ew_travel'])),
  ('c4.24', 'level_p', '03:02', 3.5, ('B', 62, 10.6), 8, 'walk', ['hide_under_car', 'hide_boot'], [], dict(hunt=['car_park'], chase=[('B', 62, 10.6), ('B', 41, 10.6), ('B', 40.6, 0), ('B', 34, 0), ('B', 21.4, 0)])), ('c4.25', 'above', '03:07', 2.5, ('C', 0, -10), 4, 'look', [], [], dict(open=['ladder_exit', 'ladder_home'])),
- ('c4.09', 'crackers', '03:12', 4.0, ('R', 10.6, 6), 1, 'breathe', [], [], {}), ('c4.10', 'unique_viewers', '03:12', 3.0, ('R', 14, 8), 5, 'listen', [], [], {}), ('c5.21', 'last_round', '04:40', 1.5, ('G', 0, 4.5), 6, 'walk', ['hide_info', 'hide_photo_booth'], ['winding_handle'], dict(close=['d_toys', 'd_volt', 'd_arcade'])), ('c5.01', 'the_crank', '04:43', 1.5, ('G', 0, 22.6), 8, 'hands', ['hide_info', 'hide_photo_booth'], [], {}),
- ('c5.02', 'the_loop', '04:45', 3.0, ('F', 0, 8.5), 10, 'fast', ['hide_locker_sec', 'hide_photo_booth'], [], dict(hunt=['concourse_g', 'concourse_f'], chase=[('G', 0, 22.6), ('G', 0, 14), ('G', -.6, 6), ('G', -.6, -4.9), 'esc_up', ('F', 12.6, -4.9), ('F', 13, 0), ('F', 12.6, 8.4), ('F', 0, 8.5), ('F', -14, 0), ('F', -28, 4), ('F', -29.8, 8.5), ('F', -32.3, 8.4), 'stairs_gf', ('G', -32.3, -5), ('G', -29.6, -5), ('G', -20, -9.4), ('G', -12, -1), ('G', -6, 4.4), ('G', 0, 3.4)])),
+ ('c4.09', 'crackers', '03:12', 4.0, ('R', 10.6, 6), 1, 'breathe', [], [], {}), ('c4.10', 'unique_viewers', '03:12', 3.0, ('R', 14, 8), 5, 'listen', [], [], {}), ('c5.21', 'last_round', '04:40', 1.5, ('G', 0, 4.5), 6, 'walk', ['hide_info', 'hide_photo_booth'], ['winding_handle'], dict(lower=['d_toys', 'd_volt', 'd_arcade'])), ('c5.01', 'the_crank', '04:43', 1.5, ('G', 0, 22.6), 8, 'hands', ['hide_info', 'hide_photo_booth'], [], {}),
+ ('c5.02', 'the_loop', '04:45', 3.0, ('F', 0, 8.5), 10, 'fast', ['hide_locker_sec', 'hide_photo_booth'], [], dict(hunt=['concourse_g', 'concourse_f'], chase=[('G', 0, 22.6), ('G', 0, 14), ('G', -.6, 6), ('G', -.6, -4.9), 'esc_up', ('F', 12.6, -4.9), ('F', 13, 0), ('F', 12.6, 8.4), ('F', 0, 8.5), ('F', -8.3, 12.6), ('F', -8.3, 16.6), ('F', -17, 16.7), ('F', -25, 16.6), ('F', -25, 12.6), ('F', -29.8, 8.5), ('F', -32.3, 8.4), 'stairs_gf', ('G', -32.3, -5), ('G', -29.6, -5), ('G', -20, -9.4), ('G', -12, -1), ('G', -6, 4.4), ('G', 0, 3.4)])),
  ('c5.03', 'the_glass', '04:48', 1.0, ('G', 0, 3.4), 9, 'fall', [], [], {}), ('c5.04', 'quiet', '04:50', 2.5, ('B', 0, 1), 2, 'breathe', [], [], dict(open=['d_chapel_n'])), ('c5.05', 'eight_plinths', '04:56', 4.0, ('B', 3.6, -20.4), 9, 'still', ['hide_studio_flat', 'hide_risers'], [], {}), ('c5.06', 'his_hand', '05:01', .5, ('B', 0, -20), 7, 'choose', [], [], {}), ('c5.07', 'the_door', '05:04', 2.0, ('G', 0, 22.6), 6, 'hands', [], ['winding_handle'], dict(open=['d_main'])),
  ('ending', '(09) and epilogue', 'dawn', 5.0, None, 3, 'look', [], [], {}),
 ]
@@ -727,12 +736,12 @@ STEPS = [
 ROUTE = {
  'c1.01': ([('spawn_main', 10, 'first look'), ('atrium_center', 100, 'three takes')], ['main_doors'], 'filming', 'which take is posted'),
  'c1.02': ([('peeky_selfie', 95, 'the hug, the photo')], ['bench_w'], '', 'wave, hug or fist bump'),
- 'c1.21': ([('bellamys_center', 15, 'the boy explains'), ('hide_rack_1', 35, 'hide, be found'), ('bellamys_counter', 40, 'look for him')], ['home_stairs_foot', 'home_14'], 'hiding: shoes, hangers, breath', 'tell his mother where he is, or say nothing'),
+ 'c1.21': ([('bellamys_center', 15, 'the boy explains'), ('hide_rack_1', 35, 'hide, be found'), ('bellamys_counter', 40, 'look for him')], ['home_14', 'home_stairs_foot'], 'hiding: shoes, hangers, breath', 'tell his mother where he is, or say nothing'),
  'c1.03-06': ([('food_counter', 75, 'eat to a rhythm'), ('food_table', 25, 'the count'), ('arcade_door', 5, 'noise'), ('arcade_cabinet', 85, 'reset a breaker, one round')], ['cinema_popcorn', 'pedestal_8', 'atrium_glass'], 'breath to a rhythm; a breaker', 'which two of four'),
  'c1.07': ([('main_doors', 70, 'Mom calls; the doors simply work')], ['wc_lobby'], '', 'go home, or look for a place to hide'),
  'c1.08': ([('photo_booth_inside', 150, 'Gary closes the mall')], ['coffee_counter'], 'hiding from somebody', 'stay, or step out to him'),
  'c1.09': ([('info_desk', 15, 'the microphone'), ('atrium_glass', 20, 'sock slide'), ('camp_sofa', 25, 'where to sleep'), ('cinema_popcorn', 25, 'warm popcorn'), ('play_ballpit', 45, 'the ball pit')], ['arcade_door', 'home_14'], 'the whole building', 'where to sleep'),
- 'c1.10': ([('scooter_start', 100, 'two laps: street, stopped stairs, gallery')], ['food_center'], 'the lap', ''),
+ 'c1.10': ([('scooter_start', 100, 'two laps: gallery, food court, gallery')], ['food_center'], 'the lap', ''),
  'c1.11': ([('bellamys_window_l', 95, 'one more shot; the picture moves')], ['bellamys_window_r'], '', ''),
  'c1.12': ([('atrium_center', 60, 'the lights go out towards him')], [], '', ''),
  'c2.01': ([('atrium_center', 90, 'phone, lamp, breath')], ['info_desk'], 'torch, first person, breathing', ''),
@@ -779,7 +788,7 @@ ROUTE = {
  'c5.01': ([('shutter_shaft', 75, 'forty-two turns')], ['main_doors'], '', ''),
  'c5.02': ([], [], 'everything, once', 'left or right at each landing; hide and stay'),
  'c5.03': ([('atrium_glass', 45, 'the glass')], [], '', ''),
- 'c5.04': ([('chapel_center', 70, 'ears ringing'), ('chapel_candles', 15, 'the flame leans', 'open')], [], '', ''),
+ 'c5.04': ([('chapel_center', 70, 'ears ringing', 'cut'), ('chapel_candles', 15, 'the flame leans', 'open')], [], '', ''),
  'c5.05': ([('studio_door', 10, 'applause'), ('studio_plinth_8', 175, 'the inspection')], ['studio_dressing'], '', 'cross, or step up; pull the fuse'),
  'c5.06': ([('studio_plinth_7', 20, 'a hand held out')], [], '', 'take it, or walk on'),
  'c5.07': ([('shutter_shaft', 75, 'ninety-eight turns', 'open')], [], '', 'look round, or not'),
@@ -794,7 +803,7 @@ CHANGES = {
  'c3.08': {'generator': 'light, twelve of them', 'studio_1996': 'lit, plinth 7 empty', 'mannequin_storage': 'small, lit, ordinary', 'svc_w': 'lit', 'svc_e': 'lit', 'svc_west': 'lit'},
  'c4.01': {'entrance': 'the shutter moves; somebody holds DOWN', 'concourse_g': 'four on the stopped stairs'}, 'c4.02': {'volthouse': 'every screen shows him'}, 'c4.03': {'toy_kingdom': 'a floor that claps; four in the window'}, 'c4.04': {'security': 'the chair is warm'},
  'c4.05': {'mannequin_storage': 'empty', 'concourse_f': 'black, but for two sections'}, 'c4.06': {'cinema': 'full'}, 'c4.21': {'home_floor': 'every bed is being made for the night', 'home_beds': 'the lamps go out, children first'}, 'c4.07': {'bellamys': 'he stands in the window; help looks at him'}, 'c4.08': {'volthouse': 'dead screens but one', 'entrance': 'the motor in pieces'},
- 'c4.25': {'home_floor': 'from above: every chair turned to the way he took'}, 'c5.21': {'concourse_g': 'closed properly: cones straight', 'coffee': 'the bag is packed, the mouse wound', 'entrance': 'an empty plinth', 'concourse_f': 'closed properly', 'ew_street': 'a dust sheet over the site door, ironed'},
+ 'c4.24': {'car_park': 'a bay lights up at the far end, then the next one'}, 'c4.25': {'home_floor': 'from above: every chair turned to the way he took'}, 'c5.21': {'cat_ring': 'the chair by the ladder is folded and leans on the rail', 'concourse_g': 'closed properly: cones straight', 'coffee': 'the bag is packed, the mouse wound', 'entrance': 'an empty plinth', 'concourse_f': 'closed properly', 'ew_street': 'a dust sheet over the site door, ironed'},
  'c5.02': {'concourse_g': 'the lights go out behind him', 'concourse_f': 'the lights go out behind him', 'svc_g_n': 'the light goes out behind him', 'svc_f_n': 'the light goes out behind him'}, 'c5.04': {'chapel': 'broken glass, still safe'}, 'c5.05': {'studio_1996': 'the audience has come'}, 'c5.07': {'entrance': 'the dial still says 42'},
 }
 # zones of finished art whose built-in furniture is no longer valid
@@ -806,9 +815,30 @@ EXTERIOR = {  # nothing here can be entered; it explains what is seen through gl
 }
 
 
+# what one sees, hears or is told of a place without being in it: beat: {room: what}
+GLIMPSES = {
+ 'c0.01': {'studio_1996': 'seven people holding still, in 1996'},
+ 'c1.01': {'generator': 'a hum in the floor between two takes', 'cat_ring': 'dust falls from a ceiling tile in take two', 'car_park': "a ticket machine at the entrance: DON'T LOSE YOUR TICKET!", 'ew_street': 'the hoarding: SEE YOU IN SPRING 2020!'},
+ 'c1.03-06': {'chapel': 'one candle under the glass floor', 'ew_street': 'a man carries boards through the plain door', 'svc_g_n': 'a rack rolls through a swinging door, laughter behind it'},
+ 'c2.04': {'cat_ring': 'two steps overhead'}, 'c2.10': {'generator': 'the hum below coughs and stops'}, 'c4.04': {'cat_ring': 'steps overhead again, unhurried, going away'},
+ 'c4.05': {'car_park': 'on a monitor that is entered as dead: one car, washed', 'home_floor': 'on a monitor: calm and lit', 'mannequin_storage': 'on a monitor: empty', 'ew_street': 'on a monitor: grey since 2019, only its clock runs'},
+}
+# what tells the player where he is, from the street and both galleries (13, 1 and 14, 2.1); y in metres above the ground floor
+LANDMARKS = {'glass_roof': ('C', 0, 10.4, 0, 'the glass roof'), 'street_clock': ('G', -6.5, 4.8, 0, 'the clock'), 'starlite': ('F', -20, 8.8, -11.3, 'the STARLITE sign')}
 # what happens on the way to a beat: beat: [(storey, x, z, what)], in walking order. No walk without event, view or thought is longer than 25 seconds (13, 6); tools/world/walk_night.py measures it
 EVENTS = {
- 'c1.03-06': [('F', -21.5, -34.8, 'the crowd, the rack that rolls through a swinging door')],
+ 'c1.03-06': [('G', -21, -12.3, 'the crowd comes the other way, bags on both arms'), ('F', -8, 13.5, 'chairs go up on the empty tables'), ('F', -21.5, -34.8, 'the rack that rolls through a swinging door')],
+ 'c1.07': [('F', 12, -5, 'the last families leave'), ('G', 0, 8, 'grilles start to rattle')],
+ 'c1.09': [('F', -29, 6, 'he whispers his plan, then notices he need not whisper')],
+ 'c1.11': [('F', 6, -7, 'cones, one of them upright again')],
+ 'c2.02': [('F', 10.6, -4.9, 'the stopped escalator')],
+ 'c2.04': [('F', 11, 3, 'two steps overhead, then none')],
+ 'c2.07': [('G', 5, 4, 'the lamp in the street is still on; nobody is under it')],
+ 'c4.24': [('G', 78, -4, 'seven coats on hooks, and an eighth hook')],
+ 'c4.25': [('B', 22, 0, 'crackers from the machine; the lift counts down from M'), ('C', 0, -20, 'the glass roof from the other side')],
+ 'c4.09': [('C', 0, -22, 'dust falls through the light'), ('C', 15, 1, 'the ladder; the dust on its rungs is untouched')],
+ 'c5.21': [('C', 18, 1, 'grey light in the glass roof'), ('G', 4, 8, 'the first tidy room')],
+ 'c5.07': [('G', 16, 0, 'in the lift: LOAD: 1'), ('G', 8, 8, 'steps, half a beat late')],
 }
 
 
@@ -992,15 +1022,15 @@ def data_room(s, x, z):
 def place(n):
     q = A.get(n) or HIDE.get(n) or COVER.get(n); return dict(at=n, storey=q[0], pos=[q[1], Y[q[0]], q[2]], room=data_room(q[0], q[1], q[2]))
 def make_steps():
-    shut = list(SHUT_BY_DAY); ladders = ['ladder_exit', 'ladder_home']; out = []; t = 0.
+    shut = list(SHUT_BY_DAY); ladders = ['ladder_exit', 'ladder_home']; low = []; out = []; t = 0.      # low: grilles that hang a hand above the floor; he can lift them, so they are not in `closed`
     for i, title, clock, mins, pos, tension, kind, hides, items, o in STEPS:
         before = list(shut); lad = list(ladders)
         for n in o.get('close', []): shut += [n] if n not in shut else []
         if o.get('close') == SHUT_AT_NIGHT: shut = list(SHUT_AT_NIGHT)
-        ladders = [n for n in ladders if n not in o.get('open', [])]; shut = [n for n in shut if n not in o.get('open', [])]
-        out.append(dict(id=i, title=title, clock=clock, minute=round(t, 1), minutes=mins, storey=pos[0] if pos else None, pos=[pos[1], Y[pos[0]], pos[2]] if pos else None, room=data_room(*pos) if pos else None, tension=tension, kind=kind, hide=hides, items=items, closed=sorted(shut), folded=list(ladders), opens=[n for n in o.get('open', [])],
+        low += o.get('lower', []); ladders = [n for n in ladders if n not in o.get('open', [])]; shut = [n for n in shut if n not in o.get('open', [])]
+        out.append(dict(id=i, title=title, clock=clock, minute=round(t, 1), minutes=mins, storey=pos[0] if pos else None, pos=[pos[1], Y[pos[0]], pos[2]] if pos else None, room=data_room(*pos) if pos else None, tension=tension, kind=kind, hide=hides, items=items, closed=sorted(shut), folded=list(ladders), lowered=list(low), opens=[n for n in o.get('open', [])],
                         hunt=o.get('hunt', []), **({'on_the_way': [dict(what=e[3], storey=e[0], pos=[e[1], Y[e[0]], e[2]]) for e in EVENTS[i]]} if i in EVENTS else {}),
-                        route=[dict(place(r[0]), seconds=r[1], what=r[2], **({r[3]: True} if len(r) > 3 else {})) for r in ROUTE[i][0]] if i in ROUTE else [], side=ROUTE[i][1] if i in ROUTE else [], changes=CHANGES.get(i, {}), new=ROUTE[i][2] if i in ROUTE else '', choice=ROUTE[i][3] if i in ROUTE else '', chase=[w if isinstance(w, str) else dict(storey=w[0], pos=[w[1], Y[w[0]], w[2]]) for w in o.get('chase', [])])); t += mins
+                        route=[dict(place(r[0]), seconds=r[1], what=r[2], **({r[3]: True} if len(r) > 3 else {})) for r in ROUTE[i][0]] if i in ROUTE else [], side=ROUTE[i][1] if i in ROUTE else [], changes=CHANGES.get(i, {}), glimpses=GLIMPSES.get(i, {}), new=ROUTE[i][2] if i in ROUTE else '', choice=ROUTE[i][3] if i in ROUTE else '', chase=[w if isinstance(w, str) else dict(storey=w[0], pos=[w[1], Y[w[0]], w[2]]) for w in o.get('chase', [])])); t += mins
     return out
 def build(out=OUT):
     walls = make_walls(); opt = lambda o: {k: v for k, v in o.items() if k != 'height'}
@@ -1012,7 +1042,7 @@ def build(out=OUT):
         holes=[dict(storey=h[0], rect=list(h[1:5]), kind=h[5]) for h in HOLES], ramps={n: dict(rect=list(r[:4]), axis=r[4], y0=r[5], y1=r[6], style=r[7]) for n, r in RAMPS.items()},
         columns=[dict(storey=c[0], pos=[c[1], Y[c[0]], c[2]], r=.45) for c in COLUMNS] + [dict(storey=c[0], pos=[c[1], Y[c[0]], c[2]], r=.3) for c in PILLARS] + [dict(storey='G', pos=[x, 0., 4.2], r=.3) for x in (51.6, 57.6)],
         anchors={**{n: pt(a) for n, a in A.items()}, **{n: pt(c, cover=True, wave=c[4]) for n, c in COVER.items()}}, hide={n: pt(h, kind=h[4], family=h[5], quality='good' if h[6] == 'g' else 'poor', wave=h[7], eye=h[8]) for n, h in HIDE.items()}, pose={n: pt(p) for n, p in POSE.items()}, props=[],
-        open=[list(o) for o in OPEN], alias=ALIAS, groups=GROUPS, districts=DISTRICTS, areas={n: dict(room=a[0], rect=list(a[1:5]), name=a[5], floor=a[6]) for n, a in AREAS.items()}, cover=list(COVER), walkways=[dict(rect=list(w)) for w in WALK],
+        landmarks={n: dict(storey=v[0], pos=list(v[1:4]), what=v[4]) for n, v in LANDMARKS.items()}, open=[list(o) for o in OPEN], alias=ALIAS, groups=GROUPS, districts=DISTRICTS, areas={n: dict(room=a[0], rect=list(a[1:5]), name=a[5], floor=a[6]) for n, a in AREAS.items()}, cover=list(COVER), walkways=[dict(rect=list(w)) for w in WALK],
         links={n: dict(kind=l[0], a=dict(storey=l[1][0], pos=[l[1][1], Y[l[1][0]], l[1][2]]), b=dict(storey=l[2][0], pos=[l[2][1], Y[l[2][0]], l[2][2]]), seconds=l[3], **({'from': l[4]} if l[4] else {}), **({'doors': dict(lift_gf=['d_lift_g', 'd_lift_f'], lift_gb=['d_lift_g', 'd_lift_b'], lift_fm=['d_lift_f', 'd_lift_m'], lift_be=['d_lift_b', 'd_lift_b_e'], lift_bf=['d_lift_b', 'd_lift_f'], lift_gm=['d_lift_g', 'd_lift_m'], lift_bm=['d_lift_b', 'd_lift_m'], lift_em=['d_lift_b_e', 'd_lift_m'])[n]} if l[0] == 'lift' else {})) for n, l in LINKS.items()},
         lifts=LIFTS, ladders=LADDERS, fronts={n: dict(storey=f[0], pos=[f[1], Y[f[0]], f[2]], yaw=f[3], w=f[4], h=f[5], look=f[6], room=f[7], note=f[8]) for n, f in FRONTS.items()}, sealed_exits={n: dict(storey=f[0], pos=[f[1], Y[f[0]], f[2]], yaw=f[3], w=f[4], h=f[5], look=f[6], why=f[7]) for n, f in SEALED.items()}, roof_ladder=dict(storey='R', pos=[34, 13., 12], note='outside ladder taken down in 2019, four bolts left'),
         exterior={n: dict(storey=e[0], rect=list(e[1:5]), note=e[5]) for n, e in EXTERIOR.items()}, bays=[dict(rect=[round(x + i * w, 2), a, round(x + (i + 1) * w, 2), b], wide=(a, b, x, k, w) in BAY_WIDE) for a, b, x, k, w in BAY_ROWS + BAY_WIDE for i in range(k)],

@@ -50,6 +50,10 @@ REFUSE = {'c0.01': (1, 0, .3, .15), 'c1.08': (1, 0, -1.8, .03), 'c3.03': (1, 0, 
 #                                                                              (weight of refuse, of care, invitation, slip: a clumsy hand does it by mistake)
 RETURN = {'c1.02': (.3, 0, .90), 'c3.05': (1.5, .6, .97), 'c3.08': (1.6, -.3, .97), 'c3.10': (.5, .3, .70), 'c4.90': (None, -.5, .90)}   # (seen, wanted, brought to its end); c4.90 is found by exploring
 def doll(p): return push(.35 + .5 * p['care'] + .1 * p['probe'], .9)
+def doll_again(p): return push(.10 + .7 * p['care'] + .2 * p['notice'], .2)      # c4.03, after tape 6: she sits at the stock-room door. They have left her once already
+# The roof: up to three questions he never answered have come in under "Mom". Does somebody rest on them long enough to find the prompt, and answer?
+def reads_thread(p): return push(.5 * p['notice'] + .3 * p['talk'] + .2 * p['care'], .5)
+def roof_answer(p): return push(p['talk'], .8)                                 # they know now who it is
 def hand(p): return push(.25 + .6 * p['care'] + .1 * p['probe'], .4)
 def stays_on_plinth(p, z): return 4 * exp(2.6 * (1 - p['refuse'])) * exp(.8 * z)   # seconds until somebody steps down although nothing told them to
 

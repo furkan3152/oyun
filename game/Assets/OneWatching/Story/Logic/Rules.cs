@@ -15,7 +15,7 @@ namespace OneWatching
     {
         public const float Needed = 240f, AliveWindow = 60f;
         public float Seconds { get; private set; } string spot;
-        public static bool Qualifies(string hideKind) => hideKind is "curtain" or "stall" or "locker" or "wardrobe" or "booth" or "fridge";
+        public static bool Qualifies(string hideKind) => hideKind == "wardrobe" || HideKinds.Closed(HideKinds.Family(hideKind));
         /// <summary>True once, on the frame the four minutes are complete.</summary>
         public bool Tick(string hidingIn, bool qualifies, bool threat, float inputIdle, float dt)
         {

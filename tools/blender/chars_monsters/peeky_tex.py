@@ -623,5 +623,6 @@ def hair_mask(l):
     fr = z - line
     side = (y - (f['ear_y'] - .010 - .25 * np.clip(z - f['eye'][1], -.02, .05)))
     back = np.minimum(y - (f['ear_y'] + .014), z - f['nape'])
-    m = np.maximum(np.where(ax < .052, fr, np.maximum(np.minimum(fr + .02, .02), np.minimum(side, z - (f['eye'][1] - .012)))), back)
+    temple = np.minimum(side, z - (f['eye'][1] - .012)) - .06 * np.clip(.056 - ax, 0, 1)            # the line comes down in front of the ear without a step
+    m = np.maximum(np.maximum(np.minimum(fr, .02), np.where(ax > .034, temple, -1)), back)
     return smooth(-.0012, .0012, m + .002 * NA(l, 60))

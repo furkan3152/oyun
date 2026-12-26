@@ -21,6 +21,12 @@ namespace OneWatching
         public static Action<string, Vector3?, float> Caption; public static Action<MinigameKind, int, int> MinigameStep; public static Action<MinigameKind, int, bool> MinigameSwitch; public static Action<string, string, bool> CodeEntered;
         // characters. Peeky: "focus","lose_focus","step_back","arms_length","tell","inspect_done","let_go","led_arrived","chase","search","gave_up","catch","perform_tap","perform_buzz","perform_clap","perform_mimic","touch"; a mannequin took a step (id, where)
         public static Action<string> PeekyDid; public static Action<string, Vector3> MannequinStepped;
+        // second wave. world: switch id on or off and by whom; a lamp of an order went out (id, where, how many are left); the dial (door id, turns); it starts to run back; panels: id, works, by whom
+        public static Action<string, bool, string> SwitchChanged; public static Action<string, Vector3, int> LampOut; public static Action<string, float> ShutterTurned; public static Action<string> ShutterSlipped; public static Action<string, bool, string> PanelChanged;
+        // hiding: what is in or on a place changed (HidePlaces); he does something about the place the player is in or has just left (place id, what). things: id + "given","taken","held","stowed","dropped","back"
+        public static Action<string> HidePlaceChanged; public static Action<string, HideHabit> HideTouched; public static Action<string, string> ThingChanged;
+        // characters: a figure stands somewhere else (source, target). night: something counted (counter, beat, how many now); the player answered (prompt id); a voicemail ended (id, 0..1 heard)
+        public static Action<string, string> ShopMoved; public static Action<string, string, int> NightCounted; public static Action<string> Answered; public static Action<string, float> VoicemailStopped;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset() { foreach (var f in typeof(Ev).GetFields()) if (typeof(Delegate).IsAssignableFrom(f.FieldType)) f.SetValue(null, null); }
     }

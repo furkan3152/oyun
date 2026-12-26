@@ -62,6 +62,11 @@ CHAINS = {k: v for k, v in list(globals().items()) if callable(v) and k in "phon
 def trim(x, sr, lead=.03, tail=.09, floor=-38, cut=False):
     n = int(.01 * sr); f = x[:len(x) // n * n].reshape(-1, n); db = 10 * np.log10((hp(f.ravel(), sr, 90).reshape(-1, n) ** 2).mean(1) + 1e-12); on = np.flatnonzero(db > np.percentile(db, 97) + floor)
     if not len(on): return x
+    while len(on) > 20: # the model sometimes opens with a stray click or closes with one, set apart by silence
+        g = np.diff(on)
+        if on[-1] and (g[:8] > 12).any() and on[int(np.argmax(g > 12))] - on[0] < 8: on = on[int(np.argmax(g > 12)) + 1:]
+        elif (g[-6:] > 25).any() and on[-1] - on[len(on) - int(np.argmax(g[::-1] > 25)) - 1] < 6: on = on[:len(on) - int(np.argmax(g[::-1] > 25)) - 1]
+        else: break
     a, b = max(0, on[0] * n - int(lead * sr)), min(len(x), (on[-1] + 1) * n + (0 if cut else int(tail * sr))); y = x[a:b].copy()
     i, o = min(len(y) // 4, int(.008 * sr)), min(len(y) // 4, int((.012 if cut else .06) * sr)); y[:i] *= np.linspace(0, 1, i); y[-o:] *= np.linspace(1, 0, o) ** 1.5; return y
 def lufs(x, sr):

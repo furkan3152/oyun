@@ -2,6 +2,13 @@
 
 State of the eight code areas after they were put together. Everything here was checked by reading the code, compiling it with the Editor's compiler and running the plain logic. **Nothing was run in the Editor or in a player yet**: section 4 is the list to work through the minute a licence is there, section 5 what can still go wrong.
 
+## 0. Findings from the real Editor (26 December)
+
+First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends with PROJECT SETUP OK; 2,469 assets in the catalog; EditMode tests pass with art and sound in place. To fix or to know:
+- **Name clash:** the room model `Env/generator.fbx` and the prop `Props/Models/generator.fbx` share one id, the first one wins, so the machine would appear as a whole room. Room models and props need separate id spaces (for example `room:<id>` first, then plain id), with a test over both layouts.
+- A MonoBehaviour must not have its own method named like a Unity message with parameters (`Start(...)`, `Reset(...)`): the Editor refuses the script message. Fixed in the sound code; keep it in mind.
+- `docs/tasarim/00-decisions.md` settles what the design documents left open.
+
 ## 1. Boot order
 
 1. `SubsystemRegistration`: every static with state resets itself (domain reload may be off).

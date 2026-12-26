@@ -40,9 +40,10 @@ a habit is ON from .40, OFF again below .25
 at every border from the one into Chapter 3 on: for and against × .8     old behavior fades, new behavior counts
 ```
 - One entry gives .25, two of the same kind give .40. So **nothing ever follows from a single act.**
+- **Slots 3, 8, 11 and 14 are never neutral for somebody who has shown a habit.** They are the ones people tell each other about. If no habit with a version there is ON, the strongest such lean from .20 on counts as if it were, provided it has at least three entries on its side in this run. The other ten keep the strict rule.
 - Leans are read only when a beat begins, saved with the checkpoint and kept through death. Same behavior, same night. **No dice anywhere.**
 - Equal leans: fixed order LOOK, HIDE, SHOW, TALK, CARE, PROBE, OBEY.
-- Checked with `tools/story/simulate.py` on thousands of simulated nights: one wrong reading, at any place, never turned a clear lean round; in two of three cases the night stays exactly the same, on average less than one slot of fourteen changes. Twelve kinds of players can be told apart from the seven leans alone in about 70% of cases (chance: 8%). On average 8 of the 14 slots are bent, 6 stay neutral. These are numbers from a model, not from players; `.40`, `3` and `.8` are the first things to tune in tests.
+- Checked with `tools/story/simulate.py` on thousands of simulated nights: one wrong reading, at any place, never turned a clear lean round; in two of three cases the night stays exactly the same, on average less than one slot of fourteen changes. Twelve kinds of players can be told apart from the seven leans alone in about 70% of cases (chance: 8%). On average 8 to 9 of the 14 slots are bent, 5 to 6 stay neutral; for people who show little of themselves (sceptics, first-time players, people who take breaks) it is 7. These are numbers from a model, not from players; `.40`, `3` and `.8` are the first things to tune in tests.
 
 The counters for the endings (`09-endings.md`, 2.1) are separate, plain and never fade. A habit may bend a scare. It never picks an ending.
 
@@ -93,7 +94,7 @@ A picked bit of Chapter 1 that was not played (c1.05) gives no entry. The beats 
 | **Music and room** | HIDE+: when he is safe, the room gets loud (pipes, own pulse), and one hears what is outside. HIDE−: the beat takes his step, then drops it. SHOW+: applause is mixed under everything he films. CARE+: the fourth note, quiet, under the act | plays the fourth note in danger (signature rule) |
 | **Relief** | length by STRAIN: 28 to 50 s as now, up to 70 s above .7, never below 28, counted only while nothing is near (section 7). **Kind** by habit: hiders get a safe place, runners a long clear hall, talkers Mom, filmers the crowd, explorers a find, carers something that stayed right | is announced |
 | **Chase** | the way in Chapter 5 is the same for all; what helps on it differs (slot 14). Third death on one checkpoint: 15% easier, as now, never on Lost | changes an enemy's speed by more than 10% because of a habit. No habit makes the game harder |
-| **Danny** | one line per habit and night, about himself: "I'm getting really good at closets." | lectures |
+| **Danny** | one line per habit and night, about himself: "I'm getting really good at being furniture." | lectures |
 
 ---
 
@@ -104,7 +105,8 @@ A picked bit of Chapter 1 that was not played (c1.05) gives no entry. The beats 
 2. After a turn, gifts come first. Then the strongest lean.
 3. If that would be the same habit as in the slot before and the next one is almost as strong (within .15), take the next one.
 4. One habit fills at most 2 slots running, and at most 5 of the 14. After that it steps aside for the next one. Somebody who only films would otherwise see through the night by its third phone joke.
-5. Nothing left: the neutral version, which is the beat sheet as written.
+5. Slots 3, 8, 11 and 14: nothing left, then the weaker lean of 1.1 (from .20, at least three entries). The limits of 1 and 4 hold there too.
+6. Nothing left: the neutral version, which is the beat sheet as written.
 
 Marked * are the big scares.
 
@@ -120,16 +122,18 @@ Marked * are the big scares.
 | 8* | c3.02, sixty-one | the lamp behind goes out, all sixty face him | | LOOK+ the sixty-first is the one he has looked at longest. PROBE+ it stands in the first row, which he has counted and left. SHOW+ it holds its hand as around a phone, and the whir comes from there. HIDE+ it is under the dust sheet in the corner; the sheet has knees. HIDE− it is in the doorway he came through |
 | 9 | c3.06, feet on the glass | two feet, walking along | LOOK+ a strip under the steel beams where looking costs nothing. LOOK− his shadow lies on the floor before him: who walks in its rhythm is safe | SHOW+ the light of the recording phone is a stare too; the feet stop when `REC` begins |
 | 10 | c3.08, lights on | twelve, mid-reach | CARE+ who stands No. 3 up has a door nobody passes any more. OBEY− the short way leads past `STAFF ONLY` and is free | CARE− the figure that lay on the floor among the sixty, and that he stepped over, stands nearest, dust on its cheek. OBEY+ `PLEASE WAIT HERE`, a square of tape on the floor, in the middle of them |
-| 11* | c4.02, all screens | VoltHouse, him from behind, now | CARE+ everything he put right, still right; on the last screen a seamed hand moves the candle a little straighter | LOOK+ on every screen he stands where the eye rests. SHOW+ his own clips of tonight, from the other side. HIDE+ every place he hid in, one per screen, live, empty; in the last one the door is just being closed. HIDE− the hall he ran down, again and again; on one screen half a beat late, and that is not him. PROBE+ the rooms he has not been in, with the light on |
+| 11* | c4.02, all screens | twelve screens, twelve true moments of this very night, seen from behind and from a little too high; the last one is now | CARE+ everything he put right, still right; on the last screen a seamed hand moves the candle a little straighter | LOOK+ on every screen he stands where the eye rests. SHOW+ his own clips of tonight, from the other side. HIDE+ every place he hid in, one per screen, live, empty; in the last one the door is just being closed. HIDE− the hall he ran down, again and again; on one screen half a beat late, and that is not him. PROBE+ the rooms he has not been in, with the light on |
 | 12 | c4.03, toys | toys all over the aisles | HIDE+ a play tent from which one sees the rhythm of the aisle lights. PROBE+ the display switch behind the counter turns off one shelf. LOOK− glass eyes near the floor shine along the free way | HIDE− they lie where one runs; the sides are clear |
 | 13 | c4.06, in the dark | the wall, the count of steps | TALK+ `turn your sound down danny . it listens`. OBEY− the task is in Danny's own words, not on the screen | HIDE+ here only curtain rings, from the kind of place he used most; in c4.21 it is taken, warm, somebody breathes. LOOK+ he stands where one would check; only the floor is free. LOOK− for one step the wall under his palm is another palm |
 | 14 | c5.02, the loop | figures pointing the way, fallen cones | CARE+ No. 3 stands in Peeky's way, once, one hand up like a doorman: three seconds. HIDE− every door on the way is held open. HIDE+ halfway a door with `OCCUPIED` on it stands open: eight seconds of breath. PROBE+ the gap behind the clothes rail has a light on | LOOK+ in each shop window ahead his reflection comes toward the player while he is behind. SHOW+ the screens in the windows show the run from the front, and the applause swallows his steps |
+
+**Slot 11 always tells the truth.** In every version the twelve screens show what this player did tonight, at the places where it happened: the version only decides which twelve. The game takes the pictures while they happen (section 7); it never stages one.
 
 Slots 3, 8 and 11 are three of the five big scares; the other two, c3.09 (the hand on the chin) and c5.01 (at the crank), are the same for everybody, so that people have something in common to talk about.
 
 **Always, for every version:** two ways out or one and a hiding place; readable without the sound; no version is needed to understand the story; what is lost by a version is time or nerve, never an item, a tape or an ending.
 
-**Order of building.** The neutral versions exist first, so the game is complete without any of this. Then slots 3, 8, 11 and 14, because people talk about them. Most versions are only a place, a pose and a sound; none needs a new room.
+**Order of building.** The neutral versions exist first, so the game is complete without any of this. **First wave:** all versions of slots 3, 8, 11 and 14, because people talk about them, and TALK+ of slots 2 and 13 (a phone that rings once, a message). That is 23 of the 58, and it is enough to ship. **Second wave:** the rest, slot by slot, only when the first wave has been seen to work on people. Until then a missing version counts as "not there" and the slot goes on to the next rule. Most versions are only a place, a pose and a sound; none needs a new room.
 
 **Second playthrough.** Leans start at 30% of the last run's entries. A slot never shows a version the player has seen in an earlier run while another allowed one is left: first the other habits that are ON, then the neutral one, then unseen ones in the order of the table. Even somebody who plays exactly the same way has a different second and third night.
 
@@ -172,7 +176,7 @@ Consistent with the stages in `13-progression.md`, section 2.
 | c4.07 help | hope, so much of it | rescue | hold still, or shout | two men who look and do not see. Longest silence of the night |
 | c4.08 white | "was that all?" | credits | put the pad down | false home, the same take twice |
 | c4.22 to c4.24 his home, his car | curious, then something like pity | that he is a monster after all | look at everything | eight plates, a mended smile, a car that never left. Twice he comes home while they are there |
-| c4.25 to c4.10 above | tired, honest | a boss | sit, read, type | no reading any more, no scare for 9 minutes. The thread shows what they did. The text writes itself |
+| c4.25 to c4.10 above | tired, honest | a boss | sit, read, answer her at last or not, type | no reading any more, no scare for 9 minutes. What they never answered comes in again, under `Mom`. The text writes itself |
 | c5.21 last round | "I know this building" | an ambush | walk the known way | nothing can come. Perfect order everywhere, worse than the dark |
 | c5.01 crank | resolve | the last jump scare | not turn round | the scare is fixed. Help and pictures come from slot 14 |
 | c5.02, c5.03 loop, glass | everything at once | to die often | run what they know | slot 14. After the second death the first cone falls by itself |
@@ -261,4 +265,5 @@ Of fourteen slots, A and B share none, A and C two, B and C two. Every one of th
   1. **Relief only counts while nothing is near.** Today `PhaseTime` runs from the moment the phase changes, so an encounter that is still going on eats the whole breath. New: in Relief `PhaseTime` stands still while threat is .15 or more; whoever is near lets go within 10 s (mannequins stay where they are, Peeky walks off); no new encounter begins. The limits stay 28 and 50 s (70 s above STRAIN .7), now counted in quiet seconds.
   2. **A build-up that stays above Tension .3 longer than 4 minutes goes to relief** as if there had been a peak. Somebody who is hunted all the time but never quite caught would otherwise never get one.
   3. Neither holds in c5.01 to c5.03. The great chase is one piece, and three quiet minutes follow it.
+- **Pictures for slot 11.** While the night runs, `NightStills` takes a picture of 512 px at each of these moments, from 2.7 m behind him, at most one per beat and forty per night: a hiding place entered, a clip, something put right, a hall run through, a side room passed or opened, a death. JPEG, about 40 KB each, in a folder beside the save file, named by beat id; the save holds the list. They belong to the checkpoint: reload and the later ones go. The wall shows twelve of them, chosen by the version, and one live picture. If fewer than twelve exist, the rest of the screens show the same places now, empty. Clips and the path of his steps (for the officers and for `REC` in *The Red Light*) lie in the same folder; "Wipe My Memory" deletes it.
 - Tests: the three nights above as data; same entries give the same night; every version reachable; no version without a second way out; bot runs with extreme leans (all +1, all −1) finish the game. Before any code: `python3 tools/story/simulate.py` reads 1.1, 1.3 and 3 of this file and plays them; run it after every change here.

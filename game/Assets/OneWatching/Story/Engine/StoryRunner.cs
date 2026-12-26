@@ -73,9 +73,10 @@ namespace OneWatching
                     if (loading) Clean(); state.Enter(b, loading); bool ok = false;
                     if (loading) Assume(id, c);
                     if (!loading && (b.When != null && !b.When(c) || G.Modes != null && G.Modes.ShouldSkipBeat(id))) { b.End?.Invoke(c); MarkDone(id); id = order.After(id); continue; }
+                    if (G.Run is { } night) { night.Mind.Border(Beats.Chapter(id)); night.Mind.ReadAtBeat(); }
                     if (b.Checkpoint && !loading) G.Game?.SaveCheckpoint(id);
                     Ev.BeatStarted?.Invoke(id);
-                    try { b.Setup?.Invoke(c); if (G.Layout != null) c.PutOutDolls(order); if (b.Run != null) await b.Run(c); ok = true; }
+                    try { G.World?.SetStep(id); c.Early = b.Already?.Invoke(c) ?? false; b.Setup?.Invoke(c); if (G.Layout != null) c.PutOutDolls(order); if (b.Run != null) await b.Run(c); ok = true; }
                     catch (OperationCanceledException) { if (gen != generation) return; ok = redirect != null; } // stopped: whoever stopped it has already cleaned up, the table belongs to the next scene
                     catch (Exception e) { if (gen != generation) return; LastError = e; Debug.LogException(e); }
                     if (gen != generation) return; // stopped or started again while the scene was ending
@@ -93,7 +94,7 @@ namespace OneWatching
         /// <summary>A clean table before a scene is loaded from a save or after death.</summary>
         void Clean()
         {
-            var p = G.Player; G.Enemies?.DespawnAll(); G.Enemies?.CalmAll(); G.Audio?.StopVoice(); G.Audio?.WorldMute(0f, 0.2f); FilmSpots.Clear(); StoryContext.ForgetStage(); state.ForgetObjective(); state.SetLive(false); state.SetRec(false); closet = new ClosetClock();
+            var p = G.Player; G.Enemies?.DespawnAll(); G.Enemies?.CalmAll(); G.Audio?.StopVoice(); G.Audio?.WorldMute(0f, 0.2f); FilmSpots.Clear(); HidePlaces.Clear(); StoryContext.ForgetStage(); state.ForgetObjective(); state.SetLive(false); state.SetRec(false); closet = new ClosetClock();
             if (p != null) { if (p.Dead) p.Revive(); p.Unlock("cutscene"); if (p.HidingIn != null) p.LeaveHiding(); p.LeavePose(); p.Release(); p.ReleaseCamera(0f); p.EndSoftLook(0f); p.RefuseFilm = false; p.Drop(); }
             if (G.UI != null) { G.UI.Letterbox(false); G.UI.ClearSubtitles(); if (G.UI.PhoneOpen) G.UI.ClosePhone(); } if (G.Minigames != null && G.Minigames.Active) G.Minigames.Cancel();
         }

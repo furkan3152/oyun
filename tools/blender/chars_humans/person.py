@@ -21,7 +21,7 @@ class Person: pass
 def make(name, c):
     P = Person(); P.name, P.c = name, c; t = time.time(); P.v = mh.morph(c['body'], c.get('face', {}))
     # light stylisation: a hair larger eyes and a cleaner lid line, nothing more
-    P.B, P.M, P.up = skel.make(P.v, c.get('sole', .016)); P.Wb = skel.base_weights(P.B); P.pieces = []; P.atl = {}; P.trees = []; P.cols = []; P.hide = np.zeros(len(P.v), bool); P.nm = skel.names(P.B); f = mh.base().f[mh.faces('body')]; P.bt = fg.tris(f)[0]; P.bf = f; P.eyes = [skin.eye_mesh(P.v, s) for s in (1, -1)]; T(f'{name} body {P.v[mh.group("body")][:, 2].max() - P.v[mh.group("body")][:, 2].min():.3f} m', t); return P
+    P.B, P.M, P.up = skel.make(P.v, c.get('sole', .016)); P.Wb = skel.base_weights(P.B); P.pieces = []; P.atl = {}; P.trees = []; P.cols = []; P.hide = np.zeros(len(P.v), bool); P.nm = skel.names(P.B); f = mh.base().f[mh.faces('body')]; P.bt = fg.tris(f)[0]; P.bf = f; P.eyes = [skin.eye_mesh(P.v, s, c.get('head_tris', 9999) < 3000) for s in (1, -1)]; T(f'{name} body {P.v[mh.group("body")][:, 2].max() - P.v[mh.group("body")][:, 2].min():.3f} m', t); return P
 def bone(P, n, k): W = np.zeros((k, len(P.nm))); W[:, P.nm.index(n)] = 1; return W
 def shape_delta(P, spec, names=None):
     d = np.zeros_like(P.v)
@@ -42,9 +42,19 @@ def shapes(P):
 def brow_alpha(P, style):
     "the CC0 brow strip laid on the neutral head -> dense points with opacity"
     c = mh.clo(skin.S + f'eyebrows/{style}/{style}.mhclo'); p = mh.fit(c, skin.neutral()); uv = np.where(c.ft[..., None] >= 0, c.vt[np.maximum(c.ft, 0)], 0); s = fg.subdivide(c.f, len(p), uv, 5); im = fg.load(skin.S + f'eyebrows/{style}/{style}.png')[..., 3]; h, w = im.shape; V = s.S @ p; q = V[s.f]; pts = [q.mean(1), (q[:, 0] + q[:, 1]) / 2, (q[:, 0] + q[:, 3]) / 2, q[:, 0]]; us = [s.uv.mean(1), (s.uv[:, 0] + s.uv[:, 1]) / 2, (s.uv[:, 0] + s.uv[:, 3]) / 2, s.uv[:, 0]]; u = np.vstack(us); return np.vstack(pts), ndimage.map_coordinates(im, [u[:, 1] * h, u[:, 0] * w], order=1)
+def covered(P, f, reach=.06, rings=1):
+    "skin that lies under cloth is not needed, except a hand's breadth inside sleeves, hems and collars; it would only poke through when he moves"
+    from mathutils import Vector
+    if not P.trees: return
+    n = fg.normals(P.v, f); used = np.unique(f[f >= 0]); used = used[(skin.neutral()[used, 2] < .575) & ~P.hide[used]]; c = np.zeros(len(P.v), bool)
+    for i in used:
+        o, d = Vector(P.v[i] - n[i] * .002), Vector(n[i]); c[i] = any(t.ray_cast(o, d, reach)[0] is not None for t in P.trees)
+    c |= P.hide
+    for _ in range(rings): bad = (~np.where(f >= 0, c[np.maximum(f, 0)], True)).any(1); o = np.zeros(len(c), bool); g = f[bad]; o[g[g >= 0]] = True; c &= ~o | P.hide
+    print('  skin under cloth: %d vertices gone' % (c & ~P.hide).sum()); P.hide = c
 def skin_pieces(P, res, paint=None):
     "paint = folder of an earlier export: take its skin atlas instead of painting again"
-    t = time.time(); c = P.c; b = mh.base(); f, ft, isl = skin.head_faces(); vis = ~P.hide[f].all(1) | (f < 0).all(1); reg = np.where(isl == 0, 0, np.where((isl == 4) | (isl == 7), 1, 2)); u = np.where(ft[..., None] >= 0, b.vt[np.maximum(ft, 0)], 0); N0 = fg.normals(P.v, f); P0 = skin.neutral(); s = fg.subdivide(f, len(P.v), u, 1); hv = s.S @ P.v; hn = fg.normals(hv, s.f); used = np.unique(f[vis]); trees = P.trees + [fg.bvh(P.v, P.bt)] + [fg.bvh(e[0], fg.tris(e[1])[0]) for e in P.eyes]
+    t = time.time(); c = P.c; b = mh.base(); f, ft, isl = skin.head_faces(); covered(P, f); vis = ~P.hide[f].all(1) | (f < 0).all(1); reg = np.where(isl == 0, 0, np.where((isl == 4) | (isl == 7), 1, 2)); u = np.where(ft[..., None] >= 0, b.vt[np.maximum(ft, 0)], 0); N0 = fg.normals(P.v, f); P0 = skin.neutral(); s = fg.subdivide(f, len(P.v), u, 1); hv = s.S @ P.v; hn = fg.normals(hv, s.f); used = np.unique(f[vis]); trees = P.trees + [fg.bvh(P.v, P.bt)] + [fg.bvh(e[0], fg.tris(e[1])[0]) for e in P.eyes]
     ao = np.ones(len(P.v)); ao[used] = fg.ao(P.v[used], N0[used], trees, 26, .11); aoh = s.S @ ao; hp0 = s.S @ P0; T('skin ao', t); A = ex.atlas(res); sh = shapes(P); atl_uv = np.zeros_like(u); k = res / 2048
     for r, (box, rect) in enumerate(((skin.HEADB, skin.RECT['head']), (skin.HANDB, skin.RECT['hands']), (skin.FULLB, skin.RECT['body']))):
         m = (reg == r) & vis
@@ -55,10 +65,10 @@ def skin_pieces(P, res, paint=None):
         g['n1'], g['n2'], g['n3'] = nz(260, 1), nz(36, 2), nz(4, 3); g['stub'] = np.clip(ndimage.gaussian_filter(np.random.default_rng(4).standard_normal((h, w)), (.7 * k + .1, 1.1 * k + .1)) * 2.2 - .5, 0, 1); g['stub2'] = nz(5, 6, 2)
         if r == 0:
             LS, _, _ = lash_root(P); d = np.full((h, w), 1., 'f'); fm = tx.mask & (np.abs(np.abs(p0[..., 0]) - .031) < .026) & (np.abs(p0[..., 2] - .728) < .02) & (p0[..., 1] < -.10); d[fm] = cKDTree(LS).query(p0[fm])[0]; g['lid'] = d
-            src = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse.png')[0], w, h, skin.HEADB)[..., :3]; q = ndimage.gaussian_filter(src, (2 * k, 2 * k, 0)); rd = (q[..., 0] - q[..., 1]) / np.maximum(q[..., 0], .05); zone = skin.blob(p0, (0, -.155, .6675), (.0265, .03, .0135), e=5); base = np.median(rd[skin.blob(p0, (.045, -.13, .69), (.01, .03, .01)) > .5]); lo = c.get('lip_t', (.045, .16)); g['lip'] = np.clip(smooth(lo[0], lo[1], rd - base) * smooth(.15, .5, zone), 0, 1); g['lip'] = ndimage.gaussian_filter(g['lip'].astype('f'), 2.2 * k); g['mouth'] = np.full((h, w), 1., 'f')
+            src = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], w, h, skin.HEADB)[..., :3]; q = ndimage.gaussian_filter(src, (2 * k, 2 * k, 0)); rd = (q[..., 0] - q[..., 1]) / np.maximum(q[..., 0], .05); zone = skin.blob(p0, (0, -.155, .6675), (.0265, .03, .0135), e=5); base = np.median(rd[skin.blob(p0, (.045, -.13, .69), (.01, .03, .01)) > .5]); lo = c.get('lip_t', (.045, .16)); g['lip'] = np.clip(smooth(lo[0], lo[1], rd - base) * smooth(.15, .5, zone), 0, 1); g['lip'] = ndimage.gaussian_filter(g['lip'].astype('f'), 2.2 * k); g['mouth'] = np.full((h, w), 1., 'f')
             bp, ba = brow_alpha(P, c['brow']); fm = tx.mask & (p0[..., 2] > .725) & (p0[..., 2] < .775) & (p0[..., 1] < -.09); e = np.zeros((h, w), 'f'); sq = np.array([1, .30, 1]); dd, ii = cKDTree(bp * sq).query(p0[fm] * sq, distance_upper_bound=.012); q = np.where(np.isfinite(dd), ba[np.minimum(ii, len(ba) - 1)], 0) * smooth(.0036, .0022, np.where(np.isfinite(dd), dd, 1)); e[fm] = q; e = ndimage.gaussian_filter(e, .5 * k + .2); g['brow'] = e; col, hgt, smo = skin.paint_head(p0, c, res, g)
         else:
-            src = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse.png')[0], w, h, box)[..., :3]; full = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse.png')[0], 512, 512, skin.HEADB)[..., :3]; q = ndimage.gaussian_filter(src, (3 * k, 3 * k, 0)) * .6 + src * .4 if r == 1 else ndimage.gaussian_filter(src, (3 * k, 3 * k, 0)); target = lin(np.array(c['tone'])) * skin.TONE; col = lin(q) * (target / lin(skin.mean_tone(full))); L = lum(col)[..., None]; col = L + (col - L) * c.get('sat', .95)
+            src = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], w, h, box)[..., :3]; full = fg.load(glob.glob(skin.S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], 512, 512, skin.HEADB)[..., :3]; q = ndimage.gaussian_filter(src, (3 * k, 3 * k, 0)) * .6 + src * .4 if r == 1 else ndimage.gaussian_filter(src, (3 * k, 3 * k, 0)); target = lin(np.array(c['tone'])) * skin.TONE; col = lin(q) * (target / lin(skin.mean_tone(full))); L = lum(col)[..., None]; col = L + (col - L) * c.get('sat', .95)
             if r == 1: kn = np.clip((lum(q)[..., None] < np.median(lum(q))) * 1., 0, 1); col = col * (1 + np.array([.035, -.03, -.03]) * g['n1'][..., None])
             if r == 2: inner = isl_mask(tx, isl[m], (1, 3, 6)); col = np.where(inner[..., None], lin(np.array([.50, .24, .22])) * (.5 + .5 * g['ao'][..., None]), col)
             ck = 0.
@@ -143,7 +153,7 @@ def cull(P):
         if k.all() or not k.any(): continue
         f, ids = fg.compact(p.f[k], p.v)[:2]; n0 = len(fg.tris(p.f)[0]); p.v, p.n, p.W, p.ao, p.f, p.uv = p.v[ids], p.n[ids], p.W[ids], p.ao[ids], f, p.uv[k]; print('  culled', n0, '->', len(fg.tris(p.f)[0]), flush=True)
 def export(P, outdir, note=None):
-    import os; os.makedirs(outdir, exist_ok=True); cull(P); mats = {}; nm = dict(skin='Head', cloth='Body', hair='Hair', cloth_a='ClothA', cloth_b='ClothB', detail='Detail')
+    import os; os.makedirs(outdir, exist_ok=True); [print('  EMPTY', p.obj, p.mat, len(p.v)) for p in P.pieces if np.ndim(p.f) != 2 or not len(p.f)]; P.pieces = [p for p in P.pieces if np.ndim(p.f) == 2 and len(p.f)]; cull(P); mats = {}; nm = dict(skin='Head', cloth='Body', hair='Hair', cloth_a='ClothA', cloth_b='ClothB', detail='Detail')
     for m in sorted({p.mat for p in P.pieces}):
         if m not in P.atl: cloth_atlas(P, m, P.c.get('cloth_res', 2048 if P.c.get('lead') else 1024))
         b = f'T_{P.name}_{nm.get(m, m)}'

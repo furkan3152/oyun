@@ -27,13 +27,13 @@
 - **Secret:** she once signed line 8 of the contest, `De`, and went home for dinner. She recognizes a raised hand. Never confirmed. She learned to use the chat for him; she types with spaces before the periods.
 - **Voice:** low, slightly husky, always doing something else while she talks. Never spooky, never wise.
 - **Look:** an outline against light: a coat over a nightgown, slippers, a jack handle. **Her face is seen once in the game, in *Viral*,** wet hair at the temples, lipstick put on in the car.
-- **First / last:** c0.02, through a door / all five endings.
+- **First / last:** c0.02, through a door / all five endings. In *Viral* her collar is put straight and she thinks it was him; in *The Red Light* she hears "I'm fine", goes three steps and turns round.
 - **Rule:** nothing says who the account is before c4.10; no message within 60 s of her voice; from c4.10 on, everything she wrote has a second meaning.
 
 ### Gary, 66 — the guard who looks twice
 - **Want:** to hand in his keys with nothing on his conscience. He says good night to the figures in the windows out of habit, and he means it.
 - **Secret:** on June 14, 1996, 4:06 in the morning, he asked number 7 whether she was all right. She said she was fine. He went on with his round. Tonight he saw the sneakers under the curtain.
-- **Voice:** deep, soft, tired, Southern. Uses few words and finishes his sentences.
+- **Voice:** deep, soft, tired, Southern. Uses few words and finishes his sentences. If he caught Danny in c1.08 he begins with that: "You said bathroom."
 - **Look:** a cap, a jacket, a whistle that knocks on its zipper, a flashlight. Always against the light. We never see his face; one knows him by his walk and by what he does with the flashlight. In tape 2 the same man at thirty-six, same whistle.
 - **First / last:** c1.08, a flashlight that stops at a curtain (or c1.07b, for those who went to supper) / *The Red Light*. In between only his things: the yogurt, the note to Dale, the number under the desk phone.
 - **Why promoted:** he had two lines and the only kindness in Chapter 1. The story is about people who looked and went home. He is the one who comes back.
@@ -43,7 +43,7 @@
 - **Secret:** she told him she had watched his videos. She had not.
 - **Voice:** dry, low, quick, a grin under it. When she is afraid she gets practical.
 - **Look:** dark bob with grown-out teal ends, bomber jacket, hood.
-- **First / last:** c0.03, a voice message about Saturday / *Number 8*. In the two-player story she is there from the first minute; that is a different night.
+- **First / last:** c0.03, a voice message about Saturday / *Number 8*, where she puts up his MISSING sheet. In between three texts and no voice: a banner he swipes away (c1.07), one of his that is not delivered (c2.02), and on the roof `saturday still on? bringing the good light`, which he does not open. In the two-player story she is there from the first minute; that is a different night.
 
 ### Nell Sayer, 19 — the one who said it out loud
 - **Want:** to be on television for one day, with her brother there. **Fear:** to spoil it for everybody.
@@ -56,20 +56,20 @@
 - **Want:** that the show is over, so that he can take her home. He believes it ends when there are eight.
 - **Secret:** he heard the laughter and was proud of her. He cannot see. The glass eyes only show him what he is recording, so he needs somebody in the picture.
 - **Voice:** on the tapes warm, breathless, big-brotherly. Tonight none, except Danny's own "I'm here!" from the wrong direction.
-- **Look:** see `05-art-direction.md`, 2: a real 1996 mascot suit, dull ochre, patched, stooping; mannequin hands; one small red light. Inside there is a mannequin, or somebody who has become one. **He is the boss the owner asked for: a shop-window mannequin in the mall's old suit, and the one who arranges all the others.**
-- **First / last:** c1.02, hugging, in daylight / *Take His Hand*, sitting. In the other four he is last seen in c5.06 or at the edge of the light.
+- **Look:** see `05-art-direction.md`, 2: a real 1996 mascot suit, dull ochre, patched, stooping; mannequin hands, a chip out of one nail (the hands of c0.01 and the hand at Mom's collar are his); one small red light. Inside there is a mannequin, or somebody who has become one. **He is the boss the owner asked for: a shop-window mannequin in the mall's old suit, and the one who arranges all the others.**
+- **First / last:** c1.02, hugging, in daylight / *Take His Hand*, sitting. In *Viral* he stands nearer in every take. In the other three he is last seen in c5.06 or at the edge of the light.
 - **He is not:** evil, and never a joke after c1.02.
 
 ### Ricky Valentine, 52 — the voice that turns everything into the show
 - **Want:** never to have a silence on air.
-- **Secret:** he crossed out rule 3 himself. "She's waving! Wave back, folks!" came half a beat too fast; he knew it was not a wave.
+- **Secret:** he crossed out rule 3 himself. On the last day he saw a hand go up and heard a silence coming, and he filled it. He has never decided what he saw.
 - **Voice:** bright velvet, stretched vowels, always smiling. **Look:** make-up line at the collar, good suit, eyes that check where the camera is.
 - **First / last:** c0.01, a voice out of the dark ("Don't move, sweetheart") / tape 6. He gets no ending and no punishment. His applause does.
 
 ### The one who watches — 8
 - **Want:** to see how it ends. **Secret:** has been told several times that it is all right to go.
-- **Voice:** a lens. A step, half a beat late. **Look:** the space left free beside Danny in every picture; once, a white hand with a chipped nail.
-- **First / last:** the hands on his shoulders in c0.01 / the closet door.
+- **Voice:** a lens. A step, half a beat late. **Look:** none, ever, no hand either. The space left free beside Danny in every picture; a red dot, where we look. Three times it does something without the player: it bends down to him (*Morning*), it does as it is told (*Viral*), it sits down with the others (*Take His Hand*).
+- **First / last:** c0.02, the view through the slats of his closet / the same slats, and a door that closes from our side.
 - Nobody in the game explains it. What is certain: the camera has no holder, is held at 2.7 m, and somebody is counted.
 
 ---
@@ -90,7 +90,7 @@
 
 | Who | Function | Where |
 |---|---|---|
-| Two officers | help that looks and does not see; the same two men twice | c4.07, epilogue. Backlit, no faces |
+| Two officers | help that looks and does not see; the same two men twice | c4.07, epilogue (after *Morning* ten seconds of voices on black). Backlit, no faces |
 | Dad | the person who held the camera. **Only a voice** and a photo with half a face | home videos, c4.09. He is dead, and nobody says it |
 | Danny at seven | "The camera too!" | home videos |
 | The kid with the cap, 8 | the only person who looks past Danny and waves at us; the first return | c1.01, c1.02 |
@@ -137,7 +137,7 @@ Shoppers, studio seats and storage are the numbers the crowd code and the beat s
 |---|---|
 | **Tori: cut** (6 lines) | a stranger who laughs at him says less than a friend who came. Zoe takes the glass |
 | **Gary: promoted**, about 16 lines and a truck | see above |
-| **Zoe: added to the one-player story**, one voice message and one scene | otherwise she exists only for two players, and Number 8 has nobody to hurt |
+| **Zoe: added to the one-player story**, one voice message, three texts and one scene | otherwise she exists only for two players, and Number 8 has nobody to hurt |
 | **Young Gary: added**, two lines in tape 2 | the root of "What you said." |
 | **Walt: stays on paper and in the chat** | two old men with flashlights would blur each other. Gary guards, Walt repairs |
 | **Mom's body: added**, face once | |

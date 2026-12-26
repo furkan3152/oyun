@@ -1,10 +1,10 @@
 # The larger mall: plan, data, checks
 
-Owner of this file: mall architect. Source: `tools/world/layout_next.py`. Proof: `tools/world/check_layout.py`. Story side: `14-night-map.md` (geography) and `02-beat-sheet.md` section 0.9 (anchor names).
+Owner of this file: mall architect. Source: `tools/world/layout_next.py`. Proof: `tools/world/check_layout.py` (the building) and `tools/world/walk_night.py` (the night on it, and this file against it). Story side: `14-night-map.md` (geography) and `02-beat-sheet.md` section 0.9 (anchor names).
 
 **State.** The plan is complete as data and passes its own check. It is **not** the plan the game loads. `tools/world/layout.py` and `game/Assets/StreamingAssets/layout.json` are untouched. The new file must not be copied over the old one before the code changes marked **blocks** in section 6 are in: today 77 rooms make `LightRig` throw (64 is its limit).
 
-**What the check proves and what it does not.** It proves geometry: floor, doors, reach, distances. Nobody has walked this mall in the game, nothing is baked, and no fear was measured. The safety rules are common North American practice written down from memory, not a permit calculation.
+**What the check proves and what it does not.** It proves geometry: floor, doors, reach, distances, and that three programmed players get through the night in time. Nobody has walked this mall in the game, nothing is baked, and no fear was measured. The safety rules are common North American practice written down from memory, not a permit calculation.
 
 ## 1. Commands
 
@@ -14,49 +14,60 @@ nice -n 10 python3 -B tools/world/layout_next.py                       # writes 
 nice -n 10 python3 -B tools/world/check_layout.py                      # full check, ends with "N things checked, 0 wrong"
 nice -n 10 python3 -B tools/world/check_layout.py --quick              # without the slow distance tables
 nice -n 10 python3 -B tools/world/check_layout.py --draw --plans DIR   # only draws plan_<S>.png and safety_<S>.png
+nice -n 10 python3 -B tools/world/walk_night.py                        # three players walk the night; ends with "N promises, 0 broken"
+nice -n 10 python3 -B tools/world/walk_night.py --docs                 # the same, and compares 02, 14 and this file with the plan
+nice -n 10 python3 -B tools/world/walk_night.py --write                # puts the facts of the plan into the tables of the three files, then compares
 ```
 
-Output and plans at the moment: `/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json` and `.../malllogic/plans/`. A scratch folder can be cleared; both are made again by the commands above.
+Output, plans and the cache of measured ways at the moment: `/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json` and `.../malllogic/plans/`. A scratch folder can be cleared; both are made again by the commands above.
 
-Change the plan in `layout_next.py` only, then build and check. The build is deterministic.
+Change the plan in `layout_next.py` only, then build, `check_layout.py`, `walk_night.py --write`. The build is deterministic. Tables between `<!-- plan:NAME -->` and `<!-- /plan -->` belong to the tool, everything else to people.
+
+`walk_night.py` reads walking, running and crouching speed, lungs, the boss's pace and reach, how long he peeks and the pace of the mannequins out of the game's code, so a change there shows up here. Its assumptions about people (how long they look round, how fast their hands are, how a lost one strays) stand at the top of the file under `ENTER` and `MANNER`.
 
 Axes as before: x east, y up, **z south**, metres. yaw 0 looks north, 90 west, 180 south, -90 east. Storeys: B -5, G 0, F +5 as before; new **C** +10 (above the ceilings, 2.4 m high) and **R** +13 (roof).
 
 ## 2. Numbers
 
-| | today | larger mall |
+<!-- plan:numbers -->
+|  | today | larger mall |
 |---|---|---|
 | Rooms | 35 | 77 (70 can be entered, 7 closed units) |
-| Indoor floor | 8,301 m2 | 14,251 m2 (14,636 with the holes of atrium and stairs) plus 235 m2 of walkway grating |
+| Indoor floor | 8,301 m2 | 14,251 m2 |
 | Doors | 40 | 91 |
-| Hiding places to enter | 14 | 74 (41 good, 33 poor), in twelve families |
-| Cover to crouch behind | not listed | 34 |
-| Anchors | 134 | 265 (34 of them cover) |
-| Props | 1,582 | 2,092 |
-| Cameras on the console | 14 | 24 |
+| Hiding places to enter | 14 | 81 (45 good, 36 poor), 12 kinds |
+| Cover to crouch behind | not listed | 49 |
+| Anchors | 134 | 280 (49 of them cover) |
+| Props | 1,582 | 2,097 |
+| Prop types without a model |  | 95 |
+| Cameras on the console | 14 | 25 |
+<!-- /plan -->
 
 Safety equipment: 153 exit signs, 27 call points, 28 hose reels, 78 extinguishers, 16 evacuation plans, 325 detectors, 66 speakers, 26 drains.
 
-| District | Rooms to enter | m2 | Hiding places and cover |
-|---|---|---|---|
-| 1 Ground street | 9 | 1993 | 7 |
-| 2 Ground shops | 4 | 786 | 15 |
-| 3 Back of house | 5 | 465 | 1 |
-| 4 Upper street | 15 | 3035 | 19 |
-| 5 Bellamy's Home | 4 | 1060 | 19 |
-| 6 Service level | 16 | 2950 | 21 |
-| 7 Studio 1996 | 1 | 286 | 5 |
-| 8 Chapel | 1 | 196 | 0 |
-| 9 East Wing | 8 | 1338 | 17 |
-| 10 Level P | 3 | 1852 | 4 |
-| 11 Above and roof | 4 | 3916 | 0 |
+<!-- plan:districts -->
+| District | Rooms to enter | m2 | Hiding places to enter | Cover |
+|---|---|---|---|---|
+| 1 Ground street | 9 | 1993 | 3 | 4 |
+| 2 Ground shops | 4 | 786 | 12 | 7 |
+| 3 Back of house | 5 | 465 | 1 | 0 |
+| 4 Upper street | 15 | 3035 | 14 | 6 |
+| 5 Bellamy's Home | 4 | 1060 | 17 | 6 |
+| 6 Service level | 16 | 2950 | 15 | 9 |
+| 7 Studio 1996 | 1 | 286 | 3 | 5 |
+| 8 Chapel | 1 | 196 | 0 | 0 |
+| 9 East Wing | 8 | 1338 | 10 | 11 |
+| 10 Level P | 3 | 1852 | 6 | 1 |
+| 11 Above and roof | 4 | 3916 | 0 | 0 |
+<!-- /plan -->
 
-Areas here are gross (toilet lobby without its rooms, holes included); district 11 counts the whole space above the ceilings, of which only the walkways can be walked.
+Areas here are gross (corner to corner, holes and cubicles included); district 11 counts the whole space above the ceilings, of which only the walkways can be walked.
 
 ## 3. Rooms
 
 "Night": *open*; *gap* = grille left 1.1 m up; *way* = shut at closing time, opens through a task or from behind; *shut* = never.
 
+<!-- plan:rooms -->
 | Id | Storey | Rect x0, z0, x1, z1 | Name | Unit | Hours | Circuit | Night |
 |---|---|---|---|---|---|---|---|
 | `concourse_g` | G | -31, -12, 31, 12 | Ground street |  | every day 10 to 9 | main | open |
@@ -136,6 +147,7 @@ Areas here are gross (toilet lobby without its rooms, holes included); district 
 | `cat_home` new | C | -31, -52, 9, -10 | Walkway over the shops |  |  | night | open |
 | `plant` new | C | 14, -8, 29, 8 | Lift motor room |  |  | night | open |
 | `roof` new | R | -14, -12, 34, 15 | Roof |  |  | none | open |
+<!-- /plan -->
 
 Where the smaller of two overlapping rooms wins, as today (`RoomAt`): the toilets of the ground floor lie inside `restrooms`, which is their lobby now; `home_beds` and `home_floor` are one open floor.
 
@@ -151,13 +163,23 @@ Areas inside rooms (`areas`): the twenty rooms of Bellamy's Home with their numb
 
 **Hiding places** (storey x, z; family; good or poor):
 
-`hide_stall_w` G 16.43, 19.05 stall good · `hide_rack_1` G -15.3, -16.9 rack poor · `hide_rack_2` G -21.6, -16.6 rack poor · `hide_rack_3` G -12.6, -16.4 rack poor · `hide_train_table` G 2.7, -17 under poor · `hide_toy_tent` G 8.9, -19.6 box good · `hide_volt_carton` G 14.6, -21.2 box good · `hide_staff_locker` G 17.6, -32.5 locker good · `hide_bell_cupboard` G -9.6, -18.2 locker good · `hide_volt_table` G 25.9, -21.2 under poor · `hide_row_rear` F -16.63, -18.4 row poor · `hide_row_side` F -22.03, -21.8 row poor · `hide_party_table` F 8.1, -14.6 under poor · `hide_slide` F -3.4, -21.75 box good · `hide_sim` F 25.6, -19.6 booth good · `hide_row_mid` F -19.33, -20 row poor · `hide_row_back` F -13.7, -21.6 row good · `hide_row_front` F -23.38, -19.2 row poor · `hide_air_hockey` F 24.9, -16 under poor · `hide_wc_f` F 13.9, 22.4 stall good · `hide_home_stock` F 7.4, -30.5 box good · `hide_loft` F 0.75, -45.2 under good · `hide_bed_2` F -16.9, -45.2 under poor · `hide_wardrobe_3` F -5.5, -45.3 locker good · `hide_shower` F -6.3, -51.4 curtain good · `hide_dining` F -28.2, -36 under poor · `hide_kids_tent` F -4.2, -45.2 box good · `hide_garden` F -29.8, -51 box good · `hide_bed_14` F -15.1, -37.6 under poor · `hide_closet_14` F -18.45, -35 locker good · `hide_guest` F -2.2, -50.8 under poor · `hide_coats_19` F -16.5, -27.6 rack poor · `hide_bunk` F -21.1, -50.6 under poor · `hide_home_hamper` F -5.5, -31.2 box good · `hide_store_rail` B -14.2, -9.4 rail poor · `hide_store_crate` B -28.9, -7.4 box good · `hide_store_cage` B -13.3, -16.7 box good · `hide_store_back` B -26, -21.1 box poor · `hide_store_wrap` B -17.4, -5.2 sheet poor · `hide_hamper` B -20.5, -33.5 box good · `hide_gen_grate` B 22.5, -6 under good · `hide_gen_duct` B 30.1, -16.2 box poor · `hide_gen_cabinet` B 17, -23.45 locker good · `hide_costume` B 7.5, -34.6 rail good · `hide_risers` B -6.6, -12.4 under good · `hide_audience` B 2.3, -14.07 row poor · `hide_sheet_1` G 42, 1.8 sheet poor · `hide_sheet_2` G 51.6, -2 sheet poor · `hide_sheet_3` G 60, 1.8 sheet good · `hide_sheet_4` G 67, -1.7 sheet poor · `hide_salon_dryer` G 34, -8 sheet poor · `hide_salon_back` G 41.9, -14.7 curtain good · `hide_backdrop` G 50.6, -14.7 curtain good · `hide_kennel` G 63.7, -14.6 box good · `hide_table_8` G 49.7, 10.2 under poor · `hide_sheet_5` G 76, 9.2 sheet poor · `hide_boot` B 61.75, 7.75 deaf good · `hide_under_car` B 59.9, 9.45 under poor · `hide_booth_p` B 40.4, 15.5 booth good · `hide_tarp` B 57.1, -3.2 sheet good
+<!-- plan:hides -->
+`hide_stall_w` G 16.43, 19.05 stall good · `hide_rack_1` G -15.3, -16.9 rack poor · `hide_rack_2` G -21.6, -16.6 rack poor · `hide_rack_3` G -12.6, -16.4 rack poor · `hide_train_table` G 2.7, -17 under poor · `hide_toy_tent` G 8.9, -19.6 box good · `hide_volt_carton` G 14.6, -21.2 box good · `hide_staff_locker` G 17.6, -32.5 locker good · `hide_bell_cupboard` G -9.6, -18.2 locker good · `hide_volt_table` G 25.9, -21.2 under poor · `hide_row_rear` F -16.63, -18.4 row poor · `hide_row_side` F -22.03, -21.8 row poor · `hide_party_table` F 8.1, -14.6 under poor · `hide_slide` F -3.4, -21.75 box good · `hide_sim` F 25.6, -19.6 booth good · `hide_row_mid` F -19.33, -20 row poor · `hide_row_back` F -13.7, -21.6 row good · `hide_row_front` F -23.38, -19.2 row poor · `hide_air_hockey` F 24.9, -16 under poor · `hide_wc_f` F 13.9, 22.4 stall good · `hide_home_stock` F 7.4, -30.5 box good · `hide_loft` F 0.75, -45.2 under good · `hide_bed_2` F -16.9, -45.2 under poor · `hide_wardrobe_3` F -5.5, -45.3 locker good · `hide_shower` F -6.3, -51.4 curtain good · `hide_dining` F -28.2, -36 under poor · `hide_kids_tent` F -4.2, -45.2 box good · `hide_garden` F -29.8, -51 box good · `hide_bed_14` F -15.1, -37.6 under poor · `hide_closet_14` F -18.45, -35 locker good · `hide_guest` F -2.2, -50.8 under poor · `hide_coats_19` F -16.5, -27.6 rack poor · `hide_bunk` F -21.1, -50.6 under poor · `hide_home_hamper` F -5.5, -31.2 box good · `hide_store_rail` B -14.2, -9.4 rail poor · `hide_store_crate` B -28.9, -7.4 box good · `hide_store_cage` B -13.3, -16.7 box good · `hide_store_back` B -26, -21.1 box poor · `hide_store_wrap` B -17.4, -5.2 sheet poor · `hide_hamper` B -20.5, -33.5 box good · `hide_gen_grate` B 22.5, -6 under good · `hide_gen_duct` B 30.1, -16.2 box poor · `hide_gen_cabinet` B 17, -23.45 locker good · `hide_costume` B 7.5, -34.6 rail good · `hide_risers` B -6.6, -12.4 under good · `hide_audience` B 2.3, -14.07 row poor · `hide_sheet_1` G 42, 1.8 sheet poor · `hide_sheet_2` G 51.6, -2 sheet poor · `hide_sheet_3` G 60, 1.8 sheet good · `hide_sheet_4` G 67, -1.7 sheet poor · `hide_salon_dryer` G 34, -8 sheet poor · `hide_salon_back` G 41.9, -14.7 curtain good · `hide_backdrop` G 50.6, -14.7 curtain good · `hide_kennel` G 63.7, -14.6 box good · `hide_table_8` G 49.7, 10.2 under poor · `hide_sheet_5` G 76, 9.2 sheet poor · `hide_boot` B 61.75, 7.75 deaf good · `hide_under_car` B 59.9, 9.45 under poor · `hide_booth_p` B 40.4, 15.5 booth good · `hide_tarp` B 57.1, -3.2 sheet good · `hide_rack_4` G -24.6, -15.8 rack poor · `hide_wardrobe_2` F -19.2, -42.9 locker good · `hide_desk_9` F -20.35, -44.7 under poor · `hide_tea_table` F -3.5, -42.9 under poor · `hide_p_locker` B 37.5, -9 locker good · `hide_p_cage` B 80.2, 9 box good · `hide_dock_cage` B 7.6, 21.5 box good
+<!-- /plan -->
 
-**Cover:** `hide_info` G 6, 9.3 · `hide_coffee_sofa` G -17.75, 16.6 · `hide_wc_dryer` G 10.45, 16 · `hide_cart_g` G 9.9, 3 · `hide_bell_till` G -10.9, -19.2 · `hide_volt_counter` G 30, -15.2 · `hide_volt_island` G 19.2, -17.9 · `hide_toys_counter` G -8, -15.1 · `hide_nursery` F 5.5, -46.02 · `hide_pets_pen` G 62.2, -5.9 · `hide_ball_bin` F -6.4, -14.9 · `hide_race_pods` F 12.4, -17.43 · `hide_cart_f` F -15.5, -11.2 · `hide_prize` F 13.7, -22.8 · `hide_ball_wall` F 1.85, -18.6 · `hide_home_seats` F 5.1, -48.6 · `hide_isle` F -28.1, -44.9 · `hide_sofa` F -28.4, -29.2 · `hide_parlour` F -7.1, -38.3 · `hide_store_aisle` B -19.6, -11.6 · `hide_store_boxes` B -23.4, -13 · `hide_archive_shelf` B -15.1, 12.4 · `hide_gen_tank` B 14.2, -18 · `hide_gen_drums` B 13.55, -8.6 · `hide_gen_battery` B 28.1, -9.9 · `hide_gen_block` B 21, -15.3 · `hide_control` B 9.6, -14.4 · `hide_studio_flat` B 5, -22.15 · `hide_salon_basin` G 36.6, -13.4 · `hide_portrait_desk` G 44.4, -6.4 · `hide_pets_till` G 54.8, -7.4 · `hide_travel` G 70, -10.4 · `hide_ew_planter` G 35, 2.4 · `hide_fountain` G 54.6, 11.35
+**Cover:**
 
-**Anchors:** `shutter_panel` G -3, 22.9, 180 · `shutter_shaft` G -3.8, 22.9, 180 · `info_hook` G 7, 9.7, 0 · `wc_lobby` G 11, 13.1, 180 · `wc_men_basin` G 8.2, 15.1, 90 · `wc_w_basin` G 15.7, 15.2, -90 · `wc_w_stall` G 15.54, 17.8, 180 · `janitor_sink` G 16, 13.1, -90 · `wc_access` G 12.1, 15.4, 180 · `svc_g_mid` G 6, -25.3, -90 · `svc_g_west` G -17.5, -25.3, -90 · `svc_g_east` G 29.5, -25.4, 90 · `toys_stock_center` G 4, -29.4, 0 · `staff_center` G 13.8, -30.8, 0 · `staff_rota` G 17.7, -28.2, -90 · `home_stairs_foot` G -21.5, -25.2, 0 · `panel_cinema` F -9.8, -20.4, -90 · `svc_f_mid` F 6, -25.4, 90 · `svc_f_west` F -24.5, -25.4, -90 · `svc_f_east` F 29.5, -25.4, 90 · `wc_f_lobby` F 13, 16.1, 90 · `first_aid_bed` F 24.6, 21, 90 · `lost_property` F 25, 22.7, 180 · `section_switches` F -0.6, 18.8, 180 · `console_fuse` F 2.4, 18.8, 180 · `bench_charge` F 16.6, -10.6, 0 · `gallery_rail` F 11, -7, 135 · `exit_glass` F 32.9, 17, -90 · `cinema_rear` F -14, -23.2, 0 · `camp_sofa` G -19.6, 15.7, -90 · `camp_pit` F 3.4, -16, 0 · `camp_row` F -26.6, -20, 90 · `home_stairs_top` F -21.5, -36.6, 180 · `home_entry` F -13, -28.4, 0 · `home_cross` F -13, -40, 0 · `home_aisle_w` F -29.6, -40, -90 · `home_aisle_e` F 7.6, -40, 90 · `home_dining` F -27.5, -38.2, 180 · `home_14` F -16.5, -36, 90 · `home_landing` F -20.4, -35, 90 · `home_room_20` F -1.5, -37.6, 90 · `home_stock_center` F 2, -31.5, 0 · `tv_cart_studio` B 9.2, -14.7, -90 · `tv_cart_archive` B -28, 20.4, 90 · `starter_wedge` B 21, -12.4, 0 · `backstage_w` B -25, -25.5, -90 · `backstage_e` B 6, -25.5, 90 · `workshop_center` B -13, -31, 0 · `laundry` B -21, -31.6, 0 · `costume_center` B 5.4, -31.2, 0 · `costume_back` B 7, -35.9, 180 · `dock_door` B 2.3, 22.7, 180 · `dock_hoist` B 3.7, 22.9, 180 · `dock_can` B 4.1, 22.5, 180 · `trailer_crate_8` B 2.1, 34.6, 180 · `trailer_mid` B 1.9, 29.5, 180 · `lift_b_e_door` B 21.4, 0, 90 · `park_lobby_center` B 34, 0, -90 · `park_vending` B 32.6, -2.3, 0 · `park_pay` B 34.6, -2.4, 0 · `park_door` B 38.6, 0, -90 · `park_wagon` B 61.5, 10.4, 32 · `park_boot` B 63.1, 6.9, 122 · `park_ramp` B 46, 18.6, 180 · `park_booth` B 40.4, 15.6, -90 · `park_stairs` B 78.2, -11.75, 90 · `park_mid` B 57, 9.6, 90 · `ew_site` G 32.4, 0, -90 · `ew_mid` G 54, 0, 90 · `ew_east` G 73.4, 0, 90 · `salon_book` G 38.6, -7.7, 180 · `salon_lamp` G 37, -10, 0 · `ew_mirror` G 41.7, -9, -90 · `ew_portraits` G 45.6, -10.4, 90 · `portrait_marks` G 49.4, -11.6, 0 · `portrait_camera` G 49.4, -8.4, 0 · `pets_tank` G 54.4, -10.2, 90 · `pets_center` G 59.6, -10, 0 · `travel_center` G 70, -11.6, 0 · `ew_table` G 51.2, 8.8, 90 · `court_fountain` G 54.6, 5.6, 180 · `ew_stairs_top` G 78.2, -1.6, 0 · `ew_old_entrance` G 80, 6, -90 · `ew_rear_mid` G 56, -17.3, 90 · `lift_m_door` C 15.8, 0, -90 · `plant_ladder` C 24, 4.2, 180 · `cat_chair_fountain` C 6.4, 6.7, 0 · `cat_chair_camp` C 10.9, -6.7, 90 · `cat_chair_wc` C 12, 11, -90 · `cat_chair_bell` C -14, -35.8, 180 · `cat_crossing` C 0, -40, 0 · `cat_ladder_home` C -7, -29.6, 180 · `cat_ladder_exit` C 12, 12.8, 180 · `roof_hatch` R 24, 6, 180 · `roof_seat` R 10.6, 4.4, 180 · `roof_signal` R 14, 8, 180 · `roof_edge` R 14, 14, 180
+<!-- plan:cover -->
+`hide_info` G 6, 9.3 · `hide_coffee_sofa` G -17.75, 16.6 · `hide_wc_dryer` G 10.45, 16 · `hide_cart_g` G 9.9, 3 · `hide_bell_till` G -10.9, -19.2 · `hide_volt_counter` G 30, -15.2 · `hide_volt_island` G 19.2, -17.9 · `hide_toys_counter` G -8, -15.1 · `hide_nursery` F 5.5, -46.02 · `hide_pets_pen` G 62.2, -5.9 · `hide_ball_bin` F -6.4, -14.9 · `hide_race_pods` F 12.4, -17.43 · `hide_cart_f` F -15.5, -11.2 · `hide_prize` F 13.7, -22.8 · `hide_ball_wall` F 1.85, -18.6 · `hide_home_seats` F 5.1, -48.6 · `hide_isle` F -28.1, -44.9 · `hide_sofa` F -28.4, -29.2 · `hide_parlour` F -7.1, -38.3 · `hide_store_aisle` B -19.6, -11.6 · `hide_store_boxes` B -23.4, -13 · `hide_archive_shelf` B -15.1, 12.4 · `hide_gen_tank` B 14.2, -18 · `hide_gen_drums` B 13.55, -8.6 · `hide_gen_battery` B 28.1, -9.9 · `hide_gen_block` B 21, -15.3 · `hide_control` B 9.6, -14.4 · `hide_studio_flat` B 5, -22.15 · `hide_salon_basin` G 36.6, -13.4 · `hide_portrait_desk` G 44.4, -6.4 · `hide_pets_till` G 54.8, -7.4 · `hide_travel` G 70, -10.4 · `hide_ew_planter` G 35, 2.4 · `hide_fountain` G 54.6, 11.35 · `hide_claw` F 11.9, -14.1 · `hide_volt_tables` G 17, -16.3 · `hide_gondola` G 4.6, -18.4 · `hide_gondola_2` G 4.4, -13.7 · `hide_flatpack` F 2.45, -36.7 · `hide_store_crates` B -26, -3.4 · `hide_store_open` B -15.3, -19.7 · `hide_tv_camera` B -2.7, -14.5 · `hide_vanity` B -6.8, -23.35 · `hide_studio_crate` B 8.7, -23.35 · `hide_ew_shelf` G 51.95, -13 · `hide_pets_gondola` G 58, -12.2 · `hide_travel_2` G 71.45, -9.5 · `hide_ew_planter_2` G 71.5, 2.4 · `hide_pallets` B 71.9, -16.75
+<!-- /plan -->
 
-**Prop types without a model** (size in `new_types`): `shutter_stand`, `charge_post`, `train_table`, `tv_carton`, `sim_cabinet`, `stock_cage`, `figure_wrapped`, `vac_island`, `floor_grate`, `duct_mouth`, `battery_rack`, `wc_pan`, `cubicle_panel`, `cubicle_front`, `urinal`, `basin_row`, `basin_small`, `mirror_long`, `hand_dryer`, `towel_dispenser`, `baby_change`, `grab_rail`, `mop_sink`, `drinking_fountain`, `cleaning_cart`, `cleaning_plan`, `cage_trolley`, `rolled_carpet`, `pallet_rack`, `mattress_stack`, `box_furniture`, `staff_table`, `fridge_home`, `bed_double`, `bunk_bed`, `loft_bed`, `wardrobe_slat`, `kitchen_island`, `dining_table`, `sofa_corner`, `armchair`, `tv_bench`, `bookcase`, `bathtub`, `shower`, `basin_home`, `washer`, `freezer_chest`, `cot`, `play_tent`, `garden_shed`, `garden_table`, `closet_home`, `set_sign`, `tape_outline`, `mirror_wall_home`, `industrial_washer`, `laundry_hamper`, `sewing_table`, `garment_rail_long`, `steam_press`, `chain_hoist`, `bench_sheeted`, `tall_sheeted`, `table_long`, `fountain_rim`, `fountain_bowl`, `salon_chair`, `dryer_chair`, `backwash`, `salon_station`, `photo_backdrop`, `portrait_camera`, `portrait_frames`, `fish_tank`, `kennel_row`, `pet_pen`, `brochure_rack`, `hoarding_poster`, `wagon`, `cones_tarp`, `pay_machine`, `barrier_post`, `wheel_stop`, `bollard`, `folding_chair`, `air_handler`, `lift_machine`, `control_cabinet`, `ladder_fixed`, `ladder_fold`, `hatch_house`, `vent_cowl`, `roof_condenser`.
+**Anchors** (storey x, z, yaw):
+
+<!-- plan:anchors -->
+`shutter_panel` G -3, 22.9, 180 · `shutter_shaft` G -3.8, 22.9, 180 · `info_hook` G 7, 9.7, 0 · `wc_lobby` G 11, 13.1, 180 · `wc_men_basin` G 8.2, 15.1, 90 · `wc_w_basin` G 15.7, 15.2, -90 · `wc_w_stall` G 15.54, 17.8, 180 · `janitor_sink` G 16, 13.1, -90 · `wc_access` G 12.1, 15.4, 180 · `svc_g_mid` G 6, -25.3, -90 · `svc_g_west` G -17.5, -25.3, -90 · `svc_g_east` G 29.5, -25.4, 90 · `toys_stock_center` G 4, -29.4, 0 · `staff_center` G 13.8, -30.8, 0 · `staff_rota` G 17.7, -28.2, -90 · `home_stairs_foot` G -21.5, -25.2, 0 · `panel_cinema` F -9.8, -20.4, -90 · `svc_f_mid` F 6, -25.4, 90 · `svc_f_west` F -24.5, -25.4, -90 · `svc_f_east` F 29.5, -25.4, 90 · `wc_f_lobby` F 13, 16.1, 90 · `first_aid_bed` F 24.6, 21, 90 · `lost_property` F 25, 22.7, 180 · `section_switches` F -0.6, 18.8, 180 · `console_fuse` F 2.4, 18.8, 180 · `bench_charge` F 16.6, -10.6, 0 · `gallery_rail` F 11, -7, 135 · `exit_glass` F 32.9, 17, -90 · `cinema_rear` F -14, -23.2, 0 · `camp_sofa` G -19.6, 15.7, -90 · `camp_pit` F 3.4, -16, 0 · `camp_row` F -26.6, -20, 90 · `home_stairs_top` F -21.5, -36.6, 180 · `home_entry` F -13, -28.4, 0 · `home_cross` F -13, -40, 0 · `home_aisle_w` F -29.6, -40, -90 · `home_aisle_e` F 7.6, -40, 90 · `home_dining` F -27.5, -38.2, 180 · `home_14` F -16.5, -36, 90 · `home_landing` F -20.4, -35, 90 · `home_room_20` F -1.5, -37.6, 90 · `home_stock_center` F 2, -31.5, 0 · `tv_cart_studio` B 9.2, -14.7, -90 · `tv_cart_archive` B -28, 20.4, 90 · `starter_wedge` B 21, -12.4, 0 · `backstage_w` B -25, -25.5, -90 · `backstage_e` B 6, -25.5, 90 · `workshop_center` B -13, -31, 0 · `laundry` B -21, -31.6, 0 · `costume_center` B 5.4, -31.2, 0 · `costume_back` B 7, -35.9, 180 · `dock_door` B 2.3, 22.7, 180 · `dock_hoist` B 3.7, 22.9, 180 · `dock_can` B 4.1, 22.5, 180 · `trailer_crate_8` B 2.1, 34.6, 180 · `trailer_mid` B 1.9, 29.5, 180 · `lift_b_e_door` B 21.4, 0, 90 · `park_lobby_center` B 34, 0, -90 · `park_vending` B 32.6, -2.3, 0 · `park_pay` B 34.6, -2.4, 0 · `park_door` B 38.6, 0, -90 · `park_wagon` B 61.5, 10.4, 32 · `park_boot` B 63.1, 6.9, 122 · `park_ramp` B 46, 18.6, 180 · `park_booth` B 40.4, 15.6, -90 · `park_stairs` B 78.2, -11.75, 90 · `park_mid` B 57, 9.6, 90 · `ew_site` G 32.4, 0, -90 · `ew_mid` G 54, 0, 90 · `ew_east` G 73.4, 0, 90 · `salon_book` G 38.6, -7.7, 180 · `salon_lamp` G 37, -10, 0 · `ew_mirror` G 41.7, -9, -90 · `ew_portraits` G 45.6, -10.4, 90 · `portrait_marks` G 49.4, -11.6, 0 · `portrait_camera` G 49.4, -8.4, 0 · `pets_tank` G 54.4, -10.2, 90 · `pets_center` G 59.6, -10, 0 · `travel_center` G 70, -11.6, 0 · `ew_table` G 51.2, 8.8, 90 · `court_fountain` G 54.6, 5.6, 180 · `ew_stairs_top` G 78.2, -1.6, 0 · `ew_old_entrance` G 80, 6, -90 · `ew_rear_mid` G 56, -17.3, 90 · `lift_m_door` C 15.8, 0, -90 · `plant_ladder` C 24, 4.2, 180 · `cat_chair_fountain` C 6.4, 6.7, 0 · `cat_chair_camp` C 10.9, -6.7, 90 · `cat_chair_wc` C 12, 11, -90 · `cat_chair_bell` C -14, -35.8, 180 · `cat_crossing` C 0, -40, 0 · `cat_ladder_home` C -7, -29.6, 180 · `cat_ladder_exit` C 12, 12.8, 180 · `roof_hatch` R 24, 6, 180 · `roof_seat` R 10.6, 4.4, 180 · `roof_signal` R 14, 8, 180 · `roof_edge` R 14, 14, 180
+<!-- /plan -->
+
+**Prop types without a model** (size in `new_types`): `street_clock`, `shutter_stand`, `charge_post`, `train_table`, `tv_carton`, `sim_cabinet`, `stock_cage`, `figure_wrapped`, `vac_island`, `floor_grate`, `duct_mouth`, `battery_rack`, `wc_pan`, `cubicle_panel`, `cubicle_front`, `urinal`, `basin_row`, `basin_small`, `mirror_long`, `hand_dryer`, `towel_dispenser`, `baby_change`, `grab_rail`, `mop_sink`, `drinking_fountain`, `cleaning_cart`, `cleaning_plan`, `cage_trolley`, `rolled_carpet`, `pallet_rack`, `mattress_stack`, `box_furniture`, `staff_table`, `fridge_home`, `bed_double`, `bunk_bed`, `loft_bed`, `wardrobe_slat`, `kitchen_island`, `dining_table`, `sofa_corner`, `armchair`, `tv_bench`, `bookcase`, `bathtub`, `shower`, `basin_home`, `washer`, `freezer_chest`, `cot`, `play_tent`, `garden_shed`, `garden_table`, `closet_home`, `set_sign`, `tape_outline`, `mirror_wall_home`, `industrial_washer`, `laundry_hamper`, `sewing_table`, `garment_rail_long`, `steam_press`, `chain_hoist`, `bench_sheeted`, `tall_sheeted`, `table_long`, `fountain_rim`, `fountain_bowl`, `salon_chair`, `dryer_chair`, `backwash`, `salon_station`, `photo_backdrop`, `portrait_camera`, `portrait_frames`, `fish_tank`, `kennel_row`, `pet_pen`, `brochure_rack`, `hoarding_poster`, `wagon`, `cones_tarp`, `pay_machine`, `barrier_post`, `wheel_stop`, `bollard`, `folding_chair`, `air_handler`, `lift_machine`, `control_cabinet`, `ladder_fixed`, `ladder_fold`, `hatch_house`, `vent_cowl`, `roof_condenser`.
 
 Two ids of 14 are other names for old ones (`alias`): `wc_g_lobby` is `restrooms`, `d_wc_g` is `d_restrooms`. `o_home` and `o_court` of 14 are not doors but pairs in `open`: no wall between the two rooms.
 
@@ -202,16 +224,21 @@ Two ids of 14 are other names for old ones (`alias`): `wc_g_lobby` is `restrooms
 
 A sofa and its ottoman moved a metre so that one can crouch behind the sofa; doll 3 left the wall that now has the door to the stage; four shelves made room for doors. Litter that would have lain in a new doorway was laid out again by the same rule as before.
 
-### Against 14 (positions there were a draft; ids are the same)
-- **Rooms.** `restrooms` keeps its old rectangle and is the lobby. `wc_g_access` 11, 14.2, 13.2, 17 · `janitor_g` 15.2, 12, 17, 14.2 · `wc_g_women` from x 13.2 · `trailer` x 1.05 to 3.55 · `ew_end` z -16 to 12 · `cat_ring` and `roof` south to z 15.
-- **Doors.** `d_wc_w` 14.2, 14.2 · `d_wc_a` 15.2, 13.1 · `d_wc_acc` 12.1, 14.2 · `d_bell_rear` x -12.6 · `d_toys_rear` x 2.4 · `d_volt_rear` x 27.7 · `d_home_arch` x -21.6 · `d_ew_portrait_r` x 45.2 · `d_ew_pets_r` x 60 · `d_home_rear` z -25.3 · `d_play_rear` x -2 · `d_arc_rear` x 19.4 · `d_home_stock2` x 6.5 · `d_firstaid` x 27.2 · `d_stage` x -9.35 · `d_dock` x 2.3.
-- **Grilles.** Bellamy's and the playhouse are left **1.1 m** up, not "a metre": Danny crouched is 1.0 m high and would scrape.
-- **Level P.** One car only, as 14 says. It stands in the lane, nose to the walled ramp, so its headlights fall on the grey block. The tarpaulin with cones (`hide_tarp`) lies in a bay, not in the lane.
-- **Hiding places** moved more than 1.5 m, always to stand in or behind something real: `hide_coffee_sofa`, `hide_rack_1` to `_3`, `hide_volt_counter`, `hide_volt_island`, `hide_sim`, `hide_race_pods`, `hide_cart_f`, `hide_prize`, `hide_ball_wall`, `hide_air_hockey`, `hide_loft`, `hide_isle`, `hide_store_cage`, `hide_store_boxes`, `hide_archive_shelf`, `hide_gen_tank`, `hide_gen_duct`, `hide_gen_block`, `hide_risers`, `hide_audience`, `hide_studio_flat`, `hide_fountain`, `hide_boot`, `hide_under_car`, `hide_tarp`.
-- **Added to 14:** `hide_bell_cupboard`, `hide_bunk`, `hide_gen_cabinet`, `hide_home_hamper`, `hide_nursery`, `hide_pets_pen`, `hide_row_front`, `hide_row_rear`, `hide_row_side`, `hide_sheet_5`, `hide_table_8`, `hide_toys_counter`, `hide_travel`, `hide_volt_table`, `hide_party_table`, `hide_ball_bin`; doors `d_closet_14`, `d_ew_rear_end`, `d_stair_ew`, `d_wc_f_m`, `d_wc_f_w`, `d_wc_f_acc`.
+### Against 14 and 02
+Nothing. Both files carry the numbers of this plan since the night was walked: 14 in sections 2, 5, 7, 02 in section 0.9 and in the line *Hides* and *Where* of every beat. `walk_night.py --docs` compares them. What the walk changed in the plan itself:
 
-### Against 02, section 0.9 (every anchor of that table exists under that name)
-At the coordinates of 02: `shutter_panel`, `shutter_shaft`, `exit_glass`, `gallery_rail`, `starter_wedge`, `console_fuse`, `section_switches`, `cinema_rear`, `home_entry`, `home_14`, `home_landing`. The others had to move, mostly because furniture stands there or because 02 guessed a room of 14 a little differently. **Use the numbers of the JSON:** `camp_sofa`, `camp_pit`, `camp_row`, `info_hook`, `wc_w_basin`, `wc_w_stall`, `bench_charge`, `tv_cart_studio`, `tv_cart_archive`, `dock_hoist`, `dock_can`, `trailer_crate_8`, `home_dining`, `ew_table`, `ew_mirror`, `ew_portraits`, `park_wagon`, `park_vending`, `roof_edge`, `roof_seat`. One is really elsewhere: **`park_ramp`** is at the south wall (46, 18.6), beside the attendant's booth, not at the east end.
+| Change | Why |
+|---|---|
+| 22 hiding places more: `hide_rack_4`, `hide_wardrobe_2`, `hide_desk_9`, `hide_tea_table`, `hide_p_locker`, `hide_p_cage`, `hide_dock_cage` with an inside; `hide_claw`, `hide_volt_tables`, `hide_gondola`, `hide_gondola_2`, `hide_flatpack`, `hide_store_crates`, `hide_store_open`, `hide_tv_camera`, `hide_vanity`, `hide_studio_crate`, `hide_ew_shelf`, `hide_pets_gondola`, `hide_travel_2`, `hide_ew_planter_2`, `hide_pallets` to crouch behind | two places within 8 m were there on 52 to 82 % of the hunted floors, now on 76 to 98 % |
+| `d_arc_rear` from x 19.4 to 27.6 | the corner with panel B was a trap: whoever was seen there had no way out |
+| `cam_25` in the mannequin store; `cam_22` on Level P has a picture although it is entered as dead | c4.05 shows both rooms on a monitor, and no camera looked at them |
+| `street_clock` in `concourse_g` | 13 and 14 name a clock as a landmark; the building had none |
+| `shutter_panel` is where c4.01 is played | it stood at the breaker box |
+| hiding pairs of c1.11, c2.06, c3.10, c3.21, c4.07 | a good place within 14 m, or the place the next beat needs |
+| c5.21: every grille a hand above the floor (`lowered`), not shut | nothing closes behind the player; 02 and 14 say so |
+| `steps[]` got the way itself: `route`, `side`, `new`, `choice`, `changes`, `glimpses`, `lowered`, and events with a place in `on_the_way` | a program can walk it, and the engine can read it |
+
+Grilles of Bellamy's and the playhouse are left **1.1 m** up ("a metre" in the text): Danny crouched is 1.0 m high and would scrape. One car stands on Level P, in the lane, nose to the walled ramp, so its headlights fall on the grey block.
 
 ## 6. What has to change in code
 
@@ -222,16 +249,18 @@ The Newtonsoft reader ignores fields it does not know, so the old game reads the
 3. **blocks. Walkways.** In C only `walkways` (and the whole of `plant`) can be walked. The rest is ceiling tiles: no collider to stand on, railings along the grating.
 4. **Lift.** `Solids.LiftShaft` takes the one nearest lift door. On B the shaft now has two (`d_lift_b`, `d_lift_b_e`), and there is a stop M in C (`lifts.lift.stops`, blank button).
 5. **Ladders and links.** `links` lists every way between storeys with seconds, for NavMesh links and for the bot. `ladder_exit` and `ladder_home` are folded until pulled from above.
-6. **Night state of doors.** `doors[id].night`: `gap` in metres (0 shut, 1.1 crouch under), `why`, `until` (beat that opens it). `steps[].closed` says which doors are shut in which beat; `steps[].opens` what the beat opens. It replaces hard-coded locking.
-7. **Hiding.** `HideSpot` and `HideDoor` know today's kinds. New kinds: box, deaf, rack, rail, row, sheet, under. Each needs a prompt (`ui_player_hide_<kind>`), an entry animation and `eye` (metres) instead of the table by kind. `ClosetClock.Qualifies` should ask `family` (booth, curtain, box, stall, locker, deaf).
+6. **Night state of doors.** `doors[id].night`: `gap` in metres (0 shut, 1.1 crouch under), `why`, `until` (beat that opens it). `steps[].closed` says which doors are shut in which beat; `steps[].opens` what the beat opens; `steps[].lowered` which grilles hang a hand above the floor (from c5.21 on): he can lift them, they are no barrier. It replaces hard-coded locking.
+7. **Hiding.** `HideSpot` and `HideDoor` know today's kinds. New kinds: box, deaf, rack, rail, row, sheet, under. Cover has no entry: crouch behind it. Each needs a prompt (`ui_player_hide_<kind>`), an entry animation and `eye` (metres) instead of the table by kind. `ClosetClock.Qualifies` should ask `family` (booth, curtain, box, stall, locker, deaf).
 8. **Styles.** New `style` values: attic, carpark, concourse_old, costume, firstaid, home, home_stairs, lobby, office, pets, plant, portrait, roof, salon, staff, stock, trailer, travel, workshop. Without a case `LightPresets.KindOf` calls them all Service. Also steps (`Attention`), reverb and ambience (`AudioDirector.Space`), footsteps (`Env`).
-9. **Cameras.** `CameraTable` holds 14 fixed ones; read `cameras` (24, each with the console section WEST, EAST, UPPER or BELOW and `state`).
+9. **Cameras.** `CameraTable` holds 14 fixed ones; read `cameras` (25, each with the console section WEST, EAST, UPPER or BELOW and `state`).
 10. **Lamps for movement and buttons.** `switches`: button 40 s, motion 20 s in the toilets, 12 s per bay on Level P, one timer. One component for all.
 11. **`restroom_mirror`.** `Screens.cs` takes size and place from the zone `restrooms`. The mirror now hangs in `wc_g_women`; the anchor did not move. `WorldLogicTests` looks for fixtures of zone `restrooms` and needs the new counts.
 12. **`alias` and `groups`.** Look an id up in `alias` first; a script that says `restrooms` may mean the group.
 13. **Exit signs.** `safety.exit_signs`: `arrow` ahead, left or right seen by the reader, `door` if it hangs over one; `day: true` goes dark when the shop shuts. All others burn on their battery.
 14. **Prop types without a model** show as a plain cardboard box of the right size (`WorldBuilder.Prop`). Hollow ones, where the player goes in, need their colliders from `parts` instead of one full box. `items` gives the place of everything the player takes.
-15. **Tools.** `tools/blender/env/lib/arch.py` has its own list `OPEN` (and `bake.py` imports it); read `open` from the JSON. `docs/tech/architecture.md` line 10 names the source file.
+15. **Clock.** `street_clock` runs on the mains: it stops at 23:41 (c1.12), starts with the engine (c3.07, 01:47) and is 2 h 06 min slow from then on.
+16. **The dial.** `Crank` winds the whole way in 10, 13 or 16 strokes plus 2 per level. 02 and 14 tell of 140 turns, 42 in c5.01 and 98 in c5.07. Either one stroke counts as about ten turns on the dial, or the minutes of both beats grow. To be decided by whoever builds c5.01.
+17. **Tools.** `tools/blender/env/lib/arch.py` has its own list `OPEN` (and `bake.py` imports it); read `open` from the JSON. `docs/tech/architecture.md` line 10 names the source file.
 
 ## 7. What has to change in art
 
@@ -244,7 +273,7 @@ Finished rooms keep walls, columns and fixed furniture. Per room:
 - **Railings** round the stair wells of `stair_home` (upper floor) and `stair_ew` (ground), and on every walkway.
 - **Generator:** floor grate and trench at 22.5, -6; duct mouth on the east wall.
 - **New rooms:** 42, listed as *new* in section 3. Order that gives the most: Bellamy's Home, East Wing, Level P, toilets, rear corridors, above.
-- **New prop types:** 94, names in section 4, sizes in `new_types`. First the ones people hide in or work with: `wagon`, `closet_home`, `stock_cage`, `train_table`, `cones_tarp`, `shutter_stand`, `chain_hoist`, `folding_chair`, `table_long`, `tall_sheeted`, `cubicle_front`, `cubicle_panel`.
+- **New prop types:** 95, names in section 4, sizes in `new_types`. First the ones people hide in, work with or steer by: `street_clock`, `wagon`, `closet_home`, `stock_cage`, `train_table`, `cones_tarp`, `shutter_stand`, `chain_hoist`, `folding_chair`, `table_long`, `tall_sheeted`, `cubicle_front`, `cubicle_panel`.
 - **Prices of views.** Home is seen from above through its open ceiling (`holes` of kind open_ceiling); the walkway sees 20 rooms at once.
 
 ## 8. Schema of the new keys
@@ -286,44 +315,47 @@ Everything below is new and ignored by today's reader. Positions are `[x, y, z]`
 | `speakers`, `drains`, `switches` | lists | |
 | `moved` | `{id, kind, old, new, why}` | difference to the layout the game has today |
 | `safety` | `exit_signs, call_points, hose_reels, extinguishers, evac_plans, detectors, sprinklers` | positions on the wall with yaw; sprinklers as a grid per room |
+| `landmarks` | `{storey, pos, what}` | what one steers by: glass roof, `street_clock`, the STARLITE sign |
 
-`steps[]`: `id, title, clock, minute, minutes, storey, pos, room, tension, kind, hide` (near and good place), `items, closed` (doors), `folded` (ladders), `opens, hunt` (rooms), `chase` (way points), `on_the_way` (what happens on a walk of more than 25 s). Minutes add up to 175, the main way of 14.
+`steps[]`: `id, title, clock, minute, minutes, storey, pos, room, tension, kind`; `hide` (near place, good place); `items, opens`; `closed` (doors), `lowered` (grilles a hand above the floor, he can lift them), `folded` (ladders); `hunt` (rooms), `chase` (way points and links); `route` (stops in order: `at, storey, pos, room, seconds, what`, `open` where the doors of the beat open, `cut` where he does not walk there), `side` (places beside the way), `new` (what he learns or can do from here on), `choice`, `changes` (room to what is different), `glimpses` (room to what one sees or hears of it from elsewhere), `on_the_way` (`what, storey, pos`). Minutes add up to 175, the main way of 14; the seconds of `route` are estimates, not measurements.
 
 ## 9. What the check says
 
-Last run: **16,420 things checked, 0 wrong.** Five faults planted on purpose (a shut door, a crate in front of a door, a hiding place outside, a turned exit sign, a steep stair) were all found.
+Last run: **16,349 things checked, 0 wrong.** Five faults planted on purpose (a shut door, a crate in front of a door, a hiding place outside, a turned exit sign, a steep stair) were all found. `walk_night.py --docs` was tried the same way: 18 differences planted in copies of 02, 14 and this file and in the plan, all found.
 
 - **Reach.** For each of the 62 steps a body of 0.4 m radius reaches every anchor, item and hiding place of the beat, and nothing that is meant to be shut. Three old anchors are reached only sideways (less than 0.8 m wide): `cinema_seat`, `food_kitchen`, `security_monitors`.
 - **Nobody gets stuck.** 1,552 states of the night (which doors are open, what is carried), none without a way to the end.
 - **Free floor before a hiding place:** 1.6 m asked. Less in front of `hide_stall_w` 0.8, `hide_stall` 1.3, `hide_staff_locker` 1.3, `hide_salon_back` 1.5, `hide_booth_p` 1.5.
 - **Stairs** 29 to 32 degrees, 28 steps of 179 mm, 1.40 m (escalators) to 3.80 m wide.
-- **Rooms with a hunt.** Share of the floor from which a place is that near:
+- **Rooms with a hunt.** Share of the floor from which a place is that near, and how it ends when he is heard at the door or stands 8 m away and runs (`walk_night.py`; 14, 7.4):
 
-| Beat | Where | Ways out | Places | one within 8 m | two within 14 m | a good one within 14 m |
-|---|---|---|---|---|---|---|
-| c2.05 | Bellamy's | 4 | 7 | 100% | 100% | 83% |
-| c2.07 | arcade, playhouse | 5 | 9 | 100% | 100% | 96% |
-| c3.02 | mannequin store | 3 | 7 | 100% | 100% | 94% |
-| c3.07 | generator | 2 | 8 | 100% | 100% | 100% |
-| c3.09 | studio 1996 | 4 | 5 | 100% | 100% | 77% |
-| c4.02 | VoltHouse | 3 | 4 | 98% | 100% | 79% |
-| c4.03 | Toy Kingdom | 4 | 4 | 95% | 100% | 100% |
-| c4.06 | cinema | 4 | 6 | 100% | 100% | 100% |
-| c4.21 | Bellamy's Home | 4 | 18 | 91% | 100% | 93% |
-| c4.23 | East Wing | 6 | 16 | 98% | 96% | 72% |
-| c4.24 | Level P | 2 | 23, pillars counted | 98% | 99% | 57% |
+<!-- plan:hunts -->
+| Beat | Where | Ways out | Places | One within 8 m | Two within 8 m | Good one within 14 m | Heard coming, lost player safe | Seen at 8 m, safe: careful / reckless / lost |
+|---|---|---|---|---|---|---|---|---|
+| c2.05 | Bellamy's | 4 | 8 | 100% | 96% | 82% | 100% | 93% / 78% / 72% |
+| c2.07 | arcade, playhouse | 5 | 10 | 100% | 80% | 96% | 90% | 96% / 57% / 56% |
+| c3.02 | mannequin store | 3 | 9 | 100% | 92% | 91% | 98% | 99% / 60% / 69% |
+| c3.07 | generator hall | 2 | 8 | 100% | 82% | 99% | 99% | 92% / 60% / 54% |
+| c3.09 | studio 1996 | 4 | 8 | 100% | 98% | 80% | 93% | 100% / 77% / 71% |
+| c4.02 | VoltHouse | 3 | 5 | 100% | 89% | 80% | 92% | 98% / 63% / 60% |
+| c4.03 | Toy Kingdom | 4 | 6 | 100% | 89% | 100% | 92% | 98% / 63% / 65% |
+| c4.06 | cinema | 4 | 6 | 100% | 76% | 100% | 94% | 94% / 72% / 66% |
+| c4.21 | Bellamy's Home | 4 | 22 | 100% | 83% | 92% | 100% | 98% / 44% / 43% |
+| c4.23 | East Wing | 6 | 20 | 98% | 78% | 72% | 100% | 95% / 57% / 54% |
+| c4.24 | Level P | 2 | 7 and 19 pillars | 98% | 78% | 80% | 100% | 96% / 68% / 60% |
+<!-- /plan -->
 
-  14 m are three seconds at a run. The last chase (c5.02, 178 m) is left out on purpose: 14 wants no rescue there.
-- **Chases** are at least 1.4 m wide all the way: c2.07 34 m, c2.10 39 m, c4.06 34 m, c4.24 51 m, c5.02 178 m.
-- **Walks between beats** of more than 25 s, each with something on the way: c2.21 to c2.02 36 s, c2.22 to c2.07 28, c4.23 to c4.24 39, c4.24 to c4.25 49, c4.25 to c4.09 28, c4.10 to c5.21 43, c5.01 to c5.02 25, c5.03 to c5.04 31, c5.06 to c5.07 38.
+  14 m are three seconds at a run. The last chase is left out on purpose: 14 wants no rescue there.
+- **Chases** are at least 1.4 m wide all the way: c2.07 33 m, c2.10 39 m, c4.06 33 m, c4.24 51 m, c5.02 178 m. A player who runs with 7 m of lead is caught on none of them, on the hardest level he comes as near as 4.4 m.
+- **Long walks** and what happens on them: 14, section 5.1.
 - **Way out by day** at most 63 m (generator corner), elsewhere 60 m or less, with all exits open. At night only the front doors and the fire stair are left: up to 177 m, from Level P.
 
 ## 10. Open points
 
 1. **The night is illegal, and should be.** With seven exits sheeted up no fire marshal would let anybody in. The steel sheets HSS 1/7 to 7/7 are the story's answer. A player who knows buildings will ask; Walt's or Gary's papers may say it aloud.
 2. **Invented:** address (1 Merryfield Way), year 1992, unit numbers, opening hours, Shoe Barn, Carpet Corner, Halden Savings, Key Bar. Any of them can change in `META`. 1992 has to agree with the story team.
-3. **Level P** has a good hiding place near only 57% of its floor. The pillars and the forgetful lamps have to carry it. Test this one first.
-4. **c4.21 Home** has no place within 8 m on the empty floor of room 20 (YOUR ROOM HERE!) and the end of the aisle beside it. Meant as the bare spot of the shop; two places are still within 14 m.
+3. **Level P and the East Wing** have the barest floors: a good place within 14 m of 80% and 72% of it. On Level P the pillars and the forgetful lamps have to carry the rest.
+4. **Bellamy's Home, East Wing, arcade.** Every point of Home has a place within 8 m, and still a player who is seen there at 8 m without a plan is caught more often than not (safe 44% reckless, 43% lost; East Wing 57% and 54%; arcade 57% and 56%). Test these three first with real people; the remedy is in 14, section 7.4.
 5. **From above** one sees Home, the gallery and the atrium. The camp and the toilets on the ground floor lie under an upper floor and cannot be seen from the walkways. His chairs for them stand as near as the building allows. Either the text says "over" and not "looking at", or he has peepholes, or a small monitor.
-6. **Budget.** 2,092 props and 77 rooms against 1,582 and 35. Nobody has measured frame time or bake time.
+6. **Budget.** 2,097 props and 77 rooms against 1,582 and 35. Nobody has measured frame time or bake time.
 7. **Two players:** the check walks one body. Doors and corridors are wide enough for two, the hiding places are not.

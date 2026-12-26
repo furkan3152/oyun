@@ -26,6 +26,18 @@ def meshes():
     ob, r, bp = open_model()
     obs = [o for o in bpy.data.objects if o.type == 'MESH']
     info = dict(tris={}, shapes={})
+    for o in obs:                                          # shapes that move nothing cost memory and nothing else
+        if o.data.shape_keys:
+            kb = o.data.shape_keys.key_blocks
+            b = np.zeros(len(o.data.vertices) * 3, F)
+            kb[0].data.foreach_get('co', b)
+            for k in list(kb)[1:]:
+                q = np.zeros_like(b)
+                k.data.foreach_get('co', q)
+                if np.abs(q - b).max() < 1e-5:
+                    o.shape_key_remove(k)
+            if len(o.data.shape_keys.key_blocks) == 1:
+                o.shape_key_clear()
     for o in obs:
         o.hide_render = False
         o.data.calc_loop_triangles()
@@ -63,7 +75,7 @@ def write_json(info, cl):
     old = json.load(open(p)) if os.path.exists(p) else {}
     ext = lambda b: b + ('.png' if os.path.exists(os.path.join(DST, b + '.png')) else '.jpg')
     parts = dict(BC=ext('peeky_parts_albedo'), N=ext('peeky_parts_normal'), MOS=ext('peeky_parts_mask'))
-    j = dict(fbx='Peeky.fbx', animations='Peeky_Anims.fbx', fps=30, scale=1.0, height_rest=2.30, height_straight=2.60,
+    j = dict(fbx='Peeky.fbx', animations='Peeky_Anims.fbx', fps=30, scale=1.0, height_rest=2.30, height_straight=2.55,
              materials={'mat_peeky_fur': dict(BC=ext('peeky_fur_albedo'), N=ext('peeky_fur_normal'), MOS=ext('peeky_fur_mask')), 'mat_peeky_parts': parts, 'mat_peeky_porcelain': parts},
              hidden=['Peeky_Inner'], variant_1996=dict(blendshape='suit_1996', textures='_1996', scale=.86),
              # offsets for the procedural rig (HipY, HipZ metres; HipPitch, Spine, Roll degrees), measured on this body

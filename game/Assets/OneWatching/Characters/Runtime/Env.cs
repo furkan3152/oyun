@@ -29,7 +29,7 @@ namespace OneWatching.Chars
         /// <summary>Light zone of a point: the rooms in the order of the layout, as the world module numbers them.</summary>
         public static int Zone(Vector3 p)
         {
-            var l = G.Layout; if (l == null) return 0; if (zonesOf != l) { zonesOf = l; zones.Clear(); foreach (var r in l.Rooms.Values) zones[r.Id] = Mathf.Min(63, zones.Count); }
+            var l = G.Layout; if (l == null) return 0; if (zonesOf != l) { zonesOf = l; zones.Clear(); foreach (var r in l.Rooms.Values) zones[r.Id] = Mathf.Min(RoomMask.Size - 1, zones.Count); }
             var id = Room(p); return id != null && zones.TryGetValue(id, out int z) ? z : 0;
         }
         public static void SetZone(Renderer r, int zone) { if (r is SkinnedMeshRenderer s) s.SetShaderUserValue((uint)zone); else if (r is MeshRenderer m) m.SetShaderUserValue((uint)zone); }

@@ -5,6 +5,7 @@ Environment: MQ_FAST=1 half size textures, MQ_NOTEX=1 geometry only."""
 import json, os, sys, time
 import numpy as np
 from mq import *
+from mathutils.bvhtree import BVHTree
 import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble
 
 FAST = int(os.environ.get('MQ_FAST', '0'))
@@ -187,7 +188,26 @@ def dress(R, obs, oid, mats, folder, tex=True):
     a, hide, keep, e = wear.outfit(oid, R, folder, mat(m), textures=tex)
     mats[m] = e
     kit.strip_under(R['low']['Body'], R['P'], hide, keep)
+    sink(R['low']['Body'], a, R['P'][:, 2].max() / 1.8)
     return a
+
+
+def sink(body, cloth, k):
+    """skin that is left just below a garment goes a few millimetres in, so nothing shows through when the figure moves"""
+    V = verts(body.data)
+    for o in cloth:
+        bv = BVHTree.FromPolygons(verts(o.data).tolist(), tri_data(o.data)[1].tolist())
+        for i, v in enumerate(V):
+            p, n, _, d = bv.find_nearest(mathutils.Vector(v), .03 * k)
+            if p is None:
+                continue
+            p, n = np.array(p), np.array(n)
+            sg = (v - p) @ n
+            lat = np.linalg.norm(v - p - sg * n)
+            w = smooth(.012 * k, .002 * k, lat)
+            if sg > -.006 * k and w > 0:
+                V[i] = v - n * (sg + .006 * k) * w
+    set_verts(body.data, V)
 
 
 def pumps(R, colour='leather'):

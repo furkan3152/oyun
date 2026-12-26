@@ -86,7 +86,8 @@
   "emer": {
    "target": 0.075,
    "max": 30
-  }
+  },
+  "wide": 12
  },
  "cinema": {
   "main": {
@@ -213,7 +214,8 @@
  },
  "volthouse": {
   "main": {
-   "target": 0.42
+   "target": 0.6,
+   "lift": 0.38
   },
   "emer": {
    "target": 0.04
@@ -257,6 +259,12 @@
   },
   "emer": {
    "target": 0.04
+  }
+ },
+ "playhouse": {
+  "main": {
+   "target": 0.5,
+   "max": 24
   }
  }
 }

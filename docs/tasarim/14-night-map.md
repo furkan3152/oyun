@@ -6,6 +6,8 @@ The plan of the whole night in the bigger building: where, in which order, why, 
 
 **Words.** Verdicts against 02: *stays, changed, moved, NEW*. "Tension" runs from 0 to 10. Compass: x grows to the east, z to the **south**, as in `tools/world/layout.py`. Minutes, and everything said about what players do, are design assumptions. Nobody has played this yet.
 
+**One source for facts.** Rooms, doors, coordinates, hiding places, distances and minutes come from `tools/world/layout_next.py`. `tools/world/check_layout.py` proves that the building works; `tools/world/walk_night.py` walks the night with a careful, a reckless and a lost player at the speeds of the game's code. Tables between `<!-- plan:... -->` marks are written by `walk_night.py --write`; `--docs` compares this file, `02-beat-sheet.md` and `docs/tech/mall-plan.md` with the plan.
+
 ---
 
 ## 0. The plan on one page
@@ -79,7 +81,11 @@ The plan of the whole night in the bigger building: where, in which order, why, 
 
 ## 2. The building
 
-**67 rooms one can enter, 7 shut shop fronts, 13,790 m² of floor indoors: 1.66 times today's plan** (35 rooms, 8,301 m²), plus the roof. Five storeys: B at y -5, G at 0, F at 5, C (walkways) above F, R (roof). From the west stairs to the end of the East Wing it is 117 m, from the back wall of Bellamy's Home to the front doors 76 m.
+<!-- plan:size -->
+**70 rooms one can enter, 7 shut shop fronts, 14,251 m² of floor indoors: 1.72 times today's plan** (35 rooms, 8,301 m²), plus the roof.
+<!-- /plan -->
+
+Five storeys: B at y -5, G at 0, F at 5, C (walkways) above F, R (roof). From the west stairs to the end of the East Wing it is 117 m, from the back wall of Bellamy's Home to the front doors 76 m.
 
 ```
  ABOVE    walkways over Home ---- ring round the glass roof ---- lift motor room ---- roof
@@ -95,7 +101,7 @@ The plan of the whole night in the bigger building: where, in which order, why, 
 ```
 
 **Seven loops** a player learns without being taught:
-1. street, escalators, gallery, west stairs, street (the scooter lap; the last chase)
+1. street, escalators, gallery, food court, west stairs, street (the last chase; the scooter drives its upper half the other way round)
 2. Bellamy's, own stairs, Home, upper rear corridor, cinema, gallery, street
 3. ground shops through their back doors
 4. store, studio, generator hall, ring round the chapel
@@ -105,19 +111,23 @@ The plan of the whole night in the bigger building: where, in which order, why, 
 
 ### 2.1 Eleven districts
 
+<!-- plan:districts -->
 | District | Storey | x | z | Rooms | m² | Hiding places (with an inside) | Ways in and out | Neighbours |
 |---|---|---|---|---|---|---|---|---|
-| **1 Ground street** | G | -36 .. 31 | -12 .. 24 | 9 | 1,938 | 7 (3) | 8 | 2, 3 through 2, 4 (escalators, west stairs, lift), 6 (west stairs, lift), 9 (site door) |
-| **2 Ground shops** | G | -31 .. 31 | -24 .. -12 | 4 | 744 | 12 (9) | 7 | 1 (three grilles), 3 (three rear doors), 5 (store stairs) |
+| **1 Ground street** | G | -36 .. 31 | -12 .. 24 | 9 | 1,993 | 7 (3) | 8 | 2, 3 through 2, 4 (escalators, west stairs, lift), 6 (west stairs, lift), 9 (site door) |
+| **2 Ground shops** | G | -31 .. 31 | -24 .. -12 | 4 | 786 | 19 (12) | 7 | 1 (three grilles), 3 (three rear doors), 5 (store stairs) |
 | **3 Back of house** | G/F | -26 .. 34 | -33 .. -19 | 5 | 465 | 1 (1) | 10 | 2, 4 (rear doors), 5, 9 (link) |
-| **4 Upper street** | F | -36 .. 34 | -24 .. 24 | 12 | 2,735 | 14 (10) | 7 | 1, 3 (rear doors), 6 (lift), 11 (ladder, lift) |
-| **5 Bellamy's Home** | G/F | -31 .. 9 | -52 .. -24 | 4 | 1,060 | 16 (12) | 5 | 2 (store stairs, closet), 3, 11 (ladder) |
-| **6 Service level** | B | -36 .. 31 | -37 .. 37 | 16 | 2,950 | 20 (13) | 9 | 1, 4, 7, 8, 10 (lift with two doors, boiler passage) |
-| **7 Studio 1996** | B | -11 .. 11 | -24 .. -11 | 1 | 286 | 5 (3) | 4 | 6 (four doors) |
+| **4 Upper street** | F | -36 .. 34 | -24 .. 24 | 15 | 3,035 | 20 (14) | 7 | 1, 3 (rear doors), 6 (lift), 11 (ladder, lift) |
+| **5 Bellamy's Home** | G/F | -31 .. 9 | -52 .. -24 | 4 | 1,060 | 23 (17) | 5 | 2 (store stairs, closet), 3, 11 (ladder) |
+| **6 Service level** | B | -36 .. 31 | -37 .. 37 | 16 | 2,950 | 24 (15) | 9 | 1, 4, 7, 8, 10 (lift with two doors, boiler passage) |
+| **7 Studio 1996** | B | -11 .. 11 | -24 .. -11 | 1 | 286 | 8 (3) | 4 | 6 (four doors) |
 | **8 Chapel** | B | -7 .. 7 | -7 .. 7 | 1 | 196 | 0 (0) | 2 | 6 (two doors) |
-| **9 East Wing** | G | 31 .. 81 | -19 .. 14 | 8 | 1,314 | 13 (8) | 3 | 1 (site door), 3 (link), 10 (east stairs) |
-| **10 Level P** | B | 20 .. 81 | -20 .. 20 | 3 | 1,852 | 4 (4) | 3 | 6 (lift, boiler passage), 9 (east stairs) |
-| **11 Above and roof** | C/R | -31 .. 34 | -52 .. 12 | 4 | about 1,402 walkable | 0 (0) | 3 | 4 (ladder), 5 (ladder), all by lift |
+| **9 East Wing** | G | 31 .. 81 | -19 .. 14 | 8 | 1,338 | 21 (10) | 3 | 1 (site door), 3 (link), 10 (east stairs) |
+| **10 Level P** | B | 20 .. 81 | -20 .. 20 | 3 | 1,852 | 7 (6) | 3 | 6 (lift, boiler passage), 9 (east stairs) |
+| **11 Above and roof** | C/R | -31 .. 34 | -52 .. 15 | 4 | 3,916 | 0 (0) | 3 | 4 (ladder), 5 (ladder), all by lift |
+<!-- /plan -->
+
+m² are corner to corner, holes and cubicles included; closed units are left out. District 11 counts the whole space above the ceilings: to walk on there are 235 m² of grating, the motor room and the roof.
 
 **Reason, fear, and what you can trust there.** A district is not a corridor with a skin: each has its own fear, takes one comfort away and leaves one honest witness.
 
@@ -149,27 +159,31 @@ The plan of the whole night in the bigger building: where, in which order, why, 
 | 8 | seen through the glass floor, one candle | somewhere to sit | c5.04: broken glass on the floor, still safe |
 | 9 | hoarding: SEE YOU IN SPRING 2020!, a contractor carrying boards | swept floor, a lamp that has just gone out | c4.23: he comes home |
 | 10 | a ticket machine by the entrance: DON'T LOSE YOUR TICKET! | on a monitor in c4.05: one car, washed | c4.24: your own lamp gives you away |
-| 11 | dust falls from a ceiling tile during a take | steps overhead | c4.25: his chairs |
+| 11 | dust falls from a ceiling tile during a take | c2.04, c4.04: steps overhead | c4.25: his chairs |
 
-**Landmarks.** From the street and both galleries: glass roof, clock, STARLITE sign. From the East Wing: the bright rectangle of the site door. On Level P: the lit window of the attendant's booth. In Home: a hanging board with room numbers. Above: the glass roof, from the other side.
+**Landmarks.** From the street and both galleries: the glass roof, the clock, the STARLITE sign; at least one of them is in sight from every point there. The clock (`street_clock`) hangs over the west end of the opening between the floors, four faces, on the mains: it stops at 23:41 with everything else, starts again with the engine at 01:47 and is two hours and six minutes slow from then on. Nobody corrects it. He, who puts everything back, walks past it. From the East Wing: the bright rectangle of the site door. On Level P: the lit window of the attendant's booth. In Home: a hanging board with room numbers. Above: the glass roof, from the other side.
 
 ### 2.2 Rooms that are new or changed
 
-All 33 rooms of today that can be entered keep their rectangle and id, except `restrooms`, which becomes five rooms as `08-mall-logic.md` asks. Metres, corner to corner.
+All 33 rooms of today that can be entered keep their rectangle and id; `restrooms` becomes the lobby of five rooms, as `08-mall-logic.md` asks (`wc_g_lobby` is its second name). Metres, corner to corner.
 
+<!-- plan:rooms -->
 | Id | What | Storey | x | z | m² |
 |---|---|---|---|---|---|
-| `wc_g_lobby` | toilet corridor, drinking fountain | G | 7 .. 17 | 12 .. 14.2 | 22 |
+| `restrooms` | toilet corridor, drinking fountain | G | 7 .. 17 | 12 .. 20 | 80 |
 | `wc_g_men` | men's, three cubicles | G | 7 .. 11 | 14.2 .. 20 | 23 |
-| `wc_g_access` | accessible, baby change (reached through the women's lobby end) | G | 11 .. 13 | 17.2 .. 20 | 6 |
-| `janitor_g` | janitor's closet | G | 11 .. 13 | 14.2 .. 17.2 | 6 |
-| `wc_g_women` | women's, four cubicles | G | 13 .. 17 | 14.2 .. 20 | 23 |
+| `wc_g_access` | accessible, baby change, own door in the lobby | G | 11 .. 13.2 | 14.2 .. 17 | 6 |
+| `wc_g_women` | women's, four cubicles | G | 13.2 .. 17 | 14.2 .. 20 | 22 |
+| `janitor_g` | janitor's closet | G | 15.2 .. 17 | 12 .. 14.2 | 4 |
 | `svc_g_n` | rear corridor, ground | G | -19 .. 31 | -27 .. -24 | 150 |
 | `toys_stock` | toy stock room | G | -1 .. 9 | -33 .. -27 | 60 |
 | `staff_room` | staff room, lockers, rota | G | 9 .. 19 | -33 .. -27 | 60 |
 | `home_stairs` | Bellamy's own stairs | G | -24 .. -19 | -36 .. -24 | 60 |
 | `svc_f_n` | rear corridor, upper | F | -26 .. 31 | -27 .. -24 | 171 |
-| `wc_f` | toilets, upper | F | 7 .. 15 | 15 .. 24 | 72 |
+| `wc_f` | toilets, upper, lobby | F | 7 .. 15 | 15 .. 24 | 72 |
+| `wc_f_men` | men's, upper floor | F | 7 .. 11 | 17.2 .. 24 | 27 |
+| `wc_f_women` | women's, upper floor | F | 11 .. 15 | 17.2 .. 24 | 27 |
+| `wc_f_access` | accessible, upper floor | F | 7 .. 9.4 | 15 .. 17.2 | 5 |
 | `first_aid` | first aid, lost property | F | 22 .. 28 | 15 .. 24 | 54 |
 | `home_floor` | Bellamy's Home, west (rooms 1 to 10, 13, 14, 18, 19) | F | -31 .. -5 | -52 .. -27 | 650 |
 | `home_beds` | Bellamy's Home, east (rooms 11, 12, 15, 16, 17, 20) | F | -5 .. 9 | -52 .. -36 | 224 |
@@ -177,7 +191,7 @@ All 33 rooms of today that can be entered keep their rectangle and id, except `r
 | `svc_b_n` | backstage corridor | B | -31 .. 11 | -27 .. -24 | 126 |
 | `workshop` | display workshop with laundry corner | B | -23 .. -5 | -35 .. -27 | 144 |
 | `costume_store` | costume store | B | -1 .. 11 | -37 .. -27 | 120 |
-| `trailer` | trailer at the dock | B | -1.25 .. 1.25 | 24 .. 37 | 32 |
+| `trailer` | trailer at the dock | B | 1.05 .. 3.55 | 24 .. 37 | 32 |
 | `svc_b_e` | passage to the lift, east side | B | 20 .. 31 | -2 .. 2 | 44 |
 | `park_lobby` | lift lobby, vending machine | B | 31 .. 37 | -4 .. 4 | 48 |
 | `car_park` | Level P, 40 bays, booth, walled ramp | B | 37 .. 81 | -20 .. 20 | 1760 |
@@ -187,13 +201,14 @@ All 33 rooms of today that can be entered keep their rectangle and id, except `r
 | `ew_pets` | pet shop | G | 53 .. 65 | -16 .. -4 | 144 |
 | `ew_travel` | travel agency | G | 65 .. 75 | -16 .. -4 | 120 |
 | `ew_court` | court with dry fountain | G | 47 .. 61 | 4 .. 14 | 140 |
-| `ew_end` | east end, stairs down | G | 75 .. 81 | -12 .. 12 | 144 |
+| `ew_end` | east end, stairs down | G | 75 .. 81 | -16 .. 12 | 168 |
 | `ew_rear` | rear corridor of the wing | G | 31 .. 81 | -19 .. -16 | 150 |
 | `ew_link` | link from the rear corridor to the wing | G | 31 .. 34 | -27 .. -19 | 24 |
-| `cat_ring` | walkway round the glass roof | C | -14 .. 14 | -10 .. 10 | 560 |
+| `cat_ring` | walkway round the glass roof | C | -14 .. 14 | -10 .. 15 | 700 |
 | `cat_home` | walkway over Bellamy's Home | C | -31 .. 9 | -52 .. -10 | 1680 |
 | `plant` | lift motor room, stop M | C | 14 .. 29 | -8 .. 8 | 240 |
-| `roof` | roof | R | -14 .. 34 | -12 .. 12 | 1152 |
+| `roof` | roof | R | -14 .. 34 | -12 .. 15 | 1296 |
+<!-- /plan -->
 
 Labelled and never enterable, quiet, papered, without prompt or handle: `closed_shop_a`, `closed_shop_b`, `ew_vacant`, `ew_keys`, `ew_bank`, `mgmt`, `meter_room`.
 
@@ -210,17 +225,19 @@ Labelled and never enterable, quiet, papered, without prompt or handle: `closed_
 | 7 | corner sofa | -31 .. -24 | -33 .. -27 | 17 | home cinema | 0 .. 9 | -52 .. -46.5 |
 | 8 | dining room | -31 .. -24 | -39 .. -33 | 18 | utility room | -12 .. -5 | -33 .. -27 |
 | 9 | study | -25.3 .. -19.7 | -46.5 .. -41 | 19 | hall with coats | -19 .. -14 | -33 .. -27 |
-| 10 | Grandma's parlour | -12 .. -5 | -39 .. -33 | 20 | empty floor, tape outline: YOUR ROOM HERE! | -5 .. 9 | -39 .. -36 |
+| 10 | Grandma's parlour | -12 .. -5 | -39 .. -33 | 20 | empty floor, tape outline, a stack of flat boxes: YOUR ROOM HERE! | -5 .. 9 | -39 .. -36 |
 
 The store's own stairs fill x -24 .. -19, z -36 .. -27 (well in the upper floor, rising north, top step at z -35, open to the main aisle). **The closet of room 14** stands against that stairwell at x -19, z -35. Its back is a real staff door: the decorators needed a wall there and built a closet front over it. By day Danny shuts himself in and falls out on the landing. At night it is the short way down: about 15 m from the entrance instead of 25 m, and it does not pass the dining room.
 
 ### 2.3 New doors
 
-- **Ground:** `d_wc_g` (12, 12) concourse_g / wc_g_lobby; `d_wc_m` (9, 14.2) wc_g_lobby / wc_g_men; `d_wc_w` (15, 14.2) wc_g_lobby / wc_g_women; `d_wc_a` (12.6, 14.2) wc_g_lobby / janitor_g; `d_wc_acc` (13, 18.5) wc_g_women / wc_g_access; `d_bell_rear` (-13, -24) bellamys / svc_g_n; `d_toys_rear` (5, -24) toy_kingdom / svc_g_n; `d_volt_rear` (26, -24) volthouse / svc_g_n; `d_toysstock` (4, -27) svc_g_n / toys_stock; `d_staff` (14, -27) svc_g_n / staff_room; `d_home_arch` (-21.5, -24) bellamys / home_stairs; `d_link_a` (31, -25.5) svc_g_n / ew_link; `d_link_b` (32.5, -19) ew_link / ew_rear; `d_ew_site` (31, 0) concourse_g / ew_street; `d_ew_salon` (37, -4) ew_salon / ew_street; `d_ew_salon_r` (39, -16) ew_salon / ew_rear; `d_ew_portrait` (48, -4) ew_portrait / ew_street; `d_ew_portrait_r` (50, -16) ew_portrait / ew_rear; `d_ew_pets` (59, -4) ew_pets / ew_street; `d_ew_pets_r` (61, -16) ew_pets / ew_rear; `d_ew_travel` (70, -4) ew_travel / ew_street; `d_ew_travel_r` (72, -16) ew_travel / ew_rear; `o_court` (54, 4) ew_street / ew_court; `d_ew_end` (75, 0) ew_street / ew_end; `d_home_rear` (-19, -25.5) svc_g_n / home_stairs.
-- **Upper:** `d_cin_rear` (-14, -24) cinema / svc_f_n; `d_play_rear` (3, -24) playhouse / svc_f_n; `d_arc_rear` (18, -24) arcade / svc_f_n; `d_home_f` (-13, -27) svc_f_n / home_floor; `d_homestock_f` (5, -27) svc_f_n / home_stock; `o_home` (-5, -40) home_floor / home_beds; `d_home_stock2` (2, -36) home_beds / home_stock; `d_wc_f` (10, 15) exit_corridor / wc_f; `d_firstaid` (25, 15) exit_corridor / first_aid.
-- **Below:** `d_stor_n` (-27, -24) mannequin_storage / svc_b_n; `d_stage` (-9, -24) studio_1996 / svc_b_n; `d_work` (-10, -27) svc_b_n / workshop; `d_cost` (2, -27) svc_b_n / costume_store; `d_cost2` (9.5, -27) svc_b_n / costume_store; `d_work2` (-20, -27) svc_b_n / workshop; `d_dock` (0, 24) loading / trailer; `d_lift_b_e` (20, 0) svc_b_e / LIFT; `d_park_lob` (31, 0) svc_b_e / park_lobby; `d_boil_lob` (31, 3) boiler / park_lobby; `d_park` (37, 0) park_lobby / car_park.
-- **Above:** `d_lift_m` (17, 0) plant / LIFT; `o_plant` (14, 0) plant / cat_ring; `o_cathome` (0, -10) cat_ring / cat_home.
-- `o_...` are openings without a leaf. `d_restrooms` of today becomes `d_wc_g`; `d_bellamys`, `d_toys`, `d_volt`, `d_arcade` stay grilles.
+<!-- plan:doors -->
+- **Ground:** `d_wc_m` 9, 14.2 (restrooms / wc_g_men) · `d_wc_w` 14.2, 14.2 (restrooms / wc_g_women) · `d_wc_acc` 12.1, 14.2 (restrooms / wc_g_access) · `d_wc_a` 15.2, 13.1 (restrooms / janitor_g) · `d_bell_rear` -12.6, -24 (svc_g_n / bellamys) · `d_toys_rear` 2.4, -24 (svc_g_n / toy_kingdom) · `d_volt_rear` 27.7, -24 (svc_g_n / volthouse) · `d_toysstock` 4, -27 (toys_stock / svc_g_n) · `d_staff` 14, -27 (staff_room / svc_g_n) · `d_home_arch` -21.6, -24 (home_stairs / bellamys) · `d_home_rear` -19, -25.3 (home_stairs / svc_g_n) · `d_link_a` 31, -25.5 (svc_g_n / ew_link) · `d_link_b` 32.5, -19 (ew_link / ew_rear) · `d_ew_site` 31, 0 (concourse_g / ew_street) · `d_ew_salon` 37, -4 (ew_salon / ew_street) · `d_ew_portrait` 48, -4 (ew_portrait / ew_street) · `d_ew_pets` 59, -4 (ew_pets / ew_street) · `d_ew_travel` 70, -4 (ew_travel / ew_street) · `d_ew_salon_r` 39, -16 (ew_rear / ew_salon) · `d_ew_portrait_r` 45.2, -16 (ew_rear / ew_portrait) · `d_ew_pets_r` 60, -16 (ew_rear / ew_pets) · `d_ew_travel_r` 72, -16 (ew_rear / ew_travel) · `d_ew_end` 75, 0 (ew_street / ew_end) · `d_ew_rear_end` 76.1, -16 (ew_rear / ew_end).
+- **Upper:** `d_cin_rear` -14, -24 (svc_f_n / cinema) · `d_play_rear` -2, -24 (svc_f_n / playhouse) · `d_arc_rear` 27.6, -24 (svc_f_n / arcade) · `d_home_f` -13, -27 (home_floor / svc_f_n) · `d_homestock_f` 5, -27 (home_stock / svc_f_n) · `d_home_stock2` 6.5, -36 (home_beds / home_stock) · `d_closet_14` -19, -35 (home_floor) · `d_wc_f` 10, 15 (exit_corridor / wc_f) · `d_wc_f_m` 10.2, 17.2 (wc_f / wc_f_men) · `d_wc_f_w` 12, 17.2 (wc_f / wc_f_women) · `d_wc_f_acc` 9.4, 16.2 (wc_f_access / wc_f) · `d_firstaid` 27.2, 15 (exit_corridor / first_aid).
+- **Below:** `d_stor_n` -27, -24 (svc_b_n / mannequin_storage) · `d_stage` -9.35, -24 (svc_b_n / studio_1996) · `d_work` -10, -27 (workshop / svc_b_n) · `d_work2` -20, -27 (workshop / svc_b_n) · `d_cost` 2, -27 (costume_store / svc_b_n) · `d_cost2` 9.5, -27 (costume_store / svc_b_n) · `d_dock` 2.3, 24 (loading / trailer) · `d_lift_b_e` 20, 0 (svc_b_e / LIFT) · `d_park_lob` 31, 0 (svc_b_e / park_lobby) · `d_boil_lob` 31, 3 (boiler / park_lobby) · `d_park` 37, 0 (park_lobby / car_park) · `d_stair_ew` 76.6, -11.75 (car_park).
+- **Above:** `d_lift_m` 17, 0 (plant / LIFT) · `o_plant` 14, 0 (cat_ring / plant) · `o_cathome` 0, -10 (cat_home / cat_ring).
+<!-- /plan -->
+- `o_...` are openings without a leaf; Home's two halves and the East Wing's court are open to each other without any. `d_restrooms` of today has the second name `d_wc_g`; `d_bellamys`, `d_toys`, `d_volt`, `d_arcade` stay grilles.
 
 Vertical ways: west stairs B-G-F, escalators G-F and lift B-G-F as today; the lift gets a fourth stop M (motor room) and on B a second door to the east. New: Bellamy's stairs G-F with the closet landing; east stairs G-B at x 78, z -5 to -11; ladder from the ring into the exit corridor (12, 13.5); ladder into Home (-7, -29); ladder from the motor room to the roof hatch (24, 5).
 
@@ -317,7 +334,7 @@ flowchart TD
 
 6. **Every beat's `Setup` rebuilds the state from its id alone** (rule of 02, 9.6), so a save can never be worse than the plan.
 
-**Checked by a small program, not by eye.** It reads the real `layout.py` and adds the new rooms and doors. It is not in the repository; whoever types in `layout_next.py` should repeat the checks there.
+**Checked by a small program, not by eye.** `check_layout.py` repeats it on the plan with every run.
 - Every room can be reached from every other, before and after the engine runs.
 - Any single door, stair or ladder may fail, and every needed place is still reachable. Three exceptions: the 8 m opening of the entrance, the door of the security office and the ladder to the roof. The first has no door leaf; the other two must never be animated shut.
 - All orders in which a player can do, skip, lose or anticipate things from c2.01 on: **1,552 states, 0 without a way to the end.** The same search without rule 4 finds 2,466 dead ends in 5,004 states. So "he puts things back" has to be in the code before any tool is.
@@ -423,25 +440,44 @@ One column is about a minute and a half; a digit marks where a chapter begins, `
 - **Five big scares, unchanged:** c2.05, c3.02, c3.09, c4.02, c5.01. The new beats add none.
 - **Something new:** ability or rule every 10 to 15 minutes (hiding 10, winding 40, circuits 44, second gaze rule 50, noise 54, light as gaze 70, counting 73, hauling 81, both hands full 90, screens count 108, lamps against cameras 117, somebody in your place 124, hearing where he is 136, your own lamp 141, above 144, the known way at speed 157); a new or changed district at least every 20.
 
-**Walks over 25 seconds** at 2.6 m/s, and what happens on them:
+### 5.1 Walked, not guessed
 
-| From | To | Seconds | On the way |
-|---|---|---|---|
-| `c1.21` | `c1.03-06` | 26 | the crowd, the rack that rolls through a swinging door |
-| `c1.03-06` | `c1.07` | 35 | the last families leave; grilles start to rattle |
-| `c1.08` | `c1.09` | 26 | he whispers his plan, then notices he need not whisper |
-| `c1.10` | `c1.11` | 25 | cones, one of them upright again |
-| `c2.21` | `c2.02` | 39 | the doll calls; the stopped escalator |
-| `c2.22` | `c2.07` | 31 | the lamp in the street is still on. Nobody is under it |
-| `c2.09` | `c2.10` | 26 | the music starts while he is still in the foyer |
-| `c3.11` | `c4.01` | 27 | the lift stops at an empty, lit floor |
-| `c4.23` | `c4.24` | 40 | east stairs: seven coats on hooks, and an eighth hook |
-| `c4.24` | `c4.25` | 41 | crackers from the machine; the lift counts down from M |
-| `c4.25` | `c4.09` | 28 | dust falls through the light; the ladder, untouched |
-| `c4.10` | `c5.21` | 40 | grey light in the glass roof; the first tidy room |
-| `c5.01` | `c5.02` | 26 | the chase itself |
-| `c5.03` | `c5.04` | 34 | a fall, not a walk |
-| `c5.06` | `c5.07` | 41 | nothing, on purpose. He knows who will be standing at the door |
+Minutes each kind of player needs when `walk_night.py` walks the plan: furniture, doors as they stand in that beat, stairs, lift, looking round in new and changed rooms, hiding, going astray, dying now and then. How long people look and how fast their hands are is an assumption; the ways and the speeds are not.
+
+<!-- plan:minutes -->
+| Chapter | Planned | Careful | Reckless | Lost | Longest stretch without event, seconds, careful / lost |
+|---|---|---|---|---|---|
+| 0 11 Views | 5.5 | 6 | 6 | 6 | 0 / 0 |
+| 1 Recording | 26.5 | 32 | 20 | 33 | 19 / 25 |
+| 2 Good Luck | 38 | 42 | 26 | 47 | 20 / 27 |
+| 3 The Living Window | 35.5 | 36 | 24 | 39 | 14 / 14 |
+| 4 Don't Look | 48.5 | 59 | 37 | 57 | 22 / 37 |
+| 5 Hour 24 | 16 | 18 | 11 | 15 | 24 / 24 |
+| **All, with the morning** | **175** | **198** | **127** | **202** |  |
+<!-- /plan -->
+
+**Long walks.** Every way of the careful player that takes 20 seconds or more, and what happens on it. Nothing is empty for longer than 25 seconds for somebody who knows where he goes; a lost player has up to 37 seconds in the big halls (Level P), and there the lamps are the event.
+
+<!-- plan:walks -->
+| Beat | From | To | Metres | Seconds | On the way |
+|---|---|---|---|---|---|
+| `c1.03-06` | `bellamys_counter` | `food_counter` | 51 | 28 | the crowd comes the other way, bags on both arms |
+| `c1.07` | `arcade_cabinet` | `main_doors` | 51 | 27 | the last families leave; grilles start to rattle |
+| `c1.09` | `camp_sofa` | `cinema_popcorn` | 59 | 31 | he whispers his plan, then notices he need not whisper |
+| `c1.11` | `scooter_start` | `bellamys_window_l` | 48 | 25 | cones, one of them upright again |
+| `c2.04` | `exit_corridor_mid` | `info_hook` | 42 | 23 | two steps overhead, then none |
+| `c2.06` | `bellamys_center` | `corridor_g_e` | 56 | 22 | somebody under a lamp |
+| `c2.07` | `wc_w_stall` | `play_door` | 42 | 31 | the lamp in the street is still on; nobody is under it |
+| `c2.10` | `stairs_f_door` | `stairs_b_door` | 16 | 22 | all lights, then none; a hand lamp in the dead hoist |
+| `c4.24` | `salon_lamp` | `park_stairs` | 49 | 36 | seven coats on hooks, and an eighth hook |
+| `c4.25` | `lift_b_e_door` | `cat_chair_fountain` | 16 | 28 | crackers from the machine; the lift counts down from M |
+| `c4.25` | `cat_chair_camp` | `cat_chair_bell` | 60 | 23 | the glass roof from the other side |
+| `c4.09` | `cat_chair_bell` | `roof_edge` | 94 | 46 | dust falls through the light; the ladder; the dust on its rungs is untouched |
+| `c5.21` | `roof_signal` | `camp_sofa` | 69 | 55 | grey light in the glass roof; the first tidy room |
+| `c5.07` | `studio_plinth_7` | `shutter_shaft` | 60 | 37 | in the lift: LOAD: 1; steps, half a beat late |
+<!-- /plan -->
+
+The last lap (c5.02) is 178 metres in 54 seconds and has something every few metres. The fall in c5.03 is no walk.
 
 ---
 
@@ -461,7 +497,7 @@ Each card: **Mind** (what they believe and want), **Goal** (words on the screen 
 - **Answer.** As in 02. The voice in the dark is Ricky's.
 
 **`c0.02_refresh`** · stays · minute 1, 2 min · 16:10 · tension 1 · his room
-- **Mind.** At home. Sorry for him, a little. **Goal.** "Refresh the page"
+- **Mind.** At home. Sorry for him, a little. **Goal.** In his head: "Refresh the page"
 - **Main way.** Desk, page, his mother through the door.
 - **Side way.** The desk lamp clicks. The closet door never quite shuts; a jacket hangs inside.
 - **Careful:** reads everything. **Reckless:** refreshes like mad. **Streaming:** reads the comments aloud.
@@ -511,7 +547,7 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 
 **`c1.03-06`** · stays · minute 12, 4.5 min · 19:00 · tension 1 · Upper street, shops
 - **Mind.** Freedom with a time limit. **Goal.** one of the open bits
-- **Main way.** Two of four, in any order, as coded: food court, haul, mannequin contest, arcade.
+- **Main way.** Two of four, in any order, as coded: food court, haul, mannequin contest, arcade. In the street the crowd comes the other way, bags on both arms; in the food court the chairs already go up on the empty tables.
 - **Side way.** Last screening, last prices, a rack that rolls through a swinging door behind the shops.
 - **Careful:** reads signs. **Reckless:** does the loudest bit. **Streaming:** does all for the count.
 - **Hide.** Not needed. **Ways out.** Everywhere.
@@ -519,7 +555,7 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Answer.** As in 02. c1.04 and c1.05 teach most; the lit sign steers gently to them.
 
 **`c1.07_dinners_ready`** · stays · minute 17, 2 min · 20:25 · tension 3 · Entrance
-- **Mind.** A warm sting. **Goal.** "Answer your phone"
+- **Mind.** A warm sting. **Goal.** "Find a place to hide before closing."
 - **Main way.** The last families leave. Mom calls. The front doors simply work; the chain hangs open on the outer handle with its tag.
 - **Side way.** *Supper* (`c1.07b`), for those who really go home.
 - **Careful:** stays on the line. **Reckless:** "Mom, I'm live." **Streaming:** turns the call into a bit.
@@ -532,7 +568,7 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Main way.** The photo booth, as coded. From there one hears a mall being closed: grilles, keys, chairs. Far off, in the toilets, an arm waves at a forgetful lamp: "I'm still in here!" At Toy Kingdom he winds by hand; its motor died in spring. "Front one's a hundred and forty. Did it once, in '09. Couldn't lift my coffee for a week." He hangs the handle back on its hook. He leaves Bellamy's grille a metre up, thirty-two years' habit.
 - **Side way.** Step out to him. He walks you to the door; `09` answers it.
 - **Careful:** holds the breath as he passes. **Reckless:** peeks round the curtain. **Streaming:** whispers to chat, and the phone lights the cloth: "Kid. Come on."
-- **Hide.** `hide_photo_booth` (booth, good, 1 m) · `hide_coffee_sofa` (cover, poor, 16 m); the booth is safe if feet, light and breath are minded. **Ways out.** The front doors, until the shutter is down.
+- **Hide.** `hide_coffee_sofa` (cover, poor, 16 m) · `hide_photo_booth` (booth, good, 1 m); the booth is safe if feet, light and breath are minded. **Ways out.** The front doors, until the shutter is down.
 - **Threat.** Gary, kind. **Step.** Hiding 2: need it; front shutter 1 (he holds DOWN for twenty-five seconds); light that notices you 1.
 - **Answer.** His flashlight rests on the sneakers. He pulls the curtain straight. "'Night, everybody." The four photos lie in the tray.
 
@@ -541,13 +577,13 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Main way.** Toys as in 02. Then: **where do you want to sleep?** The sofa at the coffee corner (default), the ball pit, the front row of the cinema. Danny unrolls the sleeping bag and leaves the backpack there.
 - **Side way.** Every shop he can see into. Warm popcorn: the cleaning cart still stands in the doorway.
 - **Careful:** picks the wall behind the sofa. **Reckless:** the ball pit. **Streaming:** the cinema, "for the thumbnail".
-- **Hide.** `hide_ballpit` (ballpit, good, 1 m) · `hide_slide` (box, good, 9 m); as toys. **Ways out.** Everywhere.
+- **Hide.** `hide_ballpit` (ball pit, good, 6 m) · `hide_slide` (box, good, 8 m); as toys. **Ways out.** Everywhere.
 - **Threat.** None. **Step.** The only place in the game the player has declared safe.
 - **Answer.** Nothing punishes it. The night comes back to it three times: c2.21, c4.25, c5.21.
 
 **`c1.10_scooter_run`** · stays · minute 26, 2 min · 22:40 · tension 1 · Upper street
 - **Mind.** Fast, loud, happy. **Goal.** "Beat your best lap"
-- **Main way.** The scooter lap: street, escalators, gallery, west stairs. It is the last chase, driven laughing.
+- **Main way.** Two laps on the upper floor: past the cinema, through the food court, south gallery, east gallery. It is the upper half of the last chase the other way round, driven laughing.
 - **Side way.** A cone race in the food court.
 - **Careful:** clean lap. **Reckless:** through the cones. **Streaming:** talks all the way.
 - **Hide.** Not needed.
@@ -559,7 +595,7 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Main way.** Bellamy's window, seven figures. The picture moves. Nobody holds it.
 - **Side way.** No. 7 has a hand half raised. "She's waving. ...Hi."
 - **Careful:** says good night properly. **Reckless:** hurries. **Streaming:** asks for one more take.
-- **Hide.** `hide_rack_1` (rack, poor, 11 m) · `hide_photo_booth` (booth, good, 13 m); not needed. **Ways out.** Street, west stairs.
+- **Hide.** `hide_rack_2` (rack, poor, 10 m) · `hide_photo_booth` (booth, good, 19 m); the nearest is his own window display; not needed. **Ways out.** Street, west stairs.
 - **Threat.** Him, unseen. **Step.** Watching 2, seriously.
 - **Answer.** The rig is still in its shrink-wrap, in the bag at the camp. Needs a spare line for the sofa and the cinema: "Bed is a couch."
 
@@ -576,10 +612,10 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 Main fear: turning your back. Each circuit gives something back to him personally. A is light. B is the phone. C is music, so that he need not hear his own shoes.
 
 **`c2.01_first_person`** · stays · minute 32, 2 min · 23:42 · tension 6 · Atrium
-- **Mind.** The floor is gone. 900 has become 1. **Goal.** none, for forty seconds
+- **Mind.** The floor is gone. 900 has become 1. **Goal.** none for forty seconds, then "Find your phone"
 - **Main way.** The fountain, moonlight, the phone's lamp.
 - **Careful:** turns in circles. **Reckless:** runs at once. **Streaming:** talks to the one viewer.
-- **Hide.** `hide_info` (cover, poor, 8 m) · `hide_cart_g` (cover, poor, 9 m); nobody comes. **Ways out.** Everywhere.
+- **Hide.** `hide_info` (cover, poor, 8 m) · `hide_cart_g` (cover, poor, 11 m); nobody comes. **Ways out.** Everywhere.
 - **Threat.** None. It is only dark. **Step.** An answer (`09`); circuits 2: one section is left.
 - **Answer.** `why did you stop talking`.
 
@@ -588,7 +624,7 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Main way.** To the camp. The sleeping bag is folded back at one corner, the way hotels do it. The water bottle stands within reach, label to the front. He takes the backpack. "...Did I do that?" Then the front doors: steel from top to bottom, UP is dead, a dial at 0, HAND WINDING 140 TURNS. HANDLE AT INFO DESK.
 - **Side way.** The other order: doors first. Or straight to the handle, and wind: section 3.1.
 - **Careful:** walks round the bed first. **Reckless:** grabs it and runs. **Streaming:** films the corner; the chat argues whether he did it himself.
-- **Hide.** `hide_coffee_sofa` (cover, poor, 1 m) · `hide_photo_booth` (booth, good, 15 m); offered, not needed. **Ways out.** Street, both stairs.
+- **Hide.** `hide_coffee_sofa` (cover, poor, 5 m) · `hide_photo_booth` (booth, good, 16 m); offered, not needed. **Ways out.** Street, both stairs.
 - **Threat.** None. No sound, no music. **Step.** Front shutter 2: need it.
 - **Answer.** The first kindness. It can be explained. The player explains it.
 
@@ -597,43 +633,43 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Main way.** Past Toy Kingdom a small voice behind the grille: "Hello! Good luck!" He runs on. Up the stopped escalator, along the exit corridor, against the bar. The door gives five centimetres and meets a chain. Through the wired glass: FIRE STAIR CLOSED FOR HANDOVER. USE MAIN ENTRANCE. *Halvorsen Site Services.*
 - **Side way.** First-aid room and small toilets on the same corridor.
 - **Careful:** reads the note, calls 911. **Reckless:** throws the chair at the glass. **Streaming:** asks the one viewer to call somebody.
-- **Hide.** `hide_wc_f` (stall, good, 32 m) · `hide_locker_sec` (locker, poor, 37 m); far, and nothing hunts. **Ways out.** Back along the corridor.
+- **Hide.** `hide_locker_sec` (locker, poor, 39 m) · `hide_wc_f` (stall, good, 35 m); far, and nothing hunts. **Ways out.** Back along the corridor.
 - **Threat.** The first sound in the dark (slot 2). **Step.** Calling for help 2.
 - **Answer.** **The first no.** It gives its reason. Now the list appears on his phone, in his own words: *light. phone. front door. home.*
 
 **`c2.03_the_closet_voicemail`** · changed · minute 38, 2 min · 23:55 · tension 3 · Exit corridor
-- **Mind.** "Something stands at the end of this corridor." **Goal.** none
+- **Mind.** "Something stands at the end of this corridor." **Goal.** "Info desk. Light first."
 - **Main way.** Voicemails 1 and 2, sitting against the door or walking. Both corridor doors stay open. Nothing may appear while she speaks.
 - **Side way.** Keep walking; her voice goes on in the gallery.
 - **Careful:** listens. **Reckless:** runs with her voice in his ear. **Streaming:** replays "honey".
-- **Hide.** `hide_wc_f` (stall, good, 17 m) · `hide_locker_sec` (locker, poor, 21 m); not needed. **Ways out.** Corridor, small toilets.
+- **Hide.** `hide_locker_sec` (locker, poor, 23 m) · `hide_wc_f` (stall, good, 19 m); not needed. **Ways out.** Corridor, small toilets.
 - **Threat.** None. A real rest. **Step.** Calling for help 3.
 - **Answer.** They get the rule instead of the scare: don't look at it, it gets bored. A fire door closes behind them, softly, as fire doors do. It opens again at a touch.
 
 **`c2.04_good_luck_doll`** · changed · minute 40, 4 min · 00:00 · tension 4 · Info desk, Toy Kingdom
 - **Mind.** "That was a kid. Is it *that* kid?" Whoever kept quiet in c1.21 feels it. **Goal.** "Somebody's in Toy Kingdom"
-- **Main way.** Information desk: the winding handle on its hook, Gary's spare torch in its cradle, a walkie-talkie that is on, Walt's map. Then the grille, wound by hand, in peace. Bare shelves and one doll, facing the door.
+- **Main way.** Information desk: the winding handle on its hook, Gary's spare torch in its cradle, a walkie-talkie that is on, Walt's map. On the way there, still on the gallery, two steps overhead, then none. Then the grille, wound by hand, in peace. Bare shelves and one doll, facing the door.
 - **Side way.** Round the back: rear corridor, stock room, no winding at all. She faces the street; when she speaks the player stands behind her.
 - **Careful:** winds a turn, listens, winds a turn. **Reckless:** winds it all and shouts "Kid?" **Streaming:** films the one lit shelf.
-- **Hide.** `hide_train_table` (under, poor, 4 m) · `hide_toy_tent` (box, good, 6 m); room to learn, no hunter. **Ways out.** Grille, stock door, rear door.
+- **Hide.** `hide_train_table` (under, poor, 3 m) · `hide_toy_tent` (box, good, 7 m); room to learn, no hunter. **Ways out.** Grille, stock door, rear door.
 - **Threat.** One mannequin with its face to the wall; never moves. **Step.** Front shutter 3: in peace. **What winds up winds down as well.** Kit: handle, torch, walkie, map; the doll is a choice.
 - **Answer.** It is not the boy. The relief is real. "Hello! Good luck!" "...Thanks." On the walkie: bubbles, a radio playing low, a chair. Walt's map says that anything with a motor wants the big engine downstairs, and one more word squeezes into the list: *engine*.
 
 **`c2.05_bellamys_three_wires`** · changed · minute 44, 5 min · 00:07 · tension 7 · Bellamy's
-- **Mind.** Wants light. Hates having to turn round. **Goal.** "Get some light: Bellamy's, panel A"
+- **Mind.** Wants light. Hates having to turn round. **Goal.** "Get some light"
 - **Main way.** Under the grille Gary left hanging, past the racks, to the panel behind the returns rail at the back. Three wires, three holds. Then out, past something that has copied his crouch.
 - **Side way.** The fitting rooms: three curtains, one pair of feet. A mannequin's.
 - **Careful:** pushes the coats aside for a view first. **Reckless:** starts at once. **Streaming:** films it, his first crowd since midnight.
-- **Hide.** `hide_fitting_1` (curtain, good, 2 m) · `hide_rack_2` (rack, poor, 8 m); the first places that count. **Ways out.** Street; dark rear door behind him; store stairs. The known fear or the unknown one.
+- **Hide.** `hide_rack_2` (rack, poor, 11 m) · `hide_fitting_1` (curtain, good, 2 m); the first places that count. **Ways out.** Street; dark rear door behind him; store stairs. The known fear or the unknown one.
 - **Threat.** One mannequin, only while he works; during the first wire nothing moves at all. A pale hand lies on a hanger that still swings. Slot 3. **Step.** Circuits 3: in peace, almost. Standing still 2: now somebody does it to him.
 - **Answer.** A brings a third of the ground floor west, the toilets and the torch cradle, for as long as the battery lasts.
 
 **`c2.06_under_the_lamp`** · stays · minute 50, 2.5 min · 00:15 · tension 8 · Ground street
-- **Mind.** Proud of the new rule: *I look, it stops.* **Goal.** "Get to the arcade"
+- **Mind.** Proud of the new rule: *I look, it stops.* **Goal.** "Go up to the arcade"
 - **Main way.** Across the lit street. Ahead, under a lamp, somebody stands, yellow and patient. The rule that just saved them pulls him near.
 - **Side way.** The rear corridor: push button, forty seconds of light, nobody there. Longer.
 - **Careful:** eyes on the floor, walks past. **Reckless:** stares him nearer, then runs. **Streaming:** zooms in.
-- **Hide.** `hide_cart_g` (cover, poor, 3 m) · `hide_info` (cover, poor, 10 m); he walks past, slowly, without looking in. **Ways out.** Street west, toilets, rear corridor through any shop.
+- **Hide.** `hide_cart_g` (cover, poor, 3 m) · `hide_info` (cover, poor, 11 m); he walks past, slowly, without looking in. **Ways out.** Street west, toilets, rear corridor through any shop.
 - **Threat.** Peeky, first time by night. **Step.** The second gaze rule: looking can be wrong.
 - **Answer.** As in 02 (slot 4).
 
@@ -642,16 +678,16 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Main way.** The lamp comes on for him. Water, his face. A minute of nothing. Then a scrape in the lobby: cubicle, lock, feet up. After twenty seconds the lamp goes out, because nobody is moving. That is the good news. In the dark the player works it out. **Then the lamp comes on.**
 - **Side way.** Janitor's closet, one foot in a bucket.
 - **Careful:** closes the dripping tap himself, and hears a towel being folded instead. **Reckless:** walks out while the shoes stand there; he is let through. **Streaming:** raises the phone over the door: that is looking, and the shoes turn.
-- **Hide.** `hide_stall_w` (stall, good, 1 m) · `hide_wc_dryer` (cover, poor, 12 m); cubicle with a lock and three rules. **Ways out.** One door. So this visit cannot kill.
+- **Hide.** `hide_wc_dryer` (cover, poor, 12 m) · `hide_stall_w` (stall, good, 1 m); cubicle with a lock and three rules. **Ways out.** One door. So this visit cannot kill.
 - **Threat.** Two worn shoes under the door, trouser legs of old fur. They go to the basin, turn off the tap Danny left running, all the way, and leave. **Step.** Hiding 3: it works, and it costs breath and time. Standing still 3. Light that notices you 2.
 - **Answer.** A folded paper towel on his basin. The lamp obeyed its rule; it is the same joke Gary made at nine.
 
 **`c2.07_arcade_noise`** · changed · minute 54, 4.5 min · 00:24 · tension 8 · Playhouse, arcade
-- **Mind.** Nine per cent. "If this dies, I'm nobody." **Goal.** "Get your phone back: arcade, panel B"
+- **Mind.** Nine per cent. "If this dies, I'm nobody." **Goal.** "Get your phone back"
 - **Main way.** The arcade's grille is down and its breaker is inside. The playhouse next door hangs open a metre, as it has for years. Crawl through tunnels made for eight-year-olds, staff door, panel. Eight cabinets scream; each one switched off is quiet and dark.
 - **Side way.** Rear corridor and the arcade's back door: longer, silent. The stage with tape 4.
 - **Careful:** kills cabinets from the far end inwards. **Reckless:** main breaker first, then through the noise. **Streaming:** leaves the brightest one on for the picture.
-- **Hide.** `hide_air_hockey` (under, poor, 7 m) · `hide_sim` (booth, good, 14 m); noise covers everything, both ways. **Ways out.** Front grille (rolls up with the power), staff door, rear door.
+- **Hide.** `hide_air_hockey` (under, poor, 9 m) · `hide_sim` (booth, good, 5 m); noise covers everything, both ways. **Ways out.** Front grille (rolls up with the power), staff door, rear door.
 - **Threat.** The first mannequins that can end a run. **Step.** Circuits 4: under pressure. A card with six fuses hangs in the panel door. An answer (`09`).
 - **Answer.** The player decides which light stays, and so where they are blind.
 
@@ -660,25 +696,25 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Main way.** The gallery rail. Below, two lit pieces of a dark mall, and he made both. The charging bench by the arcade brings the phone to forty per cent; the Wi-Fi is strong.
 - **Side way.** Lean over the rail. The cone he knocked over stands upright.
 - **Careful:** sits down. **Reckless:** looks down. **Streaming:** asks the viewer whether that was good: `i liked the part with the lights`
-- **Hide.** `hide_race_pods` (cover, poor, 17 m) · `hide_ball_wall` (cover, poor, 20 m); not needed. **Ways out.** Both ways round the gallery.
+- **Hide.** `hide_ball_wall` (cover, poor, 25 m) · `hide_race_pods` (cover, poor, 24 m); not needed. **Ways out.** Both ways round the gallery.
 - **Threat.** None. A real rest. **Step.** The known way 3: seen from above, in peace. Losing a light hurts only if one has seen it.
 - **Answer.** Danny counts his lights aloud, to nobody.
 
 **`c2.08_corner_of_your_eye`** · stays · minute 60, 2 min · 00:31 · tension 7 · Upper street
-- **Mind.** "Don't look. Don't look. Is it *there*?" **Goal.** "Get to the movies: panel C"
+- **Mind.** "Don't look. Don't look. Is it *there*?" **Goal.** "Get to the cinema"
 - **Main way.** Along the gallery. He stands behind the glass of the playhouse the player crawled through seven minutes ago.
 - **Side way.** Rear corridor again, or through the food court and round.
 - **Careful:** counts tiles. **Reckless:** runs, and the glass knocks. **Streaming:** films past him.
-- **Hide.** `hide_ball_wall` (cover, poor, 5 m) · `hide_slide` (box, good, 11 m); the first is on his side of the glass. **Ways out.** Gallery both ways, rear corridor.
+- **Hide.** `hide_ball_wall` (cover, poor, 9 m) · `hide_slide` (box, good, 13 m); the first is on his side of the glass. **Ways out.** Gallery both ways, rear corridor.
 - **Threat.** Peeky behind glass, a mannequin on the walkway: two rules at once. **Step.** Both gaze rules together.
 - **Answer.** As in 02.
 
 **`c2.09_nothing_happens`** · stays · minute 62, 4.5 min · 00:35 · tension 6 · Cinema
-- **Mind.** "Now. It has to be now." **Goal.** "Fix the breaker in the movie theater"
+- **Mind.** "Now. It has to be now." **Goal.** "Fix the cinema breaker"
 - **Main way.** Projection booth, panel C, the reel runs, four and a half minutes in a seat. Nothing happens.
 - **Side way.** Under the seats: popcorn, a lost shoe. If he camped here, the sleeping bag lies in the front row, folded, and nobody mentions it.
 - **Careful:** sits near the exit. **Reckless:** walks up and down. **Streaming:** films the ad.
-- **Hide.** `hide_row_back` (row, good, 4 m) · `hide_row_mid` (row, poor, 10 m); everybody chooses one. Nobody comes. **Ways out.** Foyer; the rear door, with carpet rolls leaning on it.
+- **Hide.** `hide_row_mid` (row, poor, 12 m) · `hide_row_back` (row, good, 3 m); everybody chooses one. Nobody comes. **Ways out.** Foyer; the rear door, with carpet rolls leaning on it.
 - **Threat.** None. All of it is the player's own. **Step.** Circuits 4 again, in complete quiet; an answer (`09`).
 - **Answer.** Untouched, including the instruction to programmers in 02.
 
@@ -687,7 +723,7 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Main way.** Lights, windows, music at half speed: three minutes of a mall that wants to open. The battery sinks. From the east, section by section, the lights go out towards him. Under the floor the engine coughs, tries, nearly catches, gives up. Walt's map says the battery only does lights. The stairs have been open all night; now there is a reason to take them.
 - **Side way.** The dead goods hoist behind the food court, stuck between floors with a hand lamp inside, still on.
 - **Careful:** walks backwards. **Reckless:** sprints, and arrives with company. **Streaming:** dances for one viewer.
-- **Hide.** `hide_photo_booth` (booth, good, 10 m) · `hide_rack_2` (rack, poor, 18 m); they do not search, they only follow. **Ways out.** Down; every other way as well.
+- **Hide.** `hide_rack_2` (rack, poor, 16 m) · `hide_photo_booth` (booth, good, 14 m); they do not search, they only follow. **Ways out.** Down; every other way as well.
 - **Threat.** The figures from the windows, walking only behind his back. Running is the mistake. Slot 6. **Step.** Circuits 5: the rule breaks, what he repaired sinks by itself. The known way 4: do not run.
 - **Answer.** The map said so. The map was in his pocket.
 
@@ -708,7 +744,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** One bulb on a six-second timer, one figure that is nearer after every dark.
 - **Side way.** A locker at the foot of the stairs. Voicemail 3, to its end, on the steps.
 - **Careful:** walks only in the light. **Reckless:** runs one dark. **Streaming:** films the bulb.
-- **Hide.** `hide_store_wrap` (sheet, poor, 7 m) · `hide_archive` (locker, good, 11 m); the second lies behind the bulb. **Ways out.** Back up; ring corridor both ways.
+- **Hide.** `hide_store_wrap` (sheet, poor, 7 m) · `hide_archive` (locker, good, 12 m); the second lies behind the bulb. **Ways out.** Back up; ring corridor both ways.
 - **Threat.** One mannequin, slow. Slot 7. **Step.** Light 3: light is gaze; an answer (voicemail 3).
 - **Answer.** As in 02. Voicemail 3 stays here because `09` counts it here.
 
@@ -717,7 +753,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** The engine is behind the far wall, past the studio. In between: four rows, pull-cord lamps, two at a time. On the bench Walt's stock list, 60, 60, 61, 60, *I'm going home*, and a piece of chalk on a string.
 - **Side way.** North door: backstage corridor, workshop, costume store, stage door. Longer, dry, full of empty clothes.
 - **Careful:** counts and ticks. **Reckless:** runs straight across; the odd one arrives in the studio a minute later and sits down in the audience. **Streaming:** films a row and gets a wrong count from the chat.
-- **Hide.** `hide_store_aisle` (cover, poor, 1 m) · `hide_store_cage` (box, good, 6 m); rows with company. **Ways out.** Stairs corridor, studio door, north door. **The studio door was never shut**.
+- **Hide.** `hide_store_aisle` (cover, poor, 2 m) · `hide_store_cage` (box, good, 8 m); rows with company. **Ways out.** Stairs corridor, studio door, north door. **The studio door was never shut**.
 - **Threat.** Mannequins in unlit rows; slot 8. **Step.** Counting 2 and 3. Chalk: whoever ticks the stock knows where not to turn his back.
 - **Answer.** The odd one wears today's date and one word: HOLD. When it is found the lamp behind goes out. Nothing opens as a reward. Knowledge is the reward.
 
@@ -726,7 +762,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** A television cart in the studio, with a socket and a blown fuse. He has a card of them. Tape 1: clap, and the phone charges.
 - **Side way.** Seven plinths, sashes, one clean footprint. The wardrobe. Walk past the cart, and later it stands one door further on (section 4).
 - **Careful:** sits. **Reckless:** claps like mad. **Streaming:** reacts for the viewer.
-- **Hide.** `hide_control` (cover, poor, 1 m) · `hide_risers` (under, good, 16 m); not needed. **Ways out.** Four doors.
+- **Hide.** `hide_control` (cover, poor, 2 m) · `hide_risers` (under, good, 17 m); not needed. **Ways out.** Four doors.
 - **Threat.** None. A real rest. **Step.** Watching 3: you clap; fuse, first use.
 - **Answer.** Real relief. They like Ricky. They like clapping. Remember it.
 
@@ -735,16 +771,16 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** Behind the archive door somebody is clapping; not now. The bay: cool air under the big door, a strip of night-blue, rain in the captions. The can stands beside a chain hoist. Nobody asks him to open the door. Every player will. Forty centimetres, a metre: and behind it no yard. The inside of a trailer, docked tight, as trailers are, in the tunnel under the forecourt. Eight tall crates, straps, a consignment note: BELLAMY'S FIXTURES, WINDOW GROUP, 8 PCS. **COMPLETE SET ONLY.** COLLECTION 15 JUNE 0900. Seven lids are screwed down. The eighth is open and lined with new foam. Somebody has cut a shape into it: a person with a backpack.
 - **Side way.** Boiler room and the passage to the lift's other side; a mannequin hand in the straw.
 - **Careful:** listens at the slats, then lifts. **Reckless:** hauls it up. **Streaming:** measures himself against the foam for the count.
-- **Hide.** `hide_loading` (box, poor, 10 m) · `hide_archive_shelf` (cover, poor, 23 m); plus the open crate: a perfect place nobody will use. **Ways out.** Ring corridor, archive, boiler.
+- **Hide.** `hide_loading` (box, poor, 12 m) · `hide_dock_cage` (box, good, 5 m); the cage with the bales of cardboard stands by the hoist; plus the open crate: a perfect place nobody will use. **Ways out.** Ring corridor, archive, boiler.
 - **Threat.** Something behind the pallets that stops when the chain stops. **Step.** Front shutter 4: hauling with your back to a dark room. Counting 4.
 - **Answer.** The biggest hope of the night meets an ordinary fact. Tomorrow at nine everybody who lives here is collected. *Waiting for morning* is no way out, and nobody says it.
 
 **`c3.04_tape_hour_nine`** · changed · minute 84, 3.5 min · 01:20 · tension 5 · Archive
-- **Mind.** People. Clapping. Somebody is *there*. **Goal.** "Who is clapping?"
+- **Mind.** People. Clapping. Somebody is *there*. **Goal.** "Who's clapping?"
 - **Main way.** A television among shelves plays to nobody. Tape 2: nine hours in, five past four, a young guard asks. Notes 6 and 7 in the office behind.
 - **Side way.** Leave it; the clapping goes on until the engine runs.
 - **Careful:** reads the lists. **Reckless:** presses every prompt. **Streaming:** claps for the charge, and the crowd comes back for a moment.
-- **Hide.** `hide_archive_shelf` (cover, poor, 9 m) · `hide_archive` (locker, good, 15 m); before the tape only. **Ways out.** Two doors.
+- **Hide.** `hide_archive_shelf` (cover, poor, 11 m) · `hide_archive` (locker, good, 16 m); before the tape only. **Ways out.** Two doors.
 - **Threat.** One mannequin among the shelves, before the tape. **Step.** Watching 4: every button works, nobody acts.
 - **Answer.** Guilt, without a word about it.
 
@@ -762,7 +798,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** Under the glass, two feet walk along over his head. Both hands are full: no torch, no phone, no run. The can knocks against his knee, and the feet stop when it does.
 - **Side way.** The ring corridor, dark, both ways. Or put it down and look with free hands: he crouches too.
 - **Careful:** walks when the steps walk. **Reckless:** hurries and spills; the trail glistens later. **Streaming:** cannot film. For once that is a relief.
-- **Hide.** `hide_gen_drums` (cover, poor, 13 m) · `hide_gen_grate` (under, good, 15 m); both beyond the door. **Ways out.** Two chapel doors, ring both ways.
+- **Hide.** `hide_gen_drums` (cover, poor, 12 m) · `hide_gen_grate` (under, good, 16 m); both beyond the door. **Ways out.** Two chapel doors, ring both ways.
 - **Threat.** Peeky, a storey above. Slot 9. **Step.** Light 4: he cannot hold the thing that protects him.
 - **Answer.** As in 02, plus the weight.
 
@@ -771,7 +807,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** Three steps, each louder. Six seconds on the starter with the back turned.
 - **Side way.** Wedge the starter with the mannequin hand, thumb down, and turn round. Players will be proud of that.
 - **Careful:** clears the lanes first. **Reckless:** holds and prays. **Streaming:** props up the phone to film his own back, and sees what comes.
-- **Hide.** `hide_gen_block` (cover, poor, 4 m) · `hide_gen_grate` (under, good, 7 m); the loud side, the good side. **Ways out.** Ring corridor, studio door.
+- **Hide.** `hide_gen_block` (cover, poor, 5 m) · `hide_gen_grate` (under, good, 7 m); the loud side, the good side. **Ways out.** Ring corridor, studio door.
 - **Threat.** Mannequins drawn by noise. **Step.** Circuits 5: the work needs his back turned; mannequin hand, first use; hiding 4: under pressure; an answer (`09`).
 - **Answer.** The panel shows A, B, C as three small lamps. If one is missing it says which. Every noise in the room was his own.
 
@@ -780,7 +816,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** Light. Twelve of them, an arm's length away, mid-reach.
 - **Side way.** No. 3 lies on his face. Stand him up.
 - **Careful:** walks round each. **Reckless:** runs for the door. **Streaming:** a selfie.
-- **Hide.** `hide_gen_block` (cover, poor, 4 m) · `hide_gen_grate` (under, good, 7 m); nobody moves in the light. **Ways out.** Ring corridor, studio door.
+- **Hide.** `hide_gen_block` (cover, poor, 5 m) · `hide_gen_grate` (under, good, 7 m); nobody moves in the light. **Ways out.** Ring corridor, studio door.
 - **Threat.** None that can move. **Step.** A return (`09`).
 - **Answer.** "...Okay. So you guys were *here*." Slot 10.
 
@@ -789,7 +825,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** The studio is lit now. He comes in to count his plinths. The seventh is empty.
 - **Side way.** The wardrobe first: allowed. From inside one sees him count, stop at the empty plinth, and wait. He has all night.
 - **Careful:** steps up in time. **Reckless:** hides, then has to come out. **Streaming:** holds the pose as they learned it by day.
-- **Hide.** `hide_studio_flat` (cover, poor, 8 m) · `hide_studio` (rail, good, 10 m); possible, and it only makes him wait. **Ways out.** Four doors, all behind him.
+- **Hide.** `hide_studio_flat` (cover, poor, 10 m) · `hide_studio` (rail, good, 11 m); possible, and it only makes him wait. **Ways out.** Four doors, all behind him.
 - **Threat.** Peeky at arm's length. A finger under the chin. **Step.** Standing still 4: under pressure.
 - **Answer.** As in 02. The same for everybody.
 
@@ -798,7 +834,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** Tape 6 with the real sound. The prompt changes from Clap to Wave.
 - **Side way.** The dry daffodil on the floor. The costume store behind the stage door.
 - **Careful:** presses nothing. **Reckless:** waves. **Streaming:** puts the phone down.
-- **Hide.** `hide_control` (cover, poor, 1 m) · `hide_studio_flat` (cover, poor, 10 m); not needed. **Ways out.** Four doors.
+- **Hide.** `hide_control` (cover, poor, 2 m) · `hide_risers` (under, good, 17 m); not needed. **Ways out.** Four doors.
 - **Threat.** None. **Step.** A refusal and a return (`09`); watching 4 again: the same pictures, understood.
 - **Answer.** As in 02. Thirty seconds of nothing. After it his list is shorter: *front door. home.*
 
@@ -820,7 +856,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** The button works. The motor hums, slats clatter, a line of night shows under the steel. It stops, and goes down again. He holds UP. It rises. It goes down. A small lamp on the panel: DOWN: SECURITY. Somebody up there has a thumb on the other button. No anger, just DOWN. The speakers click, and somebody hums three notes. Voicemail 4.
 - **Side way.** The handle: the motor's brake holds against him.
 - **Careful:** watches the lit window upstairs. **Reckless:** tries to dive; the gap never passes twenty centimetres. **Streaming:** shouts a joke up there, and gets the hum.
-- **Hide.** `hide_info` (cover, poor, 15 m) · `hide_photo_booth` (booth, good, 33 m); nobody comes down yet. **Ways out.** The whole street.
+- **Hide.** `hide_info` (cover, poor, 18 m) · `hide_photo_booth` (booth, good, 35 m); nobody comes down yet. **Ways out.** The whole street.
 - **Threat.** None in reach. **Step.** Front shutter 5: the rule breaks. Calling for help 4. An answer (voicemail 4).
 - **Answer.** The way out is not locked. It is being closed by hand, the way Gary did it.
 
@@ -829,7 +865,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Four figures stand on the stopped escalator, facing down, like commuters. The lift has just gone up. Gary's note at the info desk: *Dale, if you want the cameras, they run on the demo wall at VoltHouse. Stay out of my chair.* The shop's grille finishes the movement it began at closing time, and a robot vacuum under the edge keeps sending it up again. Inside, every screen shows Danny from behind, slightly too high, now.
 - **Side way.** The escalator, between the commuters, with the corner of the eye. Or the west stairs.
 - **Careful:** switches screens off one by one. **Reckless:** walks through and trips a vacuum. **Streaming:** holds the phone to the wall: endless Dannys.
-- **Hide.** `hide_volt_island` (cover, poor, 6 m) · `hide_volt_carton` (box, good, 7 m); the demo camera sees one of them. **Ways out.** Grille, rear door, stock door to the toys.
+- **Hide.** `hide_volt_island` (cover, poor, 5 m) · `hide_volt_carton` (box, good, 7 m); the demo camera sees one of them. **Ways out.** Grille, rear door, stock door to the toys.
 - **Threat.** Screens count as looking; one real figure among the display dummies. Slot 11. **Step.** Watching 5: the film shows you.
 - **Answer.** No code to read. The picture is labelled SECURITY, MONITOR 1. That is all he needs to know.
 
@@ -838,25 +874,25 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Through the stock door into the toys. The shelves were empty. Now the floor is covered with things that clap when something moves.
 - **Side way.** The rear corridor, past it all; the light has to be bought every forty seconds.
 - **Careful:** sends the wind-up mouse ahead and walks its line. **Reckless:** runs once, loudly. **Streaming:** bows.
-- **Hide.** `hide_train_table` (under, poor, 2 m) · `hide_castle` (box, good, 7 m); poor cover, good tent. **Ways out.** Front grille, stock door, rear door.
+- **Hide.** `hide_train_table` (under, poor, 3 m) · `hide_castle` (box, good, 8 m); poor cover, good tent. **Ways out.** Front grille, stock door, rear door.
 - **Threat.** Noise; whoever stands on the escalator hears it. Slot 12. **Step.** Mouse, first use.
 - **Answer.** When he comes out the escalator is empty. All four stand in the toy shop's window behind him, looking out. They went in for him as he came out.
 
 **`c4.04_security_office`** · changed · minute 114, 3.5 min · 02:18 · tension 3 · Security
 - **Mind.** Ready to shout at somebody. **Goal.** "Talk to whoever is in there"
-- **Main way.** The door stands ajar. Nobody. The chair turns a last few degrees and stops; the seat is warm. On DOWN a flake of old nail varnish. The staff list: MASCOT, position eliminated 1997. Recordings of tonight: a flashlight floats through an empty corridor.
+- **Main way.** The door stands ajar. Nobody. The chair turns a last few degrees and stops; the seat is warm. Overhead steps, unhurried, going away: whoever sat here took a way the player does not know yet. On DOWN a flake of old nail varnish. The staff list: MASCOT, position eliminated 1997. Recordings of tonight: a flashlight floats through an empty corridor.
 - **Side way.** Gary's yogurt. The card under the phone: AFTER HOURS THIS RINGS AT GARY'S. His logbook: *Fish fed. Not by me.* Lost and found: tapes. From the dead hoist shaft, far down, a jingle, much too slow (tape 7).
 - **Careful:** stands so as to see the door. **Reckless:** sits down in the warm chair. **Streaming:** films the wall of screens.
-- **Hide.** `hide_locker_sec` (locker, poor, 5 m) · `hide_wc_f` (stall, good, 24 m); not needed. **Ways out.** One door. So nothing hunts here.
+- **Hide.** `hide_locker_sec` (locker, poor, 5 m) · `hide_wc_f` (stall, good, 27 m); not needed. **Ways out.** One door. So nothing hunts here.
 - **Threat.** None. A rest with the light on. **Step.** A sane explanation is born: "There's a guy. There's a guy *living* here."
 - **Answer.** As in 02 from "Mascot" on.
 
 **`c4.05_four_feeds`** · changed · minute 117, 3 min · 02:24 · tension 6 · Security
 - **Mind.** Control, at last. Screens! **Goal.** "Take away their DOWN button"
-- **Main way.** He pulls the fuse of the console. Now nobody can press DOWN. UP hangs on circuit A, so A has to stay on. Then the way back: four switches, WEST, EAST, UPPER, BELOW; the console carries two. **What is on, he can see, and it can see him:** lamps against the figures, camera lights for the one who also looks through screens. The feed from storage shows an empty hall. All sixty are gone. A white hand reaches into camera two, switches A off, and pats the panel.
+- **Main way.** He pulls the fuse of the console. Now nobody can press DOWN. UP hangs on circuit A, so A has to stay on. Then the way back: four switches, WEST, EAST, UPPER, BELOW; the console carries two. **What is on, he can see, and it can see him:** lamps against the figures, camera lights for the one who also looks through screens. Four feeds: Bellamy's Home, calm and lit; the East Wing, grey since 2019, only its clock runs; Level P, entered as dead as well, and yet there is a picture, one lamp, one car, washed; the mannequin store, empty. All sixty are gone. A white hand reaches into camera two, switches A off, and pats the panel.
 - **Side way.** Leave everything dark and go by ear.
 - **Careful:** learns Home by heart from above, lamp by lamp. **Reckless:** switches two on and goes. **Streaming:** waves at monitor 1, and the wave comes back half a second early.
-- **Hide.** `hide_locker_sec` (locker, poor, 6 m) · `hide_wc_f` (stall, good, 25 m); not needed. **Ways out.** Gallery, both ways.
+- **Hide.** `hide_locker_sec` (locker, poor, 5 m) · `hide_wc_f` (stall, good, 27 m); not needed. **Ways out.** Gallery, both ways.
 - **Threat.** What he decides now stands in his way in a minute. **Step.** Fuse, against its purpose: taking it out is the use. Circuits 6: undone, by a hand.
 - **Answer.** The only sabotage of the night, and they watched it. The nail has a chip. If they wedged the starter with the mannequin hand, it is *that* hand.
 
@@ -865,7 +901,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** UPPER takes a while to start; the gallery is black. Palm on the wall, counting steps. The short way down is full of them. The cinema is running. It was not running before, and it is **full**: sixty backs of heads. On the screen an empty mall, filmed from behind somebody in a red hoodie who walks down the side aisle. Between two reels the picture goes dark, and in the dark all heads turn. Then they look at the film again. To the rear door, on the beat of the film.
 - **Side way.** The rear corridor from the arcade: light on a button, a mannequin that stands wherever the light went out.
 - **Careful:** walks in the bright pictures, stands in the dark ones. **Reckless:** runs, and row by row they stand up. **Streaming:** films the screen.
-- **Hide.** `hide_row_back` (row, good, 1 m) · `hide_row_mid` (row, poor, 6 m); with neighbours. **Ways out.** Foyer, rear door (the carpet rolls stand neatly beside it now, stacked by size).
+- **Hide.** `hide_row_mid` (row, poor, 9 m) · `hide_row_back` (row, good, 1 m); with neighbours. **Ways out.** Foyer, rear door (the carpet rolls stand neatly beside it now, stacked by size).
 - **Threat.** Sixty who only turn their heads; the one marked HOLD stands at the rear door and holds it open. Peeky is on this floor, unseen. Slot 13. **Step.** Light 5: the dark parts of a film. The known way 5: from memory. An answer (`09`).
 - **Answer.** `it is so dark now .. keep a hand on the wall`.
 
@@ -874,16 +910,16 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Twenty lit rooms, open to the dark above. He is putting the house to bed. He goes from room to room as a parent would, children first, straightens a pillow and clicks the lamp off. Every lamp he switches off makes a dark room, and what sits in the dark can move. Six at the dining table. One at the desk in room 14, with Danny's sleeping bag round its shoulders. The player may switch a lamp on again: that stops the figures, and it means that somebody is still up, so he comes to see.
 - **Side way.** The closet of room 14: ten steps, out of sight, and Mom's voice about exactly this. Danny says "Not the closet." The player may overrule him. Or the long way through the stock room.
 - **Careful:** follows two lamps behind him. **Reckless:** turns every lamp on and leads him in circles. **Streaming:** films the one at the desk; when the phone sinks the chair is turned.
-- **Hide.** `hide_closet_14` (locker, good, 2 m) · `hide_bed_14` (under, poor, 2 m); and twelve more; every room has something. **Ways out.** Store stairs, closet, rear corridor, stock room.
+- **Hide.** `hide_bed_14` (under, poor, 2 m) · `hide_closet_14` (locker, good, 2 m); and twelve more; every room has something. **Ways out.** Store stairs, closet, rear corridor, stock room.
 - **Threat.** Peeky as shoes, hands, a shadow on walls without ceilings. Under a bed: the mattress dips. He tucks in the empty bed above you, then his hand comes down, finds your sleeve and puts it back under. **Step.** Hiding 5: the kind they used most is **occupied**, visible from four metres. Whoever goes nearer finds a figure in it, in Danny's posture. It does nothing. It was there first.
 - **Answer.** Carpet swallows steps, the kitchen floor gives him away. They were told by a child, by a lamp and by a voicemail.
 
 **`c4.07_help_arrives`** · stays · minute 128, 3.5 min · 02:40 · tension 9 · Bellamy's
-- **Mind.** Hope. So much of it. **Goal.** "Restore circuit A"
+- **Mind.** Hope. So much of it. **Goal.** "Restore circuit A", then `DON'T MOVE.`
 - **Main way.** A comes on, and with it the window spots. Outside, a motor; the shutter goes up from outside, with a key. Two flashlights. And Danny stands in the window between the figures, with a hand on his shoulder.
 - **Side way.** Call out. `09` counts it.
 - **Careful:** holds still. **Reckless:** shouts. **Streaming:** holds the phone up.
-- **Hide.** `hide_rack_1` (rack, poor, 3 m) · `hide_rack_2` (rack, poor, 10 m); they would not find him there either. **Ways out.** Store stairs, rear door, street.
+- **Hide.** `hide_rack_1` (rack, poor, 3 m) · `hide_bell_cupboard` (locker, good, 7 m); the counter's tall cupboard beside the panel; they would not find him there either. **Ways out.** Store stairs, rear door, street.
 - **Threat.** Peeky behind him, holding very still as well. **Step.** Standing still 5: help looks at a mannequin. Calling for help 5. Circuits 7.
 - **Answer.** "Come on, it's dead in here." "And put the chain back. It's not our mall." One hears the chain, link by link. The dial is back at 0.
 
@@ -892,7 +928,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Exactly the plan: DOWN is dead, A is on, UP holds. The shutter rises, white light, home, Mom, credits. A cursor moves. He wakes on the floor of VoltHouse. On the one lit screen, live, the panel at the front doors: cover off, wires drawn out, coiled and tied with yellow thread.
 - **Side way.** In the false home: the closet door is shut. It never shuts.
 - **Careful:** notices the closet. **Reckless:** puts the gamepad down. **Streaming:** starts an outro.
-- **Hide.** `hide_volt_island` (cover, poor, 1 m) · `hide_volt_carton` (box, good, 8 m); not needed.
+- **Hide.** `hide_volt_island` (cover, poor, 2 m) · `hide_volt_carton` (box, good, 9 m); not needed.
 - **Threat.** None that he can see. **Step.** Front shutter 6: undone. An answer (`09`).
 - **Answer.** The motor is finished. The winding handle is out of his bag and back on its hook at the information desk, where it belongs. `where did you go . it went white`
 
@@ -901,7 +937,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** He stays on the floor for a while. The walkie-talkie lies beside him, still on. In the other room somebody lays a table. Plates are set down, one after another. The player counts, because by now they count everything. Eight. A chair is pulled out. Somebody waits.
 - **Side way.** Say "Hello?" into it. The chair stops.
 - **Careful:** turns it down. **Reckless:** answers. **Streaming:** does not film; there is nothing to show.
-- **Hide.** `hide_volt_island` (cover, poor, 4 m) · `hide_volt_carton` (box, good, 7 m); not needed. **Ways out.** Four ways.
+- **Hide.** `hide_volt_island` (cover, poor, 3 m) · `hide_volt_carton` (box, good, 7 m); not needed. **Ways out.** Four ways.
 - **Threat.** None. A real rest. **Step.** Counting 5. Walkie, second use: bubbles alone, he is out; humming, he is at home.
 - **Answer.** Fear turns into curiosity and something like pity. He *lives* here. And people who live somewhere have a door.
 
@@ -910,7 +946,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Through the plain site door everybody has walked past all day. Sheets over benches, but the floor is swept and the plants are watered. One old fish, fed today. By the dry fountain a table for eight; seven are seated already; at the eighth plate a packet of peanut butter crackers. In the portrait studio the family photographs: the same seven, same order, same smile, a print for every year, 1996 to 2025. The next frame hangs empty. Eight marks on the floor. In the salon a lamp, a mending basket, an appointment book: seven names every Friday, and an eighth line, `De`, copied like that every week since 1996. Tonight it is crossed out. Beside it: `Danny`.
 - **Side way.** Travel agency (all posters say *one way*), kennel, key bar window. The fourth photo of the strip is stuck to his mirror.
 - **Careful:** turns the walkie off first; it squeals near its twin. **Reckless:** looks at everything and is caught standing, two steps from a sheet. **Streaming:** films the portraits; under a sheet the phone would glow.
-- **Hide.** `hide_salon_dryer` (sheet, poor, 4 m) · `hide_salon_back` (curtain, good, 6 m); or any dust sheet: become furniture. **Ways out.** Street, rear corridor, east stairs.
+- **Hide.** `hide_salon_dryer` (sheet, poor, 3 m) · `hide_salon_back` (curtain, good, 7 m); or any dust sheet: become furniture. **Ways out.** Street, rear corridor, east stairs.
 - **Threat.** He comes home. Seen only through cloth: he sits down, threads a needle, and mends the smile, with a small dry sound. Three notes, hummed. He goes. After a while, far off, the lift bell. **Step.** Repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: the hairdresser's second mirror shows the back of Danny's hoodie. There is a chalk tick on it.
 - **Answer.** He did not hunt. We were in his house.
 
@@ -919,7 +955,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Down the east stairs. A black hall; one lamp comes on above him, and goes out behind him. One wagon, washed, waxed, on flat tyres, on the dashboard a ticket: 14 JUN 1996. It faces the ramp, and the ramp is a wall of grey block, painted over years ago. The pay machine still runs: LOST TICKET. AMOUNT DUE $87,656.00. Eight dollars a day. He has a car, and he never left.
 - **Side way.** The attendant's booth: a stool, a radio, a view of all lamps at once. With the key: headlights, the boot.
 - **Careful:** stands still until his own lamp forgets him, then sends the mouse to light other bays. **Reckless:** runs, and the lamps draw a straight line to him. **Streaming:** turns the headlights on for the picture: a shape between every pair of pillars.
-- **Hide.** `hide_under_car` (under, poor, 2 m) · `hide_boot` (deaf, good, 2 m); and every pillar: **stillness hides, light shows**. **Ways out.** East stairs, boiler passage, lift lobby: the lift has had a second door all night.
+- **Hide.** `hide_under_car` (under, poor, 2 m) · `hide_boot` (deaf, good, 4 m); and every pillar: **stillness hides, light shows**. **Ways out.** East stairs, boiler passage, lift lobby: the lift has had a second door all night.
 - **Threat.** At the far end a bay lights up. Then the next. He comes to sit in the car, as every night: springs, the driver's belt. The other belt is fastened too, over the things she came in: a blouse and shorts, folded, and a pair of sandals. Then he notices what the player touched, and lamps begin to walk in circles. **Step.** Light 6: your own lamp gives you away. Mouse, second use.
 - **Answer.** In the lobby a vending machine, B4, crackers, his bus money. The lift takes fourteen seconds to come. It comes from above the top floor; that is where it waits when nobody calls it.
 
@@ -955,10 +991,10 @@ Main fear: time. He asks you to stay.
 
 **`c5.21_last_round`** · **NEW** · minute 154, 1.5 min · 04:40 · tension 6 · Whole mall
 - **Mind.** Tired and clear. Knows the way without a map. **Goal.** "Get to the front doors"
-- **Main way.** Through everything, down. Nobody. The mall has been closed properly: grilles down, chairs up, cones straight, every figure back in its window in yesterday's pose. At the camp the bag stands packed, and beside it the wind-up mouse, wound. The handle hangs on its hook. Next to the front doors, new, an empty plinth.
+- **Main way.** Through everything, down. Nobody. The mall has been closed properly: grilles down to a hand above the floor, so that one can lift them, chairs up, cones straight, every figure back in its window in yesterday's pose. At the camp the bag stands packed, and beside it the wind-up mouse, wound. The handle hangs on its hook. Next to the front doors, new, an empty plinth.
 - **Side way.** Every place they loved. All are tidy.
 - **Careful:** listens to the walkie: somebody has switched it off. **Reckless:** goes straight through. **Streaming:** says goodbye to the rooms; the count does not move.
-- **Hide.** `hide_info` (cover, poor, 8 m) · `hide_photo_booth` (booth, good, 22 m); everywhere, and no reason to. **Ways out.** Everywhere.
+- **Hide.** `hide_info` (cover, poor, 8 m) · `hide_photo_booth` (booth, good, 24 m); everywhere, and no reason to. **Ways out.** Everywhere.
 - **Threat.** Perfect order. **Step.** The known way 6: the same rooms, corrected.
 - **Answer.** It is worse than the dark.
 
@@ -967,21 +1003,21 @@ Main fear: time. He asks you to stay.
 - **Main way.** Handle, dial, ratchet. The first forty turns are slack, and this time nothing turns back. At 42 a hand's width of blue under the steel. In the glass of the ticket window something mostly yellow.
 - **Side way.** Wind down the nearest grille first, as a barrier.
 - **Careful:** counts the turns. **Reckless:** winds like mad. **Streaming:** counts aloud with the one viewer, who is typing and does not finish.
-- **Hide.** `hide_info` (cover, poor, 18 m) · `hide_photo_booth` (booth, good, 35 m); see c5.02. **Ways out.** The whole known loop.
+- **Hide.** `hide_info` (cover, poor, 17 m) · `hide_photo_booth` (booth, good, 36 m); see c5.02. **Ways out.** The whole known loop.
 - **Threat.** Peeky, right behind him. One of the five. **Step.** Front shutter 7: the last time, first part.
 - **Answer.** As in 02 from the first touch on.
 
 **`c5.02_the_loop`** · changed · minute 157, 3 min · 04:45 · tension 10 · Whole mall
 - **Mind.** No thoughts. The legs know the way; they drove it laughing. **Goal.** "RUN"
-- **Main way.** The scooter lap, on foot, with all lights going out behind him. Everything learned is used once: cones; the coin tin down the escalator; the mouse to the left while he runs to the right; a grille wound down a turn; the toilets' lamp, which shows how far behind he is; the corner of the eye at the playhouse.
+- **Main way.** Up the stopped escalator, then the scooter lap the other way round, on foot, down the west stairs and along the street to the glass, with all lights going out behind him. Everything learned is used once: cones; the coin tin down the west stairs; the mouse to the left while he runs to the right; a grille wound down a turn; the lamp of the upper toilets, which shows how far behind he is; the corner of the eye for the playhouse across the opening.
 - **Side way.** The rear corridors, both storeys: shorter, dark, light on a button.
 - **Careful:** never looks back. **Reckless:** looks once. **Streaming:** holds the phone backwards over the shoulder: that is looking.
-- **Hide.** `hide_photo_booth` (booth, good, on the lap) · `hide_locker_sec` (locker, poor, 9 m); **hiding here means staying.** He straightens the curtain, like Gary. He sits down outside. He does not look in. He would wait for years. **Ways out.** Left or right at every landing; the glass.
+- **Hide.** `hide_locker_sec` (locker, poor, 9 m) · `hide_photo_booth` (booth, good, 65 m); the booth lies on the lap. **Hiding here means staying.** He straightens the curtain, like Gary. He sits down outside. He does not look in. He would wait for years. **Ways out.** Left or right at every landing; the glass.
 - **Threat.** Peeky, full body, at last. Slot 14; catches as in `09`. **Step.** The known way 7; hiding 7.
 - **Answer.** They have known better for two hours.
 
 **`c5.03_the_glass`** · stays · minute 160, 1 min · 04:48 · tension 9 · Atrium
-- **Mind.** "No, no, no." **Goal.** "RUN"
+- **Mind.** "No, no, no." **Goal.** none
 - **Main way.** The glass floor of the fountain hall. It holds a mannequin. It does not hold two people.
 - **Careful, reckless, streaming:** all the same.
 - **Hide.** None. **Ways out.** Down.
@@ -1002,7 +1038,7 @@ Main fear: time. He asks you to stay.
 - **Main way.** Six on their plinths, applause from empty seats, tag 8 / DANNY. Across the room, or up on the plinth.
 - **Side way.** Two learned things work: the fuse of the stage lights comes out by hand (dark for him, and for them), and the doll can speak from the far side.
 - **Careful:** crosses between applause. **Reckless:** dashes, and stands on the plinth anyway. **Streaming:** knows how to pose by now.
-- **Hide.** `hide_studio_flat` (cover, poor, 3 m) · `hide_risers` (under, good, 11 m); he knows them all. The plinth is the hiding place. **Ways out.** Four doors; `d_studio_gen` stands open with light behind it.
+- **Hide.** `hide_studio_flat` (cover, poor, 6 m) · `hide_risers` (under, good, 13 m); he knows them all. The plinth is the hiding place. **Ways out.** Four doors; `d_studio_gen` stands open with light behind it.
 - **Threat.** The inspection. **Step.** Standing still 7; counting 7; watching 7: a full house; circuits 7: choosing the dark.
 - **Answer.** As in `09`: 45 seconds are a decision.
 
@@ -1021,7 +1057,7 @@ Main fear: time. He asks you to stay.
 - **Side way.** Tie the handle with yellow thread from the repair kit when an arm gets tired. What mended his smile holds the door.
 - **Careful:** never looks. **Reckless:** looks at 60 percent, once. **Streaming:** turns to the camera at the end, like everybody.
 - **Hide.** No reason to.
-- **Threat.** Steps, half a beat late. **Step.** Front shutter 7: the last time. Light 7: a lamp outside. Calling for help 7. **The second no**.
+- **Threat.** In the lift the display says `LOAD: 1`. From its door on steps, half a beat late, and nothing else: he knows who will be standing at the door. **Step.** Front shutter 7: the last time. Light 7: a lamp outside. Calling for help 7. **The second no**.
 - **Answer.** Belongs to `09-endings.md`, 3.0. The same contractor, the same chain as upstairs.
 
 **The endings** follow `09-endings.md`. With the epilogue they are counted as five minutes.
@@ -1030,7 +1066,11 @@ Main fear: time. He asks you to stay.
 
 ## 7. Hiding
 
-**92 places of thirteen kinds, plus posing as the fourteenth.** 63 are real hiding places with an entry and an inside; 29 are cover: a counter or a pillar one crouches behind, no prompt. 38 are good, 54 are near and poor. All fourteen places of today keep their id and position. On Level P every pillar works as cover as well; pillars have no id.
+<!-- plan:count -->
+**130 places of 13 kinds, plus posing as the 14th.** 81 are real hiding places with an entry and an inside, 45 of them good and 36 near and poor; 49 are cover: a counter or a shelf one crouches behind, no prompt.
+<!-- /plan -->
+
+All fourteen places of today keep their id and position. On Level P every pillar works as cover as well; pillars have no id.
 
 ### 7.1 Rules for all of them
 1. **Inside there is always something to do:** watch, breathe, decide when to leave. Never only wait.
@@ -1071,121 +1111,164 @@ Main fear: time. He asks you to stay.
 
 Storey B/G/F, metres. *Old* = id of today. Wave: which build round (section 14).
 
+<!-- plan:places -->
 | Id | Kind | District | Room | Storey x, z | Quality | What is particular here | Wave |
 |---|---|---|---|---|---|---|---|
 | `hide_photo_booth` | booth | 1 | `concourse_g` | G -22, 1.6 | good | the four photos of whoever sat here last; the slot under the curtain shows shoes | old, 1 |
-| `hide_info` | cover | 1 | `concourse_g` | G 6, 9.4 | poor | under the info desk: 34 years of chewing gum and one child's drawing taped at child height | 1 |
-| `hide_coffee_sofa` | cover | 1 | `coffee` | G -20, 16 | poor | behind the sofa; dust, a straw, and Danny's own sleeping bag if he camped here | 2 |
 | `hide_stall` | stall | 1 | `wc_g_men` | G 8.4, 18.6 | good | men's, last cubicle; "SAM + NELL WERE HERE 1995" scratched low on the door | old, 1 |
-| `hide_stall_w` | stall | 1 | `wc_g_women` | G 16.2, 19.2 | good | women's, last cubicle; the lock sticks for half a second | 1 |
-| `hide_wc_dryer` | cover | 1 | `wc_g_men` | G 10, 16 | poor | the dead corner behind the hand dryer | 2 |
-| `hide_cart_g` | cover | 1 | `concourse_g` | G 9, 3 | poor | cleaning cart, ground: rolls with you, one wheel squeaks | 1 |
-| `hide_rack_1` | rack | 2 | `bellamys` | G -17, -15.5 | poor | round coat rack by the window; where the boy hid | 1 |
-| `hide_rack_2` | rack | 2 | `bellamys` | G -23.5, -16.5 | poor | winter coats; dark, warm, smells of somebody's perfume (caption) | 1 |
-| `hide_rack_3` | rack | 2 | `bellamys` | G -13, -20.5 | poor | sale rack, thin: gaps between the hangers | 1 |
-| `hide_fitting_1` | curtain | 2 | `bellamys` | G -29.8, -23 | good | mirror behind you shows the gap in the curtain | old, 1 |
-| `hide_fitting_3` | curtain | 2 | `bellamys` | G -25.4, -23 | poor | no stool in this one | old, 1 |
-| `hide_bell_till` | cover | 2 | `bellamys` | G -11.5, -19 | poor | behind the till; the alarm button is under your knee | 1 |
+| `hide_stall_w` | stall | 1 | `wc_g_women` | G 16.43, 19.05 | good | women's, last cubicle; the lock sticks for half a second | 1 |
+| `hide_info` | cover | 1 | `concourse_g` | G 6, 9.3 | poor | under the info desk: 34 years of chewing gum and one child's drawing taped at child height | 1 |
+| `hide_coffee_sofa` | cover | 1 | `coffee` | G -17.75, 16.6 | poor | behind the sofa; dust, a straw, and Danny's own sleeping bag if he camped here | 2 |
+| `hide_wc_dryer` | cover | 1 | `wc_g_men` | G 10.45, 16 | poor | the dead corner behind the hand dryer of the men's room | 2 |
+| `hide_cart_g` | cover | 1 | `concourse_g` | G 9.9, 3 | poor | cleaning cart, ground: rolls with you, one wheel squeaks | 1 |
+| `hide_fitting_1` | curtain | 2 | `fitting` | G -29.8, -23 | good | mirror behind you shows the gap in the curtain | old, 1 |
+| `hide_fitting_3` | curtain | 2 | `fitting` | G -25.4, -23 | poor | no stool in this one | old, 1 |
 | `hide_castle` | box | 2 | `toy_kingdom` | G -5, -22 | good | toy castle; one arrow slit | old, 1 |
-| `hide_train_table` | under | 2 | `toy_kingdom` | G 3, -18 | poor | under the train table; the train starts if you bump a leg | 1 |
-| `hide_toy_tent` | box | 2 | `toy_kingdom` | G 8.5, -21 | good | play tent; your torch makes you a shadow on the cloth | 1 |
-| `hide_volt_carton` | box | 2 | `volthouse` | G 14.5, -21.5 | good | big-screen carton, handle holes at eye height | 1 |
-| `hide_volt_counter` | cover | 2 | `volthouse` | G 28.5, -16.4 | poor | behind the till; the demo camera can still see you | 1 |
-| `hide_volt_island` | cover | 2 | `volthouse` | G 20.5, -16.5 | poor | low island of boxed vacuums in the middle of the shop | 1 |
-| `hide_staff_locker` | locker | 3 | `staff_room` | G 17.6, -31.8 | good | locker 14: "DEB" on tape, a cardigan | 2 |
-| `hide_ballpit` | ballpit | 4 | `playhouse` | F 5.5, -20.5 | good | you sink; the dent stays visible for ten seconds | old, 1 |
-| `hide_slide` | box | 4 | `playhouse` | F -3, -20.5 | good | inside the bottom of the slide | 1 |
-| `hide_sim` | booth | 4 | `arcade` | F 17, -20 | good | sit-in racing cabinet with a curtain; the seat speaker hums | 1 |
-| `hide_race_pods` | cover | 4 | `arcade` | F 22, -14 | poor | between two driving games | 1 |
-| `hide_cinema` | curtain | 4 | `cinema` | F -29.5, -17 | good | side curtain; the screen light shows your outline if the reel runs | old, 1 |
-| `hide_row_mid` | row | 4 | `cinema` | F -20, -20 | poor | floor between rows; popcorn cracks under a hand | 1 |
-| `hide_row_back` | row | 4 | `cinema` | F -13, -22 | good | last row; you see every seat back | 1 |
-| `hide_kitchen` | deaf | 4 | `food_court` | F -29.8, 22.8 | good | dead walk-in fridge; safe, and you hear nothing at all | old, 1 |
-| `hide_wc_f` | stall | 4 | `wc_f` | F 13.8, 22.5 | good | upper toilets, end cubicle | 2 |
+| `hide_rack_1` | rack | 2 | `bellamys` | G -15.3, -16.9 | poor | round coat rack by the window; where the boy hid | 1 |
+| `hide_rack_2` | rack | 2 | `bellamys` | G -21.6, -16.6 | poor | winter coats; dark, warm, smells of somebody's perfume (caption) | 1 |
+| `hide_rack_3` | rack | 2 | `bellamys` | G -12.6, -16.4 | poor | sale rack, thin: gaps between the hangers | 1 |
+| `hide_train_table` | under | 2 | `toy_kingdom` | G 2.7, -17 | poor | under the train table; the train starts if you bump a leg | 1 |
+| `hide_toy_tent` | box | 2 | `toy_kingdom` | G 8.9, -19.6 | good | play tent; your torch makes you a shadow on the cloth | 1 |
+| `hide_volt_carton` | box | 2 | `volthouse` | G 14.6, -21.2 | good | big-screen carton, handle holes at eye height | 1 |
+| `hide_bell_cupboard` | locker | 2 | `bellamys` | G -9.6, -18.2 | good | tall cupboard for returned hangers beside the till; the hangers inside touch your ears | 1 |
+| `hide_volt_table` | under | 2 | `volthouse` | G 25.9, -21.2 | poor | under the back demo table; cables hang down like hair | 2 |
+| `hide_rack_4` | rack | 2 | `bellamys` | G -24.6, -15.8 | poor | rail of belts and scarves by the window; they swing at face height | 2 |
+| `hide_bell_till` | cover | 2 | `bellamys` | G -10.9, -19.2 | poor | behind the till; the alarm button is under your knee | 1 |
+| `hide_volt_counter` | cover | 2 | `volthouse` | G 30, -15.2 | poor | behind the till; the demo camera can still see you | 1 |
+| `hide_volt_island` | cover | 2 | `volthouse` | G 19.2, -17.9 | poor | low island of boxed vacuums in the middle of the shop | 1 |
+| `hide_toys_counter` | cover | 2 | `toy_kingdom` | G -8, -15.1 | poor | behind the counter; the wrapping paper moves in the draught | 2 |
+| `hide_volt_tables` | cover | 2 | `volthouse` | G 17, -16.3 | poor | between two demo tables; every phone on them has a tether | 2 |
+| `hide_gondola` | cover | 2 | `toy_kingdom` | G 4.6, -18.4 | poor | low shelf in the middle of the shop | 2 |
+| `hide_gondola_2` | cover | 2 | `toy_kingdom` | G 4.4, -13.7 | poor | low shelf by the door; from the street one sees your head | 2 |
+| `hide_staff_locker` | locker | 3 | `staff_room` | G 17.6, -32.5 | good | locker 14: "DEB" on tape, a cardigan | 2 |
 | `hide_locker_sec` | locker | 4 | `security` | F -2.5, 14 | poor | Gary's locker; a mirror tile, a photo of a boat | old, 1 |
-| `hide_cart_f` | cover | 4 | `concourse_f` | F -14, -10.8 | poor | cleaning cart, upper: stands in the cinema doorway | 2 |
-| `hide_prize` | cover | 4 | `arcade` | F 27, -15 | poor | behind the prize counter; eyes of forty plush toys | 2 |
-| `hide_ball_wall` | cover | 4 | `playhouse` | F 1, -15.5 | poor | behind the padded wall | 1 |
-| `hide_air_hockey` | under | 4 | `arcade` | F 24, -19 | poor | under the air hockey table; the fan blows on your neck | 1 |
-| `hide_home_stock` | box | 5 | `home_stock` | F 7.5, -30.5 | good | stock room: mattress stack with a gap | 2 |
-| `hide_loft` | under | 5 | `home_beds` | F 3, -44 | good | room 12, loft bed: you lie above eye level, not below | 2 |
-| `hide_home_seats` | cover | 5 | `home_beds` | F 5, -49.5 | poor | room 17, behind the home cinema seats | 2 |
-| `hide_bed_2` | under | 5 | `home_floor` | F -17, -45 | poor | room 2, double bed: valance to the floor, one gap | 1 |
-| `hide_wardrobe_3` | locker | 5 | `home_floor` | F -6, -45.5 | good | room 3, slatted doors | 1 |
-| `hide_shower` | curtain | 5 | `home_floor` | F -6.5, -51 | good | room 4, bathroom: plastic, clear up to the knee | 2 |
-| `hide_isle` | cover | 5 | `home_floor` | F -27.5, -43.5 | poor | room 5, kitchen island | 2 |
-| `hide_sofa` | cover | 5 | `home_floor` | F -28.5, -29.5 | poor | room 7, behind the corner sofa, facing a dead TV that mirrors the aisle | 2 |
-| `hide_dining` | under | 5 | `home_floor` | F -27.5, -36 | poor | room 8, a cloth down to the seats and six pairs of shoes | 1 |
-| `hide_parlour` | cover | 5 | `home_floor` | F -7, -38 | poor | room 10, behind a high-backed armchair | 2 |
-| `hide_kids_tent` | box | 5 | `home_beds` | F -3, -45.5 | good | room 11, tent bed | 2 |
+| `hide_ballpit` | ball pit | 4 | `playhouse` | F 5.5, -20.5 | good | you sink; the dent stays visible for ten seconds | old, 1 |
+| `hide_cinema` | curtain | 4 | `cinema` | F -29.5, -17 | good | side curtain; the screen light shows your outline if the reel runs | old, 1 |
+| `hide_kitchen` | deaf | 4 | `food_court` | F -29.8, 22.8 | good | dead walk-in fridge; safe, and you hear nothing at all | old, 1 |
+| `hide_row_rear` | row | 4 | `cinema` | F -16.63, -18.4 | poor | third row from the back; a coat hangs over the seat in front | 1 |
+| `hide_row_side` | row | 4 | `cinema` | F -22.03, -21.8 | poor | side block by the wall; an aisle light at your cheek | 2 |
+| `hide_party_table` | under | 4 | `playhouse` | F 8.1, -14.6 | poor | birthday table with paper cloth, WHO IS EIGHT TODAY? | 1 |
+| `hide_slide` | box | 4 | `playhouse` | F -3.4, -21.75 | good | inside the bottom of the slide | 1 |
+| `hide_sim` | booth | 4 | `arcade` | F 25.6, -19.6 | good | sit-in racing cabinet with a curtain; the seat speaker hums | 1 |
+| `hide_row_mid` | row | 4 | `cinema` | F -19.33, -20 | poor | floor between rows; popcorn cracks under a hand | 1 |
+| `hide_row_back` | row | 4 | `cinema` | F -13.7, -21.6 | good | last row; you see every seat back | 1 |
+| `hide_row_front` | row | 4 | `cinema` | F -23.38, -19.2 | poor | front row, under the screen: the best seat and the worst place | 2 |
+| `hide_air_hockey` | under | 4 | `arcade` | F 24.9, -16 | poor | under the air hockey table; the fan blows on your neck | 1 |
+| `hide_wc_f` | stall | 4 | `wc_f_women` | F 13.9, 22.4 | good | upper toilets, end cubicle | 2 |
+| `hide_ball_bin` | cover | 4 | `playhouse` | F -6.4, -14.9 | poor | behind the bin for lost balls | 2 |
+| `hide_race_pods` | cover | 4 | `arcade` | F 12.4, -17.43 | poor | between two driving games | 1 |
+| `hide_cart_f` | cover | 4 | `concourse_f` | F -15.5, -11.2 | poor | cleaning cart, upper: stands in the cinema doorway | 2 |
+| `hide_prize` | cover | 4 | `arcade` | F 13.7, -22.8 | poor | behind the prize counter; eyes of forty plush toys | 2 |
+| `hide_ball_wall` | cover | 4 | `playhouse` | F 1.85, -18.6 | poor | behind the padded wall | 1 |
+| `hide_claw` | cover | 4 | `arcade` | F 11.9, -14.1 | poor | between the claw machine and the breaker panel; the toys look at you through the glass | 2 |
+| `hide_home_stock` | box | 5 | `home_stock` | F 7.4, -30.5 | good | stock room: flat furniture boxes with a gap between them | 2 |
+| `hide_loft` | under | 5 | `home_beds` | F 0.75, -45.2 | good | room 12, loft bed: you lie above eye level, not below | 2 |
+| `hide_bed_2` | under | 5 | `home_floor` | F -16.9, -45.2 | poor | room 2, double bed: valance to the floor, one gap | 1 |
+| `hide_wardrobe_3` | locker | 5 | `home_floor` | F -5.5, -45.3 | good | room 3, slatted doors | 1 |
+| `hide_shower` | curtain | 5 | `home_floor` | F -6.3, -51.4 | good | room 4, bathroom: plastic, clear up to the knee | 2 |
+| `hide_dining` | under | 5 | `home_floor` | F -28.2, -36 | poor | room 8, a cloth down to the seats and six pairs of shoes | 1 |
+| `hide_kids_tent` | box | 5 | `home_beds` | F -4.2, -45.2 | good | room 11, tent bed | 2 |
 | `hide_garden` | box | 5 | `home_floor` | F -29.8, -51 | good | room 13, the wooden shed of the garden set | 2 |
-| `hide_bed_14` | under | 5 | `home_floor` | F -15.2, -37.5 | poor | room 14: his own bed, down to the sock | 1 |
-| `hide_closet_14` | locker | 5 | `home_floor` | F -18.6, -35 | good | room 14: the closet. Its back wall is a door | 1 |
-| `hide_guest` | under | 5 | `home_beds` | F -2.5, -50.5 | poor | room 15, high iron bed; only the dark hides you | 2 |
-| `hide_coats_19` | rack | 5 | `home_floor` | F -16.5, -28.2 | poor | room 19, hall stand with sample coats | 1 |
-| `hide_store_rail` | rail | 6 | `mannequin_storage` | B -13.5, -9 | poor | a rail of shop uniforms at the end of row one | 1 |
-| `hide_store_crate` | box | 6 | `mannequin_storage` | B -28.5, -6 | good | crate of arms and straw | 1 |
-| `hide_store_cage` | box | 6 | `mannequin_storage` | B -15.5, -15.5 | good | stock cage with a blanket over it | 1 |
-| `hide_store_aisle` | cover | 6 | `mannequin_storage` | B -20, -12.5 | poor | between two wrapped figures; you make three | 1 |
+| `hide_bed_14` | under | 5 | `home_floor` | F -15.1, -37.6 | poor | room 14: his own bed, down to the sock | 1 |
+| `hide_closet_14` | locker | 5 | `home_floor` | F -18.45, -35 | good | room 14: the closet. Its back wall is a door | 1 |
+| `hide_guest` | under | 5 | `home_beds` | F -2.2, -50.8 | poor | room 15, high iron bed; only the dark hides you | 2 |
+| `hide_coats_19` | rack | 5 | `home_floor` | F -16.5, -27.6 | poor | room 19, hall stand with sample coats | 1 |
+| `hide_bunk` | under | 5 | `home_floor` | F -21.1, -50.6 | poor | room 6, lower bunk; the slats above you give a little, as if somebody lay there | 2 |
+| `hide_home_hamper` | box | 5 | `home_floor` | F -5.5, -31.2 | good | room 18, laundry hamper on wheels; it smells of new cloth (caption) | 2 |
+| `hide_wardrobe_2` | locker | 5 | `home_floor` | F -19.2, -42.9 | good | room 2, slatted doors opposite the bed; one shirt inside, with a price tag | 2 |
+| `hide_desk_9` | under | 5 | `home_floor` | F -20.35, -44.7 | poor | room 9, knee hole of a study desk; a globe that turns when you bump it | 2 |
+| `hide_tea_table` | under | 5 | `home_beds` | F -3.5, -42.9 | poor | room 11, children's table with a paper cloth, four small chairs | 2 |
+| `hide_nursery` | cover | 5 | `home_beds` | F 5.5, -46.02 | poor | room 16, behind the feeding chair | 2 |
+| `hide_home_seats` | cover | 5 | `home_beds` | F 5.1, -48.6 | poor | room 17, behind the home cinema seats | 2 |
+| `hide_isle` | cover | 5 | `home_floor` | F -28.1, -44.9 | poor | room 5, kitchen island | 2 |
+| `hide_sofa` | cover | 5 | `home_floor` | F -28.4, -29.2 | poor | room 7, behind the corner sofa, facing a dead TV that mirrors the aisle | 2 |
+| `hide_parlour` | cover | 5 | `home_floor` | F -7.1, -38.3 | poor | room 10, behind a high-backed armchair | 2 |
+| `hide_flatpack` | cover | 5 | `home_beds` | F 2.45, -36.7 | poor | room 20, behind a stack of flat boxes: SOME ASSEMBLY REQUIRED | 2 |
 | `hide_archive` | locker | 6 | `archive` | B -11.6, 6 | good | staff locker, 1996 calendar inside the door | old, 1 |
-| `hide_archive_shelf` | cover | 6 | `archive` | B -22, 16 | poor | rolling shelves; you can push them | 1 |
-| `hide_hamper` | box | 6 | `workshop` | B -20.5, -33.5 | good | canvas laundry hamper on wheels; it rolls if you jump in | 2 |
 | `hide_generator` | locker | 6 | `generator` | B 29.8, -4 | good | tool locker; the vibration hides your breath while the engine runs | old, 1 |
-| `hide_gen_tank` | cover | 6 | `generator` | B 15.5, -19 | poor | behind the day tank; warm pipe on your back | 1 |
-| `hide_gen_drums` | cover | 6 | `generator` | B 13.5, -9 | poor | behind three oil drums | 1 |
-| `hide_gen_grate` | under | 6 | `generator` | B 22.5, -6 | good | cable trench under a floor grate: feet walk over you | 1 |
 | `hide_boiler` | locker | 6 | `boiler` | B 30, 10 | poor | meter cupboard | old, 1 |
 | `hide_loading` | box | 6 | `loading` | B -10.2, 21 | poor | pallet crate, one slat missing | old, 1 |
-| `hide_store_back` | box | 6 | `mannequin_storage` | B -26, -21.5 | poor | behind the shelf of heads | 1 |
-| `hide_gen_battery` | cover | 6 | `generator` | B 27, -10 | poor | behind the battery rack | 1 |
-| `hide_gen_duct` | box | 6 | `generator` | B 27, -21 | poor | mouth of the air duct; the draught pulls at your sleeves | 2 |
-| `hide_gen_block` | cover | 6 | `generator` | B 22, -9.5 | poor | behind the engine block; the hot side, the loud side | 1 |
-| `hide_store_boxes` | cover | 6 | `mannequin_storage` | B -25.5, -14.5 | poor | stack of flat boxes | 2 |
-| `hide_store_wrap` | sheet | 6 | `mannequin_storage` | B -17, -6 | poor | plastic sheet over a half-packed group of three | 1 |
-| `hide_costume` | rail | 6 | `costume_store` | B 7, -34.5 | good | costume store, back rail: six old suits. You make seven | 2 |
+| `hide_store_rail` | rail | 6 | `mannequin_storage` | B -14.2, -9.4 | poor | a rail of shop uniforms at the end of row one | 1 |
+| `hide_store_crate` | box | 6 | `mannequin_storage` | B -28.9, -7.4 | good | crate of arms and straw | 1 |
+| `hide_store_cage` | box | 6 | `mannequin_storage` | B -13.3, -16.7 | good | stock cage with a blanket over it | 1 |
+| `hide_store_back` | box | 6 | `mannequin_storage` | B -26, -21.1 | poor | an empty crate behind the shelf of heads | 1 |
+| `hide_store_wrap` | sheet | 6 | `mannequin_storage` | B -17.4, -5.2 | poor | plastic sheet over a half-packed group of three | 1 |
+| `hide_hamper` | box | 6 | `workshop` | B -20.5, -33.5 | good | canvas laundry hamper on wheels; it rolls if you jump in | 2 |
+| `hide_gen_grate` | under | 6 | `generator` | B 22.5, -6 | good | cable trench under a floor grate: feet walk over you | 1 |
+| `hide_gen_duct` | box | 6 | `generator` | B 30.1, -16.2 | poor | mouth of the air duct; the draught pulls at your sleeves | 2 |
+| `hide_gen_cabinet` | locker | 6 | `generator` | B 17, -23.45 | good | old switch cabinet, emptied; one screw hole at eye height | 2 |
+| `hide_costume` | rail | 6 | `costume_store` | B 7.5, -34.6 | good | costume store, back rail: six old suits. You make seven | 2 |
+| `hide_dock_cage` | box | 6 | `loading` | B 7.6, 21.5 | good | stock cage with bales of cardboard, a few steps from the hoist | 2 |
+| `hide_store_aisle` | cover | 6 | `mannequin_storage` | B -19.6, -11.6 | poor | between two wrapped figures; you make three | 1 |
+| `hide_store_boxes` | cover | 6 | `mannequin_storage` | B -23.4, -13 | poor | stack of flat boxes | 2 |
+| `hide_archive_shelf` | cover | 6 | `archive` | B -15.1, 12.4 | poor | rolling shelves; you can push them | 1 |
+| `hide_gen_tank` | cover | 6 | `generator` | B 14.2, -18 | poor | behind the day tank; warm pipe on your back | 1 |
+| `hide_gen_drums` | cover | 6 | `generator` | B 13.55, -8.6 | poor | behind three oil drums | 1 |
+| `hide_gen_battery` | cover | 6 | `generator` | B 28.1, -9.9 | poor | behind the battery rack | 1 |
+| `hide_gen_block` | cover | 6 | `generator` | B 21, -15.3 | poor | behind the engine block; the hot side, the loud side | 1 |
+| `hide_store_crates` | cover | 6 | `mannequin_storage` | B -26, -3.4 | poor | behind a crate at the south wall | 2 |
+| `hide_store_open` | cover | 6 | `mannequin_storage` | B -15.3, -19.7 | poor | behind the open crate, among loose arms | 2 |
 | `hide_studio` | rail | 7 | `studio_1996` | B -10.4, -22.5 | good | contestants' wardrobe: seven garment bags, an empty eighth hanger | old, 1 |
+| `hide_risers` | under | 7 | `studio_1996` | B -6.6, -12.4 | good | under the audience risers, 1996 ticket stubs | 1 |
+| `hide_audience` | row | 7 | `studio_1996` | B 2.3, -14.07 | poor | floor between the folding chairs | 1 |
 | `hide_control` | cover | 7 | `studio_1996` | B 9.6, -14.4 | poor | under the control desk among cables | 1 |
-| `hide_risers` | under | 7 | `studio_1996` | B -6, -16.5 | good | under the audience risers, 1996 ticket stubs | 1 |
-| `hide_audience` | row | 7 | `studio_1996` | B 0, -15.8 | poor | floor between the folding chairs | 1 |
-| `hide_studio_flat` | cover | 7 | `studio_1996` | B 7.5, -22.3 | poor | behind a painted flat: a sunny street, 1996 | 1 |
-| `hide_sheet_1` | sheet | 9 | `ew_street` | G 42, 1.2 | poor | under a dust sheet beside two benches | 1 |
-| `hide_sheet_2` | sheet | 9 | `ew_street` | G 52, -1.8 | poor | under a sheet among seven other shapes | 1 |
+| `hide_studio_flat` | cover | 7 | `studio_1996` | B 5, -22.15 | poor | behind a painted flat: a sunny street, 1996 | 1 |
+| `hide_tv_camera` | cover | 7 | `studio_1996` | B -2.7, -14.5 | poor | behind the studio camera from 1996; its red lamp is out | 2 |
+| `hide_vanity` | cover | 7 | `studio_1996` | B -6.8, -23.35 | poor | behind the make-up table, beside an empty yellow suit | 2 |
+| `hide_studio_crate` | cover | 7 | `studio_1996` | B 8.7, -23.35 | poor | behind the prop crate and a rolled backdrop | 2 |
+| `hide_sheet_1` | sheet | 9 | `ew_street` | G 42, 1.8 | poor | under a dust sheet beside two benches | 1 |
+| `hide_sheet_2` | sheet | 9 | `ew_street` | G 51.6, -2 | poor | under a sheet among seven other shapes | 1 |
+| `hide_sheet_3` | sheet | 9 | `ew_street` | G 60, 1.8 | good | under a sheet on a real bench: you can sit | 1 |
+| `hide_sheet_4` | sheet | 9 | `ew_street` | G 67, -1.7 | poor | sheet beside a gumball machine | 2 |
 | `hide_salon_dryer` | sheet | 9 | `ew_salon` | G 34, -8 | poor | under the cape on the eighth dryer chair | 1 |
-| `hide_salon_back` | curtain | 9 | `ew_salon` | G 41, -14.6 | good | colour-mixing nook, bead curtain: it ticks | 1 |
-| `hide_salon_basin` | cover | 9 | `ew_salon` | G 37.5, -12.5 | poor | behind the wash basins | 1 |
-| `hide_portrait_desk` | cover | 9 | `ew_portrait` | G 44.8, -6 | poor | behind the order desk | 2 |
-| `hide_backdrop` | curtain | 9 | `ew_portrait` | G 50.5, -14.8 | good | behind the rolled "autumn" backdrop in the portrait studio | 1 |
-| `hide_kennel` | box | 9 | `ew_pets` | G 62.5, -14 | good | the big kennel; the door has to be held shut by hand | 2 |
-| `hide_pets_till` | cover | 9 | `ew_pets` | G 55.5, -7 | poor | behind the pet shop till, beside the bubbling tank | 2 |
-| `hide_sheet_3` | sheet | 9 | `ew_street` | G 60, 1.5 | good | under a sheet on a real bench: you can sit | 1 |
-| `hide_ew_planter` | cover | 9 | `ew_street` | G 35, 1.5 | poor | behind a planter. The plants are watered | 2 |
-| `hide_sheet_4` | sheet | 9 | `ew_street` | G 67, -1.5 | poor | sheet beside a gumball machine | 2 |
-| `hide_fountain` | cover | 9 | `ew_court` | G 54, 9.5 | poor | lying in the dry fountain, among coins | 2 |
-| `hide_boot` | deaf | 10 | `car_park` | B 63.5, 9.5 | good | boot of the wagon: folded blanket, a costume bag. Total dark | 1 |
-| `hide_under_car` | under | 10 | `car_park` | B 60.5, 8 | poor | under the wagon: you see bay lights walk | 1 |
-| `hide_booth_p` | booth | 10 | `car_park` | B 40.5, 15.5 | good | attendant's booth; radio, ticket rolls, a stool | 2 |
-| `hide_tarp` | sheet | 10 | `car_park` | B 57, -10 | good | under a tarpaulin with parking cones | 1 |
+| `hide_salon_back` | curtain | 9 | `ew_salon` | G 41.9, -14.7 | good | colour-mixing nook, bead curtain: it ticks | 1 |
+| `hide_backdrop` | curtain | 9 | `ew_portrait` | G 50.6, -14.7 | good | behind the rolled "autumn" backdrop in the portrait studio | 1 |
+| `hide_kennel` | box | 9 | `ew_pets` | G 63.7, -14.6 | good | the big kennel; the door has to be held shut by hand | 2 |
+| `hide_table_8` | under | 9 | `ew_court` | G 49.7, 10.2 | poor | under the table laid for eight; no cloth, only chair legs | 2 |
+| `hide_sheet_5` | sheet | 9 | `ew_end` | G 76, 9.2 | poor | sheet over a bench at the east end | 2 |
+| `hide_pets_pen` | cover | 9 | `ew_pets` | G 62.2, -5.9 | poor | behind the puppy pen; straw, and a bowl with fresh water | 2 |
+| `hide_salon_basin` | cover | 9 | `ew_salon` | G 36.6, -13.4 | poor | behind the wash basins | 1 |
+| `hide_portrait_desk` | cover | 9 | `ew_portrait` | G 44.4, -6.4 | poor | behind the order desk | 2 |
+| `hide_pets_till` | cover | 9 | `ew_pets` | G 54.8, -7.4 | poor | behind the pet shop till, beside the bubbling tank | 2 |
+| `hide_travel` | cover | 9 | `ew_travel` | G 70, -10.4 | poor | behind the desk with the brochures: SOMEWHERE ELSE, FROM $299 | 2 |
+| `hide_ew_planter` | cover | 9 | `ew_street` | G 35, 2.4 | poor | behind a planter. The plants are watered | 2 |
+| `hide_fountain` | cover | 9 | `ew_court` | G 54.6, 11.35 | poor | lying in the dry fountain, among coins | 2 |
+| `hide_ew_shelf` | cover | 9 | `ew_portrait` | G 51.95, -13 | poor | behind the shelf of picture frames | 2 |
+| `hide_pets_gondola` | cover | 9 | `ew_pets` | G 58, -12.2 | poor | low shelf in the middle of the pet shop | 2 |
+| `hide_travel_2` | cover | 9 | `ew_travel` | G 71.45, -9.5 | poor | behind the second desk; its chair is turned to the wall | 2 |
+| `hide_ew_planter_2` | cover | 9 | `ew_street` | G 71.5, 2.4 | poor | behind the last planter; the earth is damp | 2 |
+| `hide_boot` | deaf | 10 | `car_park` | B 61.75, 7.75 | good | boot of the wagon: folded blanket, a costume bag. Total dark | 1 |
+| `hide_under_car` | under | 10 | `car_park` | B 59.9, 9.45 | poor | under the wagon: you see bay lights walk | 1 |
+| `hide_booth_p` | booth | 10 | `car_park` | B 40.4, 15.5 | good | attendant's booth; radio, ticket rolls, a stool | 2 |
+| `hide_tarp` | sheet | 10 | `car_park` | B 57.1, -3.2 | good | under a tarpaulin with parking cones | 1 |
+| `hide_p_locker` | locker | 10 | `car_park` | B 37.5, -9 | good | attendant's steel locker by the lobby door; a high-visibility vest, a calendar from 2019 | 2 |
+| `hide_p_cage` | box | 10 | `car_park` | B 80.2, 9 | good | stock cage at the east wall with a blanket over it; you see the bays light up one after the other | 2 |
+| `hide_pallets` | cover | 10 | `car_park` | B 71.9, -16.75 | poor | behind two wrapped pallets at the north wall | 2 |
+<!-- /plan -->
 
 ### 7.4 Measured
 
-Share of floor points (2 m grid, distance on foot through doors, furniture ignored) with one place within 8 m, with two within 8 m, and with a good one within 14 m.
+Every point of a hunted floor (2 m grid), distance on foot round the furniture through the doors that are open in that beat. The last two columns come from `walk_night.py`: he enters by a door and is heard, or he stands eight metres away, sees you and runs at 4.9 m/s. *Safe* means: in a hiding place or out of the room before he has you, with the rule that climbing in within his sight is not hiding.
 
-| Where a hunt can happen | One within 8 m | Two within 8 m | Good one within 14 m |
-|---|---|---|---|
-| Bellamy's, c2.05 | 100% | 91% | 92% |
-| Toilets, c2.22 | 100% | 59% | 100% |
-| Playhouse+arcade, c2.07 | 98% | 75% | 99% |
-| Mannequin store, c3.02 | 99% | 81% | 97% |
-| Generator, c3.07 | 100% | 69% | 76% |
-| Studio, c3.09 | 100% | 88% | 82% |
-| VoltHouse, c4.02 | 98% | 72% | 83% |
-| Toy Kingdom, c4.03 | 93% | 70% | 100% |
-| Cinema, c4.06 | 100% | 59% | 100% |
-| Bellamy's Home, c4.21 | 99% | 82% | 100% |
-| East Wing, c4.23 | 99% | 68% | 79% |
-| Level P, c4.24 | 100% | 100% | 88% |
+<!-- plan:measured -->
+| Beat | Where | Ways out | Places | One within 8 m | Two within 8 m | Good one within 14 m | Heard coming, lost player safe | Seen at 8 m, safe: careful / reckless / lost |
+|---|---|---|---|---|---|---|---|---|
+| c2.05 | Bellamy's | 4 | 8 | 100% | 96% | 82% | 100% | 93% / 78% / 72% |
+| c2.07 | arcade, playhouse | 5 | 10 | 100% | 80% | 96% | 90% | 96% / 57% / 56% |
+| c3.02 | mannequin store | 3 | 9 | 100% | 92% | 91% | 98% | 99% / 60% / 69% |
+| c3.07 | generator hall | 2 | 8 | 100% | 82% | 99% | 99% | 92% / 60% / 54% |
+| c3.09 | studio 1996 | 4 | 8 | 100% | 98% | 80% | 93% | 100% / 77% / 71% |
+| c4.02 | VoltHouse | 3 | 5 | 100% | 89% | 80% | 92% | 98% / 63% / 60% |
+| c4.03 | Toy Kingdom | 4 | 6 | 100% | 89% | 100% | 92% | 98% / 63% / 65% |
+| c4.06 | cinema | 4 | 6 | 100% | 76% | 100% | 94% | 94% / 72% / 66% |
+| c4.21 | Bellamy's Home | 4 | 22 | 100% | 83% | 92% | 100% | 98% / 44% / 43% |
+| c4.23 | East Wing | 6 | 20 | 98% | 78% | 72% | 100% | 95% / 57% / 54% |
+| c4.24 | Level P | 2 | 7 and 19 pillars | 98% | 78% | 80% | 100% | 96% / 68% / 60% |
+<!-- /plan -->
 
-**Honest reading:** one place within 8 m is there almost everywhere. Two within 8 m, the wish of `13-progression.md`, is met on at least four fifths of the floor in five of the twelve, and on 59 to 75% in the others. The toilets are small and do not need a second one (that visit cannot kill). Weakest are the middle of the cinema, the generator hall and the east end of the wing; where a playtest shows that people die there, one more place each closes the gap.
+On Level P every pillar counts as cover. The toilets (c2.22) are left out: that visit cannot kill.
+
+**Honest reading.** Whoever hears him has an answer; that is the promise the fear rests on. It holds in every room for the careful and for the reckless player, and nine times out of ten or better for one who does not know the room (worst: the arcade, 90%). Two choices within 8 m, the wish of `13-progression.md`, are there on three quarters of every hunted floor and on four fifths in most rooms; the rest is bare floor in the cinema, the East Wing and Level P. Being seen from eight metres in the open is the bad case, and it is meant to be: whoever runs without thinking or does not know the room is caught in a quarter of the cases at best (Bellamy's) and in more than half at worst, most often in Bellamy's Home, on the wide floor of the East Wing and in the arcade. Play those three first with real people. If they die there more than twice, give the player the first metre: let him start running when he steps round the corner, not when he sees.
 
 ---
 
@@ -1195,7 +1278,7 @@ Fifteen tools, hands and one small backpack, no crafting, no icons. Each has a d
 
 | Thing | Found | First use | Second use | Turned round | History |
 |---|---|---|---|---|---|
-| **Phone** | c0.02 | light, camera, the number | voicemail, map, list, the only clock | from Ch. 4 on every picture of him is a look at him; its light shows through cloth | the album with four digits |
+| **Phone** | c0.02 | light, camera, the number | voicemail, map, list, the only clock that is right | from Ch. 4 on every picture of him is a look at him; its light shows through cloth | the album with four digits |
 | **Winding handle** | info desk, c2.04 | the toy shop's grille | the front shutter, c5.01 and c5.07 | winds grilles **down** as well: a barrier (c5.02) | Gary in '09: "Couldn't lift my coffee for a week" |
 | **Gary's spare torch** | same desk, in its cradle | wide, warm light | freezes figures from Ch. 3 on | the cradle hangs on circuit A; a beam points back at you | "NOT A TOY. (GARY.)" |
 | **Walkie-talkie** | same desk, on | bubbles, a radio, now and then a chair | tells where he is: bubbles alone, he is out; humming, he is at home | squeals near its twin | the pair belonged to Walt and the mascot |
@@ -1398,7 +1481,7 @@ Ids as in `StreamingAssets/lines`. There are no recordings of story lines in `ga
 
 **`11-cast.md`.** Its table "how many people" needs two rows: c4.06 with sixty seated figures (static, only heads turn, in dark frames), c4.21 with seven in the furniture. Never more than two that move within eight metres.
 
-**For the building (`tools/world/layout_next.py`).** Section 2 is complete enough to type in: rooms, doors, stairs, hiding places in metres. Please keep: the two exits of every room with a hunt; the sight lines named under *Landmarks*; free floor of 1.6 m in front of every hiding place; no wall or shelf in front of the rear doors.
+**For the building (`tools/world/layout_next.py`).** It is typed in: rooms, doors, stairs, hiding places in metres. Whoever changes it keeps: the two exits of every room with a hunt; the sight lines named under *Landmarks*; free floor of 1.6 m in front of every hiding place; no wall or shelf in front of the rear doors.
 
 **For the code**
 - One handler per panel (section 4). `Setup` of every beat must accept work done early.
@@ -1433,22 +1516,22 @@ Ids as in `StreamingAssets/lines`. There are no recordings of story lines in `ga
 6. East Wing (salon, portraits, table), Level P, above, roof.
 7. Hiding places of wave 2, side rooms, the versions of `10`.
 
-**Hiding costs less than it looks:** 63 places with an inside use twelve behaviours. Eight exist in the code today, partly under other names (booth, curtain, stall, locker, ball pit; *castle* and *crate* are boxes, *fridge* is deaf, *wardrobe* is a rail). New are rack, under, row and sheet, and cover, which needs no entry at all. 65 belong to wave 1, 27 can wait.
+**Hiding costs less than it looks:** 81 places with an inside use twelve behaviours. Eight exist in the code today, partly under other names (booth, curtain, stall, locker, ball pit; *castle* and *crate* are boxes, *fridge* is deaf, *wardrobe* is a rail). New are rack, under, row and sheet, and cover, which needs no entry at all. 68 of the 130 belong to wave 1, 62 can wait.
 
-**If the night runs long, cut in this order:** c4.03 (1.5 min; the way then is the rear corridor), the second half of c3.04's search, travel agency and pets, the booth on Level P, c3.11 to forty seconds. **If the team runs short,** the order is: travel agency, pets, first aid, staff room, half of Home (the rooms east of x -5; four hiding places are lost and no beat). **Never cut** c1.21, c2.22, c3.21, c4.21, c4.23, c4.25: without them the ladders have missing rungs.
+**If the night runs long, cut in this order:** c4.03 (1.5 min; the way then is the rear corridor), the second half of c3.04's search, travel agency and pets, the booth on Level P, c3.11 to forty seconds. **If the team runs short,** the order is: travel agency, pets, first aid, staff room, half of Home (the rooms east of x -5; four places to hide in and three to crouch behind are lost, and no beat). **Never cut** c1.21, c2.22, c3.21, c4.21, c4.23, c4.25: without them the ladders have missing rungs.
 
 ---
 
 ## 15. What was checked, and what was not
 
-**Checked by script.** The tables of rooms, doors, hiding places, minutes and distances in this file are generated from one model, so they agree with each other. The scripts are not in the repository.
-- No two rooms overlap (the fitting rooms lie inside Bellamy's, as today); every room can be reached; every hiding place lies inside its room; all fourteen old ids are there.
+**Checked by script.** `tools/world/check_layout.py` (building) and `tools/world/walk_night.py` (night and documents) are in the repository; run both after every change of the plan.
+- No two rooms overlap (the fitting rooms lie inside Bellamy's, as today); every room can be reached; every hiding place lies inside its room with room to get in; all fourteen old ids are there.
 - Removing one door, stair or ladder at a time strands nobody, with the three exceptions named in section 4.
 - 1,552 states of the night, no dead end.
-- 175 minutes in all, inside the target of 150 to 180; never the same kind of activity twice in a row; every walk over 25 seconds has an event.
-- 67 rooms that can be entered (target 55 to 70), 13,790 m² indoors, 1.66 times today's plan. Above the ceiling only the walkways are counted (about 250 m²), the roof not at all.
+- Three players walk all of it: careful, reckless, lost. Minutes in 5.1, hunts in 7.4. Every district is met by day, at night and once more changed; every main place is visited three times or more; never the same kind of activity twice in a row; no walk without an event for more than 25 seconds for the careful player (24 at most; the lost one has up to 37, on Level P); something new to do or to know at least every fourteen minutes.
+- This file, `02-beat-sheet.md` and `docs/tech/mall-plan.md` name the same places, order, minutes, goals and distances.
 
-**Not checked.** Nobody has played, walked or seen any of this. Not tested are: sight lines, light, frame rate, the search through twenty rooms without ceilings, sixty seated figures at once, and whether players understand the slack in the shutter. Distances ignore furniture. The minutes are estimates for a calm first run; a careful player may need 200, somebody who knows the way 100.
+**Not checked.** Nobody has played or seen any of this; the three players are a program. Not tested are: light, frame rate, the search through twenty rooms without ceilings, sixty seated figures at once, and whether players understand the slack in the shutter. How long people look, listen and dawdle is assumed. A careful first run comes to about 200 minutes, a reckless one to about 130.
 
 **Open questions**
 1. **The trailer** (c3.21) is the largest addition to the story: he needs eight, by nine o'clock. If the owner wants him without a reason, keep the empty foam and take away the consignment note.

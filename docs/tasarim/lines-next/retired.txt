@@ -3,6 +3,7 @@
 # ---- cut endings
 e1_ui_01        # Dinner no longer ends the game, so its credits and its lit "Continue" go
 e1_mom_02       # Supper is open from the call on, so he is never early
+e1_danny_05     # he does not sit down any more; "Starving" and "Is there any pot roast left?" have to be true in the morning
 e2_danny_07     # was spoken over the credits of The Closet
 e3_crowd_01     # Tori is cut; Zoe stands in front of the glass
 e3_crowd_02     # same
@@ -16,7 +17,8 @@ e3_chat_01      # was read on Tori's phone; replaced by e3_chat_03
 e4_danny_05     # there is no "nobody pressed it" ending any more, Mom closes the door instead
 e5_mom_01       # the plate is announced by c0_03_mom_01, one minute before the first retake
 e5_cap_01       # the side window with the lip-sync videos is cut
-e7_danny_05     # replaced by e7_danny_15
+e7_danny_04     # said what the scene shows
+e7_danny_05     # he says it to nobody any more; he answers his phone instead
 e7_mom_01       # Mom does not walk into the studio any more; she is on the phone
 ui_ending_1     # Dinner is a scene
 ui_ending_2     # The Closet is a scene
@@ -25,7 +27,7 @@ c0_03_ui_20     # stream title after Dinner
 c0_03_ui_21     # stream title after The Closet
 c0_03_ui_27     # stream title after The Viewer
 c4_08_ui_10     # showed which endings were seen
-ui_credits_03   # "Filmed by" has a different answer after each ending: ui_filmed_by_3 to ui_filmed_by_7
+ui_credits_03   # "Filmed by" has a different answer after each ending: ui_filmed_by_3, 5 and 7; empty after 4 and 6
 # ---- choices that are no longer choices
 c4_10_ui_11     # the text on the roof writes itself; there is no third button
 c4_10_ui_13     # same

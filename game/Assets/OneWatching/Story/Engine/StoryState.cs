@@ -10,7 +10,7 @@ namespace OneWatching
         public readonly LiveCount Count = new(7); public readonly ChatFeed Feed = new(11); public readonly MomClock Mom = new(); public readonly BarkBook Barks = new(5); public readonly Transform Root;
         /// <summary>Game seconds since the story module started. Stops while paused.</summary>
         public float Now { get; private set; } public float Dt { get; private set; } public float BeatTime { get; private set; }
-        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen;
+        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public bool Early { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen;
         /// <summary>The story moves the camera. Shared by all parallel parts of a scene, so that whoever ends the shot really ends it.</summary>
         internal bool CameraTaken;
         /// <summary>The story has the controls and waits for nothing from the player: an answer, a press or a repair in the middle of such a part is play.</summary>

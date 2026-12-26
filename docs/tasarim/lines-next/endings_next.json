@@ -55,9 +55,20 @@
     "speaker": "Gary",
     "voice": "guard",
     "text": "I saw your shoes.",
-    "dir": "has been carrying this sentence for nine hours; no drama",
+    "dir": "gets it out before he can think better of it",
     "vo": true,
-    "beat": "end.4_red_light"
+    "beat": "end.4_red_light",
+    "when": "Gary had not seen him in c1.08"
+  },
+  "e4_gary_17": {
+    "who": "crowd",
+    "speaker": "Gary",
+    "voice": "guard",
+    "text": "You said bathroom. ...Then I saw your shoes.",
+    "dir": "first sentence almost a joke, he waits for it to land; second one is why he drove here",
+    "vo": true,
+    "beat": "end.4_red_light",
+    "when": "Gary had caught him in c1.08 (\"Sorry! Bathroom!\"); replaces e4_gary_04"
   },
   "e4_danny_09": {
     "who": "danny",
@@ -111,8 +122,8 @@
     "who": "crowd",
     "speaker": "Gary",
     "voice": "guard",
-    "text": "She said. She said the little dots came up, and they went away.",
-    "dir": "careful, repeating something he was told and does not understand",
+    "text": "She said.",
+    "dir": "nods; that is exactly the trouble",
     "vo": true,
     "beat": "end.4_red_light"
   },
@@ -120,8 +131,8 @@
     "who": "crowd",
     "speaker": "Gary",
     "voice": "guard",
-    "text": "Came up, went away. Then it said you were fine. I don't know what that means. I just got in the truck.",
-    "dir": "same; a shrug in the voice",
+    "text": "Said the little dots came up, and they went away. I don't know what that means. I just got in the truck.",
+    "dir": "repeats word for word something he was told on the phone; does not own a phone that does this",
     "vo": true,
     "beat": "end.4_red_light"
   },
@@ -223,6 +234,22 @@
     "audio_note": "the same take as at closing time, outdoors, over his shoulder",
     "when": "walking out of the picture"
   },
+  "e4_mom_07": {
+    "who": "mom",
+    "text": "You okay?",
+    "dir": "from the hall, passing, a towel over her arm; asks it every night",
+    "vo": true,
+    "beat": "end.4_red_light",
+    "when": "he has just sat down on the bed"
+  },
+  "e4_danny_22": {
+    "who": "danny",
+    "text": "I'm fine.",
+    "dir": "automatic, a little too bright; same word, same tune as on tape 2",
+    "vo": true,
+    "beat": "end.4_red_light",
+    "when": "after e4_mom_07; then three steps away, a stop, and three steps back"
+  },
   "e4_mom_02": {
     "who": "mom",
     "text": "Is it the closet again?",
@@ -247,14 +274,7 @@
   "e4_mom_04": {
     "who": "mom",
     "text": "Then don't look at it, honey.",
-    "dir": "as if it were the simplest thing",
-    "vo": true,
-    "beat": "end.4_red_light"
-  },
-  "e4_danny_17": {
-    "who": "danny",
-    "text": "...It gets bored if you don't look.",
-    "dir": "finishing her sentence; an old rhyme between them; half asleep",
+    "dir": "flat, practical, the way one says \"then wear a sweater\"",
     "vo": true,
     "beat": "end.4_red_light"
   },
@@ -289,7 +309,7 @@
   "e4_mom_06": {
     "who": "mom",
     "text": "I'm not staying up. I'm just up.",
-    "dir": "sits down on the hall floor while saying it",
+    "dir": "slides down the wall of the hall while she says it; ends up sitting",
     "vo": true,
     "beat": "end.4_red_light"
   },
@@ -308,13 +328,6 @@
     "vo": true,
     "beat": "end.4_red_light",
     "when": "after e4_slats_mom_01"
-  },
-  "e4_note_01": {
-    "who": "note",
-    "text": "NO PEEKING",
-    "vo": false,
-    "beat": "end.4_red_light",
-    "when": "inside of the closet door, low down, a child's marker"
   },
   "e4_ui_01": {
     "who": "ui",
@@ -365,13 +378,6 @@
     "vo": true,
     "beat": "end.6_morning"
   },
-  "e6_mom_07": {
-    "who": "mom",
-    "text": "Other arm.",
-    "dir": "same",
-    "vo": true,
-    "beat": "end.6_morning"
-  },
   "e6_danny_04": {
     "who": "danny",
     "text": "I wish I'd never done this.",
@@ -382,7 +388,7 @@
   "e6_mom_08": {
     "who": "mom",
     "text": "I know. Other arm.",
-    "dir": "because he still has not given her the arm; all the love in the game is in this errand",
+    "dir": "holding the sleeve open and waiting for a hand to come out; she has done this ten thousand times",
     "vo": true,
     "beat": "end.6_morning"
   },
@@ -398,7 +404,8 @@
     "text": "Okay. Close your eyes.",
     "dir": "to us, looking up; seven and twenty-two at once; a rule in a game he knows by heart",
     "vo": true,
-    "beat": "end.6_morning"
+    "beat": "end.6_morning",
+    "when": "as he says it the picture comes down to him by itself, half a beat late"
   },
   "e6_danny_06": {
     "who": "danny",
@@ -407,14 +414,6 @@
     "vo": true,
     "beat": "end.6_morning",
     "when": "the picture is still there after 2.5 s"
-  },
-  "e6_danny_07": {
-    "who": "danny",
-    "text": "Ta-da.",
-    "dir": "outdoors, small, away from any camera; he finishes the trick",
-    "vo": true,
-    "beat": "end.6_morning",
-    "when": "black screen, after the first car door"
   },
   "e6_cap_01": {
     "who": "ui",
@@ -461,8 +460,8 @@
   },
   "e5_take_danny_04": {
     "who": "danny",
-    "text": "The door. Like you just got here. You were so good.",
-    "dir": "already seeing the shot",
+    "text": "The door. Like you just got here. I missed it.",
+    "dir": "apologizing for his own mistake; busy with the phone",
     "vo": true,
     "beat": "end.5_viral"
   },
@@ -525,6 +524,14 @@
     "beat": "end.5_viral",
     "when": "before take three"
   },
+  "e5_take_danny_12": {
+    "who": "danny",
+    "text": "Lower. ...Little lower. Perfect.",
+    "dir": "to us, over the phone, crew talk; does not wonder for a second who he is talking to",
+    "vo": true,
+    "beat": "end.5_viral",
+    "when": "take three, he has turned her to her own headlights; the picture does it"
+  },
   "e5_take_mom_06": {
     "who": "mom",
     "text": "...Is it on right now?",
@@ -536,8 +543,8 @@
   },
   "e5_take_mom_07": {
     "who": "mom",
-    "text": "I sat in your chair all night. I didn't know what to type.",
-    "dir": "forehead against his, very low, for him only; the truest line in the game",
+    "text": "I sat in your chair all night. You need a new chair.",
+    "dir": "forehead against his, very low; her nose is cold, she is mostly tired",
     "vo": true,
     "beat": "end.5_viral",
     "when": "his thumb is over the red light"
@@ -586,10 +593,10 @@
     "beat": "end.5_viral",
     "when": "comments on the upload"
   },
-  "e5_chat_05": {
+  "e5_chat_07": {
     "who": "chat",
-    "user": "notkevin",
-    "text": "fake or not im calling my mom",
+    "user": "lena_kay",
+    "text": "the costume in the back gets closer every take. great detail",
     "vo": false,
     "beat": "end.5_viral",
     "when": "comments on the upload"
@@ -608,7 +615,7 @@
     "dir": "lips closed, like a ventriloquist; asking permission from an empty room",
     "vo": true,
     "beat": "end.3_number_eight",
-    "when": "8 s after he could have stepped down"
+    "when": "8 s after the red light went out; the pose holds by itself now"
   },
   "e3_chat_02": {
     "who": "chat",
@@ -620,10 +627,17 @@
   },
   "e3_note_01": {
     "who": "note",
-    "text": "MISSING\nDANNY, 22\nRed hoodie, blue backpack.\nLast seen at Merryfield Mall, June 14.\nPlease look carefully.",
+    "text": "MISSING\nDANNY, 22\nRed hoodie, blue backpack.\nLast seen at Merryfield Mall, June 14.\nHe does not have his jacket.",
     "vo": false,
     "beat": "end.3_number_eight",
-    "when": "sheet taped to the outside of the front glass, seen from behind with the parking lot lamp through it"
+    "when": "Zoe tapes it to the outside of the front glass, for a moment right in front of us; seen from behind with the parking lot lamp through it"
+  },
+  "e3_note_02": {
+    "who": "note",
+    "text": "COLLECTION MOVED: SUN 21 JUNE 0900",
+    "vo": false,
+    "beat": "end.3_number_eight",
+    "when": "stencil over an older one, on the lid of the open crate behind us; only readable mirrored in the front glass; nobody mentions it"
   },
   "e3_zoe_01": {
     "who": "zoe",
@@ -680,7 +694,7 @@
   },
   "e3_zoe_07": {
     "who": "zoe",
-    "text": "That's your mom. She's here every night. She won't get out of the car. She says she promised you.",
+    "text": "That's your mom. She won't get out of the car. She says she promised you.",
     "dir": "looking at the headlights across the lot; quiet",
     "vo": true,
     "beat": "end.3_number_eight",
@@ -696,16 +710,16 @@
   },
   "e3_zoe_09": {
     "who": "zoe",
-    "text": "...You were further away.",
-    "dir": "turns back, slowly; whisper",
+    "text": "...Was your hand like that?",
+    "dir": "really asking; not sure she remembers right",
     "vo": true,
     "beat": "end.3_number_eight",
-    "when": "the player has moved at least once"
+    "when": "the player has moved at least once; the hand is whole, no bandage"
   },
   "e3_zoe_10": {
     "who": "zoe",
     "text": "You've got eleven hundred views now. It's her. She just leaves it on.",
-    "dir": "gentle; it is the kindest thing she has to tell him",
+    "dir": "offers it like good news and hears halfway that it is not",
     "vo": true,
     "beat": "end.3_number_eight"
   },
@@ -734,10 +748,10 @@
   "e3_chat_03": {
     "who": "chat",
     "user": "user_4471829",
-    "text": "he is not waving",
+    "text": "he is not",
     "vo": false,
     "beat": "end.3_number_eight",
-    "when": "on her screen, one viewer, last thing we can read"
+    "when": "on her screen, one viewer, last thing we can read; then the headlights far behind her go up to full and start to move"
   },
   "e7_doll_01": {
     "who": "nell",
@@ -748,6 +762,14 @@
     "audio_ref": "t6_doll_01",
     "audio_note": "toy speaker inside a bag, then in his hands; no laughter after it",
     "when": "c5.06: once by herself from the bag; again when the player squeezes her at plinth 7"
+  },
+  "e7_danny_18": {
+    "who": "danny",
+    "text": "I don't know where you want to go, man.",
+    "dir": "led round in a small circle by a cold hand; not scared any more, only sorry",
+    "vo": true,
+    "beat": "end.7_take_his_hand",
+    "when": "c5.06: he took the hand without the doll or with fewer than three returns; ten seconds, then the hand opens by itself"
   },
   "e7_danny_06": {
     "who": "danny",
@@ -766,8 +788,8 @@
   },
   "e7_danny_08": {
     "who": "danny",
-    "text": "...No. Somebody had to.",
-    "dir": "two steps later; surprised at himself",
+    "text": "...Not this. There's a step here.",
+    "dir": "two steps later; the second sentence is for him, a warning; the first one slips out",
     "vo": true,
     "beat": "end.7_take_his_hand"
   },
@@ -798,23 +820,15 @@
     "dir": "to all of them; he does not know he is quoting anybody",
     "vo": true,
     "beat": "end.7_take_his_hand",
-    "when": "six contestants have sat down"
-  },
-  "e7_danny_12": {
-    "who": "danny",
-    "text": "Okay. Cut.",
-    "dir": "to the phone, thumb on the button; finished",
-    "vo": true,
-    "beat": "end.7_take_his_hand",
-    "when": "the stream ends, the count disappears"
+    "when": "the six others have sat down, Nell has not; said up to her. After it she sits down too"
   },
   "e7_mom_02": {
     "who": "mom",
     "text": "Danny?",
-    "dir": "answers before the first ring is over",
+    "dir": "had not expected anybody to pick up",
     "vo": true,
     "beat": "end.7_take_his_hand",
-    "when": "far away up the elevator shaft, small, like everything after it"
+    "when": "his phone lights up with her call and he picks up on the first ring; small, out of a cracked phone, like everything after it"
   },
   "e7_danny_13": {
     "who": "danny",
@@ -856,26 +870,21 @@
     "beat": "end.7_take_his_hand",
     "when": "after e7_mom_06"
   },
-  "e7_mom_04": {
-    "who": "mom",
-    "text": "It's all black here. I can't see you.",
-    "dir": "she means the video",
-    "vo": true,
-    "beat": "end.7_take_his_hand"
-  },
-  "e7_danny_15": {
+  "e7_danny_17": {
     "who": "danny",
-    "text": "I'm here.",
-    "dir": "not an intro",
+    "text": "I said I'd bring it back.",
+    "dir": "picks up the candle; to the room in general, the way one says goodnight to people who are reading",
     "vo": true,
-    "beat": "end.7_take_his_hand"
+    "beat": "end.7_take_his_hand",
+    "when": "after he has hung up; he leaves with the only light"
   },
-  "e7_mom_05": {
+  "e7_mom_07": {
     "who": "mom",
-    "text": "...I can hear you.",
-    "dir": "everything lets go",
-    "vo": true,
-    "beat": "end.7_take_his_hand"
+    "audio_ref": "e6_mom_05",
+    "text": "Oh, no. I broke it.",
+    "vo": false,
+    "beat": "end.7_take_his_hand",
+    "when": "under the credits, tiny, from far up the elevator shaft"
   },
   "ep_01_detective_12": {
     "who": "detective",
@@ -891,7 +900,7 @@
     "who": "detective",
     "speaker": "Officer 2",
     "voice": "officer_b",
-    "text": "And?",
+    "text": "When?",
     "dir": "chewing",
     "vo": true,
     "beat": "ep.01_no_footage",
@@ -901,11 +910,21 @@
     "who": "detective",
     "speaker": "Officer 1",
     "voice": "officer_a",
-    "text": "And he figured somebody'd say something.",
-    "dir": "turns a page",
+    "text": "Nine.",
+    "dir": "reading",
     "vo": true,
     "beat": "ep.01_no_footage",
     "when": "end.4 only"
+  },
+  "ep_01_detective_19": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "...Nine last night?",
+    "dir": "stops chewing",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.4 only; then a page is turned"
   },
   "ep_01_detective_15": {
     "who": "detective",
@@ -937,14 +956,74 @@
     "beat": "ep.01_no_footage",
     "when": "end.7 only, after \"Kid says he was alone.\""
   },
-  "ep_01_detective_18": {
+  "ep_01_detective_20": {
     "who": "detective",
     "speaker": "Officer 2",
     "voice": "officer_b",
-    "text": "So who sits a dummy down?",
-    "dir": "not looking up",
+    "text": "...Did it just sit down?",
+    "dir": "leaning in; the first time he has looked at the screen",
     "vo": true,
     "beat": "ep.01_no_footage",
-    "when": "end.7 only"
+    "when": "end.7 only, last line, replaces \"...So why's it still moving?\"; the last clip is the studio, the picture sinks from nine feet to three"
+  },
+  "ep_01_detective_21": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Card stops at five-oh-eight.",
+    "dir": "reading off a counter",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda: black, after the last credit"
+  },
+  "ep_01_detective_22": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Broken?",
+    "dir": "hopes so; it would be less paperwork",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda"
+  },
+  "ep_01_detective_23": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "No. That's a hand.",
+    "dir": "has looked at it several times already",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda; a click, back, a click"
+  },
+  "ep_01_detective_24": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "He's reaching up.",
+    "dir": "describing, nothing more",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda, after the clicks"
+  },
+  "ep_01_detective_25": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "How tall's the kid?",
+    "dir": "pen ready; it is a field on a form",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda; nobody answers"
+  },
+  "ep_01_detective_26": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "No. Somebody turned it off.",
+    "dir": "has checked",
+    "vo": true,
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda, when the player pressed [Film]; replaces ep_01_detective_23 to 25"
   }
 }

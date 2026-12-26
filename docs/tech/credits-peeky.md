@@ -7,7 +7,7 @@ clips are original work of this project. Three source parts come from CC0 data a
 
 | Used for | Source | Author | Licence | Link |
 |---|---|---|---|---|
-| hands, the painted mannequin face inside the head (`Peeky_Inner`), eyeballs; also the 1.78 m comparison person in the preview pictures (not in the game) | MakeHuman base mesh hm08, morph targets, default weights, taken from the data folder of MPFB 2.0.18 | Data Collection AB, Joel Palmius, Jonas Hauquier | CC0 1.0 (the licence text of the package releases the mesh and targets as CC0, September 2020). The add-on's own code is GPL-3.0-or-later; none of it is used or shipped. | https://extensions.blender.org/add-ons/mpfb/ |
+| hands, the painted mannequin face inside the head (`Peeky_Inner`), eyeballs; also the 1.78 m comparison person in the preview pictures (not in the game) | MakeHuman base mesh hm08, morph targets, default weights, taken from the data folder of MPFB 2.0.18 | Data Collection AB, Joel Palmius, Jonas Hauquier | CC0 1.0 (the licence text of the package releases the mesh and targets as CC0, September 2020). The add-on's own code is GPL-3.0-or-later; none of it is used or shipped. | https://extensions.blender.org/add-ons/mpfb/ (file `add-on-mpfb-v2.0.18.zip`) |
 | the worn shoes (reshaped, scaled, retextured) | MakeHuman system assets, `clothes/shoes01` | makehuman_system | CC0 1.0 | https://files1.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip |
 | clothes and hair of the comparison person, preview pictures only | MakeHuman system assets, `clothes/male_casualsuit01`, `hair/short02` | makehuman_system | CC0 1.0 | same package |
 

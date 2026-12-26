@@ -33,7 +33,7 @@ def mean_tone(im): return np.median(im[int(im.shape[0] * .42):int(im.shape[0] * 
 
 def paint_head(P, c, res, geo):
     """P = neutral position per texel, c = character settings, geo = dict(N, ao, brow alpha image). returns linear colour, height (m), smoothness"""
-    h, w = P.shape[:2]; k = res / 2048.; src = fg.load(glob.glob(S + 'skins/' + c['skin'] + '/*diffuse.png')[0], w, h, HEADB)[..., :3]; G = lambda im, s: ndimage.gaussian_filter(im, (s * k, s * k, 0) if im.ndim == 3 else s * k)
+    h, w = P.shape[:2]; k = res / 2048.; src = fg.load(glob.glob(S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], w, h, HEADB)[..., :3]; G = lambda im, s: ndimage.gaussian_filter(im, (s * k, s * k, 0) if im.ndim == 3 else s * k)
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x); B = lambda *a, **q: blob(P, *a, **q)
     soft = G(src, 7); a = lin(soft * .72 + G(src, 1.6) * .28); L = lum(lin(G(src, 14)))
     # scalp: where hair grows. the painted stubble of the source tells where the hairline is
@@ -70,10 +70,10 @@ def paint_head(P, c, res, geo):
     oil = B((0, -.15, .775), (.030, .03, .014)) + B((0, -.168, .700), (.008, .03, .016)) + .6 * B((.044, -.13, .706), (.010, .03, .006)); smo = .36 + .11 * oil * c.get('oil', 1) + .035 * geo['n2'] + .20 * lp[..., 0] + .42 * lid - .06 * bz * be; smo = smo * (1 - scalp) + .30 * scalp; return np.clip(sk, 0, 1), hgt, np.clip(smo, .15, .85)
 
 class Skin: pass
-def eye_mesh(v, side):
+def eye_mesh(v, side, lite=False):
     "one closed eyeball with a cornea bulge; returns v, f, uv (0..1), the weights come from the eye bone"
     c = mh.clo(S + 'eyes/low-poly/low-poly.mhclo'); p = mh.fit(c, v); p = p[p[:, 0] > 0] if side > 0 else p[p[:, 0] < 0]; lo, hi = p.min(0), p.max(0); R = (hi[2] - lo[2]) / 2; ce = (lo + hi) / 2; ce[1] = hi[1] - R if False else lo[1] + R * 1.045; J = mh.joint(v, 'l-eye' if side > 0 else 'r-eye'); ce[[0, 2]] = (ce[[0, 2]] + J[[0, 2]]) / 2
-    th = np.radians([0, 7, 13, 18, 21.5, 24.5, 28, 34, 42, 52, 64, 78, 95]); m = 20; V, U, F_ = [np.zeros(3)], [np.array([.5, .5])], []; iris = np.radians(24.5)
+    th = np.radians([0, 9, 17, 24.5, 32, 48, 70, 92] if lite else [0, 7, 13, 18, 21.5, 24.5, 28, 34, 42, 52, 64, 78, 95]); m = 12 if lite else 20; V, U, F_ = [np.zeros(3)], [np.array([.5, .5])], []; iris = np.radians(24.5)
     def rad(t): b = np.clip(1 - (t / np.radians(29)) ** 2, 0, 1); return R * (1 + .055 * b ** 1.2)
     V[0] = np.array([0, -rad(0), 0])
     for i, t in enumerate(th[1:]):

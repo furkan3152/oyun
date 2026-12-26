@@ -4,7 +4,21 @@
     "text": "[{Interact}] Answer",
     "vo": false,
     "beat": "sys",
-    "when": "a message from user_4471829 that can be answered; 20 s; no sound when it goes away; comes back once at the next quiet moment and stays until she writes again"
+    "when": "a message from user_4471829 that can be answered; hold for .4 s, only while nothing else is in focus; 20 s; no sound when it goes away; comes back once at the next quiet moment and stays until she writes again; up to three more on the roof"
+  },
+  "ui_im_fine": {
+    "who": "ui",
+    "text": "im fine",
+    "vo": false,
+    "beat": "sys",
+    "when": "his thumb sends it in the chat when an answer prompt and its second chance were both left alone; one buzz, no voice, counts for nothing"
+  },
+  "ui_vm_stop": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Stop",
+    "vo": false,
+    "beat": "sys",
+    "when": "while a voicemail plays"
   },
   "ui_chat_typing": {
     "who": "ui",
@@ -114,6 +128,27 @@
     "vo": false,
     "beat": "sys"
   },
+  "cap_door_from_inside": {
+    "who": "ui",
+    "text": "[a closet door, closing from your side]",
+    "vo": false,
+    "beat": "sys",
+    "when": "end.4, instead of cap_closet, when nobody in the room closes it"
+  },
+  "cap_steps_back": {
+    "who": "ui",
+    "text": "[slippers: three steps away, three steps back]",
+    "vo": false,
+    "beat": "sys",
+    "when": "end.4"
+  },
+  "cap_plates": {
+    "who": "ui",
+    "text": "[a plate. A second plate. A third]",
+    "vo": false,
+    "beat": "sys",
+    "when": "c1.07b"
+  },
   "cap_rings": {
     "who": "ui",
     "text": "[curtain rings on a rail]",
@@ -146,17 +181,17 @@
   },
   "ui_filmed_by_3": {
     "who": "ui",
-    "text": "Filmed by\nNO. 8",
+    "text": "Filmed by\nZOE",
     "vo": false,
     "beat": "sys",
     "when": "real credits, two seconds, same size as everything else"
   },
   "ui_filmed_by_4": {
     "who": "ui",
-    "text": "Filmed by\nYOU",
+    "text": "Filmed by\n ",
     "vo": false,
     "beat": "sys",
-    "when": "same"
+    "when": "real credits, two seconds, the name stays empty"
   },
   "ui_filmed_by_5": {
     "who": "ui",
@@ -167,10 +202,10 @@
   },
   "ui_filmed_by_6": {
     "who": "ui",
-    "text": "Filmed by\nDAD",
+    "text": "Filmed by\n ",
     "vo": false,
     "beat": "sys",
-    "when": "same"
+    "when": "real credits, two seconds, the name stays empty"
   },
   "ui_filmed_by_7": {
     "who": "ui",

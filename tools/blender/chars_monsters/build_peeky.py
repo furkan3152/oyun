@@ -1,6 +1,6 @@
 """Builds PEEKY: hanging suit, foam head, lenses, hands, what is inside; rig, blendshapes, textures (worn and 1996).
 Writes the textures into the game folder and peeky_model.blend into scratch for peeky_export.py and peeky_preview.py.
-Run: /opt/bl/bin/python build_peeky.py [draft] [nopaint]   (the cloth is simulated once and cached, see peeky_suit.py)"""
+Run: /opt/bl/bin/python build_peeky.py [draft] [nopaint] [parts]   (the cloth is simulated once and cached, see peeky_suit.py)"""
 import sys, pickle, time
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import peeky_suit as S
@@ -466,7 +466,7 @@ def main():
         aop = vertex_ao(pa['P'], pn_all, [tuple(q.vertices) for q in po.data.polygons], .05)
         log('ao done')
         nd = lambda q: q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9)
-        for clean in (False, True):
+        for clean in (False, True) if 'parts' not in sys.argv else ():            # `parts`: the fur maps on disk are still right
             sz = SF if not clean else min(SF, 2048)
             Rf = Raster(fo.data, sz)
             a = np.clip(Rf.attr(aof96 if clean else aof), 0, 1).astype(F)

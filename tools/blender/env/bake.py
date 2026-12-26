@@ -128,7 +128,7 @@ def finish(z, ly):
     if isinstance(d, dict): d = {**d, **(e if isinstance(e, dict) else {'gain': e} if e else {})}
     else: d = e if e is not None else d
     x = np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32); f = f'{CACHE}/raw/{z}_{ly}.clean.npy'
-    if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(f'{CACHE}/raw/{z}_{ly}.npy'): import smooth; x, n = smooth.clean(x, z); np.save(f, x.astype(np.float16)); print('CLEAN', z, ly, n, 'narrow islands', flush=True)
+    if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(f'{CACHE}/raw/{z}_{ly}.npy'): import smooth; x, n = smooth.clean(x, z, G.get(z, {}).get('wide', 7)); np.save(f, x.astype(np.float16)); print('CLEAN', z, ly, n, 'narrow islands', flush=True)
     else: x = np.load(f).astype(np.float32)
     exr.write(f'{LM}/{z}_{ly}.exr', grade(x, d).astype(np.float32))
 def main():

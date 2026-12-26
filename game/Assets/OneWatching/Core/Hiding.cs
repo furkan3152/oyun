@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using UnityEngine;
+namespace OneWatching
+{
+    /// <summary>What he does about a hiding place he comes near. Each stage has a sign before it costs anything.</summary>
+    public enum HideHabit { /** looks somewhere else */ Elsewhere, /** touches it from outside, one small thing is different, three hummed notes */ Touches, /** looks into this kind first, slowly: there is time to leave */ LooksFirst }
+
+    public static class HideKinds
+    {
+        public const string Cover = "cover", Pose = "pose";
+        /// <summary>What he remembers a place as. layout.json says it; this is for a layout from before the families.</summary>
+        public static string Family(string kind) => kind switch { "castle" or "crate" => "box", "fridge" => "deaf", "wardrobe" => "rail", _ => kind };
+        /// <summary>Places with a door or a lid of their own: sitting in one for minutes can end the story.</summary>
+        public static bool Closed(string family) => family is "booth" or "curtain" or "box" or "stall" or "locker" or "deaf";
+    }
+
+    /// <summary>He learns kinds, not places. Only hiding with a hunter near counts. Saved with the checkpoint, so a death takes back what he learned since.</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class HideMemory
+    {
+        [JsonProperty] readonly Dictionary<string, int> step = new(), uses = new(); [JsonProperty] string last;
+        /// <summary>The player hid with a hunter near. Returns what he does about it this time. Every other kind goes one step back.</summary>
+        public HideHabit Used(string family)
+        {
+            foreach (var k in new List<string>(step.Keys)) if (k != family) step[k] = Math.Max(0, step[k] - 1);
+            step.TryGetValue(family, out int n); step[family] = Math.Min(3, n + 1); uses[family] = Uses(family) + 1; last = family; return Habit(family);
+        }
+        /// <summary>What he does now about this kind.</summary>
+        public HideHabit Habit(string family) => family == null || !step.TryGetValue(family, out int n) || n < 2 ? HideHabit.Elsewhere : n == 2 ? HideHabit.Touches : HideHabit.LooksFirst;
+        /// <summary>The kind he opens first wherever he searches, or null.</summary>
+        public string First { get { foreach (var (k, n) in step) if (n >= 3) return k; return null; } }
+        public int Uses(string family) => family != null && uses.TryGetValue(family, out int n) ? n : 0;
+        /// <summary>The kind used most tonight, when it was used often enough: this one is taken in c4.21. Among equals the latest.</summary>
+        public string Favourite(int atLeast = 2) { string best = null; int m = Math.Max(1, atLeast) - 1; foreach (var (k, n) in uses) if (n > m || (n == m && best != null && k == last)) { m = n; best = k; } return best; }
+    }
+
+    /// <summary>What is in and on the hiding places right now. Not saved: the Setup of a beat puts it there again.</summary>
+    public static class HidePlaces
+    {
+        static readonly Dictionary<string, string> taken = new(); static readonly HashSet<string> marked = new();
+        /// <summary>Somebody sits in there: no prompt, nobody opens it. who: a figure id, "peeky", "danny", "zoe".</summary>
+        public static void Occupy(string id, string who) { if (id == null || By(id) == who) return; taken[id] = who; Ev.HidePlaceChanged?.Invoke(id); }
+        public static void Free(string id) { if (id != null && taken.Remove(id)) Ev.HidePlaceChanged?.Invoke(id); }
+        public static string By(string id) => id != null && taken.TryGetValue(id, out var w) ? w : null;
+        /// <summary>The card OCCUPIED hangs outside. Such a place is outside all rules: he never looks into it, and it never counts.</summary>
+        public static void Mark(string id, bool on = true) { if (id != null && (on ? marked.Add(id) : marked.Remove(id))) Ev.HidePlaceChanged?.Invoke(id); }
+        public static bool Marked(string id) => id != null && marked.Contains(id); public static bool IsFree(string id) => By(id) == null;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { taken.Clear(); marked.Clear(); }
+    }
+}

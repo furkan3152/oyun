@@ -15,7 +15,7 @@ namespace OneWatching
         StoryContext Child(CancellationToken t) => new(runner, S, t);
 
         // ---- facts
-        public bool Loading => S.Loading; public Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; public T ByDiff<T>(T viewer, T creator, T lost) => Diff == Difficulty.Viewer ? viewer : Diff == Difficulty.Creator ? creator : lost;
+        public bool Loading => S.Loading; /** the work of this scene was done before it began (Beat.Already) */ public bool Early { get => S.Early; internal set => S.Early = value; } public Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; public T ByDiff<T>(T viewer, T creator, T lost) => Diff == Difficulty.Viewer ? viewer : Diff == Difficulty.Creator ? creator : lost;
         /// <summary>Finished runs before this one.</summary>
         public int Runs => G.Game?.FinishedRuns ?? 0; public bool NG => Runs > 0; public bool Speedrun => G.Game?.Mode == GameMode.Speedrun;
         public float Now => S.Now; public float Dt => S.Dt;

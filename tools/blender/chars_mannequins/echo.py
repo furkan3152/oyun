@@ -5,7 +5,7 @@ import numpy as np
 import bpy, bmesh, mathutils
 from mathutils.bvhtree import BVHTree
 from mq import *
-import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble
+import mh, skel, sculpt, figure, paint, specs, poses, hair, wear, kit, assemble, locks
 import build as bd
 import cast
 from scipy.spatial import ConvexHull, cKDTree
@@ -416,11 +416,12 @@ def doll(tex=True):
         if x > 1e-3:
             (gl if V[i, 0] > 0 else gr).add([i], float(x), 'REPLACE')
     figure.triangulate(d)
+    bd.sink(b, [d], 1.)
     obs.append(d)
 
     # ---- rooted hair
     if tex:
-        hair_texture(os.path.join(bd.OUTE, 'little_echo_hair'), HAIRC)
+        locks.texture(os.path.join(bd.OUTE, 'little_echo_hair'), HAIRC)
     mats['mat_echo_hair'] = bd.ent('little_echo_hair', 'png', cutout=True, double_sided=True)
     obs.append(rooted(P, e, bd.mat('mat_echo_hair')))
     # ---- shrink
@@ -506,33 +507,6 @@ def rooted(P, e, mat, cols=40, rows=9):
     g.add(list(range(len(V))), 1., 'REPLACE')
     figure.triangulate(ob)
     return ob
-
-
-def hair_texture(base, colour, size=1024):
-    """strands from root (v = 1) to tip (v = 0); the ends thin out"""
-    from scipy.ndimage import gaussian_filter1d, gaussian_filter
-    r = np.random.default_rng(12)
-    h = w = size
-    v = (np.arange(h) + .5) / h
-    a = np.zeros((h, w))
-    t = np.zeros((h, w))
-    f1, f2, f3 = (gaussian_filter1d(r.normal(0, 1, (h // 32 + 1, w)), s, axis=1, mode='wrap') * k for s, k in ((.8, 1.3), (3, 2.4), (16, 5.6)))
-    up = lambda x: np.stack([np.interp(np.linspace(0, len(x) - 1, h), np.arange(len(x)), x[:, i]) for i in range(w)], 1)
-    f1, f2, f3 = up(gaussian_filter1d(f1, 6, axis=0)) * 3.2, up(gaussian_filter1d(f2, 8, axis=0)) * 3.6, up(gaussian_filter1d(f3, 9, axis=0)) * 3.8
-    t = np.clip(.5 + .17 * f1 + .13 * f2 + .06 * f3, 0, 1)
-    ends = .035 + .045 * np.abs(gaussian_filter1d(r.normal(0, 1, w), 1.0, mode='wrap')) * 1.6 + .035 * np.abs(gaussian_filter1d(r.normal(0, 1, w), 9, mode='wrap')) * 4
-    a = smooth(ends[None] - .012, ends[None] + .012, v[:, None])
-    gap = smooth(.30, .20, t) * smooth(.42, .06, v)[:, None]                          # daylight between the locks near the ends
-    a = a * (1 - gap)
-    c = hexc(colour)
-    col = c * (.42 + 1.1 * t[..., None]) * (1 + .18 * smooth(.5, .0, v)[:, None, None])
-    save_png(base + '_albedo.png', np.concatenate([np.clip(col, 0, 1), a[..., None]], -1))
-    mk = np.stack([np.zeros_like(t), .45 + .55 * t, np.zeros_like(t), .36 + .20 * t], -1)
-    save_png(base + '_mask.png', mk[::2, ::2])
-    gx = np.gradient(t, axis=1)
-    n = np.stack([-gx * 5, np.zeros_like(gx), np.ones_like(gx)], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    save_png(base + '_normal.png', n * .5 + .5)
 
 
 def _islands(me):
