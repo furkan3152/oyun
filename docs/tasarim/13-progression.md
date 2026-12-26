@@ -75,3 +75,6 @@ Every beat states: **goal, visible route, tempting side route, what a careful pl
 
 ## 6. Length
 Core first run stays between 150 and 180 minutes. Space adds choice, side routes and fear, not walking. No walk without event, view or thought longer than about 25 seconds.
+
+## 7. Blood and death
+`17-blood-and-death.md` is binding: eight death scenes, Danny's wounded hand from Chapter 2 on, blood that tells the story. Beat sheet, night map, notes check and build orders have to contain it.

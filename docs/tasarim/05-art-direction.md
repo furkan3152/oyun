@@ -90,3 +90,6 @@ Emoji grin; glowing red eyes; big heads; stubby legs; mitten hands; saturated fl
 5. **Peeky:** the brightness of the suit in full light is close to a toy again. In the present day he is never seen in even bright light; dirt, grease and flattened pile stay visible in every state except 1996.
 6. **Peeky at the door:** in the picture almost nothing can be read. The first glance shows a door, the second shows fingers and half a head. Give the edge of the head a thin rim of light.
 7. **Child mannequins are always fully dressed**, in every scene, preview and store picture. Adult mannequins without clothes have the smooth, featureless body of a shop figure and stand only in store rooms and repair scenes.
+
+## 9. Blood
+There is blood in this game: little, real, always somebody's. `17-blood-and-death.md` is binding for death scenes, wounds and stains and overrules every older "no gore".
