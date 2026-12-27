@@ -516,13 +516,16 @@
 .fake-bezel { -unity-slice-left: 260; -unity-slice-right: 260; -unity-slice-top: 260; -unity-slice-bottom: 260; -unity-slice-scale: 0.82px; }
 
 /* ---- his channel */
-.ch-window { position: absolute; right: 92px; top: 96px; width: 830px; height: 888px; background-color: #f5f2eb; overflow: hidden; }
+.ch-window { position: absolute; right: 92px; top: 190px; width: 1240px; height: 698px; background-color: #f5f2eb; overflow: hidden; }
 .ch-window Label { color: #1a1814; }
 .ch-top { height: 48px; background-color: #cfc9bb; flex-direction: row; align-items: flex-end; padding-left: 14px; flex-shrink: 0; }
 .ch-tab { background-color: #f5f2eb; padding: 7px 24px 7px 18px; border-top-left-radius: 8px; border-top-right-radius: 8px; }
 .ch-tab-t { font-size: 20px; }
 .ch-load { height: 4px; width: 0; background-color: #a3564f; flex-shrink: 0; }
-.ch-head { flex-direction: row; align-items: center; padding: 24px 32px 18px 32px; }
+.ch-head { flex-direction: row; align-items: center; padding: 18px 32px 16px 32px; flex-shrink: 0; }
+.ch-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding-left: 32px; }
+.ch-left { width: 740px; flex-shrink: 0; }
+.ch-right { margin-left: 16px; }
 .ch-face { width: 80px; height: 80px; border-radius: 40px; background-color: #a3564f; align-items: center; justify-content: center; margin-right: 20px; }
 .ch-window .ch-face-n { font-size: 38px; color: #ffffff; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
 .ch-name { font-size: 34px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
@@ -530,20 +533,20 @@
 .ch-refresh { padding: 11px 24px 13px 24px; border-width: 2px; border-color: #1a1814; border-radius: 24px; }
 .ch-refresh.focus { background-color: #e3a81c; border-color: #e3a81c; }
 .ch-refresh-t { font-size: 24px; }
-.ch-video { height: 336px; margin-left: 32px; margin-right: 32px; background-color: #b9b2a2; background-size: cover; background-position: center; }
-.ch-title { font-size: 28px; margin: 14px 32px 2px 32px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
-.ch-count { font-size: 21px; opacity: 0.7; margin: 0 32px 6px 32px; }
-.ch-comments { min-height: 96px; margin-left: 32px; margin-right: 32px; }
+.ch-video { height: 416px; background-color: #b9b2a2; background-size: cover; background-position: center; }
+.ch-title { font-size: 26px; margin: 14px 0 0 0; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
+.ch-count { font-size: 21px; opacity: 0.7; margin: 0 32px 6px 20px; }
+.ch-comments { min-height: 360px; margin-left: 8px; margin-right: 20px; }
 .ch-comment { flex-direction: row; align-items: flex-start; padding: 10px 12px 12px 12px; }
 .ch-comment.focus { background-color: rgba(227, 168, 28, 0.22); }
 .ch-cface { width: 46px; height: 46px; border-radius: 23px; background-color: #bdb7a8; margin-right: 15px; flex-shrink: 0; }
 .ch-cname { font-size: 20px; opacity: 0.75; }
 .ch-ctext { font-size: 25px; }
 .ch-comment.open .ch-ctext { font-size: 33px; }
-.ch-an { height: 150px; margin: 12px 32px 0 32px; padding: 14px 0 0 0; border-top-width: 1px; border-top-color: rgba(26, 24, 20, 0.2); overflow: hidden; }
+.ch-an { height: 166px; margin: 0 32px 0 20px; padding: 14px 0 0 0; border-top-width: 1px; border-top-color: rgba(26, 24, 20, 0.2); overflow: hidden; }
 .ch-an-h { font-size: 21px; opacity: 0.7; }
 .ch-an-v { font-size: 46px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
-.ch-cut { height: 24px; overflow: hidden; }
+.ch-cut { height: 40px; overflow: hidden; }
 
 /* ---- evidence */
 .evidence { background-color: #0a0b0c; align-items: center; justify-content: center; }
