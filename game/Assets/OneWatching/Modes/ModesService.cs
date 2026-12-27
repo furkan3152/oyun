@@ -119,7 +119,7 @@ namespace OneWatching.Modes
         /// <summary>The one thing about a stream that is kept is not kept any more.</summary>
         public void ForgetChannel() { Disconnect(); G.Game?.SetMeta(ChannelKey, ""); } void ForgetChat() { audience.Clear(); hunger.Clear(); pace.Clear(); meal = 0; credit = null; ChatDwell = 1f; G.UI?.StreamChat(null, null); }
         /// <summary>Optional file next to the saves with words this streamer never wants to see.</summary>
-        void LoadOwnWords() { try { var f = Path.Combine(Application.persistentDataPath, BlocklistFile); filter.SetOwnWords(File.Exists(f) ? File.ReadAllLines(f) : null); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Debug.LogWarning("Streamer word list could not be read: " + x.Message); } }
+        void LoadOwnWords() { try { var f = Path.Combine(Application.persistentDataPath, BlocklistFile); filter.SetOwnWords(File.Exists(f) ? File.ReadAllLines(f) : null); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Debug.LogWarning("Streamer word list could not be read: " + x.GetType().Name); } }
 
         void Chat(RawChat m)
         {

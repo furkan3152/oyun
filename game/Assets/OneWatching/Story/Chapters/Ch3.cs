@@ -142,7 +142,7 @@ namespace OneWatching
                 var rest = new Rest(); float t = 0f, on = 3f, off = 3f;
                 while (true)
                 {
-                    await b.Frame(); bool still = rest.Tick(b, 5f) && (G.Player?.Flashlight ?? false); t += b.Dt; if (talking || still && lit) { t = Mathf.Min(t, on - .4f); }
+                    await b.Frame(); bool still = rest.Tick(b, 5f) && (G.Player?.Flashlight ?? false); t += b.Dt; if ((talking || still) && lit) t = Mathf.Min(t, on - .4f); // a voice that begins in the dark waits for the light, and then keeps it
                     if (t < (lit ? on : off)) continue; t = 0f; lit = !lit; if (bulb != null) bulb.On = lit; else b.Power("svc_west", lit ? .5f : 0f, .2f); if (lit && b.NG) { on = b.Roll("scene", 1.6f, 4.2f); off = b.Roll("scene2", 1.4f, 4.2f); }
                 }
             });

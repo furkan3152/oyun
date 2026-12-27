@@ -111,7 +111,7 @@ namespace OneWatching.Chars
         }
         public void Draw()
         {
-            if (sim == null || models.Count == 0) return; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; var eye = cam ? cam.transform.position : Vector3.zero; bool shadows = Env.Quality > 0; var bounds = new Bounds(sim.Count > 0 ? sim.Bodies[0].Pos : eye, Vector3.one * 90f);
+            if (sim == null || models.Count == 0 || !SystemInfo.supportsInstancing) return; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; var eye = cam ? cam.transform.position : Vector3.zero; bool shadows = Env.Quality > 0; var bounds = new Bounds(sim.Count > 0 ? sim.Bodies[0].Pos : eye, Vector3.one * 90f);
             for (int m = 0; m < models.Count; m++) for (int lod = 0; lod < 2; lod++)
             {
                 int n = 0; for (int i = 0; i < sim.Count && n < MaxPerDraw; i++)

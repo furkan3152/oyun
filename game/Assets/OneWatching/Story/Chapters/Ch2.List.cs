@@ -60,7 +60,7 @@ namespace OneWatching
         /// <summary>A prop by its proper name; until it is built, the closest one there is, or nothing.</summary>
         static GameObject Put(StoryContext c, string type, string standIn, Vector3 at, float yaw, string id, bool keep = false) { if (!AssetCatalog.Get<GameObject>(type)) type = standIn; return type == null ? null : c.Spawn(type, at, yaw, id, keep); }
         /// <summary>The same for a sound.</summary>
-        static string Sound(string want, string standIn) => AssetCatalog.Has<AudioClip>(want) ? want : standIn;
+        static string Sound(string want, string standIn) => Kit.Recorded(want) ? want : standIn;
         static async Awaitable Quiet(StoryContext c, float limit = 12f) { while (watching) await c.Frame(); await c.Until(() => !c.S.Speaking, limit); }
         static bool Lamp(string id, bool on) { var l = G.World?.Lamp(id); if (l == null) return false; l.On = on; return true; }
         /// <summary>A sign somebody has put up: he reads it where it hangs.</summary>

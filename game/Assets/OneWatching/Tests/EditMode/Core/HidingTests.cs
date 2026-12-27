@@ -11,6 +11,11 @@ namespace OneWatching.Tests
             Assert.AreEqual(HideHabit.Elsewhere, m.Used("rack"), "another kind is new to him"); Assert.AreEqual(HideHabit.Touches, m.Habit("box"), "and this one goes a step back"); Assert.IsNull(m.First); m.Used("rack"); Assert.AreEqual(HideHabit.Elsewhere, m.Habit("box")); m.Used("rack"); Assert.AreEqual("rack", m.Favourite(), "among equals the latest");
             var again = SaveJson.Parse<HideMemory>(SaveJson.Text(m)); Assert.AreEqual("rack", again.First); Assert.AreEqual(3, again.Uses("box"));
         }
+        [Test] public void HeKeepsThePlacesThemselvesForTheTelevisions()
+        {
+            var m = new HideMemory(); m.Used("locker", "locker_b"); m.Used("booth", "booth"); m.Used("locker", "locker_b"); m.Used("pose"); CollectionAssert.AreEqual(new[] { "locker_b", "booth" }, m.Places, "the latest first, each once"); CollectionAssert.AreEqual(m.Places, SaveJson.Parse<HideMemory>(SaveJson.Text(m)).Places);
+            for (int i = 0; i < 20; i++) m.Used("rack", "rack_" + i); Assert.AreEqual(8, m.Places.Count); Assert.AreEqual("rack_19", m.Places[0]);
+        }
         [Test] public void AShiftedPlaceStaysWhereHeLeftIt() { HidePlaces.Clear(); try { var a = new Layout.Anchor { Id = "tent", Pos = new Vector3(3f, 0f, 1f) }; int v = HidePlaces.Version; HidePlaces.Move("tent", new Vector3(.5f, 0f, 0f)); Assert.AreEqual(new Vector3(3.5f, 0f, 1f), HidePlaces.At(a)); Assert.Greater(HidePlaces.Version, v); v = HidePlaces.Version; HidePlaces.Move("tent", new Vector3(.5f, 0f, 0f)); Assert.AreEqual(v, HidePlaces.Version, "nothing moved"); HidePlaces.Clear(); Assert.AreEqual(a.Pos, HidePlaces.At(a)); Assert.Greater(HidePlaces.Version, v); } finally { HidePlaces.Clear(); } }
         [Test] public void OccupiedPlacesAreTold() { var told = new List<string>(); void On(string id) => told.Add(id); Ev.HidePlaceChanged += On; try { HidePlaces.Clear(); HidePlaces.Occupy("a", "figure"); HidePlaces.Occupy("a", "figure"); Assert.IsFalse(HidePlaces.IsFree("a")); HidePlaces.Free("a"); HidePlaces.Free("a"); HidePlaces.Mark("b"); Assert.IsTrue(HidePlaces.Marked("b")); Assert.IsTrue(HidePlaces.IsFree("b")); CollectionAssert.AreEqual(new[] { "a", "a", "b" }, told); } finally { Ev.HidePlaceChanged -= On; HidePlaces.Clear(); } }
         [Test] public void HisFavouritePlaceStandsInTheFurnitureShop()

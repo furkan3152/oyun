@@ -21,8 +21,8 @@ namespace OneWatching.UI
 
     public sealed class PausePage : ListPage
     {
-        /// <param name="act">"resume","checkpoint","again","settings","menu"</param> <param name="timed">against the clock: whoever has lost a run wants the next one, not the menu</param>
-        public PausePage(bool online, bool timed, Action<string> act) : base("", "pause")
+        /// <param name="act">"resume","checkpoint","again","settings","menu"</param> <param name="timed">against the clock: whoever has lost a run wants the next one, not the menu, and nobody plans his way on a picture that stands still</param>
+        public PausePage(bool online, bool timed, Action<string> act) : base("", timed ? "pause covers" : "pause")
         {
             title.Show(false); column.Insert(0, El.Div("row pause-head", Shapes.PauseBars("pause-bars"), El.Txt(T.S("ui_pause"), "osd pause-t")));
             Line(T.S("ui_pause_resume"), () => act("resume")); if (!online) Line(T.S("ui_pause_checkpoint"), () => act("checkpoint"), T.S("ui_pause_checkpoint_help")); if (timed) Line(T.S("sr_card_again"), () => act("again")); Line(T.S("ui_menu_settings"), () => act("settings")); Line(T.S("ui_pause_menu"), () => act("menu"), T.S(online ? "ui_pause_menu_help2" : "ui_pause_menu_help"));

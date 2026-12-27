@@ -43,7 +43,7 @@ namespace OneWatching
             c.Beside(b => b.Say("c4_02_danny_01")); var extra = Figure("volt_extra", Off("volt_center", 4.6f, 2.2f), StoryContext.At("volt_center").Yaw + 200f, "present");
             using (c.Goal("goto", "volt_tvwall", StoryContext.Pos("volt_tvwall"), 2.4f)) await c.Until(() => c.Near("volt_tvwall", 6.5f), 16f);
 
-            string version = c.Version("11"); var film = new Filmed(c, c.NG ? -1f : .5f); c.OnLeave(film.Dispose); c.Beside(film.Run); var wall = new Wall(c, version); c.OnLeave(wall.Leave); c.Beside(wall.Run); c.Clip("N08", () => Tv(Mine), 24f, 9f); c.Sfx("tv_on", Tv(Mine), .8f); c.LoopAt("tv_wall_loop", Tv(6), .5f, 16f);
+            string version = c.Version("11"); var film = new Filmed(c, c.NG ? -1f : .5f); c.OnLeave(film.Dispose); c.Beside(film.Run); var wall = new Wall(c, version); c.OnLeave(wall.Leave); c.Beside(wall.Run); c.Beside(wall.Shuts); c.Clip("N08", () => Tv(Mine), 24f, 9f); c.Sfx("tv_on", Tv(Mine), .8f); c.LoopAt("tv_wall_loop", Tv(6), .5f, 16f);
             bool shoved = false; void Hit(Vector3 _) { if (shoved) return; shoved = true; c.Beside(async b => { await b.Wait(1.3f); await b.Until(() => !b.S.Speaking, 6f); await b.Say("c4_02_danny_07"); }); } Ev.VacuumHit += Hit; c.OnLeave(() => Ev.VacuumHit -= Hit);
             var off = new StorySpot[3]; for (int k = 0; k < 3; k++) { int n = k; var at = Tv(switchAt[k]) + StoryContext.At("volt_tvwall").Rot * new Vector3(-.5f, -.4f, -.05f); off[k] = c.Spot("tv_switch_" + (k + 1), at, "ui_off", s => { c.Sfx("vhs_button", at, .8f); wall.SwitchOff(n); }, 0f, 1.9f); }
             c.Beside(async b => { await b.Until(() => wall.Dark >= 1); await b.Wait(1.6f); await Wheels(b); }); c.Beside(async b => { await b.Until(() => wall.Dark >= 2); if (extra == null) return; extra.TurnHeadTo(G.Player?.EyePos ?? b.Me); if (b.Diff == Difficulty.Viewer) return; await b.Wait(4f); extra.State = MannequinState.Stalker; });
@@ -95,7 +95,7 @@ namespace OneWatching
         /// <summary>What the twelve sets show, and which of them are off by now. Few pictures, each on several sets: a house camera is slow.</summary>
         sealed class Wall
         {
-            readonly StoryContext c; readonly string version; readonly string[] shows = new string[12]; readonly bool[] dead = new bool[12], circuit = new bool[3]; readonly List<string> places = new(); readonly float every; int step = -1, his = -1; bool frozen; Transform lens; string fed;
+            readonly StoryContext c; readonly string version; readonly string[] shows = new string[12]; readonly bool[] dead = new bool[12], circuit = new bool[3]; readonly List<string> places = new(); readonly float every; int step = -1, his = -1; bool frozen; Transform lens; string fed, shuts;
             public bool He; public int Dark { get; private set; } public bool HeIsOn => his >= 0 && !dead[his]; public Vector3 HisPicture => his >= 0 ? Tv(his) : Vector3.zero; public bool IsDark(int k) => circuit[k];
             public Wall(StoryContext c, string version) { this.c = c; this.version = version; every = c.ByDiff(10f, 8f, 5f); Places(); Stills(); }
             /** what the night has taken of him, one set each, in the order in which it happened. Where there is none, a place that is empty now */ readonly Texture2D[] taken = new Texture2D[12];
@@ -117,12 +117,16 @@ namespace OneWatching
             }
             void Hidden()
             {
-                var m = G.Run?.Hides; if (m == null || G.Layout == null || G.World == null) return; var seen = new HashSet<string>();
-                foreach (var h in G.Layout.Hide.Values)
-                {
-                    if (places.Count >= 4) break; string f = h.Family ?? HideKinds.Family(h.Kind); if (f == null || m.Uses(f) == 0 || !seen.Add(f)) continue; var low = h.Pos + Vector3.up * .8f; Vector3 from = h.Pos + h.Forward * 2.6f + Vector3.up * 2.5f; if (!G.World.CanSee(from, low)) from = h.Pos - h.Forward * 2.6f + Vector3.up * 2.5f; if (!G.World.CanSee(from, low)) { seen.Remove(f); continue; }
-                    string id = "hid_" + places.Count; G.World.AddCamera(id, from, low, 58f); places.Add(id);
-                }
+                var m = G.Run?.Hides; if (m == null || G.Layout == null || G.World == null) return; var kinds = new HashSet<string>();
+                bool Show(Layout.Anchor h) { if (places.Count >= 4 || !NightStills.Before(h, out var from, out var low)) return false; string id = "hid_" + places.Count; G.World.AddCamera(id, from, low, 58f); places.Add(id); kinds.Add(h.Family ?? HideKinds.Family(h.Kind)); shuts ??= h.Id; return true; }
+                foreach (var id in m.Places) if (G.Layout.TryGet(id, out var h)) Show(h);
+                if (m.Places.Count == 0) foreach (var h in G.Layout.Hide.Values) { string f = h.Family ?? HideKinds.Family(h.Kind); if (f != null && m.Uses(f) > 0 && !kinds.Contains(f)) Show(h); } // a night from before he kept the places
+            }
+            /// <summary>The place he used last: when he finds it on one of the sets, its door is just being closed.</summary>
+            public async Awaitable Shuts(StoryContext b)
+            {
+                if (shuts == null || G.World?.Door(shuts) is not { } d || d.Openness > .05f || Flat(d.Position, b.Me) < 12f) return; d.OpenBy(.45f, 0f); c.OnLeave(() => d.Close(.1f));
+                bool Found() { for (int i = 0; i < 12; i++) if (shows[i] == "hid_0" && !dead[i] && b.Looking(Tv(i), 9f)) return true; return false; } await b.Until(Found); await b.Wait(.6f); d.OpenBy(0f, 2.4f);
             }
             public async Awaitable Run(StoryContext b) { while (!frozen) { Next(); await b.Wait(every); } }
             void Next()

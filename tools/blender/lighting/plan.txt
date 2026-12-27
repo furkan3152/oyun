@@ -101,7 +101,7 @@ Order in each block: what is cut out against light, where the eye goes, where he
 {{sequences}}
 ## 11. Proof
 
-Twelve views, taken in the game itself with `Editor/LookShots.cs` and looked at one by one. The question for each was: would a player stop here and not want to go on, and does he still see where to go? Black is what falls below 8 of 255; by night it stays under half of the picture, by day there is none.
+Twelve views, taken in the game itself with `Editor/LookShots.cs` and looked at one by one. The question for each was: would a player stop here and not want to go on, and does he still see where to go? Black is what falls below 6 of 255; by night it stays under half of the picture, by day there is none.
 
 {{proof}}
 

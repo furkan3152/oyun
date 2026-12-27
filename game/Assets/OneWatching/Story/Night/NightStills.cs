@@ -43,10 +43,11 @@ namespace OneWatching
         /// <summary>From in front of a hiding place, a little above.</summary>
         internal static bool Before(Layout.Anchor h, out Vector3 eye, out Vector3 look)
         {
-            Vector3 at = HidePlaces.At(h); look = at + Vector3.up * .8f; eye = look; if (G.World == null) return false;
+            Vector3 at = HidePlaces.At(h); look = at + Vector3.up * .8f; eye = look; if (G.World == null) return false; string room = G.World.RoomAt(at + Vector3.up);
             // what he hides in stands in the way of its own picture: the view only has to be free as far as its front
-            var front = look + h.Forward * .95f; for (float d = Behind; d > 1.4f; d -= .4f) { eye = at + h.Forward * d + Vector3.up * 2.3f; if (G.World.CanSee(front, eye)) return true; }
-            eye = at - h.Forward * Behind + Vector3.up * 2.3f; return G.World.CanSee(look, eye) && G.World.RoomAt(eye) == G.World.RoomAt(at); // a table has two sides
+            var front = look + h.Forward * .95f; for (float d = Behind; d > 1.4f; d -= .4f) { eye = at + h.Forward * d + Vector3.up * 2.3f; if (G.World.CanSee(front, eye) && G.World.RoomAt(eye) == room) return true; }
+            // in a stall he looks at the wall, and a table has two sides
+            for (float d = Behind; d > 1.4f; d -= .4f) { eye = at - h.Forward * d + Vector3.up * 2.3f; if (G.World.CanSee(look, eye) && G.World.RoomAt(eye) == room) return true; } return false;
         }
         bool Shoot(string beat, string reason, string at)
         {

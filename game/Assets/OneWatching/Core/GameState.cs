@@ -69,7 +69,7 @@ namespace OneWatching
         public T Get<T>(string key, T fallback = default) => run.Flags.Get(key, fallback); public void Set<T>(string key, T value) => run.Flags.Set(key, value); public bool HasFlag(string key) => run.Flags.Has(key); public void Keep(string key) => run.Keep(key);
         public T Meta<T>(string key, T fallback = default) => meta.Get(key, fallback); public void SetMeta<T>(string key, T value) { meta.Set(key, value); metaDirty = true; } bool metaDirty;
         /// <summary>Endings, traces, habits, numbers and pictures go. The saved run and the settings stay.</summary>
-        public void WipeMeta() { int n = meta.Get("wipes", 0); meta.Clear(); meta.Set("wipes", n + 1); metaDirty = true; try { if (Directory.Exists(NightFolder)) Directory.Delete(NightFolder, true); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Debug.LogWarning("GameState: " + x.Message); } }
+        public void WipeMeta() { int n = meta.Get("wipes", 0); meta.Clear(); meta.Set("wipes", n + 1); metaDirty = true; try { if (Directory.Exists(NightFolder)) Directory.Delete(NightFolder, true); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Debug.LogWarning("GameState: " + x.GetType().Name); } }
         public int ItemCount(string id) => run.Items.TryGetValue(id, out var n) ? n : 0;
         public void AddItem(string id, int n = 1) { if (n == 0) return; int c = Mathf.Max(0, ItemCount(id) + n); if (c == 0) run.Items.Remove(id); else run.Items[id] = c; Ev.ItemChanged?.Invoke(id, c); }
         public bool UseItem(string id, int n = 1) { if (n <= 0 || ItemCount(id) < n) return false; AddItem(id, -n); return true; }

@@ -382,6 +382,7 @@
 
 /* ---- the camcorder menu: pause, settings, everything with a list */
 .cam-dim { background-color: rgba(6, 6, 7, 0.8); }
+.covers .cam-dim { background-color: #060607; }
 .cam-menu { align-items: center; }
 .cam-column { position: absolute; top: 132px; bottom: 54px; width: 1500px; max-width: 94%; }
 .cam-title { font-size: 58px; margin-bottom: 26px; }

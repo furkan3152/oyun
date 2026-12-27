@@ -47,7 +47,7 @@ namespace OneWatching
         /// <summary>Says it once, when nobody else speaks.</summary>
         static async Awaitable Remark(StoryContext c, string id, Vector3 at, float range, float seconds = .5f, float half = 22f) { await Noticed(c, at, range, seconds, half); await Quiet(c); await c.Say(id); }
         /// <summary>The sound the scene asks for, and until that one is recorded the nearest there is.</summary>
-        static void Sound(StoryContext c, string name, string until, Vector3 at, float volume = 1f, float pitch = 1f) { bool there = AssetCatalog.Has<AudioClip>(name); c.Sfx(there ? name : until, at, volume, there ? 1f : pitch); }
+        static void Sound(StoryContext c, string name, string until, Vector3 at, float volume = 1f, float pitch = 1f) { bool there = Kit.Recorded(name); c.Sfx(there ? name : until, at, volume, there ? 1f : pitch); }
         static IPeeky He => G.Enemies?.Peeky; static bool HeHunts => He?.State is PeekyState.Chase or PeekyState.Search or PeekyState.Approach or PeekyState.Inspect;
         static Vector3 HisEye(IPeeky p) => p.Transform.position + Vector3.up * 1.9f;
         /// <summary>He is there and nobody sees him go.</summary>
