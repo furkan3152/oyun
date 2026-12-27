@@ -34,7 +34,7 @@ namespace OneWatching.Audio
         }
         void ReadTempo()
         {
-            if (tempo != null) return; tempo = new Dictionary<string, JCue>(StringComparer.OrdinalIgnoreCase); string path = Path.Combine(Application.streamingAssetsPath, "music.json"), text = File.Exists(path) ? File.ReadAllText(path) : (AssetCatalog.Get<TextAsset>("music_manifest") ?? AssetCatalog.Get<TextAsset>("music"))?.text; if (string.IsNullOrEmpty(text)) return;
+            if (tempo != null) return; tempo = new Dictionary<string, JCue>(StringComparer.OrdinalIgnoreCase); string text = Shipped.Text("music.json") ?? (AssetCatalog.Get<TextAsset>("music_manifest") ?? AssetCatalog.Get<TextAsset>("music"))?.text; if (string.IsNullOrEmpty(text)) return;
             try { var t = Newtonsoft.Json.Linq.JToken.Parse(text); if (t is Newtonsoft.Json.Linq.JObject o && (o["cues"] ?? o["tracks"] ?? o["files"]) is { } inner) t = inner; if (t is Newtonsoft.Json.Linq.JArray a) { foreach (var e in a) { var j = e.ToObject<JCue>(); if (j?.file != null) tempo[Path.GetFileNameWithoutExtension(j.file)] = j; } } else foreach (var p in ((Newtonsoft.Json.Linq.JObject)t).Properties()) if (p.Value is Newtonsoft.Json.Linq.JObject v) { var j = v.ToObject<JCue>(); tempo[Path.GetFileNameWithoutExtension(p.Name)] = j; } }
             catch (JsonException e) { Debug.LogWarning("Audio: music manifest cannot be read: " + e.Message); }
         }

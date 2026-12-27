@@ -10,7 +10,7 @@ def cau(**k): return dict(race=dict(caucasian=1), **k)
 DANNY_BODY = cau(gender=1, age=.56, muscle=.57, weight=.50, proportions=.64, height=.549)      # 29, 1.80 m: over .5 the pattern leaves the boy behind
 def danny(res=2048, quick=False):
     "a tired, likeable man of twenty-nine who carries things for a living"
-    c = dict(lead=True, skin='young_caucasian_male', skin2=('middleage_caucasian_male', .45), tone=(.718, .525, .405), sat=1.0, teeth=(.60, .565, .49), units=dict(smile=SHUT_SMILE), hair=(.255, .175, .118), hair_gloss=.36, lips=(.64, .41, .365), brow='eyebrow012', brow_k=.78, brow_col=(.20, .138, .098), iris=((.15, .14, .10), (.33, .28, .17)), stubble=.85, work=1., beard_col=(.165, .115, .085), blush=.62, shadow=.62, freckles=.10, tired=.5, liner=.22, crease=.0019, oil=1.15, neat=True, hairline=.790, temple=.007, scalp=1.0, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
+    c = dict(lead=True, skin='young_caucasian_male', skin2=('middleage_caucasian_male', .45), tone=(.718, .525, .405), sat=1.0, teeth=(.47, .44, .375), units=dict(smile=SHUT_SMILE), hair=(.255, .175, .118), hair_gloss=.36, lips=(.64, .41, .365), brow='eyebrow012', brow_k=.78, brow_col=(.20, .138, .098), iris=((.15, .14, .10), (.33, .28, .17)), stubble=.85, work=1., beard_col=(.165, .115, .085), blush=.62, shadow=.62, freckles=.10, tired=.5, liner=.22, crease=.0019, oil=1.15, neat=True, hairline=.790, temple=.007, scalp=1.0, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
         body=DANNY_BODY,
         face={'eyes/@-eye-scale-incr': .16, 'eyes/@-eye-bag-incr': .40, 'eyes/@-eye-eyefold-down': .22, 'eyes/@-eye-corner2-down': .12, 'eyebrows/eyebrows-trans-up': .10, 'eyebrows/eyebrows-angle-up': .55, 'eyebrows/eyebrows-trans-forward': .08, 'nose/nose-hump-incr': .38, 'nose/nose-point-width-incr': .25, 'nose/nose-volume-incr': .18, 'nose/nose-scale-vert-incr': .12, 'nose/nose-scale-horiz-incr': .12, 'nose/nose-width2-incr': .15, 'mouth/mouth-scale-horiz-incr': .28, 'mouth/mouth-laugh-lines-in': .35, 'mouth/mouth-angles-up': .50, 'head/head-rectangular': .08, 'head/head-oval': .30, 'chin/chin-prominent-incr': .06, 'chin/chin-bones-incr': .02, 'chin/chin-width-incr': .02, 'chin/chin-height-incr': .15, 'cheek/@-cheek-bones-incr': .28, 'cheek/@-cheek-volume-decr': .38, 'ears/@-ear-wing-incr': .34, 'asym/asym-nose-1-l': .22, 'asym/asym-mouth-1-r': .25, 'asym/asym-brown-1-l': .30, 'asym/asym-eye-3-r': .20, 'asym/asym-jaw-1-l': .15, 'neck/neck-scale-horiz-incr': .35, 'neck/neck-scale-depth-incr': .20, 'forehead/forehead-nubian-decr': .10, 'torso/measure-shoulder-dist-incr': .25, 'hands/@-hand-scale-incr': .22, 'hands/@-hand-fingers-diameter-incr': .40},
         sculpt=[((.027, -.150, .7515), (.017, .02, .0065), (0, -1.2, -.4)), ((0, -.074, .596), (.0075, .02, .0105), (0, -5.5, 0)), ((.060, -.072, .655), (.013, .026, .016), (1.0, 0, -.8)), ((.018, -.06, .585), (.010, .03, .03), (1.2, -1.4, 0))],
@@ -25,17 +25,6 @@ def danny(res=2048, quick=False):
     top = ww.dress(P, 1, 3, RED, DUCK, CORDUROY, res, dict(band_l=(.24, .13, .52, .158), band_r=(.24, .10, .52, .128), flap_l=(0, .10, .12, .14), flap_r=(.12, .10, .24, .14), collar=(0, 0, .52, .10), hood=(.52, 0, 1, .22), zip=(.481, .161, .519, .219))); under, on = list(P.trees), P.pieces[3:4] + P.pieces[-1:]
     tr = pr.Trim(P, 'cloth', (.48, .28, .60, .40)); pr.backpack(P, tr, col=(.155, .165, .16), rect=(.24, .16, .48, .40), res=int(.24 * res), under=under, on=on, seg=0); pr.headphones(P, tr, out=(.004, -.021, -.012)); H = top['hood']; ww.studs(P, tr, top['band_l']); ww.pull(P, tr, .002, .604); ww.cords(P, tr, [(H[i, 22] + fg.unit(H[i, 22] - H[i, 6]) * .004, H[i, 22] - H[i, 6]) for i in (-6, 5)]); tr.done()
     P.pieces += cuffs(P, P.pieces[3], P.pieces[1], 26); hr.grown(P, n=(312, 392, 165), width=.0154); P.atl['hair'] = hr.texture(P, res // 2); return P
-def swatch(p, sel, u, ds, dt, seed=3):
-    "a clean rectangle of a garment's own cloth, away from its seams: returns f(across, along) -> uv, in metres, mirrored at its borders"
-    T, ti, co = fg.tris(p.f); V, U = p.v[T], p.uv[ti[:, None], co]; e1, e2 = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]; det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]; ok = np.abs(det) > 1e-10; g = np.random.default_rng(seed); C = np.nonzero(ok & sel[T].all(1))[0]; best = None
-    for k in g.permutation(C)[:160]:
-        n = fg.unit(np.cross(V[k, 1] - V[k, 0], V[k, 2] - V[k, 0])); al = fg.unit(u - n * (u @ n)); ac = np.cross(n, al); E = np.stack([V[k, 1] - V[k, 0], V[k, 2] - V[k, 0]]); J = np.linalg.solve(E @ np.stack([ac, al], 1), np.stack([e1[k], e2[k]])); c, c3 = U[k].mean(0), V[k].mean(0)
-        X = np.array([[x * ds, y * dt] for x in (-1, -.5, 0, .5, 1) for y in (-1, 0, 1)]); q = c + X @ J; hit = 0
-        for a, (x, y) in zip(q, X):
-            d = a - U[:, 0]; l1, l2 = (d[:, 0] * e2[:, 1] - d[:, 1] * e2[:, 0]) / np.where(ok, det, 1), (e1[:, 0] * d[:, 1] - e1[:, 1] * d[:, 0]) / np.where(ok, det, 1); m = np.nonzero(ok & (l1 > -.02) & (l2 > -.02) & (l1 + l2 < 1.02))[0]; hit += any(np.linalg.norm(V[z].mean(0) - c3) < .035 + np.hypot(ds, dt) for z in m)
-        if best is None or hit > best[0]: best = (hit, c, J)
-        if hit == len(X): break
-    fold = lambda x, L: np.abs((x + L) % (4 * L) - 2 * L) - L; h, c, J = best; print('  swatch %d of 15' % h); return lambda x, y: c + np.stack([fold(x, ds), fold(y, dt)], -1) @ J
 def cuffs(P, coat, hood, seg=30, obj='Body'):
     """both sleeves end in a sewn band: the coat's is wide and stiff, the hoodie's ribbed one sits on the wrist and looks out of it. what the simulation left there is taken away"""
     import mh, export as ex; out = []; keep_c, keep_h = np.ones(len(coat.f), bool), np.ones(len(hood.f), bool); th = np.linspace(0, 2 * np.pi, seg + 1); B = lambda a, n=2: np.stack([np.ones_like(a)] + [g(k * a) for k in range(1, n + 1) for g in (np.cos, np.sin)], -1); arm = hood.W[:, [j for j, n in enumerate(P.nm) if any(b in n for b in ('UpperArm', 'LowerArm', 'Hand'))]].sum(1)
@@ -80,12 +69,6 @@ def over(P, i, below, gap=.0035, reach=.030, deep=.018, thin=.0015, rounds=3):
         for u, w in ((E[:, 0], E[:, 1]), (E[:, 1], E[:, 0])): np.add.at(a, u, D[w]); np.add.at(c, u, 1)
         a /= np.maximum(c, 1)[:, None]; p.v = p.v + np.where((m > 1e-5)[:, None], D, a * .6)
     p.n = fg.normals(p.v, p.f)
-def shown(P, i, above, reach=.06):
-    "faces of piece i that lie under other cloth are thrown away: they would come through when he moves"
-    from mathutils import Vector
-    p = P.pieces[i]; T = [fg.bvh(q.v, fg.tris(q.f)[0]) for q in above]; ce = np.array([0, .02, 0]); hit = np.zeros(len(p.v), bool); o = fg.unit(p.v * [1, 1, 0] - ce); o[:, 2] = .5; o = fg.unit(o)
-    for k in range(len(p.v)): hit[k] = any(t.ray_cast(Vector(p.v[k] + d * .0008), Vector(d), reach)[0] is not None for t in T for d in (p.n[k], o[k]))
-    k = ~np.where(p.f >= 0, hit[np.maximum(p.f, 0)], True).all(1); f, ids = fg.compact(p.f[k], p.v)[:2]; p.v, p.n, p.W, p.ao, p.f, p.uv = p.v[ids], p.n[ids], p.W[ids], p.ao[ids], f, p.uv[k]
 def stiff(P, W, k=1.):
     "a cuff of heavy cloth stays with the forearm when the hand bends"
     W = W.copy()
@@ -93,11 +76,6 @@ def stiff(P, W, k=1.):
         i = [j for j, n in enumerate(P.nm) if n.startswith(s) and any(b in n for b in ('Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))]; W[:, P.nm.index(s + 'LowerArm')] += W[:, i].sum(1) * k; W[:, i] *= 1 - k
     return W
 def field(m, p): return m[2] > .15 and np.ptp(p[:, 0]) > .4      # the coat of the suit, without the shirt front
-def lapels(m, p): return m[2] > .15 and np.ptp(p[:, 2]) < .4
-def cord(L):
-    "corduroy, bald where the neck rubs"
-    def ribs(L, c, h): xx = np.mgrid[0:L.res, 0:L.res][1] * L.mpp; t = np.abs(np.sin(xx * np.pi / max(.0032, 4 * L.mpp))); return c * (.62 + .45 * t)[..., None], h + .0008 * t
-    return gm.cloth_look(L, (.235, .165, .115), 'none', .93, pattern=ribs, fade=.40, dirt=.2)
 def broad(v, g):
     "room for a hoodie underneath: a work coat is cut wide, and longer in the body"
     z = v[:, 2]; k = smooth(.52, .30, z) * (np.abs(v[:, 0]) < .26); w = v.copy(); w[:, 2] -= .035 * k; w[:, 1] -= .012 * smooth(.02, -.06, v[:, 1]) * k; s = smooth(.40, .56, np.abs(v[:, 0])); w[:, 0] -= np.sign(v[:, 0]) * .034 * s; return w
@@ -111,7 +89,6 @@ def canvas(L):
         el = np.exp(-((ax - .40) / .05) ** 2) * smooth(-.02, .05, y); c = c * (1 + .28 * el * (.8 + .4 * n))[..., None]; g = np.clip(L.nz(.05, 43, 3) - .35, 0, 1) * smooth(.45, .10, z); c = c * (1 - .38 * g[..., None] * np.array([.8, .9, 1.])); d = np.clip(L.nz(.012, 44, 2) - 1.15, 0, 1); c = c * (1 - .5 * np.clip(d, 0, .8))[..., None]; return c, h, r
     return gm.cloth_look(L, DUCK, 'twill', .90, src=1.0, srcsat=0, fade=.42, dirt=.26, hemline=('cuff', 'hem'), hem_w=.020, wk=1.5, extra=wear_)
 def chesty(P, v): return pr.one(P, 'UpperChest', len(v)) * .8 + pr.one(P, 'Neck', len(v)) * .2
-def hood_fit(v, g): c = v.mean(0); q = (v - c) * [.92, .72, .80] + c; return q + [0, -.018, -.035]
 def trainers(L): return gm.cloth_look(L, (.50, .49, .47), 'none', .62, src=1.0, srcsat=.10, seams=False, fade=.10, dirt=.35)
 RED = (.492, .250, .196)      # washed out, but it has to stay red in the blue light of a screen, which has little red to give
 CORDUROY = (.300, .205, .140)

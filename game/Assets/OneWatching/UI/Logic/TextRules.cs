@@ -80,8 +80,8 @@ namespace OneWatching.UI
     public static class SubtitleSplit
     {
         /// <summary>About 185 words a minute, and a moment to find the line and see whose it is. The words are only written: this is the time the player gets, whatever the voice does.</summary>
-        public static float ReadTime(string text) { int n = Words(text); return n == 0 ? 0f : Mathf.Max(1.25f, 0.65f + 0.325f * n); }
-        public static int Words(string text) { int n = 0; bool on = false; foreach (char c in text ?? "") { bool w = !char.IsWhiteSpace(c); if (w && !on) n++; on = w; } return n; }
+        public static float ReadTime(string text) => string.IsNullOrWhiteSpace(text) ? 0f : Line.Reading(text);
+        public static int Words(string text) => Line.Words(text);
         public static List<(string text, float seconds)> Split(string text, float seconds, int maxChars = 84)
         {
             var r = new List<(string, float)>(); text = (text ?? "").Trim(); if (text.Length == 0) return r;

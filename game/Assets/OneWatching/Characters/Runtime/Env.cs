@@ -36,7 +36,7 @@ namespace OneWatching.Chars
         public static bool Waits => Chapter == 5 && string.CompareOrdinal(Beats.Short(G.Story.CurrentBeat), "c5.02") >= 0;
         public static Difficulty Difficulty => G.Game?.Difficulty ?? OneWatching.Difficulty.Creator;
         public static bool Calm => G.Settings != null && G.Settings.On(Cfg.ReduceSensitive); public static bool NoFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
-        public static int Quality { get { int q = G.Settings != null ? Mathf.RoundToInt(G.Settings.Get(Cfg.GfxPreset, 1)) : 1; return q < 0 ? 1 : Mathf.Clamp(q, 0, 2); } }
+        public static int Quality { get { if (Tiers.Now.Phone) return Tiers.Now.Crowd; int q = G.Settings != null ? Mathf.RoundToInt(G.Settings.Get(Cfg.GfxPreset, 1)) : 1; return q < 0 ? 1 : Mathf.Clamp(q, 0, 2); } }
         public static void Sfx(string name, Vector3 at, float volume = 1f, float pitch = 1f) => G.Audio?.Sfx(name, at, volume, pitch);
         /// <summary>Recorded step for the floor under a point.</summary>
         /// <summary>The sound of his step, from the same table as the player's own.</summary>

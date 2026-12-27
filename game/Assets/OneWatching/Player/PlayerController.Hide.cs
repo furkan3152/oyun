@@ -23,7 +23,7 @@ namespace OneWatching
         public void HideIn(string id)
         {
             foreach (var h in hides) if (h.Id == id) { Hide(h.Anchor, h.EyeHeight, false); return; }
-            if (G.Layout != null && G.Layout.TryGet(id, out var a)) Hide(a, a.Eye != 0f ? a.Eye : 1.3f, false); else Debug.LogWarning($"Player: no hiding place '{id}'");
+            if (G.Layout != null && G.Layout.TryGet(id, out var a)) Hide(a, HideSpot.Height(a), false); else Debug.LogWarning($"Player: no hiding place '{id}'");
         }
         /// <param name="walked">he went in by himself, from right in front of it</param>
         internal void Hide(Layout.Anchor a, float eye, bool walked)
@@ -78,7 +78,6 @@ namespace OneWatching
         float hideSince, backlitT, ringT, muted; bool backlit; readonly HashSet<string> hinted = new(); Func<Vector2, float> freeWay;
         void TickHide(float dt)
         {
-            if (leaf is UnityEngine.Object gone && !gone) { leaf = null; leafShuts = false; } // it went with its mall while he was on the way out
             if (leafShuts && leaf != null && (stance == Stance.Hiding ? inside.Depth > .6f : (leafT -= dt) <= 0f)) { leafShuts = false; leaf.Close(.35f); }
             if (stance != Stance.Hiding) return; bool can = locks.Count == 0 && !Dead && !Grabbed && taken == null && view != ViewMode.Webcam && !(G.UI != null && G.UI.PhoneOpen) && !(G.Game != null && G.Game.InMenu); var s = inside.Style;
             if (can && GameInput.Down(GameAction.Interact) && now - hideSince > .35f) ClimbOut();
@@ -86,7 +85,7 @@ namespace OneWatching
             // where walking moves him along, it goes where he looks
             if (s.Way != HideWay.Out) { Vector3 w = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(Vector3.Dot(w, r), Vector3.Dot(w, f)); }
             if (s.Outline > 0f && (backlitT -= dt) <= 0f && G.World != null) { backlitT = .4f; float behind = G.World.LightAt(spotPos + Vector3.up * 1.3f - f * .5f, false), front = G.World.LightAt(spotPos + Vector3.up * 1.3f + f * 1.3f, false); backlit = behind > .25f && behind > front * 1.6f; }
-            var cue = inside.Tick(new HideInput { Turn = can ? lastDelta.magnitude / dt : 0f, MoveX = m.x, MoveY = m.y, Feet = can && GameInput.Down(GameAction.Crouch), Peek = can && GameInput.Held(GameAction.Peek), Run = GameInput.Held(GameAction.Run), Breath = lungs.Holding, Gasp = lungs.Gasp, Light = torch.On, Backlit = backlit && s.Outline > 0f, Effort = breath.Effort }, dt, freeWay ??= FreeWay);
+            var cue = inside.Tick(new HideInput { Turn = can ? lastDelta.magnitude / dt : 0f, MoveX = m.x, MoveY = m.y, Feet = can && GameInput.Down(GameAction.Crouch), Peek = can && GameInput.Held(GameAction.Peek), Gap = TouchOffers.Gap, Run = GameInput.Held(GameAction.Run), Breath = lungs.Holding, Gasp = lungs.Gasp, Light = torch.On, Backlit = backlit && s.Outline > 0f, Effort = breath.Effort }, dt, freeWay ??= FreeWay);
             enterT = inside.Depth; if ((cue & HideCue.Out) != 0) { LeaveStance(true); return; } if (inside.Leaves) ClimbOut();
             Vector2 mv = inside.Moved; body.position = spotPos + r * mv.x + f * mv.y; if (shifts && mv != Vector2.zero) HidePlaces.Move(hidingIn, body.position - hideAt.Pos); ringT -= dt; if (inside.Noise > 0f && (cue != HideCue.None || ringT <= 0f)) { ringT = .3f; Noise(inside.Noise); }
             if (cue != HideCue.None) Cue(cue); Mute(inside.Deaf); if (leaf != null && s.DeafPeek < s.Deaf && Mathf.Abs(inside.Peek - ajar) > .5f && !inside.Leaves) { ajar = Mathf.Round(inside.Peek); leaf.MoveTo(ajar * .12f, .4f); }

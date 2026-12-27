@@ -93,7 +93,7 @@ namespace OneWatching.World
         static LightPlan current; static bool looked;
         /// <summary>The file of the game; null when there is none or it is broken, then the presets alone decide.</summary>
         public readonly List<Lamp> Heads = new();
-        public static LightPlan Current { get { if (looked) return current; looked = true; try { string f = Path.Combine(Application.streamingAssetsPath, "lighting.json"); current = File.Exists(f) ? Parse(File.ReadAllText(f)) : null; } catch (Exception x) { Debug.LogWarning("lighting.json: " + x.Message); current = null; } return current; } }
+        public static LightPlan Current { get { if (looked) return current; looked = true; try { string t = Shipped.Text("lighting.json"); current = t != null ? Parse(t) : null; } catch (Exception x) { Debug.LogWarning("lighting.json: " + x.Message); current = null; } return current; } }
         public static void Forget() { current = null; looked = false; }
 
         static Vector3 V(JToken t) => t is JArray { Count: 3 } a ? new Vector3((float)a[0], (float)a[1], -(float)a[2]) : Vector3.zero;

@@ -14,7 +14,7 @@ namespace OneWatching.PlayerLogic
     /// </summary>
     public sealed class OperatorBrain
     {
-        public const float Height = 2.7f, Distance = 3.3f, Shoulder = 0.78f, Radius = 0.2f, DownTilt = 11f, /** the shoulder and one shift of the weight */ Aside = 1f, /** half of what he takes across, with the bag and the arms */ Wide = 0.36f, /** nearer than this he would be a wall of cloth */ Nearest = 1.05f, /** the side of the picture, a little inside it: 1 is the edge */ Edge = 0.95f;
+        public const float Height = 2.7f, Distance = 3.3f, Shoulder = 0.78f, Radius = 0.2f, DownTilt = 11f, /** the shoulder and one shift of the weight */ Aside = 1f, /** half of what he takes across, with the bag and the arms */ Wide = 0.36f, /** nearer than this he would be a wall of cloth */ Nearest = 1.05f, /** the side of the picture, a little inside it: 1 is the edge */ Edge = 0.95f, /** seconds of room before he is in the picture again */ Returns = 0.6f;
         public Vector3 Position { get; private set; } public Quaternion Rotation { get; private set; } = Quaternion.identity;
         /// <summary>He is whole in the picture. If not, his body is not to be drawn.</summary>
         public bool Shown { get; private set; } = true;
@@ -27,7 +27,7 @@ namespace OneWatching.PlayerLogic
         public float Reach { get; private set; } = Distance;
         /// <summary>1: Danny on the left third, the free place is on his right.</summary>
         public float Side { get; private set; } = 1f;
-        Spring sx, sz, sy, stoop; float yaw, pitch, reach = Distance, sideWant = 1f, sideHold, still, idleMove, walkPhase, walkAmt, t, tiltFix, nextShift, shiftX, shiftD, sx2, sd2, beside = Aside; int shifts; bool placed; Vector3 last;
+        Spring sx, sz, sy, stoop; float yaw, pitch, reach = Distance, sideWant = 1f, sideHold, still, idleMove, walkPhase, walkAmt, t, tiltFix, nextShift, shiftX, shiftD, sx2, sd2, beside = Aside, fitsFor; int shifts; bool placed; Vector3 last;
 
         public void Cut(Vector3 feet, float aimYaw, float aimPitch) { sx.Set(feet.x); sz.Set(feet.z); sy.Set(feet.y); stoop.Set(0f); yaw = aimYaw; pitch = aimPitch; reach = Distance; placed = false; still = 0f; last = feet; tiltFix = 0f; beside = Aside; Shown = true; }
 
@@ -97,7 +97,7 @@ namespace OneWatching.PlayerLogic
             // keep his head in the picture
             Vector3 to = head + Vector3.up * 0.1f - pos; float need = Ease.YawPitch(to).y - halfFovV * 0.72f; tiltFix = Ease.To(tiltFix, Mathf.Max(0f, need - (pitch + DownTilt)), 0.12f, dt);
             Position = pos; Rotation = Ease.Rot(Mathf.Clamp(pitch + DownTilt + tiltFix, -60f, 82f) + hand.x, yaw + hand.y, hand.z);
-            float far = Shown ? 1f : 1.15f; Shown = Reach >= Nearest * far && Mathf.Abs(Across(pos, Rotation, head, halfFovV, aspect).y) <= (Shown ? 1f : Edge); // once gone he comes back only when there is room
+            float far = Shown ? 1f : 1.15f; bool fits = Reach >= Nearest * far && Mathf.Abs(Across(pos, Rotation, head, halfFovV, aspect).y) <= (Shown ? 1f : Edge); fitsFor = fits ? fitsFor + dt : 0f; Shown = fits && (Shown || fitsFor > Returns); // once gone he comes back only when there is room and there has been for a moment: beside a door frame he would flicker
         }
         Vector3 lastPos;
     }

@@ -16,6 +16,8 @@ If a scene, asset or feature breaks a rule here, change the scene, not the rule.
 
 ### 1.2 The sound: four notes and a lens
 - **The four notes.** The opening of "Smile at Merryfield" is the game's name in sound: mall muzak, PA chime, toy, ringtone, hummed by Mom, last note of the credits. The fourth note is **withheld** whenever the player is in danger. It resolves only when they are safe. Players will learn this without being told.
+- **The voices.** Nobody can be understood (00, point 19). A person speaks here as one hears somebody through a wall: age, mood, tune and pauses, no word. Under it the voice cracks, because every voice comes through something: his phone, a telephone line, a PA horn, the tape of 1996, a doll. The crackle is made of the voice itself and stops when the voice stops; it is never a hiss that runs along. It grows with fear and with Peeky's nearness, and it is the one thing that tells the ear he is near before the scrape does. Mom breaks least and sounds warmest. Danny is the most human. The tunes lean on the notes of the jingle. Laughter, breath, weeping and screams are clean and human: that is why they hurt.
+- **The captions are the words.** On from the start, name and colour of the speaker, on the screen as long as their words need. Nothing is only heard.
 - **The lens.** A short servo whir and a click, always identical: he has focused on you. It plays nowhere else for effect.
 - **The scrape.** One porcelain scrape = one mannequin step. Never decorative. If it was heard, something moved.
 - **The applause.** First heard as the happiest sound in the game (c0.01). From then on it is only ever wrong.

@@ -9,6 +9,26 @@ def corridor(z, lamps, dado='mat_block_stone', casing='mat_metalpaint_grey', str
     """each corridor has the colour of its side of the house, as the plan on the wall says"""
     z.floor('mat_concrete_floor', list(stripes)); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, dado), (1.2, 1.24, 'mat_metalpaint_yellow')], casing=casing); z.skirting('mat_concrete_dark', .1, .012); z.ceil('mat_ceil_concrete')
     for l in lamps: z.tube_lamp(l[0], l[1], 1.3, z.y + 3.3, l[3] if len(l) > 3 else 58, l[2], drop=.45, broken=len(l) > 4, color=COOL)
+def stain(cx, cz, r, seed, sx=1., sz=1.):
+    q = random.Random(seed); a = [q.uniform(0, 6.28) for _ in range(4)]
+    return Polygon([(cx + sx * r * k * math.cos(t), cz + sz * r * k * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 44, endpoint=False) for k in [1 + .13 * math.sin(2 * t + a[0]) + .1 * math.sin(3 * t + a[1]) + .06 * math.sin(7 * t + a[2]) + .04 * math.sin(11 * t + a[3])]])
+def slab(z, seed, oil=(), drains=(), gone=(), tracks=(), bay=(6., 6.), patch=()):
+    """what thirty years leave on a cast floor: sealed joints in bays, floor drains, oil under what leaked, tyre marks, the footprint and the cut bolts of a machine that was sold. Goes under the painted lanes"""
+    q = random.Random(seed); x0, z0, x1, z1 = z.i; S = []; y = z.y
+    for x, zz, w, d in patch: S += [(sbox(x - w / 2, zz - d / 2, x + w / 2, zz + d / 2), 'mat_concrete')]
+    for pts in tracks:
+        l = LineString(pts); [S.append((l.parallel_offset(.42, sd).buffer(.055, cap_style=2).difference(unary_union([stain(*l.interpolate(q.uniform(0, l.length)).coords[0], .55, q.random()) for _ in range(max(2, int(l.length / 3)))])), 'mat_concrete_dark')) for sd in ('left', 'right')]
+    for i, (x, zz, r) in enumerate(oil): S += [(stain(x, zz, r, seed + i, q.uniform(.8, 1.3), q.uniform(.7, 1.1)), 'mat_concrete_dark'), (stain(x + r * .1, zz, r * .45, seed + 40 + i), 'mat_concrete_wet')]
+    for x, zz, w, d in gone:
+        g = sbox(x - w / 2, zz - d / 2, x + w / 2, zz + d / 2); S += [(g.buffer(.05, join_style=2), 'mat_concrete_dark'), (g, 'mat_concrete')]
+        for a in (-1, 1):
+            for b in (-1, 1): z.cyl(x + a * (w / 2 - .09), y, zz + b * (d / 2 - .09), .016, .035, 'mat_rust', 8)
+    lines = [sbox(v - .007, z0, v + .007, z1) for v in np.arange(math.ceil(x0 / bay[0]) * bay[0], x1 - .3, bay[0])] + [sbox(x0, v - .007, x1, v + .007) for v in np.arange(math.ceil(z0 / bay[1]) * bay[1], z1 - .3, bay[1])]
+    S += [(unary_union(lines), 'mat_rubber')]
+    for x, zz in drains:
+        S += [(sbox(x - .24, zz - .24, x + .24, zz + .24), 'mat_concrete_dark'), (sbox(x - .17, zz - .17, x + .17, zz + .17), 'mat_plastic_black')]
+        [z.box(x - .165, y + .001, zz - .15 + k * .05, x + .165, y + .008, zz - .125 + k * .05, 'mat_steel', b=0, w=.5) for k in range(7)]
+    return S
 def pipes(z, a, b, ax, wall, y=3.55):
     """bundle along a corridor; wall = coordinate of the bundle axis, sg = direction into the room"""
     c, sg = wall; Y = z.y + y; P = (lambda t, o: (t, Y, c + sg * o)) if ax == 'x' else (lambda t, o: (c + sg * o, Y, t))
@@ -62,7 +82,7 @@ def conveyor(z):
         if i % 6 == 0: z.tube([(q.x, Y + .1, q.y), (q.x, z.top, q.y)], .012, 'mat_darkmetal', 6, w=.4)
 @zone
 def mannequin_storage(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(-21.4, -23, -18.6, -2), 'mat_epoxy_red')]); z.walls([(0, 4.2, 'mat_brick_dark'), (0, 1.2, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_planks_old'); [z.box(x - .05, z.top - .22, z.i[1], x + .05, z.top, z.i[3], 'mat_wood_smoked', b=.006, skip='+y') for x in np.arange(-30.4, -11.2, .8)]; beams(z, (-27, -23, -19, -15), 'mat_wood_smoked', .42, .24); concrete_columns(z, [(-24, -16), (-16.6, -16), (-24, -7), (-16.6, -7)], foot='mat_metalpaint_oxblood', fh=.35); conveyor(z)
+    y = z.y; z.floor('mat_concrete_floor', slab(z, 11, oil=((-24.6, -9.0, .6), (-15.2, -14.2, .5)), drains=((-23.4, -15.6), (-16.4, -6.4)), gone=((-26.2, -19.4, 1.8, 1.8),), tracks=([(-19.6, -2.4), (-22.6, -9), (-24.2, -17), (-23.4, -22.4)],), patch=((-14.0, -20.0, 2.4, 1.2),)) + [(sbox(-21.4, -23, -18.6, -2), 'mat_epoxy_red')]); z.walls([(0, 4.2, 'mat_brick_dark'), (0, 1.2, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_planks_old'); [z.box(x - .05, z.top - .22, z.i[1], x + .05, z.top, z.i[3], 'mat_wood_smoked', b=.006, skip='+y') for x in np.arange(-30.4, -11.2, .8)]; beams(z, (-27, -23, -19, -15), 'mat_wood_smoked', .42, .24); concrete_columns(z, [(-24, -16), (-16.6, -16), (-24, -7), (-16.6, -7)], foot='mat_metalpaint_oxblood', fh=.35); conveyor(z)
     # numbered pigeonholes for the mannequins, west + north: numbers run 1..; one painted out
     num = 1; W = 'mat_osb'; F = 'mat_wood_oak'
     for sd, a, b in (('w', -22.9, -4.0),) + ((('n', -29.9, -28.0), ('n', -26.0, -11.4)) if BIG else (('n', -29.9, -11.4),)):      # the larger plan has a door behind the pigeonholes
@@ -160,7 +180,7 @@ def generator(z):
         a, b, c, d = trench.bounds; z.flat(trench, '+y', y - .75, 'mat_concrete_dark'); z.flat(sbox(a, y - .75, c, y), '+z', b, 'mat_concrete'); z.flat(sbox(a, y - .75, c, y), '-z', d, 'mat_concrete'); z.flat(sbox(b, y - .75, d, y), '+x', a, 'mat_concrete'); z.flat(sbox(b, y - .75, d, y), '-x', c, 'mat_concrete')
         for i in range(4): z.tube([(a, y - .68, b + .12 + i * .13), (c, y - .68, b + .1 + i * .15)], .028, 'mat_rubber', 6, w=.5)
         z.box(29.95, y + 1.18, -16.62, 30.8, z.top, -15.78, 'mat_duct', b=.01, skip='+y-y'); [z.box(29.91, y + h_, -16.66, 30.84, y + h_ + .05, -15.74, 'mat_duct', b=.004, w=.5) for h_ in (1.18, 2.5, 3.6)]      # the duct over the mouth on the east wall
-    z.floor('mat_concrete_floor', hz(17.6, -16.4, 24.4, -9.6) + hz(28.6, -15, 31, -11) + [(sbox(13.2, -8.4, 14.8, -2), 'mat_epoxy_green'), (sbox(13.2, -8.4, 28.5, -7), 'mat_epoxy_green'), (sbox(22.1, -9.6, 22.9, -2.12), 'mat_diamond')], minus=trench); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_slate'), (2.6, 4.2, 'mat_wool')], casing='mat_metalpaint_grey', sides={}); z.ceil('mat_wool'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16, -18.4), (26.4, -18.4), (16, -6.2), (26.4, -5.4)], foot='mat_metalpaint_yellow', fh=.9)
+    z.floor('mat_concrete_floor', slab(z, 7, oil=((18.7, -8.9, .7), (24.9, -12.6, .55), (13.4, -15.6, .8), (28.0, -19.6, .6)), drains=((15.6, -12.4), (25.6, -17.2)), gone=((13.6, -19.6, 2.6, 1.5),), tracks=([(14.1, -2.6), (14.4, -9), (16.4, -18), (15, -22)],), patch=((26.4, -9.0, 2.2, 1.2),)) + hz(17.6, -16.4, 24.4, -9.6) + hz(28.6, -15, 31, -11) + [(sbox(13.2, -8.4, 14.8, -2), 'mat_epoxy_green'), (sbox(13.2, -8.4, 28.5, -7), 'mat_epoxy_green'), (sbox(22.1, -9.6, 22.9, -2.12), 'mat_diamond')], minus=trench); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_slate'), (2.6, 4.2, 'mat_wool')], casing='mat_metalpaint_grey', sides={}); z.ceil('mat_wool'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16, -18.4), (26.4, -18.4), (16, -6.2), (26.4, -5.4)], foot='mat_metalpaint_yellow', fh=.9)
     # exhaust + ducts
     z.duct(11.7, -22.9, 30.6, -22.9, y + 3.1, .9, .6); z.duct(29.4, -22.4, 29.4, -3, y + 3.2, .7, .5); z.pipe([(21, y + 2.6, -13), (21, y + 3.55, -13), (21, y + 3.55, -23.8)], .19, 'mat_rust', 1.6, sides=14); z.pipe([(12, y, -8), (12, y + 3.5, -8), (12, y + 3.5, -23.6)], .08, 'mat_metalpaint_red', 1.8); z.pipe([(12.3, y, -8), (12.3, y + 3.2, -8), (12.3, y + 3.2, -23.6)], .05, 'mat_metalpaint_yellow', 1.8)
     # cable tray to the panel
@@ -176,7 +196,7 @@ def generator(z):
     z.emer_lamp('s', 18, 2.7, 22); z.emer_lamp('w', -20.6, 2.7, 20); z.emer_lamp('e', -8, 2.7, 18); z.exit_sign(14, y + 2.62, -2.18, 180, both=False); z.exit_sign(11.18, y + 2.66, -18, 90, both=False)
 @zone
 def boiler(z):
-    y = z.y; z.floor('mat_concrete_wet', [(sbox(13, 2, 15, 13.7), 'mat_epoxy_red'), (sbox(11, 12.3, 29, 13.7), 'mat_epoxy_red'), (sbox(17.4, 8.6, 25.2, 12.2), 'mat_diamond'), (sbox(17.4, 13.8, 25.2, 18.0), 'mat_diamond')]); z.walls([(0, 4.2, 'mat_brick_boiler'), (0, 1.0, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16.4, 9), (26, 9), (16.4, 17.2), (26, 17.2)], mat='mat_brick_dark', foot=None)
+    y = z.y; z.floor('mat_concrete_wet', slab(z, 9, oil=((17.2, 7.2, .5), (16.9, 19.8, .7)), drains=((16.6, 13.0), (27.2, 10.6), (14.2, 17.4)), gone=((27.4, 17.2, 1.6, 2.4),), patch=((13.6, 21.6, 1.8, 1.4),)) + [(sbox(13, 2, 15, 13.7), 'mat_epoxy_red'), (sbox(11, 12.3, 29, 13.7), 'mat_epoxy_red'), (sbox(17.4, 8.6, 25.2, 12.2), 'mat_diamond'), (sbox(17.4, 13.8, 25.2, 18.0), 'mat_diamond')]); z.walls([(0, 4.2, 'mat_brick_boiler'), (0, 1.0, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16.4, 9), (26, 9), (16.4, 17.2), (26, 17.2)], mat='mat_brick_dark', foot=None)
     # two horizontal boilers on brick cradles
     for zz, zt in ((7.0, 0), (19.6, 1)):
         x0, x1, r = 18.2, 24.2, 1.05; c = y + 1.55
@@ -204,7 +224,7 @@ def crane(z):
     z.tube([(x + .13, y - .25, 16.35), (x + .15, y - 1.6, 16.37), (x + .17, y - 1.7, 16.37), (x + .19, y - 1.6, 16.37), (x + .15, y - .25, 16.4)], .006, 'mat_steel', 5)
 @zone
 def loading(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(-4.4, 20.4, 4.4, 24), 'mat_metalpaint_yellow')] + [(affinity.skew(sbox(-4.6 + i * .8, 20.5, -4.2 + i * .8, 21.0), 45, 0, origin=(0, 20.5)).intersection(sbox(-4.4, 20.4, 4.4, 21.1)), 'mat_plastic_black') for i in range(13)] + [(sbox(-4.4, 21.1, 4.4, 24), 'mat_concrete_floor')]); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_ochre'), (1.2, 1.24, 'mat_metalpaint_black')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (-7, -2.4, 2.4, 7)); crane(z)
+    y = z.y; z.floor('mat_concrete_floor', slab(z, 5, oil=((2.6, 18.6, .7), (-7.4, 14.8, .6), (7.6, 20.6, .5)), drains=((-3.4, 16.4), (4.6, 13.2)), tracks=([(2.3, 23.2), (2.2, 19.6), (.2, 15.5), (0, 11.4)], [(2.3, 23.2), (1.2, 19), (-4.5, 17.8), (-10.6, 18)], [(2.4, 22.6), (4.4, 18.6), (10.6, 18)]), patch=((-6.2, 20.4, 1.6, 2.0),)) + [(sbox(-4.4, 20.4, 4.4, 24), 'mat_metalpaint_yellow')] + [(affinity.skew(sbox(-4.6 + i * .8, 20.5, -4.2 + i * .8, 21.0), 45, 0, origin=(0, 20.5)).intersection(sbox(-4.4, 20.4, 4.4, 21.1)), 'mat_plastic_black') for i in range(13)] + [(sbox(-4.4, 21.1, 4.4, 24), 'mat_concrete_floor')]); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_ochre'), (1.2, 1.24, 'mat_metalpaint_black')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (-7, -2.4, 2.4, 7)); crane(z)
     with z.at(z.on('s', 0)):   # sealed dock doors
         for q in (-2.3, 2.3) if not BIG else (2.3,):      # seen from inside x runs the other way: this one is the welded door, the other is a real one in the larger plan
             for s in (-1, 1): z.box(q + s * 1.65 - .1, 0, 0, q + s * 1.65 + .1, 3.2, .16, 'mat_metalpaint_yellow', b=.02)

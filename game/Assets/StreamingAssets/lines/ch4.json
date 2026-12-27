@@ -314,7 +314,7 @@
   },
   "c4_03_danny_02": {
     "who": "danny",
-    "text": "No, shh. Shh! Stop clapping. Stop clapping!",
+    "text": "No, shh. Shh! Stop clapping!",
     "dir": "panicked whisper to a wind-up monkey, both hands round it, as if it were a baby in a church",
     "vo": true,
     "audio_note": "over clapping toys",
@@ -588,7 +588,7 @@
   },
   "c4_05_danny_03": {
     "who": "danny",
-    "text": "No. No, don't touch that. Don't touch that!",
+    "text": "No! Don't touch that! Don't touch—",
     "dir": "shouts at a monitor, helpless; he is forty meters and two floors away from it",
     "vo": true,
     "audio_note": "small office",

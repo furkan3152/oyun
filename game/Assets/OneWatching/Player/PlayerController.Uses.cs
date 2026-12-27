@@ -22,13 +22,13 @@ namespace OneWatching
         /// <summary>Bubbles alone: he is about. A tune: he is at home. Close to its twin it squeals, and everybody hears that.</summary>
         void Listen()
         {
-            usedAt = now; G.Audio?.Sfx("keypad_key", null, .3f); var k = G.Enemies?.Peeky; bool home = k == null || k.State == PeekyState.Dormant || !k.Visible; if (home) { G.Audio?.Sfx("peeky_hum", null, .35f); return; }
-            if (k.Transform && (k.Transform.position - body.position).sqrMagnitude < 49f) { G.Audio?.Sfx("pa_feedback", null, .8f); Noise(.55f); fx.Rumble(.4f, .3f); return; } G.Audio?.Sfx("walkie_bubbles", null, .5f); Noise(.08f);
+            usedAt = now; G.Audio?.Sfx("keypad_key", null, .3f); var k = G.Enemies?.Peeky; bool home = k == null || k.State == PeekyState.Dormant || !k.Visible; if (home) { G.Audio?.Sfx("peeky_hum", null, .35f); G.UI?.Caption("c2_04_cap_02", null, 3f); return; }
+            if (k.Transform && (k.Transform.position - body.position).sqrMagnitude < 49f) { G.Audio?.Sfx("pa_feedback", null, .8f); Noise(.55f); fx.Rumble(.4f, .3f); return; } G.Audio?.Sfx("walkie_bubbles", null, .5f); G.UI?.Caption("cap_bubbles", null, 3f); Noise(.08f);
         }
         /// <summary>Once a second at most: the doll greets him when he comes near her, in the bag or where she was left.</summary>
         void TickUses()
         {
-            if (spoke > 0 && now >= whisper.when) { spoke--; whisper.when = now + 1.6f; G.Audio?.Sfx("doll_whisper", whisper.at + Vector3.up * .2f, .9f); if (G.Enemies != null) G.Enemies.MakeNoise(whisper.at, .5f, "thrown"); else Ev.Noise?.Invoke(whisper.at, .5f, "thrown"); }
+            if (spoke > 0 && now >= whisper.when) { spoke--; whisper.when = now + 1.6f; G.Audio?.Sfx("doll_whisper", whisper.at + Vector3.up * .2f, .9f); G.UI?.Caption("cap_doll_repeats", whisper.at, 2f); if (G.Enemies != null) G.Enemies.MakeNoise(whisper.at, .5f, "thrown"); else Ev.Noise?.Invoke(whisper.at, .5f, "thrown"); }
             if (now - helloAt < 40f || (greetT -= Time.deltaTime) > 0f) return; greetT = 1f; var k = G.Enemies?.Peeky; if (k == null || k.State == PeekyState.Dormant || !k.Visible || !k.Transform || G.Things == null || G.Layout == null || Dead || G.Audio == null || G.Audio.Speaking) return;
             foreach (var i in G.Layout.Items.Values) { if (i.Type != "echo_doll") continue; bool mine = G.Things.Has(i.Id); var o = G.Things.Object(i.Id); if (!mine && (!o || (o.transform.position - i.Pos).sqrMagnitude < 1f)) continue; Vector3 at = mine ? body.position + Vector3.up : o.transform.position; if ((k.Transform.position - at).sqrMagnitude > 64f) continue; helloAt = now; G.Audio.Sfx("doll_hello", at, mine ? .3f : .5f); G.Audio.Say("c2_04_doll_01", mine ? body : o.transform); return; }
         }

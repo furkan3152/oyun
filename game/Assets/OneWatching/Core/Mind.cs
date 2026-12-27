@@ -23,7 +23,7 @@ namespace OneWatching
         public sealed class Slot { public string Id, Beat; public bool Told; public List<Version> Versions = new(); }
         public RuleSet Rules = new(); public List<Slot> Slots = new(); public Slot Of(string id) { foreach (var s in Slots) if (s.Id == id || Beats.Short(s.Beat) == id) return s; return null; }
         public static MindBook Parse(string json) => JsonConvert.DeserializeObject<MindBook>(json, SaveJson.Settings) ?? new MindBook();
-        static MindBook current; /** the file of the game; empty when there is none, then every slot is neutral */ public static MindBook Current { get { if (current != null) return current; string p = Path.Combine(Application.streamingAssetsPath, "mind.json"); return current = File.Exists(p) ? Parse(File.ReadAllText(p)) : new MindBook(); } }
+        static MindBook current; /** the file of the game; empty when there is none, then every slot is neutral */ public static MindBook Current { get { if (current != null) return current; string t = Shipped.Text("mind.json"); return current = t != null ? Parse(t) : new MindBook(); } }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => current = null;
     }
 

@@ -7,7 +7,7 @@ namespace OneWatching.UI
 {
     public static class SettingText
     {
-        public static readonly string[] Groups = { "access", "controls", "audio", "graphics", "display", "stream" };
+        public static readonly string[] Groups = { "access", "touch", "controls", "audio", "graphics", "display", "stream" };
         public enum Kind { Switch, Bar, Named, Number, Resolution }
         // settings whose steps have names in the lines: ui_opt_<key>_<value>
         static readonly HashSet<string> named = new() { Cfg.GfxPreset, Cfg.Shadows, Cfg.Aa, Cfg.Textures, Cfg.Reflections };
@@ -29,7 +29,7 @@ namespace OneWatching.UI
         public static string Value(in Cfg.Def d, float v, string zero)
         {
             if (v == 0 && zero != null) return zero;
-            return d.Key switch { Cfg.Fov => Mathf.RoundToInt(v) + "\u00b0", Cfg.FpsCap or Cfg.StreamViewers or Cfg.DynamicLights => Mathf.RoundToInt(v).ToString(CultureInfo.InvariantCulture), Cfg.StreamDelay => Mathf.RoundToInt(v) + " s", _ => d.Key is Cfg.SensMouse or Cfg.SensPad ? v.ToString("0.00", CultureInfo.InvariantCulture) : Percent(v) };
+            return d.Key switch { Cfg.Fov => Mathf.RoundToInt(v) + "\u00b0", Cfg.FpsCap or Cfg.StreamViewers or Cfg.DynamicLights => Mathf.RoundToInt(v).ToString(CultureInfo.InvariantCulture), Cfg.StreamDelay => Mathf.RoundToInt(v) + " s", _ => d.Key is Cfg.SensMouse or Cfg.SensPad or Cfg.SensTouch or Cfg.TouchGyroSens ? v.ToString("0.00", CultureInfo.InvariantCulture) : Percent(v) };
         }
         /// <summary>The next window size. sizes are sorted by width; 0 = the size of the screen.</summary>
         public static Vector2Int NextSize(IReadOnlyList<Vector2Int> sizes, Vector2Int now, int dir)

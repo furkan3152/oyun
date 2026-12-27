@@ -8,7 +8,7 @@ namespace OneWatching
     {
         readonly Lungs lungs = new(); readonly BreathRhythm rhythm = new(); readonly FilmModel film = new(); readonly HoldToUse hold = new();
         // focus
-        readonly Collider[] found = new Collider[48]; readonly Dictionary<Collider, IInteractable> lookup = new(); IInteractable focus; string promptRaw, promptShown, promptText; int promptStep = -1; bool promptPad; float reach, reachT; Vector3 reachAt;
+        readonly Collider[] found = new Collider[48]; readonly Dictionary<Collider, IInteractable> lookup = new(); IInteractable focus; string promptRaw, promptShown, promptText; int promptStep = -1, promptPad; float reach, reachT; Vector3 reachAt;
         // filming
         int liveShown = -1; bool chapelNo;
 
@@ -51,7 +51,7 @@ namespace OneWatching
         void Consider(IInteractable it, Vector3 chest, Vector3 eye, Vector3 dir, ref IInteractable best, ref float score)
         {
             if (it == null || (it is UnityEngine.Object o && !o) || ReferenceEquals(it, best) || !it.Enabled) return; Vector3 p = it.Focus; float d = Vector3.Distance(chest, p); if (carried != null && it is Component c && c.transform.IsChildOf(carried.transform)) return;
-            float s = FocusPicker.Score(GazeMath.Angle(eye, dir, p), d, it.Range > 0f ? it.Range : 2f, ReferenceEquals(it, focus)); if (s >= score) return;
+            float s = FocusPicker.Score(GazeMath.Angle(eye, dir, p) * FocusPicker.Thumb(GameInput.UsingTouch && (G.Settings?.On(Cfg.TouchAim, true) ?? true)), d, it.Range > 0f ? it.Range : 2f, ReferenceEquals(it, focus)); if (s >= score) return;
             // Not through walls. The last hand's breadth is ignored: a panel sits in the wall it is mounted on.
             if (d > 0.35f && Between(it, chest, (p - chest) / d, d - 0.3f)) return;
             if (it.NeedsHands && TwoHands) { handsWanted = true; return; } best = it; score = s;
@@ -82,7 +82,7 @@ namespace OneWatching
         void ShowPrompt(string text, bool isId, float progress)
         {
             if (string.IsNullOrEmpty(text) || G.UI == null) { ClearPrompt(); return; }
-            int step = Mathf.RoundToInt(progress * 50f); bool pad = GameInput.UsingGamepad;
+            int step = Mathf.RoundToInt(progress * 50f); int pad = GameInput.Device;
             if (!ReferenceEquals(text, promptRaw) && text != promptRaw || pad != promptPad || promptText == null)
             {
                 promptRaw = text; promptPad = pad; string t = isId ? Text(text) : text;

@@ -9,14 +9,14 @@ namespace OneWatching
         /// <summary>Lets the player use these things until "until" is true. The prompt names the one that is picked out.</summary>
         public async Awaitable Desk(IReadOnlyList<StorySpot> things, Func<bool> until)
         {
-            using var g = Goal("press", "Interact"); int at = -1; bool stepped = false; Vector2? last = GameInput.Pointer; string shown = null;
+            TouchOffers.DeskPoints = true; using var g = Goal("press", "Interact"); int at = -1; bool stepped = false; Vector2? last = GameInput.Pointer; string shown = null;
             try
             {
                 while (!until())
                 {
                     var cam = G.Player?.Cam; var ptr = GameInput.Pointer; float x = GameInput.Move.x;
                     if (at >= 0 && !things[at].Enabled) at = -1;
-                    if (last == null) last = ptr; // it was hidden until now: where it shows up is not a choice
+                    if (GameInput.UsingTouch) last = ptr == null || last != null ? last : new Vector2(-999f, -999f); else if (last == null) last = ptr; // a finger comes down on what it means; the mouse: it was hidden until now: where it shows up is not a choice
                     if (ptr is Vector2 m && cam && (m - last.Value).sqrMagnitude > 4f)
                     {
                         last = m; int best = -1; float bd = Screen.height * 0.16f; bd *= bd;
@@ -30,7 +30,7 @@ namespace OneWatching
                     await Frame();
                 }
             }
-            finally { G.UI?.Prompt(null); }
+            finally { TouchOffers.DeskPoints = false; G.UI?.Prompt(null); }
         }
         static int StepSpot(IReadOnlyList<StorySpot> things, int from, int by) { int n = things.Count; for (int i = 1; i <= n; i++) { int k = ((from < 0 && by < 0 ? 0 : from) + by * i % n + n * 2) % n; if (things[k].Enabled) return k; } return -1; }
     }

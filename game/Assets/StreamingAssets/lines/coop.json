@@ -1066,7 +1066,7 @@
   },
   "co2_02_danny_03": {
     "who": "danny",
-    "text": "One each. ...Ten seconds. See you there.",
+    "text": "One each. Ten seconds. See you there.",
     "dir": "barely voiced; does not want to let go and does",
     "vo": true,
     "beat": "co2.02_hold_my_hand",
@@ -1291,7 +1291,7 @@
   },
   "co2_05_danny_02": {
     "who": "danny",
-    "text": "Got it! ...Come down. Come down now.",
+    "text": "Got it! ...Come down. Now.",
     "dir": "glad; the voice changes in the pause. He has seen a second pair of shoes on the glass",
     "vo": true,
     "audio_note": "up through a grate",
@@ -1300,7 +1300,7 @@
   },
   "co2_05_zoe_02": {
     "who": "zoe",
-    "text": "Got it. Don't turn around. Just walk.",
+    "text": "Got it. Don't turn around. Walk.",
     "dir": "very even, as one talks to somebody on a ledge; has seen a second pair of shoes on the glass",
     "vo": true,
     "audio_note": "up through a grate",
@@ -1932,7 +1932,7 @@
   },
   "co3_06_danny_05": {
     "who": "danny",
-    "text": "Look at him, not at me. I've got your hands.",
+    "text": "Look at him. I've got you.",
     "dir": "steady for the first time tonight, low, chest voice",
     "vo": true,
     "audio_note": "open air, rain",
@@ -1941,7 +1941,7 @@
   },
   "co3_06_zoe_05": {
     "who": "zoe",
-    "text": "Keep looking at him. I've got you.",
+    "text": "Keep looking. I've got you.",
     "dir": "steady, low, no hurry at all",
     "vo": true,
     "audio_note": "open air, rain",

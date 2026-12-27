@@ -25,8 +25,8 @@ namespace OneWatching.EditorTools
                 bool room = IsRoom(path); if (Wanted(main)) { if (room) Add(AssetCatalog.RoomPrefix + id, main, path, true); Add(id, main, path, !room); }
                 if (main is GameObject) foreach (var c in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal)).OrderBy(c => c.name, StringComparer.Ordinal)) { Add(id + "@" + c.name, c, path, true); Add(c.name, c, path, false); }
             }
-            Directory.CreateDirectory(Folder); var cat = AssetDatabase.LoadAssetAtPath<AssetCatalog>(AssetPath); bool made = cat == null; if (made) cat = ScriptableObject.CreateInstance<AssetCatalog>();
-            if (made || !Same(cat.Entries, entries)) { cat.SetEntries(entries); if (made) AssetDatabase.CreateAsset(cat, AssetPath); else EditorUtility.SetDirty(cat); AssetDatabase.SaveAssetIfDirty(cat); }
+            PhoneContent.Clean(); Directory.CreateDirectory(Folder); var cat = AssetDatabase.LoadAssetAtPath<AssetCatalog>(AssetPath); bool made = cat == null; if (made) cat = ScriptableObject.CreateInstance<AssetCatalog>();
+            if (made || cat.OnDemand.Count > 0 || !Same(cat.Entries, entries)) { cat.SetEntries(entries); if (made) AssetDatabase.CreateAsset(cat, AssetPath); else EditorUtility.SetDirty(cat); AssetDatabase.SaveAssetIfDirty(cat); }
             AssetCatalog.Reload(); foreach (var p in problems) Debug.LogWarning("Catalog: " + p); if (log) Debug.Log($"Catalog: {entries.Count} assets, {problems.Count} problems"); return problems;
 
             void Add(string name, Object a, string path, bool complain)

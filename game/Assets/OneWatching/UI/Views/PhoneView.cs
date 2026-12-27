@@ -65,7 +65,7 @@ namespace OneWatching.UI
         /// <summary>A row on the left. Resting on it shows on the right what it stands for.</summary>
         Item Name(VisualElement e, Action open, Action rest) { names.Add(e); var it = Button(e, open); it.Focused = rest; return it; }
         /// <summary>Something for the mouse that the keys reach another way.</summary>
-        T Tap<T>(T e, Action a) where T : VisualElement { e.pickingMode = PickingMode.Position; e.RegisterCallback<PointerUpEvent>(v => { if (v.button != 0) return; v.StopPropagation(); Sound?.Invoke("ui_ok"); a(); }); return e; }
+        T Tap<T>(T e, Action a) where T : VisualElement { e.pickingMode = PickingMode.Position; e.RegisterCallback<PointerUpEvent>(v => { if (v.button != 0 || Dragged) return; v.StopPropagation(); Sound?.Invoke("ui_ok"); a(); }); return e; }
 
         public void Build()
         {

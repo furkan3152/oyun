@@ -48,7 +48,7 @@ def load(voice, register, rng, takes=(), bank=True):
     """All the material one register of one voice has. rng = (lowest, highest) pitch in Hz."""
     k = f"{voice}_{register}"; S = []; whisper = register == "whisper"
     files = [(p, 0) for p in sorted(glob.glob(os.path.join(BANK, f"{k}_[0-9]*.ogg")))] if bank else []
-    nonsense = sum(sf.info(p).duration for p, _ in files); files += [(os.path.join(REFS, k + ".wav"), 1)] if nonsense < 9 else []; files += [(p, 1) for p in takes] if nonsense < 6 else [] # words are used only while there is nothing better
+    nonsense = sum(sf.info(p).duration for p, _ in files); files += [(os.path.join(REFS, k + ".wav"), 1)]; files += [(p, 1) for p in takes] if nonsense < 40 else [] # what once was English is cut finer: see choose() in speak.py
     for p, words in files:
         if not os.path.exists(p): continue
         key = hashlib.sha1(open(p, "rb").read() + repr((rng, whisper, open(__file__, "rb").read())).encode()).hexdigest()[:20]; c = os.path.join(CACHE, key + ".npz")

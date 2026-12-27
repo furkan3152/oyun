@@ -60,6 +60,7 @@ namespace OneWatching.Minigames
         static Vector3 Flat(Vector3 d) { d.y = 0; return d.sqrMagnitude < 1e-4f ? Vector3.forward : d.normalized; }
         void TearDown(Run r)
         {
+            TouchOffers.Panel = 0; TouchOffers.PanelPoints = false;
             G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (r.Split && G.Net != null && G.Net.Active) G.Net.Send("mg_close", "{}"); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
         }
         void Follow(Run r) { var c = G.Player?.Cam; if (!c) c = Camera.main; if (c) r.View.K.Root.SetPositionAndRotation(c.transform.position, c.transform.rotation); }
@@ -70,9 +71,14 @@ namespace OneWatching.Minigames
             if (net != G.Net) { if (net != null) net.Message -= OnNet; net = G.Net; if (net != null) net.Message += OnNet; }
             card.Tick(Time.deltaTime); if (rumbleT > 0 && (rumbleT -= Time.unscaledDeltaTime) <= 0) StopRumble(); var r = run; if (r == null || r.View == null) return; float dt = Time.deltaTime; if (dt <= 0 || (G.Game != null && G.Game.Paused)) { r.HasPoint = false; return; }
             if (r.Logic.Done) { r.End -= dt; Mix(r); Hint(r, dt); return; }
-            bool phone = G.UI != null && G.UI.PhoneOpen; if (r.Args.Interruptible && !r.Auto && !phone && r.Released && GameInput.Down(GameAction.Crouch)) { r.Stop = true; return; }
+            bool phone = G.UI != null && G.UI.PhoneOpen; if (r.Args.Interruptible && !r.Auto && !phone && r.Released && GameInput.Down(GameAction.Crouch)) { r.Stop = true; GameInput.ClearToggle(GameAction.Crouch); return; } Offer(r);
             LookBehind(r, phone, dt); var i = Read(r, dt); if (phone || r.Away || r.AwayLeft > 0) { i = new MgInput { Away = true, Digit = -1 }; } r.Logic.Tick(dt, i, r.Auto); Drain(r); Mix(r); Hint(r, dt);
             if (r.Split && (r.ClueT -= dt) <= 0) { r.ClueT = .2f; Send("mg_live", r); }
+        }
+        /// <summary>What a finger can do here: most panels are touched where they are, a crank and a breath are one large button.</summary>
+        static void Offer(Run r)
+        {
+            var g = r.Logic; bool breath = g is Rhythm { Breath: true }; TouchOffers.PanelPoints = g is not (Crank or Rhythm); TouchOffers.Panel = (breath ? TouchOffers.Bit(GameAction.Breathe) : g is Crank or Rhythm ? TouchOffers.Bit(GameAction.Interact) : 0) | (r.View.InHand ? 0 : TouchOffers.Bit(GameAction.LookBack)) | (r.Args.Interruptible ? TouchOffers.Bit(GameAction.Crouch) : 0);
         }
         void LookBehind(Run r, bool phone, float dt)
         {
@@ -88,7 +94,7 @@ namespace OneWatching.Minigames
             var g = r.Logic; bool breath = g is Rhythm { Breath: true }; bool held = GameInput.Held(GameAction.Interact) || breath && GameInput.Held(GameAction.Breathe); if (!r.Released) { if (!held) r.Released = true; return new MgInput { Digit = -1 }; } // the press that opened the panel does not count
             var i = new MgInput { Held = held, Down = GameInput.Down(GameAction.Interact) || breath && GameInput.Down(GameAction.Breathe), Up = GameInput.Up(GameAction.Interact), Digit = g is Keypad ? Digit() : -1 }; Vector2 l = GameInput.Move, s = GameInput.LookStick, stick = l.sqrMagnitude > s.sqrMagnitude ? l : s; bool knob = g is Signal { Active: >= 0 }; if (g is Valve) i.Stick = stick;
             if (stick.sqrMagnitude > .02f && g is not (Crank or Rhythm or Valve)) { i.Move = stick * (stick.magnitude * (knob ? .12f : .34f) * dt); r.HasPoint = false; return i; }
-            var m = GameInput.Pointer; if (m == null) return i; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; if (!cam) return i;
+            var m = GameInput.Pointer; if (m == null) { r.HasPoint = false; return i; } var cam = G.Player?.Cam; if (!cam) cam = Camera.main; if (!cam) return i;
             Vector2 point; if (g is Signal { Phone: true }) { var vp = cam.ScreenToViewportPoint(m.Value); point = new Vector2((vp.x - .5f) * .75f, (vp.y - .5f) * .55f); } else if (r.View.InHand) return i; else { var root = r.View.K.Root; var ray = cam.ScreenPointToRay(m.Value); var plane = new Plane(-root.forward, root.TransformPoint(new Vector3(0, 0, r.View.Work))); if (!plane.Raycast(ray, out float d) || d > 4) return i; point = root.InverseTransformPoint(ray.GetPoint(d)); }
             if (!r.HasPoint) { r.HasPoint = true; r.LastPoint = point; } bool moved = (point - r.LastPoint).sqrMagnitude > 1e-9f; if (knob) i.Move = point - r.LastPoint; else if (moved || !GameInput.UsingGamepad) i.Move = point - g.Ptr; r.LastPoint = point; return i;
         }
@@ -116,8 +122,8 @@ namespace OneWatching.Minigames
         {
             var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : g is Crank { RunsBack: true } ? null : g is Crank { OnChain: true } ? "mg_hint_chain" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow && !c.RunsBack ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
         }
-        readonly Dictionary<string, string> lines = new(); bool padLines;
-        string Line(string id) { if (padLines != GameInput.UsingGamepad) { padLines = GameInput.UsingGamepad; lines.Clear(); } if (!lines.TryGetValue(id, out var s)) lines[id] = s = Text(id); return s; }
+        readonly Dictionary<string, string> lines = new(); int padLines;
+        string Line(string id) { if (padLines != GameInput.Device) { padLines = GameInput.Device; lines.Clear(); } if (!lines.TryGetValue(id, out var s)) lines[id] = s = Text(id); return s; }
         static string HintId(MinigameKind k) => k switch { MinigameKind.Wires => "mg_hint_wires", MinigameKind.Fuses => "mg_hint_fuses", MinigameKind.Breakers => "mg_hint_breakers", MinigameKind.Valve => "mg_hint_valve", MinigameKind.Keypad => "mg_hint_keypad", MinigameKind.Signal => "mg_hint_signal", MinigameKind.Crank => "mg_hint_crank", MinigameKind.Projector => "mg_hint_projector", _ => "mg_hint_rhythm" };
 
         void LateUpdate()
@@ -127,7 +133,7 @@ namespace OneWatching.Minigames
             bool hide = !(G.Game != null && G.Game.Paused) && !(G.UI != null && G.UI.PhoneOpen); if (hide && Cursor.visible) { Cursor.visible = false; cursorHidden = true; } else if (!hide && cursorHidden) { Cursor.visible = true; cursorHidden = false; } // the tool is the pointer
         }
 
-        void Rumble(float a, float t) { float s = G.Settings != null ? G.Settings.Get(Cfg.Rumble, 1f) : 1f; if (s <= 0 || !GameInput.UsingGamepad || Gamepad.current == null) return; rumbleT = t; Gamepad.current.SetMotorSpeeds(a * s, a * s * .7f); }
+        void Rumble(float a, float t) { Buzz.Do(a, t); float s = G.Settings != null ? G.Settings.Get(Cfg.Rumble, 1f) : 1f; if (s <= 0 || !GameInput.UsingGamepad || Gamepad.current == null) return; rumbleT = t; Gamepad.current.SetMotorSpeeds(a * s, a * s * .7f); }
         void StopRumble() { if (rumbleT == 0) return; rumbleT = 0; Gamepad.current?.SetMotorSpeeds(0, 0); }
 
         // ---- two players: the one at the panel lacks a piece of the picture, the other one holds it on paper

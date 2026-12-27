@@ -60,6 +60,8 @@
 .order { position: absolute; left: 0; right: 0; top: 31%; align-items: center; }
 .order-text { font-size: 104px; color: #ffffff; text-shadow: 0 4px 14px rgba(0, 0, 0, 0.8); -unity-text-align: middle-center; }
 .prompt { position: absolute; left: 0; right: 0; top: 61%; align-items: center; transform-origin: center top; }
+.prompt-keys { flex-wrap: wrap; justify-content: center; }
+.prompt-one { flex-shrink: 0; max-width: 100%; margin-top: 3px; margin-bottom: 3px; }
 .prompt-text { font-size: 27px; color: #ffffff; margin-left: 8px; margin-right: 8px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
 .key { min-width: 40px; height: 40px; padding-left: 10px; padding-right: 10px; margin-left: 5px; margin-right: 5px; background-color: #efe6d2; border-bottom-width: 5px; border-bottom-color: #a89c80; border-radius: 6px; align-items: center; justify-content: center; }
 .key-text { font-size: 22px; color: #14110d; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
@@ -70,8 +72,8 @@
 .subs { position: absolute; left: 14%; right: 14%; bottom: 74px; align-items: center; }
 .subs.in-rec { bottom: 118px; }
 .subs.in-bars { bottom: 136px; }
-.sub { margin-top: 7px; padding: 5px 18px 8px 18px; background-color: rgba(0, 0, 0, 0.55); max-width: 1240px; }
-.sub-text { font-size: 31px; color: #ffffff; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.sub { margin-top: 7px; padding: 5px 18px 8px 18px; background-color: rgba(0, 0, 0, 0.55); max-width: 1340px; }
+.sub-text { font-size: 36px; color: #ffffff; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
 .sub-text.cap { color: #d9d4c8; }
 .cap { position: absolute; left: 0; top: 0; width: 0; height: 0; align-items: center; justify-content: center; overflow: visible; }
 .cap-box { flex-direction: row; align-items: center; padding: 4px 14px 6px 10px; flex-shrink: 0; }
@@ -113,6 +115,7 @@
 .page { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .covered { display: none; }
 .choice { align-items: center; justify-content: flex-end; padding-bottom: 218px; }
+.choice-all { width: 700px; transform-origin: center bottom; }
 .choice-left { width: 700px; height: 3px; margin-bottom: 12px; align-items: center; }
 .choice-left-fill { height: 100%; width: 100%; background-color: rgba(255, 255, 255, 0.85); }
 .choice-list { width: 700px; }
@@ -612,3 +615,15 @@
 .mini-title { font-size: 42px; margin-top: 106px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
 .mini-area { flex-grow: 1; align-self: stretch; margin: 12px 80px 12px 80px; }
 .mini-hint { font-size: 26px; margin-bottom: 56px; -unity-text-align: upper-center; max-width: 1100px; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95); }
+
+/* ---- two thumbs. The class is only there while the glass is what the player uses */
+.touch-word { position: absolute; left: -30px; right: -30px; bottom: 15%; -unity-text-align: middle-center; white-space: nowrap; color: #efe6d2; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
+.touch-stick, .touch-back { position: absolute; }
+.touch-sign { position: absolute; width: 220px; height: 44px; -unity-text-align: middle-center; white-space: nowrap; color: rgba(239, 230, 210, 0.8); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
+.touch-sign.on { color: #e3a81c; }
+.key-sign { width: 52px; height: 52px; margin-left: 6px; margin-right: 6px; flex-shrink: 0; }
+.touch .cam-foot, .touch .rec-foot { display: none; }
+.touch .cam-side { overflow: hidden; }
+.touch .choice-key { display: none; }
+.touch.touch-small .cam-column { top: 60px; bottom: 34px; }
+.touch.touch-small .cam-help { height: 64px; margin-top: 8px; }

@@ -45,7 +45,7 @@ namespace OneWatching.UI
             for (int k = 1; k < 4; k++) far[k] = Part($"menu_way_{k}", Way); wayDark = Part("menu_way_0", Way);
             var pane = El.Div("menu-part").At(Glass.x, Glass.y).Size(Glass.width, Glass.height).In(stage); pane.style.overflow = Overflow.Hidden; /* the air of the window ends at its frame */ for (int k = 0; k < haze.Length; k++) haze[k] = El.Div("menu-part").Pic($"menu_haze_{k}").Size(420, 820).Op(0).In(pane); cone = El.Div("menu-part").In(pane); for (int i = 0; i < dust.Length; i++) { motes[i] = new Vector4(Roll, Roll, Roll, Roll); dust[i] = El.Div("menu-mote").In(cone); }
             if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(X[7] - 120, 262).Size(250, 270)); circle = ring; } // somebody has marked the place where your head would be
-            for (int i = 0; i < 8; i++) { int n = i; var hot = El.Div("menu-hot").At(X[i] - 45, 230).Size(90, 500).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (n < Items.Count && Items[n].Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && Items[n].Enabled) { Focus(n); Submit(); } }); }
+            for (int i = 0; i < 8; i++) { int n = i; var hot = El.Div("menu-hot").At(X[i] - 45, 230).Size(90, 500).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (n < Items.Count && Items[n].Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && Items[n].Enabled) { e.StopPropagation(); Focus(n); Submit(); } }); }
 
             stage.Add(near = El.Div("menu-board").Pic("menu_board").At(Board.x, Board.y).Size(Board.width, Board.height)); // stands four metres nearer than the window
             for (int i = 0; i < 8; i++)
@@ -187,7 +187,7 @@ namespace OneWatching.UI
     public sealed class CreditsPage : Page
     {
         readonly CreditsRoll roll; float t; readonly bool ending; public override bool Pointer => false; public bool OfEnding => ending;
-        public CreditsPage(IEnumerable<string> blocks, int stands = -1, bool ending = false, Texture behind = null) : base("credits") { this.ending = ending; if (behind != null) Add(El.Div("fill").Pic(behind).Op(.4f)); Add(roll = new CreditsRoll(blocks, ending ? 62 : 74).StandAt(stands)); if (ending) Add(El.Txt(T.S("ui_ending_skip"), "osd ending-skip")); }
+        public CreditsPage(IEnumerable<string> blocks, int stands = -1, bool ending = false, Texture behind = null) : base("credits") { this.ending = ending; if (behind != null) Add(El.Div("fill").Pic(behind).Op(.4f)); Add(roll = new CreditsRoll(blocks, ending ? 62 : 74).StandAt(stands)); if (ending) Add(El.Txt(GameInput.UsingTouch ? T.S("ui_touch_skip") : T.S("ui_ending_skip"), "osd ending-skip")); }
         public override void Submit() { if (!ending || t > 2f) Close(); } public override void Nav(Vector2Int d) { if (!ending) roll.Tick(d.y * .5f); } public override void Tick(float dt) { t += dt; roll.Tick(dt); if (roll.Finished) Close(); }
     }
 

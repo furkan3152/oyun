@@ -65,6 +65,8 @@ namespace OneWatching.EditorTools
             t.anisoLevel = kind is TextureKind.UI or TextureKind.Cookie or TextureKind.Lightmap ? 1 : 8; t.maxTextureSize = 4096;
             // BC7 / BC5 / BC6H on the desktop; the art has many soft gradients that band in BC1
             t.textureCompression = kind == TextureKind.Cookie ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ; t.crunchedCompression = false; t.ignoreMipmapLimit = kind is TextureKind.UI or TextureKind.Lightmap or TextureKind.Cookie;
+            // Phones read ASTC. The desktop does not look at this, so no version has to be raised: whoever builds for Android imports the textures for it anyway.
+            if (kind != TextureKind.Cookie) { t.GetSourceTextureWidthAndHeight(out int w, out int h); t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = PhoneRules.Platform, overridden = true, maxTextureSize = PhoneRules.TextureSize(kind, Mathf.Max(w, h)), format = PhoneRules.Format(kind, assetPath), compressionQuality = 50, crunchedCompression = false }); }
         }
 
         void OnPreprocessAudio()
@@ -73,6 +75,8 @@ namespace OneWatching.EditorTools
             // Everything is loaded with the catalog and nothing streams: stems start on the same sample and no sound waits for the disk. Only short effects are kept unpacked.
             bool small = !music && !voice && !bed && new FileInfo(assetPath).Length < 48 * 1024; a.loadInBackground = false;
             var s = a.defaultSampleSettings; s.loadType = small ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = music ? .85f : voice ? .75f : .8f; s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; s.preloadAudioData = true; a.defaultSampleSettings = s;
+            // The same loading as on the desktop, because a stem that streams would not start on the same sample: only fewer bits. What is not needed is not in the memory there anyway, see PhoneContent.
+            s.quality = PhoneRules.SoundQuality(music, voice, bed); a.SetOverrideSampleSettings(PhoneRules.Platform, s);
         }
 
         void OnPreprocessModel()

@@ -1,0 +1,97 @@
+{
+"danny_camera_0": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it)Reeler briv heewan thusel bowsta, vosten binal... Reev tund mosterthal.",
+"seed": 1981670516,
+"len": 4.3
+},
+"danny_real_0": {
+"say": "(quiet, unguarded, conversational)Mando plallim nasyry? Laimbel feennon moomer wunal troomyd.",
+"seed": 843260434,
+"len": 4.45
+},
+"danny_afraid_0": {
+"say": "(frightened, out of breath, voice tight, words between breaths)Baigen naidys treft yaivan huwy, mavil platy... Plinym fluster domis.",
+"seed": 2001525116,
+"len": 5.4
+},
+"danny_whisper_0": {
+"say": "(whispering, breathy, unvoiced, scared, very close to the microphone)Flulladel biste malli tebe, sona runda gadenlyl. Puv gumby brokel pitenny?",
+"seed": 1270144207,
+"len": 6.49
+},
+"danny_spent_0": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in)Soothyl vestat wogad? Temby neenen weber nand fleennol.",
+"seed": 2076755445,
+"len": 6.5
+},
+"danny_age_7_real_0": {
+"say": "(proud little boy showing his dad a trick)Brodel lanne wotal? Heerander hennasyn bendal matha bundine.",
+"seed": 1732993594,
+"len": 5.25
+},
+"danny_shout_0": {
+"say": "(yelling, chest voice, hoarse, out of breath)Veta deenot nowwin vothandys, genner wowel beelm. Rob hoollivit hostat lirager?",
+"seed": 1508216124,
+"len": 7.76
+},
+"danny_real_laugh_0": {
+"say": "(laughing quietly to himself, warm, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 129215724,
+"len": 2.45
+},
+"danny_spent_weep_0": {
+"say": "(crying quietly, sobbing breath, only weeping)Hh... hah... ah, hh, hh... ah.",
+"seed": 1416531326,
+"len": 3.45
+},
+"danny_real_laugh_1": {
+"say": "(laughing quietly to himself, warm, only laughter)Heh... ha ha ha. Ha.",
+"seed": 1890884730,
+"len": 4.81
+},
+"danny_spent_weep_1": {
+"say": "(crying quietly, sobbing breath, only weeping)Ah... hh... hhh, ah... hh.",
+"seed": 594132456,
+"len": 3.79
+},
+"danny_camera_1": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it, asking, curious)Pinel tusos kaiter wondelmbem shombal, welom pekan... Naidastat lowv daillo.",
+"seed": 18535650,
+"len": 4.74
+},
+"danny_real_1": {
+"say": "(quiet, unguarded, conversational, asking, curious)Gisy heeri weekis braimel, nooserro heros shiri. Stoov troft binnam nowlm?",
+"seed": 1162089092,
+"len": 8.14
+},
+"danny_afraid_1": {
+"say": "(frightened, out of breath, voice tight, words between breaths, asking, curious)Trownth showllel. Dend wonner wev gesto tetol, meten flarem hairawo!",
+"seed": 4975082,
+"len": 4.7
+},
+"danny_whisper_1": {
+"say": "(whispering, breathy, unvoiced, scared, very close to the microphone, asking, curious)Tennonden bovyl leety plunnerwes, noven nillen hinesen. Bekamod brithelndyl waithe methandem?",
+"seed": 1018424409,
+"len": 6.26
+},
+"danny_shout_1": {
+"say": "(yelling, chest voice, hoarse, out of breath, asking, curious)Bori lakis begostys? Hityn thera treennym meta plinernnel.",
+"seed": 786611626,
+"len": 3.66
+},
+"danny_spent_1": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in, asking, curious)Yaibi rairo yooft? Nelm waisa wilel theethan dainnas.",
+"seed": 214955363,
+"len": 5.18
+},
+"danny_real_laugh_2": {
+"say": "(laughing quietly to himself, warm, only laughter)Ha! ...Haha, ha.",
+"seed": 1774046656,
+"len": 2.56
+},
+"danny_age_7_real_1": {
+"say": "(proud little boy showing his dad a trick, asking, curious)Wothol gob. Runom thondel semel hoolm dooten, woogi weetyllal herel!",
+"seed": 273437356,
+"len": 6.2
+}
+}

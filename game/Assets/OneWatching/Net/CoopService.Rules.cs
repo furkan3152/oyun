@@ -173,16 +173,17 @@ namespace OneWatching.Coop
         void OnNoise(Vector3 p, float loud, string who) { if (IsHost || !InRun || !PartnerConnected || !noises.Take(Local)) return; w.Begin(Msg.Noise).V3(p).Unit(loud); Send(true); }
 
         // ---- talking without a microphone
-        ButtonControl padHold; double talkSince = -1; bool pinged; static readonly Key[] digits = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
+        ButtonControl padHold; double talkSince = -1; bool pinged, signed; static readonly Key[] digits = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
         void PingInput()
         {
-            if (G.Game.Paused || (G.UI != null && G.UI.PhoneOpen) || (G.Minigames != null && G.Minigames.Active)) { EndPad(); return; }
+            if (G.Game.Paused || (G.UI != null && G.UI.PhoneOpen) || (G.Minigames != null && G.Minigames.Active)) { EndPad(); signed = false; return; }
             var kb = Keyboard.current; if (kb != null && !GameInput.Suspended) for (int i = 0; i < 4; i++) if (kb[digits[i]].wasPressedThisFrame) { Ping((PingKind)i); return; }
             if (padHold != null)
             {   // hold Talk on the pad, then a face button: up look, right don't look, left wait, down here
                 var g = Gamepad.current; if (g == null) { EndPad(); return; } if (!pinged) { int k = g.buttonNorth.wasPressedThisFrame ? 0 : g.buttonEast.wasPressedThisFrame ? 1 : g.buttonWest.wasPressedThisFrame ? 2 : g.buttonSouth.wasPressedThisFrame ? 3 : -1; if (k >= 0) { pinged = true; Ping((PingKind)k); } }
                 if (!padHold.isPressed) { bool tap = !pinged && Local - talkSince < 0.35; EndPad(); if (tap) Ping(Guess()); } return;
             }
+            if (GameInput.UsingTouch) { bool here = GameInput.Hands.Held(GameAction.Talk) && !GameInput.Suspended; if (here) signed = true; else if (signed) { signed = false; if (!GameInput.Suspended) Ping(TouchRules.Sign(GameInput.Hands.LastSlide(GameAction.Talk)) is { } way ? (PingKind)way : Guess()); } return; } // slid up, right, left or down; a tap leaves it to him
             if (!GameInput.Down(GameAction.Talk)) return;
             if (GameInput.UsingGamepad && Gamepad.current != null) { foreach (var c in Gamepad.current.allControls) if (c is ButtonControl { isPressed: true } b && !b.synthetic) { padHold = b; break; } if (padHold != null) { talkSince = Local; pinged = false; GameInput.Suspend("coop_ping"); return; } }
             Ping(Guess());

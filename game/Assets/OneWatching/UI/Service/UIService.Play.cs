@@ -17,7 +17,7 @@ namespace OneWatching
         public void Subtitle(string speaker, string text, float seconds)
         {
             if (string.IsNullOrWhiteSpace(text)) return; if (string.IsNullOrEmpty(speaker)) { if (On(Cfg.Captions)) captions.Add(text, text, null, seconds); return; }
-            subtitles.Say(speaker, text, seconds, Mathf.RoundToInt(96 / Val(Cfg.SubtitleSize, 1f)));
+            subtitles.Say(speaker, text, seconds, Mathf.RoundToInt(90 / Val(Cfg.SubtitleSize, 1f)));
         }
         /// <summary>The voice stopped. The words stay until they have been read; ResetPlay (death, menu) takes them away at once.</summary>
         public void ClearSubtitles() => subtitles.Release();
@@ -179,6 +179,7 @@ namespace OneWatching
             bool show = play && hudOn && !(Top is CreditsPage or ViewsPage or DeathPage) && fake == null; hud.Show(play); hud.Parts(show); hud.RecOn(show && rec); if (show && rec) { int m = Minute; float bright = G.Game?.Get("rec_stare", false) == true ? 1 : 0; hud.Rec.Tick(dt, G.Game.RunTime, m, PhoneClock.CameraBattery(m), G.Audio?.VoiceLevel ?? 0, bright, Calm); hud.TickNoise(Time.time, .05f * Val(Cfg.Grain, 1f), Calm || frozen); }
             hud.ChatAt(rec, hud.BarsOn); hud.Crowd(crowd, show); if (show && live && !phoneUp) hud.Chat(chat); hud.Tick(dt, show && live && !phoneUp); hud.Subtitles(subtitles, On(Cfg.SubtitleSpeakers, true), On(Cfg.Subtitles, true) ? Val(Cfg.SubtitleSize, 1f) : 0, Val(Cfg.SubtitleBack, .6f));
             var cam = G.Player?.Cam; var size = new Vector2(root.layout.width, root.layout.height); if (float.IsNaN(size.x) || size.x < 1) size = new Vector2(1920, 1080); if (cam != null) hud.Captions(captions, cam.transform.position, cam.transform.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size); else hud.Captions(captions, Vector3.zero, Vector3.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size);
+            if (choice != null && choice.IsOpen) { choice.Stand(Val(Cfg.UiScale, 1f), hud.SubsTop, size.y); hud.Options = choice.Place; } else hud.Options = default;
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
             bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
             counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage or CreditsPage or ViewsPage)));
@@ -200,7 +201,7 @@ namespace OneWatching
         void TickSkip(bool show, float udt)
         {
             bool cut = show && G.Story != null && G.Story.InCutscene && !(G.Net != null && G.Net.Active) && G.Game.Mode != GameMode.Speedrun && !G.Game.Paused, wake = false;
-            if (cut) { cutFor += udt; if (!wasCut && cutFor > 2.5f) { wasCut = true; int n = G.Game.Meta("skip_hints", 0); if (n < 2) { G.Game.SetMeta("skip_hints", n + 1); wake = true; } } wake |= GameInput.Down(GameAction.Interact) || GameInput.Down(GameAction.Skip) || GameInput.Down(GameAction.Breathe) || GameInput.Down(GameAction.Crouch) || GameInput.Down(GameAction.HoldBreath); } else { wasCut = false; cutFor = 0; }
+            if (cut) { cutFor += udt; if (!wasCut && cutFor > 2.5f) { wasCut = true; int n = G.Game.Meta("skip_hints", 0); if (n < 2) { G.Game.SetMeta("skip_hints", n + 1); wake = true; } } wake |= GameInput.Down(GameAction.Interact) || GameInput.Down(GameAction.Skip) || GameInput.Down(GameAction.Breathe) || GameInput.Down(GameAction.Crouch) || GameInput.Down(GameAction.HoldBreath) || GameInput.Hands.Came; } else { wasCut = false; cutFor = 0; }
             hud.Skip(cut, wake, cut && G.Game.FastForward > 1.01f, udt, keyName);
         }
         void Marker(bool show, Camera cam, Vector2 size)

@@ -64,7 +64,7 @@ namespace OneWatching
         void TickPeek(bool want, float dt)
         {
             if (!want) { peekHeld = 0f; return; }
-            Quaternion q = Quaternion.Euler(0f, yaw, 0f); Vector3 e = body.position + Vector3.up * eyeHeight, r = q * Vector3.right, f = q * Vector3.forward; float mx = GameInput.Move.x;
+            Quaternion q = Quaternion.Euler(0f, yaw, 0f); Vector3 e = body.position + Vector3.up * eyeHeight, r = q * Vector3.right, f = q * Vector3.forward; float mx = GameInput.Move.x, slid = GameInput.UsingTouch ? GameInput.Hands.SlideOf(GameAction.Peek).x : 0f; if (Mathf.Abs(slid) > .35f) mx = slid; // the finger on the button pushes him to the side
             if (Mathf.Abs(mx) > 0.35f) peekSide = Mathf.Sign(mx);
             else if (peekHeld <= 0f)
             {

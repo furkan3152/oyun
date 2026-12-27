@@ -76,6 +76,11 @@
   },
   "ui_credits_17": {
     "who": "ui",
+    "text": "The voices\nare synthetic\nmade with VoxCPM2\nand our own crackle\nno real voice was used",
+    "beat": "sys"
+  },
+  "ui_credits_18": {
+    "who": "ui",
     "text": "Dinner is\nin the oven",
     "beat": "sys"
   },

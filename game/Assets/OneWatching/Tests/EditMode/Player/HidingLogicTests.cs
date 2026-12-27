@@ -25,6 +25,7 @@ namespace OneWatching.Tests.Player
         }
         [Test] public void LeavingWhileStillClimbingInTurnsRound() { var m = new HideModel(); m.Begin(HideStyle.Of("under"), true, 1); Run(m, 1f, default); m.Leave(); Assert.IsTrue(Run(m, 1.2f, default).HasFlag(HideCue.Out), "half way in is half way out"); }
         [Test] public void SittingStillHidesFromFiveMetres() { foreach (var f in Families) { var m = Sit(f, true, 12f); Run(m, 1f, new HideInput { Breath = true }); Assert.Less(m.SeenFrom, 5f, f); Assert.IsFalse(m.SeenBy(5f, 1f), f); } }
+        [Test] public void AThumbOpensTheGapAsFarAsItLikes() { var m = Sit("under"); Run(m, 1f, new HideInput { Peek = true, Gap = .3f }); Assert.AreEqual(.3f, m.Peek, .02f); Run(m, 1f, new HideInput { Peek = true }); Assert.AreEqual(1f, m.Peek, .02f, "a key opens it all the way"); Run(m, 1f, default); Assert.AreEqual(0f, m.Peek, .02f); }
         [Test] public void TheHangersRingForTwoSeconds() { var m = new HideModel(); var s = HideStyle.Of("rack"); m.Begin(s, false, 1); var cue = HideCue.None; float rang = 0f; for (float t = 0f; t < 5f; t += Dt) { cue |= m.Tick(default, Dt); if (m.State == HideModel.Phase.Inside && m.Noise > 0f) rang += Dt; } Assert.IsTrue(cue.HasFlag(HideCue.Rings)); Assert.AreEqual(2f, rang, .1f); }
         [Test] public void FeetShowUntilTheyArePulledUp()
         {

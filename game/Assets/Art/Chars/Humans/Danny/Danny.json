@@ -3,10 +3,10 @@
  "scale": 1.0,
  "tris": {
   "Danny_Head": 10655,
-  "Danny_Body": 18325,
-  "Danny_Hair": 13228,
-  "Danny_Backpack": 2804,
-  "Danny_Headphones": 2056
+  "Danny_Body": 19778,
+  "Danny_Hair": 10228,
+  "Danny_Backpack": 2480,
+  "Danny_Headphones": 1688
  },
  "meshes": {
   "Danny_Head": [

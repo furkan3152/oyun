@@ -3,7 +3,7 @@
  "voices": {
   "danny":       {"range": [68, 300],  "pace": 4.7, "broken": 0.50, "soft": 0.35, "tune": 0.25, "hum": {"real": 112, "camera": 121, "afraid": 126, "spent": 108, "shout": 158}, "sing": {"real": 4.4, "camera": 6.2, "afraid": 4.8, "spent": 3.0, "shout": 5.0}},
   "mom":         {"range": [110, 420], "pace": 4.1, "broken": 0.22, "soft": 0.80, "tune": 0.45, "hum": {"real": 186, "whisper": 172}, "sing": {"real": 4.4, "whisper": 2.8}},
-  "zoe":         {"range": [110, 400], "pace": 5.0, "broken": 0.50, "soft": 0.30, "tune": 0.20, "hum": {"real": 192, "camera": 184}, "sing": {"real": 3.0, "camera": 4.4}},
+  "zoe":         {"range": [110, 400], "pace": 4.5, "broken": 0.50, "soft": 0.30, "tune": 0.20, "hum": {"real": 192, "camera": 184}, "sing": {"real": 3.0, "camera": 4.4}},
   "guard":       {"range": [58, 230],  "pace": 3.5, "broken": 0.45, "soft": 0.60, "tune": 0.20, "hum": {"real": 92}, "sing": {"real": 3.0}},
   "guard_young": {"range": [75, 300],  "pace": 3.8, "broken": 0.60, "soft": 0.50, "tune": 0.30, "hum": {"real": 126}, "sing": {"real": 3.0}},
   "ricky":       {"range": [80, 420],  "pace": 4.4, "broken": 0.65, "soft": 0.20, "tune": 0.60, "hum": {"real": 172, "close": 150}, "sing": {"real": 6.5, "close": 4.5}},

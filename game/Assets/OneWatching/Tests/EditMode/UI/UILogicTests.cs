@@ -73,7 +73,23 @@ namespace OneWatching.Tests
             foreach (var who in new[] { "pixelmoth", "grubb_", "tina_m", "user_4471829", "a", "bb", "ccc", "dddd", "eeeee" }) Assert.Greater(Ratio(Pal.Legible(Pal.Name(who)), 1f, Shade.Dark), 4.5f, who); foreach (var c in new[] { Color.black, Color.blue, Color.red }) Assert.Greater(Ratio(Pal.Legible(c), 1f, Shade.Dark), 4.5f, c.ToString());
             Assert.Greater(Ratio(Color.white, 1f, Pal.Under(.55f).a), 4.5f, "subtitles as delivered"); Assert.AreEqual(0f, Pal.Under(0f).a, .001f); Assert.AreEqual(1f, Shade.At(Shade.Soft), .001f); Assert.AreEqual(0f, Shade.At(0f));
         }
-        [Test] public void ChatMovesAboveASubtitle() { Assert.AreEqual(0, HudView.Lift(900, float.MaxValue)); Assert.AreEqual(0, HudView.Lift(900, 940)); Assert.AreEqual(62, HudView.Lift(950, 900)); }
+        [Test] public void ChatMovesAboveASubtitle()
+        {
+            Rect chat = new(60, 700, 430, 200), low = new(400, 940, 900, 50), high = new(400, 850, 900, 50), right = new(600, 850, 900, 50), over = new(60, 30, 430, 90); float Up(params Rect[] r) => WordRoom.Up(chat, r);
+            Assert.AreEqual(0, Up()); Assert.AreEqual(0, Up(low)); Assert.AreEqual(62, Up(high)); Assert.AreEqual(0, Up(right), "beside it"); Assert.AreEqual(0, Up(over), "what is above is not in its way"); Assert.AreEqual(62, Up(low, high)); Assert.AreEqual(172, Up(high, new Rect(400, 740, 900, 60)), "above the subtitle it would stand on the prompt");
+        }
+        [Test] public void LargeLettersLeaveRoom([Values(1728f, 1920f, 2360f)] float picture, [Values(1f, 1.3f, 2f)] float size)
+        {
+            float wide = WordRoom.Column(picture, size) * size; Assert.LessOrEqual(60f + wide, picture - 60f - wide, "chat and tasks do not meet"); Assert.LessOrEqual(WordRoom.Column(picture, size), 430f); Assert.AreEqual(size > 1.9f ? 2 : size > 1f ? 4 : 6, WordRoom.Lines(6, size));
+        }
+        [Test] public void ACaptionIsNeverCutOffAndNeverOnOtherWords([Values(1728f, 1920f, 2520f)] float wide)
+        {
+            var screen = new Vector2(wide, 1080); var size = new Vector2(780, 66); var taken = new System.Collections.Generic.List<Rect> { new(wide / 2 - 620, 821, 1240, 141), new(wide - 906, 112, 846, 276), new(wide / 2 - 735, 659, 1470, 80) }; int fixedThings = taken.Count;
+            foreach (var a in new float?[] { null, 0, 90, 180, -90, 45 })
+            {
+                var at = WordRoom.Caption(HudView.CaptionPoint(a, screen), size, screen, taken); var r = new Rect(at - size / 2, size); Assert.GreaterOrEqual(r.xMin, 0); Assert.LessOrEqual(r.xMax, wide); Assert.GreaterOrEqual(r.yMin, 0); Assert.LessOrEqual(r.yMax, 1080); foreach (var t in taken.GetRange(0, fixedThings)) Assert.IsFalse(WordRoom.Over(r, t), $"{a}: {r} on {t}");
+            }
+        }
         [Test] public void NoCaptionIsLostWhenPeopleTalkOverEachOther()
         {
             var f = new SubtitleFlow(); f.Say("Danny", "one", 2, 84); f.Say("Danny", "two", 2, 84); Assert.AreEqual(2, f.Rows.Count, "the first one has not been read yet"); f.Say("Danny", "two", 2, 84); Assert.AreEqual(2, f.Rows.Count, "the same words are one line");
@@ -189,5 +205,8 @@ namespace OneWatching.Tests
             foreach (Match m in Regex.Matches(src, "T\\.S\\(\"([a-z0-9_]+)\"[,)]")) { n++; Assert.IsTrue(db.Has(m.Groups[1].Value), m.Groups[1].Value); } Assert.Greater(n, 80); for (int i = 1; i <= NoteIds.Count; i++) if (i < 11) Assert.IsTrue(db.Has($"note_{i:00}") && db.Has($"note_{i:00}_title"), "note " + i);
         }
         [Test] public void TheSheetLoadsNothingThatIsMissing() { string dir = Path.Combine(Application.dataPath, "Art/UI"); var css = File.ReadAllText(Path.Combine(dir, "ow_ui.uss")); foreach (Match m in Regex.Matches(css, "url\\(\"([^\"]+)\"\\)")) Assert.IsTrue(File.Exists(Path.Combine(dir, m.Groups[1].Value)), m.Groups[1].Value); }
+        [Test] public void EveryButtonOnTheGlassHasAWord() { var db = LineDb.Load(Dir); foreach (GameAction a in Enum.GetValues(typeof(GameAction))) { string id = "touch_" + a.ToString().ToLowerInvariant(); Assert.IsTrue(db.Has(id), id); Assert.LessOrEqual(db.Get(id).Text.Length, 13, id); } for (int i = 0; i < 4; i++) Assert.IsTrue(db.Has("touch_sign_" + i)); }
+        [Test] public void WhatTheSceneWaitsForIsAButton() { Assert.AreEqual(TouchOffers.Bit(GameAction.HoldBreath), UIService.Asks("press", "HoldBreath")); Assert.AreEqual(TouchOffers.Bit(GameAction.Pose), UIService.Asks("pose", null)); Assert.AreEqual(TouchOffers.Bit(GameAction.Interact), UIService.Asks("hold", null)); Assert.AreEqual(0, UIService.Asks("press", "Move")); Assert.AreEqual(0, UIService.Asks("go", "x")); Assert.AreEqual(0, UIService.Asks("press", "")); }
+        [Test] public void CaptionsKeepClearOfTheHands() { var screen = new Vector2(2400, 1080); for (int a = -180; a < 180; a += 15) { var p = HudView.CaptionPoint(a, screen, 500); Assert.That(p.x, Is.InRange(500f, 1900f), "" + a); } Assert.AreEqual(HudView.CaptionPoint(90, screen), HudView.CaptionPoint(90, screen, 0)); }
     }
 }

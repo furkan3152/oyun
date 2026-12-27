@@ -78,7 +78,7 @@ namespace OneWatching.Coop
         {
             if (!helloReady)
             {
-                uint h = 0; try { h = Handshake.Fnv(File.ReadAllBytes(Layout.DefaultPath)); } catch (IOException e) { Debug.LogWarning("Co-op: layout.json not readable for the version check: " + e.Message); }
+                uint h = 0; try { h = Handshake.Fnv(Shipped.Bytes("layout.json") ?? throw new FileNotFoundException("layout.json")); } catch (IOException e) { Debug.LogWarning("Co-op: layout.json not readable for the version check: " + e.Message); }
                 hello = new Hello { Protocol = Handshake.Protocol, Build = Application.version.Length > 24 ? Application.version.Substring(0, 24) : Application.version, Content = h }; helloReady = true;
             }
             return hello;

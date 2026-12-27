@@ -17,22 +17,27 @@ namespace OneWatching
 
         public void Begin(HideStyle s, int placeSeed, Layout.Anchor at)
         {
-            Shut(true); mine.Clear(); Own(s, at);
+            Shut(true); own.Clear(); Own(s, at);
             style = s; seed = placeSeed; on = HideShapes.Paints(s.View); push = open = openTo = openFor = 0f; lightT = 0f; light = -1f; row = pic = 0; picsNeeded = HideShapes.OwnPeek(s.View) ? 2 : 1; if (!on || !Build()) { on = false; return; }
             half = Mathf.Min(180f, s.Yaw + 62f); top = -Mathf.Min(86f, s.Up + 40f); bottom = Mathf.Min(86f, s.Down + 40f); Shell(meshes[0], HideShapes.Radius); Shell(meshes[1], HideShapes.Radius - .03f); foreach (var r in shells) r.enabled = false;
         }
         /// <summary>Something hangs before his eyes in this frame.</summary>
         public bool Shows => on && root.gameObject.activeSelf;
-        readonly List<Renderer> mine = new(); bool shut = true;
-        /// <summary>The thing he is inside of, as far as what is painted stands for it.</summary>
+        readonly List<Renderer> own = new(), mine = new(); bool shut = true;
+        /// <summary>The thing he is inside of, as far as what is painted stands for it, and the leaf that closes behind him: it stands half a metre before his eyes, right behind the gap.</summary>
         void Own(HideStyle s, Layout.Anchor at)
         {
-            if (G.World == null || G.Layout == null || at == null || G.Layout.InsideOf(at) is not { } p || G.World.Prop(p.Id) is not { } g || !g) return;
-            foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.enabled && HideShapes.Replaces(s.View, p.Type ?? p.Id, r.name)) mine.Add(r);
+            if (G.World == null || at == null) return; if (HideShapes.Paints(s.View) && G.World.Door(at.Id) is Component leaf && leaf) own.AddRange(leaf.GetComponentsInChildren<Renderer>(true));
+            if (G.Layout == null || G.Layout.InsideOf(at) is not { } p || G.World.Prop(p.Id) is not { } g || !g) return; foreach (var r in g.GetComponentsInChildren<Renderer>(true)) if (HideShapes.Replaces(s.View, p.Type ?? p.Id, r.name)) own.Add(r);
         }
         /// <summary>While he looks out through what is painted, the model is not there for him. Its walls for light, feet and sight stay.</summary>
-        void Shut(bool there) { if (shut == there) return; shut = there; foreach (var r in mine) if (r) r.enabled = there; }
-        public void End() { Shut(true); mine.Clear(); on = false; root.gameObject.SetActive(false); }
+        /// It is asked again in every frame: after a loaded save the district wakes only when he is already in there, and switches its things on. What was off before stays off afterwards.
+        void Shut(bool there)
+        {
+            if (!there) { shut = false; foreach (var r in own) if (r && r.enabled) { r.enabled = false; if (!mine.Contains(r)) mine.Add(r); } return; }
+            if (shut) return; shut = true; foreach (var r in mine) if (r) r.enabled = true; mine.Clear();
+        }
+        public void End() { Shut(true); own.Clear(); on = false; root.gameObject.SetActive(false); }
         /// <summary>He does something about this place from outside. Touches: it is pushed in for a moment. LooksFirst: it opens, slowly enough to leave.</summary>
         public void Touch(HideHabit what) { if (what == HideHabit.Touches) push = 1f; else if (what == HideHabit.LooksFirst) { openTo = 1f; openFor = 7f; } }
 
@@ -62,7 +67,7 @@ namespace OneWatching
         /// <param name="eye">where the eyes rest, not where they lean</param><param name="lamp">his own light is on</param>
         public void Tick(bool first, HideModel m, Vector3 eye, float yaw, float breath, bool lamp, float time, float dt)
         {
-            bool show = on && first && m.State != HideModel.Phase.None; if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show); Shut(!show || pic <= Sit || m.Depth < .9f); if (!on) return; if (pic < picsNeeded) Paint(); if (!show) return;
+            bool show = on && first && m.State != HideModel.Phase.None; if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show); Shut(!show || pic <= Sit || m.Depth < (m.Leaves ? .4f : .9f)); /* on his way out he is through it before it is there again */ if (!on) return; if (pic < picsNeeded) Paint(); if (!show) return;
             if ((lightT -= dt) <= 0f) { lightT = .15f; float l = G.World != null ? G.World.LightAt(eye + Ease.Rot(0f, yaw, 0f) * Vector3.forward * .6f, false) : .5f; if (light < 0f) light = l; aim = l; } light = Ease.To(light, aim, .12f, dt);
             push = Ease.To(push, 0f, .45f, dt); openFor -= dt; if (openFor <= 0f) openTo = 0f; open = Mathf.MoveTowards(open, openTo, dt / (openTo > 0f ? 4f : 1.2f));
             bool hangs = style.View is HideView.Slits or HideView.Bags or HideView.Gap or HideView.Cloth; float sway = m.Stir * (hangs ? 2.6f : .6f) * Mathf.Sin(time * 6.3f), pulse = style.Breathes > 0f && !m.Leaves ? .045f * breath : 0f;

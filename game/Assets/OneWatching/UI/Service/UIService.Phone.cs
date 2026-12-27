@@ -97,7 +97,7 @@ namespace OneWatching
         async void Video(int n)
         {
             StopVoicemail(); int me = ++playId; if (n < 1 || n > videos.Length) { G.Audio?.StopVoice(); ClearSubtitles(); return; } Ev.Interacted?.Invoke("video_normal_" + n); watching = me;
-            try { foreach (var id in videos[n - 1]) { if (!T.Has(id)) continue; float len = G.Audio?.Say(id) ?? 0; if (len <= 0) { var l = G.Lines.Get(id); len = 1.4f + l.Text.Length * .06f; Subtitle(T.Or("who_" + l.Who, ""), l.Text, len); } for (float t = 0; t < len + .3f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } } watching = 0; Click("phone_record_off"); }
+            try { foreach (var id in videos[n - 1]) { if (!T.Has(id)) continue; float len = G.Audio?.Say(id) ?? 0; if (len <= 0) { var l = G.Lines.Get(id); len = l.ReadSeconds + .4f; Subtitle(T.Or("who_" + l.Who, ""), l.Text, len); } for (float t = 0; t < len + .3f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } } watching = 0; Click("phone_record_off"); }
             catch (OperationCanceledException) { }
         }
         /// <summary>The phone goes away in the middle of a video, or he goes to the menu: the voices go with it.</summary>
@@ -171,6 +171,7 @@ namespace OneWatching
             if (writing == null || Top != null) return false; if (pause && CanPause) { Pause(true); typed.Clear(); return true; }
             var k = Keyboard.current; var g = Gamepad.current; var m = Mouse.current; bool down = typed.Count > 0 || k != null && k.anyKey.wasPressedThisFrame || m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame), held = k != null && k.anyKey.isPressed || m != null && m.leftButton.isPressed;
             if (g != null) foreach (var b in new[] { g.buttonSouth, g.buttonEast, g.buttonWest, g.buttonNorth, g.leftShoulder, g.rightShoulder, g.leftTrigger, g.rightTrigger, g.dpad.up, g.dpad.down, g.dpad.left, g.dpad.right }) { down |= b.wasPressedThisFrame; held |= b.isPressed; }
+            down |= GameInput.Hands.Came; held |= GameInput.Hands.Any; // both thumbs write
             if (answers.Now != null && (GameInput.HeldRaw(GameAction.Interact) || GameInput.PressedRaw(GameAction.Interact))) down = held = false;
             typed.Clear(); if (down) writing.Key(); if (Time.timeScale > 0f) writing?.Tick(held, dt); return true;
         }

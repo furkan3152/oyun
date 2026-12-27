@@ -10,7 +10,6 @@ Everything taken from outside is CC0 1.0. Nothing was taken from any other repos
 | Pants 01: Pants_Wool (MRT) | https://files2.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip | CC0 1.0 | clothes patterns |
 | Shoes 01: Boots_Ankle, Boots_Ankle_Male, Flats, Ballet Flats, MJ-Shoes (MRT) | https://files2.makehumancommunity.org/asset_packs/shoes01/shoes01_cc0.zip | CC0 1.0 | shoes |
 | Suits 01: Fem_Suit2 (MRT) | https://files2.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip | CC0 1.0 | detective's suit, doctor's coat, the mother's winter coat |
-| Suits 02: Monks Hood Off (Donitz) | https://files2.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip | CC0 1.0 | hood of Danny's sweatshirt |
 | Dress 01: Dress_Camisole_Full_Skirt, Shift Dress (MRT) | https://files2.makehumancommunity.org/asset_packs/dress01/dress01_cc0.zip | CC0 1.0 | Nell's dress, the mother's nightgown |
 | Glasses 01: TBM Glasses Frames 01 (spamrakuen) | https://files2.makehumancommunity.org/asset_packs/glasses01/glasses01_cc0.zip | CC0 1.0 | reading glasses |
 | Universal Animation Library, Standard (Quaternius) | https://opengameart.org/content/universal-animation-library | CC0 1.0 | starting point of the clips marked `UAL1` in Human_Anims.json |

@@ -61,7 +61,7 @@ namespace OneWatching
         public sealed class Ending { public string Id, Window, Offer, When, Scene, Title, Menu; public int Order; /** where the officers are heard: "middle","after","coda" */ public string Epilogue; [JsonProperty("filmed_by")] public string FilmedBy; }
         public int Schema; public Dictionary<string, Variable> Variables = new(); public Dictionary<string, string[]> Counts = new(); public List<Text> Texts = new(); public List<Ending> Endings = new();
 
-        static EndingBook current; /** the file of the game, read once */ public static EndingBook Current => current ??= Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "endings.json")));
+        static EndingBook current; /** the file of the game, read once */ public static EndingBook Current => current ??= Parse(Shipped.Text("endings.json"));
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => current = null;
         /// <summary>Reads and checks the file. A condition that is wrong stops here, with the condition in the message.</summary>
         public static EndingBook Parse(string json)

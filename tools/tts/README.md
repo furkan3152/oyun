@@ -1,6 +1,8 @@
-# Voices
+# Voices: the plain takes
 
-Everything the player hears spoken is made here, on the CPU, from `game/Assets/StreamingAssets/lines/*.json`.
+**Not what the game plays any more.** Voices are crackle now (`docs/tasarim/00-decisions.md`, point 19); what the player hears is made in `tools/voices/`, from the references here. The batch of plain English lines (`record.py`) was stopped and must not be started again: it would write into the same folder as `tools/voices/make.py`. `cast.json`, `refs/`, `engine.py`, `listen.py` and `post.py` are still in use.
+
+The plain takes were made here, on the CPU, from `game/Assets/StreamingAssets/lines/*.json`.
 
 | File | What |
 |---|---|
@@ -15,6 +17,7 @@ Everything the player hears spoken is made here, on the CPU, from `game/Assets/S
 | `look.py` | a closer listen for casting and proofs: pitch, melody, stops, noise, clicks, clipped starts, breath, length of the throat, and a picture of each take (runs in `/opt/asr`) |
 | `proof.py` | a few lines, several takes each, and whole dialogues with pauses, into a folder; never touches the game |
 | `age.py` | makes a reference younger, older, higher or lower; only as a starting point for a new audition |
+| `recorded/` | the plain lines that were finished when the plan changed, as they were in the game, with their `durations.json` |
 | `state.json` | per line: seed, score, what the recogniser heard. Do not delete: it is how a finished line is recognised |
 
 Full batch, safe to stop and restart at any time:

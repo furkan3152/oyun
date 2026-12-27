@@ -66,6 +66,7 @@ namespace OneWatching
         GameObject pack; bool packKnown; /** the bag of the model */ public void Pack(bool on) { if (model == null) return; if (!packKnown) { packKnown = true; foreach (var s in skins) if (s.R.name.IndexOf("backpack", StringComparison.OrdinalIgnoreCase) >= 0) pack = s.R.gameObject; } if (pack && pack.activeSelf != on) pack.SetActive(on); }
         // whole twins where there are some: in first person the mesh he wears himself has no sleeves
         readonly BackMark back = new(); readonly List<SkinnedMeshRenderer> cloth = new(); public void Marked(bool on, bool bag, bool upright) { if (model == null) return; if (cloth.Count == 0) foreach (var s in skins) cloth.Add(s.Whole ? s.Whole : s.R); back.Tick(on, bag, upright, owner, model.transform, cloth, first ? Phys.OtherEyes : Phys.Player); }
+        /** he is in the picture */ public bool Drawn => drawn;
         public void SetHidden(bool on) { if (hidden == on) return; hidden = on; Apply(); }
         void Apply()
         {

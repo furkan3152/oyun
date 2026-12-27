@@ -7,6 +7,8 @@ namespace OneWatching.PlayerLogic
     public static class FocusPicker
     {
         public const float MaxAngle = 34f, Stickiness = 0.18f;
+        /// <summary>A thumb aims more coarsely than a mouse: things that can be used count as nearer to the middle than they are. Only here, never for anything that looks back.</summary>
+        public static float Thumb(bool helps) => helps ? .8f : 1f;
         /// <summary>Lower is better; infinity = not a candidate.</summary>
         public static float Score(float angle, float distance, float range, bool isCurrent)
         {

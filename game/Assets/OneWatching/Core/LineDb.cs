@@ -8,7 +8,10 @@ namespace OneWatching
     public class Line { public string Id, Who, Text, Tts, Dir, Beat, User, Voice, When, Kind, Spot; /// <summary>Do not look for a clip of this id: play the clip of AudioRef instead. Null for normal lines.</summary>
         public string AudioRef; /// <summary>Id of the clip to play for this line.</summary>
         public string ClipId => AudioRef ?? Id; public bool HasAudio => Vo || AudioRef != null; /// <summary>Name shown in subtitles when it differs from Who ("KID", "GUARD"); null otherwise.</summary>
-        public string Speaker; public bool Vo; public float ReadSeconds => Mathf.Max(1.2f, Text.Length * 0.062f); }
+        public string Speaker; public bool Vo; /** how long a sentence without a recording takes; a caption never stands shorter than this */ public float ReadSeconds => Mathf.Max(Text.Length * .062f, Reading(Text));
+        /// <summary>The time a caption needs. Nobody can be understood by ear, so the eye has to get every word: about three words a second and a moment to find the line.</summary>
+        public static float Reading(string text) => Mathf.Max(1.25f, .65f + .325f * Words(text));
+        public static int Words(string text) { int n = 0; bool inside = false; foreach (char c in text ?? "") { bool w = char.IsLetterOrDigit(c); if (w && !inside) n++; inside = w || inside && (c == '\'' || c == '\u2019' || c == '-'); } return n; } }
     /// <summary>All player-facing text, loaded from StreamingAssets/lines/*.json. Pools: ids that share a prefix, e.g. "bark_seen_01..".</summary>
     public class LineDb
     {
@@ -17,10 +20,9 @@ namespace OneWatching
         public int Count => lines.Count; public IEnumerable<Line> All => lines.Values;
         public static LineDb Load(string dir = null)
         {
-            var db = new LineDb(); dir ??= Path.Combine(Application.streamingAssetsPath, "lines");
-            if (!Directory.Exists(dir)) return db;
-            foreach (var f in Directory.GetFiles(dir, "*.json").OrderBy(x => x, System.StringComparer.Ordinal))
-                foreach (var (id, l) in JsonConvert.DeserializeObject<Dictionary<string, J>>(File.ReadAllText(f)))
+            var db = new LineDb(); var files = dir == null ? Shipped.All("lines") : Shipped.In(dir).OrderBy(x => x.file, System.StringComparer.Ordinal).ToList();
+            foreach (var (f, json) in files)
+                foreach (var (id, l) in JsonConvert.DeserializeObject<Dictionary<string, J>>(json))
                 { if (db.lines.ContainsKey(id)) throw new InvalidDataException($"duplicate line id {id} in {f}"); db.lines[id] = new Line { Id = id, Who = l.who, Text = l.text, Tts = l.tts, Dir = l.dir, Beat = l.beat, User = l.user, Speaker = l.speaker, Vo = l.vo, Voice = l.voice ?? l.who, When = l.when, Kind = l.kind, Spot = l.spot, AudioRef = l.audio_ref }; }
             return db;
         }

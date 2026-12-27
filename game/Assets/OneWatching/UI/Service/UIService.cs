@@ -32,16 +32,16 @@ namespace OneWatching
         void Build()
         {
             root = doc.rootVisualElement; if (root == null) { Debug.LogWarning("UI: the document has no root; nothing will be shown"); return; } if (rebuilt == root) return; rebuilt = root; root.Clear(); root.Cls("ow"); root.pickingMode = PickingMode.Ignore;
-            root.Add(layHud = El.Div("fill")); root.Add(layPhone = El.Div("fill")); root.Add(layMini = El.Div("fill")); root.Add(fade = El.Div("fill")); root.Add(layPages = El.Div("fill")); root.Add(layOver = El.Div("fill")); root.Add(layCounter = El.Div("fill safe"));
+            root.Add(layHud = El.Div("fill")); root.Add(layPhone = El.Div("fill")); root.Add(layMini = El.Div("fill")); root.Add(fade = El.Div("fill")); root.Add(layPages = El.Div("fill")); root.Add(layOver = El.Div("fill")); root.Add(layCounter = El.Div("fill safe")); BuildTouch(root);
             hud = new HudView(); layHud.Add(hud); layOver.Add(hud.Over); layCounter.Add(counter = new Counter()); counter.Set(1); counter.Big(false, true); counter.Show(false); fade.Fill(Color.black).Op(fadeA); phone = new PhoneView(phoneState) { Sound = Click }; phone.Show(false); layPhone.Add(phone); layMini.Show(false); Style(null);
         }
         void OnEnable()
         {
-            Ev.RunStarted += OnRun; Ev.BeatStarted += OnBeat; Ev.PlayerDied += OnDied; Ev.Checkpoint += OnCheckpoint; Ev.VoteChanged += OnVote; Ev.EndingReached += OnEnding; Ev.FilmSpotDone += OnClip; Ev.MenuEntered += CloseAll; GameInput.LabelsChanged += Labels; GameInput.GamepadLost += PadLost;
+            Ev.RunStarted += OnRun; Ev.BeatStarted += OnBeat; Ev.PlayerDied += OnDied; Ev.Checkpoint += OnCheckpoint; Ev.VoteChanged += OnVote; Ev.EndingReached += OnEnding; Ev.FilmSpotDone += OnClip; Ev.MenuEntered += CloseAll; GameInput.LabelsChanged += Labels; Ev.BotGoal += OnGoal; GameInput.GamepadLost += PadLost;
         }
         void OnDisable()
         {
-            Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; GameInput.GamepadLost -= PadLost;
+            Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; Ev.BotGoal -= OnGoal; GameInput.GamepadLost -= PadLost;
         }
         void Start() { if (G.Layout != null) PhoneClock.Use(G.Layout.Steps.ConvertAll(s => (s.Id, s.Clock))); if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); }
         void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Style; if (keyboard != null) keyboard.onTextInput -= Typed; FreeTextures(); if (panel) Destroy(panel); GameInput.Resume("ui"); if (ReferenceEquals(G.UI, this)) G.UI = null; }
@@ -50,7 +50,7 @@ namespace OneWatching
         void Style(string key)
         {
             if (key != null && key is not (Cfg.UiScale or Cfg.PlainFont or Cfg.CenterDot or Cfg.Grain or Cfg.ReduceFlicker)) return; if (root == null) return;
-            root.Is("plain-font", On(Cfg.PlainFont)); float s = Val(Cfg.UiScale, 1f); hud.Scale(s); counter.Zoom(s); phone.Zoom(Mathf.Min(s, 1.06f)); foreach (var p in stack) if (p is MainMenu m) { m.Calm = Calm; m.TextSize = s; }
+            root.Is("plain-font", On(Cfg.PlainFont)); float s = Val(Cfg.UiScale, 1f); hud.Scale(s); chat.MaxRows = WordRoom.Lines(6, s); crowd.MaxRows = WordRoom.Lines(4, s); counter.Zoom(s); phone.Zoom(Mathf.Min(s, 1.06f)); foreach (var p in stack) if (p is MainMenu m) { m.Calm = Calm; m.TextSize = s; }
         }
 
         // ---- pages
@@ -79,7 +79,7 @@ namespace OneWatching
         {
             if (GameInput.Rebinding) { typed.Clear(); return; }
             var p = Top; bool onPhone = p == null && phoneUp; Page to = p ?? (onPhone ? phone : null); var k = Keyboard.current; var g = Gamepad.current;
-            bool pause = GameInput.PressedRaw(GameAction.Pause), cancel = Hit(g?.buttonEast);
+            bool pause = GameInput.PressedRaw(GameAction.Pause) || TakeBack, cancel = Hit(g?.buttonEast);
             if (WriteInput(pause, dt)) return;
             if (to is ChoiceView && pause) { Pause(true); typed.Clear(); return; } // the way out of a choice is the pause menu, which stops its clock
             if (pause || (cancel && to != null)) { if (to != null) { if (to.Cancel()) { if (onPhone && cancel) GameInput.Spend(GameAction.Crouch); typed.Clear(); return; } if (onPhone) { ClosePhone(); if (cancel) GameInput.Spend(GameAction.Crouch); return; } if (pause && CanPause && !(to is MainMenu or WarningPage)) Pause(true); } else if (pause && CanPause) Pause(true); typed.Clear(); return; }
@@ -113,7 +113,7 @@ namespace OneWatching
             if (root == null || doc.rootVisualElement != rebuilt) { Build(); if (root == null) return; }
             float dt = Time.deltaTime, udt = Time.unscaledDeltaTime; Input(udt);
             bool modal = Top != null && Top.Modal; if (modal != suspended) { suspended = modal; if (modal) GameInput.Suspend("ui"); else GameInput.Resume("ui"); } Pointer();
-            TickFade(); TickPlay(dt, udt); TickMenu(udt); for (int i = stack.Count - 1; i >= 0; i--) if (i < stack.Count) stack[i].Tick(udt);
+            TickFade(); TickPlay(dt, udt); TickMenu(udt); TickTouch(udt); for (int i = stack.Count - 1; i >= 0; i--) if (i < stack.Count) stack[i].Tick(udt);
             for (int i = 0; i < stack.Count; i++) stack[i].Is("covered", i < stack.Count - 1 && !(stack[i] is MainMenu)); counter.Tick(udt);
         }
 

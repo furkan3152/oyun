@@ -56,7 +56,7 @@ namespace OneWatching.UI
     public sealed class SettingsPage : ListPage
     {
         readonly Func<string, float> get; readonly Action<string, float> set; readonly Action<string> reset; readonly List<(Item item, Label tab)> tabs = new(); string group; readonly Func<IReadOnlyList<Vector2Int>> sizes; readonly bool canPreview; VisualElement preview;
-        public static readonly string[] Tabs = { "access", "controls", "keys", "audio", "graphics", "display", "stream" };
+        public static readonly string[] Tabs = { "access", "touch", "controls", "keys", "audio", "graphics", "display", "stream" }; readonly string[] own = Array.FindAll(Tabs, Useful);
         public SettingsPage(Func<string, float> get, Action<string, float> set, Action<string> reset, Func<IReadOnlyList<Vector2Int>> sizes, string first = "access") : base(T.S("ui_settings"), "settings")
         {
             this.get = get; this.set = set; this.reset = reset; this.sizes = sizes; side.Show(true); canPreview = true; Open(first);
@@ -64,10 +64,12 @@ namespace OneWatching.UI
         public string Group => group;
         void Open(string g)
         {
-            CancelBind(); group = g; ClearItems(); tabs.Clear(); side.Clear(); list.Body.Clear(); list.Reset(); preview = null; int own = 0;
-            foreach (var t in Tabs) { string id = t; var l = El.Txt(T.S("ui_tab_" + t), t == g ? "osd cam-tab on" : "osd cam-tab"); var row = El.Div("cam-tabrow", l).In(side); var it = Button(row, () => { if (group != id) Open(id); }, T.S("ui_tab_" + t + "_help")); it.Group = "tab"; it.Muted = true; tabs.Add((it, l)); if (t == g) own = Items.Count - 1; }
-            if (g == "keys") Keys(); else Rows(g); Focus(own, true);
+            CancelBind(); group = g; ClearItems(); tabs.Clear(); side.Clear(); list.Body.Clear(); list.Reset(); preview = null; int mine = 0;
+            foreach (var t in own) { string id = t; var l = El.Txt(T.S("ui_tab_" + t), t == g ? "osd cam-tab on" : "osd cam-tab"); var row = El.Div("cam-tabrow", l).In(side); var it = Button(row, () => { if (group != id) Open(id); }, T.S("ui_tab_" + t + "_help")); it.Group = "tab"; it.Muted = true; tabs.Add((it, l)); if (t == g) mine = Items.Count - 1; }
+            if (g == "keys") Keys(); else Rows(g); Focus(mine, true);
         }
+        /// <summary>Nobody reads about what his machine has not got.</summary>
+        public static bool Useful(string tab) => tab switch { "touch" => UnityEngine.InputSystem.Touchscreen.current != null || Application.isMobilePlatform, "keys" => !Application.isMobilePlatform || UnityEngine.InputSystem.Gamepad.current != null, _ => true };
         void Rows(string g)
         {
             if (g == "access" && canPreview) { preview = El.Div("cam-preview").In(list.Body); Preview(); }
@@ -117,14 +119,14 @@ namespace OneWatching.UI
         public bool Busy => waiting != null;
         public override void Nav(Vector2Int d)
         {
-            if (Busy) return; if (Current?.Group == "tab") { int t = tabs.FindIndex(x => x.item == Current); if (d.y != 0) { Open(Tabs[(t + d.y + Tabs.Length) % Tabs.Length]); Sound?.Invoke("ui_move"); } else if (d.x > 0) Focus(tabs.Count); return; }
-            if (group == "keys" && d.x < 0) { int was = Index; base.Nav(d); if (Index == was || Current.Group == "tab") Focus(Array.IndexOf(Tabs, group)); return; }
+            if (Busy) return; if (Current?.Group == "tab") { int t = tabs.FindIndex(x => x.item == Current); if (d.y != 0) { Open(own[(t + d.y + own.Length) % own.Length]); Sound?.Invoke("ui_move"); } else if (d.x > 0) Focus(tabs.Count); return; }
+            if (group == "keys" && d.x < 0) { int was = Index; base.Nav(d); if (Index == was || Current.Group == "tab") Focus(Array.IndexOf(own, group)); return; }
             int at = Index; base.Nav(d); if (Current?.Group == "tab" && Index != at) Focus(d.y > 0 ? tabs.Count : Items.Count - 1);
         }
         public override void Submit() { if (Busy) return; if (Current?.Group == "tab") { Sound?.Invoke("ui_ok"); Focus(tabs.Count); return; } base.Submit(); }
-        public override bool Cancel() { if (Busy) { CancelBind(); return true; } if (Current != null && Current.Group != "tab") { Sound?.Invoke("ui_back"); Focus(Array.IndexOf(Tabs, group), true); return true; } return base.Cancel(); }
+        public override bool Cancel() { if (Busy) { CancelBind(); return true; } if (Current != null && Current.Group != "tab" && !GameInput.UsingTouch) { Sound?.Invoke("ui_back"); Focus(Array.IndexOf(own, group), true); return true; } return base.Cancel(); }
         /// <summary>Shoulder buttons.</summary>
-        public void Turn(int dir) { if (Busy) return; int t = Array.IndexOf(Tabs, group); Open(Tabs[(t + dir + Tabs.Length) % Tabs.Length]); Sound?.Invoke("ui_move"); }
+        public void Turn(int dir) { if (Busy) return; int t = Array.IndexOf(own, group); Open(own[(t + dir + own.Length) % own.Length]); Sound?.Invoke("ui_move"); }
     }
 
     /// <summary>Types text with a keyboard or, on a gamepad, picks letters from a grid.</summary>

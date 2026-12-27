@@ -78,7 +78,7 @@
   },
   "bark_near_01": {
     "who": "danny",
-    "text": "It got quiet. Why'd it get quiet?",
+    "text": "It's quiet. Why's it quiet?",
     "dir": "whispered, slowing to a stop; the mall music has gone",
     "vo": true,
     "beat": "sys"
@@ -420,7 +420,7 @@
   },
   "bark_ngp_closet": {
     "who": "danny",
-    "text": "Not the closet. I don't know why. Just not the closet.",
+    "text": "Not the closet. ...Don't know why.",
     "dir": "low, uneasy, talks himself past the door of a hiding place",
     "vo": true,
     "beat": "sys",
@@ -915,7 +915,7 @@
   },
   "bark_look_01": {
     "who": "danny",
-    "text": "Stop looking at it. Stop looking at it, Danny.",
+    "text": "Stop looking. Stop looking, Danny.",
     "dir": "low, to himself; the eyes do not obey",
     "vo": true,
     "beat": "sys",
@@ -948,7 +948,7 @@
   },
   "bark_ran_01": {
     "who": "danny",
-    "text": "I didn't see it. I ran past it. It's fine.",
+    "text": "I ran past it. It's fine.",
     "dir": "out of breath, low; the last word convinces nobody",
     "vo": true,
     "beat": "sys",

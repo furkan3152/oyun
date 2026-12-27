@@ -32,12 +32,25 @@ namespace OneWatching.Tests
                 case "phone": G.UI.OpenPhone(PhonePage.Messages); yield return new WaitForSeconds(1f); Assert.IsTrue(G.UI.PhoneOpen); break;
                 case "video": G.UI.OpenPhone(PhonePage.Gallery); yield return new WaitForSeconds(1f); G.UI.GetType().GetMethod("Video", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(G.UI, new object[] { 1 }); yield return new WaitForSeconds(.3f); left = 12f; break;
                 case "dying": G.Player.Die("mannequin"); for (int i = 0; i < 20; i++) yield return null; Assert.IsTrue(G.Game.Busy); break;
-                case "dead": G.Player.Die("mannequin"); yield return new WaitForSecondsRealtime(4f); break;
+                case "dead": G.Player.Die("mannequin"); yield return new WaitForSecondsRealtime(1.5f); Assert.IsTrue(G.Game.Busy, "he is up again already"); break;
             }
             G.Game.QuitToMenu(); yield return RestartTests.Until("the menu", () => G.Game.InMenu && !G.Game.Busy); Ev.LineStarted += Line;
             try { yield return new WaitForSeconds(left); } finally { Ev.LineStarted -= Line; } // a leaf shuts, a voice goes on: whatever was still to come has come
             Assert.IsNull(spoke, "somebody goes on talking in the menu"); Assert.IsNull(G.Player.HidingIn); Assert.IsNull(G.Player.Carried); Assert.IsFalse(G.Player.Dead); Assert.IsFalse(G.Player.CameraTaken); Assert.IsFalse(G.Minigames.Active); Assert.IsFalse(G.UI.PhoneOpen); Assert.IsNull(G.Story.CurrentBeat);
             G.Game.Continue(); yield return RestartTests.Until("back from the menu", () => !G.Game.InMenu); yield return Evening(); Assert.IsEmpty(RestartTests.Differences(first, RestartTests.Inventory()), "left over after " + doing); AutoplayTests.Tear();
+        }
+        /// <summary>In every hiding place: while he looks out through what is painted before him, no leaf that closes behind him is drawn there; when he is out again it is. Walls and sight stay.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator NoLeafStandsBehindTheGap()
+        {
+            yield return AutoplayTests.Begin(new[] { "-checkpoint", "c1.07", "-continue" }); yield return Evening(); Bot.enabled = false; var bad = new List<string>(); int leaves = 0;
+            foreach (var a in G.Layout.Hide.Values.ToList())
+            {
+                if (G.World.Door(a.Id) is not Component leaf) continue; leaves++; Renderer[] On() => leaf.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray(); int before = On().Length;
+                G.Player.HideIn(a.Id); yield return new WaitForSeconds(2f); if (G.Player.HidingIn != a.Id) { bad.Add(a.Id + ": he is not in it"); continue; } if (On().Length > 0) bad.Add($"{a.Id}: {On()[0].name} is drawn behind the gap");
+                G.Player.LeaveHiding(); yield return new WaitForSeconds(1f); if (On().Length != before) bad.Add($"{a.Id}: {before} parts before, {On().Length} after");
+            }
+            CollectionAssert.IsEmpty(bad); Assert.Greater(leaves, 0); AutoplayTests.Tear();
         }
         static async void Forget(Awaitable<MinigameResult> game) { try { await game; } catch (OperationCanceledException) { } }
 

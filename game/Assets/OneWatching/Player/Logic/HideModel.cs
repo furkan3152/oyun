@@ -7,7 +7,7 @@ namespace OneWatching.PlayerLogic
     /// <summary>Head and hands of one frame. The same numbers come from mouse, keys and stick.</summary>
     public struct HideInput
     {
-        /** degrees a second */ public float Turn; /** to the right, to the opening, -1..1 */ public float MoveX, MoveY; /** [Crouch] was pressed */ public bool Feet; /** [Peek] and [Run] are held */ public bool Peek, Run; public bool Breath, Gasp, Light, Backlit; /** 0..1, how hard he breathes */ public float Effort;
+        /** degrees a second */ public float Turn; /** to the right, to the opening, -1..1 */ public float MoveX, MoveY; /** [Crouch] was pressed */ public bool Feet; /** [Peek] and [Run] are held */ public bool Peek, Run; /** how far a finger holds it open, 0..1. 0: all the way, as with a key */ public float Gap; public bool Breath, Gasp, Light, Backlit; /** 0..1, how hard he breathes */ public float Effort;
     }
 
     /// <summary>Danny inside a hiding place. There is no clock in it that ends anything: the place gives him away by what he does, and what he does he can stop doing.</summary>
@@ -64,7 +64,7 @@ namespace OneWatching.PlayerLogic
             }
             if (State != Phase.Inside) return cue;
 
-            Peek = Mathf.MoveTowards(Peek, i.Peek ? 1f : 0f, dt / .4f);
+            Peek = Mathf.MoveTowards(Peek, !i.Peek ? 0f : i.Gap > 0f ? Mathf.Clamp01(i.Gap) : 1f, dt / .4f);
             // a mouse moves in jerks: a fifth of a second decides, not one frame
             turn = Ease.To(turn, i.Turn, .09f, dt); if (s.Turn > 0f && turn > s.Turn && Seconds > s.Enter + .3f) { Stir = Mathf.Max(Stir, Mathf.Clamp01(turn / s.Turn - .6f)); if (cooldown <= 0f) { cooldown = StirCooldown; cue |= HideCue.Stir; Loud(s.TurnNoise); if (s.Dent > 0f) DentLeft = s.DentSeconds; } }
             if (ring > 0f) { ring -= dt; Stir = Mathf.Max(Stir, .5f); Loud(s.InNoise * .8f); } Stir = Ease.To(Stir, 0f, .35f, dt); if (Stir < .01f) Stir = 0f;

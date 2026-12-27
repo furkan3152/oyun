@@ -12,7 +12,7 @@ namespace OneWatching
             Anchor = a; player = p; prompt = "ui_player_hide_" + (a.Kind ?? "any"); plain = "ui_player_hide_" + (a.Family ?? HideKinds.Family(a.Kind) ?? "any");
             focus = HideStyle.FocusOf(a);
         }
-        public float EyeHeight => Anchor.Eye != 0f ? Anchor.Eye : Anchor.Kind switch { "ballpit" => 0.62f, "crate" => 0.82f, "castle" => 0.95f, "fridge" => 1.25f, "stall" => 1.55f, _ => 1.5f };
+        public float EyeHeight => Height(Anchor); internal static float Height(Layout.Anchor a) => a.Eye != 0f ? a.Eye : a.Kind switch { "ballpit" => 0.62f, "crate" => 0.82f, "castle" => 0.95f, "fridge" => 1.25f, "stall" => 1.55f, _ => 1.5f };
         public string Id => Anchor.Id; public string Prompt => text ??= Words.First(prompt, plain, "ui_player_hide_any"); public float HoldSeconds => 0f; public bool Enabled => player.MayHide && HidePlaces.IsFree(Id) && !HidePlaces.Marked(Id); readonly Vector3 focus; Furniture own; public bool Owns(Collider c) => (own ??= new Furniture(Anchor.Pos)).Has(c); public Vector3 Focus => focus + HidePlaces.MovedBy(Id); public float Range => 1.9f; public bool NeedsHands => true; public void OnInteract() => player.Hide(Anchor, EyeHeight, true);
     }
 

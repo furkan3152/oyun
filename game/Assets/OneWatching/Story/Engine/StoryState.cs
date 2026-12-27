@@ -72,8 +72,8 @@ namespace OneWatching
         public static string Speaker(Line l) => !string.IsNullOrEmpty(l.Speaker) ? l.Speaker : Has("who_" + l.Who) ? G.Lines.Get("who_" + l.Who).Text : null;
         void FinishLine() { if (lineNow == null) return; var id = lineNow; lineNow = null; talking?.Talk(false); talking = null; if (finishedLine != id) Ev.LineFinished?.Invoke(id); finishedLine = null; }
         string finishedLine; readonly List<string> aside = new(); readonly List<(string line, string mail)> mail = new(); string mailOver; const int Aside = 3;
-        /// <summary>Against the clock: said as soon as nobody else speaks. Who is too far ahead to hear the oldest of four never hears it.</summary>
-        internal void SayAside(string id) { if (!Has(id)) { T(id); return; } if (id == lineNow || aside.Contains(id)) return; if (aside.Count >= Aside) aside.RemoveAt(0); aside.Add(id); }
+        /// <summary>Against the clock: said as soon as nobody else speaks. Who is too far ahead for the oldest of four never hears it, but he can still read it.</summary>
+        internal void SayAside(string id) { if (!Has(id)) { T(id); return; } if (id == lineNow || aside.Contains(id)) return; if (aside.Count >= Aside) { var old = G.Lines?.Get(aside[0]); aside.RemoveAt(0); if (old != null) G.UI?.Subtitle(Speaker(old), GameInput.Expand(old.Text), old.ReadSeconds); } aside.Add(id); }
         /// <summary>Against the clock: a voicemail plays in his ear while he walks, also into the next scene. It counts when it is over.</summary>
         internal void PlayAside(string id, IReadOnlyList<string> lines) { for (int i = 0; i < lines.Count; i++) mail.Add((lines[i], i == lines.Count - 1 ? id : null)); }
         internal void StopAside() { mail.Clear(); mailOver = null; Quiet(); } readonly List<(float at, Action what)> after = new();

@@ -25,6 +25,7 @@ namespace OneWatching
         }
         public void Rumble(float amount, float seconds)
         {
+            Buzz.Do(amount, seconds); // a phone in the hand
             float s = G.Settings != null ? G.Settings.Get(Cfg.Rumble, 1f) : 1f; amount *= s; if (amount <= 0.01f || !GameInput.UsingGamepad || Gamepad.current == null || (rumbleT > 0f && amount < rumble)) return; rumble = amount; rumbleT = seconds; motors = true; Gamepad.current.SetMotorSpeeds(amount, amount * 0.6f);
         }
         public void StopRumble() { rumbleT = 0f; rumble = 0f; if (!motors) return; motors = false; Gamepad.current?.SetMotorSpeeds(0f, 0f); }

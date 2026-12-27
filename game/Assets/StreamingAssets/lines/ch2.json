@@ -895,7 +895,7 @@
   },
   "c2_07_danny_01": {
     "who": "danny",
-    "text": "Okay! It's loud! That's okay! It's very loud!",
+    "text": "Okay! It's loud! It's very loud!",
     "dir": "shouts to himself over eight cabinets at full tilt; frightened good cheer",
     "vo": true,
     "audio_note": "over loud machines",
@@ -1296,7 +1296,7 @@
   },
   "c2_10_danny_03": {
     "who": "danny",
-    "text": "No, no, not on the stairs. Not on the stairs.",
+    "text": "No, no, not on the stairs.",
     "dir": "fast whisper, a hand clamped on the rail; the lamps die with him in the middle of the stairs",
     "vo": true,
     "beat": "c2.10_music_is_on"
@@ -1345,7 +1345,7 @@
   },
   "c2_10_danny_04": {
     "who": "danny",
-    "text": "There was a guy in that window. There was a guy in that one, too.",
+    "text": "Where's that guy? ...And that guy?",
     "dir": "low, over his shoulder to the phone, already walking faster",
     "vo": true,
     "beat": "c2.10_music_is_on",

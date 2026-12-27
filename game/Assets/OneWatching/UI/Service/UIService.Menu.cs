@@ -127,7 +127,7 @@ namespace OneWatching
             string id = of != null && of.Count > 0 ? of[0] : null; var e = EndingBook.Current.Of(id ?? Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); string filmed = e?.FilmedBy ?? id, title = id != null && e != null ? T.Or(e.Title, null) : null; var all = new List<string>(); for (int i = 1; i < 40; i++) if (T.Has($"ui_credits_{i:00}")) all.Add(T.S($"ui_credits_{i:00}"));
             return new CreditsPage(CreditText.Blocks(all, title, filmed != null && T.Has(filmed) ? T.S(filmed, of != null && of.Count > 1 ? of[1] : "") : null, out int stands), stands, id != null, behind);
         }
-        static bool AnyKey { get { var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current; return k != null && k.anyKey.wasPressedThisFrame || m != null && (Hit(m.leftButton) || Hit(m.rightButton)) || g != null && (Hit(g.buttonSouth) || Hit(g.buttonEast) || Hit(g.buttonNorth) || Hit(g.buttonWest) || Hit(g.startButton)); } }
+        static bool AnyKey { get { if (GameInput.Hands.Came) return true; var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current; return k != null && k.anyKey.wasPressedThisFrame || m != null && (Hit(m.leftButton) || Hit(m.rightButton)) || g != null && (Hit(g.buttonSouth) || Hit(g.buttonEast) || Hit(g.buttonNorth) || Hit(g.buttonWest) || Hit(g.startButton)); } }
 
         void TickMenu(float udt)
         {

@@ -11,15 +11,16 @@ namespace OneWatching
     public sealed class SettingsService : MonoBehaviour, ISettings
     {
         readonly SettingsStore store = new(); string path; bool dirty, applyGfx, applyWindow; float saveAt; bool ready;
-        UniversalRenderPipelineAsset live; RenderPipelineAsset liveSource; int liveLevel = -1; Camera lastCam; int appliedAa = -1; string upscaler; int upscalerIn;
+        UniversalRenderPipelineAsset live; RenderPipelineAsset liveSource; int liveLevel = -1; Camera lastCam; int appliedAa = -1; string upscaler; int upscalerIn; float eased = 1f; int lines;
         VolumeProfile look; Bloom bloom; FilmGrain grain; MotionBlur blur; LiftGammaGain lift; ScreenSpaceAmbientOcclusionVolumeOverride ao;
         public event Action<string> Changed;
 
         void Awake()
         {
-            G.Settings = this; path = Path.Combine(GameState.DataRoot, "settings.json");
+            G.Settings = this; store.Phone = Tiers.Phone; path = Path.Combine(GameState.DataRoot, "settings.json");
             store.Load(AtomicFile.Read(path, t => SaveJson.Parse<Dictionary<string, float>>(t), out _));
-            if (store.Empty) { store.Set(Cfg.GfxPreset, SettingsStore.Guess(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize, SystemInfo.processorCount)); dirty = true; }
+            if (store.Empty) { store.Set(Cfg.GfxPreset, Tiers.Guess(Tiers.Phone, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.processorCount)); store.Set(Cfg.GfxMeasured, 1); if (Application.isMobilePlatform) { var (ui, said) = TouchText.Sizes(TouchGlass.Now.UnitsPerMm); store.Set(Cfg.UiScale, ui); store.Set(Cfg.SubtitleSize, said); } dirty = true; }
+            Tiers.Now = Tiers.Of(Tiers.Phone, Mathf.RoundToInt(store.Get(Cfg.GfxPreset, 1)));
             store.Changed += OnChanged; BuildLook(); applyGfx = applyWindow = true;
         }
         void Start() { ready = true; ApplyAll(); }
@@ -45,6 +46,7 @@ namespace OneWatching
             if (dirty && Time.unscaledTime >= saveAt) Save();
             if (applyGfx || applyWindow) Apply();
             if (upscalerIn > 0 && --upscalerIn == 0) (RenderPipelineManager.currentPipeline as UniversalRenderPipeline)?.SetUpscaler(upscaler);
+            if (live && (Tiers.Ease != eased || Screen.height != lines)) Scale();
             var cam = G.Player?.Cam; if (cam != null && (cam != lastCam || appliedAa < 0)) Camera(cam);
         }
         void OnApplicationQuit() { if (dirty) Save(); }
@@ -59,6 +61,7 @@ namespace OneWatching
         {
             bool bot = G.Game?.Cmd != null && G.Game.Cmd.Autoplay; int cap = Mathf.RoundToInt(store.Get(Cfg.FpsCap, 0));
             QualitySettings.vSyncCount = !bot && store.On(Cfg.VSync, true) ? 1 : 0; Application.targetFrameRate = bot || cap < 30 ? -1 : cap;
+            if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = cap < 30 ? Tiers.Now.Fps : Mathf.Min(cap, 60); return; } // the screen is always the whole screen, and the battery decides the rate
             if (Application.isEditor || bot || Application.isBatchMode) return;
             var mode = store.On(Cfg.Fullscreen, true) ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed; int w = Mathf.RoundToInt(store.Get(Cfg.ResWidth, 0)), h = Mathf.RoundToInt(store.Get(Cfg.ResHeight, 0));
             var desk = Screen.currentResolution; if (w < 640 || h < 360) { bool full = mode != FullScreenMode.Windowed; w = full ? desk.width : Mathf.Min(1600, desk.width * 4 / 5); h = full ? desk.height : w * 9 / 16; }
@@ -68,8 +71,8 @@ namespace OneWatching
         static int Level(int shadows, bool aoOn) => shadows <= 0 && !aoOn ? 0 : shadows >= 2 ? 2 : 1;
         void Graphics()
         {
-            int shadows = Mathf.RoundToInt(store.Get(Cfg.Shadows, 1)), aa = Mathf.RoundToInt(store.Get(Cfg.Aa, 1)); bool aoOn = store.On(Cfg.Ao, true); float scale = store.Get(Cfg.RenderScale, 1f);
-            int level = Mathf.Min(Level(shadows, aoOn), QualitySettings.count - 1);
+            int shadows = Mathf.RoundToInt(store.Get(Cfg.Shadows, 1)), aa = Mathf.RoundToInt(store.Get(Cfg.Aa, 1)); bool aoOn = store.On(Cfg.Ao, true);
+            var tier = Tiers.Now = Tiers.Of(Tiers.Phone, Mathf.RoundToInt(store.Get(Cfg.GfxPreset, 1))); int level = Mathf.Min(tier.Phone ? 0 : Level(shadows, aoOn), QualitySettings.count - 1);
             if (level != liveLevel)
             {
                 Restore(); int vs = QualitySettings.vSyncCount; QualitySettings.SetQualityLevel(level, true); QualitySettings.vSyncCount = vs; liveLevel = level;
@@ -81,8 +84,9 @@ namespace OneWatching
             QualitySettings.globalTextureMipmapLimit = 2 - Mathf.RoundToInt(store.Get(Cfg.Textures, 2));
             if (live)
             {
-                live.renderScale = scale; upscaler = scale < .96f ? "amd.fsr1" : "unity.auto"; upscalerIn = 3; // the pipeline is rebuilt on the next frame
+                Scale();
                 live.shadowDistance = shadows <= 0 ? 14f : shadows == 1 ? 24f : 36f; live.additionalLightsShadowmapResolution = shadows <= 0 ? 1024 : shadows == 1 ? 2048 : 4096;
+                if (tier.Phone) { live.shadowDistance = tier.ShadowDistance; live.additionalLightsShadowmapResolution = tier.ShadowMap; QualitySettings.lodBias = tier.Sight; }
                 live.msaaSampleCount = aa == 2 ? 4 : 1;
             }
             appliedAa = -1;
@@ -92,11 +96,17 @@ namespace OneWatching
             float b = store.Get(Cfg.Brightness, 1f) - 1f; lift.gamma.value = new Vector4(1, 1, 1, b * .5f);
             ao.intensity = aoOn ? .55f : 0f; ao.quality = shadows >= 2 ? ScreenSpaceAmbientOcclusionQuality.High : ScreenSpaceAmbientOcclusionQuality.Medium;
         }
+        /// <summary>How many lines the world is drawn with: the setting, what the level of a phone allows, and what trouble has taken away for now.</summary>
+        void Scale()
+        {
+            eased = Tiers.Ease; lines = Screen.height; float scale = Tiers.Scale(Tiers.Now, store.Get(Cfg.RenderScale, 1f), lines); if (!Mathf.Approximately(live.renderScale, scale)) live.renderScale = scale;
+            upscaler = scale < .96f ? Tiers.Now.Upscaler : "unity.auto"; upscalerIn = 3; // the pipeline is rebuilt on the next frame
+        }
         void Camera(Camera cam)
         {
             lastCam = cam; int aa = appliedAa = Mathf.RoundToInt(store.Get(Cfg.Aa, 1)); var d = cam.GetUniversalAdditionalCameraData();
             d.renderPostProcessing = true; cam.allowMSAA = aa == 2; d.dithering = true;
-            d.antialiasing = aa switch { 1 => AntialiasingMode.SubpixelMorphologicalAntiAliasing, 3 => AntialiasingMode.TemporalAntiAliasing, _ => AntialiasingMode.None };
+            d.antialiasing = aa switch { 1 => Tiers.Now.Phone ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.SubpixelMorphologicalAntiAliasing, 3 => AntialiasingMode.TemporalAntiAliasing, _ => AntialiasingMode.None };
             d.antialiasingQuality = AntialiasingQuality.High;
         }
         void Restore() { if (liveSource) QualitySettings.renderPipeline = liveSource; if (live) Destroy(live); live = null; liveSource = null; liveLevel = -1; }

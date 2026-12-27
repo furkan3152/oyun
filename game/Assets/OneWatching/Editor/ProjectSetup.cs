@@ -24,7 +24,7 @@ namespace OneWatching.EditorTools
             var errors = new List<string>(); Application.LogCallback catcher = (m, s, t) => { if (t is LogType.Error or LogType.Exception or LogType.Assert) errors.Add(m); }; Application.logMessageReceived += catcher;
             try
             {
-                Step("player settings", PlayerValues); Step("layers", LayerNames); Step("physics", Physic); Step("rendering", RenderSetup.Run);
+                Step("player settings", PlayerValues); Step("phone settings", PhoneRules.PlayerValues); Step("layers", LayerNames); Step("physics", Physic); Step("rendering", RenderSetup.Run);
                 Step("import", () => AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport)); Step("characters", CharacterSetup.Run); Step("catalog", () => CatalogBuilder.Rebuild(true)); Step("scenes", SceneBuilder.Run); Step("lines", () => LineImporter.Run(false));
                 AssetDatabase.SaveAssets();
             }

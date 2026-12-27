@@ -1,5 +1,6 @@
 // The cheap filter every thumbnail gets: brighter, louder, darker edges. Horror frames are nearly black, so the exposure is found from the picture itself.
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 namespace OneWatching.UI
 {
@@ -33,6 +34,31 @@ namespace OneWatching.UI
         {
             Vector2 c = panel / 2, p = new((viewport.x - .5f) * panel.x, (.5f - viewport.y) * panel.y); if (viewport.z < 0) p = p.sqrMagnitude < 1 ? new Vector2(0, 1) : -p; Vector2 half = c - new Vector2(margin, margin);
             edge = viewport.z < 0 || Mathf.Abs(p.x) > half.x || Mathf.Abs(p.y) > half.y; if (!edge) return c + p; float k = Mathf.Sqrt(p.x * p.x / (half.x * half.x) + p.y * p.y / (half.y * half.y)); return c + p / Mathf.Max(k, 1e-4f);
+        }
+    }
+
+    /// <summary>Room for the words over the picture. With large letters everything grows out of its own corner; what is in the way moves, nothing is written over something else.</summary>
+    public static class WordRoom
+    {
+        public const float Gap = 12f; /** what the wide columns left and right may take: together not more than the picture */ public static float Column(float picture, float size) => Mathf.Min(430f, (picture / 2f - 75f) / Mathf.Max(.5f, size));
+        /// <summary>How many lines of chat fit: large letters, few lines. The rest is on his phone.</summary>
+        public static int Lines(int normal, float size) => size <= 1f ? normal : Mathf.Max(normal / 3, Mathf.RoundToInt(normal / Mathf.Pow(size, 1.5f)));
+        public static bool Beside(Rect a, Rect b) => a.width <= 0f || b.width <= 0f || a.xMax <= b.xMin || b.xMax <= a.xMin; public static bool Over(Rect a, Rect b) => !Beside(a, b) && a.yMax > b.yMin && b.yMax > a.yMin;
+        /// <summary>How far it has to go up to stand above the first of these it would reach. They stand below it: what ends above it is not in its way, unless it gets there on the way up.</summary>
+        public static float Up(Rect r, IReadOnlyList<Rect> below)
+        {
+            float up = 0f; bool moved = true; for (int n = 0; n <= below.Count && moved; n++) { moved = false; foreach (var b in below) if (!Beside(r, b) && b.yMax > r.yMin - up && r.yMax - up + Gap > b.yMin + .5f) { up = Mathf.Round(r.yMax + Gap - b.yMin); moved = true; } } return Mathf.Max(0f, up);
+        }
+        /// <summary>A caption goes to where nothing is written: down in the upper half, up in the lower. It never leaves the picture at the sides.</summary>
+        public static Vector2 Caption(Vector2 at, Vector2 size, Vector2 picture, IReadOnlyList<Rect> taken)
+        {
+            float half = size.x / 2f + 20f; at.x = half * 2f > picture.x ? picture.x / 2f : Mathf.Clamp(at.x, half, picture.x - half); if (size.x <= 0f) return at; bool down = at.y < picture.y * .4f; var start = at;
+            for (int turn = 0; turn < 2; turn++, down = !down)
+            {
+                at = start; bool moved = true; for (int n = 0; n <= taken.Count && moved; n++) { moved = false; var r = new Rect(at - size / 2f, size); foreach (var t in taken) if (Over(r, t)) { at.y = down ? t.yMax + size.y / 2f + 6f : t.yMin - size.y / 2f - 6f; r.y = at.y - size.y / 2f; moved = true; } }
+                if (at.y - size.y / 2f >= 0f && at.y + size.y / 2f <= picture.y) return at;
+            }
+            return start;
         }
     }
 

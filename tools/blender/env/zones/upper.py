@@ -1,6 +1,9 @@
 from lib.arch import *
 from .concourse import WARM, front
 from .shops import soffit, track, brickwell
+from lib import mats
+mats.mat('mat_vct_trod', 'vct_plain', '#a89a7c', 2.4, 0, .8, 1., nset='vct')      # where one man has walked for twenty years
+def line(z, txt, h, y, mat, x=0, f='sansb', d=.004): t, w = font.outline(txt, h, f, .02); z.flat(affinity.translate(t, x, y), '+z', d, mat, w=.4); return w
 Z = {}
 def zone(f): Z[f.__name__] = f; return f
 def sconce(z, side, v, y=2.1, mat='mat_brass', power=26, color='#ffbf73'):
@@ -152,16 +155,50 @@ def food_court(z):
     z.emer_lamp('w', 13.4, 2.8); z.emer_lamp('e', 17, 2.8); z.cctv(-17, 19.8); z.exit_sign(-6, y + 4.02, 14, 90, hang=.12, arrow=1)
 @zone
 def security(z):
-    y = z.y; z.floor('mat_lino'); z.walls([(0, 4.4, 'mat_wall_police'), (0, 1.1, 'mat_wall_policelow')], casing='mat_metalpaint_grey'); z.skirting('mat_rubber', .1, .012); h = 2.95; z.flat(z.reg, '-y', y + h, 'mat_ceil_tile')
-    for x, zz in ((-.6, 14.8), (4.0, 14.8), (1.2, 17.8)): z.troffer(x, zz, 1.2, .6, y + h, 70, 'emi_tube_cool', '#e9f1ff', louver=True)
+    """the room that watches: the alarm board of the mall over the second desk, the key cabinet, everything wired to the wall of screens"""
+    y = z.y; x0, z0, x1, z1 = z.i; h = 2.95; r = random.Random(1992)
+    way = unary_union([LineString([(2, 12), (2.1, 14.6), (.6, 16.8), (-.7, 16.9)]).buffer(.52, join_style=1), LineString([(2.1, 14.2), (4.7, 13.6)]).buffer(.42), LineString([(.6, 16.8), (3.0, 17.2), (3.0, 19.0)]).buffer(.36)]).simplify(.02)
+    z.floor('mat_vct_stone', [(z.reg.difference(z.reg.buffer(-.3, join_style=2)), 'mat_vct_olive'), (way, 'mat_vct_trod'), (rrect(-1.5, 16.35, .9, 17.75, .06), 'mat_rubber')] + [(sbox(a, b, a + .6, b + .6), 'mat_concrete_floor') for a, b in ((5.1, 18.3), (-1.2, 13.2))])
+    z.walls([(0, 4.4, 'mat_wall_police'), (0, 1.1, 'mat_wall_slate'), (1.1, 1.14, 'mat_wall_black')], casing='mat_metalpaint_grey'); z.skirting('mat_rubber', .1, .012); T3 = ((-.6, 14.8), (4.0, 14.8), (1.2, 17.8)); z.flat(z.reg, '-y', y + h, 'mat_ceil_tile')
+    for x, zz in T3: z.troffer(x, zz, 1.2, .6, y + h, 70, 'emi_tube_cool', '#e9f1ff', louver=True)
+    z.services(y + h, [sbox(x - .6, q - .3, x + .6, q + .3) for x, q in T3] + [sbox(-1.7, 19.2, 6.9, 19.9)], step=2.9, air=4.8, talk=99, smoke=6)
     with z.at(z.on('s', 1)):   # monitor wall frame
         z.extrude(rrect(-2.6, .85, 2.6, 2.75, .08), 0, .14, 'mat_metalpaint_grey', bevel=.02); [z.box(-2.5, .95 + i * .6, .14, 2.5, .97 + i * .6, .3, 'mat_steel', b=.005) for i in range(1)]
         for i in range(9): z.tube([(-2.4 + i * .6, 2.75, .05), (-2.4 + i * .6 + .05 * math.sin(i), 2.95, .05)], .014, 'mat_rubber', 6, w=.4)
+        for q in (-2.2, -1.1, 0, 1.1, 2.2): z.box(q - .5, .16, 0, q + .5, .8, .035, 'mat_metalpaint_grey', b=.006); [z.box(q - .36, .3 + k * .05, .035, q + .36, .322 + k * .05, .044, 'mat_metalpaint_black', b=0, w=.3) for k in range(6)]; [z.extrude(circle(q + a * .44, b, .012, 8), .035, .04, 'mat_steel') for a in (-1, 1) for b in (.22, .74)]
         z.light('area', (0, 1.8, .55), '#a9c8ff', 26, 'main', (4.4, 1.4), (0, -.1, 1), fixture=True)
-    with z.at(z.on('e', 16)):
-        z.poster(1.6, 1.1, .8, 1.2, 1, 'mat_metalpaint_black'); z.extrude(sbox(-1.6, 1.1, .6, 2.3), 0, .03, 'mat_osb', bevel=.008)
-        for i in range(12): z.extrude(circle(-1.4 + (i % 6) * .36, 2.1 - (i // 6) * .5, .018, 8), .03, .05, 'mat_brass')
-    with z.at(z.on('w', 17.4)): z.poster(0, 1.1, .8, 1.2, 0, 'mat_metalpaint_black')
+    # cable ladder from the screens to the riser in the corner
+    for q in (19.42, 19.72): z.box(-1.7, y + 2.8, q - .012, x1, y + 2.86, q + .012, 'mat_steel', b=.003)
+    for k in range(29): z.box(-1.62 + k * .3, y + 2.805, 19.43, -1.6 + k * .3, y + 2.825, 19.71, 'mat_steel', b=0, w=.4)
+    for k in range(6): z.tube([(-1.6 + .5 * k, y + 2.838 + .003 * (k % 2), 19.47 + k * .042), (2.6, y + 2.84, 19.475 + k * .041), (6.4, y + 2.838, 19.47 + k * .042), (6.72, y + 2.80, 19.48 + k * .042), (6.80, y + 2.3, 19.5 + k * .042), (6.82, y + .1, 19.5 + k * .042)], .013, ('mat_rubber', 'mat_metalpaint_grey', 'mat_plastic_black')[k % 3], 6, w=.4)
+    for q in (.5, 1.4, 2.3): z.box(x1 - .09, y + q, 19.44, x1, y + q + .04, 19.76, 'mat_steel', b=.004)
+    z.trunking([(x1 - .02, y + 1.24, 19.4), (x1 - .02, y + 1.24, 12.2)], .09, .05); z.trunking([(x1 - .1, y + 1.24, z0 + .02), (2.78, y + 1.24, z0 + .02)], .09, .05)
+    # ---- the big thing: the alarm board. Two floors of the mall in enamel, a lens for every room. One room was taped over in 1996
+    with z.at(z.on('n', 4.9)):
+        z.extrude(rrect(-1.95, 1.34, 1.72, 2.72, .03), 0, .09, 'mat_metalpaint_grey', bevel=.014); z.flat(rrect(-1.89, 1.4, 1.66, 2.66, .02), '+z', .0915, 'mat_enamel_cream'); k = .0252
+        for st, ox, cap in (('G', -1.03, 'GROUND FLOOR'), ('F', .74, 'UPPER FLOOR')):
+            for n, q in L['rooms'].items():
+                a, b, c, e = q['rect']
+                if q['storey'] != st or q.get('inside') or a < -34 or c > 34 or b < -25 or e > 25: continue
+                g = sbox(ox + a * k, 2.02 - e * k, ox + c * k, 2.02 - b * k).buffer(-.004, join_style=2); m = 'mat_enamel_stone' if n.startswith('concourse') else 'mat_enamel_oxblood' if (c - a) * (e - b) > 100 else 'mat_enamel_bottle'
+                if g.is_empty: continue
+                z.extrude(g, .091, .096, m, bevel=.0012, wside=.5); v = g.representative_point(); z.extrude(circle(v.x, v.y, .009, 10), .096, .104, 'mat_brass', bevel=.002, wside=.4)
+            line(z, cap, .036, 2.606, 'mat_wall_black', ox, d=.093)
+        line(z, 'INTRUDER ALARM  ZONES 1 TO 48', .036, 1.44, 'mat_wall_black', -1.03, d=.093)
+        z.extrude(affinity.rotate(sbox(.98, 1.44, 1.24, 1.485), 4), .096, .0975, 'mat_plastic_cream'); z.extrude(affinity.rotate(sbox(.98, 1.475, 1.24, 1.52), -3), .096, .0985, 'mat_plastic_cream')
+        [z.extrude(circle(a, b, .013, 10), .0915, .1, 'mat_steel') for a in (-1.86, 1.63) for b in (1.43, 2.63)]
+        for i in range(8): z.box(-1.86 + i * .07, 1.2, .0, -1.82 + i * .07, 1.32, .035, 'mat_metalpaint_grey', b=.003, w=.5)
+    # ---- the key cabinet, left open: every key has its hook, four hooks are bare
+    with z.at(z.on('w', 17.3)):
+        z.extrude(sbox(-.42, 1.16, .42, 2.12).difference(sbox(-.395, 1.185, .395, 2.095)), 0, .13, 'mat_metalpaint_grey', bevel=.005); z.flat(sbox(-.395, 1.185, .395, 2.095), '+z', .006, 'mat_enamel_bottle')
+        for j in range(6):
+            z.box(-.37, 2.03 - j * .145, .006, .37, 2.045 - j * .145, .012, 'mat_plastic_cream', b=0, w=.4)
+            for i in range(8):
+                u, v = -.33 + i * .094, 2.015 - j * .145; z.tube([(u, v, .006), (u, v - .004, .03), (u, v + .008, .036)], .0025, 'mat_brass', 5, w=.3)
+                if (i, j) in ((2, 1), (6, 2), (3, 4), (7, 5)): continue
+                a = r.uniform(-7, 7); z.extrude(affinity.rotate(rrect(u - .015, v - .052, u + .015, v - .006, .006), a, origin=(u, v)), .026, .03, ('mat_enamel_oxblood', 'mat_enamel_cream', 'mat_enamel_ochre')[j % 3], wside=.4); z.extrude(affinity.rotate(unary_union([circle(u, v - .062, .012, 10), sbox(u - .003, v - .105, u + .003, v - .07)]), a * 1.4, origin=(u, v)), .027, .0295, 'mat_steel', wside=.4)
+        with z.at(T(-.42, 0, .13), RY(-108)): z.extrude(sbox(-.84, 1.16, 0, 2.12), -.018, 0, 'mat_metalpaint_grey', bevel=.004); z.extrude(circle(-.78, 1.64, .02, 12), 0, .02, 'mat_steel')
+    with z.at(z.on('e', 16)): z.poster(1.75, 1.42, .72, 1.08, 1, 'mat_metalpaint_black')
     z.emer_lamp('w', 15.6, 2.4, 14); z.vent('n', -1.6, 2.4); z.exit_sign(2, y + 2.72, 12.18, 0, both=False)
 def hoist(z, f, up, skin='mat_enamel_stone'):
     """goods hoist of the kitchens: a steel housing against the south wall with a two-leaf hatch; `up`: it stands half open, somewhere below a lamp burns"""

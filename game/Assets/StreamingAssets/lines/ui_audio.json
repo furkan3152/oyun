@@ -281,5 +281,17 @@
     "text": "[birds]",
     "vo": false,
     "beat": "sys"
+  },
+  "cap_bubbles": {
+    "who": "ui",
+    "text": "[bubbles. Nobody hums]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_doll_repeats": {
+    "who": "ui",
+    "text": "[the doll says it again]",
+    "vo": false,
+    "beat": "sys"
   }
 }

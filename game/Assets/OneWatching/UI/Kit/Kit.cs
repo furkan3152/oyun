@@ -85,14 +85,14 @@ namespace OneWatching.UI
         public readonly List<Item> Items = new(); public int Index { get; private set; } = -1; public Item Current => Index >= 0 && Index < Items.Count ? Items[Index] : null;
         public Action Closed; /** freezes the player's controls while it is open */ public virtual bool Modal => true; public virtual bool Wraps => true; /** show the mouse pointer */ public virtual bool Pointer => true;
         /// <summary>Sound names; the audio module maps them.</summary>
-        public Action<string> Sound; bool byPointer;
+        public Action<string> Sound; bool byPointer; /** the finger that is on the glass has moved a list or a value: letting go chooses nothing */ public static bool Dragged; public void Tap(Item it) { Focus(Items.IndexOf(it)); if (it.Submit != null) Fire(it); }
         protected Page(string cls) { this.Cls("page"); this.Cls(cls); pickingMode = PickingMode.Position; }
 
         public Item Add(Item it)
         {
             Items.Add(it); it.El.pickingMode = PickingMode.Position; it.El.AddToClassList("item");
             it.El.RegisterCallback<PointerEnterEvent>(_ => { if (it.Enabled) { byPointer = true; Focus(Items.IndexOf(it)); byPointer = false; } });
-            it.El.RegisterCallback<PointerUpEvent>(e => { if (e.button != 0 || !it.Enabled) return; Focus(Items.IndexOf(it)); if (it.Submit != null) { e.StopPropagation(); Fire(it); } });
+            it.El.RegisterCallback<PointerUpEvent>(e => { if (e.button != 0 || !it.Enabled || Dragged) return; Focus(Items.IndexOf(it)); if (it.Submit != null) { e.StopPropagation(); Fire(it); } });
             return it;
         }
         public Item Button(VisualElement el, Action submit, string hint = null) => Add(new Item { El = el, Submit = submit, Hint = hint });
@@ -136,7 +136,7 @@ namespace OneWatching.UI
             RegisterCallback<WheelEvent>(e => { By(e.delta.y * 26f); e.StopPropagation(); });
         }
         void hierarchyAdd(VisualElement e) => Add(e);
-        public float Max => Mathf.Max(0, Body.layout.height - contentRect.height); public float Position => now; public bool AtEnd => target >= Max - 4f;
+        public float Max => Mathf.Max(0, Body.layout.height - contentRect.height); public float Position => now; public bool AtEnd => target >= Max - 4f; /** drawn units for one of its own: the phone is drawn larger than it is laid out */ public float Size => Body.layout.height > 1f && Body.worldBound.height > 1f ? Body.worldBound.height / Body.layout.height : 1f;
         public void By(float d) => target = Mathf.Clamp(target + d, 0, Max);
         public void ToEnd() => target = Max; public void Reset() { target = now = 0; Body.Move(0, 0); }
         /// <summary>Keeps an element of Body in view with some room around it.</summary>

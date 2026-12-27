@@ -76,8 +76,8 @@
   },
   "c5_02_danny_01": {
     "who": "danny",
-    "text": "Don't look back. Don't look back. Don't look back.",
-    "dir": "running, the words land on the footfalls; no breath left for the last one",
+    "text": "Don't look back. Don't look back.",
+    "dir": "running, the words land on the footfalls; no breath left for the second one",
     "vo": true,
     "beat": "c5.02_the_loop"
   },
@@ -116,7 +116,7 @@
   },
   "c5_03_danny_01": {
     "who": "danny",
-    "text": "Don't step on that. Please. Man, you're too heavy.",
+    "text": "Don't. Please. Man, you're too heavy.",
     "dir": "pleading, one hand out flat; talks to him like to a person for the first time",
     "vo": true,
     "beat": "c5.03_the_glass"

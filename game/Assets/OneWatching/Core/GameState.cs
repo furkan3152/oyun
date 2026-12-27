@@ -252,6 +252,8 @@ namespace OneWatching
         bool Frozen => paused && !(G.Net != null && G.Net.Active);
         void ApplyTime() { float ts = Frozen ? 0f : Mathf.Min(8f, baseScale * forward); if (Time.timeScale != ts || Time.maximumDeltaTime > .1001f) { Time.timeScale = ts; Time.maximumDeltaTime = FrameStep.Most(ts); } if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
         void OnApplicationFocus(bool focus) { if (!Application.isEditor) InFront(focus); }
+        /// <summary>A call, the home button, the screen goes dark: a phone may end the program without another word. What is won is written down first.</summary>
+        void OnApplicationPause(bool gone) { if (Application.isEditor) return; InFront(!gone); if (!gone) return; FlushMeta(); disk.Flush(); G.Settings?.Save(); }
         /// <summary>Another window is in front: the game rests. When it cannot rest yet (black picture, a death, loading), it does so as soon as he could play; the program runs on in the background.</summary>
         public void InFront(bool front) { away = !front; Rest(); } bool away;
         void Rest() { if (!away || Args.Autoplay || inMenu || Busy || paused || (G.Net != null && G.Net.Active)) return; Paused = true; G.UI?.ShowPause(true); }

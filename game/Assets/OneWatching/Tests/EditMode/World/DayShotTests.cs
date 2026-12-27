@@ -56,6 +56,31 @@ namespace OneWatching.Tests
             }
             System.Console.WriteLine($"{aspect:0.00}: {shots} day shots, {gone} without him, {third} at the third"); CollectionAssert.IsEmpty(bad); Assert.Greater(shots, 800); Assert.Less(gone, shots / 4);
         }
+        static readonly string[] ways = "d_bellamys d_toys d_volt d_bell_toys d_toys_volt d_coffee d_main d_restrooms d_stairs_g d_stairs_f d_cinema d_playhouse d_arcade d_food d_home_arch d_chapel".Split(' ');
+        /// <summary>Through every open door of chapter 1 and along both walls beside it, walking and running, with the camera behind him, beside him and before him, and with a hand that swings it round on the way.</summary>
+        [Test] public void InDoorsAndAlongWallsHeIsWholeAndDoesNotFlicker([Values(16f / 9f, 21f / 9f)] float aspect)
+        {
+            var bad = new List<string>(); int walks = 0, frames = 0, gone = 0, swaps = 0, most = 0; foreach (var (name, l) in Malls.All)
+            {
+                var mall = HideEyeTests.Furnished(l); foreach (var id in ways)
+                {
+                    if (!l.Doors.TryGetValue(id, out var d)) continue; Vector3 n = d.AlongX ? Vector3.forward : Vector3.right, side = d.AlongX ? Vector3.right : Vector3.forward; var room = new Room(mall, d.Pos, 7f); float off = d.W / 2f + .45f;
+                    foreach (var (from, to) in new[] { (d.Pos - n * 2.6f, d.Pos + n * 2.6f), (d.Pos + n * 2.6f, d.Pos - n * 2.6f), (d.Pos + n * .5f - side * 2.4f, d.Pos + n * .5f + side * 2.4f), (d.Pos - n * .5f + side * 2.4f, d.Pos - n * .5f - side * 2.4f), (d.Pos + n * .45f + side * off, d.Pos + n * .45f + side * off) })
+                    foreach (float speed in new[] { 1.7f, 4.6f }) for (int turn = 0; turn < 4; turn++) foreach (float swing in new[] { 0f, 90f })
+                    {
+                        var way = to - from; float len = way.magnitude; if (len < .1f && speed > 2f) continue; var dir = len < .1f ? n : way / len; float yaw0 = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg + turn * 90f, half = GazeMath.VerticalFov(75f) / 2f; bool free = true; for (float t = 0f; t <= len && free; t += .3f) free = room.Stands(from + dir * t); if (!free) continue;
+                        var op = new OperatorBrain(); op.Cut(from, yaw0, 0f); const float dt = .05f; float at = 0f; for (int i = 0; i < 16; i++) op.Tick(from, Vector3.zero, yaw0, 0f, half, 1f, room, dt, aspect); bool shown = op.Shown; int changes = 0; walks++; string who = $"{name} {d.Id} {from}->{to} {speed} m/s, turned {turn * 90}, swing {swing}";
+                        for (int i = 0; i < 80; i++)
+                        {
+                            float go = at < len ? speed : 0f; at = Mathf.Min(len, at + go * dt); var feet = from + dir * at; op.Tick(feet, dir * go, yaw0 + swing * Mathf.Clamp01((i - 8) / 18f), 0f, half, 1f, room, dt, aspect); frames++; if (!op.Shown) gone++; if (op.Shown != shown) { shown = op.Shown; changes++; swaps++; }
+                            var x = OperatorBrain.Across(op.Position, op.Rotation, feet + Vector3.up * 1.5f, half, aspect); if (room.At(op.Position) is { } wall) { bad.Add($"{who}: the lens is in {wall} at frame {i}"); break; } if (op.Shown && Mathf.Abs(x.y) > 1.001f) { bad.Add($"{who}: his side at {x.y:0.00}, frame {i}"); break; }
+                        }
+                        most = Mathf.Max(most, changes); if (changes > 4) bad.Add($"{who}: he comes and goes {changes} times");
+                    }
+                }
+            }
+            System.Console.WriteLine($"{aspect:0.00}: {walks} walks, {gone * 100f / Mathf.Max(1, frames):0.0}% of {frames} frames without him, {swaps} changes, at most {most} in one walk"); CollectionAssert.IsEmpty(bad.Take(25), bad.Count + " faults"); Assert.Greater(walks, 500);
+        }
         [Test] public void AShotOfTheStoryStandsInNoWallAndHasAllOfHim()
         {
             var bad = new List<string>(); int moved = 0, all = 0; foreach (var (who, feet, face, room) in Stands()) foreach (float far in new[] { 2.6f, 3.1f, 3.4f }) for (int n = 0; n < 8; n++)

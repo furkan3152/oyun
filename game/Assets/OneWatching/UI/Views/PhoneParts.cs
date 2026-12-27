@@ -16,7 +16,7 @@ namespace OneWatching.UI
         /// <param name="onPhone">the phone colours its letters itself, the picture needs light ones</param>
         public void Set(string text, float hold, bool pale, System.Func<GameAction, string> key, bool onPhone)
         {
-            string l = key(GameAction.Interact) + (onPhone ? "p" : ""); if (text != shown || l != label) { shown = text; label = l; keys.Clear(); foreach (var p in PromptText.Parse(text, key)) keys.Add(p.Key ? El.Div(p.Text.Length > 1 ? "key wide" : "key", El.Txt(p.Text, "key-text").Ink(Pal.C(0x14110d))) : El.Txt(El.Safe(p.Text), onPhone ? "ph-row-t" : "prompt-text")); }
+            string l = key(GameAction.Interact) + (onPhone ? "p" : ""); if (text != shown || l != label) { shown = text; label = l; keys.Clear(); foreach (var p in PromptText.Parse(text, key)) keys.Add(p.Key ? KeySign.Box(p.Text, Pal.C(0x14110d)) : El.Txt(El.Safe(p.Text), onPhone ? "ph-row-t" : "prompt-text")); }
             if (pale != paled) { paled = pale; this.Op(pale ? .4f : 1f); } if (Mathf.Abs(hold - share) > .005f) { share = hold; bar.style.visibility = hold > .001f ? Visibility.Visible : Visibility.Hidden; fill.PctW(hold * 100f); if (onPhone) fill.Fill(Pal.Mustard); }
         }
     }

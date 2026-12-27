@@ -49,3 +49,16 @@ def cotton(col, edges=(), placket=False):
             n = L.nz(.03, 71, 2); return c, h + .0006 * n, r
         return gm.cloth_look(L, col, 'plain', .92, seams=False, fade=.16, dirt=.14, wk=1.3, extra=e)
     return look
+def room_for(P, coat, night, gap=.0065, reach=.034, rounds=4, zmin=.02):
+    "coat and gown come to terms: on the arms the wool gives way a little, everywhere else the thin cotton sinks back. Whole patches move together, so neither loses its shape"
+    from mathutils import Vector
+    body = fg.bvh(P.v, P.bt); more = lambda t, v, s, k: (lambda d, j: (np.exp(-(d / s) ** 2), j, d))(*cKDTree(t).query(v, k=k))
+    for r in range(rounds):
+        n = fg.unit(fg.lap(fg.normals(night.v, night.f), night.f, 4, .5)); T = fg.bvh(coat.v, fg.tris(coat.f)[0]); need = np.zeros(len(night.v)); q = night.v
+        for k in np.nonzero(q[:, 2] > zmin)[0]:
+            a = T.ray_cast(Vector(q[k] + n[k] * .0004), Vector(-n[k]), reach); b = T.ray_cast(Vector(q[k] - n[k] * .0004), Vector(n[k]), gap)
+            if b[0] is not None: need[k] = max(0, gap - b[3])
+            elif a[0] is not None and body.ray_cast(Vector(q[k] - n[k] * .0004), Vector(-n[k]), a[3])[0] is None: need[k] = a[3] + gap
+        arm = smooth(.165, .205, np.abs(q[:, 0])); field = lambda v, f, s: (lambda w, j, d: (np.maximum((w * f[j]).max(1) * .85, (w * f[j]).sum(1) / (w.sum(1) + 1e-9)), j, d))(*more(q, v, s, 40))
+        out, j, d = field(coat.v, need * arm, .030); D = fg.unit(n[j[:, :16]].mean(1)); out = np.minimum(out, .008) * smooth(.050, .030, d[:, 0]) * smooth(.150, .200, np.abs(coat.v[:, 0])); w, m, _ = more(coat.v, coat.v, .020, 24); out = np.maximum(out * .8, (w * out[m]).sum(1) / w.sum(1)); back, _, _ = field(q, need * (1 - arm), .022); coat.v = coat.v + D * out[:, None]; night.v = fg.outside(q - n * np.minimum(back, .012)[:, None], body, .0030, .02); print('  coat and gown: %.1f mm, %d points' % (need.max() * 1000, (need > .001).sum()), flush=True)
+    coat.n = fg.normals(coat.v, coat.f); night.n = fg.normals(night.v, night.f)

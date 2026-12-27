@@ -184,7 +184,7 @@ def trim(coat, N, E, z0=.606):
     "what stands out inside the seam of the collar is cut off"
     a = lambda p: np.degrees(np.arctan2(p[:, 0], -(p[:, 1] + .01))) % 360; o = np.argsort(a(N)); r = np.interp(a(coat.v), a(N)[o], np.hypot(N[o, 0], N[o, 1] + .01)); out = (coat.v[:, 2] > z0) & (np.hypot(coat.v[:, 0], coat.v[:, 1] + .01) < r + .0045); x, z = coat.v[:, 0], coat.v[:, 2]
     for s in (1, -1): out |= (x * s > .03) & (z > .02) & (z < .634) & (coat.v[:, 1] < -.04) & (x * s < np.interp(z, E[s][:, 2], E[s][:, 0] * s) + .017)      # and what the doubled front covers
-    k = ~np.where(coat.f >= 0, out[np.maximum(coat.f, 0)], True).all(1); coat.v = coat.v.copy(); f, ids = fg.compact(coat.f[k], coat.v)[:2]; coat.v, coat.n, coat.W, coat.ao, coat.f, coat.uv = coat.v[ids], coat.n[ids], coat.W[ids], coat.ao[ids], f, coat.uv[k]; coat.g.low.update(v=coat.v, f=f, uv=coat.g.low['uv'][k], W=coat.W, n=coat.n)
+    q = np.maximum(coat.f, 0); k = ~np.where(coat.f >= 0, out[q], True).all(1) & ~((np.where(coat.f >= 0, out[q], False).any(1)) & (z[q[:, 0]] > .555) & (coat.v[q[:, 0], 1] < -.045)); coat.v = coat.v.copy(); f, ids = fg.compact(coat.f[k], coat.v)[:2]; coat.v, coat.n, coat.W, coat.ao, coat.f, coat.uv = coat.v[ids], coat.n[ids], coat.W[ids], coat.ao[ids], f, coat.uv[k]; coat.g.low.update(v=coat.v, f=f, uv=coat.g.low['uv'][k], W=coat.W, n=coat.n)
 ZIP = .0252      # length of the piece of zip that repeats
 def zip_tile(w, h, red):
     "two rows of brass teeth between two strips of tape, one repeat"

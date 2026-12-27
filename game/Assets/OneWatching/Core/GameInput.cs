@@ -30,16 +30,19 @@ namespace OneWatching
         public void Reset() { queue.Clear(); virt = queued = raw = latch = false; Held = Down = Up = false; }
     }
 
-    /// <summary>All player input. Actions are built in code; keyboard+mouse and gamepad work at the same time. The bot uses the Virtual* calls.
+    /// <summary>All player input. Actions are built in code; keyboard+mouse, gamepad and fingers work at the same time. The bot uses the Virtual* calls.
     /// Down = pressed this frame. Held = held, or toggled on when the player chose toggle. Up = Held ended this frame.</summary>
     public static class GameInput
     {
         public const float MouseDegreesPerPixel = 0.075f, StickDegreesPerSecond = 170f, StickDeadZone = 0.12f;
         sealed class Slot { public string Id; public int Index; public bool Pad; public string Default; }
-        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public bool Spent; public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad; }
+        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public bool Spent, /** pressed with a finger: it stays until the next press, because the thumb is needed elsewhere */ Sticky; public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad, LabelTouch; }
 
         static InputActionMap map; static Entry[] entries; static InputActionRebindingExtensions.RebindingOperation op;
         static readonly HashSet<string> suspended = new(); static bool closed; static int tickFrame = -1; static Vector2 vMove, vLook, vLookNow; static float idle; static bool pad;
+        static bool touch; static float glassAt = -99f; static Vector2 tilt; static readonly TouchHands hands = new(); static readonly List<Finger> fingers = new(10); static readonly int[] lifted = new int[16];
+        /// <summary>What the fingers do, and what the glass is right now. The interface keeps the plan.</summary>
+        public static TouchHands Hands => hands; public static TouchPlan Glass { get; private set; } = new();
         /// <summary>The prompt glyphs must change: another device is in use, or a binding changed.</summary>
         public static event Action LabelsChanged;
         /// <summary>A gamepad that was in use has been unplugged.</summary>
@@ -47,7 +50,7 @@ namespace OneWatching
         static string BindingsPath => Path.Combine(Application.persistentDataPath, "bindings.json");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); closed = false; tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = false; LabelsChanged = null; GamepadLost = null; }
+        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); closed = false; tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = touch = false; glassAt = -99f; tilt = default; hands.Clear(); Glass = new TouchPlan(); Array.Clear(lifted, 0, lifted.Length); LabelsChanged = null; GamepadLost = null; }
 
         static Entry E(GameAction a) { Init(); return entries[(int)a]; }
         static void Init()
@@ -71,7 +74,7 @@ namespace OneWatching
             Button(GameAction.Peek, Cfg.TogglePeek, "<Keyboard>/leftAlt", "<Keyboard>/z", "<Gamepad>/dpad/left");
             Button(GameAction.LookBack, null, "<Mouse>/middleButton", "<Keyboard>/b", "<Gamepad>/rightStickPress");
             Button(GameAction.Throw, null, "<Keyboard>/g", null, "<Gamepad>/dpad/down"); // tap: put down, hold and release: throw
-            LoadBindings(); InputSystem.onDeviceChange += OnDevice; map.Enable();
+            LoadBindings(); InputSystem.onDeviceChange += OnDevice; map.Enable(); touch = Application.isMobilePlatform && Gamepad.current == null;
         }
         static void Vector(GameAction id, string stick, params (string part, string path)[] keys)
         {
@@ -95,59 +98,75 @@ namespace OneWatching
         public static void Tick()
         {
             if (tickFrame == Time.frameCount) return; tickFrame = Time.frameCount; Init();
-            vLookNow = vLook; vLook = default; bool active = vLookNow != default || vMove != default, padNow = pad;
+            vLookNow = vLook; vLook = default; bool active = vLookNow != default || vMove != default, padNow = pad, touchNow = touch; ReadGlass(); if (hands.Any) active = true; bool ghosts = Time.unscaledTime - glassAt < .6f; // some systems make a mouse out of every finger
             for (int i = 0; i < entries.Length; i++)
             {
                 var e = entries[i]; if (e.Id <= GameAction.Look) continue;
                 bool open = suspended.Count == 0 || e.Id == GameAction.Pause || e.Id == GameAction.Skip;
-                bool now = e.Action.WasPressedThisFrame(), pressed = open && now;
+                bool ghost = ghosts && e.Action.activeControl?.device is Mouse, real = !ghost && e.Action.WasPressedThisFrame(), now = real || hands.Pressed(e.Id), down = !ghost && e.Action.IsPressed() || hands.Held(e.Id), pressed = open && now; if (pressed && hands.Pressed(e.Id) && (e.Id == GameAction.Crouch || e.Id == GameAction.Pose)) e.Sticky = true;
                 // the press that chose something in a menu or put a note away is used up: it does nothing in the room until the key has been let go
-                if (now) e.Spent = !open; else if (!e.Action.IsPressed()) e.Spent = false;
-                e.Latch.Tick(open && !e.Spent && e.Action.IsPressed(), pressed, Toggles(e), closed);
+                if (now) e.Spent = !open; else if (!down) e.Spent = false;
+                e.Latch.Tick(open && !e.Spent && down, pressed, Toggles(e), closed); if (e.Sticky && !e.Latch.Held && !e.Latch.Raw) e.Sticky = false;
                 if (e.Latch.Raw || pressed) active = true;
-                if (pressed && e.Action.activeControl != null) padNow = e.Action.activeControl.device is Gamepad;
+                if (pressed && real && e.Action.activeControl != null && !(touch && ByBack(e.Action.activeControl))) { padNow = e.Action.activeControl.device is Gamepad; touchNow = false; }
             }
             closed = suspended.Count > 0; var kb = Keyboard.current; var mouse = Mouse.current; var gp = Gamepad.current;
-            if ((kb != null && kb.anyKey.isPressed) || (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed))) { active = true; padNow = false; }
-            if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.09f || gp.rightStick.ReadValue().sqrMagnitude > 0.09f)) { active = true; padNow = true; }
-            if (padNow != pad) { pad = padNow; LabelsChanged?.Invoke(); }
+            if ((kb != null && kb.anyKey.isPressed && !(touch && kb.escapeKey.isPressed)) || (!ghosts && mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed))) { active = true; padNow = touchNow = false; }
+            if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.09f || gp.rightStick.ReadValue().sqrMagnitude > 0.09f)) { active = true; padNow = true; touchNow = false; }
+            if (hands.Came) { touchNow = true; padNow = false; } if (padNow != pad || touchNow != touch) { pad = padNow; touch = touchNow; LabelsChanged?.Invoke(); }
             if (active) idle = 0; else if (Application.isFocused && !(pad && gp == null)) idle += Time.deltaTime;
         }
 
-        static bool Toggles(Entry e) => e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey);
+        /// <summary>The back button of a phone arrives as Escape. It is part of the glass and not a keyboard somebody has plugged in.</summary>
+        static bool ByBack(InputControl c) => c.device is Keyboard k && c == k.escapeKey;
+        static void ReadGlass()
+        {
+            fingers.Clear(); var glass = Touchscreen.current; if (glass != null)
+                for (int i = 0; i < glass.touches.Count && i < lifted.Length; i++)
+                {
+                    var t = glass.touches[i]; var phase = t.phase.ReadValue(); if (phase == UnityEngine.InputSystem.TouchPhase.None) continue; int id = t.touchId.ReadValue(); bool gone = phase is UnityEngine.InputSystem.TouchPhase.Ended or UnityEngine.InputSystem.TouchPhase.Canceled;
+                    if (gone) { if (lifted[i] == id) continue; lifted[i] = id; if (phase == UnityEngine.InputSystem.TouchPhase.Canceled) continue; } fingers.Add(new Finger { Id = id, At = t.position.ReadValue(), Ended = gone }); // what the system takes away was no tap
+                }
+            if (fingers.Count > 0) glassAt = Time.unscaledTime; hands.Tick(fingers, Glass, Time.unscaledDeltaTime); tilt = default;
+            // whoever stands still on a plinth is not given away by the hand that holds the phone
+            if (touch && HandDevice.Spin is { } spin && suspended.Count == 0 && !(G.Player?.IsPosing ?? false)) tilt = TouchLook.Tilt(spin, Time.unscaledDeltaTime, G.Settings?.Get(Cfg.TouchGyroSens, 1f) ?? 1f);
+        }
+
+        static bool Toggles(Entry e) => e.Sticky || e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey);
         /// <summary>The interface has used this press (B put the phone away): it must not make him crouch as well.</summary>
-        public static void Spend(GameAction a) { var e = E(a); if (!e.Action.IsPressed()) return; e.Spent = true; e.Latch.Undo(Toggles(e)); }
+        public static void Spend(GameAction a) { var e = E(a); if (!e.Action.IsPressed() && !hands.Held(a)) return; e.Spent = true; e.Latch.Undo(Toggles(e)); }
         /// <summary>It is the d-pad that is pressed for this action. On the open phone the d-pad moves from line to line.</summary>
         public static bool ByDpad(GameAction a) => E(a).Action.activeControl?.parent is UnityEngine.InputSystem.Controls.DpadControl;
         public static bool Down(GameAction a) { Tick(); return E(a).Latch.Down; }
         public static bool Held(GameAction a) { Tick(); return E(a).Latch.Held; }
         public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }
         /// <summary>Really pressed this frame, even while Suspended. For the phone key that must also close the phone.</summary>
-        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame(); /** the same for a key that stays down */ public static bool HeldRaw(GameAction a) => E(a).Action.IsPressed();
+        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame() || hands.Pressed(a); /** the same for a key that stays down */ public static bool HeldRaw(GameAction a) => E(a).Action.IsPressed() || hands.Held(a);
         /// <summary>Physically held, ignoring the toggle option.</summary>
         public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
         /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>
         public static void ClearToggle(GameAction a) => E(a).Latch.ClearToggle(); /** every one of them: a new run, a death and the menu begin with open hands */ public static void ClearToggles() { Init(); foreach (var e in entries) e.Latch.ClearToggle(); }
-        public static Vector2 Move { get { Tick(); return vMove != default ? vMove : suspended.Count > 0 ? Vector2.zero : Vector2.ClampMagnitude(DeadZone(E(GameAction.Move).Action.ReadValue<Vector2>()), 1f); } }
+        public static Vector2 Move { get { Tick(); return vMove != default ? vMove : suspended.Count > 0 ? Vector2.zero : hands.Move != default ? hands.Move : Vector2.ClampMagnitude(DeadZone(E(GameAction.Move).Action.ReadValue<Vector2>()), 1f); } }
 
-        /// <summary>Raw mouse movement this frame in pixels. For the pose dead zone.</summary>
-        /// <summary>Mouse position in screen pixels. Null on a gamepad or without a mouse.</summary>
-        public static Vector2? Pointer => pad || suspended.Count > 0 || Mouse.current == null ? null : Mouse.current.position.ReadValue();
-        public static Vector2 MousePixels { get { Tick(); return suspended.Count > 0 || Mouse.current == null ? Vector2.zero : Mouse.current.delta.ReadValue(); } }
+        /// <summary>Mouse position in screen pixels, or the finger that works on something. Null on a gamepad, without a mouse, and while no finger is there.</summary>
+        public static Vector2? Pointer => touch ? suspended.Count > 0 ? null : hands.Pointer : pad || suspended.Count > 0 || Mouse.current == null ? null : Mouse.current.position.ReadValue();
+        /// <summary>Raw mouse movement this frame in pixels. For the pose dead zone. A finger counts as the mouse that would turn him as far.</summary>
+        public static Vector2 MousePixels { get { Tick(); return suspended.Count > 0 ? Vector2.zero : Mice + TouchLook.Degrees(hands.Look, Time.unscaledDeltaTime, 1f) / MouseDegreesPerPixel; } }
+        static Vector2 Mice => Mouse.current == null || Time.unscaledTime - glassAt < .6f ? Vector2.zero : Mouse.current.delta.ReadValue();
         /// <summary>Right stick -1..1 without a dead zone. For the pose dead zone.</summary>
         public static Vector2 LookStick { get { Tick(); return suspended.Count > 0 ? Vector2.zero : E(GameAction.Look).Action.ReadValue<Vector2>(); } }
         /// <summary>Degrees to turn this frame (x yaw right, y pitch up) with sensitivity and inversion applied. Pass unscaled delta time.</summary>
         public static Vector2 LookDelta(float unscaledDt)
         {
             Tick(); var s = G.Settings; float sm = s?.Get(Cfg.SensMouse, 1f) ?? 1f, sp = s?.Get(Cfg.SensPad, 1f) ?? 1f;
-            var st = DeadZone(LookStick); float m = st.magnitude; var d = MousePixels * (MouseDegreesPerPixel * sm) + st * (m * StickDegreesPerSecond * sp * unscaledDt);
+            var st = DeadZone(LookStick); float m = st.magnitude; var d = (suspended.Count > 0 ? Vector2.zero : Mice * (MouseDegreesPerPixel * sm) + TouchLook.Degrees(hands.Look, Time.unscaledDeltaTime, s?.Get(Cfg.SensTouch, 1f) ?? 1f)) + st * (m * StickDegreesPerSecond * sp * unscaledDt);
             if (s != null && s.On(Cfg.InvertY)) d.y = -d.y; if (s != null && s.On(Cfg.InvertX)) d.x = -d.x;
-            return d + vLookNow;
+            return d + tilt + vLookNow;
         }
         static Vector2 DeadZone(Vector2 v) { float m = v.magnitude; return m < StickDeadZone ? Vector2.zero : v / m * Mathf.Min(1f, (m - StickDeadZone) / (1f - StickDeadZone)); }
 
         /// <summary>The last used device is a gamepad.</summary>
-        public static bool UsingGamepad => pad;
+        public static bool UsingGamepad => pad; /** the last thing used was the glass */ public static bool UsingTouch => touch; /** 0 keys and mouse, 1 gamepad, 2 fingers: for everything that keeps a text with keys in it */ public static int Device => touch ? 2 : pad ? 1 : 0;
         /// <summary>Game seconds without any input. Stands still while paused, unfocused, or when the controller is unplugged.</summary>
         public static float IdleSeconds { get { Tick(); return idle; } }
         public static void ResetIdle() => idle = 0;
@@ -171,11 +190,17 @@ namespace OneWatching
         /// <summary>The key or button name for prompts, for the device in use: "E", "Left Shift", "A".</summary>
         public static string Label(GameAction a)
         {
-            var e = E(a); ref string cache = ref (pad ? ref e.LabelPad : ref e.LabelKbm); if (cache != null) return cache;
+            var e = E(a); if (touch) { if (e.LabelTouch != null) return e.LabelTouch; var w = TouchWords.Of(a); if (G.Lines != null) e.LabelTouch = w; return w; }
+            ref string cache = ref (pad ? ref e.LabelPad : ref e.LabelKbm); if (cache != null) return cache;
             if (a == GameAction.Look && !pad) return cache = "Mouse";
             if (a == GameAction.Move && !pad) { var sb = new StringBuilder(); foreach (var n in new[] { "up", "left", "down", "right" }) sb.Append(Text(e, e.Slots.Find(x => x.Id == n))); return cache = sb.ToString(); }
             foreach (var s in e.Slots) if (s.Pad == pad) { var t = Text(e, s); if (t.Length > 0) return cache = t; }
             return cache = "?";
+        }
+        /// <summary>Which action a key in a finished text stands for, whatever device it was written for: a prompt may be older than the hand on the controls.</summary>
+        public static bool ByLabel(string label, out GameAction a)
+        {
+            Init(); a = default; if (string.IsNullOrEmpty(label)) return false; int now = Device; for (int n = 0; n < 3; n++) { int k = (now + n) % 3; foreach (var e in entries) if (label == (k == 0 ? e.LabelKbm : k == 1 ? e.LabelPad : e.LabelTouch)) { a = e.Id; return true; } } return false;
         }
         static string Text(Entry e, Slot s) => e.Action.bindings[s.Index].effectivePath is not { Length: > 0 } path ? "" : NoScreen ? InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice) : e.Action.GetBindingDisplayString(s.Index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
         /// <summary>Started with -nographics. The names of the keys on the player's keyboard come from the window system, and without one that question ends the program.</summary>

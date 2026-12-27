@@ -61,6 +61,11 @@ def human(who, what, r):
     if what == "breath": x = post.hp(post.lp(x, SR, 4200), SR, 350)
     return x * .1 / (post.level(x) + 1e-9)
 
+def gentle(y, most=1.0):
+    """Nothing sharp: a crack above 4.5 kHz never stands higher than the voice is loud. Three hours are long."""
+    import scipy.ndimage as nd, scipy.signal as ss
+    h = ss.sosfiltfilt(ss.butter(3, 4200, "high", fs=SR, output="sos"), y); top = most * post.level(y); e = nd.maximum_filter1d(np.abs(h), 97); g = np.minimum(1, top / (e + 1e-9)); g = nd.uniform_filter1d(nd.minimum_filter1d(g, 97), 97); return y - h * (1 - g)
+
 def build(l, only=""):
     """One line. Returns (what the game plays, the bare voice for the mouth)."""
     key = dry_of(l); base = l if key == l["id"] else next(b for b in all_lines() if b["id"] == key); r = np.random.default_rng(zlib.crc32(("voice:" + key).encode())); v, reg = settings(base); kind = source_of(l); whisper = reg["name"] == "whisper"
@@ -114,7 +119,7 @@ def build(l, only=""):
         if c in PLACE: y = post.CHAINS[PLACE[c]](y, SR, z)
     e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same")); on = np.flatnonzero(e > e.max() * 10 ** (-40 / 20)); y = y[max(0, on[0] - 720):min(len(y), on[-1] + 960)]; lead = max(0, on[0] - 720); dry = np.pad(dry[lead:], (0, max(0, len(y) - len(dry) + lead)))[:len(y)]
     k = min(720, len(y) // 5); y[:240] *= np.linspace(0, 1, 240); y[-k:] *= np.linspace(1, 0, k) ** 1.5
-    return post.loud(y, SR, CAST["loudness_lufs"].get(l["register"], -20.5) - (.0), -2.0), dry
+    return post.loud(gentle(y), SR, CAST["loudness_lufs"].get(l["register"], -20.5), -2.0), dry
 
 def sign(l):
     H = _v.setdefault("code", hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("units.py", "tune.py", "speak.py", "sources.py", "make.py", "voices.json"))).hexdigest())

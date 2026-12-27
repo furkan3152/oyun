@@ -44,17 +44,16 @@ namespace OneWatching.UI
             Add(marker = El.Div("marker", Shapes.Brackets("marker-art"), El.Div("marker-line", new Shade("under-line"), markerText = El.Txt("", "osd marker-text")))); Add(dot = El.Div("center-dot"));
             parts.Add(chat = El.Div("chat", new Shade("under-chat"))); parts.Add(crowd); parts.Add(tasks = El.Div("tasks", new Shade(), taskRows = El.Div())); parts.Add(run = El.Div("run", El.Div(null, new Shade("under-line"), runTime = El.Txt("", "osd run-time")), runSplits = El.Div("run-splits")));
             parts.Add(vote = El.Div("vote", voteTitle = El.Txt("", "vote-title"), voteRows = El.Div(), voteLeft = El.Txt("", "vote-left")));
-            parts.Add(prompt = El.Div("prompt", El.Div(null, new Shade(), promptKeys = El.Div("row")), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
+            parts.Add(prompt = El.Div("prompt", El.Div(null, new Shade(), promptKeys = El.Div("row prompt-keys")), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
             parts.Add(skip = El.Div("skip row", new Shade(), skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
             o.Add(order = El.Div("order", El.Div(null, new Shade(), orderText = El.Txt("", "sign order-text")))); o.Add(caps = El.Div("fill")); o.Add(subs = El.Div("subs")); o.Add(toast = El.Div("toast", toastText = El.Txt("", "toast-text")));
             o.Add(title = El.Div("title", titleSmall = El.Txt("", "sign title-small"), titleLine = El.Div("title-line"), titlePlain = El.Txt("", "sign title-big plain")));
             foreach (var e in new[] { noise, Rec, marker, dot, run, vote, prompt, order, toast, title, skip }) e.Show(false);
-            subs.RegisterCallback<GeometryChangedEvent>(_ => LiftChat()); chat.RegisterCallback<GeometryChangedEvent>(_ => LiftChat());
         }
 
         /// <summary>Everything except speech and orders.</summary>
         public void Parts(bool on) { if (parts.visible != on) parts.visible = on; parts.Show(on); marker.Op(on ? 1 : 0); if (!on) { marker.Show(false); dot.Show(false); } }
-        float zoomed = 1f; public void Scale(float s) { zoomed = s; crowd.style.marginTop = Mathf.Max(0f, s - 1f) * 58f; /* the count above them grows as well */ foreach (var e in new[] { chat, crowd, tasks, prompt, run, vote, toast, skip }) e.Zoom(s); }
+        float zoomed = 1f; public void Scale(float s) { zoomed = s; crowd.style.marginTop = Mathf.Max(0f, s - 1f) * 58f; /* the count above them grows as well */ foreach (var e in new[] { chat, crowd, tasks, prompt, run, vote, toast, skip, marker }) e.Zoom(s); vote.style.marginTop = crowd.style.marginTop; }
 
         // ---- camcorder
         int noiseStep;
@@ -66,7 +65,7 @@ namespace OneWatching.UI
         int chatVersion = -1, crowdVersion = -1; readonly VisualElement crowd = El.Div("crowd", new Shade("under-chat")); readonly List<ChatRow> crowdRows = new(); bool asks;
         public void Chat(ChatWindow w) => Rows(chat, chatRows, w, ref chatVersion);
         /// <summary>The real audience: a narrow column at the edge, fainter than everything that belongs to the night. A vote stands in the same place, and then the column waits.</summary>
-        public void Crowd(ChatWindow w, bool on) { on &= w.Rows.Count > 0 && !asks; crowd.Show(on); if (on) Rows(crowd, crowdRows, w, ref crowdVersion); }
+        public void Crowd(ChatWindow w, bool on) { on &= w.Rows.Count > 0 && !asks; crowd.Show(on); if (!on) return; Rows(crowd, crowdRows, w, ref crowdVersion); }
         static void Rows(VisualElement chat, List<ChatRow> chatRows, ChatWindow w, ref int version)
         {
             if (w.Version != version)
@@ -83,13 +82,27 @@ namespace OneWatching.UI
         public static string Line(ChatWindow.Row m) => string.IsNullOrEmpty(m.User) ? El.Safe(m.Text) : $"<color={El.Hex(Pal.Legible(m.Color ?? Pal.Name(m.User)))}><b>{El.Safe(m.User)}</b></color>  {El.Safe(m.Text)}";
         public void ChatAt(bool rec, bool letterbox) { chat.Is("in-rec", rec); chat.Is("in-bars", letterbox); subs.Is("in-rec", rec); subs.Is("in-bars", letterbox); }
 
-        /// <summary>A long subtitle never lies on top of the chat: the chat moves up while it is there.</summary>
-        void LiftChat()
+        // ---- nothing is written over something else. Subtitles stay where they are; prompt and chat stand above them, a notice beside the tasks
+        readonly List<Rect> below = new(); float lift, promptUp, toastBy, toastWide, column; bool crowdWaits, chatWaits;
+        /** options he chooses from, set by the service: they stand above the subtitles, the chat above them */ public Rect Options;
+        /// <summary>Where the subtitles begin, from the top of the picture; its lower edge when nobody speaks.</summary>
+        public float SubsTop { get; private set; } = 1080f;
+        bool Seen(VisualElement e) { if (!(e.worldBound.width > 0f) || !(e.worldBound.height > 0f)) return false; for (; e != null && e != this; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return false; return true; } // what is switched off keeps its old place
+        /// <summary>Its place in the picture as it is drawn, without what it was moved up or down.</summary>
+        Rect Place(VisualElement e, float moved = 0f) { if (!Seen(e)) return default; var r = e.worldBound; r.position -= worldBound.position + new Vector2(0f, moved); return r; }
+        /** so much on both sides belongs to the hands on the glass */ public float Thumbs; public float SafeWidth => parts.layout.width > 0f ? parts.layout.width : layout.width;
+        void MakeRoom()
         {
-            var c = chat.worldBound; if (!(c.width > 0)) return; float top = float.MaxValue; for (int i = 0; i < subs.childCount; i++) { var row = subs[i]; if (row.worldBound.xMin < c.xMax && row.worldBound.width > 0) top = Mathf.Min(top, subs.layout.y + row.layout.y); }
-            float want = Lift(chat.layout.yMax, top); if (want == lift) return; lift = want; chat.Move(0, -want);
+            float wide = parts.layout.width; if (!(wide > 0f)) return; float col = WordRoom.Column(wide, zoomed); if (Mathf.Abs(col - column) > .5f) { column = col; chat.style.width = col; tasks.style.width = col; } promptKeys.style.maxWidth = (Thumbs > 0f ? Mathf.Clamp(layout.width - 2f * Thumbs, wide * .3f, wide * .94f) : wide * .94f) / zoomed;
+            below.Clear(); SubsTop = layout.height; for (int i = 0; i < subs.childCount; i++) { var r = Place(subs[i]); if (r.width <= 0f) continue; below.Add(r); SubsTop = Mathf.Min(SubsTop, r.yMin); }
+            var p = Place(prompt, -promptUp); if (p.width > 0f) { var k = Place(promptKeys.parent); p.x = k.x; p.width = k.width; } float up = WordRoom.Up(p, below); if (up != promptUp) { promptUp = up; prompt.Move(0, -up); }
+            if (p.width > 0f) { p.y -= up; below.Add(p); } if (Options.width > 0f) below.Add(Options);
+            var c = Place(chat); if (c.width > 0f) { c.y = chat.layout.yMax - c.height; up = WordRoom.Up(c, below); if (up != lift) { lift = up; chat.Move(0, -up); } c.y -= up; }
+            // a notice stays beside the tasks, narrower and further left if it has to; the chat waits while it covers it
+            var t = parts.visible ? Place(taskRows) : default; float all = layout.width, end = t.width > 0f ? t.xMin - 2f * WordRoom.Gap : all - 60f, most = Mathf.Min(900f, (end - 60f) / zoomed); if (Mathf.Abs(most - toastWide) > .5f) { toastWide = most; toastText.style.maxWidth = most; }
+            var n = Place(toastText); if (n.width > 0f) { n.x = Mathf.Min((all - n.width) / 2f, end - n.width); float by = Mathf.Round(n.x - (all - n.width) / 2f); if (by != toastBy) { toastBy = by; toast.Move(by, 0f); } } bool quiet = WordRoom.Over(c, n); if (quiet != chatWaits) { chatWaits = quiet; chat.style.visibility = quiet ? Visibility.Hidden : Visibility.Visible; }
+            bool waits = WordRoom.Over(c, Place(crowd)); if (waits != crowdWaits) { crowdWaits = waits; crowd.style.visibility = waits ? Visibility.Hidden : Visibility.Visible; }
         }
-        public static float Lift(float chatBottom, float subtitleTop) => Mathf.Max(0, Mathf.Round(chatBottom + 12f - subtitleTop)); float lift;
 
         // ---- tasks and orders
         float taskAge = 99f; string taskKey = "";
@@ -111,17 +124,17 @@ namespace OneWatching.UI
         {
             if (text != promptText || promptOld)
             {
-                promptText = text; promptOld = false; promptKeys.Clear(); foreach (var p in PromptText.Parse(text, label)) promptKeys.Add(p.Key ? El.Div(p.Text.Length > 1 ? "key wide" : "key", El.Txt(p.Text, "key-text")) : El.Txt(El.Safe(p.Text), "prompt-text"));
+                promptText = text; promptOld = false; promptKeys.Clear(); VisualElement one = null; foreach (var p in PromptText.Parse(text, label)) { if (one == null || p.Key) promptKeys.Add(one = El.Div("row prompt-one")); one.Add(p.Key ? KeySign.Box(p.Text) : El.Txt(El.Safe(p.Text), "prompt-text")); } // a key and what it does stay on one line
                 prompt.Show(promptKeys.childCount > 0);
             }
             if (hold != promptHold) { promptHold = hold; promptBar.style.visibility = hold > 0.001f ? Visibility.Visible : Visibility.Hidden; promptFill.PctW(Mathf.Clamp01(hold) * 100f); }
         }
 
         // ---- the way through a part without control: shown when he reaches for something, and while the tape runs forward
-        float skipFor; string skipKey; bool skipOn;
+        float skipFor; string skipKey; bool skipOn, touch; /** it could be run forward now, and he has reached for something */ public bool SkipOn => skipOn; /** two thumbs: the button on the glass says it */ public void Touch(bool on) { touch = on; skip.Show(skipOn && !on); }
         public void Skip(bool possible, bool wake, bool running, float udt, System.Func<GameAction, string> label)
         {
-            skipFor = !possible ? 0f : wake ? 2.8f : Mathf.Max(0f, skipFor - udt); bool on = possible && (running || skipFor > 0f); if (on != skipOn) { skipOn = on; skip.Show(on); } if (!on) return;
+            skipFor = !possible ? 0f : wake ? 2.8f : Mathf.Max(0f, skipFor - udt); bool on = possible && (running || skipFor > 0f); if (on != skipOn) { skipOn = on; skip.Show(on && !touch); } if (!on || touch) return;
             string k = label(GameAction.Skip); if (k != skipKey) { skipKey = k; skipKeys.Clear(); foreach (var p in PromptText.Parse(T.S("ui_skip_hint"), label)) skipKeys.Add(p.Key ? El.Div(p.Text.Length > 1 ? "key wide" : "key", El.Txt(p.Text, "key-text")) : El.Txt(El.Safe(p.Text), "prompt-text")); }
             skip.Op(running ? 1f : Mathf.Clamp01(skipFor * 2.5f)); skipKeys.Show(!running); skipMarks.Op(running ? 1f : .75f);
         }
@@ -136,11 +149,11 @@ namespace OneWatching.UI
         public static VisualElement SubRow(string who, string text, bool names, float size, float back)
         {
             bool cap = string.IsNullOrEmpty(who); var c = Pal.Speaker(who); string body = El.Safe(text); if (!cap && names) body = $"<color={El.Hex(c)}><b>{El.Safe(who)}</b></color>  " + body; else if (!cap && c != Color.white) body = $"<color={El.Hex(Color.Lerp(c, Color.white, .55f))}>{body}</color>";
-            return El.Div("sub", El.Txt(body, cap ? "sub-text cap" : "sub-text").Font(31f * size)).Fill(Pal.Under(back));
+            return El.Div("sub", El.Txt(body, cap ? "sub-text cap" : "sub-text").Font(36f * size)).Fill(Pal.Under(back));
         }
 
         // ---- sound captions, placed around the picture where the sound comes from
-        int capVersion = -1; readonly List<(VisualElement box, VisualElement arrow, CaptionFlow.Row row)> capRows = new(); static readonly Vector2 CapRadius = new(690, 290);
+        int capVersion = -1; readonly List<(VisualElement box, VisualElement arrow, CaptionFlow.Row row)> capRows = new(); readonly List<Rect> taken = new(); static readonly Vector2 CapRadius = new(690, 290);
         public void Captions(CaptionFlow f, Vector3 eye, Vector3 forward, float size, float back, Vector2 screen)
         {
             if (f.Version != capVersion)
@@ -151,18 +164,18 @@ namespace OneWatching.UI
                     var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count > 1 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(Pal.Under(Mathf.Max(.5f, back)))); caps.Add(box); capRows.Add((box, arrow, r));
                 }
             }
+            if (capRows.Count == 0) return; taken.Clear(); for (int i = 0; i < subs.childCount; i++) taken.Add(Place(subs[i])); if (parts.visible) { taken.Add(Place(taskRows)); taken.Add(Place(promptKeys.parent)); } taken.Add(Place(toastText)); taken.Add(Options);
             for (int i = 0; i < capRows.Count; i++)
             {
-                var (box, arrow, r) = capRows[i]; var at = CaptionPoint(r.Placed ? SoundDirection.Angle(eye, forward, r.Pos) : (float?)null, screen);
-                for (int k = 0; k < i; k++) { var o = capRows[k]; var p = (Vector2)o.box.userData; if (Mathf.Abs(p.x - at.x) < 330 && Mathf.Abs(p.y - at.y) < 52 * size) at.y = p.y - 54 * size; }
-                box.userData = at; box.Move(at.x, at.y); if (r.Placed) { var side = SoundDirection.Of(eye, forward, r.Pos); arrow.Turn(side == SoundDirection.Side.Above ? 0 : side == SoundDirection.Side.Below ? 180 : SoundDirection.Angle(eye, forward, r.Pos)); }
-                box.Op(Mathf.Clamp01(r.Left * 3f));
+                var (box, arrow, r) = capRows[i]; var big = box[0].worldBound.size; if (!(big.x > 0f)) big = Vector2.zero; var at = WordRoom.Caption(CaptionPoint(r.Placed ? SoundDirection.Angle(eye, forward, r.Pos) : (float?)null, screen, Thumbs), big, screen, taken); taken.Add(new Rect(at - big / 2f, big));
+                box.Move(at.x, at.y); if (r.Placed) { var side = SoundDirection.Of(eye, forward, r.Pos); arrow.Turn(side == SoundDirection.Side.Above ? 0 : side == SoundDirection.Side.Below ? 180 : SoundDirection.Angle(eye, forward, r.Pos)); }
+                box.Op(big == Vector2.zero ? 0f : Mathf.Clamp01(r.Left * 3f));
             }
         }
-        public static Vector2 CaptionPoint(float? angle, Vector2 screen)
+        public static Vector2 CaptionPoint(float? angle, Vector2 screen, float hands = 0f)
         {
             var c = new Vector2(screen.x / 2, screen.y * .47f); if (angle == null) return new Vector2(c.x, screen.y * .72f);
-            float a = angle.Value * Mathf.Deg2Rad, rx = Mathf.Min(CapRadius.x, screen.x / 2 - 210); return new Vector2(c.x + Mathf.Sin(a) * rx, c.y - Mathf.Cos(a) * CapRadius.y);
+            float a = angle.Value * Mathf.Deg2Rad, rx = Mathf.Max(60f, Mathf.Min(CapRadius.x, screen.x / 2 - 210 - hands)); return new Vector2(c.x + Mathf.Sin(a) * rx, c.y - Mathf.Cos(a) * CapRadius.y);
         }
 
         // ---- toast
@@ -217,7 +230,7 @@ namespace OneWatching.UI
             if (taskRows.childCount > 0) { taskAge += dt; float a = taskAge < .3f ? taskAge / .3f : Mathf.Lerp(1f, .9f, Mathf.Clamp01((taskAge - 9f) / 1.5f)); taskRows.Op(a); }
             if (orderT >= 0) { orderT += dt; order.Op(orderT < .1f ? orderT * 10 : orderT < 3.6f ? 1 : Mathf.Clamp01(1 - (orderT - 3.6f) / .8f)); if (orderT > 4.4f) Order(null); }
             if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) toast.Show(false); else if (toastLeft < .3f) toast.Op(toastLeft / .3f); }
-            float want = barsOn ? 1 : 0; if (bars != want) { bars = Mathf.MoveTowards(bars, want, dt * 1.8f); float k = bars * bars * (3 - 2 * bars); barTop.PctH(k * 11f); barBottom.PctH(k * 11f); } chat.Show(live);
+            float want = barsOn ? 1 : 0; if (bars != want) { bars = Mathf.MoveTowards(bars, want, dt * 1.8f); float k = bars * bars * (3 - 2 * bars); barTop.PctH(k * 11f); barBottom.PctH(k * 11f); } chat.Show(live); MakeRoom();
         }
         /// <summary>Title cards also run while the rest is hidden.</summary>
         public void Letters(float dt) => TickTitle(dt);
@@ -227,12 +240,15 @@ namespace OneWatching.UI
     /// <summary>Options. Number keys, arrows, mouse. The line above the list is the time that is left.</summary>
     public sealed class ChoiceView : Page
     {
-        readonly VisualElement left, list; float time, total; public int Result = -1; public bool Done; public override bool Wraps => true;
+        readonly VisualElement left, list, all; float time, total, stands = -1f; public int Result = -1; public bool Done; public override bool Wraps => true;
         public ChoiceView(string[] options, float timeout) : base("choice")
         {
-            time = total = timeout; Add(left = El.Div("choice-left", El.Div("choice-left-fill"))); left.style.visibility = timeout > 0 ? Visibility.Visible : Visibility.Hidden; Add(list = El.Div("choice-list"));
+            time = total = timeout; Add(all = El.Div("choice-all")); all.Add(left = El.Div("choice-left", El.Div("choice-left-fill"))); left.style.visibility = timeout > 0 ? Visibility.Visible : Visibility.Hidden; all.Add(list = El.Div("choice-list"));
             for (int i = 0; i < options.Length; i++) { int n = i; var row = El.Div("choice-row", El.Txt((i + 1).ToString(), "choice-key"), El.Txt(El.Safe(options[i]), "choice-text")).In(list); Button(row, () => End(n)); }
         }
+        /// <summary>The size of the texts, and above what is being said.</summary>
+        public void Stand(float size, float subsTop, float high) { all.Zoom(size); float foot = Mathf.Max(218f, high - subsTop + 2f * WordRoom.Gap); if (foot == stands) return; stands = foot; style.paddingBottom = foot; }
+        public Rect Place { get { var r = all.worldBound; r.position -= worldBound.position; return r.width > 0f ? r : default; } }
         void End(int i) { if (Done) return; Done = true; Result = i; }
         public override bool Cancel() => false;
         float open; public override void Tick(float dt) => open += dt; /** the key that opened a door a moment ago must not answer a question */ public override void Submit() { if (open > .3f) base.Submit(); }

@@ -92,7 +92,7 @@ namespace OneWatching
         class JCol { public string storey; public float[] pos; public float r = .45f; } class JAnchor { public string storey, room, kind, family, quality; public float[] pos; public float yaw, eye; public bool cover; public int wave = 1; } class JProp { public string id, type; public float[] pos, size; public float yaw; public bool dynamic; public bool solid = true; public List<float[]> parts; public Dictionary<string, object> extra; }
 
         public static string DefaultPath => Path.Combine(Application.streamingAssetsPath, "layout.json");
-        public static Layout Load(string path = null) => Parse(File.ReadAllText(path ?? DefaultPath));
+        public static Layout Load(string path = null) => Parse(path != null ? File.ReadAllText(path) : Shipped.Text("layout.json") ?? throw new FileNotFoundException("layout.json"));
         static Vector3 V(float[] p) => new(p[0], p[1], -p[2]);
         static Rect R(float[] r) => Rect.MinMaxRect(r[0], -r[3], r[2], -r[1]);
         public static Layout Parse(string json)

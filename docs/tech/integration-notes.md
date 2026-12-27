@@ -68,6 +68,14 @@ Read, compiled and tested as plain logic; none of it has been played in the engi
 - **Endings** are decided once (`StoryRunner.Decide`, at the end of c5.05, c5.06 and c5.07). An ending without a scene falls back to the last one of the list and says so in the log.
 - **`c4.90`** (the small room behind the screen) leads back to c5.21, not to the next beat of the list.
 
+### Voices that are crackle (27 December)
+Decision 19. Files: `tools/voices/` (its README says how), same names and folder as before, `durations.json` with the same mouth envelope.
+- **Live layer** (`Audio/VoiceCrackle.cs`): one filter beside every mouth breaks the voice further with Peeky's nearness, a hunt or sanity below 65. It costs nothing while calm and makes no sound without a voice. Off while a scene is played fast.
+- **Captions** are on from the start, sound captions too; the first page has both switches and says why. A caption stands as long as its words need (`Line.Reading`, about three a second), three rows, the rest waits; a line that is cut off can still be read. Do not pass shorter times to get rid of one: `IUI.ClearSubtitles` lets it be read, only a new scene wipes it.
+- Existing players keep their own setting for sound captions; only the default changed.
+- Walkie-talkie and the doll that repeats what he whispers have captions now: where the yellow one is was only heard before.
+- **To do in the Editor:** import the new clips, EditMode tests of Audio, UI, Story and Core, look at the first page on a phone (one more paragraph and one more switch), and listen. Nobody has heard any of it.
+
 ### Glimpses
 `Story/Night/Glimpses.cs`, `GlimpsesShow.cs`, rules in `docs/tasarim/18-glimpses.md`. They run beside the scenes from the story runner. In the engine watch one thing: a scene that calls Peeky while he stands at a door frame must have him in the same frame, without a jump in the picture.
 
@@ -88,6 +96,7 @@ How chapters, endings and deaths are written: `story-authoring.md`.
 | -1000 | GameState | 0 | everything without a number |
 | -1000 | ScreenShape | 20 | MinigameHub |
 | -900 | SettingsService | 40 | CoopService |
+| -890 | MachineService | | |
 | -400 | UIService | 50 | ModesService |
 | -200 | WorldService | 58 | NightThings |
 | -100 | PlayerController | 59 | NightWork |
@@ -257,6 +266,50 @@ Look at these first, because only the real engine can show them:
 9. The larger mall: the light of a room falls on everybody in it, also in the bedroom and in front of the doors.
 10. One death of each kind with Blood full and reduced: nothing red without a cause in the picture.
 11. Import settings of the audio clips (short ones decompressed, the rest compressed in memory) and the memory they take.
+
+## 4b. Phones, tablets and weak computers
+
+`Core/Tiers.cs` is the one table of the five levels. A computer reads the numbers it always had. `Tiers.Untouchable` names what no level may change; `TierTests` guards both. `-phone` starts a computer player with the levels of a phone.
+
+| level | lines | lamps / with shadow | textures | memory wanted | frames |
+|---|---|---|---|---|---|
+| phone low | 576, bilinear | 10 / 1 | 1024, halved | 1500 MB | 30 |
+| phone high, tablet | 756, FSR1 | 14 / 2 | 1024 (atlases 2048) | 2400 MB | 30 |
+| PC low | 75 % | 24 / 4, low shadows 10 / 1 | half | 4000 MB | 60 |
+| PC middle | 100 % | 24 / 4 | full | 6000 MB | 60 |
+| PC high | 100 % | 24 / 4 | full | 7000 MB | 60 |
+
+- `MachineService` measures once in the first quiet seconds, then moves only the render scale, never while somebody is hunted or in a scene. Bots, batch runs and software renderers are left alone.
+- A phone build (`PlayerBuild.Android`, `AndroidDev`) reads assets one by one: `PhoneContent.Pack` writes holders to `Resources/Parts` and the json files of StreamingAssets to `Resources/Shipped`; the end of the build, and the next catalog rebuild, removes them. Read such files through `Shipped`, never with `File`.
+- On a phone `Merged` joins the rooms around the player only, a little in every frame.
+- Vulkan only, ARM64, Android 10 or later. The scene shaders need more numbers than OpenGL ES 3.1 allows and light layers it does not have.
+- The release needs a key outside the repository: `OW_KEYSTORE`, `OW_KEYSTORE_PASS`, `OW_KEY_ALIAS`, and `OW_KEY_PASS` when it differs. Nothing of it is saved in the project. Whoever loses the key cannot update the installed game.
+- `tools/dev/phone_memory.py` says what each room and chapter needs.
+
+## 4c. Two thumbs
+
+`Core/TouchHands.cs` says what fingers mean, `Core/TouchLayout.cs` which buttons are there and where, `UI/Views/TouchView.cs` draws them, `UI/Service/UIService.Touch.cs` ties them to the pages. All sizes are millimetres of glass. `TouchTests` holds them against ten screens, both hands and every size.
+
+| input | with the thumbs |
+|---|---|
+| move, run | stick where the left thumb comes down; full at 8 mm, running from 11 mm |
+| look | drag on the right half; slow aims, fast turns round; a resting thumb has 0.35 mm of slack; tilting the device is an option, off |
+| use | the large button, or a short tap beside the buttons; not while he hides, poses or has the phone up |
+| hold breath, film, pose | hold and slide: the same thumb looks. Crouch and pose stay until the next press |
+| lean, door gap | hold and slide: left or right; in a hiding place up and down opens and closes the gap |
+| look back, throw, light, phone, breathe | a button while it means something |
+| two players | hold Sign and slide: up look, right don't look, left wait, down here |
+| panels, desk, map | the finger is the hand; touching is using |
+| pages | tap; drag moves lists; sideways on a line changes its value; cross or the back button of the system = Esc |
+| code and name entry | the letters on the page |
+| writing a message | any tap is a letter |
+| cut scene | any touch shows Forward, holding it runs |
+
+- A new module offers its buttons through `TouchOffers.Player`, `.Panel` or `Ev.BotGoal`. What a prompt names with `{Action}` has a button by itself.
+- The device used last decides about signs in prompts: `GameInput.Device` (0 keys, 1 gamepad, 2 fingers). Never keep a text with a key in it without that number.
+- The wide reach (`touch_aim`) works on things he can use. It must never touch what he has to look at.
+- A shake goes through `Buzz.Do`, beside the rumble of the gamepad.
+- On an interruption the game pauses and writes the save (`GameState.OnApplicationPause`).
 
 ## 5. Open risks
 

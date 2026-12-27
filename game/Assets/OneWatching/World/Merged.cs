@@ -9,11 +9,11 @@ namespace OneWatching.World
 {
     /// <summary>What never moves is drawn together: per room, material and part of the room there is one mesh, and for the lamps a second one of everything that throws a shadow, whatever it is made of.
     /// The things themselves stay where they are, only not drawn. As soon as anybody moves, hides or paints one of them it leaves the mesh and is drawn by itself again, in the same frame.</summary>
-    sealed class Merged : IDisposable
+    sealed partial class Merged : IDisposable
     {
-        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 18; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
-        /// <summary>From far away the same vertices are joined by fewer triangles: whatever is closer together than this (in metres) becomes one point. A level is taken where that is about one line of a picture of 1080 lines.</summary>
-        static readonly float[] Steps = { 0, .006f, .012f, .026f }; /** the same for the shadow meshes: finer than what a lamp can draw in its map */ const float ShadowStep = .02f;
+        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 10; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
+        /// <summary>From far away the same vertices are joined by fewer triangles: whatever is closer together than this (in metres) becomes one point. A level is taken where that is about two lines of a picture of 1080 lines: a point moves by half of it.</summary>
+        static readonly float[] Steps = { 0, .006f, .012f, .026f, .05f }; /** the same for the shadow meshes: finer than what a lamp can draw in its map */ const float ShadowStep = .03f;
         /// <summary>Layers of the shadow meshes: from FirstSlot one for every lamp that knows which rooms it reaches, and bit 7 for all other lights. Bit 0 belongs to everything that is not merged. A light with a shadow has to ask for both, or the building throws none in its light.</summary>
         public const int Slots = 6, FirstSlot = 8; public const uint Everything = 1u | 1u << 7; public static uint Slot(int i) => 1u | 1u << (FirstSlot + i);
 
@@ -27,7 +27,7 @@ namespace OneWatching.World
         sealed class Thing { public readonly List<Part> Parts = new(); }
         sealed class Source { public Vector3[] P, N; public Vector4[] T; public Color32[] C; public Vector2[] U, V; public int[][] I; public readonly Dictionary<(int sub, float step, bool dark), int[]> Less = new(); }
         readonly MallScene mall; readonly Transform root; readonly List<Chunk> chunks = new(); readonly Dictionary<Transform, Thing> things = new(); readonly List<Thing> all = new(), asked = new(); readonly HashSet<Thing> isAsked = new(); readonly List<Material> seenLooks = new(); readonly Dictionary<Mesh, Source> sources = new(); readonly Dictionary<int, Material> dark = new(); readonly uint[] lit = new uint[RoomMask.Size]; int round;
-        public int Parts { get; private set; } public int Meshes => chunks.Count; public long Vertices { get; private set; } public long Bytes { get; private set; } /** thousands of triangles of the picture by level, and those of the shadows before and after */ public string Triangles => string.Join(" / ", Array.ConvertAll(sum, n => $"{n / 3000}k")); readonly long[] sum = new long[6]; /** still by itself: glass, screens, what somebody paints */ public int Alone { get; private set; } /** taken out by the story */ public int Released { get; private set; }
+        public int Parts { get; private set; } public int Meshes => chunks.Count; public long Vertices { get; private set; } public long Bytes { get; private set; } /** thousands of triangles of the picture by level, and those of the shadows before and after */ public string Triangles => string.Join(" / ", Array.ConvertAll(sum, n => $"{n / 3000}k")); readonly long[] sum = new long[7]; /** still by itself: glass, screens, what somebody paints */ public int Alone { get; private set; } /** taken out by the story */ public int Released { get; private set; }
 
         /// <param name="alone">what somebody paints or lights: it is never merged</param>
         public Merged(MallScene m, HashSet<Renderer> alone)
@@ -44,9 +44,12 @@ namespace OneWatching.World
                 }
                 m.Renderers[zone].Clear(); m.Renderers[zone].AddRange(rest); Alone += rest.Count;
             }
-            foreach (var (k, l) in groups) { int from = 0; while (from < l.Count) { int n = 0, i = 0, to = from; while (to < l.Count) { var (p, sub) = l[to]; var part = Of(p.Mesh); int used = Order(k.kind >= 4 ? Tris(p, part, sub, 0, true) : part.I[sub], part.P.Length); if (to > from && n + used > FullVertices) break; n += used; i += part.I[sub].Length; to++; } if (i > 0) Fill(l, from, to, n, k.zone, k.look, k.kind); from = to; } }
+            if (Tiers.Now.Lean) { Later(groups); return; }
+            foreach (var (k, l) in groups) foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { }
             sources.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;
         }
+        /// <summary>Makes the meshes of one group, one with every step.</summary>
+        IEnumerable<int> Join(int zone, Material look, int kind, List<(Part p, int sub)> l, int most) { int from = 0; while (from < l.Count) { int n = 0, i = 0, to = from; while (to < l.Count) { var (p, sub) = l[to]; var part = Of(p.Mesh); int used = Order(kind >= 4 ? Tris(p, part, sub, 0, true) : part.I[sub], part.P.Length); if (to > from && n + used > most) break; n += used; i += part.I[sub].Length; to++; } if (i > 0) Fill(l, from, to, n, zone, look, kind); from = to; yield return n; } }
         // For a shadow it only matters which side of a face counts, and where there are holes in it.
         Material DarkLook(Material m, ShadowCastingMode cast)
         {
@@ -68,26 +71,16 @@ namespace OneWatching.World
         // The vertices a part of a mesh uses, in the order it uses them. It is the same every time, so what was taken out can be put back.
         static int[] rank = new int[4096]; static readonly List<int> order = new();
         static int Order(int[] tris, int count) { if (rank.Length < count) rank = new int[count * 2]; for (int i = 0; i < count; i++) rank[i] = -1; order.Clear(); foreach (int i in tris) if (rank[i] < 0) { rank[i] = order.Count; order.Add(i); } return order.Count; }
-        /// <summary>The triangles of one level. The points stay those of the mesh, only their number falls: of everything in one small cube the outermost corner is kept, and of each side, colour and piece of the picture on it the point nearest to that corner. So edges stay closed and nothing gets a foreign colour.</summary>
+        /// <summary>The triangles of one level.</summary>
         static int[] Tris(Part p, Source s, int sub, int level, bool shadow)
         {
             float step = shadow ? ShadowStep : Steps[level]; var full = s.I[sub]; if (step <= 0 || shadow && p.Looks[sub].IsKeywordEnabled("_ALPHATEST_ON")) return full; var at = p.At; float scale = Mathf.Sqrt(Mathf.Max(((Vector3)at.GetColumn(0)).sqrMagnitude, ((Vector3)at.GetColumn(1)).sqrMagnitude, ((Vector3)at.GetColumn(2)).sqrMagnitude)); if (scale < 1e-5f) return full;
-            step = Mathf.Round(step / scale * 1e5f) / 1e5f; if (step <= 0) return full; if (s.Less.TryGetValue((sub, step, shadow), out var known)) return known; int used = Order(full, s.P.Length); var mid = Vector3.zero; for (int i = 0; i < used; i++) mid += s.P[order[i]]; mid /= Mathf.Max(1, used); bool hn = s.N.Length > 0, hu = s.U.Length > 0, hc = s.C.Length > 0;
-            corner.Clear(); near.Clear(); if (cube.Length < used) { cube = new Vector3Int[used * 2]; side = new (int, int, int, int)[used * 2]; } 
-            for (int i = 0; i < used; i++)
-            {
-                int o = order[i]; var c = cube[i] = Vector3Int.FloorToInt(s.P[o] / step); if (!corner.TryGetValue(c, out int k) || (s.P[o] - mid).sqrMagnitude > (s.P[k] - mid).sqrMagnitude + 1e-9f) corner[c] = o;
-                var n = hn ? s.N[o] : Vector3.up; int look = Mathf.RoundToInt(n.x) * 9 + Mathf.RoundToInt(n.y) * 3 + Mathf.RoundToInt(n.z); var u = hu && !shadow ? s.U[o] : default; var tint = hc && !shadow ? s.C[o] : default; side[i] = (look, Mathf.FloorToInt(u.x * 32), Mathf.FloorToInt(u.y * 32), tint.r | tint.g << 8 | tint.b << 16 | tint.a << 24);
-            }
-            for (int i = 0; i < used; i++) { int o = order[i]; var to = s.P[corner[cube[i]]]; var k = (cube[i], side[i]); if (!near.TryGetValue(k, out int was) || (s.P[o] - to).sqrMagnitude < (s.P[was] - to).sqrMagnitude) near[k] = o; }
-            var less = new List<int>(full.Length / 2); once.Clear(); for (int i = 0; i < full.Length; i += 3) { int a = rank[full[i]], b = rank[full[i + 1]], c = rank[full[i + 2]]; if (cube[a] == cube[b] || cube[b] == cube[c] || cube[c] == cube[a]) continue; int x = near[(cube[a], side[a])], y = near[(cube[b], side[b])], z = near[(cube[c], side[c])]; if (!once.Add(x < y && x < z ? (x, y, z) : y < z ? (y, z, x) : (z, x, y))) continue; less.Add(x); less.Add(y); less.Add(z); }
-            return s.Less[(sub, step, shadow)] = less.ToArray();
+            step = Mathf.Round(step / scale * 1e5f) / 1e5f; if (step <= 0) return full; if (!s.Less.TryGetValue((sub, step, shadow), out var less)) s.Less[(sub, step, shadow)] = less = Coarse.Less(s.P, s.N, s.U, s.C, full, step, !shadow); return less;
         }
-        static Vector3Int[] cube = new Vector3Int[0]; static (int, int, int, int)[] side = new (int, int, int, int)[0]; static readonly Dictionary<Vector3Int, int> corner = new(); static readonly Dictionary<(Vector3Int, (int, int, int, int)), int> near = new(); static readonly HashSet<(int, int, int)> once = new();
         static void Indices(int[] tris, int at, bool turned, NativeArray<uint> to, int start) { for (int i = 0; i < tris.Length; i += 3) { to[start + i] = (uint)(at + rank[tris[i]]); to[start + i + 1] = (uint)(at + rank[tris[turned ? i + 2 : i + 1]]); to[start + i + 2] = (uint)(at + rank[tris[turned ? i + 1 : i + 2]]); } }
         void Fill(List<(Part p, int sub)> l, int from, int to, int vertices, int zone, Material look, int kind)
         {
-            bool shadow = kind >= 4; int levels = shadow ? 1 : Steps.Length, indices = 0; var starts = new int[levels]; var counts = new int[levels]; for (int g = 0; g < levels; g++) { starts[g] = indices; for (int q = from; q < to; q++) { var (p, sub) = l[q]; counts[g] += Tris(p, Of(p.Mesh), sub, g, shadow).Length; if (shadow) sum[4] += Of(p.Mesh).I[sub].Length; } indices += counts[g]; sum[shadow ? 5 : g] += counts[g]; } if (indices == 0) return; var next = (int[])starts.Clone();
+            bool shadow = kind >= 4; int levels = shadow ? 1 : Steps.Length, indices = 0; var starts = new int[levels]; var counts = new int[levels]; for (int g = 0; g < levels; g++) { starts[g] = indices; for (int q = from; q < to; q++) { var (p, sub) = l[q]; counts[g] += Tris(p, Of(p.Mesh), sub, g, shadow).Length; if (shadow) sum[5] += Of(p.Mesh).I[sub].Length; } indices += counts[g]; sum[shadow ? 6 : g] += counts[g]; } if (indices == 0) return; var next = (int[])starts.Clone();
             var c = new Chunk { Zone = zone, Shadow = shadow }; var mesh = c.M = new Mesh { name = (shadow ? "shadows " : "") + look.name }; mesh.indexBufferTarget |= GraphicsBuffer.Target.CopyDestination; mesh.SetVertexBufferParams(vertices, shadow ? darkLayout : vertLayout); mesh.SetIndexBufferParams(indices, IndexFormat.UInt32);
             var vs = new NativeArray<Vert>(shadow ? 0 : vertices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ds = new NativeArray<Dark>(shadow ? vertices : 0, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ix = new NativeArray<uint>(indices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); int v = 0; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
             for (int q = from; q < to; q++)
@@ -110,7 +103,7 @@ namespace OneWatching.World
         /// <param name="holes">for each room the part of the picture it can appear in: left, bottom, right, top from -1 to 1. Null: all of it.</param>
         public void Show(RoomMask seen, Vector4[] holes, Camera c)
         {
-            Matrix4x4 vp = default; Vector3 eye = default; float far = 0, fine = 0; if (c) { vp = c.projectionMatrix * c.worldToCameraMatrix; eye = c.transform.position; far = Mathf.Abs(c.projectionMatrix.m11) / (2 * .03f) * Mathf.Max(1, QualitySettings.lodBias); fine = Mathf.Abs(c.projectionMatrix.m11) * 430 * Mathf.Max(1, QualitySettings.lodBias); }
+            Matrix4x4 vp = default; Vector3 eye = default; float far = 0, fine = 0; if (c) { vp = c.projectionMatrix * c.worldToCameraMatrix; eye = c.transform.position; far = Mathf.Abs(c.projectionMatrix.m11) / (2 * .03f) * Mathf.Max(Tiers.Now.Sight, QualitySettings.lodBias); fine = Mathf.Abs(c.projectionMatrix.m11) * 260 * Mathf.Max(Tiers.Now.Sight, QualitySettings.lodBias); }
             foreach (var x in chunks)
             {
                 bool off = !seen.Has(x.Zone); if (!off && c) { if (x.Small > 0) { float d = x.Small * far; off = x.Box.SqrDistance(eye) > d * d; } if (!off && !x.Shadow && holes != null && x.Zone < holes.Length && holes[x.Zone] is var h && (h.x > -1 || h.y > -1 || h.z < 1 || h.w < 1)) off = !RoomPortals.Overlaps(x.Box, h, vp); }
@@ -119,7 +112,7 @@ namespace OneWatching.World
             }
         }
         /// <summary>A part of the mall goes to sleep or wakes.</summary>
-        public int Wake(int zone, bool on) { int n = 0; foreach (var x in chunks) if (x.Zone == zone) { x.R.enabled = on; n++; } return n; }
+        public int Wake(int zone, bool on) { if (rooms != null) return on ? 0 : Drop(zone); int n = 0; foreach (var x in chunks) if (x.Zone == zone) { x.R.enabled = on; n++; } return n; }
         /// <summary>The rooms the light of a lamp can reach through the openings that are free now.</summary>
         public void Reaches(int slot, RoomMask rooms) { uint bit = 1u << (FirstSlot + slot); foreach (var x in chunks) if (x.Shadow) { uint was = x.R.renderingLayerMask, now = rooms.Has(x.Zone) ? was | bit : was & ~bit; if (now != was) x.R.renderingLayerMask = now; } }
 
@@ -127,14 +120,14 @@ namespace OneWatching.World
         /// <summary>Somebody has asked for this thing: from now on it is looked at in every frame.</summary>
         public void Ask(GameObject g) { if (g && things.TryGetValue(g.transform, out var t) && isAsked.Add(t)) asked.Add(t); }
         /// <summary>Whoever has been touched is drawn by himself. Things that nobody asked for by name have their turn too, a few in every frame.</summary>
-        public void Look() { if (apart) return; for (int i = 0; i < asked.Count; i++) Check(asked[i], false); for (int i = 0; i < 24 && all.Count > 0; i++) { round = (round + 1) % all.Count; Check(all[round], false); } }
+        public void Look() { if (apart) return; if (rooms != null) Step(); for (int i = 0; i < asked.Count; i++) Check(asked[i], false); for (int i = 0; i < 24 && all.Count > 0; i++) { round = (round + 1) % all.Count; Check(all[round], false); } }
         /// <param name="back">what stands where it stood on the first evening goes back into the mesh</param>
         public void LookAll(bool back) { if (apart) return; foreach (var t in all) Check(t, back); if (back) { asked.Clear(); isAsked.Clear(); sources.Clear(); } }
         void Check(Thing t, bool back)
         {
             foreach (var p in t.Parts)
             {
-                if (p.Out && !back) continue; bool same = Same(p); if (same != p.Out) continue; p.Out = !same; Released += same ? -1 : 1; foreach (var q in p.In) Write(p, q, same); if (!p.R) continue;
+                if (p.Out && !back) continue; if (Loose(p.Zone)) { Note(p); continue; } bool same = Same(p); if (same != p.Out) continue; p.Out = !same; Released += same ? -1 : 1; foreach (var q in p.In) Write(p, q, same); if (!p.R) continue;
                 if (same) { p.R.enabled = p.R.forceRenderingOff = true; mall.Renderers[p.Zone].Remove(p.R); } else { p.R.forceRenderingOff = !mall.Seen.Has(p.Zone); if (p.R.enabled) p.R.enabled = mall.Awake.Has(p.Zone); mall.Renderers[p.Zone].Add(p.R); }
             }
         }
@@ -150,7 +143,7 @@ namespace OneWatching.World
         /// <summary>For comparing pictures: everything drawn by itself, as if nothing had been merged, and back.</summary>
         public void Apart(bool on)
         {
-            root.gameObject.SetActive(!on); foreach (var t in all) foreach (var p in t.Parts) if (!p.Out && p.R) { if (on) { p.R.forceRenderingOff = !mall.Seen.Has(p.Zone); p.R.enabled = mall.Awake.Has(p.Zone); mall.Renderers[p.Zone].Add(p.R); } else { p.R.enabled = p.R.forceRenderingOff = true; mall.Renderers[p.Zone].Remove(p.R); } } apart = on;
+            if (rooms != null) return; root.gameObject.SetActive(!on); foreach (var t in all) foreach (var p in t.Parts) if (!p.Out && p.R) { if (on) { p.R.forceRenderingOff = !mall.Seen.Has(p.Zone); p.R.enabled = mall.Awake.Has(p.Zone); mall.Renderers[p.Zone].Add(p.R); } else { p.R.enabled = p.R.forceRenderingOff = true; mall.Renderers[p.Zone].Remove(p.R); } } apart = on;
         }
         bool apart;
         public void Dispose() { foreach (var c in chunks) if (c.M) Object.Destroy(c.M); foreach (var d in dark.Values) Object.Destroy(d); if (root) Object.Destroy(root.gameObject); }

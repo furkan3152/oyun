@@ -22,6 +22,7 @@ namespace OneWatching
         public void Hold(bool first, FpArms arms, DannyBody danny, float dt)
         {
             var want = first ? (two || !arms.Ready ? arms.Between : arms.PropR) : two || danny.HandR == null ? danny.Between : danny.HandR; if (holder != want || (holder != null && Prop.transform.parent != holder)) Attach(first, arms, danny); var t = Prop.transform; float k = Ease.K(0.07f, dt);
+            int seen = first ? Phys.FirstPerson : danny.Drawn ? Phys.Prop : Phys.OtherEyes; if (Prop.layer != seen) Phys.SetLayer(t, seen); // by day he is sometimes not in the picture: then nothing hangs in the air where he stands
             // Held by its middle and kept level with the view, whatever pivot the model came with.
             Quaternion face = G.Player != null && G.Player.Cam != null ? Quaternion.LookRotation(Vector3.Slerp(G.Player.Cam.transform.forward, Vector3.ProjectOnPlane(G.Player.Cam.transform.forward, Vector3.up), 0.6f)) : holder.rotation; t.rotation = Quaternion.Slerp(t.rotation, face * Quaternion.Euler(grip == Grip.Read ? 38f : 0f, 180f, 0f), k); Vector3 c = t.TransformPoint(centre), at = holder.position; if (grip == Grip.Low) at += face * new Vector3(0f, -0.17f, -0.04f); t.position += (at - c) * k;
         }

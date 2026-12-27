@@ -52,13 +52,13 @@ namespace OneWatching
             float dt = Time.deltaTime; now += dt;
             if (!hidesBuilt && G.Layout != null) BuildSpots();
             danny.TryLoad(); arms.TryLoad(danny);
-            TickLook(dt); TickMove(dt); TickBody(dt); TickActions(dt); TickBreath(dt); TickCover(dt); TickChances(dt);
+            TickLook(dt); TickMove(dt); TickBody(dt); TickActions(dt); TickBreath(dt); TickCover(dt); TickChances(dt); TickOffers(dt);
             noise = Mathf.Max(BreathNoise(), Ease.To(noise, 0f, 0.3f, dt));
         }
         void LateUpdate()
         {
             if (Halted) return; float dt = Time.deltaTime;
-            TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(OwnEyes && view != ViewMode.Webcam && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); arms.Before(insideView.Shows); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
+            TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(OwnEyes && view != ViewMode.Webcam && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); arms.Before(insideView.Shows, view == ViewMode.First ? carried : null); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
         }
 
         public bool MarkedBack { get; set; }

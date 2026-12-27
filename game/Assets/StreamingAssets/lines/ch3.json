@@ -721,7 +721,7 @@
   },
   "c3_09_danny_01": {
     "who": "danny",
-    "text": "I'm a mannequin. I'm a mannequin. I'm a mannequin.",
+    "text": "I'm a mannequin. I'm a mannequin.",
     "dir": "fast whisper that shrinks with each one and stops dead; footsteps on the other side of the glass",
     "vo": true,
     "beat": "c3.09_nells_window"

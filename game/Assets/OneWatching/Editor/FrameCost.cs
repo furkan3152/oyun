@@ -21,8 +21,11 @@ namespace OneWatching.EditorTools
             {
                 all++; if (!r.enabled || r.forceRenderingOff) continue; on++; if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) Add(casts, "all", Of(r)); if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly || (cam.cullingMask >> r.gameObject.layer & 1) == 0 || !r.isVisible || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue; var c = Of(r); string where = Where(r); Add(rooms, where ?? "other", c); if (where == null) Add(kinds, r.transform.root.name + "/" + (r.transform.parent ? r.transform.parent.name : "") + "/" + r.name, c); foreach (var m in r.sharedMaterials) if (m) Add(mats, m.name, (1, 0));
             }
+            // what stands in the merged meshes: the things themselves are switched off, but they still say how heavy they are
+            var things = new Dictionary<string, (int r, int d, long t)>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude)) if (r.enabled && r.forceRenderingOff && GeometryUtility.TestPlanesAABB(planes, r.bounds) && (r.bounds.center - cam.transform.position).sqrMagnitude < 1600) { var t = r.transform; while (t.parent && t.parent.name != "Building") t = t.parent; var c = Of(r); Add(things, System.Text.RegularExpressions.Regex.Replace(t.name, "[_0-9]+$", ""), c); }
+            string Heavy() => string.Join(", ", things.OrderByDescending(q => q.Value.t).Take(45).Select(q => $"{q.Key} r{q.Value.r} t{q.Value.t / 1000f:0.0}k"));
             string Top(Dictionary<string, (int r, int d, long t)> d, int n) => string.Join(", ", d.OrderByDescending(q => q.Value.d).Take(n).Select(q => $"{q.Key} r{q.Value.r} d{q.Value.d} t{q.Value.t / 1000f:0.0}k")); var b = new StringBuilder();
-            b.Append($"objects {all} on {on} in view {rooms.Values.Sum(q => q.r)} draws {rooms.Values.Sum(q => q.d)} triangles {rooms.Values.Sum(q => q.t) / 1000}k materials {mats.Count}, may cast {Top(casts, 1)}\n ROOMS {Top(rooms, 40)}\n OTHER {Top(kinds, 12)}\n MATERIALS {Top(mats, 16)}"); return b.ToString();
+            b.Append($"objects {all} on {on} in view {rooms.Values.Sum(q => q.r)} draws {rooms.Values.Sum(q => q.d)} triangles {rooms.Values.Sum(q => q.t) / 1000}k materials {mats.Count}, may cast {Top(casts, 1)}\n ROOMS {Top(rooms, 40)}\n OTHER {Top(kinds, 12)}\n MATERIALS {Top(mats, 16)}\n THINGS {Heavy()}"); return b.ToString();
         }
     }
 }
