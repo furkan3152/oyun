@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Merryfield Mall: single source of truth. Writes game/Assets/StreamingAssets/layout.json.
+"""Merryfield Mall: single source of truth. The first, smaller plan; writes layout_v1.json beside it.
 Axes: x east, y up, z south (metres). Storeys: B y=-5, G y=0, F y=5."""
 import json, os
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'game', 'Assets', 'StreamingAssets', 'layout.json')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout_v1.json')      # the small plan of the first build; the game loads the one of layout_next.py
 Y = {'B': -5.0, 'G': 0.0, 'F': 5.0}
 H = {'B': 4.2, 'G': 4.4, 'F': 4.4}
 WALL_T = 0.24

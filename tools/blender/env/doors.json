@@ -26,7 +26,52 @@
   "d_chapel": "door_chapel_90x280",
   "d_lift_g": "door_lift_80x240",
   "d_lift_f": "door_lift_80x240",
-  "d_lift_b": "door_lift_80x240"
+  "d_lift_b": "door_lift_80x240",
+  "d_wc_m": "door_office_100x210",
+  "d_wc_w": "door_office_100x210",
+  "d_wc_acc": "door_office_100x210",
+  "d_wc_a": "door_metal_100x210",
+  "d_bell_rear": "door_metal_100x210",
+  "d_toys_rear": "door_metal_80x210",
+  "d_volt_rear": "door_metal_120x210",
+  "d_toysstock": "door_metal_80x210",
+  "d_staff": "door_office_100x210",
+  "d_home_rear": "door_metal_100x210",
+  "d_link_a": "door_metal_80x210",
+  "d_link_b": "door_metal_80x210",
+  "d_ew_site": "door_office_100x210",
+  "d_ew_salon": "door_glass_80x210",
+  "d_ew_portrait": "door_glass_80x210",
+  "d_ew_pets": "door_glass_80x210",
+  "d_ew_travel": "door_glass_80x210",
+  "d_ew_salon_r": "door_metal_100x210",
+  "d_ew_portrait_r": "door_metal_100x210",
+  "d_ew_pets_r": "door_metal_100x210",
+  "d_ew_travel_r": "door_metal_100x210",
+  "d_ew_rear_end": "door_metal_100x210",
+  "d_cin_rear": "door_metal_80x210",
+  "d_play_rear": "door_metal_120x210",
+  "d_arc_rear": "door_metal_120x210",
+  "d_home_f": "door_metal_80x210",
+  "d_homestock_f": "door_metal_80x210",
+  "d_home_stock2": "door_office_80x210",
+  "d_closet_14": "door_office_100x210",
+  "d_wc_f_m": "door_office_100x210",
+  "d_wc_f_w": "door_office_100x210",
+  "d_wc_f_acc": "door_office_100x210",
+  "d_firstaid": "door_office_100x210",
+  "d_stor_n": "door_metal_80x210",
+  "d_stage": "door_metal_120x210",
+  "d_work": "door_metal_80x210",
+  "d_work2": "door_metal_80x210",
+  "d_cost": "door_metal_80x210",
+  "d_cost2": "door_metal_100x210",
+  "d_lift_b_e": "door_lift_80x240",
+  "d_park_lob": "door_metal_80x210",
+  "d_boil_lob": "door_metal_100x210",
+  "d_park": "door_glass_90x210",
+  "d_stair_ew": "door_metal_100x210",
+  "d_lift_m": "door_lift_80x210"
  },
  "models": {
   "door_metal_120x240": {
@@ -140,6 +185,95 @@
   "door_lift_80x240": {
    "w": 0.8,
    "h": 2.4,
+   "tris": 1904,
+   "mats": [
+    "mat_steel",
+    "mat_diamond",
+    "mat_brass"
+   ]
+  },
+  "door_office_100x210": {
+   "w": 1.0,
+   "h": 2.1,
+   "tris": 1362,
+   "mats": [
+    "mat_wood_walnut",
+    "mat_brass",
+    "mat_steel"
+   ]
+  },
+  "door_metal_100x210": {
+   "w": 1.0,
+   "h": 2.1,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_metal_80x210": {
+   "w": 0.8,
+   "h": 2.1,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_metal_120x210": {
+   "w": 1.2,
+   "h": 2.1,
+   "tris": 2526,
+   "mats": [
+    "mat_metalpaint_green",
+    "mat_steel",
+    "mat_brass",
+    "mat_metalpaint_grey",
+    "mat_plastic_charcoal",
+    "mat_plastic_grey"
+   ]
+  },
+  "door_glass_80x210": {
+   "w": 0.8,
+   "h": 2.1,
+   "tris": 1012,
+   "mats": [
+    "mat_brass",
+    "mat_glass",
+    "mat_enamel_cream"
+   ]
+  },
+  "door_office_80x210": {
+   "w": 0.8,
+   "h": 2.1,
+   "tris": 1362,
+   "mats": [
+    "mat_wood_walnut",
+    "mat_brass",
+    "mat_steel"
+   ]
+  },
+  "door_glass_90x210": {
+   "w": 0.9,
+   "h": 2.1,
+   "tris": 1012,
+   "mats": [
+    "mat_brass",
+    "mat_glass",
+    "mat_enamel_cream"
+   ]
+  },
+  "door_lift_80x210": {
+   "w": 0.8,
+   "h": 2.1,
    "tris": 1904,
    "mats": [
     "mat_steel",

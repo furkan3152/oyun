@@ -2,14 +2,14 @@
 """Merryfield Mall, the whole building (docs/tasarim/14-night-map.md as data). Replaces layout.py when art and code are ready.
 Same axes: x east, y up, z south (metres). Storeys: B y=-5, G y=0, F y=5, C y=10 (walkways above the ceilings), R y=13 (roof).
 
-  python3 layout_next.py [--out file] [--districts 1,2,3]     default output: scratch malllogic/layout_next.json
+  python3 layout_next.py [--out file] [--districts 1,2,3]     default output: the layout.json of the game
   python3 check_layout.py [file]                              proves the plan (flood fill, exits, hiding, widths)
 
 What is old keeps its id, its rectangle and its place. What is new is described in docs/tech/mall-plan.md (schema, moved
 places, changes in code and art). Fields that layout.py does not know are ignored by today's readers."""
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
-OUT = '/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json'
+OUT = os.path.join(HERE, '..', '..', 'game', 'Assets', 'StreamingAssets', 'layout.json')
 CATALOG = os.path.join(ROOT, 'game', 'Assets', 'Art', 'Props', 'catalog.json')
 Y = {'B': -5.0, 'G': 0.0, 'F': 5.0, 'C': 10.0, 'R': 13.0}
 H = {'B': 4.2, 'G': 4.4, 'F': 4.4, 'C': 2.4, 'R': 2.4}
@@ -1098,7 +1098,7 @@ def build(out=OUT):
         for n, v in old.items():
             w = new.get(n)
             if w is None or tuple(w[:4 if kind != 'room' else 5]) != tuple(v[:4 if kind != 'room' else 5]): moved.append(dict(id=n, kind=kind, old=list(v[:5]), new=list(w[:5]) if w else None))
-    live = os.path.join(HERE, '..', '..', 'game', 'Assets', 'StreamingAssets', 'layout.json')      # what the game has today, read only
+    live = os.path.join(HERE, 'layout_v1.json')      # the plan before this one, read only
     if os.path.exists(live):
         was = {p['id']: p for p in json.load(open(live)).get('props', [])}; now = {p['id']: p for p in data['props']}
         if json.load(open(live)).get('version') == data['version']: was = {}
