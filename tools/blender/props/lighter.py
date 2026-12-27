@@ -450,7 +450,7 @@ def balls(parts, mats):
         out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (m, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (m, 3, 3)) * dim, M=np.full(m, q.M[0])))
     return dict(ballpit=Tri.join(out))
 SPECIAL = dict(ballpit=balls)
-WHOLE = ('barrier_post', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
+WHOLE = ('barrier_post', 'lamp_pendant', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
 LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart', 'castle'), 3600   # faces and cloth that are looked at for long
 ALIVE = ('fish',)   # parts of a prop that stay as they are
 NOT_FAR = ('shelf_mannequin', 'mannequin_crate')   # heads and a figure: never fewer, never blocks

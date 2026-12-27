@@ -10,6 +10,7 @@ from lib.arch import L, CACHE
 import ctypes as ct; from meshoptimizer._loader import lib as _l; _u, _f, _s = ct.POINTER(ct.c_uint), ct.POINTER(ct.c_float), ct.c_size_t
 _l.meshopt_simplifyWithAttributes.argtypes = [_u, _u, _s, _f, _s, _s, _f, _s, _f, _s, ct.POINTER(ct.c_ubyte), _s, ct.c_float, ct.c_uint, _f]; _l.meshopt_simplifyWithAttributes.restype = _s      # the package forgets to say it
 ENV = blend.ART + '/Env'; MANY, SHARE, OFF, WRONG = 25000, .34, (.005, .009, .014, .02, .028), .002      # from how many triangles on; what is wanted of them; metres a small surface may move, the first that is enough; share of the rays
+CLOSE = dict(bedroom=(.001,))      # seen from an arm's length for minutes
 def read(o, names):
     me = o.data; g = lambda s, at, w, ty: (lambda x: (s.foreach_get(at, x), x)[1])(np.empty(len(s) * w, ty)); n = len(me.polygons); vi = g(me.loops, 'vertex_index', 1, np.int32); [names.append(m.name) for m in me.materials if m.name not in names]
     P = g(me.vertices, 'co', 3, np.float32).reshape(-1, 3)[vi]; N = g(me.corner_normals, 'vector', 3, np.float32).reshape(-1, 3); U, W = (g(me.uv_layers[k].data, 'uv', 2, np.float32).reshape(-1, 2) for k in (0, 1)); m = np.array([names.index(m.name) for m in me.materials])[g(me.polygons, 'material_index', 1, np.int32)]
@@ -43,7 +44,7 @@ def main():
     names = [a for a in sys.argv[1:] if a[:2] != '--'] or [f[:-5] for f in sorted(os.listdir(CACHE + '/zones')) if f.endswith('.json') and json.load(open(f'{CACHE}/zones/{f}'))['tris'] > MANY]
     for z in names:
         bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/zones/{z}.blend'); j = json.load(open(f'{CACHE}/zones/{z}.json')); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name in j['objects']]; empties = [o for o in bpy.context.scene.objects if o.type == 'EMPTY']; big = 'parts' in j; mats = []; room = [o for o in obs if big or o.name == z]; full = np.concatenate([read(o, mats) for o in room]); best = None
-        for off in OFF:
+        for off in CLOSE.get(z, OFF):
             low, err = fewer(full, SHARE, off); bad, hole, n = compare(full, low, mats)
             if best is None or bad <= WRONG and len(low) < len(best[0]): best = low, err, bad, hole, n
             if bad > WRONG or len(low) < len(full) * (SHARE + .02): break
