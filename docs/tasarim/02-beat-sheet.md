@@ -1794,7 +1794,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Done:** landed
 - **Enemy:** Peeky steps onto the glass with you. **Light:** first blue in the glass roof. **Sound:** one crack, held breath, then everything
 - **Mind:** "No, no, no."
-- **Beat by beat:** The crack from c3.06 spreads with every step. It holds a mannequin. It does not hold two people. Danny: "Don't step on that. Please. Man, you're too heavy." He stops, one foot in the air, as if he had understood. Then he puts it down, because Danny has moved. "No no no no no—"
+- **Beat by beat:** The crack from c3.06 spreads with every step. It holds a mannequin. It does not hold two people. Danny: "Don't. Please. Man, you're too heavy." He stops, one foot in the air, as if he had understood. Then he puts it down, because Danny has moved. "No no no no no—"
 - **Side route:** none; the only place in the night with one way, and it goes down
 - **Three players:** all the same, for once
 - **Hides:** none. **Item / step:** the fall ends the chase; lift and stairs stay usable
