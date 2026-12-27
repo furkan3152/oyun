@@ -163,13 +163,27 @@ void OwClipSurface(Varyings i)
 
 // ------------------------------------------------------------------ cracks
 // Voronoi edges with a wandering hand. Only near the seeds of damage until the amount is high.
+float OwCrackReach(float2 uv, float3 pOS, float amount)
+{
+    float seed = OwNoise(uv * _CrackScale * 0.33 + 3.7); if (_CrackAt.w > 0) seed = lerp(seed, 1, saturate(1 - distance(pOS, _CrackAt.xyz) / _CrackAt.w));
+    return smoothstep(1 - amount, 1 - amount + 0.22, seed + amount * 0.12);
+}
 float OwCrackField(float2 uv, float3 pOS, float amount, out float dust)
 {
     float2 q = uv * _CrackScale; q += (float2(OwNoise(q * 1.7), OwNoise(q * 1.7 + 9.1)) - 0.5) * 0.7; float2 b = floor(q), f = q - b; float a1 = 8; float2 mr = 0, mg = 0; int x, y;
+#if defined(_OW_LEAN)
+    // Most of a body is whole. The weakest phone looks for cracks only where there may be one; the edges are smoothed from the cells, because nothing may be derived behind a branch.
+    float2 cell = float2(length(ddx(q)), length(ddy(q))); float reach = OwCrackReach(uv, pOS, amount); dust = 0; UNITY_BRANCH if (reach <= 0) return 0;
+#endif
     [unroll] for (y = -1; y <= 1; y++) [unroll] for (x = -1; x <= 1; x++) { float2 g = float2(x, y), r = g + OwHash22(b + g) - f; float d = dot(r, r); if (d < a1) { a1 = d; mr = r; mg = g; } }
     float e = 8; [unroll] for (y = -2; y <= 2; y++) [unroll] for (x = -2; x <= 2; x++) { float2 g = mg + float2(x, y), r = g + OwHash22(b + g) - f; if (dot(mr - r, mr - r) > 1e-5) e = min(e, dot(0.5 * (mr + r), normalize(r - mr))); }
-    float seed = OwNoise(uv * _CrackScale * 0.33 + 3.7); if (_CrackAt.w > 0) seed = lerp(seed, 1, saturate(1 - distance(pOS, _CrackAt.xyz) / _CrackAt.w));
-    float reach = smoothstep(1 - amount, 1 - amount + 0.22, seed + amount * 0.12); float width = lerp(0.010, 0.045, reach) * lerp(0.6, 1.5, OwNoise(uv * _CrackScale * 4)), aa = max(fwidth(e), 1e-4);
+#if defined(_OW_LEAN)
+    #define OW_EDGE ((cell.x + cell.y) * 0.64) // what fwidth gives on the average of all directions
+#else
+    #define OW_EDGE fwidth(e)
+    float reach = OwCrackReach(uv, pOS, amount);
+#endif
+    float width = lerp(0.010, 0.045, reach) * lerp(0.6, 1.5, OwNoise(uv * _CrackScale * 4)), aa = max(OW_EDGE, 1e-4);
     dust = reach * (1 - smoothstep(0, width * 7, e)) * 0.5; return reach * (1 - smoothstep(width - aa, width + aa, e));
 }
 

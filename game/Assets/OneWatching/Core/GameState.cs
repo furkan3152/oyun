@@ -175,7 +175,7 @@ namespace OneWatching
         async Awaitable StartBeat(string beat, float fadeIn, CancellationToken ct)
         {
             HoldBlack = false; if (G.Story == null) { Debug.LogWarning("GameState: no story service, cannot start " + beat); await Fade(0, fadeIn, ct); return; }
-            G.Story.Start(beat);
+            G.Story.Start(beat); if (Tiers.Now.Lean) G.Enemies?.Rehearse();
             for (int i = 0; i < 3; i++) await Awaitable.NextFrameAsync(ct); // the first lit frame compiles shaders behind the black. Not the end of a frame: where nothing is shown on a screen that never comes, and the game stays black and Busy
             if (!HoldBlack) await Fade(0, fadeIn, ct);
         }

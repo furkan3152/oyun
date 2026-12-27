@@ -50,23 +50,29 @@ namespace OneWatching
 
         void Awake()
         {
-            useGUILayout = false; began = Time.realtimeSinceStartup; device = $"{SystemInfo.deviceModel}, {SystemInfo.operatingSystem}, {SystemInfo.systemMemorySize} MB"; graphics = $"{SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceVersion}"; shown = GameState.Args.Has("counter");
+            began = Time.realtimeSinceStartup; device = $"{SystemInfo.deviceModel}, {SystemInfo.operatingSystem}, {SystemInfo.systemMemorySize} MB"; graphics = $"{SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceVersion}"; shown = GameState.Args.Has("counter");
 #if DEVELOPMENT_BUILD || OW_TEST
             void Word(string id, string text) { if (G.Lines != null && !G.Lines.Has(id)) G.Lines.Add(new Line { Id = id, Who = "ui", Text = text, Beat = "sys" }); }
             Word("ui_set_" + Show, "Test: counter on the picture"); Word("ui_set_" + Show + "_help", "Frames, memory, draws and heat. A short tap with three fingers does the same."); Word("ui_set_" + Write, "Test: write a file"); Word("ui_set_" + Write + "_help", "The same numbers every ten seconds, as 1watching_counter in Downloads. Nothing personal is in it. Switch it off, or leave the game, and the file is complete.");
 #endif
-            draws = Of("Draw Calls Count"); tris = Of("Triangles Count"); passes = Of("SetPass Calls Count"); casters = Of("Shadow Casters Count");
         }
+        /// <summary>What costs something runs only while somebody looks at it or the file is written: the engine calls a page once in every frame, even an empty one.</summary>
+        void Run(bool on)
+        {
+            if (shown && view == null) { view = gameObject.AddComponent<CounterPage>(); view.Of = this; view.useGUILayout = false; } if (view != null && view.enabled != shown) view.enabled = shown; if (on == runs) return; runs = on;
+            if (on) { draws = Of("Draw Calls Count"); tris = Of("Triangles Count"); passes = Of("SetPass Calls Count"); casters = Of("Shadow Casters Count"); } else { draws.Dispose(); tris.Dispose(); passes.Dispose(); casters.Dispose(); draws = tris = passes = casters = default; }
+        }
+        bool runs; CounterPage view;
         static ProfilerRecorder Of(string name) => ProfilerRecorder.StartNew(ProfilerCategory.Render, name); static long Last(ProfilerRecorder r) => r.Valid ? r.LastValue : 0;
         void Start() { if (G.Settings is { } s) { shown |= s.On(Show, false); s.Changed += Changed; } }
-        void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Changed; Copy(); draws.Dispose(); tris.Dispose(); passes.Dispose(); casters.Dispose(); if (dark) Destroy(dark); }
+        void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Changed; Copy(); shown = false; Run(false); if (dark) Destroy(dark); }
         void Changed(string key) { if (key == Show) shown = G.Settings.On(Show, false); if (key == Write && !Writes) { Copy(); file = null; } }
         bool Writes => G.Settings != null && G.Settings.On(Write, false);
         void OnApplicationPause(bool away) { if (away) Copy(); }
 
         void Update()
         {
-            float dt = Time.unscaledDeltaTime; frames.Add(dt); if (tap.Tick(Fingers(), dt)) { if (Cfg.TryGet(Show, out _) && G.Settings != null) G.Settings.Set(Show, shown ? 0 : 1); else shown = !shown; } bool writes = Writes; if (!shown && !writes) return;
+            float dt = Time.unscaledDeltaTime; frames.Add(dt); if (tap.Tick(Fingers(), dt)) { if (Cfg.TryGet(Show, out _) && G.Settings != null) G.Settings.Set(Show, shown ? 0 : 1); else shown = !shown; } bool writes = Writes; Run(shown || writes); if (!shown && !writes) return;
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + .5f; Read(); if (shown) page = now.Page(device, graphics); if (writes && Time.unscaledTime >= write) { write = Time.unscaledTime + Every; Append(); }
         }
         static int Fingers() { var g = Touchscreen.current; if (g == null) return 0; int n = 0; for (int i = 0; i < g.touches.Count; i++) if (g.touches[i].press.isPressed) n++; return n; }
@@ -76,9 +82,9 @@ namespace OneWatching
             if (Application.isEditor || !Tiers.Phone) FrameTimingManager.CaptureFrameTimings(); /* on a phone MachineService does it */ if (FrameTimingManager.GetLatestTimings(1, timing) > 0) { now.Main = (float)timing[0].cpuMainThreadFrameTime; now.Render = (float)timing[0].cpuRenderThreadFrameTime; now.Gpu = (float)timing[0].gpuFrameTime; }
         }
 
-        void OnGUI()
+        internal void Page()
         {
-            if (!shown || Event.current.type != EventType.Repaint) return; float h = Screen.height, unit = h / 34f; if (style == null) { style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = false, richText = false }; style.normal.textColor = new Color(1f, .93f, .7f); dark = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave }; dark.SetPixel(0, 0, new Color(0, 0, 0, .72f)); dark.Apply(); }
+            if (Event.current.type != EventType.Repaint) return; float h = Screen.height, unit = h / 34f; if (style == null) { style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = false, richText = false }; style.normal.textColor = new Color(1f, .93f, .7f); dark = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave }; dark.SetPixel(0, 0, new Color(0, 0, 0, .72f)); dark.Apply(); }
             style.fontSize = Mathf.RoundToInt(unit * .82f); var safe = Screen.safeArea; var size = style.CalcSize(Content()); var at = new Rect(safe.xMin + unit, h * .17f, size.x + unit, size.y + unit * .5f); GUI.DrawTexture(at, dark); style.Draw(new Rect(at.x + unit * .5f, at.y + unit * .25f, size.x, size.y), Content(), false, false, false, false);
         }
         readonly GUIContent content = new(); GUIContent Content() { content.text = page; return content; }
@@ -114,5 +120,9 @@ namespace OneWatching
 #endif
         }
     }
+
+    /// <summary>Draws the page of the counter while it is on.</summary>
+    [AddComponentMenu("")]
+    public sealed class CounterPage : MonoBehaviour { internal PhoneCounter Of; void OnGUI() { if (Of) Of.Page(); } }
 }
 #endif

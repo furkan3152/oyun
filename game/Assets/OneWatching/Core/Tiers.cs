@@ -13,16 +13,17 @@ namespace OneWatching
         /** pictures of everything that is in view, in the size this level loads them */ public int TextureMB; public int Lamps, ShadowLamps;
     }
     /// <summary>The graphics unit the level "phone low" is made for: Mali-G52 MC2 in a Helio G88 (mediatek.com/products/smartphones-2/mediatek-helio-g88). Two cores, each two fragments, two texels and 32 or 48 operations in a cycle (Arm, Mali GPU datasheet 102849).
-    /// The clock is in no paper of the maker; others write 950 to 1000 MHz. The lower one counts here, and of that only what is left of it when the phone is warm.</summary>
+    /// The clock is the "Max GPU frequency" of the same page of the maker, 1 GHz. A warm phone does not keep it.</summary>
     public static class WeakestGpu
     {
-        public const int Cores = 2; public const float Mhz = 950f; /** left after half an hour in a warm hand: assumed, only the phone can say it */ public const float Warm = .7f; /** no frame keeps the cores busy all the time (Arm, GPU Best Practices 101897, "fragment budget") */ public const float Busy = .8f;
-        /** cycles of all cores in one frame */ public static float Frame(int fps) => Cores * Mhz * 1e6f * Warm * Busy / fps;
+        public const int Cores = 2; public const float Mhz = 1000f; /** left after half an hour in a warm hand: assumed, only the phone can say it */ public const float Warm = .7f; /** no frame keeps the cores busy all the time (Arm, GPU Best Practices 101897, "fragment budget") */ public const float Busy = .8f;
+        /** cycles for one time a point is painted, on the average of a room: counted in the compiled plain shaders, with two lamps, the light thrown back by the floor, two and a half opaque layers for each thin one. A wall alone needs 36 to 39, a small prop 31, a shell of fur 44, glazed porcelain 86. Within a third; only the phone can say it */ public const float Need = 30f;
+        /** cycles of all cores in one frame */ public static float Frame(int fps, float warm = Warm) => Cores * Mhz * 1e6f * warm * Busy / fps;
         // What is paid before the first wall is painted, in cycles for a point: assumed from the number of samples each pass takes.
         const float Grade = 3f, Smooth = 4f, Enlarge = 1.5f, Shine = .6f; /** a corner of a triangle: placed, sorted into tiles, lit */ const float Corner = 6f;
         public static float Fixed(FrameLimits l, int screenPixels) => l.Pixels * (Grade + Smooth + Shine) + screenPixels * Enlarge + (l.Triangles + l.ShadowTriangles) * .7f * Corner;
         /// <summary>Cycles that are left for each time a point is painted.</summary>
-        public static float PerFragment(FrameLimits l, int fps, int screenPixels) => (Frame(fps) - Fixed(l, screenPixels)) / (l.Pixels * l.Layers);
+        public static float PerFragment(FrameLimits l, int fps, int screenPixels, float warm = Warm) => (Frame(fps, warm) - Fixed(l, screenPixels)) / (l.Pixels * l.Layers);
         /// <summary>Triangles for a picture of so many points: ten points or more for each that is seen, and half of all turn their back (Arm, 101897 and the counter guide of the G52).</summary>
         public static int TrianglesFor(int pixels, float opaque = 1.3f) => (int)(pixels * opaque / 10f * 2f);
     }
@@ -55,7 +56,7 @@ namespace OneWatching
         public static readonly TierSpec[] All =
         {
             //                                                                                                                                                                                                                                             scale shadow ao  dust  aa bloom tex refl moving
-            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .8f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, Plain = true, TextureMax = 1024, Fps = 30, Memory = 1500, Most = new FrameLimits { Pixels = 756000, Layers = 1.6f, Draws = 450, Triangles = 200000, ShadowTriangles = 60000, TextureMB = 120, Lamps = 10, ShadowLamps = 1 }, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
+            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .7f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, Plain = true, TextureMax = 1024, Fps = 30, Memory = 1500, Most = new FrameLimits { Pixels = 756000, Layers = 1.6f, Draws = 450, Triangles = 200000, ShadowTriangles = 60000, TextureMB = 120, Lamps = 10, ShadowLamps = 1 }, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
             new() { Tier = Tier.PhoneHigh, Preset = 1, Phone = true, Urp = "Low", Lines = 756, LeastScale = .75f, Lamps = 14, ShadowLamps = 2, ShadowMap = 2048, ShadowDistance = 18, Lit = 24, Back = 10, Sight = .75f, Crowd = 0, Lean = true, TextureMax = 1024, Fps = 30, Memory = 2400, Values = new[] { 1f, 1, 0, .5f, 1, 1, 2, 0, 3 } },
             new() { Tier = Tier.PcLow, Preset = 0, Urp = "Low", Crowd = 0, Memory = 4000, Values = new[] { .75f, 0, 0, .25f, 1, 1, 1, 0, 3 } },
             new() { Tier = Tier.PcMiddle, Preset = 1, Urp = "Medium", Crowd = 1, Memory = 6000, Values = new[] { 1f, 1, 1, .6f, 1, 1, 2, 1, 4 } },

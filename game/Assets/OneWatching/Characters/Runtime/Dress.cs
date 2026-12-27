@@ -73,7 +73,7 @@ namespace OneWatching.Chars
     }
 
     /// <summary>
-    /// Shell fur on one renderer: the skin plus 8 to 23 copies of it, each a little longer. The copies are extra materials, so one skinned mesh is
+    /// Shell fur on one renderer: the skin plus 3 to 23 copies of it, each a little longer. The copies are extra materials, so one skinned mesh is
     /// skinned once. Few shells are drawn where the player cannot tell; the strand length stays the same.
     /// </summary>
     sealed class FurShells
@@ -90,8 +90,9 @@ namespace OneWatching.Chars
         }
         FurShells(Renderer r, Material skin)
         {
-            this.r = r; int n = near[Env.Quality]; counts = new[] { n, 8, 4 }; sets = new Material[3][];
-            for (int s = 0; s < 3; s++) { sets[s] = new Material[counts[s]]; for (int i = 0; i < counts[s]; i++) { var m = new Material(skin) { name = $"fur_{s}_{i}", hideFlags = HideFlags.DontSave }; m.SetFloat(Index, i); m.SetFloat(Count, counts[s]); if (i > 0) { m.SetShaderPassEnabled("ShadowCaster", false); m.SetShaderPassEnabled("DepthOnly", i == counts[s] / 2); m.SetShaderPassEnabled("DepthNormals", i == counts[s] / 2); } m.renderQueue = (int)RenderQueue.AlphaTest + Mathf.Min(i, 40); sets[s][i] = m; all.Add(m); } }
+            // Every shell costs as much as a wall and most of them lie over each other: the weakest phone gets fewer, and the outermost first, so that what it covers is not painted at all. The picture is the same in either order.
+            this.r = r; bool plain = Tiers.Now.Plain; int n = near[Env.Quality]; counts = plain ? new[] { 7, 5, 4 } : new[] { n, 8, 4 }; sets = new Material[3][];
+            for (int s = 0; s < 3; s++) { sets[s] = new Material[counts[s]]; for (int i = 0; i < counts[s]; i++) { var m = new Material(skin) { name = $"fur_{s}_{i}", hideFlags = HideFlags.DontSave }; m.SetFloat(Index, i); m.SetFloat(Count, counts[s]); if (i > 0) { m.SetShaderPassEnabled("ShadowCaster", false); m.SetShaderPassEnabled("DepthOnly", i == counts[s] / 2); m.SetShaderPassEnabled("DepthNormals", i == counts[s] / 2); } m.renderQueue = (int)RenderQueue.AlphaTest + Mathf.Min(plain ? counts[s] - 1 - i : i, 40); sets[s][i] = m; all.Add(m); } }
             Use(0);
         }
         void Use(int s) { if (s == set) return; set = s; r.sharedMaterials = sets[s]; var b = bend; bend = Vector4.positiveInfinity; Push(b); }

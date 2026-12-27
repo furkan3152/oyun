@@ -40,6 +40,15 @@ namespace OneWatching.Chars
         void Reseed() { peeky.Reseed(OneWatching.Rng.Tonight("peeky").Seed); foreach (var m in mannequins) m.Reseed(); thinks = 0f; }
         void OnRun() { mine.Reset(); theirs.Reset(); partnerHides = new HideMemory(); kill.Release(); peeky.Forget(); Doors.Refresh(true); director.PeekyVisible = G.Game?.Get<float>(SeenKey) ?? 0; director.Scares = G.Game?.Get<int>(ScareKey) ?? 0; }
         void OnMenu() { DespawnAll(); SetCrowd("none"); }
+        int rehearsed = -1;
+        /// <summary>Once in every chapter, because each has light of its own. They are drawn where the camera looks, but smaller than a point of the picture: even a scene that opens at once shows nothing of it.</summary>
+        public void Rehearse() { int c = Env.Chapter; if (c == rehearsed || !Application.isPlaying) return; var cam = G.Player?.Cam; if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; if (!cam) return; rehearsed = c; StartCoroutine(Rehearsal(cam.transform)); }
+        System.Collections.IEnumerator Rehearsal(Transform eye)
+        {
+            var all = new GameObject("Rehearsal"); all.transform.SetParent(eye, false); all.transform.localPosition = Vector3.forward; all.transform.localScale = Vector3.one * .0002f;
+            try { Bodies.Peeky(all.transform, false, out _); Bodies.Mannequin(all.transform, 0); foreach (var l in all.GetComponentsInChildren<LODGroup>(true)) l.enabled = false; foreach (var a in all.GetComponentsInChildren<Animator>(true)) a.enabled = false; } catch (Exception x) { Debug.LogException(x); }
+            for (int i = 0; i < 3; i++) yield return null; if (all) Destroy(all);
+        }
         void OnTell(string kind) => peeky.Slip();
         void OnRow(Vector3 at, float left) => crowd.Row(left);
         void OnCaption(string id, Vector3? at, float seconds) { if (id == "cap_crowd" && crowd.Preset == "audience_1996") crowd.React("look", null, .5f); }

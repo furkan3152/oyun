@@ -25,7 +25,7 @@ namespace OneWatching.World
         struct Place { public Chunk C; public int Sub, Base; /** where its triangles start in the mesh and how many numbers they are, for every level */ public int[] Start, Count; }
         sealed class Part { public MeshRenderer R; public MeshFilter F; public Mesh Mesh; public Material[] Looks; public Matrix4x4 At; public int Zone; public float Small; public ShadowCastingMode Cast; public readonly List<Place> In = new(); public bool Out; }
         sealed class Thing { public readonly List<Part> Parts = new(); }
-        sealed class Source { public Vector3[] P, N; public Vector4[] T; public Color32[] C; public Vector2[] U, V; public int[][] I; public readonly Dictionary<(int sub, float step, bool dark), int[]> Less = new(); }
+        sealed class Source { public Vector3[] P, N; public Vector4[] T; public Color32[] C; public Vector2[] U, V; public int[][] I; }
         readonly MallScene mall; readonly Transform root; readonly List<Chunk> chunks = new(); readonly Dictionary<Transform, Thing> things = new(); readonly List<Thing> all = new(), asked = new(); readonly HashSet<Thing> isAsked = new(); readonly List<Material> seenLooks = new(); readonly Dictionary<Mesh, Source> sources = new(); readonly Dictionary<int, Material> dark = new(); readonly uint[] lit = new uint[RoomMask.Size]; int round;
         public int Parts { get; private set; } public int Meshes => chunks.Count; public long Vertices { get; private set; } public long Bytes { get; private set; } /** thousands of triangles of the picture by level, and those of the shadows before and after */ public string Triangles => string.Join(" / ", Array.ConvertAll(sum, n => $"{n / 3000}k")); readonly long[] sum = new long[5]; /** still by itself: glass, screens, what somebody paints */ public int Alone { get; private set; } /** taken out by the story */ public int Released { get; private set; }
 
@@ -46,7 +46,7 @@ namespace OneWatching.World
             }
             if (Tiers.Now.Lean) { Later(groups); return; }
             int room = -1; foreach (var (k, l) in groups) { /* room by room: never more than the meshes of one are held twice */ if (k.zone != room) { sources.Clear(); room = k.zone; } foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { } }
-            sources.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;
+            sources.Clear(); lesser.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;
         }
         /// <summary>Makes the meshes of one group, one with every step.</summary>
         IEnumerable<int> Join(int zone, Material look, int kind, List<(Part p, int sub)> l, int most) { int from = 0; while (from < l.Count) { int n = 0, i = 0, to = from; while (to < l.Count) { var (p, sub) = l[to]; var part = Of(p.Mesh); int used = Order(kind >= 4 ? Tris(p, part, sub, 0, true) : part.I[sub], part.P.Length); if (to > from && n + used > most) break; n += used; i += part.I[sub].Length; to++; } if (i > 0) Fill(l, from, to, n, zone, look, kind); from = to; yield return n; } }
@@ -67,15 +67,16 @@ namespace OneWatching.World
             if (!things.TryGetValue(top, out var t)) { things[top] = t = new Thing(); all.Add(t); } var p = new Part { R = r, F = f, Mesh = mesh, Looks = ms, At = r.transform.localToWorldMatrix, Zone = zone, Cast = r.shadowCastingMode };
             if (top.TryGetComponent<LODGroup>(out var lod)) { var s = top.lossyScale; p.Small = lod.size * Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)); } t.Parts.Add(p); Parts++; return p;
         }
-        Source Of(Mesh m) { if (sources.TryGetValue(m, out var s)) return s; s = new Source { P = m.vertices, N = m.normals, T = m.tangents, C = m.colors32, U = m.uv, V = m.uv2, I = new int[m.subMeshCount][] }; for (int i = 0; i < s.I.Length; i++) s.I[i] = m.GetTriangles(i); return sources[m] = s; }
+        Source Of(Mesh m) { if (sources.TryGetValue(m, out var s)) return s; if (rooms != null && sources.Count == 0) lesser.Clear(); s = new Source { P = m.vertices, N = m.normals, T = m.tangents, C = m.colors32, U = m.uv, V = m.uv2, I = new int[m.subMeshCount][] }; for (int i = 0; i < s.I.Length; i++) s.I[i] = m.GetTriangles(i); return sources[m] = s; }
         // The vertices a part of a mesh uses, in the order it uses them. It is the same every time, so what was taken out can be put back.
         static int[] rank = new int[4096]; static readonly List<int> order = new();
         static int Order(int[] tris, int count) { if (rank.Length < count) rank = new int[count * 2]; for (int i = 0; i < count; i++) rank[i] = -1; order.Clear(); foreach (int i in tris) if (rank[i] < 0) { rank[i] = order.Count; order.Add(i); } return order.Count; }
         /// <summary>The triangles of one level.</summary>
-        static int[] Tris(Part p, Source s, int sub, int level, bool shadow)
+        /** kept while the building is put together: the same chair stands in many rooms */ readonly Dictionary<(Mesh, int, float, bool), int[]> lesser = new();
+        int[] Tris(Part p, Source s, int sub, int level, bool shadow)
         {
             float step = shadow ? ShadowStep : Steps[level]; var full = s.I[sub]; if (step <= 0 || shadow && p.Looks[sub].IsKeywordEnabled("_ALPHATEST_ON")) return full; var at = p.At; float scale = Mathf.Sqrt(Mathf.Max(((Vector3)at.GetColumn(0)).sqrMagnitude, ((Vector3)at.GetColumn(1)).sqrMagnitude, ((Vector3)at.GetColumn(2)).sqrMagnitude)); if (scale < 1e-5f) return full;
-            step = Mathf.Round(step / scale * 1e5f) / 1e5f; if (step <= 0) return full; if (!s.Less.TryGetValue((sub, step, shadow), out var less)) s.Less[(sub, step, shadow)] = less = Coarse.Less(s.P, s.N, s.U, s.C, full, step, !shadow); return less;
+            step = Mathf.Round(step / scale * 1e5f) / 1e5f; if (step <= 0) return full; if (!lesser.TryGetValue((p.Mesh, sub, step, shadow), out var less)) lesser[(p.Mesh, sub, step, shadow)] = less = Coarse.Less(s.P, s.N, s.U, s.C, full, step, !shadow); return less;
         }
         static void Indices(int[] tris, int at, bool turned, NativeArray<uint> to, int start) { for (int i = 0; i < tris.Length; i += 3) { to[start + i] = (uint)(at + rank[tris[i]]); to[start + i + 1] = (uint)(at + rank[tris[turned ? i + 2 : i + 1]]); to[start + i + 2] = (uint)(at + rank[tris[turned ? i + 1 : i + 2]]); } }
         void Fill(List<(Part p, int sub)> l, int from, int to, int vertices, int zone, Material look, int kind)
@@ -122,7 +123,7 @@ namespace OneWatching.World
         /// <summary>Whoever has been touched is drawn by himself. Things that nobody asked for by name have their turn too, a few in every frame.</summary>
         public void Look() { if (apart) return; if (rooms != null) Step(); for (int i = 0; i < asked.Count; i++) Check(asked[i], false); for (int i = 0; i < 24 && all.Count > 0; i++) { round = (round + 1) % all.Count; Check(all[round], false); } }
         /// <param name="back">what stands where it stood on the first evening goes back into the mesh</param>
-        public void LookAll(bool back) { if (apart) return; foreach (var t in all) Check(t, back); if (back) { asked.Clear(); isAsked.Clear(); sources.Clear(); } }
+        public void LookAll(bool back) { if (apart) return; foreach (var t in all) Check(t, back); if (back) { asked.Clear(); isAsked.Clear(); sources.Clear(); if (rooms == null) lesser.Clear(); } }
         void Check(Thing t, bool back)
         {
             foreach (var p in t.Parts)

@@ -216,6 +216,8 @@ namespace OneWatching
         // ---- added by the characters module; default bodies keep other implementations valid
         /// <summary>0..1 pacing curve: it builds while hunted, peaks, then really lets go.</summary>
         float Tension => Threat;
+        /// <summary>A scene has just started behind the black. On a phone those who frighten are drawn once now, or the first look at them would stop the picture while the machine gets ready for it.</summary>
+        void Rehearse() { }
         /// <summary>Unscripted sightings of Peeky ask first: under 4 minutes seen before chapter 5, 6 minutes of absence between encounters, nothing within 8 s of a checkpoint, never in view.</summary>
         bool MayAppear(Vector3 at) => true; /** One of the five jumpscares. False = not now (needs 40 s of quiet). */ bool TryJumpscare() => true;
         /// <summary>Reaction of the crowd near a point (null = all). kind: "clap","cheer","awe","laugh","look","freeze","stare_one","hush","leave","point","film". strength 0..1 = how many join in.</summary>

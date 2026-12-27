@@ -213,5 +213,55 @@
 "say": "(whispering, breathy, pleasant, smiling, right at the ear)Floser keebogen. Neda vindal lakal shullas nowdaden, mostymi luv roothen!",
 "seed": 1106943530,
 "len": 8.26
+},
+"sam_real_0": {
+"say": "(warm, playful big brother)Mastas wivid raift? Baft tumel staiv naine tob.",
+"seed": 1695181020,
+"len": 4.28
+},
+"nell_whisper_0": {
+"say": "(small breathy whisper, polite, a little ashamed)Honnethe flond davy trinen kaft, nomo pete... Wikama rimbomad welm.",
+"seed": 123304748,
+"len": 5.86
+},
+"officer_b_real_0": {
+"say": "(bored, lazy, offhand)Yolm kate sennomyn traithisan wamerser, yowvon deto... Mestal hither devi.",
+"seed": 1853080106,
+"len": 4.85
+},
+"officer_a_real_0": {
+"say": "(flat, weary, matter of fact)Loondinnis feetawen shib dift, vellystis trindo shetan. Trelm breennonon dowma vowb?",
+"seed": 1627178441,
+"len": 7.14
+},
+"kid_real_0": {
+"say": "(blunt, curious)Seerem dodenral gallekyl yoostel woombysol, wawygen roosym... Sani gib plev.",
+"seed": 1977880819,
+"len": 6.01
+},
+"dad_real_0": {
+"say": "(calm, amused, gentle, quiet)Riral dimelnnis gabyl dekenge meener, flab fov... Shaber dooster moond.",
+"seed": 1060628838,
+"len": 6.54
+},
+"counter_guy_real_0": {
+"say": "(bored, monotone, flat)Raistelra velm maiv? Barambel shoogel tillollal willel tana.",
+"seed": 930341683,
+"len": 5.13
+},
+"whisper_whisper_0": {
+"say": "(whispering, breathy, unvoiced, pleasant, very close to the microphone)Pally yisa. Vibelmat bostyt powlel shannesel plov, theenin lewer ploft!",
+"seed": 1014795656,
+"len": 6.88
+},
+"dispatcher_real_0": {
+"say": "(calm, brisk, professional, tired, emotionless)Rosin browasan tonth wembo geden, thenth lonth... Rillase salyme wowmbenste.",
+"seed": 1288716514,
+"len": 5.12
+},
+"pa_real_0": {
+"say": "(friendly shop announcement, a little choked up, slow and clear)Feemad brithat rudeltil ponnad sift, yuv lember... Trorybin gowmbo brake.",
+"seed": 300116450,
+"len": 6.1
 }
 }

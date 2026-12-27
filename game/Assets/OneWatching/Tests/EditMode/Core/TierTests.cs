@@ -37,9 +37,10 @@ namespace OneWatching.Tests
         /// <summary>The numbers of the weakest phone follow from its graphics unit: whoever changes one has to find the time for it.</summary>
         [Test] public void AFrameOfTheWeakestPhoneFitsItsGraphicsUnit()
         {
-            var t = Tiers.Of(Tier.PhoneLow); var l = t.Most; int wide = Mathf.RoundToInt(t.Lines * 2460f / 1080f); Assert.AreEqual(wide * t.Lines, l.Pixels, l.Pixels * .01f, "the points are those of the render scale"); float left = WeakestGpu.PerFragment(l, t.Fps, 2460 * 1080); Assert.Greater(left, 14f, "cycles for each time a point is painted: seven samples and two lamps need about so many"); Assert.LessOrEqual(l.Triangles, WeakestGpu.TrianglesFor(l.Pixels) * 1.05f); Assert.Less(l.Draws, 1000);
+            var t = Tiers.Of(Tier.PhoneLow); var l = t.Most; int wide = Mathf.RoundToInt(t.Lines * 2460f / 1080f); Assert.AreEqual(wide * t.Lines, l.Pixels, l.Pixels * .01f, "the points are those of the render scale"); FrameLimits At(float lines) => new() { Pixels = Mathf.RoundToInt(lines * lines * 2460f / 1080f), Layers = l.Layers, Triangles = l.Triangles, ShadowTriangles = l.ShadowTriangles }; float Left(float lines, float warm) => WeakestGpu.PerFragment(At(lines), t.Fps, 2460 * 1080, warm);
+            Assert.Greater(Left(t.Lines, 1f), WeakestGpu.Need, "a cool phone keeps all its lines"); Assert.Greater(Left(t.Lines * .8f, WeakestGpu.Warm), WeakestGpu.Need, "a warm one gives two steps of them away"); Assert.LessOrEqual(t.LeastScale, .7f, "and one step is left for the heaviest places"); Assert.LessOrEqual(l.Triangles, WeakestGpu.TrianglesFor(l.Pixels) * 1.05f); Assert.Less(l.Draws, 1000);
             Assert.AreEqual(t.Lamps, l.Lamps); Assert.AreEqual(t.ShadowLamps, l.ShadowLamps); Assert.Less(l.TextureMB, t.Memory / 8); foreach (var x in Every) if (!x.Phone) { Assert.IsNull(x.Most); Assert.IsFalse(x.Plain); }
-            var more = new FrameLimits { Pixels = Mathf.RoundToInt(702 * 702 * 2460f / 1080f), Layers = l.Layers, Triangles = l.Triangles, ShadowTriangles = l.ShadowTriangles }; Assert.Less(WeakestGpu.PerFragment(more, 30, 2460 * 1080), 14f, "65 percent of the lines would not fit");
+            Assert.Less(Left(702, 1f), WeakestGpu.Need, "65 percent of the lines would not fit, not even on a cool phone");
         }
 
         // ---- which machine gets what

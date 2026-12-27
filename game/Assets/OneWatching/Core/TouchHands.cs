@@ -43,7 +43,7 @@ namespace OneWatching
             pressed = tapFor; held = tapFor; tapFor = 0; Look = Vector2.zero; Pointer = null; Came = false; float mm = Mathf.Max(1f, plan.PixelsPerMm);
             for (int i = 0; i < fingers.Count; i++)
             {
-                var f = fingers[i]; var h = hands.Find(x => x.Id == f.Id); if (h == null) { hands.Add(h = Begin(f, plan)); Came = true; }
+                var f = fingers[i]; Hand h = null; for (int k = 0; k < hands.Count; k++) if (hands[k].Id == f.Id) { h = hands[k]; break; } if (h == null) { hands.Add(h = Begin(f, plan)); Came = true; }
                 h.Seen = true; h.Ending = f.Ended; h.Since += dt; var by = f.At - h.At; h.At = f.At; h.Far = Mathf.Max(h.Far, (f.At - h.From).magnitude / mm);
                 switch (h.Job)
                 {
