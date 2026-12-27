@@ -113,5 +113,20 @@
 "say": "(laughing softly, tender, only laughter)Haha! Ha, ha ha... hah.",
 "seed": 2065594242,
 "len": 3.03
+},
+"mom_real_weep_0": {
+"say": "(crying softly, sobbing breath, only weeping)Hh... hah... ah, hh, hh... ah.",
+"seed": 954021587,
+"len": 4.96
+},
+"mom_real_laugh_1": {
+"say": "(laughing softly, tender, only laughter)Heh... ha ha ha. Ha.",
+"seed": 202983188,
+"len": 4.92
+},
+"mom_real_weep_1": {
+"say": "(crying softly, sobbing breath, only weeping)Ah... hh... hhh, ah... hh.",
+"seed": 1339688517,
+"len": 4.81
 }
 }
