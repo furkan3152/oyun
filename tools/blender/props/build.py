@@ -9,7 +9,7 @@ from lib import *
 MODS = ['m_shop', 'm_toys', 'm_tech', 'm_mall', 'm_play', 'm_food', 'm_service', 'm_studio', 'm_chapel', 'm_home', 'm_small']
 MODS += ['w2_tools', 'w2_backhouse', 'w2_toilets', 'w2_blood']   # second wave: things held in the hand, backstage, washrooms, blood
 MODS += ['w2_home', 'w2_home_shops', 'w2_home_small', 'w2_eastwing', 'w2_edges']   # Bellamy's Home, the East Wing, Level P, small things of the chapters
-MODS += ['w3_small', 'w3_home', 'w3_cars']   # third wave: what the chapters and the endings still asked for
+MODS += ['w3_merge', 'w3_small', 'w3_home', 'w3_cars']   # third wave: what the chapters and the endings still asked for
 CAT = os.path.join(ART, 'catalog.json')
 def u(v): return [round(-v[0], 3), round(v[2], 3), round(-v[1], 3)]
 def main():

@@ -4,6 +4,7 @@ using OneWatching.Chars;
 using UnityEngine;
 namespace OneWatching.Tests.Characters
 {
+    using Rng = OneWatching.Chars.Rng; // the dice of a figure, not the dice of the night
     public class MannequinBrainTests
     {
         static MannequinSenses S(float angle = 180, float dist = 8, float light = 1) => new() { GazeAngle = angle, PathDistance = dist, Light = light, Token = true, Dt = 1 / 60f };

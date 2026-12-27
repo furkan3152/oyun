@@ -20,10 +20,13 @@ namespace OneWatching
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class HideMemory
     {
-        [JsonProperty] readonly Dictionary<string, int> step = new(), uses = new(); [JsonProperty] string last;
+        [JsonProperty] readonly Dictionary<string, int> step = new(), uses = new(); [JsonProperty] string last; [JsonProperty] readonly List<string> places = new();
+        /// <summary>The very places, the latest first. He does not learn from them; the televisions of c4.02 show them.</summary>
+        public IReadOnlyList<string> Places => places;
         /// <summary>The player hid with a hunter near. Returns what he does about it this time. Every other kind goes one step back.</summary>
-        public HideHabit Used(string family)
+        public HideHabit Used(string family, string place = null)
         {
+            if (place != null) { places.Remove(place); places.Insert(0, place); if (places.Count > 8) places.RemoveAt(8); }
             foreach (var k in new List<string>(step.Keys)) if (k != family) step[k] = Math.Max(0, step[k] - 1);
             step.TryGetValue(family, out int n); step[family] = Math.Min(3, n + 1); uses[family] = Uses(family) + 1; last = family; return Habit(family);
         }

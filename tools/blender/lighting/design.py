@@ -10,7 +10,7 @@ fit('troffer', 'recessed 60 x 60 with opal', 'shops, offices, staff rooms', 'spo
 fit('panel', '60 x 60 LED panel, the 2009 refit', 'offices, first aid, lobby of Level P', 'spot', 4000, 6.5, 8, 150, 80, 4.5, 'tube')
 fit('batten', 'vapour-tight tube in a grey tray', 'rear corridors, stores, plant', 'spot', 4000, 6., 8, 160, 90, 6, 'tube', hex='#f0fbe4')
 fit('bulkhead', 'oval wall lamp behind a wire guard', 'stairs', 'point', 4000, 2.6, 7, lens=5, strike='tube', hex='#f3fbe9')
-fit('toy_light', 'a toy on its last batteries', 'one shelf of the toy shop', 'point', 0, 1.5, 6, lens=8, strike='slow', use='realtime', hex='#ffe3c0')
+fit('toy_light', 'a toy on its last batteries', 'one shelf of the toy shop', 'point', 0, 1.1, 6, lens=8, strike='slow', use='realtime', hex='#ffe3c0')
 fit('panel_lamp', 'the lamp over a switch panel, a caged bulb', 'panels', 'spot', 2700, 15., 6, 118, 70, lens=10, strike='tungsten', use='realtime', shadow=True)
 fit('dome', 'enamelled dome on a pipe', 'stores, engine, boilers, dock', 'spot', 2850, 34., 9, 96, 60, 12, 'tungsten', shadow=True)
 fit('bay', 'twin tube on a tray, one relay per bay group', 'Level P', 'spot', 4000, 12., 10, 138, 70, 6, 'relay', shadow=True, hex='#eef7ea')
@@ -109,4 +109,4 @@ state('roof_night', 'Roof before dawn', 'Generator', 'c4.09, c4.10', {}, 0, 0, .
 # kinds that sit apart from the street get their own exposure step when the player walks in; the camera slides there in 1.2 s
 TRIM = dict(public=0., shop=0., play=0., home=-.10, service=.05, store=.15, hall=.20, chapel=.10, studio=0., wing=.10, park=.10, attic=.20, roof=0.)
 # how much of a state's ambient reaches a room; `enclosed` states bring sky light that never gets below ground or behind a shop front
-AMB = dict(public=1., shop=.85, play=2.2, home=.8, service=1.3, store=.8, hall=.7, chapel=.8, studio=.65, wing=.95, park=.7, attic=.8, roof=1.15); OPEN_KINDS = ('public', 'wing', 'roof'); ENCLOSED = dict(cut=1.7, dawn=.4, chase=.7, last_round=.8, closed_night=.85)
+AMB = dict(public=1., shop=.85, play=2.2, home=.8, service=1.3, store=.8, hall=.7, chapel=.8, studio=.65, wing=.95, park=.7, attic=.8, roof=1.15); OPEN_KINDS = ('public', 'wing', 'roof'); ENCLOSED = dict(cut=1.4, dawn=.4, chase=.7, last_round=.8, closed_night=.85)

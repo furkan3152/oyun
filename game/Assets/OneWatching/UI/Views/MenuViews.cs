@@ -21,11 +21,11 @@ namespace OneWatching.UI
 
     public sealed class PausePage : ListPage
     {
-        /// <param name="act">"resume","checkpoint","settings","menu"</param>
-        public PausePage(bool online, Action<string> act) : base("", "pause")
+        /// <param name="act">"resume","checkpoint","again","settings","menu"</param> <param name="timed">against the clock: whoever has lost a run wants the next one, not the menu</param>
+        public PausePage(bool online, bool timed, Action<string> act) : base("", "pause")
         {
             title.Show(false); column.Insert(0, El.Div("row pause-head", Shapes.PauseBars("pause-bars"), El.Txt(T.S("ui_pause"), "osd pause-t")));
-            Line(T.S("ui_pause_resume"), () => act("resume")); if (!online) Line(T.S("ui_pause_checkpoint"), () => act("checkpoint"), T.S("ui_pause_checkpoint_help")); Line(T.S("ui_menu_settings"), () => act("settings")); Line(T.S("ui_pause_menu"), () => act("menu"), T.S(online ? "ui_pause_menu_help2" : "ui_pause_menu_help"));
+            Line(T.S("ui_pause_resume"), () => act("resume")); if (!online) Line(T.S("ui_pause_checkpoint"), () => act("checkpoint"), T.S("ui_pause_checkpoint_help")); if (timed) Line(T.S("sr_card_again"), () => act("again")); Line(T.S("ui_menu_settings"), () => act("settings")); Line(T.S("ui_pause_menu"), () => act("menu"), T.S(online ? "ui_pause_menu_help2" : "ui_pause_menu_help"));
             if (online) Note(T.S("ui_pause_online"));
         }
     }
@@ -184,7 +184,7 @@ namespace OneWatching.UI
             var feed = Line(T.S("ui_set_stream_feed"), () => { if (fed >= 1f) set(Cfg.StreamFeed, 0f); else Feed(1); Build(); }, T.S("ui_set_stream_feed_help"), Mathf.RoundToInt(fed * 100f) + "%"); feed.Adjust = d => { Feed(d); return true; };
             Switch(Cfg.StreamVotes, "ui_set_stream_votes", "ui_set_stream_votes_help"); Switch(Cfg.StreamNames, "ui_set_stream_names", "ui_set_stream_names_help"); Switch(Cfg.BloodReduced, "ui_stream_blood", "ui_set_blood_reduced_help", "ui_stream_blood_reduced", "ui_stream_blood_full"); Line(T.S("ui_stream_settings"), () => act("settings"), T.S("ui_tab_stream_help"));
             Line(T.S("ui_stream_pictures"), () => { folder.Open(); Build(); }, T.S("ui_stream_pictures_help"), folder.Drawn ? T.S("ui_coop_show") : null); if (!folder.Drawn) Note(pictures());
-            foreach (var n in new[] { "1", "4", "2", "3" }) Note(T.S("ui_stream_note_" + n)); Note(T.S("tw_privacy")); Focus(Mathf.Clamp(keep, 0, Items.Count - 1), true);
+            foreach (var n in new[] { "1", "4", "2", "3" }) Note(T.S("ui_stream_note_" + n)); Note(T.S("ui_stream_quiet")); Note(T.S("tw_privacy")); Focus(Mathf.Clamp(keep, 0, Items.Count - 1), true);
         }
         public override void Tick(float dt) { base.Tick(dt); bool shut = own.Tick(dt) | folder.Tick(dt); if (shut || connected() != was) Build(); status.Set(read() ?? ""); }
     }

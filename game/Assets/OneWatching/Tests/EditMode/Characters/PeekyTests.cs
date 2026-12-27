@@ -4,6 +4,7 @@ using OneWatching.Chars;
 using UnityEngine;
 namespace OneWatching.Tests.Characters
 {
+    using Rng = OneWatching.Chars.Rng; // the dice of a figure, not the dice of the night
     public class AttentionTests
     {
         const float Dt = 1f / 60f;
@@ -86,6 +87,12 @@ namespace OneWatching.Tests.Characters
     {
         static readonly List<SearchSpot> spots = new() { new() { Id = "near", Pos = new(3, 0, 0), IsHide = true }, new() { Id = "mid", Pos = new(8, 0, 1), IsHide = true }, new() { Id = "room", Pos = new(5, 0, 3) }, new() { Id = "far", Pos = new(40, 0, 0), IsHide = true }, new() { Id = "above", Pos = new(3, 5, 0), IsHide = true } };
         [Test] public void VisitsPlausiblePlacesOnly() { for (int seed = 0; seed < 60; seed++) { var r = new Rng(seed); var p = new SearchPlanner(); p.Begin(spots, Vector3.zero, Vector3.right, Difficulty.Lost, ref r); for (int i = 0; i < 4000 && p.Phase != SearchPhase.GaveUp; i++) { Assert.AreNotEqual("far", p.Current.Id); Assert.AreNotEqual("above", p.Current.Id); p.Arrived(); p.Tick(.05f, false, false, Difficulty.Lost); } Assert.AreEqual(SearchPhase.GaveUp, p.Phase); } }
+        /// <summary>Against the clock: the same night, the same search, to the last place.</summary>
+        [Test] public void TheSameSeedSearchesTheSameWay()
+        {
+            static List<string> Way(int night) { var r = new Rng(OneWatching.Rng.For(night, "c2.04", "peeky").Seed); var p = new SearchPlanner(); p.Begin(spots, Vector3.zero, Vector3.right, Difficulty.Lost, ref r); var l = new List<string>(); for (int i = 0; i < 4000 && p.Phase != SearchPhase.GaveUp; i++) { string at = p.Current.Id; if (l.Count == 0 || l[l.Count - 1] != at) l.Add(at); p.Arrived(); p.Tick(.02f, false, false, Difficulty.Lost); } l.Add(p.Phase.ToString()); return l; }
+            for (int night = 1; night <= 60; night++) CollectionAssert.AreEqual(Way(night), Way(night)); CollectionAssert.AreEqual(Way(OneWatching.Rng.TheNight), Way(OneWatching.Rng.TheNight));
+        }
         [Test] public void NoiseMovesTheSearch() { var r = new Rng(1); var p = new SearchPlanner(); p.Begin(spots, Vector3.zero, Vector3.right, Difficulty.Creator, ref r); p.Heard(new Vector3(9, 0, 9)); Assert.AreEqual(new Vector3(9, 0, 9), p.Current.Pos); }
         [Test] public void HeldBreathIsNeverFound() { var r = new Rng(1); var p = new SearchPlanner(); p.Begin(spots, new Vector3(3, 0, 0), Vector3.zero, Difficulty.Lost, ref r); for (int i = 0; i < 4000 && p.Phase != SearchPhase.GaveUp; i++) { p.Arrived(); p.Tick(.05f, true, true, Difficulty.Lost); Assert.AreNotEqual(SearchPhase.Found, p.Phase); } }
         [Test] public void BreathingIsFound() { var r = new Rng(1); var p = new SearchPlanner(); p.Begin(spots, new Vector3(3, 0, 0), Vector3.zero, Difficulty.Viewer, ref r); for (int i = 0; i < 4000 && p.Phase != SearchPhase.Found && p.Phase != SearchPhase.GaveUp; i++) { p.Arrived(); p.Tick(.05f, true, false, Difficulty.Viewer); } Assert.AreEqual(SearchPhase.Found, p.Phase); }

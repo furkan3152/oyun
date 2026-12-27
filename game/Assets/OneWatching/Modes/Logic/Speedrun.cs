@@ -49,7 +49,7 @@ namespace OneWatching.Modes
         /// <summary>Every time of this run, for the table it becomes the best of.</summary>
         public string BestTimes() { var d = new Dictionary<string, float>(); foreach (var s in splits) d[s.BeatId] = s.Time; float t = splits.Count > 0 && chapters.Count > 0 ? Time : 0f; for (int i = chapters.Count - 1; i >= 0; i--) { d[ChapterAt(chapters[i].Number)] = t; t -= chapters[i].Seconds; } return Write(d); }
         /// <summary>The quickest pieces of a table together with this run.</summary>
-        public string GoldTimes(string old) { var d = new Dictionary<string, float>(StringComparer.Ordinal); Read(old, d); void Put(string k, float v) { if (!d.TryGetValue(k, out float g) || v < g) d[k] = v; } foreach (var s in splits) Put(s.BeatId, s.Segment); foreach (var c in chapters) Put(ChapterKey(c.Number), c.Seconds); return Write(d); }
+        public string GoldTimes(string old) { if (!Counts) return old ?? ""; var d = new Dictionary<string, float>(StringComparer.Ordinal); Read(old, d); void Put(string k, float v) { if (!d.TryGetValue(k, out float g) || v < g) d[k] = v; } foreach (var s in splits) Put(s.BeatId, s.Segment); foreach (var c in chapters) Put(ChapterKey(c.Number), c.Seconds); return Write(d); }
         /// <summary>The time a table of times ends with, 0 without one.</summary>
         public static float EndOf(string times) { var d = new Dictionary<string, float>(StringComparer.Ordinal); Read(times, d); return d.TryGetValue(End, out float t) ? t : 0f; }
 

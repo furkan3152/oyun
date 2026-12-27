@@ -25,13 +25,23 @@ namespace OneWatching
 
             c.Beside(async b => { await Noticed(b, Wagon + Vector3.up * .8f, 4.2f, .7f, 26f); wagon = true; b.S.Progress(); await Quiet(b); if (b.First("he_washes_it")) await b.Say("c4_24_danny_01"); }); c.Beside(async b => { await Noticed(b, wall, 4.5f, .6f, 26f); ramp = true; b.S.Progress(); await Quiet(b); if (b.First("a_wall")) await b.Say("c4_24_danny_02"); });
             c.Beside(async b => { await b.Until(() => lamp.Times >= 2 && !lamp.Company && !b.S.Speaking); if (b.First("a_light")) await b.Say("c4_24_danny_03"); });
-            Prints.Put(c, ("c4_24_note_01", Wagon + Nose * .82f + Drivers * .36f + Vector3.up * 1f, 3f), ("c4_24_ui_02", PropAt("park_lobby_pay_machine_1", StoryContext.Pos("park_pay")) + Vector3.up * 1.3f, 2.4f), ("c4_09_note_01", coins + Vector3.up * .35f, 2.2f)); Machine(c, coins);
+            Prints.Put(c, ("c4_24_note_01", Wagon + Nose * .82f + Drivers * .36f + Vector3.up * 1f, 3f), ("c4_24_ui_02", PropAt("park_lobby_pay_machine_1", StoryContext.Pos("park_pay")) + Vector3.up * 1.3f, 2.4f), ("c4_09_note_01", coins + Vector3.up * .35f, 2.2f)); Machine(c, coins); HeadLamps(c);
 
             c.Beside(async b => { await b.Until(() => wagon && ramp || inside > b.ByDiff(95f, 75f, 50f)); await b.Until(() => In(b, Park)); await b.Wait(b.Speedrun ? 1f : 5f); await Quiet(b); await HisCar(b, lamp, () => Up() || InLift(b) && outside); });
             foreach (var stop in new[] { "park_wagon", "park_ramp" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.4f)) await c.Until(() => Reached() || c.Near(stop, 1.9f) || (stop == "park_wagon" ? wagon : ramp)); if (!Reached()) c.Objective("c4_25_ui_01", "lift_b_e_door", "c4_25_ui_01_hint"); // the car goes nowhere. Then where does he go?
             Ride(c, "lift_b_e_door", "d_lift_b_e", null, Reached); await c.Until(Reached); c.Done(); await c.Wait(1.2f); if (HeHunts) { G.Enemies?.CalmAll(); c.Music(MusicState.Unease, 4f); } await c.Wait(1.2f);
         }
 
+        const string WagonLit = "wagon_lit";
+        /// <summary>The key on his tag turns something after all. Two lamps look down the hall, and between every pair of pillars somebody stands who was not there in the dark. It shows him too; and whoever comes home to a car with its lamps on puts them out.</summary>
+        static void HeadLamps(StoryContext c)
+        {
+            if (G.World?.Lamp("wagon_head") is null) return; void Put(bool on) { PlanLamps.Set("wagon_head", on ? 1f : 0f); c.S.Progress(); } c.OnLeave(() => { PlanLamps.Set("wagon_head", 0f); for (int i = 0; i < 4; i++) G.Enemies?.Despawn("in_the_beam_" + i); }); var at = Wagon + Drivers * .95f + Vector3.up * .95f; var shapes = new (float far, float side)[] { (7.2f, -2.1f), (9.6f, 1.9f), (11.4f, -2.8f), (13.4f, .7f) };
+            void Shapes() { for (int i = 0; i < shapes.Length; i++) { var p = Wagon + Nose * shapes[i].far + Drivers * shapes[i].side; if (Flat(p, c.Me) > 7f && Unseen(p) && G.World.RoomAt(p + Vector3.up * .3f) == Park && G.World.CanSee(Wagon + Nose * 2.6f + Vector3.up * .7f, p + Vector3.up * .9f)) Figure("in_the_beam_" + i, p, YawTo(p, Wagon), i % 2 == 0 ? "stand" : "hand_on_hip"); } }
+            void Gone() { for (int i = 0; i < shapes.Length; i++) if (G.Enemies?.Mannequin("in_the_beam_" + i) is { } m && Unseen(m.Transform.position)) G.Enemies.Despawn("in_the_beam_" + i); } if (c.Get(WagonLit, false)) { Shapes(); Put(true); }
+            c.Beside(async b => { while (true) { await b.Wait(.5f); if (!b.Get(WagonLit, false)) Gone(); } });
+            c.Spot("wagon_lamps", at, "ui_world_light_button", _ => { bool on = !c.Get(WagonLit, false); c.Set(WagonLit, on); c.Sfx("switch_click", at, .7f); if (on) Shapes(); Put(on); if (on && c.First("wagon_lit")) { G.Run?.Mind.Note(Habit.PROBE, true, "c4.24.lamps"); G.Enemies?.MakeNoise(at, .35f); } }, 0f, 1.8f, false, () => Has("car_key"));
+        }
         /// <summary>B4, a dollar and a quarter. Out of the tin with the arcade coins, or the money for the bus.</summary>
         static void Machine(StoryContext c, Vector3 at)
         {
@@ -88,7 +98,7 @@ namespace OneWatching
                 if (step == 0)
                 {
                     p.LeadTo(door); await Arrives(b, p, door, 60f, null, .8f); Sound(b, "car_door", "door_latch_metal", door + Vector3.up, .7f); await b.Wait(.7f); if (!Unseen(door, 1.4f)) for (int i = 1; i <= 24; i++) if (G.World?.Switch(Bays + "_" + i) is { On: true } s && !lamp.On) s.Off(); // he sits so still that the lamp over his car goes out
-                    await b.Until(() => Unseen(door, 1.4f), 2.5f); p.LeadTo(p.Transform ? p.Transform.position : door); p.Teleport(seat, yaw); p.SetPose("sit_down"); sits = true; Sound(b, "car_springs", "mattress_dip", seat + Vector3.up * .4f, .9f, .85f); b.Caption("c4_24_cap_02", seat + Vector3.up, 3f); await b.Wait(1.5f); Sound(b, "seat_belt", "door_latch_metal", seat + Vector3.up * .8f, .6f, 1.4f); step = 1;
+                    await b.Until(() => Unseen(door, 1.4f), 2.5f); p.LeadTo(p.Transform ? p.Transform.position : door); p.Teleport(seat, yaw); p.SetPose("sit_down"); sits = true; Sound(b, "car_springs", "mattress_dip", seat + Vector3.up * .4f, .9f, .85f); b.Caption("c4_24_cap_02", seat + Vector3.up, 3f); if (b.Get(WagonLit, false)) { await b.Wait(1.2f); b.Set(WagonLit, false); b.Sfx("switch_click", seat + Vector3.up, .8f); PlanLamps.Set("wagon_head", 0f); } await b.Wait(1.5f); Sound(b, "seat_belt", "door_latch_metal", seat + Vector3.up * .8f, .6f, 1.4f); step = 1;
                 }
                 if (step == 1) { sits = true; float t0 = b.Now; int seen = lamp.Times; b.Beside(async x => { await x.Wait(4.5f); x.Sfx("peeky_hum", seat + Vector3.up, .6f); }); await b.Until(() => lamp.Times > seen || b.Now - t0 > (b.Speedrun ? 6f : 15f)); step = 2; }
                 if (step == 2) { p.SetPose("inspect_face", .4f); b.Sfx("lens_focus", seat + Vector3.up * 1.2f, .6f); await b.Wait(1.6f); await Out(b); step = 3; } // a finger mark on the wax

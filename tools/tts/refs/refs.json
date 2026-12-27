@@ -1,13 +1,16 @@
 {
  "ad_announcer_real": {
-  "f0": 286.9,
-  "f0_range_st": 10.5,
-  "noise_db": -74.4,
-  "prompt": "(A 40-year-old American male radio commercial announcer with a bright, punchy, cheerful voice, punchy, cheerful, cheesy local television commercial, close microphone, dry room, natural, not an announcer)Two floors of fun, free parking, and a friendly face in every window! Smile! You're at Merryfield!",
-  "seed": 93794,
-  "take": 0,
+  "f0": 155.3,
+  "hum": 0.6,
+  "noise_db": -43.4,
+  "prompt": "(deep-voiced man, jovial, cheesy, local cinema advert, enjoying every word)Two floors of fun, free parking, and a friendly face in every window! Smile! You're at Merryfield!",
+  "seed": 93795,
+  "spread_st": 5.29,
+  "take": 1,
+  "throat_cm": 17.8,
   "wer": 0.0,
-  "wps": 2.84
+  "why": "Of nine written descriptions every one gave a woman or a boy (237 to 430 Hz), the lowest a man at 188. That man was taken down to 150 Hz (refs/ad_announcer_lower.wav) and read the advert three times: this one has 155 Hz, a man's throat (18 cm) and the grin (5.3 semitones).",
+  "wps": 2.45
  },
  "clerk_real": {
   "f0": 200.6,
@@ -213,6 +216,19 @@
   "why": "The old four-second reference (83 Hz, three little sentences) was too thin for a part of 24 lines. The same man was asked for a longer speech, three times: this one lies at 93 Hz, finishes his sentences, and stops 0.7 s before what matters. Of the four new inventions 3 (115 Hz) is as high as Danny, 0 and 2 are in a hurry.",
   "wps": 3.04
  },
+ "guard_young_real": {
+  "f0": 130.2,
+  "hum": 0.64,
+  "noise_db": -51.8,
+  "prompt": "(a man of 36, clear, soft, shy, kind Southern voice)You all right, miss? Okay. I asked one of them once. If she was all right. 'Night, everybody.",
+  "seed": 32920,
+  "spread_st": 2.22,
+  "take": 6,
+  "throat_cm": 17.7,
+  "wer": 0.056,
+  "why": "Of eight. The first four, asked from old Gary directly, stayed 66 years old (95 to 103 Hz, creaking). So his voice was moved up and his throat shortened by 4 % (refs/guard_younger.wav), and he spoke again from there: 130 Hz against 93, no creak, shy; likeness to old Gary 0.65, to every other man in the cast under 0.3.",
+  "wps": 3.05
+ },
  "kid_real": {
   "f0": 309.6,
   "hum": 0.62,
@@ -240,15 +256,17 @@
   "wps": 2.59
  },
  "mom_whisper": {
-  "f0": 186.1,
-  "f0_range_st": 11.4,
-  "hum": 0.73,
-  "noise_db": -52.1,
-  "prompt": "(soft bedtime voice, nearly a whisper)And I'd say, don't look at it, honey. It gets bored if you don't look.",
+  "f0": 170.9,
+  "hum": 0.76,
+  "noise_db": -47.9,
+  "prompt": "(very quiet, breathy, close to the phone, tender, almost no voice)And I'd say, don't look at it, honey. It gets bored if you don't look.",
   "seed": 5560,
+  "spread_st": 4.19,
   "take": 1,
+  "throat_cm": 14.5,
   "wer": 0.0,
-  "wps": 3.22
+  "why": "Of four: nearest to her own voice and age (171 Hz, 0.82). The old one was simply talking quietly; half of the tone is now breath (hum 0.42), which is what 'just above a whisper' asks for.",
+  "wps": 3.28
  },
  "nell_real": {
   "f0": 215.8,
@@ -261,15 +279,17 @@
   "wps": 2.82
  },
  "nell_whisper": {
-  "f0": 203.6,
-  "f0_range_st": 17.8,
-  "hum": 0.59,
-  "noise_db": -48.1,
-  "prompt": "(small soft whisper, polite, a little ashamed)I don't feel good. You don't have to see me. I can see you.",
-  "seed": 25468,
-  "take": 0,
+  "f0": 172.1,
+  "hum": 0.54,
+  "noise_db": -55.2,
+  "prompt": "(very quiet, breathy, almost no voice, polite)I don't feel good. You don't have to see me. I can see you.",
+  "seed": 25471,
+  "spread_st": 3.27,
+  "take": 3,
+  "throat_cm": 16.6,
   "wer": 0.0,
-  "wps": 3.72
+  "why": "Of four: most like her (0.66), small and slow, two stops of half a second. Half of the tone is now breath (hum 0.35); 0 creaks at 88 Hz, 1 and 2 are only quiet talk.",
+  "wps": 3.17
  },
  "officer_a_real": {
   "f0": 113.5,
@@ -326,15 +346,17 @@
   "wps": 2.41
  },
  "ricky_whisper": {
-  "f0": 396.3,
-  "f0_range_st": 24.8,
-  "hum": 0.19,
-  "noise_db": -73.2,
-  "prompt": "(whispering, breathy, pleasant, smiling, right at the ear)Don't move, sweetheart. Big smile. Shh. He's working.",
+  "f0": 208.6,
+  "hum": 0.21,
+  "noise_db": -72.4,
+  "prompt": "(a man whispering right at the ear, only air, no voice, smiling)Don't move, sweetheart. Big smile. Look at that. Nobody's going anywhere. He's working.",
   "seed": 91991,
+  "spread_st": 6.96,
   "take": 1,
-  "wer": 0.125,
-  "wps": 1.45
+  "throat_cm": 16.6,
+  "wer": 0.0,
+  "why": "Of four: a real whisper with a smile in it (hum 0.21), all words right; the old one had lost one in eight. 0 and 2 speak, 3 half speaks.",
+  "wps": 2.03
  },
  "rival_creator_real": {
   "f0": 172.4,
@@ -413,28 +435,43 @@
   "wer": 0.5,
   "wps": 1.06
  },
+ "zoe_camera": {
+  "f0": 182.7,
+  "hum": 0.64,
+  "noise_db": -84.0,
+  "prompt": "(her channel voice, smooth, practiced, low, a grin under it)What's up, night owls. I'm Zoe After Dark, so this one people will actually see. Do not go without me.",
+  "seed": 37430,
+  "spread_st": 3.5,
+  "take": 0,
+  "throat_cm": 15.9,
+  "wer": 0.0,
+  "why": "Of three: where his channel voice goes up, hers goes down (183 against 196 Hz) and leaves gaps for effect; likeness to her own voice 0.79, background -84 dB.",
+  "wps": 2.96
+ },
  "zoe_real": {
-  "f0": 162.1,
-  "hum": 0.61,
-  "noise_db": -43.2,
+  "f0": 196.0,
+  "hum": 0.67,
+  "noise_db": -72.2,
   "prompt": "(A young American woman, 24, cool low voice, slight vocal fry, unimpressed, dry deadpan delivery, quick, sarcastic, confident, close microphone, dry room, natural, not an announcer)My name's first. It's alphabetical. And that's why I have four thousand subscribers. Describe yours, like you're talking to a cop.",
   "seed": 67971,
-  "spread_st": 2.64,
+  "spread_st": 2.93,
   "take": 7,
-  "throat_cm": 17.1,
+  "throat_cm": 16.2,
   "wer": 0.0,
   "why": "Four new ones and three from the first casting, five heard: a woman of 27, low for a woman (196 Hz), dry, unhurried on the joke, the cleanest take (-72 dB). In the callback 198 to 227 Hz and herself in three moods. The new 0, 1 and 3 sit at 235 to 250 Hz and sound sunny; 2 (154 Hz) can be taken for a man, and its first word starts late, as in the old reference.",
-  "wps": 3.08
+  "wps": 3.12
  },
  "zoe_whisper": {
-  "f0": 180.6,
-  "f0_range_st": 16.1,
-  "hum": 0.59,
-  "noise_db": -78.8,
-  "prompt": "(whispering, breathy, unvoiced, tense, very close to the microphone)Your elbow is in my entire face. Do not ask me if they're moving. Did you move?",
-  "seed": 64468,
-  "take": 1,
+  "f0": 199.5,
+  "hum": 0.62,
+  "noise_db": -53.5,
+  "prompt": "(a woman whispering under her breath, only air, no voice, dry)Your elbow is in my entire face. Do not ask me if they're moving. Did you move?",
+  "seed": 64470,
+  "spread_st": 3.41,
+  "take": 3,
+  "throat_cm": 15.5,
   "wer": 0.0,
-  "wps": 3.15
+  "why": "Of four, all of which kept some voice: the airiest (likeness 0.62). Its tone is replaced by breath after the choice, so the reference is a true whisper (hum 0.00) and every word is still understood.",
+  "wps": 3.49
  }
 }

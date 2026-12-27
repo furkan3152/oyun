@@ -46,6 +46,7 @@ def sheet(R):
     dot = .5 + .25 * (np.sin((xx + yy) * 1.12) + np.sin((xx - yy) * 1.12)); p = np.clip((g - dot * .55) * 2.6 + .30, 0, 1) * .55 + np.clip(g * 1.05, 0, 1) * .45; p = p * .90 + .06 + (r.random(p.shape) - .5) * .05   # office copier, second generation
     a = np.asarray(im.done().convert('RGB'), np.float32) / 255; a[184:611, 160:560] = np.clip(p, 0, 1)[..., None] * np.array([.94, .93, .90]); a[184:611, 160:163] = a[184:611, 557:560] = .1; a[184:187, 160:560] = a[608:611, 160:560] = .1
     a *= (1 - .06 * np.clip(1 - np.abs(xx.max() * 0 + np.arange(w) - 610) / 2.2, 0, 1))[None, :, None]; a *= (1 + .04 * (cloud(w, h, 6, 3) - .5) + .03 * (r.random((h, w)) - .5))[..., None]; k = r.random((h, w)) > .99965; a[k] = .35; R['w3_missing'] = used(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)), .10, 5, (), None, 'D9CFB4')
+    b = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).transpose(Image.FLIP_LEFT_RIGHT).resize((432, 611), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.3)), np.float32) / 255; b = .90 - (.92 - b) * .17; b = b * np.array([1, .985, .945]) * (1 + .04 * (cloud(432, 611, 8, 9) - .5))[..., None]; R['w3_missing_back'] = Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8))   # the print shows through
 def small(R):
     for n, s in ((7, 'h'), (1, 's'), (3, 'c'), (9, 'd')): R[f'w3_card_{n}{s}'] = playing(n, s)
     def back(w=168, h=236):

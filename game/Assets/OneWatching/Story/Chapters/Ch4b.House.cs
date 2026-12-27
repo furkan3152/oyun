@@ -68,7 +68,8 @@ namespace OneWatching
         {
             async Awaitable See(StoryContext b, string what, Vector3 at, float range, string line, bool counts = true) { await Noticed(b, at, range); if (counts) looked(); if (line == null || !b.First(what)) return; await b.Until(() => !he() && !b.S.Speaking); if (b.Near(new Vector3(at.x, b.Me.y, at.z), range + 4f)) await b.Say(line); }
             Vector3 pot = PropAt("ew_court_planter_fern_1", StoryContext.Pos("ew_table")) + Vector3.up * .7f, plate = (G.Things?.Def("crackers")?.Pos ?? StoryContext.Pos("ew_table")) + Vector3.up * .05f, frames = PropAt("ew_portrait_portrait_frames_1", StoryContext.Pos("ew_portraits")) + Vector3.up * .7f;
-            c.Beside(async b => { await Noticed(b, pot, 2.4f); b.Sfx("drip", pot, .5f); await See(b, "plants", pot, 3f, "c4_23_danny_01", false); }); c.Beside(b => See(b, "dinner", plate, 3f, "c4_23_danny_03")); c.Beside(b => See(b, "portraits", frames, 4f, "c4_23_danny_02")); c.Beside(b => See(b, "salon", StoryContext.Up("salon_lamp", 1f) + StoryContext.At("salon_lamp").Forward * .7f, 4.5f, null));
+            c.Beside(async b => { await Noticed(b, pot, 2.4f); b.Sfx("drip", pot, .5f); await See(b, "plants", pot, 3f, "c4_23_danny_01", false); }); c.Beside(b => See(b, "dinner", plate, 3f, "c4_23_danny_03")); c.Beside(b => See(b, "portraits", frames, 4f, "c4_23_danny_02")); c.Beside(async b => { await Noticed(b, frames, 4f); await b.Wait(1.5f); PlanLamps.Sink(b, "portrait_key", 1f, b.NG ? .55f : .3f, 8f); }); // the lamp over the thirty years tires while he counts them
+            c.Beside(b => See(b, "salon", StoryContext.Up("salon_lamp", 1f) + StoryContext.At("salon_lamp").Forward * .7f, 4.5f, null));
 
             void Got(string id, string what)
             {

@@ -125,13 +125,17 @@ def spans(line_, axis):
     """which area lies along a line: [(lo, hi, area or None)]"""
     out = []; i = 0 if axis == 'x' else 1; rest = line_
     for k, p in AREA.items():
-        g = line_.intersection(p)
+        g = rest.intersection(p)      # each piece of a face belongs to one area only: two faces in one plane shade each other
         for q in getattr(g, 'geoms', [g]):
             if q.length > .03: b = q.bounds; out.append((b[i], b[i + 2], k))
         rest = rest.difference(p)
     for q in getattr(rest, 'geoms', [rest]):
         if q.length > .03: b = q.bounds; out.append((b[i], b[i + 2], None))
-    return sorted(out, key=lambda q: q[0])
+    out = sorted(out, key=lambda q: q[0]); i = 0
+    while len(out) > 1 and i < len(out):      # a sliver at a corner goes with the face beside it
+        if out[i][1] - out[i][0] < .15: j = i - 1 if i and abs(out[i - 1][1] - out[i][0]) < .01 else i + 1; (out.__setitem__(j, (min(out[i][0], out[j][0]), max(out[i][1], out[j][1]), out[j][2])), out.pop(i)) if j < len(out) and max(out[i][0], out[j][0]) - min(out[i][1], out[j][1]) < .01 else None
+        i += 1
+    return out
 def cutruns(a, b, cuts, y):
     iv = [(a, b)]
     for p, q, t in cuts:
@@ -242,6 +246,7 @@ def hall(z, tgt, own):
             nx = [q for q in ends if q[0] == ax and q[1] == c and q[3] < 0 and q[2] > v]
             if nx: e_ = min(q[2] for q in nx); (z.box(v, zf, c - .02, e_, zf + .005, c + .02, 'mat_brass', b=.002, skip='-y', w=.3) if ax == 'x' else z.box(c - .02, zf, v, c + .02, zf + .005, e_, 'mat_brass', b=.002, skip='-y', w=.3))
     return top
+def noeyes(z): z.reg = z.reg.difference(unary_union([w[0] for w in setwalls()]).buffer(.05))      # last step: nobody stands inside a set wall, so the test for faces seen from behind must not look from there
 def FLOOR_EXTRA(own):
     """what stood here and is sold: the carpet kept its colour under it. Only straight edges, as furniture leaves them"""
     if own == 'beds': r = [(sbox(6.1, -38.6, 8.0, -37.5), 'mat_carpet_worn'), (sbox(1.6, -50.9, 2.6, -49.4), 'mat_carpet_char')]
@@ -430,6 +435,7 @@ def home_floor(z):
         if p['type'] == 'lamp_table' and p['pos'][1] - y > 1.5 and mine(z, p['pos'], 'F'): x, yy, zz = p['pos']; z.tube([(x, yy + p['size'][1] - .02, zz), (x, y + 4.2, zz)], .005, 'mat_plastic_black', 5, w=.2); z.cyl(x, y + 4.17, zz, .05, .04, 'mat_brass', 12, b=.005)
     z.duct(-30.6, -51.3, -30.6, -27.3, y + 3.55, .5, .4, 'mat_darkmetal'); safety(z, y + 4.32)
     for x, zz in ((-28, -40), (-20.6, -40), (-13, -50), (-13, -35), (-9, -40)): z.detector(x, zz, y + 4.15); z.tube([(x, y + 4.15, zz), (x, z.top, zz)], .006, 'mat_darkmetal', 5, w=.3)
+    noeyes(z)
 def sign_house(z, x, y, zz, w=2.5, e=.62, r=1.55):
     """the sign over the crossing: a house of four gables, without a roof and without a floor, like everything here"""
     g = Polygon([(-w / 2, 0), (w / 2, 0), (w / 2, e), (0, r), (-w / 2, e)]); win = [sbox(q - .13, .98 - .13, q + .13, .98 + .13) for q in (0,)]
@@ -487,6 +493,7 @@ def home_beds(z):
         for x_ in (-2.4, -.8, .8, 2.3): z.box(x_ - .03, .3, 0, x_ + .03, .42, .012, 'mat_osb', b=.002); z.tube([(x_, .36, .012), (x_ + .06, .3, .05), (x_ + .02, .22, .08)], .006, 'mat_cloth_black', 5, w=.3)
     safety(z, y + 4.32)
     for x, zz in ((-1, -40), (5, -40), (4.5, -50.5)): z.detector(x, zz, y + 4.15); z.tube([(x, y + 4.15, zz), (x, z.top, zz)], .006, 'mat_darkmetal', 5, w=.3)
+    noeyes(z)
 # =================================================================== Bellamy's own stairs
 @zone
 def home_stairs(z):
@@ -505,8 +512,10 @@ def home_stairs(z):
     for pl, k, u0, u1 in (('+x', a, b, d), ('-x', c, b, d)): z.flat(sbox(u0, 4.4, u1, 5.0), pl, k, BONE); z.box(*((k - .03, 4.38, u0, k + .012, 4.46, u1) if pl == '+x' else (k - .012, 4.38, u0, k + .03, 4.46, u1)), 'mat_brass', b=.006)
     z.flat(sbox(a, 4.4, c, 5.0), '-z', d, BONE); z.box(a, 4.38, d - .012, c, 4.46, d + .03, 'mat_brass', b=.006)
     for i in range(n):      # treads with rounded nosing, runner over the middle, rod in the corner
-        zz = zb - i * run; h = (i + 1) * ri; z.box(x0, h - .04, zz - run - .004, x1, h, zz + .028, 'mat_wood_fume', b=.012, skip='-y'); z.flat(sbox(x0, h - ri, x1, h - .03), '+z', zz, 'mat_wood_fume', w=.8)
-        r0, r1 = x0 + .55, x1 - .55; z.box(r0, h, zz - run + .002, r1, h + .009, zz + .031, 'mat_carpet_oxblood', b=.004, skip='-y'); z.flat(sbox(r0, h - ri + .009, r1, h), '+z', zz + .031, 'mat_carpet_oxblood'); z.box(r0 + .05, h + .0095, zz - run + .002, r0 + .11, h + .0098, zz + .0312, 'mat_carpet_oat', b=0, skip='-y-z+x-x', w=.3); z.box(r1 - .11, h + .0095, zz - run + .002, r1 - .05, h + .0098, zz + .0312, 'mat_carpet_oat', b=0, skip='-y-z+x-x', w=.3)
+        zz = zb - i * run; h = (i + 1) * ri
+        for a_, b_ in ((x0, x0 + .565), (x1 - .565, x1)): z.box(a_, h - .04, zz - run - .004, b_, h, zz + .028, 'mat_wood_fume', b=.012, skip='-y'); z.flat(sbox(a_, h - ri, b_, h - .03), '+z', zz, 'mat_wood_fume'); z.flat(sbox(a_, zz - .002, b_, zz + .0165), '-y', h - .04, 'mat_wood_fume', w=.3)      # nothing under the runner: hidden faces would only darken the light map
+       
+        r0, r1 = x0 + .55, x1 - .55; z.box(r0, h, zz - run + .002, r1, h + .009, zz + .031, 'mat_carpet_oxblood', b=.004, skip='-y'); z.flat(sbox(r0, h - ri + .009, r1, h + .006), '+z', zz + .0298, 'mat_carpet_oxblood'); z.box(r0 + .05, h + .0095, zz - run + .002, r0 + .11, h + .0098, zz + .0312, 'mat_carpet_oat', b=0, skip='-y-z+x-x', w=.3); z.box(r1 - .11, h + .0095, zz - run + .002, r1 - .05, h + .0098, zz + .0312, 'mat_carpet_oat', b=0, skip='-y-z+x-x', w=.3)
         if i: z.tube([(r0 - .07, h - ri + .02, zz + .045), (r1 + .07, h - ri + .02, zz + .045)], .007, 'mat_brass', 6, w=.3); [z.sphere(q, h - ri + .02, zz + .045, .013, 'mat_brass', 8, 5, w=.2) for q in (r0 - .07, r1 + .07)]
     for s_, xi, xo in ((-1, x0, X0), (1, x1, X1)):      # kerb between the flight and the wall, with a newel at its foot
         lo, hi = sorted((xi, xo)); 
@@ -537,7 +546,7 @@ def home_stairs(z):
             if y2 < hy(zz) + 1.9: continue
             z.tube([(xw, y2, zz), (xw - s_ * .16, y2 + .02, zz), (xw - s_ * .2, y2 + .1, zz)], .012, 'mat_brass', 8); z.globe(xw - s_ * .2, y2 + .22, zz, .09, 46, WARM); 
             with z.at(T(xw, y2, zz), RZ(-90 * s_ * -1)): z.lathe([(.0, .02), (.05, .015), (.06, 0)], 'mat_brass', 16, w=.4)
-    safety(z)
+    safety(z); z.reg = z.reg.difference(sbox(X0 - 1, za - 9, X1 + 1, zb + .2))      # nobody ever stands below the flight: no test looks from there
 # =================================================================== rooms behind the shops
 def stockroom(z, dado, floor='mat_concrete_floor', extra=(), upper='mat_brick_paint', h=1.2, line_='mat_metalpaint_ochre', ceil='mat_ceil_concrete', reg=None):
     z.floor(floor, list(extra)); z.walls([(0, z.h, upper), (0, h, dado), (h, h + .05, line_)], casing='mat_metalpaint_grey'); z.skirting('mat_rubber', .1, .012); z.ceil(ceil)
@@ -552,7 +561,7 @@ def sprinkpipe(z, zz, x0, x1, y, heads, r=.028, ax='x'):
 def home_stock(z):
     """where the rooms go when nobody wants them any more: the walls of other years lean here, paper outside"""
     y = z.y; ways = sbox(5.3, -36, 7.4, -27); stockroom(z, 'mat_block_stone', extra=[(sbox(5.2, -36, 5.28, -27), 'mat_metalpaint_yellow'), (sbox(7.12, -36, 7.2, -33.2), 'mat_metalpaint_yellow')])
-    beams(z, (-1.5, 2.6, 5.4), d=.3); battens(z, 70, drop=.42, along='x', dead=(1,)); z.duct(-4.6, -33.8, 8.6, -33.8, y + 3.62, .55, .42); sprinkpipe(z, -30.6, -4.8, 8.8, y + 3.95, 4)
+    beams(z, (-1.5, 2.6, 5.4), d=.3); battens(z, 70, drop=.42, along='x', dead=(1,)); z.duct(-4.6, -35.0, 8.6, -35.0, y + 3.62, .55, .42); sprinkpipe(z, -30.6, -4.8, 8.8, y + 3.95, 4)
     # leaning sets: every one a wall of a room that stood upstairs once
     papers = [('mat_wall_ochre', None), ('mat_wall_rosepaper', BONE), ('mat_wall_bottle', None), (BONE, 'mat_wall_slate'), ('mat_wall_rust', 'mat_wall_straw'), ('mat_wall_oxblood', None), ('mat_wallpaper_mom', None)]
     with z.at(z.on('s', 7.55)):
@@ -665,7 +674,7 @@ def bump(z, sd, v, w=1.2):
 @zone
 def svc_g_n(z):
     """behind the shops of the ground floor. At the back door of Bellamy's stood the glass in which the staff looked at itself before it went on"""
-    corr(z, [(-19, -7.05, 'mat_block_oxblood'), (-7.05, 12.7, 'mat_block_ochre'), (12.7, 31, 'mat_block_slate')], None, (('s', -12.6, "BELLAMY'S"), ('s', 2.4, 'TOY KINGDOM'), ('s', 27.7, 'VOLTHOUSE'), ('n', 4, 'TOYS, STOCK'), ('n', 14, 'STAFF')), 66, dead=(1, 5)); portal(z, -7.05, (('s', -1),), dado='mat_block_oxblood'); portal(z, 12.7, (('s', 1), ), dado='mat_block_slate'); portal(z, 25.2, (('s', -1), ('n', -1)), dado='mat_block_slate')
+    corr(z, [(-19, -7.05, 'mat_block_oxblood'), (-7.05, 12.7, 'mat_block_ochre'), (12.7, 31, 'mat_block_slate')], None, (('s', -12.6, "BELLAMY'S"), ('s', 2.4, 'TOY KINGDOM'), ('s', 27.7, 'VOLTHOUSE'), ('n', 4, 'TOYS, STOCK'), ('n', 14, 'STAFF')), 66, dead=(2, 5)); portal(z, -7.05, (('s', -1),), dado='mat_block_oxblood'); portal(z, 12.7, (('s', 1), ), dado='mat_block_slate'); portal(z, 25.2, (('s', -1), ('n', -1)), dado='mat_block_slate')
     with z.at(z.on('s', -10.6)):
         z.flat(sbox(-.42, .64, .42, 2.02), '+z', .002, 'mat_wall_cream'); [z.extrude(circle(a, b, .016, 10), 0, .012, 'mat_brass', bevel=.003) for a in (-.36, .36) for b in (.7, 1.96)]; line(z, 'LOOK AT YOURSELF.', .1, 2.24, 'mat_metalpaint_black', 0, 'serif'); line(z, 'THEY WILL.', .1, 2.09, 'mat_metalpaint_black', 0, 'serif')
         z.flat(Polygon([(-.42, .64), (-.2, .64), (-.29, .76), (-.42, .98)]), '+z', .004, 'mat_chrome')      # one corner of it stayed
@@ -782,7 +791,7 @@ def costume_store(z):
         m = 5 if i != 7 else 1
         for k in range(m):
             x = cx - w / 2 + .12 + (w - .24) * (k + .5) / m + r.uniform(-.03, .03)
-            with z.at(T(x, Yt - .016, zz), RY(90 + r.uniform(-14, 14))): bag(z, r.uniform(1.05, 1.42), r.uniform(.46, .58), r.choice(('mat_cloth_grey', 'mat_hessian', 'mat_cloth_cream', 'mat_velvet_plum', 'mat_vinyl_bottle', 'mat_cloth_cream')), i != 7)
+            with z.at(T(x, Yt - .016, zz), RY(90 + r.uniform(-14, 14))): bag(z, r.uniform(1.05, 1.42), r.uniform(.46, .58), r.choice(('mat_cloth_grey', 'mat_hessian', 'mat_cloth_cream', 'mat_cloth_black', 'mat_vinyl_bottle', 'mat_cloth_cream')), i != 7)
         for k in range(3 if i not in (4, 5) else 2):      # below only hangers are left
             x = cx + (k - 1) * .24 + r.uniform(-.06, .06)
             with z.at(T(x, Yb - .016, zz), RY(90 + r.uniform(-25, 25))): bag(z, full=False)

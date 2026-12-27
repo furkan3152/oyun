@@ -37,3 +37,9 @@ Every downloaded asset used by the props. All other prop textures (palette, prin
 
 Drawn by `tools/blender/props/w2_home_tex.py`, no source: `T_w2_sheet_*`, `T_w2_tarp_*`, `T_w2_quilt_*`, `T_w2_floral_A`, `T_w2_blocks_*`, `T_w2_mosaic_*`, `T_w2_backdrop_A`, `T_w2_prints`, `T_w2_emi`; by `w2_home_small_tex.py`: `T_w2_things`, `T_w2_board_A` (the cardboard of the first wave, see `T_cardboard_*`, with its colour taken back). `T_w2_portraits` is a picture taken with Blender of the contestants of `tools/blender/chars_mannequins` (their own sources: `credits-mannequins.md`).
 <!-- w2_home end -->
+
+<!-- w3 begin -->
+## Third wave: his room, what is held, the two cars
+
+No new outside source. Drawn by `tools/blender/props/w3_tex.py`: `T_w3_things`, `T_w3_gauze_*` (all writing, labels, plates, signs and brands are invented; lettering with the fonts listed in `credits-ui.md`, as pixels). The photo on the MISSING sheet is a picture of the game's own figure of Danny, no real person. The hand under `glove` is the CC0 base mesh named above (`w2_tools_hand.json`).
+<!-- w3 end -->

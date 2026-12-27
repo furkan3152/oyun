@@ -27,6 +27,7 @@ class Ears:
     def __init__(s): s.p = subprocess.Popen(["/opt/asr/bin/python", os.path.join(HERE, "listen.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1); assert json.loads(s.p.stdout.readline())["ready"]
     def __call__(s, **q): s.p.stdin.write(json.dumps(q) + "\n"); s.p.stdin.flush(); return json.loads(s.p.stdout.readline())
 
+OWN = read(os.path.join(REFS, "refs.json"))
 def judge(l, m, runaway):
     """Lower is better; the parts are kept so a bad line can be understood. Words first, then timing, artefacts and identity."""
     c = CAST["voices"][l["voice"]]["check"]; n = len(l["say"].split()); p = {}
@@ -39,6 +40,8 @@ def judge(l, m, runaway):
     p["noise"] = .02 * max(0, m["noise_db"] + (18 if whisper else 28)); p["runaway"] = 1.0 * runaway
     if "same" in m: p["identity"] = 1.2 * max(0, (.30 if whisper or short else .42) - m["same"])
     if c["f0"] and not whisper and m.get("f0") and m["voiced"] > .25: p["pitch"] = .8 * max(0, m["f0"] / (c["f0"][1] * 1.25) - 1, c["f0"][0] * .85 / m["f0"] - 1)
+    top = c.get("hold", {}).get(l["register"]); own = OWN.get(f"{l['voice']}_{l['register']}", {}).get("f0")
+    if top and own and m.get("f0") and m["voiced"] > .25: p["another_man"] = .8 * max(0, m["f0"] / own / top - 1) # he has jumped out of his chest voice where the line does not ask for it
     if whisper and not CAST["voices"][l["voice"]]["registers"]["whisper"].get("soft"): p["not_whispered"] = .5 * max(0, m["hum"] - .35)
     if not whisper and n >= 4 and m.get("spread", 9) < 1.25: p["flat"] = .25 # read out, not said
     if m.get("opens", -90) > -16: p["clipped_start"] = .22 # the voice was already sounding in the first hundredth of a second

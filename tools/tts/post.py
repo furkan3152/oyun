@@ -71,6 +71,9 @@ def unvoice(x, sr, seed=1):
     noise = np.random.default_rng(seed).normal(size=len(x) + 2 * n); e = e[:, :ss.stft(x, sr, nperseg=n, noverlap=n - h)[2].shape[1]]; k = ss.stft(noise, sr, nperseg=n, noverlap=n - h)[2][:, :e.shape[1]]
     tilt = np.interp(f, [0, 250, 600, 1500, 4000, 24000], [.03, .08, .45, 1, 1.5, 1.3])[:, None]; y = ss.istft(k / np.sqrt((np.abs(k) ** 2).mean()) * e * tilt, sr, nperseg=n, noverlap=n - h)[1][:len(x)]; y = np.pad(y, (0, len(x) - len(y)))
     return y * level(x) / (level(y) + 1e-9)
+def veil(x, sr, air=.6):
+    """Half voice: most of the tone turned down, the same words in breath laid over it. For reference takes only: the model then speaks this way by itself."""
+    y = unvoice(x, sr); return (1 - air) * x + air * 1.3 * y
 def trim(x, sr, lead=.03, tail=.09, floor=-38, cut=False):
     n = int(.01 * sr); f = x[:len(x) // n * n].reshape(-1, n); db = 10 * np.log10((hp(f.ravel(), sr, 90).reshape(-1, n) ** 2).mean(1) + 1e-12); on = np.flatnonzero(db > np.percentile(db, 97) + floor)
     if not len(on): return x

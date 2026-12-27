@@ -36,12 +36,12 @@ namespace OneWatching
         public void FromHer(string id, float after = 0f) => S.Desk.Write(id, MomQueue.Kind.Story, after, float.MaxValue);
         /// <summary>A warning, or something she writes because of a habit: only when nothing of the story is near, and dropped after some seconds.</summary>
         public void Aside(string id, float patience = 30f) => S.Desk.Write(id, MomQueue.Kind.Habit, 0f, patience);
-        /// <summary>He is answering, or she is about to write back. For a scene that should not end in the middle of it.</summary>
         /// <summary>A real audience may decide something that harms nobody (16-two-player-and-modes.md, 4.2). Danny never waits for it. Without an audience, or when nobody votes, nothing happens and everything stays as it was.</summary>
         public void Vote(string prompt, string[] options, Action<StoryContext, int> picked)
         {
             if (G.Modes == null || Speedrun) return; var text = new string[options.Length]; for (int i = 0; i < text.Length; i++) text[i] = T(options[i]); var t = Token; G.Modes.StartVote(T(prompt), text, 20f, w => { if (w >= 0 && !t.IsCancellationRequested) picked(this, w); });
         }
+        /// <summary>He is answering, or she is about to write back. For a scene that should not end in the middle of it.</summary>
         public bool Answering => !Speedrun && S.Desk.Busy; // against the clock nobody waits for him: the question stays open on the phone
         /// <summary>"user_4471829 is typing..." stands there for a while, and nothing comes.</summary>
         /// <param name="line">what she writes and deletes again, letter by letter. Null: only that she is typing</param>

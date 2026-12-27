@@ -99,12 +99,13 @@ namespace OneWatching
         {
             if (on == pauseOpen) return; if (!on) { pauseOpen = false; for (int i = stack.Count - 1; i >= 0; i--) if (i < stack.Count && stack[i] is PausePage or AskPage or SettingsPage) stack[i].Close(); return; }
             if (menu != null) return; pauseOpen = true; Click("cam_rec_off"); bool online = G.Net != null && G.Net.Active;
-            Push(new PausePage(online, id =>
+            Push(new PausePage(online, G.Modes is { SpeedrunActive: true }, id =>
             {
                 switch (id)
                 {
                     case "resume": Pause(false); break; case "settings": Settings(); break;
                     case "checkpoint": Push(new AskPage(T.S("ui_pause_checkpoint_ask"), T.S("ui_pause_checkpoint"), T.S("ui_back"), () => { Pause(false); G.Game?.RestartFromCheckpoint(); })); break;
+                    case "again": { var p = G.Modes?.Plan ?? default; var d = G.Game?.Difficulty ?? Difficulty.Creator; Pause(false); G.Game?.NewRun(GameMode.Speedrun, d, p.Chapter > 0 ? Beats.ChapterStart(p.Chapter) : null); break; }
                     case "menu": Push(new AskPage(T.S("ui_pause_menu_ask"), T.S("ui_pause_menu"), T.S("ui_back"), () => { Pause(false); G.Game?.QuitToMenu(); })); break;
                 }
             }), () => { if (pauseOpen) { pauseOpen = false; if (G.Game != null) G.Game.Paused = false; Click("cam_rec_on"); } });

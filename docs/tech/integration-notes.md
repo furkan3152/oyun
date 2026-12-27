@@ -14,6 +14,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
   - *The end of a frame never comes in the Editor's batch mode.* `GameState.StartBeat` waited for it: black picture, `Busy` for ever, nobody may move (the later stalls in c0.03 and at the popcorn of c1.09). It waits for frames now. Never wait for `EndOfFrameAsync` or `WaitForEndOfFrame` in anything the game needs to go on.
   - *Places of a player who is gone.* Hiding places, ladders and hooks of `PlayerController` stayed in `Interactables.All` after it was destroyed. What it offers goes through `Offer`, and leaves with it (`WithdrawSpots`). Toggled keys (run, crouch, breath as a switch) are let go after a death and in the menu (`GameInput.ClearToggles`). `RestartTests` starts, quits to the menu and continues twice and compares an inventory: events, interactables, cameras, ears, services.
   - *Hand and furniture.* The hand reaches a thing only when no wall stands between (`PlayerController.Between`). The invisible sight box of a prop was as high as its whole picture, sign included: over the information desk nobody could see or reach. It is as high as the measured boxes now (`WorldBuilder.Prop`). And furniture that holds the thing itself does not block it (`IInteractable.Owns`): the handlebar of the scooter, the microphone on the desk.
+  - *The way out by day.* In a mall with steps `StoryContext.Doors` did nothing at all, so the front door was a door like any other in the daytime scenes: [E] opened it and he could walk into the street, past the scene that waits there. By day it is locked there too and belongs to the story (`AutoplayTests.TheWayOutIsNoOrdinaryDoorByDay`). All other doors follow layout.json; the staff doors of the larger mall are therefore shut but open to whoever tries them, by day as well. If that is not wanted, they belong into "closed" of the daytime steps.
   - *The bot opens doors* that stand in its way (`BotRules.InTheWay`). In the larger mall the shortest way leads through the fire stairs, whose doors are shut but not locked by day.
   - *Key names without a screen:* asking the Input System for them ends the Editor in a crash under `-nographics`; `GameInput.Text` uses the plain names there.
 - **`OUT OF REACH <id>`** in the log of the bot: a prompt is offered that nobody can get to from anywhere. No stall, because the bot only uses what the story asks for, but a player wants everything. None in chapters 0 and 1 now.
@@ -39,7 +40,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 | 14 | `GameInput.HeldRaw`; [E] belongs to an open question first | |
 | 15 | supper is `c1.07b_supper` and goes back to the checkpoint | never played |
 | 16 | `tools/story/export_nights.py` + `CompareNightsTests`; without `OW_NIGHTS=<file>` the test writes 300 nights itself | 600 nights, no difference |
-| 17 | best speedrun is read where it is written. **Open:** `NightStills` (pictures of the night for the menu), start and pars of the speedrun after `16-two-player-and-modes.md` (`Modes/Logic/Speedrun.cs` has the old minutes) | |
+| 17 | speedrun and streamer mode stand as in `16-two-player-and-modes.md`, 3 and 4. Start, cuts and ranks: `Modes/Logic/Speedrun.cs`; page, card and rules: `UI/Views/SpeedViews.cs`, `UI/Service/UIService.Speed.cs`; times under `sr2_*`. The ways of each chapter on `layout_next.json` at 3.5 m/s are 182, 220, 118, 255 and 108 s, so the ranks of 16 stand. `NightStills` takes pictures of the night through `IWorld.TakePicture`; `NightAlbum` (flag `stills`, folder `night` beside the save) gives them to the wall of c4.02, to "Continue" and to the list of chapters. Pictures the player saves lie in `pictures` beside the save | read and tested without the engine; ranks are to be set again after twenty real runs |
 | 18 | in `Contracts`, `Ev` and `Editor/ImportRules.cs`; room models have an id space of their own | |
 | 19 | `IDoor.Passable/Headroom`, `IWorld.TryWalk`: a hunter bends under a grille, lifts one he can get his hand under, takes another way round a ladder | in the engine |
 | 20 | no night beat passes a `DoorPlan`; `ChapterTests` watches it | |
@@ -131,6 +132,32 @@ Other words after the underscore are not layers (`Mom_vm1_03` is a voice line). 
 **World** (`Art/Env`): room models by room id, lightmaps `<room>_main`, `<room>_emer`, doors `door_leaf_<kind>`, `bedroom` with children `bedroom_*`, props by prop type (`Art/Props/Models`), texts `materials`, `catalog`, `manifest`.
 **Interface** (`Art/UI`): `ow_theme`, `ow_panel`, `menu_window`, `menu_col_<n>_{empty_on,full_off,full_on}`, `menu_col_8_danny_{back,front}`, `ending_<n>_{off,on}`, fonts `Anton-Regular`, `Corben-Bold`, `Onest-Regular`, `ReenieBeanie`.
 **Shaders**: `OneWatching{Actor,Fur,Porcelain,Lens,Crowd,World,Glass,Dust,Shaft,Screen,Terrazzo}`.
+
+### Props, third wave (27 December, evening)
+
+The catalog has 643 types; every type a scene, a job of the night or `layout_next.json` names is in it. Sizes, parts and pivots are in `catalog.json`, hints under `extra`. This replaces what section 5 says about the roll of gauze, the car, the truck and `mirror_stand`.
+
+**Hung on a bone** (offset 0, rotation of the bone; origin = wrist, prop +z = thumb side, +y = along the fingers, palm of the right hand at +x)
+- `jack_handle` right hand: grip in the fist, 40 cm of iron on the thumb side. `door_handle_torn` left hand: held by one end, 70 cm of brass hang out; on the floor `Euler(90, any, 0)`, 3 cm up. `tape_roll`: a bracelet round hand or forearm, hole 7.7 cm. `bolt_cutter`: origin on the ground, both grips .57 m behind the edge; `arm_l`/`arm_r` turn about y at the bolt.
+- `coat_mom` on UpperChest, rotation of the body: made for hanging arms; with both arms raised to the front the elbows come through.
+
+**His room** (axes and origin of the set; no code places these yet: `SpawnProp(type, BedroomSet.Origin + p, yaw, type)`)
+
+| type | p | yaw | |
+|---|---|---|---|
+| `bedroom_closet` | 1.86, 0, 3.135 | 7 | the leaf alone; origin = hinge, 0 = shut, plus = into the room |
+| `bedroom_closet_frame` | 1.86, 0, 3.135 | 0 | casing, rail, black suit; hide it when the camera stands inside (c0.01 red light) |
+| `bedroom_hanger` | 1.988, 1.735, 2.965 | 64 | origin on the rail, swings about z |
+| `bedroom_boxes` | 1.72, .72, 3.40 | 0 | nine boxes, one object, origin = the writing one reads |
+| `bedroom_shoebox`, `bedroom_cards` | on the shelf | | origin below, writing to the front (+z) and on the lid; the cards lie flat, 19 cm deep |
+
+**Cars** (origin on the ground in the middle, front +z; lamps and beacon are dead glass until their part gets the `emi_*` material named in `extra.off_until_on`)
+- `truck` 5.5 m, mirrors 2.4 m wide, 1.92 m high. `door_l` yaw +60, `tailgate` x -90, `wheel_fl/fr/rl/rr` about x (155 degrees per metre), `beacon` about y, `wiper_l/r` +80 about `extra.wiper_axis`. Head lamps at x ±.72, y .82, z 2.66.
+- `car_mom` 3.9 m, 1.6 m (mirrors 1.87), 1.41 m high. `door_l` yaw +62, `boot` x +78, wipers +95. Its wheels do not turn: it stands. Head lamps at x ±.50, y .61, z 1.93; `car_l` and `car_r` of the light plan are 1.44 m apart and belong 1.00 m apart for this car.
+
+**Others**: `mirror_stand` has its part `mirror` (flat, upright, .53 x 1.62). `missing_sheet` and `pen`, `gauze`, `wire_coil` lie flat; the sheet has its origin in its centre and four strips of tape as part `tape`. `desk_phone`: `handset`, `emi_led`. `kettle`: `lid`. `glasses`: `temple_l/r`. Not asked for by any scene yet: `bolt_cutter`, `tape_roll`, `missing_sheet`, `kettle`, `glasses`, `umbrella`, `glove`, `desk_phone`, `truck`, `car_mom`.
+
+Nine plain colours of the second wave (`mat_w2h_dark`, `rubber`, `offblack`, `offwhite`, `white`, `enamel`, `hood`, `firebox`, `garment2`) are cells of the palette now and share the `mat_pal_*` materials; `mat_mirror` became `mat_w2h_mirror`. After `make_prints.py palette` run `w3_merge.py`, or these cells turn grey.
 
 ## 3. Without the Editor
 
@@ -226,9 +253,10 @@ Look at these first, because only the real engine can show them:
 - The game still starts in the small mall (35 rooms) until the file is replaced (section 4, step 5). There the work of the night sleeps.
 - Beats for two players. Co-op plays the solo story from c0.01.
 - Models: since noon of 27 December every kind of furniture of the larger mall has one (only the roll of gauze has not). The crowd, the children, the guard, the officers, the doctor and Mom have none and are built from simple shapes; the forecourt has no car and no truck. Sounds of the deaths and the endings are stand-ins. `tools/story/check_refs.py` with `OW_LAYOUT` lists what a scene calls and nobody has made.
-- Ten versions of moments that depend on his habits are marked `later` in `mind.json`; they take the neutral version.
+- Every version of the 14 moments that depend on his habits is written since 27 December (`mind.json` has no `later` left; `SlotsTests` keeps it so). None of the ten new ones has been played. Look at them with `-habits`, for example `-habits "HIDE=.6"` for slots 7, 12 and 13: distances, whether the toys leave a path one can read, and the ring in the engine room (slot 10, `OBEY=.6`).
+- Four lamps are asked for by name and not in `lighting.json` yet: `glass_red` (c0.01), `booth_flash` (c2.10), `stairs_locker` (c3.01), `workshop_lamp` (death 3). Without them the scenes run, a little darker.
 - `Audio/VO`: a line without a file is shown for its reading time. A release build can demand the files with `-needvoice`.
-- `mirror_stand` has no part named `mirror`, so it reflects nothing.
+- `mirror_stand` has no part named `mirror`; the game lays a pane over it. The two mirrors of the salon (c4.23, `IWorld.FacingGlass`) show his back only from behind the first chair: calculated, not seen.
 
 **Can only be seen in the Editor**
 - NavMesh is built at run time from the generated walls. The tests cover the graph and the walls, not the baked mesh: narrow doors and the escalators are the likely places.

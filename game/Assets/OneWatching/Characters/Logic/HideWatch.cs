@@ -18,7 +18,7 @@ namespace OneWatching.Chars
             if (family == null) { if (Family != null && (away += dt) > (Family == HideKinds.Cover ? CoverGap : 0f)) Fresh(); return false; }
             if (family != Family || family != HideKinds.Cover && place != Place) { Fresh(); Family = family; } Place = place; away = 0; inside += dt; spoiled |= seen;
             if (Counted || spoiled || marked || !hunterNear || family == HideKinds.Cover && inside < CoverAfter) return false;
-            Counted = true; Habit = memory?.Used(family) ?? HideHabit.Elsewhere; return true;
+            Counted = true; Habit = memory?.Used(family, place) ?? HideHabit.Elsewhere; return true;
         }
     }
 

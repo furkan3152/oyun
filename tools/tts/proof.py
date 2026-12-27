@@ -1,6 +1,7 @@
 """Proof takes: a few lines, several takes each, into a folder of your choice. Never touches the game, state.json or the dry masters.
   proof.py --out DIR [--takes 3] c1_07_danny_04 c5_02_danny_03 "c2_01_danny_01=low, close, still out of breath"      speak ("=..." tries another direction; stops can be resumed, --more adds takes)
   proof.py --out DIR --mix mom_call "c1_07_mom_01 .5 c1_07_danny_01 .9 c1_07_mom_02"                                 one file, pauses in seconds, effects as in the game
+  proof.py --out DIR --keep c1_07_danny_01_1                                                                          prefer this take
 Every take stays in DIR/takes with its measurements in DIR/proof.json; the best one of each line is DIR/<id>.wav (dry) and DIR/<id>.wet.wav."""
 import argparse, json, os, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -9,8 +10,11 @@ import post, record
 from lines import CAST, REFS, all_lines, prompt
 R = record.RATE
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--out", required=True); a.add_argument("--takes", type=int, default=3); a.add_argument("--slots", type=int, default=5); a.add_argument("--mix", default=""); a.add_argument("--dry", action="store_true"); a.add_argument("--more", action="store_true"); a.add_argument("--register", default=""); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--out", required=True); a.add_argument("--takes", type=int, default=3); a.add_argument("--slots", type=int, default=5); a.add_argument("--mix", default=""); a.add_argument("--dry", action="store_true"); a.add_argument("--more", action="store_true"); a.add_argument("--keep", action="store_true"); a.add_argument("--register", default=""); a = a.parse_args()
     by = {l["id"]: l for l in all_lines()}; T = os.path.join(a.out, "takes"); os.makedirs(T, exist_ok=True); log = os.path.join(a.out, "proof.json"); J = json.load(open(log)) if os.path.exists(log) else {}
+    if a.keep:
+        for k in a.ids: i = k.rpartition("_")[0]; keep(a.out, i, {**by[i], "register": J[k]["register"]}, J, k)
+        return
     if a.mix:
         out = [np.zeros(int(.3 * R))]
         for w in a.ids[0].split():

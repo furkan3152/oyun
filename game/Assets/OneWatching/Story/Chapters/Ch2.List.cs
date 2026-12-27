@@ -149,7 +149,7 @@ namespace OneWatching
             void Lit(string id, bool on, string who) { if (on && who == "player" && Open() && G.World?.Switch(id)?.Kind == "button") Print(c, "blood_thumb_glass", G.Player.EyePos + G.Player.LookDir); }
             Ev.ThingChanged += Thing; Ev.PanelChanged += Panel; Ev.SwitchChanged += Lit; c.OnLeave(() => { Ev.ThingChanged -= Thing; Ev.PanelChanged -= Panel; Ev.SwitchChanged -= Lit; });
             // while it is fresh, a drop now and then where he has walked
-            c.Beside(async b => { while (true) { await b.Until(() => Open() && b.Get("hand_drops", 0) < 7); var from = b.Me; await b.Until(() => Flat(b.Me, from) > 7.5f || !Open()); int n = b.Get("hand_drops", 0); if (!Open() || G.Player == null || G.Player.HidingIn != null || G.Player.IsCrouching) continue; b.Set("hand_drops", n + 1); var side = G.Player.Transform.right * .24f; Mark(b, n % 2 == 0 ? "blood_drop_a" : "blood_drop_b", b.Me + side + Vector3.up * .004f, b.Roll("scene", 0f, 360f)); } });
+            c.Beside(async b => { while (true) { await b.Until(() => Open() && b.Get("hand_drops", 0) < 7); var from = b.Me; await b.Until(() => Flat(b.Me, from) > 7.5f || !Open()); int n = b.Get("hand_drops", 0); if (!Open() || G.Player == null || G.Player.HidingIn != null || G.Player.IsCrouching) continue; b.Set("hand_drops", n + 1); var side = G.Player.Transform.right * .24f; Mark(b, n % 2 == 0 ? "blood_drop_a" : "blood_drop_b", b.Me + side + Vector3.up * .004f, b.Roll("scene", 0f, 1f) * 360f); } });
         }
     }
 }

@@ -86,13 +86,20 @@
    },
    "check": {
     "f0": [
-     75,
-     175
+     74,
+     171
     ],
     "wps": [
      1.6,
      5.5
-    ]
+    ],
+    "hold": {
+     "note": "how far above his own reference he may rise before the take counts as somebody else",
+     "real": 1.45,
+     "camera": 1.7,
+     "spent": 1.45,
+     "afraid": 2.2
+    }
    },
    "person_alt": "An American man of 29, low relaxed speaking voice, slightly rough at the edges, dry humor, no youthful brightness",
    "auditions": 10
@@ -107,24 +114,29 @@
      "audition": "Do you want ham or turkey? I'll do both. I was thinking about your old closet. You used to be so scared of that closet. Anyway. It's in the oven."
     },
     "whisper": {
-     "style": "soft bedtime voice, nearly a whisper",
+     "style": "soft bedtime voice, breathy, nearly a whisper",
      "describe": "soft bedtime voice, nearly a whisper, close microphone, dry room, natural, not an announcer",
      "audition": "And I'd say, don't look at it, honey. It gets bored if you don't look.",
      "seed_from": "real",
      "soft": true,
      "auditions": 4,
-     "style_alt": "very quiet, breathy, close to the phone, tender, almost no voice"
+     "style_alt": "very quiet, breathy, close to the phone, tender, almost no voice",
+     "veil": 0.5
     }
    },
    "check": {
     "f0": [
-     129,
-     297
+     127,
+     292
     ],
     "wps": [
      1.5,
      4.5
-    ]
+    ],
+    "hold": {
+     "real": 1.4,
+     "whisper": 1.5
+    }
    },
    "person_alt": "An American woman of 52, gentle, worn-out, soft-spoken, plain Midwestern accent",
    "auditions": 4
@@ -157,13 +169,17 @@
    },
    "check": {
     "f0": [
-     106,
-     244
+     127,
+     294
     ],
     "wps": [
      2.0,
      5.5
-    ]
+    ],
+    "hold": {
+     "real": 1.5,
+     "camera": 1.5
+    }
    },
    "person_alt": "A young American woman, 27, cool low voice, slight vocal fry, unimpressed",
    "auditions": 4
@@ -216,13 +232,14 @@
      "audition": "Are you nervous? Don't be. You literally just stand there. The big yellow guy's my brother."
     },
     "whisper": {
-     "style": "small soft whisper, polite, a little ashamed",
+     "style": "small breathy whisper, polite, a little ashamed",
      "describe": "small soft whisper, polite, a little ashamed, close to the microphone",
      "audition": "I don't feel good. You don't have to see me. I can see you.",
      "seed_from": "real",
      "soft": true,
      "auditions": 4,
-     "style_alt": "very quiet, breathy, almost no voice, polite"
+     "style_alt": "very quiet, breathy, almost no voice, polite",
+     "veil": 0.5
     }
    },
    "check": {
@@ -250,8 +267,8 @@
    },
    "check": {
     "f0": [
-     102,
-     234
+     94,
+     218
     ],
     "wps": [
      1.5,
@@ -295,8 +312,8 @@
    },
    "check": {
     "f0": [
-     85,
-     197
+     88,
+     203
     ],
     "wps": [
      1.6,
@@ -362,8 +379,8 @@
    },
    "check": {
     "f0": [
-     309,
-     714
+     178,
+     411
     ],
     "wps": [
      1.4,
@@ -385,8 +402,8 @@
    },
    "check": {
     "f0": [
-     193,
-     445
+     201,
+     464
     ],
     "wps": [
      1.4,
@@ -494,8 +511,8 @@
    },
    "check": {
     "f0": [
-     132,
-     305
+     101,
+     232
     ],
     "wps": [
      1.6,
@@ -563,13 +580,16 @@
    },
    "check": {
     "f0": [
-     54,
-     125
+     61,
+     140
     ],
     "wps": [
      1.0,
      4.0
-    ]
+    ],
+    "hold": {
+     "real": 1.6
+    }
    },
    "auditions": 4,
    "person_alt": "An old American night watchman, 66, low warm bass-baritone, slow Tennessee accent, worn smooth"
@@ -589,8 +609,8 @@
    },
    "check": {
     "f0": [
-     70,
-     170
+     85,
+     195
     ],
     "wps": [
      1.0,
@@ -613,8 +633,8 @@
    },
    "check": {
     "f0": [
-     186,
-     430
+     101,
+     233
     ],
     "wps": [
      1.6,
@@ -702,8 +722,8 @@
    },
    "check": {
     "f0": [
-     354,
-     816
+     236,
+     545
     ],
     "wps": [
      1.4,
@@ -1157,6 +1177,8 @@
   "ep_01_detective_05": "Mm-hm."
  },
  "act": {
-  "note": "Replaces the direction from the line file when the model needs plainer words. The line file still decides when to re-record."
+  "note": "Replaces the direction from the line file when the model needs plainer words. The line file still decides when to re-record.",
+  "c5_05_danny_05": "low and friendly, then out loud and glad, a small laugh in it, a man leaving a party early",
+  "c1_07_mom_02": "low, half a smile, she knows the answer already, moving a pan"
  }
 }

@@ -162,7 +162,12 @@ namespace OneWatching
         static async Awaitable Outside(StoryContext c)
         {
             Vector3 doors = StoryContext.Up("main_doors", 1.8f); c.Light(LightPreset.ClosedNight, 1f); G.World?.Door("d_main")?.Close(0.6f); c.Sfx("door_lock", doors, 0.8f); await c.Wait(1.4f); c.Sfx("shutter_down", doors, 0.8f); int steel = c.LoopAt("elec_hum_loop", doors, 0.6f, 45f); for (int i = 0; i < 11; i++) { c.Sfx("shutter_rattle", doors + Vector3.down * (i * 0.12f), 0.55f, 0.9f); await c.Wait(2.05f); }
-            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(2.4f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); await c.Wait(4.5f);
+            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(2.4f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); c.Beside(UnderTheSteel); await c.Wait(4.5f);
+        }
+        /// <summary>All one sees of it is under the steel: the light of its lamps goes along the gap, from one side to the other, and is gone.</summary>
+        static async Awaitable UnderTheSteel(StoryContext c)
+        {
+            if (G.World?.Lamp("gap_doors") is not { } l) return; var at = l.Position; var cold = l.Color; c.OnLeave(() => { l.Position = at; l.Color = cold; PlanLamps.Set("gap_doors", 0f); }); l.Color = new Color(1f, .84f, .62f); for (float t = 0f; t < 3.4f; t += c.Dt) { float k = t / 3.4f; l.Position = at + Vector3.right * Mathf.Lerp(-2.4f, 3.2f, k * k); PlanLamps.Set("gap_doors", Mathf.Sin(k * Mathf.PI) * .9f); await c.Frame(); } PlanLamps.Set("gap_doors", 0f);
         }
         static async Awaitable Flashes(StoryContext c, Vector3 booth)
         {

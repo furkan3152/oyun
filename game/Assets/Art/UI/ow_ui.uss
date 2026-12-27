@@ -82,9 +82,13 @@
 .marker { position: absolute; left: 0; top: 0; width: 0; height: 0; align-items: center; justify-content: center; overflow: visible; }
 .marker-art { width: 58px; height: 44px; flex-shrink: 0; }
 .marker-text { font-size: 25px; margin-top: 4px; white-space: nowrap; -unity-text-outline-width: 1.2px; -unity-text-outline-color: rgba(0, 0, 0, 0.8); }
-.run { position: absolute; right: 60px; bottom: 112px; align-items: flex-end; transform-origin: right bottom; background-color: rgba(13, 12, 10, 0.72); padding: 14px 20px 14px 20px; }
-.run-time { font-size: 48px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); color: #ffffff; -unity-text-align: upper-right; }
-.run-splits { flex-direction: column; }
+.tasks.timed { top: 158px; }
+.tasks.timed.rows { top: 306px; }
+.run { position: absolute; right: 60px; top: 100px; align-items: flex-end; transform-origin: right top; }
+.run-time { font-size: 32px; -unity-text-align: upper-right; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); }
+.run-splits { flex-direction: column; background-color: rgba(13, 12, 10, 0.6); padding: 4px 12px 6px 12px; }
+.crowd { position: absolute; left: 48px; top: 130px; width: 330px; opacity: 0.6; flex-direction: column; transform-origin: left top; }
+.crowd .chat-text { font-size: 20px; }
 .split { flex-direction: row; justify-content: flex-end; }
 .split-name { font-size: 22px; color: rgba(239, 230, 210, 0.75); width: 230px; }
 .split-delta { font-size: 22px; width: 86px; -unity-text-align: upper-right; color: #efe6d2; }
@@ -418,6 +422,23 @@
 .cam-foot-t { font-size: 24px; color: rgba(244, 241, 234, 0.6); margin-right: 44px; }
 .cam-note { font-size: 26px; color: #d8d1c0; margin: 10px 46px 14px 46px; max-width: 1000px; }
 .cam-note.bad { color: #ff8a7d; }
+.cam-photo { position: absolute; right: 0; top: 96px; width: 512px; height: 288px; border-width: 2px; border-color: rgba(244, 241, 234, 0.35); -unity-background-scale-mode: scale-and-crop; }
+.speed-rule { margin-top: 2px; margin-bottom: 6px; font-size: 24px; }
+.speed-table { width: 900px; margin: 4px 46px 12px 46px; }
+.speed-line { min-height: 36px; border-bottom-width: 1px; border-bottom-color: rgba(244, 241, 234, 0.14); }
+.speed-name { flex-grow: 1; font-size: 24px; color: #d8d1c0; }
+.speed-rank { width: 60px; font-size: 25px; -unity-text-align: middle-center; }
+.speed-delta { width: 130px; font-size: 25px; -unity-text-align: middle-right; color: rgba(244, 241, 234, 0.6); }
+.speed-delta.ahead { color: #e3a81c; }
+.speed-time { width: 170px; font-size: 25px; -unity-text-align: middle-right; }
+.speed-time.gold { color: #e3a81c; }
+.speed-sheet { flex-shrink: 0; margin-top: 6px; }
+.speed-big { font-size: 74px; margin-left: 46px; }
+.speed-own { font-size: 27px; margin-left: 34px; color: #e3a81c; }
+.speed-facts { font-size: 24px; color: #d8d1c0; margin: 2px 46px 4px 46px; }
+.speed-facts.warn { color: #e3a81c; }
+.speedcard .cam-help { height: 44px; margin-top: 6px; }
+.still .cam-help, .still .cam-foot { visibility: hidden; }
 .cam-preview { min-height: 74px; margin-bottom: 12px; padding: 10px 10px 14px 10px; align-items: center; justify-content: center; background-color: #4a4d49; }
 .pause-head { margin-bottom: 40px; }
 .pause-bars { width: 46px; height: 56px; margin-right: 26px; margin-top: 8px; }
@@ -464,6 +485,7 @@
 .card.focus .card-face { background-color: #e3a81c; opacity: 1; scale: 1.04 1.04; }
 .card.spent .card-face { opacity: 0.22; }
 .card.blank .card-face { min-height: 78px; }
+.card-photo { width: 152px; height: 86px; margin-top: 8px; align-self: center; border-width: 4px; border-color: #d9d3c4; -unity-background-scale-mode: scale-and-crop; opacity: 0.85; }
 
 /* ---- death */
 .death { background-color: #000000; align-items: center; justify-content: center; }

@@ -204,7 +204,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
         if (abs(range - _OwParams.z) < 1e-6) continue;
         #endif
         float room = OwRoomOfLight(range, i.positionWS); if (room <= 0) continue;
-        Light light = GetAdditionalLight(lightIndex, inputData, d.shadowMask, ao, true, false); light.distanceAttenuation = min(light.distanceAttenuation, 5) * room; // the housing of a lamp is not lit by its own bulb
+        Light light = GetAdditionalLight(lightIndex, inputData, d.shadowMask, ao, true, false); light.distanceAttenuation = min(light.distanceAttenuation, range > 0.0036 ? 1.6 : 6) * room; // the housing of a lamp is not lit by its own bulb
         color += LightingPhysicallyBased(brdf, light, d.normalWS, d.viewDirectionWS, true, false);
     LIGHT_LOOP_END
 #endif

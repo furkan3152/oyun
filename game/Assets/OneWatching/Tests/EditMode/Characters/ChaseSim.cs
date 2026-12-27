@@ -3,6 +3,7 @@ using OneWatching.Chars;
 using UnityEngine;
 namespace OneWatching.Tests.Characters
 {
+    using Rng = OneWatching.Chars.Rng; // the dice of a figure, not the dice of the night
     /// <summary>A runner with stamina and door-slamming against the real brain and runner of Peeky, on the c5.02 loop.</summary>
     sealed class ChaseSim
     {

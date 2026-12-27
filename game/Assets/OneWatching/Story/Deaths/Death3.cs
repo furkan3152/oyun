@@ -14,6 +14,7 @@ namespace OneWatching
             const int Alone = 3; var me = new Stunt(s, s.P(0f, 0f, -.09f), Quaternion.LookRotation(s.Front), Alone); var cam = G.Player.Cam; if (cam) { int mask = cam.cullingMask; cam.cullingMask &= ~(1 << Alone); c.OnLeave(() => { if (cam) cam.cullingMask = mask; }); }
             Vector3 corner = default; bool found = me.Ok && me.Corner("smile", -1f, out corner); Trickle blood = null; if (found) { Vector3 at = me.Head.TransformPoint(corner), way = me.T.rotation * new Vector3(-.42f, 0f, 1f).normalized; blood = s.Bleed("stitches", me.Head, at + way * .0035f + me.T.up * -.010f, Quaternion.LookRotation(way, me.T.up), .055f, .62f, false); }
             var glass = new Mirror(s, cam); var yellow = Blood.Plain("thread", new Color(.86f, .62f, .10f), .35f); var steel = Blood.Plain("needle", new Color(.72f, .72f, .70f), .85f); var thread = new Ribbon("thread", 15, .0011f, yellow); var needle = new Ribbon("needle", 2, .0013f, steel); c.OnLeave(thread.Dispose); c.OnLeave(needle.Dispose); needle.Shown = thread.Shown = false;
+            const string work = "workshop_lamp"; PlanLamps.Set(work, 1f); c.OnLeave(() => PlanLamps.Set(work, 0f)); // the one lamp over his table: it lies in the needle, and in the glass
             bool brief = d.Brief, sewn = brief; float from = brief ? 6.75f : 0f, smile = 0f, pain = 0f, sag = 0f;
             Vector3 Lip() => found ? me.Head.TransformPoint(corner) : s.Eye + s.V(-.026f, -.075f, .02f);
             s.Hands.After = () =>

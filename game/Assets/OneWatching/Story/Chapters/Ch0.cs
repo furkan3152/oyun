@@ -54,7 +54,7 @@ namespace OneWatching
             Vector3 palm = glass + Vector3.up * 1.42f + Quaternion.Euler(0, stand.Yaw, 0) * Vector3.right * 0.24f, from = palm + stand.Forward * 0.5f; var hand = c.Spawn("porcelain_hand", from, stand.Yaw, "cold_hand"); if (hand) hand.transform.rotation = Quaternion.LookRotation(Vector3.up, stand.Forward);
             for (float t = 0; t < 0.9f; t += c.Dt) { if (hand) hand.transform.position = Vector3.Lerp(from, palm, Mathf.SmoothStep(0f, 1f, t / 0.9f)); await c.Frame(); }
             if (hand) hand.transform.position = palm; c.Sfx("glass_tap", palm, 0.7f); await c.Wait(1.5f);
-            c.Sfx("lens", glass + Vector3.up * 1.95f); await c.Wait(1.3f);
+            c.Sfx("lens", glass + Vector3.up * 1.95f); await c.Wait(.7f); var dot = Kit.Dot(c, "red_dot", .009f, new Color(1f, .07f, .05f)).at; dot.SetPositionAndRotation(glass + Vector3.up * 1.95f + stand.Forward * .3f, Quaternion.LookRotation(stand.Forward)); const string glow = "glass_red"; PlanLamps.Set(glow, 1f); c.OnLeave(() => PlanLamps.Set(glow, 0f)); await c.Wait(.6f);
             c.S.Count.Snap(1); c.Live(true); await c.Wait(2.6f); c.Sfx("breath_in_close", glass + Vector3.up * 2f); await c.Wait(1.7f);
             c.Live(false); await c.Fade(1f, 0f); G.Audio?.StopLoop(applause, 0f); await c.Wait(1.1f);
         }

@@ -41,7 +41,10 @@ def hide_rows():
     H = J['hides']; q = {}
     for h in H.values(): q.setdefault((h['quality'], h['reads']), []).append(h['room'])
     for (a, t), r in sorted(q.items(), key=lambda x: ['good', 'fair', 'poor', 'cover'].index(x[0][0])): yield a, len(r), t
+def proof_rows():
+    for v in json.load(open(HERE + '/proof.json')): yield v['view'], v['beat'], v['key'], f"{v['black']} %", v['middle'], v['bright']
 FILL = dict(
+    proof=lambda: table(['View', 'Beat', 'Key light', 'Black', 'Middle grey (0-255)', 'Brightest hundredth'], proof_rows()),
     fittings=lambda: table(['Fitting', 'What', 'Where', 'Colour', 'Form', 'Intensity', 'Range m', 'Angle / inner', 'Lens', 'Strike', 'Use', 'Shadow'], fitting_rows()),
     strikes=lambda: '\n'.join(f'- `{k}`: {v}' for k, v in J['strike'].items()) + '\n', districts=lambda: '\n'.join(district_text()),
     states=lambda: table(['State', 'Name', 'When', 'Circuits', 'Battery', 'Sky', 'Reading'], state_rows()), post=lambda: table(['State', 'Preset now', 'Post exposure', 'Contrast', 'Saturation', 'Temp / tint', 'Filter', 'Split: shadows, highlights, balance', 'Bloom', 'Vignette', 'Grain', 'Fog (exp2)', 'Ambient sky, ground, level'], post_rows()),

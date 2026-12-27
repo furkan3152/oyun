@@ -20,7 +20,7 @@ namespace OneWatching
         void New() { turn++; writing = false; due = -1f; ran = 0f; fatal = null; last = float.NegativeInfinity; }
         void Hid(string id) { if (id != null) Want("hide", id, 1.1f); else if (why == "hide") due = -1f; } void Filmed(string id) => Want("clip", null, .05f); void Counted(string counter, string beat, int n) { if (counter == NightCounters.Returns) Want("care"); } void Entered(string room) { if (!string.IsNullOrEmpty(room)) Want("room", null, 1.4f); }
         // the night goes back to the checkpoint, and the picture stays: it is added when he stands there again
-        void Died(string cause) { due = -1f; string b = G.Story?.CurrentBeat; if (Night(b) && NightAlbum.Wants(Flag, b, "death")) Shoot(b, "death", null); }
+        void Died(string cause) { due = -1f; string b = G.Story?.CurrentBeat; if (Night(b) && NightAlbum.Wants(Flag, b, "death")) Shoot(b, "death", G.Player?.HidingIn); }
         void Back() { if (fatal is not { } f) return; fatal = null; if (NightAlbum.Wants(Flag, f.beat, "death")) Save(f.beat, "death", f.jpg); }
 
         /// <summary>Once a frame, from the story runner.</summary>
@@ -34,8 +34,19 @@ namespace OneWatching
         static bool Eye(string place, out Vector3 eye, out Vector3 look)
         {
             var me = G.Player.Transform.position; eye = look = default; if (G.World == null) return false;
-            if (place != null) { if (G.Layout == null || !G.Layout.Hide.TryGetValue(place, out var h)) return false; look = h.Pos + Vector3.up * .8f; foreach (float side in new[] { 1f, -1f }) { eye = h.Pos + h.Forward * (side * Behind) + Vector3.up * 2.3f; if (G.World.CanSee(eye, look)) return true; } return false; }
-            look = me + Vector3.up * 1.2f; var back = Quaternion.Euler(0f, G.Player.Transform.eulerAngles.y, 0f) * Vector3.back; for (float d = Behind; d > 1.4f; d -= .4f) { eye = me + back * d + Vector3.up * 2.35f; if (G.World.CanSee(eye, look)) return true; } return false;
+            if (place != null)
+            {
+                return G.Layout != null && G.Layout.Hide.TryGetValue(place, out var h) && Before(h, out eye, out look);
+            }
+            look = me + Vector3.up * 1.2f; var back = Quaternion.Euler(0f, G.Player.Transform.eulerAngles.y, 0f) * Vector3.back; for (float d = Behind; d > 1.4f; d -= .4f) { eye = me + back * d + Vector3.up * 2.35f; if (G.World.CanSee(look, eye)) return true; } return false; // from him to there: a view that begins inside a wall would not notice it
+        }
+        /// <summary>From in front of a hiding place, a little above.</summary>
+        internal static bool Before(Layout.Anchor h, out Vector3 eye, out Vector3 look)
+        {
+            Vector3 at = HidePlaces.At(h); look = at + Vector3.up * .8f; eye = look; if (G.World == null) return false;
+            // what he hides in stands in the way of its own picture: the view only has to be free as far as its front
+            var front = look + h.Forward * .95f; for (float d = Behind; d > 1.4f; d -= .4f) { eye = at + h.Forward * d + Vector3.up * 2.3f; if (G.World.CanSee(front, eye)) return true; }
+            eye = at - h.Forward * Behind + Vector3.up * 2.3f; return G.World.CanSee(look, eye) && G.World.RoomAt(eye) == G.World.RoomAt(at); // a table has two sides
         }
         bool Shoot(string beat, string reason, string at)
         {

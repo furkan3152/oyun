@@ -114,8 +114,9 @@ def _(p):
     p.lathe(0, 0, 0, [(0, 0), (.44, 0), (.45, .01), (.45, .05), (.43, .06), (.43, .13), (.45, .14), (.45, .165), (.435, .18), (0, .18)], 'mat_wood_painted', seg=36); p.lathe(0, 0, .18, [(0, 0), (.40, 0), (.4, .008), (.39, .012), (0, .012)], 'mat_drape_red', seg=36); p.torus(0, 0, .095, .432, .008, 'mat_pal_metal', 'brass', 36, 6)
 @prop('mirror_stand')
 def _(p):
-    with p.at(0, 0, .06, rx=-6): p.box(0, 0, 0, .62, .04, 1.72, 'mat_wood_mid', r=.014, seg=3); p.box(0, -.012, .05, .53, .03, 1.62, 'mat_pal_metal', 'lightgrey', r=.004)
-    for sx in (-1, 1): p.bar((sx * .33, -.16, .02), (sx * .33, .24, .02), .02, 'mat_wood_mid'); p.bar((sx * .33, .04, .02), (sx * .33, .08, 1.0), .018, 'mat_wood_mid'); p.ball(sx * .33, .08, 1.0, .03, 'mat_pal_metal', 'brass')
+    p.box(0, .072, .06, .62, .04, 1.72, 'mat_wood_mid', r=.014, seg=3); p.box(0, .062, .105, .542, .026, 1.632, 'mat_pal_metal', 'lightgrey', r=.004)
+    with p.part('mirror', pivot=(0, .0482, .921)): p.quad(0, .0482, .921, .530, 1.620, None, 'mat_w2h_mirror')   # flat, upright, looks to the front: the game makes this part a live mirror
+    for sx in (-1, 1): p.bar((sx * .33, -.16, .02), (sx * .33, .24, .02), .02, 'mat_wood_mid'); p.bar((sx * .33, .04, .02), (sx * .33, .072, 1.0), .018, 'mat_wood_mid'); p.ball(sx * .33, .072, 1.0, .03, 'mat_pal_metal', 'brass')
     p.extra['mirror'] = True
 @prop('ottoman')
 def _(p):

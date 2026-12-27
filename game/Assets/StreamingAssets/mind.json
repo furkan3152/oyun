@@ -30,7 +30,7 @@
       { "id": "show+", "habit": "SHOW", "end": "+", "kind": "turn" } ] },
     { "id": "7", "beat": "c3.01_light_is_looking", "versions": [
       { "id": "talk+", "habit": "TALK", "end": "+", "kind": "gift" },
-      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "gift", "later": true },
+      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "gift" },
       { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "turn" },
       { "id": "look-", "habit": "LOOK", "end": "-", "kind": "turn" } ] },
     { "id": "8", "beat": "c3.02_sixty_one", "told": true, "versions": [
@@ -47,7 +47,7 @@
       { "id": "care+", "habit": "CARE", "end": "+", "kind": "gift" },
       { "id": "obey-", "habit": "OBEY", "end": "-", "kind": "gift" },
       { "id": "care-", "habit": "CARE", "end": "-", "kind": "turn" },
-      { "id": "obey+", "habit": "OBEY", "end": "+", "kind": "turn", "later": true } ] },
+      { "id": "obey+", "habit": "OBEY", "end": "+", "kind": "turn" } ] },
     { "id": "11", "beat": "c4.02_tv_wall", "told": true, "versions": [
       { "id": "care+", "habit": "CARE", "end": "+", "kind": "gift" },
       { "id": "look+", "habit": "LOOK", "end": "+", "kind": "turn" },
@@ -56,16 +56,16 @@
       { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "turn" },
       { "id": "probe+", "habit": "PROBE", "end": "+", "kind": "turn" } ] },
     { "id": "12", "beat": "c4.03_toy_alarm", "versions": [
-      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "gift", "later": true },
-      { "id": "probe+", "habit": "PROBE", "end": "+", "kind": "gift", "later": true },
-      { "id": "look-", "habit": "LOOK", "end": "-", "kind": "gift", "later": true },
-      { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "turn", "later": true } ] },
+      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "gift" },
+      { "id": "probe+", "habit": "PROBE", "end": "+", "kind": "gift" },
+      { "id": "look-", "habit": "LOOK", "end": "-", "kind": "gift" },
+      { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "turn" } ] },
     { "id": "13", "beat": "c4.06_walk_it_from_memory", "versions": [
       { "id": "talk+", "habit": "TALK", "end": "+", "kind": "gift" },
-      { "id": "obey-", "habit": "OBEY", "end": "-", "kind": "gift", "later": true },
-      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "turn", "later": true },
-      { "id": "look+", "habit": "LOOK", "end": "+", "kind": "turn", "later": true },
-      { "id": "look-", "habit": "LOOK", "end": "-", "kind": "turn", "later": true } ] },
+      { "id": "obey-", "habit": "OBEY", "end": "-", "kind": "gift" },
+      { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "turn" },
+      { "id": "look+", "habit": "LOOK", "end": "+", "kind": "turn" },
+      { "id": "look-", "habit": "LOOK", "end": "-", "kind": "turn" } ] },
     { "id": "14", "beat": "c5.02_the_loop", "told": true, "versions": [
       { "id": "care+", "habit": "CARE", "end": "+", "kind": "gift" },
       { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "gift" },

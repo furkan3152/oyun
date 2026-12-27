@@ -133,7 +133,7 @@ What it shows: a goal with a hint, a side room that tells something about him, w
 
 ## 4. The words of `c`
 
-**Waiting.** `c.Wait(2f)`, `c.Until(() => ..., timeout)` (false = time ran out), `c.Sustain`, `c.Idle(5f)`, `c.LookAt(point)`, `c.LookAway(...)`, `c.EnterRoom("studio_1996")`, `c.Go("anchor")`. Side by side: `c.Together(...)` waits for all, `c.Race(...)` for the first, `c.Beside(...)` runs until the scene is left, `c.BesideUntil(...)` until disposed, `c.Timeline(...)`. Inside a part use the context it gets, never the outer `c`.
+**Waiting.** `c.Wait(2f)`, `c.Wait(5f, 9f)` (thrown from the seed of the night), `c.Until(() => ..., timeout)` (false = time ran out), `c.Sustain`, `c.Idle(5f)`, `c.LookAt(point)`, `c.LookAway(...)`, `c.EnterRoom("studio_1996")`, `c.Go("anchor")`. Side by side: `c.Together(...)` waits for all, `c.Race(...)` for the first, `c.Beside(...)` runs until the scene is left, `c.BesideUntil(...)` until disposed, `c.Timeline(...)`. Inside a part use the context it gets, never the outer `c`.
 
 **Every wait for the player needs a goal,** or the bot stands still for 180 seconds and the build fails. The calls of this chapter bring one along. For your own `Until`: `using (c.Goal("goto", "anchor", point, 1.5f))`. Kinds: `goto`, `interact`, `hold`, `look`, `look_away`, `hide`, `breathe`, `press`, `choose`, `minigame`, `wait`.
 
@@ -147,6 +147,7 @@ What it shows: a goal with a hint, a side room that tells something about him, w
 
 ```csharp
 if (G.World.Lamp("portrait_key") is { } l) l.Intensity = .4f; // share of what the plan gives it, 0 to 1. null: no such lamp in this beat
+G.World.FacingGlass("a", "b");               // two mirrors that show each other: one sees his own back. null, null lets go
 G.World.LightAs("c4.08");                    // the light of another beat, for a scene that has two halves
 PlanLamps.Set("sc_1 sc_2", 0f);              // several by name
 PlanLamps.Sink(c, "studio_key", 1f, .2f, 6f); // slowly, beside the scene
@@ -193,7 +194,7 @@ In a mall without the plan of the night (`steps` missing in `layout.json`) all o
 
 **Hiding.** Where and how is his business. `c.HideIn(id)` waits for one place, `G.Player.HidingIn`, `HideFamily`, `HideSeconds`, `Cover` tell the rest. `HidePlaces.Mark(id)` hangs the card OCCUPIED outside: nobody looks in, it does not count. `HidePlaces.Occupy(id, who)`: taken. `G.Enemies.FillHide(id)` puts a figure in. `HideTwins.At(G.Run.Hides, G.Layout)` is the twin of his favourite place (`c4.21`). `G.World.HideThing(id)` is the object of a place that he can shift.
 
-**The two of them.** `G.Enemies.Peeky`: `Appear(pos, yaw, state)`, `Vanish()`, `State`, `Lethal`, `Care(deed, at, seconds)`, `Occupy(place)`, `HandOut`, `LeadTo(p)`, `ReverseGaze(subject)`. Ask `G.Enemies.MayAppear(at)` before he turns up unasked. Figures: `G.Enemies.SpawnMannequin(id, pos, yaw, pose)`, then `State = Prop / Stalker / Hunting`; take them away in `c.OnLeave` unless they stay. A full house: `SeatFigures`, `SeatedWatch`, `c.Reels(...)` for the dark frames. Something moved behind his back: `MoveTheShop(source, target)` (false while one of the places is seen: try again later).
+**The two of them.** `G.Enemies.Peeky`: `Appear(pos, yaw, state)`, `Vanish()`, `State`, `Lethal`, `Care(deed, at, seconds)`, `Occupy(place)`, `HandOut`, `LeadTo(p)`, `ReverseGaze(subject)`. Ask `G.Enemies.MayAppear(at)` before he turns up unasked. Figures: `G.Enemies.SpawnMannequin(id, pos, yaw, pose)`, then `State = Prop / Stalker / Hunting`; take them away in `c.OnLeave` unless they stay. A full house: `SeatFigures`, `SeatedWatch`, `c.Reels(...)` for the dark frames. New deeds of `Care`: "sew" (sits and mends what he wears; `Ev.PeekyDid` says "dressed" when he gets up) and "mop". Something moved behind his back: `MoveTheShop(source, target)` (false while one of the places is seen: try again later).
 - Appear only where he does not look and not within 8 s after a checkpoint. A hunter needs a way: he does not climb ladders, but he lifts a grille he can get his hand under.
 - Beats in "no_kill" of `layout.json` (c2.05, c2.06, c2.22) cannot kill, whatever you set.
 - Every hunt ends: by distance, by hiding, by a door, by time. If your scene waits for the end of one, wait with a timeout and call `G.Enemies.CalmAll()`.
@@ -214,7 +215,7 @@ switch (c.Version("8")) { case "look+": break; default: break; } // slot of mind
 
 `c.Clip(id, where, half, range, from)`: with `from` he has to stand there and not only look there (the chapel door of N06). Film spots (`c.Clip`), her questions and voicemails with `counts: true`, hiding, poses and looks note themselves.
 
-**His phone.** `c.Question("c2_07_chat_01")` can be answered; what follows runs by itself, also in the next scene. Its lines: `c2_07_reply_01` (his), `c2_07_reply_chat_01` (hers). `c.FromHer(id)` is never lost, `c.Aside(id)` is dropped when the story is near. Before any line of her voice: `await c.MomMaySpeak()`. `await c.Voicemail(3, counts: true)`. `c.Answering`: do not end the scene now. `c.Signal`, `c.Call(...)`, `c.EndCall()`, `c.Write(...)`, `c.Delivered(4, 41)`, `c.Typing(3f)`, or `c.Typing(3f, id)` when she writes a line and takes it back. `G.Player.LowerLight(2f)` while his thumb writes.
+**His phone.** `c.Question("c2_07_chat_01")` can be answered; what follows runs by itself, also in the next scene. Its lines: `c2_07_reply_01` (his), `c2_07_reply_chat_01` (hers). `c.FromHer(id)` is never lost, `c.Aside(id)` is dropped when the story is near. Before any line of her voice: `await c.MomMaySpeak()`. `await c.Voicemail(3, counts: true)`. `c.Answering`: do not end the scene now (always false against the clock). `c.Signal`, `c.Call(...)`, `c.EndCall()`, `c.Write(...)`, `c.Delivered(4, 41)`, `c.Typing(3f)`, or `c.Typing(3f, id)` when she writes a line and takes it back. `G.Player.LowerLight(2f)` while his thumb writes.
 
 **What goes through the whole night** and is built by one call in every `Setup`, so that a load finds it:
 
@@ -227,6 +228,8 @@ switch (c.Version("8")) { case "look+": break; default: break; } // slot of mind
 | `Glimpses` | something that watches in secret, `18-glimpses.md` | runs beside the scenes. A scene that needs him says `Appear` and has him |
 
 **The last hour.** `await c.NightText(...)` in c4.10 returns "stage", "come" or "fine"; `await c.LateWhileWalking()` for speedruns; `await c.Plinth(cue)` in c5.05 returns "stays", "down", "gone", or "come", "doll", "no" when it is not offered; `c.TakeHand()` in c5.06. The ending is chosen by the runner when c5.05, c5.06 and c5.07 are over: never jump to one yourself.
+
+**Against the clock and with an audience.** `c.Speedrun` is true while a speedrun is on, and false again when he watches the ending after the card. A beat is never jumped over: enter it, shorten it, end it, and leave the same flags; where little is left, put the short form into a method of its own (`Ch1.Brief.cs`) and branch in the first line. A part he only has to stand through runs four times as fast by itself; `await c.Stand(2f)` is a wait that must not. Dice only from the seed: `c.Roll("topic", min, max)`, never `Random` in a chapter. The seed may move a moment or a sound, never a place he has to walk to. `await c.ByHand()` belongs behind the last deed that decides the ending (turn 140, second 30, the hand held): the clock stops there and the card comes. `c.Vote("tw_q_x", new[] { "tw_o_a", "tw_o_b" }, (b, n) => ...)` asks the chat of a streamer for 20 seconds; nothing may depend on it, it does nothing without a stream, and only in the beats of `VoteTally.Allowed`.
 
 **An ending** is a beat with the id of `scene` in `endings.json`. When it is over, the run counts, the credits run, the officers come (or not), then the menu. `c.CreditsOver(picture)` instead of black; `await c.Officers()` only in *The Red Light*. No `QuitToMenu` in a scene.
 

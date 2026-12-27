@@ -59,9 +59,9 @@ namespace OneWatching
             {
                 var px = new Color[W * H]; for (int n = 0; n < f.Length; n++)
                 {
-                    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) px[y * W + x] = n switch { 0 => Leader(x, y), 1 => Front(x, y), 2 => Smile(x, y), _ => new Color(.93f, .9f, .82f) }; var rng = new System.Random(1996 + n);
+                    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) px[y * W + x] = n switch { 0 => Leader(x, y), 1 => Front(x, y), 2 => Smile(x, y), _ => new Color(.93f, .9f, .82f) }; var rng = Rng.For(1996, "c2.09", "grain", n);
                     if (n >= 3) { int hx = n == 3 ? 96 : 101; for (int i = 0; i < 26; i++) { int x = hx + (int)(5f * Mathf.Sin(i * .21f)), y = 20 + i; px[y * W + x] = new Color(.25f, .2f, .16f); } }
-                    for (int i = 0; i < px.Length; i++) { float u = i % W / (float)W - .5f, v = i / W / (float)H - .5f, k = 1.05f - 1.1f * (u * u + v * v) + (float)(rng.NextDouble() - .5) * .07f; px[i] = new Color(px[i].r * k * 1.02f, px[i].g * k * .95f, px[i].b * k * .82f, 1f); }
+                    for (int i = 0; i < px.Length; i++) { float u = i % W / (float)W - .5f, v = i / W / (float)H - .5f, k = 1.05f - 1.1f * (u * u + v * v) + (float)(rng.Value - .5) * .07f; px[i] = new Color(px[i].r * k * 1.02f, px[i].g * k * .95f, px[i].b * k * .82f, 1f); }
                     f[n] = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "advertisement " + n, wrapMode = TextureWrapMode.Clamp }; f[n].SetPixels(px); f[n].Apply(false, true);
                 }
             }
@@ -155,7 +155,7 @@ namespace OneWatching
         /// <summary>Under the floor an engine that tries, nearly catches, and gives up.</summary>
         static async Awaitable Coughs(StoryContext c) { var under = StoryContext.Up("stairs_b_door", 1f); await c.Wait(24f); while (true) { await c.Until(() => !c.S.Speaking); c.Sfx("generator_fail", under, .6f); c.Caption("cap_generator", under); G.Player?.Shake(.08f, .5f); await c.Wait(31f, 44f); } }
         static async Awaitable HandLamp(StoryContext c) { var l = G.World?.Lamp("hoist_hand"); if (l == null) return; await c.Until(() => Flat(l.Position, c.Me) < 5f && Mathf.Abs(l.Position.y - c.Me.y) < 3f && c.Looking(l.Position, 20f)); await c.Wait(.9f); await Quiet(c); if (c.First("left_a_light_on")) await c.Say("c2_10_danny_05"); }
-        static async Awaitable BoothFlash(StoryContext c) { var at = StoryContext.Up("photo_booth", 1.4f); await c.Until(() => c.Near("photo_booth", 7f)); if (!c.First("booth_wakes")) return; c.Sfx("booth_flash", at, .8f); await c.Wait(2.6f); c.Sfx("booth_print", at + Vector3.down * .5f, .6f); }
+        static async Awaitable BoothFlash(StoryContext c) { var at = StoryContext.Up("photo_booth", 1.4f); await c.Until(() => c.Near("photo_booth", 7f)); if (!c.First("booth_wakes")) return; c.Sfx("booth_flash", at, .8f); const string flash = "booth_flash"; c.OnLeave(() => PlanLamps.Set(flash, 0f)); float most = On(Cfg.ReduceFlicker) ? .25f : 1f; for (float t = 0f; t < .5f; t += c.Dt) { PlanLamps.Set(flash, most * (1f - t / .5f) * (1f - t / .5f)); await c.Frame(); } PlanLamps.Set(flash, 0f); await c.Wait(2.1f); /* one flash, dying: through the gap of the curtain it lays its folds on the floor */ c.Sfx("booth_print", at + Vector3.down * .5f, .6f); }
         /// <summary>For whoever looks at everything: in one of the windows it is he who poses. When one looks again, the place is free.</summary>
         static async Awaitable OneOfThem(StoryContext c)
         {

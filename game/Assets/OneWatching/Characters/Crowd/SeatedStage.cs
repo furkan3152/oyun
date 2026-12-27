@@ -38,7 +38,7 @@ namespace OneWatching.Chars
         }
         public void Draw()
         {
-            if (groups.Count == 0 || models.Count == 0) return; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; var eye = cam ? cam.transform.position : Vector3.zero; bool shadows = Env.Quality > 0;
+            if (groups.Count == 0 || models.Count == 0 || !SystemInfo.supportsInstancing) return; var cam = G.Player?.Cam; if (!cam) cam = Camera.main; var eye = cam ? cam.transform.position : Vector3.zero; bool shadows = Env.Quality > 0;
             foreach (var g in groups) for (int m = 0; m < Kinds; m++) for (int lod = 0; lod < 2; lod++)
             {
                 int n = 0; for (int i = m; i < g.Logic.Count; i += Kinds)

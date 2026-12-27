@@ -1512,5 +1512,346 @@
    "https://opengameart.org/sites/default/files/industrialblower01.wav"
   ],
   "first_bytes": 13000001
+ },
+ "dc_objects": {
+  "title": "The Designer's Choice UCS Collection - OBJECTS",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Objects",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/OFFICE/OBJOffc-Samsung%20Galaxy%20Smartphone_Scissors%2C%20Snipping_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/OFFICE/OBJOffc-Blue%20Snowball%20Microphone_Scissors%20Cutting%20Cardboard_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/WRITING/OBJWrite-Blue%20Snowball%20Microphone_Permanent%20Marker%2C%20Writing_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/WRITING/OBJWrite-Blue%20Snowball%20Microphone%2C%20MCU_Marker%2C%20Dry%20Erase%2C%20Squeaking_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/FURNITURE/OBJFurn-Blue%20Snowball%20Microphone%2C%20MCU_Pillow%2C%20Drop_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/FURNITURE/OBJFurn-Blue%20Snowball%20Microphone%2C%20MCU_Pillow%2C%20Fluff_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/FURNITURE/OBJFurn-Samsung%20Galaxy%20Smartphone%2C%20CU_Chair%2C%20Couch%2C%20Sit%20Down_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/FURNITURE/OBJFurn-Samsung%20Galaxy%20Smartphone%2C%20CU_Chair%20Scrapes_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/COIN/OBJCoin-Samsung%20Galaxy%20Smartphone%2C%20CU_Quarter%2C%20Drop%2C%20Spin%2002_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/COIN/OBJCoin-Samsung%20Galaxy%20Smartphone%2C%20CU_Quarter%2C%20Drop%2C%20Spin%2003_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/COIN/OBJCoin-Samsung%20Galaxy%20Smartphone%2C%20CU_Quarter%2C%20Drop%2C%20Spin%2007_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/COIN/OBJCoin-Samsung%20Galaxy%20Smartphone%2C%20CU_Nickel%2C%20Drop%2C%20Spin%2002_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/HOUSEHOLD/OBJHsehld-Samsung%20Galaxy%20Smartphone_Window%2C%20Mirror%2C%20Wiping%20Squeaks_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/CONTAINER/OBJCont-Blue%20Snowball%20Microphone%2C%20CU_Box%2C%20Cardboard%2C%20Lift%20Flaps%2C%20Close%2C%20Open%2C%20Slow%2C%20Fast_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Objects/OBJECTS/TAPE/OBJTape-Samsung%20Galaxy%20Smartphone%2C%20CU_Rip_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_tools": {
+  "title": "The Designer's Choice UCS Collection - TOOLS",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Tools",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Tools/TOOLS/GARDEN/TOOLGrdn-Samsung%20Galaxy%20Smartphone%2C%20CU_Pruners%2C%20Cut%2C%20No%20Branch%2C%20Crab%20Claws_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Tools/TOOLS/HAND/TOOLHand-Samsung%20Galaxy%20Smartphone%2C%20CU_Wire%20Cutter%2C%20Cutting_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_vehicles": {
+  "title": "The Designer's Choice UCS Collection - VEHICLES",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Vehicles",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/DOOR/VEHDoor-Samsung%20Galaxy%20Smartphone%2C%20CU_Truck%2C%20Open%2C%20Close_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/DOOR/VEHDoor-Samsung%20Galaxy%20Smartphone_Car%20Door%2C%20Close_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/DOOR/VEHDoor-Samsung%20Galaxy%20Smartphone_Car%20Door%2C%20Open_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/MECHANISM/VEHMech-Samsung%20Galaxy%20Smartphone%2C%20CU_Seatbelt%2C%20Click%2C%20Release%2C%20Zuzzes_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/MECHANISM/VEHMech-Samsung%20Galaxy%20Smartphone%2C%20CU_Windshield%20Wipers%2C%20Interior_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/SKID/VEHSkid-CU_Car%20Approach%2C%20Tires%20Screech%20To%20Stop_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Vehicles/VEHICLES/HORN/VEHHorn-Samsung%20Galaxy%20Smartphone%2C%20CU_Toyota%20Highlander%2C%20Honking%2C%20Various%2C%20Outdoors_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_chains": {
+  "title": "The Designer's Choice UCS Collection - CHAINS",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Chains",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Chains/CHAINS/HANDLE/CHAINHndl-Blue%20Snowball%20Microphone%2C%20CU_Chains%2C%20Pick%20Up%2C%20Drop_The%20Designer%27s%20Choice_GNRL2.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Chains/CHAINS/MOVEMENT/CHAINMvmt-Blue%20Snowball%20Microphone%2C%20CU_Chains%2C%20Rustling%2C%20On%20Wood_The%20Designer%27s%20Choice_GNRL2.flac"
+  ]
+ },
+ "sse_chains": {
+  "title": "SSE Library: CHAINS",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/SSE_Library_CHAINS",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/SSE_Library_CHAINS/MOVEMENT/CHAINMvmt_Rattling%20chains%20or%20spurs%3B%20high%20metal%20clinks_CS_USC.flac"
+  ]
+ },
+ "dc_ceramics": {
+  "title": "The Designer's Choice UCS Collection - CERAMICS",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Ceramics",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Ceramics/CERAMICS/HANDLE/CERMHndl-Blue%20Snowball%20Microphone%2C%20CU_Bowl%2C%20Ceramic%2C%20Pick%20Up%2C%20Put%20Down_The%20Designer%27s%20Choice_GNRL2.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Ceramics/CERAMICS/HANDLE/CERMHndl-Samsung%20Galaxy%20Smartphone%2C%20CU_Cookie%20Jar%2C%20Open%2C%20Close_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Ceramics/CERAMICS/IMPACT/CERMImpt-Blue%20Snowball%20Microphone%2C%20CU_Ceramic%2C%20Clink_The%20Designer%27s%20Choice_GNRL2.flac"
+  ]
+ },
+ "dc_cloth": {
+  "title": "The Designer's Choice UCS Collection - CLOTH",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Cloth",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Cloth/CLOTH/IMPACT/CLOTHImpt-Blue%20Snowball%20Microphone%2C%20CU_Glove%20Slap_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Cloth/CLOTH/IMPACT/CLOTHImpt-Samsung%20Galaxy%20Smartphone%2C%20CU_Swish%2C%20Impact%2C%20Fight_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_gore": {
+  "title": "The Designer's Choice UCS Collection - GORE",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Gore",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Gore/GORE/BONE/GOREBone-Blue%20Snowball%20Microphone%2C%20MCU_Breaking%20Bones%2C%20Simulated%20Using%20Celery%20Sticks_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Gore/GORE/BONE/GOREBone-Samsung%20Galaxy%20Smartphone%2C%20CU_Neck%2C%20Snap_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Gore/GORE/BONE/GOREBone-Samsung%20Galaxy%20Smartphone%2C%20CU_Breaking%20Bones%2C%20Flesh%20Crunching_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_mech": {
+  "title": "The Designer's Choice UCS Collection - MECHANICAL",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Mechanical",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Mechanical/MECHANICAL/LOCK/MECHLock-Samsung%20Galaxy%20Smartphone%2C%20CU_Combination%20Lock%2C%20Locking_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Mechanical/MECHANICAL/RATCHET/MECHRtch-Blue%20Snowball%20Microphone%2C%20CU_Wrench_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_metal": {
+  "title": "The Designer's Choice UCS Collection - METAL",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Metal",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Metal/METAL/IMPACT/METLImpt-Blue%20Snowball%20Microphone_Metal%2C%20Clank%2C%20Thin_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Metal/METAL/IMPACT/METLImpt-Samsung%20Galaxy%20Smartphone%2C%20CU_Big%20Metal%20Pail%2C%20Clanks_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Metal/METAL/IMPACT/METLImpt-Samsung%20Galaxy%20Smartphone%2C%20CU_Wrench%2C%20Drop%2C%20On%20Concrete_The%20Designer%27s%20Choice_GNRL2.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Metal/METAL/IMPACT/METLImpt-Blue%20Snowball%20Microphone%2C%20CU_Bolt%2C%20Drop_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_paper": {
+  "title": "The Designer's Choice UCS Collection - PAPER",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Paper",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Paper/PAPER/RIP/PAPRRip-Blue%20Snowball%20Microphone_Paper%2C%20Slow_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_water": {
+  "title": "The Designer's Choice UCS Collection - WATER",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Water",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Water/WATER/PLUMBING/WATRPlmb-Samsung%20Galaxy%20Smartphone_Sink%2C%20Faucet%2C%20On%2C%20Run%2C%20Off_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_wood": {
+  "title": "The Designer's Choice UCS Collection - WOOD",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Wood",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Wood/WOOD/IMPACT/WOODImpt-Samsung%20Galaxy%20Smartphone%2C%20CU_Board%20Hits_Nicholas%20Judy_TDC.flac"
+  ]
+ },
+ "dc_birds": {
+  "title": "The Designer's Choice UCS Collection - BIRDS",
+  "author": "Nicholas A. Judy",
+  "page": "https://archive.org/details/Designers-Choice-Collection-Birds",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Designers-Choice-Collection-Birds/BIRDS/SONGBIRD/BIRDSong-Samsung%20Galaxy%20Smartphone%2C%20CU_House%20Finch%2C%20Calls%2C%20Amongst%20Other%20BIrds_Nicholas%20Judy_TDC.flac",
+   "https://archive.org/download/Designers-Choice-Collection-Birds/BIRDS/SONGBIRD/BIRDSong-Samsung%20Galaxy%20Smartphone%2C%20CU_Carolina%20Wren%2C%20Chirping_The%20Designer%27s%20Choice_GNRL1.flac"
+  ]
+ },
+ "gold13": {
+  "title": "GOLD TAPE: 13 13.1 Cars",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/GOLD_TAPE_13_13.1_Cars",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/GOLD_TAPE_13_13.1_Cars/G13.1-06-Car%20Crank%2C%20Idle%2C%20Car%20Doors.flac",
+   "https://archive.org/download/GOLD_TAPE_13_13.1_Cars/G13.1-29-Car%20Door%20Shuts%20and%20Drive%20Away.flac"
+  ]
+ },
+ "gold39": {
+  "title": "GOLD TAPE: 39 Miscellaneous",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/GOLD_TAPE_39_Miscellaneous/G39-10-Metal%20Spring%20Stretching.flac"
+  ]
+ },
+ "red_cars1": {
+  "title": "Red Library: Cars 1",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Cars_1",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Cars_1/R03-15-Old%20Auto%20Door%20Open%20and%20Close.flac"
+  ]
+ },
+ "red_trucks": {
+  "title": "Red Library: Trucks",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Trucks",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Trucks/R19-48-Old%20Large%20Truck%20Start%20Idle%20Out.flac"
+  ]
+ },
+ "red_creaks": {
+  "title": "Red Library: Creaks",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Creaks",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Creaks/R17-41-Wooden%20Chair.flac",
+   "https://archive.org/download/Red_Library_Creaks/R29-31-Slow%20Wood%20Floor%20Creaks.flac"
+  ]
+ },
+ "red_foley1": {
+  "title": "Red Library: Foley Props 1",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_1",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Foley_Props_1/R17-26-Canvas%20Bag.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_1/R12-62-Bridle%20and%20Leather%20Foley.flac"
+  ]
+ },
+ "red_foley2": {
+  "title": "Red Library: Foley Props 2",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Foley_Props_2/R18-05-Put%20On%20and%20Take%20Off%20Coat.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_2/R18-14-Heavy%20Clothing%20Movement%20in%20Room.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_2/R21-40a-Bed%20or%20Chair%20Movement.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_2/R18-34-Drag%20Body%20Across%20Floor.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_2/R22-34-Light%20Wood%20Creaks.flac"
+  ]
+ },
+ "red_foley3": {
+  "title": "Red Library: Foley Props 3",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_3",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Foley_Props_3/R22-43-Small%20Wood%20Drawer%20Close.flac"
+  ]
+ },
+ "red_foley4": {
+  "title": "Red Library: Foley Props 4",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Foley_Props_4",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Foley_Props_4/R04-38-Crackling%20and%20Crunching.flac",
+   "https://archive.org/download/Red_Library_Foley_Props_4/R27-04-Knives%20Hit%20and%20Slide.flac"
+  ]
+ },
+ "red_metal": {
+  "title": "Red Library: Metal",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/Red_Library_Metal",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/Red_Library_Metal/R27-37-Metal%20Clanks%20and%20Hits.flac",
+   "https://archive.org/download/Red_Library_Metal/R16-30-Large%20Metal%20Squeak.flac",
+   "https://archive.org/download/Red_Library_Metal/R16-33-Chains%20Dragging.flac",
+   "https://archive.org/download/Red_Library_Metal/R16-43-Metal%20Rattling%20and%20Dragging.flac"
+  ]
+ },
+ "sse_veh": {
+  "title": "SSE Library: VEHICLES",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/SSE_Library_VEHICLES",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/SSE_Library_VEHICLES/SKID/VEHSkid_Car%20drives%20in%20and%20stops%3B%20brakes%20squeak_CS_USC.flac"
+  ]
+ },
+ "sse_mech": {
+  "title": "SSE Library: MECHANICAL",
+  "author": "USC Cinema / Sunset Editorial collection",
+  "page": "https://archive.org/details/SSE_Library_MECHANICAL",
+  "licences": [
+   "CC0"
+  ],
+  "files": [
+   "https://archive.org/download/SSE_Library_MECHANICAL/LOCK/MECHLock_Lock%20opens%3B%20could%20be%20door%3B%20gun%20or%20other%20small_CS_USC.flac"
+  ]
+ },
+ "nps_birds": {
+  "title": "Yellowstone sound library: American robin, dawn chorus",
+  "author": "National Park Service",
+  "page": "https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm",
+  "licences": [
+   "Public domain"
+  ],
+  "files": [
+   "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLAMRO20160506SM3.mp3",
+   "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLDawnChorus.mp3"
+  ]
  }
 }

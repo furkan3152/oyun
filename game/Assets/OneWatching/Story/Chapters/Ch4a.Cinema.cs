@@ -111,16 +111,16 @@ namespace OneWatching
             {
                 var px = new float[W * H]; var out32 = new Color32[W * H]; for (int f = 0; f < frames.Length; f++)
                 {
-                    for (int i = 0; i < px.Length; i++) px[i] = .34f + .1f * (i / W) / H; var rng = new System.Random(1996);
+                    for (int i = 0; i < px.Length; i++) px[i] = .34f + .1f * (i / W) / H; var rng = Rng.For(1996, "c4.06", "grain");
                     for (int row = 0; row < 4; row++)
                     {
                         float y = H * (.9f - row * .21f), size = 6.2f + row * 2.1f; int n = 13 - row * 2; for (int k = 0; k < n; k++)
                         {
-                            float x = W * (k + .5f + row % 2 * .5f) / (n + .5f) + (float)(rng.NextDouble() - .5) * size * .5f, tone = .62f + .3f * (float)rng.NextDouble(), beat = Mathf.Abs(((f + k * .37f + row * .21f) % 4f) / 2f - 1f), open = size * (.12f + .75f * beat);
+                            float x = W * (k + .5f + row % 2 * .5f) / (n + .5f) + (float)(rng.Value - .5) * size * .5f, tone = .62f + .3f * (float)rng.Value, beat = Mathf.Abs(((f + k * .37f + row * .21f) % 4f) / 2f - 1f), open = size * (.12f + .75f * beat);
                             Blob(px, x, y - size * 1.75f, size * 1.25f, size * 1.05f, .2f + .22f * tone); Blob(px, x, y, size * .62f, size * .8f, tone); Blob(px, x, y + size * .62f, size * .66f, size * .42f, .16f); Blob(px, x - size * .22f, y + size * .08f, size * .1f, size * .09f, .14f); Blob(px, x + size * .22f, y + size * .08f, size * .1f, size * .09f, .14f); Blob(px, x - open, y - size * 1.35f, size * .24f, size * .36f, tone * .97f); Blob(px, x + open, y - size * 1.35f, size * .24f, size * .36f, tone * .97f);
                         }
                     }
-                    for (int i = 0; i < px.Length; i++) { float u = i % W / (float)W - .5f, v = i / W / (float)H - .5f, k = Mathf.Clamp01(px[i] * (1.12f - 1.1f * (u * u + v * v)) + (float)(rng.NextDouble() - .5) * .05f); out32[i] = new Color32((byte)(k * 226f), (byte)(k * 238f), (byte)(k * 255f), 255); }
+                    for (int i = 0; i < px.Length; i++) { float u = i % W / (float)W - .5f, v = i / W / (float)H - .5f, k = Mathf.Clamp01(px[i] * (1.12f - 1.1f * (u * u + v * v)) + (float)(rng.Value - .5) * .05f); out32[i] = new Color32((byte)(k * 226f), (byte)(k * 238f), (byte)(k * 255f), 255); }
                     var t = frames[f] = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "audience " + f, wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(out32); t.Apply(false, true);
                 }
             }

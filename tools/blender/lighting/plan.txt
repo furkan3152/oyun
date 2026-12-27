@@ -101,8 +101,7 @@ Order in each block: what is cut out against light, where the eye goes, where he
 {{sequences}}
 ## 11. Proof
 
-Rendered with `render.py`: Cycles, every lamp of the file in its own light group, no bounce for realtime lamps (URP has none), the two baked layers with bounce, then ambient, fog and the URP post chain of version 17.7 (`post.py`) with the values of chapter 4. States of one view come from one render, so the comparison is exact.
-Files: `scratchpad/previews/v2_light_*.png`.
+Twelve views, taken in the game itself with `Editor/LookShots.cs` and looked at one by one. The question for each was: would a player stop here and not want to go on, and does he still see where to go? Black is what falls below 8 of 255; by night it stays under half of the picture, by day there is none.
 
 {{proof}}
 

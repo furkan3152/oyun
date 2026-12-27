@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Downloads the CC0 recordings listed in sources.json (OpenGameArt) into the cache used by kit.py (env OW_SFX_CACHE), so build.py can be repeated.
+"""Downloads the CC0 and public domain recordings listed in sources.json (OpenGameArt, Internet Archive, National Park Service) into the cache used by kit.py (env OW_SFX_CACHE), so build.py can be repeated.
 python3 tools/audio/sfx/fetch_sources.py [key ...]      needs curl, unzip, tar; py7zr for .7z archives.  Nothing that is downloaded is ever executed."""
 import json, os, re, subprocess, sys, urllib.parse as u
 H = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get("OW_SFX_CACHE", "/tmp/claude-0/s/282951432626/scratchpad/sfx/oga")
@@ -12,7 +12,7 @@ def main(keys):
     man = json.load(open(os.path.join(H, "sources.json")))
     for key, d in man.items():
         if keys and key not in keys: continue
-        assert "CC0" in d["licences"], key
+        assert {"CC0", "Public domain"} & set(d["licences"]), key
         o = os.path.join(R, key); os.makedirs(o, exist_ok=True)
         for f in d["files"]:
             p = os.path.join(o, u.unquote(f.split("/")[-1]))

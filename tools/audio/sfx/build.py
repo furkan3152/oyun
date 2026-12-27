@@ -6,7 +6,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_N
 import json
 from kit import REG, USED, build
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODS = ["m_ui", "m_feet", "m_peeky", "m_human", "m_elec", "m_mech", "m_toys", "m_tape", "m_crowd", "m_stone", "m_mind", "m_amb", "m_game"]
+MODS = ["m_ui", "m_feet", "m_peeky", "m_human", "m_elec", "m_mech", "m_toys", "m_tape", "m_crowd", "m_stone", "m_mind", "m_amb", "m_game", "m_kill", "m_cars", "m_hands", "m_house", "m_work"]
 def load():
     for m in MODS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + ".py")): importlib.import_module(m)

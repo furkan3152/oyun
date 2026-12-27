@@ -519,10 +519,10 @@
   "mirror_stand": {
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
-   "tris": 1016,
+   "tris": 1018,
    "cat": "shop",
    "wall": false,
    "parts": {
@@ -530,10 +530,16 @@
      -0.0,
      0.0,
      -0.0
+    ],
+    "mirror": [
+     -0.0,
+     0.921,
+     -0.008
     ]
    },
    "materials": [
     "mat_pal_metal",
+    "mat_w2h_mirror",
     "mat_wood_mid"
    ],
    "colliders": null,
@@ -10334,614 +10340,106 @@
    ],
    "colliders": null
   },
-  "hand_dryer": {
+  "winding_handle": {
    "size": [
-    0.29,
-    0.374,
-    0.18
+    0.234,
+    0.037,
+    0.263
    ],
-   "tris": 2030,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "hand_dryer": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "nozzle": [
-     -0.0,
-     0.068,
-     0.005
-    ],
-    "button": [
-     -0.0,
-     0.183,
-     0.078
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.208,
-     -0.005,
-     0.29,
-     0.33,
-     0.17
-    ]
-   ],
-   "extra": {
-    "button": [
-     0,
-     0.17,
-     0.168
-    ]
-   }
-  },
-  "trailer_crate_3": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_3": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
-  },
-  "cubicle_panel": {
-   "size": [
-    1.7,
-    1.976,
-    0.064
-   ],
-   "tris": 1500,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "cubicle_panel": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.14,
-     -0.0,
-     1.7,
-     1.72,
-     0.04
-    ],
-    [
-     0.79,
-     0.15,
-     -0.0,
-     0.12,
-     0.3,
-     0.04
-    ]
-   ]
-  },
-  "blood_soak_3": {
-   "size": [
-    0.11,
-    0.092,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_soak_3": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "he has turned a handle with it: it opened again beside the first place"
-   }
-  },
-  "sign_sensor": {
-   "size": [
-    0.318,
-    0.238,
-    0.004
-   ],
-   "tris": 640,
+   "tris": 1936,
    "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "sign_sensor": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "rolled_carpet": {
-   "size": [
-    2.96,
-    0.357,
-    0.392
-   ],
-   "tris": 3936,
-   "cat": "_backhouse",
    "wall": false,
    "parts": {
-    "rolled_carpet": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_back"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.17,
-     -0.018,
-     2.96,
-     0.3,
-     0.32
-    ]
-   ]
-  },
-  "trailer_crate_8": {
-   "size": [
-    1.034,
-    2.04,
-    0.775
-   ],
-   "tris": 8022,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_8": [
+    "winding_handle": [
      -0.0,
      0.0,
      -0.0
     ],
-    "lid": [
-     -0.311,
-     1.0,
-     0.376
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     0.079,
-     1.02,
-     -0.194,
-     0.78,
-     2.04,
-     0.06
-    ],
-    [
-     0.439,
-     1.02,
-     0.076,
-     0.06,
-     2.04,
-     0.6
-    ],
-    [
-     -0.281,
-     1.02,
-     0.076,
-     0.06,
-     2.04,
-     0.6
-    ],
-    [
-     0.079,
-     1.02,
-     -0.054,
-     0.78,
-     2.04,
-     0.3
-    ]
-   ]
-  },
-  "duct_mouth": {
-   "size": [
-    1.098,
-    1.148,
-    1.163
-   ],
-   "tris": 2888,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "duct_mouth": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "grille": [
-     0.53,
-     0.61,
-     0.566
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.52,
-     0.61,
-     -0.002,
-     0.05,
-     1.02,
-     1.16
-    ],
-    [
-     -0.52,
-     0.61,
-     -0.002,
-     0.05,
-     1.02,
-     1.16
-    ],
-    [
-     -0.0,
-     1.125,
-     -0.002,
-     1.04,
-     0.05,
-     1.16
-    ],
-    [
-     -0.0,
-     0.56,
-     -0.562,
-     1.04,
-     1.12,
-     0.05
-    ]
-   ],
-   "extra": {
-    "crawl": [
-     0.98,
-     0.96
-    ]
-   }
-  },
-  "hatch_house": {
-   "size": [
-    1.4,
-    0.675,
-    1.404
-   ],
-   "tris": 1784,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "hatch_house": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     -0.0,
-     0.55,
-     -0.632
-    ]
-   },
-   "materials": [
-    "mat_paint_worn",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.33,
-     -0.002,
-     1.2,
-     0.66,
-     1.2
-    ]
-   ]
-  },
-  "ladder_fold": {
-   "size": [
-    0.55,
-    1.369,
-    0.259
-   ],
-   "tris": 1836,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "section_1": [
-     -0.0,
-     1.369,
-     -0.095
-    ],
-    "section_2": [
-     -0.0,
-     0.249,
-     -0.01
-    ],
-    "section_3": [
-     -0.0,
-     1.369,
-     0.075
-    ],
-    "ladder_fold": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": null
-  },
-  "trailer_crate_1": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_1": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
-  },
-  "blood_soak_2": {
-   "size": [
-    0.064,
-    0.054,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_soak_2": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "an hour"
-   }
-  },
-  "cleaning_plan": {
-   "size": [
-    0.3,
-    0.705,
-    0.02
-   ],
-   "tris": 778,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "cleaning_plan": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_plastic_clear",
-    "mat_w2_papers",
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null
-  },
-  "needle_thread": {
-   "size": [
-    0.131,
-    0.003,
-    0.102
-   ],
-   "tris": 1432,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "needle_thread": [
-     -0.0,
-     0.0,
-     -0.0
+    "grip": [
+     -0.099,
+     0.018,
+     0.069
     ]
    },
    "materials": [
     "mat_w2_tools",
     "mat_w2_tools_metal"
    ],
-   "colliders": null
-  },
-  "trailer_crate_6": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_6": [
-     -0.0,
-     0.0,
-     -0.0
+   "colliders": null,
+   "extra": {
+    "socket": [
+     0.1,
+     0.019,
+     -0.111
     ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
+   }
   },
-  "note_contestants": {
+  "gary_torch": {
    "size": [
-    0.15,
-    0.021,
-    0.206
+    0.093,
+    0.068,
+    0.349
    ],
-   "tris": 768,
+   "tris": 4356,
    "cat": "_tools",
    "wall": false,
    "parts": {
-    "note_contestants": [
+    "gary_torch": [
      -0.0,
      0.0,
      -0.0
+    ],
+    "emi_bulb": [
+     0.012,
+     0.034,
+     0.144
+    ],
+    "lens": [
+     0.012,
+     0.034,
+     0.169
+    ],
+    "switch": [
+     0.012,
+     0.055,
+     0.058
     ]
    },
    "materials": [
-    "mat_w2_papers"
+    "emi_white",
+    "mat_plastic_clear",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
    ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_contest"
-   }
+   "colliders": null
   },
-  "control_cabinet": {
+  "gary_torch_cradle": {
    "size": [
-    0.96,
-    2.0,
-    0.441
+    0.085,
+    0.38,
+    0.07
    ],
-   "tris": 8438,
-   "cat": "_backhouse",
+   "tris": 2112,
+   "cat": "_tools",
    "wall": false,
    "parts": {
-    "control_cabinet": [
+    "gary_torch_cradle": [
      -0.0,
      0.0,
      -0.0
     ],
-    "door": [
-     0.48,
-     1.0,
-     0.18
-    ],
-    "door_glass": [
-     0.48,
-     1.0,
-     0.18
-    ],
-    "emi_floor": [
-     -0.24,
-     0.24,
-     0.202
+    "emi_led": [
+     -0.028,
+     0.255,
+     -0.022
     ]
    },
    "materials": [
-    "emi_red",
-    "mat_pane",
-    "mat_w2_store",
-    "mat_w2_store_metal"
+    "emi_green",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
    ],
-   "colliders": [
-    [
-     -0.0,
-     1.0,
-     -0.02,
-     0.96,
-     2.0,
-     0.44
-    ]
-   ]
+   "colliders": null
   },
   "walkie": {
    "size": [
@@ -10981,191 +10479,120 @@
    ],
    "colliders": null
   },
-  "blood_collar": {
+  "walkie_cradle": {
    "size": [
-    0.38,
-    0.104,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_collar": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_dry"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "inside of the collar: a neck, a whole evening, thirty years ago"
-   }
-  },
-  "blood_sleeve_wipe": {
-   "size": [
-    0.2,
-    0.24,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_sleeve_wipe": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_dry"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "wiped on a sleeve, more than once, over years: only the tips of the pile took it"
-   }
-  },
-  "blood_temple_run": {
-   "size": [
+    0.108,
     0.046,
-    0.128,
-    0.0
+    0.168
    ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
+   "tris": 1112,
+   "cat": "_tools",
+   "wall": false,
    "parts": {
-    "blood_temple_run": [
+    "walkie_cradle": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_led": [
+     -0.019,
+     0.01,
+     0.082
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "diesel_can": {
+   "size": [
+    0.294,
+    0.414,
+    0.133
+   ],
+   "tris": 4784,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "diesel_can": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "cap": [
+     -0.128,
+     0.386,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "coin_tin": {
+   "size": [
+    0.175,
+    0.08,
+    0.123
+   ],
+   "tris": 5388,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "coin_tin": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.0,
+     0.074,
+     -0.06
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "coin": {
+   "size": [
+    0.024,
+    0.002,
+    0.024
+   ],
+   "tris": 412,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "coin": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_blood_dry"
+    "mat_w2_tools_metal"
    ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "from a chip at the temple round the cheekbone to the jaw"
-   }
+   "colliders": null
   },
-  "basin_row": {
+  "reel_last": {
    "size": [
-    1.4,
-    0.925,
-    0.534
+    0.382,
+    0.046,
+    0.467
    ],
-   "tris": 10018,
-   "cat": "_toilets",
+   "tris": 6264,
+   "cat": "_tools",
    "wall": false,
    "parts": {
-    "basin_row": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "tap_1": [
-     0.445,
-     0.86,
-     -0.184
-    ],
-    "tap_2": [
-     0.255,
-     0.86,
-     -0.184
-    ],
-    "tap_3": [
-     -0.255,
-     0.86,
-     -0.184
-    ],
-    "tap_4": [
-     -0.445,
-     0.86,
-     -0.184
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.73,
-     -0.004,
-     1.4,
-     0.22,
-     0.52
-    ]
-   ],
-   "extra": {
-    "drip": [
-     0.35,
-     0.87,
-     0.206
-    ]
-   }
-  },
-  "trailer_crate_4": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_4": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
-  },
-  "pincushion": {
-   "size": [
-    0.071,
-    0.049,
-    0.15
-   ],
-   "tris": 1854,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "pincushion": [
+    "reel_last": [
      -0.0,
      0.0,
      -0.0
@@ -11177,101 +10604,234 @@
    ],
    "colliders": null
   },
-  "sign_starter": {
+  "mannequin_hand": {
    "size": [
-    0.259,
-    0.256,
-    0.004
+    0.127,
+    0.078,
+    0.218
    ],
-   "tris": 640,
+   "tris": 3816,
    "cat": "_tools",
-   "wall": true,
+   "wall": false,
    "parts": {
-    "sign_starter": [
+    "mannequin_hand": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_papers",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null,
+   "extra": {
+    "mended": [
+     0.0245,
+     -0.0157,
+     0.1084
+    ]
+   }
+  },
+  "windup_mouse": {
+   "size": [
+    0.072,
+    0.044,
+    0.134
+   ],
+   "tris": 4344,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "windup_mouse": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "wheel_r": [
+     0.032,
+     0.007,
+     0.007
+    ],
+    "wheel_l": [
+     -0.001,
+     0.007,
+     0.007
+    ],
+    "wheel_f": [
+     0.015,
+     0.005,
+     0.043
+    ],
+    "key": [
+     -0.005,
+     0.022,
+     0.005
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "plaster": {
+   "size": [
+    0.098,
+    0.01,
+    0.028
+   ],
+   "tris": 1308,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "plaster": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
     "mat_w2_tools"
    ],
    "colliders": null
   },
-  "tv_cart_a": {
+  "plaster_box": {
    "size": [
-    0.775,
-    1.488,
-    0.719
+    0.075,
+    0.091,
+    0.036
    ],
-   "tris": 10764,
-   "cat": "_backhouse",
+   "tris": 396,
+   "cat": "_tools",
    "wall": false,
    "parts": {
-    "tv_cart_a": [
+    "plaster_box": [
      -0.0,
      0.0,
      -0.0
     ],
-    "screen_1": [
-     -0.002,
-     1.245,
-     0.301
-    ],
-    "emi_led": [
-     -0.257,
-     1.012,
-     0.308
-    ],
-    "deck_slot": [
-     0.168,
-     0.647,
-     0.264
-    ],
-    "emi_clock": [
-     -0.042,
-     0.635,
-     0.262
-    ],
-    "fuse_cap": [
-     -0.257,
-     0.652,
-     0.197
+    "lid": [
+     -0.0,
+     0.086,
+     -0.015
     ]
    },
    "materials": [
-    "emi_green",
-    "emi_red",
-    "mat_tube_dark",
-    "mat_w2_house",
-    "mat_w2_house_metal"
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "bandage_roll": {
+   "size": [
+    0.065,
+    0.053,
+    0.128
+   ],
+   "tris": 852,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "bandage_roll": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "first_aid_box": {
+   "size": [
+    0.331,
+    0.265,
+    0.132
+   ],
+   "tris": 3596,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "first_aid_box": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     0.161,
+     0.119,
+     0.039
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
    ],
    "colliders": [
     [
-     -0.002,
-     0.492,
-     0.075,
-     0.74,
-     0.97,
-     0.54
-    ],
-    [
-     -0.002,
-     1.232,
-     0.075,
-     0.62,
-     0.51,
-     0.46
+     0.001,
+     0.119,
+     -0.013,
+     0.32,
+     0.235,
+     0.13
     ]
+   ]
+  },
+  "fuse_card": {
+   "size": [
+    0.118,
+    0.009,
+    0.08
    ],
-   "extra": {
-    "socket": [
-     -0.2,
-     0.645,
-     0.12
+   "tris": 2600,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "fuse_card": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "fuse_1": [
+     0.04,
+     0.004,
+     0.01
+    ],
+    "fuse_2": [
+     0.024,
+     0.004,
+     0.01
+    ],
+    "fuse_3": [
+     0.008,
+     0.004,
+     0.01
+    ],
+    "fuse_4": [
+     -0.008,
+     0.004,
+     0.01
+    ],
+    "fuse_5": [
+     -0.024,
+     0.004,
+     0.01
+    ],
+    "fuse_6": [
+     -0.04,
+     0.004,
+     0.01
     ]
-   }
+   },
+   "materials": [
+    "mat_plastic_clear",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
   },
   "chalk": {
    "size": [
@@ -11284,6 +10844,76 @@
    "wall": false,
    "parts": {
     "chalk": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "repair_kit": {
+   "size": [
+    0.234,
+    0.152,
+    0.198
+   ],
+   "tris": 8072,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "repair_kit": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.0,
+     0.149,
+     -0.054
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "car_key": {
+   "size": [
+    0.143,
+    0.011,
+    0.058
+   ],
+   "tris": 1542,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "car_key": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "cap_boy": {
+   "size": [
+    0.163,
+    0.108,
+    0.239
+   ],
+   "tris": 3538,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "cap_boy": [
      -0.0,
      0.0,
      -0.0
@@ -11315,1127 +10945,101 @@
    ],
    "colliders": null
   },
-  "blood_wall_hands": {
+  "walt_map": {
    "size": [
-    1.84,
-    0.9,
-    0.0
+    0.3,
+    0.018,
+    0.206
    ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
+   "tris": 1536,
+   "cat": "_tools",
+   "wall": false,
    "parts": {
-    "blood_wall_hands": [
+    "walt_map": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_wallhands"
+    "mat_w2_papers"
    ],
    "colliders": null,
    "extra": {
-    "decal": true,
-    "cause": "those who waited there in 1996, painted over later"
+    "paper": "w2_map_front"
    }
   },
-  "thread_rack": {
-   "size": [
-    0.72,
-    0.52,
-    0.056
-   ],
-   "tris": 7716,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "thread_rack": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store"
-   ],
-   "colliders": null
-  },
-  "rota_paper": {
-   "size": [
-    0.335,
-    0.253,
-    0.012
-   ],
-   "tris": 580,
-   "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "rota_paper": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "blood_pool": {
+  "note_stock": {
    "size": [
     0.15,
-    0.0,
-    0.118
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_pool": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "what comes together under something that stood there for minutes"
-   }
-  },
-  "fridge_staff": {
-   "size": [
-    0.68,
-    1.74,
-    0.717
-   ],
-   "tris": 3560,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "fridge_staff": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_light": [
-     -0.0,
-     1.18,
-     -0.318
-    ],
-    "door": [
-     -0.34,
-     0.663,
-     0.262
-    ],
-    "door_freezer": [
-     -0.34,
-     1.508,
-     0.262
-    ]
-   },
-   "materials": [
-    "emi_warm",
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.87,
-     -0.028,
-     0.7,
-     1.74,
-     0.7
-    ]
-   ]
-  },
-  "steam_press": {
-   "size": [
-    1.105,
-    1.363,
-    0.679
-   ],
-   "tris": 3689,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "steam_press": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "head": [
-     -0.012,
-     1.06,
-     -0.265
-    ],
-    "pedal_l": [
-     0.168,
-     0.1,
-     -0.125
-    ],
-    "pedal_r": [
-     -0.152,
-     0.1,
-     -0.125
-    ],
-    "needle": [
-     -0.212,
-     0.66,
-     0.079
-    ],
-    "glass_needle": [
-     -0.212,
-     0.66,
-     0.083
-    ]
-   },
-   "materials": [
-    "mat_plastic_clear",
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.008,
-     0.435,
-     -0.025,
-     1.1,
-     0.87,
-     0.6
-    ],
-    [
-     -0.012,
-     1.035,
-     -0.125,
-     1.0,
-     0.33,
-     0.45
-    ]
-   ]
-  },
-  "sign_dock_note": {
-   "size": [
-    0.299,
-    0.168,
-    0.004
-   ],
-   "tris": 640,
-   "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "sign_dock_note": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "urinal": {
-   "size": [
-    0.396,
-    0.822,
-    0.356
-   ],
-   "tris": 2390,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "urinal": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "push": [
-     -0.0,
-     0.79,
-     -0.128
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.4,
-     -0.008,
-     0.38,
-     0.7,
-     0.34
-    ]
-   ]
-  },
-  "cubicle_front": {
-   "size": [
-    1.0,
-    1.984,
-    0.096
-   ],
-   "tris": 2782,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "cubicle_front": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "door": [
-     0.312,
-     1.05,
-     0.025
-    ],
-    "lock": [
-     -0.262,
-     1.07,
-     0.043
-    ],
-    "bolt": [
-     -0.262,
-     1.07,
-     0.001
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     0.41,
-     1.0,
-     0.025,
-     0.18,
-     2.0,
-     0.04
-    ],
-    [
-     -0.41,
-     1.0,
-     0.025,
-     0.18,
-     2.0,
-     0.04
-    ]
-   ],
-   "extra": {
-    "door_gap": [
-     0.3,
-     0.009
-    ],
-    "lock": "rotate part lock 180 degrees about z: red"
-   }
-  },
-  "popcorn_cups_old": {
-   "size": [
-    0.279,
-    0.135,
-    0.173
-   ],
-   "tris": 5688,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "popcorn_cups_old": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store"
-   ],
-   "colliders": null
-  },
-  "air_handler": {
-   "size": [
-    3.15,
-    2.053,
-    1.683
-   ],
-   "tris": 6395,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "air_handler": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "door_filter": [
-     1.475,
-     1.023,
-     0.609
-    ],
-    "door_fan": [
-     -0.9,
-     1.023,
-     0.609
-    ],
-    "needle": [
-     0.075,
-     1.473,
-     0.626
-    ],
-    "glass_needle": [
-     0.075,
-     1.473,
-     0.63
-    ],
-    "emi_on": [
-     -0.525,
-     1.393,
-     0.72
-    ],
-    "emi_fault": [
-     -0.625,
-     1.393,
-     0.72
-    ],
-    "isolator": [
-     -0.575,
-     1.253,
-     0.721
-    ]
-   },
-   "materials": [
-    "emi_green",
-    "emi_red",
-    "mat_glass_tint",
-    "mat_paint_worn",
-    "mat_plastic_clear",
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.025,
-     0.988,
-     -0.116,
-     3.1,
-     1.95,
-     1.45
-    ]
-   ]
-  },
-  "wc_pan": {
-   "size": [
-    0.372,
-    0.748,
-    0.682
-   ],
-   "tris": 4690,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "wc_pan": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "flush": [
-     -0.052,
-     0.69,
-     -0.211
-    ],
-    "seat": [
-     -0.0,
-     0.412,
-     -0.191
-    ]
-   },
-   "materials": [
-    "mat_clear_smoke",
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.21,
-     -0.001,
-     0.37,
-     0.42,
-     0.56
-    ],
-    [
-     -0.0,
-     0.59,
-     -0.251,
-     0.1,
-     0.34,
-     0.18
-    ]
-   ]
-  },
-  "battery_rack": {
-   "size": [
-    1.615,
-    1.28,
-    0.505
-   ],
-   "tris": 8696,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "battery_rack": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_charge": [
-     -0.59,
-     1.13,
-     -0.189
-    ]
-   },
-   "materials": [
-    "emi_green",
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.01,
-     0.56,
-     -0.0,
-     1.56,
-     1.12,
-     0.52
-    ],
-    [
-     0.01,
-     1.19,
-     -0.22,
-     1.56,
-     0.18,
-     0.08
-    ]
-   ]
-  },
-  "blood_drop_b": {
-   "size": [
-    0.03,
-    0.0,
-    0.024
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_drop_b": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "one drop from a walking man, the tail points where he went"
-   }
-  },
-  "tv_cart_b": {
-   "size": [
-    0.775,
-    1.488,
-    0.713
-   ],
-   "tris": 8604,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "tv_cart_b": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "screen_1": [
-     0.006,
-     1.245,
-     0.304
-    ],
-    "emi_led": [
-     -0.249,
-     1.012,
-     0.311
-    ],
-    "deck_slot": [
-     0.176,
-     0.647,
-     0.267
-    ],
-    "emi_clock": [
-     -0.034,
-     0.635,
-     0.265
-    ],
-    "fuse_cap": [
-     -0.249,
-     0.652,
-     0.2
-    ]
-   },
-   "materials": [
-    "emi_green",
-    "emi_red",
-    "mat_tube_dark",
-    "mat_w2_house",
-    "mat_w2_house_metal"
-   ],
-   "colliders": [
-    [
-     0.006,
-     0.492,
-     0.078,
-     0.74,
-     0.97,
-     0.54
-    ],
-    [
-     0.006,
-     1.232,
-     0.078,
-     0.62,
-     0.51,
-     0.46
-    ]
-   ],
-   "extra": {
-    "socket": [
-     -0.2,
-     0.645,
-     0.12
-    ]
-   }
-  },
-  "blood_grip": {
-   "size": [
-    0.134,
-    0.035,
-    0.035
-   ],
-   "tris": 144,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_grip": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "fingers closed round a bar and slipped a little; wraps round a 34 mm grip",
-    "wrap_radius": 0.0172
-   }
-  },
-  "rail_suits": {
-   "size": [
-    2.651,
-    1.711,
-    0.69
-   ],
-   "tris": 12794,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "rail_suits": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "suit_1": [
-     1.1,
-     1.668,
-     -0.005
-    ],
-    "suit_2": [
-     0.765,
-     1.668,
-     -0.005
-    ],
-    "suit_3": [
-     0.43,
-     1.668,
-     -0.005
-    ],
-    "suit_4": [
-     0.095,
-     1.668,
-     -0.005
-    ],
-    "suit_5": [
-     -0.24,
-     1.668,
-     -0.005
-    ],
-    "suit_6": [
-     -0.575,
-     1.668,
-     -0.005
-    ],
-    "hanger_7": [
-     -0.9,
-     1.668,
-     -0.005
-    ],
-    "hanger_8": [
-     -1.1,
-     1.668,
-     -0.005
-    ],
-    "emi_rec": [
-     -1.087,
-     1.328,
-     0.099
-    ]
-   },
-   "materials": [
-    "emi_red",
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.0,
-     -0.005,
-     2.6,
-     1.4,
-     0.46
-    ]
-   ]
-  },
-  "stock_cage": {
-   "size": [
-    1.24,
-    1.9,
-    1.079
-   ],
-   "tris": 5540,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "stock_cage": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "gate": [
-     0.605,
-     1.0,
-     0.486
-    ]
-   },
-   "materials": [
-    "mat_carton",
-    "mat_w2_back",
-    "mat_w2_back_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     0.605,
-     0.95,
-     -0.019,
-     0.04,
-     1.9,
-     1.04
-    ],
-    [
-     -0.605,
-     0.95,
-     -0.019,
-     0.04,
-     1.9,
-     1.04
-    ],
-    [
-     -0.0,
-     0.95,
-     -0.524,
-     1.24,
-     1.9,
-     0.04
-    ],
-    [
-     0.24,
-     0.74,
-     0.201,
-     0.68,
-     1.2,
-     0.44
-    ]
-   ]
-  },
-  "blood_thumb_glass": {
-   "size": [
-    0.04,
-    0.066,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_thumb_glass": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "the thumb on the glass of the phone: a tap and a swipe"
-   }
-  },
-  "blood_soak_1": {
-   "size": [
-    0.03,
     0.028,
-    0.0
+    0.206
    ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
+   "tris": 576,
+   "cat": "_tools",
+   "wall": false,
    "parts": {
-    "blood_soak_1": [
+    "note_stock": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_blood_wet"
+    "mat_w2_papers"
    ],
    "colliders": null,
    "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "through a plaster or two layers of gauze, first minutes"
+    "paper": "w2_note_stock"
    }
   },
-  "chain_hoist": {
+  "note_rules": {
    "size": [
-    0.236,
-    1.63,
-    0.099
+    0.15,
+    0.018,
+    0.206
    ],
-   "tris": 7132,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "chain_hoist": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "chain": [
-     -0.0,
-     1.5,
-     0.005
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": null
-  },
-  "blood_sticker_run": {
-   "size": [
-    0.118,
-    0.0,
-    0.118
-   ],
-   "tris": 2,
-   "cat": "_blood",
+   "tris": 960,
+   "cat": "_tools",
    "wall": false,
    "parts": {
-    "blood_sticker_run": [
+    "note_rules": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_blood_wet"
+    "mat_w2_papers"
    ],
    "colliders": null,
    "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "comes down the rod, runs along the edge of the round sticker first and then over the number"
+    "paper": "w2_note_rules"
    }
   },
-  "privacy_screen": {
+  "note_contestants": {
    "size": [
-    1.758,
-    1.711,
-    0.234
+    0.15,
+    0.021,
+    0.206
    ],
-   "tris": 4920,
-   "cat": "_backhouse",
+   "tris": 768,
+   "cat": "_tools",
    "wall": false,
    "parts": {
-    "leaf_1": [
-     0.87,
-     0.9,
-     -0.1
-    ],
-    "leaf_2": [
-     0.29,
-     0.9,
-     0.06
-    ],
-    "leaf_3": [
-     -0.29,
-     0.9,
-     -0.08
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     -0.03,
-     0.85,
-     0.0,
-     1.76,
-     1.7,
-     0.2
-    ]
-   ]
-  },
-  "grab_rail": {
-   "size": [
-    0.78,
-    0.08,
-    0.088
-   ],
-   "tris": 932,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "grab_rail": [
+    "note_contestants": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null
-  },
-  "display_stand8": {
-   "size": [
-    0.38,
-    1.075,
-    0.38
-   ],
-   "tris": 2406,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "display_stand8": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "collar": [
-     -0.0,
-     0.6,
-     -0.05
-    ],
-    "clamp": [
-     -0.0,
-     1.06,
-     -0.05
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.01,
-     -0.0,
-     0.38,
-     0.02,
-     0.38
-    ],
-    [
-     -0.0,
-     0.545,
-     -0.05,
-     0.03,
-     1.05,
-     0.03
-    ]
-   ]
-  },
-  "time_clock": {
-   "size": [
-    0.67,
-    0.56,
-    0.187
-   ],
-   "tris": 2037,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "time_clock": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "hand_hour": [
-     0.185,
-     0.305,
-     0.082
-    ],
-    "glass_hand_hour": [
-     0.185,
-     0.305,
-     0.086
-    ],
-    "hand_minute": [
-     0.185,
-     0.305,
-     0.084
-    ],
-    "lever": [
-     0.035,
-     0.2,
-     -0.003
-    ]
-   },
-   "materials": [
-    "mat_plastic_clear",
-    "mat_w2_house",
-    "mat_w2_house_metal"
-   ],
-   "colliders": null
-  },
-  "ladder_fixed": {
-   "size": [
-    0.56,
-    3.0,
-    0.14
-   ],
-   "tris": 1488,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "ladder_fixed": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store"
+    "mat_w2_papers"
    ],
    "colliders": null,
    "extra": {
-    "climb": [
-     3.0,
-     0.3
-    ]
+    "paper": "w2_note_contest"
    }
-  },
-  "staff_table": {
-   "size": [
-    1.829,
-    0.748,
-    0.929
-   ],
-   "tris": 1260,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "staff_table": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_back"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.706,
-     -0.0,
-     1.8,
-     0.09,
-     0.9
-    ],
-    [
-     0.81,
-     0.331,
-     -0.0,
-     0.06,
-     0.66,
-     0.8
-    ],
-    [
-     -0.81,
-     0.331,
-     -0.0,
-     0.06,
-     0.66,
-     0.8
-    ]
-   ]
   },
   "note_rowa": {
    "size": [
@@ -12461,151 +11065,482 @@
     "paper": "w2_note_rowa"
    }
   },
-  "towel_dispenser": {
+  "note_lens": {
    "size": [
-    0.29,
-    0.461,
-    0.119
+    0.15,
+    0.014,
+    0.123
    ],
-   "tris": 500,
-   "cat": "_toilets",
+   "tris": 768,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_lens": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_note_lens"
+   }
+  },
+  "note_staff97": {
+   "size": [
+    0.15,
+    0.023,
+    0.206
+   ],
+   "tris": 960,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_staff97": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_note_staff"
+   }
+  },
+  "note_regret": {
+   "size": [
+    0.15,
+    0.02,
+    0.188
+   ],
+   "tris": 960,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_regret": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_note_regret"
+   }
+  },
+  "note_dale": {
+   "size": [
+    0.13,
+    0.035,
+    0.162
+   ],
+   "tris": 576,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_dale": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_note_dale"
+   }
+  },
+  "note_reel": {
+   "size": [
+    0.12,
+    0.014,
+    0.084
+   ],
+   "tris": 768,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_reel": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_note_reel"
+   }
+  },
+  "note_phonebill": {
+   "size": [
+    0.15,
+    0.019,
+    0.206
+   ],
+   "tris": 960,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "note_phonebill": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_phonebill"
+   }
+  },
+  "parking_ticket": {
+   "size": [
+    0.054,
+    0.022,
+    0.084
+   ],
+   "tris": 768,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "parking_ticket": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers"
+   ],
+   "colliders": null,
+   "extra": {
+    "paper": "w2_ticket"
+   }
+  },
+  "appointment_book": {
+   "size": [
+    0.328,
+    0.015,
+    0.274
+   ],
+   "tris": 1188,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "appointment_book": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "security_logbook": {
+   "size": [
+    0.308,
+    0.019,
+    0.216
+   ],
+   "tris": 882,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "security_logbook": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "clipboard_consign": {
+   "size": [
+    0.243,
+    0.021,
+    0.322
+   ],
+   "tris": 1748,
+   "cat": "_tools",
+   "wall": false,
+   "parts": {
+    "clipboard_consign": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "sign_dock_note": {
+   "size": [
+    0.299,
+    0.168,
+    0.004
+   ],
+   "tris": 640,
+   "cat": "_tools",
    "wall": true,
    "parts": {
-    "towel_dispenser": [
+    "sign_dock_note": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "sign_sensor": {
+   "size": [
+    0.318,
+    0.238,
+    0.004
+   ],
+   "tris": 640,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "sign_sensor": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "sign_firestair": {
+   "size": [
+    0.248,
+    0.325,
+    0.012
+   ],
+   "tris": 580,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "sign_firestair": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "sign_noforce": {
+   "size": [
+    0.236,
+    0.148,
+    0.012
+   ],
+   "tris": 520,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "sign_noforce": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "sign_starter": {
+   "size": [
+    0.259,
+    0.256,
+    0.004
+   ],
+   "tris": 640,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "sign_starter": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "rota_paper": {
+   "size": [
+    0.335,
+    0.253,
+    0.012
+   ],
+   "tris": 580,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "rota_paper": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_papers",
+    "mat_w2_tools"
+   ],
+   "colliders": null
+  },
+  "sign_winding": {
+   "size": [
+    0.3,
+    0.197,
+    0.006
+   ],
+   "tris": 988,
+   "cat": "_tools",
+   "wall": true,
+   "parts": {
+    "sign_winding": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "shutter_stand": {
+   "size": [
+    1.19,
+    1.514,
+    0.304
+   ],
+   "tris": 7951,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "shutter_stand": [
      -0.0,
      0.0,
      -0.0
     ],
-    "towel": [
-     -0.0,
-     0.091,
-     0.003
+    "shaft": [
+     0.3,
+     1.02,
+     0.092
+    ],
+    "cover": [
+     0.34,
+     1.064,
+     0.094
+    ],
+    "clutch": [
+     0.19,
+     0.915,
+     0.066
+    ],
+    "needle": [
+     -0.055,
+     1.155,
+     0.035
+    ],
+    "glass_needle": [
+     -0.055,
+     1.155,
+     0.038
+    ],
+    "btn_up": [
+     -0.337,
+     1.215,
+     -0.004
+    ],
+    "btn_down": [
+     -0.337,
+     1.115,
+     -0.004
+    ],
+    "jb_lid": [
+     -0.485,
+     1.14,
+     0.042
+    ],
+    "emi_ready": [
+     -0.385,
+     1.325,
+     -0.004
     ]
    },
    "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
+    "emi_green",
+    "mat_plastic_clear",
+    "mat_w2_house",
+    "mat_w2_house_metal"
    ],
    "colliders": [
     [
      -0.0,
-     0.276,
-     0.001,
-     0.29,
-     0.37,
-     0.12
+     0.76,
+     0.022,
+     1.25,
+     1.52,
+     0.26
     ]
-   ]
-  },
-  "blood_palm": {
-   "size": [
-    0.14,
-    0.196,
-    0.0
    ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_palm": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
    "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "right hand put flat against something, the cut gives most under the ball of the thumb"
-   }
-  },
-  "floor_grate": {
-   "size": [
-    1.3,
-    0.033,
-    0.9
-   ],
-   "tris": 1080,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "floor_grate": [
-     -0.0,
-     0.0,
-     -0.0
+    "shaft": [
+     0.3,
+     1.02,
+     0.1095
     ],
-    "grate": [
-     0.61,
-     0.004,
-     -0.0
+    "needle_deg": [
+     -140,
+     140
     ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": null
-  },
-  "blood_stitches": {
-   "size": [
-    0.074,
-    0.04,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_stitches": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "five holes of a needle in a row that bends upwards, each with its own little run"
-   }
-  },
-  "blood_runs": {
-   "size": [
-    0.084,
-    0.38,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_runs": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "three runs from one edge; the longest had the most"
    }
   },
   "engine_starter": {
@@ -12711,2083 +11646,6 @@
     }
    }
   },
-  "walt_map": {
-   "size": [
-    0.3,
-    0.018,
-    0.206
-   ],
-   "tris": 1536,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "walt_map": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_map_front"
-   }
-  },
-  "tape_measure": {
-   "size": [
-    0.217,
-    0.023,
-    0.145
-   ],
-   "tris": 680,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "tape_measure": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "note_reel": {
-   "size": [
-    0.12,
-    0.014,
-    0.084
-   ],
-   "tris": 768,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_reel": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_reel"
-   }
-  },
-  "blood_hand_on_glass": {
-   "size": [
-    0.15,
-    0.33,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_hand_on_glass": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "wet hand on the inside of the glass, runs start at the cut"
-   }
-  },
-  "note_phonebill": {
-   "size": [
-    0.15,
-    0.019,
-    0.206
-   ],
-   "tris": 960,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_phonebill": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_phonebill"
-   }
-  },
-  "garment_rail_long": {
-   "size": [
-    2.451,
-    1.903,
-    0.616
-   ],
-   "tris": 9028,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "garment_rail_long": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "bag_1": [
-     1.025,
-     1.86,
-     0.005
-    ],
-    "bag_2": [
-     0.726,
-     1.86,
-     0.005
-    ],
-    "bag_3": [
-     0.443,
-     1.86,
-     0.005
-    ],
-    "bag_4": [
-     0.161,
-     1.86,
-     0.005
-    ],
-    "bag_5": [
-     -0.137,
-     1.86,
-     0.005
-    ],
-    "bag_6": [
-     -0.4,
-     1.86,
-     0.005
-    ],
-    "bag_7": [
-     -0.705,
-     1.86,
-     0.005
-    ],
-    "hanger_8": [
-     -1.04,
-     1.86,
-     0.005
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.15,
-     0.005,
-     2.4,
-     1.5,
-     0.54
-    ]
-   ]
-  },
-  "blood_wiped": {
-   "size": [
-    0.25,
-    0.18,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_wiped": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_dry"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "somebody wiped twice with a cloth: rims that were dry already, thin arcs"
-   }
-  },
-  "parking_ticket": {
-   "size": [
-    0.054,
-    0.022,
-    0.084
-   ],
-   "tris": 768,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "parking_ticket": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_ticket"
-   }
-  },
-  "windup_mouse": {
-   "size": [
-    0.072,
-    0.044,
-    0.134
-   ],
-   "tris": 4344,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "windup_mouse": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "wheel_r": [
-     0.032,
-     0.007,
-     0.007
-    ],
-    "wheel_l": [
-     -0.001,
-     0.007,
-     0.007
-    ],
-    "wheel_f": [
-     0.015,
-     0.005,
-     0.043
-    ],
-    "key": [
-     -0.005,
-     0.022,
-     0.005
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "trailer_crate_7": {
-   "size": [
-    1.034,
-    2.04,
-    0.775
-   ],
-   "tris": 7242,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_7": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     -0.311,
-     1.0,
-     0.376
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     0.079,
-     1.02,
-     -0.194,
-     0.78,
-     2.04,
-     0.06
-    ],
-    [
-     0.439,
-     1.02,
-     0.076,
-     0.06,
-     2.04,
-     0.6
-    ],
-    [
-     -0.281,
-     1.02,
-     0.076,
-     0.06,
-     2.04,
-     0.6
-    ],
-    [
-     0.079,
-     1.02,
-     -0.054,
-     0.78,
-     2.04,
-     0.3
-    ]
-   ]
-  },
-  "coin": {
-   "size": [
-    0.024,
-    0.002,
-    0.024
-   ],
-   "tris": 412,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "coin": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "cargo_strap": {
-   "size": [
-    0.723,
-    0.056,
-    0.239
-   ],
-   "tris": 1492,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "cargo_strap": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": null
-  },
-  "blood_drip_trail": {
-   "size": [
-    0.56,
-    0.0,
-    0.084
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_drip_trail": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "a hand hanging while he walks from left to right, one drop at every other step"
-   }
-  },
-  "first_aid_box": {
-   "size": [
-    0.331,
-    0.265,
-    0.132
-   ],
-   "tris": 3596,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "first_aid_box": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     0.161,
-     0.119,
-     0.039
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.001,
-     0.119,
-     -0.013,
-     0.32,
-     0.235,
-     0.13
-    ]
-   ]
-  },
-  "note_regret": {
-   "size": [
-    0.15,
-    0.02,
-    0.188
-   ],
-   "tris": 960,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_regret": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_regret"
-   }
-  },
-  "blood_ten_nails": {
-   "size": [
-    0.52,
-    0.0,
-    0.86
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_ten_nails": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "two hands, pulled backwards: ten lines, broken by the pile, thicker towards the end"
-   }
-  },
-  "figure_wrapped": {
-   "size": [
-    0.755,
-    1.904,
-    0.537
-   ],
-   "tris": 8176,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "figure_wrapped": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     -0.049,
-     0.95,
-     0.007,
-     0.46,
-     1.9,
-     0.3
-    ]
-   ]
-  },
-  "laundry_hamper": {
-   "size": [
-    1.029,
-    0.939,
-    0.653
-   ],
-   "tris": 4644,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "laundry_hamper": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.006,
-     0.515,
-     0.292,
-     0.9,
-     0.83,
-     0.04
-    ],
-    [
-     0.006,
-     0.515,
-     -0.308,
-     0.9,
-     0.83,
-     0.04
-    ],
-    [
-     0.456,
-     0.515,
-     -0.008,
-     0.04,
-     0.83,
-     0.6
-    ],
-    [
-     -0.444,
-     0.515,
-     -0.008,
-     0.04,
-     0.83,
-     0.6
-    ],
-    [
-     0.006,
-     0.15,
-     -0.008,
-     0.9,
-     0.1,
-     0.6
-    ]
-   ]
-  },
-  "car_key": {
-   "size": [
-    0.143,
-    0.011,
-    0.058
-   ],
-   "tris": 1542,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "car_key": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "blood_glove_stroke": {
-   "size": [
-    0.134,
-    0.176,
-    0.0
-   ],
-   "tris": 96,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_glove_stroke": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "a white cloth glove stroked the back of a head and leaves what it had"
-   }
-  },
-  "blood_drop_a": {
-   "size": [
-    0.026,
-    0.0,
-    0.026
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_drop_a": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "one drop, he stood still"
-   }
-  },
-  "mop_sink": {
-   "size": [
-    0.6,
-    0.76,
-    0.5
-   ],
-   "tris": 3634,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "mop_sink": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "tap": [
-     -0.0,
-     0.748,
-     -0.165
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.15,
-     -0.0,
-     0.6,
-     0.3,
-     0.5
-    ]
-   ],
-   "extra": {
-    "drip": [
-     0,
-     0.62,
-     0.135
-    ]
-   }
-  },
-  "reel_last": {
-   "size": [
-    0.382,
-    0.046,
-    0.467
-   ],
-   "tris": 6264,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "reel_last": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "walkie_cradle": {
-   "size": [
-    0.108,
-    0.046,
-    0.168
-   ],
-   "tris": 1112,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "walkie_cradle": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_led": [
-     -0.019,
-     0.01,
-     0.082
-    ]
-   },
-   "materials": [
-    "emi_red",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "folding_chair": {
-   "size": [
-    0.44,
-    0.862,
-    0.501
-   ],
-   "tris": 3708,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "folding_chair": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.23,
-     0.004,
-     0.42,
-     0.46,
-     0.46
-    ],
-    [
-     -0.0,
-     0.655,
-     -0.106,
-     0.42,
-     0.39,
-     0.1
-    ]
-   ]
-  },
-  "sign_winding": {
-   "size": [
-    0.3,
-    0.197,
-    0.006
-   ],
-   "tris": 988,
-   "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "sign_winding": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "sensor_lamp": {
-   "size": [
-    0.275,
-    0.458,
-    0.099
-   ],
-   "tris": 3030,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "sensor_lamp": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_lamp": [
-     -0.0,
-     0.159,
-     -0.001
-    ],
-    "eye": [
-     -0.0,
-     0.021,
-     -0.016
-    ],
-    "emi_led": [
-     -0.018,
-     0.059,
-     -0.005
-    ]
-   },
-   "materials": [
-    "emi_red",
-    "emi_warm",
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null,
-   "extra": {
-    "sensor": {
-     "range": 4.5,
-     "off_after": 20
-    }
-   }
-  },
-  "appointment_book": {
-   "size": [
-    0.328,
-    0.015,
-    0.274
-   ],
-   "tris": 1188,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "appointment_book": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "industrial_washer": {
-   "size": [
-    0.9,
-    1.42,
-    0.96
-   ],
-   "tris": 4120,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "industrial_washer": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "door": [
-     0.305,
-     0.7,
-     0.43
-    ],
-    "door_glass": [
-     0.305,
-     0.7,
-     0.43
-    ],
-    "knob": [
-     -0.05,
-     1.285,
-     0.412
-    ],
-    "btn_1": [
-     -0.17,
-     1.285,
-     0.412
-    ],
-    "btn_2": [
-     -0.225,
-     1.285,
-     0.412
-    ],
-    "btn_3": [
-     -0.28,
-     1.285,
-     0.412
-    ],
-    "emi_run": [
-     -0.35,
-     1.285,
-     0.412
-    ]
-   },
-   "materials": [
-    "emi_red",
-    "mat_clear_smoke",
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.71,
-     -0.03,
-     0.9,
-     1.42,
-     0.95
-    ]
-   ]
-  },
-  "cage_trolley": {
-   "size": [
-    0.799,
-    1.732,
-    0.686
-   ],
-   "tris": 4162,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "cage_trolley": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "gate": [
-     0.38,
-     0.9,
-     0.33
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": [
-    [
-     0.0,
-     0.095,
-     -0.0,
-     0.8,
-     0.19,
-     0.7
-    ],
-    [
-     0.38,
-     0.965,
-     -0.0,
-     0.04,
-     1.55,
-     0.7
-    ],
-    [
-     -0.38,
-     0.965,
-     -0.0,
-     0.04,
-     1.55,
-     0.7
-    ],
-    [
-     0.0,
-     0.965,
-     -0.33,
-     0.76,
-     1.55,
-     0.04
-    ]
-   ]
-  },
-  "basin_small": {
-   "size": [
-    0.472,
-    0.913,
-    0.41
-   ],
-   "tris": 4284,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "basin_small": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "tap_1": [
-     0.095,
-     0.848,
-     -0.137
-    ],
-    "tap_2": [
-     -0.095,
-     0.848,
-     -0.137
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.71,
-     -0.005,
-     0.46,
-     0.22,
-     0.4
-    ]
-   ]
-  },
-  "mirror_long": {
-   "size": [
-    1.4,
-    0.966,
-    0.023
-   ],
-   "tris": 1270,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "mirror_long": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "mirror": [
-     -0.0,
-     0.479,
-     0.003
-    ]
-   },
-   "materials": [
-    "mat_mirror",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null
-  },
-  "coin_tin": {
-   "size": [
-    0.175,
-    0.08,
-    0.123
-   ],
-   "tris": 5388,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "coin_tin": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     -0.0,
-     0.074,
-     -0.06
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "note_stock": {
-   "size": [
-    0.15,
-    0.028,
-    0.206
-   ],
-   "tris": 576,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_stock": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_stock"
-   }
-  },
-  "vent_cowl": {
-   "size": [
-    0.735,
-    1.023,
-    0.735
-   ],
-   "tris": 2236,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "vent_cowl": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "rotor": [
-     -0.0,
-     0.48,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.5,
-     -0.0,
-     0.7,
-     1.0,
-     0.7
-    ]
-   ]
-  },
-  "clipboard_consign": {
-   "size": [
-    0.243,
-    0.021,
-    0.322
-   ],
-   "tris": 1748,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "clipboard_consign": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "sewing_table": {
-   "size": [
-    1.18,
-    1.039,
-    0.555
-   ],
-   "tris": 7454,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "sewing_table": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "treadle": [
-     -0.0,
-     0.085,
-     0.017
-    ],
-    "wheel": [
-     -0.38,
-     0.3,
-     -0.113
-    ],
-    "handwheel": [
-     -0.225,
-     0.96,
-     -0.013
-    ]
-   },
-   "materials": [
-    "mat_w2_house",
-    "mat_w2_house_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.372,
-     0.017,
-     1.18,
-     0.745,
-     0.52
-    ],
-    [
-     -0.02,
-     0.88,
-     -0.013,
-     0.42,
-     0.27,
-     0.18
-    ]
-   ]
-  },
-  "drinking_fountain": {
-   "size": [
-    0.42,
-    1.001,
-    0.362
-   ],
-   "tris": 2778,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "drinking_fountain": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "button": [
-     0.06,
-     0.948,
-     -0.129
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.72,
-     0.001,
-     0.42,
-     0.5,
-     0.36
-    ]
-   ],
-   "extra": {
-    "spout": [
-     -0.07,
-     0.986,
-     0.1
-    ]
-   }
-  },
-  "sign_noforce": {
-   "size": [
-    0.236,
-    0.148,
-    0.012
-   ],
-   "tris": 520,
-   "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "sign_noforce": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "note_lens": {
-   "size": [
-    0.15,
-    0.014,
-    0.123
-   ],
-   "tris": 768,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_lens": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_lens"
-   }
-  },
-  "soap_dispenser": {
-   "size": [
-    0.095,
-    0.175,
-    0.113
-   ],
-   "tris": 566,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "soap_dispenser": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lever": [
-     -0.0,
-     0.042,
-     -0.027
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null
-  },
-  "gary_torch_cradle": {
-   "size": [
-    0.085,
-    0.38,
-    0.07
-   ],
-   "tris": 2112,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "gary_torch_cradle": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_led": [
-     -0.028,
-     0.255,
-     -0.022
-    ]
-   },
-   "materials": [
-    "emi_green",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "timer_light": {
-   "size": [
-    0.092,
-    0.14,
-    0.05
-   ],
-   "tris": 464,
-   "cat": "_backhouse",
-   "wall": true,
-   "parts": {
-    "timer_light": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_button": [
-     -0.0,
-     0.047,
-     0.015
-    ]
-   },
-   "materials": [
-    "emi_red",
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": null
-  },
-  "plaster_box": {
-   "size": [
-    0.075,
-    0.091,
-    0.036
-   ],
-   "tris": 396,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "plaster_box": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     -0.0,
-     0.086,
-     -0.015
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "paper_holder": {
-   "size": [
-    0.301,
-    0.158,
-    0.128
-   ],
-   "tris": 1820,
-   "cat": "_toilets",
-   "wall": true,
-   "parts": {
-    "paper_holder": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "roll_1": [
-     0.075,
-     0.092,
-     -0.002
-    ],
-    "roll_2": [
-     -0.075,
-     0.092,
-     -0.002
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": null
-  },
-  "repair_kit": {
-   "size": [
-    0.234,
-    0.152,
-    0.198
-   ],
-   "tris": 8072,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "repair_kit": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "lid": [
-     -0.0,
-     0.149,
-     -0.054
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "note_rules": {
-   "size": [
-    0.15,
-    0.018,
-    0.206
-   ],
-   "tris": 960,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_rules": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_rules"
-   }
-  },
-  "trailer_crate_2": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_2": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
-  },
-  "fuse_card": {
-   "size": [
-    0.118,
-    0.009,
-    0.08
-   ],
-   "tris": 2600,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "fuse_card": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "fuse_1": [
-     0.04,
-     0.004,
-     0.01
-    ],
-    "fuse_2": [
-     0.024,
-     0.004,
-     0.01
-    ],
-    "fuse_3": [
-     0.008,
-     0.004,
-     0.01
-    ],
-    "fuse_4": [
-     -0.008,
-     0.004,
-     0.01
-    ],
-    "fuse_5": [
-     -0.024,
-     0.004,
-     0.01
-    ],
-    "fuse_6": [
-     -0.04,
-     0.004,
-     0.01
-    ]
-   },
-   "materials": [
-    "mat_plastic_clear",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "diesel_can": {
-   "size": [
-    0.294,
-    0.414,
-    0.133
-   ],
-   "tris": 4784,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "diesel_can": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "cap": [
-     -0.128,
-     0.386,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "trailer_crate_5": {
-   "size": [
-    0.876,
-    2.04,
-    0.62
-   ],
-   "tris": 5206,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "trailer_crate_5": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store",
-    "mat_w2_store_metal",
-    "mat_wood_raw"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     1.02,
-     -0.008,
-     0.78,
-     2.04,
-     0.6
-    ]
-   ]
-  },
-  "blood_drops_c": {
-   "size": [
-    0.044,
-    0.0,
-    0.04
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": false,
-   "parts": {
-    "blood_drops_c": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "a second and a third drop on the same spot: he waited here"
-   }
-  },
-  "winding_handle": {
-   "size": [
-    0.234,
-    0.037,
-    0.263
-   ],
-   "tris": 1936,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "winding_handle": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "grip": [
-     -0.099,
-     0.018,
-     0.069
-    ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null,
-   "extra": {
-    "socket": [
-     0.1,
-     0.019,
-     -0.111
-    ]
-   }
-  },
-  "roof_condenser": {
-   "size": [
-    2.632,
-    1.478,
-    1.1
-   ],
-   "tris": 9948,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "roof_condenser": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "fan_1": [
-     0.681,
-     1.4,
-     -0.0
-    ],
-    "fan_2": [
-     -0.569,
-     1.4,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_steel_dark",
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     0.056,
-     0.735,
-     -0.0,
-     2.5,
-     1.47,
-     1.1
-    ]
-   ]
-  },
-  "popcorn_cup": {
-   "size": [
-    0.129,
-    0.11,
-    0.083
-   ],
-   "tris": 4110,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "popcorn_cup": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_store"
-   ],
-   "colliders": null
-  },
-  "blood_palm_slide": {
-   "size": [
-    0.14,
-    0.4,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_palm_slide": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "the same hand, and then the knees gave way"
-   }
-  },
-  "cap_boy": {
-   "size": [
-    0.163,
-    0.108,
-    0.239
-   ],
-   "tris": 3538,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "cap_boy": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "gary_torch": {
-   "size": [
-    0.093,
-    0.068,
-    0.349
-   ],
-   "tris": 4356,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "gary_torch": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "emi_bulb": [
-     0.012,
-     0.034,
-     0.144
-    ],
-    "lens": [
-     0.012,
-     0.034,
-     0.169
-    ],
-    "switch": [
-     0.012,
-     0.055,
-     0.058
-    ]
-   },
-   "materials": [
-    "emi_white",
-    "mat_plastic_clear",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null
-  },
-  "blood_finger_tips": {
-   "size": [
-    0.126,
-    0.088,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_finger_tips": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "four finger tips: latch, switch, edge of a door"
-   }
-  },
-  "lift_machine": {
-   "size": [
-    1.42,
-    1.194,
-    1.06
-   ],
-   "tris": 4946,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "lift_machine": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "sheave": [
-     0.12,
-     0.81,
-     -0.3
-    ],
-    "brake_lever": [
-     -0.05,
-     0.94,
-     0.315
-    ]
-   },
-   "materials": [
-    "mat_concrete_block",
-    "mat_w2_store",
-    "mat_w2_store_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.29,
-     -0.0,
-     1.42,
-     0.58,
-     1.06
-    ],
-    [
-     0.12,
-     0.89,
-     -0.05,
-     0.74,
-     0.62,
-     0.7
-    ],
-    [
-     -0.38,
-     0.805,
-     -0.0,
-     0.5,
-     0.45,
-     0.42
-    ]
-   ]
-  },
-  "sign_firestair": {
-   "size": [
-    0.248,
-    0.325,
-    0.012
-   ],
-   "tris": 580,
-   "cat": "_tools",
-   "wall": true,
-   "parts": {
-    "sign_firestair": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "bandage_roll": {
-   "size": [
-    0.065,
-    0.053,
-    0.128
-   ],
-   "tris": 852,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "bandage_roll": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "blood_wiped_print": {
-   "size": [
-    0.136,
-    0.13,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_wiped_print": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_blood_dry"
-   ],
-   "colliders": null,
-   "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "his print on the switch after the white hand was there"
-   }
-  },
-  "security_logbook": {
-   "size": [
-    0.308,
-    0.019,
-    0.216
-   ],
-   "tris": 882,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "security_logbook": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers",
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
   "section_console": {
    "size": [
     0.92,
@@ -14887,6 +11745,2554 @@
     ]
    }
   },
+  "tv_cart_a": {
+   "size": [
+    0.775,
+    1.488,
+    0.719
+   ],
+   "tris": 10764,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "tv_cart_a": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     -0.002,
+     1.245,
+     0.301
+    ],
+    "emi_led": [
+     -0.257,
+     1.012,
+     0.308
+    ],
+    "deck_slot": [
+     0.168,
+     0.647,
+     0.264
+    ],
+    "emi_clock": [
+     -0.042,
+     0.635,
+     0.262
+    ],
+    "fuse_cap": [
+     -0.257,
+     0.652,
+     0.197
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "emi_red",
+    "mat_tube_dark",
+    "mat_w2_house",
+    "mat_w2_house_metal"
+   ],
+   "colliders": [
+    [
+     -0.002,
+     0.492,
+     0.075,
+     0.74,
+     0.97,
+     0.54
+    ],
+    [
+     -0.002,
+     1.232,
+     0.075,
+     0.62,
+     0.51,
+     0.46
+    ]
+   ],
+   "extra": {
+    "socket": [
+     -0.2,
+     0.645,
+     0.12
+    ]
+   }
+  },
+  "tv_cart_b": {
+   "size": [
+    0.775,
+    1.488,
+    0.713
+   ],
+   "tris": 8604,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "tv_cart_b": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     0.006,
+     1.245,
+     0.304
+    ],
+    "emi_led": [
+     -0.249,
+     1.012,
+     0.311
+    ],
+    "deck_slot": [
+     0.176,
+     0.647,
+     0.267
+    ],
+    "emi_clock": [
+     -0.034,
+     0.635,
+     0.265
+    ],
+    "fuse_cap": [
+     -0.249,
+     0.652,
+     0.2
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "emi_red",
+    "mat_tube_dark",
+    "mat_w2_house",
+    "mat_w2_house_metal"
+   ],
+   "colliders": [
+    [
+     0.006,
+     0.492,
+     0.078,
+     0.74,
+     0.97,
+     0.54
+    ],
+    [
+     0.006,
+     1.232,
+     0.078,
+     0.62,
+     0.51,
+     0.46
+    ]
+   ],
+   "extra": {
+    "socket": [
+     -0.2,
+     0.645,
+     0.12
+    ]
+   }
+  },
+  "timer_light": {
+   "size": [
+    0.092,
+    0.14,
+    0.05
+   ],
+   "tris": 464,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "timer_light": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_button": [
+     -0.0,
+     0.047,
+     0.015
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": null
+  },
+  "time_clock": {
+   "size": [
+    0.67,
+    0.56,
+    0.187
+   ],
+   "tris": 2037,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "time_clock": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "hand_hour": [
+     0.185,
+     0.305,
+     0.082
+    ],
+    "glass_hand_hour": [
+     0.185,
+     0.305,
+     0.086
+    ],
+    "hand_minute": [
+     0.185,
+     0.305,
+     0.084
+    ],
+    "lever": [
+     0.035,
+     0.2,
+     -0.003
+    ]
+   },
+   "materials": [
+    "mat_plastic_clear",
+    "mat_w2_house",
+    "mat_w2_house_metal"
+   ],
+   "colliders": null
+  },
+  "cage_trolley": {
+   "size": [
+    0.799,
+    1.732,
+    0.686
+   ],
+   "tris": 4162,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "cage_trolley": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "gate": [
+     0.38,
+     0.9,
+     0.33
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     0.0,
+     0.095,
+     -0.0,
+     0.8,
+     0.19,
+     0.7
+    ],
+    [
+     0.38,
+     0.965,
+     -0.0,
+     0.04,
+     1.55,
+     0.7
+    ],
+    [
+     -0.38,
+     0.965,
+     -0.0,
+     0.04,
+     1.55,
+     0.7
+    ],
+    [
+     0.0,
+     0.965,
+     -0.33,
+     0.76,
+     1.55,
+     0.04
+    ]
+   ]
+  },
+  "rolled_carpet": {
+   "size": [
+    2.96,
+    0.357,
+    0.392
+   ],
+   "tris": 3936,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "rolled_carpet": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.17,
+     -0.018,
+     2.96,
+     0.3,
+     0.32
+    ]
+   ]
+  },
+  "staff_table": {
+   "size": [
+    1.829,
+    0.748,
+    0.929
+   ],
+   "tris": 1260,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "staff_table": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.706,
+     -0.0,
+     1.8,
+     0.09,
+     0.9
+    ],
+    [
+     0.81,
+     0.331,
+     -0.0,
+     0.06,
+     0.66,
+     0.8
+    ],
+    [
+     -0.81,
+     0.331,
+     -0.0,
+     0.06,
+     0.66,
+     0.8
+    ]
+   ]
+  },
+  "fridge_staff": {
+   "size": [
+    0.68,
+    1.74,
+    0.717
+   ],
+   "tris": 3560,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "fridge_staff": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_light": [
+     -0.0,
+     1.18,
+     -0.318
+    ],
+    "door": [
+     -0.34,
+     0.663,
+     0.262
+    ],
+    "door_freezer": [
+     -0.34,
+     1.508,
+     0.262
+    ]
+   },
+   "materials": [
+    "emi_warm",
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.87,
+     -0.028,
+     0.7,
+     1.74,
+     0.7
+    ]
+   ]
+  },
+  "first_aid_cabinet": {
+   "size": [
+    0.44,
+    0.5,
+    0.186
+   ],
+   "tris": 2540,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "first_aid_cabinet": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.22,
+     0.25,
+     0.057
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": null
+  },
+  "privacy_screen": {
+   "size": [
+    1.758,
+    1.711,
+    0.234
+   ],
+   "tris": 4920,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "leaf_1": [
+     0.87,
+     0.9,
+     -0.1
+    ],
+    "leaf_2": [
+     0.29,
+     0.9,
+     0.06
+    ],
+    "leaf_3": [
+     -0.29,
+     0.9,
+     -0.08
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     -0.03,
+     0.85,
+     0.0,
+     1.76,
+     1.7,
+     0.2
+    ]
+   ]
+  },
+  "industrial_washer": {
+   "size": [
+    0.9,
+    1.42,
+    0.96
+   ],
+   "tris": 4120,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "industrial_washer": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.305,
+     0.7,
+     0.43
+    ],
+    "door_glass": [
+     0.305,
+     0.7,
+     0.43
+    ],
+    "knob": [
+     -0.05,
+     1.285,
+     0.412
+    ],
+    "btn_1": [
+     -0.17,
+     1.285,
+     0.412
+    ],
+    "btn_2": [
+     -0.225,
+     1.285,
+     0.412
+    ],
+    "btn_3": [
+     -0.28,
+     1.285,
+     0.412
+    ],
+    "emi_run": [
+     -0.35,
+     1.285,
+     0.412
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_clear_smoke",
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.71,
+     -0.03,
+     0.9,
+     1.42,
+     0.95
+    ]
+   ]
+  },
+  "laundry_hamper": {
+   "size": [
+    1.029,
+    0.939,
+    0.653
+   ],
+   "tris": 4644,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "laundry_hamper": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     0.006,
+     0.515,
+     0.292,
+     0.9,
+     0.83,
+     0.04
+    ],
+    [
+     0.006,
+     0.515,
+     -0.308,
+     0.9,
+     0.83,
+     0.04
+    ],
+    [
+     0.456,
+     0.515,
+     -0.008,
+     0.04,
+     0.83,
+     0.6
+    ],
+    [
+     -0.444,
+     0.515,
+     -0.008,
+     0.04,
+     0.83,
+     0.6
+    ],
+    [
+     0.006,
+     0.15,
+     -0.008,
+     0.9,
+     0.1,
+     0.6
+    ]
+   ]
+  },
+  "sewing_table": {
+   "size": [
+    1.18,
+    1.039,
+    0.555
+   ],
+   "tris": 7454,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "sewing_table": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "treadle": [
+     -0.0,
+     0.085,
+     0.017
+    ],
+    "wheel": [
+     -0.38,
+     0.3,
+     -0.113
+    ],
+    "handwheel": [
+     -0.225,
+     0.96,
+     -0.013
+    ]
+   },
+   "materials": [
+    "mat_w2_house",
+    "mat_w2_house_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.372,
+     0.017,
+     1.18,
+     0.745,
+     0.52
+    ],
+    [
+     -0.02,
+     0.88,
+     -0.013,
+     0.42,
+     0.27,
+     0.18
+    ]
+   ]
+  },
+  "steam_press": {
+   "size": [
+    1.105,
+    1.363,
+    0.679
+   ],
+   "tris": 3689,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "steam_press": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "head": [
+     -0.012,
+     1.06,
+     -0.265
+    ],
+    "pedal_l": [
+     0.168,
+     0.1,
+     -0.125
+    ],
+    "pedal_r": [
+     -0.152,
+     0.1,
+     -0.125
+    ],
+    "needle": [
+     -0.212,
+     0.66,
+     0.079
+    ],
+    "glass_needle": [
+     -0.212,
+     0.66,
+     0.083
+    ]
+   },
+   "materials": [
+    "mat_plastic_clear",
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     0.008,
+     0.435,
+     -0.025,
+     1.1,
+     0.87,
+     0.6
+    ],
+    [
+     -0.012,
+     1.035,
+     -0.125,
+     1.0,
+     0.33,
+     0.45
+    ]
+   ]
+  },
+  "rail_suits": {
+   "size": [
+    2.651,
+    1.711,
+    0.69
+   ],
+   "tris": 12794,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "rail_suits": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "suit_1": [
+     1.1,
+     1.668,
+     -0.005
+    ],
+    "suit_2": [
+     0.765,
+     1.668,
+     -0.005
+    ],
+    "suit_3": [
+     0.43,
+     1.668,
+     -0.005
+    ],
+    "suit_4": [
+     0.095,
+     1.668,
+     -0.005
+    ],
+    "suit_5": [
+     -0.24,
+     1.668,
+     -0.005
+    ],
+    "suit_6": [
+     -0.575,
+     1.668,
+     -0.005
+    ],
+    "hanger_7": [
+     -0.9,
+     1.668,
+     -0.005
+    ],
+    "hanger_8": [
+     -1.1,
+     1.668,
+     -0.005
+    ],
+    "emi_rec": [
+     -1.087,
+     1.328,
+     0.099
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.0,
+     -0.005,
+     2.6,
+     1.4,
+     0.46
+    ]
+   ]
+  },
+  "garment_rail_long": {
+   "size": [
+    2.451,
+    1.903,
+    0.616
+   ],
+   "tris": 9028,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "garment_rail_long": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "bag_1": [
+     1.025,
+     1.86,
+     0.005
+    ],
+    "bag_2": [
+     0.726,
+     1.86,
+     0.005
+    ],
+    "bag_3": [
+     0.443,
+     1.86,
+     0.005
+    ],
+    "bag_4": [
+     0.161,
+     1.86,
+     0.005
+    ],
+    "bag_5": [
+     -0.137,
+     1.86,
+     0.005
+    ],
+    "bag_6": [
+     -0.4,
+     1.86,
+     0.005
+    ],
+    "bag_7": [
+     -0.705,
+     1.86,
+     0.005
+    ],
+    "hanger_8": [
+     -1.04,
+     1.86,
+     0.005
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.15,
+     0.005,
+     2.4,
+     1.5,
+     0.54
+    ]
+   ]
+  },
+  "thread_rack": {
+   "size": [
+    0.72,
+    0.52,
+    0.056
+   ],
+   "tris": 7716,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "thread_rack": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store"
+   ],
+   "colliders": null
+  },
+  "trailer_crate_1": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_1": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_2": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_2": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_3": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_3": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_4": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_4": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_5": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_5": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_6": {
+   "size": [
+    0.876,
+    2.04,
+    0.62
+   ],
+   "tris": 5206,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_6": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.02,
+     -0.008,
+     0.78,
+     2.04,
+     0.6
+    ]
+   ]
+  },
+  "trailer_crate_7": {
+   "size": [
+    1.034,
+    2.04,
+    0.775
+   ],
+   "tris": 7242,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_7": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.311,
+     1.0,
+     0.376
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     0.079,
+     1.02,
+     -0.194,
+     0.78,
+     2.04,
+     0.06
+    ],
+    [
+     0.439,
+     1.02,
+     0.076,
+     0.06,
+     2.04,
+     0.6
+    ],
+    [
+     -0.281,
+     1.02,
+     0.076,
+     0.06,
+     2.04,
+     0.6
+    ],
+    [
+     0.079,
+     1.02,
+     -0.054,
+     0.78,
+     2.04,
+     0.3
+    ]
+   ]
+  },
+  "trailer_crate_8": {
+   "size": [
+    1.034,
+    2.04,
+    0.775
+   ],
+   "tris": 8022,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "trailer_crate_8": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.311,
+     1.0,
+     0.376
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     0.079,
+     1.02,
+     -0.194,
+     0.78,
+     2.04,
+     0.06
+    ],
+    [
+     0.439,
+     1.02,
+     0.076,
+     0.06,
+     2.04,
+     0.6
+    ],
+    [
+     -0.281,
+     1.02,
+     0.076,
+     0.06,
+     2.04,
+     0.6
+    ],
+    [
+     0.079,
+     1.02,
+     -0.054,
+     0.78,
+     2.04,
+     0.3
+    ]
+   ]
+  },
+  "cargo_strap": {
+   "size": [
+    0.723,
+    0.056,
+    0.239
+   ],
+   "tris": 1492,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "cargo_strap": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": null
+  },
+  "chain_hoist": {
+   "size": [
+    0.236,
+    1.63,
+    0.099
+   ],
+   "tris": 7132,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "chain_hoist": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "chain": [
+     -0.0,
+     1.5,
+     0.005
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": null
+  },
+  "folding_chair": {
+   "size": [
+    0.44,
+    0.862,
+    0.501
+   ],
+   "tris": 3708,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "folding_chair": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.23,
+     0.004,
+     0.42,
+     0.46,
+     0.46
+    ],
+    [
+     -0.0,
+     0.655,
+     -0.106,
+     0.42,
+     0.39,
+     0.1
+    ]
+   ]
+  },
+  "popcorn_cup": {
+   "size": [
+    0.129,
+    0.11,
+    0.083
+   ],
+   "tris": 4110,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "popcorn_cup": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store"
+   ],
+   "colliders": null
+  },
+  "popcorn_cups_old": {
+   "size": [
+    0.279,
+    0.135,
+    0.173
+   ],
+   "tris": 5688,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "popcorn_cups_old": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store"
+   ],
+   "colliders": null
+  },
+  "ladder_fold": {
+   "size": [
+    0.55,
+    1.369,
+    0.259
+   ],
+   "tris": 1836,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "section_1": [
+     -0.0,
+     1.369,
+     -0.095
+    ],
+    "section_2": [
+     -0.0,
+     0.249,
+     -0.01
+    ],
+    "section_3": [
+     -0.0,
+     1.369,
+     0.075
+    ],
+    "ladder_fold": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": null
+  },
+  "ladder_fixed": {
+   "size": [
+    0.56,
+    3.0,
+    0.14
+   ],
+   "tris": 1488,
+   "cat": "_backhouse",
+   "wall": true,
+   "parts": {
+    "ladder_fixed": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store"
+   ],
+   "colliders": null,
+   "extra": {
+    "climb": [
+     3.0,
+     0.3
+    ]
+   }
+  },
+  "air_handler": {
+   "size": [
+    3.15,
+    2.053,
+    1.683
+   ],
+   "tris": 6395,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "air_handler": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door_filter": [
+     1.475,
+     1.023,
+     0.609
+    ],
+    "door_fan": [
+     -0.9,
+     1.023,
+     0.609
+    ],
+    "needle": [
+     0.075,
+     1.473,
+     0.626
+    ],
+    "glass_needle": [
+     0.075,
+     1.473,
+     0.63
+    ],
+    "emi_on": [
+     -0.525,
+     1.393,
+     0.72
+    ],
+    "emi_fault": [
+     -0.625,
+     1.393,
+     0.72
+    ],
+    "isolator": [
+     -0.575,
+     1.253,
+     0.721
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "emi_red",
+    "mat_glass_tint",
+    "mat_paint_worn",
+    "mat_plastic_clear",
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.025,
+     0.988,
+     -0.116,
+     3.1,
+     1.95,
+     1.45
+    ]
+   ]
+  },
+  "lift_machine": {
+   "size": [
+    1.42,
+    1.194,
+    1.06
+   ],
+   "tris": 4946,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "lift_machine": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "sheave": [
+     0.12,
+     0.81,
+     -0.3
+    ],
+    "brake_lever": [
+     -0.05,
+     0.94,
+     0.315
+    ]
+   },
+   "materials": [
+    "mat_concrete_block",
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.29,
+     -0.0,
+     1.42,
+     0.58,
+     1.06
+    ],
+    [
+     0.12,
+     0.89,
+     -0.05,
+     0.74,
+     0.62,
+     0.7
+    ],
+    [
+     -0.38,
+     0.805,
+     -0.0,
+     0.5,
+     0.45,
+     0.42
+    ]
+   ]
+  },
+  "control_cabinet": {
+   "size": [
+    0.96,
+    2.0,
+    0.441
+   ],
+   "tris": 8438,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "control_cabinet": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.48,
+     1.0,
+     0.18
+    ],
+    "door_glass": [
+     0.48,
+     1.0,
+     0.18
+    ],
+    "emi_floor": [
+     -0.24,
+     0.24,
+     0.202
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_pane",
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.0,
+     -0.02,
+     0.96,
+     2.0,
+     0.44
+    ]
+   ]
+  },
+  "hatch_house": {
+   "size": [
+    1.4,
+    0.675,
+    1.404
+   ],
+   "tris": 1784,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "hatch_house": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.0,
+     0.55,
+     -0.632
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.33,
+     -0.002,
+     1.2,
+     0.66,
+     1.2
+    ]
+   ]
+  },
+  "vent_cowl": {
+   "size": [
+    0.735,
+    1.023,
+    0.735
+   ],
+   "tris": 2236,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "vent_cowl": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "rotor": [
+     -0.0,
+     0.48,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.5,
+     -0.0,
+     0.7,
+     1.0,
+     0.7
+    ]
+   ]
+  },
+  "roof_condenser": {
+   "size": [
+    2.632,
+    1.478,
+    1.1
+   ],
+   "tris": 9948,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "roof_condenser": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "fan_1": [
+     0.681,
+     1.4,
+     -0.0
+    ],
+    "fan_2": [
+     -0.569,
+     1.4,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_steel_dark",
+    "mat_w2_store",
+    "mat_w2_store_metal"
+   ],
+   "colliders": [
+    [
+     0.056,
+     0.735,
+     -0.0,
+     2.5,
+     1.47,
+     1.1
+    ]
+   ]
+  },
+  "tape_measure": {
+   "size": [
+    0.217,
+    0.023,
+    0.145
+   ],
+   "tris": 680,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "tape_measure": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "needle_thread": {
+   "size": [
+    0.131,
+    0.003,
+    0.102
+   ],
+   "tris": 1432,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "needle_thread": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "hand_mirror": {
+   "size": [
+    0.124,
+    0.027,
+    0.275
+   ],
+   "tris": 2084,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "hand_mirror": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "mirror": [
+     -0.0,
+     0.017,
+     -0.063
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal",
+    "mat_w2h_mirror"
+   ],
+   "colliders": null
+  },
+  "display_stand8": {
+   "size": [
+    0.38,
+    1.075,
+    0.38
+   ],
+   "tris": 2406,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "display_stand8": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "collar": [
+     -0.0,
+     0.6,
+     -0.05
+    ],
+    "clamp": [
+     -0.0,
+     1.06,
+     -0.05
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.01,
+     -0.0,
+     0.38,
+     0.02,
+     0.38
+    ],
+    [
+     -0.0,
+     0.545,
+     -0.05,
+     0.03,
+     1.05,
+     0.03
+    ]
+   ]
+  },
+  "tailor_shears": {
+   "size": [
+    0.271,
+    0.021,
+    0.143
+   ],
+   "tris": 2056,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "blade_a": [
+     0.014,
+     0.008,
+     0.001
+    ],
+    "blade_b": [
+     0.014,
+     0.008,
+     0.001
+    ],
+    "tailor_shears": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": null
+  },
+  "pincushion": {
+   "size": [
+    0.071,
+    0.049,
+    0.15
+   ],
+   "tris": 1854,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "pincushion": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_tools",
+    "mat_w2_tools_metal"
+   ],
+   "colliders": null
+  },
+  "figure_wrapped": {
+   "size": [
+    0.755,
+    1.904,
+    0.537
+   ],
+   "tris": 8176,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "figure_wrapped": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     -0.049,
+     0.95,
+     0.007,
+     0.46,
+     1.9,
+     0.3
+    ]
+   ]
+  },
+  "floor_grate": {
+   "size": [
+    1.3,
+    0.033,
+    0.9
+   ],
+   "tris": 1080,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "floor_grate": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "grate": [
+     0.61,
+     0.004,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": null
+  },
+  "duct_mouth": {
+   "size": [
+    1.098,
+    1.148,
+    1.163
+   ],
+   "tris": 2888,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "duct_mouth": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "grille": [
+     0.53,
+     0.61,
+     0.566
+    ]
+   },
+   "materials": [
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     0.52,
+     0.61,
+     -0.002,
+     0.05,
+     1.02,
+     1.16
+    ],
+    [
+     -0.52,
+     0.61,
+     -0.002,
+     0.05,
+     1.02,
+     1.16
+    ],
+    [
+     -0.0,
+     1.125,
+     -0.002,
+     1.04,
+     0.05,
+     1.16
+    ],
+    [
+     -0.0,
+     0.56,
+     -0.562,
+     1.04,
+     1.12,
+     0.05
+    ]
+   ],
+   "extra": {
+    "crawl": [
+     0.98,
+     0.96
+    ]
+   }
+  },
+  "battery_rack": {
+   "size": [
+    1.615,
+    1.28,
+    0.505
+   ],
+   "tris": 8696,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "battery_rack": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_charge": [
+     -0.59,
+     1.13,
+     -0.189
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "mat_w2_back",
+    "mat_w2_back_metal"
+   ],
+   "colliders": [
+    [
+     0.01,
+     0.56,
+     -0.0,
+     1.56,
+     1.12,
+     0.52
+    ],
+    [
+     0.01,
+     1.19,
+     -0.22,
+     1.56,
+     0.18,
+     0.08
+    ]
+   ]
+  },
+  "stock_cage": {
+   "size": [
+    1.24,
+    1.9,
+    1.079
+   ],
+   "tris": 5540,
+   "cat": "_backhouse",
+   "wall": false,
+   "parts": {
+    "stock_cage": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "gate": [
+     0.605,
+     1.0,
+     0.486
+    ]
+   },
+   "materials": [
+    "mat_carton",
+    "mat_w2_back",
+    "mat_w2_back_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     0.605,
+     0.95,
+     -0.019,
+     0.04,
+     1.9,
+     1.04
+    ],
+    [
+     -0.605,
+     0.95,
+     -0.019,
+     0.04,
+     1.9,
+     1.04
+    ],
+    [
+     -0.0,
+     0.95,
+     -0.524,
+     1.24,
+     1.9,
+     0.04
+    ],
+    [
+     0.24,
+     0.74,
+     0.201,
+     0.68,
+     1.2,
+     0.44
+    ]
+   ]
+  },
+  "wc_pan": {
+   "size": [
+    0.372,
+    0.748,
+    0.682
+   ],
+   "tris": 4690,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "wc_pan": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "flush": [
+     -0.052,
+     0.69,
+     -0.211
+    ],
+    "seat": [
+     -0.0,
+     0.412,
+     -0.191
+    ]
+   },
+   "materials": [
+    "mat_clear_smoke",
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.21,
+     -0.001,
+     0.37,
+     0.42,
+     0.56
+    ],
+    [
+     -0.0,
+     0.59,
+     -0.251,
+     0.1,
+     0.34,
+     0.18
+    ]
+   ]
+  },
+  "cubicle_panel": {
+   "size": [
+    1.7,
+    1.976,
+    0.064
+   ],
+   "tris": 1500,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "cubicle_panel": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.14,
+     -0.0,
+     1.7,
+     1.72,
+     0.04
+    ],
+    [
+     0.79,
+     0.15,
+     -0.0,
+     0.12,
+     0.3,
+     0.04
+    ]
+   ]
+  },
+  "cubicle_front": {
+   "size": [
+    1.0,
+    1.984,
+    0.096
+   ],
+   "tris": 2782,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "cubicle_front": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.312,
+     1.05,
+     0.025
+    ],
+    "lock": [
+     -0.262,
+     1.07,
+     0.043
+    ],
+    "bolt": [
+     -0.262,
+     1.07,
+     0.001
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     0.41,
+     1.0,
+     0.025,
+     0.18,
+     2.0,
+     0.04
+    ],
+    [
+     -0.41,
+     1.0,
+     0.025,
+     0.18,
+     2.0,
+     0.04
+    ]
+   ],
+   "extra": {
+    "door_gap": [
+     0.3,
+     0.009
+    ],
+    "lock": "rotate part lock 180 degrees about z: red"
+   }
+  },
+  "urinal": {
+   "size": [
+    0.396,
+    0.822,
+    0.356
+   ],
+   "tris": 2390,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "urinal": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "push": [
+     -0.0,
+     0.79,
+     -0.128
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.4,
+     -0.008,
+     0.38,
+     0.7,
+     0.34
+    ]
+   ]
+  },
+  "basin_row": {
+   "size": [
+    1.4,
+    0.925,
+    0.534
+   ],
+   "tris": 10018,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "basin_row": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tap_1": [
+     0.445,
+     0.86,
+     -0.184
+    ],
+    "tap_2": [
+     0.255,
+     0.86,
+     -0.184
+    ],
+    "tap_3": [
+     -0.255,
+     0.86,
+     -0.184
+    ],
+    "tap_4": [
+     -0.445,
+     0.86,
+     -0.184
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.73,
+     -0.004,
+     1.4,
+     0.22,
+     0.52
+    ]
+   ],
+   "extra": {
+    "drip": [
+     0.35,
+     0.87,
+     0.206
+    ]
+   }
+  },
+  "basin_small": {
+   "size": [
+    0.472,
+    0.913,
+    0.41
+   ],
+   "tris": 4284,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "basin_small": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tap_1": [
+     0.095,
+     0.848,
+     -0.137
+    ],
+    "tap_2": [
+     -0.095,
+     0.848,
+     -0.137
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.71,
+     -0.005,
+     0.46,
+     0.22,
+     0.4
+    ]
+   ]
+  },
+  "mirror_long": {
+   "size": [
+    1.4,
+    0.966,
+    0.023
+   ],
+   "tris": 1270,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "mirror_long": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "mirror": [
+     -0.0,
+     0.479,
+     0.003
+    ]
+   },
+   "materials": [
+    "mat_w2_wash_metal",
+    "mat_w2h_mirror"
+   ],
+   "colliders": null
+  },
+  "hand_dryer": {
+   "size": [
+    0.29,
+    0.374,
+    0.18
+   ],
+   "tris": 2030,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "hand_dryer": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "nozzle": [
+     -0.0,
+     0.068,
+     0.005
+    ],
+    "button": [
+     -0.0,
+     0.183,
+     0.078
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.208,
+     -0.005,
+     0.29,
+     0.33,
+     0.17
+    ]
+   ],
+   "extra": {
+    "button": [
+     0,
+     0.17,
+     0.168
+    ]
+   }
+  },
+  "towel_dispenser": {
+   "size": [
+    0.29,
+    0.461,
+    0.119
+   ],
+   "tris": 500,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "towel_dispenser": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "towel": [
+     -0.0,
+     0.091,
+     0.003
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.276,
+     0.001,
+     0.29,
+     0.37,
+     0.12
+    ]
+   ]
+  },
+  "soap_dispenser": {
+   "size": [
+    0.095,
+    0.175,
+    0.113
+   ],
+   "tris": 566,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "soap_dispenser": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lever": [
+     -0.0,
+     0.042,
+     -0.027
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": null
+  },
+  "paper_holder": {
+   "size": [
+    0.301,
+    0.158,
+    0.128
+   ],
+   "tris": 1820,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "paper_holder": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "roll_1": [
+     0.075,
+     0.092,
+     -0.002
+    ],
+    "roll_2": [
+     -0.075,
+     0.092,
+     -0.002
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": null
+  },
   "baby_change": {
    "size": [
     0.88,
@@ -14926,282 +14332,111 @@
     "open": -90
    }
   },
-  "tailor_shears": {
+  "grab_rail": {
    "size": [
-    0.271,
-    0.021,
-    0.143
+    0.78,
+    0.08,
+    0.088
    ],
-   "tris": 2056,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "blade_a": [
-     0.014,
-     0.008,
-     0.001
-    ],
-    "blade_b": [
-     0.014,
-     0.008,
-     0.001
-    ],
-    "tailor_shears": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
-   ],
-   "colliders": null
-  },
-  "first_aid_cabinet": {
-   "size": [
-    0.44,
-    0.5,
-    0.186
-   ],
-   "tris": 2540,
-   "cat": "_backhouse",
+   "tris": 932,
+   "cat": "_toilets",
    "wall": true,
    "parts": {
-    "first_aid_cabinet": [
+    "grab_rail": [
      -0.0,
      0.0,
      -0.0
-    ],
-    "door": [
-     0.22,
-     0.25,
-     0.057
     ]
    },
    "materials": [
-    "mat_w2_back",
-    "mat_w2_back_metal"
+    "mat_w2_wash_metal"
    ],
    "colliders": null
   },
-  "shutter_stand": {
+  "mop_sink": {
    "size": [
-    1.19,
-    1.514,
-    0.304
+    0.6,
+    0.76,
+    0.5
    ],
-   "tris": 7951,
-   "cat": "_backhouse",
+   "tris": 3634,
+   "cat": "_toilets",
    "wall": false,
    "parts": {
-    "shutter_stand": [
+    "mop_sink": [
      -0.0,
      0.0,
      -0.0
     ],
-    "shaft": [
-     0.3,
-     1.02,
-     0.092
-    ],
-    "cover": [
-     0.34,
-     1.064,
-     0.094
-    ],
-    "clutch": [
-     0.19,
-     0.915,
-     0.066
-    ],
-    "needle": [
-     -0.055,
-     1.155,
-     0.035
-    ],
-    "glass_needle": [
-     -0.055,
-     1.155,
-     0.038
-    ],
-    "btn_up": [
-     -0.337,
-     1.215,
-     -0.004
-    ],
-    "btn_down": [
-     -0.337,
-     1.115,
-     -0.004
-    ],
-    "jb_lid": [
-     -0.485,
-     1.14,
-     0.042
-    ],
-    "emi_ready": [
-     -0.385,
-     1.325,
-     -0.004
+    "tap": [
+     -0.0,
+     0.748,
+     -0.165
     ]
    },
    "materials": [
-    "emi_green",
-    "mat_plastic_clear",
-    "mat_w2_house",
-    "mat_w2_house_metal"
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
    ],
    "colliders": [
     [
      -0.0,
-     0.76,
-     0.022,
-     1.25,
-     1.52,
-     0.26
-    ]
-   ],
-   "extra": {
-    "shaft": [
+     0.15,
+     -0.0,
+     0.6,
      0.3,
-     1.02,
-     0.1095
-    ],
-    "needle_deg": [
-     -140,
-     140
+     0.5
+    ]
+   ],
+   "extra": {
+    "drip": [
+     0,
+     0.62,
+     0.135
     ]
    }
   },
-  "plaster": {
+  "drinking_fountain": {
    "size": [
-    0.098,
-    0.01,
-    0.028
+    0.42,
+    1.001,
+    0.362
    ],
-   "tris": 1308,
-   "cat": "_tools",
+   "tris": 2778,
+   "cat": "_toilets",
    "wall": false,
    "parts": {
-    "plaster": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_tools"
-   ],
-   "colliders": null
-  },
-  "hand_mirror": {
-   "size": [
-    0.124,
-    0.027,
-    0.275
-   ],
-   "tris": 2084,
-   "cat": "_backhouse",
-   "wall": false,
-   "parts": {
-    "hand_mirror": [
+    "drinking_fountain": [
      -0.0,
      0.0,
      -0.0
     ],
-    "mirror": [
-     -0.0,
-     0.017,
-     -0.063
+    "button": [
+     0.06,
+     0.948,
+     -0.129
     ]
    },
    "materials": [
-    "mat_mirror",
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
    ],
-   "colliders": null
-  },
-  "blood_basin_run": {
-   "size": [
-    0.074,
-    0.23,
-    0.0
-   ],
-   "tris": 2,
-   "cat": "_blood",
-   "wall": true,
-   "parts": {
-    "blood_basin_run": [
+   "colliders": [
+    [
      -0.0,
-     0.0,
-     -0.0
+     0.72,
+     0.001,
+     0.42,
+     0.5,
+     0.36
     ]
-   },
-   "materials": [
-    "mat_w2_blood_wet"
    ],
-   "colliders": null,
    "extra": {
-    "decal": true,
-    "wet": "mat_w2_blood_wet",
-    "dry": "mat_w2_blood_dry",
-    "mask": "T_w2_blood_M",
-    "cause": "a drop in a wet basin, pulled thin towards the drain"
-   }
-  },
-  "mannequin_hand": {
-   "size": [
-    0.127,
-    0.078,
-    0.218
-   ],
-   "tris": 3816,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "mannequin_hand": [
-     -0.0,
-     0.0,
-     -0.0
+    "spout": [
+     -0.07,
+     0.986,
+     0.1
     ]
-   },
-   "materials": [
-    "mat_w2_tools",
-    "mat_w2_tools_metal"
-   ],
-   "colliders": null,
-   "extra": {
-    "mended": [
-     0.0245,
-     -0.0157,
-     0.1084
-    ]
-   }
-  },
-  "note_dale": {
-   "size": [
-    0.13,
-    0.035,
-    0.162
-   ],
-   "tris": 576,
-   "cat": "_tools",
-   "wall": false,
-   "parts": {
-    "note_dale": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_papers"
-   ],
-   "colliders": null,
-   "extra": {
-    "paper": "w2_note_dale"
    }
   },
   "cleaning_cart": {
@@ -15235,28 +14470,73 @@
     ]
    ]
   },
-  "note_staff97": {
+  "cleaning_plan": {
    "size": [
-    0.15,
-    0.023,
-    0.206
+    0.3,
+    0.705,
+    0.02
    ],
-   "tris": 960,
-   "cat": "_tools",
-   "wall": false,
+   "tris": 778,
+   "cat": "_toilets",
+   "wall": true,
    "parts": {
-    "note_staff97": [
+    "cleaning_plan": [
      -0.0,
      0.0,
      -0.0
     ]
    },
    "materials": [
-    "mat_w2_papers"
+    "mat_plastic_clear",
+    "mat_w2_papers",
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": null
+  },
+  "sensor_lamp": {
+   "size": [
+    0.275,
+    0.458,
+    0.099
+   ],
+   "tris": 3030,
+   "cat": "_toilets",
+   "wall": true,
+   "parts": {
+    "sensor_lamp": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_lamp": [
+     -0.0,
+     0.159,
+     -0.001
+    ],
+    "eye": [
+     -0.0,
+     0.021,
+     -0.016
+    ],
+    "emi_led": [
+     -0.018,
+     0.059,
+     -0.005
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "emi_warm",
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
    ],
    "colliders": null,
    "extra": {
-    "paper": "w2_note_staff"
+    "sensor": {
+     "range": 4.5,
+     "off_after": 20
+    }
    }
   },
   "sign_wc_men": {
@@ -15280,86 +14560,6 @@
     "mat_w2_wash_metal"
    ],
    "colliders": null
-  },
-  "floor_polisher": {
-   "size": [
-    0.466,
-    1.135,
-    0.787
-   ],
-   "tris": 4912,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "floor_polisher": [
-     -0.0,
-     0.0,
-     -0.0
-    ],
-    "disc": [
-     -0.0,
-     0.03,
-     0.161
-    ],
-    "handle": [
-     -0.0,
-     0.16,
-     0.006
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     -0.0,
-     0.16,
-     0.161,
-     0.44,
-     0.32,
-     0.44
-    ],
-    [
-     -0.0,
-     0.7,
-     -0.169,
-     0.1,
-     0.8,
-     0.3
-    ]
-   ]
-  },
-  "broom_dustpan": {
-   "size": [
-    0.521,
-    1.018,
-    0.283
-   ],
-   "tris": 1356,
-   "cat": "_toilets",
-   "wall": false,
-   "parts": {
-    "broom_dustpan": [
-     -0.0,
-     0.0,
-     -0.0
-    ]
-   },
-   "materials": [
-    "mat_w2_wash",
-    "mat_w2_wash_metal"
-   ],
-   "colliders": [
-    [
-     0.02,
-     0.505,
-     -0.033,
-     0.5,
-     1.0,
-     0.2
-    ]
-   ]
   },
   "sign_wc_women": {
    "size": [
@@ -15461,6 +14661,812 @@
     "mat_w2_wash_metal"
    ],
    "colliders": null
+  },
+  "floor_polisher": {
+   "size": [
+    0.466,
+    1.135,
+    0.787
+   ],
+   "tris": 4912,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "floor_polisher": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "disc": [
+     -0.0,
+     0.03,
+     0.161
+    ],
+    "handle": [
+     -0.0,
+     0.16,
+     0.006
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.16,
+     0.161,
+     0.44,
+     0.32,
+     0.44
+    ],
+    [
+     -0.0,
+     0.7,
+     -0.169,
+     0.1,
+     0.8,
+     0.3
+    ]
+   ]
+  },
+  "broom_dustpan": {
+   "size": [
+    0.521,
+    1.018,
+    0.283
+   ],
+   "tris": 1356,
+   "cat": "_toilets",
+   "wall": false,
+   "parts": {
+    "broom_dustpan": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_wash",
+    "mat_w2_wash_metal"
+   ],
+   "colliders": [
+    [
+     0.02,
+     0.505,
+     -0.033,
+     0.5,
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  "blood_drop_a": {
+   "size": [
+    0.026,
+    0.0,
+    0.026
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_drop_a": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "one drop, he stood still"
+   }
+  },
+  "blood_drop_b": {
+   "size": [
+    0.03,
+    0.0,
+    0.024
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_drop_b": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "one drop from a walking man, the tail points where he went"
+   }
+  },
+  "blood_drops_c": {
+   "size": [
+    0.044,
+    0.0,
+    0.04
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_drops_c": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "a second and a third drop on the same spot: he waited here"
+   }
+  },
+  "blood_drip_trail": {
+   "size": [
+    0.56,
+    0.0,
+    0.084
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_drip_trail": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "a hand hanging while he walks from left to right, one drop at every other step"
+   }
+  },
+  "blood_basin_run": {
+   "size": [
+    0.074,
+    0.23,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_basin_run": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "a drop in a wet basin, pulled thin towards the drain"
+   }
+  },
+  "blood_palm": {
+   "size": [
+    0.14,
+    0.196,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_palm": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "right hand put flat against something, the cut gives most under the ball of the thumb"
+   }
+  },
+  "blood_palm_slide": {
+   "size": [
+    0.14,
+    0.4,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_palm_slide": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "the same hand, and then the knees gave way"
+   }
+  },
+  "blood_hand_on_glass": {
+   "size": [
+    0.15,
+    0.33,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_hand_on_glass": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "wet hand on the inside of the glass, runs start at the cut"
+   }
+  },
+  "blood_finger_tips": {
+   "size": [
+    0.126,
+    0.088,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_finger_tips": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "four finger tips: latch, switch, edge of a door"
+   }
+  },
+  "blood_thumb_glass": {
+   "size": [
+    0.04,
+    0.066,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_thumb_glass": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "the thumb on the glass of the phone: a tap and a swipe"
+   }
+  },
+  "blood_grip": {
+   "size": [
+    0.134,
+    0.035,
+    0.035
+   ],
+   "tris": 144,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_grip": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "fingers closed round a bar and slipped a little; wraps round a 34 mm grip",
+    "wrap_radius": 0.0172
+   }
+  },
+  "blood_glove_stroke": {
+   "size": [
+    0.134,
+    0.176,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_glove_stroke": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "a white cloth glove stroked the back of a head and leaves what it had"
+   }
+  },
+  "blood_runs": {
+   "size": [
+    0.084,
+    0.38,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_runs": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "three runs from one edge; the longest had the most"
+   }
+  },
+  "blood_temple_run": {
+   "size": [
+    0.046,
+    0.128,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_temple_run": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "from a chip at the temple round the cheekbone to the jaw"
+   }
+  },
+  "blood_stitches": {
+   "size": [
+    0.074,
+    0.04,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_stitches": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "five holes of a needle in a row that bends upwards, each with its own little run"
+   }
+  },
+  "blood_sticker_run": {
+   "size": [
+    0.118,
+    0.0,
+    0.118
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_sticker_run": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "comes down the rod, runs along the edge of the round sticker first and then over the number"
+   }
+  },
+  "blood_pool": {
+   "size": [
+    0.15,
+    0.0,
+    0.118
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_pool": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "what comes together under something that stood there for minutes"
+   }
+  },
+  "blood_wiped": {
+   "size": [
+    0.25,
+    0.18,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_wiped": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "somebody wiped twice with a cloth: rims that were dry already, thin arcs"
+   }
+  },
+  "blood_wiped_print": {
+   "size": [
+    0.136,
+    0.13,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_wiped_print": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "his print on the switch after the white hand was there"
+   }
+  },
+  "blood_soak_1": {
+   "size": [
+    0.03,
+    0.028,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_soak_1": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "through a plaster or two layers of gauze, first minutes"
+   }
+  },
+  "blood_soak_2": {
+   "size": [
+    0.064,
+    0.054,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_soak_2": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "an hour"
+   }
+  },
+  "blood_soak_3": {
+   "size": [
+    0.11,
+    0.092,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_soak_3": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "he has turned a handle with it: it opened again beside the first place"
+   }
+  },
+  "blood_sleeve_wipe": {
+   "size": [
+    0.2,
+    0.24,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_sleeve_wipe": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "wiped on a sleeve, more than once, over years: only the tips of the pile took it"
+   }
+  },
+  "blood_collar": {
+   "size": [
+    0.38,
+    0.104,
+    0.0
+   ],
+   "tris": 96,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_collar": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "inside of the collar: a neck, a whole evening, thirty years ago"
+   }
+  },
+  "blood_ten_nails": {
+   "size": [
+    0.52,
+    0.0,
+    0.86
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": false,
+   "parts": {
+    "blood_ten_nails": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M",
+    "cause": "two hands, pulled backwards: ten lines, broken by the pile, thicker towards the end"
+   }
+  },
+  "blood_wall_hands": {
+   "size": [
+    1.84,
+    0.9,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_blood",
+   "wall": true,
+   "parts": {
+    "blood_wall_hands": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_wallhands"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "cause": "those who waited there in 1996, painted over later"
+   }
   },
   "bed_double": {
    "size": [
@@ -15933,8 +15939,8 @@
    "materials": [
     "mat_pal_matte",
     "mat_pal_metal",
+    "mat_pal_plastic",
     "mat_w2h_lacq_cream",
-    "mat_w2h_offwhite",
     "mat_w2h_paper",
     "mat_w2h_prints"
    ],
@@ -16317,9 +16323,9 @@
     ]
    },
    "materials": [
+    "mat_pal_gloss",
     "mat_pal_matte",
     "mat_pal_metal",
-    "mat_w2h_enamel",
     "mat_w2h_linen_sage",
     "mat_w2h_linen_white",
     "mat_w2h_prints"
@@ -16389,9 +16395,9 @@
     ]
    },
    "materials": [
+    "mat_pal_gloss",
     "mat_pal_matte",
     "mat_pal_metal",
-    "mat_w2h_enamel",
     "mat_w2h_linen_oat",
     "mat_w2h_linen_sage",
     "mat_w2h_linen_white",
@@ -16470,10 +16476,8 @@
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_plastic_clear",
-    "mat_w2h_enamel",
     "mat_w2h_linen_sage",
-    "mat_w2h_prints",
-    "mat_w2h_white"
+    "mat_w2h_prints"
    ],
    "colliders": [
     [
@@ -16532,7 +16536,6 @@
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_pane",
-    "mat_w2h_enamel",
     "mat_w2h_lacq_blue"
    ],
    "colliders": [
@@ -16574,8 +16577,7 @@
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_w2h_prints",
-    "mat_w2h_prints_gloss",
-    "mat_w2h_white"
+    "mat_w2h_prints_gloss"
    ],
    "colliders": [
     [
@@ -16614,8 +16616,7 @@
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_w2h_prints",
-    "mat_w2h_prints_gloss",
-    "mat_w2h_white"
+    "mat_w2h_prints_gloss"
    ],
    "colliders": [
     [
@@ -16703,8 +16704,7 @@
     "mat_plastic_clear",
     "mat_w2h_paper",
     "mat_w2h_prints",
-    "mat_w2h_prints_gloss",
-    "mat_w2h_white"
+    "mat_w2h_prints_gloss"
    ],
    "colliders": [
     [
@@ -16829,7 +16829,6 @@
     "mat_pane",
     "mat_w2h_beech",
     "mat_w2h_lacq_green",
-    "mat_w2h_offwhite",
     "mat_w2h_prints",
     "mat_wood_raw"
    ],
@@ -18472,9 +18471,9 @@
     ]
    },
    "materials": [
+    "mat_pal_leaf",
     "mat_pal_metal",
     "mat_w2h_flannel",
-    "mat_w2h_garment2",
     "mat_w2h_nylon"
    ],
    "colliders": [
@@ -18508,9 +18507,9 @@
     ]
    },
    "materials": [
+    "mat_pal_leaf",
     "mat_pal_plastic",
     "mat_w2h_flannel",
-    "mat_w2h_garment2",
     "mat_w2h_nylon"
    ],
    "colliders": [
@@ -18730,7 +18729,6 @@
     "mat_pal_plastic",
     "mat_plastic_clear",
     "mat_w2h_bag",
-    "mat_w2h_firebox",
     "mat_w2h_things",
     "mat_w2h_things_gloss"
    ],
@@ -19169,7 +19167,6 @@
     "mat_pal_matte",
     "mat_pal_metal",
     "mat_pal_plastic",
-    "mat_w2h_hood",
     "mat_w2h_prints",
     "mat_w2h_prints_gloss",
     "mat_w2h_vinyl"
@@ -19224,7 +19221,6 @@
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_w2h_cape",
-    "mat_w2h_hood",
     "mat_w2h_vinyl"
    ],
    "colliders": [
@@ -19263,13 +19259,12 @@
     ]
    },
    "materials": [
+    "mat_pal_gloss",
     "mat_pal_metal",
     "mat_pal_plastic",
-    "mat_w2h_enamel",
     "mat_w2h_linen_white",
     "mat_w2h_prints",
-    "mat_w2h_vinyl",
-    "mat_w2h_white"
+    "mat_w2h_vinyl"
    ],
    "colliders": [
     [
@@ -19326,7 +19321,6 @@
     "mat_pane",
     "mat_prints",
     "mat_w2h_mirror",
-    "mat_w2h_offwhite",
     "mat_w2h_prints"
    ],
    "colliders": [
@@ -19453,9 +19447,9 @@
     "mat_pal_gloss",
     "mat_pal_matte",
     "mat_pal_metal",
+    "mat_pal_plastic",
     "mat_w2h_linen_wine",
     "mat_w2h_oak",
-    "mat_w2h_offwhite",
     "mat_w2h_portraits",
     "mat_w2h_walnut",
     "mat_wood_dark"
@@ -19566,11 +19560,11 @@
     "mat_pal_gloss",
     "mat_pal_matte",
     "mat_pal_metal",
+    "mat_pal_plastic",
     "mat_w2h_linen_grey",
     "mat_w2h_linen_rose",
     "mat_w2h_linen_sage",
-    "mat_w2h_paper",
-    "mat_w2h_white"
+    "mat_w2h_paper"
    ],
    "colliders": [
     [
@@ -19703,12 +19697,12 @@
    },
    "materials": [
     "mat_pal_matte",
+    "mat_pal_plastic",
     "mat_plastic_clear",
     "mat_w2h_lacq_blue",
     "mat_w2h_prints",
     "mat_w2h_prints_gloss",
-    "mat_w2h_walnut",
-    "mat_w2h_white"
+    "mat_w2h_walnut"
    ],
    "colliders": [
     [
@@ -19779,6 +19773,7 @@
     "mat_denim",
     "mat_leather_tan",
     "mat_pal_gloss",
+    "mat_pal_matte",
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_w2h_belt",
@@ -19787,7 +19782,6 @@
     "mat_w2h_carpet",
     "mat_w2h_carwood",
     "mat_w2h_chrome",
-    "mat_w2h_dark",
     "mat_w2h_exhaust",
     "mat_w2h_garment",
     "mat_w2h_headglass",
@@ -19796,12 +19790,9 @@
     "mat_w2h_lens_red",
     "mat_w2h_linen_mustard",
     "mat_w2h_mirror",
-    "mat_w2h_offblack",
-    "mat_w2h_offwhite",
     "mat_w2h_paper",
     "mat_w2h_prints_gloss",
     "mat_w2h_reflector",
-    "mat_w2h_rubber",
     "mat_w2h_tweed",
     "mat_w2h_velour_brown"
    ],
@@ -20007,8 +19998,7 @@
     "mat_steel",
     "mat_steel_dark",
     "mat_w2h_beamY",
-    "mat_w2h_lens_amber",
-    "mat_w2h_rubber"
+    "mat_w2h_lens_amber"
    ],
    "colliders": [
     [
@@ -20073,10 +20063,10 @@
     ]
    },
    "materials": [
+    "mat_pal_matte",
     "mat_steel_dark",
     "mat_w2h_beamY",
-    "mat_w2h_carpaint",
-    "mat_w2h_offblack"
+    "mat_w2h_carpaint"
    ],
    "colliders": [
     [
@@ -20106,10 +20096,10 @@
     ]
    },
    "materials": [
+    "mat_pal_matte",
     "mat_pal_plastic",
     "mat_w2h_brick",
     "mat_w2h_linen_oat",
-    "mat_w2h_rubber",
     "mat_w2h_tarp",
     "mat_wood_raw"
    ],
@@ -20198,11 +20188,8 @@
     "mat_w2h_boothpaint",
     "mat_w2h_boothwall",
     "mat_w2h_oak",
-    "mat_w2h_offblack",
-    "mat_w2h_offwhite",
     "mat_w2h_paper",
-    "mat_w2h_prints",
-    "mat_w2h_white"
+    "mat_w2h_prints"
    ],
    "colliders": [
     [
@@ -20287,6 +20274,7 @@
     ]
    },
    "materials": [
+    "mat_pal_matte",
     "mat_pal_metal",
     "mat_rust_metal",
     "mat_steel_dark",
@@ -20294,7 +20282,6 @@
     "mat_w2h_blocks",
     "mat_w2h_blocks_old",
     "mat_w2h_concrete",
-    "mat_w2h_offblack",
     "mat_w2h_prints"
    ],
    "colliders": [
@@ -20309,6 +20296,1096 @@
    ],
    "extra": {
     "place": "(45.5, -5, 20) yaw 0 or 180, front towards the hall"
+   }
+  },
+  "gauze": {
+   "size": [
+    0.084,
+    0.049,
+    0.152
+   ],
+   "tris": 1248,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "gauze": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w3_gauze"
+   ],
+   "colliders": null
+  },
+  "pen": {
+   "size": [
+    0.131,
+    0.01,
+    0.011
+   ],
+   "tris": 516,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "pen": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w3_gloss"
+   ],
+   "colliders": null
+  },
+  "wire_coil": {
+   "size": [
+    0.258,
+    0.026,
+    0.23
+   ],
+   "tris": 7396,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "wire_coil": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic"
+   ],
+   "colliders": null
+  },
+  "jack_handle": {
+   "size": [
+    0.029,
+    0.094,
+    0.456
+   ],
+   "tris": 1292,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "jack_handle": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w3_forged",
+    "mat_w3_redpaint"
+   ],
+   "colliders": null,
+   "extra": {
+    "hold": "RightHand bone, offset 0, rotation of the bone: grip in the fist, .40 m of iron on the thumb side",
+    "grip": [
+     0.043,
+     0.096,
+     0
+    ]
+   }
+  },
+  "door_handle_torn": {
+   "size": [
+    0.089,
+    0.896,
+    0.112
+   ],
+   "tris": 2184,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "door_handle_torn": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_carglass",
+    "mat_w3_forged"
+   ],
+   "colliders": null,
+   "extra": {
+    "hold": "LeftHand bone, offset 0, rotation of the bone: she holds it by one end, .7 m of brass hang out of the hand",
+    "lies": "Euler(90, any, 0), origin 3 cm over the ground"
+   }
+  },
+  "bolt_cutter": {
+   "size": [
+    0.149,
+    0.034,
+    0.653
+   ],
+   "tris": 4280,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "arm_r": [
+     -0.0,
+     0.017,
+     0.256
+    ],
+    "arm_l": [
+     -0.0,
+     0.017,
+     0.256
+    ],
+    "bolt_cutter": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w3_forged",
+    "mat_w3_redpaint"
+   ],
+   "colliders": null,
+   "extra": {
+    "hold": "both hands at the grips, .57 m from the edge of the jaws; the edge looks to the front (+z)"
+   }
+  },
+  "tape_roll": {
+   "size": [
+    0.109,
+    0.048,
+    0.106
+   ],
+   "tris": 840,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "tape_roll": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_carton",
+    "mat_w3_tape",
+    "mat_w3_things"
+   ],
+   "colliders": null,
+   "extra": {
+    "hold": "bone of the hand or the forearm, offset 0, rotation of the bone: a bracelet, hole 7.7 cm"
+   }
+  },
+  "missing_sheet": {
+   "size": [
+    0.306,
+    0.404,
+    0.003
+   ],
+   "tris": 576,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "missing_sheet": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "tape": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w3_paper",
+    "mat_w3_tapeclear"
+   ],
+   "colliders": null
+  },
+  "kettle": {
+   "size": [
+    0.228,
+    0.186,
+    0.289
+   ],
+   "tris": 3410,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "kettle": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     0.035,
+     0.15,
+     0.018
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w3_dullchrome"
+   ],
+   "colliders": null
+  },
+  "glasses": {
+   "size": [
+    0.139,
+    0.036,
+    0.155
+   ],
+   "tris": 2046,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "glasses": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "temple_r": [
+     0.066,
+     0.026,
+     0.064
+    ],
+    "temple_l": [
+     -0.067,
+     0.026,
+     0.064
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_plastic_clear",
+    "mat_w3_tortoise"
+   ],
+   "colliders": null
+  },
+  "umbrella": {
+   "size": [
+    0.116,
+    0.05,
+    0.933
+   ],
+   "tris": 3882,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "umbrella": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_walnut",
+    "mat_w3_umbrella"
+   ],
+   "colliders": null
+  },
+  "glove": {
+   "size": [
+    0.13,
+    0.029,
+    0.226
+   ],
+   "tris": 4582,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "glove": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_w3_cotton"
+   ],
+   "colliders": null,
+   "extra": {
+    "side": "right hand, back up"
+   }
+  },
+  "desk_phone": {
+   "size": [
+    0.261,
+    0.11,
+    0.325
+   ],
+   "tris": 5316,
+   "cat": "_small",
+   "wall": false,
+   "parts": {
+    "desk_phone": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_led": [
+     -0.121,
+     0.055,
+     0.024
+    ],
+    "handset": [
+     0.024,
+     0.069,
+     0.043
+    ]
+   },
+   "materials": [
+    "emi_red",
+    "mat_pal_matte",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_w3_beige",
+    "mat_w3_gloss",
+    "mat_w3_things"
+   ],
+   "colliders": null
+  },
+  "coat_mom": {
+   "size": [
+    0.904,
+    0.954,
+    0.507
+   ],
+   "tris": 14770,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "coat_mom": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_w3_coat",
+    "mat_w3_lining"
+   ],
+   "colliders": null,
+   "extra": {
+    "hold": "bone UpperChest, offset 0, rotation of the body",
+    "made_for": "arms hanging down; with both arms raised to the front the elbows come through"
+   }
+  },
+  "bedroom_closet": {
+   "size": [
+    0.056,
+    2.027,
+    0.765
+   ],
+   "tris": 1318,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_closet": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_lacq_cream"
+   ],
+   "colliders": null,
+   "extra": {
+    "shut": 0,
+    "rest_yaw": 7,
+    "slats_seen_from": "the chair; light falls through"
+   }
+  },
+  "bedroom_closet_frame": {
+   "size": [
+    0.268,
+    2.14,
+    0.92
+   ],
+   "tris": 7174,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_closet_frame": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_beech",
+    "mat_w2h_carton",
+    "mat_w2h_lacq_cream",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_sage",
+    "mat_w2h_linen_white",
+    "mat_w2h_pine",
+    "mat_w2h_quilt_blue",
+    "mat_w3_film",
+    "mat_w3_paper",
+    "mat_w3_suit"
+   ],
+   "colliders": [
+    [
+     0.118,
+     1.045,
+     0.02,
+     0.236,
+     2.09,
+     0.05
+    ],
+    [
+     0.118,
+     1.045,
+     -0.79,
+     0.236,
+     2.09,
+     0.05
+    ],
+    [
+     0.118,
+     2.085,
+     -0.385,
+     0.236,
+     0.05,
+     0.77
+    ],
+    [
+     0.226,
+     1.03,
+     -0.385,
+     0.02,
+     2.06,
+     0.77
+    ]
+   ]
+  },
+  "bedroom_hanger": {
+   "size": [
+    0.333,
+    0.161,
+    0.005
+   ],
+   "tris": 552,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_hanger": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal"
+   ],
+   "colliders": null
+  },
+  "bedroom_boxes": {
+   "size": [
+    2.503,
+    1.118,
+    0.553
+   ],
+   "tris": 4936,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_boxes": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_liquid",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_w2h_carton",
+    "mat_w3_boxtape",
+    "mat_w3_things"
+   ],
+   "colliders": [
+    [
+     -1.92,
+     -0.55,
+     0.1,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     -1.905,
+     -0.208,
+     0.088,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     -1.89,
+     0.134,
+     0.076,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     -1.39,
+     -0.55,
+     0.094,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     -1.375,
+     -0.208,
+     0.082,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     -1.36,
+     0.134,
+     0.1,
+     0.5,
+     0.341,
+     0.381
+    ],
+    [
+     0.125,
+     -0.55,
+     0.04,
+     0.381,
+     0.341,
+     0.5
+    ],
+    [
+     0.125,
+     -0.208,
+     0.02,
+     0.381,
+     0.341,
+     0.5
+    ],
+    [
+     0.125,
+     0.134,
+     -0.0,
+     0.381,
+     0.341,
+     0.5
+    ]
+   ]
+  },
+  "bedroom_shoebox": {
+   "size": [
+    0.385,
+    0.131,
+    0.208
+   ],
+   "tris": 1232,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_shoebox": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_plastic",
+    "mat_w3_paper",
+    "mat_w3_shoe",
+    "mat_w3_things"
+   ],
+   "colliders": null
+  },
+  "bedroom_cards": {
+   "size": [
+    0.108,
+    0.027,
+    0.194
+   ],
+   "tris": 180,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bedroom_cards": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w3_cardbox",
+    "mat_w3_cardedge",
+    "mat_w3_gloss"
+   ],
+   "colliders": null
+  },
+  "car_mom": {
+   "size": [
+    1.874,
+    1.407,
+    3.889
+   ],
+   "tris": 22156,
+   "cat": "_cars",
+   "wall": false,
+   "parts": {
+    "car_mom": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp_head": [
+     -0.0,
+     0.61,
+     1.86
+    ],
+    "door_l": [
+     -0.765,
+     0.55,
+     0.8
+    ],
+    "wiper_l": [
+     -0.52,
+     0.948,
+     0.972
+    ],
+    "wiper_r": [
+     0.116,
+     0.948,
+     1.034
+    ],
+    "lamp_tail": [
+     -0.0,
+     0.68,
+     -1.86
+    ],
+    "boot": [
+     -0.0,
+     1.378,
+     -1.282
+    ]
+   },
+   "materials": [
+    "mat_leather_tan",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_plaid",
+    "mat_w2h_carglass",
+    "mat_w2h_carpet",
+    "mat_w2h_chrome",
+    "mat_w2h_exhaust",
+    "mat_w2h_headglass",
+    "mat_w2h_lens_amber",
+    "mat_w2h_lens_clear",
+    "mat_w2h_lens_red",
+    "mat_w2h_mirror",
+    "mat_w3_gloss",
+    "mat_w3_hub",
+    "mat_w3_lampwarm",
+    "mat_w3_paint_cream",
+    "mat_w3_paint_mint",
+    "mat_w3_roadfilm",
+    "mat_w3_seat_grey",
+    "mat_w3_trim"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.53,
+     1.36,
+     1.56,
+     0.66,
+     1.0
+    ],
+    [
+     -0.0,
+     0.31,
+     -0.02,
+     1.56,
+     0.26,
+     1.8
+    ],
+    [
+     0.76,
+     0.57,
+     -0.4,
+     0.1,
+     0.74,
+     2.4
+    ],
+    [
+     -0.76,
+     0.57,
+     -1.04,
+     0.1,
+     0.74,
+     1.6
+    ],
+    [
+     -0.0,
+     1.375,
+     -0.46,
+     1.12,
+     0.07,
+     1.66
+    ],
+    [
+     -0.0,
+     0.59,
+     -1.76,
+     1.5,
+     0.7,
+     0.24
+    ],
+    [
+     -0.0,
+     0.72,
+     0.6,
+     1.4,
+     0.44,
+     0.3
+    ],
+    [
+     -0.0,
+     0.45,
+     -0.25,
+     1.3,
+     0.22,
+     1.2
+    ]
+   ],
+   "extra": {
+    "door_l": "yaw about its pivot, +62 = wide open",
+    "boot": "rotate about local x, 78 degrees, away from the car",
+    "wiper_axis": [
+     -0.0,
+     0.816,
+     0.578
+    ],
+    "wiper_sweep": 95,
+    "off_until_on": {
+     "lamp_head": "emi_white",
+     "lamp_tail": "emi_red"
+    },
+    "lamps": [
+     [
+      -0.5,
+      0.61,
+      1.93
+     ],
+     [
+      0.5,
+      0.61,
+      1.93
+     ]
+    ],
+    "seats": [
+     [
+      -0.335,
+      0.5,
+      0.12
+     ],
+     [
+      0.335,
+      0.5,
+      0.12
+     ]
+    ]
+   }
+  },
+  "truck": {
+   "size": [
+    2.405,
+    1.923,
+    5.51
+   ],
+   "tris": 35394,
+   "cat": "_cars",
+   "wall": false,
+   "parts": {
+    "truck": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp_head": [
+     -0.0,
+     0.815,
+     2.605
+    ],
+    "door_l": [
+     -0.93,
+     0.7,
+     0.84
+    ],
+    "wiper_l": [
+     -0.528,
+     1.118,
+     1.031
+    ],
+    "wiper_r": [
+     0.282,
+     1.118,
+     1.058
+    ],
+    "tailgate": [
+     -0.0,
+     0.665,
+     -2.57
+    ],
+    "lamp_tail": [
+     -0.0,
+     0.78,
+     -2.6
+    ],
+    "beacon": [
+     -0.26,
+     1.822,
+     0.08
+    ],
+    "wheel_fl": [
+     -0.815,
+     0.37,
+     1.66
+    ],
+    "wheel_fr": [
+     0.815,
+     0.37,
+     1.66
+    ],
+    "wheel_rl": [
+     -0.815,
+     0.37,
+     -1.52
+    ],
+    "wheel_rr": [
+     0.815,
+     0.37,
+     -1.52
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_carglass",
+    "mat_w2h_carpet",
+    "mat_w2h_carton",
+    "mat_w2h_chrome",
+    "mat_w2h_exhaust",
+    "mat_w2h_garment",
+    "mat_w2h_headglass",
+    "mat_w2h_lens_amber",
+    "mat_w2h_lens_clear",
+    "mat_w2h_lens_red",
+    "mat_w2h_mirror",
+    "mat_w2h_pine",
+    "mat_w3_bedpaint",
+    "mat_w3_cone",
+    "mat_w3_diamond",
+    "mat_w3_forged",
+    "mat_w3_gloss",
+    "mat_w3_lampwarm",
+    "mat_w3_paint_cream",
+    "mat_w3_paint_navy",
+    "mat_w3_paper",
+    "mat_w3_roadfilm",
+    "mat_w3_steelwheel",
+    "mat_w3_things",
+    "mat_w3_vinyl"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.76,
+     1.72,
+     1.94,
+     0.72,
+     1.72
+    ],
+    [
+     -0.0,
+     0.45,
+     0.16,
+     1.9,
+     0.1,
+     1.5
+    ],
+    [
+     0.9,
+     0.775,
+     0.12,
+     0.1,
+     0.65,
+     1.44
+    ],
+    [
+     -0.9,
+     0.775,
+     -0.47,
+     0.1,
+     0.65,
+     0.26
+    ],
+    [
+     -0.0,
+     1.07,
+     -0.56,
+     1.8,
+     1.24,
+     0.08
+    ],
+    [
+     -0.0,
+     1.725,
+     -0.03,
+     1.48,
+     0.09,
+     1.08
+    ],
+    [
+     -0.0,
+     0.56,
+     -1.63,
+     1.68,
+     0.22,
+     1.94
+    ],
+    [
+     0.9,
+     0.765,
+     -1.63,
+     0.15,
+     0.63,
+     1.94
+    ],
+    [
+     -0.9,
+     0.765,
+     -1.63,
+     0.15,
+     0.63,
+     1.94
+    ],
+    [
+     -0.0,
+     0.865,
+     -2.57,
+     1.6,
+     0.41,
+     0.06
+    ],
+    [
+     -0.0,
+     0.89,
+     -0.92,
+     1.68,
+     0.46,
+     0.44
+    ],
+    [
+     -0.0,
+     0.48,
+     -2.71,
+     1.8,
+     0.16,
+     0.19
+    ],
+    [
+     -0.0,
+     0.61,
+     -0.13,
+     1.5,
+     0.32,
+     0.5
+    ],
+    [
+     -0.0,
+     0.9,
+     0.8,
+     1.7,
+     0.4,
+     0.28
+    ]
+   ],
+   "extra": {
+    "door_l": "yaw about its pivot, +60 = open",
+    "tailgate": "rotate about local x, -90 = down, level with the bed",
+    "wheels": "rotate about local x; radius .37: 155 degrees per metre",
+    "beacon": "turns about y, 2 per second",
+    "wiper_axis": [
+     -0.0,
+     0.661,
+     0.75
+    ],
+    "wiper_sweep": 80,
+    "off_until_on": {
+     "lamp_head": "emi_white",
+     "lamp_tail": "emi_red",
+     "beacon": "emi_amber"
+    },
+    "lamps": [
+     [
+      -0.722,
+      0.815,
+      2.66
+     ],
+     [
+      0.722,
+      0.815,
+      2.66
+     ]
+    ],
+    "beacon_at": [
+     -0.26,
+     1.85,
+     0.08
+    ],
+    "seats": [
+     [
+      -0.4,
+      0.77,
+      -0.1
+     ]
+    ]
    }
   }
  }
