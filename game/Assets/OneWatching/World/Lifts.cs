@@ -54,7 +54,14 @@ namespace OneWatching.World
         // At night somebody wants it above the top floor.
         int Home { get { if (day()) return -1; int h = plan.Halts.FindIndex(x => x.Label.Length == 0); return h >= 0 && Works(h) ? h : -1; } }
         public void Tick(float dt) { if ((homeIn -= dt) <= 0) { homeIn = 1; ride.Rest = Home; } Move(dt); } float homeIn;
-        void Move(float dt) => ride.Tick(dt, plan.CabinAt(Feet) == plan.At, Shut(plan.At)); public void Reset() { StopLoop(); ride.Reset(); }
+        void Move(float dt) { StepIn(dt); ride.Tick(dt, plan.CabinAt(Feet) == plan.At, Shut(plan.At)); }
+        /// <summary>He has pressed a button and still stands in the doors: he takes the one step that everybody takes. Otherwise they would wait for him for ever, and nothing would tell him why.</summary>
+        void StepIn(float dt)
+        {
+            if (ride.Now != LiftRide.Phase.Closing || plan.CabinAt(Feet) != plan.At || Shut(plan.At) || G.Player.Dead || !G.Player.Transform.TryGetComponent<CharacterController>(out var body) || !body.enabled) return;
+            foreach (var id in plan.Halts[plan.At].Doors) { if (!mall.Layout.Doors.TryGetValue(id, out var d)) continue; var into = d.AlongX ? Vector3.forward : Vector3.right; if (Vector3.Dot(into, Middle(plan.At) - d.Pos) < 0) into = -into; if (Mathf.Abs(Vector3.Dot(Feet - d.Pos, into)) < .55f) body.Move(into * (.8f * dt)); }
+        }
+        public void Reset() { StopLoop(); ride.Reset(); }
         public void Dispose() { StopLoop(); foreach (var p in points) p.Remove(); points.Clear(); }
     }
 
@@ -74,7 +81,7 @@ namespace OneWatching.World
             // One pull from above. From below nobody reaches it.
             if (m.Layout.Ladders.TryGetValue(Id, out bool folds) && folds) pull = new WallPoint(Id + "_pull", Top + Vector3.up * .15f, 1.9f, () => WallPoint.Text("ui_world_ladder_pull"), () => !Down, () => { Pull(); G.Enemies?.MakeNoise(Top, .5f, "player"); }, 1.2f); Show(!(pull != null));
         }
-        void Show(bool down) { Down = down; pending = null; if (body) body.SetActive(down); if (rungs) rungs.SetActive(down); foreach (var g in packed) if (g) g.SetActive(!down); if (down) mall.Folded.Remove(Id); else mall.Folded.Add(Id); mall.Merged?.LookAll(false); nav.Ladder(Id, Foot, Top, Seconds, down); }
+        void Show(bool down) { Down = down; pending = null; if (body) body.SetActive(down); if (rungs) rungs.SetActive(down); foreach (var g in packed) if (g) g.SetActive(!down); if (down) mall.Folded.Remove(Id); else mall.Folded.Add(Id); mall.Merged?.LookAll(false); nav.Ladder(Id, Solids.Clear(mall.Solids, Foot), Solids.Clear(mall.Solids, Top), Seconds, down); }
         public void Pull() { pulled = true; if (Down) return; Show(true); G.Audio?.Sfx("ladder_down", Foot + Vector3.up * 2); Ev.DoorMoved?.Invoke(Id, "open", Foot); }
         /// <summary>As a beat finds it. What he pulled down himself stays down.</summary>
         public void Want(bool down, bool now) { if (pulled && !down || down == Down) { pending = null; return; } if (now) Show(down); else { pending = down; look = 0; } }

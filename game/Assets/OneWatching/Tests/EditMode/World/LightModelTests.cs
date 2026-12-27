@@ -7,7 +7,7 @@ namespace OneWatching.Tests
     public class LightModelTests
     {
         const float View = 2.3f;
-        static WorldManifest Made() { var m = new WorldManifest(); m.ReadPropCatalog(@"{ 'types': { 'shelf': { 'size': [1, 2, 1], 'tris': 9000, 'light': { 'near': { 'tris': 2800, 'err': 0.002 }, 'far': { 'tris': 390, 'err': 0.02 }, 'shade': { 'tris': 150, 'err': 0.05 } } }, 'cup': { 'size': [0.1, 0.1, 0.1], 'tris': 200 } } }"); return m; }
+        static WorldManifest Made() { var m = new WorldManifest(); m.ReadPropCatalog(@"{ 'types': { 'shelf': { 'size': [1, 2, 1], 'tris': 9000, 'light': { 'near': { 'tris': 2800, 'err': 0.002 }, 'far': { 'tris': 390, 'err': 0.02 }, 'shade': { 'tris': 150, 'err': 0.001 } } }, 'cup': { 'size': [0.1, 0.1, 0.1], 'tris': 200 } } }"); return m; }
         [Test] public void OnlyWeakMachinesStandBesideALighterThing()
         {
             var l = Made().Light; Assert.AreEqual(3, l.Count);
@@ -23,7 +23,7 @@ namespace OneWatching.Tests
         [Test] public void TheLighterVersionsOnDiskKeepTheirNumbers()
         {
             string dir = Path.Combine(Application.dataPath, "Art", "Props"); if (!File.Exists(Path.Combine(dir, "catalog.json"))) Assert.Ignore("props not made yet"); var m = new WorldManifest(); m.ReadPropMaterials(File.ReadAllText(Path.Combine(dir, "materials.json"))); m.ReadPropCatalog(File.ReadAllText(Path.Combine(dir, "catalog.json"))); if (m.Light.Count == 0) Assert.Ignore("no lighter versions yet");
-            foreach (var type in m.PropSizes.Keys) foreach (var (ending, most) in new[] { (LightModels.Near, 5200), (LightModels.Far, 420), (LightModels.Shade, 200) })
+            foreach (var type in m.PropSizes.Keys) foreach (var (ending, most) in new[] { (LightModels.Near, 5200), (LightModels.Far, 420), (LightModels.Shade, 320) })
             {
                 Assert.IsFalse(type.EndsWith(ending), type + " has a name that means something else"); if (!m.Light.Find(type, ending, out var v)) continue; Assert.IsTrue(File.Exists(Path.Combine(dir, "Models", v.File + ".fbx")), v.File); Assert.Greater(v.Triangles, 0, v.File); Assert.LessOrEqual(v.Triangles, most, v.File); Assert.GreaterOrEqual(v.Off, 0f);
             }

@@ -228,7 +228,7 @@ namespace OneWatching.UI
         public WarningPage(Func<string, bool> on, Action<string, bool> set) : base("warning")
         {
             var c = El.Div("warning-col").In(this); c.Add(El.Txt(T.S("ui_warn_title"), "sign warning-h")); foreach (var i in new[] { "ui_warn_1", "content_notice", "ui_warn_3", "ui_warn_voices" }) c.Add(El.Txt(T.S(i), "warning-t"));
-            foreach (var (key, line) in new[] { (Cfg.ReduceFlicker, "ui_set_reduce_flicker"), (Cfg.BloodReduced, "ui_set_blood_reduced"), (Cfg.ReduceSensitive, "ui_set_reduce_sensitive"), (Cfg.Subtitles, "ui_set_subtitles"), (Cfg.Captions, "ui_set_captions") }) { string k = key; var v = El.Txt("", "warning-v"); void Show() => v.Set(T.S(on(k) ? "ui_on" : "ui_off")); Show(); bool Flip(int _) { set(k, !on(k)); Show(); return true; } Add(new Item { El = El.Div("warning-row", El.Txt(T.S(line), "warning-n"), v).In(c), Submit = () => Flip(1), Adjust = Flip }); }
+            foreach (var (key, line) in new[] { (Cfg.ReduceFlicker, "ui_set_reduce_flicker"), (Cfg.BloodReduced, "ui_set_blood_reduced"), (Cfg.ReduceSensitive, "ui_set_reduce_sensitive"), (Cfg.SubtitleTime, "ui_warn_longer"), (Cfg.Captions, "ui_set_captions") }) { string k = key; var v = El.Txt("", "warning-v"); void Show() => v.Set(T.S(on(k) ? "ui_on" : "ui_off")); Show(); bool Flip(int _) { set(k, !on(k)); Show(); return true; } Add(new Item { El = El.Div("warning-row", El.Txt(T.S(line), "warning-n"), v).In(c), Submit = () => Flip(1), Adjust = Flip }); }
             Button(El.Div("warning-row go", El.Txt(T.S("ui_warn_go"), "warning-n")).In(c), () => Close()); c.Add(El.Txt(T.S("ui_warn_later"), "warning-s"));
         }
         public override void Shown() => Focus(Items.Count - 1, true);

@@ -115,6 +115,20 @@ namespace OneWatching.World
             }
             return best;
         }
+        /// <summary>Where somebody has both feet on the floor who comes off a ladder there: the point itself, or the nearest one beside whatever is built over it (the little house over the hatch of the roof).</summary>
+        public static Vector3 Clear(List<Solid> all, Vector3 p)
+        {
+            bool Free(Vector3 at)
+            {
+                bool floor = false; foreach (var b in all)
+                {
+                    var q = Quaternion.Inverse(b.Rot) * (at - b.Center); float x = Mathf.Abs(q.x) - b.Size.x / 2, z = Mathf.Abs(q.z) - b.Size.z / 2, top = b.Center.y + b.Size.y / 2, low = b.Center.y - b.Size.y / 2;
+                    if (b.Walkable) { if (x < 0 && z < 0 && Mathf.Abs(top - at.y) < .1f) floor = true; } else if (x < .38f && z < .38f && low < at.y + 1.6f && top > at.y + .3f) return false;
+                }
+                return floor;
+            }
+            if (Free(p)) return p; for (float r = .5f; r < 2f; r += .25f) for (int i = 0; i < 8; i++) { var at = p + Quaternion.Euler(0, i * 45, 0) * Vector3.forward * r; if (Free(at)) return at; } return p;
+        }
         static bool WallAt(Layout l, Vector3 p) { foreach (var b in l.Walls) if (Mathf.Abs(p.x - b.Center.x) <= b.Size.x / 2 && Mathf.Abs(p.z - b.Center.z) <= b.Size.z / 2 && Mathf.Abs(p.y - b.Center.y) <= b.Size.y / 2) return true; return false; }
         // Rail pieces along the four edges of a rectangle, wherever "need" (a point on the edge, the direction outwards) asks for one.
         static void Edges(Rect r, float y, string kind, System.Action<string, string, Vector3, Vector3, bool, bool, Quaternion?> box, System.Func<Vector3, Vector3, bool> need, float beyond = .04f)

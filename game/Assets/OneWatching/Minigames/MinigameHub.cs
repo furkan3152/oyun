@@ -82,7 +82,7 @@ namespace OneWatching.Minigames
         }
         void LookBehind(Run r, bool phone, float dt)
         {
-            var p = G.Player; if (p == null || r.View.InHand) return; bool want = !r.Auto && !phone && GameInput.Held(GameAction.LookBack); r.AwayLeft -= dt;
+            var p = G.Player; if (p == null || r.View.InHand) return; bool want = !phone && GameInput.Held(GameAction.LookBack); r.AwayLeft -= dt;
             if (want != r.Away)
             {
                 r.Away = want; r.HasPoint = false; if (want) { if (r.Cam) p.ReleaseCamera(.3f); p.LookAt(p.EyePos - r.View.K.Root.forward * 4 + Vector3.down * .3f, .3f); } else { r.AwayLeft = .3f; r.Aimed = .4f; if (r.Cam) p.TakeCamera(r.CamPoint, .3f, 0, true); else p.LookAt(r.View.K.Root.TransformPoint(r.View.Aim), .3f); }

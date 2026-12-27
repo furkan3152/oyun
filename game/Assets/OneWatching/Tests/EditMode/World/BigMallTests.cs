@@ -51,6 +51,11 @@ namespace OneWatching.Tests
         {
             foreach (var l in Malls.All.Select(m => m.l).Append(Malls.Small)) { var s = Solids.Build(l); foreach (var k in l.Links.Where(k => k.Kind == "ladder")) { var top = k.A.y > k.B.y ? k.A : k.B; var foot = k.A.y > k.B.y ? k.B : k.A; var d = Solids.LadderSide(l, foot, top); var p = top + d * .75f; Assert.IsTrue(s.Any(b => Malls.On(b, p)), k.Id); Assert.IsFalse(s.Any(b => !b.Walkable && Malls.In(b, p + Vector3.up)), k.Id + " ends in a wall"); } }
         }
+        [Test] public void ALadderEndsOnFreeFloorAlsoWhereSomethingIsBuiltOverIt()
+        {
+            var floor = new Solid { Kind = "floor", Center = new Vector3(0, -.15f, 0), Size = new Vector3(10, .3f, 10), Rot = Quaternion.identity, Walkable = true }; var house = new Solid { Kind = "furniture", Center = new Vector3(0, .33f, .4f), Size = new Vector3(1.2f, .66f, 1.2f), Rot = Quaternion.identity };
+            Assert.AreEqual(Vector3.zero, Solids.Clear(new List<Solid> { floor }, Vector3.zero)); var p = Solids.Clear(new List<Solid> { floor, house }, Vector3.zero); Assert.Less(p.z, -.57f); Assert.Less(p.magnitude, 1.3f);
+        }
         [Test] public void TheCabinIsOpenWhereItHasDoors()
         {
             foreach (var l in Malls.All.Select(m => m.l).Append(Malls.Small)) { var s = Solids.Build(l); foreach (var b in l.Blocks.Where(b => b.Kind == "lift")) { var doors = Solids.LiftDoors(l, b); Assert.IsNotEmpty(doors, b.Id); foreach (var d in doors) for (float t = -.5f; t <= .5f; t += .25f) { var n = d.AlongX ? Vector3.forward : Vector3.right; var p = d.Pos + n * t + Vector3.up; Assert.IsFalse(s.Any(x => x.Kind is "lift" or "block" or "wall" && Malls.In(x, p)), d.Id + " is walled up"); } var mid = new Vector3(b.Center.x, b.Center.y, b.Center.z); Assert.IsFalse(s.Any(x => Malls.In(x, mid)), b.Id); } }

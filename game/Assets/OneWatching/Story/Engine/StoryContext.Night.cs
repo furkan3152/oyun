@@ -76,7 +76,7 @@ namespace OneWatching
             float need = (float)(EndingBook.Current.Variables[Seconds].Max ?? 30); var m = new PlinthMeter(need, Count(NightCounters.Refusals) == 0); using var g = Goal("wait", "plinth");
             while (true)
             {
-                bool stopped = Dt <= 0f || !Application.isFocused || (G.Game?.Paused ?? false); float dt = stopped ? 0f : Dt; bool eyes = dt > 0f && GameInput.LookDelta(Time.unscaledDeltaTime).magnitude / dt > 4f, breath = GameInput.Held(GameAction.HoldBreath) || GameInput.Held(GameAction.Breathe);
+                bool stopped = Dt <= 0f || !Application.isFocused && !Application.isBatchMode || (G.Game?.Paused ?? false); float dt = stopped ? 0f : Dt; bool eyes = dt > 0f && GameInput.LookDelta(Time.unscaledDeltaTime).magnitude / dt > 4f, breath = GameInput.Held(GameAction.HoldBreath) || GameInput.Held(GameAction.Breathe);
                 var now = m.Tick(dt, stopped, GameInput.Move.magnitude, eyes, breath); if (!stopped) { Set(Seconds, (int)m.Seconds); Set(Input, m.Input); }
                 switch (now)
                 {

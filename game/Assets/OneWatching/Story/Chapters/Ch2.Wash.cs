@@ -48,7 +48,7 @@ namespace OneWatching
             var sensor = G.World?.Switch(Sensor); bool In() => c.Room == Room || G.Player?.HidingIn == "hide_stall_w"; Vector3 door = By("wc_w_basin", -1.5f, -1f, 1.1f), tap = Tap; int water = -1; bool runs = false, washed = false, heard = false;
             c.OnLeave(() => { if (sensor != null) sensor.Works = true; }); void Water(bool on) { if (runs == on) return; runs = on; if (on) { water = c.LoopAt(Sound("tap_loop", "fountain_loop"), tap, .45f, 14f); } else G.Audio?.StopLoop(water, .15f); }
             c.Beside(async b => { await b.Wait(.7f); if (b.First("sensor_card")) Sign("c2_22_note_01", 3.5f); });
-            await c.Until(() => In() || !InToilets(c)); if (!In()) return; await c.Wait(1.2f); await Quiet(c, 5f); if (c.First("small_room")) await c.Say("c2_22_danny_01");
+            using (c.Goal("goto", "wc_w_basin", StoryContext.Pos("wc_w_basin"), 1.4f)) await c.Until(() => In() || !InToilets(c)); if (!In()) return; await c.Wait(1.2f); await Quiet(c, 5f); if (c.First("small_room")) await c.Say("c2_22_danny_01");
             if (c.NG && G.World?.Prop("his_towel")) c.Beside(async b => { var t = Basin; await b.Until(() => b.Looking(t, 16f) && b.Near(t + Vector3.down * .9f, 2.4f)); await Quiet(b); if (b.First("already_folded")) await b.Say("c2_22_danny_05"); });
 
             // 1. Cold water over the open palm. The bag stands beside him, and the mirror is a mirror.

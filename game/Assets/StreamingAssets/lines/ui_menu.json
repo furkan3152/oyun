@@ -391,7 +391,12 @@
   },
   "ui_warn_voices": {
     "who": "ui",
-    "text": "Nobody in here speaks a language you know. What they say is written below the picture, with their name. Leave that on.",
+    "text": "Nobody in here speaks a language you know. What they say is written below the picture, with their name. Take your time with it.",
+    "beat": "sys"
+  },
+  "ui_warn_longer": {
+    "who": "ui",
+    "text": "Give me longer to read",
     "beat": "sys"
   },
   "ui_warn_go": {
@@ -401,7 +406,7 @@
   },
   "ui_warn_later": {
     "who": "ui",
-    "text": "You can change all of this later, in Settings. Captions can stand longer there, too.",
+    "text": "You can change all of this later, in Settings.",
     "beat": "sys"
   },
   "ui_ending_skip": {

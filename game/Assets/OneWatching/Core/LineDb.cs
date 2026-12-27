@@ -16,7 +16,7 @@ namespace OneWatching
     public static class Reader
     {
         /** how much longer than usual words stand, 1 to 2: his own setting */ public static float Time = 1f; /** seconds that what is on screen still needs */ public static float Behind;
-        /** so far a scene may run ahead of him: about one short line */ public const float Allowed = 1.5f; /** and so long it waits for him at most */ public const float Patience = 6f;
+        /** so far a scene may run ahead of him: about one short line */ public const float Allowed = 1.5f; /** and so long it waits for him at most */ public const float Patience = 6f; /** what the first page offers: about two words a second */ public const float Longer = 1.5f;
         public static bool Late => Behind > Allowed;
     }
     /// <summary>All player-facing text, loaded from StreamingAssets/lines/*.json. Pools: ids that share a prefix, e.g. "bark_seen_01..".</summary>

@@ -48,7 +48,7 @@ namespace OneWatching
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
         void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked, reading; string reached_, begun; int again;
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } bool noWay; float endAt = -1, asked, reading, grip; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
         {
@@ -82,7 +82,7 @@ namespace OneWatching
             if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
-            if (G.Minigames != null && G.Minigames.Active) { Release(); G.Minigames.AutoSolve(); return; }
+            if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { if ((asked += dt) % 1.2f < .8f) { if (held == null) Hold("Interact"); } else if (held == "Interact") Release(); return; } asked = 0f;
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
@@ -98,8 +98,8 @@ namespace OneWatching
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
-                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) Hold("Interact"); else if (held == "Interact") Release(); } break;
-                case "answer": Release(); if (BotRules.Presses(goalAge, 1.2f, .3f)) Hold("Interact"); break;
+                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
+                case "answer": if (Hunter(p) is { } comes) p.AimAt(comes); else if (p.InFocus is { } thing) p.AimAt(p.EyePos * 2f - thing.Focus); /* an answer is only taken while nothing else is before him */ if (held != null && held != "Interact") Release(); if (BotRules.Presses(goalAge, 1.2f, .3f)) Hold("Interact"); else if (held == "Interact") Release(); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); if (p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered) Press("HoldBreath", true); else Press("HoldBreath", false); break;
@@ -112,7 +112,7 @@ namespace OneWatching
                 case "press": if (goal.Id == "HoldBreath" && plan is { StandsStill: true } && Beats.Short(beat) == "c4.90") Release(); else Tap(goal.Id); break; // an action by name
                 case "skip": Hold("Skip"); break;
                 case "minigame": Release(); if (goal.Target != default && (goal.Target - p.Transform.position).magnitude > 2.5f) Walk(p, 1.4f, false); break;
-                default: Release(); if (goal.Target != default) Face(p); break; // wait
+                default: Release(); if (goal.Target != default) Face(p); else if (goal.Kind == "wait" && Hunter(p) is { } near) p.AimAt(near); break; // wait
             }
         }
         /// <summary>Everything that can keep the bot, and a player, from going on: written into the reason of a stall, and every two seconds with -trace.</summary>
@@ -121,7 +121,12 @@ namespace OneWatching
             var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (side != null) b.Append(", aside ").Append(side); if (owed != null) b.Append(", careless for death ").Append(owed); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
             if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); if (path.Unstuck > 0) b.Append(Bumps(p.Transform.position, path.Next(goal.Target))); }
             if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
-            b.Append(", since ").Append(stall.Last); return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
+            if (noWay && has && goal.Target != default && p?.Transform) b.Append(Gap(p.Transform.position, goal.Target)); b.Append(", since ").Append(stall.Last); return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
+        }
+        /// <summary>There is no way for his feet: where the floor ends that he can get to.</summary>
+        static string Gap(Vector3 from, Vector3 to)
+        {
+            bool a = UnityEngine.AI.NavMesh.SamplePosition(from, out var f, 1.4f, -1), b = UnityEngine.AI.NavMesh.SamplePosition(to, out var g, 1.4f, -1); if (!a || !b) return ", no way:" + (a ? "" : " he stands on no floor") + (b ? "" : " no floor there"); var way = new UnityEngine.AI.NavMeshPath(); UnityEngine.AI.NavMesh.CalculatePath(f.position, g.position, -1, way); var c = way.corners; return $", no way: {way.status}, {(c.Length > 0 ? "ends at " + c[^1].ToString("F1") : "nothing")}, there {g.position:F1}";
         }
         /// <summary>What stands in the way, at the height of a knee, a hip and a head.</summary>
         static string Bumps(Vector3 me, Vector3 to)
@@ -135,6 +140,16 @@ namespace OneWatching
             for (int i = 0; i < Interactables.All.Count; i++) { var it = Interactables.All[i]; if (it is Component || it.Range > 20f || !it.Enabled || (it.Focus - me).sqrMagnitude > 3600f || !reached.Add(it)) continue; if (!G.Player.InReach(it)) Debug.LogWarning($"OUT OF REACH {it.Id} at {it.Focus:F1} range {it.Range:0.0} room {G.World?.RoomAt(it.Focus)} in {beat}"); }
         }
         readonly HashSet<IInteractable> reached = new(); float lookAt;
+        /// <summary>One of those that only move while nobody looks, and it is after him. Whoever has nothing else to do with his eyes keeps them on it.</summary>
+        static Vector3? Hunter(IPlayer p)
+        {
+            Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } return at;
+        }
+        /// <summary>His hands are in a panel and somebody comes up behind him: a look over the shoulder now and then, as anybody does who hears steps.</summary>
+        void LooksBack(float dt)
+        {
+            grip += dt; bool comes = G.Player is { Dead: false } p && p.Transform && Hunter(p) != null; if (comes && grip % 2.2f < 1f) Hold("LookBack"); else Release();
+        }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
         void Use(IPlayer p, float reach)
         {
@@ -197,6 +212,13 @@ namespace OneWatching
             p.BotMove(Vector3.zero, false); if (moves) return true; if (p.InFocus.HoldSeconds > 0f) Hold("Interact"); else Tap("Interact"); return true;
         }
         string handle; float gap; bool ducks;
+        /// <summary>The way goes on a storey higher or lower: he looks at the ladder and takes hold of it. On the rungs he only has to go on.</summary>
+        bool Climbs(IPlayer p, Vector3 pos)
+        {
+            var next = path.Next(goal.Target); float up = next.y - pos.y; if (noWay || Mathf.Abs(up) < 2.2f) return false; string end = up > 0f ? "_foot" : "_top"; IInteractable rungs = null; float near = 1.7f;
+            foreach (var i in Interactables.All) { if (!i.Enabled || i.Id == null || !i.Id.StartsWith("ladder_", StringComparison.Ordinal) || !i.Id.EndsWith(end, StringComparison.Ordinal)) continue; var to = i.Focus - pos; if (Mathf.Abs(to.y) > 1.9f) continue; to.y = 0f; if (to.magnitude < near) { near = to.magnitude; rungs = i; } }
+            if (rungs == null) return false; p.BotMove(Vector3.zero, false); p.AimAt(rungs.Focus); if (p.InFocus?.Id == rungs.Id) Tap("Interact"); return true;
+        }
         /// <summary>A grille that hangs a metre above the floor: he goes under it, as anybody would.</summary>
         void Duck(IPlayer p) { bool low = BotRules.Low(G.World?.Doors, p.Transform.position); if (low == ducks) return; ducks = low; if (held != "Crouch") Press("Crouch", low); }
         /// <summary>The shortest way to a point or to a place beside it. What hangs on a wall or on a closed grille can be reached from both sides, and the floor nearest to it may be the far one.</summary>
@@ -215,12 +237,12 @@ namespace OneWatching
             Vector3 pos = p.Transform.position, target = goal.Target; var flat = target - pos; float dy = Mathf.Abs(flat.y); flat.y = 0; if (flat.magnitude <= arrive && dy < 2.4f) { p.BotMove(Vector3.zero, false); return true; }
             if (t >= planAt || path.Empty)
             {
-                planAt = t + 2.5f; corners.Clear(); if (!Way(pos, target)) { corners.Clear(); corners.Add(pos); corners.Add(target); }
+                planAt = t + 2.5f; corners.Clear(); if (noWay = !Way(pos, target)) { corners.Clear(); corners.Add(pos); corners.Add(target); }
                 path.Set(corners);
             }
             var dir = path.Step(pos, arrive, Time.deltaTime, out bool replan); if (replan) planAt = 0;
             if (dir == Vector3.zero) { dir = flat.normalized; planAt = 0; }
-            if (Opens(p, pos)) return false;
+            if (Climbs(p, pos) || Opens(p, pos)) return false;
             if (!slow && handle == null) { var look = path.Next(target); look.y = pos.y + 1.55f; if ((look - pos).sqrMagnitude > 0.6f) p.AimAt(look); }
             p.BotMove(dir, !slow && flat.magnitude > 6f); return false;
         }

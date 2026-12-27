@@ -16,13 +16,14 @@ _m(G + 'tide', 'terra_cream', '#bfb092', mats.M[G + 'cream']['tile'], 0, .55, 1.
 [_m('mat_carpet_track' + str(i), 'carpet', c, 1.5, 0, .3, 1.) for i, c in enumerate(('#595f62', '#5f6261', '#67655f'))]; _m('mat_wall_tea', 'paint', '#a89a7c', 3., 0, .9, 1.); _m('mat_wood_map', 'oak', '#c4ae92', 1.5, 0, 1., 1.); _m('mat_planks_studio', 'oldplanks', '#8a7f72', 2., 0, .6, .8); _m('mat_checker_dust', mats.M['mat_checker_bw']['set'], '#b8ad99', mats.M['mat_checker_bw']['tile'], 0, .45, 1., **{k: v for k, v in mats.M['mat_checker_bw'].items() if k in ('nset', 'mset')}); _m('mat_rust_old', 'paint', '#75533e', 1.2, 0, .4, 1.); _m('mat_glaze_camel', 'glaze_cream', '#8f7c5f', 1.6, 0, 1., 1., nset='glaze', mset='glaze'); _m('mat_wall_powder', 'paint', '#b39c89', 3., 0, .9, 1.); _m('mat_velvet_oxblood', 'velvet', '#54292a', 1., 0, .4, 1.); _m('mat_sheet_steel', 'steelwork', '#8d8f8c', 1.6, 1., .7, 1.); _m('mat_keys', 'steelwork', '#b9b5a8', .5, 1., .9, .6); _m('mat_sheers', 'velvet', '#cfc3aa', .8, 0, .2, 1.)
 OLD = 'mat_posters_old'; BONE, SMOKED, OAK = 'mat_wall_bone', 'mat_wood_smoked', 'mat_wood_oak'
 # =================================================================== small vocabulary of the wing
-def pic(z, x, y, w, h, i, fr='mat_darkmetal', d=.03, border=.03, curl=False):
+def pic(z, x, y, w, h, i, fr='mat_darkmetal', d=.03, border=.03, curl=False, turned=False):
     """a sheet of the bleached atlas (0-7 portrait, 8-11 wide) in a wall frame"""
     if fr: z.extrude(sbox(x - w / 2 - border, y - border, x + w / 2 + border, y + h + border).difference(sbox(x - w / 2, y, x + w / 2, y + h)), 0, d, fr, bevel=.006, wside=.5)
     if i < 8: u0, v0, u1, v1 = (i % 4) / 4, 1 - (i // 4 + 1) * .375, (i % 4 + 1) / 4, 1 - (i // 4) * .375
     else: j = i - 8; u0, v0, u1, v1 = (j % 2) / 2, .25 - (j // 2 + 1) * .125, (j % 2 + 1) / 2, .25 - (j // 2) * .125
     e = .002; q = d * .3 if fr else .004; k = .16 if curl else 0      # the lower corner has let go of the wall
     P = [(x - w / 2, y, q), (x + w / 2, y + k * .4, q + k), (x + w / 2, y + h, q), (x - w / 2, y + h, q)]; UV = [(u0 + e, v0 + e), (u1 - e, v0 + e), (u1 - e, v1 - e), (u0 + e, v1 - e)]
+    if turned: P, UV = P[1:] + P[:1], UV[1:] + UV[:1]      # cut along the other diagonal: the twin of the print on the other side
     if not k: z.add([[P[0], P[1], P[2]], [P[0], P[2], P[3]]], OLD, uv=[[UV[0], UV[1], UV[2]], [UV[0], UV[2], UV[3]]], chart=True); return
     m = (x + w / 2, y + h * .42, q); t = v0 + (v1 - v0) * .42; z.add([[P[0], P[1], m], [P[0], m, P[2]], [P[0], P[2], P[3]]], OLD, uv=[[UV[0], UV[1], (u1 - e, t)], [UV[0], (u1 - e, t), UV[2]], [UV[0], UV[2], UV[3]]], chart=True)
     z.add([[P[1], P[0], m]], 'mat_paper', chart=True)
@@ -495,7 +496,7 @@ def ew_portrait(z):
     for x, q, h, yw, i in ((44.75, -5.0, 1.0, 180, 4), (45.95, -5.05, .92, 180, 5), (50.1, -5.0, .98, 180, 5), (51.4, -5.05, 1.05, 180, 4)):
         with z.at(T(x, h, q), RY(yw)):
             for f in (0, 180):
-                with z.at(RY(f), T(0, 0, -.004)): pic(z, 0, 0, .98, 1.47, i, None)      # the two prints lie back to back in one plane
+                with z.at(RY(f), T(0, 0, -.004)): pic(z, 0, 0, .98, 1.47, i, None, turned=f > 0)      # two prints back to back in one plane, triangle on triangle
             z.box(-.51, -.02, -.01, .51, 0, .01, 'mat_brass', b=.002, w=.4); z.box(-.51, 1.47, -.01, .51, 1.49, .01, 'mat_brass', b=.002, w=.4); [z.tube([(k, 1.48, 0), (k, 3.5 - h, 0)], .002, 'mat_steel', 3, w=.1) for k in (-.4, .4)]
     # and one of them on the back wall, two metres high, eyes at the height of eyes
     with z.at(z.on('e', -7.1)):
