@@ -64,3 +64,4 @@
     - Lamps in the toilets of the larger mall hang below their ceiling: `wc_in`, `wc_stalls`, `wc_lobby` at 2.9 m, `wc_up` at 7.9 m. `bulb` in `svc_west` hangs in its glass.
     - Hands and things he carries get the same light as the wall beside them. No green hands.
     - Note ids that begin with a chapter (`c4_01_note_02`) are no numbered notes.
+    - Seen in the engine on 27 December, to be repaired before the light counts as finished: Toy Kingdom at night has only the pink shelf and needs a second depth behind it; the back of the arcade is black; the coat shop has pools of light but no figure standing in or before one; the street after the power cut is even grey instead of torch, moon and dark; the empty hands stand like claws in every picture and belong down out of sight when he carries nothing.
