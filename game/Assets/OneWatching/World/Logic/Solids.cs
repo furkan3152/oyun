@@ -74,7 +74,11 @@ namespace OneWatching.World
         {
             var list = new List<Layout.DoorDef>(); foreach (var d in l.Doors.Values) if (d.Kind == "lift" && Mathf.Abs(d.Pos.y - (b.Center.y - b.Size.y / 2)) < .5f && Mathf.Abs(d.Pos.x - b.Center.x) < b.Size.x / 2 + .3f && Mathf.Abs(d.Pos.z - b.Center.z) < b.Size.z / 2 + .3f) list.Add(d); return list;
         }
-        // The cabin is a real space behind its doors: the walls belong to the block, floor and ceiling to the storey.
+        /// <summary>The solids of one lift on one storey.</summary>
+        public static List<Solid> Lift(Layout l, Layout.Box b) { var list = new List<Solid>(); LiftShaft(l, b, (id, kind, c, size, opaque, walk, rot) => list.Add(new Solid { Id = id, Kind = kind, Center = c, Size = size, Rot = rot ?? Quaternion.identity, Opaque = opaque, Walkable = walk })); return list; }
+        /// <summary>Half the inner width of a cabin. It is narrower than its shaft: whoever stands in it can reach every button.</summary>
+        public const float CabinHalf = 1f;
+        // The cabin is a real space behind its doors: the walls belong to the block, floor and ceiling to the storey, or to the block where no room of the storey reaches into the shaft.
         static void LiftShaft(Layout l, Layout.Box b, System.Action<string, string, Vector3, Vector3, bool, bool, Quaternion?> box)
         {
             const float t = .15f; var c = b.Center; var s = b.Size; var doors = LiftDoors(l, b); if (doors.Count == 0) { box(b.Id, "block", c, s, true, false, null); return; }
@@ -85,6 +89,9 @@ namespace OneWatching.World
                 float m = x ? door.Pos.z : door.Pos.x, lo = m - door.W / 2 - (mid - across / 2), hi = mid + across / 2 - (m + door.W / 2), over = s.y - door.H;
                 if (lo > .01f) box(b.Id, "lift", P(mid - across / 2 + lo / 2, c.y), S(lo, s.y), true, false, null); if (hi > .01f) box(b.Id, "lift", P(mid + across / 2 - hi / 2, c.y), S(hi, s.y), true, false, null); if (over > .01f) box(b.Id, "lift", P(m, c.y + s.y / 2 - over / 2), S(door.W, over), true, false, null);
             }
+            bool alongX = doors[0].AlongX; float across0 = (alongX ? s.x : s.z) / 2, gap = across0 - CabinHalf - t; if (gap > .02f) for (int sign = -1; sign <= 1; sign += 2) { float at = CabinHalf + gap / 2; box(b.Id, "lift", c + (alongX ? new Vector3(sign * at, 0, 0) : new Vector3(0, 0, sign * at)), alongX ? new Vector3(gap, s.y, s.z - 2 * t) : new Vector3(s.x - 2 * t, s.y, gap), true, false, null); }
+            float y = doors[0].Pos.y; string storey = null; foreach (var r in l.Rooms.Values) if (Mathf.Abs(r.Y - y) < .3f) { storey = r.Storey; break; }
+            if (storey != null && !FloorAt(l, c, storey)) { box(b.Id, "floor", new Vector3(c.x, y - Slab / 2, c.z), new Vector3(s.x, Slab, s.z), true, true, null); box(b.Id, "roof", new Vector3(c.x, c.y + s.y / 2 + .1f, c.z), new Vector3(s.x, .2f, s.z), true, false, null); }
         }
         // Rails along the edges of a hole where there is floor beyond it, open where a ramp arrives.
         static void Rails(Layout l, Layout.Box h, Rect r, float y, System.Action<string, string, Vector3, Vector3, bool, bool, Quaternion?> box)

@@ -4,11 +4,14 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace OneWatching.UI
 {
-    /// <summary>What is being said. Nobody in this game can be understood by ear, so no line may leave before it can be read: a new line stands under the old one until the old one has had its time.</summary>
+    /// <summary>What is being said. Nobody in this game can be understood by ear, so no line may leave before it can be read: a new line stands under the old one until the old one has had its time, and he reads one after the other, not both at once.</summary>
     public sealed class SubtitleFlow
     {
         public sealed class Row { public string Speaker, Text; public float Left; /** seconds it still needs to be read */ public float Read; internal readonly Queue<(string text, float seconds)> Next = new(); internal float Needs { get { float n = Mathf.Max(0f, Read); foreach (var x in Next) n += SubtitleSplit.ReadTime(x.text); return n; } } }
         public const int MaxRows = 3; const float AfterCut = 1.8f; readonly List<Row> rows = new(); readonly List<Row> waiting = new(); public IReadOnlyList<Row> Rows => rows; public int Waiting => waiting.Count; public int Version { get; private set; }
+        /// <summary>Seconds he still needs for all that has been said.</summary>
+        public float Behind { get { float n = Above; foreach (var x in waiting) n += x.Needs; return n; } } float Above { get { float n = 0f; foreach (var x in rows) n = Mathf.Max(n, x.Needs); return n; } }
+        void Put(Row r) { r.Read += Above; r.Left = Mathf.Max(r.Left, r.Read); rows.Add(r); }
         public void Say(string speaker, string text, float seconds, int maxChars)
         {
             var parts = SubtitleSplit.Split(text, Mathf.Max(0.5f, seconds), maxChars); if (parts.Count == 0) return; speaker ??= ""; string whole = parts[0].text;
@@ -16,13 +19,13 @@ namespace OneWatching.UI
             foreach (var x in rows) if (x.Speaker == speaker) Hurry(x); rows.RemoveAll(x => x.Speaker == speaker && x.Left <= 0f); // he has begun a new sentence: the old one goes as soon as it has been read
             var r = new Row { Speaker = speaker, Text = whole, Left = parts[0].seconds, Read = SubtitleSplit.ReadTime(whole) }; for (int i = 1; i < parts.Count; i++) r.Next.Enqueue(parts[i]);
             if (rows.Count >= MaxRows) { int i = rows.FindIndex(x => x.Needs <= 0f); if (i >= 0) rows.RemoveAt(i); else foreach (var x in rows) Hurry(x); }
-            if (rows.Count < MaxRows && waiting.Count == 0) rows.Add(r); else waiting.Add(r); Version++;
+            if (rows.Count < MaxRows && waiting.Count == 0) Put(r); else waiting.Add(r); Version++;
         }
         static void Hurry(Row r) { r.Left = Mathf.Min(r.Left, Mathf.Max(0f, r.Read)); if (r.Next.Count == 0) return; var a = r.Next.ToArray(); r.Next.Clear(); foreach (var (t, s) in a) r.Next.Enqueue((t, Mathf.Min(s, SubtitleSplit.ReadTime(t)))); }
         /// <summary>The scene is over, he is dead, the menu: gone at once.</summary>
         public void Clear() { waiting.Clear(); if (rows.Count == 0) return; rows.Clear(); Version++; }
-        /// <summary>The voice was cut off in the middle. What was on screen may still be read; what was not said yet is not shown.</summary>
-        public void Release() { waiting.Clear(); foreach (var r in rows) { r.Next.Clear(); r.Left = Mathf.Min(r.Left, Mathf.Clamp(r.Read, 0f, AfterCut)); } Drop(); }
+        /// <summary>The voice was cut off in the middle. What was on screen may still be read, and a line that began while there was no room for it comes after; what was not said yet is not shown.</summary>
+        public void Release() { foreach (var r in waiting) { r.Next.Clear(); r.Left = r.Read; } foreach (var r in rows) { r.Next.Clear(); r.Read = Mathf.Min(r.Read, AfterCut * Reader.Time); r.Left = Mathf.Min(r.Left, Mathf.Max(0f, r.Read)); } Drop(); }
         void Drop() { if (rows.RemoveAll(x => x.Left <= 0f && x.Next.Count == 0) > 0) Version++; }
         public void Tick(float dt)
         {
@@ -31,7 +34,7 @@ namespace OneWatching.UI
                 var r = rows[i]; r.Left -= dt; r.Read -= dt; if (r.Left > 0) continue; Version++;
                 if (r.Next.Count > 0) { var n = r.Next.Dequeue(); r.Text = n.text; r.Left += n.seconds; r.Read = SubtitleSplit.ReadTime(n.text); } else rows.RemoveAt(i);
             }
-            while (waiting.Count > 0 && rows.Count < MaxRows) { rows.Add(waiting[0]); waiting.RemoveAt(0); Version++; }
+            while (waiting.Count > 0 && rows.Count < MaxRows) { var w = waiting[0]; waiting.RemoveAt(0); Put(w); Version++; }
         }
     }
 
@@ -42,8 +45,8 @@ namespace OneWatching.UI
         public const int MaxRows = 4; readonly List<Row> rows = new(); public IReadOnlyList<Row> Rows => rows; public int Version { get; private set; }
         public void Add(string id, string text, Vector3? pos, float seconds)
         {
-            var r = rows.Find(x => x.Id == id); if (r == null) { if (rows.Count >= MaxRows) rows.RemoveAt(0); rows.Add(r = new Row { Id = id }); }
-            r.Text = text; r.Placed = pos.HasValue; r.Pos = pos ?? default; r.Left = Mathf.Max(1.2f, seconds); r.Count++; Version++;
+            var r = rows.Find(x => x.Id == id); if (r == null) { if (rows.Count >= MaxRows) { int old = 0; for (int i = 1; i < rows.Count; i++) if (rows[i].Left < rows[old].Left) old = i; rows.RemoveAt(old); } rows.Add(r = new Row { Id = id }); } // the one that is nearly over goes, not the scrape that was heard first and is still coming
+            r.Text = text; r.Placed = pos.HasValue; r.Pos = pos ?? default; r.Left = Mathf.Max(seconds, Line.Reading(text)); r.Count++; Version++;
         }
         public void Tick(float dt) { for (int i = rows.Count - 1; i >= 0; i--) if ((rows[i].Left -= dt) <= 0) { rows.RemoveAt(i); Version++; } }
         public void Clear() { if (rows.Count > 0) { rows.Clear(); Version++; } }
@@ -56,7 +59,7 @@ namespace OneWatching.UI
         readonly List<Row> rows = new(), all = new(); public IReadOnlyList<Row> Rows => rows; /** everything said, for the phone; newest last */ public IReadOnlyList<Row> History => all; public int Version { get; private set; }
         public int MaxRows = 6; public const int MaxHistory = 120;
         /// <summary>People read about 15 characters a second; nothing leaves before that, however fast the room is.</summary>
-        public static float ReadTime(string text) => 2.2f + (text?.Length ?? 0) / 15f;
+        public static float ReadTime(string text) => (2.2f + (text?.Length ?? 0) / 15f) * Reader.Time;
         /// <param name="quiet">almost nobody is watching: every message is an event and stays longer</param>
         public void Add(string user, string text, Color? color, bool quiet)
         {

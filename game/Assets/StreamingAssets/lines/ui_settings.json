@@ -279,6 +279,16 @@
     "text": "Caption size",
     "beat": "sys"
   },
+  "ui_set_subtitle_time": {
+    "who": "ui",
+    "text": "Caption time",
+    "beat": "sys"
+  },
+  "ui_set_subtitle_time_help": {
+    "who": "ui",
+    "text": "How long words stay on the screen. If you read slowly, or English is not your language, take more. People wait for you before they go on talking. In a hunt nobody waits.",
+    "beat": "sys"
+  },
   "ui_set_subtitle_back": {
     "who": "ui",
     "text": "Caption background",

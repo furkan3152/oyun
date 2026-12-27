@@ -30,7 +30,7 @@ namespace OneWatching
         }
         void OnSpeech(string id, float seconds) => wait.Speaks(seconds);
         void OnLine(string id) => stall.Progress("line " + id); void OnItem(string id, int n) => stall.Progress($"item {id} {n}"); void OnGame(MinigameKind k, MinigameResult r) => stall.Progress($"minigame {k} {t:0}"); void OnDone(string id) => stall.Progress("done " + id); void OnPanel(string id, bool on, string by) => stall.Progress($"panel {id} {on}"); void OnThing(string id, string what) => stall.Progress($"thing {id} {what}");
-        void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { stall.Progress("use " + id); if (has && goal.Id == id) Finish(); } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
+        void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { stall.Progress("use " + id); if (has && goal.Id == id && goal.Kind is not ("hold" or "hide")) Finish(); /* a hand that has to stay there has only begun, and who has got into a locker is not done hiding */ } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
         void OnDestroy() { if (path == null) return; GameInput.VirtualReset(); Listen(false); Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
 
@@ -42,13 +42,13 @@ namespace OneWatching
         void Spent() { if (beat != null) Debug.Log(wait.Tell(beat)); wait.Clear(); }
         void OnBeat(string id)
         {
-            Spent(); beat = id; Finish(); inBeat = 0f; owed = null; stall.Fresh(); if (id != diedIn) { diedIn = id; diedHere = 0; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
+            Spent(); beat = id; Finish(); inBeat = 0f; owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
         void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked, reading; string reached_, diedIn; int diedHere;
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked, reading; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
         {
@@ -58,7 +58,7 @@ namespace OneWatching
         static string Night() => G.Run?.Night is { } n ? $"answers {n.Count(NightCounters.Answers)}, clips {n.Count(NightCounters.Clips)}, refusals {n.Count(NightCounters.Refusals)}, returns {n.Count(NightCounters.Returns)}, doll {G.Game?.Get("doll_in_bag", false)}, text '{G.Game?.Get("night_text", "")}', hand {G.Game?.Get("hand_taken", false)}, plinth {G.Game?.Get("plinth_seconds", 0)}" : "no night";
         void OnDeath(string cause)
         {
-            deaths++; if (++diedHere > 20) { Quit(2, "dies again and again in " + Facts()); return; } string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f;
+            deaths++; string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f;
             Debug.Log($"DEATH {cause} scene={scene ?? "-"}{(fell ? " (nobody came)" : "")} beat={beat} n={deaths} t={t:0.0}{(die != null ? " missing=" + string.Join(",", die.Missing) : "")}"); fell = false;
         }
         void OnGoal(BotGoal g)
@@ -121,7 +121,7 @@ namespace OneWatching
             var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (side != null) b.Append(", aside ").Append(side); if (owed != null) b.Append(", careless for death ").Append(owed); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
             if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); if (path.Unstuck > 0) b.Append(Bumps(p.Transform.position, path.Next(goal.Target))); }
             if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
-            return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
+            b.Append(", since ").Append(stall.Last); return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
         }
         /// <summary>What stands in the way, at the height of a knee, a hip and a head.</summary>
         static string Bumps(Vector3 me, Vector3 to)
@@ -204,7 +204,7 @@ namespace OneWatching
         {
             if (G.World == null) return false; float best = float.MaxValue; for (int i = 0; i < 5; i++)
             {
-                var to = target + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * .8f); part.Clear(); if (!G.World.TryPath(pos, to, part) || part.Count == 0) continue; float d = i == 0 ? 0f : .8f; for (int k = 1; k < part.Count; k++) d += (part[k] - part[k - 1]).magnitude; var end = part[^1] - target; end.y = 0f; d += end.magnitude > 1.2f ? 30f : 0f; if (d >= best - 2f && i > 0) continue; best = d; corners.Clear(); corners.AddRange(part);
+                var to = target + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * .8f); part.Clear(); if (!G.World.TryPath(pos, to, part) || part.Count == 0) continue; float d = i == 0 ? 0f : .8f; for (int k = 1; k < part.Count; k++) d += (part[k] - part[k - 1]).magnitude; var end = part[^1] - target; end.y = 0f; d += end.magnitude > 1.2f ? 30f : 0f; if (i > 0 && (d >= best - 2f || !G.World.CanSee(part[^1] + Vector3.up * 1.3f, Vector3.Lerp(target, part[^1] + Vector3.up * 1.3f, .2f)))) continue; /* not through a wall */ best = d; corners.Clear(); corners.AddRange(part);
             }
             return best < float.MaxValue;
         }

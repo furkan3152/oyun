@@ -11,8 +11,10 @@ namespace OneWatching
         public async Awaitable Say(string id, float cut = 0f, float pause = 0.12f)
         {
             if (Speedrun) { S.SayAside(id); await Frame(); return; } while (S.Speaking) await Frame();
-            float len = S.StartLine(id); if (len <= 0f) return; await Hold(Mathf.Max(0.05f, len - cut + (cut > 0f ? 0f : pause)));
+            float len = S.StartLine(id); if (len <= 0f) return; await Hold(Mathf.Max(0.05f, len - cut + (cut > 0f ? 0f : pause))); if (cut <= 0f) await ForTheReader();
         }
+        /// <summary>The words are only written: the next sentence waits until he has nearly read this one. Never in a hunt, and never for two, where the other one would stand waiting.</summary>
+        async Awaitable ForTheReader() { for (float t = 0f; t < Reader.Patience && Reader.Late && !(G.Enemies?.AnyoneHunting ?? false) && !(G.Net != null && G.Net.Active); t += S.Dt) await Frame(); }
         /// <summary>Several lines in a row.</summary>
         public async Awaitable Talk(params string[] ids) { foreach (var i in ids) await Say(i); }
         /// <summary>Speaks at once over whoever is talking (they keep talking).</summary>

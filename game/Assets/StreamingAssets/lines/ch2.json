@@ -625,7 +625,7 @@
   },
   "c2_05_danny_06": {
     "who": "danny",
-    "text": "I'm backing up. I'm leaving. It's your store.",
+    "text": "I'm leaving. It's your store.",
     "dir": "walks backwards, voice held level the way one talks to a strange dog; hands open",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
@@ -1156,7 +1156,7 @@
   },
   "c2_08_danny_01": {
     "who": "danny",
-    "text": "Corner of your eye. Corner of your eye.",
+    "text": "Corner of your eye.",
     "dir": "chanted under his breath in time with his steps, lips hardly moving",
     "vo": true,
     "beat": "c2.08_corner_of_your_eye"

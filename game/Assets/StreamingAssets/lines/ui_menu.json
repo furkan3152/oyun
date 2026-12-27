@@ -401,7 +401,7 @@
   },
   "ui_warn_later": {
     "who": "ui",
-    "text": "You can change all of this later, in Settings.",
+    "text": "You can change all of this later, in Settings. Captions can stand longer there, too.",
     "beat": "sys"
   },
   "ui_ending_skip": {

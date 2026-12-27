@@ -10,8 +10,15 @@ namespace OneWatching
         public string ClipId => AudioRef ?? Id; public bool HasAudio => Vo || AudioRef != null; /// <summary>Name shown in subtitles when it differs from Who ("KID", "GUARD"); null otherwise.</summary>
         public string Speaker; public bool Vo; /** how long a sentence without a recording takes; a caption never stands shorter than this */ public float ReadSeconds => Mathf.Max(Text.Length * .062f, Reading(Text));
         /// <summary>The time a caption needs. Nobody can be understood by ear, so the eye has to get every word: about three words a second and a moment to find the line.</summary>
-        public static float Reading(string text) => Mathf.Max(1.25f, .65f + .325f * Words(text));
+        public static float Reading(string text) => Mathf.Max(1.25f, .65f + .325f * Words(text)) * Reader.Time;
         public static int Words(string text) { int n = 0; bool inside = false; foreach (char c in text ?? "") { bool w = char.IsLetterOrDigit(c); if (w && !inside) n++; inside = w || inside && (c == '\'' || c == '\u2019' || c == '-'); } return n; } }
+    /// <summary>The one who reads. The interface writes both numbers in every frame; scenes ask Behind before the next sentence.</summary>
+    public static class Reader
+    {
+        /** how much longer than usual words stand, 1 to 2: his own setting */ public static float Time = 1f; /** seconds that what is on screen still needs */ public static float Behind;
+        /** so far a scene may run ahead of him: about one short line */ public const float Allowed = 1.5f; /** and so long it waits for him at most */ public const float Patience = 6f;
+        public static bool Late => Behind > Allowed;
+    }
     /// <summary>All player-facing text, loaded from StreamingAssets/lines/*.json. Pools: ids that share a prefix, e.g. "bark_seen_01..".</summary>
     public class LineDb
     {

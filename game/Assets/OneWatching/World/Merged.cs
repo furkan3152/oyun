@@ -11,7 +11,7 @@ namespace OneWatching.World
     /// The things themselves stay where they are, only not drawn. As soon as anybody moves, hides or paints one of them it leaves the mesh and is drawn by itself again, in the same frame.</summary>
     sealed partial class Merged : IDisposable
     {
-        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 10; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
+        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 6; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
         /// <summary>From far away the same vertices are joined by fewer triangles: whatever is closer together than this (in metres) becomes one point. A level is taken where that is about two lines of a picture of 1080 lines: a point moves by half of it.</summary>
         static readonly float[] Steps = { 0, .012f, .04f }; /** the same for the shadow meshes: finer than what a lamp can draw in its map */ const float ShadowStep = .03f;
         /// <summary>Layers of the shadow meshes: from FirstSlot one for every lamp that knows which rooms it reaches, and bit 7 for all other lights. Bit 0 belongs to everything that is not merged. A light with a shadow has to ask for both, or the building throws none in its light.</summary>

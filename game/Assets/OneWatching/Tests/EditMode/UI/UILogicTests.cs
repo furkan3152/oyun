@@ -101,6 +101,24 @@ namespace OneWatching.Tests
         {
             var f = new SubtitleFlow(); f.Say("Danny", "No no no no no", 3, 84); f.Tick(.3f); f.Release(); Assert.AreEqual(1, f.Rows.Count); f.Tick(1.9f); Assert.AreEqual(0, f.Rows.Count); f.Say("Danny", "one", 9, 84); f.Tick(3); f.Release(); Assert.AreEqual(0, f.Rows.Count); f.Say("Mom", "two", 2, 84); f.Clear(); Assert.AreEqual(0, f.Rows.Count);
         }
+        [Test] public void TwoLinesAtOnceAreReadOneAfterTheOther()
+        {
+            const string one = "There is a light on upstairs.", two = "Then somebody is still in here."; var f = new SubtitleFlow(); f.Say("Danny", one, 1, 84); f.Say("Zoe", two, 1, 84); float need = SubtitleSplit.ReadTime(one) + SubtitleSplit.ReadTime(two), t = 0; Assert.AreEqual(need, f.Behind, .01f);
+            while (f.Rows.Count > 0 && t < 20f) { f.Tick(.05f); t += .05f; } Assert.AreEqual(need, t, .2f); Assert.AreEqual(0f, f.Behind);
+        }
+        [Test] public void ALineThatWaitedIsNotLostWhenTheVoiceIsCutOff()
+        {
+            var f = new SubtitleFlow(); foreach (var w in new[] { "one", "two", "three", "four" }) f.Say(w, w, 1, 84); Assert.AreEqual(1, f.Waiting); f.Release(); bool four = false; for (int i = 0; i < 200; i++) { foreach (var r in f.Rows) four |= r.Text == "four"; f.Tick(.05f); } Assert.IsTrue(four); Assert.AreEqual(0, f.Rows.Count);
+        }
+        [Test] public void ASlowReaderGetsHisTime()
+        {
+            const string s = "There is a light on upstairs."; float normal = SubtitleSplit.ReadTime(s); try { Reader.Time = 2f; Assert.AreEqual(2f * normal, SubtitleSplit.ReadTime(s), .001f); var f = new SubtitleFlow(); f.Say("Danny", s, 1, 84); for (float t = 0; t < 2f * normal - .1f; t += .05f) f.Tick(.05f); Assert.AreEqual(1, f.Rows.Count); } finally { Reader.Time = 1f; }
+        }
+        [Test] public void TheScrapeThatGoesOnIsNotPushedOut()
+        {
+            var c = new CaptionFlow(); c.Add("scrape", "[porcelain scrape]", null, 2); for (int i = 0; i < 3; i++) c.Add("a" + i, "[x]", null, 2); c.Tick(1); c.Add("scrape", "[porcelain scrape]", null, 2); c.Add("b", "[x]", null, 2); Assert.IsTrue(c.Rows.Any(r => r.Id == "scrape" && r.Count == 2));
+            var d = new CaptionFlow(); const string slow = "[slippers: three steps away, three steps back]"; d.Add("s", slow, null, 1); d.Tick(Line.Reading(slow) - .1f); Assert.AreEqual(1, d.Rows.Count);
+        }
         [Test] public void CaptionsCount() { var c = new CaptionFlow(); for (int i = 0; i < 3; i++) c.Add("scrape", "[scrape]", Vector3.one, 2); Assert.AreEqual(1, c.Rows.Count); Assert.AreEqual(3, c.Rows[0].Count); for (int i = 0; i < 9; i++) c.Add("x" + i, "[x]", null, 2); Assert.AreEqual(CaptionFlow.MaxRows, c.Rows.Count); c.Tick(3); Assert.AreEqual(0, c.Rows.Count); }
         [Test] public void TheCrowdNeverPushesOutAQuietLine()
         {

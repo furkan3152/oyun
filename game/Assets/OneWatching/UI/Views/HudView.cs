@@ -179,7 +179,7 @@ namespace OneWatching.UI
         }
 
         // ---- toast
-        float toastLeft; public void Toast(string s, float seconds) { if (string.IsNullOrEmpty(s)) { toastLeft = 0; toast.Show(false); return; } toastText.Set(El.Safe(s)); toastLeft = seconds; toast.Show(true); toast.Op(1); }
+        float toastLeft; public void Toast(string s, float seconds) { if (string.IsNullOrEmpty(s)) { toastLeft = 0; toast.Show(false); return; } toastText.Set(El.Safe(s)); toastLeft = Mathf.Max(seconds * Reader.Time, OneWatching.Line.Reading(s)); toast.Show(true); toast.Op(1); }
 
         // ---- title card: letters of a mall sign that come on one after the other; one of them is always late
         float titleT = -1, titleLen; bool titleCalm;

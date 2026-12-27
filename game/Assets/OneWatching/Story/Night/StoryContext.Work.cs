@@ -28,7 +28,7 @@ namespace OneWatching
         /// <summary>Fuel, pressure, starter: waits until the engine runs. tell: "engine_fuel", "engine_valve", "engine_wedge", "engine_cranks", "engine_let_go", "engine_coughs", in the moment it happens.</summary>
         public async Awaitable StartEngine(Action<string> tell = null)
         {
-            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine) || Asleep(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal)) tell?.Invoke(id); } if (tell != null) Ev.Interacted += On;
+            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine) || Asleep(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal) && !(id == "engine_fuel" && w.Engine.Fuel < 1f || id == "engine_valve" && w.Engine.Pressure <= 0f)) tell?.Invoke(id); } /* a hand on it is not yet the work done */ if (tell != null) Ev.Interacted += On;
             try
             {
                 while (!w.Engine.Running)

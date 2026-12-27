@@ -51,7 +51,7 @@ namespace OneWatching
         /// <summary>The only settings a quality level writes. Each of them is a cost. Everything else, above all what is in Untouchable, is the player's.</summary>
         public static readonly string[] Keys = { Cfg.RenderScale, Cfg.Shadows, Cfg.Ao, Cfg.Dust, Cfg.Aa, Cfg.Bloom, Cfg.Textures, Cfg.Reflections, Cfg.DynamicLights };
         /// <summary>What frightens, and what is needed to understand it. No quality level, no measurement and no heat may change one of these.</summary>
-        public static readonly string[] Untouchable = { Cfg.Brightness, Cfg.Grain, Cfg.Captions, Cfg.Subtitles, Cfg.SubtitleSpeakers, Cfg.SubtitleSize, Cfg.VolMaster, Cfg.VolSfx, Cfg.VolVoice, Cfg.VolAmbience, Cfg.VolMusic, Cfg.ReduceFlicker, Cfg.ReduceSensitive, Cfg.BloodReduced, Cfg.Fov, Cfg.RhythmAssist };
+        public static readonly string[] Untouchable = { Cfg.Brightness, Cfg.Grain, Cfg.Captions, Cfg.Subtitles, Cfg.SubtitleSpeakers, Cfg.SubtitleSize, Cfg.SubtitleTime, Cfg.VolMaster, Cfg.VolSfx, Cfg.VolVoice, Cfg.VolAmbience, Cfg.VolMusic, Cfg.ReduceFlicker, Cfg.ReduceSensitive, Cfg.BloodReduced, Cfg.Fov, Cfg.RhythmAssist };
 
         public static readonly TierSpec[] All =
         {

@@ -56,6 +56,11 @@ namespace OneWatching.Tests
             foreach (var l in Malls.All.Select(m => m.l).Append(Malls.Small)) { var s = Solids.Build(l); foreach (var b in l.Blocks.Where(b => b.Kind == "lift")) { var doors = Solids.LiftDoors(l, b); Assert.IsNotEmpty(doors, b.Id); foreach (var d in doors) for (float t = -.5f; t <= .5f; t += .25f) { var n = d.AlongX ? Vector3.forward : Vector3.right; var p = d.Pos + n * t + Vector3.up; Assert.IsFalse(s.Any(x => x.Kind is "lift" or "block" or "wall" && Malls.In(x, p)), d.Id + " is walled up"); } var mid = new Vector3(b.Center.x, b.Center.y, b.Center.z); Assert.IsFalse(s.Any(x => Malls.In(x, mid)), b.Id); } }
         }
 
+        [Test] public void EveryCabinHasAFloorAndBelongsToARoom()
+        {
+            foreach (var (n, l) in Malls.All) { var s = Solids.Build(l); foreach (var lift in l.Lifts.Values) foreach (var stop in lift.Stops) { var at = new Vector3(lift.Shaft.center.x, l.FloorY(stop.Storey), lift.Shaft.center.y); Assert.IsTrue(s.Any(b => b.Walkable && Malls.On(b, at)), $"{n}: he falls down the shaft on {stop.Storey}"); Assert.IsNotNull(l.RoomAt(at + Vector3.up), $"{n}: the cabin on {stop.Storey} is in no room"); } }
+        }
+
         [Test] public void TheBareBuildingStandsInItsRoomAndHasALookForEverything()
         {
             var looks = new WorldManifest(); looks.ReadEnv(File.ReadAllText(Malls.Asset("Art/Env/manifest.json"))); looks.ReadPropMaterials(File.ReadAllText(Malls.Asset("Art/Props/materials.json"))); var bad = new SortedSet<string>();

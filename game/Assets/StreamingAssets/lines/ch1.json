@@ -175,14 +175,14 @@
   },
   "c1_01_danny_09": {
     "who": "danny",
-    "text": "Merryfield Mall. It's their last day ever. Tonight they lock the doors, and I'm gonna be on the wrong side of them.",
+    "text": "Merryfield Mall. Last day ever. Tonight they lock the doors, and I'll be on the wrong side.",
     "dir": "gleeful, leaning in, letting the camera in on a crime; low volume, high voice, quicker toward the end",
     "vo": true,
     "beat": "c1.01_intro_takes"
   },
   "c1_01_danny_10": {
     "who": "danny",
-    "text": "We're live, and it's all going on the card too, so even if nobody shows up, I still have to watch it.",
+    "text": "We're live, and it's all on the card. So if nobody shows up, I still have to watch it.",
     "dir": "quick, jokey, camera voice; the last half is true and he hears it one word too late",
     "vo": true,
     "beat": "c1.01_intro_takes"

@@ -54,6 +54,7 @@ namespace OneWatching.World
             foreach (var f in Solids.Ceiling(l, r)) b.Face(st.Ceiling, new Vector3(f.center.x, top, f.center.y), Vector3.down, f.width, f.height, st.Ceiling == "mat_ceil_tile" ? 2.4f : 2f);
             foreach (var w in l.Walls) Sides(l, r, b, st, w.Center, w.Size);
             foreach (var k in l.Blocks) if (k.Center.y - k.Size.y / 2 > r.Y - .5f && k.Center.y < top && r.XZ.Contains(new Vector2(k.Center.x, k.Center.z)) && k.Kind != "lift") b.Box("mat_wall_teal", k.Center, k.Size, null, 2);
+            foreach (var k in l.Blocks) if (k.Kind == "lift" && Mathf.Abs(k.Center.y - k.Size.y / 2 - r.Y) < .5f && r.XZ.Contains(new Vector2(k.Center.x, k.Center.z))) foreach (var s in Solids.Lift(l, k)) if (s.Kind == "lift") b.Box("mat_steel", s.Center, s.Size, null, 2);
             foreach (var c in l.Pillars) if (Mathf.Abs(c.Foot.y - r.Y) < .5f && r.XZ.Contains(new Vector2(c.Foot.x, c.Foot.z))) Column(b, c.Foot, r.H, c.Radius);
             for (int i = 0; i < field.CountIn(zone); i++) { var f = field.At(zone, i); if (f.Layer == LightLayer.Main && Mathf.Abs(f.Pos.y - top) < .3f) { b.Box(st.Lamp, f.Pos + Vector3.up * .035f, new Vector3(1.2f, .05f, .3f)); } }
             foreach (var h in l.Holes) if (h.Kind != "glass_floor") Fascia(b, l, h, r);

@@ -67,7 +67,7 @@ namespace OneWatching
             Cords(c, n); PlaceOdd(c, version, n); if (c.NG) Figure("stock_62", By("storage_center", spare[0].x, spare[0].y), 4f, "arms_crossed");
             var tag = new StorySpot("tag", () => TagAt(n), () => StoryContext.T("c3_02_ui_tag")) { Range = 1.9f, Once = false, When = () => n.Near >= 0 && !n.Has(n.Near) && (G.Things?.Def("chalk") == null || G.Things.Has("chalk")), Used = _ => Ticked(c, version, n) }.Add(); c.OnLeave(tag.Dispose);
             LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
-            using (c.Goal("goto", "studio_door", By("studio_door", -10.2f, -5.5f), 1.6f)) await c.Until(() => Through(c));
+            using (c.Goal("goto", "studio_door", By("studio_door", -10.2f, -5.5f), .8f)) await c.Until(() => Through(c));
             if (!n.Found) c.Probe("count", n.Ticks > 5); c.Done();
         }
 
