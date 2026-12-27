@@ -459,9 +459,15 @@ def data(f):
             if x.lower() not in f.of[t.lower()]: say('part', f'{t}/{x}', 'in the catalog, not in the model', 'catalog.json')
         for x in nodes(f.models[t.lower()], b'Material'):
             if re.sub(r'\.\d{3}$', '', x) not in known: say('material', x, 'no description', t)
+    light = {f'{t}_{k}': v for t, c in f.catalog.items() for k, v in c.get('light', {}).items()}   # the lighter versions: the same parts, no material nobody knows
+    for t, v in light.items():
+        n += 1
+        if t not in f.catalog and t.lower() not in f.models: say(PROP, t, 'a lighter version in the catalog, no file', 'catalog.json'); continue
+        for x in nodes(f.models[t.lower()], b'Material'):
+            if re.sub(r'\.\d{3}$', '', x) not in known: say('material', x, 'no description', t)
     for p in glob.glob(A + '/Art/Props/Models/*.fbx'):
         t = os.path.splitext(os.path.basename(p))[0]
-        if t not in f.catalog: say(PROP, t, 'a file the catalog does not know', 'Props/Models')
+        if t not in f.catalog and t not in light: say(PROP, t, 'a file the catalog does not know', 'Props/Models')
     for m, v in f.materials['materials'].items():
         for k in ('baseMap', 'normalMap', 'metallicSmoothnessMap', 'emissionMap'):
             if v.get(k): n += 1; os.path.splitext(os.path.basename(v[k]))[0].lower() in f.pics or say(PIC, v[k], 'no picture', 'materials.json: ' + m)

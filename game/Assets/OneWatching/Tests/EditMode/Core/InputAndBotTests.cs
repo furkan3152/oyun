@@ -16,6 +16,11 @@ namespace OneWatching.Tests
     }
     public class BotLogicTests
     {
+        [Test] public void TwoSentencesForEverAreNoProgress()
+        {
+            var c = new StallClock(30); bool stalled = false; for (int i = 0; i < 40 && !stalled; i++) { c.Progress(i % 2 == 0 ? "line doll" : "line danny"); for (int k = 0; k < 6 && !stalled; k++) stalled = c.Tick(1); } Assert.IsTrue(stalled);
+            c.Fresh(); Assert.IsFalse(c.Tick(1)); c.Progress("line doll"); Assert.AreEqual(0f, c.Quiet); // the same scene, played again after a death
+        }
         [Test] public void StallNeedsRealProgress() { var c = new StallClock(10); for (int i = 0; i < 9; i++) { Assert.IsFalse(c.Tick(1)); c.Progress("goal a"); } Assert.IsFalse(c.Tick(1)); /* first Progress reset it once */ Assert.IsFalse(c.Tick(.9f)); Assert.IsTrue(c.Tick(1)); c.Progress("goal b"); Assert.IsFalse(c.Tick(1)); }
         [Test] public void WalksTheCornersAndArrives()
         {

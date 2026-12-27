@@ -68,10 +68,11 @@ namespace OneWatching.World
             }
         }
         static GameObject Model(string id) { if (id == null) return null; var g = AssetCatalog.Get<GameObject>(id); return g; }
-        /// <summary>The same piece of a thing in another version of it, by its name; a model of one piece is the piece. Null: that version does without it.</summary>
+        /// <summary>The same piece of a thing in another version of it. Null: that version does without it. A file with only one piece loses the name of its object to that of the file, so the name of the mesh decides.</summary>
         internal static Mesh Piece(string file, MeshFilter of)
         {
-            var g = Model(file); if (!g || !of) return null; if (g.TryGetComponent<MeshFilter>(out var one)) return of.transform.parent && of.transform.parent.GetComponent<MeshFilter>() ? null : one.sharedMesh; foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) if (f.name == of.name) return f.sharedMesh; return null;
+            var g = Model(file); if (!g || !of || !of.sharedMesh) return null; var all = g.GetComponentsInChildren<MeshFilter>(true); string name = of.sharedMesh.name; foreach (var f in all) if (f.sharedMesh && (f.sharedMesh.name == name || f.name == of.name)) return f.sharedMesh;
+            return all.Length == 1 && of.transform.parent && of.transform.parent.GetComponentsInChildren<MeshFilter>(true).Length == 1 ? all[0].sharedMesh : null;
         }
         /// <summary>The model of a prop in the version this machine draws.</summary>
         static GameObject Thing(MallScene m, string type) { string file = m.Manifest.Light.Beside(type, Tiers.Now); return file == type ? Model(type) : Model(file) ?? Model(type); }

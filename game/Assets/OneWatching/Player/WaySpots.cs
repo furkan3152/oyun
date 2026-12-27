@@ -13,7 +13,7 @@ namespace OneWatching
     sealed class HandSpot : IInteractable
     {
         readonly PlayerController player; string text; public HandSpot(PlayerController p) => player = p; public string Id => "peeky_hand"; public string Prompt => text ??= Words.First("ui_player_hand_take"); public float HoldSeconds => 0f; public float Range => 2f;
-        public bool Enabled => G.Enemies?.Peeky is { HandOut: true, HandHeld: false, Visible: true } && player.MayClimb; public Vector3 Focus { get { var t = G.Enemies.Peeky.Transform; Vector3 to = player.Transform.position - t.position; to.y = 0f; return t.position + Vector3.up * 1f + to.normalized * .45f; } }
+        public bool Enabled => G.Enemies?.Peeky is { HandOut: true, HandHeld: false, Visible: true } && player.MayClimb; /** asked by everybody who looks round for prompts, also while he is not in the building: then it is nowhere near */ public Vector3 Focus { get { var t = G.Enemies?.Peeky?.Transform; if (!t || !player.Transform) return Vector3.down * 1000f; Vector3 to = player.Transform.position - t.position; to.y = 0f; return t.position + Vector3.up * 1f + to.normalized * .45f; } }
         public void OnInteract() => G.Enemies.Peeky.HoldHand(true);
     }
 

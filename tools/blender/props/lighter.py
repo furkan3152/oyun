@@ -387,7 +387,7 @@ def write(path, parts, mats, pivots, plain=False):
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL', use_space_transform=True, bake_space_transform=True, axis_forward='-Z', axis_up='Y', object_types={'MESH'}, mesh_smooth_type='OFF', use_mesh_modifiers=False, colors_type='LINEAR', bake_anim=False, add_leaf_bones=False, path_mode='STRIP', use_metadata=False)
     return sorted(used)
 # ------------------------------------------------------------------ which prop needs what
-FAR, SHADE, MOST = 400, 190, 3000
+FAR, SHADE, MOST, LEAST, LEAST_FACE = 400, 190, 3000, 800, 1800
 # What has a face or stands like somebody: its outline and its shadow frighten. A near version for phones, never a coarser one, never another shadow.
 SOMEBODY = ('angel', 'figure', 'peeky_statue', 'peeky_doll', 'costume', 'echo_doll', 'mannequin_head', 'mannequin_torso', 'bench_sheeted', 'sofa_sheeted', 'chair_sheeted', 'tall_sheeted', 'standee')
 def wish(size):
@@ -399,19 +399,24 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
     t0 = time.time(); parts, mats = load(f'{ART}/Models/{t}.fbx'); piv = {k: v[1] for k, v in parts.items()}; full = Tri.join([p for p, _ in parts.values()]); ground = not info['wall'] and t not in loose; size = info['size']; big = max(size); res = {}; extra = {}; have = len(full); hard = np.array([solid(m) for m in mats])[full.M]; body = full[hard] if hard.any() else full; keep = {}
     if t in SPECIAL: parts_near = SPECIAL[t](parts, mats)
     else: parts_near = None
-    aim = int(wish(size)); tol = min(.012, .02 * big + .003)
-    if 'near' in want and have > aim * 1.3:
+    who = any(w in t for w in SOMEBODY); aim = int(max(wish(size), LEAST_FACE if who else LEAST)); tol = min(.012, .02 * big + .003)   # what lies in his hand is seen from close by: no less than this
+    if 'near' in want and have > 1000 and t not in WHOLE:   # blocks and flat things give more than half without a visible change, however few triangles they may have
         light = {}; big_ = {k: p for k, (p, _) in parts.items() if len(p) > 40}; fixed = have - sum(len(p) for p in big_.values()); total = sum(len(p) ** .75 for p in big_.values())
         for k, (p, _) in parts.items(): light[k] = p if parts_near else near_part(p, int((aim * .97 - fixed) * len(p) ** .75 / total), ground and p.P[..., 2].min() < .03, tol, min(.002, .006 * big), [i for i, m in enumerate(mats) if not solid(m)], [i for i, m in enumerate(mats) if 'palette' in (MATJ[m]['baseMap'] or '')], mats) if k in big_ else p
         if parts_near: light = parts_near
         al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); see = lambda t: t[np.array([solid(m) for m in mats])[t.M]]; cl = colours(see(full), see(al), mats, mats); res['near']['paint'] = round(cl[0], 3); cl[0] > .03 and print('   colour', t, cl); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
-    if any(w in t for w in SOMEBODY): want = ()
-    if 'far' in want and have > FAR * 1.4 and big > .3:
+    if who: want = ()
+    if 'far' in want and 'clock' not in t and have > FAR * 1.4 and big > .3:
         f = far_of(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9)))))
         if f: al = Tri.join(list(f.values())); res['far'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); res['far']['materials'] = write(f'{out}/{t}_far.fbx', f, mats + ['mat_far'], piv); extra['mat_far'] = MAT_FAR
     if 'shade' in want and have > 200 and big > .2 and hard.any():
-        f = shade_of(parts, mats, ground, int(min(SHADE, max(60, SHADE * min(1, big / .8)))))
+        for part in (1, .85, .7):
+            f = shade_of(parts, mats, ground, int(part * min(SHADE, max(60, SHADE * min(1, big / .8)))))
+            if not f or sum(map(len, f.values())) < 200: break
         if f: al = Tri.join(list(f.values())); res['shade'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); write(f'{out}/{t}_shade.fbx', f, mats + ['mat_far'], piv, True)
+    if 'near' in res and res['near']['tris'] > have * .75: del res['near']; os.remove(f'{out}/{t}_near.fbx')
+    for k, off, like in (('far', .25, .6), ('shade', .4, .4)):   # a net or a palm that came out as something else: then rather none
+        if k in res and (res[k]['err'] > off or res[k]['outline'] < like): del res[k]; os.remove(f'{out}/{t}_{k}.fbx')
     print(f'{t:22}{have:7} ' + '  '.join(f'{k} {v["tris"]:5} {v["err"] * 1000:5.1f}mm {v["outline"]:.2f} m{len(v.get("materials", "-"))}' for k, v in res.items()) + f'  {time.time() - t0:.0f}s', flush=True); return res, extra
 def balls(parts, mats):
     """the pool: each ball is a leaf of four corners whose normals are those of a ball, so it is lit as one. Its points lie where the ball bends away"""
@@ -423,6 +428,7 @@ def balls(parts, mats):
         out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (2, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (2, 3, 3)).copy(), M=np.full(2, q.M[0])))
     return dict(ballpit=Tri.join(out))
 SPECIAL = dict(ballpit=balls)
+WHOLE = ('barrier_post', 'freezer_chest')   # stripes that are only colour, a door with a gap: looked at, and worse than what they save
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}
     for t in want or sorted((t for t in types if t in n), key=lambda t: -types[t]['tris'] * min(n[t], 20)):

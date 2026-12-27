@@ -141,7 +141,8 @@ namespace OneWatching
         /// <summary>0 closed .. 1 open, live.</summary>
         float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); }
         /// <summary>Metres of opening, 0 shut: a grille that hangs 1.1 m up, a door that stands ajar.</summary>
-        void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); /** feet get through as it is now, maybe ducking */ bool Passable => IsOpen; /** clear height under it now */ float Headroom => 2.4f; }
+        void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); /** feet get through as it is now, maybe ducking */ bool Passable => IsOpen; /** clear height under it now */ float Headroom => 2.4f;
+        /** Do these feet stand under it or closer to its sill than reach? */ bool NearSill(Vector3 feet, float reach) { var d = Position - feet; d.y = 0f; return d.magnitude < reach; } }
     public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor(); /** as Shatter, but long ago: no sound, the pieces lie below */ void GlassIsGone() => ShatterGlassFloor();
         /** metres to the nearest toy that would go off */ float NextToy(Vector3 feet) => float.MaxValue; /** As Toys, but only on the parts of the floor a scene allows. */ void Toys(bool on, System.Func<Vector3, bool> where) => Toys(on); /** The batteries of the next row are empty. Returns how many could still go off. */ int TireToys(Vector3 at, int row = 8) => 0;
         /// <summary>Cracks in the atrium glass, 0..1, growing from a point. Never shrinks except by ResetState.</summary>

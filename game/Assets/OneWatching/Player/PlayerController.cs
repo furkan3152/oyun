@@ -9,7 +9,7 @@ namespace OneWatching
     [ServiceProvider(-100), DefaultExecutionOrder(-100)]
     public sealed partial class PlayerController : MonoBehaviour, IPlayer
     {
-        public const float WalkSpeed = 2.6f, RunSpeed = 4.6f, CrouchSpeed = 1.3f, StandHeight = 1.75f, CrouchHeight = 1.0f, StandEye = 1.62f, CrouchEye = 0.85f, BodyRadius = 0.3f;
+        public const float WalkSpeed = 2.6f, RunSpeed = 4.6f, CrouchSpeed = 1.3f, StandHeight = 1.75f, CrouchHeight = 1.0f, StandEye = 1.62f, CrouchEye = 0.85f, BodyRadius = 0.3f, StepUp = .36f;
         enum Stance { Free, Hiding, Posing, Climbing }
 
         Transform body, rig; Camera cam; CharacterController cc; Stance stance; ViewMode view = ViewMode.First; Transform webcam;
@@ -22,7 +22,7 @@ namespace OneWatching
             if (G.Player != null && !ReferenceEquals(G.Player, this) && G.Player is UnityEngine.Object o && o) { Destroy(this); return; }
             G.Player = this;
             body = new GameObject("Danny").transform; body.gameObject.layer = Phys.Player; body.gameObject.tag = "Player"; body.SetParent(transform, false);
-            cc = body.gameObject.AddComponent<CharacterController>(); cc.radius = BodyRadius; cc.height = StandHeight; cc.center = Vector3.up * (StandHeight / 2f + 0.02f); cc.stepOffset = 0.36f; cc.slopeLimit = 50f; cc.skinWidth = 0.03f; cc.minMoveDistance = 0f;
+            cc = body.gameObject.AddComponent<CharacterController>(); cc.radius = BodyRadius; cc.height = StandHeight; cc.center = Vector3.up * (StandHeight / 2f + 0.02f); cc.stepOffset = StepUp; cc.slopeLimit = 50f; cc.skinWidth = 0.03f; cc.minMoveDistance = 0f;
             rig = new GameObject("View").transform; rig.SetParent(transform, false);
             var cg = new GameObject("Camera") { tag = "MainCamera" }; cg.transform.SetParent(rig, false); cam = cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>();
             cam.nearClipPlane = 0.04f; cam.farClipPlane = 120f; cam.allowHDR = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;

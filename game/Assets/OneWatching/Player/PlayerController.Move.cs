@@ -30,6 +30,8 @@ namespace OneWatching
             crouchWanted = crouchNow; low |= crouchNow || slideT > 0f || (crouch01 > 0.1f && !HeadRoom());
             crouch01 = Mathf.MoveTowards(crouch01, low ? 1f : 0f, dt / 0.24f); float k = Ease.S(crouch01); eyeHeight = Mathf.Lerp(StandEye, CrouchEye, k);
             float h = Mathf.Lerp(StandHeight, CrouchHeight, k); if (Mathf.Abs(cc.height - h) > 0.001f) { cc.height = h; cc.center = Vector3.up * (h / 2f + 0.02f); }
+            // The body is lifted by the height of a step before it moves on. Under a grille his head would hit it, and he would stand in front of a gap he fits through.
+            float step = crouch01 > .3f && (!HeadRoom() || pushes && LowAhead(wish.normalized)) ? .04f : StepUp; if (cc.stepOffset != step) cc.stepOffset = step;
 
             float top = running ? RunSpeed : Mathf.Lerp(WalkSpeed, CrouchSpeed, k); if (twoHands) top *= 0.8f; if (busy) top *= 0.72f; if (stamina.Winded) top *= 0.88f;
             if (view == ViewMode.First && !bot && wish.sqrMagnitude > 0.01f && Vector3.Dot(wish.normalized, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward) < -0.3f) top *= 0.82f;

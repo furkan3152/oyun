@@ -6,10 +6,12 @@ namespace OneWatching
     /// <summary>The autoplay bot's decisions without Unity services: how long nothing has happened, and how to walk a list of corners without getting stuck.</summary>
     public sealed class StallClock
     {
-        public readonly float Limit; public float Quiet { get; private set; } string last;
+        public readonly float Limit; public float Quiet { get; private set; } string last; const int Often = 4; readonly Dictionary<string, int> said = new();
         public StallClock(float limit = 180f) { Limit = limit; }
-        /// <summary>A new beat, a finished line, a new goal or an item counts as progress. Repeating the same goal does not.</summary>
-        public void Progress(string what) { if (what == last) return; last = what; Quiet = 0; }
+        /// <summary>A new beat, a finished line, a new goal or an item counts as progress. Repeating the same goal does not, and neither does something that has been heard or done again and again in one scene: a doll that says its two sentences for ever is no way forward.</summary>
+        public void Progress(string what) { if (what == last) return; last = what; said.TryGetValue(what, out int n); said[what] = n + 1; if (n < Often) Quiet = 0; }
+        /// <summary>A scene begins, the first time or again.</summary>
+        public void Fresh() { said.Clear(); last = null; Quiet = 0; }
         public bool Tick(float dt) { Quiet += dt; return Quiet > Limit; }
     }
 
@@ -21,6 +23,11 @@ namespace OneWatching
         public static IDoor OnTheWay(IEnumerable<IDoor> doors, Layout mall, Vector3 me, Vector3 next)
         {
             if (doors != null) foreach (var d in doors) if (!d.IsOpen && !d.Locked && !(mall != null && mall.Hide.ContainsKey(d.Id)) && InTheWay(me, next, d.Position)) return d; return null;
+        }
+        /// <summary>Is there something above him, or just before him, that he must duck under?</summary>
+        public static bool Low(IEnumerable<IDoor> doors, Vector3 me, float reach = 1.1f, float tall = 1.85f)
+        {
+            if (doors != null) foreach (var d in doors) if (d.Passable && d.Headroom < tall && Mathf.Abs(d.Position.y - me.y) < 1.2f && d.NearSill(me, reach)) return true; return false;
         }
         /// <summary>What nobody can do from behind a curtain.</summary>
         public static bool LeavesHiding(string goal) => goal is "goto" or "lead" or "interact" or "hold" or "film" or "pose" or "crouch";

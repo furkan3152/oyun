@@ -57,7 +57,7 @@ namespace OneWatching
         public async Awaitable Wind(string door, bool up = true)
         {
             var d = G.World?.Door(door); if (d == null || G.Layout == null || !G.Layout.Doors.TryGetValue(G.Layout.Real(door), out var def)) { WarnOnce($"door '{door}' cannot be wound"); return; } bool There() => up ? def.ChainHoist ? HoistRule.Next(d.Openness * def.H, def.H) == null : d.Openness >= .85f : d.Openness < .06f;
-            await Job(NightWork.GrilleSpot + def.Id, There, null, "interact", () => G.World.Door(door).Position + Vector3.up * 1.2f);
+            await Job(NightWork.GrilleSpot + def.Id, There, null, "interact", () => { foreach (var i in Interactables.All) if (i.Id == NightWork.GrilleSpot + def.Id) return i.Focus; return G.World.Door(door).Position + Vector3.up * 1.2f; }); // the handle goes in at the side, where the shaft is
         }
 
         // ---- the console upstairs

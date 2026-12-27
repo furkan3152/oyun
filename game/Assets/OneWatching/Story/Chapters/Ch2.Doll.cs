@@ -26,7 +26,7 @@ namespace OneWatching
             Ev.ThingChanged += Got; c.OnLeave(() => Ev.ThingChanged -= Got);
 
             // the bell, and the little card beside it
-            var at = By("info_desk", .6f, -.3f, 1.06f); Put(c, "desk_bell", null, at, StoryContext.At("info_desk").Yaw, "desk_bell", true); c.Beside(async b => { if (b.Get("bell_card", false)) return; await b.LookAt(at, .5f, 11f); while (!b.Near(at + Vector3.down, 2.4f) || !b.Looking(at, 14f)) await b.Wait(.2f); b.Set("bell_card", true); Sign("c2_04_note_bell", 3f); });
+            var at = By("info_desk", .6f, -.3f, 1.06f); Put(c, "desk_bell", null, at, StoryContext.At("info_desk").Yaw, "desk_bell", true); c.Beside(async b => { if (b.Get("bell_card", false)) return; while (!b.Near(at + Vector3.down, 2.4f) || !b.Looking(at, 14f)) await b.Wait(.2f); b.Set("bell_card", true); Sign("c2_04_note_bell", 3f); });
             float rang = -20f; c.Spot("desk_bell", at, "c2_04_ui_bell", _ => { rang = c.Now; c.Beside(b => RingForService(b, at)); }, 0f, 1.5f, false, () => c.Now - rang > 6f);
             // whoever walks off with the map and has not rung is a man who does not ask
             c.Beside(async b => { if (b.Get("bell_told", false)) return; await b.Until(() => HasIt("walt_map") && !b.Near("info_desk", 8f) || b.Get(Rung, false)); b.Set("bell_told", true); G.Run?.Mind.Note(Habit.OBEY, b.Get(Rung, false), "c2.04.bell"); });

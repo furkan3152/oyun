@@ -93,7 +93,7 @@ namespace OneWatching.World
             pending = null; pendingClose = false; lift = x.Lift; Locked = x.Locked; if (!x.Day) motion.Snap(DoorMotion.Openness(motion.Kind, w, h, x.Gap)); else if (motion.Kind is DoorKind.Shutter or DoorKind.Open) motion.Snap(1); shown = -1; Apply(); Say("step");
         }
         /// <summary>Metres of opening now.</summary>
-        internal float Gap => DoorMotion.Metres(motion.Kind, w, h, motion.Pos); public float Headroom => motion.Kind == DoorKind.Shutter ? Gap : h; public bool Passable => DoorMotion.Passes(motion.Kind, h, motion.Pos, Locked && motion.Pos < .3f) && !(rubble && motion.Pos < .5f); internal float Height => h;
+        internal float Gap => DoorMotion.Metres(motion.Kind, w, h, motion.Pos); public float Headroom => motion.Kind == DoorKind.Shutter ? Gap : h; public bool Passable => DoorMotion.Passes(motion.Kind, h, motion.Pos, Locked && motion.Pos < .3f) && !(rubble && motion.Pos < .5f); internal float Height => h; public bool NearSill(Vector3 feet, float reach) { var d = transform.InverseTransformPoint(feet); return Mathf.Abs(d.x) < w / 2f + .3f && Mathf.Abs(d.z) < reach; }
         bool Lift => lift && motion.Target * h < .5f;
         // The dial of the hand crank holds it at a height.
         internal void Hold(float openness) { pending = null; pendingClose = lift = false; motion.Snap(openness); if (motion.Pos != shown) Apply(); }
