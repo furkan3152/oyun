@@ -43,7 +43,7 @@ def judge(t, info, pictures=None):
                 s = shade_fine(parts, mats, budget)
                 if s is None or sum(map(len, s.values())) > min(STAND, len(body) * .7): continue
                 write(path + 'shade.fbx', s, mats + ['mat_far'], {k: q[1] for k, q in parts.items()}, True); v = shadow(f, Geo(t + '_shade'))
-                if fits(v): al = Tri.join(list(s.values())); L['shade'] = dict(tris=len(al), err=round(moved(body, al, not info['wall']), 4), outline=round(outline(body, al), 3), parts=sorted(s)); note = f'own surface {len(al)}'; break
+                if fits(v): al = Tri.join(list(s.values())); L['shade'] = dict(tris=len(al), err=round(moved(body, al, not info['wall']), 4), outline=round(outline(body, al), 3), parts=sorted(s), of=L['shade'].get('of')); note = f'own surface {len(al)}'; break
             else: drop('shade'); note = 'none'
         said.append('shade ' + note + ' %.2f %.2f %.2f' % v)
     if 'far' in L:

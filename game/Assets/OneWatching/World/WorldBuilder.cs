@@ -77,7 +77,7 @@ namespace OneWatching.World
         /// <summary>The model of a prop in the version this machine draws.</summary>
         static GameObject Thing(MallScene m, string type) { string file = m.Manifest.Light.Beside(type, Tiers.Now); return file == type ? Model(type) : Model(file) ?? Model(type); }
         /// <summary>The model of a room. Rooms have names of their own in the catalog: there is a room "generator" and a thing "generator".</summary>
-        static GameObject RoomModel(MallScene m, string room) { string id = ModelId(m, room); return Model(AssetCatalog.RoomPrefix + id) ?? Model(id); }
+        internal static GameObject RoomModel(MallScene m, string room) { string id = ModelId(m, room); return (Tiers.Now.Tier == Tier.PhoneLow && m.Manifest.Zones.TryGetValue(room, out var z) && z.Low != null ? Model(AssetCatalog.RoomPrefix + z.Low) : null) ?? Model(AssetCatalog.RoomPrefix + id) ?? Model(id); }
         static string ModelId(MallScene m, string room) => m.Manifest.Zones.TryGetValue(room, out var z) && z.Mesh != null ? z.Mesh : room;
         /// <summary>Room models are in world position. If an importer turned them round, all of them are turned the same way: find out from the rooms that are off centre.</summary>
         static float Facing(MallScene m)

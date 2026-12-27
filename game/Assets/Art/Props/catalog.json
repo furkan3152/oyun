@@ -58,7 +58,8 @@
       "mat_plaid",
       "mat_print_paper",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "d21fa8b73a"
     },
     "far": {
      "tris": 358,
@@ -69,7 +70,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "d21fa8b73a"
     },
     "shade": {
      "tris": 158,
@@ -77,7 +79,8 @@
      "outline": 0.769,
      "parts": [
       "rack_rail"
-     ]
+     ],
+     "of": "d21fa8b73a"
     }
    }
   },
@@ -113,7 +116,7 @@
      "tris": 2724,
      "err": 0.0052,
      "outline": 0.989,
-     "paint": 0.006,
+     "paint": 0.005,
      "materials": [
       "mat_light_knit_334",
       "mat_light_weave_739",
@@ -121,7 +124,8 @@
       "mat_pal_plastic",
       "mat_prints",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "65dad6ffe2"
     },
     "far": {
      "tris": 338,
@@ -132,7 +136,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "65dad6ffe2"
     },
     "shade": {
      "tris": 177,
@@ -140,7 +145,8 @@
      "outline": 0.792,
      "parts": [
       "rack_round"
-     ]
+     ],
+     "of": "65dad6ffe2"
     }
    }
   },
@@ -189,7 +195,7 @@
      "tris": 1518,
      "err": 0.0034,
      "outline": 0.97,
-     "paint": 0.034,
+     "paint": 0.022,
      "materials": [
       "mat_light_knit_334",
       "mat_light_weave_739",
@@ -199,7 +205,8 @@
       "mat_plaid",
       "mat_prints",
       "mat_wood_light"
-     ]
+     ],
+     "of": "460266616d"
     },
     "far": {
      "tris": 394,
@@ -210,7 +217,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "460266616d"
     },
     "shade": {
      "tris": 172,
@@ -218,7 +226,8 @@
      "outline": 0.937,
      "parts": [
       "table_clothes"
-     ]
+     ],
+     "of": "460266616d"
     }
    }
   },
@@ -267,7 +276,7 @@
      "tris": 2797,
      "err": 0.0019,
      "outline": 0.996,
-     "paint": 0.005,
+     "paint": 0.004,
      "materials": [
       "mat_carton",
       "mat_denim",
@@ -277,7 +286,8 @@
       "mat_pal_matte",
       "mat_plaid",
       "mat_wood_light"
-     ]
+     ],
+     "of": "c6052fb0d6"
     },
     "far": {
      "tris": 400,
@@ -288,7 +298,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "c6052fb0d6"
     },
     "shade": {
      "tris": 172,
@@ -296,7 +307,8 @@
      "outline": 0.982,
      "parts": [
       "shelf_clothes"
-     ]
+     ],
+     "of": "c6052fb0d6"
     }
    }
   },
@@ -336,18 +348,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_wood_light"
-     ]
-    },
-    "far": {
-     "tris": 400,
-     "err": 0.025,
-     "outline": 0.982,
-     "parts": [
-      "shoe_shelf"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "6067af530d"
     },
     "shade": {
      "tris": 188,
@@ -355,7 +357,8 @@
      "outline": 0.971,
      "parts": [
       "shoe_shelf"
-     ]
+     ],
+     "of": "6067af530d"
     }
    }
   },
@@ -394,7 +397,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "237ef52c76"
     },
     "shade": {
      "tris": 82,
@@ -402,7 +406,8 @@
      "outline": 0.952,
      "parts": [
       "folded_stack"
-     ]
+     ],
+     "of": "237ef52c76"
     }
    }
   },
@@ -445,7 +450,8 @@
       "mat_light_knit_334",
       "mat_light_weave_739",
       "mat_plaid"
-     ]
+     ],
+     "of": "385178bac2"
     },
     "far": {
      "tris": 118,
@@ -456,7 +462,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "385178bac2"
     },
     "shade": {
      "tris": 90,
@@ -464,7 +471,8 @@
      "outline": 0.866,
      "parts": [
       "clothes_heap"
-     ]
+     ],
+     "of": "385178bac2"
     }
    }
   },
@@ -506,18 +514,21 @@
       "mat_pal_plastic",
       "mat_wood_light",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "b24ae7ee0f"
     },
     "far": {
      "tris": 396,
-     "err": 0.0017,
+     "err": 0.0671,
      "outline": 0.992,
      "parts": [
       "counter_shop"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0017,
+     "of": "b24ae7ee0f"
     },
     "shade": {
      "tris": 176,
@@ -525,7 +536,8 @@
      "outline": 0.98,
      "parts": [
       "counter_shop"
-     ]
+     ],
+     "of": "b24ae7ee0f"
     }
    }
   },
@@ -556,7 +568,7 @@
    "light": {
     "far": {
      "tris": 102,
-     "err": 0.0067,
+     "err": 0.0671,
      "outline": 0.956,
      "parts": [
       "register"
@@ -564,7 +576,9 @@
      "materials": [
       "emi_prints",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0067,
+     "of": "83e3bb4d39"
     },
     "shade": {
      "tris": 88,
@@ -572,7 +586,8 @@
      "outline": 0.9,
      "parts": [
       "register"
-     ]
+     ],
+     "of": "83e3bb4d39"
     }
    }
   },
@@ -614,18 +629,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "e3d6710d3b"
     },
     "far": {
      "tris": 382,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_1"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "e3d6710d3b"
     },
     "shade": {
      "tris": 110,
@@ -633,7 +651,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_1"
-     ]
+     ],
+     "of": "e3d6710d3b"
     }
    }
   },
@@ -675,18 +694,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "95ee1ea1a4"
     },
     "far": {
      "tris": 392,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_2"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "95ee1ea1a4"
     },
     "shade": {
      "tris": 110,
@@ -694,7 +716,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_2"
-     ]
+     ],
+     "of": "95ee1ea1a4"
     }
    }
   },
@@ -736,18 +759,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "a6356084a5"
     },
     "far": {
      "tris": 360,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_3"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "a6356084a5"
     },
     "shade": {
      "tris": 110,
@@ -755,7 +781,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_3"
-     ]
+     ],
+     "of": "a6356084a5"
     }
    }
   },
@@ -797,18 +824,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "d4fc0899d6"
     },
     "far": {
      "tris": 372,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_4"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "d4fc0899d6"
     },
     "shade": {
      "tris": 110,
@@ -816,7 +846,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_4"
-     ]
+     ],
+     "of": "d4fc0899d6"
     }
    }
   },
@@ -858,18 +889,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "5f0e24afdf"
     },
     "far": {
      "tris": 392,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_5"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "5f0e24afdf"
     },
     "shade": {
      "tris": 110,
@@ -877,7 +911,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_5"
-     ]
+     ],
+     "of": "5f0e24afdf"
     }
    }
   },
@@ -919,18 +954,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "48ab678bfe"
     },
     "far": {
      "tris": 392,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_6"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "48ab678bfe"
     },
     "shade": {
      "tris": 110,
@@ -938,7 +976,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_6"
-     ]
+     ],
+     "of": "48ab678bfe"
     }
    }
   },
@@ -980,18 +1019,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "19329b8ca9"
     },
     "far": {
      "tris": 394,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_7"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "19329b8ca9"
     },
     "shade": {
      "tris": 110,
@@ -999,7 +1041,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_7"
-     ]
+     ],
+     "of": "19329b8ca9"
     }
    }
   },
@@ -1041,18 +1084,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_light"
-     ]
+     ],
+     "of": "7235346f9d"
     },
     "far": {
      "tris": 368,
-     "err": 0.0022,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "pedestal_8"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0022,
+     "of": "7235346f9d"
     },
     "shade": {
      "tris": 110,
@@ -1060,7 +1106,8 @@
      "outline": 0.971,
      "parts": [
       "pedestal_8"
-     ]
+     ],
+     "of": "7235346f9d"
     }
    }
   },
@@ -1087,24 +1134,14 @@
    ],
    "colliders": null,
    "light": {
-    "far": {
-     "tris": 67,
-     "err": 0.0246,
-     "outline": 0.934,
-     "parts": [
-      "plinth_pose"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 37,
      "err": 0.0339,
      "outline": 0.889,
      "parts": [
       "plinth_pose"
-     ]
+     ],
+     "of": "df1f8c2419"
     }
    }
   },
@@ -1148,11 +1185,12 @@
       "mat_pal_metal",
       "mat_w2h_mirror",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "3454c4a832"
     },
     "far": {
      "tris": 360,
-     "err": 0.0017,
+     "err": 0.0671,
      "outline": 0.986,
      "parts": [
       "mirror",
@@ -1160,7 +1198,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0017,
+     "of": "3454c4a832"
     },
     "shade": {
      "tris": 76,
@@ -1169,7 +1209,8 @@
      "parts": [
       "mirror",
       "mirror_stand"
-     ]
+     ],
+     "of": "3454c4a832"
     }
    }
   },
@@ -1205,7 +1246,8 @@
       "mat_light_leather_e0c",
       "mat_pal_metal",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "7b5f59d5a8"
     },
     "far": {
      "tris": 152,
@@ -1216,7 +1258,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "7b5f59d5a8"
     },
     "shade": {
      "tris": 96,
@@ -1224,7 +1267,8 @@
      "outline": 0.867,
      "parts": [
       "ottoman"
-     ]
+     ],
+     "of": "7b5f59d5a8"
     }
    }
   },
@@ -1260,18 +1304,21 @@
       "mat_light_weave_739",
       "mat_pal_matte",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "b53764595e"
     },
     "far": {
      "tris": 179,
-     "err": 0.0251,
+     "err": 0.0671,
      "outline": 0.888,
      "parts": [
       "dress_form"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0251,
+     "of": "b53764595e"
     },
     "shade": {
      "tris": 128,
@@ -1279,7 +1326,8 @@
      "outline": 0.836,
      "parts": [
       "dress_form"
-     ]
+     ],
+     "of": "b53764595e"
     }
    }
   },
@@ -1311,7 +1359,8 @@
      "outline": 0.919,
      "parts": [
       "shopping_bag"
-     ]
+     ],
+     "of": "9873d735ed"
     }
    }
   },
@@ -1344,7 +1393,8 @@
      "outline": 0.903,
      "parts": [
       "sign_sale_a"
-     ]
+     ],
+     "of": "5e98a689cb"
     }
    }
   },
@@ -1377,7 +1427,8 @@
      "outline": 0.903,
      "parts": [
       "sign_sale_b"
-     ]
+     ],
+     "of": "2a1e19bae9"
     }
    }
   },
@@ -1410,7 +1461,8 @@
      "outline": 0.903,
      "parts": [
       "sign_sale_c"
-     ]
+     ],
+     "of": "b09275145d"
     }
    }
   },
@@ -1442,7 +1494,8 @@
      "outline": 0.971,
      "parts": [
       "banner_last_day"
-     ]
+     ],
+     "of": "547dee40aa"
     }
    }
   },
@@ -1549,7 +1602,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "836528618a"
     }
    }
   },
@@ -1606,9 +1660,9 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 3485,
-     "err": 0.0012,
-     "outline": 0.996,
+     "tris": 3178,
+     "err": 0.0014,
+     "outline": 0.995,
      "paint": 0.002,
      "materials": [
       "mat_light_fleece_24a",
@@ -1616,7 +1670,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "e408cf779f"
     },
     "far": {
      "tris": 303,
@@ -1627,7 +1682,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "e408cf779f"
     },
     "shade": {
      "tris": 165,
@@ -1635,7 +1691,8 @@
      "outline": 0.841,
      "parts": [
       "peeky_plush_big"
-     ]
+     ],
+     "of": "e408cf779f"
     }
    }
   },
@@ -1671,7 +1728,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "325c7e88ea"
     },
     "shade": {
      "tris": 106,
@@ -1679,7 +1737,8 @@
      "outline": 0.733,
      "parts": [
       "plush_bunny"
-     ]
+     ],
+     "of": "325c7e88ea"
     }
    }
   },
@@ -1715,7 +1774,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "9a4504c5cc"
     },
     "shade": {
      "tris": 80,
@@ -1723,7 +1783,8 @@
      "outline": 0.67,
      "parts": [
       "plush_bear"
-     ]
+     ],
+     "of": "9a4504c5cc"
     }
    }
   },
@@ -1760,7 +1821,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "2228411801"
     },
     "shade": {
      "tris": 79,
@@ -1768,7 +1830,8 @@
      "outline": 0.74,
      "parts": [
       "plush_elephant"
-     ]
+     ],
+     "of": "2228411801"
     }
    }
   },
@@ -1809,14 +1872,15 @@
      "tris": 3444,
      "err": 0.0081,
      "outline": 0.965,
-     "paint": 0.027,
+     "paint": 0.021,
      "materials": [
       "mat_light_fleece_24a",
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "013fc41230"
     },
     "far": {
      "tris": 392,
@@ -1827,7 +1891,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "013fc41230"
     },
     "shade": {
      "tris": 180,
@@ -1835,7 +1900,8 @@
      "outline": 0.786,
      "parts": [
       "plush_pile"
-     ]
+     ],
+     "of": "013fc41230"
     }
    }
   },
@@ -2002,7 +2068,7 @@
      "tris": 1039,
      "err": 0.0014,
      "outline": 0.996,
-     "paint": 0.007,
+     "paint": 0.006,
      "materials": [
       "mat_carton",
       "mat_light_weave_739",
@@ -2011,7 +2077,8 @@
       "mat_pal_plastic",
       "mat_plastic_clear",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "edd24a0970"
     }
    }
   },
@@ -2116,10 +2183,10 @@
    ],
    "light": {
     "near": {
-     "tris": 2865,
-     "err": 0.0044,
-     "outline": 0.996,
-     "paint": 0.004,
+     "tris": 3342,
+     "err": 0.0,
+     "outline": 0.997,
+     "paint": 0.002,
      "materials": [
       "emi_warm",
       "mat_light_fleece_24a",
@@ -2127,7 +2194,8 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "d115aeafda"
     },
     "far": {
      "tris": 355,
@@ -2138,7 +2206,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "d115aeafda"
     },
     "shade": {
      "tris": 136,
@@ -2146,7 +2215,8 @@
      "outline": 0.942,
      "parts": [
       "castle"
-     ]
+     ],
+     "of": "d115aeafda"
     }
    }
   },
@@ -2187,7 +2257,8 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "24f58e2687"
     },
     "shade": {
      "tris": 72,
@@ -2196,7 +2267,8 @@
      "parts": [
       "key",
       "windup_robot"
-     ]
+     ],
+     "of": "24f58e2687"
     }
    }
   },
@@ -2237,7 +2309,8 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "368f4737ec"
     }
    }
   },
@@ -2273,18 +2346,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "929b831c77"
     },
     "far": {
      "tris": 180,
-     "err": 0.0152,
+     "err": 0.0872,
      "outline": 0.851,
      "parts": [
       "toy_train"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0152,
+     "of": "929b831c77"
     },
     "shade": {
      "tris": 120,
@@ -2292,7 +2368,8 @@
      "outline": 0.63,
      "parts": [
       "toy_train"
-     ]
+     ],
+     "of": "929b831c77"
     }
    }
   },
@@ -2324,18 +2401,21 @@
      "paint": 0.026,
      "materials": [
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "3421b687a9"
     },
     "far": {
      "tris": 172,
-     "err": 0.0019,
+     "err": 0.0671,
      "outline": 0.919,
      "parts": [
       "blocks_pile"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0019,
+     "of": "3421b687a9"
     },
     "shade": {
      "tris": 112,
@@ -2343,7 +2423,8 @@
      "outline": 0.657,
      "parts": [
       "blocks_pile"
-     ]
+     ],
+     "of": "3421b687a9"
     }
    }
   },
@@ -2374,7 +2455,8 @@
      "outline": 0.739,
      "parts": [
       "beach_ball"
-     ]
+     ],
+     "of": "17d6a26220"
     }
    }
   },
@@ -2402,14 +2484,16 @@
    "light": {
     "far": {
      "tris": 236,
-     "err": 0.0285,
+     "err": 0.0872,
      "outline": 0.849,
      "parts": [
       "balloons"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0285,
+     "of": "1d6d41e0ef"
     },
     "shade": {
      "tris": 102,
@@ -2417,7 +2501,8 @@
      "outline": 0.688,
      "parts": [
       "balloons"
-     ]
+     ],
+     "of": "1d6d41e0ef"
     }
    }
   },
@@ -2482,7 +2567,7 @@
      "tris": 2814,
      "err": 0.0006,
      "outline": 0.983,
-     "paint": 0.011,
+     "paint": 0.005,
      "materials": [
       "mat_light_fleece_24a",
       "mat_pal_gloss",
@@ -2491,7 +2576,8 @@
       "mat_pal_plastic",
       "mat_porcelain",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "d4e8c64b03"
     },
     "far": {
      "tris": 400,
@@ -2502,7 +2588,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "d4e8c64b03"
     },
     "shade": {
      "tris": 163,
@@ -2510,7 +2597,8 @@
      "outline": 0.987,
      "parts": [
       "shelf_toys_a"
-     ]
+     ],
+     "of": "d4e8c64b03"
     }
    }
   },
@@ -2547,10 +2635,10 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 2483,
+     "tris": 2485,
      "err": 0.0006,
      "outline": 0.983,
-     "paint": 0.008,
+     "paint": 0.005,
      "materials": [
       "mat_light_fleece_24a",
       "mat_pal_gloss",
@@ -2559,7 +2647,8 @@
       "mat_pal_plastic",
       "mat_porcelain",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "e4f08a383a"
     },
     "far": {
      "tris": 398,
@@ -2570,7 +2659,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "e4f08a383a"
     },
     "shade": {
      "tris": 173,
@@ -2578,7 +2668,8 @@
      "outline": 0.988,
      "parts": [
       "shelf_toys_b"
-     ]
+     ],
+     "of": "e4f08a383a"
     }
    }
   },
@@ -2613,13 +2704,14 @@
      "tris": 1261,
      "err": 0.0006,
      "outline": 0.983,
-     "paint": 0.007,
+     "paint": 0.005,
      "materials": [
       "mat_light_fleece_24a",
       "mat_pal_gloss",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "6c83e52dc3"
     },
     "far": {
      "tris": 394,
@@ -2630,7 +2722,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "6c83e52dc3"
     },
     "shade": {
      "tris": 172,
@@ -2638,7 +2731,8 @@
      "outline": 0.988,
      "parts": [
       "shelf_toys_echo"
-     ]
+     ],
+     "of": "6c83e52dc3"
     }
    }
   },
@@ -2672,14 +2766,15 @@
      "tris": 1034,
      "err": 0.0008,
      "outline": 0.978,
-     "paint": 0.011,
+     "paint": 0.005,
      "materials": [
       "mat_light_fleece_24a",
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "3d671fc30e"
     },
     "far": {
      "tris": 388,
@@ -2690,7 +2785,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "3d671fc30e"
     },
     "shade": {
      "tris": 155,
@@ -2698,7 +2794,8 @@
      "outline": 0.978,
      "parts": [
       "gondola_toys"
-     ]
+     ],
+     "of": "3d671fc30e"
     }
    }
   },
@@ -2724,31 +2821,10 @@
    ],
    "colliders": null,
    "light": {
-    "near": {
-     "tris": 2926,
-     "err": 0.0811,
-     "outline": 0.894,
-     "paint": 0.07,
-     "materials": [
-      "mat_pal_gloss",
-      "mat_pal_metal"
-     ]
-    },
-    "far": {
-     "tris": 361,
-     "err": 0.1869,
-     "outline": 0.764,
-     "parts": [
-      "ball_bin"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
-     "tris": 177,
-     "err": 0.2462,
-     "outline": 0.662,
+     "tris": 320,
+     "err": 0.215,
+     "outline": 0.63,
      "parts": [
       "ball_bin"
      ]
@@ -2792,7 +2868,8 @@
       "mat_pal_gloss",
       "mat_pal_plastic",
       "mat_wood_light"
-     ]
+     ],
+     "of": "8885c46867"
     },
     "far": {
      "tris": 307,
@@ -2803,7 +2880,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "8885c46867"
     },
     "shade": {
      "tris": 190,
@@ -2811,7 +2889,8 @@
      "outline": 0.721,
      "parts": [
       "rocking_horse"
-     ]
+     ],
+     "of": "8885c46867"
     }
    }
   },
@@ -2847,18 +2926,21 @@
       "mat_pal_gloss",
       "mat_pal_plastic",
       "mat_plastic_clear"
-     ]
+     ],
+     "of": "1f05fb5afe"
     },
     "far": {
      "tris": 345,
-     "err": 0.0104,
+     "err": 0.0872,
      "outline": 0.971,
      "parts": [
       "counter_toys"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0104,
+     "of": "1f05fb5afe"
     },
     "shade": {
      "tris": 156,
@@ -2866,7 +2948,8 @@
      "outline": 0.985,
      "parts": [
       "counter_toys"
-     ]
+     ],
+     "of": "1f05fb5afe"
     }
    }
   },
@@ -2911,11 +2994,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "7b543d4b8f"
     },
     "far": {
      "tris": 115,
-     "err": 0.0218,
+     "err": 0.0872,
      "outline": 0.834,
      "parts": [
       "emi_face",
@@ -2924,7 +3008,9 @@
      "materials": [
       "emi_blue",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0218,
+     "of": "7b543d4b8f"
     },
     "shade": {
      "tris": 78,
@@ -2933,7 +3019,8 @@
      "parts": [
       "emi_face",
       "vacuum"
-     ]
+     ],
+     "of": "7b543d4b8f"
     }
    }
   },
@@ -2973,7 +3060,8 @@
      "parts": [
       "emi_led",
       "vacuum_dock"
-     ]
+     ],
+     "of": "5f25b385c6"
     }
    }
   },
@@ -3082,19 +3170,8 @@
       "mat_pal_metal",
       "mat_prints",
       "mat_wood_dark"
-     ]
-    },
-    "far": {
-     "tris": 394,
-     "err": 0.0011,
-     "outline": 0.996,
-     "parts": [
-      "emi_strip",
-      "tv_wall"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "5a5ab4f5df"
     },
     "shade": {
      "tris": 152,
@@ -3103,7 +3180,8 @@
      "parts": [
       "emi_strip",
       "tv_wall"
-     ]
+     ],
+     "of": "5a5ab4f5df"
     }
    }
   },
@@ -3142,7 +3220,8 @@
      "outline": 0.949,
      "parts": [
       "tv_flat"
-     ]
+     ],
+     "of": "9be9949112"
     }
    }
   },
@@ -3187,18 +3266,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "f1d3ecb902"
     },
     "far": {
      "tris": 354,
-     "err": 0.0124,
+     "err": 0.0671,
      "outline": 0.958,
      "parts": [
       "crt_tv"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0124,
+     "of": "f1d3ecb902"
     },
     "shade": {
      "tris": 182,
@@ -3206,7 +3288,8 @@
      "outline": 0.957,
      "parts": [
       "crt_tv"
-     ]
+     ],
+     "of": "f1d3ecb902"
     }
    }
   },
@@ -3494,7 +3577,7 @@
    "light": {
     "far": {
      "tris": 124,
-     "err": 0.0009,
+     "err": 0.0671,
      "outline": 0.976,
      "parts": [
       "emi_led",
@@ -3503,7 +3586,9 @@
      "materials": [
       "emi_red",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0009,
+     "of": "7f7fd3f442"
     },
     "shade": {
      "tris": 94,
@@ -3511,7 +3596,8 @@
      "outline": 0.909,
      "parts": [
       "vcr"
-     ]
+     ],
+     "of": "7f7fd3f442"
     }
    }
   },
@@ -3569,7 +3655,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "4798ef1be8"
     },
     "shade": {
      "tris": 62,
@@ -3578,7 +3665,8 @@
      "parts": [
       "camcorder",
       "flip"
-     ]
+     ],
+     "of": "4798ef1be8"
     }
    }
   },
@@ -3607,14 +3695,16 @@
    "light": {
     "far": {
      "tris": 161,
-     "err": 0.005,
+     "err": 0.0671,
      "outline": 0.814,
      "parts": [
       "tripod"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.005,
+     "of": "0ae96b64a9"
     },
     "shade": {
      "tris": 170,
@@ -3622,7 +3712,8 @@
      "outline": 0.894,
      "parts": [
       "tripod"
-     ]
+     ],
+     "of": "0ae96b64a9"
     }
    }
   },
@@ -3689,13 +3780,14 @@
    "colliders": null,
    "light": {
     "shade": {
-     "tris": 46,
+     "tris": 40,
      "err": 0.0072,
      "outline": 0.895,
      "parts": [
       "laptop",
       "lid"
-     ]
+     ],
+     "of": "7ce7dc8958"
     }
    }
   },
@@ -3741,7 +3833,8 @@
      "parts": [
       "laptop_store",
       "lid"
-     ]
+     ],
+     "of": "dcdae54835"
     }
    }
   },
@@ -3814,11 +3907,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "81f2801528"
     },
     "far": {
      "tris": 182,
-     "err": 0.0156,
+     "err": 0.1074,
      "outline": 0.747,
      "parts": [
       "emi_ring",
@@ -3827,7 +3921,9 @@
      "materials": [
       "emi_white",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0156,
+     "of": "81f2801528"
     },
     "shade": {
      "tris": 190,
@@ -3836,7 +3932,8 @@
      "parts": [
       "emi_ring",
       "ring_light"
-     ]
+     ],
+     "of": "81f2801528"
     }
    }
   },
@@ -3887,11 +3984,12 @@
       "mat_pal_plastic",
       "mat_prints",
       "mat_wood_light"
-     ]
+     ],
+     "of": "d0559c2d4e"
     },
     "far": {
      "tris": 400,
-     "err": 0.0031,
+     "err": 0.0671,
      "outline": 0.956,
      "parts": [
       "emi_screens",
@@ -3900,7 +3998,9 @@
      "materials": [
       "emi_screen",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0031,
+     "of": "d0559c2d4e"
     },
     "shade": {
      "tris": 186,
@@ -3909,7 +4009,8 @@
      "parts": [
       "emi_screens",
       "table_tech"
-     ]
+     ],
+     "of": "d0559c2d4e"
     }
    }
   },
@@ -3949,18 +4050,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "0804d2ba2e"
     },
     "far": {
      "tris": 376,
-     "err": 0.0039,
+     "err": 0.1342,
      "outline": 0.986,
      "parts": [
       "shelf_tech"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0039,
+     "of": "0804d2ba2e"
     },
     "shade": {
      "tris": 167,
@@ -3968,7 +4072,8 @@
      "outline": 0.976,
      "parts": [
       "shelf_tech"
-     ]
+     ],
+     "of": "0804d2ba2e"
     }
    }
   },
@@ -4028,18 +4133,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "0d8380a9f5"
     },
     "far": {
      "tris": 310,
-     "err": 0.0021,
+     "err": 0.0671,
      "outline": 0.979,
      "parts": [
       "speaker_tower"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "0d8380a9f5",
+     "moved": 0.0021
     },
     "shade": {
      "tris": 144,
@@ -4047,7 +4155,8 @@
      "outline": 0.947,
      "parts": [
       "speaker_tower"
-     ]
+     ],
+     "of": "0d8380a9f5"
     }
    }
   },
@@ -4075,14 +4184,16 @@
    "light": {
     "far": {
      "tris": 86,
-     "err": 0.004,
+     "err": 0.0671,
      "outline": 0.803,
      "parts": [
       "power_strip"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.004,
+     "of": "a5b7e1b282"
     },
     "shade": {
      "tris": 106,
@@ -4090,7 +4201,8 @@
      "outline": 0.684,
      "parts": [
       "power_strip"
-     ]
+     ],
+     "of": "a5b7e1b282"
     }
    }
   },
@@ -4193,11 +4305,12 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "4a07ec30b8"
     },
     "far": {
      "tris": 400,
-     "err": 0.001,
+     "err": 0.1342,
      "outline": 0.987,
      "parts": [
       "counter_coffee",
@@ -4205,7 +4318,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.001,
+     "of": "4a07ec30b8"
     },
     "shade": {
      "tris": 184,
@@ -4214,7 +4329,8 @@
      "parts": [
       "counter_coffee",
       "emi_case"
-     ]
+     ],
+     "of": "4a07ec30b8"
     }
    }
   },
@@ -4275,18 +4391,21 @@
      "materials": [
       "mat_marble",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "24aa9933f0"
     },
     "far": {
      "tris": 36,
-     "err": 0.0221,
+     "err": 0.0872,
      "outline": 0.803,
      "parts": [
       "cafe_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0221,
+     "of": "24aa9933f0"
     },
     "shade": {
      "tris": 28,
@@ -4294,7 +4413,8 @@
      "outline": 0.774,
      "parts": [
       "cafe_table"
-     ]
+     ],
+     "of": "24aa9933f0"
     }
    }
   },
@@ -4328,7 +4448,8 @@
      "materials": [
       "mat_light_leather_e0c",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "864925e46a"
     },
     "far": {
      "tris": 166,
@@ -4339,7 +4460,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "864925e46a"
     },
     "shade": {
      "tris": 182,
@@ -4347,7 +4469,8 @@
      "outline": 0.575,
      "parts": [
       "cafe_chair"
-     ]
+     ],
+     "of": "864925e46a"
     }
    }
   },
@@ -4383,18 +4506,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_wood_mid"
-     ]
-    },
-    "far": {
-     "tris": 188,
-     "err": 0.0124,
-     "outline": 0.912,
-     "parts": [
-      "bench"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "cad6093132"
     },
     "shade": {
      "tris": 184,
@@ -4402,7 +4515,8 @@
      "outline": 0.865,
      "parts": [
       "bench"
-     ]
+     ],
+     "of": "cad6093132"
     }
    }
   },
@@ -4427,17 +4541,7 @@
     "mat_pal_matte",
     "mat_pal_plastic"
    ],
-   "colliders": null,
-   "light": {
-    "shade": {
-     "tris": 187,
-     "err": 0.2537,
-     "outline": 0.464,
-     "parts": [
-      "planter_palm"
-     ]
-    }
-   }
+   "colliders": null
   },
   "planter_fern": {
    "size": [
@@ -4464,14 +4568,16 @@
    "light": {
     "far": {
      "tris": 156,
-     "err": 0.0264,
+     "err": 0.1342,
      "outline": 0.834,
      "parts": [
       "planter_fern"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0264,
+     "of": "f6804db632"
     },
     "shade": {
      "tris": 149,
@@ -4479,7 +4585,8 @@
      "outline": 0.755,
      "parts": [
       "planter_fern"
-     ]
+     ],
+     "of": "f6804db632"
     }
    }
   },
@@ -4508,14 +4615,16 @@
    "light": {
     "far": {
      "tris": 71,
-     "err": 0.0283,
+     "err": 0.0872,
      "outline": 0.93,
      "parts": [
       "planter_snake"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0283,
+     "of": "42903647a5"
     },
     "shade": {
      "tris": 79,
@@ -4523,7 +4632,8 @@
      "outline": 0.866,
      "parts": [
       "planter_snake"
-     ]
+     ],
+     "of": "42903647a5"
     }
    }
   },
@@ -4561,18 +4671,8 @@
       "mat_pal_matte",
       "mat_pal_plastic",
       "mat_wood_mid"
-     ]
-    },
-    "far": {
-     "tris": 383,
-     "err": 0.055,
-     "outline": 0.89,
-     "parts": [
-      "planter_box"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "e97625ec80"
     },
     "shade": {
      "tris": 186,
@@ -4580,7 +4680,8 @@
      "outline": 0.911,
      "parts": [
       "planter_box"
-     ]
+     ],
+     "of": "e97625ec80"
     }
    }
   },
@@ -4616,18 +4717,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "f94c7c418f"
     },
     "far": {
      "tris": 86,
-     "err": 0.0221,
+     "err": 0.0671,
      "outline": 0.955,
      "parts": [
       "trash_bin"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0221,
+     "of": "f94c7c418f"
     },
     "shade": {
      "tris": 72,
@@ -4635,7 +4739,8 @@
      "outline": 0.914,
      "parts": [
       "trash_bin"
-     ]
+     ],
+     "of": "f94c7c418f"
     }
    }
   },
@@ -4667,7 +4772,8 @@
      "outline": 0.954,
      "parts": [
       "wet_floor_sign"
-     ]
+     ],
+     "of": "cb80f4a405"
     }
    }
   },
@@ -4707,7 +4813,7 @@
      "tris": 3272,
      "err": 0.0039,
      "outline": 0.984,
-     "paint": 0.009,
+     "paint": 0.007,
      "materials": [
       "mat_light_velvet_154",
       "mat_light_weave_739",
@@ -4718,7 +4824,8 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "6fa5306700"
     },
     "far": {
      "tris": 394,
@@ -4729,7 +4836,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "6fa5306700"
     },
     "shade": {
      "tris": 197,
@@ -4737,7 +4845,8 @@
      "outline": 0.925,
      "parts": [
       "kiosk_cart"
-     ]
+     ],
+     "of": "6fa5306700"
     }
    }
   },
@@ -4911,16 +5020,18 @@
       "mat_plastic_clear",
       "mat_wood_light",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "bbc2ae1272"
     },
     "shade": {
-     "tris": 94,
-     "err": 0.1588,
-     "outline": 0.859,
+     "tris": 192,
+     "err": 0.0481,
+     "outline": 0.922,
      "parts": [
       "emi_sign",
       "info_desk"
-     ]
+     ],
+     "of": "bbc2ae1272"
     }
    }
   },
@@ -4954,18 +5065,6 @@
    ],
    "colliders": null,
    "light": {
-    "far": {
-     "tris": 262,
-     "err": 0.0029,
-     "outline": 0.959,
-     "parts": [
-      "emi_strip",
-      "mall_map"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 78,
      "err": 0.008,
@@ -4973,7 +5072,8 @@
      "parts": [
       "emi_strip",
       "mall_map"
-     ]
+     ],
+     "of": "0f70b9cb31"
     }
    }
   },
@@ -5018,8 +5118,8 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 2976,
-     "err": 0.0044,
+     "tris": 3031,
+     "err": 0.0049,
      "outline": 0.995,
      "paint": 0.009,
      "materials": [
@@ -5032,7 +5132,8 @@
       "mat_pal_plastic",
       "mat_porcelain",
       "mat_prints"
-     ]
+     ],
+     "of": "dde2815e19"
     },
     "far": {
      "tris": 392,
@@ -5046,7 +5147,8 @@
      "materials": [
       "emi_red",
       "mat_far"
-     ]
+     ],
+     "of": "dde2815e19"
     },
     "shade": {
      "tris": 192,
@@ -5055,7 +5157,8 @@
      "parts": [
       "peeky_ride",
       "rocker"
-     ]
+     ],
+     "of": "dde2815e19"
     }
    }
   },
@@ -5126,17 +5229,18 @@
    ],
    "light": {
     "near": {
-     "tris": 3477,
-     "err": 0.0072,
+     "tris": 3469,
+     "err": 0.009,
      "outline": 0.996,
-     "paint": 0.01,
+     "paint": 0.008,
      "materials": [
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
+     ],
+     "of": "4d620e76ce"
     }
    }
   },
@@ -5213,7 +5317,7 @@
      "tris": 1294,
      "err": 0.0017,
      "outline": 0.98,
-     "paint": 0.005,
+     "paint": 0.004,
      "materials": [
       "emi_red",
       "emi_screen",
@@ -5224,7 +5328,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "96b764552f"
     },
     "far": {
      "tris": 388,
@@ -5239,7 +5344,8 @@
      "materials": [
       "emi_red",
       "mat_far"
-     ]
+     ],
+     "of": "96b764552f"
     },
     "shade": {
      "tris": 196,
@@ -5249,7 +5355,8 @@
       "curtain",
       "emi_lamps",
       "photo_booth"
-     ]
+     ],
+     "of": "96b764552f"
     }
    }
   },
@@ -5314,7 +5421,7 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 3118,
+     "tris": 2842,
      "err": 0.0061,
      "outline": 0.986,
      "paint": 0.013,
@@ -5327,7 +5434,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
+     ],
+     "of": "bbe6a0cc26"
     },
     "far": {
      "tris": 391,
@@ -5345,7 +5453,8 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "of": "bbe6a0cc26"
     },
     "shade": {
      "tris": 190,
@@ -5358,7 +5467,8 @@
       "wheel_br",
       "wheel_fl",
       "wheel_fr"
-     ]
+     ],
+     "of": "bbe6a0cc26"
     }
    }
   },
@@ -5391,7 +5501,8 @@
      "outline": 0.935,
      "parts": [
       "scooter_stand"
-     ]
+     ],
+     "of": "be4379e795"
     }
    }
   },
@@ -5432,7 +5543,7 @@
    "light": {
     "far": {
      "tris": 384,
-     "err": 0.0011,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "emi_front",
@@ -5442,7 +5553,9 @@
      "materials": [
       "emi_prints",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0011,
+     "of": "980e042655"
     },
     "shade": {
      "tris": 74,
@@ -5452,7 +5565,8 @@
       "emi_front",
       "emi_led",
       "vending_machine"
-     ]
+     ],
+     "of": "980e042655"
     }
    }
   },
@@ -5497,11 +5611,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "ffbeea072a"
     },
     "far": {
      "tris": 312,
-     "err": 0.0029,
+     "err": 0.0671,
      "outline": 0.984,
      "parts": [
       "emi_front",
@@ -5510,7 +5625,9 @@
      "materials": [
       "emi_prints",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0029,
+     "of": "ffbeea072a"
     },
     "shade": {
      "tris": 90,
@@ -5519,7 +5636,8 @@
      "parts": [
       "emi_front",
       "soda_machine"
-     ]
+     ],
+     "of": "ffbeea072a"
     }
    }
   },
@@ -5548,14 +5666,16 @@
    "light": {
     "far": {
      "tris": 358,
-     "err": 0.0233,
+     "err": 0.1678,
      "outline": 0.838,
      "parts": [
       "gumball_machine"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0233,
+     "of": "0ff3e4664a"
     },
     "shade": {
      "tris": 172,
@@ -5563,7 +5683,8 @@
      "outline": 0.75,
      "parts": [
       "gumball_machine"
-     ]
+     ],
+     "of": "0ff3e4664a"
     }
    }
   },
@@ -5599,18 +5720,21 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
+     ],
+     "of": "cfc455df92"
     },
     "far": {
      "tris": 387,
-     "err": 0.0019,
+     "err": 0.0671,
      "outline": 0.984,
      "parts": [
       "payphone"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0019,
+     "of": "cfc455df92"
     },
     "shade": {
      "tris": 120,
@@ -5618,7 +5742,8 @@
      "outline": 0.977,
      "parts": [
       "payphone"
-     ]
+     ],
+     "of": "cfc455df92"
     }
    }
   },
@@ -5649,7 +5774,8 @@
      "outline": 0.714,
      "parts": [
       "stanchion"
-     ]
+     ],
+     "of": "ad61fcb102"
     }
    }
   },
@@ -5673,7 +5799,42 @@
     "mat_pal_metal",
     "mat_velvet_seat"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 871,
+     "err": 0.0011,
+     "outline": 0.997,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_velvet_154",
+      "mat_pal_metal"
+     ],
+     "of": "9125caa2ab"
+    },
+    "far": {
+     "tris": 88,
+     "err": 0.0671,
+     "outline": 0.73,
+     "parts": [
+      "stanchion_rope"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "9125caa2ab",
+     "moved": 0.0181
+    },
+    "shade": {
+     "tris": 92,
+     "err": 0.0219,
+     "outline": 0.712,
+     "parts": [
+      "stanchion_rope"
+     ],
+     "of": "9125caa2ab"
+    }
+   }
   },
   "atm": {
    "size": [
@@ -5707,14 +5868,16 @@
    "light": {
     "far": {
      "tris": 370,
-     "err": 0.0035,
+     "err": 0.0671,
      "outline": 0.984,
      "parts": [
       "atm"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0035,
+     "of": "406b9b17b8"
     },
     "shade": {
      "tris": 54,
@@ -5722,7 +5885,8 @@
      "outline": 0.994,
      "parts": [
       "atm"
-     ]
+     ],
+     "of": "406b9b17b8"
     }
    }
   },
@@ -5755,7 +5919,8 @@
      "outline": 0.668,
      "parts": [
       "escalator_sign"
-     ]
+     ],
+     "of": "51be7ca9ac"
     }
    }
   },
@@ -5786,7 +5951,8 @@
      "outline": 0.861,
      "parts": [
       "traffic_cone"
-     ]
+     ],
+     "of": "098d683e26"
     }
    }
   },
@@ -5842,20 +6008,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
-    },
-    "far": {
-     "tris": 375,
-     "err": 0.0035,
-     "outline": 0.945,
-     "parts": [
-      "arcade_1",
-      "emi_marquee"
      ],
-     "materials": [
-      "emi_prints",
-      "mat_far"
-     ]
+     "of": "4ccbb91cb6"
     },
     "shade": {
      "tris": 186,
@@ -5864,7 +6018,8 @@
      "parts": [
       "arcade_1",
       "emi_marquee"
-     ]
+     ],
+     "of": "4ccbb91cb6"
     }
    }
   },
@@ -5922,21 +6077,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
-    },
-    "far": {
-     "tris": 386,
-     "err": 0.0073,
-     "outline": 0.941,
-     "parts": [
-      "arcade_2",
-      "emi_marquee"
      ],
-     "materials": [
-      "emi_pink",
-      "emi_prints",
-      "mat_far"
-     ]
+     "of": "721e002a78"
     },
     "shade": {
      "tris": 170,
@@ -5945,7 +6087,8 @@
      "parts": [
       "arcade_2",
       "emi_marquee"
-     ]
+     ],
+     "of": "721e002a78"
     }
    }
   },
@@ -5997,7 +6140,7 @@
      "tris": 2056,
      "err": 0.001,
      "outline": 0.996,
-     "paint": 0.007,
+     "paint": 0.006,
      "materials": [
       "emi_prints",
       "emi_screen",
@@ -6008,7 +6151,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "905824f487"
     },
     "far": {
      "tris": 392,
@@ -6022,7 +6166,8 @@
      "materials": [
       "emi_prints",
       "mat_far"
-     ]
+     ],
+     "of": "905824f487"
     },
     "shade": {
      "tris": 156,
@@ -6031,7 +6176,8 @@
      "parts": [
       "arcade_3",
       "emi_marquee"
-     ]
+     ],
+     "of": "905824f487"
     }
    }
   },
@@ -6096,10 +6242,10 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 3237,
+     "tris": 3252,
      "err": 0.0045,
      "outline": 0.989,
-     "paint": 0.018,
+     "paint": 0.013,
      "materials": [
       "emi_pink",
       "emi_prints",
@@ -6114,7 +6260,8 @@
       "mat_pane",
       "mat_plastic_clear",
       "mat_porcelain"
-     ]
+     ],
+     "of": "c34cc428df"
     },
     "far": {
      "tris": 400,
@@ -6129,7 +6276,8 @@
      "materials": [
       "emi_prints",
       "mat_far"
-     ]
+     ],
+     "of": "c34cc428df"
     },
     "shade": {
      "tris": 186,
@@ -6140,7 +6288,8 @@
       "claw_machine",
       "emi_lamp",
       "emi_sign"
-     ]
+     ],
+     "of": "c34cc428df"
     }
    }
   },
@@ -6224,25 +6373,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
-     ]
-    },
-    "far": {
-     "tris": 361,
-     "err": 0.009,
-     "outline": 0.97,
-     "parts": [
-      "dance_machine",
-      "emi_marquee",
-      "emi_pads"
      ],
-     "materials": [
-      "emi_blue",
-      "emi_pink",
-      "emi_prints",
-      "emi_red",
-      "emi_yellow",
-      "mat_far"
-     ]
+     "of": "29ed7b8764"
     },
     "shade": {
      "tris": 187,
@@ -6252,7 +6384,8 @@
       "dance_machine",
       "emi_marquee",
       "emi_pads"
-     ]
+     ],
+     "of": "29ed7b8764"
     }
    }
   },
@@ -6297,18 +6430,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "b61c6b1c6a"
     },
     "far": {
      "tris": 354,
-     "err": 0.0046,
+     "err": 0.0671,
      "outline": 0.945,
      "parts": [
       "change_machine"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0046,
+     "of": "b61c6b1c6a"
     },
     "shade": {
      "tris": 118,
@@ -6317,7 +6453,8 @@
      "parts": [
       "change_machine",
       "emi_sign"
-     ]
+     ],
+     "of": "b61c6b1c6a"
     }
    }
   },
@@ -6351,7 +6488,8 @@
      "materials": [
       "mat_light_leather_e0c",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "294a141e07"
     },
     "far": {
      "tris": 138,
@@ -6362,7 +6500,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "294a141e07"
     },
     "shade": {
      "tris": 155,
@@ -6370,7 +6509,8 @@
      "outline": 0.629,
      "parts": [
       "stool"
-     ]
+     ],
+     "of": "294a141e07"
     }
    }
   },
@@ -6406,18 +6546,21 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "baba0adea8"
     },
     "far": {
      "tris": 378,
-     "err": 0.0093,
+     "err": 0.0872,
      "outline": 0.945,
      "parts": [
       "hockey_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0093,
+     "of": "baba0adea8"
     },
     "shade": {
      "tris": 156,
@@ -6425,7 +6568,8 @@
      "outline": 0.97,
      "parts": [
       "hockey_table"
-     ]
+     ],
+     "of": "baba0adea8"
     }
    }
   },
@@ -6452,25 +6596,15 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 2860,
-     "err": 0.0341,
-     "outline": 0.987,
-     "paint": 0.256,
+     "tris": 5710,
+     "err": 0.0151,
+     "outline": 0.995,
+     "paint": 0.086,
      "materials": [
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
-    },
-    "far": {
-     "tris": 390,
-     "err": 0.1318,
-     "outline": 0.975,
-     "parts": [
-      "ballpit"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "c6fd48a855"
     },
     "shade": {
      "tris": 190,
@@ -6478,7 +6612,8 @@
      "outline": 0.963,
      "parts": [
       "ballpit"
-     ]
+     ],
+     "of": "c6fd48a855"
     }
    }
   },
@@ -6552,15 +6687,8 @@
      "paint": 0.004,
      "materials": [
       "mat_pal_plastic"
-     ]
-    },
-    "shade": {
-     "tris": 192,
-     "err": 0.0079,
-     "outline": 0.816,
-     "parts": [
-      "balls_loose"
-     ]
+     ],
+     "of": "b88143649a"
     }
    }
   },
@@ -6632,15 +6760,16 @@
      "tris": 2295,
      "err": 0.0016,
      "outline": 0.992,
-     "paint": 0.007,
+     "paint": 0.006,
      "materials": [
       "mat_light_leather_e0c",
       "mat_pal_gloss",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "4f1fa9a4cc"
     },
     "far": {
-     "tris": 384,
+     "tris": 382,
      "err": 0.0524,
      "outline": 0.877,
      "parts": [
@@ -6648,7 +6777,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "4f1fa9a4cc"
     },
     "shade": {
      "tris": 188,
@@ -6656,7 +6786,8 @@
      "outline": 0.847,
      "parts": [
       "slide"
-     ]
+     ],
+     "of": "4f1fa9a4cc"
     }
    }
   },
@@ -6746,11 +6877,12 @@
       "mat_pal_gloss",
       "mat_pal_plastic",
       "mat_wood_light"
-     ]
+     ],
+     "of": "b758f19ad1"
     },
     "far": {
      "tris": 361,
-     "err": 0.0027,
+     "err": 0.0671,
      "outline": 0.979,
      "parts": [
       "emi_lights",
@@ -6759,7 +6891,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0027,
+     "of": "b758f19ad1"
     },
     "shade": {
      "tris": 164,
@@ -6768,7 +6902,8 @@
      "parts": [
       "emi_lights",
       "stage_play"
-     ]
+     ],
+     "of": "b758f19ad1"
     }
    }
   },
@@ -6808,18 +6943,21 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_print_paper"
-     ]
+     ],
+     "of": "5fa99f5cf0"
     },
     "far": {
      "tris": 317,
-     "err": 0.0095,
+     "err": 0.0671,
      "outline": 0.953,
      "parts": [
       "party_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0095,
+     "of": "5fa99f5cf0"
     },
     "shade": {
      "tris": 176,
@@ -6827,7 +6965,8 @@
      "outline": 0.941,
      "parts": [
       "party_table"
-     ]
+     ],
+     "of": "5fa99f5cf0"
     }
    }
   },
@@ -6855,14 +6994,16 @@
    "light": {
     "far": {
      "tris": 84,
-     "err": 0.0031,
+     "err": 0.0671,
      "outline": 0.925,
      "parts": [
       "chair_kid"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0031,
+     "of": "30cdaddce9"
     },
     "shade": {
      "tris": 70,
@@ -6870,7 +7011,8 @@
      "outline": 0.914,
      "parts": [
       "chair_kid"
-     ]
+     ],
+     "of": "30cdaddce9"
     }
    }
   },
@@ -6897,14 +7039,16 @@
    "light": {
     "far": {
      "tris": 386,
-     "err": 0.0145,
+     "err": 0.0671,
      "outline": 0.941,
      "parts": [
       "foam_blocks"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0145,
+     "of": "2ebe71412f"
     },
     "shade": {
      "tris": 63,
@@ -6912,7 +7056,8 @@
      "outline": 0.97,
      "parts": [
       "foam_blocks"
-     ]
+     ],
+     "of": "2ebe71412f"
     }
    }
   },
@@ -6980,7 +7125,51 @@
     "mat_velvet_seat",
     "mat_wood_dark"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 2430,
+     "err": 0.0019,
+     "outline": 0.985,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_velvet_154",
+      "mat_pal_metal",
+      "mat_pal_plastic",
+      "mat_wood_dark"
+     ],
+     "of": "5648fa321b"
+    },
+    "far": {
+     "tris": 388,
+     "err": 0.0671,
+     "outline": 0.902,
+     "parts": [
+      "cinema_seats",
+      "seat_1",
+      "seat_2",
+      "seat_3",
+      "seat_4"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "5648fa321b",
+     "moved": 0.0273
+    },
+    "shade": {
+     "tris": 184,
+     "err": 0.043,
+     "outline": 0.89,
+     "parts": [
+      "cinema_seats",
+      "seat_1",
+      "seat_2",
+      "seat_3",
+      "seat_4"
+     ]
+    }
+   }
   },
   "cinema_seat_down": {
    "size": [
@@ -7009,7 +7198,46 @@
     "mat_velvet_seat",
     "mat_wood_dark"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 766,
+     "err": 0.0024,
+     "outline": 0.969,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_velvet_154",
+      "mat_pal_metal",
+      "mat_pal_plastic",
+      "mat_wood_dark"
+     ],
+     "of": "24ddbc47b1"
+    },
+    "far": {
+     "tris": 248,
+     "err": 0.0671,
+     "outline": 0.927,
+     "parts": [
+      "cinema_seat_down",
+      "seat_1"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "24ddbc47b1",
+     "moved": 0.0132
+    },
+    "shade": {
+     "tris": 144,
+     "err": 0.0209,
+     "outline": 0.92,
+     "parts": [
+      "cinema_seat_down",
+      "seat_1"
+     ],
+     "of": "24ddbc47b1"
+    }
+   }
   },
   "projector": {
    "size": [
@@ -7069,11 +7297,12 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "cac984d7d5"
     },
     "far": {
      "tris": 383,
-     "err": 0.0462,
+     "err": 0.0671,
      "outline": 0.912,
      "parts": [
       "emi_lens",
@@ -7084,7 +7313,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0462,
+     "of": "cac984d7d5"
     },
     "shade": {
      "tris": 191,
@@ -7095,7 +7326,8 @@
       "projector",
       "reel_bottom",
       "reel_top"
-     ]
+     ],
+     "of": "cac984d7d5"
     }
    }
   },
@@ -7123,14 +7355,16 @@
    "light": {
     "far": {
      "tris": 105,
-     "err": 0.0237,
+     "err": 0.0671,
      "outline": 0.827,
      "parts": [
       "film_reel"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0237,
+     "of": "3f1a37c37f"
     },
     "shade": {
      "tris": 20,
@@ -7138,7 +7372,8 @@
      "outline": 0.692,
      "parts": [
       "film_reel"
-     ]
+     ],
+     "of": "3f1a37c37f"
     }
    }
   },
@@ -7174,18 +7409,8 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
-    },
-    "far": {
-     "tris": 179,
-     "err": 0.0295,
-     "outline": 0.774,
-     "parts": [
-      "film_reels_stack"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "22ddb371a7"
     },
     "shade": {
      "tris": 45,
@@ -7193,7 +7418,8 @@
      "outline": 0.73,
      "parts": [
       "film_reels_stack"
-     ]
+     ],
+     "of": "22ddb371a7"
     }
    }
   },
@@ -7261,21 +7487,8 @@
       "mat_pal_metal",
       "mat_pane",
       "mat_prints_gloss"
-     ]
-    },
-    "far": {
-     "tris": 379,
-     "err": 0.0298,
-     "outline": 0.93,
-     "parts": [
-      "emi_lamp",
-      "emi_sign",
-      "popcorn_machine"
      ],
-     "materials": [
-      "emi_prints",
-      "mat_far"
-     ]
+     "of": "8c08a923cf"
     },
     "shade": {
      "tris": 195,
@@ -7285,7 +7498,8 @@
       "emi_lamp",
       "emi_sign",
       "popcorn_machine"
-     ]
+     ],
+     "of": "8c08a923cf"
     }
    }
   },
@@ -7317,15 +7531,17 @@
      "paint": 0.009,
      "materials": [
       "mat_pal_matte"
-     ]
+     ],
+     "of": "6eaa537cd9"
     },
     "shade": {
-     "tris": 64,
-     "err": 0.0363,
-     "outline": 0.713,
+     "tris": 190,
+     "err": 0.0101,
+     "outline": 0.9,
      "parts": [
       "popcorn_bucket"
-     ]
+     ],
+     "of": "6eaa537cd9"
     }
    }
   },
@@ -7357,26 +7573,30 @@
      "paint": 0.003,
      "materials": [
       "mat_pal_matte"
-     ]
+     ],
+     "of": "8f7949eb33"
     },
     "far": {
      "tris": 345,
-     "err": 0.0213,
+     "err": 0.0671,
      "outline": 0.726,
      "parts": [
       "popcorn_spill"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0213,
+     "of": "8f7949eb33"
     },
     "shade": {
-     "tris": 174,
-     "err": 0.0916,
-     "outline": 0.667,
+     "tris": 320,
+     "err": 0.0096,
+     "outline": 0.732,
      "parts": [
       "popcorn_spill"
-     ]
+     ],
+     "of": "8f7949eb33"
     }
    }
   },
@@ -7425,18 +7645,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_pane"
-     ]
-    },
-    "far": {
-     "tris": 336,
-     "err": 0.008,
-     "outline": 0.991,
-     "parts": [
-      "counter_concession"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "aa7121d3c0"
     },
     "shade": {
      "tris": 168,
@@ -7444,7 +7654,8 @@
      "outline": 0.985,
      "parts": [
       "counter_concession"
-     ]
+     ],
+     "of": "aa7121d3c0"
     }
    }
   },
@@ -7523,11 +7734,12 @@
       "mat_pal_plastic",
       "mat_pane",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "5553ce1d46"
     },
     "far": {
      "tris": 385,
-     "err": 0.0148,
+     "err": 0.0671,
      "outline": 0.968,
      "parts": [
       "emi_bulbs",
@@ -7536,7 +7748,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0148,
+     "of": "5553ce1d46"
     },
     "shade": {
      "tris": 198,
@@ -7545,7 +7759,8 @@
      "parts": [
       "emi_bulbs",
       "ticket_booth"
-     ]
+     ],
+     "of": "5553ce1d46"
     }
    }
   },
@@ -7610,18 +7825,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
-    },
-    "far": {
-     "tris": 352,
-     "err": 0.1023,
-     "outline": 0.787,
-     "parts": [
-      "giant_burger"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "de673b6a80"
     },
     "shade": {
      "tris": 189,
@@ -7629,7 +7834,8 @@
      "outline": 0.805,
      "parts": [
       "giant_burger"
-     ]
+     ],
+     "of": "de673b6a80"
     }
    }
   },
@@ -7696,7 +7902,8 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "622c16185d"
     }
    }
   },
@@ -7750,7 +7957,8 @@
      "outline": 0.954,
      "parts": [
       "tray"
-     ]
+     ],
+     "of": "014e517073"
     }
    }
   },
@@ -7790,18 +7998,21 @@
       "mat_pal_matte",
       "mat_pal_plastic",
       "mat_print_paper"
-     ]
+     ],
+     "of": "55692ef2a7"
     },
     "far": {
      "tris": 138,
-     "err": 0.0095,
+     "err": 0.1074,
      "outline": 0.911,
      "parts": [
       "tray_meal"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0095,
+     "of": "55692ef2a7"
     },
     "shade": {
      "tris": 92,
@@ -7809,7 +8020,8 @@
      "outline": 0.901,
      "parts": [
       "tray_meal"
-     ]
+     ],
+     "of": "55692ef2a7"
     }
    }
   },
@@ -7845,18 +8057,21 @@
       "mat_pal_matte",
       "mat_pal_plastic",
       "mat_print_paper"
-     ]
+     ],
+     "of": "72d544746a"
     },
     "far": {
      "tris": 142,
-     "err": 0.0052,
+     "err": 0.0671,
      "outline": 0.948,
      "parts": [
       "tray_mess"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0052,
+     "of": "72d544746a"
     },
     "shade": {
      "tris": 96,
@@ -7864,7 +8079,8 @@
      "outline": 0.942,
      "parts": [
       "tray_mess"
-     ]
+     ],
+     "of": "72d544746a"
     }
    }
   },
@@ -7896,18 +8112,21 @@
      "paint": 0.007,
      "materials": [
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "ae8fe0fcea"
     },
     "far": {
      "tris": 158,
-     "err": 0.0035,
+     "err": 0.1678,
      "outline": 0.976,
      "parts": [
       "tray_stack"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0035,
+     "of": "ae8fe0fcea"
     },
     "shade": {
      "tris": 98,
@@ -7915,7 +8134,8 @@
      "outline": 0.936,
      "parts": [
       "tray_stack"
-     ]
+     ],
+     "of": "ae8fe0fcea"
     }
    }
   },
@@ -7970,7 +8190,8 @@
      "paint": 0.003,
      "materials": [
       "mat_pal_matte"
-     ]
+     ],
+     "of": "54addb889e"
     },
     "shade": {
      "tris": 52,
@@ -7978,7 +8199,8 @@
      "outline": 0.846,
      "parts": [
       "cups_stack"
-     ]
+     ],
+     "of": "54addb889e"
     }
    }
   },
@@ -8034,7 +8256,8 @@
      "materials": [
       "mat_pal_matte",
       "mat_plastic_clear"
-     ]
+     ],
+     "of": "77e804dd23"
     }
    }
   },
@@ -8070,18 +8293,21 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "493883e2fe"
     },
     "far": {
      "tris": 83,
-     "err": 0.022,
+     "err": 0.0872,
      "outline": 0.855,
      "parts": [
       "food_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.022,
+     "of": "493883e2fe"
     },
     "shade": {
      "tris": 148,
@@ -8089,7 +8315,8 @@
      "outline": 0.853,
      "parts": [
       "food_table"
-     ]
+     ],
+     "of": "493883e2fe"
     }
    }
   },
@@ -8115,24 +8342,14 @@
    ],
    "colliders": null,
    "light": {
-    "far": {
-     "tris": 124,
-     "err": 0.0036,
-     "outline": 0.932,
-     "parts": [
-      "food_chair"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 78,
      "err": 0.0066,
      "outline": 0.908,
      "parts": [
       "food_chair"
-     ]
+     ],
+     "of": "64656f3c1b"
     }
    }
   },
@@ -8159,14 +8376,16 @@
    "light": {
     "far": {
      "tris": 168,
-     "err": 0.0037,
+     "err": 0.0671,
      "outline": 0.937,
      "parts": [
       "highchair"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0037,
+     "of": "88c242894d"
     },
     "shade": {
      "tris": 110,
@@ -8174,7 +8393,8 @@
      "outline": 0.875,
      "parts": [
       "highchair"
-     ]
+     ],
+     "of": "88c242894d"
     }
    }
   },
@@ -8214,18 +8434,21 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_steel"
-     ]
+     ],
+     "of": "66b5be510f"
     },
     "far": {
      "tris": 398,
-     "err": 0.0007,
+     "err": 0.0671,
      "outline": 0.99,
      "parts": [
       "station_burger"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0007,
+     "of": "66b5be510f"
     },
     "shade": {
      "tris": 188,
@@ -8233,7 +8456,8 @@
      "outline": 0.966,
      "parts": [
       "station_burger"
-     ]
+     ],
+     "of": "66b5be510f"
     }
    }
   },
@@ -8277,18 +8501,21 @@
       "mat_pal_plastic",
       "mat_steel",
       "mat_wood_light"
-     ]
+     ],
+     "of": "d1efef2606"
     },
     "far": {
      "tris": 369,
-     "err": 0.0404,
+     "err": 0.0872,
      "outline": 0.982,
      "parts": [
       "station_noodle"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0404,
+     "of": "d1efef2606"
     },
     "shade": {
      "tris": 176,
@@ -8296,7 +8523,8 @@
      "outline": 0.968,
      "parts": [
       "station_noodle"
-     ]
+     ],
+     "of": "d1efef2606"
     }
    }
   },
@@ -8351,11 +8579,12 @@
       "mat_prints",
       "mat_steel",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "1aa416627a"
     },
     "far": {
      "tris": 388,
-     "err": 0.0028,
+     "err": 0.0671,
      "outline": 0.982,
      "parts": [
       "emi_oven",
@@ -8363,7 +8592,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0028,
+     "of": "1aa416627a"
     },
     "shade": {
      "tris": 181,
@@ -8372,7 +8603,8 @@
      "parts": [
       "emi_oven",
       "station_pizza"
-     ]
+     ],
+     "of": "1aa416627a"
     }
    }
   },
@@ -8410,18 +8642,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "2ce7e35c38"
     },
     "far": {
      "tris": 130,
-     "err": 0.0279,
+     "err": 0.0872,
      "outline": 0.794,
      "parts": [
       "pizza_pie"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0279,
+     "of": "2ce7e35c38"
     },
     "shade": {
      "tris": 94,
@@ -8429,7 +8664,8 @@
      "outline": 0.715,
      "parts": [
       "pizza_pie"
-     ]
+     ],
+     "of": "2ce7e35c38"
     }
    }
   },
@@ -8500,11 +8736,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_plastic_clear"
-     ]
+     ],
+     "of": "79ca3da801"
     },
     "far": {
      "tris": 389,
-     "err": 0.0135,
+     "err": 0.0671,
      "outline": 0.977,
      "parts": [
       "emi_panel",
@@ -8512,7 +8749,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0135,
+     "of": "79ca3da801"
     },
     "shade": {
      "tris": 172,
@@ -8520,7 +8759,8 @@
      "outline": 0.981,
      "parts": [
       "station_cone"
-     ]
+     ],
+     "of": "79ca3da801"
     }
    }
   },
@@ -8556,18 +8796,21 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "4a49a968e2"
     },
     "far": {
      "tris": 157,
-     "err": 0.0421,
+     "err": 0.0671,
      "outline": 0.897,
      "parts": [
       "statue_cone"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0421,
+     "of": "4a49a968e2"
     },
     "shade": {
      "tris": 127,
@@ -8575,7 +8818,8 @@
      "outline": 0.805,
      "parts": [
       "statue_cone"
-     ]
+     ],
+     "of": "4a49a968e2"
     }
    }
   },
@@ -8609,18 +8853,21 @@
      "materials": [
       "mat_pal_gloss",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "2a93f7e4dc"
     },
     "far": {
      "tris": 97,
-     "err": 0.0336,
+     "err": 0.0671,
      "outline": 0.909,
      "parts": [
       "statue_pizza"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0336,
+     "of": "2a93f7e4dc"
     },
     "shade": {
      "tris": 90,
@@ -8628,7 +8875,8 @@
      "outline": 0.85,
      "parts": [
       "statue_pizza"
-     ]
+     ],
+     "of": "2a93f7e4dc"
     }
    }
   },
@@ -8662,26 +8910,30 @@
      "materials": [
       "mat_pal_gloss",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "e11e0d0d9d"
     },
     "far": {
      "tris": 291,
-     "err": 0.0845,
+     "err": 0.1678,
      "outline": 0.829,
      "parts": [
       "statue_noodle"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0845,
+     "of": "e11e0d0d9d"
     },
     "shade": {
-     "tris": 172,
-     "err": 0.106,
-     "outline": 0.743,
+     "tris": 146,
+     "err": 0.0583,
+     "outline": 0.854,
      "parts": [
       "statue_noodle"
-     ]
+     ],
+     "of": "e11e0d0d9d"
     }
    }
   },
@@ -8762,11 +9014,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_steel"
-     ]
+     ],
+     "of": "ca0b9d5013"
     },
     "far": {
      "tris": 194,
-     "err": 0.0051,
+     "err": 0.0671,
      "outline": 0.997,
      "parts": [
       "emi_lamp",
@@ -8774,7 +9027,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0051,
+     "of": "ca0b9d5013"
     },
     "shade": {
      "tris": 123,
@@ -8783,7 +9038,8 @@
      "parts": [
       "emi_lamp",
       "fridge_kitchen"
-     ]
+     ],
+     "of": "ca0b9d5013"
     }
    }
   },
@@ -8827,18 +9083,21 @@
       "mat_pal_plastic",
       "mat_steel",
       "mat_wood_light"
-     ]
+     ],
+     "of": "bf8524b46c"
     },
     "far": {
      "tris": 316,
-     "err": 0.0065,
+     "err": 0.0671,
      "outline": 0.972,
      "parts": [
       "prep_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0065,
+     "of": "bf8524b46c"
     },
     "shade": {
      "tris": 162,
@@ -8846,7 +9105,8 @@
      "outline": 0.95,
      "parts": [
       "prep_table"
-     ]
+     ],
+     "of": "bf8524b46c"
     }
    }
   },
@@ -8884,7 +9144,8 @@
      "outline": 0.904,
      "parts": [
       "register_food"
-     ]
+     ],
+     "of": "e3d9d288aa"
     }
    }
   },
@@ -8914,14 +9175,16 @@
    "light": {
     "far": {
      "tris": 348,
-     "err": 0.0017,
+     "err": 0.0671,
      "outline": 0.974,
      "parts": [
       "napkin_station"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0017,
+     "of": "567f211a8e"
     },
     "shade": {
      "tris": 122,
@@ -8929,7 +9192,8 @@
      "outline": 0.962,
      "parts": [
       "napkin_station"
-     ]
+     ],
+     "of": "567f211a8e"
     }
    }
   },
@@ -8959,14 +9223,16 @@
    "light": {
     "far": {
      "tris": 390,
-     "err": 0.0025,
+     "err": 0.0671,
      "outline": 0.983,
      "parts": [
       "hall_of_shame"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0025,
+     "of": "31b96b05c5"
     },
     "shade": {
      "tris": 182,
@@ -8974,7 +9240,8 @@
      "outline": 0.978,
      "parts": [
       "hall_of_shame"
-     ]
+     ],
+     "of": "31b96b05c5"
     }
    }
   },
@@ -9032,18 +9299,21 @@
       "mat_pal_plastic",
       "mat_print_paper",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "f35f8e1f90"
     },
     "far": {
      "tris": 392,
-     "err": 0.002,
+     "err": 0.0671,
      "outline": 0.988,
      "parts": [
       "security_desk"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.002,
+     "of": "f35f8e1f90"
     },
     "shade": {
      "tris": 190,
@@ -9051,7 +9321,8 @@
      "outline": 0.977,
      "parts": [
       "security_desk"
-     ]
+     ],
+     "of": "f35f8e1f90"
     }
    }
   },
@@ -9140,11 +9411,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "88e49413ac"
     },
     "far": {
      "tris": 390,
-     "err": 0.0134,
+     "err": 0.1342,
      "outline": 0.991,
      "parts": [
       "emi_leds",
@@ -9152,7 +9424,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0134,
+     "of": "88e49413ac"
     },
     "shade": {
      "tris": 192,
@@ -9160,7 +9434,8 @@
      "outline": 0.987,
      "parts": [
       "monitors"
-     ]
+     ],
+     "of": "88e49413ac"
     }
    }
   },
@@ -9196,10 +9471,11 @@
       "mat_light_weave_739",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "287ca4ba69"
     },
     "far": {
-     "tris": 254,
+     "tris": 224,
      "err": 0.01,
      "outline": 0.886,
      "parts": [
@@ -9207,7 +9483,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "287ca4ba69"
     },
     "shade": {
      "tris": 192,
@@ -9215,7 +9492,8 @@
      "outline": 0.878,
      "parts": [
       "office_chair"
-     ]
+     ],
+     "of": "287ca4ba69"
     }
    }
   },
@@ -9260,11 +9538,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "9fe6dfc9a6"
     },
     "far": {
      "tris": 392,
-     "err": 0.0005,
+     "err": 0.0671,
      "outline": 0.976,
      "parts": [
       "desk_office",
@@ -9273,7 +9552,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0005,
+     "of": "9fe6dfc9a6"
     },
     "shade": {
      "tris": 190,
@@ -9282,7 +9563,8 @@
      "parts": [
       "desk_office",
       "emi_lamp"
-     ]
+     ],
+     "of": "9fe6dfc9a6"
     }
    }
   },
@@ -9357,7 +9639,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "ff5b3c99b4"
     },
     "far": {
      "tris": 379,
@@ -9368,7 +9651,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "ff5b3c99b4"
     },
     "shade": {
      "tris": 105,
@@ -9376,7 +9660,8 @@
      "outline": 0.977,
      "parts": [
       "locker"
-     ]
+     ],
+     "of": "ff5b3c99b4"
     }
    }
   },
@@ -9443,11 +9728,12 @@
       "mat_pal_plastic",
       "mat_print_paper",
       "mat_prints"
-     ]
+     ],
+     "of": "7b6022bbc7"
     },
     "far": {
-     "tris": 400,
-     "err": 0.0019,
+     "tris": 392,
+     "err": 0.1678,
      "outline": 0.995,
      "parts": [
       "door_1",
@@ -9459,10 +9745,12 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0019,
+     "of": "7b6022bbc7"
     },
     "shade": {
-     "tris": 184,
+     "tris": 176,
      "err": 0.008,
      "outline": 0.976,
      "parts": [
@@ -9472,7 +9760,8 @@
       "door_4",
       "door_5",
       "lockers_row"
-     ]
+     ],
+     "of": "7b6022bbc7"
     }
    }
   },
@@ -9511,14 +9800,15 @@
    "colliders": null,
    "light": {
     "shade": {
-     "tris": 46,
+     "tris": 38,
      "err": 0.008,
      "outline": 0.853,
      "parts": [
       "emi_ok",
       "emi_screen",
       "keypad"
-     ]
+     ],
+     "of": "d02ef50d04"
     }
    }
   },
@@ -9557,7 +9847,8 @@
      "parts": [
       "bar",
       "exit_bar"
-     ]
+     ],
+     "of": "3dfdb880b8"
     }
    }
   },
@@ -9638,22 +9929,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
-    },
-    "far": {
-     "tris": 223,
-     "err": 0.0163,
-     "outline": 0.98,
-     "parts": [
-      "door",
-      "fuse_2",
-      "fuse_3",
-      "lever",
-      "panel_electric"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "1c5ba708d3"
     },
     "shade": {
      "tris": 129,
@@ -9668,7 +9945,8 @@
       "fuse_3",
       "lever",
       "panel_electric"
-     ]
+     ],
+     "of": "1c5ba708d3"
     }
    }
   },
@@ -9776,11 +10054,12 @@
       "mat_pal_plastic",
       "mat_prints",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "7966478b3e"
     },
     "far": {
      "tris": 342,
-     "err": 0.0035,
+     "err": 0.1074,
      "outline": 0.981,
      "parts": [
       "breaker",
@@ -9792,7 +10071,9 @@
       "emi_green",
       "emi_red",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0035,
+     "of": "7966478b3e"
     },
     "shade": {
      "tris": 171,
@@ -9802,7 +10083,8 @@
       "breaker",
       "emi_bad",
       "emi_ok"
-     ]
+     ],
+     "of": "7966478b3e"
     }
    }
   },
@@ -9886,11 +10168,12 @@
       "mat_prints",
       "mat_prints_gloss",
       "mat_rust_metal"
-     ]
+     ],
+     "of": "96f7b1c89c"
     },
     "far": {
      "tris": 396,
-     "err": 0.0773,
+     "err": 0.1678,
      "outline": 0.964,
      "parts": [
       "cap",
@@ -9900,7 +10183,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0773,
+     "of": "96f7b1c89c"
     },
     "shade": {
      "tris": 190,
@@ -9909,7 +10194,8 @@
      "parts": [
       "fan",
       "generator"
-     ]
+     ],
+     "of": "96f7b1c89c"
     }
    }
   },
@@ -9936,14 +10222,16 @@
    "light": {
     "far": {
      "tris": 126,
-     "err": 0.0089,
+     "err": 0.0671,
      "outline": 0.889,
      "parts": [
       "fuel_can"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0089,
+     "of": "f4fc5608df"
     },
     "shade": {
      "tris": 70,
@@ -9951,7 +10239,8 @@
      "outline": 0.943,
      "parts": [
       "fuel_can"
-     ]
+     ],
+     "of": "f4fc5608df"
     }
    }
   },
@@ -9992,11 +10281,12 @@
       "mat_paint_worn",
       "mat_pal_gloss",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "b269b4dfdf"
     },
     "far": {
      "tris": 178,
-     "err": 0.0244,
+     "err": 0.1678,
      "outline": 0.708,
      "parts": [
       "valve",
@@ -10004,7 +10294,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0244,
+     "of": "b269b4dfdf"
     },
     "shade": {
      "tris": 108,
@@ -10013,7 +10305,8 @@
      "parts": [
       "valve",
       "wheel"
-     ]
+     ],
+     "of": "b269b4dfdf"
     }
    }
   },
@@ -10053,18 +10346,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_rust_metal"
-     ]
+     ],
+     "of": "6e9f25a212"
     },
     "far": {
      "tris": 210,
-     "err": 0.0184,
+     "err": 0.0671,
      "outline": 0.884,
      "parts": [
       "pipes_wall"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0184,
+     "of": "6e9f25a212"
     },
     "shade": {
      "tris": 172,
@@ -10072,7 +10368,8 @@
      "outline": 0.733,
      "parts": [
       "pipes_wall"
-     ]
+     ],
+     "of": "6e9f25a212"
     }
    }
   },
@@ -10130,18 +10427,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_wood_raw"
-     ]
-    },
-    "far": {
-     "tris": 294,
-     "err": 0.0657,
-     "outline": 0.708,
-     "parts": [
-      "wire_spool"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "536ba11930"
     },
     "shade": {
      "tris": 176,
@@ -10149,7 +10436,8 @@
      "outline": 0.534,
      "parts": [
       "wire_spool"
-     ]
+     ],
+     "of": "536ba11930"
     }
    }
   },
@@ -10181,15 +10469,17 @@
      "paint": 0.004,
      "materials": [
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "da7c2af015"
     },
     "shade": {
-     "tris": 48,
-     "err": 0.0143,
-     "outline": 0.829,
+     "tris": 188,
+     "err": 0.015,
+     "outline": 0.745,
      "parts": [
       "wire_spool_small"
-     ]
+     ],
+     "of": "da7c2af015"
     }
    }
   },
@@ -10227,18 +10517,21 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "de8f56b95d"
     },
     "far": {
      "tris": 400,
-     "err": 0.0005,
+     "err": 0.0671,
      "outline": 0.992,
      "parts": [
       "crate"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0005,
+     "of": "de8f56b95d"
     },
     "shade": {
      "tris": 190,
@@ -10246,7 +10539,8 @@
      "outline": 0.971,
      "parts": [
       "crate"
-     ]
+     ],
+     "of": "de8f56b95d"
     }
    }
   },
@@ -10284,18 +10578,21 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "20f339ed6b"
     },
     "far": {
      "tris": 280,
-     "err": 0.001,
+     "err": 0.0671,
      "outline": 0.995,
      "parts": [
       "crate_small"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.001,
+     "of": "20f339ed6b"
     },
     "shade": {
      "tris": 144,
@@ -10303,7 +10600,8 @@
      "outline": 0.963,
      "parts": [
       "crate_small"
-     ]
+     ],
+     "of": "20f339ed6b"
     }
    }
   },
@@ -10345,26 +10643,30 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "4c75ba32dc"
     },
     "far": {
      "tris": 388,
-     "err": 0.0331,
+     "err": 0.0671,
      "outline": 0.996,
      "parts": [
       "crate_open"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0331,
+     "of": "4c75ba32dc"
     },
     "shade": {
-     "tris": 180,
-     "err": 0.0214,
-     "outline": 0.959,
+     "tris": 189,
+     "err": 0.0162,
+     "outline": 0.945,
      "parts": [
       "crate_open"
-     ]
+     ],
+     "of": "4c75ba32dc"
     }
    }
   },
@@ -10396,7 +10698,8 @@
      "outline": 0.805,
      "parts": [
       "porcelain_hand"
-     ]
+     ],
+     "of": "e17b549b1a"
     }
    }
   },
@@ -10428,18 +10731,21 @@
      "paint": 0.001,
      "materials": [
       "mat_wood_raw"
-     ]
+     ],
+     "of": "dc7d809d5c"
     },
     "far": {
      "tris": 140,
-     "err": 0.0008,
+     "err": 0.0671,
      "outline": 0.982,
      "parts": [
       "pallet"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0008,
+     "of": "dc7d809d5c"
     },
     "shade": {
      "tris": 144,
@@ -10447,7 +10753,8 @@
      "outline": 0.896,
      "parts": [
       "pallet"
-     ]
+     ],
+     "of": "dc7d809d5c"
     }
    }
   },
@@ -10494,18 +10801,21 @@
       "mat_pal_gloss",
       "mat_prints",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "b4da5fa7c8"
     },
     "far": {
      "tris": 392,
-     "err": 0.003,
+     "err": 0.0671,
      "outline": 0.995,
      "parts": [
       "pallet_boxes"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.003,
+     "of": "b4da5fa7c8"
     },
     "shade": {
      "tris": 174,
@@ -10513,7 +10823,8 @@
      "outline": 0.971,
      "parts": [
       "pallet_boxes"
-     ]
+     ],
+     "of": "b4da5fa7c8"
     }
    }
   },
@@ -10553,18 +10864,8 @@
       "mat_plastic_clear",
       "mat_prints",
       "mat_wood_raw"
-     ]
-    },
-    "far": {
-     "tris": 394,
-     "err": 0.0008,
-     "outline": 0.997,
-     "parts": [
-      "pallet_wrapped"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "fed08d2969"
     },
     "shade": {
      "tris": 176,
@@ -10572,7 +10873,8 @@
      "outline": 0.971,
      "parts": [
       "pallet_wrapped"
-     ]
+     ],
+     "of": "fed08d2969"
     }
    }
   },
@@ -10605,7 +10907,8 @@
      "outline": 0.946,
      "parts": [
       "boxes_stack"
-     ]
+     ],
+     "of": "fea024b7cc"
     }
    }
   },
@@ -10656,14 +10959,16 @@
    "light": {
     "far": {
      "tris": 292,
-     "err": 0.0169,
+     "err": 0.0671,
      "outline": 0.999,
      "parts": [
       "box_open"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0169,
+     "of": "94a1e8493d"
     },
     "shade": {
      "tris": 138,
@@ -10671,7 +10976,8 @@
      "outline": 0.93,
      "parts": [
       "box_open"
-     ]
+     ],
+     "of": "94a1e8493d"
     }
    }
   },
@@ -10720,7 +11026,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
+     ],
+     "of": "414a8a0c8a"
     },
     "far": {
      "tris": 397,
@@ -10732,7 +11039,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0009
+     "moved": 0.0009,
+     "of": "414a8a0c8a"
     },
     "shade": {
      "tris": 170,
@@ -10740,7 +11048,8 @@
      "outline": 0.918,
      "parts": [
       "shelf_metal"
-     ]
+     ],
+     "of": "414a8a0c8a"
     }
    }
   },
@@ -10776,18 +11085,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
-    },
-    "far": {
-     "tris": 395,
-     "err": 0.0247,
-     "outline": 0.932,
-     "parts": [
-      "shelf_cleaning"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "500268b7da"
     },
     "shade": {
      "tris": 187,
@@ -10795,7 +11094,8 @@
      "outline": 0.872,
      "parts": [
       "shelf_cleaning"
-     ]
+     ],
+     "of": "500268b7da"
     }
    }
   },
@@ -10850,7 +11150,8 @@
      "materials": [
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "2fc6a6c6cf"
     }
    }
   },
@@ -10884,18 +11185,21 @@
      "materials": [
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "779d6f01db"
     },
     "far": {
      "tris": 91,
-     "err": 0.0193,
+     "err": 0.0671,
      "outline": 0.798,
      "parts": [
       "mannequin_arm"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0193,
+     "of": "779d6f01db"
     },
     "shade": {
      "tris": 92,
@@ -10903,7 +11207,8 @@
      "outline": 0.66,
      "parts": [
       "mannequin_arm"
-     ]
+     ],
+     "of": "779d6f01db"
     }
    }
   },
@@ -10931,14 +11236,16 @@
    "light": {
     "far": {
      "tris": 33,
-     "err": 0.0212,
+     "err": 0.0671,
      "outline": 0.839,
      "parts": [
       "mannequin_leg"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0212,
+     "of": "0cae9979f0"
     },
     "shade": {
      "tris": 44,
@@ -10946,7 +11253,8 @@
      "outline": 0.727,
      "parts": [
       "mannequin_leg"
-     ]
+     ],
+     "of": "0cae9979f0"
     }
    }
   },
@@ -10980,18 +11288,21 @@
      "materials": [
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "bec78d1a6c"
     },
     "far": {
      "tris": 325,
-     "err": 0.0244,
+     "err": 0.0671,
      "outline": 0.854,
      "parts": [
       "mannequin_parts"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0244,
+     "of": "bec78d1a6c"
     },
     "shade": {
      "tris": 174,
@@ -10999,7 +11310,8 @@
      "outline": 0.75,
      "parts": [
       "mannequin_parts"
-     ]
+     ],
+     "of": "bec78d1a6c"
     }
    }
   },
@@ -11046,7 +11358,8 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_porcelain"
-     ]
+     ],
+     "of": "f59513b6e0"
     },
     "shade": {
      "tris": 168,
@@ -11054,7 +11367,8 @@
      "outline": 0.854,
      "parts": [
       "shelf_mannequin"
-     ]
+     ],
+     "of": "f59513b6e0"
     }
    }
   },
@@ -11107,7 +11421,8 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "193e37b587"
     },
     "shade": {
      "tris": 164,
@@ -11115,7 +11430,8 @@
      "outline": 0.933,
      "parts": [
       "mannequin_crate"
-     ]
+     ],
+     "of": "193e37b587"
     }
    }
   },
@@ -11186,18 +11502,21 @@
       "mat_prints",
       "mat_wood_light",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "ce8446953c"
     },
     "far": {
      "tris": 388,
-     "err": 0.0,
+     "err": 0.0671,
      "outline": 0.994,
      "parts": [
       "crate_hide"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0,
+     "of": "ce8446953c"
     },
     "shade": {
      "tris": 192,
@@ -11205,7 +11524,8 @@
      "outline": 0.977,
      "parts": [
       "crate_hide"
-     ]
+     ],
+     "of": "ce8446953c"
     }
    }
   },
@@ -11235,14 +11555,16 @@
    "light": {
     "far": {
      "tris": 106,
-     "err": 0.0261,
+     "err": 0.0671,
      "outline": 0.891,
      "parts": [
       "mop_bucket"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0261,
+     "of": "25f8d76a81"
     },
     "shade": {
      "tris": 94,
@@ -11250,7 +11572,8 @@
      "outline": 0.885,
      "parts": [
       "mop_bucket"
-     ]
+     ],
+     "of": "25f8d76a81"
     }
    }
   },
@@ -11278,24 +11601,14 @@
    ],
    "colliders": null,
    "light": {
-    "far": {
-     "tris": 99,
-     "err": 0.0185,
-     "outline": 0.905,
-     "parts": [
-      "extinguisher"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 92,
      "err": 0.0247,
      "outline": 0.796,
      "parts": [
       "extinguisher"
-     ]
+     ],
+     "of": "05f7c356bc"
     }
    }
   },
@@ -11323,14 +11636,16 @@
    "light": {
     "far": {
      "tris": 128,
-     "err": 0.0079,
+     "err": 0.0671,
      "outline": 0.906,
      "parts": [
       "ladder"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0079,
+     "of": "d0fde7e970"
     },
     "shade": {
      "tris": 127,
@@ -11338,7 +11653,8 @@
      "outline": 0.726,
      "parts": [
       "ladder"
-     ]
+     ],
+     "of": "d0fde7e970"
     }
    }
   },
@@ -11366,14 +11682,16 @@
    "light": {
     "far": {
      "tris": 80,
-     "err": 0.0069,
+     "err": 0.0671,
      "outline": 0.947,
      "parts": [
       "toolbox"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0069,
+     "of": "97e635508a"
     },
     "shade": {
      "tris": 73,
@@ -11381,7 +11699,8 @@
      "outline": 0.935,
      "parts": [
       "toolbox"
-     ]
+     ],
+     "of": "97e635508a"
     }
    }
   },
@@ -11417,18 +11736,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "a61f12a84c"
     },
     "far": {
      "tris": 167,
-     "err": 0.0163,
+     "err": 0.0872,
      "outline": 0.814,
      "parts": [
       "hand_truck"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0163,
+     "of": "a61f12a84c"
     },
     "shade": {
      "tris": 130,
@@ -11436,7 +11758,8 @@
      "outline": 0.746,
      "parts": [
       "hand_truck"
-     ]
+     ],
+     "of": "a61f12a84c"
     }
    }
   },
@@ -11479,11 +11802,12 @@
       "mat_paint_worn",
       "mat_pal_metal",
       "mat_prints_gloss"
-     ]
+     ],
+     "of": "e6f25b8eee"
     },
     "far": {
      "tris": 211,
-     "err": 0.0224,
+     "err": 0.1342,
      "outline": 0.976,
      "parts": [
       "boiler_tank",
@@ -11491,7 +11815,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0224,
+     "of": "e6f25b8eee"
     },
     "shade": {
      "tris": 149,
@@ -11500,7 +11826,8 @@
      "parts": [
       "boiler_tank",
       "emi_glow"
-     ]
+     ],
+     "of": "e6f25b8eee"
     }
    }
   },
@@ -11546,18 +11873,21 @@
       "mat_wood_light",
       "mat_wood_mid",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "daff109eaf"
     },
     "far": {
      "tris": 384,
-     "err": 0.0063,
+     "err": 0.0671,
      "outline": 0.98,
      "parts": [
       "workbench"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0063,
+     "of": "daff109eaf"
     },
     "shade": {
      "tris": 188,
@@ -11565,7 +11895,8 @@
      "outline": 0.945,
      "parts": [
       "workbench"
-     ]
+     ],
+     "of": "daff109eaf"
     }
    }
   },
@@ -11593,14 +11924,16 @@
    "light": {
     "far": {
      "tris": 40,
-     "err": 0.0178,
+     "err": 0.0671,
      "outline": 0.967,
      "parts": [
       "barrel"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0178,
+     "of": "4d3f7f1f4d"
     },
     "shade": {
      "tris": 32,
@@ -11608,7 +11941,8 @@
      "outline": 0.928,
      "parts": [
       "barrel"
-     ]
+     ],
+     "of": "4d3f7f1f4d"
     }
    }
   },
@@ -11642,18 +11976,21 @@
      "materials": [
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "68c7c881ad"
     },
     "far": {
      "tris": 400,
-     "err": 0.0003,
+     "err": 0.0671,
      "outline": 0.995,
      "parts": [
       "filing_cabinet"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0003,
+     "of": "68c7c881ad"
     },
     "shade": {
      "tris": 174,
@@ -11661,7 +11998,8 @@
      "outline": 0.974,
      "parts": [
       "filing_cabinet"
-     ]
+     ],
+     "of": "68c7c881ad"
     }
    }
   },
@@ -11710,18 +12048,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
-    },
-    "far": {
-     "tris": 398,
-     "err": 0.0005,
-     "outline": 0.998,
-     "parts": [
-      "archive_shelf"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "7bd715af40"
     },
     "shade": {
      "tris": 168,
@@ -11729,7 +12057,8 @@
      "outline": 0.975,
      "parts": [
       "archive_shelf"
-     ]
+     ],
+     "of": "7bd715af40"
     }
    }
   },
@@ -11775,7 +12104,7 @@
      "tris": 2597,
      "err": 0.0006,
      "outline": 0.994,
-     "paint": 0.005,
+     "paint": 0.004,
      "materials": [
       "mat_carton",
       "mat_light_leather_7f4",
@@ -11786,7 +12115,8 @@
       "mat_pal_plastic",
       "mat_plaid",
       "mat_prints"
-     ]
+     ],
+     "of": "9154563d6e"
     },
     "far": {
      "tris": 392,
@@ -11797,7 +12127,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "9154563d6e"
     },
     "shade": {
      "tris": 195,
@@ -11805,7 +12136,8 @@
      "outline": 0.918,
      "parts": [
       "shelf_lostfound"
-     ]
+     ],
+     "of": "9154563d6e"
     }
    }
   },
@@ -11872,7 +12204,8 @@
       "clock_wall",
       "hand_hour",
       "hand_minute"
-     ]
+     ],
+     "of": "bb28a18a21"
     }
    }
   },
@@ -11899,14 +12232,16 @@
    "light": {
     "far": {
      "tris": 76,
-     "err": 0.0222,
+     "err": 0.0671,
      "outline": 0.924,
      "parts": [
       "trash_bag"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0222,
+     "of": "040c7db795"
     },
     "shade": {
      "tris": 50,
@@ -11914,7 +12249,8 @@
      "outline": 0.814,
      "parts": [
       "trash_bag"
-     ]
+     ],
+     "of": "040c7db795"
     }
    }
   },
@@ -11949,7 +12285,7 @@
    "light": {
     "far": {
      "tris": 104,
-     "err": 0.0043,
+     "err": 0.0671,
      "outline": 0.929,
      "parts": [
       "crank",
@@ -11957,7 +12293,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0043,
+     "of": "644656d754"
     },
     "shade": {
      "tris": 114,
@@ -11966,7 +12304,8 @@
      "parts": [
       "crank",
       "crank_box"
-     ]
+     ],
+     "of": "644656d754"
     }
    }
   },
@@ -12006,7 +12345,7 @@
    "light": {
     "far": {
      "tris": 66,
-     "err": 0.0033,
+     "err": 0.0671,
      "outline": 0.922,
      "parts": [
       "lever",
@@ -12014,7 +12353,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0033,
+     "of": "cd40faacaa"
     },
     "shade": {
      "tris": 44,
@@ -12023,7 +12364,8 @@
      "parts": [
       "lever",
       "lever_release"
-     ]
+     ],
+     "of": "cd40faacaa"
     }
    }
   },
@@ -12097,11 +12439,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "85a9cb3aa4"
     },
     "far": {
      "tris": 381,
-     "err": 0.0175,
+     "err": 0.0671,
      "outline": 0.959,
      "parts": [
       "av_cart",
@@ -12110,7 +12453,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0175,
+     "of": "85a9cb3aa4"
     },
     "shade": {
      "tris": 184,
@@ -12119,7 +12464,8 @@
      "parts": [
       "av_cart",
       "deck_slot"
-     ]
+     ],
+     "of": "85a9cb3aa4"
     }
    }
   },
@@ -12174,18 +12520,21 @@
       "mat_prints",
       "mat_wood_dark",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "708f7caf86"
     },
     "far": {
      "tris": 383,
-     "err": 0.0106,
+     "err": 0.0671,
      "outline": 0.982,
      "parts": [
       "storage_bench"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0106,
+     "of": "708f7caf86"
     },
     "shade": {
      "tris": 182,
@@ -12193,7 +12542,8 @@
      "outline": 0.933,
      "parts": [
       "storage_bench"
-     ]
+     ],
+     "of": "708f7caf86"
     }
    }
   },
@@ -12229,18 +12579,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "3fdb9ffdd2"
     },
     "far": {
      "tris": 265,
-     "err": 0.0095,
+     "err": 0.0671,
      "outline": 0.926,
      "parts": [
       "forklift_jack"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0095,
+     "of": "3fdb9ffdd2"
     },
     "shade": {
      "tris": 119,
@@ -12248,7 +12601,8 @@
      "outline": 0.887,
      "parts": [
       "forklift_jack"
-     ]
+     ],
+     "of": "3fdb9ffdd2"
     }
    }
   },
@@ -12287,11 +12641,12 @@
      "materials": [
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "64a6f49640"
     },
     "far": {
      "tris": 306,
-     "err": 0.0646,
+     "err": 0.0671,
      "outline": 0.717,
      "parts": [
       "blades",
@@ -12299,7 +12654,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0646,
+     "of": "64a6f49640"
     },
     "shade": {
      "tris": 196,
@@ -12308,7 +12665,8 @@
      "parts": [
       "blades",
       "fan_floor"
-     ]
+     ],
+     "of": "64a6f49640"
     }
    }
   },
@@ -12400,26 +12758,13 @@
       "emi_screen",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
-    },
-    "far": {
-     "tris": 389,
-     "err": 0.0488,
-     "outline": 0.846,
-     "parts": [
-      "emi_tally",
-      "head",
-      "tv_camera_1996"
      ],
-     "materials": [
-      "emi_red",
-      "mat_far"
-     ]
+     "of": "a6fec3431b"
     },
     "shade": {
-     "tris": 186,
-     "err": 0.106,
-     "outline": 0.805,
+     "tris": 191,
+     "err": 0.1812,
+     "outline": 0.779,
      "parts": [
       "emi_tally",
       "head",
@@ -12491,7 +12836,8 @@
      "parts": [
       "applause_sign_stand",
       "emi_sign"
-     ]
+     ],
+     "of": "73a565ee13"
     }
    }
   },
@@ -12534,7 +12880,7 @@
    "light": {
     "far": {
      "tris": 319,
-     "err": 0.0527,
+     "err": 0.0671,
      "outline": 0.837,
      "parts": [
       "emi_lens",
@@ -12543,7 +12889,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0527,
+     "of": "5b1792b3b9"
     },
     "shade": {
      "tris": 194,
@@ -12552,7 +12900,8 @@
      "parts": [
       "emi_lens",
       "studio_light"
-     ]
+     ],
+     "of": "5b1792b3b9"
     }
    }
   },
@@ -12576,7 +12925,31 @@
     "mat_pal_metal",
     "mat_velvet_seat"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "far": {
+     "tris": 114,
+     "err": 0.0671,
+     "outline": 0.881,
+     "parts": [
+      "chair_audience"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "096ca17fb0",
+     "moved": 0.008
+    },
+    "shade": {
+     "tris": 75,
+     "err": 0.0093,
+     "outline": 0.862,
+     "parts": [
+      "chair_audience"
+     ],
+     "of": "096ca17fb0"
+    }
+   }
   },
   "chairs_audience_row": {
    "size": [
@@ -12598,7 +12971,42 @@
     "mat_pal_metal",
     "mat_velvet_seat"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 872,
+     "err": 0.0038,
+     "outline": 0.946,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_velvet_154",
+      "mat_pal_metal"
+     ],
+     "of": "881333b4f4"
+    },
+    "far": {
+     "tris": 392,
+     "err": 0.0671,
+     "outline": 0.885,
+     "parts": [
+      "chairs_audience_row"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "881333b4f4",
+     "moved": 0.0078
+    },
+    "shade": {
+     "tris": 192,
+     "err": 0.0599,
+     "outline": 0.849,
+     "parts": [
+      "chairs_audience_row"
+     ],
+     "of": "881333b4f4"
+    }
+   }
   },
   "curtain_stage": {
    "size": [
@@ -12729,10 +13137,11 @@
       "mat_pal_metal",
       "mat_plaid",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "40da673263"
     },
     "far": {
-     "tris": 317,
+     "tris": 247,
      "err": 0.0169,
      "outline": 0.996,
      "parts": [
@@ -12740,7 +13149,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "40da673263"
     },
     "shade": {
      "tris": 126,
@@ -12748,7 +13158,8 @@
      "outline": 0.976,
      "parts": [
       "wardrobe"
-     ]
+     ],
+     "of": "40da673263"
     }
    }
   },
@@ -12784,7 +13195,8 @@
       "mat_light_fleece_24a",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "3ee96b0f35"
     }
    }
   },
@@ -12831,11 +13243,12 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "9289ae61af"
     },
     "far": {
      "tris": 393,
-     "err": 0.0019,
+     "err": 0.0671,
      "outline": 0.977,
      "parts": [
       "emi_bulbs",
@@ -12844,7 +13257,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0019,
+     "of": "9289ae61af"
     },
     "shade": {
      "tris": 192,
@@ -12853,7 +13268,8 @@
      "parts": [
       "emi_bulbs",
       "vanity"
-     ]
+     ],
+     "of": "9289ae61af"
     }
    }
   },
@@ -12889,18 +13305,21 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "30164fc606"
     },
     "far": {
      "tris": 71,
-     "err": 0.0206,
+     "err": 0.0671,
      "outline": 0.87,
      "parts": [
       "wig_stand"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0206,
+     "of": "30164fc606"
     },
     "shade": {
      "tris": 63,
@@ -12908,7 +13327,8 @@
      "outline": 0.767,
      "parts": [
       "wig_stand"
-     ]
+     ],
+     "of": "30164fc606"
     }
    }
   },
@@ -12998,11 +13418,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "093e32b874"
     },
     "far": {
      "tris": 394,
-     "err": 0.0027,
+     "err": 0.1074,
      "outline": 0.989,
      "parts": [
       "control_desk",
@@ -13010,7 +13431,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0027,
+     "of": "093e32b874"
     },
     "shade": {
      "tris": 176,
@@ -13019,7 +13442,8 @@
      "parts": [
       "control_desk",
       "emi_leds"
-     ]
+     ],
+     "of": "093e32b874"
     }
    }
   },
@@ -13047,14 +13471,16 @@
    "light": {
     "far": {
      "tris": 53,
-     "err": 0.0117,
+     "err": 0.0671,
      "outline": 0.701,
      "parts": [
       "mic_stand"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0117,
+     "of": "e1b81d3a22"
     },
     "shade": {
      "tris": 51,
@@ -13062,7 +13488,8 @@
      "outline": 0.55,
      "parts": [
       "mic_stand"
-     ]
+     ],
+     "of": "e1b81d3a22"
     }
    }
   },
@@ -13094,7 +13521,8 @@
      "outline": 0.655,
      "parts": [
       "boom_mic"
-     ]
+     ],
+     "of": "7e0ae32e45"
     }
    }
   },
@@ -13123,14 +13551,16 @@
    "light": {
     "far": {
      "tris": 128,
-     "err": 0.0067,
+     "err": 0.0671,
      "outline": 0.926,
      "parts": [
       "director_chair"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0067,
+     "of": "e5d5a11dcc"
     },
     "shade": {
      "tris": 128,
@@ -13138,7 +13568,8 @@
      "outline": 0.854,
      "parts": [
       "director_chair"
-     ]
+     ],
+     "of": "e5d5a11dcc"
     }
    }
   },
@@ -13169,7 +13600,8 @@
      "outline": 0.851,
      "parts": [
       "clapperboard"
-     ]
+     ],
+     "of": "2da828a96e"
     }
    }
   },
@@ -13196,14 +13628,16 @@
    "light": {
     "far": {
      "tris": 57,
-     "err": 0.0176,
+     "err": 0.0671,
      "outline": 0.96,
      "parts": [
       "backdrop_roll"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0176,
+     "of": "01bb1403d3"
     },
     "shade": {
      "tris": 40,
@@ -13211,7 +13645,8 @@
      "outline": 0.888,
      "parts": [
       "backdrop_roll"
-     ]
+     ],
+     "of": "01bb1403d3"
     }
    }
   },
@@ -13249,18 +13684,21 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints"
-     ]
+     ],
+     "of": "23c1012424"
     },
     "far": {
      "tris": 246,
-     "err": 0.0006,
+     "err": 0.0671,
      "outline": 0.979,
      "parts": [
       "road_case"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0006,
+     "of": "23c1012424"
     },
     "shade": {
      "tris": 196,
@@ -13268,7 +13706,8 @@
      "outline": 0.979,
      "parts": [
       "road_case"
-     ]
+     ],
+     "of": "23c1012424"
     }
    }
   },
@@ -13300,18 +13739,8 @@
      "paint": 0.0,
      "materials": [
       "mat_pal_plastic"
-     ]
-    },
-    "far": {
-     "tris": 234,
-     "err": 0.0218,
-     "outline": 0.65,
-     "parts": [
-      "cable_coil"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "cd15c4408c"
     }
    }
   },
@@ -13347,18 +13776,21 @@
       "mat_light_wood_light_205",
       "mat_pal_gloss",
       "mat_pal_matte"
-     ]
+     ],
+     "of": "3409326fcd"
     },
     "far": {
      "tris": 400,
-     "err": 0.0013,
+     "err": 0.0671,
      "outline": 0.991,
      "parts": [
       "living_window"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0013,
+     "of": "3409326fcd"
     },
     "shade": {
      "tris": 126,
@@ -13366,7 +13798,8 @@
      "outline": 0.978,
      "parts": [
       "living_window"
-     ]
+     ],
+     "of": "3409326fcd"
     }
    }
   },
@@ -13431,18 +13864,21 @@
      "materials": [
       "mat_pal_matte",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "ae8082af44"
     },
     "far": {
      "tris": 126,
-     "err": 0.0084,
+     "err": 0.0872,
      "outline": 0.95,
      "parts": [
       "pew"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0084,
+     "of": "ae8082af44"
     },
     "shade": {
      "tris": 80,
@@ -13450,7 +13886,8 @@
      "outline": 0.933,
      "parts": [
       "pew"
-     ]
+     ],
+     "of": "ae8082af44"
     }
    }
   },
@@ -13493,18 +13930,21 @@
      "materials": [
       "mat_wood_dark",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "fc23c2acf1"
     },
     "far": {
      "tris": 311,
-     "err": 0.0057,
+     "err": 0.0671,
      "outline": 0.936,
      "parts": [
       "pew_broken"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0057,
+     "of": "fc23c2acf1"
     },
     "shade": {
      "tris": 63,
@@ -13512,7 +13952,8 @@
      "outline": 0.911,
      "parts": [
       "pew_broken"
-     ]
+     ],
+     "of": "fc23c2acf1"
     }
    }
   },
@@ -13557,18 +13998,21 @@
       "mat_light_weave_739",
       "mat_marble",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "1a0eb76848"
     },
     "far": {
      "tris": 399,
-     "err": 0.0043,
+     "err": 0.0671,
      "outline": 0.976,
      "parts": [
       "altar"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0043,
+     "of": "1a0eb76848"
     },
     "shade": {
      "tris": 84,
@@ -13576,7 +14020,8 @@
      "outline": 0.988,
      "parts": [
       "altar"
-     ]
+     ],
+     "of": "1a0eb76848"
     }
    }
   },
@@ -13610,7 +14055,7 @@
    "light": {
     "far": {
      "tris": 88,
-     "err": 0.0033,
+     "err": 0.0671,
      "outline": 0.949,
      "parts": [
       "cross",
@@ -13618,7 +14063,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0033,
+     "of": "d9d837d9be"
     },
     "shade": {
      "tris": 76,
@@ -13627,7 +14074,8 @@
      "parts": [
       "cross",
       "emi_halo"
-     ]
+     ],
+     "of": "d9d837d9be"
     }
    }
   },
@@ -13667,7 +14115,8 @@
      "parts": [
       "candle",
       "emi_flame"
-     ]
+     ],
+     "of": "d07299003c"
     }
    }
   },
@@ -13707,7 +14156,8 @@
      "parts": [
       "candle_n",
       "emi_flame"
-     ]
+     ],
+     "of": "63acb61ac2"
     }
    }
   },
@@ -13742,7 +14192,7 @@
    "light": {
     "far": {
      "tris": 63,
-     "err": 0.0229,
+     "err": 0.0872,
      "outline": 0.708,
      "parts": [
       "candle_tall",
@@ -13751,7 +14201,9 @@
      "materials": [
       "emi_candle",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0229,
+     "of": "b5fe245223"
     },
     "shade": {
      "tris": 79,
@@ -13760,7 +14212,8 @@
      "parts": [
       "candle_tall",
       "emi_flame"
-     ]
+     ],
+     "of": "b5fe245223"
     }
    }
   },
@@ -13794,18 +14247,21 @@
      "materials": [
       "mat_pal_matte",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "854dd8524c"
     },
     "far": {
      "tris": 120,
-     "err": 0.0155,
+     "err": 0.0671,
      "outline": 0.814,
      "parts": [
       "candles_cluster"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0155,
+     "of": "854dd8524c"
     },
     "shade": {
      "tris": 77,
@@ -13813,7 +14269,8 @@
      "outline": 0.738,
      "parts": [
       "candles_cluster"
-     ]
+     ],
+     "of": "854dd8524c"
     }
    }
   },
@@ -13858,26 +14315,30 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "4ba05d874c"
     },
     "far": {
      "tris": 354,
-     "err": 0.0091,
+     "err": 0.0671,
      "outline": 0.854,
      "parts": [
       "candle_stand"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0091,
+     "of": "4ba05d874c"
     },
     "shade": {
-     "tris": 170,
-     "err": 0.0125,
-     "outline": 0.871,
+     "tris": 188,
+     "err": 0.4048,
+     "outline": 0.669,
      "parts": [
       "candle_stand"
-     ]
+     ],
+     "of": "4ba05d874c"
     }
    }
   },
@@ -13926,7 +14387,8 @@
      "paint": 0.001,
      "materials": [
       "mat_light_concrete_db2"
-     ]
+     ],
+     "of": "7b9d7006ff"
     }
    }
   },
@@ -14032,18 +14494,21 @@
      "materials": [
       "mat_light_concrete_460",
       "mat_light_rock_c44"
-     ]
+     ],
+     "of": "6c4641e586"
     },
     "far": {
      "tris": 284,
-     "err": 0.0215,
+     "err": 0.0671,
      "outline": 0.921,
      "parts": [
       "rubble_b"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0215,
+     "of": "6c4641e586"
     },
     "shade": {
      "tris": 146,
@@ -14051,7 +14516,8 @@
      "outline": 0.846,
      "parts": [
       "rubble_b"
-     ]
+     ],
+     "of": "6c4641e586"
     }
    }
   },
@@ -14085,15 +14551,8 @@
      "materials": [
       "mat_light_concrete_460",
       "mat_light_rock_c44"
-     ]
-    },
-    "shade": {
-     "tris": 196,
-     "err": 0.0092,
-     "outline": 0.722,
-     "parts": [
-      "rubble_small"
-     ]
+     ],
+     "of": "6ba334bedb"
     }
    }
   },
@@ -14136,7 +14595,8 @@
      "outline": 0.956,
      "parts": [
       "beam_fallen"
-     ]
+     ],
+     "of": "1342a07b11"
     }
    }
   },
@@ -14192,18 +14652,21 @@
      "materials": [
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "9f929a4b41"
     },
     "far": {
      "tris": 116,
-     "err": 0.0008,
+     "err": 0.0671,
      "outline": 0.975,
      "parts": [
       "hymn_books"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0008,
+     "of": "9f929a4b41"
     },
     "shade": {
      "tris": 90,
@@ -14211,7 +14674,8 @@
      "outline": 0.866,
      "parts": [
       "hymn_books"
-     ]
+     ],
+     "of": "9f929a4b41"
     }
    }
   },
@@ -14240,14 +14704,16 @@
    "light": {
     "far": {
      "tris": 198,
-     "err": 0.0036,
+     "err": 0.0671,
      "outline": 0.933,
      "parts": [
       "lectern"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0036,
+     "of": "e345140146"
     },
     "shade": {
      "tris": 68,
@@ -14255,7 +14721,8 @@
      "outline": 0.944,
      "parts": [
       "lectern"
-     ]
+     ],
+     "of": "e345140146"
     }
    }
   },
@@ -14287,18 +14754,21 @@
      "paint": 0.0,
      "materials": [
       "mat_pal_metal"
-     ]
+     ],
+     "of": "b446c67a16"
     },
     "far": {
      "tris": 320,
-     "err": 0.0013,
+     "err": 0.0671,
      "outline": 0.694,
      "parts": [
       "coins_scatter"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0013,
+     "of": "b446c67a16"
     }
    }
   },
@@ -14354,7 +14824,8 @@
      "materials": [
       "mat_pal_gloss",
       "mat_pal_matte"
-     ]
+     ],
+     "of": "6ced15e978"
     },
     "far": {
      "tris": 164,
@@ -14366,7 +14837,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0163
+     "moved": 0.0163,
+     "of": "6ced15e978"
     },
     "shade": {
      "tris": 320,
@@ -14374,7 +14846,8 @@
      "outline": 0.74,
      "parts": [
       "flowers_vase"
-     ]
+     ],
+     "of": "6ced15e978"
     }
    }
   },
@@ -14418,7 +14891,8 @@
      "materials": [
       "mat_light_weave_739",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "d7c65a2417"
     },
     "far": {
      "tris": 379,
@@ -14429,7 +14903,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "d7c65a2417"
     },
     "shade": {
      "tris": 111,
@@ -14437,7 +14912,8 @@
      "outline": 0.957,
      "parts": [
       "bed_single"
-     ]
+     ],
+     "of": "d7c65a2417"
     }
    }
   },
@@ -14474,14 +14950,16 @@
    "light": {
     "far": {
      "tris": 352,
-     "err": 0.0,
+     "err": 0.0671,
      "outline": 0.98,
      "parts": [
       "desk_home"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0,
+     "of": "712cf1ba1c"
     },
     "shade": {
      "tris": 74,
@@ -14489,7 +14967,8 @@
      "outline": 0.974,
      "parts": [
       "desk_home"
-     ]
+     ],
+     "of": "712cf1ba1c"
     }
    }
   },
@@ -14521,13 +15000,14 @@
      "tris": 1446,
      "err": 0.0012,
      "outline": 0.996,
-     "paint": 0.001,
+     "paint": 0.0,
      "materials": [
       "mat_light_leather_7f4",
       "mat_light_leather_e0c",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "410c4d7ff2"
     },
     "far": {
      "tris": 292,
@@ -14538,7 +15018,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "410c4d7ff2"
     },
     "shade": {
      "tris": 194,
@@ -14546,7 +15027,8 @@
      "outline": 0.874,
      "parts": [
       "gaming_chair"
-     ]
+     ],
+     "of": "410c4d7ff2"
     }
    }
   },
@@ -14575,14 +15057,16 @@
    "light": {
     "far": {
      "tris": 206,
-     "err": 0.0027,
+     "err": 0.0671,
      "outline": 0.967,
      "parts": [
       "nightstand"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0027,
+     "of": "8a65477a21"
     },
     "shade": {
      "tris": 88,
@@ -14590,7 +15074,8 @@
      "outline": 0.947,
      "parts": [
       "nightstand"
-     ]
+     ],
+     "of": "8a65477a21"
     }
    }
   },
@@ -14624,7 +15109,7 @@
    "light": {
     "far": {
      "tris": 42,
-     "err": 0.0168,
+     "err": 0.0671,
      "outline": 0.909,
      "parts": [
       "emi_lamp",
@@ -14633,7 +15118,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0168,
+     "of": "f8e787ba3a"
     },
     "shade": {
      "tris": 52,
@@ -14642,7 +15129,8 @@
      "parts": [
       "emi_lamp",
       "lamp_table"
-     ]
+     ],
+     "of": "f8e787ba3a"
     }
    }
   },
@@ -14678,18 +15166,21 @@
       "mat_light_wood_light_205",
       "mat_pal_metal",
       "mat_wood_light"
-     ]
+     ],
+     "of": "e23f983f81"
     },
     "far": {
      "tris": 382,
-     "err": 0.0012,
+     "err": 0.0671,
      "outline": 0.99,
      "parts": [
       "dresser"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0012,
+     "of": "e23f983f81"
     },
     "shade": {
      "tris": 172,
@@ -14697,7 +15188,8 @@
      "outline": 0.979,
      "parts": [
       "dresser"
-     ]
+     ],
+     "of": "e23f983f81"
     }
    }
   },
@@ -14757,18 +15249,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "53a9d9e7e5"
     },
     "far": {
      "tris": 397,
-     "err": 0.0011,
+     "err": 0.0671,
      "outline": 0.994,
      "parts": [
       "kitchen_counter"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0011,
+     "of": "53a9d9e7e5"
     },
     "shade": {
      "tris": 138,
@@ -14776,7 +15271,8 @@
      "outline": 0.977,
      "parts": [
       "kitchen_counter"
-     ]
+     ],
+     "of": "53a9d9e7e5"
     }
    }
   },
@@ -14812,18 +15308,21 @@
       "mat_pal_gloss",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "39958f7c1f"
     },
     "far": {
      "tris": 334,
-     "err": 0.0035,
+     "err": 0.0671,
      "outline": 0.981,
      "parts": [
       "stove"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0035,
+     "of": "39958f7c1f"
     },
     "shade": {
      "tris": 196,
@@ -14831,7 +15330,8 @@
      "outline": 0.977,
      "parts": [
       "stove"
-     ]
+     ],
+     "of": "39958f7c1f"
     }
    }
   },
@@ -14872,12 +15372,13 @@
      "tris": 1280,
      "err": 0.0012,
      "outline": 0.988,
-     "paint": 0.005,
+     "paint": 0.003,
      "materials": [
       "mat_light_weave_739",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "c5478761d3"
     },
     "far": {
      "tris": 357,
@@ -14888,7 +15389,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "c5478761d3"
     },
     "shade": {
      "tris": 188,
@@ -14896,7 +15398,8 @@
      "outline": 0.904,
      "parts": [
       "hospital_bed"
-     ]
+     ],
+     "of": "c5478761d3"
     }
    }
   },
@@ -14925,14 +15428,16 @@
    "light": {
     "far": {
      "tris": 142,
-     "err": 0.0033,
+     "err": 0.1074,
      "outline": 0.942,
      "parts": [
       "iv_stand"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0033,
+     "of": "ae596dc863"
     },
     "shade": {
      "tris": 90,
@@ -14940,7 +15445,8 @@
      "outline": 0.927,
      "parts": [
       "iv_stand"
-     ]
+     ],
+     "of": "ae596dc863"
     }
    }
   },
@@ -15008,7 +15514,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "492e5fc0bc"
     },
     "shade": {
      "tris": 124,
@@ -15016,7 +15523,8 @@
      "outline": 0.94,
      "parts": [
       "sofa"
-     ]
+     ],
+     "of": "492e5fc0bc"
     }
    }
   },
@@ -15680,7 +16188,8 @@
       "mat_pal_gloss",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "c79e7521b8"
     }
    }
   },
@@ -15728,17 +16237,7 @@
     "mat_pal_matte",
     "mat_print_paper"
    ],
-   "colliders": null,
-   "light": {
-    "shade": {
-     "tris": 38,
-     "err": 0.008,
-     "outline": 0.749,
-     "parts": [
-      "coffee_cup_spilled"
-     ]
-    }
-   }
+   "colliders": null
   },
   "mug": {
    "size": [
@@ -15849,7 +16348,7 @@
    "colliders": null,
    "light": {
     "near": {
-     "tris": 1155,
+     "tris": 1156,
      "err": 0.0008,
      "outline": 0.996,
      "paint": 0.002,
@@ -15861,7 +16360,8 @@
       "mat_pal_metal",
       "mat_porcelain",
       "mat_prints"
-     ]
+     ],
+     "of": "f0a3f06dee"
     },
     "far": {
      "tris": 152,
@@ -15872,7 +16372,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "f0a3f06dee"
     },
     "shade": {
      "tris": 106,
@@ -15880,7 +16381,8 @@
      "outline": 0.798,
      "parts": [
       "backpack"
-     ]
+     ],
+     "of": "f0a3f06dee"
     }
    }
   },
@@ -16029,7 +16531,8 @@
      "outline": 0.887,
      "parts": [
       "clipboard"
-     ]
+     ],
+     "of": "497b35b902"
     }
    }
   },
@@ -16127,7 +16630,8 @@
      "outline": 0.959,
      "parts": [
       "magazines_fan"
-     ]
+     ],
+     "of": "af19e23744"
     }
    }
   },
@@ -16154,14 +16658,16 @@
    "light": {
     "far": {
      "tris": 36,
-     "err": 0.0058,
+     "err": 0.0671,
      "outline": 0.931,
      "parts": [
       "papers_scatter"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0058,
+     "of": "7273b5fee0"
     },
     "shade": {
      "tris": 36,
@@ -16169,7 +16675,8 @@
      "outline": 0.954,
      "parts": [
       "papers_scatter"
-     ]
+     ],
+     "of": "7273b5fee0"
     }
    }
   },
@@ -16196,14 +16703,16 @@
    "light": {
     "far": {
      "tris": 45,
-     "err": 0.0061,
+     "err": 0.0671,
      "outline": 0.858,
      "parts": [
       "flyers_scatter"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0061,
+     "of": "050b12f8ba"
     },
     "shade": {
      "tris": 45,
@@ -16211,7 +16720,8 @@
      "outline": 0.899,
      "parts": [
       "flyers_scatter"
-     ]
+     ],
+     "of": "050b12f8ba"
     }
    }
   },
@@ -16899,7 +17409,8 @@
      "outline": 0.886,
      "parts": [
       "poster_frame"
-     ]
+     ],
+     "of": "b9095e3cd3"
     }
    }
   },
@@ -18116,11 +18627,12 @@
       "mat_plastic_clear",
       "mat_w2_house",
       "mat_w2_house_metal"
-     ]
+     ],
+     "of": "c028daa7b1"
     },
     "far": {
      "tris": 375,
-     "err": 0.0077,
+     "err": 0.0671,
      "outline": 0.985,
      "parts": [
       "btn_down",
@@ -18135,7 +18647,9 @@
      "materials": [
       "emi_green",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0077,
+     "of": "c028daa7b1"
     },
     "shade": {
      "tris": 185,
@@ -18145,7 +18659,8 @@
       "cover",
       "jb_lid",
       "shutter_stand"
-     ]
+     ],
+     "of": "c028daa7b1"
     }
    }
   },
@@ -18638,11 +19153,12 @@
      "materials": [
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "efa148153d"
     },
     "far": {
      "tris": 398,
-     "err": 0.0139,
+     "err": 0.0671,
      "outline": 0.847,
      "parts": [
       "cage_trolley",
@@ -18650,7 +19166,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0139,
+     "of": "efa148153d"
     },
     "shade": {
      "tris": 170,
@@ -18659,7 +19177,8 @@
      "parts": [
       "cage_trolley",
       "gate"
-     ]
+     ],
+     "of": "efa148153d"
     }
    }
   },
@@ -18700,18 +19219,21 @@
      "paint": 0.019,
      "materials": [
       "mat_w2_back"
-     ]
+     ],
+     "of": "03ce4025eb"
     },
     "far": {
      "tris": 111,
-     "err": 0.0311,
+     "err": 0.1074,
      "outline": 0.921,
      "parts": [
       "rolled_carpet"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0311,
+     "of": "03ce4025eb"
     },
     "shade": {
      "tris": 43,
@@ -18719,7 +19241,8 @@
      "outline": 0.871,
      "parts": [
       "rolled_carpet"
-     ]
+     ],
+     "of": "03ce4025eb"
     }
    }
   },
@@ -18776,18 +19299,21 @@
      "paint": 0.003,
      "materials": [
       "mat_w2_back"
-     ]
+     ],
+     "of": "5723fe07a9"
     },
     "far": {
      "tris": 264,
-     "err": 0.0041,
+     "err": 0.0671,
      "outline": 0.975,
      "parts": [
       "staff_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0041,
+     "of": "5723fe07a9"
     },
     "shade": {
      "tris": 159,
@@ -18795,7 +19321,8 @@
      "outline": 0.926,
      "parts": [
       "staff_table"
-     ]
+     ],
+     "of": "5723fe07a9"
     }
    }
   },
@@ -18992,11 +19519,12 @@
       "mat_clear_smoke",
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "f8fa98c288"
     },
     "far": {
      "tris": 344,
-     "err": 0.0026,
+     "err": 0.0671,
      "outline": 0.991,
      "parts": [
       "btn_1",
@@ -19010,7 +19538,9 @@
      "materials": [
       "emi_red",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0026,
+     "of": "f8fa98c288"
     },
     "shade": {
      "tris": 173,
@@ -19024,7 +19554,8 @@
       "emi_run",
       "industrial_washer",
       "knob"
-     ]
+     ],
+     "of": "f8fa98c288"
     }
    }
   },
@@ -19099,7 +19630,8 @@
      "materials": [
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "47e7e7ea1c"
     },
     "far": {
      "tris": 387,
@@ -19110,15 +19642,18 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.1306,
+     "of": "47e7e7ea1c"
     },
     "shade": {
-     "tris": 170,
-     "err": 0.1787,
-     "outline": 0.879,
+     "tris": 179,
+     "err": 0.029,
+     "outline": 0.932,
      "parts": [
       "laundry_hamper"
-     ]
+     ],
+     "of": "47e7e7ea1c"
     }
    }
   },
@@ -19184,11 +19719,12 @@
      "materials": [
       "mat_w2_house",
       "mat_w2_house_metal"
-     ]
+     ],
+     "of": "41d2faf141"
     },
     "far": {
      "tris": 396,
-     "err": 0.0092,
+     "err": 0.0671,
      "outline": 0.889,
      "parts": [
       "handwheel",
@@ -19198,7 +19734,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0092,
+     "of": "41d2faf141"
     },
     "shade": {
      "tris": 131,
@@ -19209,7 +19747,8 @@
       "sewing_table",
       "treadle",
       "wheel"
-     ]
+     ],
+     "of": "41d2faf141"
     }
    }
   },
@@ -19287,11 +19826,12 @@
       "mat_plastic_clear",
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "b12418e7f1"
     },
     "far": {
      "tris": 395,
-     "err": 0.0135,
+     "err": 0.0671,
      "outline": 0.951,
      "parts": [
       "head",
@@ -19301,7 +19841,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0135,
+     "of": "b12418e7f1"
     },
     "shade": {
      "tris": 189,
@@ -19312,7 +19854,8 @@
       "pedal_l",
       "pedal_r",
       "steam_press"
-     ]
+     ],
+     "of": "b12418e7f1"
     }
    }
   },
@@ -19472,11 +20015,12 @@
      "materials": [
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "ecddaffa95"
     },
     "far": {
      "tris": 328,
-     "err": 0.0599,
+     "err": 0.0872,
      "outline": 0.895,
      "parts": [
       "bag_1",
@@ -19491,7 +20035,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0599,
+     "of": "ecddaffa95"
     },
     "shade": {
      "tris": 192,
@@ -19506,7 +20052,8 @@
       "bag_7",
       "garment_rail_long",
       "hanger_8"
-     ]
+     ],
+     "of": "ecddaffa95"
     }
    }
   },
@@ -19941,26 +20488,17 @@
      "materials": [
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "fde1abb98d"
     },
-    "far": {
-     "tris": 170,
-     "err": 0.0096,
-     "outline": 0.856,
+    "shade": {
+     "tris": 190,
+     "err": 0.01,
+     "outline": 0.799,
      "parts": [
       "folding_chair"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 179,
-     "err": 0.1152,
-     "outline": 0.585,
-     "parts": [
-      "folding_chair"
-     ]
+     "of": "fde1abb98d"
     }
    }
   },
@@ -20051,11 +20589,12 @@
      "materials": [
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "5f0b622497"
     },
     "far": {
      "tris": 276,
-     "err": 0.0045,
+     "err": 0.0671,
      "outline": 0.934,
      "parts": [
       "ladder_fold",
@@ -20065,7 +20604,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0045,
+     "of": "5f0b622497"
     },
     "shade": {
      "tris": 184,
@@ -20076,7 +20617,8 @@
       "section_1",
       "section_2",
       "section_3"
-     ]
+     ],
+     "of": "5f0b622497"
     }
    }
   },
@@ -20114,18 +20656,21 @@
      "paint": 0.0,
      "materials": [
       "mat_w2_store"
-     ]
+     ],
+     "of": "4648b6c7e1"
     },
     "far": {
      "tris": 320,
-     "err": 0.0021,
+     "err": 0.0671,
      "outline": 0.903,
      "parts": [
       "ladder_fixed"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0021,
+     "of": "4648b6c7e1"
     },
     "shade": {
      "tris": 192,
@@ -20133,7 +20678,8 @@
      "outline": 0.676,
      "parts": [
       "ladder_fixed"
-     ]
+     ],
+     "of": "4648b6c7e1"
     }
    }
   },
@@ -20220,11 +20766,12 @@
       "mat_plastic_clear",
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "9e68026d58"
     },
     "far": {
      "tris": 380,
-     "err": 0.0132,
+     "err": 0.0872,
      "outline": 0.993,
      "parts": [
       "air_handler",
@@ -20233,7 +20780,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0132,
+     "of": "9e68026d58"
     },
     "shade": {
      "tris": 154,
@@ -20243,7 +20792,8 @@
       "air_handler",
       "door_fan",
       "door_filter"
-     ]
+     ],
+     "of": "9e68026d58"
     }
    }
   },
@@ -20314,11 +20864,12 @@
       "mat_light_concrete_460",
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "cc6d0c0236"
     },
     "far": {
      "tris": 386,
-     "err": 0.0314,
+     "err": 0.1074,
      "outline": 0.956,
      "parts": [
       "brake_lever",
@@ -20327,7 +20878,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0314,
+     "of": "cc6d0c0236"
     },
     "shade": {
      "tris": 188,
@@ -20337,7 +20890,8 @@
       "brake_lever",
       "lift_machine",
       "sheave"
-     ]
+     ],
+     "of": "cc6d0c0236"
     }
    }
   },
@@ -20399,11 +20953,12 @@
       "mat_pane",
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "2876c6051f"
     },
     "far": {
      "tris": 400,
-     "err": 0.0132,
+     "err": 0.1342,
      "outline": 0.993,
      "parts": [
       "control_cabinet",
@@ -20412,7 +20967,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0132,
+     "of": "2876c6051f"
     },
     "shade": {
      "tris": 160,
@@ -20422,7 +20979,8 @@
       "control_cabinet",
       "door",
       "emi_floor"
-     ]
+     ],
+     "of": "2876c6051f"
     }
    }
   },
@@ -20470,11 +21028,12 @@
      "materials": [
       "mat_paint_worn",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "52884ad22d"
     },
     "far": {
      "tris": 287,
-     "err": 0.0331,
+     "err": 0.0671,
      "outline": 0.961,
      "parts": [
       "hatch_house",
@@ -20482,7 +21041,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0331,
+     "of": "52884ad22d"
     },
     "shade": {
      "tris": 132,
@@ -20491,7 +21052,8 @@
      "parts": [
       "hatch_house",
       "lid"
-     ]
+     ],
+     "of": "52884ad22d"
     }
    }
   },
@@ -20532,7 +21094,7 @@
    "light": {
     "far": {
      "tris": 238,
-     "err": 0.0716,
+     "err": 0.0872,
      "outline": 0.903,
      "parts": [
       "rotor",
@@ -20540,7 +21102,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0716,
+     "of": "d2f71d2d50"
     },
     "shade": {
      "tris": 185,
@@ -20549,7 +21113,8 @@
      "parts": [
       "rotor",
       "vent_cowl"
-     ]
+     ],
+     "of": "d2f71d2d50"
     }
    }
   },
@@ -20604,11 +21169,12 @@
       "mat_light_steel_660",
       "mat_w2_store",
       "mat_w2_store_metal"
-     ]
+     ],
+     "of": "614eda952b"
     },
     "far": {
      "tris": 390,
-     "err": 0.0617,
+     "err": 0.1678,
      "outline": 0.973,
      "parts": [
       "fan_1",
@@ -20617,7 +21183,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0617,
+     "of": "614eda952b"
     },
     "shade": {
      "tris": 185,
@@ -20627,7 +21195,8 @@
       "fan_1",
       "fan_2",
       "roof_condenser"
-     ]
+     ],
+     "of": "614eda952b"
     }
    }
   },
@@ -20845,7 +21414,8 @@
      "materials": [
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "089cc7543e"
     }
    }
   },
@@ -20884,11 +21454,12 @@
      "materials": [
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "d667e24aa1"
     },
     "far": {
      "tris": 314,
-     "err": 0.0046,
+     "err": 0.0671,
      "outline": 0.969,
      "parts": [
       "floor_grate",
@@ -20896,16 +21467,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 180,
-     "err": 0.0063,
-     "outline": 0.783,
-     "parts": [
-      "floor_grate",
-      "grate"
-     ]
+     ],
+     "moved": 0.0046,
+     "of": "d667e24aa1"
     }
    }
   },
@@ -20983,11 +21547,12 @@
      "materials": [
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
+     ],
+     "of": "c830324fdd"
     },
     "far": {
      "tris": 388,
-     "err": 0.0066,
+     "err": 0.1074,
      "outline": 0.986,
      "parts": [
       "duct_mouth",
@@ -20995,7 +21560,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0066,
+     "of": "c830324fdd"
     },
     "shade": {
      "tris": 179,
@@ -21004,7 +21571,8 @@
      "parts": [
       "duct_mouth",
       "grille"
-     ]
+     ],
+     "of": "c830324fdd"
     }
    }
   },
@@ -21062,18 +21630,8 @@
       "emi_green",
       "mat_w2_back",
       "mat_w2_back_metal"
-     ]
-    },
-    "far": {
-     "tris": 400,
-     "err": 0.0122,
-     "outline": 0.964,
-     "parts": [
-      "battery_rack"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "f619b9cd2a"
     },
     "shade": {
      "tris": 178,
@@ -21081,7 +21639,8 @@
      "outline": 0.868,
      "parts": [
       "battery_rack"
-     ]
+     ],
+     "of": "f619b9cd2a"
     }
    }
   },
@@ -21157,7 +21716,8 @@
       "mat_w2_back",
       "mat_w2_back_metal",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "bde8e5b387"
     }
    }
   },
@@ -21220,7 +21780,8 @@
       "mat_clear_smoke",
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "ca3808b560"
     },
     "shade": {
      "tris": 191,
@@ -21230,7 +21791,8 @@
       "flush",
       "seat",
       "wc_pan"
-     ]
+     ],
+     "of": "ca3808b560"
     }
    }
   },
@@ -21281,18 +21843,21 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "b72f630af7"
     },
     "far": {
      "tris": 396,
-     "err": 0.0,
+     "err": 0.0671,
      "outline": 0.994,
      "parts": [
       "cubicle_panel"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0,
+     "of": "b72f630af7"
     },
     "shade": {
      "tris": 174,
@@ -21300,7 +21865,8 @@
      "outline": 0.979,
      "parts": [
       "cubicle_panel"
-     ]
+     ],
+     "of": "b72f630af7"
     }
    }
   },
@@ -21373,11 +21939,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "28ff98fee0"
     },
     "far": {
-     "tris": 394,
-     "err": 0.0,
+     "tris": 386,
+     "err": 0.0671,
      "outline": 0.99,
      "parts": [
       "bolt",
@@ -21387,10 +21954,12 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0,
+     "of": "28ff98fee0"
     },
     "shade": {
-     "tris": 174,
+     "tris": 166,
      "err": 0.008,
      "outline": 0.9,
      "parts": [
@@ -21398,7 +21967,8 @@
       "cubicle_front",
       "door",
       "lock"
-     ]
+     ],
+     "of": "28ff98fee0"
     }
    }
   },
@@ -21446,11 +22016,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "ae26eec03b"
     },
     "far": {
      "tris": 92,
-     "err": 0.0519,
+     "err": 0.0872,
      "outline": 0.93,
      "parts": [
       "push",
@@ -21458,16 +22029,19 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0519,
+     "of": "ae26eec03b"
     },
     "shade": {
-     "tris": 88,
-     "err": 0.0449,
-     "outline": 0.86,
+     "tris": 190,
+     "err": 0.0155,
+     "outline": 0.912,
      "parts": [
       "push",
       "urinal"
-     ]
+     ],
+     "of": "ae26eec03b"
     }
    }
   },
@@ -21537,11 +22111,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "a55ddaffa9"
     },
     "far": {
      "tris": 369,
-     "err": 0.0213,
+     "err": 0.0671,
      "outline": 0.952,
      "parts": [
       "basin_row",
@@ -21552,16 +22127,22 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0213,
+     "of": "a55ddaffa9"
     },
     "shade": {
-     "tris": 187,
-     "err": 0.0396,
-     "outline": 0.904,
+     "tris": 188,
+     "err": 0.0403,
+     "outline": 0.845,
      "parts": [
       "basin_row",
-      "tap_2"
-     ]
+      "tap_1",
+      "tap_2",
+      "tap_3",
+      "tap_4"
+     ],
+     "of": "a55ddaffa9"
     }
    }
   },
@@ -21614,11 +22195,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "81256fe67b"
     },
     "far": {
      "tris": 336,
-     "err": 0.0507,
+     "err": 0.0671,
      "outline": 0.855,
      "parts": [
       "basin_small",
@@ -21627,17 +22209,20 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0507,
+     "of": "81256fe67b"
     },
     "shade": {
-     "tris": 176,
-     "err": 0.052,
-     "outline": 0.812,
+     "tris": 183,
+     "err": 0.1778,
+     "outline": 0.725,
      "parts": [
       "basin_small",
       "tap_1",
       "tap_2"
-     ]
+     ],
+     "of": "81256fe67b"
     }
    }
   },
@@ -21676,11 +22261,12 @@
      "materials": [
       "mat_w2_wash_metal",
       "mat_w2h_mirror"
-     ]
+     ],
+     "of": "1d86283fb2"
     },
     "far": {
-     "tris": 212,
-     "err": 0.0,
+     "tris": 164,
+     "err": 0.0671,
      "outline": 0.994,
      "parts": [
       "mirror",
@@ -21688,16 +22274,19 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0,
+     "of": "1d86283fb2"
     },
     "shade": {
-     "tris": 169,
+     "tris": 121,
      "err": 0.0018,
      "outline": 0.984,
      "parts": [
       "mirror",
       "mirror_long"
-     ]
+     ],
+     "of": "1d86283fb2"
     }
    }
   },
@@ -21757,11 +22346,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "b5d43253e1"
     },
     "far": {
      "tris": 114,
-     "err": 0.0115,
+     "err": 0.1074,
      "outline": 0.891,
      "parts": [
       "button",
@@ -21770,7 +22360,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0115,
+     "of": "b5d43253e1"
     },
     "shade": {
      "tris": 88,
@@ -21780,7 +22372,8 @@
       "button",
       "hand_dryer",
       "nozzle"
-     ]
+     ],
+     "of": "b5d43253e1"
     }
    }
   },
@@ -21827,7 +22420,8 @@
      "parts": [
       "towel",
       "towel_dispenser"
-     ]
+     ],
+     "of": "6a75f502b8"
     }
    }
   },
@@ -21937,11 +22531,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "614674aef3"
     },
     "far": {
      "tris": 322,
-     "err": 0.0012,
+     "err": 0.0671,
      "outline": 0.974,
      "parts": [
       "baby_change",
@@ -21949,7 +22544,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0012,
+     "of": "614674aef3"
     },
     "shade": {
      "tris": 103,
@@ -21958,7 +22555,8 @@
      "parts": [
       "baby_change",
       "tray"
-     ]
+     ],
+     "of": "614674aef3"
     }
    }
   },
@@ -21985,22 +22583,25 @@
    "light": {
     "far": {
      "tris": 80,
-     "err": 0.0054,
+     "err": 0.0671,
      "outline": 0.862,
      "parts": [
       "grab_rail"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0054,
+     "of": "db85939d36"
     },
     "shade": {
-     "tris": 108,
-     "err": 0.0102,
-     "outline": 0.597,
+     "tris": 190,
+     "err": 0.0063,
+     "outline": 0.75,
      "parts": [
       "grab_rail"
-     ]
+     ],
+     "of": "db85939d36"
     }
    }
   },
@@ -22055,7 +22656,8 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "44d8c3d435"
     },
     "far": {
      "tris": 157,
@@ -22067,16 +22669,19 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.1111,
+     "of": "44d8c3d435"
     },
     "shade": {
-     "tris": 105,
-     "err": 0.1133,
-     "outline": 0.861,
+     "tris": 185,
+     "err": 0.0218,
+     "outline": 0.912,
      "parts": [
       "mop_sink",
       "tap"
-     ]
+     ],
+     "of": "44d8c3d435"
     }
    }
   },
@@ -22131,11 +22736,12 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "bdde7b4be5"
     },
     "far": {
-     "tris": 174,
-     "err": 0.0237,
+     "tris": 168,
+     "err": 0.0671,
      "outline": 0.929,
      "parts": [
       "button",
@@ -22143,16 +22749,19 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0237,
+     "of": "bdde7b4be5"
     },
     "shade": {
-     "tris": 162,
+     "tris": 156,
      "err": 0.0329,
      "outline": 0.865,
      "parts": [
       "button",
       "drinking_fountain"
-     ]
+     ],
+     "of": "bdde7b4be5"
     }
    }
   },
@@ -22195,18 +22804,21 @@
      "materials": [
       "mat_w2_wash",
       "mat_w2_wash_metal"
-     ]
+     ],
+     "of": "7dffcf2094"
     },
     "far": {
      "tris": 385,
-     "err": 0.0376,
+     "err": 0.0872,
      "outline": 0.885,
      "parts": [
       "cleaning_cart"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0376,
+     "of": "7dffcf2094"
     },
     "shade": {
      "tris": 184,
@@ -22214,7 +22826,8 @@
      "outline": 0.821,
      "parts": [
       "cleaning_cart"
-     ]
+     ],
+     "of": "7dffcf2094"
     }
    }
   },
@@ -22244,14 +22857,16 @@
    "light": {
     "far": {
      "tris": 84,
-     "err": 0.0013,
+     "err": 0.0671,
      "outline": 0.987,
      "parts": [
       "cleaning_plan"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0013,
+     "of": "b51ceb48b8"
     },
     "shade": {
      "tris": 64,
@@ -22259,7 +22874,8 @@
      "outline": 0.937,
      "parts": [
       "cleaning_plan"
-     ]
+     ],
+     "of": "b51ceb48b8"
     }
    }
   },
@@ -23316,26 +23932,17 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "9c08138d3f"
     },
-    "far": {
-     "tris": 344,
-     "err": 0.1392,
-     "outline": 0.836,
+    "shade": {
+     "tris": 190,
+     "err": 0.0424,
+     "outline": 0.942,
      "parts": [
       "bed_double"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 153,
-     "err": 0.0872,
-     "outline": 0.907,
-     "parts": [
-      "bed_double"
-     ]
+     "of": "9c08138d3f"
     }
    }
   },
@@ -23392,26 +23999,30 @@
       "mat_pal_matte",
       "mat_w2h_floral",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "d32bf4444a"
     },
     "far": {
-     "tris": 330,
-     "err": 0.019,
+     "tris": 322,
+     "err": 0.0671,
      "outline": 0.955,
      "parts": [
       "armchair"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.019,
+     "of": "d32bf4444a"
     },
     "shade": {
-     "tris": 163,
+     "tris": 155,
      "err": 0.0573,
      "outline": 0.917,
      "parts": [
       "armchair"
-     ]
+     ],
+     "of": "d32bf4444a"
     }
    }
   },
@@ -23561,26 +24172,30 @@
       "mat_light_wood_light_01c",
       "mat_pal_matte",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "18d5878380"
     },
     "far": {
      "tris": 397,
-     "err": 0.0491,
+     "err": 0.1074,
      "outline": 0.941,
      "parts": [
       "bunk_bed"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0491,
+     "of": "18d5878380"
     },
     "shade": {
-     "tris": 177,
-     "err": 0.0953,
-     "outline": 0.811,
+     "tris": 190,
+     "err": 0.0793,
+     "outline": 0.878,
      "parts": [
       "bunk_bed"
-     ]
+     ],
+     "of": "18d5878380"
     }
    }
   },
@@ -23662,18 +24277,21 @@
       "mat_light_wood_light_01c",
       "mat_pal_matte",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "c50286b8c2"
     },
     "far": {
      "tris": 380,
-     "err": 0.0276,
+     "err": 0.0671,
      "outline": 0.951,
      "parts": [
       "loft_bed"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0276,
+     "of": "c50286b8c2"
     },
     "shade": {
      "tris": 174,
@@ -23681,7 +24299,8 @@
      "outline": 0.829,
      "parts": [
       "loft_bed"
-     ]
+     ],
+     "of": "c50286b8c2"
     }
    }
   },
@@ -23740,11 +24359,12 @@
       "mat_light_wood_light_abb",
       "mat_pal_matte",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "9270c3ef69"
     },
     "far": {
      "tris": 388,
-     "err": 0.0342,
+     "err": 0.0671,
      "outline": 0.911,
      "parts": [
       "cot",
@@ -23752,7 +24372,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0342,
+     "of": "9270c3ef69"
     },
     "shade": {
      "tris": 178,
@@ -23761,7 +24383,8 @@
      "parts": [
       "cot",
       "mobile"
-     ]
+     ],
+     "of": "9270c3ef69"
     }
    }
   },
@@ -23865,12 +24488,13 @@
       "mat_w2h_carton",
       "mat_w2h_prints",
       "mat_wood_mid"
-     ]
+     ],
+     "of": "1d53a7e25e"
     },
-    "far": {
-     "tris": 359,
-     "err": 0.022,
-     "outline": 0.99,
+    "shade": {
+     "tris": 185,
+     "err": 0.1135,
+     "outline": 0.966,
      "parts": [
       "door_1",
       "door_2",
@@ -23878,21 +24502,7 @@
       "door_4",
       "wardrobe_slat"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 167,
-     "err": 0.0203,
-     "outline": 0.979,
-     "parts": [
-      "door_1",
-      "door_2",
-      "door_3",
-      "door_4",
-      "wardrobe_slat"
-     ]
+     "of": "1d53a7e25e"
     }
    }
   },
@@ -23977,11 +24587,12 @@
       "mat_pal_plastic",
       "mat_w2h_paper",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "3ebc3d2275"
     },
     "far": {
-     "tris": 400,
-     "err": 0.0087,
+     "tris": 392,
+     "err": 0.0671,
      "outline": 0.987,
      "parts": [
       "closet_home",
@@ -23991,7 +24602,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0087,
+     "of": "3ebc3d2275"
     },
     "shade": {
      "tris": 178,
@@ -24001,7 +24614,8 @@
       "closet_home",
       "door_1",
       "door_2"
-     ]
+     ],
+     "of": "3ebc3d2275"
     }
    }
   },
@@ -24052,18 +24666,21 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "7b11a69d85"
     },
     "far": {
      "tris": 394,
-     "err": 0.0186,
+     "err": 0.1342,
      "outline": 0.987,
      "parts": [
       "bookcase"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0186,
+     "of": "7b11a69d85"
     },
     "shade": {
      "tris": 188,
@@ -24071,7 +24688,8 @@
      "outline": 0.975,
      "parts": [
       "bookcase"
-     ]
+     ],
+     "of": "7b11a69d85"
     }
    }
   },
@@ -24127,11 +24745,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "86a491f48f"
     },
     "far": {
-     "tris": 392,
-     "err": 0.0164,
+     "tris": 386,
+     "err": 0.0872,
      "outline": 0.968,
      "parts": [
       "flap",
@@ -24139,7 +24758,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0164,
+     "of": "86a491f48f"
     },
     "shade": {
      "tris": 188,
@@ -24148,7 +24769,8 @@
      "parts": [
       "flap",
       "tv_bench"
-     ]
+     ],
+     "of": "86a491f48f"
     }
    }
   },
@@ -24223,18 +24845,8 @@
       "mat_light_wood_dark_9d4",
       "mat_pal_matte",
       "mat_w2h_prints"
-     ]
-    },
-    "far": {
-     "tris": 362,
-     "err": 0.0395,
-     "outline": 0.957,
-     "parts": [
-      "sofa_corner"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "3d258d7dcb"
     },
     "shade": {
      "tris": 176,
@@ -24242,7 +24854,8 @@
      "outline": 0.951,
      "parts": [
       "sofa_corner"
-     ]
+     ],
+     "of": "3d258d7dcb"
     }
    }
   },
@@ -24327,26 +24940,17 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pane"
-     ]
+     ],
+     "of": "e84afe5f89"
     },
-    "far": {
-     "tris": 247,
-     "err": 0.0704,
-     "outline": 0.832,
+    "shade": {
+     "tris": 190,
+     "err": 0.0296,
+     "outline": 0.928,
      "parts": [
       "dining_table"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 149,
-     "err": 0.0584,
-     "outline": 0.819,
-     "parts": [
-      "dining_table"
-     ]
+     "of": "e84afe5f89"
     }
    }
   },
@@ -24415,18 +25019,21 @@
       "mat_plastic_clear",
       "mat_w2h_prints",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "bee7d85ff4"
     },
     "far": {
-     "tris": 296,
-     "err": 0.0079,
+     "tris": 288,
+     "err": 0.0671,
      "outline": 0.913,
      "parts": [
       "garden_table"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0079,
+     "of": "bee7d85ff4"
     },
     "shade": {
      "tris": 180,
@@ -24434,7 +25041,8 @@
      "outline": 0.837,
      "parts": [
       "garden_table"
-     ]
+     ],
+     "of": "bee7d85ff4"
     }
    }
   },
@@ -24531,18 +25139,21 @@
       "mat_pal_plastic",
       "mat_w2h_prints",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "97c78a5cf0"
     },
     "far": {
      "tris": 375,
-     "err": 0.008,
+     "err": 0.0671,
      "outline": 0.994,
      "parts": [
       "kitchen_island"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.008,
+     "of": "97c78a5cf0"
     },
     "shade": {
      "tris": 168,
@@ -24550,7 +25161,8 @@
      "outline": 0.971,
      "parts": [
       "kitchen_island"
-     ]
+     ],
+     "of": "97c78a5cf0"
     }
    }
   },
@@ -24632,26 +25244,30 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "e8aded93d6"
     },
     "far": {
      "tris": 287,
-     "err": 0.0465,
+     "err": 0.0671,
      "outline": 0.941,
      "parts": [
       "bathtub"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0465,
+     "of": "e8aded93d6"
     },
     "shade": {
-     "tris": 188,
-     "err": 0.1078,
-     "outline": 0.795,
+     "tris": 317,
+     "err": 0.0197,
+     "outline": 0.924,
      "parts": [
       "bathtub"
-     ]
+     ],
+     "of": "e8aded93d6"
     }
    }
   },
@@ -24809,19 +25425,8 @@
       "mat_pal_plastic",
       "mat_plastic_clear",
       "mat_w2h_prints"
-     ]
-    },
-    "far": {
-     "tris": 358,
-     "err": 0.0199,
-     "outline": 0.984,
-     "parts": [
-      "curtain",
-      "shower"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "8f3019f6a3"
     },
     "shade": {
      "tris": 180,
@@ -24830,7 +25435,8 @@
      "parts": [
       "curtain",
       "shower"
-     ]
+     ],
+     "of": "8f3019f6a3"
     }
    }
   },
@@ -24881,18 +25487,21 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_pane"
-     ]
+     ],
+     "of": "a6957dacbe"
     },
     "far": {
      "tris": 385,
-     "err": 0.016,
+     "err": 0.0671,
      "outline": 0.99,
      "parts": [
       "basin_home"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.016,
+     "of": "a6957dacbe"
     },
     "shade": {
      "tris": 183,
@@ -24900,7 +25509,8 @@
      "outline": 0.968,
      "parts": [
       "basin_home"
-     ]
+     ],
+     "of": "a6957dacbe"
     }
    }
   },
@@ -24958,7 +25568,8 @@
       "mat_pal_plastic",
       "mat_w2h_prints",
       "mat_w2h_prints_gloss"
-     ]
+     ],
+     "of": "4b5ee47d2c"
     },
     "far": {
      "tris": 301,
@@ -24970,7 +25581,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "4b5ee47d2c"
     },
     "shade": {
      "tris": 142,
@@ -24979,7 +25591,8 @@
      "parts": [
       "door",
       "washer"
-     ]
+     ],
+     "of": "4b5ee47d2c"
     }
    }
   },
@@ -25063,8 +25676,8 @@
    ],
    "light": {
     "far": {
-     "tris": 362,
-     "err": 0.0075,
+     "tris": 346,
+     "err": 0.0671,
      "outline": 0.984,
      "parts": [
       "freezer_chest",
@@ -25072,16 +25685,19 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0075,
+     "of": "62a6a5d16d"
     },
     "shade": {
-     "tris": 122,
+     "tris": 114,
      "err": 0.008,
      "outline": 0.986,
      "parts": [
       "freezer_chest",
       "lid"
-     ]
+     ],
+     "of": "62a6a5d16d"
     }
    }
   },
@@ -25180,11 +25796,12 @@
       "mat_w2h_paper",
       "mat_w2h_prints",
       "mat_w2h_prints_gloss"
-     ]
+     ],
+     "of": "a0b92a7983"
     },
     "far": {
-     "tris": 368,
-     "err": 0.0077,
+     "tris": 360,
+     "err": 0.0671,
      "outline": 0.985,
      "parts": [
       "door_1",
@@ -25193,7 +25810,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0077,
+     "of": "a0b92a7983"
     },
     "shade": {
      "tris": 94,
@@ -25203,7 +25822,8 @@
       "door_1",
       "door_2",
       "fridge_home"
-     ]
+     ],
+     "of": "a0b92a7983"
     }
    }
   },
@@ -25258,24 +25878,14 @@
     ]
    ],
    "light": {
-    "far": {
-     "tris": 346,
-     "err": 0.0342,
-     "outline": 0.99,
-     "parts": [
-      "play_tent"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 193,
      "err": 0.0332,
      "outline": 0.981,
      "parts": [
       "play_tent"
-     ]
+     ],
+     "of": "b1e6bd42e7"
     }
    }
   },
@@ -25385,19 +25995,8 @@
       "mat_pane",
       "mat_w2h_prints",
       "mat_wood_raw"
-     ]
-    },
-    "far": {
-     "tris": 383,
-     "err": 0.018,
-     "outline": 0.994,
-     "parts": [
-      "door",
-      "garden_shed"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "af740f81f5"
     },
     "shade": {
      "tris": 152,
@@ -25406,7 +26005,8 @@
      "parts": [
       "door",
       "garden_shed"
-     ]
+     ],
+     "of": "af740f81f5"
     }
    }
   },
@@ -25448,7 +26048,8 @@
      "outline": 0.868,
      "parts": [
       "set_sign"
-     ]
+     ],
+     "of": "3160fbc7e0"
     }
    }
   },
@@ -26120,7 +26721,8 @@
      "outline": 0.776,
      "parts": [
       "tape_outline"
-     ]
+     ],
+     "of": "70d311fec5"
     }
    }
   },
@@ -26162,7 +26764,8 @@
      "parts": [
       "mirror",
       "mirror_wall_home"
-     ]
+     ],
+     "of": "98156e10a3"
     }
    }
   },
@@ -26415,18 +27018,21 @@
       "mat_w2h_carton",
       "mat_w2h_prints",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "095517ca50"
     },
     "far": {
      "tris": 400,
-     "err": 0.0313,
+     "err": 0.1074,
      "outline": 0.956,
      "parts": [
       "pallet_rack"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0313,
+     "of": "095517ca50"
     },
     "shade": {
      "tris": 172,
@@ -26434,7 +27040,8 @@
      "outline": 0.918,
      "parts": [
       "pallet_rack"
-     ]
+     ],
+     "of": "095517ca50"
     }
    }
   },
@@ -26512,18 +27119,21 @@
       "mat_pal_matte",
       "mat_w2h_filmsheet",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "38c8b01236"
     },
     "far": {
      "tris": 396,
-     "err": 0.0193,
+     "err": 0.1342,
      "outline": 0.975,
      "parts": [
       "mattress_stack"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0193,
+     "of": "38c8b01236"
     },
     "shade": {
      "tris": 187,
@@ -26531,7 +27141,8 @@
      "outline": 0.966,
      "parts": [
       "mattress_stack"
-     ]
+     ],
+     "of": "38c8b01236"
     }
    }
   },
@@ -26615,28 +27226,18 @@
       "mat_pal_matte",
       "mat_w2h_carton",
       "mat_w2h_prints"
-     ]
-    },
-    "far": {
-     "tris": 388,
-     "err": 0.007,
-     "outline": 0.992,
-     "parts": [
-      "box_furniture",
-      "flap"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "b33ea292ee"
     },
     "shade": {
-     "tris": 140,
+     "tris": 134,
      "err": 0.0693,
      "outline": 0.968,
      "parts": [
       "box_furniture",
       "flap"
-     ]
+     ],
+     "of": "b33ea292ee"
     }
    }
   },
@@ -26734,20 +27335,8 @@
       "mat_plastic_clear",
       "mat_w2h_carton",
       "mat_w2h_things"
-     ]
-    },
-    "far": {
-     "tris": 384,
-     "err": 0.0097,
-     "outline": 0.995,
-     "parts": [
-      "flap_back",
-      "flap_front",
-      "tv_carton"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "3044fe5301"
     },
     "shade": {
      "tris": 157,
@@ -26757,7 +27346,8 @@
       "flap_back",
       "flap_front",
       "tv_carton"
-     ]
+     ],
+     "of": "3044fe5301"
     }
    }
   },
@@ -26820,18 +27410,8 @@
       "mat_w2h_things",
       "mat_w2h_things_gloss",
       "mat_w2h_vacbox"
-     ]
-    },
-    "far": {
-     "tris": 369,
-     "err": 0.0079,
-     "outline": 0.967,
-     "parts": [
-      "vac_island"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "85af66ff54"
     },
     "shade": {
      "tris": 183,
@@ -26839,7 +27419,8 @@
      "outline": 0.966,
      "parts": [
       "vac_island"
-     ]
+     ],
+     "of": "85af66ff54"
     }
    }
   },
@@ -26952,18 +27533,8 @@
       "mat_w2h_things",
       "mat_w2h_things_gloss",
       "mat_wood_dark"
-     ]
-    },
-    "far": {
-     "tris": 371,
-     "err": 0.0164,
-     "outline": 0.962,
-     "parts": [
-      "train_table"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "7e4d1bedc1"
     },
     "shade": {
      "tris": 186,
@@ -26971,7 +27542,8 @@
      "outline": 0.928,
      "parts": [
       "train_table"
-     ]
+     ],
+     "of": "7e4d1bedc1"
     }
    }
   },
@@ -27108,21 +27680,8 @@
       "mat_pal_plastic",
       "mat_w2h_things",
       "mat_w2h_things_gloss"
-     ]
-    },
-    "far": {
-     "tris": 378,
-     "err": 0.028,
-     "outline": 0.967,
-     "parts": [
-      "curtain",
-      "emi_marquee",
-      "sim_cabinet"
      ],
-     "materials": [
-      "emi_w2h",
-      "mat_far"
-     ]
+     "of": "b4b764e9cc"
     },
     "shade": {
      "tris": 188,
@@ -27132,7 +27691,8 @@
       "curtain",
       "emi_marquee",
       "sim_cabinet"
-     ]
+     ],
+     "of": "b4b764e9cc"
     }
    }
   },
@@ -27179,11 +27739,12 @@
       "mat_pal_plastic",
       "mat_w2h_castgreen",
       "mat_w2h_things_gloss"
-     ]
+     ],
+     "of": "a10eee8b67"
     },
     "far": {
      "tris": 350,
-     "err": 0.0035,
+     "err": 0.0671,
      "outline": 0.9,
      "parts": [
       "charge_post",
@@ -27192,7 +27753,9 @@
      "materials": [
       "emi_green",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0035,
+     "of": "a10eee8b67"
     },
     "shade": {
      "tris": 174,
@@ -27200,7 +27763,8 @@
      "outline": 0.84,
      "parts": [
       "charge_post"
-     ]
+     ],
+     "of": "a10eee8b67"
     }
    }
   },
@@ -27324,7 +27888,8 @@
       "mat_pal_plastic",
       "mat_pane",
       "mat_w2h_castgreen"
-     ]
+     ],
+     "of": "cb23b1c64f"
     },
     "shade": {
      "tris": 154,
@@ -27340,7 +27905,8 @@
       "hand_minute_4",
       "rod",
       "street_clock"
-     ]
+     ],
+     "of": "cb23b1c64f"
     }
    }
   },
@@ -27884,26 +28450,17 @@
       "mat_pal_metal",
       "mat_pane",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "47bba2f738"
     },
-    "far": {
-     "tris": 397,
-     "err": 0.0828,
-     "outline": 0.839,
+    "shade": {
+     "tris": 190,
+     "err": 0.0356,
+     "outline": 0.92,
      "parts": [
       "table_long"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 164,
-     "err": 0.0772,
-     "outline": 0.828,
-     "parts": [
-      "table_long"
-     ]
+     "of": "47bba2f738"
     }
    }
   },
@@ -28035,26 +28592,17 @@
       "mat_light_concrete_db2",
       "mat_pal_matte",
       "mat_pal_metal"
-     ]
+     ],
+     "of": "947b256dcb"
     },
-    "far": {
-     "tris": 334,
-     "err": 0.0984,
-     "outline": 0.844,
+    "shade": {
+     "tris": 190,
+     "err": 0.0332,
+     "outline": 0.864,
      "parts": [
       "fountain_bowl"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 188,
-     "err": 0.0709,
-     "outline": 0.734,
-     "parts": [
-      "fountain_bowl"
-     ]
+     "of": "947b256dcb"
     }
    }
   },
@@ -28111,26 +28659,30 @@
       "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic"
-     ]
+     ],
+     "of": "24d640a528"
     },
     "far": {
      "tris": 298,
-     "err": 0.0209,
+     "err": 0.0671,
      "outline": 0.907,
      "parts": [
       "salon_chair"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0209,
+     "of": "24d640a528"
     },
     "shade": {
-     "tris": 183,
-     "err": 0.1221,
-     "outline": 0.684,
+     "tris": 190,
+     "err": 0.0261,
+     "outline": 0.836,
      "parts": [
       "salon_chair"
-     ]
+     ],
+     "of": "24d640a528"
     }
    }
   },
@@ -28194,11 +28746,12 @@
       "mat_pal_plastic",
       "mat_w2h_prints",
       "mat_w2h_prints_gloss"
-     ]
+     ],
+     "of": "2856f9e2e8"
     },
     "far": {
      "tris": 317,
-     "err": 0.0213,
+     "err": 0.0671,
      "outline": 0.889,
      "parts": [
       "dryer_chair",
@@ -28206,7 +28759,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0213,
+     "of": "2856f9e2e8"
     },
     "shade": {
      "tris": 188,
@@ -28215,7 +28770,8 @@
      "parts": [
       "dryer_chair",
       "hood"
-     ]
+     ],
+     "of": "2856f9e2e8"
     }
    }
   },
@@ -28326,18 +28882,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_w2h_prints"
-     ]
-    },
-    "far": {
-     "tris": 323,
-     "err": 0.022,
-     "outline": 0.927,
-     "parts": [
-      "backwash"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "ee9a8040ee"
     },
     "shade": {
      "tris": 183,
@@ -28345,7 +28891,8 @@
      "outline": 0.857,
      "parts": [
       "backwash"
-     ]
+     ],
+     "of": "ee9a8040ee"
     }
    }
   },
@@ -28414,11 +28961,12 @@
       "mat_prints",
       "mat_w2h_mirror",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "682504e7e4"
     },
     "far": {
      "tris": 371,
-     "err": 0.0107,
+     "err": 0.0671,
      "outline": 0.973,
      "parts": [
       "emi_lamp",
@@ -28428,7 +28976,9 @@
      "materials": [
       "emi_warm",
       "mat_far"
-     ]
+     ],
+     "moved": 0.0107,
+     "of": "682504e7e4"
     },
     "shade": {
      "tris": 194,
@@ -28438,7 +28988,8 @@
       "emi_lamp",
       "mirror",
       "salon_station"
-     ]
+     ],
+     "of": "682504e7e4"
     }
    }
   },
@@ -28498,18 +29049,8 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_w2h_backdrop"
-     ]
-    },
-    "far": {
-     "tris": 208,
-     "err": 0.0188,
-     "outline": 0.989,
-     "parts": [
-      "photo_backdrop"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "fab6e6308c"
     },
     "shade": {
      "tris": 187,
@@ -28517,7 +29058,8 @@
      "outline": 0.972,
      "parts": [
       "photo_backdrop"
-     ]
+     ],
+     "of": "fab6e6308c"
     }
    }
   },
@@ -28581,11 +29123,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_w2h_deadscreen"
-     ]
+     ],
+     "of": "89b78e3343"
     },
     "far": {
      "tris": 271,
-     "err": 0.021,
+     "err": 0.0872,
      "outline": 0.791,
      "parts": [
       "portrait_camera",
@@ -28593,7 +29136,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.021,
+     "of": "89b78e3343"
     },
     "shade": {
      "tris": 197,
@@ -28602,7 +29147,8 @@
      "parts": [
       "portrait_camera",
       "squeaker"
-     ]
+     ],
+     "of": "89b78e3343"
     }
    }
   },
@@ -28654,26 +29200,30 @@
       "mat_pal_plastic",
       "mat_w2h_portraits",
       "mat_wood_dark"
-     ]
+     ],
+     "of": "28f984afa9"
     },
     "far": {
      "tris": 390,
-     "err": 0.0187,
+     "err": 0.1074,
      "outline": 0.857,
      "parts": [
       "portrait_frames"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0187,
+     "of": "28f984afa9"
     },
     "shade": {
-     "tris": 180,
-     "err": 0.1671,
-     "outline": 0.673,
+     "tris": 264,
+     "err": 0.0187,
+     "outline": 0.766,
      "parts": [
       "portrait_frames"
-     ]
+     ],
+     "of": "28f984afa9"
     }
    }
   },
@@ -28766,21 +29316,8 @@
       "mat_w2h_fish",
       "mat_w2h_prints",
       "mat_w2h_water"
-     ]
-    },
-    "far": {
-     "tris": 378,
-     "err": 0.0134,
-     "outline": 0.986,
-     "parts": [
-      "emi_lamp",
-      "fish_tank"
      ],
-     "materials": [
-      "emi_w2h",
-      "emi_white",
-      "mat_far"
-     ]
+     "of": "cafdccf3a5"
     },
     "shade": {
      "tris": 185,
@@ -28789,7 +29326,8 @@
      "parts": [
       "emi_lamp",
       "fish_tank"
-     ]
+     ],
+     "of": "cafdccf3a5"
     }
    }
   },
@@ -28889,11 +29427,12 @@
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_w2h_paper"
-     ]
+     ],
+     "of": "b0a03e768f"
     },
     "far": {
      "tris": 386,
-     "err": 0.002,
+     "err": 0.0671,
      "outline": 0.999,
      "parts": [
       "door_1",
@@ -28903,7 +29442,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.002,
+     "of": "b0a03e768f"
     },
     "shade": {
      "tris": 179,
@@ -28914,7 +29455,8 @@
       "door_2",
       "door_3",
       "kennel_row"
-     ]
+     ],
+     "of": "b0a03e768f"
     }
    }
   },
@@ -28971,7 +29513,8 @@
       "mat_plastic_clear",
       "mat_w2h_paper",
       "mat_w2h_water2"
-     ]
+     ],
+     "of": "fcca9ba497"
     },
     "far": {
      "tris": 295,
@@ -28982,7 +29525,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0715,
+     "of": "fcca9ba497"
     },
     "shade": {
      "tris": 171,
@@ -28990,7 +29535,8 @@
      "outline": 0.828,
      "parts": [
       "pet_pen"
-     ]
+     ],
+     "of": "fcca9ba497"
     }
    }
   },
@@ -29075,18 +29621,21 @@
       "mat_plastic_clear",
       "mat_w2h_prints",
       "mat_w2h_prints_gloss"
-     ]
+     ],
+     "of": "ca5d143ab7"
     },
     "far": {
      "tris": 394,
-     "err": 0.0128,
+     "err": 0.1342,
      "outline": 0.981,
      "parts": [
       "brochure_rack"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0128,
+     "of": "ca5d143ab7"
     },
     "shade": {
      "tris": 196,
@@ -29094,7 +29643,8 @@
      "outline": 0.954,
      "parts": [
       "brochure_rack"
-     ]
+     ],
+     "of": "ca5d143ab7"
     }
    }
   },
@@ -29129,18 +29679,21 @@
      "materials": [
       "mat_pal_metal",
       "mat_w2h_prints"
-     ]
+     ],
+     "of": "a63319c9dc"
     },
     "far": {
      "tris": 68,
-     "err": 0.002,
+     "err": 0.1074,
      "outline": 0.997,
      "parts": [
       "hoarding_poster"
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.002,
+     "of": "a63319c9dc"
     },
     "shade": {
      "tris": 72,
@@ -29148,7 +29701,8 @@
      "outline": 0.993,
      "parts": [
       "hoarding_poster"
-     ]
+     ],
+     "of": "a63319c9dc"
     }
    }
   },
@@ -29332,38 +29886,6 @@
     }
    },
    "light": {
-    "near": {
-     "tris": 2863,
-     "err": 0.0107,
-     "outline": 0.994,
-     "paint": 0.021,
-     "materials": [
-      "mat_denim",
-      "mat_light_fleece_787",
-      "mat_light_leather_7f4",
-      "mat_light_rust_ab4",
-      "mat_light_w2_linen_399",
-      "mat_light_w2_linen_c0c",
-      "mat_light_w2_tweed_075",
-      "mat_light_w2_velour_68b",
-      "mat_light_wood_dark_fab",
-      "mat_pal_gloss",
-      "mat_pal_matte",
-      "mat_pal_metal",
-      "mat_pal_plastic",
-      "mat_w2h_carglass",
-      "mat_w2h_carpaint",
-      "mat_w2h_chrome",
-      "mat_w2h_headglass",
-      "mat_w2h_lens_amber",
-      "mat_w2h_lens_clear",
-      "mat_w2h_lens_red",
-      "mat_w2h_mirror",
-      "mat_w2h_paper",
-      "mat_w2h_prints_gloss",
-      "mat_w2h_reflector"
-     ]
-    },
     "far": {
      "tris": 181,
      "err": 0.2286,
@@ -29374,7 +29896,8 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "of": "85a22c758b"
     },
     "shade": {
      "tris": 98,
@@ -29383,7 +29906,8 @@
      "parts": [
       "boot",
       "wagon"
-     ]
+     ],
+     "of": "85a22c758b"
     }
    }
   },
@@ -29453,19 +29977,8 @@
       "mat_pal_plastic",
       "mat_steel",
       "mat_w2h_prints"
-     ]
-    },
-    "far": {
-     "tris": 394,
-     "err": 0.0034,
-     "outline": 0.979,
-     "parts": [
-      "emi_led",
-      "pay_machine"
      ],
-     "materials": [
-      "mat_far"
-     ]
+     "of": "5187eec72e"
     },
     "shade": {
      "tris": 186,
@@ -29474,7 +29987,8 @@
      "parts": [
       "emi_led",
       "pay_machine"
-     ]
+     ],
+     "of": "5187eec72e"
     }
    }
   },
@@ -29524,7 +30038,7 @@
    "light": {
     "far": {
      "tris": 396,
-     "err": 0.0042,
+     "err": 0.1678,
      "outline": 0.97,
      "parts": [
       "barrier_post",
@@ -29532,7 +30046,9 @@
      ],
      "materials": [
       "mat_far"
-     ]
+     ],
+     "moved": 0.0042,
+     "of": "c3d77366a9"
     },
     "shade": {
      "tris": 192,
@@ -29541,7 +30057,8 @@
      "parts": [
       "barrier_post",
       "boom"
-     ]
+     ],
+     "of": "c3d77366a9"
     }
    }
   },
@@ -29610,24 +30127,14 @@
     ]
    ],
    "light": {
-    "far": {
-     "tris": 39,
-     "err": 0.0228,
-     "outline": 0.761,
-     "parts": [
-      "bollard"
-     ],
-     "materials": [
-      "mat_far"
-     ]
-    },
     "shade": {
      "tris": 34,
      "err": 0.0338,
      "outline": 0.662,
      "parts": [
       "bollard"
-     ]
+     ],
+     "of": "362a41c0cc"
     }
    }
   },
@@ -29713,26 +30220,17 @@
       "mat_pal_plastic",
       "mat_w2h_tarp",
       "mat_wood_raw"
-     ]
+     ],
+     "of": "a1d0deaba4"
     },
-    "far": {
-     "tris": 141,
-     "err": 0.2225,
-     "outline": 0.86,
+    "shade": {
+     "tris": 189,
+     "err": 0.0525,
+     "outline": 0.918,
      "parts": [
       "cones_tarp"
      ],
-     "materials": [
-      "mat_far"
-     ]
-    },
-    "shade": {
-     "tris": 61,
-     "err": 0.1812,
-     "outline": 0.851,
-     "parts": [
-      "cones_tarp"
-     ]
+     "of": "a1d0deaba4"
     }
    }
   },
@@ -30569,7 +31067,46 @@
     "mat_pal_matte",
     "mat_pal_metal"
    ],
-   "colliders": null
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 784,
+     "err": 0.0009,
+     "outline": 0.936,
+     "paint": 0.052,
+     "materials": [
+      "emi_warm",
+      "mat_light_weave_739",
+      "mat_pal_matte",
+      "mat_pal_metal"
+     ],
+     "of": "4e892b9250"
+    },
+    "far": {
+     "tris": 108,
+     "err": 0.0208,
+     "outline": 0.868,
+     "parts": [
+      "emi_lamp",
+      "lamp_pendant"
+     ],
+     "materials": [
+      "emi_warm",
+      "mat_far"
+     ],
+     "of": "4e892b9250"
+    },
+    "shade": {
+     "tris": 51,
+     "err": 0.0287,
+     "outline": 0.789,
+     "parts": [
+      "emi_lamp",
+      "lamp_pendant"
+     ],
+     "of": "4e892b9250"
+    }
+   }
   },
   "car_mom": {
    "size": [

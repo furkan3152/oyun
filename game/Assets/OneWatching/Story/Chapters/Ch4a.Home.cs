@@ -85,7 +85,7 @@ namespace OneWatching
         /// <summary>A ninety-nine-dollar version of his room, and somebody is doing his homework in it.</summary>
         static async Awaitable MyRoom(StoryContext c)
         {
-            await c.Until(() => RoomOf(c.Me) == 14); await c.Until(() => !c.S.Speaking, 5f); await c.Say("c4_21_danny_01"); var seat = Seat() + Vector3.up * 1.1f; await c.LookAt(seat, .5f, 18f); await c.Say("c4_21_danny_02");
+            await c.Until(() => RoomOf(c.Me) == 14); await c.Until(() => !c.S.Speaking, 5f); await c.Say("c4_21_danny_01"); var seat = Seat() + Vector3.up * 1.1f; var look = new HoldMeter(.5f, 1f); await c.Until(() => look.Tick(RoomOf(c.Me) == 14 && c.Looking(seat, 18f), c.Dt)); /* only in the room itself; whoever has walked on is not held by it */ await c.Say("c4_21_danny_02");
             // he films it; the phone sinks; the chair stands the other way round
             var held = new HoldMeter(.8f, 1f); await c.Until(() => held.Tick(G.Player != null && G.Player.IsFilming && c.Looking(seat, 16f), c.Dt)); await c.Until(() => G.Player == null || !G.Player.IsFilming); await c.Until(() => Unseen(Seat(), 1.1f)); if (G.Enemies?.Mannequin(Sitter) is not { } m) return;
             float yaw = YawTo(Seat(), c.Me); m.Teleport(Seat(), yaw); if (G.World?.Prop(DeskChair) is { } chair) chair.transform.rotation = Quaternion.Euler(0f, yaw + 180f, 0f); if (G.World?.Prop(Bag) is { } bag) bag.transform.position = Seat() + Vector3.up * .92f - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * .16f; c.Sfx("mannequin_scrape", Seat(), .7f);

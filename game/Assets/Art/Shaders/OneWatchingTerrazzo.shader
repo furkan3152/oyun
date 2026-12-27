@@ -30,6 +30,7 @@ Shader "OneWatching/Terrazzo"
         _PanelOrigin("Ceiling panels: origin x, z, height, gain", Vector) = (0,0,4.4,1.4)
         _PanelHole("Ceiling hole", Vector) = (0,0,0,0)
         _ZoneRect("Zone rectangle", Vector) = (-1000,-1000,1000,1000)
+        _Through("Light through it (paper, cloth)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     SubShader

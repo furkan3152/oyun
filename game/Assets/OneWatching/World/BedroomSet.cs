@@ -8,7 +8,7 @@ namespace OneWatching.World
         public static readonly Vector3 Origin = new(200, 0, 0); readonly MallScene mall; readonly Transform root; readonly List<Lamp> lamps = new(); Material gap; bool baked; public bool Shown { get; private set; }
         public BedroomSet(MallScene m, Transform parent)
         {
-            mall = m; root = new GameObject("Bedroom").transform; root.SetParent(parent, false); root.position = Origin; var prefab = AssetCatalog.Get<GameObject>("bedroom"); if (!prefab) prefab = AssetCatalog.Get<GameObject>("set_bedroom"); if (prefab) Model(prefab); else Bare(); Pieces(); Practicals();
+            mall = m; root = new GameObject("Bedroom").transform; root.SetParent(parent, false); root.position = Origin; var prefab = WorldBuilder.RoomModel(m, "bedroom"); if (!prefab) prefab = AssetCatalog.Get<GameObject>("set_bedroom"); if (prefab) Model(prefab); else Bare(); Pieces(); Practicals();
             foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { MaterialBank.SetZone(r, m.BedZone); m.Renderers[m.BedZone].Add(r); } root.gameObject.SetActive(false);
         }
         void Model(GameObject prefab)

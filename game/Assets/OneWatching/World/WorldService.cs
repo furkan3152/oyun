@@ -134,7 +134,7 @@ namespace OneWatching.World
         public string RoomAt(Vector3 p) => p.x > 150 ? bedroom != null && (p - BedroomSet.Origin).sqrMagnitude < 100 ? "bedroom" : null : mall?.Layout.RoomAt(p);
         public IDoor Door(string id) => id != null && mall.Doors.TryGetValue(mall.Layout.Real(id), out var d) ? d : null; public IEnumerable<IDoor> Doors => mall.Doors.Values;
         public GameObject Prop(string id) { if (id == null || !mall.Props.TryGetValue(id, out var g)) return null; if (g) { mall.Merged?.Ask(g); return g; } mall.Props.Remove(id); return null; }
-        /** the picture tool compares both */ void Apart(bool on) { mall.Merged?.Apart(on); culler.Refresh(); }
+        /** the picture tool compares both */ void Apart(bool on) { mall.Merged?.Apart(on); culler.Refresh(); } void Rejoin() { mall.Merged?.LookAll(true); culler.Refresh(); }
         // Last of all, when everybody has hung up what belongs to him. The plinths get dusty and the hands of the clock go round: they stay as they are.
         void Merge()
         {

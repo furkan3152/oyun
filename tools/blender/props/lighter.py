@@ -1,6 +1,6 @@
 #!/opt/bl/bin/python
 """Lighter versions of the finished props, made from Models/<type>.fbx, so paint, unwrap and occlusion are the ones of the full model.
-usage: lighter.py [--out DIR] [--dry] [type ...]     nothing = every prop of the plan that needs one. DIR also gets <type>.npz for pictures (lighter_look.py).
+usage: lighter.py [--out DIR] [--dry] [type ...]     nothing = every prop of the plan that needs one; --stale = those whose full model or whose colours have changed since (mats.py!). DIR also gets <type>.npz for pictures (lighter_look.py).
   <type>_near.fbx   for phones, instead of the full model: same parts, same pivots, same pictures. Blocks are built again as plain blocks, everything else keeps the outline within the error written into the catalog
   <type>_far.fbx    about 400 triangles, colours in the points, one material for all props (mat_far, no picture at all)
   <type>_shade.fbx  under 320 triangles, only for shadow maps; lies a little inside the prop, so the prop does not darken itself
@@ -113,11 +113,11 @@ class Skin:
         i, c, d = s.r.near(p)
         if s.n[i] @ n > .5: return i
         h = s.r.t.find_nearest_range(p, d + .02); g = [(x[3] - (.04 if s.n[x[2]] @ n > .5 else 0), x[2]) for x in h]; return min(g)[1] if g else i
-    def smooth(s, p, n):
+    def smooth(s, p, n, wide):
         """the old triangle whose shading a corner takes: not that of a rounded edge which is gone, or the side of a tin gets streaks"""
         i = s.nearest(p, n)
         if s.n[i] @ n > .97: return i
-        g = [(x[3] + .08 * (1 - s.n[x[2]] @ n), x[2]) for x in s.r.t.find_nearest_range(p, .007)]; return min(g)[1] if g else i
+        g = [(x[3] + wide * 11 * (1 - s.n[x[2]] @ n), x[2]) for x in s.r.t.find_nearest_range(p, wide)]; return min(g)[1] if g else i
     def dress(s, P, flat=False):
         T = s.T; n, _ = fnormal(P); m = len(P); N = np.repeat(n[:, None], 3, 1); U, W, C, M = np.zeros((m, 3, 2)), np.zeros((m, 3, 2)), np.ones((m, 3, 3)), np.zeros(m, int)
         for k in range(m):
@@ -133,8 +133,9 @@ class Skin:
             else: U[k] = np.clip(U[k], lo - e, hi + e)
             ax = np.delete(np.arange(3), np.abs(n[k]).argmax()); W[k] = P[k][:, ax]; col = np.stack([np.clip(s.at(i, x), 0, 1) @ T.C[i] for i, x in zip(hit, q[::3])]); C[k] = np.clip(np.linalg.lstsq(np.r_[BARY[::3], np.eye(3) * .25], np.r_[col, np.repeat(col.mean(0)[None], 3, 0) * .25], rcond=None)[0], .02, 1)
             if not flat:
+                wide = min(.03, max(.007, .15 * np.linalg.norm(P[k] - P[k][[1, 2, 0]], axis=1).max()))
                 for c in range(3):
-                    f = s.smooth(P[k, c] * .97 + P[k].mean(0) * .03, n[k]); w = np.clip(s.at(f, P[k, c]), 0, 1); v = unit((w / w.sum()) @ T.N[f]); N[k, c] = v if v @ n[k] > .5 else n[k]
+                    f = s.smooth(P[k, c] * .97 + P[k].mean(0) * .03, n[k], wide); w = np.clip(s.at(f, P[k, c]), 0, 1); v = unit((w / w.sum()) @ T.N[f]); N[k, c] = v if v @ n[k] > .5 else n[k]
         return Tri(P=P, N=N, U=U, W=W, C=C, M=M)
 def even(T):
     """corners that meet with the same normal share one colour"""
@@ -205,8 +206,8 @@ def near_part(T, budget, ground, tol, fine=.002, clear=(), flat=(), names=(), ey
             for n, C in block(A, c, h):
                 if side_seen(full, C, n): tris += rect(C)
             if tris: out.append(Skin(q).dress(np.array(tris), True)); used += len(tris)
-        elif eyes and one and len(i) > 8 and h.max() < .08 and names[q.M[0]].startswith(('mat_pal_', 'mat_porcelain')):   # the eyes of a toy, its teeth and stitches: what makes it look at him never goes
-            P = squeeze(q.P, 12 if h.max() < .015 else 24 if h.max() < .03 else 64, 1.)[0]; n, a = fnormal(P); P, n = P[a > 1e-9], n[a > 1e-9]; P = P[np.array([tri_seen(full, p, m) for p, m in zip(P + n[:, None] * .001, n)], bool)] if len(P) else P
+        elif eyes and one and len(i) > 8 and h.max() < .16 and names[q.M[0]].startswith(('mat_pal_', 'mat_porcelain')):   # the eyes of a toy, its teeth and stitches: what makes it look at him never goes
+            P = squeeze(q.P, 12 if h.max() < .015 else 24 if h.max() < .03 else 64 if h.max() < .08 else 140, 1.)[0]; n, a = fnormal(P); P, n = P[a > 1e-9], n[a > 1e-9]; P = P[np.array([tri_seen(full, p, m) for p, m in zip(P + n[:, None] * .001, n)], bool)] if len(P) else P
             if len(P): out.append(Skin(q).dress(P)); used += len(P)
         elif one and len(i) > 100 and h.max() < .04 and abs(np.einsum('ij,ij->i', q.P[:, 0], np.cross(q.P[:, 1], q.P[:, 2])).sum() / 6) < .47 * 8 * np.prod(h):   # small rings: for themselves, or nothing but splinters stays of them
             P = squeeze(q.P, 36, 1.)[0]; P = P[fnormal(P)[1] > 1e-9]; out.append(Skin(q).dress(P)); used += len(P)
@@ -423,7 +424,7 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
     who = any(w in t for w in SOMEBODY); aim = int(FULLER if t in LOOKING else max(wish(size), LEAST_FACE if who else LEAST)); tol = min(.012, .02 * big + .003)   # what lies in his hand is seen from close by: no less than this
     if 'near' in want and have > 1000 and t not in WHOLE:   # blocks and flat things give more than half without a visible change, however few triangles they may have
         light = {}; big_ = {k: p for k, (p, _) in parts.items() if len(p) > 40}; fixed = have - sum(len(p) for p in big_.values()); total = sum(len(p) ** .75 for p in big_.values())
-        for k, (p, _) in parts.items(): light[k] = p if parts_near else near_part(p, int((aim * .97 - fixed) * len(p) ** .75 / total), ground and p.P[..., 2].min() < .03, tol, min(.002, .006 * big), [i for i, m in enumerate(mats) if not solid(m)], [i for i, m in enumerate(mats) if 'palette' in (MATJ[m]['baseMap'] or '')], mats, any('plush' in m for m in mats)) if k in big_ and k not in ALIVE else p
+        for k, (p, _) in parts.items(): light[k] = p if parts_near else near_part(p, int((aim * .97 - fixed) * len(p) ** .75 / total), ground and p.P[..., 2].min() < .03, tol, min(.002, .006 * big), [i for i, m in enumerate(mats) if not solid(m)], [i for i, m in enumerate(mats) if 'palette' in (MATJ[m]['baseMap'] or '')], mats, any('plush' in m for m in mats) or 'peeky' in t) if k in big_ and k not in ALIVE else p
         if parts_near: light = parts_near
         al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); see = lambda t: t[np.array([solid(m) for m in mats])[t.M]]; cl = colours(see(full), see(al), mats, mats); res['near']['paint'] = round(cl[0], 3); cl[0] > .03 and print('   colour', t, cl); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
     if who: want = ()
@@ -440,32 +441,42 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
         if k in res and (res[k]['err'] > off or res[k]['outline'] < like): del res[k]; os.remove(f'{out}/{t}_{k}.fbx')
     print(f'{t:22}{have:7} ' + '  '.join(f'{k} {v["tris"]:5} {v["err"] * 1000:5.1f}mm {v["outline"]:.2f} m{len(v.get("materials", "-"))}' for k, v in res.items()) + f'  {time.time() - t0:.0f}s', flush=True); return res, extra
 def balls(parts, mats):
-    """the pool: each ball is a leaf of four corners whose normals are those of a ball, so it is lit as one. Its points lie where the ball bends away"""
+    """the pool: each ball is a roof of four sides whose normals are those of a ball, so it is lit as one. Flat leaves were tried: seen from the edge the pool became a heap of cards"""
     T = parts['ballpit'][0]; out = []
     for i in pieces(T):
         q = T[i]; V = q.P.reshape(-1, 3); lo, hi = V.min(0), V.max(0)
         if (hi - lo)[0] > .5: out.append(q[fnormal(q.P)[0][:, 2] > -.5]); continue
-        top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.arctan2(low[0, 1] - c[1], low[0, 0] - c[0]) + np.arange(4) * np.pi / 2; d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = c + d * r * 1.42 + [0, 0, r * .4]; n = unit(d * .85 + [0, 0, .53]); f = np.array([(0, 1, 2), (0, 2, 3)]); k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = q.C.mean((0, 1)) * .55 + q.C[k] * .45
-        out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (2, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (2, 3, 3)).copy(), M=np.full(2, q.M[0])))
+        top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.arctan2(low[0, 1] - c[1], low[0, 0] - c[0]) + np.arange(4) * np.pi / 2; d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = np.r_[c + d * r * 1.22 + [0, 0, r * .12], [[*c[:2], c[2] + r * 1.02]]]; n = np.r_[unit(d * .93 + [0, 0, .36]), [[0, 0, 1.]]]; f = np.array([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]); m = len(f); dim = np.r_[np.full(4, .42), 1.][f][..., None]; k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = np.maximum(q.C[k], .05)
+        out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (m, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (m, 3, 3)) * dim, M=np.full(m, q.M[0])))
     return dict(ballpit=Tri.join(out))
 SPECIAL = dict(ballpit=balls)
-WHOLE = ('barrier_post', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
-LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart'), 3600   # faces and cloth that are looked at for long
+WHOLE = ('barrier_post', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
+LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart', 'castle'), 3600   # faces and cloth that are looked at for long
 ALIVE = ('fish',)   # parts of a prop that stay as they are
 NOT_FAR = ('shelf_mannequin', 'mannequin_crate')   # heads and a figure: never fewer, never blocks
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}
+    if '--stale' in a: want = stale(types); print('out of date:', *want)
+    if '--stale' in a and not want: return
     for t in want or sorted((t for t in types if t in n), key=lambda t: -types[t]['tris'] * min(n[t], 20)):
         try: r, e = make(t, types[t], loose, out)
         except Exception as x: import traceback; print('FAILED', t, traceback.format_exc()[-700:], flush=True); continue
         done[t] = r; extra.update(e)
         json.dump(dict(types=done, materials=extra), open(out + '/light.json', 'w'), indent=1) if dry else None
     if not dry: note(done, extra)
+def origin(t, info):
+    """of what a lighter version was made: the full file and the colours of its materials, which are in the points of the lighter one"""
+    import hashlib
+    d = json.load(open(ART + '/materials.json'))['materials']; h = hashlib.md5(open(f'{ART}/Models/{t}.fbx', 'rb').read()); [h.update(json.dumps(d.get(m), sort_keys=True).encode()) for m in sorted(info['materials'])]; return h.hexdigest()[:10]
+def stale(types): return [t for t, v in types.items() if v.get('light') and any(l.get('of') != origin(t, v) for l in v['light'].values())]
 def note(done, extra):
     """into catalog.json and materials.json"""
     c = json.load(open(CAT))
     for t, r in done.items():
-        if r: c['types'][t]['light'] = r
+        if r: o = origin(t, c['types'][t]); [v.update(of=o) for v in r.values()]; c['types'][t]['light'] = r
         else: c['types'][t].pop('light', None)
+        for k in ('near', 'far', 'shade'):
+            f = f'{ART}/Models/{t}_{k}.fbx'
+            if k not in (r or {}) and os.path.exists(f): os.remove(f); os.path.exists(f + '.meta') and os.remove(f + '.meta')
     json.dump(c, open(CAT, 'w'), indent=1); m = json.load(open(ART + '/materials.json')); m['materials'].update(extra); m['materials'] = dict(sorted(m['materials'].items())); json.dump(m, open(ART + '/materials.json', 'w'), indent=1)
 if __name__ == '__main__': main()

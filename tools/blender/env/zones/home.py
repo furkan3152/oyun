@@ -438,7 +438,7 @@ def home_floor(z):
     sign_house(z, -13.0, y + 2.78, -40.0)
     # over the dining table and the island the shades hang on flex from the grid
     for p in L['props']:
-        if p['type'] == 'lamp_table' and p['pos'][1] - y > 1.5 and mine(z, p['pos'], 'F'): x, yy, zz = p['pos']; z.tube([(x, yy + p['size'][1] - .02, zz), (x, y + 4.2, zz)], .005, 'mat_plastic_black', 5, w=.2); z.cyl(x, y + 4.17, zz, .05, .04, 'mat_brass', 12, b=.005)
+        if p['type'] in ('lamp_table', 'lamp_pendant') and p['pos'][1] - y > 1.5 and mine(z, p['pos'], 'F'): x, yy, zz = p['pos']; z.tube([(x, yy + p['size'][1] - .02, zz), (x, y + 4.2, zz)], .005, 'mat_plastic_black', 5, w=.2); z.cyl(x, y + 4.17, zz, .05, .04, 'mat_brass', 12, b=.005)
     z.duct(-30.6, -51.3, -30.6, -27.3, y + 3.55, .5, .4, 'mat_darkmetal'); safety(z, y + 4.32)
     for x, zz in ((-28, -40), (-20.6, -40), (-13, -50), (-13, -35), (-9, -40)): z.detector(x, zz, y + 4.15); z.tube([(x, y + 4.15, zz), (x, z.top, zz)], .006, 'mat_darkmetal', 5, w=.3)
     noeyes(z)

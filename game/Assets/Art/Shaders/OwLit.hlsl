@@ -25,6 +25,7 @@ half _OcclusionStrength;
 half _Macro;            // breaks up tiling with large soft stains
 half _VertexAO;         // props: vertex colour is baked occlusion
 half _Detail;           // props: strength of _DetailMap on uv1, metres (R smoothness, G dirt, B scratches)
+half _Through;          // paper and cloth: share of a lamp behind it that comes out in front, with the shadows of what stands between
 half _EmissionLayer;    // 0 follows main, 1 follows emergency, 2 always on
 float _ZoneId;          // -1: use the per-renderer value
 CBUFFER_END
@@ -217,6 +218,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
         float room = OwRoomOfLight(range, i.positionWS); if (room <= 0) continue;
         Light light = GetAdditionalLight(lightIndex, inputData, d.shadowMask, ao, true, false); light.distanceAttenuation = min(light.distanceAttenuation, range > 0.0036 ? 1.6 : 6) * room; // the housing of a lamp is not lit by its own bulb
         color += LightingPhysicallyBased(brdf, light, d.normalWS, d.viewDirectionWS, true, false);
+        UNITY_BRANCH if (_Through > 0) color += brdf.diffuse * light.color * (light.distanceAttenuation * light.shadowAttenuation * _Through * saturate(-dot(nGeo, light.direction)));
     LIGHT_LOOP_END
 #endif
 

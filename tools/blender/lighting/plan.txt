@@ -110,7 +110,7 @@ Twelve views, taken in the game itself with `Editor/LookShots.cs` and looked at 
 - Bake targets are the last column of the zone table (mean of the finished map on a white surface). Main is close to today's `gain.json`. **Emer changes**: about a third of today's value, without the twin heads, signs and floor line only, because the pools do the work at night and a strong battery layer makes every room evenly green.
 - The lens of every ceiling lamp needs its gang in vertex colour red (gang / 5, coves 6 / 5 clamped to blue 1) so that dead lamps look dead. This is the difference between a mall at night and a mall with a filter over the lens.
 - Fittings of new rooms follow `zones[].lamps`: position and gang are in the file. The lamp model hangs where the pool burns.
-- Papered windows of the salon need a translucent sheet (two sided, transmission 0.45, no gloss). It is the canvas of c4.23.
+- Papered windows of the east wing: `mat_kraft` lets .45 of a lamp behind it through, with the shadows of what stands between (`through` in the material, `_Through` in `OwLit.hlsl`). It is the canvas of c4.23.
 - The glass roof needs a night sky behind it that can go from black to slate (sequence `first_light`).
 
 ## 13. How the engine does it

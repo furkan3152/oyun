@@ -4,6 +4,7 @@ import os, sys, json; HERE = os.path.dirname(os.path.abspath(__file__)); sys.pat
 from lib import mats
 ROOT = os.path.abspath(HERE + '/../../..'); ART = ROOT + '/game/Assets/Art'; from lib.arch import CACHE as _C, OTHER; CACHE = _C + '/zones'; ENV = _C + '/fbx' if OTHER else ART + '/Env'; LMS = _C + '/lightmaps' if OTHER else ART + '/Lightmaps'; DJ = _C + '/doors.json' if OTHER else HERE + '/doors.json'; OUT = _C + '/manifest.json' if OTHER else ART + '/Env/manifest.json'
 def main():
+    import build; build.registry()      # the files in zones/ bring materials of their own; without them the game paints those surfaces grey
     zones = {}; used = set(); old = json.load(open(OUT))['zones'] if os.path.exists(OUT) else {}
     for f in sorted(os.listdir(ENV)):
         if not f.endswith('.fbx') or f.startswith('door_') or f.endswith('_low.fbx'): continue
@@ -20,6 +21,8 @@ def main():
         zones[n] = z
     D = json.load(open(DJ)) if os.path.exists(DJ) else dict(doors={}, models={})
     for m in D['models'].values(): used |= set(m['mats'])
+    lost = sorted(u for u in used if u not in mats.M and u not in mats.ALIAS)
+    if lost: raise SystemExit(f'materials that nobody describes: {lost}')
     M = {}
     for n, d in mats.M.items():
         if n in mats.ALIAS or n == 'emi_screens' or (n not in used and not any(mats.ALIAS.get(u) == n for u in used)): continue

@@ -7,7 +7,7 @@ namespace OneWatching.World
     /// <summary>How a named material of the art looks. The art files carry only names.</summary>
     public sealed class MatSpec
     {
-        public string Name, Base, Normal, Mask, EmissionTex; public Color Color = Color.white, Emission = Color.black; public float Tiling = 1, Metallic, Smooth = .5f, NormalScale = 1, Alpha = 1, Detail, VertexAO; public int Layer; public bool Transparent, Cutout, DoubleSided, MaskHasAO = true;
+        public string Name, Base, Normal, Mask, EmissionTex; public Color Color = Color.white, Emission = Color.black; public float Tiling = 1, Metallic, Smooth = .5f, NormalScale = 1, Alpha = 1, Detail, VertexAO, /** paper and cloth: share of a lamp behind it that comes out in front */ Through; public int Layer; public bool Transparent, Cutout, DoubleSided, MaskHasAO = true;
         public bool Emits => Emission.maxColorComponent > .001f;
         public MatSpec Copy() => (MatSpec)MemberwiseClone();
     }
@@ -22,7 +22,7 @@ namespace OneWatching.World
     public sealed class WorldManifest
     {
         public sealed class Fix { public Vector3 Pos; public Color Color; public float Intensity, Range; public LightLayer Layer; }
-        public sealed class Zone { public string Mesh, Main, Emer; public float MainScale = 1, EmerScale = 1, Exponent = 1; public bool Rgbm; /** a real mirror on a wall: centre, normal, width and height */ public (Vector3 at, Vector3 normal, float w, float h)? Mirror; public readonly List<Fix> Fixtures = new(); public readonly List<(Bounds box, bool round)> Cols = new(); public readonly List<Vector3[]> Rails = new(), Sky = new(); public readonly List<(Vector2[] profile, float z)> Sides = new(); }
+        public sealed class Zone { public string Mesh, Main, Emer, /** the same room with a third of the triangles, for the weakest phones; null = it has few anyway */ Low; public float MainScale = 1, EmerScale = 1, Exponent = 1; public bool Rgbm; /** a real mirror on a wall: centre, normal, width and height */ public (Vector3 at, Vector3 normal, float w, float h)? Mirror; public readonly List<Fix> Fixtures = new(); public readonly List<(Bounds box, bool round)> Cols = new(); public readonly List<Vector3[]> Rails = new(), Sky = new(); public readonly List<(Vector2[] profile, float z)> Sides = new(); }
         public readonly Dictionary<string, Zone> Zones = new(); public readonly Dictionary<string, MatSpec> Materials = new(); public readonly Dictionary<string, string> Doors = new(); public readonly List<Layout.PropDef> Props = new(); public readonly Dictionary<string, List<Bounds>> PropColliders = new(); public readonly Dictionary<string, Vector3> PropSizes = new();
 
         static float F(JToken t, float d) => t == null || t.Type == JTokenType.Null ? d : t.Type == JTokenType.Boolean ? ((bool)t ? 1 : 0) : (float)t; static string S(JToken t) => t == null || t.Type == JTokenType.Null ? null : (string)t;
@@ -39,7 +39,7 @@ namespace OneWatching.World
             var j = JObject.Parse(json); if (j["materials"] is JObject m) foreach (var (n, v) in m) Materials[n] = Env(n, v);
             if (j["zones"] is JObject zs) foreach (var (id, v) in zs)
             {
-                var z = new Zone { Mesh = S(v["mesh"]) ?? S(v["model"]), Main = S(v["main"]), Emer = S(v["emer"]), MainScale = F(v["main_scale"] ?? v["mainScale"], 1), EmerScale = F(v["emer_scale"] ?? v["emerScale"], 1), Exponent = F(v["exponent"] ?? v["gamma"], 1), Rgbm = F(v["rgbm"], 0) > 0 }; Zones[id] = z;
+                var z = new Zone { Mesh = S(v["mesh"]) ?? S(v["model"]), Main = S(v["main"]), Emer = S(v["emer"]), Low = S(v["low"]), MainScale = F(v["main_scale"] ?? v["mainScale"], 1), EmerScale = F(v["emer_scale"] ?? v["emerScale"], 1), Exponent = F(v["exponent"] ?? v["gamma"], 1), Rgbm = F(v["rgbm"], 0) > 0 }; Zones[id] = z;
                 if (v["extra"]?["mirror"] is JObject mi && mi["rect_z"] is JArray mz && mi["y"] is JArray my) z.Mirror = (new Vector3(F(mi["x"], 0), ((float)my[0] + (float)my[1]) / 2, -((float)mz[0] + (float)mz[1]) / 2), P(mi["normal"]), Mathf.Abs((float)mz[1] - (float)mz[0]), (float)my[1] - (float)my[0]);
                 foreach (var f in v["fixtures"] as JArray ?? new JArray()) z.Fixtures.Add(new Fix { Pos = P(f["pos"]), Color = Col(f["color"]), Intensity = Strength(F(f["intensity"] ?? f["power"], 1)), Range = F(f["range"], 8), Layer = S(f["layer"]) is "emer" or "emergency" ? LightLayer.Emergency : LightLayer.Main });
                 foreach (var c in v["cols"] as JArray ?? new JArray()) { var a = P(c["min"]); var b = P(c["max"]); var box = new Bounds((a + b) * .5f, Vector3.zero); box.Encapsulate(a); box.Encapsulate(b); z.Cols.Add((box, S(c["kind"]) == "cyl")); }
@@ -52,7 +52,7 @@ namespace OneWatching.World
         }
         static MatSpec Env(string n, JToken v)
         {
-            string set = S(v["set"]) ?? "smooth", nset = S(v["nset"]) ?? set, mset = S(v["mset"]) ?? S(v["nset"]) ?? set; var m = new MatSpec { Name = n, Base = set + "_a", Normal = nset + "_n", Mask = mset + "_m", Color = Col(v["col"]), Metallic = F(v["metal"], 0), Smooth = F(v["smooth"], 1), NormalScale = F(v["nstr"], 1), Alpha = F(v["alpha"], 1) };
+            string set = S(v["set"]) ?? "smooth", nset = S(v["nset"]) ?? set, mset = S(v["mset"]) ?? S(v["nset"]) ?? set; var m = new MatSpec { Name = n, Base = set + "_a", Normal = nset + "_n", Mask = mset + "_m", Color = Col(v["col"]), Metallic = F(v["metal"], 0), Smooth = F(v["smooth"], 1), NormalScale = F(v["nstr"], 1), Alpha = F(v["alpha"], 1), Through = F(v["through"], 0) };
             if (v["emi"] != null && v["emi"].Type != JTokenType.Null) { m.Emission = Linear(Col(v["emi"])) * F(v["estr"], 5); m.Layer = S(v["layer"]) == "emer" ? 1 : 0; m.EmissionTex = S(v["etex"]) is { } e ? e + "_a" : null; }
             m.Transparent = m.Alpha < .99f; return m;
         }

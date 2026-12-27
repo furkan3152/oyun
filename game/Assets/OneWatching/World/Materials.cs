@@ -33,7 +33,7 @@ namespace OneWatching.World
             m.SetFloat(Sh.Occlusion, k && s.MaskHasAO ? 1 : 0); m.SetFloat(Sh.VertexAO, s.VertexAO); m.SetFloat(Sh.Macro, s.MaskHasAO ? .18f : .05f);
             if (s.Detail > 0 && AssetCatalog.Get<Texture2D>("T_props_detail") is { } d) { m.SetTexture(Sh.DetailMap, d); m.SetFloat(Sh.Detail, s.Detail); }
             if (s.Emits) { m.SetColor(Sh.EmissionColor, s.Emission); m.SetFloat(Sh.EmissionLayer, s.Layer); if (s.EmissionTex != null && AssetCatalog.Get<Texture2D>(s.EmissionTex) is { } e) m.SetTexture(Sh.EmissionMap, e); }
-            if (s.DoubleSided) m.SetFloat(Sh.Cull, 0); if (s.Cutout) { m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat(Sh.AlphaClip, 1); m.renderQueue = 2450; } return m;
+            if (s.Through > 0) m.SetFloat(Sh.Through, s.Through); if (s.DoubleSided) m.SetFloat(Sh.Cull, 0); if (s.Cutout) { m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat(Sh.AlphaClip, 1); m.renderQueue = 2450; } return m;
         }
         /// <summary>Gives a loaded model the materials of this world: by name when the name is known, otherwise by copying what a standard material says.</summary>
         public void Dress(GameObject g, int zone, in Zone look, bool mapped)
