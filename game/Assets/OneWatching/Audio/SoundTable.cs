@@ -37,7 +37,7 @@ namespace OneWatching.Audio
             ["body_in"] = "breath_in_slow", ["body_out"] = "breath_out_slow", ["mannequin_step"] = "mannequin_scrape", ["scrape"] = "mannequin_scrape", ["ladder_down"] = "shutter_down", ["ladder_step"] = "foot_metal",
             // until these are recorded: the nearest thing that is
             ["carton_in"] = "bag_drop", ["carton_shift"] = "cloth_move", ["coin_land"] = "arcade_coin", ["coins_rattle"] = "keys_jingle", ["dust_cloth"] = "cloth_move", ["dust_sheet"] = "curtain_open", ["fuel_can_down"] = "prop_drop", ["fuel_can_lift"] = "tray_down", ["fuel_drip"] = "drip", ["garment_bags"] = "bag_in", ["handle_drop"] = "prop_drop",
-            ["hangers_ring"] = "keys_jingle", ["popcorn_crunch"] = "popcorn_scoop", ["porcelain_drop"] = "plate_set", ["porcelain_set"] = "plate_set", ["seat_flip"] = "locker_open", ["chalk_tick"] = "pen_write", ["walkie_bubbles"] = "radio_chatter", ["doll_whisper"] = "breath_out_slow", ["doll_hello"] = "doll_note_01",
+            ["hangers_ring"] = "keys_jingle", ["mop_wet"] = "cloth_move", ["popcorn_crunch"] = "popcorn_scoop", ["porcelain_drop"] = "plate_set", ["porcelain_set"] = "plate_set", ["seat_flip"] = "locker_open", ["chalk_tick"] = "pen_write", ["walkie_bubbles"] = "radio_chatter", ["doll_whisper"] = "breath_out_slow", ["doll_hello"] = "doll_note_01",
         };
         /// <summary>Another recording that says the same thing, tried before the synthetic stand-in.</summary>
         public static string Alias(string name)

@@ -61,7 +61,7 @@ namespace OneWatching
         /// <summary>First person, one viewer or none, and nobody anywhere who belongs to an earlier scene.</summary>
         static void Night(StoryContext c, string at, LightPreset light, MusicState music, int viewers = 1, Vector3? pos = null, float? yaw = null)
         {
-            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.S.Beat.Prefix == "c5.21") { Ch3.Keeps(c); Reels.Offer(c); } else { Ch1.Stars(c); Ch2.OccupiedCard(c); if (c.Loading) Ch3.Crack(c); } Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
+            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.S.Beat.Prefix == "c5.21") { Ch3.Keeps(c); Reels.Offer(c); } else { Ch1.Stars(c); Ch2.OccupiedCard(c); if (c.Loading) { if (c.S.Beat.Prefix is "c5.01" or "c5.02") SideBySide(c); else LapCones.Lie(c); Ch3.Crack(c); } } Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
         }
         /// <summary>Beside the front doors stands something new, from the last round on. Nobody ever says a word about it.</summary>
         static void PlinthAtTheDoors(StoryContext c)

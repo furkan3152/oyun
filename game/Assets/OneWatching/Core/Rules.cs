@@ -12,7 +12,7 @@ namespace OneWatching
         public static string Group(string beat) { int d = beat?.IndexOf('.') ?? -1; return d > 0 ? beat.Substring(0, d) : ""; }
         /// <summary>The part before the first underscore: "c3.10".</summary>
         public static string Short(string beat) { int d = beat?.IndexOf('_') ?? -1; return d > 0 ? beat.Substring(0, d) : beat ?? ""; }
-        public const string StoryStart = "c0.01_cold_open", CoopStart = "co1.01_in_the_car"; /** beside the way: he goes home, and comes back to c1.07 */ public const string Supper = "c1.07b_supper";
+        public const string StoryStart = "c0.01_cold_open", /** a speedrun begins with the camera in his hand; chapter 0 is taken as done */ SpeedStart = "c1.01_intro_takes", CoopStart = "co1.01_in_the_car"; /** beside the way: he goes home, and comes back to c1.07 */ public const string Supper = "c1.07b_supper";
         /// <summary>Places to go on from, in the order of play: c2.21 stands before c2.04.</summary>
         public static readonly string[] Checkpoints =
         {
@@ -31,6 +31,8 @@ namespace OneWatching
             int n = 0; for (int i = at - 1; i >= 0 && Group(Checkpoints[i]) == Group(beat); i--) n++;
             return n % 2 == 0;
         }
+        /// <summary>The first place of a chapter to go on from, or null.</summary>
+        public static string ChapterStart(int chapter) => chapter == 1 ? SpeedStart : Array.Find(Checkpoints, c => Chapter(c) == chapter);
         /// <summary>Order of play. Unknown beats sort last.</summary>
         public static int Order(string beat) { int i = Array.FindIndex(Checkpoints, c => Short(c) == Short(beat)); return i < 0 ? int.MaxValue : i; }
     }

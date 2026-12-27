@@ -91,14 +91,16 @@ namespace OneWatching
         static readonly string[] windows = { "window_1", "window_2", "window_3", "window_4", "window_5", "window_6" };
 
         // ---- he cannot leave a mess
-        sealed class Trap { public string Kind, Deed; public float Seconds = 2.6f, Reach = 1.9f; public Func<Vector3?> At; public Action After; public bool Used; }
+        sealed class Trap { public string Kind, Deed; public float Seconds = 2.6f, Reach = 1.9f; public Func<Vector3?> At; /** when how long it takes depends on what lies there */ public Func<float> Takes; public Action After; public bool Used; }
         /// <summary>Everything Danny has learned works on the same weakness: he straightens a cone, he stacks a tray, he winds up a toy that has run down. Once for each kind. Then he comes again, and has lost what that took.</summary>
         static async Awaitable CleansUp(StoryContext c, IPeeky he, Action hunt, Func<bool> hunting)
         {
             var p = G.Player; var traps = new List<Trap>(); var cones = new List<(GameObject go, bool down)>(); int caught = c.Get("catches", 0); bool thrown = false, wound = false, own = false, fell = false, trays = false;
             for (int n = 1; n <= 24; n++) if (G.World?.Prop(n <= 20 ? "cone_" + n : "race_cone_" + (n - 21)) is { } g && g) cones.Add((g, g.transform.up.y < .7f)); for (int i = 0; i < cones.Count; i++) if (cones[i].down) { own = true; Lies(cones[i].go); }
-            void Lies(GameObject g) { traps.Add(new Trap { Kind = "cone", Deed = "cone", At = () => g ? g.transform.position : null, After = () => { if (!g) return; g.transform.rotation = Quaternion.Euler(0f, g.transform.eulerAngles.y, 0f); c.Sfx("put_down", g.transform.position, .5f); } }); }
-            void Topples(int i, Vector3 along) { var g = cones[i].go; if (!g || cones[i].down) return; cones[i] = (g, true); Vector3 at = g.transform.position + along * .7f; LapCones.Topple(g, at, YawTo(Vector3.zero, along)); c.Sfx("cone_hit", at, .9f); Lies(g); }
+            // One is quickly put right. Where the lap of yesterday evening has left a whole row lying he cannot go on before the row is one again: every cone Danny laughed about is half a second now.
+            List<GameObject> Row(GameObject g) { var row = new List<GameObject>(); if (g) foreach (var k in cones) if (k.down && k.go && k.go.transform.up.y < .7f && Flat(k.go.transform.position, g.transform.position) < 6f && Mathf.Abs(k.go.transform.position.y - g.transform.position.y) < 1f) row.Add(k.go); return row; }
+            void Lies(GameObject g) { var t = new Trap { Kind = "cone", Deed = "cone", At = () => g ? g.transform.position : null }; t.Takes = () => 2.6f + .5f * Mathf.Clamp(Row(g).Count - 1, 0, 5); t.After = () => { foreach (var k in Row(g)) { k.transform.rotation = Quaternion.Euler(0f, k.transform.eulerAngles.y, 0f); LapCones.Now(c, k); c.Sfx("put_down", k.transform.position, .5f); } }; traps.Add(t); }
+            void Topples(int i, Vector3 along) { var g = cones[i].go; if (!g || cones[i].down) return; cones[i] = (g, true); Vector3 at = g.transform.position + along * .7f; LapCones.Topple(g, at, YawTo(Vector3.zero, along)); LapCones.Now(c, g, YawTo(Vector3.zero, along)); c.Sfx("cone_hit", at, .9f); Lies(g); }
             // the tin, thrown or put down; the mouse, wound up and let run: wherever they are now
             traps.Add(new Trap { Kind = "tin", Deed = "stack", Seconds = 3.2f, Reach = 2.6f, At = () => thrown && G.Things.Object(Tin) is { } o && o ? o.transform.position : null }); traps.Add(new Trap { Kind = "mouse", Deed = "wind", Seconds = 3f, Reach = 2.4f, At = () => wound && G.Things.Object(Mouse) is { } o && o ? o.transform.position : null });
             void Changed(string id, string what) { if (HasIt(id)) return; if (id == Tin) thrown = true; else if (id == Mouse) wound = true; } Ev.ThingChanged += Changed; c.OnLeave(() => Ev.ThingChanged -= Changed);
@@ -113,7 +115,7 @@ namespace OneWatching
                 // Whoever has been caught twice gets the first one for nothing.
                 if (caught >= 2 && !fell && hunting()) for (int i = 0; i < cones.Count; i++) if (!cones[i].down && cones[i].go && c.Near(cones[i].go.transform.position, 3.4f)) { fell = true; Topples(i, Flatten(me - him)); break; }
                 if (he.State != PeekyState.Chase || !hunting()) continue; Trap hit = null; foreach (var t in traps) if (!t.Used && t.At() is Vector3 at && Flat(at, him) < t.Reach && Mathf.Abs(at.y - him.y) < 1.7f) { hit = t; break; } if (hit == null || Flat(me, him) < 1.8f) continue;
-                foreach (var t in traps) if (t.Kind == hit.Kind) t.Used = true; bool done = false; void Did(string what) { if (what == "cared") done = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); he.PermanentChase = false; he.Care(hit.Deed, hit.At() ?? him, hit.Seconds); await c.Wait(.2f); await c.Until(() => done || he.State is not (PeekyState.Caring or PeekyState.Display), hit.Seconds + 4f); Ev.PeekyDid -= Did; hit.After?.Invoke(); hunt();
+                foreach (var t in traps) if (t.Kind == hit.Kind) t.Used = true; bool done = false; void Did(string what) { if (what == "cared") done = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); he.PermanentChase = false; float takes = hit.Takes?.Invoke() ?? hit.Seconds; he.Care(hit.Deed, hit.At() ?? him, takes); await c.Wait(.2f); await c.Until(() => done || he.State is not (PeekyState.Caring or PeekyState.Display), takes + 4f); Ev.PeekyDid -= Did; hit.After?.Invoke(); hunt();
             }
         }
 

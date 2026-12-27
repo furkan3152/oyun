@@ -4,7 +4,7 @@ using UnityEngine;
 namespace OneWatching.Chars
 {
     /// <summary>What his hands do while he does something kind.</summary>
-    public enum CareHands { /** a palm rests there */ Rest, /** both palms smooth over it */ Smooth, /** one hand turns it */ Turn, /** both hands bring something down and let go */ Lay, /** one hand draws it to the side */ Draw, /** both hands at his own mouth, needle and thread */ Mend, /** in the lap */ Lap, /** small strokes of a pen */ Write, /** one fingertip goes there and back */ Press }
+    public enum CareHands { /** a palm rests there */ Rest, /** both palms smooth over it */ Smooth, /** one hand turns it */ Turn, /** both hands bring something down and let go */ Lay, /** one hand draws it to the side */ Draw, /** both hands at his own mouth, needle and thread */ Mend, /** in the lap */ Lap, /** small strokes of a pen */ Write, /** one fingertip goes there and back */ Press, /** both hands on a pole, from side to side over the floor */ Mop }
     public enum CareBody { Stand, Lean, Crouch, Sit }
 
     /// <summary>One small kind thing. Times are shares of the whole, so a deed of two seconds and one of eight look alike.</summary>
@@ -24,6 +24,8 @@ namespace OneWatching.Chars
             Add("cone", CareHands.Lay, CareBody.Crouch, .8f, .35f, .7f, ("put_down", .7f, .7f)); Add("plate", CareHands.Lay, CareBody.Lean, .8f, .78f, .6f, ("plate_set", .6f, .8f)); Add("tool", CareHands.Lay, CareBody.Stand, .75f, 1.35f, .65f, ("put_down", .65f, .6f)); Add("put_back", CareHands.Lay, CareBody.Lean, .8f, .9f, .65f, ("put_down", .65f, .6f));
             Add("mend", CareHands.Mend, CareBody.Stand, .4f, 2f, .85f, ("peeky_hum", .1f, .7f), ("cloth_move", .3f, .25f), ("cloth_move", .5f, .25f), ("cloth_move", .7f, .25f)); Add("book", CareHands.Write, CareBody.Lean, .7f, 1.02f, .8f, ("pen_write", .15f, .7f), ("pen_write", .5f, .7f)); Add("sit", CareHands.Lap, CareBody.Sit, .1f, .5f, .1f, ("peeky_fur", .02f, .6f));
             Add("stack", CareHands.Lay, CareBody.Crouch, .9f, .5f, .8f, ("cloth_move", .35f, .7f), ("put_down", .8f, .8f)); Add("pat", CareHands.Rest, CareBody.Stand, .75f, 1.3f, .4f, ("peeky_fur", .35f, .5f), ("peeky_fur", .7f, .4f)); Add("show", CareHands.Smooth, CareBody.Stand, .9f, 1.45f, .7f, ("mannequin_turn", .3f, .6f), ("mannequin_hand", .7f, .5f));
+            // the same needle, on a chair: he has all evening. And the floor, which is done last, when everybody has gone home
+            Add("sew", CareHands.Mend, CareBody.Sit, .1f, .5f, .9f, ("peeky_fur", .02f, .5f), ("cloth_move", .14f, .25f), ("peeky_hum", .22f, .7f), ("cloth_move", .38f, .25f), ("cloth_move", .6f, .25f), ("cloth_move", .82f, .25f)); Add("mop", CareHands.Mop, CareBody.Stand, 1.05f, 0f, .5f, ("mop_wet", .04f, .5f), ("mop_wet", .28f, .45f), ("mop_wet", .52f, .5f), ("mop_wet", .76f, .4f));
             Add("wind", CareHands.Turn, CareBody.Lean, .75f, 1.05f, .8f, ("toy_wind", .2f, .7f), ("toy_wind", .6f, .6f)); Add("quiet", CareHands.Rest, CareBody.Lean, .8f, 1f, .5f, ("peeky_fur", .4f, .5f));
         }
         public static IEnumerable<string> Names => all.Keys; public static bool Has(string id) => id != null && all.ContainsKey(id);

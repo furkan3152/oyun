@@ -56,11 +56,11 @@ namespace OneWatching.World
         public ILamp Ask(string id) => lamps.Ask(id); public void Tie(Lamp l) => lamps.Tie(l);
         /// <summary>The light of another beat of the plan, in the middle of a scene.</summary>
         public void As(string id) => OnBeat(id);
-        void OnBeat(string id) { lamps.Free(); if (lamps.Go(id)) Aim(G.Player?.Transform == null || G.Game == null || G.Game.Busy ? 0 : 2.5f); } void OnRun() { lamps.Free(); if (lamps.Go((string)null)) Aim(0); }
+        void OnBeat(string id) { float ev = lamps.Beat?.Ev ?? 0; lamps.Free(); if (lamps.Go(id) | !Mathf.Approximately(ev, lamps.Beat?.Ev ?? 0)) Aim(G.Player?.Transform == null || G.Game == null || G.Game.Busy ? 0 : 2.5f); } void OnRun() { lamps.Free(); if (lamps.Go((string)null)) Aim(0); }
         public void Read() { lamps.Read(); lamps.Go(preset); Aim(0); from = to; airFrom = airTo; }
         void Aim(float seconds)
         {
-            float k = Blend; from = Grade.Lerp(from, to, k); airFrom = air; var s = lamps.State; if (s == null) { to = Of(preset); airTo = LightPresets.AirOf(preset); } else { to = Grade.From(s); airTo = new LightPresets.Air { Fog = s.Fog, Density = s.Density, Moon = s.Moon, Sun = s.Sun }; bloom.threshold.Override(s.Threshold); bloom.scatter.Override(s.Scatter); } t = 0; dur = Mathf.Max(0, seconds);
+            float k = Blend; from = Grade.Lerp(from, to, k); airFrom = air; var s = lamps.State; if (s == null) { to = Of(preset); airTo = LightPresets.AirOf(preset); } else { to = Grade.From(s); if (lamps.Beat != null && lamps.Beat.State == s.Id) to.Exposure += lamps.Beat.Ev; airTo = new LightPresets.Air { Fog = s.Fog, Density = s.Density, Moon = s.Moon, Sun = s.Sun }; bloom.threshold.Override(s.Threshold); bloom.scatter.Override(s.Scatter); } t = 0; dur = Mathf.Max(0, seconds);
         }
         static Color Most(Color a, Color b) => new(Mathf.Max(a.r, b.r), Mathf.Max(a.g, b.g), Mathf.Max(a.b, b.b));
         float Blend => dur <= 0 ? 1 : Mathf.SmoothStep(0, 1, t / dur);

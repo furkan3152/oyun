@@ -123,8 +123,11 @@ namespace OneWatching
             if (f.TryGetComponent<Renderer>(out var r)) { var tint = new MaterialPropertyBlock(); tint.SetColor("_BaseColor", colour); r.SetPropertyBlock(tint); }
         }
         /// <summary>For the Setup of every scene of the night: the two stars are still where a boy has put them.</summary>
-        internal static void Stars(StoryContext c) { PeekysStar(c); DannysStar(c); }
+        internal static void Stars(StoryContext c)
+        {
+            PeekysStar(c); DannysStar(c); void Did(string what) { if (what == "dressed") c.Beside(async b => { await b.Frame(); PeekysStar(b); }); } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); // he has another body on, or his first one tonight: the old one takes the star with it at the end of the frame
+        }
         static void DannysStar(StoryContext c) { if (!c.Get("gold_star", false)) { G.World?.Despawn("star_danny"); return; } var p = G.Player?.Transform; if (!p) return; var chest = Bone(p, HumanBodyBones.UpperChest) ?? Bone(p, HumanBodyBones.Chest); if (chest) Star(c, "star_danny", chest, chest.position + p.forward * 0.13f + p.right * -0.07f + Vector3.up * 0.05f, p.forward); }
-        static void PeekysStar(StoryContext c) { if (!c.Get("peeky_star", false)) { G.World?.Despawn("star_peeky"); return; } var p = G.Enemies?.Peeky; if (p?.Transform == null) return; var chest = Bone(p.Transform, HumanBodyBones.UpperChest) ?? Bone(p.Transform, HumanBodyBones.Chest) ?? p.Transform; Star(c, "star_peeky", chest, p.Transform.position + Vector3.up * 1.32f + p.Transform.forward * 0.42f + p.Transform.right * -0.12f, p.Transform.forward); }
+        static void PeekysStar(StoryContext c) { var p = G.Enemies?.Peeky; if (!c.Get("peeky_star", false) || p is { Tame: true } && !c.S.Beat.Prefix.StartsWith("c1", StringComparison.Ordinal)) { G.World?.Despawn("star_peeky"); return; } /** on a tape it is 1996, and nobody has given him one */ if (p?.Transform == null) return; var chest = Bone(p.Transform, HumanBodyBones.UpperChest) ?? Bone(p.Transform, HumanBodyBones.Chest) ?? p.Transform; Star(c, "star_peeky", chest, p.Transform.position + Vector3.up * 1.32f + p.Transform.forward * 0.42f + p.Transform.right * -0.12f, p.Transform.forward); }
     }
 }

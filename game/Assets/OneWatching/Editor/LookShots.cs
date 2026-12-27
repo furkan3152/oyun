@@ -28,7 +28,7 @@ namespace OneWatching.EditorTools
             new() { name = "street_closed", room = "concourse_g", x = -21.5f, z = -8.3f, tx = -5, tz = -2.2f, th = 1.3f, preset = "ClosedNight", beat = "c1.09" },
             new() { name = "street_cut", room = "concourse_g", x = -21.5f, z = -8.3f, tx = -9, tz = -4.6f, th = .5f, preset = "Blackout", beat = "c2.01", torch = true },
             new() { name = "toys_night", room = "toy_kingdom", x = -2.5f, z = -19, tx = 6.5f, tz = -14.7f, th = 1.2f, preset = "Blackout", beat = "c2.04" },
-            new() { name = "coats_night", room = "bellamys", x = -21.6f, z = -19.6f, tx = -14.5f, tz = -13, th = 1.2f, preset = "Blackout", beat = "c2.05" },
+            new() { name = "coats_night", room = "bellamys", x = -19.3f, z = -20.4f, tx = -17.6f, tz = -12, th = 1.2f, preset = "Blackout", beat = "c2.05" },
             new() { name = "gallery_night", room = "concourse_f", x = -13.5f, z = 7.4f, tx = 6, tz = -3, th = .8f, preset = "Blackout", beat = "c2.23" },
             new() { name = "arcade", room = "arcade", x = 17.6f, z = -14.2f, tx = 24.5f, tz = -21.5f, th = 1.1f, preset = "Blackout", beat = "c2.07" },
             new() { name = "service", room = "svc_west", x = -29.6f, z = .35f, tx = -17, tz = -.05f, preset = "Blackout", beat = "c3.01" },

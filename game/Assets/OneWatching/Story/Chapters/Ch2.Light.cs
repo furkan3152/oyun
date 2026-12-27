@@ -75,7 +75,7 @@ namespace OneWatching
             Vector3 spot = how switch { "ng" => By("esc_bottom", -1.1f, 2.1f), "look+" => StoryContext.Pos("corridor_g_e"), "look-" => By("toys_door", 2.7f, -6f), _ => under }; bool glass = how == "look-";
             if (how == "obey-") { c.Aside("c2_06_chat_01", 12f); await c.Wait(5f); } // her advice comes before there is anything one could look at
             if (InView(spot + Vector3.up * 1.6f) && lamp != null) { Blinks(c, lamp, .5f); await c.Wait(.12f); } p.Appear(spot, YawTo(spot, c.Me), PeekyState.Display); p.Lethal = false; p.SetPose(how == "ng" ? "wave" : "stand_statue");
-            var tune = G.Audio?.Jingle("chime", p.Transform, -1, 5f) ?? -1; G.Audio?.MusicParam("detune", .45f); c.OnLeave(() => { G.Audio?.StopLoop(tune, .3f); G.Audio?.MusicParam("detune", 0f); });
+            var tune = G.Audio?.Jingle("chime", p.Transform, -1, 5f, .45f) ?? -1; G.Audio?.MusicParam("detune", .45f); c.OnLeave(() => { G.Audio?.StopLoop(tune, .3f); G.Audio?.MusicParam("detune", 0f); });
             Vector3 Head() => p.Transform ? p.Transform.position + Vector3.up * 2f : spot; bool arm = false, back = false, done = false, stared = false;
             void Did(string what) { if (what == "arms_length") arm = true; else if (what == "step_back") back = true; else if (what.StartsWith("perform", StringComparison.Ordinal)) done = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did);
             string warning = StoryContext.T("c2_06_chat_01"); void Read(string user, string text) { if (text == warning) c.Beside(async b => { await b.Wait(1.8f); await Quiet(b); if (b.First("numbers_guy")) await b.Say("c2_06_danny_05"); }); } Ev.ChatMessage += Read; c.OnLeave(() => Ev.ChatMessage -= Read);

@@ -124,12 +124,12 @@ namespace OneWatching.Audio
         }
 
         // ---- the four notes, played by any toy, chime or phone in the building
-        sealed class JingleRun { public int Handle, Left; public string Timbre; public Transform At; public bool Tracked; public float Gap; public double Next, CoverTo; public float Detune; }
+        sealed class JingleRun { public int Handle, Left; public string Timbre; public Transform At; public bool Tracked; public float Gap; public double Next, CoverTo; /** as it was asked for, and as it is now: in danger it sinks */ public float Own, Detune; }
         readonly List<JingleRun> jingles = new(); double coverFrom, coverTo; JingleRun lastRun; const float JBeat = 60f / 112.5f;
         public bool JingleCovers { get { double n = AudioSettings.dspTime; return n >= coverFrom && n < coverTo; } }
-        public int Jingle(string timbre, Transform at = null, int repeats = 1, float gap = 4f)
+        public int Jingle(string timbre, Transform at = null, int repeats = 1, float gap = 4f, float detune = 0f)
         {
-            var j = new JingleRun { Handle = nextHandle++, Timbre = timbre, At = at, Tracked = at, Left = repeats < 0 ? int.MaxValue : Mathf.Max(1, repeats), Gap = Mathf.Max(.4f, gap), Next = AudioSettings.dspTime + .12 }; jingles.Add(j); lastRun = j; return j.Handle;
+            var j = new JingleRun { Handle = nextHandle++, Timbre = timbre, At = at, Tracked = at, Left = repeats < 0 ? int.MaxValue : Mathf.Max(1, repeats), Gap = Mathf.Max(.4f, gap), Next = AudioSettings.dspTime + .12, Own = Mathf.Clamp(detune, -12f, 12f), Detune = Mathf.Clamp(detune, -12f, 12f) }; jingles.Add(j); lastRun = j; return j.Handle;
         }
         void TickJingles(double now)
         {
@@ -138,7 +138,7 @@ namespace OneWatching.Audio
                 var j = jingles[i]; if (j.Tracked && !j.At) { jingles.RemoveAt(i); continue; } if (now + .25 < j.Next) continue;
                 double t = System.Math.Max(j.Next, now + .05), last = t; bool danger = notes.Withheld; float rate = j.Timbre == "box" ? 1.25f : 1f;
                 for (int n = 0; n < 4; n++) { double when = t + FourNotes.Beat[n] * JBeat * rate; if (notes.Allow(n)) { Note(j, n, when); last = when + .75; } }
-                coverFrom = t; coverTo = last; j.Next = t + 4 * JBeat * rate + j.Gap; lastRun = j; if (--j.Left <= 0) jingles.RemoveAt(i); if (danger) j.Detune = Mathf.Max(-1.2f, j.Detune - .15f);
+                coverFrom = t; coverTo = last; j.Next = t + 4 * JBeat * rate + j.Gap; lastRun = j; if (--j.Left <= 0) jingles.RemoveAt(i); if (danger) j.Detune = Mathf.Max(j.Own - 1.2f, j.Detune - .15f);
             }
         }
         void Note(JingleRun j, int n, double when)
@@ -151,7 +151,7 @@ namespace OneWatching.Audio
         string NoteName(string t, int n) { if (!noteNames.TryGetValue(t, out var a)) { a = new string[4]; for (int i = 0; i < 4; i++) a[i] = "jingle_" + t + "_" + (i + 1); noteNames[t] = a; } return a[n]; }
         void ResolveFourth()
         {
-            var j = lastRun ?? new JingleRun { Timbre = "chime" }; j.Detune = 0; if (j.Tracked && !j.At) j = new JingleRun { Timbre = j.Timbre };
+            var j = lastRun ?? new JingleRun { Timbre = "chime" }; j.Detune = j.Own; if (j.Tracked && !j.At) j = new JingleRun { Timbre = j.Timbre, Own = j.Own, Detune = j.Own };
             Note(j, 3, NextBeat(.2));
         }
     }

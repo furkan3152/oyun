@@ -89,11 +89,12 @@ namespace OneWatching
                 if (step == 2)
                 {
                     // The fur has come open at the waist. Under it runs a seam, all the way round, the kind that lets a figure be taken apart. He sews over it.
-                    near |= Close(b); p.SetPose("torn", .3f); b.Beside(async x => { await x.Wait(2.2f); for (int i = 0; i < 4; i++) { x.Sfx("peeky_stitch", chair + Vector3.up * .9f, .8f, .96f + i % 2 * .05f); await x.Wait(1.5f); } }); await Deed(b, p, "sit", chair, 8f); near |= Close(b); p.SetPose("whole", .4f); step = 3;
+                    near |= Close(b); p.SetPose("torn", .3f); b.Beside(async x => { await x.Wait(2.2f); for (int i = 0; i < 3; i++) { x.Sfx("peeky_stitch", chair + Vector3.up * .9f, .8f, .96f + i % 2 * .05f); await x.Wait(1.5f); } }); await Deed(b, p, "sit", chair, 6.4f); near |= Close(b); p.SetPose("whole", .4f); p.Smile = .15f; float long_ = b.ByDiff(7f, 9f, 12f);
+                    b.Beside(async x => { for (float t = 1.6f; t < long_; t += 1.7f) { await x.Wait(1.7f); if (p.State != PeekyState.Caring) return; x.Sfx("peeky_stitch", HisEye(p), .55f, .98f + t * .004f); } }); await Deed(b, p, "sew", chair, long_); near |= Close(b); step = 3;
                 }
                 if (step == 3)
                 {
-                    p.Smile = .15f; await Deed(b, p, "mend", glass, b.ByDiff(5f, 7f, 9f)); b.Sfx("peeky_stitch", HisEye(p), .7f); for (float t = 0f; t < 1.6f; t += b.Dt) { p.Smile = Mathf.Lerp(.15f, 1f, t / 1.6f); await b.Frame(); } await b.Wait(1.2f); b.Sfx("peeky_hum", HisEye(p), .9f); near |= Close(b); await b.Wait(2.6f); step = 4;
+                    p.Smile = .15f; await Deed(b, p, "quiet", glass + Vector3.down * 1.1f, 2.6f); /* one hand on the shelf, his face close to the glass */ for (float t = 0f; t < 1.6f; t += b.Dt) { p.Smile = Mathf.Lerp(.15f, 1f, t / 1.6f); await b.Frame(); } await b.Wait(1.2f); b.Sfx("peeky_hum", HisEye(p), .9f); near |= Close(b); await b.Wait(2.6f); step = 4;
                 }
                 Vector3 inside = StoryContext.Pos("ew_site"), outside = Off("ew_site", 0f, -3.4f); p.LeadTo(inside); await Arrives(b, p, inside, 40f); leaf?.Open(1.2f); p.LeadTo(outside); await Arrives(b, p, outside, 8f); leaf?.Close(2.4f); await b.Until(() => p.Transform == null || Unseen(p.Transform.position, 1.6f), 12f); p.Vanish();
             }
@@ -105,9 +106,10 @@ namespace OneWatching
         /// <summary>Whoever does not leave hears him once more. This time he only wipes the floor, from the fountain to the plants and back.</summary>
         static async Awaitable Mops(StoryContext c, Func<bool> over)
         {
-            await c.Wait(c.ByDiff(120f, 100f, 80f)); await c.Until(() => over() || In(c, Wing) && !c.Near("ew_site", 14f) && G.Player is { Locked: false }); var p = He; if (over() || p == null || p.State != PeekyState.Dormant || !c.First("he_mops")) return; Vector3 from = Off("ew_site", 0f, -3.4f), court = StoryContext.Pos("ew_table"), mid = StoryContext.Pos("ew_mid"); var leaf = G.World?.Door("d_ew_site");
+            await c.Wait(c.ByDiff(120f, 100f, 80f)); await c.Until(() => over() || In(c, Wing) && !c.Near("ew_site", 14f) && G.Player is { Locked: false }); var p = He; if (over() || p == null || p.State != PeekyState.Dormant || !c.First("he_mops")) return; Vector3 from = Off("ew_site", 0f, -3.4f), court = StoryContext.Pos("ew_table"), mid = StoryContext.Pos("ew_mid"), bucketAt = new Vector3(-.9f, 0f, .8f); var leaf = G.World?.Door("d_ew_site");
             c.Sfx("trolley_roll", from, .5f); await c.Wait(1.5f); p.Appear(from, YawTo(from, mid), PeekyState.Display); p.Lethal = false; p.EyesOn = false; p.SpeedScale = .7f; c.OnLeave(() => { if (He is { } h) { h.EyesOn = true; h.SpeedScale = 1f; } }); leaf?.Open(1.4f); p.LeadTo(mid); await Arrives(c, p, mid, 40f, over, 1f);
-            for (int i = 0; i < 4 && !over(); i++) { var to = i % 2 == 0 ? court : mid; p.LeadTo(to); c.Sfx("water_splash", p.Transform ? p.Transform.position : to, .3f, 1.1f); await Arrives(c, p, to, 20f, over, 1.4f); await c.Wait(2.2f); }
+            if (Unseen(mid + bucketAt, .6f)) c.Spawn("mop_bucket", mid + bucketAt, 24f, "his_bucket"); c.Sfx("water_splash", mid + bucketAt, .35f, 1.1f);
+            for (int i = 0; i < 6 && !over(); i++) { var on = Vector3.Lerp(mid, court, i < 4 ? i / 3f : (6 - i) / 3f) + new Vector3(i % 2 == 0 ? .5f : -.5f, 0f, 0f); if (i == 4) c.Sfx("water_splash", on, .3f, 1.1f); await Deed(c, p, "mop", on, 6.5f, over); }
             p.LeadTo(from); await Arrives(c, p, from, 40f, over, 1f); leaf?.Close(2.4f); await c.Until(() => over() || p.Transform == null || Unseen(p.Transform.position, 1.6f), 15f); p.Vanish();
         }
     }

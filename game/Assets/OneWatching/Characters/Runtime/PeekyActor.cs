@@ -121,7 +121,7 @@ namespace OneWatching.Chars
         public void Slip() { if (brain.State == PeekyState.Inspect) brain.Inspect.Tell(); }
         public void Calm() { brain.Permanent = false; brain.Attention.Reset(); if (brain.State is PeekyState.Chase or PeekyState.Search or PeekyState.Approach or PeekyState.Inspect) Enter(PeekyState.Lurk); }
         int spotsOf; /** a carton can have moved since he looked last */ IReadOnlyList<SearchSpot> Known() { if (spotsOf != HidePlaces.Version) { spotsOf = HidePlaces.Version; spots = null; } return spots ??= Spots(); }
-        public void Forget() { spots = null; brain.Doors.Reset(); ReverseGaze(null); seam.Set(Seam.Whole); sewn = false; if (rig != null) Sew("whole"); sewn = false; }
+        public void Forget() { spots = null; mops = false; if (mop != null) mop.Shown = false; brain.Doors.Reset(); ReverseGaze(null); seam.Set(Seam.Whole); sewn = false; if (rig != null) Sew("whole"); sewn = false; }
 
         static List<SearchSpot> Spots()
         {
@@ -131,7 +131,7 @@ namespace OneWatching.Chars
         // ------------------------------------------------------------------ body
         void Body()
         {
-            if (root) return; root = new GameObject("Peeky"); root.transform.SetParent(svc.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .36f; body.height = 2.2f; body.center = new Vector3(0, 1.1f, 0); root.layer = Env.LEnemy; Build(); lastPos = root.transform.position; Show(false);
+            if (root) return; root = new GameObject("Peeky"); root.transform.SetParent(svc.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .36f; body.height = 2.2f; body.center = new Vector3(0, 1.1f, 0); root.layer = Env.LEnemy; Build(); lastPos = root.transform.position; Show(false); Did("dressed");
         }
         void Build()
         {
@@ -147,11 +147,11 @@ namespace OneWatching.Chars
             var g = new GameObject("Rec"); var head = rig.Map.Has(Bone.Head) ? rig.Map[Bone.Head] : model.transform; g.transform.SetParent(head, true); g.transform.SetPositionAndRotation(rig.EyePoint + model.transform.forward * .16f, model.transform.rotation); glow = g.AddComponent<Light>(); glow.type = LightType.Point; glow.color = new Color(1, .05f, .02f); glow.range = 1.7f; glow.intensity = 0; glow.shadows = LightShadows.None; glow.enabled = false; Layers();
         }
         static void Kill(Object o) { if (o) Object.Destroy(o); }
-        void Dressed() { if (root && oldSuit != tame) { bool was = visible; Build(); rig.Cut(); Show(was); } }
+        void Dressed() { if (root && oldSuit != tame) { bool was = visible; Build(); rig.Cut(); Show(was); Did("dressed"); } }
         void Layers() { if (!root) return; int l = holder ? Env.LHolder : Env.LEnemy; root.layer = l; foreach (var r in renderers) if (r) r.gameObject.layer = l; }
-        void Show(bool on) { visible = on; if (model) model.SetActive(on); if (body) body.enabled = on && !holder; if (on && rig != null) rig.Cut(); zoneIn = 0; }
+        void Show(bool on) { visible = on; if (!on && mops) { mops = false; mop.Shown = false; } if (model) model.SetActive(on); if (body) body.enabled = on && !holder; if (on && rig != null) rig.Cut(); zoneIn = 0; }
         void Place(Vector3 p, float yaw) { p = Env.GroundAt(p); root.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); walk.Place(p, yaw); lastPos = p; velocity = Vector3.zero; if (rig != null) { rig.HasLook = false; rig.Cut(); } }
-        public void Destroy() { StopInspect(); Leave(); Mute(0); fur?.Destroy(); Kill(rec); Kill(lens); if (root) Object.Destroy(root); root = model = null; rig = null; fur = null; visible = false; }
+        public void Destroy() { StopInspect(); Leave(); Mute(0); mop?.Destroy(); mop = null; fur?.Destroy(); Kill(rec); Kill(lens); if (root) Object.Destroy(root); root = model = null; rig = null; fur = null; visible = false; }
 
         // ------------------------------------------------------------------ what he knows
         bool partner; Vector3 Target(out Vector3 eye)
@@ -365,7 +365,7 @@ namespace OneWatching.Chars
                 arms = Mathf.Min(1, arms + dt * 1.4f); float o = Mathf.Lerp(.42f, .30f, arms); rig.Reach(0, At(-o, 1.28f, .55f + .18f * arms), D(.25f, .1f, 1), D(-.5f, -.8f, 0), .12f); rig.Reach(1, At(o, 1.30f, .53f + .18f * arms), D(-.25f, .1f, 1), D(.5f, -.8f, 0), .12f); l = r = true;
             }
             else if (brain.State == PeekyState.Search && brain.Search.Phase == SearchPhase.Peek && !scripted) { var q = brain.Search.Current.Pos + Vector3.up * 1.55f; var to = Qx.Flat(q - t.position).normalized; rig.Reach(0, q - to * .42f - Vector3.Cross(Vector3.up, to) * .28f, Vector3.up * .8f + to * .3f, -to, .3f); l = true; }
-            if (!(brain.State is PeekyState.Approach or PeekyState.Lurk && brain.Attention.Feeding)) arms = 0; if (seam.Palm > .02f) { rig.SeamAt(out var at, out var n, out var up); var side = seam.State == Seam.Tears ? Mathf.Lerp(.35f, .05f, seam.Palm) : .05f; rig.Reach(0, at + n * side - up * .11f, up, n, .1f); l = true; } if (!l) rig.Let(0); if (!r) rig.Let(1);
+            Mops(ref l, ref r); if (!(brain.State is PeekyState.Approach or PeekyState.Lurk && brain.Attention.Feeding)) arms = 0; if (seam.Palm > .02f) { rig.SeamAt(out var at, out var n, out var up); var side = seam.State == Seam.Tears ? Mathf.Lerp(.35f, .05f, seam.Palm) : .05f; rig.Reach(0, at + n * side - up * .11f, up, n, .1f); l = true; } if (!l) rig.Let(0); if (!r) rig.Let(1);
         }
         void Lap() { rig.Reach(0, At(-.17f, .72f, .46f), D(.35f, -.1f, 1), D(0, 1, 0), .25f); rig.Reach(1, At(.17f, .74f, .44f), D(-.35f, -.1f, 1), D(0, 1, 0), .25f); }
         /// <summary>A point on the floor means the thing that stands there: the deed knows how high its hands go.</summary>
@@ -388,8 +388,21 @@ namespace OneWatching.Chars
                 case CareHands.Lap: Lap(); l = r = true; break;
                 case CareHands.Write: rig.Reach(1, p + side * (Mathf.Repeat(t * .06f, .16f) - .04f + Mathf.Sin(t * 13f) * .008f) + up * .07f, to + Vector3.down * .6f, up + side * .4f, .7f); rig.Reach(0, p - side * .24f + up * .03f, to, up, .1f); l = r = true; break;
                 case CareHands.Press: rig.Reach(1, p - to * Mathf.Lerp(.24f, .05f, k < d.Takes ? Qx.Smooth(m) : 1 - Qx.Smooth((k - d.Takes) / .25f)), to, up, .72f); r = true; break;
+                case CareHands.Mop: { float a = Mathf.Sin(t * 1.9f); Pole(p + side * (a * .52f) + to * (.06f * Mathf.Cos(t * 3.8f)), At(.06f + a * .10f, 1.36f, .40f), to, side); l = r = true; break; }
                 default: rig.Reach(1, p - to * .08f + up * .03f, to + Vector3.down * .25f, up, .1f); r = true; break;
             }
+        }
+        // ---- the mop: it is there from the first stroke until he does something else or is gone, also on the way from one place to the next
+        MopTool mop; bool mops;
+        void Pole(Vector3 foot, Vector3 through, Vector3 to, Vector3 side)
+        {
+            mop ??= new MopTool(root.transform.parent); foot.y = Mathf.Max(foot.y, root.transform.position.y); var along = (through - foot).normalized; mop.Shown = mops = true; mop.Place(foot, along, to, Env.Zone(root.transform.position)); var low = foot + along * .78f; var high = foot + along * 1.22f; rig.Reach(0, low - side * .035f, to + along * .25f, -side, .86f); rig.Reach(1, high + side * .035f, to + along * .25f, side, .86f);
+        }
+        void Mops(ref bool l, ref bool r)
+        {
+            bool working = brain.State == PeekyState.Caring && brain.Care.Stage != CareStage.Off && brain.Care.Deed.Hands == CareHands.Mop; if (working && Busy) return; if (!mops && !working) return;
+            if (runs || touchLeft > 0 || holder || brain.State is not (PeekyState.Caring or PeekyState.Display or PeekyState.Lurk) || brain.State == PeekyState.Caring && !working) { if (mops) { mops = false; Env.Sfx("prop_drop", root.transform.position, .4f); var f = root.transform.forward; mop.Place(root.transform.position + root.transform.right * .7f + Vector3.up * .03f, (f + Vector3.up * .02f).normalized, Vector3.up, Env.Zone(root.transform.position)); } return; }
+            Pole(At(.44f, 0f, .30f) + Vector3.up * .10f, At(.40f, 1.3f, .36f), D(0, 0, 1), D(1, 0, 0)); l = r = true;
         }
         void PoseHands(string n, Vector3 eye, ref bool l, ref bool r)
         {

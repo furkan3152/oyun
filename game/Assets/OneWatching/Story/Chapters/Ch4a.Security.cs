@@ -25,7 +25,7 @@ namespace OneWatching
         internal static void Desk(StoryContext c)
         {
             float yaw = StoryContext.At("security_desk").Yaw; void Put(string type, string id, Vector3 at, float turn = 0f) { if (G.World != null && !G.World.Prop(id)) c.Spawn(type, at, yaw + turn, id, true); }
-            Put("postit", "gary_card", Card + Vector3.up * .001f, -4f); Put("note_phonebill", "gary_bill", Bill, -12f); Put("security_logbook", "gary_log", Book, 6f); if (c.Get("yogurt", "") != "eaten") Put("coffee_cup", "gary_yogurt", Cup);
+            Put("postit", "gary_card", Card + Vector3.up * .001f, -4f); Put("note_phonebill", "gary_bill", Bill, -12f); Put("security_logbook", "gary_log", Book, 6f); bool eaten = c.Get("yogurt", "") == "eaten"; if (eaten && G.World?.Prop("gary_yogurt")) G.World.Despawn("gary_yogurt"); Put(eaten ? "yogurt_eaten" : "yogurt", eaten ? "gary_yogurt_eaten" : "gary_yogurt", Cup, 22f); // his name is on it, and the spoon is his too
             if (c.Get("rabbit", "") == "box") Put("plush_bunny", "lost_rabbit", OnShelf(.42f, 1.946f), 90f); // somebody has set it upright
         }
 
@@ -40,7 +40,7 @@ namespace OneWatching
             // the desk
             bool roster = false; var list = PropAt("note_9", OnDesk(.65f, .57f)); var paper = c.Spot("roster", list + Vector3.up * .05f, "ui_player_take", s => { roster = true; Read("note_09"); c.Beside(async b => { await b.Until(() => G.UI == null || !G.UI.PhoneOpen, 25f); await b.Wait(.5f); await b.Say("c4_04_danny_02"); await b.Wait(.4f); await b.Say("c4_04_danny_03"); }); }, 0f, 1.9f);
             var ring = c.Spot("gary_card", Card + Vector3.up * .05f, "ui_player_take", s => Read("c4_04_note_01"), 0f, 1.7f); var due = c.Spot("gary_bill", Bill, "ui_player_take", s => Read("c4_04_note_03"), 0f, 1.7f); var log = c.Spot("gary_log", Book, "ui_player_take", s => Read("c4_04_note_02"), 0f, 1.7f);
-            var meal = c.Spot("gary_yogurt", Cup + Vector3.up * .05f, "c4_04_ui_04", s => { c.Keep("yogurt", "eaten"); c.Sfx("eat_crunch", c.InFront(), .3f, .7f); G.World?.Despawn("gary_yogurt"); c.Beside(async b => { await b.Until(() => !b.S.Speaking, 8f); await b.Say("c4_04_danny_08"); }); }, .8f, 1.7f);
+            var meal = c.Spot("gary_yogurt", Cup + Vector3.up * .05f, "c4_04_ui_04", s => { c.Keep("yogurt", "eaten"); c.Sfx("eat_crunch", c.InFront(), .3f, .7f); Desk(c); c.Beside(async b => { await b.Until(() => !b.S.Speaking, 8f); await b.Say("c4_04_danny_08"); }); }, .8f, 1.7f);
             if (c.Get("yogurt", "") == "") c.Beside(async b => { await b.LookAt(Cup, 1f, 9f); if (b.Get("yogurt", "") == "") b.Keep("yogurt", "seen"); });
             c.Extras("desk", ring, due, log, meal); c.Beside(async b => { await b.LookAt(OnShelf(.38f, 1.66f), .5f, 14f); G.UI?.Toast(StoryContext.T("c4_04_ui_02"), 3f); });
             void Read(string id) { c.Sfx("paper_slide", c.InFront(), .7f); G.UI?.AddNote(id); G.UI?.ShowNote(id); }

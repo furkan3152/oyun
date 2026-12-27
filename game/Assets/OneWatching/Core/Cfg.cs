@@ -16,7 +16,7 @@ namespace OneWatching
         public const string GfxPreset = "gfx_preset", RenderScale = "gfx_scale", Shadows = "gfx_shadows", Ao = "gfx_ao", Dust = "gfx_dust", Aa = "gfx_aa", Bloom = "gfx_bloom", Grain = "gfx_grain", MotionBlur = "gfx_motion_blur", Textures = "gfx_textures", Reflections = "gfx_reflections", DynamicLights = "gfx_dynamic_lights";
         public const string VSync = "vsync", FpsCap = "fps_cap", Fullscreen = "fullscreen", ResWidth = "res_w", ResHeight = "res_h", Brightness = "brightness";
         // online and streaming
-        public const string PushToTalk = "push_to_talk", StreamDelay = "stream_delay", StreamFeed = "stream_feed", StreamFilter = "stream_filter", SpeedrunTimer = "speedrun_timer", StreamViewers = "stream_viewers", StreamVotes = "stream_votes", StreamNames = "stream_names";
+        public const string PushToTalk = "push_to_talk", StreamDelay = "stream_delay", StreamFeed = "stream_feed", StreamFilter = "stream_filter", SpeedrunTimer = "speedrun_timer", StreamViewers = "stream_viewers", StreamVotes = "stream_votes", StreamNames = "stream_names", /** the real chat in a column of its own, never in his phone */ StreamShow = "stream_show", /** codes and addresses are dots until somebody asks for them */ StreamSafe = "stream_safe", /** 0 chapters, 1 every beat */ SpeedrunSplits = "speedrun_splits";
         // remembered answers
         public const string WarningSeen = "content_warning_seen";
 
@@ -32,7 +32,7 @@ namespace OneWatching
             new(GfxPreset, "graphics", 1, -1, 2, 1), new(RenderScale, "graphics", 1f, .5f, 1.5f, .05f), new(Shadows, "graphics", 1, 0, 2, 1), new(Ao, "graphics", 1), new(Dust, "graphics", .6f, 0, 1, .1f), new(Aa, "graphics", 1, 0, 3, 1), new(Bloom, "graphics", 1), new(Grain, "graphics", 1f, 0, 1, .1f), new(MotionBlur, "graphics", 0),
             new(Textures, "graphics", 2, 0, 2, 1), new(Reflections, "graphics", 1, 0, 2, 1), new(DynamicLights, "graphics", 4, 2, 6, 1),
             new(VSync, "display", 1), new(FpsCap, "display", 0, 0, 240, 10), new(Fullscreen, "display", 1), new(ResWidth, "display", 0, 0, 16384, 1), new(ResHeight, "display", 0, 0, 16384, 1), new(Brightness, "display", 1f, .6f, 1.6f, .05f),
-            new(StreamDelay, "stream", 0, 0, 60, 1), new(StreamFeed, "stream", .5f, 0, 1, .1f), new(StreamFilter, "stream", 1), new(StreamVotes, "stream", 0), new(StreamNames, "stream", 1), new(StreamViewers, "stream", 0, 0, 100000, 10), new(SpeedrunTimer, "stream", 1),
+            new(StreamDelay, "stream", 0, 0, 60, 1), new(StreamFeed, "stream", .5f, 0, 1, .1f), new(StreamFilter, "stream", 1), new(StreamVotes, "stream", 0), new(StreamShow, "stream", 0), new(StreamNames, "stream", 0), new(StreamViewers, "stream", 0, 0, 100000, 10), new(StreamSafe, "stream", 1), new(SpeedrunTimer, "stream", 1), new(SpeedrunSplits, "stream", 0),
             new(WarningSeen, "hidden", 0), new(PushToTalk, "hidden", 1), // shown again when voice chat exists; until then partners use pings
         };
         static Dictionary<string, Def> index;

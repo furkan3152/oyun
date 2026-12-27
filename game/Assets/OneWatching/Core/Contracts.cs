@@ -240,7 +240,7 @@ namespace OneWatching
         /// <summary>A hand reaches for the player: "shoulder","chin" (turns the head; turning back counts as a slip),"hair","hand","none".</summary>
         void Touch(string kind, float seconds = 2f) { } /** suit of 1996, or the friendly daylight face: clean, smile panel closed, REC off */ bool Tame { get => false; set { } }
         // ---- second wave
-        /// <summary>Goes there, does one small kind thing and goes on: "tap","towel","sleeve","tuck","bed","curtain","lamp","button","cone","plate","tool","put_back","mend","book","sit","stack","pat","show","wind","quiet". PeekyDid "care_<deed>" when it takes hold and "cared" when it is done. State is Caring meanwhile. His seam has poses as well, SetPose: "whole","torn","cover_tear","pinned".</summary>
+        /// <summary>Goes there, does one small kind thing and goes on: "tap","towel","sleeve","tuck","bed","curtain","lamp","button","cone","plate","tool","put_back","mend","sew","mop","book","sit","stack","pat","show","wind","quiet" ("mend" is his own mouth, standing; "sew" the same on a chair; "mop" the floor at that point). PeekyDid "care_<deed>" when it takes hold and "cared" when it is done; "dressed" when he has another body on. State is Caring meanwhile. His seam has poses as well, SetPose: "whole","torn","cover_tear","pinned".</summary>
         void Care(string deed, Vector3 at, float seconds = 3f) { } /** he is in that hiding place or on that chair; State is Occupies */ void Occupy(string placeId) { }
         /// <summary>Led: his hand is out. It can be taken, let go of and taken again as often as the player likes; looking at him lets go. PeekyDid "led_taken","let_go".</summary>
         bool HandOut { get => false; set { } } bool HandHeld => false; void HoldHand(bool on) { }
@@ -259,8 +259,8 @@ namespace OneWatching
         void Mute(string who, float amount, float fade = 1f) => WorldMute(amount, fade);
         void SetVolume(string bus, float v01);
         // ---- added by the audio module; default bodies keep other implementations valid
-        /// <summary>The four notes of "Smile at Merryfield" from a toy, chime, box or phone ("toy","chime","box","phone"). In danger the fourth is withheld and resolves when the player is safe. repeats -1 = until StopLoop(handle).</summary>
-        int Jingle(string timbre, Transform at = null, int repeats = 1, float gap = 4f) => 0;
+        /// <summary>The four notes of "Smile at Merryfield" from a toy, chime, box or phone ("toy","chime","box","phone"). In danger the fourth is withheld and resolves when the player is safe. repeats -1 = until StopLoop(handle). detune in semitones: whoever plays it is not quite who they say they are.</summary>
+        int Jingle(string timbre, Transform at = null, int repeats = 1, float gap = 4f, float detune = 0f) => 0;
         /// <summary>True while the notes sound: breathing out in a pose is covered.</summary>
         bool JingleCovers => false;
         /// <summary>Volume and pitch of a running Loop.</summary>
@@ -289,7 +289,7 @@ namespace OneWatching
         /// <summary>Overlay for a repair minigame: returns an empty area (reference height 1080) between the title and the hint line, or null after Close.</summary>
         UnityEngine.UIElements.VisualElement OpenMinigame(string title, string hint) => null; void CloseMinigame() { }
         /// <summary>Audience vote (streamer mode). Call when the numbers change; a null prompt hides it.</summary>
-        void Vote(string prompt, string[] options, int[] counts, float secondsLeft) { }
+        void Vote(string prompt, string[] options, int[] counts, float secondsLeft) { } /** a line of the real chat, in the column of the stream. Null as text: the column is empty */ void StreamChat(string name, string text, Color? color = null) { }
         // ---- second wave
         /// <summary>[E] Answer under the last line of the chat, for some seconds (0 = until it is taken away). under: the id of a message in the phone thread, then the prompt stands there once the player has rested on it. Null as id takes it away without a sound. Held for .4 s, and only while nothing else is in focus. Ev.Answered with the id.</summary>
         void AnswerPrompt(string id, float seconds = 20f, string under = null) { } /** id of the prompt that stands now, or null */ string Answering => null;
@@ -352,11 +352,25 @@ namespace OneWatching
     public interface IModes { bool SpeedrunActive { get; } float SpeedrunTime { get; } void Split(string beatId); bool StreamerActive { get; } void ConnectTwitch(string channel); void Disconnect(); void StartVote(string prompt, string[] options, float seconds, Action<int> result);
         // speedrun
         /// <summary>Beats a speedrun leaves out.</summary>
-        bool ShouldSkipBeat(string beatId) => false; int Seed => 0; IReadOnlyList<SplitInfo> Splits => Array.Empty<SplitInfo>();
+        bool ShouldSkipBeat(string beatId) => false; int Seed => 0; IReadOnlyList<SplitInfo> Splits => Array.Empty<SplitInfo>(); /** what the next speedrun is after; the menu sets it before NewRun */ SpeedPlan Plan { get => default; set { } }
+        /// <summary>The night a new run gets: the same for everybody, one that was typed in, or null for whatever comes.</summary>
+        int? SeedOf(GameMode mode) => null;
+        /// <summary>The hand has decided the night: second 30 on the plinth, the hand held, turn 140. The clock stops and the card comes. Returns when he wants to see the ending; whoever runs again or leaves ends the scene.</summary>
+        async Awaitable Decided(string ending, CancellationToken ct) => await Awaitable.NextFrameAsync(ct);
+        /// <summary>The clock has stopped and he watches the ending: it is told as in any other night.</summary>
+        bool Watching => false; /** the card of the run that has just ended, or null */ SpeedCard Card => null;
         // streamer: LiveChat = real chat replaces the invented crowd (user_4471829 stays)
-        bool LiveChat => false; string StreamStatus => null; VoteInfo Vote => default; /// <summary>"Killed by 214 people watching." or null.</summary>
+        bool LiveChat => false; string StreamStatus => null; VoteInfo Vote => default; /** two players: what the own chat makes of the time he has to be stared at, 1 = nothing */ float ChatDwell => 1f; /** the channel is not kept anywhere any more */ void ForgetChannel() { } /// <summary>"Killed by 214 people watching." or null.</summary>
         string DeathCredit => null; }
     public struct SplitInfo { public string BeatId; public float Time, Segment, Delta; public bool HasDelta, Best; }
+    /// <summary>What a speedrun is after. Goal: an id of SpeedRules, null = "out". Seed: typed in, 0 = none. Chapter: only that chapter, 0 = the whole night.</summary>
+    public struct SpeedPlan { public string Goal; public bool Any; public int Seed, Chapter; }
+    /// <summary>The result of a speedrun, as the card shows it.</summary>
+    public sealed class SpeedCard
+    {
+        public struct Row { public int Chapter; public float Seconds, Delta; public bool HasDelta, Gold; public char Rank; }
+        public string Goal, Ending, Build; public Difficulty Difficulty; public bool Any, Counts, Best, Typed; public int Seed, Deaths, Chapter; public float Time, Real, Delta; public bool HasDelta; public List<Row> Rows = new(); /** tables this run stands in */ public List<string> Tables = new();
+    }
     public struct VoteInfo { public bool Open; public string Prompt; public string[] Options; public int[] Counts; public float SecondsLeft; }
     public interface ISettings { float Get(string key, float fallback); void Set(string key, float v); bool On(string key, bool fallback = false); event Action<string> Changed; void Save(); void ApplyAll(); }
 

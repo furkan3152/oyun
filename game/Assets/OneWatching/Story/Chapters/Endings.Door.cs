@@ -22,9 +22,8 @@ namespace OneWatching
             var d = new FrontDoor(c); Kit.Floor(c, d.P(0f, 9.2f), new Vector3(26f, 0.4f, 18.2f)); if (G.World?.Shutter("d_main") is { } s) s.Set(ShutterDial.Full, false);
             if (c.Loading) d.door?.Close(0f); c.OnLeave(() => { G.World?.Despawn("handle_torn"); }); d.down = broken || !chain; if (d.down) { G.World?.Despawn(ChainId); G.World?.Despawn(TagId); }
             else { if (AssetCatalog.Has<GameObject>(ChainId)) c.Spawn(ChainId, d.Handle, d.Yaw(0f), ChainId, keep: true); if (AssetCatalog.Has<GameObject>("tag_hold")) c.Spawn("tag_hold", d.Handle + Vector3.down * 0.22f, d.Yaw(180f), TagId, keep: true); }
-            if (!c.Loading) return d;
+            Ch1.Stars(c); if (!c.Loading) return d;
             // loaded straight into the ending: the marks of the last hour have to be here as well
-            Ch1.Stars(c);
             if (plinth) { bool named = G.Layout != null && G.Layout.Has(Pose); Vector3 at = named ? StoryContext.Pos(Pose) : d.P(3.1f, -0.75f), front = named ? StoryContext.At(Pose).Forward : d.In; float yaw = Quaternion.LookRotation(front).eulerAngles.y; Kit.Thing(c, "plinth_pose", at, yaw, "plinth_doors", "pedestal_8"); Kit.Thing(c, "name_tag_8", at + front * 0.56f + Vector3.up * 0.3f, yaw, "door_tag_8"); }
             if (!broken) Kit.Thing(c, "blood_hand_on_glass", d.P(0.5f, -0.03f, 1.3f), d.Yaw(180f), "door_red_hand");
             return d;

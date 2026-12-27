@@ -22,6 +22,12 @@ namespace OneWatching
         }
         static bool F(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
         internal static void Save(StoryContext c, List<Cone> cones) { var l = new List<string>(); foreach (var k in cones) if (k.Down && k.Go) l.Add(FormattableString.Invariant($"{k.Go.name}:{k.At.x:0.00}:{k.At.y:0.00}:{k.At.z:0.00}:{k.Yaw:0}")); c.Set(Down, string.Join(";", l)); }
+        /// <summary>One that has fallen later in the night, or that somebody has put on its feet again (yaw null): the scenes after this one, and a night that is loaded, find it like that.</summary>
+        internal static void Now(StoryContext c, GameObject go, float? yaw = null)
+        {
+            if (!go) return; var l = new List<string>(); foreach (var one in c.Get(Down, "").Split(';', StringSplitOptions.RemoveEmptyEntries)) if (!one.StartsWith(go.name + ":", StringComparison.Ordinal)) l.Add(one);
+            if (yaw is float y) { var at = go.transform.position; l.Add(FormattableString.Invariant($"{go.name}:{at.x:0.00}:{at.y - Low:0.00}:{at.z:0.00}:{y:0}")); } c.Set(Down, string.Join(";", l));
+        }
         /// <summary>On its side nobody trips over it; it only tells.</summary>
         internal static void Topple(GameObject go, Vector3 at, float yaw) { Solid(go, false); go.transform.SetPositionAndRotation(at + Vector3.up * Low, Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(84f, 0, 20f)); }
         internal static void Solid(GameObject go, bool solid) { foreach (var k in go.GetComponentsInChildren<Collider>(true)) k.enabled = solid; foreach (var o in go.GetComponentsInChildren<UnityEngine.AI.NavMeshObstacle>(true)) o.enabled = solid; }

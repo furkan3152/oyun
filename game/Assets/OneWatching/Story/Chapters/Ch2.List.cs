@@ -45,7 +45,7 @@ namespace OneWatching
         {
             c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Live = live, Rec = live, Viewers = 1 }); c.Allow(); if (c.Signal == PhoneSignal.Full) c.Signal = PhoneSignal.Wifi;
             if (c.Loading) { c.Dial(0f, true); DrawMarks(c); if (c.Get(Listed, false)) ShowList(c); }
-            Ch1.Stars(c); FrontDoor(c); ExitDoor(c); Bleeds(c); DeskKit(c); LittleEcho(c); Gauze(c); if (early) return; OccupiedCard(c); Papers(c); if (Among(c.S.Beat.Prefix, "c2.07 c2.23 c2.08 c2.09 c2.10")) WashLater(c);
+            Ch1.Stars(c); LapCones.Lie(c); FrontDoor(c); ExitDoor(c); Bleeds(c); DeskKit(c); LittleEcho(c); Gauze(c); if (early) return; OccupiedCard(c); Papers(c); if (Among(c.S.Beat.Prefix, "c2.07 c2.23 c2.08 c2.09 c2.10")) WashLater(c);
         }
         /// <summary>A point beside an anchor, in its own directions: ahead, to its right, up.</summary>
         static Vector3 By(string anchor, float ahead, float right = 0f, float up = 0f) { var a = StoryContext.At(anchor); return a.Pos + a.Rot * new Vector3(right, up, ahead); }

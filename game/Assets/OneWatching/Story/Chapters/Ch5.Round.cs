@@ -17,10 +17,11 @@ namespace OneWatching
         }
         static void RoundEnd(StoryContext c) { c.HasWith(Handle); if (c.Get("phone_delivered", 0) == 0) c.Delivered(4, 41); c.Done(); }
 
+        static void SideBySide(StoryContext c) { LapCones.Lie(c); foreach (var (id, at, _) in LapCones.Fallen(c)) if (G.World?.Prop(id) is { } cone && cone) LapCones.Topple(cone, at, 90f); }
         /// <summary>Everything stands where it stood yesterday evening. What Danny has knocked over still lies there, but side by side, with the tips in one direction: that is Danny's, and somebody has tidied it without putting it away.</summary>
         static void Tidy(StoryContext c)
         {
-            LapCones.Lie(c); foreach (var (id, at, _) in LapCones.Fallen(c)) if (G.World?.Prop(id) is { } cone && cone) LapCones.Topple(cone, at, 90f);
+            SideBySide(c);
             if (Is("bellamys_window_r")) { float yaw = StoryContext.At("bellamys_window_r").Yaw; for (int n = 1; n <= 6; n++) { if (G.World?.Prop("pedestal_" + n) is not { } stand || !stand) continue; var top = stand.transform.position; if (Physics.Raycast(top + Vector3.up * 1.6f, Vector3.down, out var h, 1.7f, ~0, QueryTriggerInteraction.Ignore) && h.point.y < top.y + 1f) top = h.point; Figure("window_" + n, top, yaw + (n % 3 - 1) * 14f, display[n - 1], MannequinState.Prop, n); } }
             Chairs(c);
         }

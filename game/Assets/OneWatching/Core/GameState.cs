@@ -94,10 +94,10 @@ namespace OneWatching
         void ForceHabits() { if (Args.Has("habits")) run.Night.Mind.Force(Args.Str("habits")); }
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
-            EmptyHands(); var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
-            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false); takenUpAt = -999f;
+            EmptyHands(); var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = G.Modes?.SeedOf(mode) ?? (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
+            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", mode == GameMode.Speedrun ? 1 : FinishedRuns + 1); /* against the clock it is the first night for everybody */ run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false); takenUpAt = -999f;
             if (mode == GameMode.Story) { Mind old = null; if (last != null) { var o = new RunState(); o.Load(last); old = o.Night.Mind; } MindMemory.Begin(meta, run.Night.Mind, old); }
-            SetUpMind(); if (Args.Has("night")) run.Night.Night.Give(Args.Str("night"), (k, v) => { run.Flags.Set(k, v); run.Keep(k); }); string beat = startBeat ?? (mode == GameMode.Coop && G.Story?.BeatIds is { } ids && Has(ids, Beats.CoopStart) ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
+            SetUpMind(); if (Args.Has("night")) run.Night.Night.Give(Args.Str("night"), (k, v) => { run.Flags.Set(k, v); run.Keep(k); }); string beat = startBeat ?? (mode == GameMode.Coop && G.Story?.BeatIds is { } ids && Has(ids, Beats.CoopStart) ? Beats.CoopStart : mode == GameMode.Speedrun ? Beats.SpeedStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
         }
         static bool Has(IReadOnlyList<string> ids, string beat) { foreach (var i in ids) if (Beats.Short(i) == Beats.Short(beat)) return true; return false; }
