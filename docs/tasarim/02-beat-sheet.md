@@ -2,7 +2,7 @@
 
 This is the implementation plan, beat by beat. The night follows `14-night-map.md` (building, routes, clock, hiding places, items). Closing and access follow `08-mall-logic.md` and `13-progression.md` section 1b. Look: `05-art-direction.md`. Sound and craft: `03-signature-bible.md`. Contract: `docs/tech/architecture.md`.
 
-**Who has the last word.** Beat contents: this file. Geography, distances, hide ids: 14. Endings and what is counted for them: `09-endings.md`. Two players, speedrun, streamer mode: `16-two-player-and-modes.md`. Blood and death: `17-blood-and-death.md`. Versions of a moment that depend on the player's habits: `10-player-mind.md`; this file is always the neutral version. People: `11-cast.md`. Other files point to section numbers here, so numbers are kept: section 8 (two players, now 16) and 9.9 (now part of Chapters 0 and 1) no longer exist.
+**Who has the last word.** Above all: `00-decisions.md`. Beat contents: this file. Geography, distances, hide ids: 14. Endings and what is counted for them: `09-endings.md`. Two players, speedrun, streamer mode: `16-two-player-and-modes.md`. Blood and death: `17-blood-and-death.md`. Versions of a moment that depend on the player's habits: `10-player-mind.md`; this file is always the neutral version. People: `11-cast.md`. Other files point to section numbers here, so numbers are kept: section 8 (two players, now 16) and 9.9 (now part of Chapters 0 and 1) no longer exist.
 
 Ids of places are real ids of the plan (`docs/tech/mall-plan.md`; sections 2.2, 2.3 and 7.3 of 14). Light presets, music states and minigame kinds are the enums in `Core/Contracts.cs`. Quoted lines are final-intent English; every beat names its ids in the row **Lines**. An id marked `+` is written but not yet in `StreamingAssets/lines` (9.10).
 
@@ -134,7 +134,7 @@ What low sanity looks like: Danny's jokes get shorter, he checks the count befor
 <!-- /plan -->
 
 - **Without a thumbnail:** c3.09 and c4.07 (0.3), and the last catch of Chapter 5.
-- Everywhere else: a shutter click, and the real death frame becomes a clickbait thumbnail: red arrow, circle, title, `3 views`. Skippable at once. `Save image` button. Peeky deaths add one line: **"You looked for 4.2 seconds."** (true value).
+- Everywhere else: a shutter click, and the real death frame becomes a clickbait thumbnail, as wide as the screen: red arrow, circle, title, `3 views`. Skippable at once. `Save image` button. Peeky deaths add one line: **"You looked for 4.2 seconds."** (true value).
 - **His right hand** is open from c2.02 on, bandaged from c2.22 on, and dirtier every hour. Where blood is seen, whose it is and how old: line **Blood** in the beats, all in one table in 14, section 7.6. Nobody speaks about it.
 - **Setting `Blood`:** Full (default) or Reduced. Reduced keeps every scene, sound and meaning, cuts earlier and leaves the stains dark. The notice at the start names blood, needles and being held.
 - Respawn within 60 s of the failure point. After two deaths in one room, `user_4471829` types: `dont look at it`. After two Peeky deaths, the closet voicemail returns as an unread transcript.
@@ -316,6 +316,10 @@ The day ends the way malls close (08, section 2), and the player hears it in thi
 | c4.10, on the roof | **one bar** | Zoe's message, voicemail 5 and the questions he never answered come in; one text tries to go out and stands at `Sending...` | still live | clock 3:12, and it stays 3:12 | open sky |
 | from the roof to the end | No service, but the icon has changed: **Wi-Fi calling** | at 4:41 the text is through: `Delivered` (c5.21). Calls can come in: she rings in c5.05. None can go out: `Add an emergency address to make calls` | the count may fall to 0 | cracked in c5.03, still lit | with that one bar the phone finished a setup it had been asking for since 2023. Nobody explains it |
 
+**How it is held: sideways, always,** the way anybody holds a phone he films with. On the screen of the game it is a wide display low in the picture, at most 46% of its height, with his hand at its edge and the room above and beside it. It never fills the picture and it is never tall. Everything on it is laid out wide: pictures on the left, words and numbers on the right; the chat is a column beside the live picture, not under it; messages, album, map, list and voicemails turn pages sideways. The same holds for whatever else is a picture in this game: his videos, their thumbnails, the pictures of a death, the television tapes, the officers' player. All are wide.
+
+**The upper edge of the phone is a horizon.** What he reads lies below it, what moves in the room moves above it, and while he reads the player can see both. So nothing that matters comes from below or from behind the phone, and the first thing one sees of somebody who has come nearer is that the dark over the upper edge has got a shoulder. It goes down the moment he wants it down.
+
 In the 1996 rooms and on tapes the phone does not exist. In the chapel, during tape 6 and on the roof with voicemail 5 it cannot film.
 
 ### 0.15 "Why doesn't he just...?" Each answered once
@@ -344,7 +348,7 @@ Every place has its own ordinary object. Three steps, always in this order: harm
 
 | Place | Harmless | Slightly different | While you watch |
 |---|---|---|---|
-| Danny's room, **the closet** | c0.02: it never quite shuts, a jacket hangs inside. c0.03: he pushes it to with his foot | c4.08: in the false home it is shut | c4.21: the same closet in room 14. The hanger inside turns once and hangs still |
+| Danny's room, **the closet** | c0.02: it never quite shuts, a black suit hangs inside, in plastic, for other people's weddings. c0.03: he pushes it to with his foot | c4.08: in the false home it is shut | c4.21: the same closet in room 14. The hanger inside turns once and hangs still |
 | Bellamy's, **coats and curtains** | c1.21: a boy hides in them | c2.05: a hanger still swings, a hand lies on it; feet under a curtain | c4.07: Danny is one of the figures, and the reflection of the window looks the same with him in it |
 | Toy Kingdom, **the doll** | c1.05: a full shop, her shelf by the till | c2.04: every shelf bare, and she faces the door | c4.03: the shelves are bare again and the floor is full. The toy nearest to him winds itself down, looks up, claps once |
 | VoltHouse, **screens and vacuums** | c1.09: a vacuum bumps his shoe, he bows to it | c4.02: all chargers empty, all screens warm | c4.02: he raises an arm. The Danny on the screen does it half a second late. On the last screen he does it first |
@@ -440,18 +444,18 @@ c1.02 holds the hug a beat longer · c1.10 a fallen cone stands again · c2.21 t
 - **Objective:** none on screen
 - **Done:** three refreshes and one comment opened
 - **Enemy:** none. **Light:** bedroom practicals, warm line under the door. **Sound:** PC fan, dishes far off
-- **Mind:** at home, and a little sorry for him
-- **Place and look:** late afternoon in a room that has not changed since he was fifteen: desk lamp with a click, a closet with slats that never quite shuts, a jacket inside it, a shelf with space on it. Everything touchable here comes back in c4.21, on a showroom floor, with a price tag
-- **Beat by beat:** Mom knocks *first*: "Pot roast's almost done. It's the fourteenth, honey." Danny, not turning: "Five minutes!" Then the refreshes: 11. 11. 11. After 60 s clear of her voice, the comment lands: `user_4471829: watched it 4 times. you looked tired at 6:12`. Danny: "Okay. That guy's gonna kill me someday." The analytics page is cut off right below **Views: 11**. He never scrolls down. On the monitor: a Post-it, "EAT. —Mom". On the desk: a photo dated 06/14
-- **Side route:** click the lamp; look at the closet long enough and behind the slats one hanger moves, once. The slats are readable from the chair: somebody could look out through them (*The Red Light*)
+- **Mind:** at home, and a little ashamed on his behalf
+- **Place and look:** late afternoon in **a man's room in which a boy has been kept.** Danny is 29. He left this room at eighteen and came back in April, when his flat went. The boy's posters still hang, one corner loose: his mother did not dare to touch them, and he has not found the strength. Along the wall stand nine moving boxes, taped shut since April, in his own handwriting: `KITCHEN`, `CABLES`, `WEDDINGS`, `KITCHEN 2`. One of them carries the monitor's speakers, another a coffee cup; that is how long he has been about to unpack. On the shelf, beside a gap, three old cameras with the price stickers of a shop that has closed, and behind them a shoebox of small video tapes that is not his work: his mother's round hand on the lid, `DANNY, MARCH '97 –`, and nothing after the dash. A desk lamp with a click. A closet with slats that never quite shuts; in it a black suit in plastic and empty hangers. On the hook on the door the warm jacket. Everything touchable here comes back in c4.21, on a showroom floor, with a price tag. Only the boxes do not
+- **Beat by beat:** Mom knocks *first*: "Pot roast's almost done. It's the fourteenth, honey." Danny, not turning: "Five minutes!" Then the refreshes: 11. 11. 11. After 60 s clear of her voice, the comment lands: `user_4471829: watched it 4 times. you looked tired at 6:12`. He leans back, and the picture shows what he looks like when nothing is on: two days of beard, hands that have carried things, a canvas work jacket he still wears at his own desk, headphones round the collar. "Okay. That guy's gonna kill me someday." The analytics page is cut off right below **Views: 11**. He never scrolls down. On the monitor: a Post-it, "EAT. —Mom". On the desk: a photo dated 06/14
+- **Side route:** click the lamp; read the boxes; look at the closet long enough and behind the slats one hanger moves, once. The slats are readable from the chair: somebody could look out through them (*The Red Light*)
 - **Three players:** reads everything · refreshes like mad · reads the comments aloud
 - **Hides:** the closet is shown, not offered. **Item / step:** watching 1; the phone
 - **Expect:** "Ha, stalker." **Counter:** they file the account under *threat* themselves
 - **Idle:** Danny refreshes by himself, sadder each time
 - **NG+:** 12 views, 2 unique. Collected dolls sit on the shelf. **Difficulty:** none
-- **Core:** three refreshes, one comment. **Beside the way:** the other comments, the lamp, the closet (+0:40)
-- **Lines:** `c0_02_danny_01-11` · `c0_02_mom_01-02` · `c0_02_chat_01-03` · `c0_02_note_01-02` · `c0_02_ui_01-07`
-- **Leaves behind:** lamp and closet as he left them; c4.21 gives both back
+- **Core:** three refreshes, one comment. **Beside the way:** the other comments, the lamp, the boxes, the closet (+0:40)
+- **Lines:** `c0_02_danny_01-11` · `c0_02_mom_01-02` · `c0_02_chat_01-03` · `c0_02_note_01-02` · `c0_02_note_03-04`+ · `c0_02_ui_01-07`
+- **Leaves behind:** lamp and closet as he left them; c4.21 gives both back. One date that nobody mentions (9.3)
 - **CP:** yes | **Min:** 2.0 | **Cut:** 0.3 | **Hunted:** 0 | **Tension:** 1
 
 ### c0.03_go_live
@@ -461,22 +465,22 @@ c1.02 holds the hug a beat longer · c1.10 a fallen cone stands again · c2.21 t
 - **Done:** camera, power bank and auto-follow rig are in the bag, the clip is deleted and `Go Live` is set
 - **Enemy:** none. **Light:** as before. **Sound:** rival video, "24 HOURS IN A SUPERSTORE", 2.1M views, tinny; Zoe out of the phone speaker; a knock, plates
 - **Mind:** "Let's go already." And, for about three seconds in the middle: "Oh. That was a bit mean."
-- **Place and look:** a blue backpack on the bed; things to go in, the sleeping bag already strapped on top. The jacket stays on its hook, because it is June
+- **Place and look:** a blue backpack on the bed; things to go in, the sleeping bag already strapped on top, rolled the way movers roll blankets. He goes as he is: the canvas work jacket, open, over the red hoodie. The warm jacket stays on its hook on the door, because it is June
 - **Beat by beat:**
-  1. The rival takes a nap in a superstore. "Two point one million. He took a nap. He took a nap, and it's cinema."
-  2. A voice message, ten seconds, plays while he packs. Zoe: "Merryfield's dead by Saturday. You and me, night owls. Do not go without me, I'll know." He types with one thumb: `saturday!!` Today is Sunday. He is going tonight, and he does not tell her
-  3. Camera, power bank with a sticky note in Mom's handwriting, the rig **still in its shrink-wrap**; nobody mentions it. His sleeve is tugged down over his wrist. **One place is left in the bag, and three things want it:** the pack of cards from the shelf, a plush, the photo dated 06/14. What he takes comes out again on the roof (c4.09)
-  4. **The retake.** Mom, through the door: "I left you a little plate out here. Just a taste." He is filming himself packing. He turns the phone round, opens the door a hand's width: "Oh, that's good. Can you do that again? But, like, you didn't know I was up." "...I did know you were up." "Right, no, just pretend." She knocks again, exactly as before. "Danny? I saved you a plate." "Perfect. One more. Little softer on the knock." A pause. "...Is it on right now?" "Yeah. It's on." "...Oh. Hi." He watches it. "...Nah. Not usable." `Delete clip`
-  5. Three stream titles, all bad. "It's not a cry for help. It's *content*." `Go Live`. On the way out he pushes the closet door shut with his foot. It does not quite shut. "Going out for a bit!" "Okay! Wear your jacket." "...It's June."
+  1. The rival takes a nap in a superstore. "Two point one million people watched a man take a nap. I take naps."
+  2. A voice message, ten seconds, plays while he packs. Zoe: "Merryfield's dead by Saturday. You and me, night owls. Do not go without me. I'll know." He types with one thumb: `saturday!!` Today is Sunday. He is going tonight, and he does not tell her
+  3. Camera, power bank with a sticky note in Mom's handwriting, the rig **still in its shrink-wrap**; nobody mentions it. The cuff of his jacket is tugged down over his wrist. **One place is left in the bag, and three things want it:** the pack of cards from the shelf, a plush, the photo dated 06/14. What he takes comes out again on the roof (c4.09)
+  4. **The retake.** Mom, through the door: "I left you a little plate out here. Just a taste." He is filming himself packing, the phone held sideways. He turns it round, opens the door a hand's width: "Oh, that's good. Can you do that again? But, like, you didn't know I was up." "...I did know you were up." "Right, no, just pretend." She knocks again, exactly as before. "Danny? I saved you a plate." "Perfect. One more. Little softer on the knock." A pause. "...Is it on right now?" "Yeah. It's on." "...Oh. Hi." He watches it. "...Nah. Not usable." `Delete clip`
+  5. Three stream titles, all bad. "I'd click that. I would click that, right?" `Go Live`. On the way out he pushes the closet door shut with his foot. It does not quite shut. "Going out for a bit!" "Okay! Take the warm jacket." "...It's June."
 - **Side route:** none; the three things in any order
 - **Three players:** tries the album · clicks Go Live · reads all stream titles aloud
 - **Hides:** none. **Item / step:** camera, power bank with her sticky note, the rig, one keepsake. The only inventory rule of the game: hands and one small bag
-- **Expect:** a tutorial with a joke mom. **Counter:** they laugh at the retake and have just learned what he does with people who love him. *Viral* plays the same forty seconds again
+- **Expect:** a tutorial with a joke mom and a grown man who still lives with her. **Counter:** they laugh at the retake and have just learned what he does with people who love him. *Viral* plays the same forty seconds again
 - **Idle:** Danny goes on by himself after 60 s: he packs what is left (the photo goes in), names the stream `mall`. Mom's light under the door goes off after 90 s, then on again. A wrong code at the album: "Nope."
 - **NG+:** title choices include one they've earned from an ending; she answers before he asks: "Do you need it again?" **Difficulty:** none
 - **Core:** three things and a keepsake into the bag, Zoe's message, the retake, the title. **Beside the way:** the phone albums (+1:00): "Thumbnails", "Food (rejected)"; **"Posted"**, where every picture stands beside its original: `on vacation!!`, a sunset, and `beach_sunset_SAMPLE.jpg (watermark removed)`; `new ride`, a car that is not his, and the stock photo it was cut from. "Everybody does that."; and **Normal**, behind four digits, his own secret and no door. The date on the desk photo opens it for anyone sharp; most find it in Ch. 4 (c4.92)
 - **Lines:** `c0_03_danny_01-09` · `c0_03_danny_10-12`+ · `e5_danny_02-04` · `c0_03_mom_01-03` · `c0_03_mom_04-05`+ · `e5_mom_02-04` · `c0_03_zoe_01`+ · `c0_03_crowd_01` · `c0_03_note_01` · `c0_03_ui_01-19, 22-26, 28` · `c0_03_ui_29-33`+
-- **Leaves behind:** the bag: camera, power bank, rig in shrink-wrap, `keepsake`, sleeping bag strapped on top. `saturday!!` sent. The jacket on its hook. The closet almost shut
+- **Leaves behind:** the bag: camera, power bank, rig in shrink-wrap, `keepsake`, sleeping bag strapped on top. `saturday!!` sent. The warm jacket on its hook. The closet almost shut
 - **CP:** no | **Min:** 2.5 | **Cut:** 0.2 | **Hunted:** 0 | **Tension:** 2
 
 **Chapter 0 total: 5.5 min**
@@ -485,7 +489,9 @@ c1.02 holds the hug a beat longer · c1.10 a fallen cone stands again · c2.21 t
 
 ## 2. Chapter 1: "Recording"
 
-Third person with a REC frame. The camera sits about 2.7 m up, looking slightly down, half a beat late. Players will complain about it. They'll understand it in the epilogue.
+Third person with a REC frame, wide, the whole screen. The camera sits about 2.7 m up, looking slightly down, half a beat late, and leaves room for a second person beside Danny. Players will complain about it. They'll understand it in the epilogue. (Third person by day and first person from the moment the camera breaks is the owner's own order, 07, no. 7. From c2.01 on the game is first person.)
+
+**Whom one sees.** A man of 29 at work, 1.80 m, short of sleep. In front of the lens he is a little louder than he is, and between two takes one sees him put it down like something heavy. He holds doors, says sorry to chairs, lifts with his knees. He is good at this kind of day and too old for this kind of video, and he knows it before anybody says so.
 
 **What the day is for.** Every rule of the night is taught here by somebody friendly, and every frightening object is seen once being harmless (0.16). The mall is on its last day after thirty-four years: warm, busy, a little tacky, half the shelves on sale. Realistic light: skylight, cove light in the concourse, ceiling troffers in the shops, each shop its own color.
 
@@ -498,7 +504,7 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Mind:** fun
 - **Place and look:** the fountain hall under the glass roof. In every take, behind him and unremarked: the green exit sign upstairs, the hoarding of the East Wing with SEE YOU IN SPRING 2020!, and a small boy with a cap who wants to be in the picture. At the entrance a ticket machine for the car park, DON'T LOSE YOUR TICKET! He came by bus
 - **Beat by beat:**
-  1. Take one, the boy photobombs. "Are you famous?" "Not— no. Not yet." "Okay."
+  1. Take one, the boy photobombs. "Are you famous?" "Not— no. Not yet." The boy looks him up and down. "How old are you?" "...Twenty-nine." "Okay." And he goes. It is the worst review Danny gets all day
   2. The floor hums, as if a truck stood under it, and stops: the weekly test of an engine in the basement. "Did the floor just burp?" Take two: he forgets the word "mall". While he looks for it a little dust sinks out of a ceiling tile into the light behind him
   3. "One for safety." Take three lands: "Hey! It's Danny, and... I'm here!" He explains once: "We're live, and it's all going on the card too, so even if nobody shows up, I still have to watch it."
   4. "Okay, cut." The player presses [Film]. **Four seconds of real black, sound only:** "...God, this is so stupid." The picture comes back and he is smiling
@@ -509,7 +515,7 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Idle:** Danny stage-whispers, "That's... that's your cue." If they never press, he cuts it himself
 - **NG+:** take 2, he forgets a different word, then looks at us: "You'd remember, right?" **Difficulty:** none
 - **Core:** three takes and the cut. **Beside the way:** a walk round the fountain, the ticket machine, D01 at the coffee counter (+0:40)
-- **Lines:** `c1_01_danny_01-16` · `c1_01_danny_17-18`+ · `c1_01_crowd_01-02` · `c1_01_chat_01-09` · `c1_01_note_01` · `c1_01_note_02-03`+ · `c1_01_ui_01-07`
+- **Lines:** `c1_01_danny_01-16` · `c1_01_danny_17-19`+ · `c1_01_crowd_01-02` · `c1_01_crowd_03`+ · `c1_01_chat_01-09` · `c1_01_note_01` · `c1_01_note_02-03`+ · `c1_01_ui_01-07`
 - **Leaves behind:** the takes on the card; the officers watch them at the end. A little dust on the tiles
 - **CP:** yes | **Min:** 2.5 | **Cut:** 0.8 | **Hunted:** 0 | **Tension:** 1
 
@@ -521,11 +527,11 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Enemy:** Peeky, tame. Smile seam closed, REC light off. **Light:** Open. **Sound:** MallDay; soft worn shoes, a creak of foam, one hollow knock
 - **Mind:** "Aw."
 - **Place and look:** beside his own statue stands a real walk-around costume, thirty years old, dull ochre, matted where children hugged it. By daylight one thinks: a guy in an old suit, and he is good at it. He stands half under the gallery, the late skylight on one side of him only, so that grease and flattened pile stay visible (05, section 8). In front of him on the tiles a square of tape, `PLEASE WAIT HERE`; nobody queues. The hands are cool and smooth, like the hands in the shop windows, and nobody says so
-- **Beat by beat:** Keep him centered and he waddles closer, every step half a beat late. Look away and he sulks off. Danny: "Dude, he only comes over if you look at him. He's literally a cat." The boy from take one sticks a gold star on the yellow chest: it is still there at five in the morning. Pick one of three poses. He hugs Danny; Danny pats his back, as one ends a hug, and his knuckles meet something that sounds like a door. He holds on one beat too long. "...Okay, buddy. That's— yep. You can let go now." The boy's mother pulls him on; he waves at a spot *behind* the camera. "Who are you waving at? Come on, sweetie." His cap stays on the floor
+- **Beat by beat:** Keep him centered and he waddles closer, every step half a beat late. Look away and he sulks off. Danny: "He only comes over if you look at him. So he's the opposite of a cat." The boy from take one sticks a gold star on the yellow chest: it is still there at five in the morning. Danny gives the patter of somebody who has filmed forty weddings, arm out, phone sideways: "Okay, get in here, big man." Pick one of three poses. He hugs Danny; Danny pats his back, as one ends a hug, and his knuckles meet something that sounds like a door. He holds on one beat too long. "...Okay, buddy. That's— yep. You can let go now." The boy's mother pulls him on; he waves at a spot *behind* the camera. "Who are you waving at? Come on, sweetie." His cap stays on the floor
 - **Side route:** **the cap (counts, `night_returns`).** `[E] Pick it up`, then 25 s to catch up with the two. "That's my hat." "I know. That's why I'm holding it." "You can have this. I have two." Missed them: he keeps it in his hand and the boy takes it back in `c1.21`. Picked up only after that, it goes into the box `LOST & FOUND` on the information desk, until closing. All three count the same
 - **Three players:** waves back · hugs · films
 - **Hides:** none. **Item / step:** the second gaze rule, taught for free
-- **Expect:** "Aw." **Counter:** Peeky's whole rule in daylight, and three things that are only true later: the knock, the hands, the half beat. Ch. 4 pays it off: `MASCOT: position eliminated 1997`
+- **Expect:** "Aw." **Counter:** Peeky's whole rule in daylight, and three things that are only true later: the knock, the hands, the half beat. Ch. 4 pays it off, on the staff list of 1997: `MASCOT: position eliminated`
 - **Idle:** he sits by the statue and waits, visibly sad. After the photo he stays on the ground floor until closing: he waddles past once more, and waves near the doors during Mom's call
 - **NG+:** the hug is one beat longer; after *Take His Hand* he lets go at once and holds out his hand: "Huh. Short hug." **Difficulty:** none
 - **Core:** the rule, the hug, the photo. **Beside the way:** the cap **(counts)** (+0:30)
@@ -539,25 +545,25 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Objective:** "Hide. He's counting to twenty."
 - **Done:** the boy's mother has him back
 - **Enemy:** none. **Light:** Open, shop light, warm from the coats. **Sound:** MallDay, muffled by cloth; a child counting
-- **Mind:** "Cute kid." Relaxed, wants to win
-- **Place and look:** Bellamy's on its last day, half the racks empty, everything with a red tag. The boy is eight, has a tooth missing and an opinion on everything
+- **Mind:** "Cute kid." Then, for five minutes, nothing at all: he is playing, and he has forgotten that he is at work
+- **Place and look:** Bellamy's on its last day, half the racks empty, everything with a red tag. The boy is eight, has a tooth missing and an opinion on everything. His mother stands in line at the till, six meters off, with a coat over her arm; she has seen who he is talking to, and she looks across every few seconds, as one does
 - **Beat by beat:**
-  1. "You hide. I count. I'm really good at counting." He stands with his face to a pillar: "Eighteen, nineteen, nineteen and a half..."
-  2. Danny hides anywhere in the shop. The boy finds him, always, and says how. What he says is what the player did: feet visible, "I saw your shoes." In a rack, "The hangers were talking." Breath not held, "You breathe really loud." None of it: "Okay, you're good. But I'm better." Danny: "I'm twenty-two and I lost to a guy with a missing tooth."
-  3. Swap. The boy is in the coats and has left one shoe showing. Before Danny is there his mother comes in from the street, first cross, then no longer cross: "He was right here. He was right behind me." She does not see the shoe. The player does
-  4. `[E] Tell her`: "He's in the coats." Or say nothing, and after ten seconds he climbs out by himself. She kneels down and holds him too tight. "Don't do that. Don't you ever do that." No comment
-- **Side route:** up the store's own stairs to Bellamy's Home: families on beds, last-day prices, room 14. "That's my desk. That is literally my desk. Ninety-nine dollars." A girl with a price gun: "Careful with that closet. It goes somewhere." Shut yourself in and you come out on the store stairs
+  1. The boy starts it. He plants himself in front of the man from the fountain: "You hide. I count. I'm really good at counting." Danny looks over to the till; the mother lifts a hand, go on then. The boy stands with his face to a pillar: "Eighteen, nineteen, nineteen and a half..."
+  2. Danny hides anywhere in the shop. The boy finds him, always, and says how. What he says is what the player did: feet visible, "I saw your shoes." In a rack, "The hangers were talking." Breath not held, "You breathe really loud." None of it: "Okay, you're good. But I'm better." And then, looking at him properly for the first time: "You really hid. My dad does it from the couch." Danny, on his knees between the coats, dust on both sleeves: "I moved pianos for a living. I just lost to a guy with a missing tooth."
+  3. Swap. The boy is in the coats and has left one shoe showing. Before Danny is there his mother turns round from the till, first cross, then no longer cross: "He was right here. He was right behind me." She does not see the shoe. The player does. **Then she sees Danny**: a grown man with a camera, alone between the racks, out of breath. It takes one second, and both of them know what is in it
+  4. `[E] Tell her`: "He's in the coats." Low, both hands where she can see them. Or say nothing, and after ten seconds the boy climbs out by himself; they are ten very long seconds. She kneels down and holds him too tight. "Don't do that. Don't you ever do that." It is said into the boy's hair, and Danny takes a step back all the same. No comment. The boy, over her shoulder, waves
+- **Side route:** up the store's own stairs to Bellamy's Home: families on beds, last-day prices, room 14 with a sign over the bed: TEEN ROOM, COMPLETE. "That's my desk. That is literally my desk. Ninety-nine dollars." A girl with a price gun: "Careful with that closet. It goes somewhere." Shut yourself in and you come out on the store stairs
 - **Three players:** stands on the stool behind the curtain · crouches in the nearest rack · lets the chat give the boy away
 - **Hides:** `hide_rack_1` (rack, poor, 1 m) · `hide_fitting_1` (curtain, good, 16 m), as a game. **Item / step:** hiding 1, counting 1
-- **Expect:** a tutorial about hiding. **Counter:** it is one, and it ends with a mother who looks for somebody while the player knows where he is. At midnight a small voice calls in the toy shop (c2.04), and whoever kept quiet here feels it
+- **Expect:** a tutorial about hiding. **Counter:** it is one, and it ends with a mother who looks for somebody while the player knows where he is, and with a man who learns how he looks from outside. At midnight a small voice calls in the toy shop (c2.04), and whoever kept quiet here feels it
 - **Idle:** whoever does not hide is found on the spot: "You have to *hide*." Then the swap. Whoever does not search: the mother comes all the same
 - **NG+:** the boy looks past Danny, at us: "He's not playing." **Difficulty:** none
 - **Core:** hide, be found, the mother. **Beside the way:** upstairs, room 14 and the closet that goes somewhere (+0:50)
-- **Lines:** `c1_21_danny_01-03`+ · `c1_21_crowd_01-11`+ · `c1_21_ui_01-02`+ · `c1_21_ui_01_hint`+
+- **Lines:** `c1_21_danny_01-03`+ · `c1_21_crowd_01-12`+ · `c1_21_note_01`+ · `c1_21_ui_01-02`+ · `c1_21_ui_01_hint`+
 - **Leaves behind:** the cap is home, if he had it. Three rules of hiding, said by a child. Nothing is counted here
 - **CP:** no | **Min:** 2.0 | **Cut:** 0.3 | **Hunted:** 0 | **Tension:** 2
 
-> **c1.03 to c1.06:** any **two** are core, in any order; the other two lie beside the way (about 2:15 each). Each secretly trains a later system. Objective header: "Get two more bits". The mall closes 14 minutes after c1.01 regardless; if short, Danny says, "Cool, so the video is just me standing here. Love that for me." Round them, once each: a clothes rack that rolls by itself through a swinging door behind the shops (somebody is pushing it), a contractor carrying boards through the plain door in the East Wing hoarding, the last screening letting out of the cinema.
+> **c1.03 to c1.06:** any **two** are core, in any order; the other two lie beside the way (about 2:15 each). Each secretly trains a later system. Objective header: "Get two more bits". The mall closes 14 minutes after c1.01 regardless; if short, Danny says, "Great. So the video is just me standing here. People love that." Round them, once each: a clothes rack that rolls by itself through a swinging door behind the shops (somebody is pushing it), a contractor carrying boards through the plain door in the East Wing hoarding, the last screening letting out of the cinema.
 
 ### c1.03_giant_burger
 - **Where:** `food_counter`, `food_table`
@@ -624,7 +630,7 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Enemy:** none. **Light:** Open. **Sound:** MallDay, muffled near the glass
 - **Mind:** "Huh. That's actually nice."
 - **Place and look:** a glass floor under the fountain hall, steel beams under it, and five meters below a small chapel with one candle and an angel that covers its eyes
-- **Beat by beat:** A brass plaque: the mall was built over a small chapel and kept it. Danny lies face down on the glass. "People throw coins on it. Like, *at* a church." One candle is lit below
+- **Beat by beat:** A brass plaque: the mall was built over a small chapel and kept it. Danny lies face down on the glass. "There's a church under the mall. You think they validate?" "People throw coins at it. At a church." One candle is lit below
 - **Side route:** a coin of his own. **Three players:** reads the plaque · stamps on the glass · films a kid's hand next to his
 - **Hides:** none. **Item / step:** a landmark, seen from the wrong side
 - **Expect:** pretty, slightly eerie. **Counter:** plants the landmark for c3.05 and c5.03
@@ -645,13 +651,13 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Place and look:** 20:25. The last families leave, tills are cashed up, chairs go onto tables, a grille here and there is already half down. Near the doors the mascot waves at the people going home. The front doors simply work. Outside, on the handle, hangs an open chain with a paper tag from the contractor who takes the building over tomorrow: HANDOVER. CHAIN AFTER LAST PERSON OUT
 - **Beat by beat:**
   1. A banner slides over the picture. Zoe: `saturday question. do you own any light that is not a ring`. He swipes it away without reading it out
-  2. The phone rings. `Mom`. "Hey. It's ready." "Mom, I'm kind of working." "Did you eat anything?" "...Define 'anything.'" "Where are you?" "Merryfield." "...Huh. I never liked that place." **"Do you want me to come get you, after? It's just, it'll be dark."** "Don't come down here, okay? Promise me. It's embarrassing." "I promise. I'll wait for you." He hangs up. "That was my manager." `Hold [E]: End call` stands there the whole time
-  3. The PA: ten minutes. The hall empties. The photo booth is lit
+  2. The phone rings. `Mom`. "Hey. It's ready." "Mom, I'm kind of working." "Did you eat anything?" "...Define 'anything.'" "Where are you?" "Merryfield." "...Huh. I never liked that place." **"Do you want me to come get you, after? It's just, it'll be dark."** He turns to the wall with it. "I'm a grown man, Mom. I'm not getting picked up. Don't come down here, okay? Promise me." "I promise. I'll wait for you." He hangs up, and the face for the camera comes back a moment too late. "That was my manager." `Hold [E]: End call` stands there the whole time
+  3. The PA: "Merryfield closes at nine. If you were gonna buy it, now's the time." The hall empties. The photo booth is lit
   4. The doors, for whoever tries them. Before the call: he stands in the evening sun for a second and turns round. After it, first push: "I mean... I could just go home. Nobody'd even know." A **second** deliberate push goes home (`c1.07b_supper`)
 - **Side route:** read the tag on the chain: "'After last person out.' Cozy."
 - **Three players:** stays on the line · hangs up on her after the first sentence · turns the call into a bit
 - **Hides:** none yet; the booth is where this beat leads. **Item / step:** calling for help 1. **Counts (`night_answers`):** staying on the line to the end
-- **Expect:** "Wait, can I actually leave?" **Counter:** yes. And everything the three endings at this door need has now been said or hung there: her offer, her promise, the chain
+- **Expect:** "Wait, can I actually leave?" **Counter:** yes. And everything the three endings at this door need has now been said or hung there: her offer, her promise, the chain. And a sentence about being picked up that he will be glad to take back at five in the morning (c5.05)
 - **Idle:** if he lets it ring, it picks itself up in his pocket after 45 s: he would never not pick up. The crowd thins to nobody around you. After 70 s the hall is empty, and Gary's whistle starts far off
 - **NG+:** the doors are propped open. **Difficulty:** none
 - **Core:** banner, call, empty hall. **Beside the way:** the tag on the chain (+0:15); the stuffed rabbit on the fountain edge, `[E] Put it in the box` at LOST & FOUND, where c4.04 finds it sitting up (+0:25); supper (c1.07b)
@@ -667,7 +673,7 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Enemy:** none. **Light:** his room with the light on, a warm line under the open door; then the mall, half its shops dark. **Sound:** plates, a pot, her voice; no music
 - **Mind:** "Wait. Is that it? Did I win?"
 - **Place and look:** home is twelve minutes away. The picture is the webcam's. He gets as far as his desk and does not take off the bag
-- **Beat by beat:** "Mom? I'm here." "Oh! Good. Sit, sit, it's hot." One hears her lay the table: a plate. "Your dad filmed your whole third birthday." A second plate. "Forty minutes of you eating a cupcake." "Who's gonna watch forty minutes of that?" "I watched it last week." A third plate. He stands there. "Actually, I gotta run back real quick. I forgot something." "It'll get cold." "I'll be back before it's cold." The front door. **The picture stays on the empty room.** After a while one plate is taken up, and put down again. Cut: the mall, 8:52, Gary under a half-closed grille. "Forget something?" "...Yeah."
+- **Beat by beat:** "Mom? I'm here." "Oh! Good. Sit, sit, it's hot." One hears her lay the table: a plate. "Your dad filmed your whole third birthday." A second plate. "Forty minutes of you eating a cupcake." "Who's gonna watch forty minutes of that?" "I watched it last week." A third plate. He stands there between his boxes. "Actually, I gotta run back real quick. I forgot something." "It'll get cold." "I'll be back before it's cold." The front door. **The picture stays on the empty room.** After a while one plate is taken up, and put down again. Cut: the mall, 8:52, Gary under a half-closed grille. "Forget something?" "...Yeah."
 - **Side route:** none. **Three players:** listens · laughs, "that's the ending?" · reads the title of the rival video off his monitor
 - **Hides:** none. **Item / step:** none
 - **Expect:** a joke ending with credits. **Counter:** no credits. He has eaten nothing, so everything he says about being hungry later is true, and the player now knows what he left for it
@@ -683,8 +689,8 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Do:** hide, hold breath
 - **Objective:** "Stay hidden until the guard leaves"
 - **Done:** guard gone (90 s cap)
-- **Enemy:** Gary, a flashlight and a whistle. If he sees you he sighs, "Kid. Come on." "Sorry! Bathroom!", walks you to the doors and turns round for his keys; when the picture comes back, Danny is in the booth, and 20 s have gone back. Flag `gary_saw_him`. **Light:** Open → ClosedNight, zone by zone, then night circuit. **Sound:** MallClosing, slowing down; grilles, keys, chairs, ventilation dropping
-- **Mind:** afraid of being caught. A pleasant fear
+- **Enemy:** Gary, a flashlight and a whistle. If he sees you he sighs, and it is worse than shouting: "Sir. Come on." "Sorry! Bathroom!", walks you to the doors and turns round for his keys; when the picture comes back, Danny is in the booth, and 20 s have gone back. Flag `gary_saw_him`. **Light:** Open → ClosedNight, zone by zone, then night circuit. **Sound:** MallClosing, slowing down; grilles, keys, chairs, ventilation dropping
+- **Mind:** afraid of being caught, a man of 29 with his knees under his chin. A pleasant fear, and a little ridiculous
 - **Place and look:** from the booth one hears a mall being closed properly: shop by shop, light, grille, key. He stops the escalators with the key switch. Far off, in the toilets, he waves an arm at a forgetful lamp: "I'm still in here!" At Toy Kingdom he winds the grille down by hand, because its motor died in spring: "Front one's a hundred and forty. Did it once, in '09." "Couldn't lift my coffee for a week." The handle goes back on its hook at the information desk. Bellamy's grille stays a meter up, thirty-two years' habit. Last the front shutter, inside the glass: a thumb on DOWN for twenty-five seconds. A car starts, tail lights cross the ceiling
 - **Beat by beat:**
   1. PA: "Attention, shoppers. Merryfield Mall is now closed. Not for the night. Just... closed." "Thank you for thirty-four years." Lights go out in rows, the way they did in c0.01
@@ -692,7 +698,7 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
   3. Second round. Steps, the whistle knocking on its zipper, a flashlight under the curtain. It rests on two sneakers for one second. Nothing happens. A hand pulls the curtain straight. "'Night, everybody."
   4. The doors, the car. The booth flashes. A strip drops: four photos of Danny. In the last one he isn't looking at the lens
 - **Side route:** step out to him **(counts, `night_refusals`)**
-- **Three players:** holds the breath as he passes · peeks round the curtain · whispers to chat, and the phone lights the cloth: "Kid. Come on."
+- **Three players:** holds the breath as he passes · peeks round the curtain · whispers to chat, and the phone lights the cloth: "Sir. Come on."
 - **Hides:** `hide_coffee_sofa` (cover, poor, 16 m) · `hide_photo_booth` (booth, good, 1 m). **Item / step:** hiding 2; front shutter 1; light that notices you 1
 - **Expect:** fear of getting caught. **Counter:** he saw him. The player can know it: the light rested, the shoes were in it, the curtain was put right. Eight hours later the same man stands outside the glass. "I saw your shoes." The booth isn't kind
 - **Idle:** he passes twice and leaves. Caught three times: he no longer looks into the booth
@@ -707,10 +713,10 @@ Third person with a REC frame. The camera sits about 2.7 m up, looking slightly 
 - **Do:** interact, throw, pick up, jump; then choose where to sleep
 - **Objective:** "Do whatever you want"
 - **Done:** any two of the four toys used, then `[E] Sleep here`
-- **Enemy:** none. **Light:** ClosedNight: one fitting in six, exit signs, vending machines, a few shop windows on timers. Deep blue and beautiful. **Sound:** NightFun
+- **Enemy:** none. **Light:** ClosedNight: one fitting in six, exit signs, vending machines, a few shop windows on timers: pools with real dark between them, mirrored in the waxed floor. Beautiful. **Sound:** NightFun
 - **Mind:** joy, then ownership
 - **Place and look:** a closed mall with order in it: carts nested, wet-floor sign by the damp patch, the cleaning cart still in the cinema doorway, which is why the popcorn is warm. Escalators stand still. The playhouse grille has hung a meter off the floor for years, DON'T FORCE IT
-- **Beat by beat:** The best five minutes of Danny's year. Count climbs 3 → 40 → 300. One deniable wrong detail: the `peeky_statue` faces the other way. `user_4471829: are you by yourself` "By myself? No way, man. I've got, like, three hundred of you." Then **one choice, made with the feet**: where does he want to sleep? `[E] Sleep here` waits at three places: the sofa at the coffee corner (`camp_sofa`, default), the ball pit (`camp_pit`), the front row of the cinema (`camp_row`). He unrolls the sleeping bag, sets the water bottle beside it and leaves the backpack there. The night comes back to this place three times: c2.21, c4.25, c5.21
+- **Beat by beat:** The best five minutes of Danny's year. He takes his shoes off to slide. He stands at the edge of the ball pit with great dignity: "I have a bad back and no insurance. CANNONBALL!" Getting out again takes him longer than getting in. Count climbs 3 → 40 → 300. One deniable wrong detail: the `peeky_statue` faces the other way. `user_4471829: are you by yourself` "By myself? No. I've got, like, three hundred of you." Then **one choice, made with the feet**: where does he want to sleep? `[E] Sleep here` waits at three places: the sofa at the coffee corner (`camp_sofa`, default), the ball pit (`camp_pit`), the front row of the cinema (`camp_row`). He unrolls the sleeping bag, sets the water bottle beside it and leaves the backpack there. The night comes back to this place three times: c2.21, c4.25, c5.21
 - **Side route:** look into every dark shop. **Three players:** picks the quiet corner · the ball pit · the cinema, for the thumbnail
 - **Hides:** `hide_ballpit` (ball pit, good, 6 m) · `hide_slide` (box, good, 8 m), as toys. **Item / step:** the only place in the game the player has declared safe
 - **Expect:** joy, then suspicion of the joy. **Counter:** nothing punishes it. We want them to miss this later
@@ -834,7 +840,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Done:** bar pushed and the note read through the wired glass
 - **Enemy:** none. **Light:** Blackout, green exit signs. **Sound:** Unease; somewhere upstairs, once, a scrape (slot 2, the first sound in the dark)
 - **Mind:** hope with a push bar. He sprints. Behind the hope: *somebody will have thought of this*
-- **Beat by beat:** Past Toy Kingdom a small voice behind the grille: "Hello! Good luck!" He runs on. Up the stopped escalator, along the corridor, against the bar. The door gives five centimeters and meets a chain. He reaches through the gap for the lock, the door falls back, and a link of the chain opens the palm of his right hand. Nothing heroic. He makes a fist and goes on. A chair thrown at the glass comes back: "Tempered. Cool. Cool cool cool." Behind it hangs a sheet: FIRE STAIR CLOSED FOR HANDOVER. USE MAIN ENTRANCE. *Halvorsen Site Services.* Danny: "It's chained. From the outside. ...Who chains the *outside*?" Beside the door the red pull station wears a plastic bag, OUT OF SERVICE, same company. Calling 911: "Sir, the alarm company shows that building as empty. We'll send a car when one frees up." Mom's number: "Hi, you've reached— Danny, is it recording? Danny?" *Call failed.* Then Zoe, by text, because one does not call Zoe: `hey. funny story. are you near merryfield`. `Not delivered`. He looks at that one a second longer than at the others. If the player never calls, chat does: `user_4471829: i called them`. Danny: "Called who? Numbers guy, called *who*?" Then he writes himself a list, and it is the only task list of the game: *light. phone. front door. home.* The dash of each line is a small drawn box
+- **Beat by beat:** Past Toy Kingdom a small voice behind the grille: "Hello! Good luck!" He runs on. Up the stopped escalator, along the corridor, against the bar. The door gives five centimeters and meets a chain. He reaches through the gap for the lock, the door falls back, and a link of the chain opens the palm of his right hand. Nothing heroic. He makes a fist and goes on. A chair thrown at the glass comes back: "Tempered glass. Good for them." Behind it hangs a sheet: FIRE STAIR CLOSED FOR HANDOVER. USE MAIN ENTRANCE. *Halvorsen Site Services.* Danny: "It's chained. From the outside. ...Who chains the *outside*?" Beside the door the red pull station wears a plastic bag, OUT OF SERVICE, same company. Calling 911: "Sir, the alarm company shows that building as empty. We'll send a car when one frees up." Mom's number: "Hi, you've reached— Danny, is it recording? Danny?" *Call failed.* Then Zoe, by text, because one does not call Zoe: `hey. funny story. are you near merryfield`. `Not delivered`. He looks at that one a second longer than at the others. If the player never calls, chat does: `user_4471829: i called them`. Danny: "Called who? Numbers guy, called *who*?" Then he writes himself a list, and it is the only task list of the game: *light. phone. front door. home.* The dash of each line is a small drawn box
 - **Side route:** the first-aid room and the staff toilets on the same corridor: a cot, a kit, a poster about drinking enough
 - **Three players:** reads the note and calls · throws the chair twice · asks the one viewer to call somebody, and somebody does
 - **Hides:** `hide_locker_sec` (locker, poor, 39 m) · `hide_wc_f` (stall, good, 35 m). Far, and nothing hunts
@@ -872,7 +878,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Objective:** "Somebody's in Toy Kingdom"
 - **Done:** map taken and the doll squeezed. **Taking her along is a separate choice** (`doll_in_bag`)
 - **Enemy:** none. One mannequin stands with its face to the wall and never moves. **Light:** Blackout with one toy-store spotlight on an almost empty shelf. **Sound:** Unease → silence
-- **Mind:** "That was a kid. Is it *that* kid?" Fear changes sides: for two minutes he is the adult
+- **Mind:** "That was a kid. Is it *that* kid?" Fear changes sides: for two minutes somebody needs him, and he walks faster than he has all night
 - **Beat by beat:** On the way down, still on the gallery, two steps overhead, then none. Above him is only the ceiling. The information desk, still in order: a handle on its hook, Gary's spare torch in its cradle, a walkie-talkie with its light on, Walt's map, a bell PLEASE RING FOR SERVICE. The note on the map: *in that order, she's picky. Battery does lights and sockets. Anything with a motor wants the big engine downstairs, and she wants all three switched in. Front one slips by hand these days, use the motor.* "Bellamy's. Arcade. Movie theater. Thank you, Walt." Then the grille of Toy Kingdom, wound by hand, in peace, turn by turn. Every shelf is bare except one doll, Little Echo, facing the door. It is not the boy. The relief is real. "Hello! Good luck!" "...Thanks." A third message is recorded on it, too garbled to make out. "Okay, that one needs batteries." Then, and only if the player asks for it: `[E] Take her`. "Fine. You can hold the flashlight." On the walkie-talkie, whenever he passes: bubbles, a radio playing low, a chair that creaks. Nobody answers. When he goes, one more word squeezes into the list: *engine*
 - **Side route:** round the back: rear corridor, stock room, no winding at all. She faces the street; when she speaks the player stands behind her
 - **Three players:** winds a turn, listens, winds a turn · winds it all and shouts "Kid?" · films the one lit shelf, and the crowd is back for half a minute
@@ -938,7 +944,7 @@ First person from here to the final door. New idea: they move when you don't loo
   4. **Click. The lamp comes on.** Danny has not moved
   5. Two worn dark shoes pass the gap under the door. Empty folds of ochre fur above them, no weight in the step. They stop at the basin. The tap is turned off, slowly, all the way. A paper towel is pulled, folded once, folded twice, laid down
   6. The shoes turn. They stand in front of the cubicle and do nothing. After twenty seconds the lamp clicks off again: he can keep still as well. **Whoever moves first switches on the light.** If it is Danny, the shoes are one tile nearer
-  7. Keep still for eight seconds, or breathe quietly for longer. The lamp comes on for steps that are leaving. The door eases shut on its closer. On the basin lies a towel, folded, corner toward the cubicle. Beside his bag, opened for him, a plaster and a roll of gauze from the first aid box. He puts them on without a word and forgets them
+  7. Keep still for eight seconds, or breathe quietly for longer. The lamp comes on for steps that are leaving. The door eases shut on its closer. "...I was gonna get that," he says to the tap. On the basin lies a towel, folded, corner toward the cubicle. Beside his bag, opened for him, a plaster and a roll of gauze from the first aid box. He puts them on without a word and forgets them
 - **Side route:** the janitor's closet, one foot in a bucket. From there one sees the lamp go on and off under the door, and has to guess the rest
 - **Three players:** closes the dripping tap himself, and hears a towel being folded instead · draws the bolt while the shoes stand there: the lamp drops out, the air moves, and when it comes on the room is empty and the door is easing shut · raises the phone over the partition: that is looking, and the shoes turn round
 - **Hides:** `hide_wc_dryer` (cover, poor, 12 m) · `hide_stall_w` (stall, good, 1 m)
@@ -957,8 +963,8 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Objective:** "Get your phone back"
 - **Done:** 40 A or less on the board, main breaker thrown
 - **Enemy:** mannequins, first ones that kill. **Light:** Blackout; every live cabinet gives light. **Sound:** eight cabinets screaming at once
-- **Mind:** nine percent. "If this dies, I'm nobody." It is the first time tonight he says something true about himself, and he says it to a battery
-- **Beat by beat:** The arcade's grille is down and the switch for it is inside. The playhouse next door hangs open a meter, as it has for years, DON'T FORCE IT. On hands and knees through tunnels made for eight-year-olds, over the ball pit, through the staff door. The balls settle, and then settle again after he has stopped moving. Then power comes back as chaos. The cabinets light the room but bury the scrape you need to hear. Kill them one by one: safer to hear, harder to see. On the change machine stands a tin, *CLAIRE'S COLLEGE* on a strip of tape, eleven dollars in quarters. "Sorry, Claire. It's an emergency." A handful thrown into the far corner, and everything that listens goes there. In the panel door hangs a card with six spare fuses. `is it always that loud`, with `[E] Answer`. When the main goes in, the grille rolls up by itself: the short way out is new
+- **Mind:** nine percent. "If this dies, there's nobody here." He means the light. It is the first time tonight he says something true about himself, and he does not notice
+- **Beat by beat:** The arcade's grille is down and the switch for it is inside. The playhouse next door hangs open a meter, as it has for years, DON'T FORCE IT. On hands and knees through tunnels made for eight-year-olds. He is 1.80 m: the backpack comes off and is pushed ahead, one shoulder goes in before the other, and he fills the pipe so completely that he cannot see past himself. "I was eight the last time I fit in this." Over the ball pit, through the staff door. The balls settle, and then settle again after he has stopped moving. Then power comes back as chaos. The cabinets light the room but bury the scrape you need to hear. Kill them one by one: safer to hear, harder to see. On the change machine stands a tin, *CLAIRE'S COLLEGE* on a strip of tape, eleven dollars in quarters. "Sorry, Claire. It's an emergency." A handful thrown into the far corner, and everything that listens goes there. In the panel door hangs a card with six spare fuses. `is it always that loud`, with `[E] Answer`. When the main goes in, the grille rolls up by itself: the short way out is new
 - **Side route:** the rear corridor and the arcade's back door: longer, silent. On the playhouse stage stands the television of tape 4 (c2.91)
 - **Three players:** kills cabinets from the far end inwards and keeps the light at the exit · main breaker first, then through the noise · leaves the brightest one on for the picture
 - **Hides:** `hide_air_hockey` (under, poor, 9 m) · `hide_sim` (booth, good, 5 m). The noise covers everything, both ways
@@ -996,7 +1002,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Done:** player enters `cinema_foyer`
 - **Enemy:** both rules. One mannequin on the walkway. Peeky can't cross the glass. **Light:** playhouse night-light. **Sound:** room ducks when he's centered
 - **Mind:** "Don't look. Don't look. Is it *there*?"
-- **Beat by beat:** He stands where the player crawled seven minutes ago. Look at the mannequin and Peeky's behind it. Danny, once: "Corner of your eye. Corner of your eye." Then the thing the whole night rests on, shown once and plainly: his lens turns away from the player, toward the figure on the walkway. A whir. Behind the glass he raises his left arm, slowly, like somebody showing somebody else. One scrape. When the player looks back, the figure has its left arm up. **He was not threatening. He was dressing the window.** Afterwards he draws a smile into the smear of children's fingerprints on the pane. Danny's breath makes a small fog on the glass. On the other side there is a face against it, and no fog
+- **Beat by beat:** He stands where the player crawled seven minutes ago. Look at the mannequin and Peeky's behind it. Danny, once: "Corner of your eye. Corner of your eye." Then the thing the whole night rests on, shown once and plainly: his lens turns away from the player, toward the figure on the walkway. A whir. Behind the glass he raises his left arm, slowly, like somebody showing somebody else. One scrape. When the player looks back, the figure has its left arm up. **He was not threatening. He was dressing the window.** Danny knows the gesture from work: "That's what I do with brides. 'Arm up. Little more. Perfect.'" Afterwards he draws a smile into the smear of children's fingerprints on the pane. Danny's breath makes a small fog on the glass. On the other side there is a face against it, and no fog
 - **Side route:** the rear corridor, or through the food court and round: the same foyer from the other end, and the glass is only a yellow shape far off
 - **Three players:** counts tiles · runs, and the glass knocks · films past him, and the figure stands better in every picture
 - **Hides:** `hide_ball_wall` (cover, poor, 9 m) · `hide_slide` (box, good, 13 m). The slide is on his side of the glass
@@ -1070,8 +1076,8 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Objective:** "Make her laugh"
 - **Done:** she laughs until she can't breathe
 - **Enemy:** none. **Light:** two eye holes, a gym. **Sound:** his own breath, close; her laugh, far
-- **Mind:** "He's just a kid in there."
-- **Beat by beat:** "It smells like soup in here." "Do the walk. Sammy, do the walk!" Every step is half a beat late, because he cannot see his feet. That is where it comes from. "I can't see a thing in here." "You don't have to see me. I can see you." A man with a clipboard: "Don't talk in the suit, kid. Peeky doesn't talk. Peeky smiles."
+- **Mind:** "So that's what it's like in there." Sam is 23, he needs the money, and he is happy
+- **Beat by beat:** "It smells like soup in here." "Do the walk. Sammy, do the walk!" Every step is half a beat late, because he cannot see his feet. That is where it comes from. "I can't see a thing in here." "You don't have to see me. I can see you." A man with a clipboard: "Don't talk in the suit, pal. Peeky doesn't talk. Peeky smiles."
 - **Hides:** none. **Expect:** something in the suit with him. **Counter:** only a sister
 - **Idle:** she makes faces until he moves. **NG+:** skippable. **Difficulty:** none
 - **Lines:** `t4_crowd_01-02` · `t4_nell_01-03` · `t4_sam_01-03` · `t4_label` · `t4_obj` · `t4_osd_01` · `t_prompt_dance`
@@ -1108,12 +1114,12 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Do:** flashlight on/off, walk
 - **Objective:** "Find the generator room"
 - **Done:** player reaches `storage_door`
-- **Enemy:** one mannequin, slow. **Light:** Blackout, one bulb on a 6 s cycle: a stair-light timer from 1987 that somebody has wedged. **Sound:** Unease, dripping, scrape
+- **Enemy:** one mannequin, slow. **Light:** Blackout, one bulb on a 6 s cycle: a stair-light timer from the first year that somebody has wedged. **Sound:** Unease, dripping, scrape
 - **Mind:** trespassing. "Light ahead. Step by step."
 - **Beat by beat:** **At the top of the stairs**, with the doll in his bag, she says it once: "Hello! Good luck!" "...Not now." Then down. The bulb goes off: scrape. You were looking right at it. Bulb on: it's closer. Put the flashlight on it and it holds. Voicemail 3 arrives **at the bottom**, on the last step: she has set his father's place, as she does on the fourteenth. "You don't have to say anything about it." "...I know what day it is." Between the doll and his mother lie at least twenty seconds: two kind voices, one after the other, never over each other
 - **Side route:** a service locker at the foot of the stairs, room for one. Or sit on the steps until she has finished: nothing comes while she speaks
 - **Three players:** walks only in the light · runs through one dark · films the bulb, and the phone's lamp is off while he does
-- **Hides:** `hide_store_wrap` (sheet, poor, 7 m) · `hide_archive` (locker, good, 12 m). The good one lies behind the bulb
+- **Hides:** `hide_store_wrap` (sheet, poor, 6 m) · `hide_archive` (locker, good, 12 m). The good one lies behind the bulb
 - **Caught:** scene 3 of `17-blood-and-death.md`, *the smile*
 - **Item / step:** light 3: light is gaze. An answer: voicemail 3 to its end
 - **Expect:** "I'm staring at it, that's not fair." **Counter:** three slow cycles before it can reach you, so they learn it alive
@@ -1168,12 +1174,12 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Do:** read a gauge, haul a chain, lift the can
 - **Objective:** "Get diesel from the dock"
 - **Done:** the can is in his hands and he has left the bay. The big door is never asked for
-- **Enemy:** one mannequin behind the pallets, slow; it stops when the chain stops. **Light:** Blackout; under the big door a strip of night-blue. **Sound:** Unease; cool air, rain far off, the chain. Behind the archive door somebody is clapping. Not now
+- **Enemy:** one mannequin behind the pallets, slow; it stops when the chain stops. **Light:** Blackout; under the big door a thin strip of a paler dark. **Sound:** Unease; cool air, a shower passing far off, the chain. Behind the archive door somebody is clapping. Not now
 - **Mind:** docks have doors. "Trucks come *in* from somewhere." The biggest hope of the night so far, and nobody has suggested it to him
-- **Beat by beat:** The engine's gauge reads E. Walt's plate: DIESEL'S ON THE DOCK. In the bay the can stands beside a chain hoist and a cage with bales of cardboard, where one would put it so that nobody has to look for it. Every player will pull the chain. Forty centimeters, a meter, back to the room, arms over the head. Behind the door is no yard. It is the inside of a trailer, docked tight, as trailers are, in the tunnel under the forecourt. Eight tall crates, straps, a consignment note: BELLAMY'S FIXTURES, WINDOW GROUP, 8 PCS. **COMPLETE SET ONLY.** COLLECTION 15 JUNE 0900. Seven lids are screwed down. The eighth is open and lined with new foam. Somebody has cut a shape into it: a person with a backpack. The straps have their own little grooves, so that nothing will press. On its lid a label like the seven others, only newer: `COLLECTION 15 JUNE 0900`. Danny: "Somebody's really careful with that." He looks for the word, and it is not a joke. "...That's my bag." (The same label, stamped over, is what one sees last in *Number 8*: `COLLECTION MOVED: SUN 21 JUNE 0900`)
+- **Beat by beat:** The engine's gauge reads E. Walt's plate: DIESEL'S ON THE DOCK. In the bay the can stands beside a chain hoist and a cage with bales of cardboard, where one would put it so that nobody has to look for it. Every player will pull the chain. He has worked on docks like this one, and his body knows how: feet apart, hand over hand, weight and not arms. Forty centimeters, a meter, back to the room, arms over the head. Behind the door is no yard. It is the inside of a trailer, docked tight, as trailers are, in the tunnel under the forecourt. Eight tall crates, straps, a consignment note: BELLAMY'S FIXTURES, WINDOW GROUP, 8 PCS. **COMPLETE SET ONLY.** COLLECTION 15 JUNE 0900. Seven lids are screwed down. The eighth is open and lined with new foam. Somebody has cut a shape into it: a person with a backpack. The straps have their own little grooves, so that nothing will press. On its lid a label like the seven others, only newer: `COLLECTION 15 JUNE 0900`. He packed other people's furniture for two years, and he looks at it the way one looks at good work: double foam, the corners cut back, no strap where it could press. "That's good packing. Somebody's really careful with that." It is praise, and he means it. Then he reads the shape. "...That's my bag." (The same label, stamped over, is what one sees last in *Number 8*: `COLLECTION MOVED: SUN 21 JUNE 0900`)
 - **Side route:** the boiler room and the passage to the other side of the lift; in the straw of an open box a mannequin hand. "Hey, a spare." It goes into the backpack
 - **Three players:** listens at the slats, then lifts · hauls it up in one go, and something behind the pallets uses the noise · measures himself against the foam for the count: `perfect fit!!`
-- **Hides:** `hide_loading` (box, poor, 12 m) · `hide_dock_cage` (box, good, 5 m). Plus the open crate: a perfect place that nobody will ever use
+- **Hides:** `hide_loading` (box, poor, 12 m) · `hide_dock_cage` (box, good, 6 m). Plus the open crate: a perfect place that nobody will ever use
 - **Caught:** scene 3 of `17-blood-and-death.md`, *the smile*
 - **Blood:** Behind the drums, under new white paint, brown hands at the height of people who sit. Eight marks of tape on the floor in front. (those who waited there in 1996; old, painted over)
 - **Item / step:** the diesel can (both hands). The mannequin hand (in the backpack; it will hold a starter). Front shutter 4: hauling with your back to a dark room. Counting 4: seven and one
@@ -1247,7 +1253,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Objective:** "Start the generator: fuel, pressure, starter"
 - **Done:** engine catches
 - **Enemy:** mannequins, drawn by noise. **Light:** Blackout. **Sound:** each step louder than the last
-- **Mind:** he knows exactly what will happen and does it anyway. The first real courage of his life, and nobody is filming
+- **Mind:** he knows exactly what will happen and does it anyway, the way one takes the heavy end because somebody has to. Nobody is filming, and it takes him a while to notice that
 - **Beat by beat:** Let go of the starter and only that step resets. Your back is to the room for six seconds at a time. Danny counts out loud and loses count. The panel shows A, B and C as three small lamps; if one is missing it says which. `your hands are shaking`, with `[E] Answer`
 - **Side route:** wedge the starter with the mannequin hand, thumb down, and turn round. Players will be proud of that, and they should be
 - **Three players:** clears the lanes first · holds and prays · props up the phone to film his own back, and sees what comes
@@ -1269,7 +1275,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Done:** player enters `studio_1996`
 - **Enemy:** none moves in the light. **Light:** Generator: work lamps, half the fittings, warm and uneven. **Sound:** two bars of MallDay, triumphant, then it stops
 - **Mind:** triumph
-- **Beat by beat:** Light. Danny cheers. Then you see where they all got to. Twelve of them, a meter away, mid-reach, hands at shoulder height, palms out. "...Okay. So you guys were *here*." One lies on his face in the doorway, one arm under him: No. 3, a menswear figure in a doorman's coat, bottle-green. You have to step over him
+- **Beat by beat:** Light. "Ha! Listen to that! Are you hearing this?" He means his one viewer. Then you see who is. Twelve of them, a meter away, mid-reach, hands at shoulder height, palms out. "...Okay. So you guys were *here*." One lies on his face in the doorway, one arm under him: No. 3, a menswear figure in a doorman's coat, bottle-green. You have to step over him
 - **Side route:** `[E] Stand him up` **(counts, `night_returns`)**: four seconds, both hands, in a room full of people who might move. "There you go, man." He straightens the cap for him, too. Still possible later, for as long as the engine runs. From then on No. 3 stands at some door in every place, back to the wall, and has never once been seen to move. **Three players:** walks round each · runs for the door · a selfie
 - **Hides:** `hide_gen_block` (cover, poor, 5 m) · `hide_gen_grate` (under, good, 7 m). Nobody moves in the light
 - **Item / step:** the engine: cameras, lift, shutter motor, escalators. A return
@@ -1287,7 +1293,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Done:** 20 s survived
 - **Enemy:** Peeky, inspecting. **Light:** stage lights behind him, so he's mostly outline. **Sound:** jingle as breath cover, applause from nowhere
 - **Mind:** shame, breath held. He is good at this, and that is the worst part
-- **Beat by beat:** The studio is lit now. Steps in the ring, soft, unhurried: he is coming in to count his plinths. The seventh is empty. The only place that isn't the floor is plinth 7. Danny counts what he counts, under his breath, and steps up. He leans in. A porcelain hand gently tilts your chin off-center, and you must **not** recenter the camera for 10 s. For a moment the cuff of the glove rides up: under it a seam, and no skin. He steps back, claps once and leaves
+- **Beat by beat:** The studio is lit now. Steps in the ring, soft, unhurried: he is coming in to count his plinths. The seventh is empty. The only place that isn't the floor is plinth 7. Danny counts what he counts, under his breath, and steps up. He leans in. A porcelain hand gently tilts your chin off-center, and you must **not** recenter the camera for 10 s. For a moment the cuff of the glove rides up: under it a seam, and no skin. He steps back, claps once and leaves. Long after the steps have gone Danny is still holding the pose: "He's gone. You can move now. ...Danny. Move."
 - **Side route:** the wardrobe or the rail first: allowed. From inside one sees him count, stop at the empty plinth, and wait. He has all night
 - **Three players:** steps up in time · hides, then has to come out · holds the pose they learned by day in the window
 - **Hides:** `hide_studio_flat` (cover, poor, 10 m) · `hide_studio` (rail, good, 11 m). Possible, and it only makes him wait
@@ -1375,8 +1381,8 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Objective:** "See who's up there"
 - **Done:** the picture SECURITY · MONITOR 1 seen for 1 s
 - **Enemy:** Peeky **on the TVs only**; one real figure among the display dummies; robot vacuums. **Light:** Generator plus TV glow. **Sound:** twelve channels of nothing
-- **Mind:** he wants to see who that is. A little angry, which is new
-- **Beat by beat:** Four figures stand on the stopped escalator, facing down, like commuters. The shop's grille finishes the movement it began at closing time, and a robot vacuum under the edge keeps sending it up again. Inside, one screen shows VoltHouse. Danny, from behind, slightly too high, **right now**. The camera's dead. Turn around: nobody. He raises an arm, and on that screen the arm goes up half a second late. Staring at Peeky on a TV still feeds him, so you choose which screens to turn off. Then the whir comes out of a TV speaker, turned away from you. Three vacuums leave their chargers, one after another, and cross the aisle exactly where he wants to put his foot. Under a sole they are a fall: 1.2 s on the floor, a noise the whole street hears. When he finds SECURITY · MONITOR 1, an empty chair still turning, every TV shows him at once. Then they're off. On the last one to go dark the arm went up first
+- **Mind:** he wants to see who that is. A little angry, which is new. And he is on his own ground: he used to sell cameras in front of walls like this one
+- **Beat by beat:** Four figures stand on the stopped escalator, facing down, like commuters. The shop's grille finishes the movement it began at closing time, and a robot vacuum under the edge keeps sending it up again. Inside, one screen shows VoltHouse. Danny, from behind, slightly too high, **right now**. The camera's dead. Turn around: nobody. He raises an arm, and on that screen the arm goes up half a second late. Staring at Peeky on a TV still feeds him, so you choose which screens to turn off. He finds the switches without looking: under the lower edge, on the left, where they are on every demo set, so that customers do not find them. Then the whir comes out of a TV speaker, turned away from you. Three vacuums leave their chargers, one after another, and cross the aisle exactly where he wants to put his foot. Under a sole they are a fall: 1.2 s on the floor, a noise the whole street hears. When he finds SECURITY · MONITOR 1, an empty chair still turning, every TV shows him at once. Then they're off. On the last one to go dark the arm went up first. "...I hadn't done that yet."
 - **Side route:** up the escalator between the commuters with the corner of the eye, or the west stairs; the shop's rear door
 - **Three players:** switches screens off one by one · walks straight through and trips · holds the phone to the wall: endless Dannys
 - **Hides:** `hide_volt_island` (cover, poor, 5 m) · `hide_volt_carton` (box, good, 7 m). The demo camera sees one of them
@@ -1399,7 +1405,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Beat by beat:**
   1. The stock-room door. Whoever left the doll behind at midnight meets her here: she sits against the frame, turned toward the way he went. By now he has seen the last tape and knows whose voice that is. `[E] Take her`. "...Okay. Come here."
   2. At midnight these shelves were bare. They still are. The floor is covered: forty small things that clap when something moves, set out in rows, faces to the stock door. On the counter beside him the one that is no trap, a wind-up mouse with its key in its back
-  3. From the street a whir, and the last one is wound up. The nearest to him runs down, looks up, claps once. Step on one toy and forty of them start clapping. That applause is a happy sound, and it's bringing them
+  3. From the street a whir, and the last one is wound up. The nearest to him runs down, looks up, claps once. Step on one toy and forty of them start clapping. That applause is a happy sound, and it's bringing them. "...They liked it."
   4. The mouse runs where he does not want to go, and everything looks after it. He picks it up again on the far side
   5. When he comes out, the escalator is empty. All four stand in the toy shop's window behind him, looking out. They went in for him as he came out
 - **Side route:** the rear corridor, past it all; the light there has to be bought every forty seconds. The doll sits by its door, too
@@ -1447,7 +1453,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Blood:** On the monitor: before the white hand pats the panel, it wipes Danny's print off the switch. (Danny; wiped while he watches)
 - **Item / step:** a fuse used against its purpose: taking it out is the use. Circuits 6: undone, by a hand (second undoing). The nail has a chip. Whoever wedged the starter with the mannequin hand knows that hand
 - **Expect:** rage if it were random. **Counter:** they watched it happen, so they're scared, not cheated. It is the first thing he does tonight that is against Danny, and it looks like tidying up
-- **Idle:** the feeds show the clearest route on their own. No sections chosen: the console starts WEST and UPPER by itself, the two that Gary used to need. Fuse left in: nothing stops him, but in c4.08 it is needed, and he says so on the stairs: "No button, no DOWN. That's just math" **NG+:** the hand checks a watch. **Difficulty:** one / two / three blockers on the route. On Lost one of the two chosen sections goes dark while he is in c4.06; its switch hangs at the arcade
+- **Idle:** the feeds show the clearest route on their own. No sections chosen: the console starts WEST and UPPER by itself, the two that Gary used to need. Fuse left in: nothing stops him, but in c4.08 it is needed, and he says so on the stairs: "No fuse, no DOWN. Go ahead, press it." **NG+:** the hand checks a watch. **Difficulty:** one / two / three blockers on the route. On Lost one of the two chosen sections goes dark while he is in c4.06; its switch hangs at the arcade
 - **Core:** the fuse, two of four sections, the hand. **Beside the way:** looking at all four feeds in peace (+0:40)
 - **Lines:** `c4_05_danny_01-04` · `c4_05_danny_05-06`+ · `c4_05_ui_04-07`+
 - **Leaves behind:** console fuse in his pocket: no DOWN any more; two sections lit; A off, by a hand with a chipped nail
@@ -1480,7 +1486,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Done:** player is on the store stairs, or in the store by any other way
 - **Enemy:** Peeky as shoes, hands, a shadow on walls without ceilings; figures wherever it is dark. **Light:** twenty rooms, each with one warm lamp, open to the black above. **Sound:** carpet swallows steps, the kitchen floor gives him away; a lamp switch; three notes
 - **Mind:** "I know this. I saw it all from above." On the monitor it looked warm
-- **Beat by beat:** He is putting the house to bed. He goes from room to room as a parent would, children first, straightens a pillow and clicks the lamp off. Every lamp he switches off makes a dark room, and what sits in the dark can move. Six at the dining table. In room 14 stands Danny's own desk, ninety-nine dollars, the lamp with the same click, a closet with slats that never quite shuts. One sits at the desk with Danny's sleeping bag round its shoulders. The player may switch a lamp on again: that stops the figures, and it means that somebody is still up, so he comes to see. Under a bed: the mattress dips. He tucks in the empty bed above you, then his hand comes down, finds your sleeve and puts it back under
+- **Beat by beat:** He is putting the house to bed. He goes from room to room as a parent would, children first, straightens a pillow and clicks the lamp off. Every lamp he switches off makes a dark room, and what sits in the dark can move. Six at the dining table. In room 14 stands Danny's own desk, ninety-nine dollars, the lamp with the same click, a closet with slats that never quite shuts. TEEN ROOM, COMPLETE, says the sign. It is his room as it was before he came back to it: the bed made, the wall bare, and not one box. One sits at the desk with Danny's sleeping bag round its shoulders. The player may switch a lamp on again: that stops the figures, and it means that somebody is still up, so he comes to see. Under a bed: the mattress dips. He tucks in the empty bed above you, then his hand comes down, finds your sleeve and puts it back under
 - **Side route:** the closet of room 14. Its back is a real staff door; the decorators needed a wall there and built a closet front over it. Ten steps down to the landing, out of sight, and Mom's voice about exactly this. Danny says "Not the closet." The player may overrule him; inside, one hanger turns once and hangs still. Or the long way through the stock room
 - **Three players:** follows two lamps behind him · turns every lamp on and leads him in circles · films the one at the desk; when the phone sinks the chair is turned
 - **Hides:** `hide_bed_14` (under, poor, 2 m) · `hide_closet_14` (locker, good, 2 m); and twelve more. **The kind they used most tonight is occupied**, visible from four meters: a figure in Danny's own posture. It does nothing. It was there first
@@ -1501,19 +1507,19 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Enemy:** Peeky, directly behind you, a hand on your shoulder. **Light:** Generator with circuit A, window spots, sweeping flashlights. **Sound:** Stalked → radio chatter
 - **Mind:** hope. So much of it
 - **Beat by beat:** 
-  1. The hand only used the switch; one push and A is back, and with it the window spots. Outside, a chain comes off a pair of handles; the shutter goes up from outside, with a key. Voices!
+  1. The hand only used the switch; one push and A is back, and with it the window spots. Outside, the loose chain is pushed along the handles, out of the way; then the shutter goes up, from outside, with the alarm company's key. Voices!
   2. And Danny stands in the window between the figures, where the wires are, when a hand settles on his shoulder. Two flashlights. One crosses your face
-  3. "Huh. Creepy window." "Lady's called six times. Says her son's in here." "It's probably part of the show." "Come on, it's dead in here. Put the shutter down, would ya?" "And put the chain back. It's not our mall."
+  3. "Huh. Creepy window." "Lady's called six times. Says her son's in here." "How old's her son?" "Twenty-nine. He's got a show." "...Then it's part of the show." "Come on, it's dead in here. Put the shutter down, would ya?" "And put the chain back. It's not our mall."
   4. Steel comes down. Then ten seconds in which nobody speaks: **one hears the chain, link by link**, and a padlock
 - **Side route:** call out, or step down before they have left **(counts, `night_refusals`)**. "Help! I'm right—" It is allowed, it is heard as a noise in an old building, and the hand is faster, and very careful. A beam swings over, stays on four still figures for a moment, and moves on. Then scene 2
 - **Three players:** holds still · shouts · holds the phone up, and an officer waves at the light: "They got little cameras in 'em."
 - **Hides:** `hide_rack_1` (rack, poor, 3 m) · `hide_bell_cupboard` (locker, good, 7 m). The second is the counter's tall cupboard beside the panel. They would not find him there either
 - **Caught:** scene 2 of `17-blood-and-death.md`, *the tape measure*
 - **Item / step:** standing still 5: help looks at a mannequin. Calling for help 5. Circuits 7. The dial is back at 0
-- **Expect:** chat screams YELL. **Counter:** the rescue looks right at you and sees a mannequin. Four hours ago he won a contest for this
+- **Expect:** chat screams YELL. **Counter:** the rescue looks right at you and sees a mannequin. The whole game has taught him one thing about people who look: hold still for them
 - **Idle:** idling is the correct play, and it's awful. **Trembling, a nudge, no breath left:** the hand on his shoulder puts him right, once, twice, as one straightens a tie, and the officers go on talking. The third time is scene 2, then black and one breath, without a thumbnail (0.3). **NG+:** one officer looks a second longer. **Difficulty:** 0.8
 - **Core:** one switch, one pose, the chain. **Beside the way:** **calling out (counts)**, which ends in a reload
-- **Lines:** `c4_07_danny_01-03` · `c4_07_detective_01-08` · `c4_07_detective_09-10`+ · `c4_07_ui_01-02` · `c4_07_ui_01_hint`
+- **Lines:** `c4_07_danny_01-03` · `c4_07_detective_01-08` · `c4_07_detective_09-12`+ · `c4_07_ui_01-02` · `c4_07_ui_01_hint`
 - **Leaves behind:** A on; shutter down, dial 0; the chain is on, from outside; he has been looked at by the police
 - **CP:** yes | **Min:** 3.5 | **Cut:** 0.4 | **Hunted:** 1 | **Tension:** 9
 
@@ -1544,7 +1550,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Done:** the chair at the other end has been drawn back, or he has left the shop
 - **Enemy:** none. **Light:** Blackout, one standby lamp. **Sound:** the walkie-talkie: bubbles, porcelain, a chair. Nothing else in the building
 - **Mind:** empty. "Was that all?"
-- **Beat by beat:** He stays on the floor for a while. "What was the plan? Nobody was ever gonna... there's one guy. I'm doing this for *one guy*." The walkie-talkie lies beside him, still on. In the other room somebody lays a table. Plates are set down, one after another. The player counts, because by now they count everything. Eight. A chair is pulled out. Somebody waits. Danny crosses out his list. *light. phone. front door. home.* are all done or useless. He writes one line under it
+- **Beat by beat:** He stays on the floor for a while. "What was the plan? I carried couches for a year to buy that camera. Nobody was ever gonna..." The camera has been dead for three hours. "Numbers guy's still up. Doesn't he have work tomorrow?" He worries about the one person who is sitting up over him, and does not know who it is. The walkie-talkie lies beside him, still on. In the other room somebody lays a table. Plates are set down, one after another. The player counts, because by now they count everything. Eight. A chair is pulled out. Somebody waits. Danny crosses out his list. *light. phone. front door. home.* are all done or useless. He writes one line under it
 - **Side route:** say "Hello?" into it. The chair stops
 - **Three players:** turns it down · answers · does not film; there is nothing to show
 - **Hides:** `hide_volt_island` (cover, poor, 3 m) · `hide_volt_carton` (box, good, 7 m). Not needed
@@ -1569,7 +1575,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Hides:** `hide_salon_dryer` (sheet, poor, 3 m) · `hide_salon_back` (curtain, good, 7 m). Or any dust sheet: become furniture
 - **Caught:** scene 1 of `17-blood-and-death.md`, *the hug*
 - **Blood:** In the mending basket an old collar of the costume. The inside is dark and stiff. (whoever wore it first; old, brown)
-- **Item / step:** repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: in the hairdresser's second mirror one sees the back of Danny's hoodie. There is a chalk tick on it
+- **Item / step:** repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: in the hairdresser's second mirror one sees the back of Danny's jacket. There is a chalk tick on it
 - **Expect:** the monster's lair: bones, dark, a trap. **Counter:** it is the best-kept room in the building
 - **Idle:** the bubbles. Whoever does not go under a sheet: he hangs up his keys, turns round, and for as long as it takes to understand it they look at each other; two steps to the nearest sheet are enough. Whoever does not leave: he comes a second time and only mops. **NG+:** the empty frame has a hook now, and a light. **Difficulty:** how long he stays
 - **Core:** court, table, portraits, salon, the sheet, the key. **Beside the way:** travel agency, kennel, key bar (+0:50)
@@ -1625,17 +1631,17 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Enemy:** **none can spawn until c5.21.** **Light:** night sky, a glow from the glass roof. **Sound:** no music. Wind, a road far away, one bird that is too early
 - **Mind:** empty. Good
 - **Beat by beat:** 
-  1. The hatch. Sky, gravel. Nothing of his is up here; the dust on the ladder was untouched. Danny on the ground with peanut butter crackers. "Dinner." No jokes. `what are you having for dinner`, with `[E] Answer`
+  1. The hatch. Sky, gravel still dark from the shower earlier tonight. Nothing of his is up here; the dust on the ladder was untouched. Danny on the ground with peanut butter crackers. "Dinner." No jokes. **Which packet it is, the player has settled without knowing:** the one from the machine, paid for with a dollar and a quarter; or, if he bought none, the one that was laid out for him at the eighth plate. It looks the same and tastes the same, and nobody says anything about it. `what are you having for dinner`, with `[E] Answer`
   2. He empties the backpack, one thing after another, `[E]` each: the power bank, CHARGED THIS FOR YOU. The photo strip: "What was I looking at?" Gauze, and he puts that back without a look. The camera's pouch, unzipped, empty; he says nothing. The auto-follow rig, still in the shrink-wrap. He turns it over twice and puts it back
   3. **The one thing he chose himself** (`keepsake`). The cards: "Is this your card?", to nobody, and it is a coaster. The plush: he sets it down beside him, facing the road. The photo, 06/14: he looks at the other side first. It stays out
-  4. The phone clock says 3:12. It's said 3:12 for a while. Then the home video starts, for everybody: "Okay, now close your eyes. No looking till I say—" "The camera too!" A father's palm comes over the lens. "It's closed, bud. I got you. Keep going." It stays black for as long as the trick takes, and one hears a boy be very busy
+  4. The phone clock says 3:12. It's said 3:12 for a while. Then the home video starts, for everybody: "Okay, now close your eyes. No looking till I say—" "The camera too!" A father's palm comes over the lens. "It's closed, bud. I got you. Keep going." It stays black for as long as the trick takes, and one hears a boy of seven be very busy. The man on the gravel knows every sound of it
   5. For whoever just sits: `you can sit down . nobody minds`
-- **Side route:** one round along the edge: the parking lot, the road, twelve meters down on every side. The outside ladder went in 2019; four bolts are left
+- **Side route:** one round along the edge: the parking lot, the road, twelve meters down on every side. The outside ladder went in 2019; four bolts are left. Below, one lamp on a wet, empty lot
 - **Three players:** sits · wants to climb down, looks, and does not · does not film
 - **Hides:** none needed; the hatch lies in sight, shut
 - **Item / step:** the longest real rest of the night. The objects say what he does not. An answer. The album takes 0614 now, if they've put it together (c4.92)
 - **Expect:** they don't trust the quiet. **Counter:** three and a half real minutes of it. They need to be soft for what's next
-- **Idle:** he eats slower. Somewhere in there, once: "If I'd posted that... it'd be the good one. I'm not posting that." With no key pressed at all the bag empties itself, and the video starts. **NG+:** the shrink-wrap has been opened. **Difficulty:** none
+- **Idle:** he eats slower. Somewhere in there, once: "He's not in it. He's not in any of them." The man who held the camera. Then: "...I'm not posting that." With no key pressed at all the bag empties itself, and the video starts. **NG+:** the shrink-wrap has been opened. **Difficulty:** none
 - **Core:** eat, empty the bag, the end of the magic show, her question **(counts)**. **Beside the way:** one round along the edge (+0:45)
 - **Lines:** `c4_09_danny_01-02, 04-05` · `c4_09_danny_06-08`+ · `c4_09_reply_01`+ · `c4_92_danny_04` · `c4_92_danny_05`+ · `c4_92_crowd_05`+ · `c4_09_chat_01-02` · `c4_09_chat_03`+ · `c4_09_reply_chat_01`+ · `c4_09_ui_01, 03-04, 06-08` · `c4_09_ui_09_hint`+
 - **Leaves behind:** the keepsake out of the bag; a palm over a lens, seen once; the rig still in shrink-wrap
@@ -1651,7 +1657,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Beat by beat:**
   1. He walks along the edge with the phone in the air. "One bar. Nobody breathe." A banner first, Zoe: `saturday still on? bringing the good light`. He does not open it
   2. Voicemail 5 starts with no voice at all: a room, a laptop, and coming out of the laptop, Danny's footsteps and a line he said a while ago. Five seconds of that. Then she speaks. "...In case you say something."
-  3. The page he has refreshed since April opens by itself. The player scrolls. Tonight: **Views: 11. Unique viewers: 1.** The video before it. `Unique viewers: 1`. The one before that. Back to spring, a dozen thumbnails of a grinning boy, and under every one of them the same line
+  3. The page he has refreshed since April opens by itself, wide, the pictures on the left and the numbers on the right. The player scrolls. Tonight: **Views: 11. Unique viewers: 1.** The video before it. `Unique viewers: 1`. The one before that. Back to spring, a dozen thumbnails of the same grown man with his mouth open, pointing at something, and beside every one of them the same line
   4. Under the videos the thread with `Mom`. What has come in with this bar: **the last questions of tonight that he never answered**, three at most, word for word as `user_4471829` asked them. Rest on one for a second: `[E] Answer`. He says it aloud, over the edge, to a road: "I'm talking. ...Hi. I'm talking now." The stream is still running, and she hears it. Below it `typing...` for three seconds, and no message. Whoever has answered everything finds nothing there: she had no question left
   5. A cursor blinks. **The text writes itself**, whatever keys are pressed, from what he did all night (`night_text`, read with the first letter: 09, section 2.2). A quiet night: `can you co`, taken back letter by letter, "...She hates driving at night.", then `im fine go to bed`. A night in which he answered her: `can you come get me`. A night in which he filmed: the same, and then a second one, `main doors. leave your headlights on`. The player only presses `[E] Send`
   6. `Sending...` It stands there. The bar goes. In its place a small Wi-Fi handset, something the phone has asked about since 2023: `Wi-Fi calling is on. Add an emergency address to make calls.` His list is one word long: *Mom.* He sits until the sky turns grey
@@ -1728,7 +1734,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Done:** handle in his hands, entrance reached
 - **Enemy:** none can spawn. **Light:** Generator with every shop light off, exit signs, the first grey in the glass roof. **Sound:** ventilation, one tap that does not drip
 - **Mind:** tired and clear. He knows the way without a map, and since the roof he knows whom he is walking for
-- **Beat by beat:** 04:40. Nobody. The mall has been closed properly: grilles down as in the evening, each a hand above the floor so that he can lift it; chairs up; cones straight; every figure back in its window in yesterday's pose. At his camp the sleeping bag lies rolled and strapped, the bottle beside it, and next to them the wind-up mouse he left on Level P, wound. "He did my straps." The handle hangs on its hook. Next to the front doors, new, an empty plinth. "...It's nice in here. When it's done." He takes the handle, and the phone buzzes in his pocket, once: `Delivered 4:41 AM`. An hour and a half
+- **Beat by beat:** 04:40. Nobody. The mall has been closed properly: grilles down as in the evening, each a hand above the floor so that he can lift it; chairs up; cones straight; every figure back in its window in yesterday's pose. At his camp the sleeping bag lies rolled and strapped, the bottle beside it, and next to them the wind-up mouse he left on Level P, wound. "He did my straps." The handle hangs on its hook. Next to the front doors, new, an empty plinth. "...It's nice in here." He takes the handle, and the phone buzzes in his pocket, once: `Delivered 4:41 AM`. An hour and a half
 - **Side route:** every place they loved. All are tidy
 - **Three players:** listens to the walkie-talkie: somebody has switched it off · goes straight through · says goodbye to the rooms; the count does not move
 - **Hides:** `hide_info` (cover, poor, 8 m) · `hide_photo_booth` (booth, good, 24 m). Everywhere, and no reason to
@@ -1768,7 +1774,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Done:** player steps onto the glass floor
 - **Enemy:** Peeky, chasing, one hand at his head. Looking back speeds him up. Mannequins line the route, frozen, pointing the way. **Light:** Blackout, strips, strobe-free. **Sound:** Chase, with your own ragged breath
 - **Mind:** no thoughts. The legs know the way; they drove it laughing
-- **Beat by beat:** Up the stopped escalator, then the scooter loop backward: east gallery, south gallery, between the tables of the food court, and down the west stairs back into the street. Everything learned is used once, and each has its place on the lap: cones, still down if they knocked them over in c1.10; the coin tin down the west stairs; the mouse to the left while he runs to the right; a grille wound down one turn; the lamp of the upper toilets, which goes on behind him and shows how far; the corner of the eye for the playhouse across the opening. Doors stand open. In the windows figures turn their arms. Two vacuums cross. He uses the "I'm here!" voice from *ahead* of you. Danny: "Quit doing my bit!"
+- **Beat by beat:** Up the stopped escalator, then the scooter loop backward: east gallery, south gallery, between the tables of the food court, and down the west stairs back into the street. Everything learned is used once, and each has its place on the lap: cones, still down if they knocked them over in c1.10; the coin tin down the west stairs; the mouse to the left while he runs to the right; a grille wound down one turn; the lamp of the upper toilets, which goes on behind him and shows how far; the corner of the eye for the playhouse across the opening. Doors stand open. In the windows figures turn their arms. Two vacuums cross. He uses the "I'm here!" voice from *ahead* of you. Danny: "That's mine! Stop it! That's mine!"
 - **Side route:** the rear corridors, both storeys: shorter, dark, light on a button
 - **Three players:** never looks back · looks once · holds the phone backwards over the shoulder: that is looking
 - **Hides:** `hide_locker_sec` (locker, poor, 9 m) · `hide_photo_booth` (booth, good, 65 m). The booth lies on the lap. **Hiding here means staying.** He straightens the curtain, like Gary. He sits down outside. He does not look in. He would wait for years
@@ -1788,7 +1794,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Done:** landed
 - **Enemy:** Peeky steps onto the glass with you. **Light:** first blue in the glass roof. **Sound:** one crack, held breath, then everything
 - **Mind:** "No, no, no."
-- **Beat by beat:** The crack from c3.06 spreads with every step. It holds a mannequin. It does not hold two people. Danny: "Don't step on that. Man, please, you're too heavy." He stops, one foot in the air, as if he had understood. Then he puts it down, because Danny has moved. "No no no no no—"
+- **Beat by beat:** The crack from c3.06 spreads with every step. It holds a mannequin. It does not hold two people. Danny: "Don't step on that. Please. Man, you're too heavy." He stops, one foot in the air, as if he had understood. Then he puts it down, because Danny has moved. "No no no no no—"
 - **Side route:** none; the only place in the night with one way, and it goes down
 - **Three players:** all the same, for once
 - **Hides:** none. **Item / step:** the fall ends the chase; lift and stairs stay usable
@@ -1828,7 +1834,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
   1. The candle goes down by the door. The tear in the big head is closed with a safety pin. Six on their plinths. The eighth has a tag: `8 / DANNY`. "...They spelled it right." It's the only place that isn't the floor
   2. **The inspection**, one last time. He leans in, the lens turns. Mid-pose the phone lights up in your hand, over the Wi-Fi: **Mom — [E] Answer**. Let it ring and he leans toward the light, and you live. Then: *Mom (1). No message.* "...Sorry, Mom." Decline or answer and you've moved; survivable only while he's looking at the phone: "Danny? Are you there? ...I can hear you breathing."
   3. **The red light goes out. He turns away. The door stands open with light behind it. Everything says go.** From here nothing has to be held: the pose stays by itself, the breath is free. Only a movement key or the stick, pushed on purpose, steps down
-  4. **He has somebody:** after four seconds he gets down by himself, and nothing seems to be missing. He asked her to come: "I gotta go. My mom's picking me up." The doll and three returns: from the bag, small, "Hello! Good luck!", and he climbs down without a word. Four refusals or more: "Nope. I'm done."
+  4. **He has somebody:** after four seconds he gets down by himself, and nothing seems to be missing. He asked her to come: "I gotta go. My mom's picking me up." The first half with closed lips, the second aloud, a grown man, and no shame in it. At half past eight in the evening he told her that this would not happen. The doll and three returns: from the bag, small, "Hello! Good luck!", and he climbs down without a word. Four refusals or more: "Nope. I'm done."
   5. **Otherwise he is let stay, thirty seconds.** 8 s, lips closed: "...Can I—". 15 s, small, at the lower edge: `you can get down now danny`, and across it, bigger, `DON'T MOVE.` (In a night of clips she is driving; the phone rings instead, and rings out.) 24 s: one pair of hands clapping. 30 s: that stops too. The lights go out in rows, back to front. One scrape, very close: *Number 8*
 - **Side route:** two learned things work. The fuse of the stage lights comes out by hand: dark for him, and for them. And the doll can speak from the far side of the room. The daffodil, if it is still in his pocket, can be laid down at `studio_window` on the way in **(counts, `night_returns`)**
 - **Three players:** crosses between two waves of applause · dashes, and stands on the plinth anyway · knows how to pose by now
@@ -1890,13 +1896,13 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 Five endings, their conditions, scenes and menu traces: `09-endings.md`, with `StreamingAssets/endings.json`. Only the officers stand here, because they use this file's footage.
 
 ### ep.01_no_footage
-- **Where:** an evidence player on black. Not the same place in every ending (09, section 3.7): *The Red Light* has it in the **middle**, between Gary and the closet, one minute, with no credits before it; *Viral*, *Number 8* and *Take His Hand* **after** the credits; *Morning* only as a **coda** of ten seconds, voices on black, no picture, no player
+- **Where:** an evidence player on black: the picture as wide as the screen, one bar to scrub under it. Not the same place in every ending (09, section 3.7): *The Red Light* has it in the **middle**, between Gary and the closet, one minute, with no credits before it; *Viral*, *Number 8* and *Take His Hand* **after** the credits; *Morning* only as a **coda** of ten seconds, voices on black, no picture, no player
 - **Do:** scrub the footage left and right, play, pause
 - **Objective:** "Item 1: memory card"
 - **Done:** last clip watched
 - **Enemy:** none. **Light:** UI only. **Sound:** two officers, bored, then not
-- **Beat by beat:** "Mall tapes are blank. All twelve. This is what we got." The card survived. Replays use Danny's and the camera's own paths from the player's c1.01 and c1.11, with everything he did in them: the third take, the dust, a small boy without his cap. "Kid says he was alone." "Mm-hm." "Then how tall is whoever's holding this?" Pause. A ruler of store shelves in the frame. "There's shelves. Count the shelves." "...Nine feet?" Here the ending's own exchange. "He's out of the shot." The footage keeps going. "...So why's it still moving?" Cut
-- **The exchange, by ending:** *Red Light:* "Night guard says he saw sneakers. Under the curtain." "When?" "Nine." "...Nine last night?" *Viral:* "He's got forty million on this." "So who'd he hire?" *Number 8:* "His mom says he was alone." *Take His Hand:* "Found the card downstairs. All the dummies were sitting down.", the last clip is the studio, and the last line is "...Did it just sit down?" *Morning:* "Card stops at five-oh-eight." "Broken?" "No. That's a hand." "He's reaching up." "How tall's the kid?"
+- **Beat by beat:** "Mall tapes are blank. All twelve. This is what we got." The card survived. Replays use Danny's and the camera's own paths from the player's c1.01 and c1.11, with everything he did in them: the third take, the dust, a small boy without his cap. "Says he was alone." "Mm-hm." "Then how tall is whoever's holding this?" Pause. A ruler of store shelves in the frame. "There's shelves. Count the shelves." "...Nine feet?" Here the ending's own exchange. "He's out of the shot." The footage keeps going. "...So why's it still moving?" Cut
+- **The exchange, by ending:** *Red Light:* "Night guard says he saw sneakers. Under the curtain." "When?" "Nine." "...Nine last night?" *Viral:* "He's got forty million on this." "So who'd he hire?" *Number 8:* "His mom says he was alone." *Take His Hand:* "Found the card downstairs. All the dummies were sitting down.", the last clip is the studio, and the last line is "...Did it just sit down?" *Morning:* "Card stops at five-oh-eight." "Broken?" "No. That's a hand." "He's reaching up." "How tall is he?"
 - **Expect:** they've been saying "who's filming" for two hours. **Counter:** we answer *how tall*, not *who*
 - **Idle:** the player auto-advances. **NG+:** a second file: `Item 2`, the length of your run. **Difficulty:** none
 - **Lines:** `ep_01_detective_01-11` · `ep_01_detective_12-17, 19-26`+ · `ep_01_ui_01-04`
@@ -1925,7 +1931,7 @@ Five endings, their conditions, scenes and menu traces: `09-endings.md`, with `S
 ### 9.2 Voicemails
 
 1. **c2.03:** "Hi, it's Mom. It's your mother. I'm not mad, I just— I made the pot roast, so. I almost did a contest at that mall once, did I ever tell you that? Your grandma made pot roast. ...Anyway. It's in the oven."
-2. **c2.03:** "Me again. I was thinking about your old closet. You used to be so scared of that closet. And I'd say, don't look at it, honey. It gets bored if you don't look. ...I don't know why I thought of that. Wear your jacket."
+2. **c2.03:** "Me again. I was thinking about your old closet. You used to be so scared of that closet. And I'd say, don't look at it, honey. It gets bored if you don't look. ...I don't know why I thought of that. Wear the warm jacket."
 3. **c3.01:** "It's late, so you're probably busy. I set his place, too. I know. I just do it on the fourteenth. You don't have to say anything about it."
 4. **c4.01:** "Okay, I called the police. The man was very nice. He said it sounds like it's part of the show. I said it's my *son's* show, and he said, well, there you go. ...You told me not to come. So I'm not coming. I'm just up."
 5. **c4.10:** *(five seconds of her laptop: his footsteps, his voice)* "...I don't really know what I'm looking at. It's mostly dark. I keep it on, though. In case you say something."
@@ -1948,6 +1954,10 @@ She never says the username. Voicemail 2 comes back as ten steps in the dark (c4
 | 10 | `archive_lockers` | We regret the event of the 14th. Audience response made it difficult for staff to determine when the performance had ended. *—Merryfield Guest Relations* |
 
 **Signs that carry the logic of the building:** contractor's note (`exit_glass`), bag over the fire alarm, HAND WINDING 140 TURNS (`shutter_panel`), LIGHTS ARE ON A SENSOR (`wc_w_basin`), DON'T FORCE IT (`play_door`), DIESEL'S ON THE DOCK (`generator_door`), the consignment note (`trailer_crate_8`), Gary's note to Dale (`info_desk`), his logbook and the phone bill (`security_desk`), the appointment book (`ew_mirror`), the parking ticket and the pay machine (`park_wagon`, `park_vending`). Texts: the note ids in the rows **Lines**.
+
+**Two dates that nobody puts side by side** (00, point 15). `DANNY, MARCH '97 –`, his mother's hand, on a shoebox in his room (`c0_02_note_03`, minute 1 to 3; the same shoebox stands on the shelf behind him in *Supper* and in *The Red Light*). And `JUN 13 1996`, in the corner of tape 3, while a hand writes `De—` on line 8 and a woman outside calls for dinner (`c2.90`). Between them lie an hour and nine months. Nobody says a word about it: no line, no note, no comment in the chat, no page in the menu, no achievement. His age is said a few times and his year never. No third date may be added that does the sum for the player: no birthday, no year on the magic show, no "nine". Whoever finds it has found it alone. For the art team: the box is readable from his chair if one looks at the shelf, and it is never lit.
+
+**How often his age is said:** by him to the boy (c1.01), by him in a hiding place (`bark_hide_01`), by an officer (c4.07), by him to his mother (*The Red Light*), on Zoe's sheet (*Number 8*). Not more. Nobody in the game calls him kid, boy or son, with one exception that belongs to Gary (09, section 3.1): in the evening he says "Sir. Come on.", and in the morning, with his hand held out, "Come on, son."
 
 ### 9.4 Hidden Peeky dolls
 
@@ -2116,7 +2126,7 @@ Two players, speedrun and streamer mode belong to `16-two-player-and-modes.md`. 
 
 ### 9.10 Lines: what changes
 
-Existing ids and everything recorded stay valid; this file edits nothing in `StreamingAssets/lines`. What is written and not yet merged is marked `+` in the rows **Lines**: 293 entries wait in `lines-next/`, 202 more in the format of 04 with the owner of the line files, 99 of those spoken. Retired ids no longer appear in the beats.
+Existing ids stay valid; this file edits nothing in `StreamingAssets/lines`. Danny's lines are recorded again with the voice of a man of 29 (00, point 15). All lines are in `StreamingAssets/lines`; a `+` in the rows **Lines** marks what was new in this version. Where a quote here and a line file differ, the line file is right. 27 lines keep their id and change their words (table below). Retired ids no longer appear in the beats.
 
 **Replaced** (old id retires when the new one is merged)
 
@@ -2168,6 +2178,23 @@ Existing ids and everything recorded stay valid; this file edits nothing in `Str
 **Retired without replacement:** `c2_05_ui_key`, `c2_10_ui_stairs`, `c4_01_ui_03`, `c4_01_danny_04`, `c4_01_danny_05`, `c4_09_ui_05`, `c4_09_danny_03`; `ui_world_locked` stays in the file and is not used in the world.
 
 **Moved to another beat, same words:** `c3_11_danny_01` ("Security office. ...Sure.") to c4.01; `c4_01_danny_03` ("...No. That's a different lock.") to c4.92; `c4_09_note_01` and `c4_09_ui_02` (the vending machine) to c4.24.
+
+**Same id, new words** (because he is 29; the full list with directions is with the owner of the line files)
+
+| Id | Now |
+|---|---|
+| `c0_03_mom_03` | Okay! Take the warm jacket. |
+| `c1_07_danny_04` | I'm a grown man, Mom. I'm not getting picked up. Don't come down here, okay? Promise me. |
+| `c1_08_crowd_01` | Sir. Come on. |
+| `c1_09_danny_03` | I have a bad back and no insurance. CANNONBALL! |
+| `mom_vm2_mom_03` | ...I don't know why I thought of that. Wear the warm jacket. |
+| `t4_crowd_01`, `t7_crowd_01` | "kid" becomes "pal" |
+| `c4_07_detective_05` | How old's her son? |
+| `ep_01_detective_02`, `_03`, `_25` | This his intro? / Says he was alone. / How tall is he? |
+| `e1_mom_03` | You didn't take the warm one. |
+| `e4_danny_01`, `e4_danny_16` | ...Nobody does two minutes. / Mom. I'm twenty-nine. |
+| `bark_hide_01` | I'm twenty-nine years old. |
+| coach_phil, six chat lines | "son", "kid" become "Danny" |
 
 **Captions that decide something** (scrape, whir at him, whir away from him, lamps, steps with direction) are never optional.
 

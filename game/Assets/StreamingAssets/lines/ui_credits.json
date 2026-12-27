@@ -108,5 +108,26 @@
     "who": "ui",
     "text": "Filmed by\nSAM",
     "beat": "sys"
+  },
+  "ui_filmed_by_co_two": {
+    "who": "ui",
+    "text": "Filmed by\nDANNY AND ZOE",
+    "vo": false,
+    "beat": "co3.07_ending",
+    "when": "Two"
+  },
+  "ui_filmed_by_co_one": {
+    "who": "ui",
+    "text": "Filmed by\n{left}",
+    "vo": false,
+    "beat": "co3.07_ending",
+    "when": "One; {left} = name of the one who stayed, capitals"
+  },
+  "ui_filmed_by_co_none": {
+    "who": "ui",
+    "text": "Filmed by\nTHE PASSENGER",
+    "vo": false,
+    "beat": "co3.07_ending",
+    "when": "None"
   }
 }

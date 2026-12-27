@@ -3,41 +3,41 @@
     "who": "ui",
     "text": "Find your phone",
     "vo": false,
-    "beat": "c2.01_first_person",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.01_first_person"
   },
   "c2_01_obj_hint": {
     "who": "ui",
     "text": "Find your phone. It's on the floor, still buzzing.",
     "vo": false,
-    "beat": "c2.01_first_person",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.01_first_person"
   },
   "c2_01_danny_01": {
     "who": "danny",
     "text": "Okay. Camera's dead. Just the camera.",
-    "dir": "Close mic, out of breath, talking himself down. Quiet. Tiny pause before 'Just the camera.'",
+    "dir": "low, very close, out of breath; talks himself down one fact at a time. A small stop before \"Just the camera.\" The lights went out a minute ago",
     "vo": true,
     "beat": "c2.01_first_person"
   },
   "c2_01_danny_02": {
     "who": "danny",
     "text": "Phone. Where's my phone. I just had my phone.",
-    "dir": "Whispered, patting the floor in the dark, speeding up.",
+    "dir": "whispered, faster with each piece; on his knees, patting the floor in the dark",
     "vo": true,
     "beat": "c2.01_first_person"
   },
   "c2_01_danny_03": {
     "who": "danny",
     "text": "Ow. Okay. Light. Love light.",
-    "dir": "Squinting at his own flashlight. Relief, half a laugh, still quiet.",
+    "dir": "squinting into his own flashlight; relief, half a laugh, kept small because the building is so quiet",
     "vo": true,
     "beat": "c2.01_first_person"
   },
   "c2_01_danny_04": {
     "who": "danny",
     "text": "In... and out. Like the app. The app I deleted.",
-    "dir": "Slow, breathing on the beat for the first half. The joke is dry and under his breath.",
+    "dir": "slow; the first half breathed on the beat, the second under his breath, dry. His hands have not stopped shaking yet",
     "vo": true,
     "beat": "c2.01_first_person"
   },
@@ -62,7 +62,7 @@
   "c2_01_danny_05": {
     "who": "danny",
     "text": "Hey, one person. ...Hey.",
-    "dir": "Starts in his bright camera voice, runs out of it by the second 'hey', which is small and real.",
+    "dir": "starts in camera voice and runs out of it by the second \"Hey\", which is small and real. The count says one",
     "vo": true,
     "beat": "c2.01_first_person"
   },
@@ -83,14 +83,14 @@
   "c2_01_danny_06": {
     "who": "danny",
     "text": "I was... regrouping. It's called pacing.",
-    "dir": "Caught off guard, then covers with a smug creator voice that doesn't quite hold.",
+    "dir": "caught; then the smooth voice he uses for strangers, and it does not quite hold. Somebody has asked why he stopped talking",
     "vo": true,
     "beat": "c2.01_first_person"
   },
   "c2_01_danny_07": {
     "who": "danny",
     "text": "Somebody breathed on this. ...I breathed on this. I'm gonna say I breathed on this.",
-    "dir": "Turning the dead camera over. Puzzled, a beat of real worry, then deciding out loud. Low.",
+    "dir": "low, turning the dead camera over; puzzled, one beat of real worry, then he decides it out loud",
     "vo": true,
     "beat": "c2.01_first_person"
   },
@@ -107,57 +107,62 @@
     "beat": "c2.01_first_person",
     "when": "NG+"
   },
+  "c2_01_reply_01": {
+    "who": "danny",
+    "text": "Camera died. You're on my phone now. ...Hi.",
+    "dir": "low, close to the phone; embarrassed by how glad he is",
+    "vo": true,
+    "beat": "c2.01_first_person",
+    "when": "[Interact] Answer"
+  },
+  "c2_01_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "hello danny",
+    "vo": false,
+    "beat": "c2.01_first_person",
+    "when": "4 s after the answer"
+  },
+  "c2_01_ngp_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i am comi",
+    "vo": false,
+    "beat": "c2.01_first_person",
+    "when": "NG+, after Morning; appears in her box, is deleted letter by letter, then c2_01_chat_01"
+  },
   "c2_02_obj": {
     "who": "ui",
     "text": "Get to the emergency exit",
     "vo": false,
-    "beat": "c2.02_exit_wont_open",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.02_exit_wont_open"
   },
   "c2_02_obj_hint": {
     "who": "ui",
     "text": "Get to the emergency exit. Up the escalator, follow the green signs.",
     "vo": false,
-    "beat": "c2.02_exit_wont_open",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.02_exit_wont_open"
   },
   "c2_02_danny_01": {
     "who": "danny",
     "text": "Emergency exit. It's an emergency. I'm exiting.",
-    "dir": "Jogging, breathy, still doing bits to keep moving.",
+    "dir": "jogging, breath between the words; still doing bits, to keep the legs moving",
     "vo": true,
     "beat": "c2.02_exit_wont_open"
   },
   "c2_02_danny_02": {
     "who": "danny",
-    "text": "Come on. Come on! You had one job. It's in your name.",
-    "dir": "Shoving a push bar with his shoulder. Strained, then offended at the door. Stress 'name'.",
+    "text": "Come on. Come on! It says exit. It says it right on you.",
+    "dir": "straining, shoulder against the bar; then a step back and offended, to the door. Weight on \"says\"",
     "vo": true,
     "beat": "c2.02_exit_wont_open"
   },
   "c2_02_danny_03": {
     "who": "danny",
-    "text": "Tempered. Cool. Cool cool cool.",
-    "dir": "Right after a chair bounces off the glass. Flat, high, nodding too fast.",
-    "vo": true,
-    "beat": "c2.02_exit_wont_open"
-  },
-  "c2_02_ui_keypad": {
-    "who": "ui",
-    "text": "NO POWER",
-    "vo": false,
-    "beat": "c2.02_exit_wont_open"
-  },
-  "c2_02_sign_door": {
-    "who": "note",
-    "text": "THIS DOOR RUNS ON BUILDING POWER.\nYes, I know. I told them too.\nBreaker map is at the Info Desk.\n—Walt, Maint.",
-    "vo": false,
-    "beat": "c2.02_exit_wont_open"
-  },
-  "c2_02_danny_04": {
-    "who": "danny",
-    "text": "The emergency door needs power. Who approved that?",
-    "dir": "Reading, then a disbelieving laugh through his nose. Quiet.",
+    "text": "Tempered glass. Good for them.",
+    "dir": "flat, winded; a chair has just come back off the pane at him. Rubs his wrist",
     "vo": true,
     "beat": "c2.02_exit_wont_open"
   },
@@ -175,34 +180,36 @@
   },
   "c2_02_dispatch_01": {
     "who": "crowd",
+    "speaker": "911 Dispatch",
+    "voice": "dispatcher",
     "text": "911. What's the address of your emergency?",
     "tts": "Nine one one. What's the address of your emergency?",
-    "dir": "Female dispatcher, forties, calm, long night shift. Phone filter. Even and quick.",
+    "dir": "woman in her forties, night shift, even and quick; keyboard under it",
     "vo": true,
-    "beat": "c2.02_exit_wont_open",
-    "speaker": "911 Dispatch",
-    "voice": "dispatcher"
+    "audio_note": "phone",
+    "beat": "c2.02_exit_wont_open"
   },
   "c2_02_danny_05": {
     "who": "danny",
     "text": "Merryfield Mall. I'm kind of locked in? It's just me. I think it's just me.",
-    "dir": "Polite phone voice, embarrassed. The second 'just me' is slower because he hears himself say it.",
+    "dir": "polite phone voice, embarrassed to be a bother; the second \"just me\" is slower, he hears himself say it",
     "vo": true,
     "beat": "c2.02_exit_wont_open"
   },
   "c2_02_dispatch_02": {
     "who": "crowd",
-    "text": "Sir, the alarm company shows that building as empty. We'll send a car when one frees up.",
-    "dir": "Same dispatcher. Kind but already done with the call. Typing. Phone filter.",
-    "vo": true,
-    "beat": "c2.02_exit_wont_open",
     "speaker": "911 Dispatch",
-    "voice": "dispatcher"
+    "voice": "dispatcher",
+    "text": "Sir, the alarm company shows that building as empty. We'll send a car when one frees up.",
+    "dir": "kind, already done with the call; reads the first half off a screen",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c2.02_exit_wont_open"
   },
   "c2_02_danny_06": {
     "who": "danny",
     "text": "It's not empty. I'm in it. That's the whole... hello?",
-    "dir": "Trying to stay polite, losing her halfway. 'Hello' to a dead line.",
+    "dir": "stays polite, loses her halfway; the \"hello\" goes to a dead line, quiet",
     "vo": true,
     "beat": "c2.02_exit_wont_open"
   },
@@ -229,46 +236,77 @@
   "c2_02_danny_07": {
     "who": "danny",
     "text": "Called who? Numbers guy, called who?",
-    "dir": "To the phone. First half confused, second half sharp. Stress the last 'who'.",
+    "dir": "to the phone in his hand, not loud; the first half puzzled, the second sharp. Weight on the last \"who\"",
     "vo": true,
     "beat": "c2.02_exit_wont_open",
     "when": "after 'i called them'"
   },
   "c2_02_ngp_dispatch": {
     "who": "crowd",
+    "speaker": "911 Dispatch",
+    "voice": "dispatcher",
     "text": "Sir, did you call last night?",
-    "dir": "Same dispatcher. A pause before it, voice dropping out of script. Phone filter.",
+    "dir": "the same woman, a pause first; drops out of the script and lowers her voice",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c2.02_exit_wont_open",
+    "when": "NG+"
+  },
+  "c2_02_ui_text_zoe": {
+    "who": "ui",
+    "text": "hey. funny story. are you near merryfield",
+    "vo": false,
+    "beat": "c2.02_exit_wont_open",
+    "when": "he types it to Zoe after 911 and Mom; ui_phone_failed stands under it"
+  },
+  "c2_02_note_01": {
+    "who": "note",
+    "text": "FIRE STAIR CLOSED FOR HANDOVER.\nUSE MAIN ENTRANCE.\nHalvorsen Site Services",
+    "vo": false,
+    "beat": "c2.02_exit_wont_open",
+    "when": "behind the wired glass of the emergency exit"
+  },
+  "c2_02_note_02": {
+    "who": "note",
+    "text": "OUT OF SERVICE\nHalvorsen Site Services",
+    "vo": false,
+    "beat": "c2.02_exit_wont_open",
+    "when": "plastic bag over the fire alarm pull station"
+  },
+  "c2_02_danny_08": {
+    "who": "danny",
+    "text": "It's chained. From the outside. ...Who chains the outside?",
+    "dir": "a laugh in it until he hears the second half; low, face close to the gap between the doors",
     "vo": true,
     "beat": "c2.02_exit_wont_open",
-    "speaker": "911 Dispatch",
-    "when": "NG+",
-    "voice": "dispatcher"
+    "when": "has pushed the bar and read the note"
   },
-  "c2_03_obj": {
-    "who": "ui",
-    "text": "Find the breaker map at the info desk",
-    "vo": false,
-    "beat": "c2.03_the_closet_voicemail",
-    "kind": "objective"
+  "c2_02_danny_09": {
+    "who": "danny",
+    "text": "Light. Phone. Front door. Home. ...That's a list. I can do a list.",
+    "dir": "low, steady on purpose, a word at a time as he types them; the last bit almost pleased",
+    "vo": true,
+    "beat": "c2.02_exit_wont_open",
+    "when": "the list appears on his phone"
   },
-  "c2_03_obj_hint": {
+  "c2_02_ui_01": {
     "who": "ui",
-    "text": "Find the breaker map at the info desk. Ground floor, middle of the atrium.",
+    "text": "light\nphone\nfront door\nhome",
     "vo": false,
-    "beat": "c2.03_the_closet_voicemail",
-    "kind": "objective_hint"
+    "beat": "c2.02_exit_wont_open",
+    "when": "his list, in his own words, with drawn boxes"
   },
   "c2_03_danny_01": {
     "who": "danny",
     "text": "'It's your mother.' Thanks, Mom. Cleared that up.",
-    "dir": "Small fond smile, first relaxed breath in minutes. Quiet.",
+    "dir": "small fond smile, the first easy breath in minutes; quiet, phone still at his ear",
     "vo": true,
     "beat": "c2.03_the_closet_voicemail"
   },
   "c2_03_danny_02": {
     "who": "danny",
     "text": "I was five, Mom.",
-    "dir": "Embarrassed, to nobody. Stress 'five'. Then he keeps walking.",
+    "dir": "embarrassed, to nobody, weight on \"five\"; already walking again",
     "vo": true,
     "beat": "c2.03_the_closet_voicemail"
   },
@@ -279,53 +317,56 @@
     "beat": "c2.03_the_closet_voicemail",
     "when": "NG+"
   },
-  "c2_04_obj": {
+  "c2_03_ui_01": {
     "who": "ui",
-    "text": "Restore three breakers: Bellamy's, the arcade, the cinema",
+    "text": "Info desk. Light first.",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.03_the_closet_voicemail",
+    "when": "objective"
   },
-  "c2_04_obj_hint": {
+  "c2_03_ui_01_hint": {
     "who": "ui",
-    "text": "Take the breaker map, then crank up the Toy Kingdom shutter",
+    "text": "Info desk. Ground floor, by the fountain.",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.03_the_closet_voicemail",
+    "when": "after 4 min without progress"
   },
   "c2_04_danny_01": {
     "who": "danny",
     "text": "Bellamy's. Arcade. Movie theater. Thank you, Walt.",
-    "dir": "Reading by flashlight, ticking them off. 'Thank you, Walt' is sincere.",
+    "dir": "reads the map by flashlight, ticks them off with a finger; the thank-you is sincere",
     "vo": true,
     "beat": "c2.04_good_luck_doll"
   },
   "c2_04_danny_02": {
     "who": "danny",
     "text": "Why is everything in this building a crank?",
-    "dir": "Straining on a stiff handle, words squeezed out between turns.",
+    "dir": "squeezed out between two turns of a stiff handle; annoyed, no breath to spare",
     "vo": true,
     "beat": "c2.04_good_luck_doll"
   },
   "c2_04_danny_03": {
     "who": "danny",
     "text": "They bought everybody but you, huh?",
-    "dir": "Gentle, to a doll alone on an empty shelf. The joke lands softer than he meant.",
+    "dir": "gentle, crouched, to a doll alone on an empty shelf; it comes out softer than the joke he meant",
     "vo": true,
     "beat": "c2.04_good_luck_doll"
   },
   "c2_04_doll_01": {
     "who": "nell",
+    "speaker": "Little Echo",
     "text": "Hello! Good luck!",
-    "dir": "Nell, nineteen, cheerful, recorded in one take. Toy speaker filter, slight pitch wobble. Sunny, never creepy.",
+    "dir": "nineteen, sunny, polite; one happy take into a small studio microphone in 1996, thinking of the kids who will get it. Nothing odd in it. Clean copy, it comes back many times",
     "vo": true,
-    "beat": "c2.04_good_luck_doll",
-    "speaker": "Little Echo"
+    "audio_note": "toy voice box",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_danny_04": {
     "who": "danny",
     "text": "...Thanks.",
-    "dir": "One beat late. He means it.",
+    "dir": "one beat late, low; he means it",
     "vo": true,
     "beat": "c2.04_good_luck_doll"
   },
@@ -338,17 +379,18 @@
   "c2_04_danny_05": {
     "who": "danny",
     "text": "Okay, that one needs batteries.",
-    "dir": "Shrugging off a warped recording. A little too quick.",
+    "dir": "a shrug, a little too quick; holds her away from his ear. The last sentence came out as mush",
     "vo": true,
     "beat": "c2.04_good_luck_doll"
   },
   "c2_04_ngp_doll": {
     "who": "nell",
-    "text": "Hello again!",
-    "dir": "Same toy voice, same sunny take. That's what's wrong with it.",
-    "vo": true,
-    "beat": "c2.04_good_luck_doll",
     "speaker": "Little Echo",
+    "text": "Hello again!",
+    "dir": "the same sunny girl, the same mood; one word more than there should be. She does not know it is odd",
+    "vo": true,
+    "audio_note": "toy voice box",
+    "beat": "c2.04_good_luck_doll",
     "when": "NG+"
   },
   "c2_04_ui_doll": {
@@ -368,140 +410,223 @@
     "user": "hallmonitor",
     "text": "why is there ONE",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_02": {
     "who": "chat",
     "user": "lena_kay",
     "text": "buy her",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_03": {
     "who": "chat",
     "user": "deb.from.shoes",
     "text": "aww i had one of those",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_04": {
     "who": "chat",
     "user": "notkevin",
     "text": "its always the last one on the shelf bro",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_05": {
     "who": "chat",
     "user": "jojo.wav",
     "text": "shes facing the door",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_06": {
     "who": "chat",
     "user": "rkowalski_",
     "text": "squeeze it again",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_07": {
     "who": "chat",
     "user": "softpretzel_",
     "text": "wait how did i get here",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_08": {
     "who": "chat",
     "user": "user_4471829",
     "text": "i remember those . please be careful with her",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_09": {
     "who": "chat",
     "user": "coach_phil",
     "text": "GOOD HANDS. KEEP IT ROLLING",
     "vo": false,
-    "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
   },
   "c2_04_n01_10": {
     "who": "chat",
     "user": "marcy.g",
     "text": "somebody loved that doll",
     "vo": false,
+    "spot": "N01",
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_04_ui_take": {
+    "who": "ui",
+    "text": "[{Interact}] Take her",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_04_danny_06": {
+    "who": "danny",
+    "text": "Fine. You can hold the flashlight.",
+    "dir": "low, making a deal; tucks her into the bag so her face looks out",
+    "vo": true,
+    "beat": "c2.04_good_luck_doll"
+  },
+  "c2_04_doll_02": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "vo": false,
+    "audio_ref": "c2_04_doll_01",
+    "audio_note": "from the shelf, very quiet, behind him",
     "beat": "c2.04_good_luck_doll",
-    "spot": "N01"
+    "when": "he walks out without her; once"
   },
-  "c2_05_obj": {
-    "who": "ui",
-    "text": "Fix the Bellamy's breaker",
+  "c2_04_note_bell": {
+    "who": "note",
+    "text": "PLEASE RING FOR SERVICE",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "kind": "objective"
+    "beat": "c2.04_good_luck_doll",
+    "when": "next to the bell on the info desk"
   },
-  "c2_05_obj_hint": {
+  "c2_04_ui_bell": {
     "who": "ui",
-    "text": "Get the panel key from the Bellamy's counter, then fix the panel in the back",
+    "text": "[{Interact}] Ring",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "kind": "objective_hint"
+    "beat": "c2.04_good_luck_doll"
   },
-  "c2_05_ui_key": {
+  "c2_04_ui_01": {
     "who": "ui",
-    "text": "Panel key",
+    "text": "Somebody's in Toy Kingdom",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires"
+    "kind": "objective",
+    "beat": "c2.04_good_luck_doll",
+    "when": "objective"
+  },
+  "c2_04_ui_01_hint": {
+    "who": "ui",
+    "text": "The winding handle hangs at the info desk.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.04_good_luck_doll",
+    "when": "after 4 min without progress"
+  },
+  "c2_04_note_01": {
+    "who": "note",
+    "text": "BREAKERS\nA: Bellamy's\nB: Arcade\nC: Cinema booth\nIn that order, she's picky. Battery does lights and sockets. Anything with a motor wants the big engine downstairs, and she wants all three switched in.\nFront one slips by hand these days. Use the motor.\n—Walt, Maint.",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "the breaker map; replaces the text of note 1"
+  },
+  "c2_04_note_02": {
+    "who": "note",
+    "text": "NOT A TOY.\n(GARY.)",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "tape on the spare torch in its cradle"
+  },
+  "c2_04_danny_07": {
+    "who": "danny",
+    "text": "Hey. Hey, you okay in there?",
+    "dir": "gentle, quick, down on one knee at the gap; he thinks it is a child and forgets to be afraid",
+    "vo": true,
+    "beat": "c2.04_good_luck_doll",
+    "when": "at the grille, first time she speaks"
+  },
+  "c2_04_danny_08": {
+    "who": "danny",
+    "text": "Hello? Over? ...That's bubbles. That's just bubbles.",
+    "dir": "careful, then puzzled; holds the thing away from his ear, one finger off the button",
+    "vo": true,
+    "beat": "c2.04_good_luck_doll",
+    "when": "picks up the walkie-talkie"
+  },
+  "c2_04_cap_01": {
+    "who": "ui",
+    "text": "[bubbles, a radio playing low]",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "walkie-talkie, while he is out of his house"
+  },
+  "c2_04_cap_02": {
+    "who": "ui",
+    "text": "[somebody hums three notes]",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "walkie-talkie, while he is at home"
+  },
+  "c2_04_ui_02": {
+    "who": "ui",
+    "text": "engine",
+    "vo": false,
+    "beat": "c2.04_good_luck_doll",
+    "when": "squeezed into the list before \"front door\""
   },
   "c2_05_danny_01": {
     "who": "danny",
     "text": "Hey. Don't get up.",
-    "dir": "Casual nod to a mannequin as he passes. Quiet, pleased with the joke.",
+    "dir": "casual, a nod in passing; quiet, pleased with it",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_danny_02": {
     "who": "danny",
     "text": "Not weird. Just two guys in a pants store.",
-    "dir": "Muttered with his back turned, hands busy. Trying to sound bored.",
+    "dir": "muttered with his back turned, both hands in the panel; trying to sound bored",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_danny_03": {
     "who": "danny",
     "text": "...Was that you?",
-    "dir": "Barely voiced, over his shoulder. He'd like no answer.",
+    "dir": "barely voiced, over his shoulder; he would like no answer",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_danny_04": {
     "who": "danny",
     "text": "That was the building. Buildings do that.",
-    "dir": "Turning back to the wires. Reasonable tone, breath a bit high.",
+    "dir": "turns back to the wires; reasonable, the breath sits a bit high",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_danny_05": {
     "who": "danny",
     "text": "...Nope. No. You were over there.",
-    "dir": "Finds it crouched beside him. No shout. Air goes out, then low and fast. Stress 'over there'.",
+    "dir": "no shout. The air goes out, then low and fast; weight on \"over there\". It is crouching at his knee",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_danny_06": {
     "who": "danny",
     "text": "I'm backing up. I'm leaving. It's your store.",
-    "dir": "Walking backward, voice held level like you'd talk to a strange dog.",
+    "dir": "walks backwards, voice held level the way one talks to a strange dog; hands open",
     "vo": true,
     "beat": "c2.05_bellamys_three_wires"
   },
@@ -517,120 +642,144 @@
     "user": "notkevin",
     "text": "HES DOING YOUR POSE",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_02": {
     "who": "chat",
     "user": "tina_m",
     "text": "NO NO NO NO NO",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_03": {
     "who": "chat",
     "user": "hallmonitor",
     "text": "ok whos the guy in the costume",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_04": {
     "who": "chat",
     "user": "jojo.wav",
     "text": "theres no guy. look at the knees",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_05": {
     "who": "chat",
     "user": "bigwalt",
     "text": "bought a belt there once",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_06": {
     "who": "chat",
     "user": "user_4471829",
     "text": "dont turn your back to it . slowly now",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_07": {
     "who": "chat",
     "user": "coach_phil",
     "text": "KNEES BENT BOTH OF YOU",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_08": {
     "who": "chat",
     "user": "rkowalski_",
     "text": "do a different pose see if he does it",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_09": {
     "who": "chat",
     "user": "deb.from.shoes",
     "text": "those slacks are from fall 95",
     "vo": false,
-    "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
   },
   "c2_05_n02_10": {
     "who": "chat",
     "user": "sleepy_vic",
     "text": "why did i watch this in bed",
     "vo": false,
+    "spot": "N02",
+    "beat": "c2.05_bellamys_three_wires"
+  },
+  "c2_05_ui_01": {
+    "who": "ui",
+    "text": "Get some light",
+    "vo": false,
+    "kind": "objective",
     "beat": "c2.05_bellamys_three_wires",
-    "spot": "N02"
+    "when": "objective"
+  },
+  "c2_05_ui_01_hint": {
+    "who": "ui",
+    "text": "Panel A is behind the returns rail at the back of Bellamy's.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "after 4 min without progress"
+  },
+  "c2_05_danny_07": {
+    "who": "danny",
+    "text": "He left it open. ...Thanks, whoever.",
+    "dir": "under his breath, grateful; ducks under the half-open grille",
+    "vo": true,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "ducks under the half-open grille"
+  },
+  "c2_05_cap_01": {
+    "who": "ui",
+    "text": "[a hanger swings]",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "between the racks, before anything is seen"
   },
   "c2_06_obj": {
     "who": "ui",
     "text": "Go up to the arcade",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_obj_hint": {
     "who": "ui",
     "text": "Go up to the arcade. The escalator is past the lamp.",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_danny_01": {
     "who": "danny",
     "text": "Oh, hey, big man. You still working?",
-    "dir": "Relieved to see someone. Friendly, calling down a hallway, then the friendliness thins on 'working'.",
+    "dir": "relieved to see somebody he knows; calls it down the hall, friendly, and it thins out on \"working\"",
     "vo": true,
     "beat": "c2.06_under_the_lamp"
   },
   "c2_06_danny_02": {
     "who": "danny",
     "text": "...Did he get closer? He got closer.",
-    "dir": "Whispered. A question, then not a question.",
+    "dir": "whispered; a question, then not a question",
     "vo": true,
     "beat": "c2.06_under_the_lamp"
   },
   "c2_06_danny_03": {
     "who": "danny",
     "text": "Okay, now he's leaving? Make up your mind.",
-    "dir": "Confused half laugh under his breath, eyes on the floor.",
-    "vo": true,
-    "beat": "c2.06_under_the_lamp"
-  },
-  "c2_06_danny_04": {
-    "who": "danny",
-    "text": "He's got breath. Why's he got breath?",
-    "dir": "After the lamp dies. Very small, all breath. No joke in it.",
+    "dir": "low, half a laugh, eyes on the floor; the soles are going away and he would like to know why",
     "vo": true,
     "beat": "c2.06_under_the_lamp"
   },
@@ -644,8 +793,8 @@
   },
   "c2_06_danny_05": {
     "who": "danny",
-    "text": "Thanks, numbers guy. Super helpful.",
-    "dir": "Shaky sarcasm, reading a comment. He doesn't hear what he just read.",
+    "text": "Thanks, numbers guy. That's a big help.",
+    "dir": "shaky, sour, reading a comment off the phone; he does not hear what he has just read",
     "vo": true,
     "beat": "c2.06_under_the_lamp"
   },
@@ -654,121 +803,115 @@
     "user": "tina_m",
     "text": "HES SO CUTE",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_02": {
     "who": "chat",
     "user": "notkevin",
     "text": "he is NOT",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_03": {
     "who": "chat",
     "user": "hallmonitor",
     "text": "whos in the suit",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_04": {
     "who": "chat",
     "user": "jojo.wav",
     "text": "his eyes are little cameras",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_05": {
     "who": "chat",
     "user": "coach_phil",
     "text": "HOLD IT THERE. HOLD IT",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_06": {
     "who": "chat",
     "user": "deb.from.shoes",
     "text": "he used to hug all the kids",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_07": {
     "who": "chat",
     "user": "rkowalski_",
     "text": "zoom in on him",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_08": {
     "who": "chat",
     "user": "user_4471829",
     "text": "not that one please . put the light down",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_09": {
     "who": "chat",
     "user": "sleepy_vic",
     "text": "did he just move or am i tired",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
   "c2_06_n03_10": {
     "who": "chat",
     "user": "marcy.g",
     "text": "he looks so happy to see you",
     "vo": false,
-    "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
+    "spot": "N03",
+    "beat": "c2.06_under_the_lamp"
   },
-  "c2_06_n03_11": {
-    "who": "chat",
-    "user": "parkinglotgull",
-    "text": "get closer",
-    "vo": false,
+  "c2_06_danny_06": {
+    "who": "danny",
+    "text": "How long can a guy hold his breath in that thing?",
+    "dir": "low, trying to make a joke of it; the light is back on and he has not moved from the wall",
+    "vo": true,
     "beat": "c2.06_under_the_lamp",
-    "spot": "N03"
-  },
-  "c2_07_obj": {
-    "who": "ui",
-    "text": "Fix the arcade breaker",
-    "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "kind": "objective"
+    "when": "after he has been close, light back on"
   },
   "c2_07_obj_hint": {
     "who": "ui",
     "text": "Turn off cabinets until the board reads 40 amps, then throw the main breaker",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_danny_01": {
     "who": "danny",
     "text": "Okay! It's loud! That's okay! It's very loud!",
-    "dir": "Shouting to himself over eight arcade machines. Panicky good cheer.",
+    "dir": "shouts to himself over eight cabinets at full tilt; frightened good cheer",
     "vo": true,
+    "audio_note": "over loud machines",
     "beat": "c2.07_arcade_noise"
   },
   "c2_07_danny_02": {
     "who": "danny",
     "text": "Sorry, Sam. Nothing personal.",
-    "dir": "Switching off a cabinet, reading the high score name. Soft, dry.",
+    "dir": "soft, dry, one hand on the switch; reads the name off the screen before it goes dark",
     "vo": true,
     "beat": "c2.07_arcade_noise"
   },
   "c2_07_danny_03": {
     "who": "danny",
     "text": "Somebody's gotta stay on. ...You. You're up.",
-    "dir": "Whispered, choosing the last lit machine like he's picking a teammate.",
+    "dir": "whispered, quick; picks the last lit cabinet like the last man for a team",
     "vo": true,
     "beat": "c2.07_arcade_noise"
   },
@@ -850,106 +993,178 @@
     "user": "tina_m",
     "text": "MY EARS",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_02": {
     "who": "chat",
     "user": "hallmonitor",
     "text": "penguin dentist???",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_03": {
     "who": "chat",
     "user": "rkowalski_",
     "text": "for the record i beat sam. it got unplugged",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_04": {
     "who": "chat",
     "user": "notkevin",
     "text": "turn them off TURN THEM OFF",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_05": {
     "who": "chat",
     "user": "coach_phil",
     "text": "NO LEAVE EM ON",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_06": {
     "who": "chat",
     "user": "lena_kay",
     "text": "something walked past the racing one",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_07": {
     "who": "chat",
     "user": "user_4471829",
     "text": "can you hear if someone comes in? i cant",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_08": {
     "who": "chat",
     "user": "bigwalt",
     "text": "thats a 40 amp board. dont be a hero",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_09": {
     "who": "chat",
     "user": "sleepy_vic",
     "text": "headphone warning next time pls",
     "vo": false,
-    "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
   },
   "c2_07_n04_10": {
     "who": "chat",
     "user": "deb.from.shoes",
     "text": "look at all those lights",
     "vo": false,
+    "spot": "N04",
+    "beat": "c2.07_arcade_noise"
+  },
+  "c2_07_reply_01": {
+    "who": "danny",
+    "text": "I turned most of it off. Is that better?",
+    "dir": "raised voice over the last two cabinets, half turned away from the phone; something in the row is moving and he keeps an eye on it",
+    "vo": true,
+    "audio_note": "over loud machines",
     "beat": "c2.07_arcade_noise",
-    "spot": "N04"
+    "when": "[Interact] Answer"
+  },
+  "c2_07_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "yes thank you",
+    "vo": false,
+    "beat": "c2.07_arcade_noise",
+    "when": "4 s after the answer"
+  },
+  "c2_07_ui_01": {
+    "who": "ui",
+    "text": "Get your phone back",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.07_arcade_noise",
+    "when": "objective"
+  },
+  "c2_07_danny_04": {
+    "who": "danny",
+    "text": "Nine percent. If this dies, there's nobody here.",
+    "dir": "light, a practical worry; then he hears it. Low, thumb on the number",
+    "vo": true,
+    "beat": "c2.07_arcade_noise",
+    "when": "the beat starts"
+  },
+  "c2_07_danny_05": {
+    "who": "danny",
+    "text": "I was eight the last time I fit in this.",
+    "dir": "squeezed flat, one shoulder ahead of the other, short of air; still finds it funny",
+    "vo": true,
+    "audio_note": "in a crawl tube",
+    "beat": "c2.07_arcade_noise",
+    "when": "crawling through the tunnels"
+  },
+  "c2_07_danny_06": {
+    "who": "danny",
+    "text": "I stopped. I'm not moving. Why are they still moving?",
+    "dir": "whisper, does not lift his chin; the plastic balls around his knees have not come to rest",
+    "vo": true,
+    "beat": "c2.07_arcade_noise",
+    "when": "the balls settle a second time"
+  },
+  "c2_07_ui_02": {
+    "who": "ui",
+    "text": "WAITING FOR A",
+    "vo": false,
+    "beat": "c2.07_arcade_noise",
+    "when": "small lamp on panel B, early visitor"
+  },
+  "c2_07_note_01": {
+    "who": "note",
+    "text": "CLAIRE'S COLLEGE",
+    "vo": false,
+    "beat": "c2.07_arcade_noise",
+    "when": "a strip of tape on the coin tin, on the change machine"
+  },
+  "c2_07_danny_07": {
+    "who": "danny",
+    "text": "Sorry, Claire. It's an emergency.",
+    "dir": "low, to the tin, a hand on the lid; he means it",
+    "vo": true,
+    "beat": "c2.07_arcade_noise",
+    "when": "he takes the tin"
   },
   "c2_08_obj": {
     "who": "ui",
     "text": "Get to the cinema",
     "vo": false,
-    "beat": "c2.08_corner_of_your_eye",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.08_corner_of_your_eye"
   },
   "c2_08_obj_hint": {
     "who": "ui",
     "text": "Get to the cinema, past the front of Peeky's Playhouse",
     "vo": false,
-    "beat": "c2.08_corner_of_your_eye",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.08_corner_of_your_eye"
   },
   "c2_08_danny_01": {
     "who": "danny",
     "text": "Corner of your eye. Corner of your eye.",
-    "dir": "Chanted under his breath in time with his steps. Barely moving his lips.",
+    "dir": "chanted under his breath in time with his steps, lips hardly moving",
     "vo": true,
     "beat": "c2.08_corner_of_your_eye"
   },
   "c2_08_danny_02": {
     "who": "danny",
     "text": "...He's proud of that.",
-    "dir": "Looking at a smile drawn in fog on glass. Hushed, appalled.",
+    "dir": "hushed, appalled; a smile has just been drawn into the smear of children's fingerprints on the pane, from the other side",
     "vo": true,
     "beat": "c2.08_corner_of_your_eye"
   },
@@ -960,56 +1175,66 @@
     "vo": false,
     "beat": "c2.08_corner_of_your_eye"
   },
+  "c2_08_danny_03": {
+    "who": "danny",
+    "text": "That's what I do with brides. 'Arm up. Little more. Perfect.'",
+    "dir": "low, slow; he knows the gesture. The second half is his own wedding patter, said along with what the thing behind the glass is doing, and it comes out by itself",
+    "vo": true,
+    "beat": "c2.08_corner_of_your_eye",
+    "when": "the figure on the walkway has raised its left arm too"
+  },
   "c2_09_obj": {
     "who": "ui",
     "text": "Fix the cinema breaker",
     "vo": false,
-    "beat": "c2.09_nothing_happens",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c2.09_nothing_happens"
   },
   "c2_09_obj_hint": {
     "who": "ui",
     "text": "Fix the cinema breaker. Thread the film in the projector booth first.",
     "vo": false,
-    "beat": "c2.09_nothing_happens",
-    "kind": "objective_hint"
+    "kind": "objective_hint",
+    "beat": "c2.09_nothing_happens"
   },
   "c2_09_danny_01": {
     "who": "danny",
     "text": "Wow. Sold out.",
-    "dir": "Looking over two hundred empty seats. Deadpan, hushed, as if the movie's started.",
+    "dir": "hushed, as if the picture had started; two hundred empty seats, his light runs along the rows",
     "vo": true,
     "beat": "c2.09_nothing_happens"
   },
   "c2_09_danny_02": {
     "who": "danny",
     "text": "Ninety seconds. I can do ninety seconds.",
-    "dir": "Projector running. To himself, convincing nobody. He says nothing else until he leaves.",
+    "dir": "under the noise of the projector, to himself; convinces nobody. He will not speak again until he is out",
     "vo": true,
     "beat": "c2.09_nothing_happens"
   },
   "c2_09_pa_01": {
     "who": "pa",
-    "text": "Two floors of fun, free parking, and a friendly face in every window!",
-    "dir": "1996 cinema ad. Bright regional-TV announcer, slightly warped film audio.",
-    "vo": true,
-    "beat": "c2.09_nothing_happens",
+    "speaker": "Announcer",
     "voice": "ad_announcer",
-    "speaker": "Announcer"
+    "text": "Two floors of fun, free parking, and a friendly face in every window!",
+    "dir": "1996 local cinema ad, man with a grin like a car dealer; every noun is good news",
+    "vo": true,
+    "audio_note": "old film sound",
+    "beat": "c2.09_nothing_happens"
   },
   "c2_09_pa_02": {
     "who": "pa",
-    "text": "Smile! You're at Merryfield!",
-    "dir": "Same announcer. The slogan, sung-spoken, big grin.",
-    "vo": true,
-    "beat": "c2.09_nothing_happens",
+    "speaker": "Announcer",
     "voice": "ad_announcer",
-    "speaker": "Announcer"
+    "text": "Smile! You're at Merryfield!",
+    "dir": "the same man, half sung; the slogan, the smile wider than the voice",
+    "vo": true,
+    "audio_note": "old film sound",
+    "beat": "c2.09_nothing_happens"
   },
   "c2_09_danny_03": {
     "who": "danny",
     "text": "Nope. Not asking.",
-    "dir": "Passing one folded-down seat on the way out. Doesn't slow down.",
+    "dir": "low, does not slow down; one seat in the row is folded down that was up",
     "vo": true,
     "beat": "c2.09_nothing_happens"
   },
@@ -1032,45 +1257,54 @@
     "vo": false,
     "beat": "c2.09_nothing_happens"
   },
+  "c2_09_reply_01": {
+    "who": "danny",
+    "text": "It's an ad for this place. From, like, the nineties.",
+    "dir": "easy, chatty, low; glad to have something to explain",
+    "vo": true,
+    "beat": "c2.09_nothing_happens",
+    "when": "[Interact] Answer"
+  },
+  "c2_09_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i remember it",
+    "vo": false,
+    "beat": "c2.09_nothing_happens",
+    "when": "6 s after the answer"
+  },
   "c2_10_obj": {
     "who": "ui",
     "text": "Get down to the generator",
     "vo": false,
-    "beat": "c2.10_music_is_on",
-    "kind": "objective"
-  },
-  "c2_10_obj_hint": {
-    "who": "ui",
-    "text": "Get down to the generator. The service stairs by Bellamy's are unlocked now.",
-    "vo": false,
-    "beat": "c2.10_music_is_on",
-    "kind": "objective_hint"
+    "kind": "objective",
+    "beat": "c2.10_music_is_on"
   },
   "c2_10_danny_01": {
     "who": "danny",
     "text": "Yes! Yes! ...Okay, why is the music on?",
-    "dir": "Real triumph, cut dead halfway. The question is quiet and level.",
+    "dir": "real triumph, out loud, cut off halfway; the question after it is quiet and level",
     "vo": true,
     "beat": "c2.10_music_is_on"
   },
   "c2_10_danny_02": {
     "who": "danny",
     "text": "Nobody asked you guys to dress up.",
-    "dir": "Walking past lit windows of posed mannequins. Joking low, not turning his head.",
+    "dir": "jokes low, does not turn his head; walks past one lit window after the other",
     "vo": true,
     "beat": "c2.10_music_is_on"
   },
   "c2_10_danny_03": {
     "who": "danny",
     "text": "No, no, not on the stairs. Not on the stairs.",
-    "dir": "Lights die mid-staircase. Fast whisper, hand on a rail.",
+    "dir": "fast whisper, a hand clamped on the rail; the lamps die with him in the middle of the stairs",
     "vo": true,
     "beat": "c2.10_music_is_on"
   },
   "c2_10_ngp_danny": {
     "who": "danny",
     "text": "...That one's got my shoes.",
-    "dir": "Flat, slow, recognizing it. Nothing after.",
+    "dir": "flat, slow, recognizing them; nothing after it",
     "vo": true,
     "beat": "c2.10_music_is_on",
     "when": "NG+"
@@ -1087,17 +1321,302 @@
     "vo": false,
     "beat": "c2.10_music_is_on"
   },
-  "c2_10_ui_stairs": {
-    "who": "ui",
-    "text": "SERVICE STAIRS: UNLOCKED",
-    "vo": false,
-    "beat": "c2.10_music_is_on"
-  },
   "c2_10_chat_01": {
     "who": "chat",
     "user": "user_4471829",
     "text": "hold on to something",
     "vo": false,
     "beat": "c2.10_music_is_on"
+  },
+  "mind_note_01": {
+    "who": "note",
+    "text": "THIS WAY TO THE SHOW",
+    "vo": false,
+    "beat": "c2.10_music_is_on",
+    "when": "slot 6, obey: a sign over the passage that lights up; all figures point the right way"
+  },
+  "c2_10_ui_01_hint": {
+    "who": "ui",
+    "text": "The generator is under Bellamy's. Take the service stairs.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.10_music_is_on",
+    "when": "after 4 min without progress"
+  },
+  "c2_10_danny_04": {
+    "who": "danny",
+    "text": "There was a guy in that window. There was a guy in that one, too.",
+    "dir": "low, over his shoulder to the phone, already walking faster",
+    "vo": true,
+    "beat": "c2.10_music_is_on",
+    "when": "the second window is one figure short"
+  },
+  "c2_10_danny_05": {
+    "who": "danny",
+    "text": "Somebody left a light on. ...That's nice. That's really nice.",
+    "dir": "warm, he means it; the second time he has thought about who",
+    "vo": true,
+    "beat": "c2.10_music_is_on",
+    "when": "finds the hand lamp in the dead hoist"
+  },
+  "c2_21_ui_01": {
+    "who": "ui",
+    "text": "Get your bag. Go home.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.21_get_your_bag",
+    "when": "objective"
+  },
+  "c2_21_ui_01_hint": {
+    "who": "ui",
+    "text": "Your bag is where you left it. The front doors are at the end of the hall.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.21_get_your_bag",
+    "when": "after 4 min without progress"
+  },
+  "c2_21_danny_01": {
+    "who": "danny",
+    "text": "Okay. Joke's over. Bag, bus, home.",
+    "dir": "brisk, upright, says it to get his feet moving; normal volume in an empty hall",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "beat starts"
+  },
+  "c2_21_danny_02": {
+    "who": "danny",
+    "text": "...Did I do that?",
+    "dir": "quiet, an honest question; one corner of the sleeping bag is turned down",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "sees the turned-down corner"
+  },
+  "c2_21_danny_03": {
+    "who": "danny",
+    "text": "Yeah. I did that. I'm a very tidy sleeper.",
+    "dir": "decides it; a shade louder than he needs",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "4 s later"
+  },
+  "c2_21_cap_01": {
+    "who": "ui",
+    "text": "[a dead click]",
+    "vo": false,
+    "beat": "c2.21_get_your_bag",
+    "when": "UP is pressed at the front doors"
+  },
+  "c2_21_note_01": {
+    "who": "note",
+    "text": "HAND WINDING 140 TURNS\nHANDLE AT INFO DESK",
+    "vo": false,
+    "beat": "c2.21_get_your_bag",
+    "when": "plate on the shutter panel"
+  },
+  "c2_21_ui_02": {
+    "who": "ui",
+    "text": "{turns} / 140",
+    "vo": false,
+    "beat": "c2.21_get_your_bag",
+    "when": "dial of the front shutter, whenever it is wound"
+  },
+  "c2_21_danny_04": {
+    "who": "danny",
+    "text": "A hundred and forty turns. With this back.",
+    "dir": "dry, tired in advance; reads the plate with his light, one hand on the small of his back",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "reads the plate"
+  },
+  "c2_21_danny_05": {
+    "who": "danny",
+    "text": "...Okay. It slips. It's old.",
+    "dir": "slow, lets go of the handle finger by finger; the dial has just run back to nothing",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "early try: the handle has turned back from 40 to 0"
+  },
+  "c2_21_danny_06": {
+    "who": "danny",
+    "text": "...I don't sleep on that side.",
+    "dir": "very small, does not go nearer",
+    "vo": true,
+    "beat": "c2.21_get_your_bag",
+    "when": "NG+, the pillow has moved"
+  },
+  "c2_22_ui_01": {
+    "who": "ui",
+    "text": "Get off the street for a minute",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "objective"
+  },
+  "c2_22_ui_01_hint": {
+    "who": "ui",
+    "text": "The restrooms are right there. The light works.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "after 4 min without progress"
+  },
+  "c2_22_note_01": {
+    "who": "note",
+    "text": "LIGHTS ARE ON A SENSOR.\nWAVE!",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "toilets, by the door"
+  },
+  "c2_22_danny_01": {
+    "who": "danny",
+    "text": "Okay. Door. Small room. Love a small room.",
+    "dir": "breathes out against the closed door; light, at last a room with corners",
+    "vo": true,
+    "audio_note": "small tiled room",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "first minute at the basin"
+  },
+  "c2_22_danny_02": {
+    "who": "danny",
+    "text": "Nobody's moving. Good. That's a good thing.",
+    "dir": "whisper, to calm himself; the sensor lamp has gone out over the cubicle",
+    "vo": true,
+    "audio_note": "small tiled room",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "the lamp has gone out, he is in the cubicle"
+  },
+  "c2_22_danny_03": {
+    "who": "danny",
+    "text": "...I didn't move.",
+    "dir": "barely voiced; the lamp has come on again",
+    "vo": true,
+    "audio_note": "small tiled room",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "the lamp has come on"
+  },
+  "c2_22_danny_04": {
+    "who": "danny",
+    "text": "...I was gonna get that.",
+    "dir": "low, to the tap; good manners, because he has nothing else ready for this. Alone at the basin",
+    "vo": true,
+    "audio_note": "small tiled room",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "alone again, at the basin"
+  },
+  "c2_22_danny_05": {
+    "who": "danny",
+    "text": "...It's already folded.",
+    "dir": "flat, in the doorway; the towel lies there before he has used one",
+    "vo": true,
+    "audio_note": "small tiled room",
+    "beat": "c2.22_the_light_comes_on",
+    "when": "NG+, the towel lies there when he comes in"
+  },
+  "c2_22_cap_01": {
+    "who": "ui",
+    "text": "[click. The light goes out.]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "toilet lamp, 20 s after the last movement"
+  },
+  "c2_22_cap_02": {
+    "who": "ui",
+    "text": "[click. The light comes on.]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "toilet lamp, somebody has moved"
+  },
+  "c2_22_cap_03": {
+    "who": "ui",
+    "text": "[soft steps, {direction}]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "shoes in the toilets"
+  },
+  "c2_22_cap_04": {
+    "who": "ui",
+    "text": "[the tap is turned off, all the way]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "c2.22, step 5"
+  },
+  "c2_22_cap_05": {
+    "who": "ui",
+    "text": "[paper, folded once. Folded twice.]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "c2.22, step 5"
+  },
+  "c2_22_cap_06": {
+    "who": "ui",
+    "text": "[the door eases shut]",
+    "vo": false,
+    "beat": "c2.22_the_light_comes_on",
+    "when": "c2.22, end"
+  },
+  "c2_23_danny_01": {
+    "who": "danny",
+    "text": "Look at that. I did that.",
+    "dir": "proud, quiet, nobody's audience; both hands on the rail over the lit street",
+    "vo": true,
+    "beat": "c2.23_look_what_i_did",
+    "when": "at the rail"
+  },
+  "c2_23_danny_02": {
+    "who": "danny",
+    "text": "Nine, ten, eleven lights. I'm basically a power company.",
+    "dir": "counting, warming up, close to a laugh; low",
+    "vo": true,
+    "beat": "c2.23_look_what_i_did",
+    "when": "counts them"
+  },
+  "c2_23_danny_03": {
+    "who": "danny",
+    "text": "I'm gonna post this and nobody's gonna believe I fixed stuff.",
+    "dir": "smiling, low, plugging the phone in",
+    "vo": true,
+    "beat": "c2.23_look_what_i_did",
+    "when": "phone in the charger"
+  },
+  "c2_23_danny_04": {
+    "who": "danny",
+    "text": "...Nobody's gonna watch it. Same thing.",
+    "dir": "not sad, only finding it out; four seconds later, same volume",
+    "vo": true,
+    "beat": "c2.23_look_what_i_did",
+    "when": "4 s later"
+  },
+  "c2_23_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i liked the part with the lights",
+    "vo": false,
+    "beat": "c2.23_look_what_i_did",
+    "when": "40 s at the rail or bench"
+  },
+  "c2_95_note_01": {
+    "who": "note",
+    "text": "OCCUPIED",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "hand-lettered card that hangs on that hiding place from now on"
+  },
+  "c2_01_reply_02": {
+    "who": "danny",
+    "text": "I'm talking. ...Hi. I'm talking now.",
+    "dir": "on the roof, to one person he knows; out of practice, careful with it, close to the phone",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to c2_01_chat_01"
+  },
+  "c2_07_reply_02": {
+    "who": "danny",
+    "text": "That was the arcade. It's off.",
+    "dir": "on the roof; reports it like something that has been taken care of",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to `is it always that loud`"
   }
 }

@@ -55,7 +55,9 @@ namespace OneWatching
         static IReadOnlyList<Vector2Int> Sizes() { if (sizes != null) return sizes; sizes = new(); foreach (var r in Screen.resolutions) { var v = new Vector2Int(r.width, r.height); if (r.height >= 720 && !sizes.Contains(v)) sizes.Add(v); } sizes.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y)); return sizes; }
 
         // ---- modes
-        void Modes() => Push(new ModesPage(id => { float b = G.Game?.Meta("best_speedrun", 0f) ?? 0; return id == "speedrun" && b > 0 ? Num.Run(b) : null; }, id =>
+        /// <summary>The clock of the speedrun counts for each difficulty by itself; the page shows the quickest of them.</summary>
+        static float BestRun() { float b = 0f; if (G.Game != null) foreach (Difficulty d in Enum.GetValues(typeof(Difficulty))) { float t = G.Game.Meta("sr_time_" + d.ToString().ToLowerInvariant(), 0f); if (t > 0f && (b == 0f || t < b)) b = t; } return b; }
+        void Modes() => Push(new ModesPage(id => { float b = id == "speedrun" ? BestRun() : 0f; return id == "speedrun" && b > 0 ? Num.Run(b) : null; }, id =>
         {
             switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": NewGame(GameMode.Speedrun); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
         }));

@@ -40,8 +40,8 @@
  },
  "voices": {
   "danny": {
-   "role": "Lead. 22, small-time YouTuber, American. Quick, warm, a little nasal, throws lines away, jokes to cover fear. Never a cartoon, never heroic.",
-   "person": "A 22-year-old American man with a warm light tenor voice, slightly nasal, youthful",
+   "role": "Lead. 29, streams to one viewer, American. Chest voice, 105 to 125 Hz, dry, a little tired, throws lines away, jokes to cover fear. A man, never a boy; never a cartoon, never heroic.",
+   "person": "A 29-year-old American man with a warm, dry baritone chest voice, a little tired, plain and grown-up",
    "registers": {
     "real": {
      "style": "quiet, unguarded, conversational",
@@ -49,8 +49,8 @@
      "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now."
     },
     "camera": {
-     "style": "bright energetic YouTuber on camera, big smile, playful",
-     "describe": "bright YouTuber energy, big smile, fast and playful, close microphone, dry room, natural, not an announcer",
+     "style": "on camera, big smile, playful, louder than he feels",
+     "describe": "a grown man putting on his bright camera voice, big smile, quick and playful, close microphone, dry room, natural, not an announcer",
      "audition": "Merryfield Mall. It's their last day ever. Tonight they lock the doors, and I'm gonna be on the wrong side of them.",
      "seed_from": "real"
     },
@@ -63,20 +63,20 @@
    },
    "check": {
     "f0": [
-     98,
-     227
+     75,
+     175
     ],
     "wps": [
      1.6,
      5.5
     ]
    },
-   "person_alt": "A young American guy, 22, friendly and boyish, slightly nasal tenor, relaxed suburban accent",
+   "person_alt": "An American man of 29, low relaxed speaking voice, slightly rough at the edges, dry humor, no youthful brightness",
    "auditions": 8
   },
   "mom": {
-   "role": "Danny's mother, late 40s, American. Tired, tender, ordinary. Talks while doing something else. Never theatrical, never spooky, never a commercial.",
-   "person": "A 48-year-old American mother with a warm, slightly husky, low-key voice",
+   "role": "Danny's mother, 52, American. Tired, tender, ordinary. Talks while doing something else. Never theatrical, never spooky, never a commercial.",
+   "person": "A 52-year-old American mother with a warm, slightly husky, low-key voice",
    "registers": {
     "real": {
      "style": "ordinary, tender, a little tired, unhurried",
@@ -101,12 +101,12 @@
      4.5
     ]
    },
-   "person_alt": "An American woman in her late forties, gentle, worn-out, soft-spoken, plain Midwestern accent",
+   "person_alt": "An American woman of 52, gentle, worn-out, soft-spoken, plain Midwestern accent",
    "auditions": 8
   },
   "zoe": {
-   "role": "Co-op lead, 24, night-explorer channel. Dry, low, quick, deadpan with a grin under it. Bossy because she is good at this.",
-   "person": "A 24-year-old American woman with a low, dry, slightly raspy alto voice",
+   "role": "Co-op lead, 27, night-explorer channel. Dry, low, quick, deadpan with a grin under it. Bossy because she is good at this.",
+   "person": "A 27-year-old American woman with a low, dry, slightly raspy alto voice",
    "registers": {
     "real": {
      "style": "dry, deadpan, quick",
@@ -131,7 +131,7 @@
      5.5
     ]
    },
-   "person_alt": "A young American woman, 24, cool low voice, slight vocal fry, unimpressed",
+   "person_alt": "A young American woman, 27, cool low voice, slight vocal fry, unimpressed",
    "auditions": 8
   },
   "ricky": {
@@ -332,8 +332,8 @@
    "auditions": 3
   },
   "kid": {
-   "role": "A blunt eight-year-old shopper.",
-   "person": "An eight-year-old American girl with a small, flat, blunt child voice",
+   "role": "The boy with the missing tooth, 8. Blunt, serious, sure of himself.",
+   "person": "An eight-year-old American boy with a small, flat, blunt child voice",
    "registers": {
     "real": {
      "style": "blunt, curious",
@@ -519,6 +519,28 @@
     "f0": [
      54,
      125
+    ],
+    "wps": [
+     1.0,
+     4.0
+    ]
+   },
+   "auditions": 3
+  },
+  "guard_young": {
+   "role": "Gary thirty years earlier, 36, shy, new on the job. Two lines on tape two.",
+   "person": "A 36-year-old American man with a soft, light, shy Southern voice",
+   "registers": {
+    "real": {
+     "style": "soft, shy, kind",
+     "describe": "soft, shy, kind, close microphone, dry room, natural, not an announcer",
+     "audition": null
+    }
+   },
+   "check": {
+    "f0": [
+     70,
+     170
     ],
     "wps": [
      1.0,
@@ -831,7 +853,25 @@
  },
  "treatment_rules": [
   {
-   "id": "^mom_(vm|greet)",
+   "id": "^(e3_zoe|e6_mom_04|e5_take_mom_04|e4_gary_0[12]$|c4_07_detective_(0[3-7]|1[0-2])|co1_06_danny_08|co1_06_zoe_09)",
+   "chain": [
+    "glass"
+   ]
+  },
+  {
+   "id": "^(e7_mom_0[236]|co1_01_mom|co1_08_dispatch|co2_01_(danny|zoe)_0[23]|co2_05_(danny|zoe)_03|co3_05_zoe_02|co3_05_danny_03)$|^(co1_01_mom|co1_08_dispatch)",
+   "chain": [
+    "phone"
+   ]
+  },
+  {
+   "id": "^co3_06_(danny_0[47]|zoe_0[46])$",
+   "chain": [
+    "door"
+   ]
+  },
+  {
+   "id": "^mom_(vm|greet)|^c0_03_zoe_01",
    "chain": [
     "voicemail"
    ]
@@ -855,15 +895,15 @@
    ]
   },
   {
-   "id": "^c0_0[23]_mom|^c4_08_mom|^e[45]_mom",
+   "id": "^c0_02_mom|^c0_03_mom_0[1245]|^c4_08_mom|^e5_mom",
    "chain": [
     "door"
    ]
   },
   {
-   "id": "^e1_(mom_0[3-7]|danny_0[3-7])",
+   "id": "^e1_mom_0[3-7]",
    "chain": [
-    "lid"
+    "door"
    ]
   },
   {
@@ -873,13 +913,7 @@
    ]
   },
   {
-   "id": "^e2_danny_07",
-   "chain": [
-    "door"
-   ]
-  },
-  {
-   "id": "^(e6_danny_02|c1_02_danny_04)",
+   "id": "^c1_02_danny_0[45]",
    "chain": [
     "plush"
    ]
@@ -921,19 +955,13 @@
    ]
   },
   {
-   "id": "^co3_01_(danny_0[123]|zoe)",
-   "chain": [
-    "walkie"
-   ]
-  },
-  {
    "id": "^c4_92_",
    "chain": [
     "camcorder"
    ]
   },
   {
-   "id": "^(ep_01|co4_04)_detective",
+   "id": "^(ep_01|co4_04|co3_08)_detective",
    "chain": [
     "bodycam"
    ]
@@ -1018,7 +1046,6 @@
  "say": {
   "c1_12_danny_02": "Eighty-four percent. What do you mean, eighty—",
   "c1_09_danny_01": "Hello? ...Hello! Oh, this is the best thing I've ever done.",
-  "c1_09_danny_03": "I'm twenty-two. I do my own taxes. Cannonball!",
   "ep_01_detective_05": "Mm-hm."
  },
  "act": {

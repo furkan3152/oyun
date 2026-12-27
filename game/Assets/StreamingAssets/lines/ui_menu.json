@@ -146,7 +146,7 @@
   },
   "ui_mode_coop_help": {
     "who": "ui",
-    "text": "Danny and Zoe. Its own story, for two people who can talk to each other.",
+    "text": "A different night, for two. Best after the first one.",
     "beat": "sys"
   },
   "ui_mode_speedrun": {
@@ -444,5 +444,23 @@
     "who": "ui",
     "text": "As it was then.",
     "beat": "sys"
+  },
+  "ui_ending_co_two": {
+    "who": "ui",
+    "text": "Two",
+    "vo": false,
+    "beat": "co3.07_ending"
+  },
+  "ui_ending_co_one": {
+    "who": "ui",
+    "text": "One",
+    "vo": false,
+    "beat": "co3.07_ending"
+  },
+  "ui_ending_co_none": {
+    "who": "ui",
+    "text": "None",
+    "vo": false,
+    "beat": "co3.07_ending"
   }
 }

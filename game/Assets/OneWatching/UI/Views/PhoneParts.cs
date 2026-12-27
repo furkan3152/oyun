@@ -29,44 +29,51 @@ namespace OneWatching.UI
         /// <summary>His list. Every line sits a little crooked, always the same way; what is done has a line through it; what came later is squeezed in between.</summary>
         public static VisualElement Hand(IReadOnlyList<ListLine> lines, bool plain)
         {
-            var box = El.Div(); box.style.paddingLeft = 34; box.style.paddingRight = 24; box.style.paddingTop = 14;
+            var box = El.Div(); box.style.paddingLeft = 52; box.style.paddingRight = 24; box.style.paddingTop = plain ? 2 : 6; box.style.paddingBottom = 20;
             for (int i = 0; i < lines.Count; i++)
             {
-                var l = lines[i]; if (string.IsNullOrEmpty(l.Text)) continue; uint h = Seed(l.Text); float r1 = (h & 255) / 255f - .5f, r2 = (h >> 8 & 255) / 255f - .5f; var t = El.Txt(El.Safe(l.Text)).Font(l.Squeezed ? 31 : 46); if (!plain && Hand1) t.style.unityFontDefinition = FontDefinition.FromFont(Hand1); t.style.whiteSpace = WhiteSpace.Normal;
-                var row = El.Div(null, t); row.style.alignSelf = Align.FlexStart; row.style.marginLeft = (l.Squeezed ? 96 : 0) + r1 * 16; row.style.marginTop = l.Squeezed ? -14 : 8; row.style.marginBottom = l.Squeezed ? -16 : 0; if (!plain) row.Turn(l.Squeezed ? -4f + r2 * 2f : r2 * 2.4f); if (l.Struck) { t.Op(.6f); row.Add(Strike(h)); } box.Add(row);
+                var l = lines[i]; if (string.IsNullOrEmpty(l.Text)) continue; uint h = Seed(l.Text); float r1 = (h & 255) / 255f - .5f, r2 = (h >> 8 & 255) / 255f - .5f; var t = El.Txt(El.Safe(l.Text)).Font(l.Squeezed ? 28 : 38); if (!plain && Hand1) t.style.unityFontDefinition = FontDefinition.FromFont(Hand1); t.style.whiteSpace = WhiteSpace.Normal;
+                var row = El.Div(null, t); row.style.alignSelf = Align.FlexStart; row.style.marginLeft = (l.Squeezed ? 96 : 0) + r1 * 16; row.style.marginTop = plain ? 4 : l.Squeezed ? -24 : -9; row.style.marginBottom = plain ? 0 : l.Squeezed ? -20 : -9; if (!plain) row.Turn(l.Squeezed ? -4f + r2 * 2f : r2 * 2.4f); if (l.Struck) { t.Op(.6f); row.Add(Strike(h)); } box.Add(row);
             }
             return box;
         }
         static uint Seed(string s) { uint h = 2166136261; foreach (char c in s) h = (h ^ c) * 16777619; return h; }
         static Art Strike(uint h)
         {
-            var a = new Art(null, (p, w, hh) => { p.strokeColor = Pal.C(0x26343b); p.lineWidth = 3.4f; p.lineCap = LineCap.Round; float y = hh * (.5f + ((h & 15) - 7) * .008f); p.BeginPath(); p.MoveTo(new Vector2(-6, y + 3)); p.BezierCurveTo(new Vector2(w * .3f, y - 6), new Vector2(w * .65f, y + 7), new Vector2(w + 9, y - 3)); p.Stroke(); });
+            var a = new Art(null, (p, w, hh) => { p.strokeColor = Pal.C(0x26343b); p.lineWidth = 3.4f; p.lineCap = LineCap.Round; float y = hh * (.5f + ((int)(h & 15) - 7) * .008f); p.BeginPath(); p.MoveTo(new Vector2(-6, y + 3)); p.BezierCurveTo(new Vector2(w * .3f, y - 6), new Vector2(w * .65f, y + 7), new Vector2(w + 9, y - 3)); p.Stroke(); });
             a.style.position = Position.Absolute; a.style.left = a.style.right = a.style.top = a.style.bottom = 0; return a;
         }
-        public static VisualElement Banner(string text) { var b = El.Div(null, El.Txt(El.Safe(text)).Font(24)); b.style.marginTop = 6; b.style.marginLeft = b.style.marginRight = 14; b.style.paddingTop = b.style.paddingBottom = 9; b.style.paddingLeft = b.style.paddingRight = 16; Round(b, 16); b.Fill(new Color(0, 0, 0, .34f)); b[0].style.whiteSpace = WhiteSpace.Normal; return b; }
-        public static VisualElement Missed(string text) { var l = El.Txt(El.Safe(text)).Font(23); l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.marginTop = -34; l.style.marginBottom = 20; return l; }
-        static void Round(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
+        public static VisualElement Banner(string text) => El.Div("ph-banner", El.Txt(El.Safe(text), "ph-banner-t"));
         /// <summary>The box a text is written in.</summary>
-        public static VisualElement Composer(out Label typed)
-        {
-            typed = El.Txt("").Font(25); typed.style.whiteSpace = WhiteSpace.Normal; typed.style.minHeight = 34; var box = El.Div(null, typed); box.style.marginLeft = box.style.marginRight = 16; box.style.marginTop = 10; box.style.paddingLeft = box.style.paddingRight = 18; box.style.paddingTop = 10; box.style.paddingBottom = 12; Round(box, 24); box.style.borderTopWidth = box.style.borderBottomWidth = box.style.borderLeftWidth = box.style.borderRightWidth = 2; box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = Pal.C(0x26343b); return box;
-        }
+        public static VisualElement Composer(out Label typed) => El.Div("ph-composer", typed = El.Txt("", "ph-composer-t"));
+        /// <summary>Somebody rings. Everything stands in the upper half: the phone only comes half out of the pocket.</summary>
         public static VisualElement Call(string who, string kind, out Label time, out VisualElement foot)
         {
-            var c = El.Div(); c.style.position = Position.Absolute; c.style.left = c.style.right = c.style.top = c.style.bottom = 0; c.Fill(Pal.C(0x17242a)); c.style.alignItems = Align.Center; Label L(string s, float size, float top) { var l = El.Txt(El.Safe(s)).Font(size).Ink(Color.white); l.style.marginTop = top; l.style.unityTextAlign = TextAnchor.UpperCenter; c.Add(l); return l; }
-            L(kind, 21, 58).Op(.75f); L(who, 62, 6); time = L("", 24, 4); foot = El.Div(); foot.style.marginTop = 26; foot.style.alignItems = Align.Center; c.Add(foot); return c;
+            who = El.Safe(who); return El.Div("ph-call", El.Div(who == "Mom" ? "ph-call-face mom" : "ph-call-face", El.Txt(who.Length > 0 ? who.Substring(0, 1) : "", "ph-call-n")), El.Div("grow", El.Txt(kind, "ph-call-kind"), El.Txt(who, "ph-call-who"), time = El.Txt("", "ph-call-time"), foot = El.Div("ph-call-foot")));
         }
+        /// <summary>Views since spring, one bar for each day somebody watched: it is always one, and it is always the same height. 0: only the empty lines, the rest did not load.</summary>
+        public static VisualElement Curve(int views) => new Art("an-curve", (p, w, h) =>
+        {
+            Color line = Pal.C(0x1a1814, .16f), bar = Pal.C(0x2f6f77); float floor = h - 3; for (int i = 0; i < 4; i++) Shapes.Box(p, 0, Mathf.Lerp(2, floor, i / 3f), w, i == 3 ? 3 : 1.5f, line);
+            int n = Mathf.Min(views, 60); float step = w / Mathf.Max(n, 11), wide = Mathf.Min(26, step * .5f), high = (floor - 2) / 3f; for (int i = 0; i < n; i++) Shapes.Box(p, i * step + (step - wide) / 2, floor - high, wide, high, bar);
+        });
 
         // ---- "Posted". A picture and where it really comes from
-        public static VisualElement Pair(int n, bool stock, string caption)
+        /// <summary>One of the two, for the strip or for the pair. Without the preview mark when it is small.</summary>
+        public static VisualElement Posting(int n, bool stock, bool small = false)
         {
-            string id = "ui_gallery_posted_" + n + (stock ? "_stock" : ""); var pic = El.Div("ph-photo-pic"); if (AssetCatalog.Get<Texture2D>(id) != null) pic.Pic(id); else pic.Add(Photo(n, stock)); if (stock) pic.style.height = 190; var e = El.Div("ph-photo", pic, El.Txt(El.Safe(caption), "ph-photo-t")); if (stock) e.style.marginBottom = 40; return e;
+            string id = "ui_gallery_posted_" + n + (stock ? "_stock" : ""); var pic = El.Div(); if (AssetCatalog.Get<Texture2D>(id) != null) pic.Pic(id); else pic.Add(Photo(n, stock, !small)); return pic;
+        }
+        /// <summary>Both side by side; the one he rests on is bright.</summary>
+        public static VisualElement Pair(int n, bool stock)
+        {
+            VisualElement One(bool s) => El.Div(s == stock ? "ph-pair-one" : "ph-pair-one pale", Posting(n, s).Cls("ph-pair-pic"), El.Txt(El.Safe(T.S("ui_posted_" + n + (s ? "_file" : ""))), "ph-caption")); return El.Div("ph-pair", One(false), One(true));
         }
         /// <summary>1 a sunset over the sea, 2 a sports car in front of a house nobody he knows lives in. Drawn, until somebody delivers photographs under the same names.</summary>
-        public static VisualElement Photo(int n, bool stock)
+        public static VisualElement Photo(int n, bool stock, bool mark = true)
         {
             var a = new Art(null, (p, w, h) => { if (n == 1) Sunset(p, w, h, stock); else Car(p, w, h, stock); }); a.style.position = Position.Absolute; a.style.left = a.style.right = a.style.top = a.style.bottom = 0; a.style.overflow = Overflow.Hidden;
-            if (stock) for (int i = 0; i < 3; i++) { var l = El.Txt(T.S("ui_posted_mark")).Font(34).Ink(new Color(1, 1, 1, .5f)).Turn(-24); l.style.position = Position.Absolute; l.At(-10 + i * 128, 24 + i % 2 * 74); a.Add(l); }
+            if (stock && mark) for (int i = 0; i < 3; i++) { var l = El.Txt(T.S("ui_posted_mark")).Font(34).Ink(new Color(1, 1, 1, .5f)).Turn(-24); l.style.position = Position.Absolute; l.At(-10 + i * 128, 24 + i % 2 * 74); a.Add(l); }
             return a;
         }
         static void Bands(Painter2D p, float w, float y0, float y1, Color a, Color b, int n) { for (int i = 0; i < n; i++) Shapes.Box(p, 0, Mathf.Lerp(y0, y1, i / (float)n), w, (y1 - y0) / n + 1, Color.Lerp(a, b, i / (n - 1f))); }

@@ -202,6 +202,13 @@
     "vo": false,
     "beat": "sys"
   },
+  "ui_player_in_box_still": {
+    "who": "ui",
+    "text": "[{Peek}] Eye to the hole   [{Interact}] Climb out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
   "ui_player_in_locker": {
     "who": "ui",
     "text": "[{Peek}] Eyes to the slats   [{HoldBreath}] Hold your breath   [{Interact}] Step out",
@@ -233,6 +240,13 @@
   "ui_player_in_sheet": {
     "who": "ui",
     "text": "[{Move}] One small step   [{HoldBreath}] Keep the cloth still   [{Interact}] Come out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_sheet_still": {
+    "who": "ui",
+    "text": "[{HoldBreath}] Keep the cloth still   [{Interact}] Come out",
     "when": "player prompt",
     "vo": false,
     "beat": "sys"
@@ -461,6 +475,34 @@
     "vo": false,
     "beat": "sys"
   },
+  "ui_player_read_map": {
+    "who": "ui",
+    "text": "[{Interact}] Unfold the map",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_chalk_mark": {
+    "who": "ui",
+    "text": "[{Interact}] Mark it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_whisper_doll": {
+    "who": "ui",
+    "text": "[{Interact}] Tell her something and set her down",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_listen_walkie": {
+    "who": "ui",
+    "text": "[{Interact}] Press and listen",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
   "ui_player_power_bank": {
     "who": "ui",
     "text": "Hold [{Flashlight}] to plug in her power bank",
@@ -479,6 +521,12 @@
     "who": "ui",
     "text": "[{Throw}] Into the bag   Hold [{Throw}] to put it down",
     "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_hide_occupied": {
+    "who": "ui",
+    "text": "Occupied",
     "vo": false,
     "beat": "sys"
   }

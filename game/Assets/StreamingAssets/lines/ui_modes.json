@@ -173,5 +173,65 @@
     "when": "chapter name",
     "vo": false,
     "beat": "sys"
+  },
+  "sr_night_fixed": {
+    "who": "ui",
+    "text": "The Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_fixed_help": {
+    "who": "ui",
+    "text": "The same night for everyone.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_any": {
+    "who": "ui",
+    "text": "Any Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_any_help": {
+    "who": "ui",
+    "text": "A different night every time. The number is on your card.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_out": {
+    "who": "ui",
+    "text": "Out",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_everything": {
+    "who": "ui",
+    "text": "Everything",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_real": {
+    "who": "ui",
+    "text": "Real time {time}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_seed": {
+    "who": "ui",
+    "text": "Night {seed}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_watch": {
+    "who": "ui",
+    "text": "Watch the ending",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_proof": {
+    "who": "ui",
+    "text": "This card proves nothing. A video does.",
+    "vo": false,
+    "beat": "sys"
   }
 }

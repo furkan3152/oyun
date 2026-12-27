@@ -32,7 +32,9 @@ If the team has to stop early: 1 to 7 is a complete game with two endings. 8, 9,
 
 ## 1. The beat sheet and the other design files
 
-### For the owner of `02-beat-sheet.md`
+### For `02-beat-sheet.md`: carried out
+
+**Everything in this section now stands in the beats of 02.** The tables stay as the list of what an ending needs from the night: whoever changes one of these beats looks here first.
 
 **Chapter 0 and 1**
 
@@ -42,8 +44,8 @@ If the team has to stop early: 1 to 7 is a complete game with two endings. 8, 9,
 | c0.03 | the retake at the door, Zoe's voice message, `saturday!!`, the closet door pushed shut with a foot | 09, 4 and 6 |
 | c1.01 | "One for safety." before the last take; "Okay, cut." is four seconds of real black | *Viral*, *Morning* |
 | c1.02 | the cap that falls, 25 s; the family that cannot be caught any more: `LOST & FOUND` on the info desk | *Take His Hand* |
-| c1.07 | Zoe's banner (`c1_07_zoe_01`) before the call, swiped away; "Do you want me to come get you, after? It's just, it'll be dark."; open chain with tag on the outside handle; second push leads to `c1.07b_supper`, not to an ending | all |
-| c1.08 | the flashlight stays on the sneakers for one second, then he pulls the curtain straight. **It always ends at the booth:** behind `hide_coffee_sofa` Gary finds everybody on his first round. Flag **new** `gary_saw_him` when he was seen ("Sorry! Bathroom!") | *The Red Light* |
+| c1.07 | Zoe's banner (`c1_07_zoe_01`) before the call, swiped away; "Do you want me to come get you, after? It's just, it'll be dark." and his "I'm a grown man, Mom. I'm not getting picked up.", taken back in c5.05 and *Morning*; open chain with tag on the outside handle; second push leads to `c1.07b_supper`, not to an ending | all |
+| c1.08 | the flashlight stays on the sneakers for one second, then he pulls the curtain straight. **It always ends at the booth:** behind `hide_coffee_sofa` Gary finds everybody on his first round. Flag **new** `gary_saw_him` when he was seen ("Sir. Come on." "Sorry! Bathroom!"). The same voice says "Come on, son." in the morning, once | *The Red Light* |
 | c1.11 | No. 7, one hand half raised: "She's waving. ...Hi." | *Number 8* |
 
 **Chapter 2 to 4**
@@ -58,14 +60,14 @@ If the team has to stop early: 1 to 7 is a complete game with two endings. 8, 9,
 | c3.21 | the eighth crate has an inlay for somebody with a backpack; the label is the one that is stamped over in *Number 8* |
 | c4.03 | **second chance for the doll.** If `doll_in_bag` is not set, she sits at the stock-room door, facing the way he went. `[E] Take her`, then "...Okay. Come here." If this beat is ever cut, she sits on the shelf of `LOST & FOUND` in c4.04 |
 | c4.07 | "And put the chain back. It's not our mall.", then the chain, link by link, ten seconds of it |
-| c4.10 | replace "The player only presses Send." The order: Zoe's message comes in unopened; voicemail 5; the videos, `Unique viewers: 1` under each; the last three questions he never answered, under `Mom`, each with `[E] Answer`; the text; `Sending...`. New minutes: 3.0 to 4.0, depending on how much he has to say |
+| c4.10 | the order: Zoe's message comes in unopened; voicemail 5; the videos, `Unique viewers: 1` under each; the last three questions he never answered, under `Mom`, each with `[E] Answer`; the text; `Sending...`. New minutes: 3.0 to 4.0, depending on how much he has to say |
 | c5.21 | one buzz with the handle in his hand: `Delivered 4:41 AM` |
 | c5.05 | thirty seconds as in 09, 3.4 A. The pose holds by itself once the red light is out. N10 can be filmed and does not count |
-| c5.06 | replace "What it takes for the prompt to exist" and "Without it his hand is still out, and there's nothing to press": the prompt is there for everybody. Without the doll or with fewer than three returns the hand leads nowhere and lets go |
+| c5.06 | the prompt is there for everybody. Without the doll or with fewer than three returns the hand leads nowhere and lets go |
 
-**Section 7:** replace 7.1 and `end.1_dinner` to `end.8_viewer` with one line: *Endings: `09-endings.md`.* Keep `ep.01_no_footage` and mark the three places it can stand (09, 3.7). Section 9.8: c4.09 is cut as a scene, its answer prompt is not. Section 9.12, point 3 is settled: thirty seconds. Point 2: see 08 below.
+**Section 7** of 02 is one line now, *Endings: `09-endings.md`*, and `ep.01_no_footage` with the three places it can stand (09, 3.7). Sections 8, 9.9 and 9.12 no longer exist.
 
-**Length.** 02, 9.7 counts 175 minutes for the core and about 20 more for everything optional; a careful player may need 200. The model of 09, with deaths and detours, needs 196 on average, 209 for careful and about 246 for first-time players. Two to three hours were asked for, so the night is too long as it stands. Aim at 150 to 160 for the core: c3.11 to forty seconds, half of the search in c3.04, about five minutes out of c4.01 to c4.06, c4.03 shortened and not cut. That is a decision for the producer; the endings only need what stands in the tables above.
+**Length.** Decided (00, no. 12) and done: the core is **158 minutes** with the ending, what lies beside the way about 50 more for somebody who takes all of it. The sums stand in 02, 9.7. The walking model gives 117 minutes for a reckless player, 186 for a careful one, 191 for somebody who gets lost. Nobody has played it yet. Nothing that an ending counts was cut.
 
 ### For the owners of the other files
 
@@ -135,7 +137,7 @@ The camera is a character, and four things it does carry an ending. All of them 
 ### 2.5 The night knows you (step 12)
 
 - **New** `StreamingAssets/mind.json` from the table of 10, 3. `Told` for slots 3, 8, 11, 14. First wave: all versions of those four, TALK+ of 2 and 13. A version that is not built is left out of the file, and `Mind` goes on to the next one by itself.
-- **New** `NightStills`: 512 px, at most one per beat and forty a night, folder beside the save (10, 7). Slot 11 shows twelve of them.
+- **New** `NightStills`: 512 by 288, at most one per beat and forty a night, folder beside the save (10, 7). Slot 11 shows twelve of them.
 - `-habits LOOK=.6,HIDE=-.5` exists. Play the first wave once with each habit at its end.
 
 ---
@@ -148,10 +150,10 @@ The camera is a character, and four things it does carry an ending. All of them 
 
 | Voice | New lines | What to watch |
 |---|---|---|
-| Danny | 83 | the four late answers are said on a roof at three in the morning: no camera voice |
+| Danny | 83 | a man of 29, chest voice, 105 to 125 Hz, dry (00, point 15); the camera voice sits a little higher and always has a next sentence. The four late answers are said on a roof at three in the morning: no camera voice |
 | Mom | 24 | *Morning* first. `e6_mom_04`, `e6_mom_05` and "I'm here. I'm here." are used again in *Viral* and *Take His Hand*: **one take, not three**. `e6_mom_09` and `e5_take_mom_06` are the same words and **not** the same take |
-| Gary (`guard`) | 17 | he never apologizes in words. "'Night, everybody." is the recording of c1.08 |
-| Officers | 15 | bored. The coda is read off a form |
+| Gary (`guard`) | 18 | he never apologizes in words. "Sir. Come on." (c1.08) and "Come on, son." (*The Red Light*) are the same two notes; the second is said without noticing. "'Night, everybody." is the recording of c1.08 |
+| Officers | 17 | bored. The coda is read off a form |
 | Zoe | 14 | sitting on a curb, talking to a dummy because it is easier |
 | Nell, Ricky, kid, Dad, Danny at seven, girl | 9 | tapes and home video |
 | **New:** `guard_young` | 2 | Gary, thirty-six. Same tune on "'Night, everybody." as thirty years later |
@@ -170,16 +172,16 @@ The camera is a character, and four things it does carry an ending. All of them 
 | `main_doors` as in 09, 3.0: shutter inside, laminated glass, chain, tag, outside handle that can come off | all | the door exists, the rest does not |
 | `crank_box`, `shutter_shaft` | c5.07 | box exists, shaft does not |
 | roof seat, `roof_seat` | c4.10 | new, 14 |
-| **His room, some nights later:** tape over every light, jacket on the door, the closet with **slats that light falls through** and a door that closes from inside | *Red Light* C | `bedroom.fbx` exists, seen from the webcam only. The view out of the closet needs the wall with the desk, the bed and the line under the door |
+| **His room, some nights later:** a man's room in which a boy has been kept (00, point 15): the boy's posters, nine moving boxes along the wall, two of them open now; tape over every light, the warm jacket on the door, the closet with **slats that light falls through** and a door that closes from inside | *Red Light* C | `bedroom.fbx` exists, seen from the webcam only. The view out of the closet needs the wall with the desk, the bed and the line under the door |
 | crate with inlay and two labels, `crate_open` | c3.21, *Number 8* | crate exists |
-| bolt cutter; jack handle; broken door handle with chain; cap; sheet of paper `MISSING` with his picture; Zoe's roll of tape | endings | new, all small |
+| bolt cutter; jack handle; broken door handle with chain; cap; sheet of paper `MISSING` with his picture (29, two days of beard); Zoe's roll of tape | endings | new, all small |
 | candle N, daffodil, name tag 8, plinth 8, smartphone, porcelain hand | all | exist |
 | **Mom**: coat over nightgown, slippers. Face **once** (*Viral*, take three); everywhere else light from behind | *Morning*, *Viral*, *Red Light* C | new figure. The one face in the game that has to be good |
 | **Gary**: cap, jacket, flashlight, whistle. Mostly a shape | c1.08, *Red Light* | new figure |
 | **Zoe**: hood, phone light on her face | *Number 8* | new figure, shared with the two-player night |
 | two officers against the light | c4.07 | new, no faces |
-| Danny: hand bare / cut / bandaged / bandaged and dirty / whole (as mannequin); figure in red hoodie on plinth 8 | 17, all | `Danny.fbx`, `Danny_FP.fbx`; five states of one hand |
-| Peeky: chip out of one nail, safety pin, the gold star a child stuck on him in c1.02 | *Hand*, *Viral* | on `Peeky.fbx` |
+| Danny: hand bare / cut / bandaged / bandaged and dirty / whole (as mannequin); figure in red hoodie and open canvas jacket on plinth 8 | 17, all | `Danny.fbx`, `Danny_FP.fbx`; five states of one hand |
+| Peeky: chip out of one nail, safety pin, the gold star the boy stuck on him in c1.02 | *Hand*, *Viral* | on `Peeky.fbx` |
 | Body movement: kneeling pull up by a hand; forehead to forehead; coat put on somebody; sitting down along a wall; walking backwards hand in hand; sitting down off a plinth, seven figures | | none exists. *Take His Hand* needs the most |
 
 ---

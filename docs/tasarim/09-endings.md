@@ -23,7 +23,7 @@ One image and one line each:
 | Red Light | the last stripe of light from his room, narrowing across the clock of your own night | "I saw your shoes, and I fixed your curtain, and I went home. I had a whole dinner." |
 | Morning | his palm over the lens, headlights red through his fingers | "Okay. Close your eyes." |
 | Viral | his thumb over the red light, and only the red light | "Can you do that again?" |
-| Number 8 | a girl and a mannequin on one phone screen, both with a hand up, and two headlights behind them that start to move | "I'm not filming. I just... You said Saturday." |
+| Number 8 | a young woman and a mannequin side by side on one phone held sideways, both with a hand up, and two headlights behind them that start to move | "I'm not filming. I just... You said Saturday." |
 | Take His Hand | two mannequin hands touching: *tock*. Then she is allowed to sit down | "She was talking to you, man." |
 
 **How they fit together**
@@ -89,7 +89,7 @@ A late answer counts like any other. So nobody loses Morning because a mannequin
 
 | Beat | The return |
 |---|---|
-| c1.02 | picks up the kid's cap and catches up with the family |
+| c1.02 | picks up the boy's cap and catches up with the family |
 | c3.05 | lights the candle N again after the draft |
 | c3.08 | stands No. 3 up |
 | c3.10 | takes the dry daffodil from the studio floor to Nell's window |
@@ -195,7 +195,7 @@ The evaluator, the counters and the book that reads the file are written: `Condi
 
 ## 3. Shooting scripts
 
-Conventions: sound is written before picture when it comes first. `[Film]` is the player's button that stops the picture; it does something in every ending. All lines are ids in `StreamingAssets/lines` or `lines-next`; the text here is for reading.
+Conventions: sound is written before picture when it comes first. `[Film]` is the player's button that stops the picture; it does something in every ending. All lines are ids in `StreamingAssets/lines`; the text here is for reading.
 
 ### 3.0 The glass (c5.07, shared by the three endings of the door)
 **Place:** `main_doors`. **Light:** the hall black behind him, one emergency lamp; outside, the first blue of the morning, one sodium lamp on an empty lot. **Camera:** the dead camera stands by the door on nothing, at 2.7 m, REC on. The picture goes back to third person: we are the camera. **Length:** about 100 s.
@@ -220,7 +220,7 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 5. The door opens. Outside air; the first birds. Danny does not get up. DANNY: "...Are you Gary?" GARY: "Who else would I be?"
 6. GARY: "I saw your shoes." (If Gary had caught him in c1.08: "You said bathroom. ...Then I saw your shoes.") DANNY: "What?" GARY: "In the booth. Nine o'clock." A breath. "I saw your shoes, and I fixed your curtain, and I went home. I had a whole dinner."
 7. DANNY: "...Thanks for the curtain."
-8. Gary holds out a hand. Danny gives him the left one; the right has the bandage. He is pulled up. GARY: "Some lady called the mall. After hours that number rings in my kitchen. Thirty-two years, it never rang once." DANNY: "I told her I was fine." GARY: "She said." He looks for the words, they are not his: "Said the little dots came up, and they went away. I don't know what that means. I just got in the truck."
+8. Gary holds out a hand. If he found him in the booth last night he called him "Sir". Now, low, and with no idea that he has said it: "Come on, son." It is the only time in the game that anybody calls Danny that, except his mother, once, to a policeman. Danny looks at the hand a moment too long. Then he gives him the left one; the right has the bandage. He is pulled up: two grown men, both with bad knees. GARY: "Some lady called the mall. After hours that number rings in my kitchen. Thirty-two years, it never rang once." DANNY: "I told her I was fine." GARY: "She said." He looks for the words, they are not his: "Said the little dots came up, and they went away. I don't know what that means. I just got in the truck."
 9. Only if he has touched or looked at the yogurt in the staff fridge: "You eat my yogurt?" "...Yeah." "Good." Or: "You didn't eat the yogurt?" "It said it was yours."
 10. Gary's flashlight goes over the shop windows once more and sinks. "I asked one of them once. If she was all right." DANNY: "What'd she say?" GARY: "What you said."
 11. They go. Danny in the doorway: "You're not gonna lock it?" GARY: "...No." And over his shoulder, to the dark mall, the same words and the same recording as at closing: "'Night, everybody."
@@ -232,9 +232,9 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 **C. The closet** (2:20; set `bedroom`, some nights later)
 1. Thin stripes of warm light: we look through the slats of a closet door, from inside. It is the closet from the first evening. Hanger wire near our face. **Sound:** water in a pipe, a fan, a house.
 2. Between the slats: his desk. Black tape over the webcam, over the power strip, over every small light in the room. The monitor is on, on the analytics page. `Now watching 1`, and under it a clock: **the time of this very run, still counting.** The photo of him and his dad, a Post-it, the warm line under the bedroom door.
-3. From the bathroom: "Okay. Brushing my teeth. Two minutes. Dentist says two minutes." He comes in, in pajamas, and sits on the bed. The bandage on his hand is new and white, and somebody has done it who knows how. MOM, from the hall: "You okay?" "I'm fine." Slippers, three steps, away. They stop. They come back. Two shadows settle in the line of light under the door, and stay. Nobody says anything about it.
+3. From the bathroom: "Okay. Brushing my teeth. Two minutes. Nobody does two minutes." He has nobody to say it to and says it all the same. He comes in, barefoot, in a T-shirt and old sweatpants, and sits on the bed. Two of the nine boxes along the wall stand open; a mug has made it as far as the desk. The bandage on his hand is new and white, and somebody has done it who knows how. MOM, from the hall: "You okay?" "I'm fine." Slippers, three steps, away. They stop. They come back. Two shadows settle in the line of light under the door, and stay. Nobody says anything about it.
 4. "Mom? Could you turn off the red light, please?" MOM: "Honey, there isn't one." **The red light is where we look.** A small red dot lies on his wall. It goes where the player's eye goes, a little late, like something with weight: over the photo, over the jacket on the door, over his face. There he stops breathing. He looks straight at the slats. "...I'm here?" Close to us, glass turns: the whir of a lens.
-5. MOM: "Is it the closet again?" "Mom. I'm twenty-two." "I know how old you are." A while. "Then don't look at it, honey." He lies down and turns his face to the wall.
+5. MOM: "Is it the closet again?" "Mom. I'm twenty-nine." "I know how old you are." A while. "Then don't look at it, honey." He lies down and turns his face to the wall.
 6. **The rule turned round.** With Danny in the center (12°): the whir, the dot gets brighter, the fan and the pipe fall silent, he holds his breath. With the eye on anything else (the photo, the note, the jacket, the warm line, the clock) the house comes back, one sound after another. Meanwhile, with pauses: "I wish I'd never done this." "The mall thing?" "...Yeah. The mall thing." ... "You don't have to stay up." "I'm not staying up. I'm just up." Cloth slides down a wall; the two shadows become one wide one.
 7. **After 20 s in all without him in the center the closet door begins to move, from our side.** Slowly, politely, the way No. 3 does it. There is no hand in the picture, and nobody in the room has got up. The stripes get narrow. The last one goes over the clock. *Click.* Dark. He breathes out, all the way. The four notes, all four. "...Thanks." **[Film]** does the same at any time.
 8. **Someone who cannot stop looking:** the time needed grows to 40 s at most. After 2:30 the warm line widens, slippers cross the carpet, Mom stands in front of the slats and looks right at us and sees a closet. "See? Nothing there." "Thanks, Mom." She closes it. Three notes, not four. In the dark he breathes. Something else does, half a beat late.
@@ -254,24 +254,24 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 6. The threshold. One breath long neither of them knows how this goes. Then she has him. "I'm here. I'm here." **The fourth note, on a real piano.** It is the first time the sentence belongs to someone else.
 7. The first thing she looks at is his hand. She turns it over, sees the bandage, folds his fingers shut over it and says nothing. "...You're in your slippers." She is putting her coat on him. "Arm." "I wish I'd never done this." "I know. Other arm."
 8. Over his shoulder she sees the camera. A hand goes to her hair. "...Is it on right now?"
-9. Danny turns round. He comes to us, looks up into the lens like the seven-year-old in the last home video, and he is not afraid of us. "Okay. Close your eyes." **And the picture comes down to him.** By itself, half a beat late, slowly, as far as it can, the way a very tall man bends to a child. For the palm it is still a stretch.
+9. Danny turns round. He comes to us, looks up into the lens like the seven-year-old in the last home video, and he is not afraid of us. "Okay. Close your eyes." **And the picture comes down to him.** By itself, half a beat late, slowly, as far as it can, the way a very tall man bends down to hear what somebody is saying. For the palm it is still a stretch.
 10. **[Film]:** the picture goes at once. If not, he waits two and a half seconds and knows us by now. "...The camera too." His palm comes up and covers the lens: headlights, red through his fingers, the edge of the bandage. Then black. In c4.92 his father did exactly this.
 11. **Black, sound only**, outdoors: "Is it off?" "Yeah. It's off." "You hungry?" "Starving." "Is there any pot roast left?" "Oh, honey. It's so dry." One car door. The other. The car leaves. Birds. `0 watching` stays for four seconds. Then that goes too.
 
 **Last image:** light through his fingers. **Credits:** in silence with birds, no music until the last page. `Filmed by`, and nothing under it. **Coda:** ten seconds of voices on black after the last credit (3.7).
-**It heals through:** Mom. It costs her the thing she promised him.
+**It heals through:** Mom. It costs her the thing she promised him. And through a man of 29 who let his mother pick him up.
 **Second run:** the first message of the night is written by someone who has already come once: `i am comi` stands in her box for a moment, is deleted, and becomes `why did you stop talking`. And the palm over the lens in the home video is not Dad being playful any more.
 
 ### 3.3 Viral (`end.5_viral`), 3:50
 *He filmed everything, so he films this. The same car, the same fists, the same words.*
 
-1. Exactly as *Morning* 2 and 3, the same recordings. Differences: headlights on high beam and well placed, as ordered; and Danny is standing, phone raised. The count: `0`, then `1`, then `900`, then `14K`.
+1. Exactly as *Morning* 2 and 3, the same recordings. Differences: headlights on high beam and well placed, as ordered; and Danny is standing, phone raised, sideways, both hands. The count: `0`, then `1`, then `900`, then `14K`.
 2. She breaks the door as in *Morning* ("Oh, no. I broke it." is not in this one; nobody is listening). "I'm here. I'm here." **Three notes.** Over her shoulder his face is lit by the phone. "Oh my God. Mom. Look." In the glass of the open door, small, at the far end of the hall, something yellow.
 3. "Are you hurt? Let me see your hands." He holds up the one with the bandage without looking at it, and turns the phone. "They're all here. Look at that."
 4. He steps back to see her better. "Can you do that again?" "Do what, honey?" "The door. Like you just got here. I missed it." The engine of her car. Four seconds. "And then we go home." "...Then we go home."
 5. She goes outside. He pulls the door shut from inside. The door handle is lying on the ground, in the picture. "One for safety."
 6. **Take two.** `REC` is off. "Rolling?" He waits, thumb up, for us: **[Film]** starts it. (15 s without it: "Rolling? ...Oh. It's been on.") She reads it like a sentence from a card: "Danny? Danny, open the door." He: "Perfect. Little louder, and hit it like before." "That hurt my hand." "Just once." In the glass the yellow is nearer. It has its head on one side, like somebody at a rehearsal.
-7. **Take three.** "Hang on. Let me get some light on you." He takes her by the shoulders and turns her to her own headlights, so that the dark hall is behind her. Then to us, over the phone: "Lower. ...Little lower. Perfect." **And the picture goes lower.** We do as we are told. **Here, once in the whole game, we see Mom's face**: a tired woman in her late forties with wet hair at the temples and lipstick on, put on in the car. She looks into the lens. She tries to smile properly. "...Is it on right now?"
+7. **Take three.** "Hang on. Let me get some light on you." He takes her by the shoulders and turns her to her own headlights, so that the dark hall is behind her. Then to us, over the phone: "Lower. ...Little lower. Perfect." **And the picture goes lower.** We do as we are told. **Here, once in the whole game, we see Mom's face**: a tired woman of fifty-two with wet hair at the temples and lipstick on, put on in the car. She looks into the lens. She tries to smile properly. "...Is it on right now?"
 8. He reaches up and lays his thumb, blood dried under the nail, over the **red light**. Only the light. The lens stays free, and she looks at the light. "Is it off?" "Yeah. It's off." The same two recordings as in the black of *Morning*; there they were true.
 9. So she stops acting. Forehead to forehead, for him alone: "I sat in your chair all night. You need a new chair." While she says it, a long white hand comes out of the dark behind her, a chip out of one nail, and puts her collar straight. She thinks it is his. She leans into it a little.
 10. He has seen nothing. He moves half a step to the left, so that the light falls on her. Over her shoulder, to us, almost without voice: "Got it."
@@ -296,14 +296,14 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 **B. The window** (2:20; `main_doors`, plinth 8 stands inside the front glass; first person, from inside the mannequin)
 1. **Light:** Saturday, a little before midnight. The lot, one sodium lamp, light rain that has just stopped. The edges of the picture are two painted eye holes. Nothing moves when the mouse moves, except the eyes. In the glass, mirrored, behind us in the hall: an open crate, lined with foam, and on its lid a new stencil over the old one: `COLLECTION MOVED: SUN 21 JUNE 0900`. Nobody ever mentions it.
 2. Far across the lot, two headlights, low. They stand there.
-3. ZOE, alone, hood up, a roll of tape round her wrist. The lamp is behind her; her face is dark until her phone lights it. She smooths a sheet of paper onto the glass, right in front of us, and for a moment there is only paper, seen from behind, and her hands. `MISSING`, reversed. The last line on it: `He does not have his jacket.` Then she notices that somebody is standing there, takes it off again and puts it a little to the side. "Okay. Somebody made a you. That's messed up." The phone comes up, she thinks, it goes down again. "I'm not filming. I just... You said Saturday." A shrug. "It's Saturday."
+3. ZOE, alone, hood up, a roll of tape round her wrist. The lamp is behind her; her face is dark until her phone lights it. She smooths a sheet of paper onto the glass, right in front of us, and for a moment there is only paper, seen from behind, and her hands. `MISSING`, reversed. The last line on it: `He does not have his warm jacket.` Then she notices that somebody is standing there, takes it off again and puts it a little to the side. "Okay. Somebody made a you. That's messed up." The phone comes up, she thinks, it goes down again. "I'm not filming. I just... You said Saturday." A shrug. "It's Saturday."
 4. She sits down on the curb, back half to us, and scrolls. "I told you I watched your stuff. I hadn't. I did now. This one's my favorite." From the little speaker, mouth full: "I wish I'd never done this." "Ha. ...Okay. That's pretty good." Then not even that.
 5. **The mannequins' rule, from the other side.** While she looks at us, every input is dead. When she looks away, any key lifts the right hand by one scrape. Three chances: her video (4 s), the headlights (5 s), her sleeve across her eyes (3 s). After the first scrape she is very still: "...Hello?"
 6. She follows our look to the headlights. "That's your mom. She won't get out of the car. She says she promised you." (If he had asked her to come: "That's your mom. She came that night. She got the door open and everything. She says you weren't there." The handle is missing from the door.) She turns back. If we have moved: "...Was your hand like that?" (She means how it is held. It is also whole: no bandage, no cut, a clean seam at the wrist. The player sees it here for the first time, in her phone light.)
 7. Gently, because it is all she has: "You've got eleven hundred views now. It's her. She just leaves it on."
 8. The last chance passes. The hand is up, at shoulder height, palm out. **If the player used none of the three and waits obediently, after 6 s the hand goes up by itself.** He asks, even if we do not.
 9. "Oh my God." And the phone is in front of her face before she knows it, its light red. "Do that again."
-10. She turns her back to us so that we both fit into the picture. "Night owls. ...He's waving." She lifts her own hand, to show them. On her screen: a girl and a mannequin, one hand up each. `1 watching`. One line under it that she does not read: `he is not`. Far behind her the headlights go up to full. Then they start to move.
+10. She turns her back to us so that we both fit into the picture. "Night owls. ...He's waving." She lifts her own hand, to show them. On her screen, wide, side by side: a young woman and a mannequin, one hand up each. `1 watching`. One line under it that she does not read: `he is not`. Far behind her the headlights go up to full. Then they start to move.
 11. Hard cut, as in c0.01.
 
 **Last image:** the two hands on the little screen, and the lights coming. **Credits:** over applause that never finds an end. `Filmed by / ZOE`. **Epilogue:** after the credits, with "His mom says he was alone."
@@ -322,7 +322,7 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 
 **B. The way** (first person, walking backwards, eyes on the floor; about 60 s, one cable, two steps, eleven meters)
 1. A chipped hand in ours, cold, careful. It holds the fingers and leaves the bandaged palm free. "Okay. Step. There's a cable, watch your foot." His step comes half a beat late.
-2. The applause swells from the empty seats and he pulls toward it. The player pulls back (hold the stick or the key). "There's nobody there, man."
+2. The applause swells from the empty seats and he pulls toward it. The player pulls back (hold the stick or the key). "There's nobody there. Come on. This way."
 3. "I wish I'd never done this." Two steps. "...Not this. There's a step here."
 4. "This is you. Right here." His shoes stand in front of her plinth. Our picture is fogged from inside, as if the lens breathed.
 5. `[E] Squeeze`: "Sammy? I don't feel good." No laugh after it this time. Exactly as long as the laugh lasted in 1996, it is quiet.
@@ -350,17 +350,17 @@ Real footage of this run, as before, and two bored voices. Only the talk in the 
 
 | After | Where | Exchange |
 |---|---|---|
-| Red Light | `middle`: between Gary and the closet, one minute, no credits before it | "Kid says he was alone." "Night guard says he saw sneakers. Under the curtain." "When?" "Nine." "...Nine last night?" A page is turned. Then the last line, and the stripes |
-| Viral | `after` | "Kid says he was alone." "He's got forty million on this." "So who'd he hire?" |
+| Red Light | `middle`: between Gary and the closet, one minute, no credits before it | "Says he was alone." "Night guard says he saw sneakers. Under the curtain." "When?" "Nine." "...Nine last night?" A page is turned. Then the last line, and the stripes |
+| Viral | `after` | "Says he was alone." "He's got forty million on this." "So who'd he hire?" |
 | Number 8 | `after` | "His mom says he was alone." |
-| Take His Hand | `after` | "Kid says he was alone." "Found the card downstairs. All the dummies were sitting down." The last clip is not the day, it is the studio: a light leaves, and the picture sinks from nine feet to three. Last line instead of the usual one: "...Did it just sit down?" |
-| Morning | `coda`: black, no picture, no evidence player, ten seconds | "Card stops at five-oh-eight." "Broken?" "No. That's a hand." A click, back, a click. "He's reaching up." "How tall's the kid?" No answer. (If the player pressed [Film]: "Broken?" "No. Somebody turned it off.") |
+| Take His Hand | `after` | "Says he was alone." "Found the card downstairs. All the dummies were sitting down." The last clip is not the day, it is the studio: a light leaves, and the picture sinks from nine feet to three. Last line instead of the usual one: "...Did it just sit down?" |
+| Morning | `coda`: black, no picture, no evidence player, ten seconds | "Card stops at five-oh-eight." "Broken?" "No. That's a hand." A click, back, a click. "He's reaching up." "How tall is he?" No answer. (If the player pressed [Film]: "Broken?" "No. Somebody turned it off.") |
 
 ---
 
 ## 4. Where the cut endings live on
 
-**Supper** (was *Dinner*; `c1.07b_supper`, optional, 0:50). After Mom's call the main doors simply work. First push: "I mean... I could just go home. Nobody'd even know." Second push: he goes. Home is twelve minutes away. His room, the webcam's view, the light on. He gets as far as the desk. "Mom? I'm here." "Oh! Good. Sit, sit, it's hot." Through the open door one hears her lay the table: a plate. A second plate. "Your dad filmed your whole third birthday. Forty minutes of you eating a cupcake." "Who's gonna watch forty minutes of that?" "I watched it last week." A third plate. He stands there and has not taken off his bag. "Actually, I gotta run back real quick. I forgot something." "It'll get cold." "I'll be back before it's cold." The front door. The picture stays on the empty room; after a while one plate is taken up, and put down again. Back in the mall at 8:52, half the shops dark, Gary under a half-closed grille: "Forget something?" "...Yeah." It counts for nothing. He has eaten nothing, so everything he says later about being hungry is true, and the player knows from now on what they took him away from. Before the call, the doors work too, but he only stands in the sun for a second and turns round. In a second run there are four plates.
+**Supper** (was *Dinner*; `c1.07b_supper`, optional, 0:50). After Mom's call the main doors simply work. First push: "I mean... I could just go home. Nobody'd even know." Second push: he goes. Home is twelve minutes away. His room, the webcam's view, the light on. He gets as far as the desk. "Mom? I'm here." "Oh! Good. Sit, sit, it's hot." Through the open door one hears her lay the table: a plate. A second plate. "Your dad filmed your whole third birthday. Forty minutes of you eating a cupcake." "Who's gonna watch forty minutes of that?" "I watched it last week." A third plate. He stands there between his boxes and has not taken off his bag. "Actually, I gotta run back real quick. I forgot something." "It'll get cold." "I'll be back before it's cold." The front door. The picture stays on the empty room; after a while one plate is taken up, and put down again. Back in the mall at 8:52, half the shops dark, Gary under a half-closed grille: "Forget something?" "...Yeah." It counts for nothing. He has eaten nothing, so everything he says later about being hungry is true, and the player knows from now on what they took him away from. Before the call, the doors work too, but he only stands in the sun for a second and turns round. In a second run there are four plates.
 
 **Occupied** (was *The Closet*; `c2.95_occupied`, once per run, Ch. 2 to c4.06). 75 s in one hiding place with a door or curtain while nothing hunts him, with some input every 30 s. "Okay. New plan. I live here now." "Rent's good. It's quiet. I could get a little lamp." At 45 s a pretzel slides in, warm. At 75 s the door opens. It is No. 3, the hotel doorman. He sees Danny. He closes it again, gently. "...Occupied." The place is safe for the rest of the night, and a hand-lettered card hangs on it. It is the kindest thing a mannequin does, and it is the reason to go back for him in c3.08, where he lies on his face.
 
@@ -380,7 +380,7 @@ The window with the plinths stays as **scenery**: Bellamy's window at night, sev
 | Red Light | `black_tape` | a strip of black tape over the REC light in the corner; it peels a little each time the game is started |
 | Morning | `door_handle` | the title is `0 WATCHING`; the picture is black until a key is pressed; in front of the glass a door handle with a chain on it; in her box, unsent, `i am comi` |
 | Viral | `red_circle` | a red marker circle on the glass, exactly where one's own face would be reflected |
-| Number 8 | `raised_hand` | a figure in a red hoodie on plinth 8. It stands still. When the game window loses focus, or a menu page covers it, its hand is somewhere else afterwards |
+| Number 8 | `raised_hand` | a figure in a red hoodie and an open canvas jacket on plinth 8. It stands still. When the game window loses focus, or a menu page covers it, its hand is somewhere else afterwards |
 | Take His Hand | `sitting` | No. 7 is gone from the window; the others sit |
 
 **The very last thing after every ending**, when credits, officers and coda are over: black, one mouse click, `Views: 11`, and the number turns to `Views: 12`. No voice, no music, three seconds, then the menu. After the next ending it goes from 12 to 13. A new game shows the same number in c0.02, and there he wonders about it: "Twelve. Huh. Somebody new."
@@ -400,10 +400,10 @@ For the owner of the beat sheet. Order of the night; the right column says who n
 | c0.02 | the closet has slats; once a hanger moves; the analytics page is cut off at the lower edge | Red Light C |
 | c0.03 | the retake at the door; "...Is it on right now?"; he shuts the closet with his foot; Zoe's voice message about Saturday and his `saturday!!` | Viral, Number 8 |
 | c1.01 | "Okay, cut." and 4 s black; "One for safety." | Morning, Viral |
-| c1.02 | the kid's cap; the gold star; Peeky's step is already half a beat late | Take His Hand |
+| c1.02 | the boy's cap; the gold star; Peeky's step is already half a beat late | Take His Hand |
 | c1.03 | everybody gets "I wish I'd never done this." | all five |
-| c1.07 | on the phone, before "Don't come down here": "Do you want me to come get you, after? It's just, it'll be dark."; the open chain and its tag; before the call a banner from Zoe, `saturday question. do you own any light that is not a ring`, he swipes it away | Morning, all, Number 8 |
-| c1.08 | Gary's flashlight rests on the sneakers under the curtain for one second; he pulls the curtain straight and says "'Night, everybody." It always happens at the booth: behind the sofa he finds everybody on his first round | Red Light |
+| c1.07 | on the phone, before "Don't come down here": "Do you want me to come get you, after? It's just, it'll be dark."; his answer, "I'm a grown man, Mom. I'm not getting picked up.", which he takes back on the plinth ("My mom's picking me up") and in the car; the open chain and its tag; before the call a banner from Zoe, `saturday question. do you own any light that is not a ring`, he swipes it away | Morning, all, Number 8 |
+| c1.08 | Gary's flashlight rests on the sneakers under the curtain for one second; he pulls the curtain straight and says "'Night, everybody." Whoever is seen hears "Sir. Come on."; in the morning the same two notes say "Come on, son." It always happens at the booth: behind the sofa he finds everybody on his first round | Red Light |
 | c1.11 | No. 7 has a hand half raised: "She's waving. ...Hi." | Number 8, Hand |
 | c2.01 to c4.09 | the eight `[E] Answer` moments with her replies; two unanswered in a row: `i will just be here`; if the last one was answered she gives one true warning in the next dangerous room | Morning |
 | c2.02 | after 911 and Mom he tries Zoe, by text: `hey. funny story. are you near merryfield`, `Not delivered` | Number 8 |
@@ -431,7 +431,7 @@ Her message stands, `[E] Answer` under it. He says it out loud, she writes back 
 | c2.01 | `why did you stop talking` | "Camera died. You're on my phone now. ...Hi." | `hello danny` | "I'm talking. ...Hi. I'm talking now." |
 | c2.07 | `is it always that loud` | "I turned most of it off. Is that better?" | `yes thank you` | "That was the arcade. It's off." |
 | c2.09 | `was that a movie? it looked nice` | "It's an ad for this place. From, like, the nineties." | `i remember it` | same |
-| c3.07 | `your hands are shaking` | "It's cold down here. That's all that is." | `you have a jacket . it is on the door in all your videos` | "They stopped." |
+| c3.07 | `your hands are shaking` | "It's cold down here. That's all that is." | `you have a warm one . it is on the door in all your videos` | "They stopped." |
 | c3.11 | `you are very quiet` | "I saw something. I don't want to do a bit about it." | `you do not have to` | same |
 | c4.06 | `it is so dark now .. keep a hand on the wall` | "I got it. I got the wall." | `good` | "I did. The whole way." |
 | c4.08 | `where did you go . it went white` | "I thought I was home." | `not yet` | same |

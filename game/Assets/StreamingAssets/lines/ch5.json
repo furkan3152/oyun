@@ -3,16 +3,16 @@
     "who": "ui",
     "text": "Crank the shutter open",
     "vo": false,
-    "beat": "c5.01_the_crank",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c5.01_the_crank"
   },
   "c5_01_ui_01_hint": {
     "who": "ui",
     "text": "Crank the shutter open. The crank is by the main doors.",
-    "kind": "objective_hint",
-    "when": "objective, 4 min hint",
     "vo": false,
-    "beat": "c5.01_the_crank"
+    "kind": "objective_hint",
+    "beat": "c5.01_the_crank",
+    "when": "objective, 4 min hint"
   },
   "c5_01_chat_01": {
     "who": "chat",
@@ -20,49 +20,71 @@
     "text": "good . drink some water too",
     "vo": false,
     "beat": "c5.01_the_crank",
-    "when": "reply was not 'come get me'; answers 'I ate, by the way'"
-  },
-  "c5_01_chat_02": {
-    "who": "chat",
-    "user": "user_4471829",
-    "text": "ok . one minute",
-    "vo": false,
-    "beat": "c5.01_the_crank",
-    "when": "reply was 'can you come get me'; her last message of the night"
+    "when": "night_text is fine; answers \"I ate, by the way\""
   },
   "c5_01_danny_01": {
     "who": "danny",
     "text": "If I go out there, I'm not coming back in. ...So.",
-    "dir": "quiet, standing at the edge of the lit area; the 'so' is him starting to walk",
+    "dir": "quiet, standing where the light ends; the last word is him starting to walk",
     "vo": true,
     "beat": "c5.01_the_crank"
   },
   "c5_01_danny_02": {
     "who": "danny",
     "text": "...Don't turn around.",
-    "dir": "whisper to himself, hands stop on the crank",
+    "dir": "whisper to himself; his hands have stopped on the crank, something yellow is in the glass",
     "vo": true,
     "beat": "c5.01_the_crank",
     "when": "30%, yellow in the glass"
+  },
+  "c5_01_danny_03": {
+    "who": "danny",
+    "text": "Forty. This is where it...",
+    "dir": "braced, low; both hands on the handle, does not finish it",
+    "vo": true,
+    "beat": "c5.01_the_crank",
+    "when": "the dial reads 40, he waits"
+  },
+  "c5_01_danny_04": {
+    "who": "danny",
+    "text": "...It's not turning back.",
+    "dir": "low, slow; three seconds of a dial standing still. Worse than if it had run back",
+    "vo": true,
+    "beat": "c5.01_the_crank",
+    "when": "3 s later"
+  },
+  "c5_01_cap_01": {
+    "who": "ui",
+    "text": "[a hollow knock]",
+    "vo": false,
+    "beat": "c5.01_the_crank",
+    "when": "the head strikes the steel"
+  },
+  "c5_01_cap_02": {
+    "who": "ui",
+    "text": "[cloth tears]",
+    "vo": false,
+    "beat": "c5.01_the_crank",
+    "when": "the seam opens"
   },
   "c5_02_ui_01": {
     "who": "ui",
     "text": "RUN",
     "vo": false,
-    "beat": "c5.02_the_loop",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c5.02_the_loop"
   },
   "c5_02_danny_01": {
     "who": "danny",
     "text": "Don't look back. Don't look back. Don't look back.",
-    "dir": "running, words landing on footfalls",
+    "dir": "running, the words land on the footfalls; no breath left for the last one",
     "vo": true,
     "beat": "c5.02_the_loop"
   },
   "c5_02_danny_02": {
     "who": "danny",
     "text": "Yes! Cones! Thank you, me!",
-    "dir": "gasping, wild half laugh",
+    "dir": "gasping, a wild half laugh; jumps his own traffic cones from six hours ago",
     "vo": true,
     "beat": "c5.02_the_loop",
     "when": "cones still down from the scooter run"
@@ -72,59 +94,62 @@
     "speaker": "Danny?",
     "text": "Hey! It's Danny, and... I'm here!",
     "vo": false,
-    "beat": "c5.02_the_loop",
     "audio_ref": "c1_01_danny_08",
+    "audio_note": "from the wrong direction, big empty hall; the take of his intro, untouched",
+    "beat": "c5.02_the_loop",
     "when": "half a beat late, from somewhere ahead of the player"
   },
   "c5_02_danny_03": {
     "who": "danny",
-    "text": "Quit doing my bit!",
-    "dir": "shouted, cracking; anger is all he has left",
+    "text": "That's mine! Stop it! That's mine!",
+    "dir": "shouted over his shoulder, cracking, no breath for more; he has just heard his own intro coming at him",
     "vo": true,
     "beat": "c5.02_the_loop",
     "when": "after Peeky's intro"
   },
+  "c5_02_ui_02": {
+    "who": "ui",
+    "text": "8",
+    "vo": false,
+    "beat": "c5.02_the_loop",
+    "when": "round sticker on the toe of his right shoe after the second catch"
+  },
   "c5_03_danny_01": {
     "who": "danny",
-    "text": "Don't step on that. Man, please, you're too heavy.",
-    "dir": "pleading, talking to him like a person for the first time",
+    "text": "Don't step on that. Please. Man, you're too heavy.",
+    "dir": "pleading, one hand out flat; talks to him like to a person for the first time",
     "vo": true,
     "beat": "c5.03_the_glass"
   },
   "c5_03_danny_02": {
     "who": "danny",
     "text": "No no no no no—",
-    "dir": "rising, cut by the break",
+    "dir": "rising, all one breath, cut by the break",
     "vo": true,
+    "audio_note": "cut off mid-word",
     "beat": "c5.03_the_glass"
   },
   "c5_04_ui_01": {
     "who": "ui",
     "text": "Find another way out",
     "vo": false,
-    "beat": "c5.04_quiet",
-    "kind": "objective"
-  },
-  "c5_04_ui_01_hint": {
-    "who": "ui",
-    "text": "Find another way out. Clear the rubble from the chapel door.",
-    "kind": "objective_hint",
-    "when": "objective, 4 min hint",
-    "vo": false,
+    "kind": "objective",
     "beat": "c5.04_quiet"
   },
   "c5_04_danny_01": {
     "who": "danny",
     "text": "I'm okay. I'm okay.",
-    "dir": "flat on his back, winded; answering a question nobody asked",
+    "dir": "flat on his back, winded, low; answers a question nobody has asked",
     "vo": true,
+    "audio_note": "small stone room",
     "beat": "c5.04_quiet"
   },
   "c5_04_danny_02": {
     "who": "danny",
     "text": "...Hey. You still there?",
-    "dir": "to the cracked phone, trying to sound casual; it doesn't work",
+    "dir": "to the cracked phone; tries for casual and does not get there",
     "vo": true,
+    "audio_note": "small stone room",
     "beat": "c5.04_quiet",
     "when": "count is 0"
   },
@@ -139,41 +164,52 @@
   "c5_04_danny_03": {
     "who": "danny",
     "text": "I'm good. It looked worse than it was.",
-    "dir": "to the phone, careful, the voice you use on someone who worries",
+    "dir": "to the phone, careful, close; the voice one uses on somebody who worries",
     "vo": true,
+    "audio_note": "small stone room",
     "beat": "c5.04_quiet",
     "when": "count is 1, after 'are you hurt'"
   },
   "c5_04_danny_04": {
     "who": "danny",
     "text": "...Hi again.",
-    "dir": "very soft, to the room",
+    "dir": "very soft, to the room, one hand on the back of a bench",
     "vo": true,
+    "audio_note": "small stone room",
     "beat": "c5.04_quiet",
     "when": "player chose 'Sit a minute' in c3.05, and stands by the candles"
   },
   "c5_04_danny_05": {
     "who": "danny",
     "text": "I'm just borrowing this. I'll bring it back.",
-    "dir": "polite, sincere, lifting the candle in both hands",
+    "dir": "polite, sincere, lifts the candle in both hands; does not raise his voice in here",
     "vo": true,
+    "audio_note": "small stone room",
     "beat": "c5.04_quiet",
     "when": "takes the N candle"
+  },
+  "c5_04_ui_02_hint": {
+    "who": "ui",
+    "text": "Find another way out. The flame leans.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c5.04_quiet",
+    "when": "after 4 min without progress"
   },
   "c5_05_ui_01": {
     "who": "ui",
     "text": "Get across the studio",
     "vo": false,
-    "beat": "c5.05_eight_plinths",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c5.05_eight_plinths"
   },
   "c5_05_ui_01_hint": {
     "who": "ui",
     "text": "Get across the studio. The eighth plinth is empty.",
-    "kind": "objective_hint",
-    "when": "objective, 4 min hint",
     "vo": false,
-    "beat": "c5.05_eight_plinths"
+    "kind": "objective_hint",
+    "beat": "c5.05_eight_plinths",
+    "when": "objective, 4 min hint"
   },
   "c5_05_ui_02": {
     "who": "ui",
@@ -185,7 +221,7 @@
   "c5_05_danny_01": {
     "who": "danny",
     "text": "...They spelled it right.",
-    "dir": "barely audible; last joke of the game",
+    "dir": "barely audible, lips hardly moving; the last joke of the night",
     "vo": true,
     "beat": "c5.05_eight_plinths",
     "when": "reads the tag"
@@ -193,99 +229,99 @@
   "c5_05_chat_01": {
     "who": "chat",
     "user": "coach_phil",
-    "text": "UP YOU GO SON",
+    "text": "UP YOU GO DANNY",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "when": "N10 flood",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_02": {
     "who": "chat",
     "user": "deb.from.shoes",
     "text": "number eight!! number eight!!",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "when": "N10 flood",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_03": {
     "who": "chat",
     "user": "tina_m",
     "text": "honey get the camcorder",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "when": "N10 flood",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_04": {
     "who": "chat",
     "user": "bigwalt",
     "text": "told you hed show",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "when": "N10 flood",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_06": {
     "who": "chat",
-    "text": "whos making the tags",
     "user": "lena_kay",
-    "when": "N10 flood",
+    "text": "whos making the tags",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_07": {
     "who": "chat",
-    "text": "thats his name. thats his actual name",
     "user": "marcy.g",
-    "when": "N10 flood",
+    "text": "thats his name. thats his actual name",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_08": {
     "who": "chat",
-    "text": "finally",
     "user": "rkowalski_",
-    "when": "N10 flood",
+    "text": "finally",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_09": {
     "who": "chat",
-    "text": "danny dont",
     "user": "notkevin",
-    "when": "N10 flood",
+    "text": "danny dont",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_10": {
     "who": "chat",
-    "text": "do it do it do it",
     "user": "hallmonitor",
-    "when": "N10 flood",
+    "text": "do it do it do it",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "spot": "N10"
+    "when": "N10 flood"
   },
   "c5_05_chat_05": {
     "who": "chat",
     "user": "user_4471829",
     "text": "please do not get up there danny",
     "vo": false,
+    "spot": "N10",
     "beat": "c5.05_eight_plinths",
-    "when": "N10 flood, last message; only if reply was not 'come get me'",
-    "spot": "N10"
+    "when": "N10 flood, last message; only when night_text is fine"
   },
   "c5_05_ui_03": {
     "who": "ui",
     "text": "DON'T MOVE.",
     "vo": false,
-    "beat": "c5.05_eight_plinths",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c5.05_eight_plinths"
   },
   "c5_05_ui_04": {
     "who": "ui",
@@ -296,8 +332,9 @@
   "c5_05_mom_01": {
     "who": "mom",
     "text": "Danny? Are you there? ...I can hear you breathing.",
-    "dir": "on a bad line, engine or room tone under it, trying to stay calm",
+    "dir": "on a line that keeps breaking, an engine under it; trying to stay calm. After \"there\" she listens for a long time",
     "vo": true,
+    "audio_note": "bad line",
     "beat": "c5.05_eight_plinths",
     "when": "player answers; he can't speak"
   },
@@ -310,10 +347,45 @@
   "c5_05_danny_02": {
     "who": "danny",
     "text": "...Sorry, Mom.",
-    "dir": "one breath after he's let himself breathe; thumb on the missed call",
+    "dir": "one breath after he has let himself breathe; low, thumb on the missed call",
     "vo": true,
     "beat": "c5.05_eight_plinths",
     "when": "survived without answering"
+  },
+  "c5_05_danny_03": {
+    "who": "danny",
+    "text": "Nope. I'm done.",
+    "dir": "plain, chest voice, steps down on \"done\"; somebody who has said no before tonight",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "4 s after the red light went out, night_refusals >= 4"
+  },
+  "c5_05_danny_04": {
+    "who": "danny",
+    "text": "...How'd I get up here?",
+    "dir": "lips closed, low, honestly wants to know",
+    "vo": true,
+    "audio_note": "lips shut",
+    "beat": "c5.05_eight_plinths",
+    "when": "woke up on plinth 8 after the last catch"
+  },
+  "c5_05_danny_05": {
+    "who": "danny",
+    "text": "I gotta go. My mom's picking me up.",
+    "dir": "lips closed for the first sentence, then out loud on the second; steps down. Polite, plain, a grown man, not ashamed of it any more. At half past eight in the evening he told her the opposite",
+    "vo": true,
+    "beat": "c5.05_eight_plinths",
+    "when": "4 s after the red light went out, night_text come; goes before c5_05_danny_03"
+  },
+  "c5_05_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "vo": false,
+    "audio_ref": "c2_04_doll_01",
+    "audio_note": "from the bag, small",
+    "beat": "c5.05_eight_plinths",
+    "when": "4 s after the red light went out, doll in the bag and three returns, night_text not come; he steps down without a word; goes before c5_05_danny_03"
   },
   "c5_06_ui_01": {
     "who": "ui",
@@ -326,21 +398,21 @@
     "who": "ui",
     "text": "Open the door",
     "vo": false,
-    "beat": "c5.07_the_door",
-    "kind": "objective"
+    "kind": "objective",
+    "beat": "c5.07_the_door"
   },
   "c5_07_ui_01_hint": {
     "who": "ui",
     "text": "Open the door. Keep cranking.",
-    "kind": "objective_hint",
-    "when": "objective, 4 min hint",
     "vo": false,
-    "beat": "c5.07_the_door"
+    "kind": "objective_hint",
+    "beat": "c5.07_the_door",
+    "when": "objective, 4 min hint"
   },
   "c5_07_danny_01": {
     "who": "danny",
     "text": "It gets bored if you don't look. It gets bored if you don't look.",
-    "dir": "whispered on the rhythm of the crank; hers, word for word",
+    "dir": "whispered on the rhythm of the crank; hers, word for word, her tune too. Soft steps behind him",
     "vo": true,
     "beat": "c5.07_the_door",
     "when": "crank passes 60%, footsteps behind"
@@ -348,30 +420,71 @@
   "c5_07_danny_02": {
     "who": "danny",
     "text": "...You still got me?",
-    "dir": "turns, looks straight into the camera; seven and twenty-two at once; no fear",
+    "dir": "turns, looks straight into the camera, close; no fear, no show. A question he can bear either answer to",
     "vo": true,
-    "beat": "c5.07_the_door"
-  },
-  "c5_07_ui_02": {
-    "who": "ui",
-    "text": "[{Interact}] Go",
-    "vo": false,
     "beat": "c5.07_the_door"
   },
   "c5_07_danny_03": {
     "who": "danny",
     "text": "...You still there?",
-    "dir": "small, patient",
+    "dir": "small, patient; eight seconds later, has not looked away",
     "vo": true,
     "beat": "c5.07_the_door",
-    "when": "20 s idle"
+    "when": "8 s after c5_07_danny_02, still looking into the camera"
+  },
+  "c5_07_danny_05": {
+    "who": "danny",
+    "text": "It's on the outside.",
+    "dir": "reads the tag backwards through the glass, then understands; quiet, nearly polite",
+    "vo": true,
+    "beat": "c5.07_the_door",
+    "when": "the main door has moved three centimeters and stopped on the chain"
+  },
+  "c5_07_ui_03": {
+    "who": "ui",
+    "text": "LOAD: 1",
+    "vo": false,
+    "beat": "c5.07_the_door",
+    "when": "floor display of the lift, going up"
+  },
+  "c5_21_ui_01": {
+    "who": "ui",
+    "text": "Get to the front doors",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c5.21_last_round",
+    "when": "objective"
+  },
+  "c5_21_ui_01_hint": {
+    "who": "ui",
+    "text": "You know the way.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c5.21_last_round",
+    "when": "after 4 min without progress"
+  },
+  "c5_21_danny_01": {
+    "who": "danny",
+    "text": "...It's nice in here.",
+    "dir": "low; looks round once more. It is out before he has thought about it, and he means it",
+    "vo": true,
+    "beat": "c5.21_last_round",
+    "when": "first tidy hall"
+  },
+  "c5_21_danny_02": {
+    "who": "danny",
+    "text": "He did my straps.",
+    "dir": "very quiet; half touched, and it frightens him. The bag stands rolled and strapped",
+    "vo": true,
+    "beat": "c5.21_last_round",
+    "when": "at the camp, his sleeping bag rolled and strapped"
   },
   "c5_07_danny_04": {
     "who": "danny",
     "text": "You can go. It's okay.",
-    "dir": "kind; he means it; he's letting us off the hook the way his mother does",
+    "dir": "kind, low, over his shoulder on the threshold; lets us off the way his mother lets him off",
     "vo": true,
-    "beat": "c5.07_the_door",
-    "when": "60 s idle"
+    "beat": "end.4_red_light",
+    "when": "end.4: on the threshold, over his shoulder, to the camera"
   }
 }

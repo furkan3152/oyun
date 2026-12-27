@@ -22,7 +22,7 @@
   },
   "death_title_04": {
     "who": "ui",
-    "text": "Mannequin Challenge GONE WRONG",
+    "text": "It Was In The Window A Second Ago",
     "when": "death thumbnail title",
     "vo": false,
     "beat": "sys"
@@ -50,7 +50,7 @@
   },
   "death_title_08": {
     "who": "ui",
-    "text": "24 Hours In A Dead Mall (I Lasted 9)",
+    "text": "24 Hours In A Dead Mall (Part 1)",
     "when": "death thumbnail title",
     "vo": false,
     "beat": "sys"
@@ -85,7 +85,7 @@
   },
   "death_title_13": {
     "who": "ui",
-    "text": "POV: You Looked",
+    "text": "I Looked. You Would Too.",
     "when": "death thumbnail title",
     "vo": false,
     "beat": "sys"
@@ -234,10 +234,10 @@
   "menu_danny_01": {
     "who": "danny",
     "text": "Hey. First time here?",
-    "dir": "looks up at us, friendly, completely blank. He has no idea. No wink in it",
-    "when": "memory wiped",
+    "dir": "looks up at us, friendly, completely blank; low, no wink in it. He has never seen us before",
     "vo": true,
-    "beat": "sys"
+    "beat": "sys",
+    "when": "memory wiped"
   },
   "diff_viewer": {
     "who": "ui",
@@ -277,7 +277,7 @@
   },
   "content_notice": {
     "who": "ui",
-    "text": "This game has intense fear, tight spaces, grief, and brief hints of self-harm. Nothing graphic is shown. You can turn on \"Reduce sensitive content\" here or in Settings.",
+    "text": "This game has intense fear, blood, needles, tight spaces, grief, and people held where they do not want to be. You can turn on \"Reduce sensitive content\" here or in Settings.",
     "when": "first launch",
     "vo": false,
     "beat": "sys"

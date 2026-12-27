@@ -5,7 +5,7 @@
 | | Count |
 |---|---|
 | Main cast (a want, a secret, an ending) | 8: Danny, Mom, Gary, Zoe, Nell, Sam in the suit, Ricky, and the one who watches |
-| Speaking once or a few times | 23 small voices, by day, on tapes or on the phone; no voice has two roles, except the two that are one person at two ages (Gary, Danny) |
+| Speaking once or a few times | 23 small voices, by day, on tapes or on the phone; no voice has two roles, except the two that are one person at two ages (Gary, Danny); the girl at the back lends hers to the girl with the price gun for one line |
 | On paper only | Walt, Dale, Linda, contestants 1 to 6 |
 | Chat | 12 names plus `user_4471829` |
 | Bodies in one picture at most | 64 by day on normal settings (84 on high), 59 in the 1996 studio, 61 mannequins in storage |
@@ -90,17 +90,40 @@
 
 | Who | Function | Where |
 |---|---|---|
-| Two officers | help that looks and does not see; the same two men twice | c4.07, epilogue (after *Morning* ten seconds of voices on black). Backlit, no faces |
+| Two officers | help that looks and does not see; the same two men twice. The first reads and is tired, the second eats and asks the short question that hurts | c4.07, epilogue (after *Morning* ten seconds of voices on black), co3.08. Backlit, no faces |
 | Dad | the person who held the camera. **Only a voice** and a photo with half a face | home videos, c4.09. He is dead, and nobody says it |
 | Danny at seven | "The camera too!" | home videos |
-| The kid with the cap, 8 | the only person who looks past Danny and waves at us; the first return | c1.01, c1.02 |
-| Kid's mother, counter man, events manager, announcer on the PA | a real day in a mall | Chapter 1 |
-| Night guard, 36 (Gary) | asks the question and accepts the answer | tape 2 |
+| The boy with the cap, 8 | the only person who looks past Danny and waves at us; the first return. Blunt, businesslike, a front tooth missing; one boy, not three | c1.01, c1.02, c1.06, and the coats at Bellamy's (optional) |
+| The boy's mother, counter man, girl with the price gun, the woman on the PA | a real day in a mall | Chapter 1 |
+| Night guard, 36 (Gary; voice `guard_young`) | asks the question and accepts the answer | tape 2 |
 | Girl at the back, 18 | the only one in 1996 who says it. "She's not—" Never named; people will guess | tapes 2 and 6 |
-| Sweet lady, a man, staff with a headset, sign-up woman, toy store clerk, radio announcer, a woman in a car | 1996 | tapes |
+| Sweet lady, a man, staff with a headset, sign-up woman, toy store clerk, events manager, cinema advert, a woman in a car | 1996 | tapes, c2.09 |
 | You, in the third row | polite, talked over | tapes 1, 2, 6 |
-| 911, the rival in the superstore | the world outside | c2.02, c0.03 |
+| 911, the rival in the superstore | the world outside | c2.02 and co1.08, c0.03 |
 | The voice at the ear | what is left of him when he is losing it | low sanity only |
+
+---
+
+## 3b. With the name covered
+One should know who speaks from the words alone. If a line fits two of them, it belongs to neither.
+
+| Who | Sentences | Does | Never |
+|---|---|---|---|
+| Danny, camera | always has a next one; sells, thanks, counts | numbers, prices, how long it lasts, what people pay for it | stops for breath |
+| Danny, alone | short, broken off, corrects himself; a joke that is over before it is finished | talks to objects, polite to figures, coaches himself by name | a teenager's words. He is 29: no "dude", no "super", "like" at most once in a scene |
+| Mom | small, practical, one thing at a time; ends on food, sleep or the car | talks while her hands do something | asks for anything, until there is a door between them; says that she is afraid |
+| Gary | few words, whole sentences, Southern; the verb comes late or not at all | tells it as it was told to him | explains, comforts in advance |
+| Zoe | dry, quick, lists and rules; a fact where a feeling should be | reviews the place like a hotel; gets practical when she is afraid | says "I'm scared" |
+| Nell | polite, sunny, "it's okay" in front of the thing that is not | thanks people | complains |
+| Sam | breathless, warm, plans the evening after | asks whether she is laughing | knows |
+| Ricky | stretched, "folks", turns every accident into a number of the show | fills a silence within one second | says what he saw |
+| Boy | flat facts, questions of a technician | explains the rules to adults | is cute |
+| Officer 1 / Officer 2 | reads aloud / asks while eating | numbers, forms / one word | is moved, until the last line |
+
+Nobody calls Danny "kid", "son" or "boy". Gary does it once, at the chain, and it counts because nobody else has.
+
+## 3c. The night for two
+The same Danny and the same Zoe, another night. They have been friends for a year and it shows in what they leave out: she makes rules, he breaks them out loud. Each scene gives one of them the joke and the other the thing that is wrong. Where both can do the same job, both have the same words in their own mouth, so the friend on the headset never hears a line meant for somebody else. The others there are only voices: Mom on a speaker in the car, Gary once, 911 once, the two officers at the end. No line of that night names Sam, Nell, 1996, the tapes, the contest or who the one viewer is.
 
 ---
 
@@ -136,7 +159,7 @@ Shoppers, studio seats and storage are the numbers the crowd code and the beat s
 | Change | Why |
 |---|---|
 | **Tori: cut** (6 lines) | a stranger who laughs at him says less than a friend who came. Zoe takes the glass |
-| **Gary: promoted**, about 16 lines and a truck | see above |
+| **Gary: promoted**, 23 lines and a truck | see above |
 | **Zoe: added to the one-player story**, one voice message, three texts and one scene | otherwise she exists only for two players, and Number 8 has nobody to hurt |
 | **Young Gary: added**, two lines in tape 2 | the root of "What you said." |
 | **Walt: stays on paper and in the chat** | two old men with flashlights would blur each other. Gary guards, Walt repairs |
@@ -146,6 +169,6 @@ Shoppers, studio seats and storage are the numbers the crowd code and the beat s
 | **A second monster, a talking mannequin, a villain behind it all: rejected** | nobody meant harm. That is the horror |
 
 ## 6. Settled where documents disagreed
-- Zoe is **24** (art direction said 23; the voice is cast at 24). Ricky is **52** (art direction said 45).
+- Danny is **29**, his mother **52**, Zoe **27**, Gary **66** (00, point 15). Ricky is **52** (art direction said 45).
 - Gary has worked there **32 years**, since 1994. The mall is 34 years old.
 - Sam and Nell share the last name Sayer; it is only in note 6 (Nell) and in the credits.

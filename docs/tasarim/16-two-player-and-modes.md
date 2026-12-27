@@ -54,7 +54,7 @@ He knows how to look after one person. Two are too many: one place is left. So a
 |---|---|
 | walk out the front? | steel. 140 turns; somebody winds them back (co1.06) |
 | use the emergency exit? | chained from outside, as in the solo night. The contractor's note on the winding panel says it for *all* doors (co1.06) |
-| call somebody? | they do, from the roof, on one bar. "Every car's out on the flood calls. I can't promise morning. If there's a way out, take it. Call me from outside." (co1.08) So the only grown-up of this night tells them to use the chair |
+| call somebody? | they do, from the roof, on one bar. "Every car's out on the floods. I can't promise morning. If there's a way out, take it. Call me from outside." (co1.08) So the only grown-up of this night tells them to use the chair |
 | climb down? | 13 metres, no ladder: the contractor took his in 2019. The winch rope is greased steel wire; hands slide on it, and one can try (co1.08) |
 | use the hoist, the dock? | hoist: goes up and down, not out. Dock: a trailer stands in the door |
 | both sit in the chair? | plate, and one harness. If both try, the harness will not close: *click, click, no* |
@@ -299,7 +299,7 @@ Order: `danny_01`, `zoe_01` to `zoe_03`, `danny_02` (exist) · `zoe_05`, `danny_
 #### `co1.02_which_bed` · 4 min
 **Goal** `co1_02_ui_03`. **Place** Bellamy's Home, all 20 rooms open, warm lamps, mall music. Spawn `home_entry`.
 **First 60 s** free: choose a hiding place. All Home places of `14` 7.3 are open. Then `gary` comes in at `home_entry` and walks rooms 1 to 20, putting out one lamp in each: 5 s a room, 100 s. Lamp order = room number, so both can hear where he is.
-**A and B, both hidden:** each sees through the slit how badly the *other* is hidden, if in view: red sleeve, teal tips. First use of the four signs, of [HoldBreath], of a knock. Laughing into the microphone does nothing; moving is noise.
+**A and B, both hidden:** each sees through the slit how badly the *other* is hidden, if in view: canvas sleeve, teal tips. First use of the four signs, of [HoldBreath], of a knock. Laughing into the microphone does nothing; moving is noise.
 **Side way:** whoever keeps ahead of the lamps can change rooms three times. In room 14 a dust sheet lies over the desk; what is on it belongs to the solo night. **Careful:** `hide_closet_14`, `hide_shower`. **Reckless:** together in one bed; room 2 has a double one.
 **Rules for Gary** as in c1.08: he looks where noise is > .4, and into one place he passes that is *poor*. Found the first time: `co1_02_crowd_01`, he points to the stairs; stand up, go around the bed, hide again; he does not see you a second time. Costs a minute and a joke.
 **End:** `co1_03_crowd_01` "'Night, everybody.", steps down the stairs. He has put out 19 lamps. **Four seconds after his last step the twentieth, room 20, goes out.**
@@ -380,10 +380,10 @@ Reused here: `co1_02_danny_01`, `co1_02_zoe_01`, `co1_02_danny_02`, `co1_03_zoe_
 {
 "co1_05_ui_01": {"who":"ui","kind":"objective","text":"Count to thirty","vo":false,"beat":"co1.05_thirty","when":"the seeker"},
 "co1_05_ui_02": {"who":"ui","kind":"objective","text":"Hide","vo":false,"beat":"co1.05_thirty","when":"the hider"},
-"co1_05_danny_01": {"who":"danny","text":"One mall. Two mall. Three mall...","dir":"loud, face in his arm, sing-song, runs on to twenty-seven","vo":true,"beat":"co1.05_thirty","when":"he seeks"},
+"co1_05_danny_01": {"who":"danny","text":"One mall. Two mall. Three mall. Four mall.","dir":"loud, face in his arm, sing-song; first of three pieces, co1_05_danny_08 and _09 go on to twenty-seven","vo":true,"beat":"co1.05_thirty","when":"he seeks"},
 "co1_05_danny_02": {"who":"danny","text":"Twenty-nine. ...Thirty. Ha ha.","dir":"the lights just went out; the laugh is a question","vo":true,"beat":"co1.05_thirty","when":"he seeks"},
 "co1_05_danny_03": {"who":"danny","text":"Found you.","dir":"relieved, more than he wants to show","vo":true,"beat":"co1.05_thirty","when":"he seeks"},
-"co1_05_zoe_01": {"who":"zoe","text":"One subscriber. Two subscriber. Three...","dir":"loud, bored, runs on to twenty-seven","vo":true,"beat":"co1.05_thirty","when":"she seeks"},
+"co1_05_zoe_01": {"who":"zoe","text":"One subscriber. Two subscriber. Three subscriber.","dir":"loud, bored; first of three pieces, co1_05_zoe_08 and _09 go on to twenty-seven","vo":true,"beat":"co1.05_thirty","when":"she seeks"},
 "co1_05_zoe_02": {"who":"zoe","text":"Twenty-nine. ...Thirty. Cute.","dir":"the lights just went out; she thinks it was him","vo":true,"beat":"co1.05_thirty","when":"she seeks"},
 "co1_05_zoe_03": {"who":"zoe","text":"Found you.","dir":"quick, light on his face","vo":true,"beat":"co1.05_thirty","when":"she seeks"},
 "co1_05_danny_04": {"who":"danny","text":"Who was with you?","dir":"coming out of the coats, not joking","vo":true,"beat":"co1.05_thirty","when":"he hid"},
@@ -428,7 +428,7 @@ Reused here: `co1_02_danny_01`, `co1_02_zoe_01`, `co1_02_danny_02`, `co1_03_zoe_
 "co1_06_zoe_04": {"who":"zoe","text":"Okay. Roof.","dir":"changing the subject with her whole body","vo":true,"beat":"co1.06_seventy_each"},
 "co1_06_zoe_07": {"who":"zoe","text":"Why's he coming at me?","dir":"backing away, reasonable voice","vo":true,"beat":"co1.06_seventy_each","when":"she looks at him alone, the first time"},
 "co1_06_danny_06": {"who":"danny","text":"Because you're looking at him!","dir":"it only just came to him","vo":true,"beat":"co1.06_seventy_each","when":"voice: always, once; after co1_06_zoe_07"},
-"co1_06_danny_07": {"who":"danny","text":"Hey. Hey! That's my friend!","dir":"running after an arm round a shoulder, not very brave","vo":true,"beat":"co1.06_seventy_each","when":"she is taken"},
+"co1_06_danny_07": {"who":"danny","text":"Hey. Hey! She's with me!","dir":"running after an arm round a shoulder, not very brave","vo":true,"beat":"co1.06_seventy_each","when":"she is taken"},
 "co1_06_zoe_08": {"who":"zoe","text":"Hey! Where are you taking him?","dir":"as if to a security guard","vo":true,"beat":"co1.06_seventy_each","when":"he is taken"},
 "co1_06_danny_08": {"who":"danny","text":"He's combing my hair. Zo. He's combing my hair.","dir":"through closed teeth, not moving","vo":true,"beat":"co1.06_seventy_each","when":"he sits in the window"},
 "co1_06_zoe_09": {"who":"zoe","text":"He's doing my cuffs. Danny. Come in here now.","dir":"through closed teeth, not moving","vo":true,"beat":"co1.06_seventy_each","when":"she sits in the window"},
@@ -472,7 +472,7 @@ Plant for co3.05: from up here the jack in the open trunk is not visible, but `c
 "co1_08_sign_01": {"who":"note","text":"ONE PERSON","vo":false,"beat":"co1.08_one_person"},
 "co1_08_sign_02": {"who":"note","text":"WINCH 1\nCHAIR 1","vo":false,"beat":"co1.08_one_person"},
 "co1_08_note_01": {"who":"note","text":"DRUM IN WORKSHOP, LOWER LEVEL, 11/2019. TWO TO LIFT.\nUP THROUGH HOME, RM 18. THE OTHER HATCH IS FOR PEOPLE.\nCRANK: INFO DESK, SAME AS SHUTTER. W.","vo":false,"beat":"co1.08_one_person"},
-"co1_08_dispatch_01": {"who":"crowd","speaker":"911 Dispatch","voice":"dispatcher","text":"Every car's out on the flood calls. I can't promise morning. If there's a way out, take it. Call me from outside.","dir":"phone filter, decent, worn out","vo":true,"beat":"co1.08_one_person","when":"voice: always"},
+"co1_08_dispatch_01": {"who":"crowd","speaker":"911 Dispatch","voice":"dispatcher","text":"Every car's out on the floods. I can't promise morning. If there's a way out, take it. Call me from outside.","dir":"phone filter, decent, worn out","vo":true,"beat":"co1.08_one_person","when":"voice: always"},
 "co1_08_zoe_01": {"who":"zoe","text":"So one of us sits.","dir":"reading the plate","vo":true,"beat":"co1.08_one_person"},
 "co1_08_danny_01": {"who":"danny","text":"And one of us winds.","dir":"trying the empty axle","vo":true,"beat":"co1.08_one_person"},
 "co1_08_zoe_02": {"who":"zoe","text":"And who winds the one who winds?","dir":"it was going to be a joke","vo":true,"beat":"co1.08_one_person"},
@@ -539,7 +539,7 @@ Both corridors are 50 to 57 m long and dark; `btn_svc_f` and `btn_svc_g` give 40
 "co2_02_zoe_03": {"who":"zoe","text":"There's a way left and a way right. ...See you on the other side.","dir":"does not want to","vo":true,"beat":"co2.02_hold_my_hand","when":"she is in front"},
 "co2_02_danny_03": {"who":"danny","text":"One each. ...Ten seconds. See you there.","dir":"does not want to","vo":true,"beat":"co2.02_hold_my_hand","when":"he is in front"},
 "co2_02_zoe_04": {"who":"zoe","text":"I thought that was you.","dir":"wiping her palm on her jacket","vo":true,"beat":"co2.02_hold_my_hand","when":"8 s after the lamp"},
-"co2_02_danny_04": {"who":"danny","text":"I squeezed. Like, four times.","dir":"trying to laugh","vo":true,"beat":"co2.02_hold_my_hand","when":"8 s after the lamp and he pressed squeeze"},
+"co2_02_danny_04": {"who":"danny","text":"I squeezed. Four times, I squeezed.","dir":"trying to laugh","vo":true,"beat":"co2.02_hold_my_hand","when":"8 s after the lamp and he pressed squeeze"},
 "co2_02_danny_05": {"who":"danny","text":"It had stitches. Right here. Where that is.","dir":"pointing at a cut palm, hers or his","vo":true,"beat":"co2.02_hold_my_hand","when":"he turned his view to the hand"},
 "co2_02_zoe_05": {"who":"zoe","text":"Somebody sewed it. Same place as this one.","dir":"holding up a cut palm, hers or his","vo":true,"beat":"co2.02_hold_my_hand","when":"she turned her view to the hand"}
 }
@@ -1579,7 +1579,7 @@ These are estimates by hand, probably too low rather than too high. The second v
 | 6 | layout | `hoist_f`, `hoist_b`, `lot_car` (−6,40), `sign_winch` (11,22.6), `chair_land` (10,24.8), `letters_seat_a/b` as anchors |
 | 7 | solo night, `14` c4.09 | on the roof the arm without rope, plate *WINCH 1, CHAIR 1*. Danny: "Needs two." Two words, and they hurt. It also answers the question why he does not use it |
 | 8 | endings, `09` | *Morning* and this night share `FrontDoors` and `LotCar`: build once. `endings.json` gets the block `coop` (co3.07) |
-| 9 | endings, `12` | Zoe's figure for *Number 8* and for this night is one figure: hood **and** bob, both eyes visible (`05`), 24 years old (`11`) |
+| 9 | endings, `12` | Zoe's figure for *Number 8* and for this night is one figure: hood **and** bob, both eyes visible (`05`), 27 years old (`11`) |
 | 10 | beat sheet, `02` | section 8 ("Collab", 57 min) was revised at the same time as this file and still describes another night, with other scenes under the same ids. **Two versions of one mode are one too many.** If this one is taken: section 8, 9.8 to 9.10 and the co-op row of 9.6 become a pointer here |
 | 11 | blood, `17` | allow the hint that the marks of 1.6 belong to the same work as the eight deaths: band, gloves, one stitch |
 | 12 | lines | put the blocks of this file into `coop.json`, `ui_coop.json`, `ui_modes.json`; retire the list in 2.5 |
@@ -1651,7 +1651,7 @@ These are estimates by hand, probably too low rather than too high. The second v
 
 ### 7.2 Step 2. Getting lost and coming back
 - **Code:** `CoopState.cs` with `step` and job block, hash; `Beat.Setup(beat, step)`; `PairJob.cs` with patience and whose eyes count; `StandIn.cs` networked, ledger entry; `CoopService.cs`: absent after .5 s, late return at once, knocking guest, host comes back; `CoopService.Rules.cs`: no catch while reconnecting, visions out; `SaveData.cs`: `coop_<runId>.sav`, two-sided save with `SaveAck`; lobby: two nights. Tests 2, 5, 7 on three grey beats of four steps each.
-- **Art:** Stand-in Danny: `Mannequin_M_A` with hoodie, headphones, wig; Stand-in Zoe: `Mannequin_F_A` with bomber jacket and bob; both with `band_collab`; poses `stand_ready`, `crouch_curtain`, `hold_washer`, `arms_forward`, `sit_chair`, `lie_bed`, `lean_edge`. First person clip `wake_inside` (1.6 s, white fingers become the own). Prop `blanket` (1.4 × 1.0, cloth, on a body and over two).
+- **Art:** Stand-in Danny: `Mannequin_M_A` with hoodie, open canvas jacket, headphones, wig; Stand-in Zoe: `Mannequin_F_A` with bomber jacket and bob; both with `band_collab`; poses `stand_ready`, `crouch_curtain`, `hold_washer`, `arms_forward`, `sit_chair`, `lie_bed`, `lean_edge`. First person clip `wake_inside` (1.6 s, white fingers become the own). Prop `blanket` (1.4 × 1.0, cloth, on a body and over two).
 - **Sound:** `friend_wake` (1.6), `blanket_on` (1.0), `blanket_off` (.6).
 - **Voices:** none. Texts of 1.7.5.
 - **Done when** somebody pulls the plug out of the wall twenty times in an evening and the other one never loses more than a minute.

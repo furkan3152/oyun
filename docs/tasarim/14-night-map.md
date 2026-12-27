@@ -497,20 +497,20 @@ Each card: **Mind** (what they believe and want), **Goal** (words on the screen 
 - **Answer.** As in 02. The voice in the dark is Ricky's.
 
 **`c0.02_refresh`** · stays · minute 1, 2 min · 16:10 · tension 1 · his room
-- **Mind.** At home. Sorry for him, a little. **Goal.** In his head: "Refresh the page"
+- **Mind.** At home, and a little ashamed on his behalf: a man of 29 in the room he left at eighteen. **Goal.** In his head: "Refresh the page"
 - **Main way.** Desk, page, his mother through the door.
-- **Side way.** The desk lamp clicks. The closet door never quite shuts; a jacket hangs inside.
+- **Side way.** The desk lamp clicks. The closet door never quite shuts; a black suit hangs inside, in plastic. Nine moving boxes, taped since April; on the shelf a shoebox in his mother's hand (02, 9.3).
 - **Careful:** reads everything. **Reckless:** refreshes like mad. **Streaming:** reads the comments aloud.
 - **Hide.** None. The closet is shown, not offered. **Ways out.** The bag.
 - **Threat.** None. **Step.** Watching 1.
-- **Answer.** As in 02. Lamp and closet must be touchable: room 14 gives both back in c4.21.
+- **Answer.** As in 02. Lamp and closet must be touchable: room 14 gives both back in c4.21, without the boxes.
 
 **`c0.03_go_live`** · changed · minute 3, 2.5 min · 16:25 · tension 2 · his room
 - **Mind.** "Let's go already." **Goal.** "Pack your bag"
 - **Main way.** Camera, power bank, sleeping bag, the rig in its shrink-wrap go into the blue backpack. One place is left, three things want it: cards, a plush, the photo from the desk.
 - **Side way.** The locked album. Zoe's voice message about Saturday.
 - **Careful:** tries the album. **Reckless:** clicks Go Live. **Streaming:** reads all stream titles aloud.
-- **Hide.** None. **Ways out.** The front door; the jacket stays on its hook.
+- **Hide.** None. **Ways out.** The front door; he goes in his canvas work jacket, the warm one stays on its hook on the door.
 - **Threat.** None. **Step.** The only inventory rule: hands and bag.
 - **Answer.** The retake and Zoe's message are as `09-endings.md` asks. On the roof the bag is emptied again, and nothing in it is new.
 
@@ -537,13 +537,13 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Answer.** As in 02.
 
 **`c1.21_ready_or_not`** · **NEW** · minute 10, 2 min · 18:30 · tension 2 · Bellamy's
-- **Mind.** "Cute kid." Relaxed, wants to win. **Goal.** "Hide. He's counting to twenty."
-- **Main way.** The boy from the first take wants to play (with his cap, if the player gave it back; without it he does not mention it). Danny hides anywhere in Bellamy's. The boy finds him and says how: "I saw your shoes." "The hangers were talking." "You breathe really loud." Then they swap, and the player searches.
+- **Mind.** "Cute kid." Then nothing at all: he plays and forgets that he is at work. **Goal.** "Hide. He's counting to twenty."
+- **Main way.** The boy from the first take wants to play (with his cap, if the player gave it back; without it he does not mention it). His mother stands at the till, six metres off, and nods. Danny hides anywhere in Bellamy's. The boy finds him and says how: "I saw your shoes." "The hangers were talking." "You breathe really loud." And, with respect: "You really hid. My dad does it from the couch." Then they swap, and the player searches.
 - **Side way.** Up the store's own stairs to Bellamy's Home: families on beds, last-day prices. In room 14 stands a desk. "That's my desk. That is literally my desk. Ninety-nine dollars." The closet beside it "goes somewhere", says a girl with a price gun: shut yourself in and you fall out on the stairs.
 - **Careful:** stands on the stool behind the curtain. **Reckless:** crouches in the nearest rack. **Streaming:** lets the chat give the boy away.
 - **Hide.** `hide_rack_1` (rack, poor, 1 m) · `hide_fitting_1` (curtain, good, 16 m); free choice, all of Bellamy's. **Ways out.** Street, store stairs, rear door.
 - **Threat.** None. **Step.** Hiding 1, counting 1. A child teaches feet, noise and breath: three rules that matter later.
-- **Answer.** While it is the boy's turn to hide his mother comes in, first cross, then frightened. The player can say "He's in the coats" or say nothing. Say nothing, and after ten seconds he climbs out by himself; she kneels and holds him too tight. No comment. *A mother looks for somebody who is hiding, and the player knows where he is.*
+- **Answer.** While it is the boy's turn to hide his mother turns round from the till, first cross, then frightened; then she sees a grown man with a camera between the racks. The player can say "He's in the coats" or say nothing. Say nothing, and after ten seconds he climbs out by himself; she kneels and holds him too tight. No comment. *A mother looks for somebody who is hiding, and the player knows where he is.*
 
 **`c1.03-06`** · stays · minute 12, 4.5 min · 19:00 · tension 1 · Upper street, shops
 - **Mind.** Freedom with a time limit. **Goal.** one of the open bits
@@ -567,7 +567,7 @@ Daytime is where the fear is paid for. Section 11 lists what must be planted.
 - **Mind.** Afraid of being caught. A pleasant fear. **Goal.** "Stay hidden until the guard leaves"
 - **Main way.** The photo booth, as coded. From there one hears a mall being closed: grilles, keys, chairs. Far off, in the toilets, an arm waves at a forgetful lamp: "I'm still in here!" At Toy Kingdom he winds by hand; its motor died in spring. "Front one's a hundred and forty. Did it once, in '09. Couldn't lift my coffee for a week." He hangs the handle back on its hook. He leaves Bellamy's grille a metre up, thirty-two years' habit.
 - **Side way.** Step out to him. He walks you to the door; `09` answers it.
-- **Careful:** holds the breath as he passes. **Reckless:** peeks round the curtain. **Streaming:** whispers to chat, and the phone lights the cloth: "Kid. Come on."
+- **Careful:** holds the breath as he passes. **Reckless:** peeks round the curtain. **Streaming:** whispers to chat, and the phone lights the cloth: "Sir. Come on."
 - **Hide.** `hide_coffee_sofa` (cover, poor, 16 m) · `hide_photo_booth` (booth, good, 1 m); the booth is safe if feet, light and breath are minded. **Ways out.** The front doors, until the shutter is down.
 - **Threat.** Gary, kind. **Step.** Hiding 2: need it; front shutter 1 (he holds DOWN for twenty-five seconds); light that notices you 1.
 - **Answer.** His flashlight rests on the sneakers. He pulls the curtain straight. "'Night, everybody." The four photos lie in the tray.
@@ -648,7 +648,7 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Answer.** They get the rule instead of the scare: don't look at it, it gets bored. A fire door closes behind them, softly, as fire doors do. It opens again at a touch.
 
 **`c2.04_good_luck_doll`** · changed · minute 39, 3.5 min · 00:00 · tension 4 · Info desk, Toy Kingdom
-- **Mind.** "That was a kid. Is it *that* kid?" Whoever kept quiet in c1.21 feels it. **Goal.** "Somebody's in Toy Kingdom"
+- **Mind.** "That was a kid. Is it *that* kid?" Somebody needs him. Whoever kept quiet in c1.21 feels it. **Goal.** "Somebody's in Toy Kingdom"
 - **Main way.** Information desk: the winding handle on its hook, Gary's spare torch in its cradle, a walkie-talkie that is on, Walt's map. On the way there, still on the gallery, two steps overhead, then none. Then the grille, wound by hand, in peace. Bare shelves and one doll, facing the door.
 - **Side way.** Round the back: rear corridor, stock room, no winding at all. She faces the street; when she speaks the player stands behind her.
 - **Careful:** winds a turn, listens, winds a turn. **Reckless:** winds it all and shouts "Kid?" **Streaming:** films the one lit shelf.
@@ -685,7 +685,7 @@ Main fear: turning your back. Each circuit gives something back to him personall
 - **Answer.** A folded paper towel on his basin, and beside his bag a plaster and gauze, opened for him. The lamp obeyed its rule; it is the same joke Gary made at nine.
 
 **`c2.07_arcade_noise`** · changed · minute 52, 4 min · 00:24 · tension 8 · Playhouse, arcade
-- **Mind.** Nine per cent. "If this dies, I'm nobody." **Goal.** "Get your phone back"
+- **Mind.** Nine per cent. "If this dies, there's nobody here." **Goal.** "Get your phone back"
 - **Main way.** The arcade's grille is down and its breaker is inside. The playhouse next door hangs open a metre, as it has for years. Crawl through tunnels made for eight-year-olds, staff door, panel. Eight cabinets scream; each one switched off is quiet and dark.
 - **Side way.** Rear corridor and the arcade's back door: longer, silent. The stage with tape 4.
 - **Careful:** kills cabinets from the far end inwards. **Reckless:** main breaker first, then through the noise. **Streaming:** leaves the brightest one on for the picture.
@@ -749,7 +749,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Main way.** One bulb on a six-second timer, one figure that is nearer after every dark.
 - **Side way.** A locker at the foot of the stairs. Voicemail 3, to its end, on the steps.
 - **Careful:** walks only in the light. **Reckless:** runs one dark. **Streaming:** films the bulb.
-- **Hide.** `hide_store_wrap` (sheet, poor, 7 m) · `hide_archive` (locker, good, 12 m); the second lies behind the bulb. **Ways out.** Back up; ring corridor both ways.
+- **Hide.** `hide_store_wrap` (sheet, poor, 6 m) · `hide_archive` (locker, good, 12 m); the second lies behind the bulb. **Ways out.** Back up; ring corridor both ways.
 - **Caught.** scene 3 of `17-blood-and-death.md`, *the smile*
 - **Threat.** One mannequin, slow. Slot 7. **Step.** Light 3: light is gaze; an answer (voicemail 3).
 - **Answer.** As in 02. Voicemail 3 stays here because `09` counts it here.
@@ -776,10 +776,10 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 
 **`c3.21_the_dock`** · **NEW** · minute 76, 3.5 min · 01:12 · tension 7 · Loading bay
 - **Mind.** The gauge reads E. Walt: *Diesel's on the dock.* And docks have doors. "Trucks come *in* from somewhere." **Goal.** "Get diesel from the dock"
-- **Main way.** Behind the archive door somebody is clapping; not now. The bay: cool air under the big door, a strip of night-blue, rain in the captions. The can stands beside a chain hoist. Nobody asks him to open the door. Every player will. Forty centimetres, a metre: and behind it no yard. The inside of a trailer, docked tight, as trailers are, in the tunnel under the forecourt. Eight tall crates, straps, a consignment note: BELLAMY'S FIXTURES, WINDOW GROUP, 8 PCS. **COMPLETE SET ONLY.** COLLECTION 15 JUNE 0900. Seven lids are screwed down. The eighth is open and lined with new foam. Somebody has cut a shape into it: a person with a backpack.
+- **Main way.** Behind the archive door somebody is clapping; not now. The bay: cool air under the big door, a thin strip of a paler dark, rain in the captions. The can stands beside a chain hoist. Nobody asks him to open the door. Every player will. Forty centimetres, a metre: and behind it no yard. The inside of a trailer, docked tight, as trailers are, in the tunnel under the forecourt. Eight tall crates, straps, a consignment note: BELLAMY'S FIXTURES, WINDOW GROUP, 8 PCS. **COMPLETE SET ONLY.** COLLECTION 15 JUNE 0900. Seven lids are screwed down. The eighth is open and lined with new foam. Somebody has cut a shape into it: a person with a backpack.
 - **Side way.** Boiler room and the passage to the lift's other side; a mannequin hand in the straw.
 - **Careful:** listens at the slats, then lifts. **Reckless:** hauls it up. **Streaming:** measures himself against the foam for the count.
-- **Hide.** `hide_loading` (box, poor, 12 m) · `hide_dock_cage` (box, good, 5 m); the cage with the bales of cardboard stands by the hoist; plus the open crate: a perfect place nobody will use. **Ways out.** Ring corridor, archive, boiler.
+- **Hide.** `hide_loading` (box, poor, 12 m) · `hide_dock_cage` (box, good, 6 m); the cage with the bales of cardboard stands by the hoist; plus the open crate: a perfect place nobody will use. **Ways out.** Ring corridor, archive, boiler.
 - **Caught.** scene 3 of `17-blood-and-death.md`, *the smile*
 - **Blood.** Behind the drums, under new white paint, brown hands at the height of people who sit. Eight marks of tape on the floor in front. (those who waited there in 1996; old, painted over)
 - **Threat.** Something behind the pallets that stops when the chain stops. **Step.** Front shutter 4: hauling with your back to a dark room. Counting 4.
@@ -934,7 +934,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 
 **`c4.07_help_arrives`** · stays · minute 114, 3.5 min · 02:40 · tension 9 · Bellamy's
 - **Mind.** Hope. So much of it. **Goal.** "Restore circuit A", then `DON'T MOVE.`
-- **Main way.** A comes on, and with it the window spots. Outside, a motor; the shutter goes up from outside, with a key. Two flashlights. And Danny stands in the window between the figures, with a hand on his shoulder.
+- **Main way.** A comes on, and with it the window spots. Outside, a motor; the loose chain is pushed aside, the shutter goes up from outside, with the alarm company's key. Two flashlights. And Danny stands in the window between the figures, with a hand on his shoulder.
 - **Side way.** Call out. `09` counts it.
 - **Careful:** holds still. **Reckless:** shouts. **Streaming:** holds the phone up.
 - **Hide.** `hide_rack_1` (rack, poor, 3 m) · `hide_bell_cupboard` (locker, good, 7 m); the counter's tall cupboard beside the panel; they would not find him there either. **Ways out.** Store stairs, rear door, street.
@@ -968,7 +968,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Hide.** `hide_salon_dryer` (sheet, poor, 3 m) · `hide_salon_back` (curtain, good, 7 m); or any dust sheet: become furniture. **Ways out.** Street, rear corridor, east stairs.
 - **Caught.** scene 1 of `17-blood-and-death.md`, *the hug*
 - **Blood.** In the mending basket an old collar of the costume. The inside is dark and stiff. (whoever wore it first; old, brown)
-- **Threat.** He comes home. Seen only through cloth: he sits down, threads a needle, and mends the smile, with a small dry sound. Three notes, hummed. He goes. After a while, far off, the lift bell. **Step.** Repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: the hairdresser's second mirror shows the back of Danny's hoodie. There is a chalk tick on it.
+- **Threat.** He comes home. Seen only through cloth: he sits down, threads a needle, and mends the smile, with a small dry sound. Three notes, hummed. He goes. After a while, far off, the lift bell. **Step.** Repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: the hairdresser's second mirror shows the back of Danny's jacket. There is a chalk tick on it.
 - **Answer.** He did not hunt. We were in his house.
 
 **`c4.24_level_p`** · **NEW** · minute 125, 3 min · 03:02 · tension 8 · Level P
@@ -1282,8 +1282,8 @@ Every point of a hunted floor (2 m grid), distance on foot round the furniture t
 |---|---|---|---|---|---|---|---|---|
 | c2.05 | Bellamy's | 4 | 8 | 100% | 96% | 82% | 100% | 93% / 78% / 72% |
 | c2.07 | arcade, playhouse | 5 | 10 | 100% | 80% | 96% | 90% | 96% / 57% / 56% |
-| c3.02 | mannequin store | 3 | 9 | 100% | 92% | 91% | 98% | 99% / 60% / 69% |
-| c3.07 | generator hall | 2 | 8 | 100% | 82% | 99% | 99% | 92% / 60% / 54% |
+| c3.02 | mannequin store | 3 | 9 | 100% | 92% | 91% | 99% | 99% / 62% / 65% |
+| c3.07 | generator hall | 2 | 8 | 100% | 79% | 99% | 99% | 92% / 59% / 52% |
 | c3.09 | studio 1996 | 4 | 8 | 100% | 98% | 80% | 93% | 100% / 77% / 71% |
 | c4.02 | VoltHouse | 3 | 5 | 100% | 89% | 80% | 92% | 98% / 63% / 60% |
 | c4.03 | Toy Kingdom | 4 | 6 | 100% | 89% | 100% | 92% | 98% / 63% / 65% |
@@ -1452,7 +1452,7 @@ The way out is visible before a chase starts, leads through known rooms and offe
 
 | Changed beat | What is different |
 |---|---|
-| `c0.03` | retake and Zoe as in 09; no jacket in the bag |
+| `c0.03` | retake and Zoe as in 09; the warm jacket stays at home |
 | `c1.09` | a choice of where to sleep |
 | `c2.02` | chain outside instead of a keypad; the doll calls on the way; the list appears |
 | `c2.03` | no closing doors, no keypad |

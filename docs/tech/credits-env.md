@@ -38,7 +38,9 @@ Downloaded by `tools/blender/env/textures.py` as 1K JPG sets, then levelled, tin
 | terracotta_floor_tiles | https://polyhaven.com/a/terracotta_floor_tiles | CC0 1.0 (Poly Haven) | terracotta |
 
 ## Made here
-- `carpet_cinema`, `carpet_arcade`, `mats_play`, `checker`, `checker_bw`, `smooth`, `wallpaint`, `wallpaper_mom`: procedural, `tools/blender/env/textures.py`.
+- `glaze_*`, `terra_*`, `paint`, `paint_ceil`, `block`, `ceilgrid`, `ceilstain`, `vct`, `vct_bw`, `vct_plain`, `laminate`, `mats_play`: computed from noise and geometry, own work, `tools/blender/env/surfaces.py`.
+- `brasswork`, `steelwork` (from the set `brushed` above) and `oak` (grain from the set `veneer` above): wear, fingerprints and finish added by `tools/blender/env/surfaces.py`.
+- `carpet_cinema`, `carpet_arcade`, `checker`, `checker_bw`, `smooth`, `wallpaint`, `wallpaper_mom`: procedural, `tools/blender/env/textures.py`.
 - `posters_a.jpg` (directory, shop posters, menu boards, camera sign): original artwork, `tools/blender/env/posters_env.py`.
 - All geometry, signs and lightmaps: `tools/blender/env/`.
 

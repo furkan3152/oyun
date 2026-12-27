@@ -738,5 +738,47 @@
     "who": "ui",
     "text": "What the game remembers about how you play stays on this computer.",
     "beat": "sys"
+  },
+  "ui_stream_show": {
+    "who": "ui",
+    "text": "Show chat in the game",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_show_help": {
+    "who": "ui",
+    "text": "A narrow column at the edge. Off if you have your own overlay.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_note_4": {
+    "who": "ui",
+    "text": "Your chat can make him look sooner. It can't finish the job, and it can't choose for you.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_forget": {
+    "who": "ui",
+    "text": "Forget my channel",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_quiet": {
+    "who": "ui",
+    "text": "In a few scenes chat stays outside.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_stream_safe": {
+    "who": "ui",
+    "text": "Hide codes and addresses",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_stream_safe_help": {
+    "who": "ui",
+    "text": "On by default, whether you stream or not.",
+    "vo": false,
+    "beat": "sys"
   }
 }

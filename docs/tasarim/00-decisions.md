@@ -18,15 +18,15 @@
 | 7 | Shutter inside or outside | inside, then glass, then the chain outside | 09, 13, 14 agree |
 | 8 | Age of the mall | opened 1992, looks late eighties | "34 years" is in posters and lines |
 | 9 | Mental hospital as an ending | no; *The Red Light* carries that fear in his own room | nobody ill is the punchline. The owner first asked for it: to be reported to him |
-| 10 | Album "Posted" with the edited pictures | comes into c0.03 and Chapter 2 as in 02 section 9.9 | the owner's note about social media |
+| 10 | Album "Posted" with the edited pictures | comes into c0.03 and Chapter 2 as in 02 | the owner's note about social media |
 | 11 | Time on the plinth | 30 s as in 09 | tuned in the simulation |
 | 12 | The night is too long: 175 minutes on paper, about 200 on average in the model, about 245 for somebody new to horror. The owner asked for two to three hours | core 150 to 160 minutes with the cuts of 12 ("Length"); whatever is not needed for an ending or for a later scare is optional and lies beside the way. Menu text: "One night at Merryfield. Two to three hours." | his number wins. A shorter night that people finish is worth more than a longer one they leave |
-| 13 | Who may be kind and still miss a warm ending: 88 of 100 first players deserve one, about 61 get one | `[E] Answer` stays on screen longer (first two questions 14 s instead of the usual time) before any number is touched | nobody should lose an ending because he did not see a prompt |
+| 13 | Who may be kind and still miss a warm ending: 88 of 100 first players deserve one, about 61 get one | `[E] Answer` stays on screen longer before any number is touched: 20 s for every question, as in 09 | nobody should lose an ending because he did not see a prompt |
 
 **Said by the owner on 27 December, after he had seen the state of the game. Binding, above everything else in this folder.**
 | # | His words | What it means here |
 |---|---|---|
-| 14 | "It must be landscape, like Huggy Wuggy and Granny, not a vertical game" | The picture is always wide, first person, the whole screen is the world. Player settings allow landscape only; a window narrower than 16:10 gets bars above and below, never a narrow picture. **The phone is held sideways**: a wide screen low in the picture, at most 46% of its height, with the room visible above and beside it. No tall phone frame anywhere: menu, album, chat, videos, thumbnails and evidence pictures are wide too |
+| 14 | "It must be landscape, like Huggy Wuggy and Granny, not a vertical game" | The picture is always wide, the whole screen is the world. The night is first person. By day the picture follows Danny from behind until the camera breaks, and again in the false morning and at the last door: that is the owner's own note (07, no. 7) and carries the twist, somebody was holding that camera. Player settings allow landscape only; a window narrower than 16:10 gets bars above and below, never a narrow picture. **The phone is held sideways**: a wide screen low in the picture, at most 46% of its height, with the room visible above and beside it. No tall phone frame anywhere: menu, album, chat, videos, thumbnails and evidence pictures are wide too |
 | 15 | "The character we play must not be a child" | **Danny is 29** and looks, moves, sounds and is written like it. See below. In everything playable the player is an adult: Danny, Zoe (27), Sam (23), Gary. Children exist only as people one meets, and in home videos one watches |
 | 16 | "The lighting of the places must be good. I am not saying make it very bright: quality, and built so that the player feels fear" | See below. Light is judged in pictures from the running game, never from a plan |
 
