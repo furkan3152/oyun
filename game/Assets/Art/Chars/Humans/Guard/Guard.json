@@ -1,0 +1,55 @@
+{
+ "fbx": "Guard/Guard.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Guard_Head": 10467,
+  "Guard_Body": 25290,
+  "Guard_Hair": 8520
+ },
+ "meshes": {
+  "Guard_Head": [
+   "skin"
+  ],
+  "Guard_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Guard_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Guard_Body_BC.png",
+   "N": "T_Guard_Body_N.png",
+   "MOS": "T_Guard_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Guard_Hair_BC.png",
+   "N": "T_Guard_Hair_N.png",
+   "MOS": "T_Guard_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Guard_Head_BC.png",
+   "N": "T_Guard_Head_N.png",
+   "MOS": "T_Guard_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

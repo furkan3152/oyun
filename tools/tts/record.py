@@ -10,7 +10,7 @@
 
 A line is redone when its words, direction, casting, reference voice, effects or loudness change. State: tools/tts/state.json (seed, score, what
 the recogniser heard). Dry masters stay in $VOICE_TEMP/dry; if they are lost, the stored seed brings the same take back."""
-import argparse, collections, fcntl, json, os, re, shutil, subprocess, sys, time, zlib
+import argparse, collections, fcntl, json, os, re, shutil, subprocess, sys, threading, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, soundfile as sf
 import post
@@ -59,6 +59,21 @@ def finish(l, state, dur):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "5", t], input=y.astype(np.float32).tobytes(), check=True); shutil.move(t, path)
     dur[l["id"]] = {"len": round(len(y) / sr, 3), "env": post.mouth(x, sr)}; state[l["id"]]["wet"] = signature(l)[1]; write(DUR, dur); write(STATE, state)
 
+def memory():
+    """Free memory and free memory with swap, in MB."""
+    v = {w.split(":")[0]: int(w.split()[1]) // 1024 for w in open("/proc/meminfo") if ":" in w}; return v["MemAvailable"], v["MemAvailable"] + v["SwapFree"]
+def polite():
+    """Waits until the machine has room, and leaves at once when it runs out: the other programs on it go first. Nothing finished is lost, start again and it goes on."""
+    try: open("/proc/self/oom_score_adj", "w").write("900")
+    except OSError: pass
+    said = False
+    while memory()[0] < 2600 or memory()[1] < 7000: said = said or print("waiting for memory", flush=True) or True; time.sleep(20)
+    def watch():
+        while True:
+            time.sleep(5); a, b = memory()
+            if a < 700 or b < 1800: print(f"out of memory ({a} MB free), stepping aside", flush=True); os._exit(3)
+    threading.Thread(target=watch, daemon=True).start()
+
 class Queue:
     """Can be topped up while the engine is drawing from it."""
     def __init__(s): s.q = collections.deque()
@@ -99,7 +114,7 @@ def main():
     for id in list(waiting):
         if id not in speak: release(id)
     if not speak: return
-    import engine
+    polite(); import engine
     q = Queue(); takes = collections.defaultdict(list); due = {}
     def ask(l, k, seed=None):
         v = CAST["voices"][l["voice"]]["registers"][l["register"]]; n = len(l["say"].split())

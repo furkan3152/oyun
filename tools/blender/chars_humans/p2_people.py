@@ -2,7 +2,8 @@
 python p2_people.py mom|guard|officer|officer_b [atlas size] [folder]"""
 import numpy as np, mh, person as ps, forge as fg, garment as gm, skin, props as pr, hair as hr, cast as ca
 from forge import lin, smooth, unit
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.spatial import cKDTree
 import p2_uniform as un
 from p2_uniform import like
 C = 'sys/clothes/'; QUICK = bool(__import__('os').environ.get('QUICK'))      # QUICK=1: only the head, to judge a face
@@ -17,10 +18,11 @@ def mom(res=2048):
         body=ca.cau(gender=.0, age=.76, muscle=.42, weight=.565, proportions=.52, height=.515, cup=.55, firm=.25), face={'eyes/@-eye-scale-incr': .36, 'eyes/@-eye-height2-incr': .16, 'eyes/@-eye-bag-incr': .52, 'eyes/@-eye-eyefold-down': .24, 'eyes/@-eye-corner2-down': .22, 'eyebrows/eyebrows-angle-up': .80, 'eyebrows/eyebrows-trans-up': .55, 'eyebrows/eyebrows-trans-backward': .20, 'nose/nose-hump-incr': .16, 'nose/nose-volume-decr': .12, 'nose/nose-point-up': .12, 'mouth/mouth-scale-horiz-incr': .16, 'mouth/mouth-laugh-lines-in': .30, 'mouth/mouth-angles-up': .54, 'mouth/mouth-lowerlip-volume-incr': .42, 'mouth/mouth-upperlip-volume-incr': .40, 'mouth/mouth-cupidsbow-incr': .20, 'head/head-oval': .55, 'cheek/@-cheek-volume-incr': .34, 'cheek/@-cheek-bones-incr': .28, 'chin/chin-width-decr': .42, 'chin/chin-triangle': .18, 'chin/chin-height-decr': .12, 'ears/@-ear-wing-incr': .15, 'asym/asym-nose-1-l': .12, 'asym/asym-mouth-1-r': .16, 'asym/asym-brown-1-l': .22, 'asym/asym-eye-3-r': .12})
     P = ps.make('Mom', c); P.c['cull_reach'] = .0
     if QUICK: return finish_mom(P, res)
-    ps.wear(P, 'dress01/clothes/toigo_shift_dress', gown, None, 1, 0, 4200, rect=(.60, .30, 1, 1), ease=.03, inflate=.004, pins=dict(neck=(1, .04), cuff=(1, .04), hem=(0, .01)), pre=longer(P), frames=34)
+    with mended(edge_cut): ps.wear(P, 'dress01/clothes/toigo_shift_dress', gown, None, 1, 0, 4200, rect=(.60, .30, 1, 1), ease=.03, inflate=.004, pins=dict(neck=(1, .04), cuff=(1, .04), hem=(0, .01)), pre=longer(P), frames=34)
+    night = P.pieces[-1]
     slippers(P, res)
     trees, cols = list(P.trees), list(P.cols)
-    ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=coat, hide=False, obj='Coat')
+    with mended(pocket_off): ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=over_gown(P, night), relax=2, post=taut(P), hide=False, obj='Coat')
     P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); P.skin_trees = trees; return finish_mom(P, res)
 def finish_mom(P, res):
     hr.long(P, length=.225, part=-.030, wave=(.0125, .100), n=(160, 270, 200), width=.0132, lift=.42, vol=.015, taper=.45, mess=.095, seg=10, grav=.60, stiff=.50, face=.058); temples(P); P.atl['hair'] = hr.texture(P, res // 2); return P
@@ -43,15 +45,73 @@ def gown(L):
         for k in range(4): q = np.hypot(x, z - (zt - .030 - .040 * k)); b = smooth(.0058, .0050, q) * f; hole = smooth(.0010, .0006, np.minimum(np.abs(q - .0016), 9)); h = h + .0016 * b * (1 - .4 * hole); c = c * (1 - b)[..., None] + lin(np.array((.88, .86, .80))) * (1 - .5 * hole * b)[..., None] * b[..., None]; r = r * (1 - b) + .40 * b
         t = np.abs(z - (zt - .118)); st = np.exp(-(t / .0010) ** 2) * (np.abs(x) < .19); h = h - .0006 * st; c = c * (1 - .14 * st)[..., None]; g_ = smooth(zt - .118, zt - .124, z) * smooth(zt - .25, zt - .13, z) * (np.abs(x) < .17); pk = np.sin(x * 2 * np.pi / .0135 + 1.2 * np.sin(z * 24)); h = h + .0010 * g_ * pk; c = c * (1 + .05 * g_ * pk)[..., None]; return c, h, r
     L.neck = float(max(L.g.hi[l][:, 2].min() for l in L.g.loops.get('neck', [np.arange(1)]))); return gm.cloth_look(L, NIGHT, 'plain', .90, src=0, fade=.16, dirt=.10, hemline=('hem', 'cuff', 'neck'), hem_w=.014, pattern=sprigs, extra=yoke, seams=False)
-def longer(P): return lambda v, g: longer_(v, P)
+def longer(P):
+    def pre(v, g): q = longer_(v, P); g.W = hang(P, q, g.W); return q
+    return pre
+def hang(P, q, W):
+    "one field for everything that hangs below the hips: gown and coat follow the legs as one, so the lower one never comes through"
+    I = P.nm.index; x, z = q[:, 0], q[:, 2]; F = np.zeros_like(W); s = .90 * smooth(.13, -.16, z); l = smooth(-.13, .13, x); low = .42 * smooth(-.30, -.58, z); F[:, I('Hips')] = 1 - s
+    for n, a in (('Left', l), ('Right', 1 - l)): F[:, I(n + 'UpperLeg')] = s * a * (1 - low); F[:, I(n + 'LowerLeg')] = s * a * low
+    arm = W[:, [i for i, n in enumerate(P.nm) if any(k in n for k in ('Arm', 'Hand', 'Shoulder', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))]].sum(1); m = (smooth(.20, .09, z) * smooth(.30, .10, arm))[:, None]; return W * (1 - m) + F * m
+def over_gown(P, gown_):
+    def pre(v, g):
+        "the coat moves with what is under it, only its sleeves are its own"
+        q = coat(v, g); t = like(q, gown_); m = (smooth(.070, .030, cKDTree(gown_.v).query(q)[0]) * smooth(.52, .48, q[:, 2]))[:, None]; g.W = hang(P, q, g.W * (1 - m) + t * m); return q
+    return pre
 def longer_(v, P):
     "short close dress without sleeves -> a wide cotton nightgown that ends on the calf"
     w = v.copy(); z = v[:, 2]; z0 = .20; lo = z.min(); k = np.clip((z0 - z) / (z0 - lo), 0, 1); w[:, 2] = np.where(z < z0, z0 - k * (z0 + .585), z); a = 1 + .05 * smooth(.42, .30, z) + .10 * smooth(.30, .12, z) + .16 * smooth(.0, .5, k) + .22 * smooth(.35, 1, k); w[:, 0] = v[:, 0] * a; w[:, 1] = (v[:, 1] - .02) * (1 + (a - 1) * 1.15) + .02; return w
 def coat(v, g):
     "jacket pattern -> her old winter coat: to the knee, straight, wide enough for a nightgown"
     z0 = .14; k = np.clip(z0 - v[:, 2], 0, None); q = v.copy(); arm = np.abs(v[:, 0]) > .26; q[:, 2] = np.where(v[:, 2] < z0, z0 - k * 2.02, v[:, 2]); s = smooth(.30, -.45, q[:, 2]); q[:, 0] *= 1 + .16 * s; q[:, 1] = (q[:, 1] + .01) * (1 + .22 * s) - .01; q[arm] = v[arm]; e = np.exp(-((np.abs(q[:, 0]) - .325) / .075) ** 4) * (np.abs(q[:, 0]) > .22); q = q + (fg.lap(q, g.f, 14, .5) - q) * e[:, None]; n = fg.lap(fg.normals(q, g.f), g.f, 6, .5); n = unit(n); fat = smooth(.20, .30, np.abs(v[:, 0])) * smooth(.485, .455, np.abs(v[:, 0])); q = q + n * (.011 * fat + .007 * e)[:, None]
-    # the suit's breast pocket is ironed flat: a coat like this has none. The bend of the elbow is eased, wool does not pinch
-    k = np.exp(-(((q[:, 0] - .090) / .078) ** 2 + ((q[:, 2] - .388) / .050) ** 2) ** 2) * (q[:, 1] < -.02); f = fg.lap(q, g.f, 90, .5); return q + (f - q) * smooth(.03, .35, k)[:, None]
+    return q
+def edge_cut(g, n=4):
+    "takes the rolled edge off neck and armholes: the hem is folded anew after the drape, one layer cannot ruffle"
+    e = fg.edges(g.f)[0]; A = sparse.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(g.v),) * 2).tocsr(); d = np.zeros(len(g.v))
+    for l in fg.boundary(g.f):
+        if g.v[l][:, 2].mean() > 0: d[l] = 1
+    for _ in range(n - 1): d = np.maximum(d, A @ d > 0)
+    k = ~np.where(g.f >= 0, d[np.maximum(g.f, 0)] > 0, False).any(1); renew(g, g.f[k], g.uv[k])
+def renew(g, f, uv): g.f, u, g.v = fg.compact(f, g.v); g.W, g.uv = g.W[u], uv
+def pocket_off(g):
+    "cuts the suit's breast pocket and its handkerchief out of the pattern and lets a plain piece of the same cloth in"
+    v, x, z = g.v, g.v[:, 0], g.v[:, 2]; m = (x > .033) & (x < .128) & (z > .372 - .17 * (x - .035) - .006) & (z < .4035) & (v[:, 1] < -.02); hit = np.where(g.f >= 0, m[np.maximum(g.f, 0)], False).any(1)
+    if not hit.any(): return
+    F, U, old = g.f[~hit], g.uv[~hit], np.unique(g.f[hit][g.f[hit] >= 0]); L = [l for l in fg.boundary(F) if len(l) > 8 and np.isin(l, old).all()]
+    assert len(L) == 1, 'pocket'
+    l = np.array(L[0]); n = len(l); at = {int(a): b for a, b in zip(F[F >= 0], U[F >= 0])}; u0 = np.array([at[int(i)] for i in l]); area = lambda q: abs(np.cross(np.append(q[2] - q[0], 0), np.append(q[3] - q[1], 0))[2]); m0 = len(v)
+    a, o = max(((a, o) for a in range(3, n // 2 - 2) for o in range(n)), key=lambda c: area(u0[[c[1], (c[1] + c[0]) % n, (c[1] + n // 2) % n, (c[1] + n // 2 + c[0]) % n]])); b = n // 2 - a; r = np.roll(np.arange(n), -o); e0, e1, e2, e3 = r[:a + 1], r[a:a + b + 1], r[a + b:2 * a + b + 1][::-1], np.append(r[2 * a + b:], r[0])[::-1]
+    def fill(q):
+        "Coons patch between the four sides"
+        s_, t_ = np.meshgrid(np.linspace(0, 1, a + 1), np.linspace(0, 1, b + 1)); s_, t_ = s_[..., None], t_[..., None]; A, B, C, D = q[e0], q[e1], q[e2], q[e3]; return (1 - t_) * A[None] + t_ * C[None] + (1 - s_) * D[:, None] + s_ * B[:, None] - ((1 - s_) * (1 - t_) * A[0] + s_ * (1 - t_) * A[-1] + (1 - s_) * t_ * C[0] + s_ * t_ * C[-1])
+    ids = np.zeros((b + 1, a + 1), int); ids[1:-1, 1:-1] = m0 + np.arange((a - 1) * (b - 1)).reshape(b - 1, a - 1); ids[0], ids[-1], ids[:, 0], ids[:, -1] = l[e0], l[e2], l[e3], l[e1]; inn = lambda q: fill(q)[1:-1, 1:-1].reshape(-1, q.shape[1]); V = inn(v[l]); uu = fill(u0); g.W = np.concatenate([g.W, np.clip(inn(g.W[l]), 0, 1)]); g.v = np.vstack([v, V])
+    quad = lambda q: np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape((-1, 4) + q.shape[2:]); f, fu = quad(ids), quad(uu); nn = fg.normals(v, F)[l].mean(0); c = np.cross(g.v[f[:, 1]] - g.v[f[:, 0]], g.v[f[:, 2]] - g.v[f[:, 1]]).sum(0)
+    if c @ nn < 0: f, fu = f[:, ::-1], fu[:, ::-1]
+    free = np.zeros(len(g.v), bool); free[m0:] = True; free[l[(v[l, 0] > .045) & (v[l, 2] < .385)]] = True; f = np.concatenate([F, f]); free = free[np.unique(f[f >= 0])]; renew(g, f, np.concatenate([U, fu])); s = g.v.copy()
+    for _ in range(30): s = fg.lap(s, g.f, 1, .5); s[~free] = g.v[~free]
+    g.v = s
+class mended:
+    "while it is open every garment that is loaded goes through a pair of scissors first"
+    def __init__(s, cut): s.cut = cut
+    def __enter__(s):
+        s.old = gm.load
+        def load(*a, **k): g = s.old(*a, **k); s.cut(g); return g
+        gm.load = load
+    def __exit__(s, *a): gm.load = s.old
+def taut(P):
+    "heavy wool does not follow a bust, it hangs from it: between its high points the front is pulled straight, the front edges run clean"
+    def post(r, g):
+        f = fg.subdivide(g.f, len(g.v), g.uv, 1).f; B = [np.array(l) for l in fg.boundary(f) if len(l) > 20]; edge = np.zeros(len(r), bool); [edge.__setitem__(l, True) for l in B]; x, z = np.abs(r[:, 0]), r[:, 2]; w = smooth(.215, .165, x) * smooth(.185, .235, z) * smooth(.475, .425, z) * smooth(.0, -.03, r[:, 1]); T = fg.bvh(*P.cols[-1]); r = r.copy()
+        def clear(r, gap):
+            "out of the gown again, and the cloth around goes along: a dome, no dent"
+            for _ in range(4): d = fg.outside(r, T, gap, .12) - r; e = fg.lap(d, f, 10, .5) * 1.8; e[edge] = d[edge]; r = r + np.where(np.linalg.norm(d, axis=1, keepdims=True) > np.linalg.norm(e, axis=1, keepdims=True), d, e)
+            return fg.outside(r, T, gap, .12)
+        for k in range(12):
+            q = fg.lap(r, f, 5, .5); q[edge] = r[edge]
+            for l in B: p = r[l]; q[l] = p + (sum(np.roll(p, k, 0) for k in (-2, -1, 1, 2)) / 4 - p) * .7
+            n = fg.normals(r, f); m = q - r; i = np.minimum(fg.dot(m, n), 0); m = m - n * (i * (.75 if k < 8 else .3))[:, None]; r = clear(r + m * w[:, None], .006)
+        return r
+    return post
 def buttons(P, tr):
     "three big horn buttons, one of them sewn on again with the wrong thread"
     a, b = tr.patch((.17, .11, .075), .62, 0, None, 2, .5), tr.patch((.62, .20, .16), .2, 0, 'web'); from mathutils import Vector; co = P.trees[-1]

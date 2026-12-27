@@ -473,5 +473,18 @@
   "wer": 0.0,
   "why": "Of four, all of which kept some voice: the airiest (likeness 0.62). Its tone is replaced by breath after the choice, so the reference is a true whisper (hum 0.00) and every word is still understood.",
   "wps": 3.49
+ },
+ "danny_shout": {
+  "f0": 113.9,
+  "hum": 0.73,
+  "noise_db": -65.3,
+  "prompt": "(A 29-year-old American man with a warm, dry baritone chest voice, a little tired, plain and grown-up, quick, casual, throws his lines away, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
+  "seed": 87528,
+  "spread_st": 2.41,
+  "take": 2,
+  "throat_cm": 17.5,
+  "wer": 0.0,
+  "why": "The calm reference again, not a new take: Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55).",
+  "wps": 3.84
  }
 }

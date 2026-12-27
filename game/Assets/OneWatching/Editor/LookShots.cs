@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,8 +19,8 @@ namespace OneWatching.EditorTools
     public static class LookShots
     {
         /// <summary>Places are layout.json places: x to the east, z to the south, heights over the floor of the room.</summary>
-        [Serializable] public class View { public string name, room, preset = "Open", beat, prop; public float x, z, tx, th = 1.5f, tz, propX, propZ, propYaw, fov, seconds = 1.5f; public bool torch, crouch, sweep; public string[] off, on; }
-        [Serializable] public class Job { public string dir; public int width = 960, height = 540, frames = 5, quality = 2; public string[] only; public List<View> views; public bool stats = true; }
+        [Serializable] public class View { public string name, room, preset = "Open", beat, prop; public float x, z, tx, th = 1.5f, tz, propX, propZ, propYaw, fov, seconds = 1.5f; public bool torch, crouch, sweep; public string[] off, on; /** a set beside the mall ("bedroom"): places are then metres in that room, z away from the webcam; mode: "Webcam", "Third" or nothing for his own eyes; y: height of a free webcam; act: what his body does */ public string set, mode, act; public float y; }
+        [Serializable] public class Job { public string dir; public int width = 960, height = 540, frames = 4, quality = 2; public string[] only; public List<View> views; public bool stats = true; /** also the light itself, before grading, as .half (rgba, 16 bit, bottom row first): to try a grade without rendering again */ public bool raw; }
 
         public static readonly View[] Views =
         {
@@ -92,22 +93,27 @@ namespace OneWatching.EditorTools
         static IEnumerator Take(Job job, Camera cam)
         {
             string dir = string.IsNullOrEmpty(job.dir) ? "Logs/LookShots" : job.dir; Directory.CreateDirectory(dir); var p = G.Player; var l = G.Layout; G.Settings.Set(Cfg.Shadows, job.quality); G.Settings.Set(Cfg.Ao, job.quality > 0 ? 1 : 0); G.Settings.Set(Cfg.Reflections, job.quality > 0 ? 1 : 0); G.Settings.Set(Cfg.DynamicLights, job.quality > 0 ? 4 : 2);
-            var small = new RenderTexture(96, 54, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "waiting" }; var big = new RenderTexture(job.width, job.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "picture" }; var copy = new Texture2D(job.width, job.height, TextureFormat.RGB24, false, false); string lastBeat = null, lastPreset = null;
+            var small = new RenderTexture(96, 54, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "waiting" }; var big = new RenderTexture(job.width, job.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "picture" }; var copy = new Texture2D(job.width, job.height, TextureFormat.RGB24, false, false); string lastBeat = null, lastPreset = null; var eye = new GameObject("look_eye").transform; ProfilerRecorder R(string n) => ProfilerRecorder.StartNew(ProfilerCategory.Render, n); using var calls = R("Draw Calls Count"); using var tris = R("Triangles Count"); using var passes = R("SetPass Calls Count"); using var casters = R("Shadow Casters Count");
             foreach (var v in job.views is { Count: > 0 } ? job.views : Views.ToList())
             {
-                if (job.only is { Length: > 0 } && !job.only.Contains(v.name)) continue; if (!l.Rooms.TryGetValue(v.room, out var room)) { Debug.LogWarning($"LOOK {v.name}: this mall has no room {v.room}"); continue; }
-                float y = room.Y; Vector3 at = new(v.x, y, -v.z), to = new(v.tx, y + v.th, -v.tz); cam.targetTexture = small; GameObject figure = null;
-                p.Teleport(at, Mathf.Atan2(to.x - at.x, to.z - at.z) * Mathf.Rad2Deg); p.FlashlightAvailable = true; p.Flashlight = v.torch; p.Battery = 100; p.ForceCrouch = v.crouch;
+                if (job.only is { Length: > 0 } && !job.only.Contains(v.name)) continue; Layout.Room room = null; if (string.IsNullOrEmpty(v.set) && !l.Rooms.TryGetValue(v.room, out room)) { Debug.LogWarning($"LOOK {v.name}: this mall has no room {v.room}"); continue; }
+                bool inSet = !string.IsNullOrEmpty(v.set), web = v.mode == "Webcam"; float y = inSet ? 0 : room.Y; Vector3 at = inSet ? new(200 + v.x, 0, v.z) : new(v.x, y, -v.z), to = inSet ? new(200 + v.tx, v.th, v.tz) : new(v.tx, y + v.th, -v.tz); cam.targetTexture = small; GameObject figure = null; G.World.ShowSet(inSet ? v.set : null); if (!web && p.View != (v.mode == "Third" ? ViewMode.Third : ViewMode.First)) p.SetView(v.mode == "Third" ? ViewMode.Third : ViewMode.First);
+                if (web) { var chair = G.World.Prop("bedroom_chair"); p.Teleport(inSet && chair ? chair.transform.position : at, 180); eye.SetPositionAndRotation(new Vector3(at.x, v.y > 0 ? v.y : 1.18f, at.z), Quaternion.LookRotation(to - new Vector3(at.x, v.y > 0 ? v.y : 1.18f, at.z))); p.SetWebcam(eye); } else p.Teleport(at, Mathf.Atan2(to.x - at.x, to.z - at.z) * Mathf.Rad2Deg); if (!string.IsNullOrEmpty(v.act)) p.PlayAnim(v.act, 0); p.FlashlightAvailable = true; p.Flashlight = v.torch; p.Battery = 100; p.ForceCrouch = v.crouch;
                 var preset = (LightPreset)Enum.Parse(typeof(LightPreset), v.preset, true); if (v.preset != lastPreset || v.beat != lastBeat) { G.World.SetPreset(preset, 0); if (v.beat != null) { G.World.SetStep(v.beat); Ev.BeatStarted?.Invoke(v.beat); } lastPreset = v.preset; lastBeat = v.beat; }
                 foreach (var id in v.off ?? Array.Empty<string>()) G.World.SetLamps(id, false); foreach (var id in v.on ?? Array.Empty<string>()) G.World.SetLamps(id, true);
                 if (!string.IsNullOrEmpty(v.prop)) figure = G.World.SpawnProp(v.prop, new Vector3(v.propX, y, -v.propZ), v.propYaw, "look_figure");
-                p.LookAt(to, 0); Time.captureDeltaTime = .1f; /* time runs in long steps until the picture is taken */ int wait = Mathf.Max(5, Mathf.RoundToInt(v.seconds * 10)); for (int i = 0; i < wait; i++) { if (i == 3) p.LookAt(to, 0); yield return null; } Time.captureDeltaTime = 1 / 30f;
+                if (!web) p.LookAt(to, 0); Time.captureDeltaTime = v.seconds / 6; /* time runs in long steps until the picture is taken */ for (int i = 0; i < 7; i++) { if (i == 3 && !web) p.LookAt(to, 0); yield return null; } Time.captureDeltaTime = 1 / 30f;
                 if (v.fov > 0) cam.fieldOfView = v.fov; cam.targetTexture = big;
                 for (int i = 0; i < job.frames; i++) { int before = drawn; yield return null; if (drawn == before) cam.Render(); }
-                var was = RenderTexture.active; RenderTexture.active = big; copy.ReadPixels(new Rect(0, 0, job.width, job.height), 0, 0); copy.Apply(); RenderTexture.active = was; string file = Path.Combine(dir, v.name + ".png"); File.WriteAllBytes(file, copy.EncodeToPNG()); cam.targetTexture = small;
-                if (job.stats) Debug.Log($"LOOK {v.name}: {Stats(copy)} {Lamps(cam)} eye {cam.transform.position} fov {cam.fieldOfView:0}\n{Names(cam)}"); if (figure) G.World.Despawn("look_figure");
+                var was = RenderTexture.active; RenderTexture.active = big; copy.ReadPixels(new Rect(0, 0, job.width, job.height), 0, 0); copy.Apply(); RenderTexture.active = was; string file = Path.Combine(dir, v.name + ".png"); File.WriteAllBytes(file, copy.EncodeToPNG());
+                if (job.raw)
+                {
+                    var data = cam.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; var hdr = new RenderTexture(job.width, job.height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear); cam.targetTexture = hdr; int seen = drawn; yield return null; if (drawn == seen) cam.Render();
+                    was = RenderTexture.active; RenderTexture.active = hdr; var light = new Texture2D(job.width, job.height, TextureFormat.RGBAHalf, false, true); light.ReadPixels(new Rect(0, 0, job.width, job.height), 0, 0); light.Apply(); RenderTexture.active = was; File.WriteAllBytes(Path.ChangeExtension(file, ".half"), light.GetRawTextureData()); cam.targetTexture = small; Object.Destroy(light); Object.Destroy(hdr); data.renderPostProcessing = true;
+                } cam.targetTexture = small;
+                if (job.stats) Debug.Log($"LOOK {v.name}: {Stats(copy)} {Lamps(cam)} draws {calls.LastValue} passes {passes.LastValue} triangles {tris.LastValue / 1000}k casters {casters.LastValue} eye {cam.transform.position} fov {cam.fieldOfView:0}\n{Names(cam)}\n{Heavy()}"); if (figure) G.World.Despawn("look_figure");
             }
-            cam.targetTexture = small; Object.Destroy(big); Object.Destroy(copy);
+            cam.targetTexture = small; Object.Destroy(eye.gameObject); Object.Destroy(big); Object.Destroy(copy);
         }
         /// <summary>What the eye should confirm: how much of the frame is black, how much is bright, and how far the brightest stands above the middle.</summary>
         static string Stats(Texture2D t)
@@ -115,6 +121,8 @@ namespace OneWatching.EditorTools
             var px = t.GetPixels32(); int black = 0, bright = 0; var h = new int[256]; double r = 0, g = 0, b = 0; foreach (var c in px) { int y = (c.r * 54 + c.g * 183 + c.b * 19) >> 8; h[y]++; if (y < 6) black++; if (y > 235) bright++; r += c.r; g += c.g; b += c.b; }
             int At(float f) { int n = 0; for (int i = 0; i < 256; i++) if ((n += h[i]) >= f * px.Length) return i; return 255; } double m = Math.Max(1, (r + g + b) / 3); return $"black {100f * black / px.Length:0}% bright {100f * bright / px.Length:0.0}% middle {At(.5f)} p90 {At(.9f)} p99 {At(.99f)} rgb {r / m:0.00} {g / m:0.00} {b / m:0.00}";
         }
+        /// <summary>What the frame is spent on: the kinds of mesh with the most triangles, counted once each, shadows not included.</summary>
+        static string Heavy() => "HEAVY " + string.Join(", ", Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.isVisible && !r.forceRenderingOff).Select(r => (r, m: r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null)).Where(q => q.m).GroupBy(q => q.r.isPartOfStaticBatch ? q.r.transform.parent ? q.r.transform.parent.name : q.r.name : q.m.name).Select(g => (g.Key, n: g.Count(), t: g.Sum(q => { long t = 0; int a = q.r is MeshRenderer mr && q.r.isPartOfStaticBatch ? mr.subMeshStartIndex : 0; for (int i = 0; i < q.r.sharedMaterials.Length && a + i < q.m.subMeshCount; i++) t += q.m.GetIndexCount(a + i) / 3; return t; }))).OrderByDescending(q => q.t).Take(14).Select(q => $"{q.Key} x{q.n} {q.t / 1000f:0.0}k"));
         static string Names(Camera cam)
         {
             var f = GeometryUtility.CalculateFrustumPlanes(cam); return "LAMPS " + string.Join(", ", Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).Where(l => l.enabled && l.intensity > 0).OrderByDescending(l => l.intensity).Take(40).Select(l => $"{l.name}{(l.shadows != LightShadows.None ? "*" : "")} {l.intensity:0.0} at {l.transform.position.x:0},{l.transform.position.y:0},{l.transform.position.z:0}"));

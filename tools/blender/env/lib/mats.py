@@ -40,7 +40,7 @@ for k, c in dict(oxblood='#6b3a30', bottle='#36503f', cream='#d2c5a5', ochre='#a
 for k, c in dict(red='#8e1424', plum='#5b1c40', teal='#2d5250', gold='#a87a30', blue='#2c3a5c', black='#17151a', cream='#dccdb0', white='#ece9e2').items(): mat('mat_velvet_' + k, 'velvet', c, 1., 0, .4, 1.)
 for k, c in dict(red='#a8262a', teal='#2a8784', mustard='#a9803c', black='#232226', bottle='#33503f', oxblood='#64322a').items(): mat('mat_vinyl_' + k, 'leather', c, .8, 0, 1., 1.)
 mat('mat_rubber', 'rubber', '#26262a', 1., 0, .7, 1.); mat('mat_leaf', 'smooth', '#3d5f38', 1., 0, .72, .5); mat('mat_leaf_dark', 'smooth', '#2b4632', 1., 0, .72, .5); mat('mat_leaf_light', 'smooth', '#6d7d49', 1., 0, .7, .5); mat('mat_wax', 'smooth', '#efe6cf', 1., 0, .6, .5)
-mat('mat_wallpaint_blue', 'wallpaint', '#4f6f95', 2., 0, .7, 1.); mat('mat_wallpaint_cream', 'wallpaint', '#ecdfc2', 2., 0, .7, 1.); mat('mat_wallpaper_mom', 'wallpaper_mom', '#ffffff', 1.2, 0, .6, 1.); mat('mat_asphalt', 'concretefloor', '#4a4a50', 3., 0, .7, 1.)
+mat('mat_wallpaint_blue', 'wallpaint', '#6b6b61', 2., 0, .7, 1.); mat('mat_wallpaint_cream', 'wallpaint', '#ecdfc2', 2., 0, .7, 1.); mat('mat_wallpaper_mom', 'wallpaper_mom', '#ffffff', 1.2, 0, .6, 1.); mat('mat_asphalt', 'concretefloor', '#4a4a50', 3., 0, .7, 1.)
 # --- atlases (uv given explicitly in 0..1)
 mat('mat_posters', 'posters', '#ffffff', 1., 0, 1., .3, nset='smooth', mset='smooth'); emi('emi_posters', '#ffffff', 2.2, set='posters', light=True); emi('emi_screens', '#ffffff', 2.4, set='screens', light=True)
 M['emi_posters']['etex'] = 'posters'; M['emi_screens']['etex'] = 'screens'

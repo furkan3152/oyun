@@ -1,16 +1,17 @@
 """The picture behind the main menu: Bellamy's window at night, seen from the street of the mall, with the building's own surfaces.
-/opt/bl/bin/python menu_set.py OUT [--w 3360] [--spp 48] [--set a|b|c|d] [--crop x0,x1,y0,y1] [--thr 2] [--look]
+/opt/bl/bin/python menu_set.py OUT [--w 3360] [--spp 48] [--set a|b|c] [--crop x0,x1,y0,y1] [--thr 2] [--look]
 Picture space ("P"): 2520 x 1080, the 16:9 screen shows 300..2220. The camera stands at x = 0 and looks straight at the wall, the picture is shifted to the right:
 the front stays flat, so everything the menu lays over it is a rectangle.
-Light comes out in layers that add up: base (what always burns), far (the lamp at the end of the passage), odd and even (the lamps over the plinths). menu_pack.py makes the files of the game.
-Sets: a = seven look at the empty eighth, b = the same seven look at you, c = the others sit and number seven is gone, d.. = what stands on eight.
+Light comes out in layers that add up: base (what always burns), far (the lamp at the end of the passage), board (over the directory), l1..l8 (the lamps over the plinths). menu_pack.py makes the files of the game.
+Sets: a = seven look at the empty eighth, b = the same seven look at you, c = the others sit and number seven is gone. --eight: what stands on eight. --ghost: who stands in the passage.
 In the floor somebody stands on eight. Only there."""
 import sys, os, json, math, random, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(HERE + '/../../..')
-ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--w', type=int, default=3360); ap.add_argument('--spp', type=int, default=48); ap.add_argument('--set', default='a'); ap.add_argument('--crop'); ap.add_argument('--thr', type=int, default=2); ap.add_argument('--look', action='store_true'); ap.add_argument('--ghost', type=int, default=0); ap.add_argument('--name')
+ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--w', type=int, default=3360); ap.add_argument('--spp', type=int, default=48); ap.add_argument('--set', default='a'); ap.add_argument('--crop'); ap.add_argument('--thr', type=int, default=2); ap.add_argument('--look', action='store_true'); ap.add_argument('--ghost', type=int, default=0); ap.add_argument('--peeky'); ap.add_argument('--name'); ap.add_argument('--eight', default='floor')
 if __name__ == '__main__': A_ = ap.parse_args(); os.makedirs(A_.out, exist_ok=True)
 D, H, F, PX, HY = 6.2, 1.5, 180., 1075., 470.        # distance to the glass, eye, pixels of P per metre at the glass, the point straight ahead
 XS = [1.06, 1.63, 2.25, 2.80, 3.42, 3.97, 4.60, 5.22]; HS = [.19, .31, .15, .25, .18, .33, .22, .26]; ZS = [-.62, -.80, -.58, -.86, -.64, -.82, -.60, -.70]; SILL = .35      # nobody measured this
+def seats(): HS[:6] = [.43, .46, .42, .45, .43, .47]                                    # who sits needs a box to sit on
 def plan():
     q = dict(version=1, wall_thickness=.24, storeys={'G': 0}, blocks=[], holes=[], ramps=[], columns=[], anchors={}, hide={}, pose={}, props=[], open=[('x', 'x')],
              rooms=dict(m_street=dict(storey='G', rect=[-9, 0, 12, 11], style='concourse', y=0., h=4.4), m_pass=dict(storey='G', rect=[-2.0, -23, .48, 0], style='service', y=0., h=3.3), m_shop=dict(storey='G', rect=[.48, -8, 6.1, 0], style='fashion', y=0., h=4.0)),
@@ -52,10 +53,9 @@ def build():
     r = random.Random(8)
     for i in range(8):
         with z.at(T(XS[i], SILL, ZS[i]), RY(r.uniform(-6, 6))):
-            a = .235; h = HS[i]; z.box(-a, 0, -a, a, h, a, 'mat_enamel_stone', b=.006); z.box(-a - .008, h - .03, -a - .008, a + .008, h, a + .008, 'mat_enamel_stone', b=.004); z.box(-.045, h - .13, a, .045, h - .065, a + .006, 'mat_brass', b=.002)
+            a = .235; h = HS[i]; z.box(-a, 0, -a, a, h - .012, a, 'mat_enamel_stone', b=.006); z.box(-a - .008, h - .03, -a - .008, a + .008, h, a + .008, 'mat_enamel_stone', b=.004); z.box(-.045, h - .13, a, .045, h - .065, a + .006, 'mat_brass', b=.002)
             with z.at(T(0, h - .118, a + .006)): z.letters(str(i + 1), .042, 'mat_plastic_black', 'mat_plastic_black', .002, font_='serif', bevel=0)
-    with z.at(T(5.72, 0, -1.6), RY(-62)): z.curtain(-.42, .42, SILL, 3.95, 'mat_velvet_bottle', folds=6, amp=.05, two=True)
-    z.tube_lamp(3.3, -6.7, 1.3, y=3.0, power=0, drop=0); z.box(5.93, 0, -7.9, 5.98, .9, -1.6, 'mat_wood_smoked')
+    z.box(5.93, 0, -7.9, 5.98, .9, -1.6, 'mat_wood_smoked')
     for x, zz, w in ((4.55, -5.2, 1.5), (3.0, -4.6, 1.1)):                                   # rails with what nobody has bought
         z.tube([(x - w / 2, 0, zz), (x - w / 2, 1.42, zz), (x + w / 2, 1.42, zz), (x + w / 2, 0, zz)], .014, 'mat_darkmetal', 7); rr = random.Random(x)
         for k in range(int(w / .055)): u = x - w / 2 + .05 + k * .055; h = rr.uniform(.72, 1.02); z.extrude(rrect(zz - .2, 1.40 - h, zz + .2, 1.38, .06), 0, .022, 'mat_cloth_' + rr.choice(['navy', 'cream', 'black', 'grey', 'plaid', 'black'])) if 0 else z.box(u - .012, 1.40 - h, zz - .2 - rr.uniform(0, .04), u + .012, 1.36, zz + .2 + rr.uniform(0, .04), 'mat_cloth_' + rr.choice(['navy', 'cream', 'black', 'grey', 'plaid', 'black']), b=.01)
@@ -70,7 +70,7 @@ def build():
         o = bpy.data.objects.new(group, l); S.collection.objects.link(o); from mathutils import Vector; a, b = [Vector((v[0], -v[2], v[1])) for v in (loc, to)]; o.location = a; o.rotation_euler = (b - a).to_track_quat('-Z', 'Y').to_euler(); o.lightgroup = group; return o
     lights_(lamp)
     return bpy, S, blend
-BOARD = (392, 922, 188, 1022, 3.9)                       # P of the outer edge, and where it stands
+BOARD = (344, 922, 188, 1022, 3.9)                       # P of the outer edge, and where it stands
 def board(z, sbox, T):
     """the plan of the house: black felt in grooves, white letters that one can push in and pull out. Whoever has shut has left the dust round his name"""
     a, b, c, d, at = BOARD; k = F * D / (D - at); x0, x1, y1, y0 = (a - PX) / k, (b - PX) / k, H + (HY - c) / k, H + (HY - d) / k; w = .034; O = 'mat_wood_smoked'
@@ -83,11 +83,33 @@ def board(z, sbox, T):
     with z.at(T((x0 + x1) / 2, y1 - w - .082, at - .024)): z.letters('Merryfield Mall', .046, 'mat_plastic_black', 'mat_plastic_black', .0015, font_='serif', bevel=0)
     with z.at(T((x0 + x1) / 2, y0 - .5, at - .03)): [z.tube([(s * .42, -.4, 0), (s * .42, .5, 0)], .018, 'mat_darkmetal', 10) for s in (-1, 1)]
 def lights_(lamp):
-    for i in range(8): lamp('SPOT', (XS[i], 2.895, -.317), (XS[i], SILL + HS[i] + .9, ZS[i] - .03), 170, '#ffb766', 'even' if i % 2 else 'odd', .022, 52, .6)
+    for i in range(8): lamp('SPOT', (XS[i], 2.895, -.317), (XS[i], SILL + HS[i] + .9, ZS[i] - .03), 170, '#ffb766', 'l%d' % (i + 1), .022, 52, .6)
     lamp('AREA', (-.76, 3.22, -19.2), (-.76, 0, -19.2), 60, '#e6e2c4', 'far', 1.1, size_y=.5); lamp('AREA', (-.76, 2.70, -22.5), (-.76, 1.2, -21.4), 1.2, '#35ff86', 'base', .4, size_y=.16)
-    lamp('AREA', (3.3, 2.88, -6.7), (3.6, 0, -6.2), 70, '#d5dccb', 'base', 1.2, size_y=.12)     # a tube somebody has left on
-    lamp('AREA', (0, 4.3, 7), (1.5, 0, 0), 1.1, '#8fa0b8', 'base', 5.)                           # what is left in the street: a trace of cold
+    lamp('AREA', (4.5, 3.86, -2.3), (5.0, .9, -8), 60, '#d9d6c0', 'base', 2.4, size_y=.12)     # a tube somebody has left on, over the back wall
+    lamp('AREA', (4.7, 3.86, -1.45), (5.98, .9, -1.9), 13, '#d9d6c0', 'base', .5, size_y=.12)      # so that one sees that nobody stands there
+    lamp('AREA', (-1.6, 3.6, 5.6), (-.86, 1.2, 3.9), 2.2, '#e8dcc0', 'board', .5, size_y=.3)   # just enough for whoever wants to read
+    lamp('AREA', (0, 4.3, 7), (1.5, 0, 0), 5., '#9aa3ae', 'base', 5.)                           # what is left in the street: a trace of cold
 
+def wax(bpy, k=.34):
+    """somebody still waxes this floor every night"""
+    for m in bpy.data.materials:
+        if m.name.startswith('mat_terrazzo') and m.use_nodes:
+            t = m.node_tree; b = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None); i = b and b.inputs['Roughness']
+            if not b: continue
+            if i.is_linked: q = t.nodes.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = k; f = i.links[0].from_socket; t.links.new(f, q.inputs[0]); t.links.new(q.outputs[0], i)
+            else: i.default_value *= k
+            for n in t.nodes:
+                if n.type == 'NORMAL_MAP': n.inputs['Strength'].default_value *= .35
+                if n.type == 'BUMP': n.inputs['Strength'].default_value *= .35
+def layers(bpy, S, f):
+    """every lamp on its own sheet, cleaned one by one: f_<lamp>.exr, and the distance f_z.exr"""
+    v = S.view_layers[0]; v.use_pass_z = True; v.cycles.denoising_store_passes = True; names = sorted({o.lightgroup for o in bpy.data.objects if o.lightgroup})
+    for n in names: v.lightgroups.add(name=n)
+    g = bpy.data.node_groups.new('sheets', 'CompositorNodeTree'); S.compositing_node_group = g; S.render.use_compositing = True; S.cycles.use_denoising = False; R = g.nodes.new('CompositorNodeRLayers'); g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); e = g.nodes.new('NodeGroupOutput'); g.links.new(R.outputs['Image'], e.inputs[0])
+    o = g.nodes.new('CompositorNodeOutputFile'); o.directory = os.path.dirname(f); o.file_name = os.path.basename(f) + '_'; o.format.media_type = 'IMAGE'; o.format.file_format = 'OPEN_EXR'; o.format.color_depth = '16'; o.format.exr_codec = 'DWAA'
+    for n in names:
+        d = g.nodes.new('CompositorNodeDenoise'); g.links.new(R.outputs['Combined_' + n], d.inputs['Image']); g.links.new(R.outputs['Denoising Normal'], d.inputs['Normal']); g.links.new(R.outputs['Denoising Albedo'], d.inputs['Albedo']); o.file_output_items.new('RGBA', n); g.links.new(d.outputs[0], o.inputs[n])
+    o.file_output_items.new('FLOAT', 'z'); g.links.new(R.outputs['Depth'], o.inputs['z']); return names
 def people(bpy, S, which):
     """seven who won and have never left. Heads: "a" looks along the glass at the place that is still free, "b" at whoever stands outside"""
     sys.path[:0] = [ROOT + '/tools/blender/chars_mannequins']; import numpy as np, assemble, poses, copy, danny_rig; from mathutils import Vector, Matrix; out = {}
@@ -98,26 +120,46 @@ def people(bpy, S, which):
         if which == 'c': yaw = [18, 6, -8, 12, 4, 16][i]
         # where the head turns, in degrees from straight out of the window; plus is towards the viewer's right
         t = deg(math.atan2(XS[7] - x, .55)) if which != 'b' else deg(math.atan2(-x, D - z)); t = min(t, 78 - i * 2) if which != 'b' else t; down = (deg(math.atan2(.9, XS[7] - x + .4)) * .8 if which == 'a' else deg(math.atan2(y0 + 1.68 - H, D)) * .9)
-        q['NeckRot'] = np.array((down * .3, HEAD * (t - yaw) * .38, (-1) ** i * 2.)); q['HeadRot'] = np.array((down * .7, HEAD * (t - yaw) * .62, (-1) ** i * 3.5)); q['SpineRot'] = q['SpineRot'] + np.array((0, HEAD * (6 if which == 'a' else -3), 0))
+        q['NeckRot'] = np.array((down * .3, HEAD * (t - yaw) * .38, (-1) ** i * 2.)); q['HeadRot'] = np.array((down * .7, HEAD * (t - yaw) * .62, (-1) ** i * 3.5)); q['SpineRot'] = q['SpineRot'] + np.array((0, HEAD * 5, 0))
         assemble.strike(arm, B, q, (x, -z, y0), yaw); out[i] = obs
+        if which == 'c': hip = max((arm.matrix_world @ b.head).z for b in arm.pose.bones if b.name.endswith('UpperLeg')); arm.location.z += y0 + .085 - hip; arm.location.y += .06; bpy.context.view_layer.update()
     return out
-HEAD = 1
+HEAD = -1     # the rig counts the other way round
 def eighth(bpy, S, how):
     """the one on eight. how: 'floor' = only the floor sees him; 'hand0'.. = he stands there; 'back' = he has his back to the glass"""
     import danny_rig as R; from mathutils import Vector, Matrix
     rig, new = R.load({} if how == 'back' else dict(brow_up=.15), without=('Headphones',) if how.startswith('hand') else ()); R.stand(rig); x, y, z = XS[7], SILL + HS[7], ZS[7]
     if how.startswith('hand'):
         k = int(how[4:])
-        if k == 1: R.aim(rig, 'RightUpperArm', (-.18, -.30, -.9)); R.aim(rig, 'RightLowerArm', (.10, -.72, .62)); R.aim(rig, 'RightHand', (.05, -.25, .95))
-        if k == 2: R.aim(rig, 'RightUpperArm', (-.22, -.72, -.3)); R.aim(rig, 'RightLowerArm', (.05, -.62, .78)); R.aim(rig, 'RightHand', (.0, .12, 1))
+        # the hand is up, as one says hello, or as one feels for glass
+        if k == 0: R.aim(rig, 'RightUpperArm', (-.42, -.34, -.80)); R.aim(rig, 'RightLowerArm', (-.10, -.42, .90)); R.aim(rig, 'RightHand', (.02, -.10, 1)); flat(rig, R)
+        if k == 1: R.aim(rig, 'RightUpperArm', (-.52, -.62, -.16)); R.aim(rig, 'RightLowerArm', (.10, -.46, .88)); R.aim(rig, 'RightHand', (.0, .02, 1)); flat(rig, R)
+        if k == 2: R.aim(rig, 'RightUpperArm', (-.30, -.80, -.50)); R.aim(rig, 'RightLowerArm', (.12, -.90, .42)); R.aim(rig, 'RightHand', (.02, -.18, .98)); flat(rig, R)
         R.spin(rig, 'Head', 'X', 5); R.spin(rig, 'Head', 'Z', -math.degrees(math.atan2(x, D - z)) * .9)
     top = [o for o in new if o.parent is None]; e = bpy.data.objects.new('eighth', None); S.collection.objects.link(e)
     for o in top: o.parent = e
     e.location = (x, -z, y); e.rotation_euler = (0, 0, math.radians({'back': 176, 'floor': -8}.get(how, -10)))
+    if how.startswith('hand'):                                       # the floor does not know him
+        for o in new: o.visible_glossy = o.type != 'MESH'
     if how == 'floor':
         for o in new:
             if o.type == 'MESH': o.visible_camera = o.visible_shadow = o.visible_diffuse = o.visible_transmission = False
     return new
+def ghost(bpy, S, k, path):
+    """somebody at the end of the passage, once the menu has been left alone for a while; the third time he is close, and he is recording. path: what peeky_still.py saved"""
+    with bpy.data.libraries.load(path, link=False) as (src, dst): dst.objects = list(src.objects)
+    e = bpy.data.objects.new('ghost', None); S.collection.objects.link(e); x, z, yaw = ((-.40, -17.5, -14), (-1.02, -10.5, 9), (-.62, -4.4, -4))[k - 1]
+    for o in dst.objects:
+        if o is None: continue
+        S.collection.objects.link(o); o.lightgroup = 'base'
+        if o.parent is None: o.parent = e
+    e.location = (x, -z, 0); e.rotation_euler = (0, 0, math.radians(yaw))
+def flat(rig, R):
+    """the palm to the glass, the fingers a little apart and not quite straight"""
+    from mathutils import Vector
+    P = rig.pose.bones; at = lambda b: rig.matrix_world @ P[b].head; up = (at('RightMiddleProximal') - at('RightHand')).normalized(); side = at('RightIndexProximal') - at('RightRingProximal'); side = (side - up * side.dot(up)).normalized(); n = side.cross(up)
+    want = Vector((0, -1, 0)); want = (want - up * want.dot(up)).normalized(); n = n if FLIP > 0 else -n; a = math.degrees(math.atan2(n.cross(want).dot(up), n.dot(want))); R.spin(rig, 'RightHand', up, a)
+FLIP = 1
 def camera(bpy, S, w):
     c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); S.collection.objects.link(o); S.camera = o; o.location = (0, -D, H); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 36; c.lens = F * D / 2520 * 36; c.shift_x = (1260 - PX) / 2520; c.shift_y = (HY - 540) / 2520
     S.render.resolution_x, S.render.resolution_y = w, round(w * 1080 / 2520); S.render.resolution_percentage = 100
@@ -125,8 +167,12 @@ def cycles(bpy, S, spp, thr):
     s = S; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.max_bounces = 5; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 10; c.sample_clamp_indirect = 2; c.sample_clamp_direct = 0; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
     s.render.threads_mode = 'FIXED'; s.render.threads = thr; w = bpy.data.worlds.new('W'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.45, .55, .7, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .0012; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
 if __name__ == '__main__':
-    bpy, S, blend = build(); people(bpy, S, A_.set[0]); eighth(bpy, S, 'floor'); camera(bpy, S, A_.w); cycles(bpy, S, A_.spp, A_.thr); f = f"{A_.out}/{A_.name or 'set_' + A_.set}"
+    if A_.set[0] == 'c': seats()
+    bpy, S, blend = build(); people(bpy, S, A_.set[0]); [eighth(bpy, S, h) for h in A_.eight.split('+') if h != 'none']; A_.ghost and ghost(bpy, S, A_.ghost, A_.peeky); wax(bpy); camera(bpy, S, A_.w); cycles(bpy, S, A_.spp, A_.thr); f = f"{A_.out}/{A_.name or 'set_' + A_.set}"
     if A_.look:
         for o in bpy.data.objects:                                      # one lamp, as the menu shows it
-            if o.type == 'LIGHT' and o.name.split('.')[0] in ('odd', 'even'): o.hide_render = abs(o.location.x - XS[int(os.environ.get('LAMP', 1))]) > .1
+            if o.type == 'LIGHT' and o.name.split('.')[0][1:].isdigit(): o.hide_render = abs(o.location.x - XS[int(os.environ.get('LAMP', 1))]) > .1
         S.cycles.use_denoising = True; S.view_settings.exposure = float(os.environ.get('EXP', 0)); S.render.filepath = f + '.png'; bpy.ops.render.render(write_still=True); print('LOOK', f)
+    else:
+        if A_.crop: x0, x1, y0, y1 = map(float, A_.crop.split(',')); q = S.render; q.use_border = q.use_crop_to_border = True; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = x0 / 2520, x1 / 2520, 1 - y1 / 1080, 1 - y0 / 1080
+        names = layers(bpy, S, f); S.render.filepath = f + '_all.exr'; S.render.image_settings.file_format = 'OPEN_EXR'; bpy.ops.render.render(write_still=False); print('LAYERS', f, names)

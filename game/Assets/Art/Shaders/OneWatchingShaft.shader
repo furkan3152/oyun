@@ -55,9 +55,9 @@ Shader "OneWatching/Shaft"
                 o.positionOS = i.positionOS.xyz; o.cameraOS = TransformWorldToObject(GetCameraPositionWS()); o.size = i.size;
                 return o;
             }
-            half4 Frag(Varyings i) : SV_Target
+            // What one ray gathers. jitter: where in its step this pixel begins.
+            float3 March(Varyings i, float jitter)
             {
-                UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 suv = GetNormalizedScreenSpaceUV(i.positionCS);
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
                 // March the ray in object space with a few jittered steps; the volume is a box that widens towards the end.
@@ -87,7 +87,7 @@ Shader "OneWatching/Shaft"
                     }
                 }
                 #endif
-                int STEPS = (int)clamp(_Steps, 6, 32); float dt = (t1 - t0) / STEPS, jitter = InterleavedGradientNoise(i.positionCS.xy, (int)(_OwParams.y * 60) & 15), len = full * dt; float3 sum = 0;
+                int STEPS = (int)clamp(_Steps, 6, 32); float dt = (t1 - t0) / STEPS, len = full * dt; float3 sum = 0;
                 [loop] for (int k = 0; k < STEPS; k++)
                 {
                     float t = t0 + (k + jitter) * dt; float3 p = ro + d * t, w = cam + dWS * t; float hs = max(lerp(i.size.x, i.size.y, p.y), 0.01); float rim;
@@ -110,7 +110,16 @@ Shader "OneWatching/Shaft"
                 uint zone = OwZoneIndex(_ZoneId); OwPower pw = OwGetPower(zone, i.positionWS);
                 float power = _Layer < 0.5 ? pw.emiMain : _Layer < 1.5 ? pw.emiEmer : 1;
                 float3 c = _Color.rgb * _Strength * power * (round ? sum * len * 0.22 : 1 - exp(-sum * len * 0.22));
-                c += (InterleavedGradientNoise(i.positionCS.xy, 3) - 0.5) / 255.0;
+                return c;
+            }
+            // Four neighbours begin a quarter of a step apart and share what they find: the beam is as smooth as with four times the steps, and no weave lies over the picture.
+            half4 Frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                float2 px = floor(i.positionCS.xy), cell = floor(px * 0.5), q = px - cell * 2; float turn = OwHash(cell + (floor(_OwParams.y * 24) % 64) * float2(5.3, 9.1));
+                float3 c = March(i, (abs(q.x - q.y) < 0.5 ? q.x : 2 + q.y) * 0.25 + turn * 0.25);
+                c += (0.5 - q.x) * ddx_fine(c); c += (0.5 - q.y) * ddy_fine(c);
+                c += (OwHash(px * 1.31 + turn * 7) - 0.5) / 400.0;
                 return half4(max(c, 0) * GetPreExposureMultiplier(), 0);
             }
             ENDHLSL

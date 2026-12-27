@@ -43,6 +43,15 @@ namespace OneWatching.Tests
             var door = new Vector3(-31, 0, 5); Assert.IsTrue(BotRules.InTheWay(new Vector3(-30.6f, 0, 4.4f), new Vector3(-31.3f, 0, 4.7f), door), "the sill"); Assert.IsTrue(BotRules.InTheWay(new Vector3(-29.6f, 0, 5), new Vector3(-36, 0, 5), door));
             Assert.IsFalse(BotRules.InTheWay(new Vector3(-29.6f, 0, 5), new Vector3(-20, 0, 5), door), "behind him"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-30, 0, 3.8f), new Vector3(-30, 0, 12), door + Vector3.left * .2f), "he walks past it"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-25, 0, 5), new Vector3(-36, 0, 5), door), "too far"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-30, 5, 5), new Vector3(-36, 5, 5), door), "another storey");
         }
+        sealed class Leaf : IDoor { public string Id { get; set; } public bool IsOpen { get; set; } public bool Locked { get; set; } public Vector3 Position { get; set; } public void Open(float seconds) { } public void Close(float seconds) { } public void Slam() { } public void Lock() { } public void Unlock() { } }
+        /// <summary>The fitting room: his way out leads past the curtain of the next cabin.</summary>
+        [Test] public void TheCurtainOfAHidingPlaceIsNoDoor()
+        {
+            Vector3 me = new(-26.9f, 0f, 22.5f), next = new(-23.7f, 0f, 20.7f); var curtain = new Leaf { Id = "hide_fitting_3", Position = new Vector3(-25.4f, 0f, 22.5f) }; Assert.IsTrue(BotRules.InTheWay(me, next, curtain.Position), "it hangs beside his way");
+            var mall = new Layout(); Assert.AreSame(curtain, BotRules.OnTheWay(new[] { curtain }, mall, me, next)); mall.Hide["hide_fitting_3"] = new Layout.Anchor(); Assert.IsNull(BotRules.OnTheWay(new[] { curtain }, mall, me, next));
+            var door = new Leaf { Id = "d_fitting", Position = curtain.Position }; Assert.AreSame(door, BotRules.OnTheWay(new[] { curtain, door }, mall, me, next)); door.IsOpen = true; Assert.IsNull(BotRules.OnTheWay(new[] { curtain, door }, mall, me, next)); door.IsOpen = false; door.Locked = true; Assert.IsNull(BotRules.OnTheWay(new[] { curtain, door }, mall, me, next));
+        }
+        [Test] public void NobodyWalksBehindACurtain() { foreach (var goal in new[] { "goto", "lead", "interact", "hold", "film", "pose", "crouch" }) Assert.IsTrue(BotRules.LeavesHiding(goal), goal); foreach (var goal in new[] { "hide", "wait", "press", "minigame", "phone", "look_away", "breathe", "choose" }) Assert.IsFalse(BotRules.LeavesHiding(goal), goal); }
         [Test] public void AHeldKeyIsLetGoNowAndThen() { Assert.IsTrue(BotRules.Presses(0f)); Assert.IsTrue(BotRules.Presses(8.5f), "the starter on the hardest setting"); Assert.IsFalse(BotRules.Presses(14.2f)); Assert.IsTrue(BotRules.Presses(14.5f)); Assert.IsFalse(BotRules.Presses(1.3f, 1.2f, .3f)); Assert.IsFalse(BotRules.Presses(-1f)); }
     }
     public class CommandLineTests

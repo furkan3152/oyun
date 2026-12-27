@@ -18,66 +18,118 @@ namespace OneWatching.UI
         void Apply() { n.Font(40 * size); w.Font(40 * size); this.At(Mathf.Lerp(48, 72, (size - 1) / 1.35f), Mathf.Lerp(30, 40, (size - 1) / 1.35f)); }
     }
 
+    /// <summary>
+    /// Bellamy's window at night, and in front of it the board with the plan of the mall. One lamp burns in the window: over the figure whose number stands before the line one is on.
+    /// Everything is a finished picture (tools/blender/ui/menu_set.py, menu_pack.py); this class only decides which of them one sees. Nothing here moves in a circle one could count.
+    /// </summary>
     public sealed class MainMenu : Page
     {
-        // measured in the render: plinth centres in reference pixels from the middle of the picture, and the width of one cut-out column
-        public static readonly float[] X = { -688.9f, -506.7f, -302.2f, -111.1f, 93.3f, 282.2f, 488.9f, 684.4f }; public const float ColumnW = 240, PictureW = 2520, CardY = 792; static readonly float[] cardTurn = { -1.2f, .7f, 1.6f, -.6f, .4f, -1.5f, .9f, -.4f };
+        // measured in the render: pixels of a picture of 2520 x 1080, of which a screen of 16:9 shows 300 .. 2220
+        public static readonly float[] X = { 1248, 1335, 1445, 1518, 1633, 1706, 1830, 1919 }; public const float PictureW = 2520, PictureH = 1080, Margin = 36;
+        public static readonly Rect Board = new(344, 188, 579, 834), Window = new(1161, 0, 1068, 1080), Seats = new(1182, 150, 957, 930), Eighth = new(1845, 150, 255, 930), Way = new(924, 120, 222, 660); public const float HeadW = 120;
         public static readonly string[] Ids = { "continue", "new", "coop", "modes", "settings", "wipe", "quit", "eight" };
-        readonly VisualElement stage, ghost, dark; readonly VisualElement[] emptyOn = new VisualElement[8], figureOff = new VisualElement[8], figureOn = new VisualElement[8], cards = new VisualElement[8]; readonly VisualElement back, face; readonly float[] lamp = new float[8], lampAge = new float[8]; readonly Action<string> act; public bool Calm; float idle; readonly bool canContinue;
+        /// <summary>In which order they turn their heads.</summary>
+        static readonly int[] order = { 3, 6, 1, 5, 2, 7, 4 }; public static bool Turned(int figure, int count) { for (int i = 0; i < count && i < order.Length; i++) if (order[i] == figure) return true; return false; }
+        readonly VisualElement stage, near, cone, dark, print, wayDark; readonly VisualElement[] lamps = new VisualElement[8], far = new VisualElement[4], rows = new VisualElement[8]; readonly Label[] names = new Label[8], numbers = new Label[8]; readonly Label note, seen; readonly VisualElement[,] heads = new VisualElement[7, 4]; readonly List<VisualElement[]> eighth = new(); readonly VisualElement[] back, face, haze = new VisualElement[3], dust = new VisualElement[18]; readonly Vector4[] motes = new Vector4[18];
+        readonly float[] lamp = new float[8], lampAge = new float[8]; readonly Action<string> act; readonly bool canContinue, sit; public bool Calm; float idle, clock; int turned;
         /// <param name="starts">how often the game has been started since there is tape on the red light</param>
-        public MainMenu(MenuTraces traces, int starts, bool canContinue, string continueNote, Action<string> act, Texture2D photo = null) : base("menu")
+        /// <param name="visits">how often somebody has stood here before: so many of the seven have turned to him</param>
+        public MainMenu(MenuTraces traces, int starts, bool canContinue, string continueNote, Action<string> act, Texture2D photo = null, int visits = 0) : base("menu")
         {
-            this.act = act; this.canContinue = canContinue; Add(stage = El.Div("menu-stage")); stage.Add(El.Div("menu-picture").Pic("menu_window"));
-            VisualElement Col(int i, string kind) => El.Div("menu-col").Pic($"menu_col_{i + 1}_{kind}").At(PictureW / 2 + X[i] - ColumnW / 2, 0).Op(0).In(stage);
-            for (int i = 0; i < 8; i++) { emptyOn[i] = Col(i, "empty_on"); string how = i == 7 ? null : traces.Figure(i + 1) switch { 1 => "stand", 2 => "sit", _ => null }; if (how == null || !AssetCatalog.Has<Texture2D>($"menu_col_{i + 1}_{how}_off")) continue; figureOff[i] = Col(i, how + "_off").Op(1); figureOn[i] = Col(i, how + "_on"); }
-            back = Col(7, "danny_back"); face = Col(7, "danny_front"); stage.Add(ghost = El.Div("menu-ghost").Pic("ui_reflection").Op(0));
-            if (traces.Has(MenuTraces.RaisedHand)) { for (int k = 0; AssetCatalog.Has<Texture2D>($"menu_col_8_hand_{k}"); k++) hands.Add(Col(7, "hand_" + k)); if (hands.Count < 2) { hands.Clear(); hands.Add(face); hands.Add(back); } hand = 0; }
-            Add(marks = El.Div("fill")); marks.Add(light = new RecLight(traces.Has(MenuTraces.BlackTape) ? MenuTraces.Peel(starts) : null)); if (traces.Has(MenuTraces.DoorHandle)) { var h = TraceArt.Handle(null); h.style.position = Position.Absolute; h.style.right = 0; h.style.top = 330; marks.Add(h.Size(168, 430)); marks.Add(unsent = new UnsentBox()); }
-            if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(PictureW / 2 + 30 - 195, 90).Size(390, 440)); circle = ring; } // around the face in the reflection
+            this.act = act; this.canContinue = canContinue; turned = Mathf.Clamp(visits, 0, order.Length); Add(stage = El.Div("menu-stage")); stage.Add(El.Div("menu-picture").Pic("menu_window"));
+            VisualElement Part(string id, Rect r) => El.Div("menu-part").Pic(id).At(r.x, r.y).Size(r.width, r.height).Op(0).In(stage);
+            sit = traces.Figure(1) == 2 && AssetCatalog.Has<Texture2D>("menu_sit_0"); if (sit) Part("menu_sit_0", Seats).Op(1); for (int i = 0; i < 8; i++) lamps[i] = Part(sit ? $"menu_sit_{i + 1}" : $"menu_lamp_{i + 1}", sit ? Seats : Window);
+            if (!sit) for (int i = 0; i < 7; i++) for (int k = 0; k < 4; k++) { int l = k == 0 ? 0 : i + k - 1; string id = $"menu_head_{i + 1}_{l}"; if (k == 0 || l > 0) heads[i, k] = Part(id, new Rect(X[i] - HeadW / 2 + HeadDx, 285, HeadW, 135)); }
+            VisualElement[] Eight(string kind) => new[] { Part($"menu_eight_{kind}_0", Eighth), Part($"menu_eight_{kind}_7", Eighth), Part($"menu_eight_{kind}_8", Eighth) };
+            if (traces.Has(MenuTraces.RaisedHand)) { for (int k = 0; AssetCatalog.Has<Texture2D>($"menu_eight_hand{k}_0"); k++) eighth.Add(Eight("hand" + k)); if (eighth.Count > 0) hand = 0; } back = Eight("back"); face = Eight("front");
+            for (int k = 1; k < 4; k++) far[k] = Part($"menu_way_{k}", Way); wayDark = Part("menu_way_0", Way);
+            for (int k = 0; k < haze.Length; k++) haze[k] = El.Div("menu-part").Pic($"menu_haze_{k}").Size(420, 820).Op(0).In(stage); cone = El.Div("menu-part").In(stage); for (int i = 0; i < dust.Length; i++) { motes[i] = new Vector4(Roll, Roll, Roll, Roll); dust[i] = El.Div("menu-mote").In(cone); }
+            if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(X[7] - 120, 262).Size(250, 270)); circle = ring; } // somebody has marked the place where your head would be
+            for (int i = 0; i < 8; i++) { int n = i; var hot = El.Div("menu-hot").At(X[i] - 45, 230).Size(90, 500).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (n < Items.Count && Items[n].Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && Items[n].Enabled) { Focus(n); Submit(); } }); }
+
+            stage.Add(near = El.Div("menu-board").Pic("menu_board").At(Board.x, Board.y).Size(Board.width, Board.height)); // stands four metres nearer than the window
             for (int i = 0; i < 8; i++)
             {
-                int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var card = cards[i] = El.Div(id == "eight" ? "card blank" : can ? "card" : "card spent", El.Div("card-face", id == "eight" ? null : El.Txt(T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "sign card-t"), id == "continue" && can && continueNote != null ? El.Txt(continueNote, "card-s") : null)).At(PictureW / 2 + X[i] - 86, CardY).Turn(cardTurn[i]).In(stage);
-                var it = Button(card, () => Pick(n)); it.Enabled = can; it.Muted = id == "eight"; var hot = El.Div("menu-hot").At(PictureW / 2 + X[i] - 84, 330).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (it.Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && it.Enabled) { Focus(n); Submit(); } });
+                int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var row = rows[i] = El.Div(can ? "dir" : "dir spent", El.Div("dir-here"), numbers[i] = El.Txt((i + 1).ToString(), "dir-n"), names[i] = El.Txt(id == "eight" ? "" : T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "dir-t")).In(near); var it = Button(row, () => Pick(n)); it.Enabled = can; it.Muted = id == "eight";
+                if (id == "continue" && can && continueNote != null) near.Add(note = El.Txt(continueNote, "dir-s"));
             }
-            if (photo) { var print = El.Div("card-photo"); print.style.backgroundImage = photo; cards[0].Add(print); RegisterCallback<DetachFromPanelEvent>(_ => UnityEngine.Object.Destroy(photo)); } // the last picture somebody took of him
-            darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0);
+            if (photo) { near.Add(print = El.Div("dir-print")); var p = El.Div("dir-photo").In(print); p.style.backgroundImage = photo; print.Add(seen = El.Txt(T.S("menu_last_seen"), "dir-seen")); RegisterCallback<DetachFromPanelEvent>(_ => UnityEngine.Object.Destroy(photo)); } // the last picture somebody took of him
+
+            Add(marks = El.Div("fill")); marks.Add(light = new RecLight(traces.Has(MenuTraces.BlackTape) ? MenuTraces.Peel(starts) : null)); if (traces.Has(MenuTraces.DoorHandle)) { var h = TraceArt.Handle(null); h.style.position = Position.Absolute; h.style.right = 0; h.style.top = 330; marks.Add(h.Size(168, 430)); marks.Add(unsent = new UnsentBox()); unsent.style.left = 680; }
+            darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); farAt = 40 + Roll * 50; RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0); Lay();
         }
-        void Fit() { float w = contentRect.width, k = Mathf.Min(1, w / 1600f); stage.Zoom(k); stage.At((w - PictureW) / 2, 0); }
+        const float HeadDx = 0; static float Roll => UnityEngine.Random.value;
+        /// <summary>Narrow screens lose the right edge first: the board has to be there, the shutter behind the eighth has not.</summary>
+        public static float Left(float width) => width >= PictureW ? (width - PictureW) / 2 : -Mathf.Min((PictureW - width) / 2, Board.x - Margin);
+        void Fit() { float w = contentRect.width; if (w > 1) stageX = Left(w); }
+
+        // ---- the board. It holds eight lines from 80 to 200 percent; the picture of last night takes what is left
+        float size = 1, stageX = -300; /** text size, 1 = 100 percent */ public float TextSize { get => size; set { value = Mathf.Clamp(value, .8f, 2f); if (value == size) return; size = value; Lay(); } }
+        public const float RowH = 49, RowT = 31, HeadH = 78, NoteH = 26; /** where line i begins, how high it is */ public static Vector2 Row(int i, float size, bool note) { float free = Board.height - HeadH - 26, h = Mathf.Min(RowH * size, (free - (note ? NoteH * size : 0)) / 8); return new Vector2(HeadH + i * h + (note && i > 0 ? NoteH * size : 0), h); }
+        void Lay()
+        {
+            bool n = note != null; float inner = Board.width - 52, num = size < 1.5f ? 44 * size : 0; for (int i = 0; i < 8; i++) { var r = Row(i, size, n); rows[i].At(26, r.x).Size(inner, r.y); names[i].Font(RowT * size); numbers[i].Font(RowT * size * .8f).Show(num > 0 || i == 7); numbers[i].style.width = num > 0 ? num : StyleKeyword.Auto; }
+            if (n) note.At(26 + num + 22, Row(0, size, true).x + Row(0, size, true).y - 5 * size).Font(20 * size); if (print == null) return;
+            float top = Row(7, size, n).x + Row(7, size, n).y + 14, room = Board.height - 26 - top - 34, h = Mathf.Min(room, 196); print.Show(h > 84); print.At(Board.width / 2 - h * 8 / 9, top + (room - h) / 2).Size(h * 16 / 9, h + 34); seen.Font(Mathf.Min(20 * size, 24));
+        }
         public override void Shown() => Focus(canContinue ? 0 : 1, true);
+
         // ---- what is left of other nights
-        readonly VisualElement marks, circle; readonly RecLight light; readonly UnsentBox unsent; readonly List<VisualElement> hands = new(); int hand = -1; float darkA; /** still too dark to choose anything: the first click only wakes the picture */ bool Asleep => Dark || darkA > .4f;
+        readonly VisualElement marks, circle; readonly RecLight light; readonly UnsentBox unsent; int hand = -1; float darkA; /** still too dark to choose anything: the first click only wakes the picture */ bool Asleep => Dark || darkA > .4f;
         /// <summary>Black until somebody touches something.</summary>
         public bool Dark { get; private set; } public void Wake() => Dark = false;
-        /// <summary>Nobody is looking: the figure on eight is not quite the same afterwards.</summary>
-        public void LookedAway() { if (hand >= 0 && wipe < 0) hand = MenuTraces.Elsewhere(hand, hands.Count, UnityEngine.Random.Range(0, 1 << 20)); }
+        /// <summary>Nobody is looking: the figure on eight is not quite the same afterwards, and one more head has turned.</summary>
+        public void LookedAway() { if (wipe >= 0) return; if (hand >= 0) hand = MenuTraces.Elsewhere(hand, eighth.Count, UnityEngine.Random.Range(0, 1 << 20)); turned = Mathf.Min(turned + 1, order.Length); }
 
         void Pick(int i) { idle = 0; if (wipe >= 0 || Asleep) return; if (Ids[i] == "eight") { lampAge[7] = 0; Sound?.Invoke("menu_clap"); return; } act(Ids[i]); }
         protected override void FocusChanged(Item it, bool pointer) { idle = 0; lampAge[Index] = 0; }
         public override bool Cancel() => false;
 
-        // ---- "Wipe My Memory": the lamps go one by one, the objects are gone, and somebody is standing on eight
+        // ---- "Wipe My Memory": the light goes from one to the next and leaves each of them in the dark. Then somebody is standing on eight
         float wipe = -1; bool wiped; int said; Action onWipe, onDone; Action<string> say; public bool Wiping => wipe >= 0;
-        public void Wipe(Action erase, Action<string> sayLine, Action done) { wipe = 0; wiped = false; said = 0; onWipe = erase; say = sayLine; onDone = done; foreach (var c in cards) c.Op(0); }
-        const float Row = .42f;
+        public void Wipe(Action erase, Action<string> sayLine, Action done) { wipe = 0; wiped = false; said = 0; onWipe = erase; say = sayLine; onDone = done; foreach (var r in rows) r.Op(0); note?.Op(0); print?.Op(0); }
+        const float Step = .42f; const float Out = .5f + 8 * Step;
         void TickWipe(float dt)
         {
-            float was = wipe; wipe += dt; for (int i = 0; i < 8; i++) { float at = .5f + i * Row; if (was < at && wipe >= at) Sound?.Invoke("lamp_off"); lamp[i] = wipe < at ? 1 : 0; } float t = wipe - (.5f + 8 * Row);
-            if (t >= .5f && !wiped) { wiped = true; hand = -1; marks.Show(false); circle?.Show(false); onWipe?.Invoke(); }
-            float show = t < 2f ? 0 : 1; bool turned = t > 4.9f, blink = !Calm && (t > 4.55f && t < 4.62f || t > 4.7f && t < 4.9f) || Calm && t > 4.4f && t < 5.2f; if (was - (.5f + 8 * Row) < 2f && t >= 2f) Sound?.Invoke("lamp_on");
-            lamp[7] = 0; back.Op(show * (turned || blink ? 0 : 1)); face.Op(show * (turned && !blink && t < 9.4f ? 1 : 0)); if (t > 5.9f && said == 0) { said = 1; say?.Invoke("menu_danny_01"); } if (t > 9.4f && said == 1) { said = 2; Sound?.Invoke("lamp_off"); }
-            if (t > 11f) { wipe = -1; face.Op(0); foreach (var c in cards) c.Op(1); var d = onDone; onDone = null; d?.Invoke(); }
+            float was = wipe; wipe += dt; for (int i = 0; i < 8; i++) { float at = .5f + i * Step; if (was < at + Step * .82f && wipe >= at + Step * .82f) Sound?.Invoke("lamp_off"); lamp[i] = wipe >= at && wipe < at + Step * .82f ? 1 : 0; } float t = wipe - Out;
+            if (t >= .5f && !wiped) { wiped = true; hand = -1; turned = 0; marks.Show(false); circle?.Show(false); onWipe?.Invoke(); }
+            bool there = t >= 2f && t < 9.4f, round = t > 4.9f, blink = !Calm && (t > 4.55f && t < 4.62f || t > 4.7f && t < 4.9f) || Calm && t > 4.4f && t < 5.2f; if (was - Out < 2f && t >= 2f) Sound?.Invoke("lamp_on");
+            lamp[7] = Mathf.Max(lamp[7], there && !blink ? 1 : 0); stands = t < 2f ? null : round ? face : back; if (t > 5.9f && said == 0) { said = 1; say?.Invoke("menu_danny_01"); } if (t > 9.4f && said == 1) { said = 2; Sound?.Invoke("lamp_off"); }
+            if (t > 11f) { wipe = -1; stands = null; foreach (var r in rows) r.Op(1); note?.Op(1); print?.Op(1); var d = onDone; onDone = null; d?.Invoke(); }
         }
+        VisualElement[] stands;
+
+        // ---- the lamp at the end of the passage. It fails now and then; whoever leaves the menu alone sees that somebody stands there afterwards, and the next time nearer
+        float farAt, farOff; int farStep; static readonly float[] lonely = { 45, 100, 170 };
+        void TickWay(float dt)
+        {
+            if (idle < 1 && farStep > 0 && farOff <= 0) { farStep = 0; farOff = Calm ? 0 : .16f; } // touched: he has gone in the dark
+            int want = 0; for (int i = 0; i < lonely.Length; i++) if (idle > lonely[i]) want = i + 1; farAt -= dt; if (farOff <= 0 && (farAt <= 0 || want > farStep) && wipe < 0) { farOff = .34f; farAt = 50 + Roll * 90; }
+            if (farOff > 0) { farOff -= dt; if (farOff <= .1f) farStep = want; } float a = farOff > 0 && !Calm ? 1 : 0; wayDark.Op(Mathf.MoveTowards(wayDark.resolvedStyle.opacity, a, dt * 22)); for (int k = 1; k < far.Length; k++) far[k].Op(Mathf.MoveTowards(far[k].resolvedStyle.opacity, k == farStep ? 1 : 0, dt * (Calm ? .4f : 30)));
+        }
+
+        /// <summary>Slow and never the same twice: periods that have no common one.</summary>
+        static float Drift(float t, float a) => .5f * Mathf.Sin(t * .173f + a) + .3f * Mathf.Sin(t * .1093f + a * 2.7f) + .2f * Mathf.Sin(t * .0611f + a * 4.1f);
         public override void Tick(float dt)
         {
-            idle += dt; if (wipe >= 0) TickWipe(dt); light.Tick(dt, Calm); unsent?.Tick(dt); if (!Dark && darkA > 0) { darkA = Mathf.MoveTowards(darkA, 0, dt / 1.4f); dark.Op(darkA); if (darkA <= 0) dark.Show(false); }
-            for (int i = 0; i < hands.Count && wipe < 0; i++) hands[i].Op(i == hand ? 1 : 0);
+            idle += dt; clock += dt; if (wipe >= 0) TickWipe(dt); light.Tick(dt, Calm); unsent?.Tick(dt); if (!Dark && darkA > 0) { darkA = Mathf.MoveTowards(darkA, 0, dt / 1.4f); dark.Op(darkA); if (darkA <= 0) dark.Show(false); }
+            float sway = Calm ? 0 : 1, sx = Drift(clock, 0) * sway, sy = Drift(clock, 1.9f) * sway; stage.At(stageX, 0); stage.Move(sx * 5, sy * 2.5f); near.Move(sx * 7, sy * 3.5f); // the board is nearer: it moves more
+            var on8 = stands ?? (hand >= 0 && hand < eighth.Count && wipe < 0 ? eighth[hand] : null);
             for (int i = 0; i < 8; i++)
             {
-                if (wipe < 0) { bool on = i == Index; lampAge[i] += dt; float want = on ? 1 : 0; lamp[i] = Mathf.MoveTowards(lamp[i], want, dt * (on ? 9f : 3.2f)); }
-                float a = lamp[i]; if (!Calm && wipe < 0 && i == Index && lampAge[i] is > .07f and < .12f or > .2f and < .23f) a *= .25f; emptyOn[i].Op(figureOn[i] != null ? 0 : a); figureOn[i]?.Op(a);
+                if (wipe < 0) { bool on = i == Index; lampAge[i] += dt; lamp[i] = Mathf.MoveTowards(lamp[i], on ? 1 : 0, dt * (on ? 9f : 3.2f)); }
+                float a = lamp[i]; if (!Calm && wipe < 0 && i == Index && lampAge[i] is > .07f and < .12f or > .2f and < .23f) a *= .25f; if (!Calm) a *= .965f + .035f * Mathf.PerlinNoise(clock * 1.7f, i * 7.3f); lit[i] = a; lamps[i].Op(a);
             }
-            // leave the menu alone long enough and somebody tall looks at the window from behind you
-            float g = idle < 45 ? 0 : Mathf.Clamp01((idle - 45) / 14f); ghost.Op(wipe >= 0 ? 0 : g * .16f); ghost.Zoom(1 + .05f * g);
+            if (!sit) for (int i = 0; i < 7; i++) { bool t = Turned(i + 1, turned); for (int k = 0; k < 4; k++) if (heads[i, k] != null) heads[i, k].Op(!t ? 0 : k == 0 ? 1 : lit[i + k - 2]); }
+            void Eight(VisualElement[] e, bool show) { e[0].Op(show ? 1 : 0); e[1].Op(show ? lit[6] : 0); e[2].Op(show ? lit[7] : 0); } foreach (var e in eighth) Eight(e, e == on8); Eight(back, back == on8); Eight(face, face == on8);
+            TickWay(dt); Air();
+        }
+        readonly float[] lit = new float[8];
+        /// <summary>What hangs in the light: three clouds that fade into each other, and dust that sinks.</summary>
+        void Air()
+        {
+            int i = 0; for (int k = 1; k < 8; k++) if (lit[k] > lit[i]) i = k; float a = lit[i], x = X[i]; for (int k = 0; k < haze.Length; k++) haze[k].At(x - 210 + Drift(clock * 1.3f, k * 2.1f) * 16, 30).Op(a * Mathf.Clamp01(.42f + .58f * Drift(clock * 2.3f, k * 2.09f + 1)));
+            for (int k = 0; k < dust.Length; k++) { var m = motes[k]; float t = clock * (.010f + .014f * m.z) + m.x, y = t - Mathf.Floor(t), w = 26 + 62 * y; float px = x + (m.y * 2 - 1) * w + Drift(clock * 2 + k * 13, m.w * 6) * 14; dust[k].At(px, 200 + y * 400).Op(a * (.16f + .5f * m.w) * Mathf.Sin(y * Mathf.PI)); }
         }
         public override void Nav(Vector2Int d) { idle = 0; if (wipe >= 0 || Asleep) return; int i = Index, s = d.x != 0 ? d.x : d.y; if (s == 0) return; for (int k = 0; k < 8; k++) { i = (i + s + 8) % 8; if (Items[i].Enabled) { Focus(i); return; } } }
         public override void Submit() { if (wipe < 0 && !Asleep) base.Submit(); }

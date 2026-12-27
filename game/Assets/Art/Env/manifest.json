@@ -425,8 +425,8 @@
       1.55,
       -2.0
      ],
-     "color": "#7f9cff",
-     "intensity": 7.0,
+     "color": "#b4bac2",
+     "intensity": 5.5,
      "layer": "emer"
     },
     {
@@ -455,8 +455,8 @@
       0.98,
       -0.005
      ],
-     "color": "#a9c4ff",
-     "intensity": 8.0,
+     "color": "#c6ced8",
+     "intensity": 7.0,
      "layer": "main"
     }
    ],
@@ -10843,7 +10843,7 @@
   },
   "mat_wallpaint_blue": {
    "set": "wallpaint",
-   "col": "#4f6f95",
+   "col": "#6b6b61",
    "tile": 2.0,
    "metal": 0,
    "smooth": 0.7,

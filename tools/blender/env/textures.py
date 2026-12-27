@@ -153,7 +153,7 @@ def smooth():
     sc = np.asarray(im.resize((S, S), Image.LANCZOS), np.float32) / 255; a = np.repeat((.86 * (1 - .06 * n) * (1 - sc * .12))[..., None], 3, -1)
     save('smooth', a, h2n(n * .05 - sc * .12, 1.), .24 + .22 * n + sc * .4, None, None)
 def wall_danny():
-    a = np.ones((S, S, 3), np.float32) * np.array([.27, .36, .46]); n = tilenoise(30, ((8, 1), (64, .4), (256, .5))); save('wallpaint', np.repeat((.85 + .1 * (n - .5))[..., None], 3, -1), h2n(tilenoise(31, ((128, 1), (256, 1))) * .12, 1.2), .7 + .15 * n)
+    n = tilenoise(30, ((8, 1), (64, .4), (256, .5))); save('wallpaint', np.repeat((.85 + .1 * (n - .5))[..., None], 3, -1), h2n(tilenoise(31, ((128, 1), (256, 1))) * .12, 1.2), .7 + .15 * n)
 def wall_mom():
     t = Tile('#f3e3bf')
     for i in range(8): t.poly([(i / 8, 0), (i / 8 + 1 / 16, 0), (i / 8 + 1 / 16, 1), (i / 8, 1)], '#efd9a6')

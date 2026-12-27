@@ -471,22 +471,28 @@
 .warning-s { font-size: 23px; color: rgba(239, 230, 210, 0.65); margin-top: 18px; }
 
 /* ---- the shop window */
-.menu { background-color: #020306; overflow: hidden; }
-.menu-stage { position: absolute; left: 0; top: 0; width: 2520px; height: 1080px; transform-origin: 50% 50%; }
+.menu { background-color: #010101; overflow: hidden; }
+.menu-stage { position: absolute; left: 0; top: 0; width: 2520px; height: 1080px; }
 .menu-picture { position: absolute; left: 0; top: 0; width: 2520px; height: 1080px; background-size: 100% 100%; }
-.menu-col { position: absolute; width: 240px; height: 1080px; background-size: 100% 100%; }
-.menu-hot { position: absolute; width: 168px; height: 440px; }
-.menu-ghost { position: absolute; left: 1010px; top: 60px; width: 560px; height: 1020px; background-size: 100% 100%; }
+.menu-part { position: absolute; background-size: 100% 100%; }
+.menu-hot { position: absolute; }
+.menu-mote { position: absolute; width: 3px; height: 3px; border-radius: 2px; background-color: #ffe2b4; }
 .menu-dark { background-color: #000000; }
-.card { position: absolute; width: 172px; height: 176px; }
-.card-face { background-color: #d9cfb6; width: 100%; min-height: 78px; padding: 9px 4px 13px 4px; align-items: center; justify-content: center; opacity: 0.72; }
-.card-face Label { color: #1b1712; -unity-text-align: middle-center; }
-.card-t { font-size: 26px; }
-.card-s { font-size: 18px; margin-top: 3px; }
-.card.focus .card-face { background-color: #e3a81c; opacity: 1; scale: 1.04 1.04; }
-.card.spent .card-face { opacity: 0.22; }
-.card.blank .card-face { min-height: 78px; }
-.card-photo { width: 152px; height: 86px; margin-top: 8px; align-self: center; border-width: 4px; border-color: #d9d3c4; -unity-background-scale-mode: scale-and-crop; opacity: 0.85; }
+/* the plan of the mall: white letters in black felt, a mustard pin where one is */
+.menu-board { position: absolute; background-size: 100% 100%; }
+.dir { position: absolute; flex-direction: row; align-items: center; padding-left: 22px; }
+.dir-here { position: absolute; left: 2px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 6px; background-color: #e3a81c; opacity: 0; }
+.dir-n { color: #b39a66; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); white-space: nowrap; }
+.dir-t { color: #c9c0ab; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); white-space: nowrap; text-shadow: 0 2px 2px rgba(0, 0, 0, 0.9); }
+.dir-s { position: absolute; color: #b9ad92; white-space: nowrap; }
+.dir.focus .dir-here { opacity: 1; }
+.dir.focus .dir-n { color: #e3a81c; }
+.dir.focus .dir-t { color: #fff6e2; }
+.dir.spent .dir-t { color: #6a6457; }
+.dir.spent .dir-n { color: #5d5340; }
+.dir-print { position: absolute; align-items: center; rotate: -1.4deg; }
+.dir-photo { width: 100%; flex-grow: 1; border-width: 6px; border-color: #cfc7b4; -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: #cfc6b4; }
+.dir-seen { height: 34px; margin-top: 4px; color: #b9ad92; letter-spacing: 3px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); white-space: nowrap; }
 
 /* ---- death */
 .death { background-color: #000000; align-items: center; justify-content: center; }

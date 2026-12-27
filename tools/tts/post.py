@@ -101,6 +101,7 @@ def loud(x, sr, target, ceiling=-1.5):
 def wet(x, sr, chain, key):
     r = np.random.default_rng(zlib.crc32(key.encode())); y = np.asarray(x, dtype=np.float64); y = y * .1 / (level(y) + 1e-9) if chain else y # same drive and hiss whatever the take's level
     for c in chain: y = CHAINS[c](y, sr, r)
+    if chain: n = min(int(.025 * sr), len(y) // 4); y[:n] *= np.linspace(0, 1, n) ** 2; y[-n:] *= np.linspace(1, 0, n) ** 2 # the hiss of a line comes and goes softly
     return y
 def mouth(x, sr, fps=30):
     """One digit 0-9 per frame: how open the mouth is. Voice band only, relative to this clip, slightly early and quick to open."""

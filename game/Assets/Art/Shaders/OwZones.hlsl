@@ -83,4 +83,11 @@ float OwNoise(float2 p)
     float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
     return lerp(lerp(OwHash(i), OwHash(i + float2(1, 0)), f.x), lerp(OwHash(i + float2(0, 1)), OwHash(i + float2(1, 1)), f.x), f.y);
 }
+// The same without a grid in it: four turned layers, each finer and weaker. For everything one can stand close to.
+float OwSoft(float2 p)
+{
+    float v = 0, a = 0.5; float2x2 turn = float2x2(1.6, 1.2, -1.2, 1.6);
+    [unroll] for (int k = 0; k < 4; k++) { v += a * OwNoise(p); p = mul(turn, p) + 17.3; a *= 0.5; }
+    return saturate((v / 0.9375 - 0.5) * 1.5 + 0.5);
+}
 #endif

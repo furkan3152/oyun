@@ -206,6 +206,13 @@
     "vo": false,
     "beat": "sys"
   },
+  "menu_last_seen": {
+    "who": "ui",
+    "text": "LAST SEEN",
+    "when": "on the board of the menu, under the last picture of his night",
+    "vo": false,
+    "beat": "sys"
+  },
   "menu_wipe": {
     "who": "ui",
     "text": "Wipe My Memory",

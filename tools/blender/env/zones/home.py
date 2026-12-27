@@ -180,7 +180,7 @@ def wallface(z, F, sd, a, b, top=H, cuts=(), seed=0):
     if top > H: run(H - .05, [(0, 0), (.03, 0), (.034, .01), (.034, .045), (.03, .052), (0, .052)], F.get('jamb', 'mat_trim'))
 def rawback(z, a, b):
     """the side nobody is meant to see: chipboard, studs, a brace, the number in crayon"""
-    z.flat(sbox(a, 0, b, H), '+z', 0., 'mat_osb'); n = max(1, round((b - a) / .61))
+    z.flat(sbox(a, 0, b, H), '+z', 0., 'mat_osb'); n = max(1, round((b - a) / .61)); z.bays = getattr(z, 'bays', []) + [(z.xp((a + (b - a) * (i + .5) / n, 0, 0)), (b - a) / n) for i in range(n)]
     for i in range(n + 1): x = min(max(a + (b - a) * i / n, a + .025), b - .025); z.box(x - .022, 0, 0, x + .022, H, .068, OAK, b=.003, w=.6)
     for y in (0, 1.18, H - .045):
         for i in range(n): p, q = a + (b - a) * i / n + .022, a + (b - a) * (i + 1) / n - .022; z.box(p, y, 0, q, y + .045, .066, OAK, b=0, skip='-z', w=.5)
@@ -422,7 +422,8 @@ def home_floor(z):
             z.tube([(-3.45, 2.3, .13), (3.45, 2.3, .13)], .016, 'mat_metalpaint_black', 8, w=.5); [z.tube([(q, 2.3, .0), (q, 2.3, .13)], .01, 'mat_metalpaint_black', 6, w=.4) for q in (-3.4, -1.1, 1.2, 3.4)]
             z.curtain(c0, c1, .05, 2.31, 'mat_hessian', 13, .035, .13)
             [z.tube([(3.2 - k * .11, 2.3 + .02 * math.cos(t), .13 + .02 * math.sin(t)) for t in np.linspace(0, 6, 8)], .003, 'mat_brass', 4, w=.2) for k in range(6)]
-            for q, t_ in ((1.75, '7' if sd == 'w' else '19'), (2.6, 'BACK')): t, w = font.text(t_, .2, .22); z.flat(affinity.translate(t, q, 1.45), '+z', .002, 'mat_metalpaint_black', w=.4)
+            for q, t_, h_ in ((1.75, '7' if sd == 'w' else '19', .3), (2.6, 'BACK', .13)):      # between two studs
+                xw = -24 if sd == 'w' else -19; at = u - q if sd == 'w' else u + q; c = min((b[0][2] for b in z.bays if abs(b[0][0] - xw) < .1), key=lambda v: abs(v - at)); t, w = font.text(t_, h_, .22); z.flat(affinity.translate(t, u - c if sd == 'w' else c - u, 1.45), '+z', .002, 'mat_metalpaint_black', w=.4)
     with z.at(wfr('s', -27 - WT, y, -21.5)): line(z, 'GROUND FLOOR', .22, 1.75, BONE, 0, 'serif'); paint(z, Polygon([(-.16, 1.5), (.16, 1.5), (0, 1.26)]), BONE); line(z, 'COATS  SUITS  THE WAY OUT', .06, 1.1, BONE)
     # the closet that goes somewhere: on this side it is only a plain staff door in the wall
     for d_, sd in (('d_closet_14', 'e'),):

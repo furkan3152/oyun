@@ -50,7 +50,7 @@ namespace OneWatching
         void Style(string key)
         {
             if (key != null && key is not (Cfg.UiScale or Cfg.PlainFont or Cfg.CenterDot or Cfg.Grain or Cfg.ReduceFlicker)) return; if (root == null) return;
-            root.Is("plain-font", On(Cfg.PlainFont)); float s = Val(Cfg.UiScale, 1f); hud.Scale(s); counter.Zoom(s); phone.Zoom(Mathf.Min(s, 1.06f)); foreach (var p in stack) if (p is MainMenu m) m.Calm = Calm;
+            root.Is("plain-font", On(Cfg.PlainFont)); float s = Val(Cfg.UiScale, 1f); hud.Scale(s); counter.Zoom(s); phone.Zoom(Mathf.Min(s, 1.06f)); foreach (var p in stack) if (p is MainMenu m) { m.Calm = Calm; m.TextSize = s; }
         }
 
         // ---- pages

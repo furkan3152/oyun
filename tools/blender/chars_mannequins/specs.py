@@ -82,15 +82,16 @@ CONTESTANTS = {
             wig=dict(style='long', c='#7a5d42', tex=dict(wave=10, turns=1.6)), pose='wave_low', head=4200, body=4400,
             paint=dict(skin='#cfae98', gloss=.60, look=dict(lips='#a8625a', lips_a=.7, lip_grow=0., blush='#c07b6a', blush_a=.45, contour=.04, shadow='#9a8580', shadow_a=.3, liner=.8, iris='#5f6e5c', iris_r=.0060, warm='#b87a64', nails='#c39a8a', lower_lashes=.25,
                        brow=dict(c='#7d5f41', w=.0024, line=dict(rise=.0122, arch=.0026)), gaze=(1.5, -.5), freckles=.45, moles=[(.021, .020, .0009)]))),
-    8: dict(name='DANNY', base='M', age=.445, race={'caucasian': 1.}, weight=.36,                # same face numbers as tools/blender/chars_humans/cast.py
-            face={'|eyes/eye-scale-incr': .30, '|eyes/eye-height2-incr': .35, 'nose/nose-hump-incr': .22, 'nose/nose-point-width-incr': .15, 'nose/nose-scale-vert-decr': .15, 'mouth/mouth-scale-horiz-incr': .22, 'mouth/mouth-angles-up': .22,
-                  'head/head-oval': .35, 'chin/chin-width-decr': .22, 'chin/chin-jaw-drop-decr': .15, '|ears/ear-wing-incr': .35, '|cheek/cheek-volume-decr': .15, 'eyebrows/eyebrows-trans-up': .10, 'neck/neck-scale-horiz-decr': .15, '|eyes/eye-bag-incr': .2},
-            wig=dict(name='short02', c='#4a3626', k=.8), pose='copy_film', head=4600,
-            paint=dict(skin='#c39e85', gloss=.58, look=dict(lips='#97655a', lips_a=.5, lips_sm=.5, lip_grow=0., blush='#b0705c', blush_a=.22, contour=.12, shadow='#6d5a5c', shadow_a=.42, liner=.35, liner_a=.55, iris='#5a4630', iris_r=.0058, warm='#a66d57',
-                       brow=dict(c='#3d2c20', w=.0034, line=dict(rise=.0085, arch=.0012)), stubble=.20, gaze=(0., -1.)))),
+    8: dict(name='DANNY', base='M', age=.56, race={'caucasian': 1.}, weight=.42,                # the man of twenty-nine: same face numbers as tools/blender/chars_humans/cast.py
+            face={'|eyes/eye-scale-incr': .16, '|eyes/eye-bag-incr': .40, '|eyes/eye-eyefold-down': .22, '|eyes/eye-corner2-down': .12, 'eyebrows/eyebrows-trans-up': .10, 'eyebrows/eyebrows-angle-up': .55, 'nose/nose-hump-incr': .38, 'nose/nose-point-width-incr': .25, 'nose/nose-volume-incr': .18,
+                  'nose/nose-scale-vert-incr': .12, 'nose/nose-scale-horiz-incr': .12, 'mouth/mouth-scale-horiz-incr': .28, 'mouth/mouth-laugh-lines-in': .35, 'mouth/mouth-angles-up': .30, 'head/head-rectangular': .08, 'head/head-oval': .30, 'chin/chin-prominent-incr': .06, 'chin/chin-height-incr': .15,
+                  '|cheek/cheek-bones-incr': .28, '|cheek/cheek-volume-decr': .38, '|ears/ear-wing-incr': .34},
+            wig=dict(name='short02', c='#3d2d21', k=.8), pose='copy_film', head=4600,
+            paint=dict(skin='#bf9a80', gloss=.55, look=dict(lips='#8f6054', lips_a=.5, lips_sm=.5, lip_grow=0., blush='#a86a56', blush_a=.20, contour=.26, shadow='#5f4e52', shadow_a=.52, liner=.30, liner_a=.5, iris='#4c3d28', iris_r=.0056, warm='#9f6751',
+                       brow=dict(c='#33251a', w=.0040, line=dict(rise=.0070, arch=.0010)), stubble=.62, gaze=(0., -1.)), lines=[(.021, .022, .030, -.002, .0010, .35)])),
 }
 
-OUTFIT = {1: ('curtis', 'shoes_black'), 2: ('yolanda', 'oxblood'), 3: ('greg', 'shoes_white'), 4: ('missy', 'tan'), 5: ('arnie', 'shoes_brown'), 6: ('dawn', 'leather'), 7: ('nell', 'cream'), 8: ('hoodie', 'shoes_white')}
+OUTFIT = {1: ('curtis', 'shoes_black'), 2: ('yolanda', 'oxblood'), 3: ('greg', 'shoes_white'), 4: ('missy', 'tan'), 5: ('arnie', 'shoes_brown'), 6: ('dawn', 'leather'), 7: ('nell', 'cream'), 8: ('danny', 'shoes_white')}
 HAIR_M = dict(style='side', colour='#3a2a20')
 HAIR_C = dict(style='kid', colour='#5a4330', top=.013, sides=.009, back=.011)
 PAINT['F']['stamp'], PAINT['M']['stamp'], PAINT['C']['stamp'] = 'NO. 12 F / 1987', 'NO. 40 M / 1986', 'NO. 6 C / 1991'

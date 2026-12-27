@@ -21,7 +21,10 @@ def main(a):
     name, base, out, shots = a[0], a[1], a[2], a[3].split(','); num = [x for x in a[4:] if x.isdigit()]; w = int(num[0]) if num else 420; spp = int(num[1]) if len(num) > 1 else 12; keys = {k: float(v) for k, v in (x.split('=') for x in a[4:] if '=' in x)}; clip = next((x for x in a[4:] if ':' in x), None); ims = []
     for sh in shots:
         scene(sh == 'dim'); arm, objs = rv.load(name, base); hide = os.environ.get('HIDE', '').split(','); [setattr(o, 'hide_render', True) for o in objs if any(h and h in o.name for h in hide)]
-        if clip: import preview; preview.freeze(arm, clip.split(':')[0], float(clip.split(':')[1]))
+        if clip:
+            import p2_moves as pm; n, t = clip.split(':')
+            if n in pm.MOVES: import p2_strip, p2_rigs; p2_rigs.use(name); p2_strip.pose(arm, name, pm.MOVES[n]['f'](float(t), pm.MOVES[n]['T']))
+            else: import preview; preview.freeze(arm, n, float(t))
         else: rv.rest(arm)
         rv.key(objs, **keys); h = rv.headpos(arm).z; L = lambda p, t, e, s, c=(1, .92, .82): view.light('AREA', p, t, e, s, c); yaw = dict(front=12, side=90, back=190, dim=28, face=8, face34=38, profile=88, feet=30, hands=10, sleeve=-40, chest=5)[sh]; arm.rotation_euler.z += math.radians(yaw); bpy.context.view_layer.update(); H = 1.25
         if sh in ('front', 'side', 'back'): L((-1.6, -2.6, 2.6), (0, 0, 1), 80, 1.4); view.camera((0, -3.9, 1.15), (0, 0, .87), 58); H = 1.9

@@ -18,6 +18,15 @@ def person(c, x, y, s, skin='E3AC84', hair='3A2A20', top='D5322A', face=True, ar
     elif legs: c.rect(x - s * 1.15, y + s * 5.1, s * 1.05, s * 5, NAVY, s * .3); c.rect(x + s * .1, y + s * 5.1, s * 1.05, s * 5, NAVY, s * .3)
     c.ell(x, y, s * .92, s * 1.08, skin); c.d.pieslice(c._b((x - s * 1.04, y - s * 1.3, x + s * 1.04, y + s * .75)), 178, 362, fill=hx(hair))
     if face: c.ell(x - s * .33, y + s * .12, s * .1, s * .13, '17171B'); c.ell(x + s * .33, y + s * .12, s * .1, s * .13, '17171B'); c.d.arc(c._b((x - s * .4, y + s * .1, x + s * .4, y + s * .72)), 15, 165, fill=hx('8A3028'), width=int(s * .16))
+def photo(c, name, src, x, y, w, h, sat=.6, dark=1., ink=(1, 1, 1), dots=0, fade=0):
+    """a real picture of his in the print: src = rectangle of Art/UI/<name>.jpg; sat, dark, ink = what the cheap printer has left of the colours, dots = its raster, fade = how far down it comes out of the colour above"""
+    import os, numpy as np
+    from PIL import Image
+    i = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../game/Assets/Art/UI', name + '.jpg')).convert('RGB').crop(src).resize((int(w * c.S), int(h * c.S)), Image.LANCZOS); a = np.asarray(i, np.float32) / 255; g = (a @ (.3, .59, .11))[..., None]; a = (g + (a - g) * sat) ** dark
+    if dots: v, u = np.mgrid[0:a.shape[0], 0:a.shape[1]] / c.S; k = np.sin((u + v) * np.pi / dots) * np.sin((u - v) * np.pi / dots); a = a + (k[..., None] * .10 * (1 - np.abs(g * 2 - 1)))
+    i = Image.fromarray((np.clip(a * ink, 0, 1) * 255).astype(np.uint8)).convert('RGBA'); n = a.shape[0]
+    if fade: i.putalpha(Image.fromarray((np.repeat(np.clip(np.arange(n) / (fade * c.S), 0, 1)[:, None], a.shape[1], 1) * 255).astype(np.uint8)))
+    c.over(i, x, y)
 
 @poster('living_window', aged=.55, seed=3)
 def _(c):
@@ -105,9 +114,12 @@ def _(c):
 @poster('history', aged=.6, seed=22)
 def _(c):
     c.d.rectangle(c._b((0, 0, 768, 1152)), fill=hx('E3D3AE')); c.rect(24, 24, 720, 1104, None, 0, '6A4025', 5); c.txt(384, 100, 'What was here before', 68, '3A2410', 'serifit', fit=620); c.rect(90, 170, 588, 400, 'BCA878'); c.poly([(230, 560), (230, 360), (384, 230), (538, 360), (538, 560)], '7A6238'); c.poly([(350, 270), (384, 190), (418, 270)], '6A5230'); c.rect(380, 176, 7, 46, '3A2410'); c.rect(368, 190, 31, 7, '3A2410'); c.rect(352, 460, 64, 110, '3A2410', 30); [c.rect(x, 420, 34, 70, 'E3D3AE', 16) for x in (268, 466)]; c.para(80, 620, "In 1891 the farm families of Merry Field raised a small chapel by hand. When the mall was built in 1991 they asked only that it not be torn down.\n\nSo it wasn't. Look down: through the glass floor of the atrium you can still see the light they left on.", 33, 610, '3A2410', 'serifr', 1.42)
-@poster('danny', aged=.05, seed=23, folds=False)
+@poster('danny', aged=.22, seed=23, folds=False)
 def _(c):
-    c.grad('1C2B57', '6F43AF'); c.dots(0, 0, 768, 1152, 44, 5, '2E4290'); person(c, 384, 520, 100, top=RED, hair='3A2A20', pose=1); c.txt(384, 130, 'Danny', 170, 'FFFFFF', 'blackit', ow=8, oc=RED); c.txt(384, 270, 'IS HERE', 130, YEL, 'blackit', ow=7, oc='17171B'); c.d.rectangle(c._b((0, 980, 768, 1152)), fill=hx('17171B')); c.txt(384, 1040, 'new videos whenever', 48, 'FFFFFF', 'hand'); c.txt(384, 1104, '(proof print 1 of 1)', 30, '85868C', 'mono')
+    # his own work: his own face, printed at the copy shop, once
+    c.grad('5E1D1A', '6E2420'); photo(c, 'ui_gallery_pointing', (55, 20, 535, 590), 0, 210, 768, 912, sat=.55, dark=1.25, ink=(.98, .90, .80), dots=5, fade=150)
+    c.txt(384, 118, 'Danny', 178, 'F1E4C8', 'blackit', ow=7, oc='2A0D0B'); c.txt(384, 262, 'IS HERE', 124, 'E3A81C', 'blackit', ow=6, oc='2A0D0B')
+    c.d.rectangle(c._b((0, 1010, 768, 1152)), fill=hx('171311')); c.txt(384, 1060, 'new videos whenever', 46, 'EFE6D2', 'hand'); c.txt(384, 1116, '(proof print 1 of 1)', 28, '8E877A', 'mono')
 @poster('safety', w=1152, h=768, aged=.6, seed=24)
 def _(c):
     c.d.rectangle(c._b((0, 0, 1152, 768)), fill=hx('F3EEE4')); c.d.rectangle(c._b((0, 0, 1152, 130)), fill=hx('3BA24E')); c.txt(576, 66, 'DISPLAY FIGURE HANDLING', 70, 'FFFFFF', 'black', fit=1040)

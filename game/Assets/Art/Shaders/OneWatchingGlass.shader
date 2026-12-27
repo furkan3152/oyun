@@ -101,7 +101,7 @@ Shader "OneWatching/Glass"
                 float3 ax, ay; PaneAxes(n0, ax, ay); float2 q = float2(dot(i.positionWS, ax), dot(i.positionWS, ay));
 
                 // Fingerprints, long tired streaks of the wiper, dust that settles in clouds.
-                half smudge = OwNoise(q * float2(9, 7)) * OwNoise(q * 1.3 + 4), cloud = OwNoise(q * 0.7 + 2.7), streak = OwNoise(float2(q.x * 0.9 + q.y * 0.35, q.y * 19 - q.x * 3)) * OwNoise(q * float2(0.8, 2.1) + 9);
+                half smudge = OwSoft(q * 5.3) * OwSoft(q * 1.3 + 4), cloud = OwSoft(q * 0.7 + 2.7), streak = OwSoft(float2(q.x * 0.9 + q.y * 0.35, q.y * 11 - q.x * 2)) * OwSoft(q * float2(0.8, 2.1) + 9);
                 half dirt = _Dirt * (0.10 * cloud * cloud + 0.16 * streak * cloud + 0.55 * smudge * smudge);
 
                 // Breath

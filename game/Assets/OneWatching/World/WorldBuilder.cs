@@ -197,7 +197,13 @@ namespace OneWatching.World
                 int cut = t.name.StartsWith("emi_screen_", StringComparison.OrdinalIgnoreCase) ? 11 : t.name.StartsWith("screen_", StringComparison.OrdinalIgnoreCase) ? 7 : 0; if (cut == 0 || !t.TryGetComponent<MeshRenderer>(out var sr)) continue; string n = t.name.Substring(cut), sid = type == "tv_wall" ? "tv_" + n : type == "monitors" ? "monitor_" + n : n == "1" ? holder.name : holder.name + "_" + n;
                 if (!m.Screens.ContainsKey(sid)) m.Screens[sid] = new ScreenSurface(sid, type is "tv_wall" or "monitors" ? type : holder.name, sr, zone, type is "crt_tv" or "atm" or "tv_wall" or "monitors" or "control_desk" or "av_cart" or "tv_camera_1996" or "dance_machine" || type.StartsWith("arcade_", StringComparison.Ordinal) ? ScreenKind.Crt : ScreenKind.Lcd, true);
             }
-            if (p.Id != null) m.Props[p.Id] = holder; return holder;
+            Small(holder); if (p.Id != null) m.Props[p.Id] = holder; return holder;
+        }
+        /// <summary>Small things cost as much as large ones. Under a hand's width they throw no shadow, and when they are only a few pixels high they are left out.</summary>
+        static void Small(GameObject g)
+        {
+            var rs = g.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0) return; var b = rs[0].bounds; foreach (var r in rs) { b.Encapsulate(r.bounds); var s = r.bounds.size; if (Mathf.Max(s.x, s.y, s.z) < .2f) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            if (Mathf.Max(b.size.x, b.size.y, b.size.z) > 1.2f) return; var far = g.AddComponent<LODGroup>(); far.SetLODs(new[] { new LOD(.03f, rs) }); far.RecalculateBounds();
         }
         /// <summary>Joins the unmoving meshes of each room. Only possible when the importer left them readable; otherwise the SRP batcher does the work alone.</summary>
         public static int Batch(MallScene m)

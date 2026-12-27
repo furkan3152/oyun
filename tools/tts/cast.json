@@ -38,7 +38,8 @@
   "whisper": -27,
   "note": "Integrated, before the game's own distance and room model. Shouts keep their peaks through a limiter at -1.5 dBFS.",
   "afraid": -19.5,
-  "spent": -21.5
+  "spent": -21.5,
+  "shout": -19
  },
  "voices": {
   "danny": {
@@ -82,6 +83,12 @@
      "audition": "I thought I was home. You're in your slippers. I wish I'd never done this. Can you come get me?",
      "seed_from": "real",
      "auditions": 4
+    },
+    "shout": {
+     "style": "yelling, chest voice, hoarse, out of breath",
+     "describe": "yelling from the chest, hoarse, out of breath, natural",
+     "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
+     "note": "Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55)."
     }
    },
    "check": {
@@ -98,7 +105,8 @@
      "real": 1.45,
      "camera": 1.7,
      "spent": 1.45,
-     "afraid": 2.2
+     "afraid": 2.2,
+     "shout": 1.9
     }
    },
    "person_alt": "An American man of 29, low relaxed speaking voice, slightly rough at the edges, dry humor, no youthful brightness",
@@ -924,26 +932,26 @@
   "c1_02_danny_06": "real",
   "c2_01_danny_06": "real",
   "c2_02_danny_01": "afraid",
-  "c2_07_danny_01": "afraid",
+  "c2_07_danny_01": "shout",
   "c2_10_danny_04": "afraid",
   "c3_01_danny_02": "afraid",
   "c3_07_danny_03": "afraid",
   "c4_01_danny_09": "afraid",
   "c4_03_danny_03": "afraid",
-  "c4_05_danny_03": "afraid",
-  "c4_07_danny_03": "afraid",
-  "c4_08_danny_01": "afraid",
+  "c4_05_danny_03": "shout",
+  "c4_07_danny_03": "shout",
+  "c4_08_danny_01": "shout",
   "c5_02_danny_01": "afraid",
   "c5_02_danny_02": "afraid",
-  "c5_02_danny_03": "afraid",
+  "c5_02_danny_03": "shout",
   "c5_03_danny_01": "afraid",
   "c5_03_danny_02": "afraid",
-  "co1_06_danny_06": "afraid",
-  "co1_06_danny_07": "afraid",
+  "co1_06_danny_06": "shout",
+  "co1_06_danny_07": "shout",
   "co2_01_danny_01": "afraid",
-  "co4_01_danny_01": "afraid",
-  "co2_07_danny_01": "afraid",
-  "co3_06_danny_03": "afraid",
+  "co4_01_danny_01": "shout",
+  "co2_07_danny_01": "shout",
+  "co3_06_danny_03": "shout",
   "bark_ran_01": "afraid",
   "c3_05_danny_01": "spent",
   "c3_09_danny_02": "spent",

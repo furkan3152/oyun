@@ -251,6 +251,7 @@ OUTFITS = {
     'dawn': ('female_elegantsuit01', {0: dict(c='#42605a', c2='#8fa198', mode='stripe', cut=(.30, .5)), 1: dict(c='#33394a', mode='tone', k=.9)}, 2700, {}),
     'nell': ('female_elegantsuit01', {0: SHIRT('#d2c695', weave=.10), 1: SHIRT('#d2c695', weave=.10)}, 3000, dict(dress=True)),
     'hoodie': ('male_casualsuit02', {0: SHIRT('#8c3f39', weave=.12, fade=.4), 1: dict(c='#4a5360', mode='tone', k=.8)}, 2700, dict(hoodie=True)),
+    'danny': ('male_casualsuit05', {0: dict(c='#5c5239', mode='tone', k=.9), 1: dict(c='#3c4654', mode='tone', k=.7), 2: SHIRT('#8c3f39', weave=.12, fade=.4), 3: dict(c='#40301f', mode='tone')}, 3900, dict(hood=2)),      # the canvas jacket, and the old red hood that comes out of its collar
     'shoes_brown': ('shoes02', {'*': dict(c='#4a3426', mode='tone', k=.7, sm=.45)}, 900, {}),
     'shoes_black': ('shoes04', {'*': dict(c='#2b2826', mode='tone', k=.6, sm=.5)}, 900, {}),
     'shoes_white': ('shoes06', {'*': dict(c='#a8a395', mode='tone', k=.8, sm=.35)}, 900, {}),
@@ -330,6 +331,10 @@ def outfit(oid, R, folder, material, first=None, textures=True):
     if opt.get('hoodie'):
         h = _hood(R, k, material)
         obs.append(h)
+    if opt.get('hood') is not None:                                 # a hood without the rest: its cloth comes from a quiet corner of the piece named
+        t = c['vt'][np.unique([i for f in ps[opt['hood']] for i in c['T'][f]])]
+        obs.append(_hood(R, k, material, np.median(t, 0), .02))
+    if opt.get('hoodie'):
 
         def extra(Pp, Nn, pid, col):                                # pouch pocket, ribbed hem and cuffs
             x, z = np.abs(Pp[:, 0]), Pp[:, 2] - B['Spine'][1][2]
@@ -424,7 +429,7 @@ def _skirt_folds(ob, P, k):
     set_verts(ob.data, V)
 
 
-def _hood(R, k, material):
+def _hood(R, k, material, at=None, half=.02):
     """hood lying on the back, and two cords"""
     import kit
     B = R['B']
@@ -451,7 +456,7 @@ def _hood(R, k, material):
             p = c + o * (A * (x + .55)) + np.array((0, 0, H * z - dn))
             p = p + o * .006 * k * (nz.fbm(p[None] * (1, 1, 1), 38, 2)[0] - .5) * 2 * bk
             V.append(p)
-            uv.append((.07 + .20 * i / m, .68 + .22 * abs(1 - 2 * j / q)))
+            uv.append((.07 + .20 * i / m, .68 + .22 * abs(1 - 2 * j / q)) if at is None else (at[0] + half * (2 * i / m - 1), at[1] + half * (abs(1 - 2 * j / q) * 2 - 1)))
     for i in range(m):
         for j in range(q):
             F.append((i * q + j, (i + 1) * q + j, (i + 1) * q + (j + 1) % q, i * q + (j + 1) % q))
@@ -469,7 +474,7 @@ def _hood(R, k, material):
             h = bv.ray_cast(mathutils.Vector((x, -1, z)), mathutils.Vector((0, 1, 0)))[0]
             pts.append((x, h[1] - (.016 + .004 * t) * k, z))
         V, F = kit.pipe(pts, .0026 * k, 6)
-        s.add(V, F, np.tile((.12, .75), (len(V), 1)), kit.torso_weights(P, V))
+        s.add(V, F, np.tile((.12, .75) if at is None else at, (len(V), 1)), kit.torso_weights(P, V))
     ob = s.object('Hood', material)
     return ob
 

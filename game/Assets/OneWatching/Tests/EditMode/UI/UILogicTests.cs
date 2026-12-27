@@ -39,6 +39,12 @@ namespace OneWatching.Tests
             var none = new MenuTraces(); Assert.AreEqual(0, none.Count); for (int i = 1; i <= MenuTraces.Figures; i++) Assert.AreEqual(1, none.Figure(i)); var t = new MenuTraces(new[] { Endings.Morning, Endings.TakeHisHand }, Endings.TakeHisHand, Book); Assert.IsTrue(t.Has(MenuTraces.DoorHandle) && t.Has(MenuTraces.Sitting)); Assert.AreEqual(0, t.Figure(7), "he has gone home"); Assert.AreEqual(2, t.Figure(3));
             t = new MenuTraces(new[] { Endings.TakeHisHand, Endings.Viral }, Endings.Viral, Book); Assert.AreEqual(1, t.Figure(3)); Assert.AreEqual(0, t.Figure(7), "and does not come back"); Assert.AreEqual(5, new MenuTraces(Book.Endings.Select(e => e.Id), null, Book).Count, "every ending leaves one"); Assert.AreEqual(0, new MenuTraces(new[] { "end.1_dinner", "end.8" }, null, Book).Count);
         }
+        [Test] public void TheHeadsTurnOneByOne() { for (int n = 0; n <= MenuTraces.Figures; n++) Assert.AreEqual(n, Enumerable.Range(1, 7).Count(i => MainMenu.Turned(i, n))); Assert.IsFalse(MainMenu.Turned(8, 7)); }
+        [TestCase(.8f)] [TestCase(1f)] [TestCase(1.3f)] [TestCase(2f)] public void TheBoardHoldsAllLines(float size)
+        {
+            foreach (var note in new[] { false, true }) for (int i = 0; i < 8; i++) { var r = MainMenu.Row(i, size, note); Assert.LessOrEqual(MainMenu.RowT * size * 1.25f, r.y + .01f, "the letters fit into their line"); Assert.LessOrEqual(r.x + r.y, MainMenu.Board.height - 25.9f); if (i > 0) Assert.GreaterOrEqual(r.x, MainMenu.Row(i - 1, size, note).x + r.y - .01f); }
+        }
+        [Test] public void TheBoardAndTheEighthAreOnEveryScreen() { foreach (float w in new[] { 1728f, 1920f, 2520f, 2560f }) { float l = MainMenu.Left(w); Assert.GreaterOrEqual(l + MainMenu.Board.x, MainMenu.Margin - .1f); Assert.Less(l + MainMenu.X[7] + 60, w); } }
         [Test] public void TheTapeComesOffWithTheYears() { Assert.AreEqual(0f, MenuTraces.Peel(0)); Assert.AreEqual(0f, MenuTraces.Peel(1)); float last = 0; for (int i = 2; i < 200; i++) { float p = MenuTraces.Peel(i); Assert.GreaterOrEqual(p, last); Assert.Less(p, .81f); last = p; } Assert.Greater(MenuTraces.Peel(6), .2f); }
         [Test] public void TheHandIsNeverWhereItWas() { for (int places = 2; places < 6; places++) for (int was = 0; was < places; was++) for (int roll = 0; roll < 40; roll++) { int now = MenuTraces.Elsewhere(was, places, roll); Assert.AreNotEqual(was, now); Assert.That(now, Is.InRange(0, places - 1)); } Assert.AreEqual(0, MenuTraces.Elsewhere(0, 1, 5)); }
         [Test] public void FilmedByStandsAfterTheTitle()
@@ -55,8 +61,8 @@ namespace OneWatching.Tests
     {
         [Test] public void EveryPictureIsThere()
         {
-            var ids = new System.Collections.Generic.List<string> { "menu_window", "menu_col_8_danny_back", "menu_col_8_danny_front", "app_icon", "ui_crt_bezel", "ui_paper", "ui_paper_tear", "ui_phone_body", "ui_phone_smudge", "ui_reflection", "ui_scanlines", "ui_sensor_noise", "ui_gallery_shocked_left", "ui_gallery_shocked_right", "ui_gallery_pointing", "ui_gallery_soup", "ui_gallery_soup_above", "ui_gallery_lasagna" };
-            for (int i = 1; i <= 8; i++) { ids.Add($"menu_col_{i}_empty_on"); if (i <= 4) ids.Add($"ui_gallery_normal_{i}"); }
+            var ids = new System.Collections.Generic.List<string> { "menu_window", "menu_board", "menu_way_0", "app_icon", "ui_crt_bezel", "ui_paper", "ui_paper_tear", "ui_phone_body", "ui_phone_smudge", "ui_reflection", "ui_scanlines", "ui_sensor_noise", "ui_gallery_shocked_left", "ui_gallery_shocked_right", "ui_gallery_pointing", "ui_gallery_soup", "ui_gallery_soup_above", "ui_gallery_lasagna" };
+            for (int i = 1; i <= 8; i++) { ids.Add($"menu_lamp_{i}"); ids.Add($"menu_sit_{i}"); if (i <= 7) ids.Add($"menu_head_{i}_{i}"); if (i <= 4) ids.Add($"ui_gallery_normal_{i}"); }
             foreach (var id in ids) Assert.IsTrue(System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.png") || System.IO.File.Exists($"{Application.dataPath}/Art/UI/{id}.jpg"), id);
         }
         [Test] public void ChatMovesAboveASubtitle() { Assert.AreEqual(0, HudView.Lift(900, float.MaxValue)); Assert.AreEqual(0, HudView.Lift(900, 940)); Assert.AreEqual(62, HudView.Lift(950, 900)); }

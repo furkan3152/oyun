@@ -29,9 +29,9 @@ def main(a):
     if A in ('slide_down_wall', 'give_left_hand', 'pulled_up'): glass(.36)
     if A == 'cut_chain': rod((-.4, -.83, 1.05), (.4, -.83, 1.05), .012, steel)
     for o in set(bpy.data.objects) - now: o.parent = root
-    root.rotation_euler.z = math.radians(yaw); low = A in ('slide_down_wall', 'give_left_hand', 'lie_side_wall'); view.light('AREA', (-1.6, -2.6, 2.6), (0, 0, 1), 70, 1.4, (1, .90, .78)); view.light('AREA', (1.8, 1.6, 2.4), (0, 0, 1), 30, .8, (.72, .84, 1)); view.camera((0, -4.1, 1.3 if not low else 1.1), (0, 0, .92 if not low else .75), 63); ims = []
+    root.rotation_euler.z = math.radians(yaw); SHIFT = 0 if not Bn else (Matrix.Rotation(math.radians(yaw), 3, 'Z') @ Vector((AT[clip][0], AT[clip][1], 0))).x / 2; low = A in ('slide_down_wall', 'give_left_hand', 'lie_side_wall'); view.light('AREA', (-1.6, -2.6, 2.6), (0, 0, 1), 70, 1.4, (1, .90, .78)); view.light('AREA', (1.8, 1.6, 2.4), (0, 0, 1), 30, .8, (.72, .84, 1)); view.camera((SHIFT, -4.1, 1.3 if not low else 1.1), (SHIFT, 0, .92 if not low else .75), 63 if not Bn else 56); ims = []
     for t in ts:
-        tmp = []; pose(arm, m['who'], m['f'](min(t, m['T']), m['T']))
+        tmp = []; p2_rigs.use(m['who']); pose(arm, m['who'], m['f'](min(t, m['T']), m['T']))
         if other: q = pm.MOVES.get(Bn); p2_rigs.use(who2); pose(other, who2, q['f'](min(t, q['T']), q['T']) if q else pm.stand(who2))
         bpy.context.view_layer.update(); hd = lambda s_: root.matrix_world.inverted() @ arm.matrix_world @ arm.pose.bones[s_ + 'Hand'].matrix; M = {s_: hd(s_) for s_ in ('Left', 'Right')}
         if A == 'swing_down': p2_rigs.use('Mom'); d = m['f'](t, m['T']); f, n = (np.array(v) for v in d['rhr']); f, n = f / np.linalg.norm(f), n / np.linalg.norm(n); b_ = np.cross(f, n); c = np.array(M['Right'].translation) + f * .075 + n * .03; tmp.append(rod(c - b_ * .10, c + b_ * .38, .011, steel))
