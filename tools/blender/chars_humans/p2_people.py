@@ -49,7 +49,7 @@ def longer(P):
     return pre
 def hang(P, q, W):
     "one field for everything that hangs below the hips: gown and coat follow the legs as one, so the lower one never comes through"
-    I = P.nm.index; x, z = q[:, 0], q[:, 2]; F = np.zeros_like(W); s = .90 * smooth(.13, -.16, z); l = smooth(-.13, .13, x); low = .66 * smooth(-.24, -.54, z); F[:, I('Hips')] = 1 - s
+    I = P.nm.index; x, z = q[:, 0], q[:, 2]; F = np.zeros_like(W); s = .90 * smooth(.13, -.16, z); l = smooth(-.13, .13, x); low = .94 * smooth(-.24, -.54, z); F[:, I('Hips')] = 1 - s
     for n, a in (('Left', l), ('Right', 1 - l)): F[:, I(n + 'UpperLeg')] = s * a * (1 - low); F[:, I(n + 'LowerLeg')] = s * a * low
     arm = W[:, [i for i, n in enumerate(P.nm) if any(k in n for k in ('Arm', 'Hand', 'Shoulder', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))]].sum(1); m = (smooth(.20, .09, z) * smooth(.30, .10, arm))[:, None]; return W * (1 - m) + F * m
 def over_gown(P, gown_):
@@ -70,7 +70,7 @@ def tuck(P, gown_, coat_, gap=.013, reach=.024):
     P.v[b] -= nb * e[:len(b), None]; gown_.v = gown_.v - ng * e[len(b):, None]; print('  tuck: skin %d gown %d points, most %.1f mm' % ((e[:len(b)] > .0005).sum(), (e[len(b):] > .0005).sum(), e.max() * 1000), flush=True)
 def longer_(v, P):
     "short close dress without sleeves -> a wide cotton nightgown that ends on the calf"
-    w = v.copy(); z = v[:, 2]; z0 = .20; lo = z.min(); k = np.clip((z0 - z) / (z0 - lo), 0, 1); w[:, 2] = np.where(z < z0, z0 - k * (z0 + .585), z); a = 1 + .05 * smooth(.42, .30, z) + .10 * smooth(.30, .12, z) + .16 * smooth(.0, .5, k) + .22 * smooth(.35, 1, k); w[:, 0] = v[:, 0] * a; w[:, 1] = (v[:, 1] - .02) * (1 + (a - 1) * 1.15) + .02 + .026 * smooth(.25, .9, k) * smooth(-.02, .05, v[:, 1]); return w      # room for the calves behind
+    w = v.copy(); z = v[:, 2]; z0 = .20; lo = z.min(); k = np.clip((z0 - z) / (z0 - lo), 0, 1); w[:, 2] = np.where(z < z0, z0 - k * (z0 + .585), z); a = 1 + .05 * smooth(.42, .30, z) + .10 * smooth(.30, .12, z) + .16 * smooth(.0, .5, k) + .22 * smooth(.35, 1, k); w[:, 0] = v[:, 0] * a; w[:, 1] = (v[:, 1] - .02) * (1 + (a - 1) * 1.15) + .02 + .040 * smooth(.25, .9, k) * smooth(-.02, .05, v[:, 1]); return w      # room for the calves behind
 def coat(v, g):
     "jacket pattern -> her old winter coat: to the knee, straight, wide enough for a nightgown"
     z0 = .14; k = np.clip(z0 - v[:, 2], 0, None); q = v.copy(); arm = np.abs(v[:, 0]) > .26; q[:, 2] = np.where(v[:, 2] < z0, z0 - k * 2.02, v[:, 2]); s = smooth(.30, -.45, q[:, 2]); q[:, 0] *= 1 + .16 * s; q[:, 1] = (q[:, 1] + .01) * (1 + .22 * s) - .01; q[arm] = v[arm]; e = np.exp(-((np.abs(q[:, 0]) - .325) / .075) ** 4) * (np.abs(q[:, 0]) > .22); q = q + (fg.lap(q, g.f, 14, .5) - q) * e[:, None]; n = fg.lap(fg.normals(q, g.f), g.f, 6, .5); n = unit(n); fat = smooth(.20, .30, np.abs(v[:, 0])) * smooth(.485, .455, np.abs(v[:, 0])); q = q + n * (.011 * fat + .007 * e)[:, None]
@@ -169,7 +169,7 @@ CROWS = [([(.004, -.155, .7935), (.018, -.152, .7950), (.032, -.147, .7930)], .0
 def dress(P, res, c, trouser, stripe=None, boots=(.075, .070, .070), look=.42):
     "dark duty trousers over work boots"
     def side(L, c_, h, r):
-        z, y = L.P[..., 2], L.P[..., 1]; ax = np.abs(L.P[..., 0]); o = np.abs(L.N[..., 0]) > .75; cy = -.012 + .02 * smooth(.1, -.6, z); e = np.abs(y - cy); k = smooth(.0125, .0110, e) * o * (z < .20)
+        z, y = L.P[..., 2], L.P[..., 1]; ax = np.abs(L.P[..., 0]); cy = -.012 + .02 * smooth(.1, -.6, z); e = np.abs(y - cy); k = smooth(.0122, .0108, L.seam) * smooth(.0, .2, L.N[..., 0] * np.sign(L.P[..., 0])) * (e < .022 + .05 * smooth(-.80, -.60, z)) * (z < .20)      # the braid is sewn on the outer seam: measured along the cloth, so no fold makes it wider
         L.plain = lambda im, c0=c_: np.where((ndimage.distance_transform_edt(~L.T.mask) > 5)[..., None], fg.srgb(L.T.fill(c0 + 0 * im)), im) if stripe else im      # beside the cut pattern the cloth is plain: a stripe on the seam must not run on there
         if stripe: c_ = c_ * (1 - k[..., None]) + lin(np.array(stripe)) * (.9 + .1 * L.nz(.004, 5, 2))[..., None] * k[..., None]; h = h + .0005 * k
         cr = np.exp(-((np.abs(L.P[..., 0]) - (.112 + .06 * smooth(.1, -.8, z))) / .0022) ** 2) * (np.abs(L.N[..., 1]) > .5) * smooth(.02, -.10, z); return c_ * (1 + .22 * cr)[..., None], h + .0010 * cr, r

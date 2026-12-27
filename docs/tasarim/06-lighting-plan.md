@@ -995,7 +995,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `toy_glow` | toy_kingdom | toy_light | prop:toy_kingdom_shelf_toys_b_4 | 9.4 0.75 -17.2 | - | #ffe3c0 | 1.1 | 6 | all round | no |
 | `arc_panel` | arcade | panel_lamp | prop:panel_arcade | 30.1 7.6 -22.4 | 30.6 5.4 -22.7 | #ffc584 | 15 | 6 | 118/70 | yes |
 | `toy_shelf` | toy_kingdom | track | fx:toy_kingdom | 5 3.78 -13.87 | 6.5 1.2 -14.7 | #ffd29f | 42 | 7 | 38/14 | yes |
-| `fit_ring` | fitting | mirror_light | fx:fitting | -27.4 3 -19.4 | -29.2 0.8 -21.6 | #ffd29f | 2.4 | 4.5 | 130/80 | no |
+| `fit_ring` | fitting | mirror_light | fx:fitting | -27.4 3 -19.4 | -29.2 0.8 -21.6 | #ffd29f | 7 | 4.5 | 130/80 | no |
 | `last_lamp` | concourse_g | downlight | fx:concourse_g | 22.7 4.37 -4.6 | 22.7 0 -4.6 | #ffd29f | 15 | 7 | 64/30 | yes |
 | `wc_in` | wc_g_women | downlight | fx:wc_g_women | 16.05 2.9 15.65 | 16.05 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | yes |
 | `wc_stalls` | wc_g_women | downlight | fx:wc_g_women | 14.15 2.9 15.65 | 14.15 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | no |

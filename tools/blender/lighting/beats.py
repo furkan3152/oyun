@@ -31,7 +31,7 @@ lamp('desk_lamp', 'bedroom', 'set_lamp', 'set:bedroom', (-.62, 1.12, -.86), i=1.
 # ground floor
 lamp('toy_glow', 'toy_kingdom', 'toy_light', 'prop:toy_kingdom_shelf_toys_b_4', (9.4, .75, -17.2)); lamp('arc_panel', 'arcade', 'panel_lamp', 'prop:panel_arcade', (30.1, 7.6, -22.4), (30.6, 5.4, -22.7))
 lamp('toy_shelf', 'toy_kingdom', 'track', 'fx:toy_kingdom', (5., 3.78, -13.87), (6.5, 1.2, -14.7), i=42., angle=38, inner=14, shadow=True)
-lamp('fit_ring', 'fitting', 'mirror_light', 'fx:fitting', (-27.4, 3., -19.4), (-29.2, .8, -21.6), i=2.4, k=3000)
+lamp('fit_ring', 'fitting', 'mirror_light', 'fx:fitting', (-27.4, 3., -19.4), (-29.2, .8, -21.6), i=7., k=3000)
 lamp('last_lamp', 'concourse_g', 'downlight', 'fx:concourse_g', (22.7, 4.37, -4.6), (22.7, 0, -4.6), i=15., angle=64, inner=30)
 lamp('wc_in', 'wc_g_women', 'downlight', 'fx:wc_g_women', (16.05, 2.9, 15.65), i=9., range=7, k=4000); lamp('wc_stalls', 'wc_g_women', 'downlight', 'fx:wc_g_women', (14.15, 2.9, 15.65), i=9., range=7, k=4000, shadow=False); lamp('wc_lobby', 'restrooms', 'downlight', 'fx:restrooms', (10.75, 2.9, 13.33), i=8., range=7, k=4000, shadow=False)
 lamp('tvs', 'volthouse', 'tv_wall', 'prop:tv_wall', (21, 1.9, -23.3), (21, .9, -16.)); lamp('tv_side_l', 'volthouse', 'crt', 'prop:volthouse_crt_tv_1', (11.9, 1.35, -17.5), (15., 1., -17.2)); lamp('tv_side_r', 'volthouse', 'crt', 'prop:volthouse_crt_tv_3', (30.2, 1.35, -17.), (27., 1., -17.)); lamp('tv_one', 'volthouse', 'crt', 'prop:tv_wall', (21, 1.35, -23.3), (21, .8, -18.), i=2.6, range=7); lamp('standby', 'volthouse', 'standby', 'prop:tv_wall', (23.4, 1.0, -23.4)); lamp('ring_volt', 'volthouse', 'ring_light', 'prop:volthouse_ring_light_1', (24.6, 1.6, -13.4), (26, .4, -17), i=3.)
