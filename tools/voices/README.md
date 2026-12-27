@@ -12,6 +12,7 @@ Nobody in this game can be understood. This folder turns every spoken line of `g
 | `speak.py` | sets the plan with the syllables: half of one, half of another, new pitch per pulse |
 | `sources.py` | what the voice comes through: camcorder, phone, PA, radio, tape, doll, cinema. The crackle is made of the voice, so silence stays silent |
 | `bank.py`, `bank/` | material in every voice: nonsense in no language, laughter, weeping. Optional; without it the references of `tools/tts/refs` serve. `until ... bank.py; do sleep 60; done` as it steps aside when memory runs out |
+| `again.json` | lines in which the recogniser had understood something by chance, and how often they were made anew because of it (`check.py --mark`) |
 | `made.json` | what each file was made from; only changed lines are made again |
 
     export VOICE_CACHE=<a folder for some MB>

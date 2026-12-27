@@ -1,6 +1,6 @@
 """Raw material for the voices: a few seconds per voice and register of a tongue that does not exist, plus laughter, weeping and breath.
 
-  nice -n 12 /opt/tts/bin/python tools/voices/bank.py [--plan]      stop and restart at any time; needs about 4 GB of memory
+  nice -n 12 /opt/tts/bin/python tools/voices/bank.py [--plan] [ids]      stop and restart at any time; needs about 4 GB of memory
 
 Why nonsense and not the script: a syllable taken from "nobody" still carries "nobody". Here no word was ever said, so whole runs of syllables may stay
 together, with the joins a throat makes and not the ones scissors make. Takes go to tools/voices/bank/<voice>_<register>_<n>.ogg, laughter to *_laugh_<n>."""
@@ -35,8 +35,8 @@ def jobs():
         for i in range(3): J.append((i * .5, f"{v}_{'weep' if wet else 'laugh'}_{i}", f"({how}){('Hh... hah... ah, hh, hh... ah.', 'Ah... hh... hhh, ah... hh.', 'Hhh... mm... hh, hh, ah.')[i] if wet else ('Haha! Ha, ha ha... hah.', 'Heh... ha ha ha. Ha.', 'Ha! ...Haha, ha.')[i]}", os.path.join(REFS, v + ".wav"), 2.0))
     lead = {"danny": 0, "mom": 1, "zoe": 2}; J.sort(key=lambda j: (int(j[0]) > 1, lead.get(j[1].split("_")[0], 3), j[0])); return J
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--plan", action="store_true"); a.add_argument("--slots", type=int, default=4); a = a.parse_args(); os.makedirs(BANK, exist_ok=True); note = os.path.join(BANK, "bank.json"); N = json.load(open(note)) if os.path.exists(note) else {}
-    todo = [j for j in jobs() if j[1] not in N]; print(len(jobs()), "takes,", len(todo), "to record", flush=True)
+    a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--plan", action="store_true"); a.add_argument("--slots", type=int, default=4); a = a.parse_args(); os.makedirs(BANK, exist_ok=True); note = os.path.join(BANK, "bank.json"); N = json.load(open(note)) if os.path.exists(note) else {}
+    todo = [j for j in jobs() if j[1] not in N and (not a.ids or any(re.search(p, j[1]) for p in a.ids))]; print(len(jobs()), "takes,", len(todo), "to record", flush=True)
     if a.plan: [print(j[1], j[2]) for j in todo]; return
     if not todo: return
     import post, record; record.polite(); import engine; m = engine.load(threads=2); print("ready", flush=True)

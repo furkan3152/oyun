@@ -56,17 +56,20 @@ class Rays:
         from mathutils import Vector
         q = Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix(); D = hemi(k) @ np.array(q).T; o = p + n * lift; return sum(s.t.ray_cast(o, d)[0] is None for d in D) / k
     def near(s, p): c, n, i, d = s.t.find_nearest(p); return i, np.array(c), d
-def seen(rays, T, k=14):
-    n, a = fnormal(T.P); out = np.zeros(len(T))
-    for i in range(len(T)):
-        p = T.P[i]; m = p.mean(0); q = [m] if a[i] < 4e-4 else [m, *(p * .72 + m * .28)]; out[i] = max(rays.free(x, n[i], k) for x in q)
-    return out
+def tri_seen(rays, P, n, k=20):
+    """can any place of this triangle be seen from anywhere? Large ones are asked in many places"""
+    from mathutils import Vector
+    a = np.linalg.norm(np.cross(P[1] - P[0], P[2] - P[0])) / 2; W = B4 if a < 4e-4 else B10 if a < 4e-3 else B36; D = (hemi(k) @ np.array(Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix()).T).tolist(); return any(rays.t.ray_cast(o, d)[0] is None for o in (W @ P + n * 8e-4).tolist() for d in D)
+def bary(m): b = np.array([(i, j, m - i - j) for i in range(m + 1) for j in range(m + 1 - i)]) / m; return np.r_[[[1 / 3] * 3], b * .94 + .02]
+B4, B10, B36 = bary(1), bary(3), bary(7)
+def seen(rays, T): n = fnormal(T.P)[0]; return np.array([tri_seen(rays, p, m) for p, m in zip(T.P, n)])
 # ------------------------------------------------------------------ what a piece looks like
 def weld(P, tol=2e-5):
     k = np.round(P.reshape(-1, 3) / tol).astype(np.int64); _, first, ix = np.unique(k, axis=0, return_index=True, return_inverse=True); return P.reshape(-1, 3)[first], ix.reshape(-1, 3)
 def pieces(T):
     if not len(T): return []
-    V, F = weld(T.P); g = groups(np.r_[F[:, 0], F[:, 0]], np.r_[F[:, 1], F[:, 2]], len(V))[F[:, 0]]; o = np.argsort(g, kind='stable'); return np.split(o, np.flatnonzero(np.diff(g[o])) + 1)
+    V, F = weld(T.P); e = np.sort(np.stack([F, np.roll(F, -1, 1)], 2).reshape(-1, 2), 1); _, k = np.unique(e, axis=0, return_inverse=True); k = k.ravel() + len(T); g = groups(np.repeat(np.arange(len(T)), 3), k, k.max() + 1)[:len(T)]   # by their edges: blocks that only touch at a corner stay two
+    o = np.argsort(g, kind='stable'); return np.split(o, np.flatnonzero(np.diff(g[o])) + 1)
 def charts(T):
     """pieces of one unwrap: triangles that share an edge, its coordinates and the material"""
     k = np.concatenate([np.round(T.P / 2e-5), np.round(T.U / 2e-5), np.repeat(T.M[:, None, None], 3, 1)], 2).reshape(-1, 6).astype(np.int64); _, ix = np.unique(k, axis=0, return_inverse=True); F = ix.reshape(-1, 3); return groups(np.r_[F[:, 0], F[:, 0]], np.r_[F[:, 1], F[:, 2]], ix.max() + 1)[F[:, 0]]
@@ -76,7 +79,7 @@ def frame_of(T):
     if r.any(): j = np.bincount(ix[r], a[r], len(s)).argmax(); y = (q[(ix == j) & r] * a[(ix == j) & r, None]).sum(0); y = unit(y - x * (y @ x))
     else: y = unit(np.cross(x, (0, 0, 1) if abs(x[2]) < .9 else (1, 0, 0)))
     A = np.stack([x, y, np.cross(x, y)]); c = T.P.reshape(-1, 3) @ A.T; lo, hi = c.min(0), c.max(0); w = np.eye(3); cw = T.P.reshape(-1, 3); l2, h2 = cw.min(0), cw.max(0)
-    if np.prod(h2 - l2 + 1e-3) <= np.prod(hi - lo + 1e-3) * 1.02: return w, (l2 + h2) / 2, (h2 - l2) / 2
+    if np.abs(A).max(1).min() > .999999 or not r.any() and np.prod(h2 - l2 + 1e-3) <= np.prod(hi - lo + 1e-3) * 1.02: return w, (l2 + h2) / 2, (h2 - l2) / 2
     return A, (lo + hi) / 2 @ A, (hi - lo) / 2
 SIDES = [(i, s) for i in range(3) for s in (-1, 1)]; SIGNS = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
 def block(A, c, h):
@@ -88,7 +91,9 @@ def block(A, c, h):
 def is_block(T, A, c, h, tol):
     p = np.abs((T.P.reshape(-1, 3) - c) @ A.T); d = (h - p).min(1)
     if d.max() > tol: return False
-    a = fnormal(T.P)[1].sum(); full = 8 * (h[0] * h[1] + h[1] * h[2] + h[2] * h[0])
+    n, w = fnormal(T.P); m = np.einsum('ij,kj->ik', T.P.mean(1) - c, A); f = n @ A.T; out = ((np.abs(h - m * np.sign(f)) < tol * 1.5) & (np.abs(f) > .55)).any(1)   # every surface lies on a side and looks outwards
+    if w[~out].sum() > .08 * w.sum(): return False
+    a = w.sum(); full = 8 * (h[0] * h[1] + h[1] * h[2] + h[2] * h[0])
     if not .86 * full - 1e-7 < a < 1.12 * full: return False
     k = c + (SIGNS * h) @ A; q = T.P.reshape(-1, 3); return max(np.linalg.norm(q - x, axis=1).min() for x in k) < tol * 2.2
 def fit(src, X, Y):
@@ -128,10 +133,15 @@ class Skin:
 def even(T):
     """corners that meet with the same normal share one colour"""
     k = np.concatenate([np.round(T.P / 1e-4), np.round(T.N * 6), np.repeat(T.M[:, None, None], 3, 1)], 2).reshape(-1, 7).astype(np.int64); _, ix = np.unique(k, axis=0, return_inverse=True); ix = ix.ravel(); n = np.bincount(ix); T.C = np.stack([np.bincount(ix, T.C.reshape(-1, 3)[:, i]) / n for i in range(3)], 1)[ix].reshape(-1, 3, 3); return T
-def squeeze(P, target, err, prune=True, sloppy=False):
+def paints(T, mats_flat):
+    """a number for each colour: where two meet, the line between them has to stay"""
+    c = T.U.mean(1); cell = np.floor(np.clip(c, 0, .9999) * 16).astype(int); return T.M * 1000 + np.where(np.isin(T.M, mats_flat), cell[:, 0] + 16 * cell[:, 1] + 1, 0)
+def squeeze(P, target, err, prune=True, sloppy=False, own=None):
     """fewer triangles over the same points; returns them and how far the surface moved"""
     import meshoptimizer as mo
-    V, F = weld(P); ix = F.astype(np.uint32).ravel(); v = V.astype(np.float32).copy(order='C'); out = np.zeros(len(ix), np.uint32); e = np.zeros(1, np.float32); target = max(3, int(target) * 3)
+    V, F = weld(P)
+    if own is not None and len(np.unique(own)) > 1: u, k = np.unique(F * 100000 + np.unique(own, return_inverse=True)[1].ravel()[:, None], return_inverse=True); V = V[u // 100000]; F = k.reshape(-1, 3)
+    ix = F.astype(np.uint32).ravel(); v = V.astype(np.float32).copy(order='C'); out = np.zeros(len(ix), np.uint32); e = np.zeros(1, np.float32); target = max(3, int(target) * 3)
     if sloppy: n = mo.simplify_sloppy(out, ix, v, target_index_count=target, target_error=err / mo.simplify_scale(v), result_error=e); return V[out[:n].reshape(-1, 3)], float(e[0]) * mo.simplify_scale(v)
     n = mo.simplify(out, ix, v, target_index_count=target, target_error=err, options=mo.SIMPLIFY_ERROR_ABSOLUTE | (mo.SIMPLIFY_PRUNE if prune else 0), result_error=e); return V[out[:n].reshape(-1, 3)], float(e[0])
 # ------------------------------------------------------------------ colours
@@ -162,12 +172,14 @@ class Look:
             if i.any(): s.c[i] = paint_of(m, uv[i].reshape(-1, 2)).reshape(-1, 3, 3)
         s.c = s.c * ao
     def at(s, i, p): t = s.T.P[i]; return s.c[i, np.linalg.norm(t - p, axis=1).argmin()]
-    def side(s, C, n, nu, nv, out=.12):
+    def side(s, C, n, nu, nv, own=None, out=.12):
         """colours of nu x nv fields of a rectangle, looked at from outside; and how many looks met anything"""
         P0, e1, e2 = C[0], C[1] - C[0], C[3] - C[0]; g = np.zeros((nv, nu, 3)); hit = np.zeros((nv, nu)); k = 3 if nu * nv > 6 else 5
         for b in range(nv * k):
             for a in range(nu * k):
                 p = P0 + e1 * (a + .5) / (nu * k) + e2 * (b + .5) / (nv * k); i, d = s.r.cast(p + n * out, -n, out + .35)
+                while i is not None and own is not None and s.who[i] not in (-1, own):
+                    x, e = s.r.cast(p + n * (out - d - 2e-4), -n, .35 + out - d); i, d = (None, 0) if x is None else (x, d + e + 2e-4)
                 if i is not None: q = p + n * (out - d); g[b // k, a // k] += s.at(i, q); hit[b // k, a // k] += 1
         m = g.sum((0, 1)) / max(1, hit.sum()) if hit.sum() else np.array([.05] * 3); g = np.where(hit[..., None] > 0, g / np.maximum(hit, 1)[..., None], m); return g, hit.sum() / (nu * nv * k * k)
 # ------------------------------------------------------------------ the three versions
@@ -177,9 +189,9 @@ def side_seen(rays, C, n, k=24):
     """can any of 25 places of this side be seen from anywhere?"""
     from mathutils import Vector
     D = (hemi(k) @ np.array(Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix()).T).tolist(); return any(rays.t.ray_cast(o, d)[0] is None for o in (G5 @ C + n * 1.2e-3).tolist() for d in D)
-def near_part(T, budget, ground, tol, fine=.002):
+def near_part(T, budget, ground, tol, fine=.002, clear=(), flat=(), names=()):
     """blocks stay blocks, the rest loses points where it changes least"""
-    vis = seen(Rays(T.P, ground), T); ps = [i for i in pieces(T) if vis[i].max() > 0]; full = Rays(T.P[np.concatenate(ps)], ground); out = []; rest = []; used = 0; soft = []
+    hides = lambda t: t.P[~np.isin(t.M, clear)] if len(clear) and not np.isin(t.M, clear).all() else t.P; vis = seen(Rays(hides(T), ground), T); ps = [i for i in pieces(T) if vis[i].max() > 0]; full = Rays(hides(T[np.concatenate(ps)]), ground); out = []; rest = []; used = 0; soft = []
     for i in ps:
         q = T[i]; A, c, h = frame_of(q); one = len(np.unique(q.M)) == 1
         if len(i) > 8 and one and is_block(q, A, c, h, tol):
@@ -187,17 +199,35 @@ def near_part(T, budget, ground, tol, fine=.002):
             for n, C in block(A, c, h):
                 if side_seen(full, C, n): tris += rect(C)
             if tris: out.append(Skin(q).dress(np.array(tris), True)); used += len(tris)
-        elif len(i) <= 4 or not one and len(i) <= 12: out.append(q); used += len(i)
+        elif len(i) <= 4 or not one and len(i) <= 12:
+            if h.min() < 1e-4 and one and 'print' in names[q.M[0]]: q.P = q.P + q.N * fine * .7   # a label stays above what it is stuck to, although that may move a little
+            out.append(q); used += len(i)
         else: rest.append(i)
     if rest:
-        i = np.concatenate(rest); q = T[i]; aim = want = max(budget - used, 30 + 8 * len(rest) if budget > 300 else 12)
+        i = np.concatenate(rest); q = T[i]; own = paints(q, flat); aim = want = max(budget - used, 30 + 8 * len(rest) if budget > 300 else 12)
         for _ in range(4):
-            P, e = squeeze(q.P, 4, fine); P, e = (P, e) if len(P) <= aim else squeeze(q.P, aim, 1.); n, a = fnormal(P); P, n = P[a > 1e-9], n[a > 1e-9]; r = Rays(np.concatenate([P] + [t.P for t in out]), ground); s = np.array([max(r.free(x, n[k], 12) for x in (P[k].mean(0), *(P[k] * .8 + P[k].mean(0) * .2))) for k in range(len(P))]); m = int((s > 0).sum())
+            P, e = squeeze(q.P, 4, fine, own=own); P, e = (P, e) if len(P) <= aim else squeeze(q.P, aim, 1., own=own); n, a = fnormal(P); P, n = P[a > 1e-9], n[a > 1e-9]; r = Rays(np.concatenate(([P] if not len(clear) or not np.isin(q.M, clear).any() else [P[~np.isin(Skin(q).dress(P).M, clear)]]) + [hides(t) for t in out if not np.isin(t.M, clear).all()]), ground); s = np.array([tri_seen(r, p, m) for p, m in zip(P, n)]); m = int(s.sum())
             if m >= want * .9 or aim >= len(q) or m == 0 or e <= fine: break
             aim = min(len(q), int(aim * want / m))
         if len(P) > len(q) * .9: out.append(q[vis[i] > 0])
-        else: out.append(Skin(q).dress(P[s > 0]))
+        else: out.append(Skin(q).dress(P[s]))
     return even(Tri.join(out)) if out else T
+def coarse(q, err, vol, glow=False, h=None):
+    """a piece with as few triangles as the error allows: over its own points while that keeps its surface, otherwise its closed hull"""
+    a0 = fnormal(q.P)[1].sum(); h = frame_of(q)[2]
+    if len(q) <= 8: return q.P
+    P = squeeze(q.P, 4, err, False)[0]; n, a = fnormal(P); P = P[a > 1e-7]; good = len(P) >= 4 and .62 * a0 < a.sum() < 1.15 * a0
+    if glow: return P if len(P) >= 2 else q.P
+    from scipy.spatial import ConvexHull
+    V = np.unique(q.P.reshape(-1, 3).round(5), axis=0)
+    try: H = ConvexHull(V)
+    except Exception: return P if good else None
+    if h.min() > .012 and max(0, vol - a0 * .002) > .45 * H.volume:
+        F = V[H.simplices]; n = fnormal(F)[0]; back = np.einsum('ij,ij->i', n, H.equations[:, :3]) < 0; F[back] = F[back][:, ::-1]
+        for e in (err, err * .6, err * .35):
+            G = squeeze(F, 8, e, False)[0]; n, a = fnormal(G); G = G[a > 1e-7]
+            if len(G) >= 8 and abs(np.einsum('ij,ij->i', G[:, 0], np.cross(G[:, 1], G[:, 2])).sum() / 6) > .55 * H.volume: return G if not good or len(G) <= len(P) else P
+    return P if good else None
 def items_of(parts, mats, ground, err, colour):
     """every piece as a block or, if it is large and no block, as a coarse mesh"""
     out = []
@@ -209,27 +239,32 @@ def items_of(parts, mats, ground, err, colour):
             q = T[i]; n, a = fnormal(q.P); v = max(r.free(q.P[k].mean(0), n[k], 10) for k in (np.arange(len(i)) if len(i) < 12 else np.argsort(-a)[:12].tolist() + list(range(0, len(i), max(1, len(i) // 12)))))
             if v == 0: continue
             A, c, h = frame_of(q); glow = colour and glows(mats[q.M[0]]); lo, hi = q.P.reshape(-1, 3).min(0), q.P.reshape(-1, 3).max(0); area = a.sum() / 2; vol = min(8 * np.prod(h), abs(np.einsum('ij,ij->i', q.P[:, 0], np.cross(q.P[:, 1], q.P[:, 2])).sum() / 6) + area * .004)
-            it = dict(part=name, lo=lo, hi=hi, A=A, c=c, h=h, vol=vol, area=area, glow=glow, src=q, mesh=None, one=True)
-            if not is_block(q, A, c, h, .02) and (h.max() * 2 > .16 or glow):
-                if len(q) > 12: P, e = squeeze(q.P, 4, err, False)
-                else: P = q.P
-                P = P[fnormal(P)[1] > 1e-7]
-                if len(P) >= 2 and (vol < 8 * np.prod(h) * .62 or glow): it['mesh'] = P
+            it = dict(part=name, lo=lo, hi=hi, A=A, c=c, h=h, vol=vol, area=area, glow=glow, src=q, srcs=[q], mesh=None)
+            if not is_block(q, A, c, h, .02) and (h.max() * 2 > .12 or glow): 
+                it['mesh'] = coarse(q, err, vol, glow)
+                if it['mesh'] is None and filled(h * 2, vol, area) > area * .8:   # a frame, a rope: as a block it would cover what lies inside it
+                    for e in (err * .5, err * .25, err * .12):
+                        P = squeeze(q.P, 4, e, False)[0]; w = fnormal(P)[1]; P = P[w > 1e-7]
+                        if len(P) <= 90 and area * 1.1 < w.sum() < area * 2.4: it['mesh'] = P; break
+                    else: continue
             out.append(it)
     return out
+def filled(size, vol, area):
+    """how much a block says is there that is not: as an area"""
+    a, b, c = np.moveaxis(size, -1, 0); return np.maximum(np.maximum(a * b * c - vol, 0) ** (2 / 3), .8 * np.maximum(a * b + b * c + c * a - area, 0))
 def cost(I): return sum(len(i['mesh']) if i['mesh'] is not None else 10 for i in I)
-def merge(I, budget, hard=1.):
+def merge(I, budget, hard=1., thin=.02):
     """joins what lies closest together, or leaves out the smallest, until the budget is kept"""
     I = list(I)
     while cost(I) > budget and len(I) > 1:
         n = len(I); lo, hi = np.array([i['lo'] for i in I]), np.array([i['hi'] for i in I]); vol = np.array([i['vol'] for i in I]); area = np.array([i['area'] for i in I]); part = np.array([hash(i['part']) for i in I]); glow = np.array([i['glow'] for i in I]); gain = np.array([len(i['mesh']) if i['mesh'] is not None else 10 for i in I]); best = (1e18, None, None)
-        k = np.argsort(area)[:160]; L = np.minimum(lo[k][:, None], lo[None]); H = np.maximum(hi[k][:, None], hi[None]); e = np.maximum(np.prod(np.maximum(H - L, .004), 2) - vol[k][:, None] - vol[None], 0) ** (2 / 3) * hard + 1e-5
+        k = np.argsort(area)[:160]; L = np.minimum(lo[k][:, None], lo[None]); H = np.maximum(hi[k][:, None], hi[None]); e = filled(np.maximum(H - L, .004), vol[k][:, None] + vol[None], area[k][:, None] + area[None]) * hard + 1e-5
         e[(part[k][:, None] != part[None]) | glow[k][:, None] | glow[None] | (k[:, None] == np.arange(n)[None])] = 1e17; e = e / np.minimum(gain[k][:, None] + gain[None] - 10, 60).clip(1); a, b = np.unravel_index(e.argmin(), e.shape); best = (e[a, b], k[a], b)
-        d = area * .8 / gain.clip(1, 60); d[[sum(part == p) == 1 for p in part]] *= 6; j = d.argmin(); box = [(.7 * max(0, np.prod(I[q]['h'] * 2) - vol[q]) ** (2 / 3) * hard / max(1, gain[q] - 10), q) for q in range(n) if I[q]['mesh'] is not None and gain[q] > 12 and not I[q]['glow']]; q = min(box) if box else (1e18, 0)
+        d = area * .8 * np.minimum(1, np.array([np.sort(i['h'])[1] * 2 for i in I]) / thin) / gain.clip(1, 60); d[[sum(part == p) == 1 for p in part]] *= 6; j = d.argmin(); box = [(2. * float(filled(I[q]['h'] * 2, vol[q], area[q])) * hard / max(1, gain[q] - 10), q) for q in range(n) if I[q]['mesh'] is not None and gain[q] > 12 and not I[q]['glow']]; q = min(box) if box else (1e18, 0)
         if d[j] < min(best[0], q[0]): I.pop(j); continue
         if q[0] < best[0]: I[q[1]]['mesh'] = None; continue
         x, y = I[best[1]], I[best[2]]; lo_, hi_ = np.minimum(x['lo'], y['lo']), np.maximum(x['hi'], y['hi']); big = x if x['area'] > y['area'] else y
-        I = [i for i in I if i is not x and i is not y] + [dict(part=x['part'], lo=lo_, hi=hi_, A=np.eye(3), c=(lo_ + hi_) / 2, h=np.maximum((hi_ - lo_) / 2, .002), vol=x['vol'] + y['vol'], area=x['area'] + y['area'], glow=False, src=None, mesh=None, one=False)]
+        I = [i for i in I if i is not x and i is not y] + [dict(part=x['part'], lo=lo_, hi=hi_, A=np.eye(3), c=(lo_ + hi_) / 2, h=np.maximum((hi_ - lo_) / 2, .002), vol=x['vol'] + y['vol'], area=x['area'] + y['area'], glow=False, src=None, srcs=x['srcs'] + y['srcs'], mesh=None)]
     return I
 def far_of(parts, mats, ground, budget):
     err = .022; full = Tri.join([t for n, (t, _) in parts.items()]); look = Look(full[np.array([solid(m) for m in mats])[full.M]], mats); I = items_of(parts, mats, ground, err, True)
@@ -237,8 +272,12 @@ def far_of(parts, mats, ground, budget):
     while sum(len(i['mesh']) for i in I if i['mesh'] is not None) > budget * .62 and err < .09:
         err *= 1.35
         for i in I:
-            if i['mesh'] is not None and len(i['mesh']) > 8: P = squeeze(i['src'].P, 4, err, False)[0]; P = P[fnormal(P)[1] > 1e-7]; i['mesh'] = P if len(P) >= 2 else None
-    I = merge(I, budget * .8); boxes = [(i, n, C) for i in I if i['mesh'] is None for n, C in block(i['A'], i['c'], i['h'])]; r = Rays(np.concatenate([np.array(rect(C)) for _, _, C in boxes] + [i['mesh'] for i in I if i['mesh'] is not None]), ground); sides = [(i, n, C) for i, n, C in boxes if side_seen(r, C, n)]; left = budget - 2 * len(sides) - sum(len(i['mesh']) for i in I if i['mesh'] is not None); cut = {}
+            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = coarse(i['src'], err, i['vol'], i['glow'])
+    I = merge(I, budget * .8); look.who = np.full(len(look.T), -1); key = {tuple(p): k for k, p in enumerate(np.round(look.T.P.mean(1), 5).tolist())}
+    for k, i in enumerate(I):
+        for q in i['srcs']: look.who[[key.get(tuple(p), 0) for p in np.round(q.P.mean(1), 5).tolist()]] = k
+        i['no'] = k
+    boxes = [(i, n, C) for i in I if i['mesh'] is None for n, C in block(i['A'], i['c'], i['h'])]; r = Rays(np.concatenate([np.array(rect(C)) for _, _, C in boxes] + [i['mesh'] for i in I if i['mesh'] is not None]), ground); sides = [(i, n, C) for i, n, C in boxes if side_seen(r, C, n)]; left = budget - 2 * len(sides) - sum(len(i['mesh']) for i in I if i['mesh'] is not None); cut = {}
     # large sides get fields of colour, the most colourful first
     plan = []
     for k, (i, n, C) in enumerate(sides):
@@ -246,19 +285,19 @@ def far_of(parts, mats, ground, budget):
         if w * h < .03: continue
         nu, nv = int(min(8, max(1, round(w / .13)))), int(min(8, max(1, round(h / .13))))
         while nu * nv > 40: nu, nv = max(1, nu * 3 // 4), max(1, nv * 3 // 4)
-        g, _ = look.side(C, n, nu, nv); v = np.abs(np.sqrt(g) - np.sqrt(g).mean((0, 1))).sum(2).mean() * w * h; plan.append((v / (nu * nv), k, nu, nv, g))
+        g, _ = look.side(C, n, nu, nv, i['no']); v = np.abs(np.sqrt(g) - np.sqrt(g).mean((0, 1))).sum(2).mean() * w * h; plan.append((v / (nu * nv), k, nu, nv, g))
     for v, k, nu, nv, g in sorted(plan, key=lambda x: -x[0]):
         extra = 2 * (nu * nv - 1)
         if v > 2e-4 and extra <= left: cut[k] = (nu, nv, g); left -= extra
     out = collections.defaultdict(list); M = len(mats)
     for k, (i, n, C) in enumerate(sides):
-        nu, nv, g = cut.get(k) or (1, 1, look.side(C, n, 1, 1)[0])
+        nu, nv, g = cut.get(k) or (1, 1, look.side(C, n, 1, 1, i['no'])[0])
         for b in range(nv):
             for a in range(nu):
                 q = [C[0] + (C[1] - C[0]) * x / nu + (C[3] - C[0]) * y / nv for x, y in ((a, b), (a + 1, b), (a + 1, b + 1), (a, b + 1))]; P = np.array(rect(np.array(q))); out[i['part']].append(Tri(P=P, N=np.broadcast_to(n, (2, 3, 3)).copy(), U=np.zeros((2, 3, 2)), W=np.zeros((2, 3, 2)), C=np.broadcast_to(g[b, a], (2, 3, 3)).copy(), M=np.full(2, M)))
     for i in I:
         if i['mesh'] is None: continue
-        P = i['mesh']; n, _ = fnormal(P); s = np.array([r.free(p.mean(0), m, 10) for p, m in zip(P, n)]) > 0; P, n = P[s], n[s]
+        P = i['mesh']; n, _ = fnormal(P); s = np.array([tri_seen(r, p, m) for p, m in zip(P, n)]); P, n = P[s], n[s]
         if not len(P): continue
         t = Skin(i['src']).dress(P)
         if not i['glow']:
@@ -275,8 +314,8 @@ def shade_of(parts, mats, ground, budget, inset=.008):
     while sum(len(i['mesh']) for i in I if i['mesh'] is not None) > budget * .7 and err < .12:
         err *= 1.35
         for i in I:
-            if i['mesh'] is not None and len(i['mesh']) > 8: P = squeeze(i['src'].P, 4, err, False)[0]; P = P[fnormal(P)[1] > 1e-7]; i['mesh'] = P if len(P) >= 2 else None
-    I = merge(I, budget, 1.6); out = collections.defaultdict(list); allb = []
+            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = coarse(i['src'], err, i['vol'], i['glow'])
+    I = merge(I, budget, 1., .03); out = collections.defaultdict(list); allb = []
     for i in I:
         if i['mesh'] is None:
             h = i['h'] - np.minimum(inset, i['h'] * .3); allb += [(i['part'], n, C) for n, C in block(i['A'], i['c'], h)]
@@ -284,8 +323,8 @@ def shade_of(parts, mats, ground, budget, inset=.008):
             V, F = weld(i['mesh']); n, a = fnormal(i['mesh']); vn = np.zeros_like(V); [np.add.at(vn, F[:, c], n * a[:, None]) for c in range(3)]; t = i['h'].min(); allb += [(i['part'], n[k], P) for k, P in enumerate((V - unit(vn) * min(inset, t * .3))[F])]
     tri = np.concatenate([np.array(rect(C)) if len(C) == 4 else C[None] for _, _, C in allb]); r = Rays(tri, ground)
     for p, n, C in allb:
-        s = side_seen(r, C, n) if len(C) == 4 else max(r.free(x, n, 10) for x in (C.mean(0), *(C * .8 + C.mean(0) * .2)))
-        if s > 0: P = np.array(rect(C)) if len(C) == 4 else C[None]; k = len(P); out[p].append(Tri(P=P, N=np.broadcast_to(n, (k, 3, 3)).copy(), U=np.zeros((k, 3, 2)), W=np.zeros((k, 3, 2)), C=np.ones((k, 3, 3)), M=np.full(k, len(mats))))
+        s = side_seen(r, C, n) if len(C) == 4 else tri_seen(r, C, n)
+        if s: P = np.array(rect(C)) if len(C) == 4 else C[None]; k = len(P); out[p].append(Tri(P=P, N=np.broadcast_to(n, (k, 3, 3)).copy(), U=np.zeros((k, 3, 2)), W=np.zeros((k, 3, 2)), C=np.ones((k, 3, 3)), M=np.full(k, len(mats))))
     return {p: Tri.join(l) for p, l in out.items()}
 # ------------------------------------------------------------------ how good is it
 def moved(full, light, ground, n=500):
@@ -299,6 +338,18 @@ def outline(full, light, dirs=7, n=52):
         for i in range(n):
             for j in range(n): o = c - d * R * 3 + s * R * (2 * (i + .5) / n - 1) + u * R * (2 * (j + .5) / n - 1); x, y = a.cast(o, d)[0] is not None, b.cast(o, d)[0] is not None; both += x and y; one += x or y
     return both / max(1, one)
+def colours(full, light, mats, lmats, dirs=9, n=60):
+    """share of what one sees from outside that has clearly another colour than before"""
+    a, b = Look(full, mats), Look(light, lmats); V = full.P.reshape(-1, 3); c = (V.min(0) + V.max(0)) / 2; R = np.linalg.norm(V - c, axis=1).max(); bad = all_ = 0; where = []
+    for k in range(dirs):
+        t = k * 2 * math.pi / dirs + .2; e = (.08, .4, 1.1)[k % 3]; d = -unit(np.array([math.cos(t), math.sin(t), e])); s = unit(np.cross(d, (0, 0, 1))); u = np.cross(s, d)
+        for i in range(n):
+            for j in range(n):
+                o = c - d * R * 3 + s * R * (2 * (i + .5) / n - 1) + u * R * (2 * (j + .5) / n - 1); x, dx = a.r.cast(o, d); y, dy = b.r.cast(o, d)
+                if x is None or y is None: continue
+                all_ += 1
+                if np.abs(np.sqrt(a.at(x, o + d * dx)) - np.sqrt(b.at(y, o + d * dy))).max() > .3: bad += 1; where.append((mats[full.M[x]], lmats[light.M[y]]))
+    return bad / max(1, all_), collections.Counter(where).most_common(3)
 # ------------------------------------------------------------------ one material for all colours of a cloth
 def folded_name(m):
     """materials that differ in nothing but their plain colour become one; the colour goes into the points. The look is the same, twenty cloths are drawn at once"""
@@ -335,6 +386,8 @@ def write(path, parts, mats, pivots, plain=False):
     return sorted(used)
 # ------------------------------------------------------------------ which prop needs what
 FAR, SHADE, MOST = 400, 190, 3000
+# What has a face or stands like somebody: its outline and its shadow frighten. A near version for phones, never a coarser one, never another shadow.
+SOMEBODY = ('angel', 'figure', 'peeky_statue', 'peeky_doll', 'costume', 'echo_doll', 'mannequin_head', 'mannequin_torso', 'bench_sheeted', 'sofa_sheeted', 'chair_sheeted', 'tall_sheeted', 'standee')
 def wish(size):
     """one triangle for twelve points of the weakest phone, three metres away: the rule of tools/dev/phone_budget.py"""
     w, h, d = size; lines = 756000 ** .5 * .663 / math.tan(math.radians(23.5)) / 2 / 3; return min(MOST, max(300, 2 * max(w, d) * h * lines * lines / 12))
@@ -347,9 +400,10 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
     aim = int(wish(size)); tol = min(.012, .02 * big + .003)
     if 'near' in want and have > aim * 1.3:
         light = {}; big_ = {k: p for k, (p, _) in parts.items() if len(p) > 40}; fixed = have - sum(len(p) for p in big_.values()); total = sum(len(p) ** .75 for p in big_.values())
-        for k, (p, _) in parts.items(): light[k] = near_part(p, int((aim * .97 - fixed) * len(p) ** .75 / total), ground and p.P[..., 2].min() < .03, tol, min(.002, .006 * big)) if k in big_ else p
+        for k, (p, _) in parts.items(): light[k] = p if parts_near else near_part(p, int((aim * .97 - fixed) * len(p) ** .75 / total), ground and p.P[..., 2].min() < .03, tol, min(.002, .006 * big), [i for i, m in enumerate(mats) if not solid(m)], [i for i, m in enumerate(mats) if 'palette' in (MATJ[m]['baseMap'] or '')], mats) if k in big_ else p
         if parts_near: light = parts_near
-        al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
+        al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); see = lambda t: t[np.array([solid(m) for m in mats])[t.M]]; cl = colours(see(full), see(al), mats, mats); res['near']['paint'] = round(cl[0], 3); cl[0] > .03 and print('   colour', t, cl); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
+    if any(w in t for w in SOMEBODY): want = ()
     if 'far' in want and have > FAR * 1.4 and big > .3:
         f = far_of(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9)))))
         if f: al = Tri.join(list(f.values())); res['far'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); res['far']['materials'] = write(f'{out}/{t}_far.fbx', f, mats + ['mat_far'], piv); extra['mat_far'] = MAT_FAR
@@ -357,10 +411,19 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
         f = shade_of(parts, mats, ground, int(min(SHADE, max(60, SHADE * min(1, big / .8)))))
         if f: al = Tri.join(list(f.values())); res['shade'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); write(f'{out}/{t}_shade.fbx', f, mats + ['mat_far'], piv, True)
     print(f'{t:22}{have:7} ' + '  '.join(f'{k} {v["tris"]:5} {v["err"] * 1000:5.1f}mm {v["outline"]:.2f} m{len(v.get("materials", "-"))}' for k, v in res.items()) + f'  {time.time() - t0:.0f}s', flush=True); return res, extra
-SPECIAL = {}
+def balls(parts, mats):
+    """the pool: each ball is a disc of five corners whose normals are those of a ball, so it is lit as one. Its points lie where the ball bends away"""
+    T = parts['ballpit'][0]; out = []
+    for i in pieces(T):
+        q = T[i]; V = q.P.reshape(-1, 3); lo, hi = V.min(0), V.max(0)
+        if (hi - lo)[0] > .5: out.append(q[fnormal(q.P)[0][:, 2] > -.5]); continue
+        top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.sort(np.arctan2(low[:, 1] - c[1], low[:, 0] - c[0])); d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = c + d * r * 1.3 + [0, 0, r * .42]; n = unit(d * .85 + [0, 0, .53]); f = np.array([(0, 1, 2), (0, 2, 3), (0, 3, 4)]); k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = q.C.mean((0, 1)) * .55 + q.C[k] * .45
+        out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (3, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (3, 3, 3)).copy(), M=np.full(3, q.M[0])))
+    return dict(ballpit=Tri.join(out))
+SPECIAL = dict(ballpit=balls)
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}
-    for t in want or [t for t in types if t in n]:
+    for t in want or sorted((t for t in types if t in n), key=lambda t: -types[t]['tris'] * min(n[t], 20)):
         try: r, e = make(t, types[t], loose, out)
         except Exception as x: import traceback; print('FAILED', t, traceback.format_exc()[-700:], flush=True); continue
         done[t] = r; extra.update(e)

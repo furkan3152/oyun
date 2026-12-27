@@ -405,7 +405,7 @@ def plant(z):
     z.box(16.4, y + 2.0, 5.2, 17.6, z.top, 6.0, 'mat_duct', b=.01); z.pipe([(28.6, y + .5, -7.6), (28.6, y + .5, 7.6)], .06, 'mat_metalpaint_bottle', 1.9); z.pipe([(28.6, y + .72, -7.6), (28.6, y + .72, 7.6)], .06, 'mat_metalpaint_oxblood', 1.9); [z.valve((28.5, y + .61, zz), 'x', .1) for zz in (-1.2, 1.4)]
     z.trunking([(20.6, y + 2.2, z0 + .06), (28.7, y + 2.2, z0 + .06)], .14, .08, 'mat_metalpaint_grey'); [z.trunking([(x, y + 2.05, z0 + .08), (x, y + 2.2, z0 + .08)], .1, .06, 'mat_metalpaint_grey') for x in (20.6, 21.7)]
     # water for the coils: a vessel on saddles, two pumps, one of them in pieces
-    zc = -5.25; xt = 15.6; L_ = [(.001, -1.62), (.3, -1.58), (.48, -1.46), (.55, -1.28), (.55, 1.28), (.48, 1.46), (.3, 1.58), (.001, 1.62)]
+    zc = -5.25; xt = 16.05; L_ = [(.001, -1.62), (.3, -1.58), (.48, -1.46), (.55, -1.28), (.55, 1.28), (.48, 1.46), (.3, 1.58), (.001, 1.62)]
     with z.at(T(xt, y + 1.0, zc), RX(90)): z.lathe(L_, 'mat_metalpaint_bottle', 32, crease=30); [z.lathe([(.555, q - .03), (.565, q - .03), (.565, q + .03), (.555, q + .03)], 'mat_steel_worn', 32, w=.5) for q in (-.9, 0, .9)]
     for q in (-.95, .95): z.box(xt - .5, y, zc + q - .07, xt + .5, y + .62, zc + q + .07, 'mat_metalpaint_grey', b=.012)
     z.pipe([(xt, y + 1.5, zc - .9), (xt, z.top - .3, zc - .9), (28.6, z.top - .3, zc - .9)], .055, 'mat_metalpaint_bottle', 2.4, sides=12); z.pipe([(xt, y + 1.5, zc + .9), (xt, z.top - .3, zc + .9), (24.9, z.top - .3, zc + .9)], .055, 'mat_metalpaint_oxblood', 2.4, sides=12)
@@ -413,7 +413,7 @@ def plant(z):
     for i, x in enumerate((15.25, 15.95)):      # pumps
         with z.at(T(x, y + .34, -2.65), RX(90)): z.lathe([(.001, -.42), (.12, -.4), (.14, -.34), (.14, .08), (.17, .1), (.17, .14), (.08, .16), (.08, .22), (.15, .24), (.19, .3), (.15, .4), (.001, .42)], 'mat_metalpaint_grey' if i else 'mat_metalpaint_oxblood', 20, crease=25); [z.box(-.147, -.32 + k * .05, -.012, .147, -.3 + k * .05, .012, 'mat_darkmetal', b=0, w=.2) for k in range(7)]
         z.box(x - .16, y + .1, -3.0, x + .16, y + .2, -2.3, 'mat_darkmetal', b=.01)
-    z.col(15.0, y, -7.1, 16.2, y + 1.6, -3.8); z.col(14.9, y, -3.2, 16.3, y + .55, -2.1)
+    z.col(xt - .56, y, -6.9, xt + .56, y + 1.6, -3.6); z.col(14.9, y, -3.2, 16.3, y + .55, -2.1)
     # mesh round the machine, with the gap where the gate was
     fx0, fz0, fx1, fz1 = 20.75, -4.75, 23.75, -1.95; F = [((fx0, fz0), (fx1, fz0)), ((fx1, fz0), (fx1, fz1)), ((fx0, fz1), (21.9, fz1)), ((22.9, fz1), (fx1, fz1))]; G = 'mat_metalpaint_ochre'
     for (a, b), (c, d) in F:

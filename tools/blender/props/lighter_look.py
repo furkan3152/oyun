@@ -34,6 +34,7 @@ def main():
     lam = bpy.data.worlds.new('w'); s.world = lam; lam.use_nodes = True; lam.node_tree.nodes['Background'].inputs[0].default_value = (.35, .4, .5, 1); lam.node_tree.nodes['Background'].inputs[1].default_value = .7; H = -y
     preview.area((-W * .5, -W * 1.1, W * .5 - H / 2), (0, 0, -H / 2), W * .3, W * W * 34, (1, .9, .76)); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(W, 1e-3) * 1.02; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); el = math.radians(12); mid = Vector((0, 0, -H * .5 + H * .03)); o.location = mid + Vector((0, -math.cos(el), math.sin(el))) * W * 3; o.rotation_euler = (mid - o.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = o; c.clip_end = 1000
     s.render.resolution_y = min(2000, int(s.render.resolution_x * H * 1.08 / W)); 
+    if s.render.resolution_y > s.render.resolution_x: c.ortho_scale = W * 1.02 * s.render.resolution_y / s.render.resolution_x
     if s.render.resolution_y == 2000: c.ortho_scale = H * 1.08
     s.cycles.max_bounces = 2; s.render.filepath = out; bpy.ops.render.render(write_still=True)
 main()

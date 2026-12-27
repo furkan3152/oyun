@@ -784,7 +784,7 @@ def costume_store(z):
     """two storeys of clothes on one wall and a ladder on wheels. The upper row hangs at the height where one looks for faces"""
     y = z.y; x0, n_, x1, s_ = z.i; z.floor('mat_vct_olive', [(sbox(-1, -27.9, 11, -27), 'mat_concrete_floor')]); z.walls([(0, z.h, 'mat_brick_paint'), (0, 1.2, 'mat_block_bottle'), (1.2, 1.25, 'mat_metalpaint_ochre')], casing='mat_metalpaint_bottle'); z.skirting('mat_rubber', .1, .012); z.ceil('mat_ceil_concrete'); beams(z, (3.1, 7.0), d=.38, w=.3)
     for i, (x, _, zz) in enumerate(fittings('costume_store')): z.dome_lamp(x, y + 3.2, zz, .24, 40 if i != 2 else 0, 'mat_metalpaint_bottle', z.top - y - 3.2 - .24, '#ffd9a2', angle=130, lit=i != 2)
-    a, b = 1.7, 9.7; d = .62; zz = n_ + d / 2 + .03; Yb, Yt = y + 1.98, y + 3.75; BY = 8; w = (b - a) / BY
+    a, b = 2.2, 9.9; d = .62; zz = n_ + d / 2 + .03; Yb, Yt = y + 1.98, y + 3.75; BY = 8; w = (b - a) / BY
     for i in range(BY + 1): x = a + i * w; z.box(x - .025, y, n_, x + .025, y + 3.9, n_ + d, 'mat_metalpaint_cream', b=.005)
     for Y in (Yb, Yt): z.tube([(a, Y, zz), (b, Y, zz)], .016, 'mat_steel', 8)
     z.box(a, y + 2.08, n_, b, y + 2.11, n_ + d, 'mat_osb', b=.003); z.box(a, y + 3.9, n_, b, y + 3.93, n_ + d + .02, 'mat_osb', b=.003); z.tube([(a - .1, y + 2.62, n_ + d + .06), (b + .1, y + 2.62, n_ + d + .06)], .016, 'mat_brass', 8, w=.5); [z.tube([(a + i * w, y + 2.62, n_ + d), (a + i * w, y + 2.62, n_ + d + .06)], .01, 'mat_brass', 6, w=.3) for i in range(BY + 1)]

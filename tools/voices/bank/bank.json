@@ -263,5 +263,115 @@
 "say": "(friendly shop announcement, a little choked up, slow and clear)Feemad brithat rudeltil ponnad sift, yuv lember... Trorybin gowmbo brake.",
 "seed": 300116450,
 "len": 6.1
+},
+"events_manager_real_0": {
+"say": "(bored, brusque, managerial)Hemben tronnan fasi duthas neris, koov tasa... Wibes lewem lado.",
+"seed": 482718009,
+"len": 5.09
+},
+"crowd_man_real_0": {
+"say": "(friendly, ordinary, neighborly)Peewat broomel. Hilen vowndel domy booter dimasto, yathyn flonth wowlot!",
+"seed": 1046253721,
+"len": 5.58
+},
+"clerk_real_0": {
+"say": "(gentle, kindly, unhurried)Bakem vonth thandy? Tand trumbal mastel kethelwal branna.",
+"seed": 29751902,
+"len": 4.05
+},
+"guard_real_0": {
+"say": "(deep, soft, slow, tired, kind, Southern)Loten miva. Dawa palel magen bithen seeft, hathad winth thendet!",
+"seed": 129206713,
+"len": 6.05
+},
+"guard_young_real_0": {
+"say": "(a man of 36, clear, soft, shy, kind Southern voice)Shindarel senth. Bikel hasin gudembet briwomba thailal, davot nawi plenam!",
+"seed": 1286914228,
+"len": 6.24
+},
+"ad_announcer_real_0": {
+"say": "(deep-voiced man, jovial, cheesy, local cinema advert, enjoying every word)Towgel pootyven kevover fowmer web, dastenden neellad... Feberka deval bestabed.",
+"seed": 925052752,
+"len": 7.67
+},
+"crowd_woman_real_0": {
+"say": "(sweet, hushed, grandmotherly)Haft heft fowkim flind hobi, shutoller ritha... Flowter boren ketel.",
+"seed": 1765139745,
+"len": 7.3
+},
+"rival_creator_real_0": {
+"say": "(slick, loud, high energy, overconfident)Voger steend trobel? Yewy wetha bronnyd balel tolalel.",
+"seed": 1250537123,
+"len": 3.98
+},
+"shopper_mom_real_0": {
+"say": "(tired, distracted, walking past)Yab mooga nand dotamat peembel, kokat lowda... Wowwer mevennel falm.",
+"seed": 1297491972,
+"len": 5.57
+},
+"scooter_real_0": {
+"say": "(cheerful recorded product voice)Thiv trithadel wuvi weegymen, daind leewyt pusta. Doster flother heenna diselllil?",
+"seed": 1900912918,
+"len": 6.61
+},
+"event_staff_real_0": {
+"say": "(kind, busy, distracted)Benner lugel laiki bridelthyn, vanth neety henin. Belo nira fav nellen?",
+"seed": 389651977,
+"len": 4.6
+},
+"crowd_player_real_0": {
+"say": "(polite, unsure, trailing off)Bedyl dinnami moowyt boomer, gutol demendy himad. Doobim wama timyn kotham?",
+"seed": 526953584,
+"len": 8.07
+},
+"woman_outside_real_0": {
+"say": "(raising her voice across a parking lot, ordinary, impatient, loving)Ronnillyd giwel hikinne wasti, brallal shainner shethe. Dairal veellen falm flombel?",
+"seed": 953260257,
+"len": 6.17
+},
+"signup_woman_real_0": {
+"say": "(brassy, bored, friendly, chewing gum)Penni sind tinnis yestasten, besten teenil fetherti. Brusy breterbel veebys foobi?",
+"seed": 120907669,
+"len": 8.96
+},
+"nell_real_laugh_0": {
+"say": "(giggling, happy, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 334132914,
+"len": 3.63
+},
+"girl_back_real_0": {
+"say": "(hesitant, raised voice, worried)Bedel siwot gaift? Moteryt shainnenmel pletha feft feeft.",
+"seed": 135455388,
+"len": 5.89
+},
+"ricky_real_laugh_0": {
+"say": "(easy host's laugh, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 2075262781,
+"len": 2.38
+},
+"ricky_real_laugh_1": {
+"say": "(easy host's laugh, only laughter)Heh... ha ha ha. Ha.",
+"seed": 213307307,
+"len": 3.21
+},
+"nell_real_laugh_1": {
+"say": "(giggling, happy, only laughter)Heh... ha ha ha. Ha.",
+"seed": 1693271588,
+"len": 4.71
+},
+"guard_real_1": {
+"say": "(deep, soft, slow, tired, kind, Southern, asking, curious)Lairelger wasa boged saft shemer, stollenrys paimbel... Trenyl dellel fandel.",
+"seed": 1890892079,
+"len": 7.02
+},
+"officer_a_real_1": {
+"say": "(flat, weary, matter of fact, asking, curious)Yanderby raib theben hutaryl pletermi, dooselstot dimel... Bond stowsalit brebertat.",
+"seed": 402388319,
+"len": 7.55
+},
+"danny_real_2": {
+"say": "(quiet, unguarded, conversational, matter of fact, trailing off)Hewer ploomenstyl ruft? Kalel daiten sowdertil shigas roomegem.",
+"seed": 1548567358,
+"len": 4.94
 }
 }

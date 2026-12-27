@@ -68,7 +68,7 @@ def gentle(y, most=1.0):
 
 def build(l, only=""):
     """One line. Returns (what the game plays, the bare voice for the mouth)."""
-    key = dry_of(l); base = l if key == l["id"] else next(b for b in all_lines() if b["id"] == key); r = np.random.default_rng(zlib.crc32(("voice:" + key).encode())); v, reg = settings(base); kind = source_of(l); whisper = reg["name"] == "whisper"
+    key = dry_of(l); base = l if key == l["id"] else next(b for b in all_lines() if b["id"] == key); r = np.random.default_rng(zlib.crc32(("voice:" + key + again(key)).encode())); v, reg = settings(base); kind = source_of(l); whisper = reg["name"] == "whisper"
     raw = "spent" if reg["name"] == "weeping" and "spent" in CAST["voices"][l["voice"]]["registers"] else "real" if reg["name"] == "weeping" else reg["name"]; V = speak.Voice(voice(l["voice"], raw, v["range"]), r, whisper)
     tuned = SET["same_tune"].get(l["id"]); plan = tune.plan(base, v, reg, tuned); hum = 0 if whisper else v["hum"].get(reg["name"], 0) or V.hum
     if whisper: [p.update(st=0, glide=0) for p in plan if "st" in p]
@@ -121,9 +121,12 @@ def build(l, only=""):
     k = min(720, len(y) // 5); y[:240] *= np.linspace(0, 1, 240); y[-k:] *= np.linspace(1, 0, k) ** 1.5
     return post.loud(gentle(y), SR, CAST["loudness_lufs"].get(l["register"], -20.5), -2.0), dry
 
+def again(key):
+    """A line in which somebody might hear a word by accident is thrown again (check.py --mark counts them in again.json)."""
+    n = _v.setdefault("again", read(os.path.join(HERE, "again.json"))).get(key, 0); return f"#{n}" if n else ""
 def sign(l):
     H = _v.setdefault("code", hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("units.py", "tune.py", "speak.py", "sources.py", "make.py", "voices.json"))).hexdigest())
-    m = _v.setdefault(("mat", l["voice"]), hashlib.sha1("".join(f"{os.path.basename(p)}{os.path.getsize(p)}" for p in sorted(glob.glob(os.path.join(units.BANK, l["voice"] + "_*.ogg")) + glob.glob(os.path.join(units.REFS, l["voice"] + "_*.wav")))).encode()).hexdigest()); return hashlib.sha1(json.dumps([H, m, l["say"], l["dir"], l["voice"], l["register"], l["chain"], l["cut"], l["id"]]).encode()).hexdigest()[:16]
+    m = _v.setdefault(("mat", l["voice"]), hashlib.sha1("".join(f"{os.path.basename(p)}{os.path.getsize(p)}" for p in sorted(glob.glob(os.path.join(units.BANK, l["voice"] + "_*.ogg")) + glob.glob(os.path.join(units.REFS, l["voice"] + "_*.wav")))).encode()).hexdigest()); return hashlib.sha1(json.dumps([H, m, l["say"], l["dir"], l["voice"], l["register"], l["chain"], l["cut"], l["id"]] + [x for x in (again(dry_of(l)),) if x]).encode()).hexdigest()[:16]
 def read(p): return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 def write(p, d):
     with open(p + ".new", "w", encoding="utf-8") as f: f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(d.items())) + "\n}\n")
