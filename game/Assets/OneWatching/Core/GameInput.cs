@@ -113,7 +113,7 @@ namespace OneWatching
         public static bool Held(GameAction a) { Tick(); return E(a).Latch.Held; }
         public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }
         /// <summary>Really pressed this frame, even while Suspended. For the phone key that must also close the phone.</summary>
-        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame();
+        public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame(); /** the same for a key that stays down */ public static bool HeldRaw(GameAction a) => E(a).Action.IsPressed();
         /// <summary>Physically held, ignoring the toggle option.</summary>
         public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
         /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>

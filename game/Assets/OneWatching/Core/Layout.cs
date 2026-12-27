@@ -37,13 +37,16 @@ namespace OneWatching
         /// <summary>A green sign. It faces along its yaw; Arrow is what the reader sees ("ahead","left","right"). Day: it belongs to a shop and goes dark with it, all others run on their own battery.</summary>
         public class SignDef { public string Id, Kind, Arrow, Door; public Vector3 Pos; public float Yaw; public bool Day; }
         /// <summary>Size of a kind of prop, for things without a model.</summary>
+        /// <summary>One of the eight deaths: the rooms and beats it belongs to, and the anchor it is played at (null: on the spot). Anywhere: in its beats it is always this one, whatever the room.</summary>
+        public class DeathDef { public string Id, Name, At; public string[] Rooms, Beats; public bool Anywhere; }
+        public readonly List<DeathDef> Deaths = new(); /** short ids of the beats in which nobody can kill him */ public readonly HashSet<string> NoKill = new();
         public class PropType { public Vector3 Size; public bool Wall, Solid; }
         public class SpeakerDef { public string Id, Room; public Vector3 Pos; }
         /// <summary>A front one only looks at: hoarding, papered glass, a steel sheet over an old exit. It faces along its yaw.</summary>
         public class FrontDef { public string Id, Room, Look; public Vector3 Pos; public float Yaw, W, H; public bool Sealed; }
 
         public readonly Dictionary<string, LightDef> Lights = new(); public readonly List<SignDef> Signs = new(); public readonly Dictionary<string, PropType> PropTypes = new(); public readonly List<SpeakerDef> Speakers = new(); public readonly Dictionary<string, FrontDef> Fronts = new();
-        public int Version = 1; public readonly Dictionary<string, StoreyDef> Storeys = new(); public readonly List<Step> Steps = new(); public readonly Dictionary<string, SwitchDef> Switches = new(); public readonly Dictionary<string, ItemDef> Items = new(); public readonly Dictionary<string, CameraDef> Cameras = new();
+        public int Version = 1; public readonly Dictionary<string, StoreyDef> Storeys = new(); public readonly List<Step> Steps = new(); public readonly Dictionary<string, SwitchDef> Switches = new(); public readonly Dictionary<string, ItemDef> Items = new(); /** optional: which place of the furniture shop is the twin of a kind of hiding place (HideTwins) */ public readonly Dictionary<string, string> Twins = new(); public readonly Dictionary<string, CameraDef> Cameras = new();
         public readonly List<Link> Links = new(); public readonly Dictionary<string, LiftDef> Lifts = new(); /** ladder id -> starts folded */ public readonly Dictionary<string, bool> Ladders = new(); public readonly Dictionary<string, Area> Areas = new(); public readonly Dictionary<string, CircuitDef> Circuits = new();
         /** the only floor there is on storey C */ public readonly List<Rect> Walkways = new(); public readonly Dictionary<string, Anchor> Camps = new(); public readonly List<(string a, string b)> Open = new(); readonly Dictionary<string, string> alias = new(); readonly Dictionary<string, string[]> groups = new();
         /// <summary>Anchors that are cover. They are in Anchors as well.</summary>
@@ -78,8 +81,9 @@ namespace OneWatching
         }
 
         class J { public float wall_thickness; public Dictionary<string, JRoom> rooms; public List<JWall> walls; public Dictionary<string, JDoor> doors; public Dictionary<string, JWin> windows; public Dictionary<string, JBlock> blocks; public List<JHole> holes; public Dictionary<string, JRamp> ramps; public List<JCol> columns; public Dictionary<string, JAnchor> anchors, hide, pose; public List<JProp> props;
-            public int version = 1; public Dictionary<string, JStorey> storeys; public List<JStep> steps; public List<JSwitch> switches; public Dictionary<string, JItem> items; public Dictionary<string, JCam> cameras; public Dictionary<string, JLink> links; public Dictionary<string, JLift> lifts; public Dictionary<string, JLadder> ladders; public Dictionary<string, JArea> areas; public Dictionary<string, JCircuit> circuits; public List<JRect> walkways; public Dictionary<string, JCamp> camps; public List<string[]> open; public Dictionary<string, string> alias; public Dictionary<string, string[]> groups; public Dictionary<string, JLight> lights; public Dictionary<string, JType> new_types; public List<JSpeaker> speakers; public Dictionary<string, JFront> fronts, sealed_exits; public JSafety safety; }
+            public int version = 1; public Dictionary<string, JStorey> storeys; public List<JStep> steps; public List<JSwitch> switches; public Dictionary<string, JItem> items; public Dictionary<string, JCam> cameras; public Dictionary<string, JLink> links; public Dictionary<string, JLift> lifts; public Dictionary<string, JLadder> ladders; public Dictionary<string, JArea> areas; public Dictionary<string, JCircuit> circuits; public List<JRect> walkways; public Dictionary<string, JCamp> camps; public Dictionary<string, JDeath> deaths; public string[] no_kill; public Dictionary<string, string> twins; public List<string[]> open; public Dictionary<string, string> alias; public Dictionary<string, string[]> groups; public Dictionary<string, JLight> lights; public Dictionary<string, JType> new_types; public List<JSpeaker> speakers; public Dictionary<string, JFront> fronts, sealed_exits; public JSafety safety; }
         class JLight { public string room, area, circuit, layer, fitting, switched_by; public bool baked = true; public float? kelvin; public List<float[]> fittings; } class JType { public float[] size; public bool wall, solid; } class JSpeaker { public string id, room; public float[] pos; } class JFront { public string room, look; public float[] pos; public float yaw, w, h; } class JSafety { public List<JSign> exit_signs; } class JSign { public string id, kind, arrow, door; public float[] pos; public float yaw; public bool day; }
+        class JDeath { public string name, at; public string[] rooms, beats; public bool anywhere; }
         class JStorey { public float y, h; } class JAt { public string storey, room, at, what; public float[] pos; public float yaw, seconds; } class JStep { public string id, title, storey, room, clock; public float[] pos; public float minute, minutes; public int tension; public string[] hide, items, closed, lowered, folded, opens, hunt; public List<JAt> route; public List<Newtonsoft.Json.Linq.JToken> chase; }
         class JSwitch { public string id, kind, room, per; public float seconds; public List<JAt> at; } class JItem { public string type, storey, beat, where; public float[] pos; } class JCam { public string storey, room, console, state; public float[] pos, look; } class JLink { public string kind, from; public JAt a, b; public float seconds; public string[] doors; }
         class JStop { public string label, storey; public string[] doors; } class JLift { public float[] shaft; public List<JStop> stops; } class JLadder { public bool folded; } class JArea { public string room, name, floor; public float[] rect; } class JCircuit { public string fed_by, back; } class JRect { public float[] rect; } class JCamp { public string storey, anchor; public float[] pos; } class JNight { public float gap; public string why, until; }
@@ -123,13 +127,38 @@ namespace OneWatching
             foreach (var (id, l) in j.lifts ?? new()) { var d = new LiftDef { Id = id, Shaft = R(l.shaft) }; foreach (var s in l.stops) d.Stops.Add(new LiftStop { Label = s.label, Storey = s.storey, Doors = S(s.doors) }); L.Lifts[id] = d; }
             foreach (var (id, l) in j.ladders ?? new()) L.Ladders[id] = l.folded; foreach (var (id, a) in j.areas ?? new()) L.Areas[id] = new Area { Id = id, Room = a.room, Name = a.name, Floor = a.floor, XZ = R(a.rect) };
             foreach (var (id, c) in j.circuits ?? new()) L.Circuits[id] = new CircuitDef { Id = id, FedBy = c.fed_by, Back = c.back }; foreach (var w in j.walkways ?? new()) L.Walkways.Add(R(w.rect)); foreach (var o in j.open ?? new()) L.Open.Add((o[0], o[1]));
-            foreach (var (id, a) in j.alias ?? new()) L.alias[id] = a; foreach (var (id, g) in j.groups ?? new()) L.groups[id] = g;
+            foreach (var (id, a) in j.alias ?? new()) L.alias[id] = a; foreach (var (kind, id) in j.twins ?? new()) L.Twins[kind] = id; foreach (var (id, g) in j.groups ?? new()) L.groups[id] = g;
             foreach (var (id, i) in j.lights ?? new()) { var d = new LightDef { Id = id, Room = i.room, Area = i.area, Circuit = i.circuit, Fitting = i.fitting, SwitchedBy = i.switched_by, Layer = i.layer == "emer" ? LightLayer.Emergency : LightLayer.Main, Baked = i.baked, Kelvin = i.kelvin ?? 4000 }; foreach (var p in i.fittings ?? new()) { var q = V(p); if (L.Rooms.TryGetValue(i.room ?? "", out var r)) { q.x = Mathf.Clamp(q.x, r.XZ.xMin + .2f, r.XZ.xMax - .2f); q.z = Mathf.Clamp(q.z, r.XZ.yMin + .2f, r.XZ.yMax - .2f); } d.At.Add(q); } L.Lights[id] = d; } // a lamp hangs in its room, not in the wall
             foreach (var s in j.safety?.exit_signs ?? new()) L.Signs.Add(new SignDef { Id = s.id, Kind = s.kind, Arrow = s.arrow, Door = s.door, Pos = V(s.pos), Yaw = -s.yaw, Day = s.day }); foreach (var (id, p) in j.new_types ?? new()) L.PropTypes[id] = new PropType { Size = new(p.size[0], p.size[1], p.size[2]), Wall = p.wall, Solid = p.solid };
+            foreach (var (id, d) in j.deaths ?? new()) L.Deaths.Add(new DeathDef { Id = id, Name = d.name, At = d.at, Rooms = S(d.rooms), Beats = S(d.beats), Anywhere = d.anywhere }); foreach (var b in j.no_kill ?? Array.Empty<string>()) L.NoKill.Add(b);
             foreach (var s in j.speakers ?? new()) L.Speakers.Add(new SpeakerDef { Id = s.id, Room = s.room, Pos = V(s.pos) });
             foreach (var (from, closed) in new[] { (j.fronts, false), (j.sealed_exits, true) }) foreach (var (id, f) in from ?? new()) L.Fronts[id] = new FrontDef { Id = id, Room = f.room, Look = f.look, Pos = V(f.pos), Yaw = -f.yaw, W = f.w, H = f.h, Sealed = closed };
             foreach (var (id, c) in j.camps ?? new()) L.Camps[id] = L.TryGet(c.anchor, out var at) ? at : new Anchor { Id = c.anchor, Storey = c.storey, Pos = V(c.pos), Room = L.RoomAt(V(c.pos)) };
+            Alcoves(L); foreach (var h in L.Hide.Values) if (h.Family == "booth" && Walled(L, h, 1f) && !Walled(L, h, -1f)) h.Yaw = Mathf.DeltaAngle(0f, h.Yaw + 180f);
             return L;
+        }
+        /// <summary>In a booth he sits with his face to the way in. The plan has the photo booth the other way round: there one looks into the camera.</summary>
+        static bool Walled(Layout l, Anchor a, float side) { for (float d = .3f; d < 1.3f; d += .1f) { var p = a.Pos + Vector3.up + a.Forward * (side * d); foreach (var set in new[] { l.Blocks, l.Walls }) foreach (var b in set) if (Mathf.Abs(p.x - b.Center.x) < b.Size.x / 2 && Mathf.Abs(p.y - b.Center.y) < b.Size.y / 2 && Mathf.Abs(p.z - b.Center.z) < b.Size.z / 2) return true; } return false; }
+        /// <summary>The furniture a place is in, under or behind: every solid thing whose ground it lies on, half a foot more or less. Hands reach through it, and so does a look out of it.</summary>
+        public HashSet<string> FurnitureAt(Vector3 at)
+        {
+            var s = new HashSet<string>(StringComparer.Ordinal); foreach (var p in Props) { if (!p.Solid || p.Id == null || Mathf.Abs(p.Pos.y - at.y) > 1f) continue; Vector3 d = at - p.Pos; if (d.x * d.x + d.z * d.z > 9f) continue; d = Quaternion.Euler(0f, -p.Yaw, 0f) * d; if (Mathf.Abs(d.x) < p.Size.x / 2 + .15f && Mathf.Abs(d.z) < p.Size.z / 2 + .15f) s.Add(p.Id); } return s;
+        }
+        /// <summary>A thing that stands inside a block (the photo booth in the west kiosk) has an alcove there: the block is cut around it, open to the side it is flush with. Otherwise nobody could get at it, and nothing could look in.</summary>
+        static void Alcoves(Layout l)
+        {
+            const float play = .03f, head = .11f; for (int i = l.Blocks.Count - 1; i >= 0; i--)
+            {
+                var b = l.Blocks[i]; if (b.Kind == "lift") continue; float y0 = b.Center.y - b.Size.y / 2, y1 = y0 + b.Size.y; var all = Rect.MinMaxRect(b.Center.x - b.Size.x / 2, b.Center.z - b.Size.z / 2, b.Center.x + b.Size.x / 2, b.Center.z + b.Size.z / 2);
+                foreach (var p in l.Props)
+                {
+                    if (p.Size.x <= 0f || p.Size.y < 1.5f || p.Pos.y < y0 - .1f || p.Pos.y > y0 + .3f || !all.Contains(new Vector2(p.Pos.x, p.Pos.z))) continue; bool turned = Mathf.Abs(Mathf.Sin(p.Yaw * Mathf.Deg2Rad)) > .7f; float hx = (turned ? p.Size.z : p.Size.x) / 2 + play, hz = (turned ? p.Size.x : p.Size.z) / 2 + play;
+                    var f = Rect.MinMaxRect(p.Pos.x - hx, p.Pos.z - hz, p.Pos.x + hx, p.Pos.z + hz); float top = Mathf.Min(y1, y0 + p.Size.y + head); const float near = .12f;
+                    if (all.xMax - f.xMax < near) f.xMax = all.xMax; if (f.xMin - all.xMin < near) f.xMin = all.xMin; if (all.yMax - f.yMax < near) f.yMax = all.yMax; if (f.yMin - all.yMin < near) f.yMin = all.yMin;
+                    void Part(float xa, float za, float xb, float zb, float from, float to) { if (xb - xa > .01f && zb - za > .01f && to - from > .01f) l.Blocks.Add(new Box { Id = b.Id, Kind = b.Kind, Center = new((xa + xb) / 2, (from + to) / 2, (za + zb) / 2), Size = new(xb - xa, to - from, zb - za) }); }
+                    l.Blocks.RemoveAt(i); Part(all.xMin, all.yMin, f.xMin, all.yMax, y0, top); Part(f.xMax, all.yMin, all.xMax, all.yMax, y0, top); Part(f.xMin, all.yMin, f.xMax, f.yMin, y0, top); Part(f.xMin, f.yMax, f.xMax, all.yMax, y0, top); Part(all.xMin, all.yMin, all.xMax, all.yMax, top, y1); break;
+                }
+            }
         }
     }
 }

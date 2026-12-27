@@ -20,7 +20,7 @@ namespace OneWatching
             state = new StoryState(transform); state.Desk.Replay = n => { if (running) scene?.Beside(async c => { await c.Voicemail(n); }); }; chapters ??= typeof(StoryRunner).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(Chapter).IsAssignableFrom(t)).Select(t => (Chapter)Activator.CreateInstance(t));
             var ids = new List<string>(); beats.Clear();
             foreach (var ch in chapters.OrderBy(c => c.Order)) { int cp = 0; foreach (var b in ch.Beats()) { b.Chapter = ch; b.CheckpointIndex = b.Checkpoint ? cp++ : -1; beats.Add(b.Id, b); ids.Add(b.Id); } }
-            order = new BeatOrder(ids);
+            order = new BeatOrder(ids); deaths.Clear(); foreach (var t in typeof(StoryRunner).Assembly.GetTypes()) if (!t.IsAbstract && typeof(DeathScene).IsAssignableFrom(t)) { var d = (DeathScene)Activator.CreateInstance(t); deaths[d.Id] = d; }
         }
         void OnEnable() { Ev.PlayerDied += OnDied; Ev.RunStarted += OnRun; Ev.FilmPressed += state.OnFilm; Ev.BreathSetDone += state.OnBreathSet; Ev.LineStarted += state.OnLineStarted; Ev.LineFinished += state.OnLineFinished; Ev.Answered += state.Desk.OnAnswered; Ev.VoicemailStopped += state.Desk.OnVoicemail; Ev.ObjectiveDone += OnTask; Ev.FilmSpotDone += OnClip; }
         void OnDisable() { Ev.PlayerDied -= OnDied; Ev.RunStarted -= OnRun; Ev.FilmPressed -= state.OnFilm; Ev.BreathSetDone -= state.OnBreathSet; Ev.LineStarted -= state.OnLineStarted; Ev.LineFinished -= state.OnLineFinished; Ev.Answered -= state.Desk.OnAnswered; Ev.VoicemailStopped -= state.Desk.OnVoicemail; Ev.ObjectiveDone -= OnTask; Ev.FilmSpotDone -= OnClip; Halt(); }
@@ -94,7 +94,7 @@ namespace OneWatching
                     catch (OperationCanceledException) { if (gen != generation) return; ok = redirect != null; } // stopped: whoever stopped it has already cleaned up, the table belongs to the next scene
                     catch (Exception e) { if (gen != generation) return; LastError = e; Debug.LogException(e); }
                     if (gen != generation) return; // stopped or started again while the scene was ending
-                    if (ok || ++failures > 1) { try { b.End?.Invoke(c); } catch (Exception e) { LastError = e; Debug.LogException(e); } MarkDone(id); failures = 0; }
+                    if (ok) state.PassedSides(); if (ok || ++failures > 1) { try { b.End?.Invoke(c); } catch (Exception e) { LastError = e; Debug.LogException(e); } MarkDone(id); failures = 0; }
                     string next = redirect ?? (ok || failures == 0 ? order.Resolve(state.Next) ?? order.After(id) : id); loading = !ok && failures > 0; // a broken scene is tried once more from the start, then left behind
                     bool over = !loading && redirect == null && state.Ending != null && id == order.Resolve(state.Ending.Scene); if (!loading && redirect == null && !over && Decide(id)) { next = order.Resolve(state.Ending.Scene); over = next == null; }
                     cts?.Cancel(); state.Leave(); if (state.EndRun) { state.EndRun = false; running = false; return; }
@@ -121,6 +121,21 @@ namespace OneWatching
             if (e.Epilogue is "after" or "coda") await Part(async () => await Inside(Epilogue, c)); if (gen != generation) return;
             if (G.UI != null) await Part(async () => await G.UI.Page("views", new PageArgs(), t)); if (gen != generation) return;
             state.Leave(); running = false; state.Ending = null; G.Game?.QuitToMenu();
+        }
+
+        // ---- death
+        readonly Dictionary<string, DeathScene> deaths = new(StringComparer.Ordinal); const float DeathLongest = 12f, DeathBrief = 1.5f, DeathSkip = 2f;
+        /// <summary>The running scene has been stopped by OnDied. What the death puts up stays standing until the next scene begins, so that the last picture is still there while it goes black.</summary>
+        public async Awaitable<bool> Death(string id, string cause, bool brief, CancellationToken ct)
+        {
+            if (id == null || !deaths.TryGetValue(id, out var d)) return false;
+            if (G.Enemies != null) G.Enemies.Still = true; await Awaitable.NextFrameAsync(ct); // everybody has heard of the death by now; OnDied would stop what begins here
+            Halt(); state.Leave(); int gen = generation, breaks = state.Breaks; var stop = cts = CancellationTokenSource.CreateLinkedTokenSource(ct); var c = scene = new StoryContext(this, state, stop.Token); bool over = false, failed = false; brief |= c.Speedrun; Layout.Anchor at = null; foreach (var x in G.Layout.Deaths) if (x.Id == id && x.At != null && !G.Layout.TryGet(x.At, out at)) G.Layout.Hide.TryGetValue(x.At, out at);
+            async void Act() { try { await d.Play(c, new DeathShot(cause, brief, at)); } catch (OperationCanceledException) { } catch (Exception e) { LastError = e; Debug.LogException(e); failed = true; } over = true; }
+            running = true; state.CutDepth = 1; float s = 0f, limit = brief ? DeathBrief : Mathf.Min(d.Seconds, DeathLongest);
+            try { Act(); while (!over && s < limit && !(s > DeathSkip && state.Breaks != breaks)) { await Awaitable.NextFrameAsync(ct); if (gen != generation) return true; s += Mathf.Max(0f, state.Dt); } }
+            finally { if (gen == generation) { running = false; stop.Cancel(); if (G.Game != null) G.Game.FastForward = 1f; } }
+            if (!failed || s > .5f) return true; state.Leave(); if (G.Enemies != null) G.Enemies.Still = false; return false;
         }
 
         /// <summary>A clean table before a scene is loaded from a save or after death.</summary>

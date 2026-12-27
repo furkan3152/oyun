@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using OneWatching.PlayerLogic;
 namespace OneWatching
 {
     /// <summary>One hiding place from the layout. Not a component: there is nothing to see, only somewhere to be.</summary>
@@ -8,11 +10,17 @@ namespace OneWatching
         public HideSpot(Layout.Anchor a, PlayerController p)
         {
             Anchor = a; player = p; prompt = "ui_player_hide_" + (a.Kind ?? "any"); plain = "ui_player_hide_" + (a.Family ?? HideKinds.Family(a.Kind) ?? "any");
-            // low places are looked at low: a bed, a row of seats, a carton
-            float y = a.Eye != 0f ? Mathf.Clamp(a.Eye * .8f, .35f, 1.15f) : a.Kind == "ballpit" || a.Kind == "crate" ? 0.7f : 1.15f; Focus = a.Pos + Vector3.up * (a.Eye < 0f || a.Eye > 1.7f ? Mathf.Clamp(a.Eye, .15f, 1.5f) : y) + a.Forward * 0.25f;
+            focus = HideStyle.FocusOf(a);
         }
         public float EyeHeight => Anchor.Eye != 0f ? Anchor.Eye : Anchor.Kind switch { "ballpit" => 0.62f, "crate" => 0.82f, "castle" => 0.95f, "fridge" => 1.25f, "stall" => 1.55f, _ => 1.5f };
-        public string Id => Anchor.Id; public string Prompt => text ??= Words.First(prompt, plain, "ui_player_hide_any"); public float HoldSeconds => 0f; public bool Enabled => player.MayHide && HidePlaces.IsFree(Id) && !HidePlaces.Marked(Id); public Vector3 Focus { get; } public float Range => 1.9f; public void OnInteract() => player.Hide(Anchor, EyeHeight, true);
+        public string Id => Anchor.Id; public string Prompt => text ??= Words.First(prompt, plain, "ui_player_hide_any"); public float HoldSeconds => 0f; public bool Enabled => player.MayHide && HidePlaces.IsFree(Id) && !HidePlaces.Marked(Id); readonly Vector3 focus; Furniture own; public bool Owns(Collider c) => (own ??= new Furniture(Anchor.Pos)).Has(c); public Vector3 Focus => focus + HidePlaces.MovedBy(Id); public float Range => 1.9f; public bool NeedsHands => true; public void OnInteract() => player.Hide(Anchor, EyeHeight, true);
+    }
+
+    /// <summary>The counter a thing lies on, the bed a place is under. The last answer is kept: this is asked in every frame in which he stands before it.</summary>
+    sealed class Furniture
+    {
+        readonly HashSet<string> ids; Collider asked; bool own; public Furniture(Vector3 floor) => ids = G.Layout.FurnitureAt(floor);
+        public bool Has(Collider c) { if (ids.Count == 0) return false; if (c == asked) return own; asked = c; var t = c.transform; if (t.parent && t.name == "sight") t = t.parent; return own = ids.Contains(t.name); }
     }
 
     static class Words

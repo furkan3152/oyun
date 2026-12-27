@@ -51,7 +51,7 @@ namespace OneWatching
         public string Held => held; /** both hands are taken by a thing: no light, no phone */ bool HandsFull => held != null && heldKind.TwoHands; bool LampHeld => held != null && heldKind.Lamp; bool HasLamp => lamp != null; internal bool MayTake => OnFoot && !TwoHands && (carried == null || held != null);
         void BuildThings()
         {
-            if (!HandUses.Has("windup_mouse")) HandUses.Set("windup_mouse", () => (G.Player as PlayerController)?.WindMouse(), () => G.World != null, "ui_player_wind_mouse");
+            BuildUses();
             foreach (var i in G.Layout.Items.Values) { Interactables.Add(new ThingSpot(i, this)); Interactables.Add(new HookSpot(i, this)); }
         }
         static ThingKind KindOf(string id) => ThingKind.Of(G.Things?.Def(id)?.Type ?? (G.Layout != null && G.Layout.Items.TryGetValue(id, out var d) ? d.Type : null));
@@ -110,10 +110,10 @@ namespace OneWatching
             int left = G.Game != null ? G.Game.Get("coins_left", heldKind.Pieces) : heldKind.Pieces; if (left <= 0) return false; G.Game?.Set("coins_left", left - 1); ThrowFrom(out var from, out var dir); var (at, seconds) = Toss.Fly(from, dir, (a, b) => Physics.Linecast(a, b, out var h, Phys.Solid, QueryTriggerInteraction.Ignore) ? h.point : null);
             coins.Add((at, now + seconds, heldKind.Impact, heldKind.HitSound)); G.Audio?.Sfx("cloth_move", from, .4f); reachT = .22f; reachAt = from + dir; return true;
         }
-        /// <summary>He winds it up and lets it go. The world runs it; the thing itself is there again when it has run down.</summary>
-        void WindMouse() { if (held == null) return; string id = held; Drop(); var o = G.Things?.Object(id); if (o == null) return; G.World.Hazards?.WindToy(o.transform.position); o.SetActive(false); ran = (id, now + 9f); }
+        /// <summary>He winds it up and lets it go. The world runs it; where it stops, it lies, and there he can take it again.</summary>
+        void WindMouse() { if (held == null) return; string id = held; Drop(); var o = G.Things?.Object(id); if (o == null) return; G.World.Hazards?.WindToy(o.transform.position, o); ran = (id, now + 9f); }
         (string id, float at) ran;
         readonly List<(Vector3 at, float when, float loud, string sfx)> coins = new();
-        void TickCoins() { if (ran.id != null && now >= ran.at) { if (G.Things != null && !G.Things.Has(ran.id)) Show(ran.id); ran = default; } for (int i = coins.Count - 1; i >= 0; i--) { var c = coins[i]; if (now < c.when) continue; coins.RemoveAt(i); G.Audio?.Sfx(c.sfx, c.at, .9f); if (G.Enemies != null) G.Enemies.MakeNoise(c.at, c.loud, "thrown"); else Ev.Noise?.Invoke(c.at, c.loud, "thrown"); } }
+        void TickCoins() { TickUses(); if (ran.id != null && now >= ran.at) { var o = G.Things?.Object(ran.id); if (o != null && !G.Things.Has(ran.id)) { G.Things.Place(ran.id, o.transform.position, o.transform.eulerAngles.y); Show(ran.id); } ran = default; } for (int i = coins.Count - 1; i >= 0; i--) { var c = coins[i]; if (now < c.when) continue; coins.RemoveAt(i); G.Audio?.Sfx(c.sfx, c.at, .9f); if (G.Enemies != null) G.Enemies.MakeNoise(c.at, c.loud, "thrown"); else Ev.Noise?.Invoke(c.at, c.loud, "thrown"); } }
     }
 }

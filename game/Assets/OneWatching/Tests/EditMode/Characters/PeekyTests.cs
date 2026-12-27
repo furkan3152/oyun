@@ -43,6 +43,22 @@ namespace OneWatching.Tests.Characters
             var b = new PeekyBrain(); b.Reset(PeekyState.Chase); Run(b, .5f, S(5f)); var s = S(5f, false, false); s.PlayerHidden = true; s.HideId = "h"; s.HidePos = s.Player; var c = PeekyCue.None; for (float t = 0; t < 8; t += Dt) { var o = b.Tick(Dt, s); c |= o.Cue; if (o.Move == PeekyMove.Run) s.Self = Vector3.MoveTowards(s.Self, o.Target, o.Speed * Dt); }
             Assert.IsTrue((c & PeekyCue.Catch) != 0);
         }
+        [Test] public void WhereHeLearnsNobodyKillsHim()
+        {
+            foreach (bool learns in new[] { true, false })
+            {
+                var b = new PeekyBrain { Learns = learns }; b.Reset(PeekyState.Chase); var c = PeekyCue.None; for (float t = 0; t < 4; t += Dt) c |= b.Tick(Dt, S(.8f)).Cue; Assert.AreEqual(!learns, (c & PeekyCue.Catch) != 0);
+                var m = new MannequinBrain(1) { State = MannequinState.Hunting, Learns = learns }; bool grabs = false; for (float t = 0; t < 4; t += Dt) grabs |= (m.Tick(new MannequinSenses { GazeAngle = 170f, Light = 1f, Token = true, PathDistance = .8f, Dt = Dt }) & MannequinCue.Grab) != 0; Assert.AreEqual(!learns, grabs);
+            }
+        }
+        [Test] public void NobodyIsCaughtThroughAWall()
+        {
+            // behind a grille he cannot pass: he searches, no way leads there, and whoever breathes in there is not found from outside
+            var spots = new List<SearchSpot> { new() { Id = "h", Pos = new(0, 0, 9), IsHide = true } }; var b = new PeekyBrain { Spots = spots }; b.Reset(PeekyState.Chase); b.Know(new Vector3(0, 0, 2), Vector3.forward); var s = S(9f, false, false); s.PlayerHidden = true; s.HideId = "h"; s.HidePos = s.Player; var c = PeekyCue.None; Run(b, 1.5f, S(9f, false, false));
+            for (float t = 0; t < 60; t += Dt) { var o = b.Tick(Dt, s); c |= o.Cue; if (o.Move is PeekyMove.Run or PeekyMove.Walk) { if (o.Target.z > 5f) b.Unreachable(); else s.Self = Vector3.MoveTowards(s.Self, o.Target, o.Speed * Dt); } } Assert.IsFalse((c & PeekyCue.Catch) != 0); Assert.IsTrue((c & PeekyCue.GaveUp) != 0);
+            // he saw him climb in, and still there is no way: after a while he lets it be
+            b = new PeekyBrain(); b.Reset(PeekyState.Chase); s = S(7f); Run(b, .5f, s); s.CanSee = false; s.PlayerHidden = true; s.HideId = "h"; s.HidePos = s.Player; c = PeekyCue.None; for (float t = 0; t < 6; t += Dt) { var o = b.Tick(Dt, s); c |= o.Cue; if (o.Move == PeekyMove.Run) b.Unreachable(); } Assert.IsFalse((c & PeekyCue.Catch) != 0); Assert.IsTrue((c & PeekyCue.GaveUp) != 0); Assert.AreEqual(PeekyState.Lurk, b.State);
+        }
         [Test] public void HidingOutOfSightWithHeldBreathWorks()
         {
             var spots = new List<SearchSpot> { new() { Id = "h", Pos = new(0, 0, 6), IsHide = true } }; var b = new PeekyBrain { Spots = spots }; b.Reset(PeekyState.Search); b.Know(new Vector3(0, 0, 4), Vector3.forward); b.Reset(PeekyState.Chase); b.Know(new Vector3(0, 0, 4), Vector3.forward);

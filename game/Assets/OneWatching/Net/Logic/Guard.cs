@@ -68,7 +68,7 @@ namespace OneWatching.Coop
     /// <summary>Connection handshake. The reason sent back is a line id, so each player reads it in their own language.</summary>
     public static class Handshake
     {
-        public const uint Magic = 0x48435731; public const ushort Protocol = 3; public const int MaxBytes = 128;
+        public const uint Magic = 0x48435731; public const ushort Protocol = 4; public const int MaxBytes = 128;
         public static byte[] Write(Hello h) { var w = new WireWriter(); w.U32(Magic).U16(h.Protocol).Str(h.Build).U32(h.Content).U8(h.WantedRole).U32((uint)h.Token).U32((uint)(h.Token >> 32)); var b = new byte[w.Len]; Array.Copy(w.Buf, b, w.Len); return b; }
         public static bool Read(byte[] data, out Hello h)
         {

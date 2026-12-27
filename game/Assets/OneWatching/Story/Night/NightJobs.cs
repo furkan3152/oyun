@@ -30,6 +30,8 @@ namespace OneWatching
         void Failed(Difficulty d) { held = 0f; Wedged = false; if (Tries++ == 0 && d == Difficulty.Lost) Pressure = Math.Max(0f, Pressure - Quarter); }
         /// <summary>Two at one engine: what either of them has done is done.</summary>
         public void Join(EngineJob o) { if (o.Running) { Done(); return; } Fuel = Math.Max(Fuel, o.Fuel); Pressure = Math.Max(Pressure, o.Pressure); Tries = Math.Max(Tries, o.Tries); Wedged |= o.Wedged; }
+        /// <summary>Somebody has switched it off. The fuel is still in it; it wants pressure and the starter once more.</summary>
+        public void Stop() { Running = Wedged = false; Fuel = 1f; Pressure = held = 0f; }
         /// <summary>For Setup.</summary>
         public void Done() { Fuel = Pressure = 1f; Running = true; Wedged = false; held = 0f; }
     }

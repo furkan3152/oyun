@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 namespace OneWatching.PlayerLogic
 {
     /// <summary>What walking does inside: out into the open, one shift at a time, or crawling along.</summary>
@@ -26,6 +27,14 @@ namespace OneWatching.PlayerLogic
         static readonly Dictionary<string, HideStyle> all = Build();
         public static IEnumerable<HideStyle> All => all.Values;
         /// <summary>By family (Layout.Anchor.Family). An unknown one is a plain dark corner behind cloth.</summary>
+        static readonly float[] turns = { 0f, 40f, -40f, 75f, -75f, 110f, -110f, 145f, -145f, 180f };
+        /// <summary>Where he can come out when he did not walk in: in front first, then round it.</summary>
+        public static IEnumerable<Vector3> WaysOut(Vector3 pos, Vector3 forward) { foreach (float r in new[] { .95f, 1.35f, 1.75f }) foreach (float t in turns) yield return pos + Quaternion.Euler(0f, t, 0f) * forward * r; }
+        /// <summary>Where one has to look. Low places are looked at low: a bed, a row of seats, a carton.</summary>
+        public static Vector3 FocusOf(Layout.Anchor a)
+        {
+            float y = a.Eye != 0f ? Mathf.Clamp(a.Eye * .8f, .35f, 1.15f) : a.Kind == "ballpit" || a.Kind == "crate" ? 0.7f : 1.15f; return a.Pos + Vector3.up * (a.Eye < 0f || a.Eye > 1.7f ? Mathf.Clamp(a.Eye, .15f, 1.5f) : y) + a.Forward * 0.25f;
+        }
         public static HideStyle Of(string family) => family != null && all.TryGetValue(family, out var s) ? s : all["curtain"];
         static Dictionary<string, HideStyle> Build()
         {

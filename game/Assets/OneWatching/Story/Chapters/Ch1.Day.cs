@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 namespace OneWatching
 {
-    /// <summary>Chapter 1, "Recording". The last day of a mall, and a boy talking to three people. Every toy here is a rule of the night, taught in daylight.</summary>
+    /// <summary>Chapter 1, "Recording". The last day of a mall, and a man talking to three people. Every toy here is a rule of the night, taught in daylight.</summary>
     public sealed partial class Ch1 : Chapter
     {
         public override string Id => "ch1"; public override int Order => 1;
@@ -17,7 +17,7 @@ namespace OneWatching
             yield return new Beat { Id = "c1.04_mannequin_contest", Setup = c => Day(c, "bellamys_door"), Run = Contest, End = c => BitDone(c, 1) };
             yield return new Beat { Id = "c1.05_free_play", Setup = c => Day(c, "arcade_center"), Run = FreePlay, End = c => BitDone(c, 2) };
             yield return new Beat { Id = "c1.06_glass_floor", Setup = c => Day(c, "atrium_center"), Run = GlassFloor, End = c => BitDone(c, 3) };
-            yield return new Beat { Id = "c1.07_dinners_ready", Checkpoint = true, Setup = DinnerSetup, Run = Dinner };
+            yield return new Beat { Id = "c1.07_dinners_ready", Checkpoint = true, Setup = DinnerSetup, Run = Dinner }; yield return SupperScene.Beat;
             yield return new Beat { Id = "c1.08_closing_time", Checkpoint = true, Setup = ClosingSetup, Run = Closing, End = c => { G.Enemies?.SetCrowd("none"); G.Enemies?.Despawn("guard"); } };
             yield return new Beat { Id = "c1.09_mall_is_yours", Checkpoint = true, Setup = c => Night(c, "photo_booth", 3), Run = Yours };
             yield return new Beat { Id = "c1.10_scooter_run", Setup = c => Night(c, "scooter_start", 300), Run = Scooter, End = c => c.Viewers(912) };
@@ -29,7 +29,7 @@ namespace OneWatching
         static void Day(StoryContext c, string at, string crowd = "mall_day", MusicState music = MusicState.MallDay)
         {
             c.Stage(new Stage { At = at, View = ViewMode.Third, Light = LightPreset.Open, Music = music, Crowd = crowd, Doors = DoorPlan.Day, Rec = true, Flashlight = false, Viewers = 3 }); c.Allow(hide: c.S.Beat.Prefix == "c1.07");
-            Mascot(true); MainDoors(c); if (c.NG) SecondSteps(c);
+            Mascot(true); SupperScene.MainDoors(c); if (c.NG) SecondSteps(c);
             if (!c.Get("opened", false)) { c.Set("opened", true); c.Set("closes_at", (G.Game?.RunTime ?? 0f) + OpenFor); }
         }
         /// <summary>He spends the day next to his own statue.</summary>
@@ -39,20 +39,6 @@ namespace OneWatching
             if (p.Visible) return; var a = StoryContext.At("peeky_statue"); var q = Quaternion.Euler(0, a.Yaw, 0); p.Appear(a.Pos + q * new Vector3(2.6f, 0f, 0.7f), a.Yaw, PeekyState.Perform); p.EyesOn = false; p.Smile = 0.2f; // jaw closed, light off
         }
 
-        /// <summary>The way home. It is never mentioned and always open: the first push gets a sentence, the second one gets dinner.</summary>
-        static void MainDoors(StoryContext c)
-        {
-            var push = new PushTwice(c.Get("door_pushes", 0)); var door = G.World?.Door("d_main"); Vector3 at = StoryContext.Up("main_doors", 1.1f) + StoryContext.At("main_doors").Forward * 0.6f; bool near = false;
-            if (c.NG && door != null) door.MoveTo(0.55f, 0f); // somebody propped them open for you
-            c.Spot("main_doors", at, "c1_07_ui_05", _ =>
-            {
-                int n = push.Push(c.Now); if (n == 0) return; c.Set("door_pushes", push.Count); c.Sfx("door_push_bar", at); G.Player?.PlayAnim("push_door");
-                if (n >= 2) { c.Set("dinner_early", c.S.Beat.Prefix != "c1.07" || !c.Get("mom_called", false)); c.Jump("end.1_dinner"); return; }
-                near = true; if (door != null && !c.NG) { door.MoveTo(0.14f, 0.35f); c.Timeline((0.9f, () => door.MoveTo(0f, 0.8f))); } if (!c.S.Speaking) c.SayOver("c1_07_danny_06");
-            }, 0.35f, once: false);
-            var sill = StoryContext.At("main_doors"); c.Beside(async b => { await b.Until(() => { var d = b.Me - sill.Pos; return Vector3.Dot(d, sill.Forward) > 1.4f && Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, sill.Forward))) < 3f; }); b.Set("dinner_early", b.S.Beat.Prefix != "c1.07" || !b.Get("mom_called", false)); b.Jump("end.1_dinner"); }); // propped open doors are doors: whoever walks out has gone home
-            c.Beside(async b => { while (true) { await b.Until(() => near && !b.Near(at, 7f)); near = false; if (b.Get("mom_called", false) && b.First("doors_left")) b.TrySay("c1_07_danny_07"); } });
-        }
         /// <summary>Second playthrough: somebody walks half a step behind him, all day.</summary>
         static void SecondSteps(StoryContext c) => c.Beside(async b =>
         {
@@ -203,7 +189,7 @@ namespace OneWatching
         static void Claw(StoryContext c)
         {
             if (c.HasDoll(2)) return; Vector3 at = StoryContext.Up("arcade_claw", 1.1f); bool busy = false; StorySpot s = null;
-            s = c.Spot("claw", at, "story_ui_claw", _ => { if (busy || c.HasDoll(2)) return; busy = true; c.Beside(async b => { int n = b.Get("claw_tries", 0) + 1; b.Set("claw_tries", n); b.Sfx("claw_run", at); await b.Wait(2.6f); if (n >= 3) { b.Sfx("claw_drop", at); await b.Wait(0.6f); b.TakeDoll(2, at); s.Dispose(); } else b.Sfx("claw_miss", at); busy = false; }); }, once: false);
+            s = c.Spot("claw", at, "story_ui_claw", _ => { if (busy || c.HasDoll(2)) return; busy = true; c.Beside(async b => { int n = b.Get("claw_tries", 0) + 1; b.Set("claw_tries", n); b.Sfx("claw_run", at); await b.Wait(2.6f); if (n >= 3) { b.Sfx("claw_drop", at); await b.Wait(0.6f); b.TakeDoll(2, at); s.Dispose(); } else b.Sfx("claw_miss", at); busy = false; }); }, once: false); c.Extras("claw", s);
         }
 
         // ---- c1.06 : there is a church under the mall

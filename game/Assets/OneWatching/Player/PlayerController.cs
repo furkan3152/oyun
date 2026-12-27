@@ -33,13 +33,13 @@ namespace OneWatching
         void Start() { if (G.World == null) Debug.LogWarning("Player: no world service; sight uses plain raycasts."); }
         void OnEnable() { Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.LineStarted += OnLine; Ev.LineFinished += OnLineEnd; Ev.HideTouched += OnHideTouched; Ev.BeatStarted += OnBeat; Ev.ThingChanged += OnThing; }
         void OnDisable() { Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.LineStarted -= OnLine; Ev.LineFinished -= OnLineEnd; Ev.HideTouched -= OnHideTouched; Ev.BeatStarted -= OnBeat; Ev.ThingChanged -= OnThing; fx?.StopRumble(); SetCursor(false); }
-        void OnDestroy() { danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); insideView?.Dispose(); puddles?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
+        void OnDestroy() { danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); insideView?.Dispose(); puddles?.Dispose(); chalkDust?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
         void OnRun() { ResetForRun(); }
         void OnMenu() { ResetForRun(); }
         void ResetForRun()
         {
             locks.Clear(); Revive(); battery.Level = 1f; torch.On = false; FlashlightAvailable = false; AllowAbilities(); Recording = false; RefuseFilm = false; BreathCovered = false;
-            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First); trail.Clear(); FuelTrail.Clear(); filmChance.Clear(); hideChance.Reset(); hinted.Clear(); chances = 0; mineDirty = true;
+            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First); trail.Clear(); FuelTrail.Clear(); filmChance.Clear(); hideChance.Reset(); hinted.Clear(); chances = 0; mineDirty = true; ForgetUses();
         }
 
         // ---- frame
@@ -91,9 +91,9 @@ namespace OneWatching
         void SetCursor(bool free) { if (cursorFree == free) return; cursorFree = free; Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = free; }
 
         // ---- bot
-        Vector3 botDir, botAim; float botMoveUntil = -1f, botAimUntil = -1f; bool botRun;
-        public void AimAt(Vector3 p) { botAim = p; botAimUntil = now + 0.5f; }
-        public void BotMove(Vector3 dir, bool run) { dir.y = 0f; botDir = Vector3.ClampMagnitude(dir, 1f); botRun = run; botMoveUntil = now + 0.5f; }
+        Vector3 botDir, botAim; readonly BotOrder botMove = new(), botLook = new(); bool botRun; bool BotMoves => botMove.Holds(now, Time.frameCount); bool BotLooks => botLook.Holds(now, Time.frameCount);
+        public void AimAt(Vector3 p) { botAim = p; botLook.Give(now, Time.frameCount); }
+        public void BotMove(Vector3 dir, bool run) { dir.y = 0f; botDir = Vector3.ClampMagnitude(dir, 1f); botRun = run; botMove.Give(now, Time.frameCount); }
         public void BotPress(string action, bool down) => GameInput.VirtualPress(action, down);
     }
 

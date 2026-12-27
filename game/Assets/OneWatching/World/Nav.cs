@@ -18,12 +18,14 @@ namespace OneWatching.World
         /// <summary>A ladder that hangs down is a way for whoever can climb: the path has a corner at its foot and one at its head. The lift is not for them.</summary>
         public void Ladder(string id, Vector3 a, Vector3 b, float seconds, bool down)
         {
-            if (ladders.Remove(id, out var old)) NavMesh.RemoveLink(old); if (!down) return; var l = new NavMeshLinkData { startPosition = a, endPosition = b, width = 0, costModifier = Mathf.Max(1, seconds * 2.5f / Mathf.Max(1, (a - b).magnitude)), bidirectional = true, area = 0, agentTypeID = NavMesh.GetSettingsByIndex(0).agentTypeID }; ladders[id] = NavMesh.AddLink(l);
+            if (ladders.Remove(id, out var old)) NavMesh.RemoveLink(old); if (!down) return; var l = new NavMeshLinkData { startPosition = a, endPosition = b, width = 0, costModifier = Mathf.Max(1, seconds * 2.5f / Mathf.Max(1, (a - b).magnitude)), bidirectional = true, area = LadderArea, agentTypeID = NavMesh.GetSettingsByIndex(0).agentTypeID }; ladders[id] = NavMesh.AddLink(l);
         }
-        public bool TryPath(Vector3 a, Vector3 b, List<Vector3> result)
+        const int LadderArea = 3;
+        public bool TryPath(Vector3 a, Vector3 b, List<Vector3> result, bool climbs = true)
         {
+            int ways = climbs ? NavMesh.AllAreas : NavMesh.AllAreas & ~(1 << LadderArea);
             result.Clear(); if (!Ready) return mall.Rooms.Route(mall.Zone(a + Vector3.up * .3f), mall.Zone(b + Vector3.up * .3f), a, b, pass, result);
-            if (!NavMesh.SamplePosition(a, out var from, 1.4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(b, out var to, 1.4f, NavMesh.AllAreas) || !NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return false;
+            if (!NavMesh.SamplePosition(a, out var from, 1.4f, ways) || !NavMesh.SamplePosition(b, out var to, 1.4f, ways) || !NavMesh.CalculatePath(from.position, to.position, ways, path) || path.status != NavMeshPathStatus.PathComplete) return false;
             int n = path.GetCornersNonAlloc(corners); if (n == corners.Length) { corners = new Vector3[n * 2]; n = path.GetCornersNonAlloc(corners); } for (int i = 0; i < n; i++) result.Add(corners[i]); return n > 0;
         }
         public void Dispose() { closed = true; foreach (var l in ladders.Values) NavMesh.RemoveLink(l); ladders.Clear(); if (job != null && !job.isDone && data) NavMeshBuilder.Cancel(data); instance.Remove(); if (data) Object.Destroy(data); }

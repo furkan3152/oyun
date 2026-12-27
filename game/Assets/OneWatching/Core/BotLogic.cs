@@ -19,6 +19,12 @@ namespace OneWatching
         public static bool Presses(float age, float stretch = 14f, float pause = .4f) => age >= 0f && age % (stretch + pause) < stretch;
     }
 
+    /// <summary>An order of the bot holds for half a second of the game, but always for the next two frames: on a slow machine one frame is longer than that, and he would never take a step.</summary>
+    public sealed class BotOrder { float until = float.MinValue; int frame = int.MinValue; public void Give(float now, int frame) { until = now + .5f; this.frame = frame; } public bool Holds(float now, int frame) => now < until || this.frame != int.MinValue && frame - this.frame is >= 0 and <= 2; }
+
+    /// <summary>How much of the game one frame may be. A slow machine makes the game slow, it does not make it jump: nobody walks through a door leaf or dies in a frame he did not see.</summary>
+    public static class FrameStep { /** seconds of real time, for Time.maximumDeltaTime */ public static float Most(float scale) => Mathf.Clamp(.34f / Mathf.Max(1f, scale), .05f, .1f); }
+
     public sealed class PathFollower
     {
         readonly List<Vector3> corners = new(); int at; float stuck, side, slip, best = float.MaxValue; readonly System.Random rng; public int Unstuck { get; private set; } public bool Empty => at >= corners.Count;

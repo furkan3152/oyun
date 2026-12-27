@@ -25,12 +25,16 @@ namespace OneWatching.EditorTools
             string path = Folder + "/Renderer.asset"; var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path); if (r == null) { r = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(r, path); }
             if (r.postProcessData == null) r.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(UniversalRenderPipelineAsset.packagePath + "/Runtime/Data/PostProcessData.asset"); ResourceReloader.ReloadAllNullIn(r, UniversalRenderPipelineAsset.packagePath);
             r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Disabled; r.copyDepthMode = CopyDepthMode.AfterOpaques; r.shadowTransparentReceive = false;
-            if (!r.TryGetRendererFeature<ScreenSpaceAmbientOcclusion>(out _))
-            {
-                var ao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>(); ao.name = "ScreenSpaceAmbientOcclusion"; AssetDatabase.AddObjectToAsset(ao, r); ResourceReloader.ReloadAllNullIn(ao, UniversalRenderPipelineAsset.packagePath); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ao, out _, out long id);
-                var s = new SerializedObject(r); var list = s.FindProperty("m_RendererFeatures"); var map = s.FindProperty("m_RendererFeatureMap"); int n = list.arraySize; list.InsertArrayElementAtIndex(n); list.GetArrayElementAtIndex(n).objectReferenceValue = ao; map.arraySize = n + 1; map.GetArrayElementAtIndex(n).longValue = id; s.ApplyModifiedPropertiesWithoutUndo();
-            }
+            Feature<ScreenSpaceAmbientOcclusion>(r);
+            // The waxed floors. Reads the picture of the frame before, so the world shader can lay it over its own reflection instead of over the finished picture.
+            Feature<ScreenSpaceReflectionRendererFeature>(r).afterOpaque = false;
             r.SetDirty(); EditorUtility.SetDirty(r); return r;
+        }
+
+        static T Feature<T>(UniversalRendererData r) where T : ScriptableRendererFeature
+        {
+            if (r.TryGetRendererFeature<T>(out var have)) return have; var f = ScriptableObject.CreateInstance<T>(); f.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(f, r); ResourceReloader.ReloadAllNullIn(f, UniversalRenderPipelineAsset.packagePath); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out _, out long id);
+            var s = new SerializedObject(r); var list = s.FindProperty("m_RendererFeatures"); var map = s.FindProperty("m_RendererFeatureMap"); int n = list.arraySize; list.InsertArrayElementAtIndex(n); list.GetArrayElementAtIndex(n).objectReferenceValue = f; map.arraySize = n + 1; map.GetArrayElementAtIndex(n).longValue = id; s.ApplyModifiedPropertiesWithoutUndo(); return f;
         }
 
         static UniversalRenderPipelineAsset Pipeline(string name, int q, ScriptableRendererData renderer)

@@ -17,8 +17,8 @@ namespace OneWatching.Tests
         [Test] public void RefusesTheSameIdTwice() => Assert.Throws<ArgumentException>(() => new BeatOrder(new[] { "c0.01_a", "c0.01_a" }));
         [Test] public void EveryChapterHasItsBeatsOnce()
         {
-            var beats = new Chapter[] { new Ch0(), new Ch1(), new EndingHome() }.OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList(); var o = new BeatOrder(beats.Select(b => b.Id)); Assert.AreEqual(3 + 12, o.Ids.Count(BeatOrder.MainLine)); Assert.AreEqual("c1.01_intro_takes", o.After("c0.03_go_live"));
-            foreach (var b in beats) Assert.IsNotNull(b.Run, b.Id); Assert.IsTrue(beats.Any(b => b.Id == "c1.07_dinners_ready" && b.Checkpoint)); Assert.IsTrue(o.Has(Endings.Dinner));
+            var beats = new Chapter[] { new Ch0(), new Ch1() }.OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList(); var o = new BeatOrder(beats.Select(b => b.Id)); Assert.AreEqual(3 + 12, o.Ids.Count(BeatOrder.MainLine)); Assert.AreEqual("c1.01_intro_takes", o.After("c0.03_go_live"));
+            foreach (var b in beats) Assert.IsNotNull(b.Run, b.Id); Assert.IsTrue(beats.Any(b => b.Id == "c1.07_dinners_ready" && b.Checkpoint)); Assert.IsTrue(o.Has(Beats.Supper)); Assert.AreEqual("c1.08_closing_time", o.After("c1.07_dinners_ready"), "supper lies beside the way");
         }
         [Test] public void HelpFollowsTheDifficulty() { Assert.IsTrue(HelpPolicy.Marker(Difficulty.Viewer)); Assert.IsFalse(HelpPolicy.Marker(Difficulty.Creator)); Assert.IsTrue(HelpPolicy.TaskList(Difficulty.Creator)); Assert.IsFalse(HelpPolicy.TaskList(Difficulty.Lost)); }
     }
@@ -80,6 +80,16 @@ namespace OneWatching.Tests
         [Test] public void APartThatCannotBeLeftOutRunsForward() { var s = new SkipHold(); float top = 0; for (int i = 0; i < 240; i++) { float v = s.Tick(true, true, 1 / 60f); Assert.GreaterOrEqual(v, top); top = v; Assert.IsFalse(s.Jumped); } Assert.AreEqual(SkipHold.Fast, top); Assert.AreEqual(1f, s.Tick(false, true, 1 / 60f)); }
         [Test] public void TheSpeedrunModeCanAskForIt() { var s = new SkipHold(); s.Push(); Assert.Greater(s.Tick(false, true, 1 / 60f), 1f); for (int i = 0; i < 60; i++) s.Tick(false, true, 1 / 60f); Assert.AreEqual(1f, s.Tick(false, true, 1 / 60f)); }
         [Test] public void ACutsceneIsKnownFromOutside() { var s = new StoryState(null); Assert.IsFalse(s.InCutscene); s.CutDepth = 1; Assert.IsTrue(s.InCutscene); s.CutDepth = 0; s.Frozen = 1; Assert.IsTrue(s.InCutscene); }
+    }
+
+    public class SideChanceTests
+    {
+        [Test] public void TakenPassedOrNeverSeen()
+        {
+            bool near = false, used = false; var s = new SideChance("c2.04.shelf", () => near, () => used); for (int i = 0; i < 40; i++) Assert.IsFalse(s.Tick(.25f)); Assert.IsFalse(s.Passed(), "he never came by");
+            near = true; Assert.IsFalse(s.Tick(.25f)); Assert.IsFalse(s.Passed(), "one glance is no chance"); for (int i = 0; i < 8; i++) s.Tick(.25f); Assert.IsTrue(s.Passed()); Assert.IsFalse(s.Passed(), "once"); used = true; Assert.IsFalse(s.Tick(.25f), "it has been decided");
+            near = false; used = false; s = new SideChance("c2.04.shelf", () => near, () => used); used = true; Assert.IsTrue(s.Tick(.25f)); Assert.IsFalse(s.Tick(.25f)); Assert.IsFalse(s.Passed());
+        }
     }
 
     public class HoldStillTests

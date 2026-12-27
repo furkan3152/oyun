@@ -68,6 +68,8 @@ namespace OneWatching.Chars
             if (rule == HideHabit.Touches && !visited.Contains(place) && spots != null) for (int i = 0; i < spots.Count; i++) if (spots[i].Id == place && Mathf.Abs(spots[i].Pos.y - last.y) < 2f && Qx.FlatDist(spots[i].Pos, last) < 22f && !(Closed != null && Closed(place))) { cap = Mathf.Max(cap, Elapsed + 20f); Go(spots[i], PeekKind.Outside); return; }
             Phase = SearchPhase.GaveUp;
         }
+        /// <summary>There is no way to it: whoever sits in there is not looked at from thirty metres away.</summary>
+        public void NoWay() { if (Phase != SearchPhase.Travel) return; heard = false; Next(false); }
         public void Arrived() { if (Phase != SearchPhase.Travel) return; if (Current.IsHide) { Phase = SearchPhase.Peek; PeekTime = 0; breathless = 0; told = false; } else { heard = false; Next(false); } }
         /// <param name="playerHere">the player really is inside the spot he is leaning into (he cannot know; only breath gives it away)</param>
         public SearchCue Tick(float dt, bool playerHere, bool holdingBreath, Difficulty d)

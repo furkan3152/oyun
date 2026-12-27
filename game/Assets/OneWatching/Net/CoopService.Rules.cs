@@ -128,7 +128,8 @@ namespace OneWatching.Coop
             switch (m)
             {
                 case Msg.Avatar: ReadAvatar(ref r); break;
-                case Msg.Joined when host: Resend(); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
+                case Msg.Panel: case Msg.Switch: case Msg.Thing: case Msg.Book: case Msg.Dial: ReadNight(m, ref r); break;
+                case Msg.Joined when host: Resend(); TellEverything(); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
                 case Msg.Seen when host: ReadSeen(ref r); break;
                 case Msg.Names when !host: ReadNames(ref r); break;
                 case Msg.Horde when !host: ReadHorde(ref r); break;

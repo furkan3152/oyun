@@ -1080,7 +1080,7 @@ def build(out=OUT):
         x, _, z = a['pos']; a['room'] = next((r for r in list(ROOMS)[::-1] if ROOMS[r][0] == a['storey'] and ROOMS[r][1] <= x <= ROOMS[r][3] and ROOMS[r][2] <= z <= ROOMS[r][4] and not ROOMS[r][6].get('inside')), None); a['zone'] = data_room(a['storey'], x, z)
         assert a['room'], f'anchor {n} is outside every room'
     data['items'] = {n: dict(storey=i[0], pos=[i[1], round(Y[i[0]] + i[3], 3), i[2]], type=i[4], beat=i[5], where=i[6]) for n, i in ITEMS.items()}; data['steps'] = make_steps(); data['lights'] = make_lights(data)
-    data['deaths'] = {str(n): dict(name=v[0], rooms=v[1], where=v[2], beats=v[3], at=v[4]) for n, v in DEATHS.items()}; data['no_kill'] = NO_KILL
+    data['deaths'] = {str(n): dict(name=v[0], rooms=v[1], where=v[2], beats=v[3], at=v[4], **({'anywhere': True} if n == 8 else {})) for n, v in DEATHS.items()}; data['no_kill'] = NO_KILL
     data['blood'] = {i: dict(storey=v[0], pos=[v[1], round(Y[v[0]] + v[2], 2), v[3]], room=data_room(v[0], v[1], v[3]), what=v[4], whose=v[5], age=v[6], **({'tape': [[x, z] for x, z in TAPE]} if i == 'c3.21' else {})) for i, v in BLOOD.items()}
     look = lambda t: [data['anchors'][t]['pos'][0], data['anchors'][t]['pos'][1] + 1.2, data['anchors'][t]['pos'][2]] if t in data['anchors'] else [9.0, -4.2, 0.]
     data['cameras'] = {n: dict(storey=c[0], pos=[c[1], round(Y[c[0]] + c[2], 2), c[3]], look=look(c[4]), console=c[5], state=c[6], room=data_room(c[0], c[1], c[3])) for n, c in CAMERAS.items()}

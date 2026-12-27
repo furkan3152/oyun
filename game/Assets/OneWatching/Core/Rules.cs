@@ -12,7 +12,7 @@ namespace OneWatching
         public static string Group(string beat) { int d = beat?.IndexOf('.') ?? -1; return d > 0 ? beat.Substring(0, d) : ""; }
         /// <summary>The part before the first underscore: "c3.10".</summary>
         public static string Short(string beat) { int d = beat?.IndexOf('_') ?? -1; return d > 0 ? beat.Substring(0, d) : beat ?? ""; }
-        public const string StoryStart = "c0.01_cold_open", CoopStart = "co1.01_in_the_car";
+        public const string StoryStart = "c0.01_cold_open", CoopStart = "co1.01_in_the_car"; /** beside the way: he goes home, and comes back to c1.07 */ public const string Supper = "c1.07b_supper";
         /// <summary>Places to go on from, in the order of play: c2.21 stands before c2.04.</summary>
         public static readonly string[] Checkpoints =
         {
@@ -93,8 +93,6 @@ namespace OneWatching
     public static class Endings
     {
         public const string NumberEight = "end.3_number_eight", RedLight = "end.4_red_light", Viral = "end.5_viral", Morning = "end.6_morning", TakeHisHand = "end.7_take_his_hand";
-        /// <summary>Going home for dinner. A scene of chapter 1 and no ending: it counts nothing, and the evening goes on at the call.</summary>
-        public const string Dinner = "end.1_dinner";
         static readonly string[] all = { NumberEight, RedLight, Viral, Morning, TakeHisHand };
         /// <summary>The number in the id, 3 to 7, for "end.3_number_eight" or "end.3"; 0 for everything that is no ending.</summary>
         public static int Index(string id) { foreach (var e in all) if (id == e || Beats.Short(id) == Beats.Short(e)) return e[4] - '0'; return 0; }

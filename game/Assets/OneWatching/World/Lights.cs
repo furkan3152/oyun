@@ -42,7 +42,7 @@ namespace OneWatching.World
             }
             foreach (var s in slots)
             {
-                s.W = Mathf.MoveTowards(s.W, s.Used ? 1 : 0, dt * 4); bool on = s.W > .001f; if (s.Light.enabled != on) s.Light.enabled = on; if (!on) continue; bool main = s.F.Layer == LightLayer.Main; float k = main ? rig.MainAt(s.F.Zone, s.F.Pos) : rig.Get(s.F.Zone, LightLayer.Emergency); var c = main ? s.F.Color * rig.Tint(s.F.Zone) : s.F.Color; s.Light.color = c; s.Light.intensity = s.W * k * s.F.Intensity * 6.5f;
+                s.W = Mathf.MoveTowards(s.W, s.Used ? 1 : 0, dt * 4); bool on = s.W > .001f; if (s.Light.enabled != on) s.Light.enabled = on; if (!on) continue; bool main = s.F.Layer == LightLayer.Main; float k = main ? rig.MainAt(s.F.Zone, s.F.Pos) : rig.Get(s.F.Zone, LightLayer.Emergency); /* below full mains the lamps of the plan burn as real lights */ if (main && s.F.Gang1 > 0) k *= LightField.Mains(k); else if (!main) k *= s.F.Head ? rig.Heads : .4f * Mathf.InverseLerp(5, 1.5f, (s.F.Pos - focus).magnitude); var c = main ? s.F.Color * rig.Tint(s.F.Zone) : s.F.Color; s.Light.color = c; s.Light.intensity = s.W * k * s.F.Intensity * 6.5f;
             }
         }
     }
@@ -51,7 +51,7 @@ namespace OneWatching.World
     {
         public static Lamp Make(string id, Vector3 pos, Vector3 dir, Color color, float intensity, float range, float angle, Transform root, MallScene m, int zone, bool body = true)
         {
-            var g = new GameObject("lamp " + id); g.transform.SetParent(root, false); g.transform.position = pos; if (angle > 0) g.transform.rotation = Quaternion.LookRotation(dir, Mathf.Abs(dir.normalized.y) > .95f ? Vector3.forward : Vector3.up); var l = g.AddComponent<Light>(); l.type = angle > 0 ? LightType.Spot : LightType.Point; l.range = Mathf.Approximately(range, Sh.PoolRange) ? range + .1f : range; l.color = color; if (angle > 0) { l.spotAngle = angle; l.innerSpotAngle = angle * .55f; } l.shadows = LightShadows.None; g.AddComponent<UniversalAdditionalLightData>();
+            var g = new GameObject("lamp " + id); g.transform.SetParent(root, false); g.transform.position = pos; if (angle > 0) g.transform.rotation = Quaternion.LookRotation(dir, Mathf.Abs(dir.normalized.y) > .95f ? Vector3.forward : Vector3.up); var l = g.AddComponent<Light>(); l.type = angle > 0 ? LightType.Spot : LightType.Point; l.range = Mathf.Approximately(range, Sh.PoolRange) ? range + .1f : range; l.color = color; if (angle > 0) { l.spotAngle = angle; l.innerSpotAngle = angle * .86f; l.cookie = Cookies.Get(angle < 25 ? "stage" : "halogen"); } l.shadows = LightShadows.None; g.AddComponent<UniversalAdditionalLightData>();
             var lamp = new Lamp(id) { Light = l, Dir = dir.normalized, Range = range, Angle = angle, Zone = zone, Color = color, Intensity = intensity, Position = pos };
             if (body) Body(lamp, g, angle, m, zone);
             if (angle > 0 && angle < 90) { float len = range * .8f, half = Mathf.Tan(Mathf.Min(angle, 100) * .5f * Mathf.Deg2Rad) * len; lamp.Shaft = Shaft("shaft", g.transform, Vector3.zero, Vector3.forward, len, .05f, half, color, .28f, 2, zone); lamp.ShaftMat = lamp.Shaft.sharedMaterial; }
@@ -62,12 +62,162 @@ namespace OneWatching.World
             var b = new Shell.Builder(); if (angle > 0) { b.Box("mat_darkmetal", new Vector3(0, 0, -.12f), new Vector3(.16f, .16f, .22f)); b.Box("bulb", new Vector3(0, 0, .0f), new Vector3(.11f, .11f, .015f)); } else { b.Box("mat_darkmetal", new Vector3(0, .075f, 0), new Vector3(.045f, .06f, .045f)); b.Box("bulb", Vector3.zero, new Vector3(.06f, .085f, .06f)); b.Box("bulb", Vector3.zero, new Vector3(.075f, .055f, .045f)); b.Box("bulb", Vector3.zero, new Vector3(.045f, .055f, .075f)); }
             var body = b.Build("bulb", g.transform, n => n == "bulb" ? lamp.BulbMat = new Material(m.Bank.Shared("emi_bulb")) : m.Bank.Shared(n), false); lamp.Bulb = body.GetComponent<Renderer>(); MaterialBank.SetZone(lamp.Bulb, zone);
         }
-        /// <summary>layer 0 main, 1 emergency, 2 always</summary>
-        public static Renderer Shaft(string name, Transform parent, Vector3 localPos, Vector3 localDir, float length, float top, float bottom, Color color, float strength, int layer, int zone)
+        /// <summary>A volume of lit air. layer 0 main, 1 emergency, 2 always. round: a cone of a lamp, otherwise a shaft through a window.</summary>
+        public static Renderer Shaft(string name, Transform parent, Vector3 localPos, Vector3 localDir, float length, float top, float bottom, Color color, float strength, int layer, int zone, bool round = true)
         {
             var mesh = new Mesh { name = "shaft" }; var P = new Vector3[8]; var U = new Vector2[8]; for (int i = 0; i < 8; i++) { float y = i < 4 ? 0 : 1, s = i < 4 ? top : bottom; int k = i & 3; P[i] = new Vector3(k is 0 or 3 ? -s : s, y, k < 2 ? -s : s); U[i] = new Vector2(top, bottom); }
             mesh.vertices = P; mesh.uv = U; mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 5, 1, 0, 4, 5, 1, 6, 2, 1, 5, 6, 2, 7, 3, 2, 6, 7, 3, 4, 0, 3, 7, 4 }; mesh.RecalculateBounds();
-            var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.localPosition = localPos; g.transform.localRotation = Quaternion.FromToRotation(Vector3.up, localDir); g.transform.localScale = new Vector3(1, length, 1); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); var m = new Material(Sh.Get("OneWatching/Shaft", "OneWatchingShaft")) { name = name }; m.SetColor(Sh.Color, WorldManifest.Linear(color)); m.SetFloat(Sh.Strength, strength); m.SetFloat(Sh.Layer, layer); m.SetFloat(Sh.ZoneId, zone); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; return r;
+            var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.localPosition = localPos; g.transform.localRotation = Quaternion.FromToRotation(Vector3.up, localDir); g.transform.localScale = new Vector3(1, length, 1); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); var m = new Material(Sh.Get("OneWatching/Shaft", "OneWatchingShaft")) { name = name }; m.SetColor(Sh.Color, WorldManifest.Linear(color)); m.SetFloat(Sh.Strength, strength); m.SetFloat(Sh.Layer, layer); m.SetFloat(Sh.ZoneId, zone); m.SetFloat(Round, round ? 1 : 0); r.sharedMaterial = m; Bare(r); return r;
         }
+        static readonly int Round = Shader.PropertyToID("_Round"); static void Bare(Renderer r) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
+        static Mesh quad; static Mesh Quad => quad ? quad : quad = new Mesh { name = "glow", vertices = new Vector3[4], uv = new[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(1, 1), new Vector2(-1, 1) }, triangles = new[] { 0, 2, 1, 0, 3, 2 }, bounds = new Bounds(Vector3.zero, Vector3.one) };
+        /// <summary>The glare round a burning lens, only for who can see into it.</summary>
+        public static Renderer Glow(Transform parent, float size, float angle) { var g = new GameObject("glow"); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = Quad; var r = g.AddComponent<MeshRenderer>(); var m = new Material(Sh.Get("OneWatching/Glow", "OneWatchingGlow")) { name = "glow" }; m.SetVector(Shape, new Vector4(size, angle <= 0 ? -2 : Mathf.Cos(Mathf.Min(178, angle * .5f + 22) * Mathf.Deg2Rad), 0, 0)); r.sharedMaterial = m; Bare(r); return r; }
+        static readonly int Shape = Shader.PropertyToID("_Shape");
+    }
+
+    /// <summary>What a lamp throws besides brightness: the reflector, its ring and its dirt. Made once, in code.</summary>
+    static class Cookies
+    {
+        static readonly Dictionary<string, Texture2D> made = new(); [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => made.Clear();
+        public static string For(LightPlan.Fit f) => f == null ? null : f.Id switch { "downlight" or "bulkhead" => "halogen", "track" or "window_spot" => "track", "dome" or "pull_cord" or "work_lamp" or "bay" => "dome", "stage" or "follow_spot" or "projector" or "headlight" => "stage", "flashlight" or "torch" => "torch", "moon" or "sky_glass" => "roof", _ => null };
+        public static Texture2D Get(string kind) { if (kind == null) return null; if (!made.TryGetValue(kind, out var t) || !t) made[kind] = t = Make(kind); return t; }
+        static float S(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); } static float Bell(float x, float at, float w) { x = (x - at) / w; return Mathf.Exp(-x * x); }
+        static float Noise(float x, float y) => Mathf.PerlinNoise(x + 31.7f, y + 8.3f);
+        static Texture2D Make(string kind)
+        {
+            int n = kind == "roof" ? 512 : 256; var t = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { name = "cookie " + kind, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = (x + .5f) / n * 2 - 1, v = (y + .5f) / n * 2 - 1, a = Mathf.Atan2(v, u), r = Mathf.Sqrt(u * u + v * v), k, dirt = .8f + .4f * Noise(u * 3.1f, v * 3.1f) * Noise(u * 9f, v * 7f) * 2; var c = Color.white;
+                switch (kind)
+                {
+                    case "halogen": r *= 1 + .008f * Mathf.Sin(a * 5 + .4f); k = (.34f + .66f * Bell(r, 0, .42f) + .10f * Bell(r, .80f, .07f)) * (1 + .05f * Mathf.Cos(a * 26) * S(.25f, .7f, r)) * S(.985f, .88f, r) * Mathf.Lerp(1, dirt, .35f); c = Color.Lerp(Color.white, new Color(1, .86f, .7f), S(.45f, .95f, r)); break;
+                    case "track": { float q = Mathf.Sqrt((u - .05f) * (u - .05f) + (v + .07f) * (v + .07f)); k = (.22f + .78f * Bell(q, 0, .38f) + .07f * Bell(r, .84f, .04f)) * S(.98f, .9f, r) * Mathf.Lerp(1, dirt, .25f); break; }
+                    case "dome": r *= 1 + .012f * Mathf.Sin(a * 3 + 1); k = (.62f + .38f * Bell(r, 0, .5f)) * S(.99f, .80f, r) * Mathf.Lerp(1, dirt, .5f); c = Color.Lerp(Color.white, new Color(1, .84f, .62f), S(.6f, 1, r)); break;
+                    case "stage": k = (.7f + .3f * Bell(r, 0, .5f)) * (1 + .045f * Mathf.Sin(r * 70)) * S(.99f, .93f, r) * Mathf.Lerp(1, dirt, .2f); break;
+                    case "torch": { float q = Mathf.Sqrt((u - .04f) * (u - .04f) + (v + .03f) * (v + .03f)), w = r * (1 + .02f * Mathf.Sin(a * 3 + .7f) + .008f * Mathf.Sin(a * 11)); k = (.16f + .84f * Bell(q, 0, .24f) + .15f * Bell(w, .47f, .045f) - .05f * Bell(w, .57f, .05f) + .10f * Bell(w, .80f, .035f)) * S(.985f, .84f, w) * Mathf.Lerp(1, dirt, .7f); c = Color.Lerp(Color.white, new Color(1, .87f, .66f), S(.35f, .85f, r)); break; }
+                    default: k = S(1, .9f, r) * (.72f + .5f * Noise(u * 2.3f, v * 2.3f)) * (.9f + .2f * Noise(u * 14, v * 14)); break; // glass that nobody has washed for years
+                }
+                k = Mathf.Clamp01(k); px[y * n + x] = new Color32((byte)(k * c.r * 255), (byte)(k * c.g * 255), (byte)(k * c.b * 255), (byte)(k * 255));
+            }
+            t.SetPixels32(px); t.Apply(false, true); return t;
+        }
+    }
+
+    /// <summary>Lights the building by lighting.json: the lamps of the night circuit as real pools, the lamps of a beat with real shadows, the air in their light, the lenses that burn. It never decides what has power (LightRig does), only what one sees of it.
+    /// Not more than 24 lamps are lit at a time and four throw shadows; on Low ten and one.</summary>
+    sealed class LightDirector : System.IDisposable
+    {
+        sealed class Real
+        {
+            public string Id; public LightPlan.Fit Fit; public bool Story, Sky, Head, CanShadow; public int Zone, Gang; public Vector3 Pos, Dir; public Color Color; public float Intensity, Range, Angle, Inner, Haze, Want, Shown, Weight, Score, Red, Power; public int Rank; public bool Chosen, Shadow; public Light Light; public UniversalAdditionalLightData Data; public Renderer Glow, Beam; public LightField.Live Live; public Vector3 Hit; public float Pool; public Color Back; public Vector4 Box; public bool Coded;
+        }
+        readonly MallScene mall; readonly Transform root; readonly List<Real> all = new(), near = new(); readonly Dictionary<string, Real> story = new(); LightPlan plan; LightPlan.Beat beat; LightPreset preset; float next; readonly Plane[] frustum = new Plane[6]; readonly Vector4[] lit = new Vector4[MaxLit], litK = new Vector4[MaxLit]; string[] zoneIds; LightPlan.Show[] shows; bool[] planned; LightRig rig; Vector3 lastEye;
+        const int MaxLit = 48, MaxBack = 14; readonly Vector4[] back = new Vector4[MaxBack], backK = new Vector4[MaxBack], backBox = new Vector4[MaxBack]; Vector4[] boxes; Vector2[] tall; readonly List<Real> byBack = new(); static readonly int Lit = Shader.PropertyToID("_OwLit"), LitK = Shader.PropertyToID("_OwLitColor"), LitCount = Shader.PropertyToID("_OwLitCount"), Back = Shader.PropertyToID("_OwBack"), BackK = Shader.PropertyToID("_OwBackColor"), BackBox = Shader.PropertyToID("_OwBackBox"), BackCount = Shader.PropertyToID("_OwBackCount"), Boxes = Shader.PropertyToID("_OwBox"), Tall = Shader.PropertyToID("_OwBoxY"), BeamLight = Shader.PropertyToID("_LightPos");
+        public LightPlan.State State { get; private set; } public bool Works => plan != null; public LightPlan.Beat Beat => beat;
+
+        public LightDirector(Transform parent, MallScene m) { mall = m; root = new GameObject("Lamps of the plan").transform; root.SetParent(parent, false); Read(); }
+        public void Read()
+        {
+            Boxed();
+            foreach (var r in all) Drop(r); all.Clear(); story.Clear(); near.Clear(); mall.Field.Lamps.Clear(); plan = LightPlan.Current; int n = mall.Rooms.Count; zoneIds = new string[n]; shows = new LightPlan.Show[n]; planned = new bool[n]; for (int i = 0; i < n; i++) zoneIds[i] = mall.Rooms[i].Id; if (plan == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                if (!plan.Zones.TryGetValue(zoneIds[i], out var z) || z.Bays.Count == 0) { mall.Field.SetGangs(i, null); continue; } planned[i] = true; var bays = z.Bays; mall.Field.SetGangs(i, at => { float best = .5f; int g = 6; foreach (var b in bays) { float d = (b.Pos - at).sqrMagnitude; if (d < best) { best = d; g = b.Gang; } } return g; });
+                var f = z.Fit; if (f == null) continue; foreach (var b in bays) all.Add(new Real { Id = zoneIds[i], Fit = f, Zone = i, Gang = b.Gang, Pos = b.Pos, Dir = Vector3.down, Color = f.Color, Intensity = f.Intensity, Range = f.Range, Angle = f.Form == "spot" ? f.Angle : 0, Inner = f.Inner, CanShadow = f.Shadow, Haze = f.Form == "spot" && f.Angle < 120 ? .0025f : 0 });
+            }
+            ReadHeads();
+            foreach (var l in plan.Lamps.Values)
+            {
+                int z = mall.Rooms.Index(l.Room); if (z < 0 || l.Follow != null) continue; bool sky = l.Fit?.Id is "moon" or "sky_glass" or "sun"; var r = new Real { Id = l.Id, Fit = l.Fit, Story = true, Sky = sky, Zone = z, Gang = -1, Pos = l.Pos, Dir = l.Dir, Color = l.Color, Intensity = l.Intensity, Range = l.Range, Angle = l.Angle, Inner = l.Inner, CanShadow = l.Shadow, Haze = l.Haze }; all.Add(r); story[l.Id] = r;
+                if (!sky) { r.Live = new LightField.Live { Pos = r.Pos, Dir = r.Dir, Range = r.Range, Angle = r.Angle, Zone = z }; mall.Field.Lamps.Add(r.Live); }
+            }
+        }
+        void ReadHeads() { foreach (var h in plan.Heads) { int z = mall.Rooms.Index(h.Room); if (z < 0) continue; var r = new Real { Id = h.Id, Fit = h.Fit, Head = true, Zone = z, Gang = -1, Pos = h.Pos, Dir = h.Dir, Color = h.Color, Intensity = h.Intensity, Range = h.Range, Angle = h.Angle, Inner = h.Inner, Haze = h.Haze }; all.Add(r); r.Live = new LightField.Live { Pos = r.Pos, Dir = r.Dir, Range = r.Range, Angle = r.Angle, Zone = z }; mall.Field.Lamps.Add(r.Live); } }
+        // A lamp without a shadow stops at the walls of its own room instead of shining through them. Its room is written into the last digits of its range, so the shader needs no list of its own.
+        void Boxed()
+        {
+            int n = mall.Rooms.Count; boxes = new Vector4[RoomMask.Size]; var y = new Vector4[RoomMask.Size]; tall = new Vector2[RoomMask.Size]; for (int i = 0; i < RoomMask.Size; i++) { boxes[i] = new Vector4(-9999, -9999, 9999, 9999); tall[i] = new Vector2(-9999, 9999); }
+            for (int i = 0; i < n; i++) { var r = mall.Rooms[i]; boxes[i] = new Vector4(r.XZ.xMin, r.XZ.yMin, r.XZ.xMax, r.XZ.yMax); tall[i] = new Vector2(r.Y, r.Y + r.H); }
+            for (int i = 0; i < RoomMask.Size; i++) y[i] = tall[i]; Shader.SetGlobalVectorArray(Boxes, boxes); Shader.SetGlobalVectorArray(Tall, y);
+        }
+        static float Coded(float range, int zone) => Mathf.Round(range * 10) * .1f + .0113f + (zone + 1) * .0004f;
+        // Where the beam meets the floor: that spot lights the room a second time.
+        void Return(Real x)
+        {
+            x.Pool = 0; if (x.Fit?.Id is "screen_bounce" || x.Zone < 0) return; var r = mall.Rooms[x.Zone]; x.Box = boxes[x.Zone]; float floor = r.Y;
+            if (x.Angle <= 0) { x.Hit = x.Pos; x.Pool = .5f; x.Back = WorldManifest.Linear(x.Color) * (x.Intensity * .05f); return; }
+            if (x.Dir.y > -.12f) { x.Hit = x.Pos + x.Dir * 1.2f; x.Pool = .6f; x.Back = WorldManifest.Linear(x.Color) * (x.Intensity * .06f); return; }
+            if (x.Sky) for (int i = 0; i < mall.Rooms.Count; i++) { var o = mall.Rooms[i]; if (o.Y >= x.Pos.y || o.Outdoor) continue; var at = x.Pos + x.Dir * ((x.Pos.y - o.Y) / -x.Dir.y); if (o.Y <= floor && o.XZ.Contains(new Vector2(at.x, at.z)) && !mall.Layout.Holes.Exists(h => h.Id == o.Storey && Solids.RectOf(h).Contains(new Vector2(at.x, at.z)))) { floor = o.Y; var b = boxes[i]; x.Box = new Vector4(Mathf.Min(x.Box.x, b.x), Mathf.Min(x.Box.y, b.y), Mathf.Max(x.Box.z, b.z), Mathf.Max(x.Box.w, b.w)); } }
+            float d = Mathf.Min((x.Pos.y - floor) / -x.Dir.y, x.Range); x.Hit = x.Pos + x.Dir * d; x.Pool = Mathf.Min(Mathf.Tan(Mathf.Min(x.Angle, 110) * .5f * Mathf.Deg2Rad) * d * .8f, 4.5f); float win = d / x.Range; win = Mathf.Clamp01(1 - win * win * win * win); x.Back = WorldManifest.Linear(x.Color) * (x.Intensity / (d * d) * win * win * .42f * -x.Dir.y);
+        }
+        /// <summary>true when the building now stands in another state</summary>
+        public bool Go(LightPreset p) { preset = p; return Pick(); }
+        public bool Go(string beatId) { if (plan == null) return false; var b = plan.BeatOf(beatId); if (b == null && beatId != null) return false; beat = b; return Pick(); }
+        bool Pick()
+        {
+            if (plan == null) return false; var s = plan.StateOf(preset, beat); bool changed = s != State; State = s; next = 0; bool mine = beat != null && s != null && beat.State == s.Id;
+            for (int i = 0; i < zoneIds.Length; i++) { shows[i] = null; if (s == null) continue; if (mine && beat.Zones.TryGetValue(zoneIds[i], out var b)) shows[i] = b; else if (s.Zones.TryGetValue(zoneIds[i], out var z)) shows[i] = z; }
+            var lamps = beat != null && (mine || preset == LightPreset.ClosedNight || preset == LightPreset.Blackout || preset == LightPreset.Generator) ? beat : null; if (lamps == null && s != null) foreach (var x in plan.Beats.Values) if (x.State == s.Id) { lamps = x; break; } now = lamps;
+            foreach (var r in story.Values) r.Rank = 0; if (now != null) for (int i = 0; i < now.Shadows.Length; i++) if (story.TryGetValue(now.Shadows[i], out var r)) r.Rank = 10 - i; return changed;
+        }
+        LightPlan.Beat now;
+        /// <summary>What the finished maps show at a level of the circuit: everything on the mains, only the light that comes back from the pools below that.</summary>
+        public float Shown(int zone, float level) { float maps = State?.Maps ?? 1; if (zone >= planned.Length || !planned[zone]) return level * maps; float mains = LightField.Mains(level); return level * Mathf.Lerp(.11f, maps, mains) + (1 - mains) * .02f * Mathf.Clamp01(level * 20); }
+
+        public void Tick(float dt, LightRig r, Camera cam)
+        {
+            if (plan == null) return; if (rig != r) { rig = r; rig.Shown = Shown; } var eye = cam ? cam.transform.position : lastEye; bool jump = (eye - lastEye).sqrMagnitude > 9 || dt <= 0; lastEye = eye; bool low = (G.Settings?.Get(Cfg.Shadows, 1) ?? 1) < .5f; int max = low ? plan.VisibleLow : plan.Visible, dark = low ? plan.ShadowedLow : plan.Shadowed; bool calm = rig.Reduced; if (G.Player != null && G.Player.Flashlight) dark = Mathf.Max(low ? 0 : 1, dark - 1);
+            // The engine is never quite steady: a slow sag now and then, no flicker.
+            float sag = 1 - (State?.Unsteady ?? 0) * (calm ? .4f : 1) * (Mathf.PerlinNoise(Time.time * .7f, 3.1f) * 1.4f + Mathf.PerlinNoise(Time.time * 2.3f, 9.7f) * .5f), pools = State?.Pools ?? 1;
+            foreach (var x in all)
+            {
+                float want; if (x.Head) want = State?.Heads ?? 0; else if (x.Story) want = now != null && now.Lamps.TryGetValue(x.Id, out var k) ? k : 0; else { want = LightField.Burn(rig.MainAt(x.Zone, x.Pos), x.Gang); var s = shows[x.Zone]; if (s != null && want < 1) foreach (int g in s.Gangs) if (g == x.Gang) { want = Mathf.Max(want, rig.Share(x.Zone, x.Pos)); break; } want *= pools; }
+                x.Want = want; if (want > x.Shown) x.Shown = jump ? want : Mathf.MoveTowards(x.Shown, want, dt * Rise(x.Fit?.Strike)); else if (want < x.Shown) x.Shown = jump ? want : Mathf.MoveTowards(x.Shown, want, dt * Fall(x.Fit?.Strike)); x.Red = want < x.Shown - .01f && x.Fit?.Strike == "tungsten" ? 1 - x.Shown : 0; if (x.Live != null) x.Live.Level = x.Shown * Mathf.Clamp(x.Intensity / 12f, .1f, 1.2f);
+            }
+            next -= dt; if (next <= 0 || jump) { next = .12f; Choose(eye, cam, max, dark); }
+            int c = 0; foreach (var x in near) { x.Weight = jump ? x.Chosen ? 1 : 0 : Mathf.MoveTowards(x.Weight, x.Chosen ? 1 : 0, dt * 3); Apply(x, sag); if (x.Shown > .01f && c < MaxLit && (x.Fit?.Lens ?? 0) > 0) { lit[c] = new Vector4(x.Pos.x, x.Pos.y, x.Pos.z, Reach(x)); var lc = WorldManifest.Linear(x.Color) * (Mathf.Min(x.Fit.Lens, 14) * (x.Story ? 1 : pools) * x.Shown * x.Weight * sag); litK[c] = new Vector4(lc.r, lc.g, lc.b, x.Zone + Mathf.Clamp(x.Shown * sag, 0, .99f)); c++; } }
+            byBack.Clear(); foreach (var x in near) if (x.Pool > 0 && x.Shown * x.Weight > .01f) byBack.Add(x); byBack.Sort((a, b) => Near(b, eye).CompareTo(Near(a, eye))); int m = Mathf.Min(byBack.Count, MaxBack); for (int i = 0; i < m; i++) { var x = byBack[i]; float k = x.Shown * x.Weight * sag; back[i] = new Vector4(x.Hit.x, x.Hit.y, x.Hit.z, x.Pool); backK[i] = new Vector4(x.Back.r * k, x.Back.g * k, x.Back.b * k, x.Sky ? 2 : x.Angle > 0 && x.Dir.y <= -.12f ? 1 : 0); backBox[i] = x.Box; }
+            Shader.SetGlobalVectorArray(Back, back); Shader.SetGlobalVectorArray(BackK, backK); Shader.SetGlobalVectorArray(BackBox, backBox); Shader.SetGlobalFloat(BackCount, m);
+            Shader.SetGlobalVectorArray(Lit, lit); Shader.SetGlobalVectorArray(LitK, litK); Shader.SetGlobalFloat(LitCount, c); near.RemoveAll(x => !x.Chosen && x.Weight <= 0 && Off(x));
+        }
+        static float Near(Real x, Vector3 eye) => (x.Sky ? 6 : 1) * x.Pool * x.Pool * x.Back.maxColorComponent * x.Shown * x.Weight / (30 + (x.Hit - eye).sqrMagnitude);
+        // the glass of a fitting lights up, or the front of the machine the light comes from
+        static float Reach(Real x) => x.Fit.Id switch { "cabinet" or "vending" or "tv_wall" => 1.25f, "crt" or "monitor" or "lightbox" => .9f, "candle" or "candle_group" => .7f, "troffer" or "panel" or "batten" => 1.0f, "screen_bounce" => 3.5f, _ => .42f };
+        static float Rise(string s) => s switch { "tungsten" => 5.5f, "slow" => .6f, "tube" => 3f, "none" => 1.2f, "crt" => 1.6f, _ => 14f }; static float Fall(string s) => s switch { "tungsten" => 2.3f, "none" => 1.2f, "slow" => 1f, _ => 14f };
+        void Choose(Vector3 eye, Camera cam, int max, int dark)
+        {
+            if (cam) GeometryUtility.CalculateFrustumPlanes(cam, frustum); near.Clear();
+            foreach (var x in all)
+            {
+                bool had = x.Chosen || x.Weight > 0; x.Chosen = false; x.Shadow = false; if (x.Shown < .004f && x.Want < .004f || !mall.Awake.Has(x.Zone) && !x.Sky) { if (had) near.Add(x); continue; }
+                float d = (x.Pos - eye).magnitude; bool seen = !cam || Seen(x); if (!seen && d > x.Range + 3) { if (had) near.Add(x); continue; }
+                x.Score = (x.Story ? 3f : 1f) * (x.Head ? 2 : 1) * (x.Rank > 0 ? 40 : 1) * x.Intensity * Mathf.Max(x.Shown, x.Want) / (16 + d * d) * (seen ? 1 : .12f) * (x.Weight > 0 ? 1.25f : 1); x.Chosen = true; near.Add(x);
+            }
+            near.Sort((a, b) => a.Chosen != b.Chosen ? a.Chosen ? -1 : 1 : b.Score.CompareTo(a.Score)); for (int i = max; i < near.Count; i++) near[i].Chosen = false;
+            for (int pass = 0; pass < 2 && dark > 0; pass++) foreach (var x in near) { if (dark <= 0) break; if (!x.Chosen || x.Shadow || !x.CanShadow || pass == 0 && x.Rank == 0) continue; x.Shadow = true; dark--; }
+        }
+        bool Seen(Real x) { var p = x.Pos; float r = x.Range; if (x.Angle > 0 && x.Angle < 120) { float half = x.Angle * .5f * Mathf.Deg2Rad; r = x.Range / (2 * Mathf.Cos(half)); if (half > .785f) r = x.Range * Mathf.Sin(half); p += x.Dir * (half > .785f ? x.Range * Mathf.Cos(half) : r); } foreach (var q in frustum) if (q.GetDistanceToPoint(p) < -r) return false; return true; }
+        void Apply(Real x, float sag)
+        {
+            float k = x.Shown * x.Weight * sag; if (k <= .002f) { Off(x); return; } if (!x.Light) Build(x); var l = x.Light; bool code = !x.Shadow && !x.Sky; if (x.Coded != code) { x.Coded = code; l.range = code ? Coded(x.Range, x.Zone) : x.Range; } if (!l.gameObject.activeSelf) l.gameObject.SetActive(true); l.intensity = x.Intensity * k; if (x.Red > 0) l.color = Color.Lerp(x.Color, new Color(1, .45f, .15f), x.Red * .7f); else if (l.color != x.Color) l.color = x.Color;
+            var want = x.Shadow ? LightShadows.Soft : LightShadows.None; if (l.shadows != want) l.shadows = want; if (x.Glow) { x.Glow.sharedMaterial.SetColor(Sh.Color, WorldManifest.Linear(l.color) * (Mathf.Min(x.Fit.Lens, 14) * k)); x.Glow.sharedMaterial.SetVector(Aim, x.Dir); }
+            if (x.Beam) { float s = x.Haze * (State?.Haze ?? 1) * l.intensity * Dust; x.Beam.sharedMaterial.SetFloat(Sh.Strength, s); x.Beam.enabled = s > .001f; }
+        }
+        static float Dust => Mathf.Lerp(.35f, 1, G.Settings?.Get(Cfg.Dust, .6f) ?? .6f); static readonly int Aim = Shader.PropertyToID("_Aim");
+        static bool Off(Real x) { if (x.Light && x.Light.gameObject.activeSelf) x.Light.gameObject.SetActive(false); return true; }
+        void Build(Real x)
+        {
+            var g = new GameObject(x.Id); g.transform.SetParent(root, false); g.transform.SetPositionAndRotation(x.Pos, Quaternion.LookRotation(x.Dir, Mathf.Abs(x.Dir.y) > .95f ? Vector3.forward : Vector3.up)); var l = g.AddComponent<Light>(); x.Light = l; Return(x); l.type = x.Angle > 0 ? LightType.Spot : LightType.Point; l.range = Mathf.Approximately(x.Range, Sh.PoolRange) ? x.Range + .1f : x.Range; l.color = x.Color; l.renderMode = LightRenderMode.ForcePixel; l.shadows = LightShadows.None; l.shadowNearPlane = x.Fit?.Id == "sun" ? Mathf.Max(1.5f, Door(x)) : x.Sky ? 1.5f : .22f; l.shadowStrength = 1;
+            x.Data = g.AddComponent<UniversalAdditionalLightData>(); bool key = x.Rank >= 9 || x.Sky; x.Data.additionalLightsShadowResolutionTier = key ? UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh : UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
+            if (x.Angle > 0) { l.spotAngle = Mathf.Min(x.Angle, 170); l.innerSpotAngle = Mathf.Min(Mathf.Max(x.Inner, x.Angle * .8f), x.Angle - 1); l.cookie = Cookies.Get(Cookies.For(x.Fit)); if (!l.cookie) l.innerSpotAngle = x.Inner; }
+            if ((x.Fit?.Lens ?? 0) >= 6 && !x.Sky) x.Glow = LightKit.Glow(g.transform, x.Fit.Id is "candle" or "candle_group" ? .35f : x.Fit.Lens * .035f + .15f, x.Angle);
+            if (x.Haze > 0 && x.Angle > 0) { float len = Mathf.Min(x.Range * .92f, x.Sky ? 30 : 12), half = Mathf.Tan(Mathf.Min(x.Angle, 118) * .5f * Mathf.Deg2Rad) * len; x.Beam = LightKit.Shaft("air", g.transform, Vector3.zero, Vector3.forward, len, .04f, half, x.Color, 0, 2, x.Zone); x.Beam.sharedMaterial.SetVector(BeamLight, new Vector4(x.Pos.x, x.Pos.y, x.Pos.z, 1)); }
+        }
+        // What stands outside in front of the doors is a picture of a car park. The sun comes from behind it.
+        float Door(Real x) { var r = mall.Rooms[x.Zone]; var i = new Vector2(1 / (x.Dir.x == 0 ? 1e-5f : x.Dir.x), 1 / (x.Dir.z == 0 ? 1e-5f : x.Dir.z)); float a = Mathf.Min((r.XZ.xMin - x.Pos.x) * i.x, (r.XZ.xMax - x.Pos.x) * i.x), b = Mathf.Min((r.XZ.yMin - x.Pos.z) * i.y, (r.XZ.yMax - x.Pos.z) * i.y); var p = x.Pos + x.Dir * Mathf.Max(a, b); p.y = r.Y + r.H; return Vector3.Dot(p - x.Pos, x.Dir) - .3f; }
+        static void Drop(Real x) { foreach (var r in new[] { x.Glow, x.Beam }) if (r) Object.Destroy(r.sharedMaterial); if (x.Light) Object.Destroy(x.Light.gameObject); }
+        public void Dispose() { foreach (var x in all) Drop(x); all.Clear(); if (rig != null) rig.Shown = null; Shader.SetGlobalFloat(LitCount, 0); Shader.SetGlobalFloat(BackCount, 0); }
     }
 }

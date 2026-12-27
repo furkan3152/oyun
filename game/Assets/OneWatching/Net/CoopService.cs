@@ -36,7 +36,7 @@ namespace OneWatching.Coop
         {
             if (G.Net is Object other && other) { Destroy(this); return; }
             G.Net = this; life = new CancellationTokenSource(); Role = CoopRole.Danny;
-            Ev.RunStarted += OnRunStarted; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.Checkpoint += OnCheckpoint; Ev.Noise += OnNoise;
+            Ev.RunStarted += OnRunStarted; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.Checkpoint += OnCheckpoint; Ev.Noise += OnNoise; OpenNight();
         }
         void Start()
         {
@@ -60,7 +60,7 @@ namespace OneWatching.Coop
         }
         void OnDestroy()
         {
-            if (life == null) return; life.Cancel(); lan.Dispose(); Ev.RunStarted -= OnRunStarted; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.Checkpoint -= OnCheckpoint; Ev.Noise -= OnNoise;
+            if (life == null) return; life.Cancel(); CloseNight(); lan.Dispose(); Ev.RunStarted -= OnRunStarted; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.Checkpoint -= OnCheckpoint; Ev.Noise -= OnNoise;
             if (nm) { if (nm.IsListening) nm.Shutdown(true); Destroy(nm.gameObject); } if (ReferenceEquals(G.Net, this)) G.Net = null;
         }
 

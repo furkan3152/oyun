@@ -21,6 +21,8 @@ namespace OneWatching
         void OnEnable() { Ev.RunStarted += Clear; Ev.MenuEntered += Clear; Ev.BeatStarted += OnBeat; Ev.PanelChanged += OnPanel; Ev.SwitchChanged += OnSwitch; Ev.BookChanged += OnBook; }
         void OnDisable() { Ev.RunStarted -= Clear; Ev.MenuEntered -= Clear; Ev.BeatStarted -= OnBeat; Ev.PanelChanged -= OnPanel; Ev.SwitchChanged -= OnSwitch; Ev.BookChanged -= OnBook; Clear(); if (Now == this) Now = null; }
         void Clear() { run?.Cancel(); run?.Dispose(); run = null; foreach (var s in spots) s.Dispose(); spots.Clear(); starter = filler = up = null; busy = false; beat = at = mending = null; Tune.Clear(); Engine = new(); Sections = null; Motor = new(); engineSaved = sectionsSaved = dialSaved = null; }
+        /// <summary>The work of the night can be done. False by day, and in a mall whose layout.json has no steps.</summary>
+        public bool Working => spots.Count > 0;
         /// <summary>After a death or a load: whatever was not in the flags of the checkpoint never happened. The next beat reads them.</summary>
         public void Forget() => Clear();
         /// <summary>The other machine has worked on it, or a friend has just joined and got everything.</summary>
@@ -28,8 +30,8 @@ namespace OneWatching
         {
             if (beat == null || G.Game == null || spots.Count == 0) return;
             if (key == null) { var b = beat; var tune = new Dictionary<string, Action<MinigameArgs>>(Tune); Clear(); foreach (var (k, v) in tune) Tune[k] = v; OnBeat(b); }
-            else if (key == "engine_job" && SaveJson.Parse<EngineJob>(G.Game.Get(key, "")) is { } e) { Engine.Join(e); Save(); }
-            else if (key == "console_sections" && SaveJson.Parse<ConsoleSections>(G.Game.Get(key, "")) is { } s && Sections != null) { var was = Sections; Sections = s; foreach (var n in s.All) if (s.Lit(n) != was.Lit(n)) Lamps(n, s.Lit(n), "partner"); Save(); }
+            else if (key == "engine_job" && SaveJson.Safe<EngineJob>(G.Game.Get(key, "")) is { } e) { Engine.Join(e); Save(); }
+            else if (key == "console_sections" && SaveJson.Safe<ConsoleSections>(G.Game.Get(key, "")) is { } s && Sections != null) { var was = Sections; Sections = s; foreach (var n in s.All) if (s.Lit(n) != was.Lit(n)) Lamps(n, s.Lit(n), "partner"); Save(); }
         }
 
         void OnBeat(string id)
@@ -41,48 +43,48 @@ namespace OneWatching
         }
         void Read()
         {
-            string s = G.Game.Get("engine_job", ""); if (s != engineSaved) { engineSaved = s; Engine = s.Length > 0 ? SaveJson.Parse<EngineJob>(s) ?? new() : new(); } if (Panels.On(NightPanels.Engine) && !Engine.Running) Engine.Done();
-            s = G.Game.Get("console_sections", ""); if (s != sectionsSaved || Sections == null) { sectionsSaved = s; Sections = (s.Length > 0 ? SaveJson.Parse<ConsoleSections>(s) : null) ?? ConsoleSections.Of(ConsoleSections.Names(G.Layout), "UPPER"); foreach (var n in Sections.All) if (Sections.Lit(n)) Lamps(n, true, null); } Motor = new();
+            string s = G.Game.Get("engine_job", ""); if (s != engineSaved) { engineSaved = s; Engine = s.Length > 0 ? SaveJson.Safe<EngineJob>(s) ?? new() : new(); } if (Panels.On(NightPanels.Engine) != Engine.Running) { if (Engine.Running) Engine.Stop(); else Engine.Done(); }
+            s = G.Game.Get("console_sections", ""); if (s != sectionsSaved || Sections == null) { sectionsSaved = s; Sections = (s.Length > 0 ? SaveJson.Safe<ConsoleSections>(s) : null) ?? ConsoleSections.Of(ConsoleSections.Names(G.Layout), "UPPER"); foreach (var n in Sections.All) if (Sections.Lit(n)) Lamps(n, true, null); } Motor = new();
             // the dial stands where he left it, whichever scene is loaded; Setup may still say otherwise
-            s = G.Game.Get("front_dial", ""); if (s != dialSaved) { dialSaved = s; if (Front is { } f && s.Length > 0 && SaveJson.Parse<ShutterDial>(s) is { } d) f.Set(d.RunningBack ? 0f : d.Turns, d.SlipsBack, d.Limit); }
+            s = G.Game.Get("front_dial", ""); if (s != dialSaved) { dialSaved = s; if (Front is { } f && s.Length > 0 && SaveJson.Safe<ShutterDial>(s) is { } d) f.Set(d.RunningBack ? 0f : d.Turns, d.SlipsBack, d.Limit); }
             if (!Panels.On(NightPanels.ConsoleFuse)) Cameras();
         }
         /// <summary>From now on a camera sees as long as its section burns. By nobody: it is only how things stand.</summary>
         void Cameras() { foreach (var n in Sections.All) if (!Sections.Lit(n)) Ev.SwitchChanged?.Invoke(SectionId + n, false, null); }
         public void Save() { if (G.Game == null || G.Game.InMenu || Sections == null) return; string s = SaveJson.Text(Engine); if (s != engineSaved) G.Game.Set("engine_job", engineSaved = s); if (Front != null) { s = SaveJson.Text(Front.Dial); if (s != dialSaved) G.Game.Set("front_dial", dialSaved = s); } s = SaveJson.Text(Sections); if (s != sectionsSaved) G.Game.Set("console_sections", sectionsSaved = s); }
-        void OnPanel(string id, bool on, string who) { if (id == NightPanels.Engine && on && !Engine.Running) Engine.Done(); if (on && who == "partner" && mending == id) G.Minigames?.Cancel(); /* the other one was quicker */ if (who != "player" && G.Layout != null && G.Layout.Has(id)) G.Audio?.Sfx("breaker_clunk", G.Layout.Get(id).Pos + Vector3.up * 1.4f); }
+        void OnPanel(string id, bool on, string who) { if (id == NightPanels.Engine && on != Engine.Running) { if (on) Engine.Done(); else Engine.Stop(); } if (on && who == "partner" && mending == id) G.Minigames?.Cancel(); /* the other one was quicker */ if (who != "player" && G.Layout != null && G.Layout.Has(id)) G.Audio?.Sfx("breaker_clunk", G.Layout.Get(id).Pos + Vector3.up * 1.4f); }
 
         /// <summary>The other player has pressed a switch of the console.</summary>
         void OnSwitch(string id, bool on, string who) { if (who != "partner" || Sections == null || !id.StartsWith(SectionId, StringComparison.Ordinal)) return; string n = id.Substring(SectionId.Length); if (Sections.On(n) != on) Sections.Press(n); if (on) Sections.Finish(n); Lamps(n, on, null); }
 
         // ---- the places
         /// <summary>A prompt at an anchor, if the mall has it.</summary>
-        StorySpot At(string id, string anchor, Func<string> text, Func<bool> when, Action<StorySpot> used, float hold = 0f, float height = 1.2f, float side = 0f, float forward = .45f)
+        StorySpot Station(string id, string anchor, Func<string> text, Func<bool> when, Action<StorySpot> used, float hold = 0f, float height = 1.2f, float side = 0f, float forward = .45f, bool hands = false)
         {
-            if (!G.Layout.Has(anchor)) return null; var a = G.Layout.Get(anchor); var p = a.Pos + Vector3.up * height + a.Forward * forward + Vector3.Cross(Vector3.up, a.Forward) * side; return Put(new StorySpot(id, () => p, text) { HoldSeconds = hold, When = () => !busy && when(), Used = used, Once = false });
+            if (!G.Layout.Has(anchor)) return null; var a = G.Layout.Get(anchor); var p = a.Pos + Vector3.up * height + a.Forward * forward + Vector3.Cross(Vector3.up, a.Forward) * side; return Put(new StorySpot(id, () => p, text) { HoldSeconds = hold, NeedsHands = hands, When = () => !busy && when(), Used = used, Once = false });
         }
         StorySpot Put(StorySpot s) { s.Add(); spots.Add(s); return s; }
         void Build()
         {
-            foreach (var (id, kind, level) in new[] { (NightPanels.A, MinigameKind.Wires, 1), (NightPanels.B, MinigameKind.Breakers, 2), (NightPanels.C, MinigameKind.Projector, 1) }) At(id, id, () => PanelText(id), () => !Panels.On(id), _ => Panel(id, kind, level));
-            At(NightPanels.ConsoleFuse, NightPanels.ConsoleFuse, () => T("th_console_fuse"), () => Panels.On(NightPanels.ConsoleFuse), _ => PullDown(), 1.1f, .9f);
+            foreach (var (id, kind, level) in new[] { (NightPanels.A, MinigameKind.Wires, 1), (NightPanels.B, MinigameKind.Breakers, 2), (NightPanels.C, MinigameKind.Projector, 1) }) Station(id, id, () => PanelText(id), () => !Panels.On(id), _ => Panel(id, kind, level), hands: true);
+            Station(NightPanels.ConsoleFuse, NightPanels.ConsoleFuse, () => T("th_console_fuse"), () => Panels.On(NightPanels.ConsoleFuse), _ => PullDown(), 1.1f, .9f, hands: true);
             // the engine
-            filler = At("engine_fuel", "generator_fuel", () => T(G.Player?.Held == Can ? "th_engine_pour" : "th_engine_empty"), () => Engine.Fuel < 1f, s => { if (G.Player?.Held != Can) { s.LetGo(); Sfx("switch_click", s); } });
-            At("engine_valve", "generator_valve", () => T(Engine.Fuel < 1f ? "th_engine_dry" : "th_engine_valve"), () => !Engine.Running && Engine.Pressure < 1f, s => { if (Engine.Fuel < 1f) Sfx("valve_squeak", s); else Valve(s); });
-            starter = At("engine_starter", "generator_main", StarterText, () => !Engine.Running, s => { if (!StarterReady) { s.LetGo(); Sfx("switch_click", s); } });
-            At("engine_wedge", "starter_wedge", () => T("th_engine_wedge"), () => !Engine.Running && !Engine.Wedged && HasThing(Wedge) && StarterReady, PutWedge);
+            filler = Station("engine_fuel", "generator_fuel", () => T(G.Player?.Held == Can ? "th_engine_pour" : "th_engine_empty"), () => Engine.Fuel < 1f, s => { if (G.Player?.Held != Can) { s.LetGo(); Sfx("switch_click", s); } });
+            Station("engine_valve", "generator_valve", () => T(Engine.Fuel < 1f ? "th_engine_dry" : "th_engine_valve"), () => !Engine.Running && Engine.Pressure < 1f, s => { if (Engine.Fuel < 1f) Sfx("valve_squeak", s); else Valve(s); });
+            starter = Station("engine_starter", "generator_main", StarterText, () => !Engine.Running, s => { if (!StarterReady) { s.LetGo(); Sfx("switch_click", s); } });
+            Station("engine_wedge", "starter_wedge", () => T("th_engine_wedge"), () => !Engine.Running && !Engine.Wedged && HasThing(Wedge) && StarterReady, PutWedge, hands: true);
             // the front shutter: the motor and the handle sit on the same shaft
-            up = At("shutter_up", NightPanels.Motor, () => T(Motor.Falling ? "th_motor_security" : "th_motor_up"), () => Front != null && ShutterMotor.Now(Panels) != ShutterMotor.Can.Gone && !Front.Dial.Done, null);
-            At(GrilleSpot + FrontDoor, "shutter_shaft", () => T(!HasThing(Handle) ? "th_wind_handle" : ShutterMotor.Brake(Panels) ? "th_wind_brake" : "th_wind"), () => Front != null && !Front.Dial.Done && !Front.Dial.RunningBack, s => { if (!HasThing(Handle)) Sfx("shutter_stop", s); else if (ShutterMotor.Brake(Panels)) Sfx("mg_crank_slip", s); else WindFront(s); });
+            up = Station("shutter_up", NightPanels.Motor, () => T(Motor.Falling ? "th_motor_security" : "th_motor_up"), () => Front != null && ShutterMotor.Now(Panels) != ShutterMotor.Can.Gone && !Front.Dial.Done, null);
+            Station(GrilleSpot + FrontDoor, "shutter_shaft", () => T(!HasThing(Handle) ? "th_wind_handle" : ShutterMotor.Brake(Panels) ? "th_wind_brake" : "th_wind"), () => Front != null && !Front.Dial.Done && !Front.Dial.RunningBack, s => { if (!HasThing(Handle)) Sfx("shutter_stop", s); else if (ShutterMotor.Brake(Panels)) Sfx("mg_crank_slip", s); else WindFront(s); }, hands: true);
             foreach (var d in G.Layout.Doors.Values)
             {
                 if (d.Kind != "shutter" || d.Exterior) continue; var def = d; var p = d.Pos + (d.AlongX ? Vector3.right : Vector3.forward) * (d.W / 2 - .25f) + Vector3.up * 1.2f;
-                if (d.ChainHoist) At(GrilleSpot + d.Id, "dock_hoist", () => T("th_chain"), () => HoistRule.Next(Gap(def), def.H) != null, s => Chain(def, s), 0f, 1.5f);
-                else Put(new StorySpot(GrilleSpot + d.Id, () => p, () => T(HandleRule.Up(Gap(def) / def.H) ? "th_wind_up" : "th_wind_down")) { When = () => !busy && HasThing(Handle) && HandleRule.Turns(def, plan, at), Used = s => Grille(def, s), Once = false, Range = 1.8f });
+                if (d.ChainHoist) Station(GrilleSpot + d.Id, "dock_hoist", () => T("th_chain"), () => HoistRule.Next(Gap(def), def.H) != null, s => Chain(def, s), 0f, 1.5f, hands: true);
+                else Put(new StorySpot(GrilleSpot + d.Id, () => p, () => T(HandleRule.Up(Gap(def) / def.H) ? "th_wind_up" : "th_wind_down")) { When = () => !busy && HasThing(Handle) && HandleRule.Turns(def, plan, at), Used = s => Grille(def, s), Once = false, NeedsHands = true, Range = 1.8f });
             }
             // four switches in a row, two of them at a time
-            var names = Sections.All; for (int i = 0; i < names.Count; i++) { string n = names[i]; At(SectionId + n, "section_switches", () => SectionText(n), () => Panels.On(NightPanels.Engine) && !Panels.On(NightPanels.ConsoleFuse), s => Press(n, s), 0f, 1.05f, (i - (names.Count - 1) / 2f) * .34f); }
-            At(Faulted, NightPanels.B, () => T("th_section_back").Replace("{section}", FaultName ?? ""), () => FaultName != null && Panels.On(NightPanels.B), s => MendSection(s), 0f, 1.2f, -.5f);
+            var names = Sections.All; for (int i = 0; i < names.Count; i++) { string n = names[i]; Station(SectionId + n, "section_switches", () => SectionText(n), () => Panels.On(NightPanels.Engine) && !Panels.On(NightPanels.ConsoleFuse), s => Press(n, s), 0f, 1.05f, (i - (names.Count - 1) / 2f) * .34f); }
+            Station(Faulted, NightPanels.B, () => T("th_section_back").Replace("{section}", FaultName ?? ""), () => FaultName != null && Panels.On(NightPanels.B), s => MendSection(s), 0f, 1.2f, -.5f);
         }
         static void Sfx(string name, StorySpot at, float v = 1f) => G.Audio?.Sfx(name, at.Focus, v);
         static void Noise(StorySpot at, float loud, string who = "player") { if (G.Enemies != null) G.Enemies.MakeNoise(at.Focus, loud, who); else Ev.Noise?.Invoke(at.Focus, loud, who); }
@@ -97,7 +99,7 @@ namespace OneWatching
             var s = spots.Find(x => x.Id == id); if (Panels.WaitsFor(id) != null) { Sfx("switch_click", s); return; }
             // a hand switched it off, a hand switches it on: one push, never the repair again
             if (!Panels.Done(id)) { mending = id; var r = await Play(kind, new MinigameArgs { Level = level, Anchor = id }, a => { if (Tune.TryGetValue(id, out var t)) t(a); }); mending = null; if (!r.Ok || Panels == null) return; }
-            Sfx("breaker_clunk", s); Noise(s, .4f); Panels.Work(id, beat); Done(id);
+            if (Panels.Early(id, plan, beat)) G.Run?.Mind.Note(Habit.PROBE, true, Beats.Short(beat) + ".early_" + id); Sfx("breaker_clunk", s); Noise(s, .4f); Panels.Work(id, beat); Done(id);
         }
         async Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs a, Action<MinigameArgs> more = null)
         {

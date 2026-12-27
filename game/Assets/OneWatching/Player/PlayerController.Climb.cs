@@ -27,7 +27,7 @@ namespace OneWatching
         void OnRungs() { body.position = ladder.Foot + Vector3.up * climb.Height - Quaternion.Euler(0f, ladderYaw, 0f) * Vector3.forward * .24f; body.rotation = Quaternion.Euler(0f, ladderYaw, 0f); bodyYaw = ladderYaw; }
         void TickClimb(float dt)
         {
-            eyeHeight = StandEye; stamina.Tick(false, Panic01, dt); bool can = InControl && !(G.UI != null && G.UI.PhoneOpen); float move = !can ? 0f : botMoveUntil > now ? ladderDown ? -1f : 1f : GameInput.Move.y; bool fast = GameInput.Held(GameAction.Run); float y = body.position.y; var end = climb.Tick(move, fast, dt, out int rungs); OnRungs(); vel = new Vector3(0f, (body.position.y - y) / dt, 0f);
+            eyeHeight = StandEye; stamina.Tick(false, Panic01, dt); bool can = InControl && !(G.UI != null && G.UI.PhoneOpen); float move = !can ? 0f : BotMoves ? ladderDown ? -1f : 1f : GameInput.Move.y; bool fast = GameInput.Held(GameAction.Run); float y = body.position.y; var end = climb.Tick(move, fast, dt, out int rungs); OnRungs(); vel = new Vector3(0f, (body.position.y - y) / dt, 0f);
             if (rungs > 0) { G.Audio?.Sfx("ladder_step", body.position, fast ? .8f : .45f, 1f + .05f * Ease.Drift(now * 5f, 3f)); Noise(fast ? .34f : .13f); fx.Rumble(.05f, .04f); } string r = Room(body.position); if (r != room && r != null) { room = r; Ev.RoomEntered?.Invoke(r); }
             if (end != ClimbModel.End.None) StepOff(end == ClimbModel.End.Top ? 1f : -1f, true);
         }

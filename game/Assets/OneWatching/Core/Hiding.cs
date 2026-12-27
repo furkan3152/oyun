@@ -41,17 +41,22 @@ namespace OneWatching
     {
         /// <summary>Never this one: it is a way.</summary>
         public const string Way = "hide_closet_14";
-        static readonly Dictionary<string, string> at = new() { ["rack"] = "hide_coats_19", ["rail"] = "hide_wardrobe_3", ["curtain"] = "hide_shower", ["under"] = "hide_bed_14", ["box"] = "hide_garden", ["locker"] = "hide_wardrobe_3", ["ballpit"] = "hide_kids_tent", ["booth"] = "hide_home_seats", ["row"] = "hide_home_seats", ["sheet"] = "hide_flatpack", ["deaf"] = "hide_home_hamper", [HideKinds.Cover] = "hide_isle", [HideKinds.Pose] = "pose_home" };
+        /** for a layout that does not name them (key "twins": what he remembers -> place) */ static readonly Dictionary<string, string> at = new() { ["rack"] = "hide_coats_19", ["rail"] = "hide_wardrobe_3", ["curtain"] = "hide_shower", ["under"] = "hide_bed_14", ["box"] = "hide_garden", ["locker"] = "hide_wardrobe_3", ["ballpit"] = "hide_kids_tent", ["booth"] = "hide_home_seats", ["row"] = "hide_home_seats", ["sheet"] = "hide_flatpack", ["deaf"] = "hide_home_hamper", [HideKinds.Cover] = "hide_isle", [HideKinds.Pose] = "pose_home" };
         /// <summary>The place, or null when he had no favourite (used at least twice with a hunter near). The stall has none: there the bathroom door says OCCUPIED (Favourite == "stall").</summary>
         public static string Of(HideMemory memory, Layout layout) => At(memory, layout)?.Id;
         /// <summary>The same with its position. Some twins are cover (behind the seats, behind flat boxes); those are in Layout.Cover, not in Layout.Hide.</summary>
-        public static Layout.Anchor At(HideMemory memory, Layout layout) => memory != null && layout != null && memory.Favourite() is { } f && at.TryGetValue(f, out var id) && id != Way && (layout.TryGet(id, out var a) || layout.Cover.TryGetValue(id, out a)) ? a : null;
+        public static Layout.Anchor At(HideMemory memory, Layout layout) => memory != null && layout != null && memory.Favourite() is { } f ? For(f, layout) : null;
+        /// <summary>The twin of a kind in this mall, or null.</summary>
+        public static Layout.Anchor For(string family, Layout layout) => family != null && (layout.Twins.TryGetValue(family, out var id) || at.TryGetValue(family, out id)) && id != Way && (layout.TryGet(id, out var a) || layout.Cover.TryGetValue(id, out a)) ? a : null;
+        public static IEnumerable<string> Families => at.Keys;
     }
 
     /// <summary>What is in and on the hiding places right now. Not saved: the Setup of a beat puts it there again.</summary>
     public static class HidePlaces
     {
-        static readonly Dictionary<string, string> taken = new(); static readonly HashSet<string> marked = new();
+        static readonly Dictionary<string, string> taken = new(); static readonly HashSet<string> marked = new(); static readonly Dictionary<string, Vector3> moved = new();
+        /// <summary>He has shifted it with himself inside: so far from where the plan has it. It stays there until everything goes back to the start.</summary>
+        public static void Move(string id, Vector3 by) { if (id == null || MovedBy(id) == by) return; moved[id] = by; Version++; } /** goes up whenever one of them moves or all of them go back */ public static int Version { get; private set; } public static Vector3 MovedBy(string id) => id != null && moved.TryGetValue(id, out var v) ? v : Vector3.zero; /** where it stands now */ public static Vector3 At(Layout.Anchor a) => a.Pos + MovedBy(a.Id);
         /// <summary>Somebody sits in there: no prompt, nobody opens it. who: a figure id, "peeky", "danny", "zoe".</summary>
         public static void Occupy(string id, string who) { if (id == null || By(id) == who) return; taken[id] = who; Ev.HidePlaceChanged?.Invoke(id); }
         public static void Free(string id) { if (id != null && taken.Remove(id)) Ev.HidePlaceChanged?.Invoke(id); }
@@ -59,6 +64,6 @@ namespace OneWatching
         /// <summary>The card OCCUPIED hangs outside. Such a place is outside all rules: he never looks into it, and it never counts.</summary>
         public static void Mark(string id, bool on = true) { if (id != null && (on ? marked.Add(id) : marked.Remove(id))) Ev.HidePlaceChanged?.Invoke(id); }
         public static bool Marked(string id) => id != null && marked.Contains(id); public static bool IsFree(string id) => By(id) == null;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { taken.Clear(); marked.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { taken.Clear(); marked.Clear(); moved.Clear(); Version++; }
     }
 }

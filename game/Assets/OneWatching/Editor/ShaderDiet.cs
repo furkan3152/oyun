@@ -10,7 +10,7 @@ namespace OneWatching.EditorTools
     /// The picture uses the Neutral curve, light bloom without dirt, and no transparent output. Whoever changes that takes the word out of this list; ShaderDietTests reads the sources and complains otherwise.</summary>
     public sealed class ShaderDiet : IPreprocessShaders
     {
-        public static readonly string[] Never = { "_TONEMAP_ACES", "_TONEMAP_AGX", "_BLOOM_HQ", "_BLOOM_LQ_DIRT", "_BLOOM_HQ_DIRT", "_USE_FAST_SRGB_LINEAR_CONVERSION", "_ENABLE_ALPHA_OUTPUT" };
+        public static readonly string[] Never = { "_TONEMAP_AGX", "_BLOOM_HQ", "_BLOOM_LQ_DIRT", "_BLOOM_HQ_DIRT", "_USE_FAST_SRGB_LINEAR_CONVERSION", "_ENABLE_ALPHA_OUTPUT" };
         const string HdrGrading = "_HDR_GRADING"; static readonly string[] diet = { "Hidden/Universal Render Pipeline/UberPost", "Hidden/Universal Render Pipeline/FinalPost", "Hidden/Universal Render Pipeline/Bloom" };
         public int callbackOrder => 100;
 

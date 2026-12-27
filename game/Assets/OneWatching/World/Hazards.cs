@@ -8,7 +8,7 @@ namespace OneWatching.World
     sealed class HazardSystem : IHazards
     {
         sealed class Vac { public VacuumBrain Brain; public Transform T; public int Loop; public string Id; public bool Extra; }
-        sealed class Toy { public Transform T, Key; public Vector3 Home; public float Phase, Yaw; public int Loop; public bool Was, Extra; }
+        sealed class Toy { public Transform T, Key; public Vector3 Home; public float Phase, Yaw; public int Loop; public bool Was, Extra; /** it runs, but it is somebody's: never destroyed, and gone from here when he picks it up */ public Transform Own; public float Speed = .13f; }
         readonly MallScene mall; readonly List<Vac> vacs = new(); readonly List<Toy> toys = new(); readonly ToyChain chain = new(); readonly GlassFloor glass; readonly Func<Vector3, Vector3, float, float> clear; Vector3 lastFeet; float noise, speed; int loops; bool vacOn, toysOn; int serial; readonly List<(Toy t, float at)> winding = new();
         const int Solid = 1 << Lay.World | 1 << Lay.Prop | 1 << Lay.Player | 1 << Lay.Enemy; const int MaxLoops = 5;
         public HazardSystem(MallScene m, Transform root)
@@ -41,10 +41,11 @@ namespace OneWatching.World
             foreach (var s in mall.Solids) { if (s.Walkable) continue; if (p.y + .4f < s.Center.y - s.Size.y / 2 || p.y > s.Center.y + s.Size.y / 2) continue; var q = Quaternion.Inverse(s.Rot) * (p - s.Center); if (Mathf.Abs(q.x) < s.Size.x / 2 + .15f && Mathf.Abs(q.z) < s.Size.z / 2 + .15f) return false; } return true;
         }
         Toy AddToy(Vector3 p, bool extra) { int i = toys.Count; float yaw = i * 137.5f % 360; var g = WorldBuilder.Figure(mall, i % 3 == 1 ? "windup_duck" : "windup_robot", p, yaw); Transform key = null; foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("key", StringComparison.Ordinal)) key = t; var toy = new Toy { T = g.transform, Key = key, Home = p, Yaw = yaw, Phase = i * .7f, Extra = extra }; toys.Add(toy); chain.Add(p); return toy; }
-        void ClearToys() { foreach (var t in toys) { if (t.Loop != 0) G.Audio?.StopLoop(t.Loop, .3f); if (t.T) Object.Destroy(t.T.gameObject); } toys.Clear(); chain.Clear(); winding.Clear(); loops = 0; }
-        public void WindToy(Vector3 pos)
+        void ClearToys() { foreach (var t in toys) { if (t.Loop != 0) G.Audio?.StopLoop(t.Loop, .3f); if (t.T && t.Own == null) Object.Destroy(t.T.gameObject); } toys.Clear(); chain.Clear(); winding.Clear(); loops = 0; }
+        void Take(Toy t) { if (t.Loop != 0) { G.Audio?.StopLoop(t.Loop, .1f); t.Loop = 0; loops--; } t.T = null; t.Was = false; }
+        public void WindToy(Vector3 pos, GameObject what)
         {
-            if (Physics.Raycast(pos + Vector3.up * .5f, Vector3.down, out var h, 8, 1 << Lay.World, QueryTriggerInteraction.Ignore)) pos = h.point; var t = AddToy(pos, true); G.Audio?.Sfx("toy_wind", pos, .7f); winding.Add((t, Time.time + .7f));
+            if (Physics.Raycast(pos + Vector3.up * .5f, Vector3.down, out var h, 8, 1 << Lay.World, QueryTriggerInteraction.Ignore)) pos = h.point; Toy t; if (what) { foreach (var o in toys) if (o.T == what.transform) Take(o); what.transform.position = pos; t = new Toy { T = what.transform, Own = what.transform.parent ? what.transform.parent : what.transform, Home = pos, Yaw = what.transform.eulerAngles.y, Extra = true, Speed = .55f }; toys.Add(t); chain.Add(pos); } else t = AddToy(pos, true); G.Audio?.Sfx("toy_wind", pos, .7f); winding.Add((t, Time.time + .7f));
         }
 
         // ------------------------------------------------------------------ glass
@@ -62,12 +63,12 @@ namespace OneWatching.World
             if (p != null && !p.Dead) chain.StepOn(feet, speed, low ? .55f : 1); chain.Tick(dt);
             for (int i = 0; i < toys.Count; i++)
             {
-                var t = toys[i]; bool run = chain[i].Running; if (!run) { if (t.Was) { t.Was = false; if (t.Loop != 0) { G.Audio?.StopLoop(t.Loop, .2f); t.Loop = 0; loops--; G.Audio?.Sfx("toy_rundown", t.T.position, .5f); } t.T.rotation = Quaternion.Euler(0, t.Yaw, 0); } continue; }
+                var t = toys[i]; if (!t.T) continue; if (t.Own != null && (t.T.parent != t.Own && t.T != t.Own || !t.T.gameObject.activeInHierarchy)) { Take(t); continue; } bool run = chain[i].Running; if (!run) { if (t.Was) { t.Was = false; if (t.Loop != 0) { G.Audio?.StopLoop(t.Loop, .2f); t.Loop = 0; loops--; G.Audio?.Sfx("toy_rundown", t.T.position, .5f); } t.T.rotation = Quaternion.Euler(0, t.Yaw, 0); } continue; }
                 // Waddles on the spot, a little forward, and loses heart towards the end.
-                t.Was = true; float power = Mathf.Clamp01(chain[i].Left / 2.5f); t.Phase += dt * 13 * Mathf.Lerp(.35f, 1, power); t.Yaw += Mathf.Sin(t.Phase * .23f) * 50 * dt; var f = Quaternion.Euler(0, t.Yaw, 0) * Vector3.forward; var at = t.T.position; at.y = t.Home.y; if (power > .2f && clear(at, f, .2f) >= .2f) at += f * (.13f * power * dt); else t.Yaw += 160 * dt;
+                t.Was = true; float power = Mathf.Clamp01(chain[i].Left / 2.5f); t.Phase += dt * 13 * Mathf.Lerp(.35f, 1, power); t.Yaw += Mathf.Sin(t.Phase * .23f) * 50 * dt; var f = Quaternion.Euler(0, t.Yaw, 0) * Vector3.forward; var at = t.T.position; at.y = t.Home.y; if (power > .2f && clear(at, f, .2f) >= .2f) at += f * (t.Speed * power * dt); else t.Yaw += 160 * dt;
                 t.T.SetPositionAndRotation(at + Vector3.up * (Mathf.Abs(Mathf.Sin(t.Phase)) * .012f), Quaternion.Euler(0, t.Yaw, Mathf.Sin(t.Phase) * 9 * power)); if (t.Key) t.Key.Rotate(0, 0, -300 * power * dt, Space.Self); chain.Move(i, at);
             }
-            if (chain.Running > 0 && (noise -= dt) <= 0 && G.Authority) { noise = .8f; Vector3 sum = default; int n = 0; for (int i = 0; i < toys.Count; i++) if (chain[i].Running) { sum += toys[i].T.position; n++; } if (n > 0) G.Enemies?.MakeNoise(sum / n, Mathf.Min(1, .35f + n * .05f), "toy"); }
+            if (chain.Running > 0 && (noise -= dt) <= 0 && G.Authority) { noise = .8f; Vector3 sum = default; int n = 0; for (int i = 0; i < toys.Count; i++) if (chain[i].Running && toys[i].T) { sum += toys[i].T.position; n++; } if (n > 0) G.Enemies?.MakeNoise(sum / n, Mathf.Min(1, .35f + n * .05f), "toy"); }
         }
         public void Reset() { for (int i = vacs.Count - 1; i >= 0; i--) Remove(i); vacOn = toysOn = false; ClearToys(); glass.Reset(); }
     }

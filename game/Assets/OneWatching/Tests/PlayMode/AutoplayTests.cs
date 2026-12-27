@@ -21,7 +21,7 @@ namespace OneWatching.Tests
         }
         [UnityTest, Timeout(3600000)] public IEnumerator ChapterZeroAndOnePlayThemselves() => Play("c0.01", "menu", null);
         [UnityTest, Timeout(1800000)] public IEnumerator EveryEveningCheckpointStartsOnItsOwn([Values("c1.07", "c1.09")] string from) => Play(from, from == "c1.07" ? "c1.09" : "c1.11", null);
-        [UnityTest, Timeout(1800000)] public IEnumerator GoingHomeIsAnEnding() => Play("end.1_dinner", null, "end.1_dinner");
+        [UnityTest, Timeout(1800000)] public IEnumerator SupperLeadsBackToTheDoors() => Play("c1.07b_supper", "c1.08", null);
     }
 }
 #endif

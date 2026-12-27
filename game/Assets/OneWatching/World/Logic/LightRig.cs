@@ -26,6 +26,7 @@ namespace OneWatching.World
         public readonly Vector4[] Power = new Vector4[MaxZones], Tints = new Vector4[MaxZones], Wave = new Vector4[MaxZones];
         /// <summary>Set when the arrays changed since the last ClearDirty.</summary>
         public bool Dirty { get; private set; } = true; public bool Reduced; public int Count => zones.Length;
+        /** what of the main layer the finished maps show; null: all of it. Only the picture asks this, never the rules. */ public Func<int, float, float> Shown; public void Touch() => Dirty = true; /** 0..1: the white lamp heads on the walls. In the night of the story their batteries are flat. */ public float Heads = 1;
         public bool Rolling => wave; public Vector2 Centre => centre; public float Front => front;
         /// <summary>zone, layer, value: only for settled or commanded changes, not for each flicker step.</summary>
         public event Action<int, LightLayer, float> Changed; /** One row went: distance from the centre, what is left. */ public event Action<float, float> Row; public event Action WaveDone;
@@ -53,6 +54,8 @@ namespace OneWatching.World
         public Color Tint(int zone) => zones[zone].Tint;
         /// <summary>Main power at a point: also knows whether its row is already out.</summary>
         public float MainAt(int zone, Vector3 p) => front >= FarFront ? zones[zone].Out : Mathf.Lerp(behind * zones[zone].Out, zones[zone].Out, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-RowSoftness, RowSoftness, front - Reach(p))));
+        /// <summary>1 where a lamp may burn: its switch is on and its row has not gone out yet, whatever the power of the room is.</summary>
+        public float Share(int zone, Vector3 p) => zones[zone].Gate.Now * (front >= FarFront ? 1 : Mathf.Lerp(behind, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-RowSoftness, RowSoftness, front - Reach(p)))));
         public float Reach(Vector3 p) => Mathf.Max(Mathf.Abs(p.x - centre.x), Mathf.Abs(p.z - centre.y));
 
         /// <param name="end">main power afterwards; below 0 = what it was</param>
@@ -107,7 +110,7 @@ namespace OneWatching.World
         {
             for (int i = 0; i < zones.Length; i++)
             {
-                var z = zones[i]; Power[i] = new Vector4(z.Out, z.OutEmer, Mathf.Max(z.Out, z.Glow * .22f), z.OutEmer); Tints[i] = new Vector4(z.Tint.r, z.Tint.g, z.Tint.b, z.SinceOff); Wave[i] = new Vector4(centre.x, centre.y, front, behind * z.Out);
+                var z = zones[i]; float map = Shown?.Invoke(i, z.Out) ?? z.Out, back = Shown?.Invoke(i, behind * z.Out) ?? behind * z.Out; Power[i] = new Vector4(map, z.OutEmer, Mathf.Max(map, z.Glow * .22f), z.OutEmer); Tints[i] = new Vector4(z.Tint.r, z.Tint.g, z.Tint.b, z.SinceOff); Wave[i] = new Vector4(centre.x, centre.y, front, back);
             }
         }
         public void ClearDirty() { Dirty = false; }

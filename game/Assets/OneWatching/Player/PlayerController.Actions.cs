@@ -30,7 +30,7 @@ namespace OneWatching
             if (!can || film.State == FilmModel.Phase.Up || (G.Minigames != null && G.Minigames.Active)) { focus = null; hold.Tick(null, 0f, false, false, dt); ClearPrompt(); return; }
             if (stance == Stance.Climbing) { focus = null; ClearPrompt(); return; } if (stance == Stance.Hiding) { focus = null; ShowPrompt(HideHint(), true, 0f); return; } if (stance == Stance.Posing) { ShowPrompt(pose.Seconds < 6f ? "ui_player_hold_breath" : null, true, 0f); return; }
             Vector3 chest = body.position + Vector3.up * Mathf.Lerp(1.25f, 0.7f, crouch01), eye = cam.transform.position, dir = cam.transform.forward; if (back > 0.3f) dir = body.forward;
-            IInteractable best = null; float score = float.PositiveInfinity;
+            IInteractable best = null; float score = float.PositiveInfinity; handsWanted = false;
             int n = Physics.OverlapSphereNonAlloc(chest, 3.2f, found, 1 << Phys.Interactable | 1 << Phys.Prop, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++) { var c = found[i]; if (!lookup.TryGetValue(c, out var it)) { if (lookup.Count > 2000) lookup.Clear(); lookup[c] = it = c.GetComponentInParent<IInteractable>(); } if (it != null) Consider(it, chest, eye, dir, ref best, ref score); }
             for (int i = 0; i < Interactables.All.Count; i++) Consider(Interactables.All[i], chest, eye, dir, ref best, ref score);
@@ -38,7 +38,7 @@ namespace OneWatching
             bool down = GameInput.Down(GameAction.Interact), held = GameInput.Held(GameAction.Interact); float need = focus?.HoldSeconds ?? 0f;
             if (hold.Tick(focus, need, down, held, dt)) Use(focus); else if (focus != null && need <= 0f && G.Settings != null && G.Settings.On(Cfg.ToggleInteract)) GameInput.ClearToggle(GameAction.Interact);
             if (focus != null) { reachAt = focus.Focus; ShowPrompt(focus.Prompt, false, hold.Progress); return; }
-            if (down) UseHeld(); string hint = nearPlinth != null ? "ui_player_pose" : HandHint(dt); if (hint != null) ShowPrompt(hint, true, 0f); else if (FilmOffer(dt)) ShowPrompt("ui_player_film", true, 0f); else ClearPrompt();
+            if (down) UseHeld(); string hint = nearPlinth != null ? "ui_player_pose" : handsWanted ? "ui_player_put_down" : HandHint(dt); if (hint != null) ShowPrompt(hint, true, 0f); else if (FilmOffer(dt)) ShowPrompt("ui_player_film", true, 0f); else ClearPrompt();
         }
         bool offer; float offerT;
         /// <summary>The phone only suggests itself when the light is nearly gone (beat sheet 0.7).</summary>
@@ -47,13 +47,19 @@ namespace OneWatching
             if ((offerT -= dt) > 0f) return offer; offerT = 0.25f; offer = false; if (!canFilm || RefuseFilm || room == "chapel" || view != ViewMode.First || battery.Level >= PlayerLogic.Battery.OfferBelow || TwoHands) return false;
             Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count && !offer; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; offer = (p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && Phys.Sight(e, p); } return offer;
         }
+        /** something in front of him is work for two hands, and he has none free */ bool handsWanted;
         void Consider(IInteractable it, Vector3 chest, Vector3 eye, Vector3 dir, ref IInteractable best, ref float score)
         {
             if (it == null || (it is UnityEngine.Object o && !o) || ReferenceEquals(it, best) || !it.Enabled) return; Vector3 p = it.Focus; float d = Vector3.Distance(chest, p); if (carried != null && it is Component c && c.transform.IsChildOf(carried.transform)) return;
             float s = FocusPicker.Score(GazeMath.Angle(eye, dir, p), d, it.Range > 0f ? it.Range : 2f, ReferenceEquals(it, focus)); if (s >= score) return;
             // Not through walls. The last hand's breadth is ignored: a panel sits in the wall it is mounted on.
-            Vector3 v = p - chest; if (d > 0.35f && Physics.Raycast(chest, v / d, out var h, d - 0.3f, Phys.Walls, QueryTriggerInteraction.Ignore) && !(it is Component k && h.collider.transform.IsChildOf(k.transform))) return;
-            best = it; score = s;
+            if (d > 0.35f && Between(it, chest, (p - chest) / d, d - 0.3f)) return;
+            if (it.NeedsHands && TwoHands) { handsWanted = true; return; } best = it; score = s;
+        }
+        /// <summary>Something stands between the hand and the thing. The bed he wants to get under, the rack he wants to get into and the thing's own body do not count.</summary>
+        static bool Between(IInteractable it, Vector3 from, Vector3 dir, float left)
+        {
+            for (int i = 0; i < 6 && left > 0f; i++) { if (!Physics.Raycast(from, dir, out var h, left, Phys.Walls, QueryTriggerInteraction.Ignore)) return false; if (!(it is Component k && h.collider.transform.IsChildOf(k.transform)) && !it.Owns(h.collider)) return true; from = h.point + dir * .005f; left -= h.distance + .005f; } return false;
         }
         void Use(IInteractable it)
         {
@@ -114,7 +120,7 @@ namespace OneWatching
         void TickBreath(float dt)
         {
             bool chase = G.Enemies?.Peeky != null && G.Enemies.Peeky.State == PeekyState.Chase, control = InControl && stance != Stance.Posing; bool assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist);
-            lungs.Tick(control && !rhythm.Active && GameInput.Held(GameAction.HoldBreath), Panic01, dt, stance == Stance.Hiding ? inside.AirRate : 1f); if (lungs.Gasp) { Noise(0.4f); G.Game?.AddPanic(4f); GameInput.ClearToggle(GameAction.HoldBreath); breath.InhaleNow(); }
+            lungs.Tick(control && !rhythm.Active && GameInput.Held(GameAction.HoldBreath), Panic01, dt, stance == Stance.Hiding ? inside.AirRate : 1f); if (lungs.Gasp) { Noise(0.4f); G.Game?.AddPanic(4f); if (threatNear) G.Run?.Mind.AddStrain(Mind.By.FailedBreath); GameInput.ClearToggle(GameAction.HoldBreath); breath.InhaleNow(); }
             if (stance == Stance.Posing && pose.Gasping) breath.InhaleNow();
 
             bool may = control && canBreathe && !chase && !running && !lungs.Holding && film.State == FilmModel.Phase.Down; if (!may) rhythm.Stop();

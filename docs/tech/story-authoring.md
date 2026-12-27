@@ -1,0 +1,265 @@
+# Writing a chapter
+
+For whoever writes scenes of chapters 2 to 5, an ending or a death. Everything named here exists; a test compares this page with the code (`Tests/EditMode/Story/ChapterTests.cs`). What a scene must do is in `docs/tasarim`; when two documents differ: `00-decisions.md`, then `17`, `14`, `16`, then the older ones.
+
+## 1. Your files
+
+| You write | File | Class |
+|---|---|---|
+| a chapter | `game/Assets/OneWatching/Story/Chapters/Ch<n>.cs`, more parts as `Ch<n>.<What>.cs` | `sealed partial class Ch<n> : Chapter`, `Id = "ch<n>"`, `Order = n` |
+| the endings of a chapter 5 window | `Story/Chapters/Endings.<Name>.cs` | one `Chapter` per file, `Order` 10 and up, beats `end.3_number_eight` ... |
+| the two officers | `Story/Chapters/Epilogue.cs` | `Order` 20, beat `ep.*` as `StoryRunner.Epilogue` names it |
+| the night for two | `Story/Chapters/Co<n>.cs` | `Order` 30 and up, beats `co1.01_...`; `Beat.Step` names the step of the plan |
+| a death | `Story/Deaths/Death<n>.cs` | `sealed class Death<n> : DeathScene` |
+
+- Nothing has to be registered. Chapters and deaths are found by their class.
+- One author per file. If two share a chapter, one holds the list `Beats()`, the other fills static methods in a part file.
+- Lines: only the line file of your chapter (`StreamingAssets/lines/ch2.json` ...). Never the same id in two files: the game would not start. Ids are never renamed.
+- Everything else is read only: a missing place, door, hiding place or lamp is asked for in the mall plan, not invented in a scene. A sound or a prop that does not exist yet is called by its name all the same; the game warns once and goes on.
+- Style: English, comments say why. No class from another area: only `StoryContext c` and what hangs on `G`.
+
+## 2. How the night runs
+
+`Beat` in this order: checkpoint is saved → the building goes into its step (doors, grilles, ladders, lamps of `layout.json`, "steps") → `Already` → `Setup` → `Run` → `End`.
+
+- **`Setup` builds everything the scene starts from.** After a death and after Continue nothing before it has run (`c.Loading`). Start with `c.Stage(new Stage { ... })`.
+- **`Run` plays it.** It may be stopped at any `await`: death, quit, jump. Never catch `OperationCanceledException`. Undo what you changed with `c.OnLeave(...)` or `using`.
+- **`End` always runs** when the scene is left on purpose (also skipped by a speedrun): flags later scenes need.
+- **`Assume`** says which flags a scene leaves behind for somebody who starts the game after it. Panels need nothing there, the plan knows them.
+- **`Checkpoint = true`** exactly for the ids in `Beats.Checkpoints`. In "Lost" only every second one is kept.
+- Main line: the next beat of the list. `c.Next = "c4.09"` or `c.Jump("c4.09")` goes elsewhere. Beats `x.9y`, `end.*`, `ep.*` and ids with a letter (`c1.07b`) are only reached by name.
+- The order of the list is the order of the plan (`c2.21` comes before `c2.02`), not of the numbers.
+- **What survives a death:** counters, habits, what he has read and seen. Everything else goes back to the checkpoint. `c.Set` is taken back, `c.Keep` stays. Things, panels, engine, dial, sections and hiding places go back by themselves.
+- A scene that throws is started once more, then left behind. The bot stops with an error; the player should never see it.
+
+**Never**
+- `Doors =` in a night beat. The doors of every beat stand in `layout.json`.
+- `Time.timeScale`, `WaitForSeconds`, own `Update`. Time is `c.Wait`, `c.Dt`, `c.Now`.
+- a panel, fuse, engine, shutter or thing with a prompt of your own. It is there already; ask for the fact.
+- a sentence or a sound at a door that is not part of the scene. A locked door has no prompt.
+- `HidingIn != null` as "nobody sees him": ask `G.Player.VisibleFrom(eye)`.
+- a kept part of `G.Run` (`var p = G.Run.Panels`): after a load it is another one.
+
+## 3. One complete scene
+
+It is compiled with the tests as `Tests/EditMode/Story/ExampleChapter.cs`. In your own file the namespace is `OneWatching`. Whoever writes chapter 2 may take it over.
+
+```csharp
+using System.Collections.Generic;
+using UnityEngine;
+namespace OneWatching.Tests
+{
+    /// <summary>The example of docs/tech/story-authoring.md. It is compiled with the tests so that the guide cannot go out of date; the game only plays chapters of its own story assembly.</summary>
+    public sealed class ExampleChapter : Chapter
+    {
+        public override string Id => "example"; public override int Order => 99;
+        const string Shop = "bellamys", Copy = "bell_copy", Seen = "seen_bell_copy";
+
+        public override IEnumerable<Beat> Beats()
+        {
+            yield return new Beat
+            {
+                Id = "c2.05_bellamys_three_wires", Checkpoint = true,
+                Already = c => G.Run != null && G.Run.Panels.Done(NightPanels.A), // he has repaired it before anybody asked him to
+                Setup = LightSetup, Run = Light,
+                Assume = c => c.Keep(Seen, true) // whoever starts the game behind this scene has met it
+            };
+        }
+
+        /// <summary>The state the scene begins in. It has to be complete: after a death and after Continue nothing else has run (c.Loading).</summary>
+        static void LightSetup(StoryContext c)
+        {
+            c.Stage(new Stage { At = "bellamys_door", Light = LightPreset.Blackout, Music = MusicState.Unease, Viewers = 212 });
+            c.Allow();
+        }
+
+        static async Awaitable Light(StoryContext c)
+        {
+            c.Objective("c2_05_ui_01", NightPanels.A, "c2_05_ui_01_hint");
+            c.SideRoom("svc_g_n"); // the dark rear corridor: nobody sends him there
+            c.Beside(async b => { await b.Until(() => b.Room == Shop); b.TrySay("c2_05_danny_07"); await b.Wait(3f); b.TrySay("c2_05_danny_01"); });
+
+            if (!c.Early) using (c.BesideUntil(WhileHeWorks)) await c.Panel(NightPanels.A);
+            c.Done();
+
+            // the light is on. He turns round
+            var it = Arrange(c); if (it != null) await Meet(c, it);
+            await Leave(c);
+        }
+
+        /// <summary>During the first wire nothing moves at all. Then a hanger swings.</summary>
+        static async Awaitable WhileHeWorks(StoryContext c)
+        {
+            int wires = 0; void Step(MinigameKind kind, int i, int of) { if (kind == MinigameKind.Wires) wires = i; }
+            Ev.MinigameStep += Step;
+            try
+            {
+                await c.Until(() => wires >= 1); await c.Say("c2_05_danny_02"); Vector3 rack = StoryContext.Up("bellamys_center", 1.5f); c.Sfx("cloth_move", rack); c.Caption("c2_05_cap_01", rack); await c.Wait(1.2f); await c.Say("c2_05_danny_03");
+                await c.Until(() => wires >= 2); await c.Say("c2_05_danny_04");
+            }
+            finally { Ev.MinigameStep -= Step; }
+        }
+
+        /// <summary>One moment, five versions. The answer is the same for the whole night, also after a death.</summary>
+        static IMannequin Arrange(StoryContext c)
+        {
+            if (G.Enemies == null || G.Player == null || !G.Player.Transform) return null;
+            string how = c.Version("3"); if (how == "hide+" && G.Enemies.FillHide("hide_rack_2") is { } inside) { c.OnLeave(() => G.Enemies?.Despawn(inside.Id)); return inside; }
+            var door = StoryContext.At("bellamys_door"); Vector3 beside = c.Me + Vector3.ClampMagnitude(StoryContext.Pos("bellamys_center") - c.Me, 1.6f), at = how == "hide-" ? door.Pos : beside; Vector3 d = c.Me - at;
+            var it = G.Enemies.SpawnMannequin(Copy, at, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, how switch { "look+" => "look", "hide-" => "run", "show+" => "film", _ => "crouch" }); c.OnLeave(() => G.Enemies?.Despawn(Copy)); return it;
+        }
+
+        static async Awaitable Meet(StoryContext c, IMannequin it)
+        {
+            it.State = MannequinState.Prop; Vector3 Face() => it.Transform ? it.Transform.position + Vector3.up * 1.2f : c.Me;
+            c.Clip("N02", Face); // worth filming: time, money and night_clips are counted by themselves
+            await c.LookAt(Face(), .3f, 25f, 12f); await c.Say("c2_05_danny_05"); c.Keep(Seen, true); c.Chat("c2_05_chat_01"); await c.Say("c2_05_danny_06");
+            if (it.Id == Copy) it.State = MannequinState.Hunting; // it comes when nobody looks. That it cannot kill him in this beat is in layout.json ("no_kill")
+        }
+
+        /// <summary>Three ways out, and all of them count. The bot takes the first one.</summary>
+        static async Awaitable Leave(StoryContext c)
+        {
+            using (c.Goal("goto", "bellamys_door", StoryContext.Pos("bellamys_door"), 1.5f)) await c.Until(() => c.Room != "" && c.Room != Shop && c.Room != "fitting" && G.Player?.HidingIn == null);
+        }
+    }
+}
+```
+
+What it shows: a goal with a hint, a side room that tells something about him, work that may be done already, something that happens during the work, one moment in five versions, a film spot, a figure that leaves with the scene, three ways out.
+
+## 4. The words of `c`
+
+**Waiting.** `c.Wait(2f)`, `c.Until(() => ..., timeout)` (false = time ran out), `c.Sustain`, `c.Idle(5f)`, `c.LookAt(point)`, `c.LookAway(...)`, `c.EnterRoom("studio_1996")`, `c.Go("anchor")`. Side by side: `c.Together(...)` waits for all, `c.Race(...)` for the first, `c.Beside(...)` runs until the scene is left, `c.BesideUntil(...)` until disposed, `c.Timeline(...)`. Inside a part use the context it gets, never the outer `c`.
+
+**Every wait for the player needs a goal,** or the bot stands still for 180 seconds and the build fails. The calls of this chapter bring one along. For your own `Until`: `using (c.Goal("goto", "anchor", point, 1.5f))`. Kinds: `goto`, `interact`, `hold`, `look`, `look_away`, `hide`, `breathe`, `press`, `choose`, `minigame`, `wait`.
+
+**Talking.** `c.Say(id)`, `c.Talk(...)`, `c.TrySay(id)` (only into silence), `c.Interrupt(id)`, `c.Bark(pool)`, `c.Caption(id, at)`. Stream: `c.Viewers(n, seconds)`, `c.Chat(id)`, `c.ChatAt(...)`, `c.ChatLater(id, s)`, `c.Feed(pools)`. Goal of the scene: `c.Objective(id, at, hint)`, `c.Done()`; his list: `c.HandList("task_a", "-task_b", "+task_c")` ("-" struck, "+" squeezed in later).
+
+**Using.** `c.Spot(id, anchor, prompt, used, hold)` and `c.Use(spot)`, `c.Interact(id, anchor, prompt)`, `c.Pick(item, prop, anchor, prompt)`, `c.Verb(...)`, `c.Choose(options)`, `c.Fix(kind, anchor)` for a repair that is not one of the night's panels. `NeedsHands = true` on a spot: no prompt while he carries something with both hands. Never write "you cannot": what does not work has no prompt.
+
+**Picture and sound.** `c.Stage`, `c.Light(preset)`, `c.Power(zones, value)`, `c.Flicker(zone, s)`, `c.Sfx(name, at)`, `c.LoopAt(...)`, `c.Music(state)`, `c.Mute(amount)`, `c.Fade`, `c.Shot(from, to)`, `c.EndShot()`, `c.Glance(at)`, `c.Cutscene(body, end)`. Night is first person: `ViewMode.First` is the default of `Stage`. A part without control is short, can be skipped, and leaves the same state (`end`). `c.Freeze(reason, play: true)` when he still plays while the story holds his body.
+
+**Things** (`items` in `layout.json`). Each hangs on its hook, lies somewhere, or is with him. What he leaves lying is back on its hook after 90 seconds, or at the place where it is needed.
+
+```csharp
+await c.Fetch("winding_handle");            // from the hook, the floor, or he has it already
+c.HasWith("winding_handle fuel_can");       // Setup or Assume of a scene that starts with them
+G.Things?.Need("fuel_can", "generator_door"); // it is put back here if the hook is further away
+G.Things?.Hook("winding_handle", "info_hook"); // another hook from now on
+G.Things?.Take("windup_mouse");             // used up
+```
+
+What has a use of its own (map, chalk, walkie, doll, toy) works without you. `G.Player.Held` is what he has in his hand; `G.Player.Hold(null)` puts it away.
+
+**Panels, engine, shutter, console.** All of them always work, also hours too early. A beat waits for the fact, and `await` returns at once when it is true.
+
+```csharp
+await c.Panel(NightPanels.B);               // first time the repair, later one push
+c.SwitchOff(NightPanels.A, "peeky");        // a hand undoes it
+bool again = G.Run != null && G.Run.Panels.OnAgain(NightPanels.A, "c4.05"); // on again after that beat
+await c.PullConsoleFuse();                  // from now on nobody presses DOWN
+await c.PullFuse(NightPanels.StageLights, "studio_control");
+await c.StartEngine(what => { if (what == "engine_wedge") c.TrySay("c3_07_danny_04"); });
+c.Dial(0f, true);                           // Setup at the front doors before c5.01: it slips back
+c.Dial(0f, false, ShutterDial.FirstLight);  // Setup of c5.01
+c.Dial(ShutterDial.FirstLight, false);      // Setup of c5.07
+await c.WindShutter(ShutterDial.FirstLight); // turns on the dial, one time round is one turn
+await c.HoldUp(2);                          // UP, and it has come down on him twice
+await c.MotorUp();                          // UP, and it stays
+c.StripMotor();                             // motor in pieces, dial at 0, handle on its hook
+await c.Wind("d_toys");                     // a shop grille with the handle; false = down
+await c.ChooseSections();                   // two of the four on the console
+if (c.Lit("WEST")) c.Chat("c4_04_chat_01"); // that camera sees something
+```
+
+Work done before its scene: `Already = c => G.Run.Panels.Done(NightPanels.A)`, then `if (!c.Early)` around the work. The scene is played all the same.
+
+In a mall without the plan of the night (`steps` missing in `layout.json`) all of this returns at once with one warning.
+
+**Hiding.** Where and how is his business. `c.HideIn(id)` waits for one place, `G.Player.HidingIn`, `HideFamily`, `HideSeconds`, `Cover` tell the rest. `HidePlaces.Mark(id)` hangs the card OCCUPIED outside: nobody looks in, it does not count. `HidePlaces.Occupy(id, who)`: taken. `G.Enemies.FillHide(id)` puts a figure in. `HideTwins.At(G.Run.Hides, G.Layout)` is the twin of his favourite place (`c4.21`). `G.World.HideThing(id)` is the object of a place that he can shift.
+
+**The two of them.** `G.Enemies.Peeky`: `Appear(pos, yaw, state)`, `Vanish()`, `State`, `Lethal`, `Care(deed, at, seconds)`, `Occupy(place)`, `HandOut`, `LeadTo(p)`, `ReverseGaze(subject)`. Ask `G.Enemies.MayAppear(at)` before he turns up unasked. Figures: `G.Enemies.SpawnMannequin(id, pos, yaw, pose)`, then `State = Prop / Stalker / Hunting`; take them away in `c.OnLeave` unless they stay. A full house: `SeatFigures`, `SeatedWatch`, `c.Reels(...)` for the dark frames. Something moved behind his back: `MoveTheShop(source, target)` (false while one of the places is seen: try again later).
+- Appear only where he does not look and not within 8 s after a checkpoint. A hunter needs a way: he does not climb ladders, but he lifts a grille he can get his hand under.
+- Beats in "no_kill" of `layout.json` (c2.05, c2.06, c2.22) cannot kill, whatever you set.
+- Every hunt ends: by distance, by hiding, by a door, by time. If your scene waits for the end of one, wait with a timeout and call `G.Enemies.CalmAll()`.
+
+**What counts.** Only what `counts` in `endings.json` lists counts, once per chance.
+
+```csharp
+c.Refuse();                                 // he meant not to obey. Never for a slip or a catch
+c.Return("c3.08");                          // he went back for somebody
+c.LetIn();                                  // only the call of c1.07
+c.TakeHerAlong();                           // the doll; later c.SheIsWithHim
+c.Extras("toys", spotA, spotB);             // things nobody asked him to touch
+c.SideRoom("wc_g_women");                   // a room beside the way
+c.Probe("album");                           // the same, said by the scene
+if (c.Count(NightCounters.Answers) >= 3) c.TrySay("c4_10_danny_05");
+switch (c.Version("8")) { case "look+": break; default: break; } // slot of mind.json; "neutral" must be a full scene
+```
+
+Film spots (`c.Clip`), her questions and voicemails with `counts: true`, hiding, poses and looks note themselves.
+
+**His phone.** `c.Question("c2_07_chat_01")` can be answered; what follows runs by itself, also in the next scene. Its lines: `c2_07_reply_01` (his), `c2_07_reply_chat_01` (hers). `c.FromHer(id)` is never lost, `c.Aside(id)` is dropped when the story is near. Before any line of her voice: `await c.MomMaySpeak()`. `await c.Voicemail(3, counts: true)`. `c.Answering`: do not end the scene now. `c.Signal`, `c.Call(...)`, `c.EndCall()`, `c.Write(...)`, `c.Delivered(4, 41)`, `c.Typing(3f)`. `G.Player.LowerLight(2f)` while his thumb writes.
+
+**The last hour.** `await c.NightText(...)` in c4.10 returns "stage", "come" or "fine"; `await c.LateWhileWalking()` for speedruns; `await c.Plinth(cue)` in c5.05 returns "stays", "down", "gone", or "come", "doll", "no" when it is not offered; `c.TakeHand()` in c5.06. The ending is chosen by the runner when c5.05, c5.06 and c5.07 are over: never jump to one yourself.
+
+**An ending** is a beat with the id of `scene` in `endings.json`. When it is over, the run counts, the credits run, the officers come (or not), then the menu. `c.CreditsOver(picture)` instead of black; `await c.Officers()` only in *The Red Light*. No `QuitToMenu` in a scene.
+
+**Two players.** Both machines play the scene. Host decides about enemies, things and doors; panels, things, switches, dial and flags of the night are told to the other one by themselves. `spot.Only = CoopRole.Zoe` shows a prompt to one of them, `Side.Pick(a, b)`, `Side.Line(id)`. When the partner has a thing, `c.Fetch` returns: ask `G.Things.Where(id) == ThingAt.Other`. A co-op run without a partner is `G.Coop.Solo`: every scene needs a way for one.
+
+## 5. A death
+
+`layout.json`, "deaths", says which of the eight belongs to which room. Yours is played when its class exists; until then the hug or the grab of the enemies is shown.
+
+```csharp
+using UnityEngine;
+namespace OneWatching.Tests
+{
+    /// <summary>The death of docs/tech/story-authoring.md: the shape of number 2, the tape measure. The game only plays deaths of its own story assembly.</summary>
+    public sealed class ExampleDeath : DeathScene
+    {
+        public override string Id => "2"; public override float Seconds => 7f;
+
+        public override async Awaitable Play(StoryContext c, DeathShot d)
+        {
+            var he = G.Enemies?.Peeky; if (he == null || G.Player == null) return;
+            // where the plan wants it: the cut has carried him there. Without a place it happens where he stands
+            Vector3 floor = d.At != null ? d.At.Pos : c.Me, eye = floor + Vector3.up * 1.55f, front = d.At != null ? d.At.Forward : Vector3.ProjectOnPlane(G.Player.LookDir, Vector3.up); front = front.sqrMagnitude < .01f ? Vector3.forward : front.normalized;
+            he.Appear(floor + front * .75f, Quaternion.LookRotation(-front).eulerAngles.y); c.Shot(eye, eye + front + Vector3.up * .1f);
+
+            if (d.Brief) { c.Sfx("peeky_squeeze", eye); await c.Wait(1.3f); return; } // he knows it by now
+
+            he.Touch("chin", 2f); c.Sfx("cloth_move", eye); await c.Wait(2.2f);
+            he.Touch("none"); he.SetPose("head_turn", .4f); c.Sfx("cloth_move", eye); await c.Wait(1.8f); // reads the number, shakes his head (the tape itself is a sound still to be made)
+            if (!d.Reduced) { c.Sfx("peeky_squeeze", eye); await c.Wait(1.6f); }
+        }
+    }
+}
+```
+
+He is dead, the scene has stopped, everybody else stands still (`G.Enemies.Still`), the camera is yours. Full once per run, then a second and a half (`d.Brief`). It is cut at `Seconds`; [Skip] works after two. The last picture stands until it is black, so do not clean up. A mannequin only holds him until the other one comes. Change nothing of the night. `d.Reduced`: same scene, cut earlier, dark stains.
+
+## 6. Both malls
+
+The mall of the game has 35 rooms and no plan of the night; the large one (77 rooms, steps, things, circuits) replaces it. Chapters 2 to 5 are written for the large one: start with `-layout <file>`. `StoryContext.Pos("...")` warns once and gives the origin when a place is missing. Ids that moved have an alias in the file. Ask with `G.Layout.Has(id)` only where a scene must also run in the small one (chapters 0 and 1).
+
+## 7. Before you hand it over
+
+```bash
+export TYPECHECK_OUT=/tmp/ow-typecheck
+tools/dev/typecheck.sh Core World Player Characters Minigames UI Audio Story Net Modes Editor Tests   # the first time; every line ends in "ok"
+tools/dev/typecheck.sh Story Tests               # after that
+python3 tools/story/check_lines.py               # must end in "0 wrong"
+python3 tools/story/check_refs.py                # places, props, sounds. It knows only the layout.json of the game: a place of the large mall is reported until that one replaces it
+```
+
+Tests that watch you: every line id you use exists, every beat is in the order of the plan, checkpoints are those of the list, no night beat sets doors, endings have their scene id. In a build:
+
+```bash
+<game> -autoplay -speed 4 -mute -wipe -checkpoint c2.05 -until c2.06 -logFile out.log   # 0 = got there, 2 = stuck, 3 = exception
+<game> -checkpoint c5.05 -night night_refusals=2,night_text=fine                        # a prepared night; names from endings.json
+<game> -checkpoint c3.02 -habits HIDE=.6,LOOK=-.4                                       # a version; -habits alone: all neutral
+```
+
+Play by hand: die in the middle and come back; quit and continue; do the work before the scene; walk away from it; hide during it; leave a tool in the wrong room; hold [Skip]; a gamepad only; reduced flicker and captions on.

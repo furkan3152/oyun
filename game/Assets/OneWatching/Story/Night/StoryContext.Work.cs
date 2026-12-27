@@ -8,7 +8,7 @@ namespace OneWatching
     {
         // ---- things
         /// <summary>Waits until he has it: from the hook, from the floor, or already in the bag.</summary>
-        public async Awaitable Fetch(string thing) { if (G.Things?.Def(thing) == null) { WarnOnce($"thing '{thing}' is not in layout.json"); return; } while (!G.Things.Has(thing)) { var o = G.Things.Object(thing); using var g = Goal("interact", thing, o ? o.transform.position : G.Things.Def(thing).Pos, 1.5f); await Until(() => G.Things.Has(thing), 5f); } }
+        public async Awaitable Fetch(string thing) { if (G.Things?.Def(thing) == null) { WarnOnce($"thing '{thing}' is not in layout.json"); return; } while (!G.Things.Has(thing) && G.Things.Where(thing) != ThingAt.Other) { var o = G.Things.Object(thing); using var g = Goal("interact", thing, o ? o.transform.position : G.Things.Def(thing).Pos, 1.5f); await Until(() => G.Things.Has(thing), 5f); } }
         /// <summary>For Setup: what he carries when the scene starts. A thing that is not named stays where it is.</summary>
         public void HasWith(string things) { foreach (var id in things.Split(' ', StringSplitOptions.RemoveEmptyEntries)) G.Things?.Give(id); }
 
@@ -28,7 +28,7 @@ namespace OneWatching
         /// <summary>Fuel, pressure, starter: waits until the engine runs. tell: "engine_fuel", "engine_valve", "engine_wedge", "engine_cranks", "engine_let_go", "engine_coughs", in the moment it happens.</summary>
         public async Awaitable StartEngine(Action<string> tell = null)
         {
-            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal)) tell?.Invoke(id); } if (tell != null) Ev.Interacted += On;
+            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine) || Asleep(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal)) tell?.Invoke(id); } if (tell != null) Ev.Interacted += On;
             try
             {
                 while (!w.Engine.Running)
@@ -62,7 +62,7 @@ namespace OneWatching
 
         // ---- the console upstairs
         /// <summary>Waits until two of the four sections are chosen. Lit(name) says whether one of them burns by now; UPPER takes a while.</summary>
-        public async Awaitable ChooseSections() { var s = NightWork.Now?.Sections; if (s == null || s.All.Count < ConsoleSections.Carries) return; int i = 0; while (s.Chosen.Count < ConsoleSections.Carries && i < 40) { string n = s.All[i++ % s.All.Count]; if (s.On(n)) continue; int had = s.Chosen.Count; using var g = Goal("interact", NightWork.SectionId + n, Up("section_switches", 1.05f)); await Until(() => s.Chosen.Count != had || s.On(n)); } }
+        public async Awaitable ChooseSections() { ConsoleSections Now() => NightWork.Now?.Sections; int i = 0; while (Now() is { } s && s.All.Count >= ConsoleSections.Carries && s.Chosen.Count < ConsoleSections.Carries && i < 400) { string n = s.All[i++ % s.All.Count]; if (s.On(n)) { if (i % s.All.Count == 0) await Frame(); continue; } int had = s.Chosen.Count; using var g = Goal("interact", NightWork.SectionId + n, Up("section_switches", 1.05f)); await Until(() => Now() != s || s.Chosen.Count != had || s.On(n), 20f); } }
         public bool Lit(string section) => NightWork.Now?.Sections?.Lit(section) ?? true; /** "SECTIONS: STARTING 40%" */ public string SectionDisplay => NightWork.Now?.Display;
         /// <summary>Lost, c4.06: one of his two goes dark; its switch hangs at the arcade. Returns its name, or null.</summary>
         public string SectionFails(string butNot = null) => NightWork.Now?.FaultSection(butNot);
@@ -88,8 +88,10 @@ namespace OneWatching
             return null;
         }
 
+        /// <summary>Nothing of the work is there in this step of this mall: nobody waits for it.</summary>
+        static bool Asleep(string what) { if (NightWork.Now is { Working: true }) return false; WarnOnce($"no work of the night here, '{what}' is left out"); return true; }
         /// <summary>One piece of work: tells the bot, waits for the fact.</summary>
-        async Awaitable Job(string spot, Func<bool> done, string anchor = null, string kind = "interact", Func<Vector3> at = null) { if (done()) return; if (G.Layout == null || at == null && !G.Layout.Has(anchor ?? spot)) { WarnOnce($"no place for '{spot}'"); return; } while (!done()) { using var g = Goal(kind, spot, at != null ? at() : Up(anchor ?? spot, 1.2f), 1.6f); await Until(done, 6f); } }
+        async Awaitable Job(string spot, Func<bool> done, string anchor = null, string kind = "interact", Func<Vector3> at = null) { if (done() || Asleep(spot)) return; if (G.Layout == null || at == null && !G.Layout.Has(anchor ?? spot)) { WarnOnce($"no place for '{spot}'"); return; } while (!done()) { using var g = Goal(kind, spot, at != null ? at() : Up(anchor ?? spot, 1.2f), 1.6f); await Until(done, 6f); } }
 
         // ---- the phone
         /// <summary>His list, the only quest log: line ids in his hand. "-id" has a line through it, "+id" was squeezed in later. Without lines: an empty page.</summary>

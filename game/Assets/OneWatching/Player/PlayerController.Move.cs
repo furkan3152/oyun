@@ -11,7 +11,7 @@ namespace OneWatching
             if (stance == Stance.Climbing) { TickClimb(dt); return; }
             if (stance != Stance.Free) { planar = Vector3.zero; running = false; vel = Vector3.zero; crouch01 = Ease.To(crouch01, 0f, 0.08f, dt); eyeHeight = StandEye; stamina.Tick(false, Panic01, dt); return; }
             bool control = InControl, phone = G.UI != null && G.UI.PhoneOpen;
-            Vector3 wish = Vector3.zero; bool wantRun = false, bot = botMoveUntil > now;
+            Vector3 wish = Vector3.zero; bool wantRun = false, bot = BotMoves;
             if (control)
             {
                 if (bot) { wish = botDir; wantRun = botRun; }

@@ -25,6 +25,39 @@ namespace OneWatching.Tests
         static string S(string id, string closed, string opens, string folded, string low = "") { string L(string s) => string.Join(",", s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => "\"" + x + "\"")); return $"{{ \"id\": \"{id}\", \"title\": \"\", \"minute\": 1, \"minutes\": 2, \"tension\": 1, \"pos\": null, \"closed\": [{L(closed)}], \"opens\": [{L(opens)}], \"folded\": [{L(folded)}], \"lowered\": [{L(low)}], \"hunt\": [\"hall\"], \"route\": [ {{ \"at\": \"desk\", \"storey\": \"G\", \"pos\": [6, 0, 5], \"room\": \"hall\", \"seconds\": 9, \"what\": \"\" }} ], \"chase\": [] }}"; }
         static Layout Mall => Layout.Parse(Plan);
 
+        // ---- hiding places in the building
+        [Test] public void WhatShiftsWithHimIsOneThingPerPlace()
+        {
+            foreach (var (name, l) in Malls.Night) { var used = new Dictionary<string, string>(); int tents = 0; foreach (var a in l.Hide.Values) { var p = HideThings.Of(l, a); if (p == null) continue; tents++; Assert.IsNotNull(p.Id, $"{name} {a.Id}"); Assert.IsFalse(p.Dynamic, p.Id + " would fall over"); Assert.IsFalse(used.TryGetValue(p.Id, out var other), $"{name}: {a.Id} and {other} share {p.Id}"); used[p.Id] = a.Id; } Assert.Greater(tents, 5, name); }
+        }
+        static List<Solid> Furnished(Layout l) { var m = new WorldManifest(); m.ReadPropCatalog(System.IO.File.ReadAllText(Malls.Asset("Art/Props/catalog.json"))); var s = Solids.Build(l); m.AddProps(l, s); return s; }
+        /// <summary>As the picker does it: from the chest to the place, all but the last hand's breadth.</summary>
+        static bool Reaches(List<Solid> near, HashSet<string> own, Vector3 chest, Vector3 focus) { var v = focus - chest; float d = v.magnitude; if (d > 1.9f) return false; for (float t = 0f; t < d - .3f; t += .03f) { var p = chest + v * (t / d); foreach (var s in near) if (Malls.In(s, p) && !Malls.In(s, chest) && !(s.Kind == "furniture" && own.Contains(s.Id))) return false; } return true; }
+        [Test] public void EveryHidingPlaceCanBeEnteredByHand() => CollectionAssert.IsEmpty(OutOfReach(l => l.Hide.Values.Select(a => (a.Id + " " + a.Family, a.Pos, PlayerLogic.HideStyle.FocusOf(a), l.FurnitureAt(a.Pos)))));
+        [Test] public void EveryToolCanBeTaken() => CollectionAssert.IsEmpty(OutOfReach(l => l.Items.Values.Select(i => (i.Id, new Vector3(i.Pos.x, l.FloorY(i.Storey), i.Pos.z), i.Pos + Vector3.up * .06f, l.FurnitureAt(new Vector3(i.Pos.x, l.FloorY(i.Storey), i.Pos.z))))));
+        [Test] public void EverySwitchCanBePressed() => CollectionAssert.IsEmpty(OutOfReach(l => l.Switches.Values.SelectMany(s => s.At).Select(a => (a.Id, new Vector3(a.Pos.x, l.FloorY(a.Storey), a.Pos.z), a.Pos, new HashSet<string>()))));
+        static List<string> OutOfReach(Func<Layout, IEnumerable<(string id, Vector3 foot, Vector3 focus, HashSet<string> own)>> places)
+        {
+            var bad = new List<string>(); foreach (var (name, l) in Malls.All)
+            {
+                var all = Furnished(l); foreach (var (id, at, focus, own) in places(l))
+                {
+                    var near = all.Where(s => (s.Center - at).magnitude < 3f + s.Size.magnitude / 2).ToList(); bool ok = false; int free = 0;
+                    for (int i = 0; i < 32 && !ok; i++) for (float r = .5f; r < 2f && !ok; r += .15f) { var foot = at + Quaternion.Euler(0, i * 11.25f, 0) * Vector3.forward * r; if (near.Any(s => !s.Walkable && (Malls.In(s, foot + Vector3.up * .5f) || Malls.In(s, foot + Vector3.up * 1.1f)))) continue; free++; ok = Reaches(near, own, foot + Vector3.up * 1.25f, focus) || Reaches(near, own, foot + Vector3.up * .7f, focus); }
+                    if (!ok) bad.Add($"{name}: {id}, {free} places to stand");
+                }
+            }
+            return bad;
+        }
+        [Test] public void AStoryThatPutsHimIntoAPlaceLetsHimOutIntoTheRoom()
+        {
+            var bad = new List<string>(); foreach (var (name, l) in Malls.All) { var all = Furnished(l); foreach (var a in l.Hide.Values) { var near = all.Where(s => !s.Walkable && (s.Center - a.Pos).magnitude < 3f + s.Size.magnitude / 2).ToList(); if (!PlayerLogic.HideStyle.WaysOut(a.Pos, a.Forward).Any(p => !near.Any(s => Malls.In(s, p + Vector3.up * .5f) || Malls.In(s, p + Vector3.up * 1.2f)))) bad.Add($"{name}: {a.Id} ({a.Family})"); } } CollectionAssert.IsEmpty(bad);
+        }
+        [Test] public void NobodyHidesWithHisFaceInAWall()
+        {
+            var bad = new List<string>(); foreach (var (name, l) in Malls.All) { var solids = Solids.Build(l); foreach (var a in l.Hide.Values) { if (!PlayerLogic.HideStyle.Of(a.Family ?? HideKinds.Family(a.Kind)).Front) continue; Vector3 at = a.Pos + Vector3.up * .3f, open = at + a.Forward * .55f; if (solids.Any(s => s.Opaque && (Malls.In(s, open) || Malls.In(s, Vector3.Lerp(at, open, .5f)) || Malls.In(s, at)))) bad.Add($"{name}: {a.Id} ({a.Kind})"); } } CollectionAssert.IsEmpty(bad, "from there one could not be seen, and could see nothing");
+        }
+
         // ---- doors
         [Test] public void MetresAndOpennessAreTwoSidesOfOneDoor([Values] DoorKind kind) { if (kind == DoorKind.Open) return; foreach (float w in new[] { .9f, 1.8f }) foreach (float m in new[] { .05f, .3f, .7f }) { float p = DoorMotion.Openness(kind, w, 2.2f, m); Assert.AreEqual(m, DoorMotion.Metres(kind, w, 2.2f, p), .005f, $"{kind} {w}"); Assert.That(p, Is.InRange(0f, 1f)); } Assert.AreEqual(0f, DoorMotion.Openness(kind, 1, 2, 0)); Assert.AreEqual(1f, DoorMotion.Openness(kind, 1, 2, 99)); }
         [Test] public void AGrilleLetsHimThroughFromAMetreOn()

@@ -24,6 +24,8 @@ namespace OneWatching
         public static readonly JsonSerializer Serializer = JsonSerializer.Create(Settings);
         public static string Text(object o, bool pretty = false) => JsonConvert.SerializeObject(o, pretty ? Formatting.Indented : Formatting.None, Settings);
         public static T Parse<T>(string s) => JsonConvert.DeserializeObject<T>(s, Settings);
+        /// <summary>For what is only part of a save or came over the line: null when it is damaged, and the night goes on without it.</summary>
+        public static T Safe<T>(string s) where T : class { try { return string.IsNullOrEmpty(s) ? null : Parse<T>(s); } catch (JsonException e) { Debug.LogWarning($"{typeof(T).Name} could not be read and starts empty: {e.Message}"); return null; } }
     }
 
     /// <summary>Typed key/value store used for run flags and meta flags.</summary>

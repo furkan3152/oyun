@@ -86,7 +86,7 @@ namespace OneWatching
         /// <summary>Named scene object (prop id, e.g. "peeky_statue", "tv_wall", "scooter_1"); null if missing.</summary>
         GameObject Prop(string id); GameObject SpawnProp(string type, Vector3 pos, float yaw, string id = null); void Despawn(string id);
         bool CanSee(Vector3 from, Vector3 to);
-        bool TryPath(Vector3 from, Vector3 to, List<Vector3> corners);
+        bool TryPath(Vector3 from, Vector3 to, List<Vector3> corners); /** a way for whoever does not climb ladders: everybody but the player */ bool TryWalk(Vector3 from, Vector3 to, List<Vector3> corners) => TryPath(from, to, corners);
         void ShowSet(string setId); // "bedroom"; null = mall only
         void SetScreen(string screenId, Texture tex); // TVs, cinema, monitors
         IHazards Hazards { get; }
@@ -115,6 +115,8 @@ namespace OneWatching
         ISwitch Switch(string id) => null;
         /// <summary>Somebody moves there: movement lamps that see the point light up, for him as for the player. The player module reports the player, the characters module everybody else.</summary>
         void Stir(Vector3 at, string who = "player") { }
+        /// <summary>The carton, hamper, tent or sheet that moves along when he shifts in this hiding place (HidePlaces.Move). Null: it stands where it stands, and he cannot shift in it.</summary>
+        GameObject HideThing(string hideId) => null;
         /// <summary>Lamps go out one after another in the given order (area, room or lamp ids), one every so many seconds; Ev.LampOut for each. A new order replaces the old one, null stops it. What is out stays out until SetLamps or ResetState.</summary>
         void PutOut(IReadOnlyList<string> order, float every, string who = "peeky") { }
         /// <summary>Switches the lamps of an area, a room or one lamp by hand, any time.</summary>
@@ -135,10 +137,10 @@ namespace OneWatching
         /// <summary>0 closed .. 1 open, live.</summary>
         float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); }
         /// <summary>Metres of opening, 0 shut: a grille that hangs 1.1 m up, a door that stands ajar.</summary>
-        void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); }
+        void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); /** feet get through as it is now, maybe ducking */ bool Passable => IsOpen; /** clear height under it now */ float Headroom => 2.4f; }
     public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor();
         /// <summary>Cracks in the atrium glass, 0..1, growing from a point. Never shrinks except by ResetState.</summary>
-        void CrackGlassFloor(float amount, Vector3? from = null) { } float GlassCrack => 0f; bool GlassBroken => false; /** Winds up a toy at a point: a throwable decoy that walks, claps and sets off its neighbours. */ void WindToy(Vector3 pos) { } }
+        void CrackGlassFloor(float amount, Vector3? from = null) { } float GlassCrack => 0f; bool GlassBroken => false; /** Winds up a toy at a point: a throwable decoy that walks, claps and sets off its neighbours. */ void WindToy(Vector3 pos, GameObject what = null) { } /* what: this very thing runs, and lies where it stops. Null: one of the wind-up toys. */ }
 
     public interface IPlayer
     {
@@ -146,7 +148,7 @@ namespace OneWatching
         void SetView(ViewMode v); void SetWebcam(Transform camPoint);
         void Lock(string reason); void Unlock(string reason); bool Locked { get; }
         void Teleport(Vector3 pos, float yaw); void LookAt(Vector3 target, float seconds);
-        bool Flashlight { get; set; } float Battery { get; set; } bool FlashlightAvailable { get; set; }
+        bool Flashlight { get; set; } float Battery { get; set; } bool FlashlightAvailable { get; set; } /** his thumb writes: for so long the light hangs from the room to the floor */ void LowerLight(float seconds) { }
         bool IsPosing { get; } /// <summary>1 = perfectly still</summary>
         float PoseStillness { get; } string HidingIn { get; } bool HoldingBreath { get; } bool IsFilming { get; } float NoiseLevel { get; } bool IsCrouching { get; } bool IsRunning { get; }
         /// <summary>Point is inside the view frustum (margin in viewport units) and not occluded.</summary>
@@ -189,7 +191,9 @@ namespace OneWatching
         /// <summary>Id of the thing in the right hand (IThings), or null. Hold shows it, null puts it into the bag. Things for two hands: no light, no phone, no running.</summary>
         string Held => null; void Hold(string thingId) { }
     }
-    public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract(); }
+    public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract();
+        /// <summary>Work for two hands. While he carries something in both, there is no prompt here, only the reminder that he can put it down; nothing is refused.</summary>
+        bool NeedsHands => false; /** this is the furniture it belongs to: it does not stand in the way of the hand */ bool Owns(Collider c) => false; }
 
     public interface IEnemies
     {
@@ -197,7 +201,7 @@ namespace OneWatching
         IPeeky Peeky { get; } ICharacter SpawnCharacter(string kind, string id, Vector3 pos, float yaw); ICharacter Character(string id); void Despawn(string id); void DespawnAll();
         void SetCrowd(string preset); // "none","mall_day","mall_closing","audience_1996"
         void CalmAll(); void MakeNoise(Vector3 pos, float loudness, string who = "player"); bool AnyoneHunting { get; } float Threat { get; }
-        void KillCam(string kind, Action done);
+        void KillCam(string kind, Action done); /** a death scene has the stage: nobody acts by himself, but poses, looks and places still work. DespawnAll ends it */ bool Still { get => false; set { } }
         // ---- added by the characters module; default bodies keep other implementations valid
         /// <summary>0..1 pacing curve: it builds while hunted, peaks, then really lets go.</summary>
         float Tension => Threat;
@@ -327,10 +331,13 @@ namespace OneWatching
         /// <summary>In the hand or in the bag.</summary>
         bool Has(string id); /** picked up, or for Setup: he has it already */ void Give(string id); /** used up, or taken from him: it is gone until Place */ void Take(string id);
         /// <summary>Stands there now. Without a place: on its hook.</summary>
-        void Place(string id, Vector3? pos = null, float yaw = 0f); /** another anchor is its hook from now on */ void Hook(string id, string anchor); /** where it will be used next, or null */ void Need(string id, string anchor); /** where its hook is now, null without such a thing: "put it back" stands there */ Vector3? HookPos(string id) => Def(id)?.Pos;
+        void Place(string id, Vector3? pos = null, float yaw = 0f); /** another anchor is its hook from now on */ void Hook(string id, string anchor); /** where it will be used next, or null */ void Need(string id, string anchor); /** where its hook is now, null without such a thing: "put it back" stands there */ Vector3? HookPos(string id) => Def(id)?.Pos; ThingAt Where(string id) => Has(id) ? ThingAt.With : ThingAt.Hook;
+        /// <summary>For the net: what the other player did with it. False: not here, tell him how it is.</summary>
+        bool Theirs(string id, ThingAt at, Vector3 pos, float yaw, bool heWins) => true; /** he is gone, and what he had hangs in its place again */ void Alone() { }
     }
 
-    public interface IStory { string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
+    public interface IStory { /** one of the eight deaths (DeathPlan.Of), after the running scene has been stopped. brief: he has seen it before in this run. False: nobody has written it, the enemies play their own */ async Awaitable<bool> Death(string scene, string cause, bool brief, CancellationToken ct) { await Awaitable.NextFrameAsync(ct); return false; }
+        string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
     public interface INet
     {
         bool Active { get; } bool IsHost { get; } string RoomCode { get; } bool PartnerConnected { get; }

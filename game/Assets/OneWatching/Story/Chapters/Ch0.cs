@@ -30,11 +30,13 @@ namespace OneWatching
             // the crowd answers every flinch, and every five seconds of obedience
             c.Beside(async b =>
             {
-                var still = StillMeter.For(b.Diff); float cheer = 5f, sorry = -9f; bool first = true;
+                var still = StillMeter.For(b.Diff); float cheer = 5f, sorry = -9f, away = 0f; bool first = true, told = false;
                 while (!rows)
                 {
-                    if (still.Tick(b.Me, G.Player?.LookDir ?? Vector3.forward, b.Dt)) { cheer = 5f; if (b.Now - sorry > 2.6f) { sorry = b.Now; b.Sfx("crowd_aww", house.position); b.Caption("c0_01_crowd_01", house.position); if (first && b.S.BeatTime > 7f) { first = false; b.TrySay("c0_01_ricky_02"); } } }
+                    if (still.Tick(b.Me, G.Player?.LookDir ?? Vector3.forward, b.Dt)) { cheer = 5f; if (b.Now - sorry > 2.6f) { sorry = b.Now; told = true; b.Sfx("crowd_aww", house.position); b.Caption("c0_01_crowd_01", house.position); if (first && b.S.BeatTime > 7f) { first = false; b.TrySay("c0_01_ricky_02"); } } }
                     else if (still.StillSeconds > cheer) { cheer += 7f; b.Sfx("crowd_cheer", house.position); b.Caption("c0_01_crowd_02", house.position); }
+                    // looking away counts only when it is clear that it matters
+                    float was = away; away = told && Vector3.Angle(G.Player?.LookDir ?? stand.Forward, stand.Forward) > 40f ? away + b.Dt : 0f; if (was < 2f && away >= 2f) b.Refuse();
                     await b.Frame();
                 }
             });
@@ -120,7 +122,7 @@ namespace OneWatching
             c.Beside(async b => { await b.Wait(1.2f); G.UI?.Toast(StoryContext.T("c0_03_ui_03") + "\n" + StoryContext.T("c0_03_ui_04"), 7f); await b.Say("c0_03_crowd_01"); await b.Say("c0_03_danny_01"); await b.Say("c0_03_danny_02"); await b.Until(() => have >= 2); await b.MomMaySpeak(); await b.Say("c0_03_mom_01"); });
 
             c.Objective("c0_03_ui_01", hint: "c0_03_ui_02"); await c.Desk(things, () => have >= 3); c.Done(); if (G.UI != null && G.UI.PhoneOpen) G.UI.ClosePhone(); await c.Until(() => line.Count == 0 && !c.S.Speaking);
-            await c.Say("c0_03_danny_07"); await c.MomMaySpeak(); await c.Say("c0_03_mom_03"); await c.Say("c0_03_danny_08"); await c.Wait(0.6f);
+            c.Probe("album", tapped); await c.Say("c0_03_danny_07"); await c.MomMaySpeak(); await c.Say("c0_03_mom_03"); await c.Say("c0_03_danny_08"); await c.Wait(0.6f);
 
             var options = new List<string>(titles); int last = G.Game?.Meta("ending_last", 0) ?? 0; if (last > 0) options.Add("c0_03_ui_" + (19 + last)); // one title he has earned
             G.UI?.Toast(StoryContext.T("c0_03_ui_16"), 6f); c.Timeline((4f, () => { if (!c.S.Speaking) c.SayOver("c0_03_mom_02"); }));

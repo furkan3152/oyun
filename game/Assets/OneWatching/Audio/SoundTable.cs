@@ -35,6 +35,9 @@ namespace OneWatching.Audio
             ["mg_key"] = "keypad_key", ["mg_key_soft"] = "switch_click", ["mg_key_wrong"] = "keypad_error", ["mg_key_ok"] = "keypad_ok", ["mg_relief"] = "steam_burst", ["mg_hiss"] = "steam_loop", ["mg_grab"] = "wire_pick", ["mg_wire_seat"] = "wire_connect", ["mg_fuse_in"] = "fuse_in", ["mg_fuse_pull"] = "fuse_out",
             ["mg_breaker"] = "breaker_clunk", ["mg_trip"] = "breaker_trip", ["mg_spark"] = "elec_spark", ["mg_fuse_blow"] = "elec_arc", ["mg_hum"] = "elec_panel_loop", ["mg_valve"] = "valve_squeak", ["mg_howl"] = "pa_feedback", ["mg_reel"] = "projector_loop", ["mg_bite"] = "eat_crunch",
             ["body_in"] = "breath_in_slow", ["body_out"] = "breath_out_slow", ["mannequin_step"] = "mannequin_scrape", ["scrape"] = "mannequin_scrape", ["ladder_down"] = "shutter_down", ["ladder_step"] = "foot_metal",
+            // until these are recorded: the nearest thing that is
+            ["carton_in"] = "bag_drop", ["carton_shift"] = "cloth_move", ["coin_land"] = "arcade_coin", ["coins_rattle"] = "keys_jingle", ["dust_cloth"] = "cloth_move", ["dust_sheet"] = "curtain_open", ["fuel_can_down"] = "prop_drop", ["fuel_can_lift"] = "tray_down", ["fuel_drip"] = "drip", ["garment_bags"] = "bag_in", ["handle_drop"] = "prop_drop",
+            ["hangers_ring"] = "keys_jingle", ["popcorn_crunch"] = "popcorn_scoop", ["porcelain_drop"] = "plate_set", ["porcelain_set"] = "plate_set", ["seat_flip"] = "locker_open", ["chalk_tick"] = "pen_write", ["walkie_bubbles"] = "radio_chatter", ["doll_whisper"] = "breath_out_slow", ["doll_hello"] = "doll_note_01",
         };
         /// <summary>Another recording that says the same thing, tried before the synthetic stand-in.</summary>
         public static string Alias(string name)

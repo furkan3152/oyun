@@ -56,7 +56,7 @@ namespace OneWatching.Chars
         }
         MannequinCue Senses(float dt, float light, bool screen, int chapter, float distance, bool token, bool idle = false)
         {
-            var p = G.Player; var s = new MannequinSenses { GazeAngle = gaze, OnScreen = screen, NeedsLight = chapter >= 3, Light = light, PlayerIdle = idle, Grace = svc.Grace, Token = token, PlayerDead = p == null || p.Dead, PathDistance = distance, Dt = dt }; return brain.Tick(s);
+            var p = G.Player; var s = new MannequinSenses { GazeAngle = gaze, OnScreen = screen, NeedsLight = chapter >= 3, Light = light, PlayerIdle = idle, Grace = svc.Grace, Token = token, PlayerDead = p == null || p.Dead, PathDistance = distance, Dt = dt }; brain.Learns = svc.Learns; return brain.Tick(s);
         }
         void Settle() { resting = true; PathDistance = 0; if (pose != homePose && !brain.Seen) { Put(home, homeYaw); Strike(homePose); } else Put(home, homeYaw); }
         Vector3 Prey(out bool partner)
@@ -65,17 +65,17 @@ namespace OneWatching.Chars
         }
         void Step(Vector3 goal, bool partner, int chapter, bool idle)
         {
-            var pos = Position; if (!Env.Path(pos, goal, path)) { PathDistance = 999f; return; } PathDistance = Env.Length(pos, path); float size = brain.StepSize(PathDistance); if (size < .12f) return; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, .7f);
+            var pos = Position; if (!Env.Path(pos, goal, path)) { PathDistance = 999f; return; } PathDistance = Env.Length(pos, path); float size = brain.StepSize(PathDistance); if (size < .12f) return; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, 1.9f, out bool fast);
             if (shut != null)
             {
                 // It stands at a closed door until nobody has looked for a while. Then the door is open.
-                if (shut != door) { door = shut; doorWait = 6f; } doorWait -= Mathf.Max(.5f, MannequinBrain.StepLength / Mathf.Max(.2f, brain.Speed)); if (shut.Locked && !shut.IsOpen) return; if (doorWait <= 0) { shut.Open(2.4f); door = null; } return;
+                if (shut != door) { door = shut; doorWait = 6f; } doorWait -= Mathf.Max(.5f, MannequinBrain.StepLength / Mathf.Max(.2f, brain.Speed)); if (fast) return; if (doorWait <= 0) { if (shut.Kind == "shutter") shut.OpenBy(1.95f, 3f); else shut.Open(2.4f); door = null; } return;
             }
             int n = svc.Others(this, out var others); if (!Spacing.Fit(pos, ref to, others, n)) return; to = Env.GroundAt(to);
             // Where it will stand must be out of sight as well, or the player would see it appear.
             float land = Look(to, out bool scr); if ((land <= MannequinBrain.Exit || scr) && (chapter < 3 || svc.Light(to) > MannequinBrain.LitOff)) { brain.Rest(.35f); return; } var c = G.Coop; if (c != null && c.PartnerConnected && !c.MayStep(Id)) { brain.Rest(.2f); return; }
             var eye = partner ? c.PartnerInfo.Eye : G.Player?.EyePos ?? goal + Vector3.up * 1.6f; bool home_ = State == MannequinState.Returned; float yaw = home_ ? Qx.FlatDist(to, home) < .15f ? homeYaw : Qx.YawOf(home - to) : Qx.YawOf(goal - to); Put(to, yaw);
-            if (home_) Strike(Qx.FlatDist(to, home) < .15f ? homePose : "stand"); else { near = svc.Neighbours(this); var x = svc.Context(partner); x.Distance = PathDistance - size; x.Lethal = brain.Lethal && !idle; x.Hiding |= sight.Hidden && !partner; x.WasLit = chapter >= 3; Strike(sentence.Next(x, near)); if (sentence.Beat != PoseSentence.Cover) rig.TurnHead(eye); }
+            if (home_) Strike(Qx.FlatDist(to, home) < .15f ? homePose : "stand"); else { near = svc.Neighbours(this); var x = svc.Context(partner); x.Distance = PathDistance - size; x.Lethal = brain.Kills && !idle; x.Hiding |= sight.Hidden && !partner; x.WasLit = chapter >= 3; Strike(sentence.Next(x, near)); if (sentence.Beat != PoseSentence.Cover) rig.TurnHead(eye); }
             pathIn = 0; if (!home_ || svc.PlayerDistance(to) < 14f) Env.Sfx("mannequin_scrape", to, home_ ? .6f : 1f); Ev.MannequinStepped?.Invoke(Id, to); G.World?.Stir(to, Id);
         }
         Vector3 Along(Vector3 from, float d) { for (int i = 0; i < path.Count; i++) { float s = Vector3.Distance(from, path[i]); if (s >= d) return Vector3.Lerp(from, path[i], d / s); d -= s; from = path[i]; } return from; }

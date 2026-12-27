@@ -15,7 +15,7 @@ namespace OneWatching.EditorTools
         {
             foreach (var path in Models())
             {
-                var m = (ModelImporter)AssetImporter.GetAtPath(path); bool dirty = Materials(m, path); if (path.StartsWith(ArtNames.Humans, StringComparison.Ordinal)) dirty |= Avatar(m, path);
+                var m = (ModelImporter)AssetImporter.GetAtPath(path); bool dirty = Materials(m, path); if (m.isReadable != ArtNames.Read(path)) { m.isReadable = !m.isReadable; dirty = true; } if (path.StartsWith(ArtNames.Humans, StringComparison.Ordinal)) dirty |= Avatar(m, path);
                 if (dirty) m.SaveAndReimport();
                 if (path.StartsWith(ArtNames.Humans, StringComparison.Ordinal)) Check(path);
             }

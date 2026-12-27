@@ -51,7 +51,7 @@ namespace OneWatching.Coop
     public enum Msg : byte
     {
         Clock = 1, ClockReply, Avatar, Seen, Names, Horde, Door, DoorAsk, Power, Prop, PropDrop, PropClaim, PropClaimReply, Begin, Beat, Restart,
-        User, Post, Arrive, ArriveBoth, Secret, SecretBoth, Caught, CaughtBoth, Rescue, Rescued, Ping, Noise, Welcome, Joined, Checkpoint, Despawn, Bye, Vision
+        User, Post, Arrive, ArriveBoth, Secret, SecretBoth, Caught, CaughtBoth, Rescue, Rescued, Ping, Noise, Welcome, Joined, Checkpoint, Despawn, Bye, Vision, Panel, Switch, Thing, Book, Dial
     }
 
     public static class Angles

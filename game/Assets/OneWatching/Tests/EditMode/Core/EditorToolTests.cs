@@ -25,6 +25,7 @@ namespace OneWatching.Tests
     }
     public class CatalogTests
     {
+        [TestCase("Assets/Art/Chars/Monsters/Mannequins/Contestant_1.fbx", true)] [TestCase("Assets/Art/Chars/Monsters/Peeky/Peeky.fbx", false)] [TestCase("Assets/Art/Chars/Humans/Danny/Danny.fbx", true)] [TestCase("Assets/Art/Props/Models/bench.fbx", true)] public void OnlyWhatIsTakenApartStaysReadable(string path, bool read) => Assert.AreEqual(read, ArtNames.Read(path));
         [TestCase("Assets/Art/Env/generator.fbx", true)] [TestCase("Assets/Art/Env/atrium.FBX", true)] [TestCase("Assets/Art/Props/generator.fbx", false)] [TestCase("Assets/Art/Env/atrium_main.png", false)] public void ARoomIsNoThing(string path, bool room) => Assert.AreEqual(room, CatalogBuilder.IsRoom(path));
     }
     public class SetupTests

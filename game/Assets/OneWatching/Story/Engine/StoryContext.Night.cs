@@ -15,6 +15,12 @@ namespace OneWatching
         public bool Return(string beat = null) { G.Run?.Mind.Note(Habit.CARE, true, (beat ?? Here) + ".return"); return G.Run != null && G.Run.Night.Once(NightCounters.Returns, beat ?? Here); }
         /// <summary>He let somebody in without a prompt of hers: the call of c1.07. Her questions and voicemails count by themselves.</summary>
         public bool LetIn(string beat = null) { bool had = Counted(NightCounters.Answers, beat ?? Here); S.Desk.Count(beat ?? Here); return !had && Counted(NightCounters.Answers, beat ?? Here); }
+        /// <summary>Things nobody asked him to touch, next to the way: used, or in reach and passed (PROBE). One chance, whichever of them he takes.</summary>
+        public void Extras(string what, params StorySpot[] things) => S.Sides.Add(new SideChance(Here + "." + what, () => { foreach (var t in things) if (t != null && Near(t.Focus + Vector3.down * 1.1f, 3.5f)) return true; return false; }, () => { foreach (var t in things) if (t != null && t.Uses > 0) return true; return false; }));
+        /// <summary>A room beside the way that the scene does not need: he goes in, or he comes by and does not (PROBE).</summary>
+        public void SideRoom(string room) { if (G.Layout == null || !G.Layout.Rooms.TryGetValue(room, out var r)) { WarnOnce($"room '{room}' is not in the layout"); return; } S.Sides.Add(new SideChance(Here + "." + room, () => { var p = Me; return Mathf.Abs(p.y - r.Y) < 1.8f && Mathf.Max(r.XZ.xMin - p.x, p.x - r.XZ.xMax, 0f) + Mathf.Max(r.XZ.yMin - p.z, p.z - r.XZ.yMax, 0f) < 4f; }, () => Room == room)); }
+        /// <summary>The same for anything else, said by the scene itself.</summary>
+        public void Probe(string what, bool used = true) => G.Run?.Mind.Note(Habit.PROBE, used, Here + "." + what);
         public bool Counted(string counter, string beat) => G.Run != null && G.Run.Night.Has(counter, beat); public int Count(string counter) => G.Run?.Night.Count(counter) ?? 0;
         /** Little Echo, c2.04 or c4.03 */ public void TakeHerAlong() => Keep("doll_in_bag", true); public bool SheIsWithHim => Get("doll_in_bag", false);
         /// <summary>The version of a slot of mind.json for this night: "neutral", "hide+" and so on. The same answer every time, also after a death.</summary>

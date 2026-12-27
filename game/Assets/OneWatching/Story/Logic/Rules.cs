@@ -43,6 +43,17 @@ namespace OneWatching
         public string Resolve(string idOrPrefix) { if (string.IsNullOrEmpty(idOrPrefix)) return null; if (Has(idOrPrefix)) return idOrPrefix; foreach (var i in ids) if (i.StartsWith(idOrPrefix + "_", StringComparison.Ordinal)) return i; return null; }
     }
 
+    /// <summary>A side room, or two things nobody asked for: used, or seen for a while and passed. Only whoever had it in reach has passed it.</summary>
+    public sealed class SideChance
+    {
+        /** seconds in reach before leaving it counts as passing it */ public const float Seen = 2f; public readonly string Id; readonly Func<bool> near, used; float seen; bool told;
+        public SideChance(string id, Func<bool> near, Func<bool> used) { Id = id; this.near = near; this.used = used; }
+        /// <summary>True once, when he takes it.</summary>
+        public bool Tick(float dt) { if (told) return false; if (used()) return told = true; if (near()) seen += dt; return false; }
+        /// <summary>The scene is over: true when he saw it and left it.</summary>
+        public bool Passed() { if (told || seen < Seen) return false; return told = true; }
+    }
+
     /// <summary>A second, deliberate push: the first one only gets a remark. Leaning on the door does not count twice.</summary>
     public sealed class PushTwice
     {

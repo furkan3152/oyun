@@ -44,6 +44,17 @@ namespace OneWatching.Tests
         {
             var m = new ShutterMotor(); m.Tick(ShutterMotor.Can.Up, true, 3f); float at = m.Turns; Assert.AreEqual(ShutterMotor.Tell.Stops, m.Tick(ShutterMotor.Can.Up, false, .1f)); Assert.AreEqual(at, m.Turns); var t = ShutterMotor.Tell.None; for (int i = 0; i < 300 && t != ShutterMotor.Tell.Open; i++) t = m.Tick(ShutterMotor.Can.Up, true, .05f); Assert.AreEqual(ShutterDial.Full, m.Turns); Assert.AreEqual(ShutterMotor.Tell.Open, t);
         }
+        [Test] public void OfTwoPeopleOnlyOneHasTheHandle()
+        {
+            ThingBook host = new(), guest = new(); var at = new Vector3(3, 0, -2);
+            guest.Give("handle"); Assert.IsTrue(host.Theirs("handle", guest.At("handle"), at, 0, false)); Assert.AreEqual(ThingAt.Other, host.At("handle")); Assert.IsFalse(host.Has("handle"));
+            Assert.IsTrue(guest.Theirs("handle", host.At("handle"), at, 0, true), "told what he knows"); Assert.IsTrue(guest.Has("handle"));
+            guest.Lay("handle", at, 90f); host.Theirs("handle", ThingAt.Lies, at, 90f, false); Assert.AreEqual(at, host.Lies("handle")); Assert.IsTrue(host.Give("handle")); Assert.IsTrue(guest.Theirs("handle", ThingAt.With, at, 0, true)); Assert.AreEqual(ThingAt.Other, guest.At("handle"));
+            // both reach for it in the same moment: the host keeps it, on both machines
+            host = new(); guest = new(); host.Give("can"); guest.Give("can"); Assert.IsFalse(host.Theirs("can", ThingAt.With, at, 0, false)); Assert.IsTrue(guest.Theirs("can", ThingAt.With, at, 0, true)); Assert.IsTrue(host.Has("can")); Assert.AreEqual(ThingAt.Other, guest.At("can"));
+            // the friend leaves with the only handle in his bag
+            Assert.IsTrue(guest.Alone()); Assert.AreEqual(ThingAt.Hook, guest.At("can")); Assert.IsFalse(guest.Alone());
+        }
         [Test] public void EveryThingIsSomewhereAndADeathPutsItBack()
         {
             var b = new ThingBook(); Assert.AreEqual(ThingAt.Hook, b.At("handle")); Assert.IsTrue(b.Give("handle")); Assert.IsFalse(b.Give("handle")); string checkpoint = SaveJson.Text(b); b.Lay("handle", new Vector3(3, 0, -2), 90f); b.HookAt("handle", "info_hook"); b.NeedAt("can", "generator_door"); Assert.IsFalse(b.Has("handle")); Assert.AreEqual(new Vector3(3, 0, -2), b.Lies("handle"));

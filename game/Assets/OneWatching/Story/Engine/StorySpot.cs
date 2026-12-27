@@ -5,7 +5,7 @@ namespace OneWatching
     /// <summary>Something the player can use because the story says so. Registered with the player module; needs no collider.</summary>
     public sealed class StorySpot : IInteractable, IDisposable
     {
-        public string Id { get; } public Func<string> Text; public float HoldSeconds { get; set; } public float Range { get; set; } = 2.2f; public Func<Vector3> Point; public Func<bool> When; public Action<StorySpot> Used; public int Uses { get; private set; } public bool Once = true; bool gone, grip;
+        public string Id { get; } public Func<string> Text; public float HoldSeconds { get; set; } public float Range { get; set; } = 2.2f; public Func<Vector3> Point; public Func<bool> When; public Action<StorySpot> Used; public int Uses { get; private set; } public bool Once = true; /** work for two hands: no prompt while he carries the can */ public bool NeedsHands { get; set; } bool gone, grip;
         /// <summary>Two machines: only this one of the two sees it. Null: both. Alone, and in a co-op run without a partner, he sees everything.</summary>
         public CoopRole? Only;
         public StorySpot(string id, Func<Vector3> point, Func<string> text) { Id = id; Point = point; Text = text; }

@@ -34,7 +34,7 @@ namespace OneWatching.Chars
         static readonly float[] bands = { 3f, 5f, 8f, 12f, 18f, 26f };
         public readonly Attention Attention = new(); public readonly SearchPlanner Search = new(); public readonly InspectLogic Inspect = new(); public readonly PerformScript Perform = new(); public readonly DoorRule Doors = new(); public readonly Savour Savour = new(); public readonly CareScript Care = new(); public readonly LedHand Hand = new();
         public PeekyState State { get; private set; } = PeekyState.Dormant; public PeekyState BeforePerform { get; private set; } = PeekyState.Lurk;
-        public Difficulty Difficulty = Difficulty.Creator; public bool Permanent, Lethal = true; public float Ease = 1f, SpeedScale = 1f; public Vector3 LeadTarget; public bool HasLead; public int Band { get; private set; } = -1;
+        public Difficulty Difficulty = Difficulty.Creator; public bool Permanent, Lethal = true, /** the beat is one in which nobody can kill him */ Learns; bool Kills => Lethal && !Learns; public float Ease = 1f, SpeedScale = 1f; public Vector3 LeadTarget; public bool HasLead; public int Band { get; private set; } = -1;
         public IReadOnlyList<SearchSpot> Spots; public Vector3 LastKnown { get; private set; } public float LostFor { get; private set; } public float StateTime { get; private set; }
         Rng rng = new(8); Vector3 lastDir; float witness = 99f, armTime, seenTime, backLeft; bool armRaised, ledOff; string caughtIn; float openTime, rise, lag; Vector3 leaveTo; bool leaveFirm;
         /// <summary>He saw the player climb in there and is on his way.</summary>
@@ -47,7 +47,7 @@ namespace OneWatching.Chars
             if (s == PeekyState.Perform && State != PeekyState.Perform) BeforePerform = State is PeekyState.Approach or PeekyState.Lurk or PeekyState.Display ? State : PeekyState.Lurk;
             if (State == PeekyState.Perform && s != PeekyState.Perform) Perform.Stop();
             if (s != PeekyState.Search) Search.Stop(); if (s != PeekyState.Inspect) Inspect.End(); if (s != PeekyState.Caring) Care.Stop(); else if (State != PeekyState.Caring) BeforeCare = State == PeekyState.Perform ? BeforePerform : State is PeekyState.Chase or PeekyState.Search or PeekyState.Inspect or PeekyState.Dormant ? PeekyState.Lurk : State; if (s != PeekyState.Led) { Hand.Reset(); HasLead = false; }
-            State = s; StateTime = 0; armTime = 0; armRaised = false; seenTime = 0; LostFor = 0; backLeft = 0; ledOff = false; caughtIn = null; openTime = lag = 0; Waiting = Leaving = false;
+            State = s; StateTime = 0; armTime = 0; armRaised = false; seenTime = 0; LostFor = 0; backLeft = 0; ledOff = false; caughtIn = null; openTime = lag = noWay = 0; Waiting = Leaving = false;
             if (s == PeekyState.Inspect) Inspect.Begin(Difficulty); if (s == PeekyState.Perform) Perform.Begin((int)rng.Next());
         }
         public void Know(Vector3 p, Vector3 dir) { LastKnown = p; lastDir = dir; LostFor = 0; }
@@ -76,7 +76,7 @@ namespace OneWatching.Chars
                 case PeekyState.Inspect:
                     var ie = Inspect.Tick(dt, s.Posing, s.Recentred);
                     if ((ie & InspectEvent.JinglePhrase) != 0) o.Cue |= PeekyCue.Jingle; if ((ie & InspectEvent.Tell) != 0) o.Cue |= PeekyCue.Tell; if ((ie & InspectEvent.Done) != 0) { o.Cue |= PeekyCue.InspectDone; Set(PeekyState.Display); }
-                    if ((ie & InspectEvent.Caught) != 0) { if (Lethal) o.Cue |= PeekyCue.Catch; else { o.Cue |= PeekyCue.InspectDone; Set(PeekyState.Display); } }
+                    if ((ie & InspectEvent.Caught) != 0) { if (Kills) o.Cue |= PeekyCue.Catch; else { o.Cue |= PeekyCue.InspectDone; Set(PeekyState.Display); } }
                     break;
                 case PeekyState.Led: Led(dt, s, dist, ref o); break;
                 case PeekyState.Caring: Caring(dt, s, ref o); break;
@@ -96,7 +96,7 @@ namespace OneWatching.Chars
 
         void Watched(float dt, in PeekySenses s, float dist, AttentionEvent ev, ref PeekyOrder o)
         {
-            bool lethal = State == PeekyState.Approach && Lethal && !s.Grace;
+            bool lethal = State == PeekyState.Approach && Kills && !s.Grace;
             if (Leaving)
             {
                 if (Attention.Feeding && !leaveFirm) Leaving = false;
@@ -138,13 +138,13 @@ namespace OneWatching.Chars
             {
                 o.Move = PeekyMove.Run; o.Target = s.HidePos; o.StopAt = 1f; o.Speed = 2.4f * Ease * SpeedScale;
                 // Even now nothing happens in the first second: he listens, the door moves, and whoever runs has a chance.
-                float d = Qx.FlatDist(s.Self, s.HidePos); if (d < 1.5f || stuck && d < 3f || openTime > 0 && d < 3f) { if (openTime <= 0) o.Cue |= PeekyCue.Opens; openTime += dt; if (openTime > OpenSeconds && Lethal && !(s.Grace && !Permanent)) { Search.Remember(s.HideId); o.Cue |= PeekyCue.Catch | PeekyCue.SpotFound; } else if (openTime > 3f) { Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; } }
+                float d = Qx.FlatDist(s.Self, s.HidePos); if (stuck && d >= 3f && openTime <= 0) { if ((noWay += dt) > 4f) { Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; } return; } if (d < 1.5f || stuck && d < 3f || openTime > 0 && d < 3f) { if (openTime <= 0) o.Cue |= PeekyCue.Opens; openTime += dt; if (openTime > OpenSeconds && Lethal && !(s.Grace && !Permanent)) { Search.Remember(s.HideId); o.Cue |= PeekyCue.Catch | PeekyCue.SpotFound; } else if (openTime > 3f) { Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; } }
                 return;
             }
             caughtIn = null;
             if (!s.Grace || Permanent && StateTime > .8f)
             {
-                if (Lethal && !s.PlayerHidden && s.CanSee && dist < ChaseTuning.CatchReach) { o.Cue |= PeekyCue.Catch; return; }
+                if (Kills && !s.PlayerHidden && s.CanSee && dist < ChaseTuning.CatchReach) { o.Cue |= PeekyCue.Catch; return; }
                 o.Move = PeekyMove.Run; o.Target = LastKnown; float gap = s.Gap > 0 ? s.Gap : dist; o.Speed = Savour.Limit(dt, Difficulty, ChaseTuning.Speed(Difficulty, gap, Attention.Feeding, SpeedScale, Ease), Qx.Flat(s.PlayerVel).magnitude, gap); o.StopAt = 0;
             }
             if (Permanent && !s.PlayerHidden) return;
@@ -170,16 +170,16 @@ namespace OneWatching.Chars
             {
                 case SearchPhase.Travel: o.Move = PeekyMove.Walk; o.Target = Search.Current.Pos; o.Look = Search.Current.Pos; o.StopAt = Search.Current.IsHide ? 1.15f : .3f; o.Speed = (Search.Kind == PeekKind.Slow ? 1.3f : 1.9f) * Ease * SpeedScale; if (Qx.FlatDist(s.Self, Search.Current.Pos) < o.StopAt + .25f) Search.Arrived(); break;
                 case SearchPhase.Peek: o.Look = Search.Current.Pos; break;
-                case SearchPhase.Found: if (Lethal && !s.Grace) { Search.Remember(s.HideId); o.Cue |= PeekyCue.Catch | PeekyCue.SpotFound; } else { Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; } break;
+                case SearchPhase.Found: if (Kills && !s.Grace) { Search.Remember(s.HideId); o.Cue |= PeekyCue.Catch | PeekyCue.SpotFound; } else { Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; } break;
                 case SearchPhase.GaveUp: Set(PeekyState.Lurk); o.Cue |= PeekyCue.GaveUp; break;
             }
         }
-        /// <summary>There is no way to where he wants to go: a spot counts as looked at, a deed is done from where he stands.</summary>
+        /// <summary>There is no way to where he wants to go: he looks into a place an arm away and leaves out the others, a deed is done from where he stands.</summary>
         public void Unreachable()
         {
-            if (State == PeekyState.Search) Search.Arrived(); else if (State == PeekyState.Caring) Care.Arrive(); else if (Leaving) leaveTo = here; else if (State == PeekyState.Chase) blocked = true;
+            if (State == PeekyState.Search) { var c = Search.Current.Pos; if (Qx.FlatDist(here, c) < 3f && Mathf.Abs(here.y - c.y) < 2f) Search.Arrived(); else Search.NoWay(); } else if (State == PeekyState.Caring) Care.Arrive(); else if (Leaving) leaveTo = here; else if (State == PeekyState.Chase) blocked = true;
         }
-        Vector3 here; bool blocked, stuck;
+        Vector3 here; bool blocked, stuck; /** he saw the player climb in, and a wall is in between */ float noWay;
 
         void Caring(float dt, in PeekySenses s, ref PeekyOrder o)
         {

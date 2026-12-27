@@ -17,7 +17,7 @@ namespace OneWatching
         public string HideFamily => stance == Stance.Hiding ? hideAt?.Family ?? HideKinds.Family(hideAt?.Kind) : stance == Stance.Posing && !poseHeld ? HideKinds.Pose : Cover != null ? HideKinds.Cover : null;
         public float HideSeconds => stance == Stance.Hiding ? now - hideSince : Cover != null ? now - coverSince : 0f;
         /// <summary>Hiding is offered to somebody on foot with free hands who may hide.</summary>
-        internal bool MayHide => canHide && stance == Stance.Free && !TwoHands; Layout.Anchor hideAt;
+        internal bool MayHide => canHide && stance == Stance.Free; Layout.Anchor hideAt;
         public void HideIn(string id)
         {
             foreach (var h in hides) if (h.Id == id) { Hide(h.Anchor, h.EyeHeight, false); return; }
@@ -26,7 +26,7 @@ namespace OneWatching
         /// <param name="walked">he went in by himself, from right in front of it</param>
         internal void Hide(Layout.Anchor a, float eye, bool walked)
         {
-            if (Dead || Grabbed) return; if (stance != Stance.Free) LeaveStance(false); hideAt = a; inside.Begin(HideStyle.Of(a.Family ?? HideKinds.Family(a.Kind)), a.Good, Seed(a.Id)); Enter(Stance.Hiding, a.Id, a.Pos, a.Yaw, eye);
+            if (Dead || Grabbed) return; if (stance != Stance.Free) LeaveStance(false); hideAt = a; inside.Begin(HideStyle.Of(a.Family ?? HideKinds.Family(a.Kind)), a.Good, Seed(a.Id)); shifts = inside.Style.Way == HideWay.Shift ? G.World?.HideThing(a.Id) : null; Enter(Stance.Hiding, a.Id, HidePlaces.At(a), a.Yaw, eye);
             // between coats one walks in: nothing turns his head for him
             if (walked && inside.Style.Enter < .5f) lookTween.Active = false; insideView.Begin(inside.Style, Seed(a.Id));
             leaf = G.World?.Door(a.Id); if (leaf != null) { leaf.Open(.3f); leafShuts = true; } SaySpot(inside.Style.InSound, .7f, leaf == null); Noise(inside.Style.InNoise);
@@ -39,7 +39,7 @@ namespace OneWatching
             film.Stop(); rhythm.Stop(); returnPos = body.position; returnYaw = yaw; enterFrom = body.position; enterEye = eyeHeight; spotPos = pos; spotYaw = spotYaw_; spotEye = eye; enterT = 0f; stance = s; cc.enabled = false; duck.Reset(); outSaid = false; SeenHiding = false;
             Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward;
             // Placed there by the story from far away: come out in front of it.
-            if ((returnPos - pos).sqrMagnitude > 9f || Mathf.Abs(returnPos.y - pos.y) > 1.2f) { returnPos = pos + f * 0.95f; returnPos.y = Phys.FloorY(returnPos, 1f, 2f, pos.y); enterFrom = pos; }
+            if ((returnPos - pos).sqrMagnitude > 9f || Mathf.Abs(returnPos.y - pos.y) > 1.2f) { returnPos = pos + f * 0.95f; returnPos.y = Phys.FloorY(returnPos, 1f, 2f, pos.y); foreach (var way in HideStyle.WaysOut(pos, f)) if (Standable(way, pos.y, pos) is Vector3 free) { returnPos = free; break; } enterFrom = pos; }
             body.position = pos; body.rotation = Quaternion.Euler(0f, spotYaw, 0f); bodyYaw = spotYaw; Physics.SyncTransforms(); if (view == ViewMode.First) lookTween = new LookTween { Active = true, Target = pos + Vector3.up * eye + f * 6f, Len = s == Stance.Hiding ? Mathf.Min(0.75f, inside.Style.Enter) : 0.5f, Yaw0 = yaw, Pitch0 = pitch };
             lungs.Reset(); planar = vel = Vector3.zero;
             if (s == Stance.Hiding) { hidingIn = id; hideSince = now; Flashlight = false; HidePlaces.Occupy(id, Side.Pick("danny", "zoe")); G.World?.Stir(pos); Ev.HideChanged?.Invoke(id); } else { poseId = id; pose.Begin(); G.Audio?.Sfx("foot_wood", pos, 0.6f); }
@@ -79,7 +79,7 @@ namespace OneWatching
             if (s.Outline > 0f && (backlitT -= dt) <= 0f && G.World != null) { backlitT = .4f; float behind = G.World.LightAt(spotPos + Vector3.up * 1.3f - f * .5f, false), front = G.World.LightAt(spotPos + Vector3.up * 1.3f + f * 1.3f, false); backlit = behind > .25f && behind > front * 1.6f; }
             var cue = inside.Tick(new HideInput { Turn = can ? lastDelta.magnitude / dt : 0f, MoveX = m.x, MoveY = m.y, Feet = can && GameInput.Down(GameAction.Crouch), Peek = can && GameInput.Held(GameAction.Peek), Run = GameInput.Held(GameAction.Run), Breath = lungs.Holding, Gasp = lungs.Gasp, Light = torch.On, Backlit = backlit && s.Outline > 0f, Effort = breath.Effort }, dt, freeWay ??= FreeWay);
             enterT = inside.Depth; if ((cue & HideCue.Out) != 0) { LeaveStance(true); return; } if (inside.Leaves) ClimbOut();
-            Vector2 mv = inside.Moved; body.position = spotPos + r * mv.x + f * mv.y; ringT -= dt; if (inside.Noise > 0f && (cue != HideCue.None || ringT <= 0f)) { ringT = .3f; Noise(inside.Noise); }
+            Vector2 mv = inside.Moved; body.position = spotPos + r * mv.x + f * mv.y; if (shifts && mv != Vector2.zero) HidePlaces.Move(hidingIn, body.position - hideAt.Pos); ringT -= dt; if (inside.Noise > 0f && (cue != HideCue.None || ringT <= 0f)) { ringT = .3f; Noise(inside.Noise); }
             if (cue != HideCue.None) Cue(cue); Mute(inside.Deaf); if (leaf != null && s.DeafPeek < s.Deaf && Mathf.Abs(inside.Peek - ajar) > .5f && !inside.Leaves) { ajar = Mathf.Round(inside.Peek); leaf.MoveTo(ajar * .12f, .4f); }
             if (inside.Peek > .9f || (cue & HideCue.Step) != 0 || can && s.FeetUp && GameInput.Down(GameAction.Crouch)) hinted.Add(s.Family);
         }
@@ -97,10 +97,13 @@ namespace OneWatching
             { HidePlaces.Free(hidingIn); hideAt = h.Anchor; hidingIn = h.Id; HidePlaces.Occupy(h.Id, Side.Pick("danny", "zoe")); Ev.HideChanged?.Invoke(h.Id); return; }
         }
         static float Flat(Vector3 v) => Mathf.Sqrt(v.x * v.x + v.z * v.z);
+        GameObject shifts; static readonly RaycastHit[] way = new RaycastHit[8];
+        /// <summary>How far he can go that way. The carton he sits in is not in its own way; what stands fast lets him go nowhere.</summary>
         float FreeWay(Vector2 dir)
         {
-            Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward, d = new Vector3(f.z, 0f, -f.x) * dir.x + f * dir.y; float up = Mathf.Clamp(spotEye * .6f, .28f, .9f); Vector3 o = body.position + Vector3.up * up; float free = Physics.SphereCast(o, .2f, d, out var h, .8f, Phys.Solid, QueryTriggerInteraction.Ignore) ? h.distance - .08f : .8f;
-            return Physics.Raycast(o + d * .35f, Vector3.down, up + .4f, Phys.Solid, QueryTriggerInteraction.Ignore) ? free : 0f;
+            if (inside.Style.Way == HideWay.Shift && !shifts) return 0f;
+            Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward, d = new Vector3(f.z, 0f, -f.x) * dir.x + f * dir.y; float up = Mathf.Clamp(spotEye * .6f, .28f, .9f); Vector3 o = body.position + Vector3.up * up; float free = .8f; int n = Physics.SphereCastNonAlloc(o, .2f, d, way, .8f, Phys.Solid, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!shifts || !way[i].transform.IsChildOf(shifts.transform)) free = Mathf.Min(free, way[i].distance - .08f);
+            if (shifts) free -= .25f; /* it is wider than he is */ return Physics.Raycast(o + d * .35f, Vector3.down, up + .4f, Phys.Solid, QueryTriggerInteraction.Ignore) ? free : 0f;
         }
         /// <summary>He hears less in there than out here. Only what changes is told: somebody else may turn the world down as well.</summary>
         void Mute(float amount) { if (Mathf.Abs(amount - muted) < .04f && !(amount == 0f && muted > 0f)) return; muted = amount; G.Audio?.Mute("hiding", amount, .25f); }
@@ -109,7 +112,7 @@ namespace OneWatching
         string HideHint()
         {
             if (inside.State != HideModel.Phase.Inside) return null; float t = now - hideSince - inside.Style.Enter; if (t < 2f) return null; string f = inside.Style.Family; if (t < 6f || hinted.Contains(f)) return "ui_player_leave"; if (t > 12f) hinted.Add(f);
-            string id = "ui_player_in_" + f; if (inside.CanLift) id += "_good"; return G.Lines != null && G.Lines.Has(id) ? id : "ui_player_leave";
+            string id = "ui_player_in_" + f; if (inside.CanLift) id += "_good"; else if (inside.Style.Way == HideWay.Shift && !shifts) id += "_still"; return G.Lines != null && G.Lines.Has(id) ? id : "ui_player_leave";
         }
 
         // ---- cover
@@ -126,8 +129,8 @@ namespace OneWatching
             if (stance == Stance.Hiding)
             {
                 if (SeenHiding) return true; Vector3 at = body.position + Vector3.up * Mathf.Max(.3f, spotEye), f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward, to = eye - at; if (!inside.SeenBy(to.magnitude, Vector3.Dot(new Vector3(to.x, 0f, to.z).normalized, f))) return false;
-                // what shows is at the opening: feet under a curtain, a hand through coats
-                return Phys.Sight(eye, inside.Style.Front ? body.position + f * .55f + Vector3.up * .3f : at) || Phys.Sight(eye, at);
+                // what shows is at the opening: feet under a curtain, a hand through coats. Looked at from the inside out: the box, sheet or shelf he is in does not stand in its own way
+                return Phys.Sight(inside.Style.Front ? body.position + f * .55f + Vector3.up * .3f : at, eye) || Phys.Sight(at, eye);
             }
             if (stance != Stance.Free || crouch01 < .5f) return true; Vector3 head = body.position + Vector3.up * (eyeHeight + .1f); if (torch.On && (eye - head).sqrMagnitude < 81f) return true;
             return Clear(eye, head) || Clear(eye, body.position + Vector3.up * .45f) || Cover != null && (eye - head).sqrMagnitude < 9f && Shadow(eye);

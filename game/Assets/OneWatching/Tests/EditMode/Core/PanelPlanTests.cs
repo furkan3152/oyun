@@ -5,7 +5,16 @@ namespace OneWatching.Tests
     /// <summary>The panels and the plan of the night: which circuits burn, whatever he does in whichever order.</summary>
     public class PanelPlanTests
     {
-        const string Mall = @"{ ""version"": 2, ""rooms"": { ""hall"": { ""rect"": [0, 0, 20, 10], ""h"": 4 } }, ""walls"": [], ""anchors"": {}, ""props"": [],
+        [Test] public void WhatTheFriendRepairsWorksHereAsWell()
+        {
+            var p = new NightPanels(); int told = 0; string by = null; void On(string id, bool on, string who) { told++; by = who; } Ev.PanelChanged += On; try
+            {
+                p.Theirs(NightPanels.B, true, "c3.05", "partner"); Assert.IsTrue(p.On(NightPanels.B), "he saw the lamp of A, we did not"); Assert.AreEqual("partner", by); p.Theirs(NightPanels.B, true, "c3.05", "partner"); Assert.AreEqual(1, told, "twice is once");
+                p.Theirs(NightPanels.ConsoleFuse, false, "c4.02", "partner"); Assert.IsFalse(p.On(NightPanels.ConsoleFuse)); Assert.AreEqual("partner", p.OffBy(NightPanels.ConsoleFuse)); Assert.IsTrue(NightPanels.Known("engine")); Assert.IsFalse(NightPanels.Known("nonsense"));
+            }
+            finally { Ev.PanelChanged -= On; }
+        }
+        const string Mall = @"{ ""version"": 2, ""rooms"": { ""hall"": { ""rect"": [0, 0, 20, 10], ""h"": 4 } }, ""walls"": [], ""windows"": {}, ""blocks"": {}, ""holes"": [], ""columns"": [], ""ramps"": {}, ""anchors"": {}, ""hide"": {}, ""pose"": {}, ""props"": [],
             ""doors"": { ""d_main"": { ""pos"": [5, 0, 10], ""axis"": ""x"", ""w"": 5, ""h"": 3, ""kind"": ""glass"", ""exterior"": true, ""shutter"": true, ""night"": { ""gap"": 0, ""why"": ""steel"", ""until"": null } } },
             ""circuits"": { ""shop_a"": { ""fed_by"": ""panel_bellamys (A)"", ""back"": ""c2.05"" }, ""shop_a_late"": { ""fed_by"": ""panel_bellamys (A)"", ""back"": ""c3.07"" }, ""shop_b"": { ""fed_by"": ""panel_arcade (B)"", ""back"": ""c2.07"" }, ""generator"": { ""fed_by"": ""engine, B"", ""back"": ""c3.07"" }, ""main"": { ""fed_by"": ""panel C (upstairs), engine (rest)"", ""back"": ""c3.08"" }, ""own"": { ""fed_by"": ""battery"", ""back"": null } },
             ""steps"": [ { ""id"": ""c1.09"", ""closed"": [""d_main""] }, { ""id"": ""c2.05"", ""closed"": [""d_main""] }, { ""id"": ""c2.07"", ""closed"": [""d_main""] }, { ""id"": ""c3.07"", ""closed"": [""d_main""] }, { ""id"": ""c3.08"", ""closed"": [""d_main""] }, { ""id"": ""c4.05"", ""closed"": [""d_main""] }, { ""id"": ""c5.07"", ""opens"": [""d_main""] } ] }";

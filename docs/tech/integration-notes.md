@@ -1,6 +1,6 @@
 # Integration notes
 
-State of the eight code areas after they were put together. Everything here was checked by reading the code, compiling it with the Editor's compiler and running the plain logic. **Nothing was run in the Editor or in a player yet**: section 4 is the list to work through the minute a licence is there, section 5 what can still go wrong.
+State of the eight code areas after they were put together. Section 0 says what the real Editor has shown and what has only been read, compiled and tested as plain logic. Section 4 is how to run it, section 5 what can still go wrong.
 
 ## 0. Findings from the real Editor (26 December)
 
@@ -8,30 +8,49 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 - **Name clash:** the room model `Env/generator.fbx` and the prop `Props/Models/generator.fbx` share one id, the first one wins, so the machine would appear as a whole room. Room models and props need separate id spaces (for example `room:<id>` first, then plain id), with a test over both layouts.
 - A MonoBehaviour must not have its own method named like a Unity message with parameters (`Start(...)`, `Reset(...)`): the Editor refuses the script message. Fixed in the sound code; keep it in mind.
 - **PlayMode, first run (26 December):** five tests, one passed (going home is an ending), one real stall, three stopped by a limit in real time that is too short for a machine without a graphics card (limits raised in `AutoplayTests`, `BootTests`).
-  The stall in **c0.03_go_live**: `StoryContext.Desk` took the place where the pointer first shows up as a choice, picked the phone and the bot opened and closed it for ever. Changed by the lead: the first position is only remembered. The "black" picture of that scene was most likely the phone page that had just opened. A player build with pictures from c0.02 on is on its way.
-- **Shader diet** (`Editor/ShaderDiet.cs`, lead): leaves the versions of the post effects out of a build that the game cannot switch on. `ShaderDietTests` reads the sources and complains when somebody starts to use one.
-- **Open requests between the areas of the second wave. The integrator settles them:**
-  1. `IThings` needs the place of a hook: `Vector3? HookPos(string id)` (Contracts, default `null`; `NightThings` answers; hiding uses it for "put it back" after `Hook(id, anchor)`).
-  2. `IAudio.WorldMute` has two callers, the deaf hiding places and the story, and the last call wins. Make it a request per caller; the quietest wins.
-  3. `WorldService.Lamps` asks only the plan. It has to follow `G.Run.Panels`, `Ev.PanelChanged` and `Ev.SwitchChanged("section_...")`; cameras follow the sections too.
-  4. The engine must be usable while the fuel can is in both hands; a prompt that needs both hands free must say so by not being there, not by a refusal.
-  5. The partner sees nothing of the night's work: `Net` has to copy and raise `PanelChanged`, `ThingChanged`, `SwitchChanged` and the flag `engine_job` with who = "partner".
-  6. Box, hamper and sheet move with the player while `HidingIn` is their id; `WindToy` gets the object that runs; plinths lose their dust with `plinth_dusted`.
-  7. No collider between the opening of a hiding place and the room, or `VisibleFrom` always answers "hidden".
-  8. `HandUses` for map, chalk, doll and walkie are not registered by anybody.
-  9. The twin table (`HideTwins` in `Core/Hiding.cs`) belongs into the layout data.
-  10. The strokes of the crank in code (10/13/16, plus 2 per level) and the 140/42/98 turns of the text have to be one system: one stroke = one turn of the dial.
-  11. Sounds called by name without a file: carton_in, carton_shift, coin_land, coins_rattle, dust_cloth, dust_sheet, fuel_can_down, fuel_can_lift, fuel_drip, garment_bags, handle_drop, hangers_ring, ladder_step, popcorn_crunch, porcelain_drop, porcelain_set, seat_flip, jingle_<toy|chime|box|phone>_1..4.
-  12. Habits: `mind.json` stays "neutral" until somebody notes them. Player code: HIDE and SHOW-, `Mind.AddStrain(Mind.By.FailedBreath)`; enemies: LOOK; tasks: PROBE for side rooms and work nobody asked for. OBEY+ and CARE- come with the chapters.
-  13. While he writes an answer the light sinks for 2 to 3 s: hiding offers it, the phone asks for it.
-  14. On the roof (c4.10) the first letter fixes the text, and holding [E] to answer a late question types a letter as well. The answer key must stay free as long as a question is open.
-  15. `AutoplayTests` still expects `end.1_dinner` as an ending; it becomes the supper `c1.07b_supper`, which returns to the checkpoint.
-  16. The comparison of the C# rules with `tools/story/simulate.py` lies only in a temporary folder; it belongs to `tools/story/`.
-  17. Without an owner until now, both for the integrator or a later pass: `NightStills` (pictures of the night for the menu and slot 11), the speedrun of 16 (start, categories, pars; the Modes page reads `best_speedrun` while `ModesService` writes `sr_time_*`).
-  18. **Asked of the lead, handed to the integrator, who may change `Core/{Contracts,Ev}.cs` and `Editor/ImportRules.cs` for it:** `IWorld.StandLift(storey, id)` and `LiftTrip(seconds, stopAt, id)` as default members; the new `PeekyDid` words in `Ev` (`care_<deed>`, `cared`, `led_taken`, `left`, `waits`, `torn`, `composed`) and the seam poses in the contract; mannequin meshes readable (seated figures); comments for `Fake` "typing" and the pages "credits" and "views"; room models with an id space of their own ("Name clash" above), tested over both layouts.
-  19. Walkers and grilles: `DoorMap.Blocking` stops everybody below .8 although the path leads under a grille at 1.1 m; `Lintel` takes the full height of the door; nobody climbs a pulled ladder. A hunter must take the same way as the player or visibly choose another one.
-  20. `StoryContext.Doors(DoorPlan)` runs after `SetStep` and overrides the plan. Night beats pass no `DoorPlan`.
-  21. The relief of the enemies is confirmed as built (28 to 50 s of quiet, 70 s when strained, limit 240 s; none in c5.01 to c5.03).
+  The stall in **c0.03_go_live**: `StoryContext.Desk` took the place where the pointer first shows up as a choice, picked the phone and the bot opened and closed it for ever. The first position is only remembered now.
+  The stall in **c1.01_intro_takes** (`-speed 4` without a graphics card): orders of the bot ran out after half a second of game time, and one frame was longer than that, so every key was let go before anybody read it. An order now lasts until it has been read (`BotOrder`), and one frame moves the game by a limited step (`FrameStep.Most`). A very slow machine plays slower than `-speed` says. **Not yet confirmed by a build.**
+- **Shader diet** (`Editor/ShaderDiet.cs`): leaves the versions of the post effects out of a build that the game cannot switch on. ACES stays, the night uses it. `ShaderDietTests` reads the sources and complains when somebody starts to use one that is left out.
+
+### Requests between the areas of the second wave
+
+| # | settled as | not seen yet |
+|---|---|---|
+| 1 | `IThings.HookPos(id)` | |
+| 2 | `IAudio.WorldMute` keeps one request per caller, the quietest wins | |
+| 3 | lamps, section cameras and displays follow `G.Run.Panels` and its events | |
+| 4 | `StorySpot.NeedsHands`: no prompt while both hands are full; the engine takes the can as it is | |
+| 5 | `Net/CoopService.Night.cs`: panels, things, switches, sections, dial, engine and night flags. Protocol 4. `ThingAt.Other` = the partner has it | never run on two machines. A place that was moved is not sent. A burning timer switch pressed again is not sent |
+| 6 | `HidePlaces.Move/MovedBy/At`, `World/HideThings.cs`, `IHazards.WindToy`; dust goes with `plinth_dusted` | in the engine |
+| 7 | places are tested for a clear view from their opening | in the engine |
+| 8 | `PlayerController.Uses.cs`: map, chalk (`ChalkMarks`), walkie, doll, toy | in the engine |
+| 9 | twins are read from the layout (`Layout.Twins`), worked out where the file has none (`HideTwins.For`) | |
+| 10 | front shutter: one time round = one turn of the dial. 10/13/16 strokes are only for shop grilles | |
+| 11 | neighbours in `Audio/SoundTable.cs`. **Still to be recorded:** all names of that block, and the tape measure, thread and shears of the deaths | |
+| 12 | habits are noted by the player code, enemies, tasks and side rooms (`c.Extras`, `c.SideRoom`, `c.Probe`, `NightPanels.Early`) | PROBE for the browser tabs of c0.02 is not noted |
+| 13 | `IPlayer.LowerLight(seconds)` | |
+| 14 | `GameInput.HeldRaw`; [E] belongs to an open question first | |
+| 15 | supper is `c1.07b_supper` and goes back to the checkpoint | never played |
+| 16 | `tools/story/export_nights.py` + `CompareNightsTests`, `OW_NIGHTS=<file>` | 600 nights, no difference |
+| 17 | best speedrun is read where it is written. **Open:** `NightStills` (pictures of the night for the menu), start and pars of the speedrun after `16-two-player-and-modes.md` (`Modes/Logic/Speedrun.cs` has the old minutes) | |
+| 18 | in `Contracts`, `Ev` and `Editor/ImportRules.cs`; room models have an id space of their own | |
+| 19 | `IDoor.Passable/Headroom`, `IWorld.TryWalk`: a hunter bends under a grille, lifts one he can get his hand under, takes another way round a ladder | in the engine |
+| 20 | no night beat passes a `DoorPlan`; `ChapterTests` watches it | |
+| 21 | confirmed as built | |
+
+### Found while following the night through the code
+- **Engine switched off, never to run again.** The panel book said "off", the engine job said "done". `EngineJob.Stop` puts it back to pressure and starter, the fuel stays.
+- **A thing behind a door that has been locked since** now goes back to its hook after 90 s, even when it lies near its place (`NightThings.CutOff`).
+- **A mall without steps:** work calls warn once and return instead of waiting for ever (`NightWork.Working`).
+- **State in a new run:** hands, moved places, chalk and dust are emptied (`GameState.EmptyHands`, `HidePlaces.Clear`).
+- **Unfair:** nobody is caught through a wall; a place nobody can walk to is given up after 4 s; nobody can kill him in the beats of "no_kill" (`DeathPlan.Learns`).
+- **Hiding places with their open side to a wall** (photo booth, alcoves) are turned by the code (`Layout.Alcoves`). Better corrected in the data.
+
+### Deaths
+`layout.json`, "deaths", names the room of each of the eight; `DeathPlan.Of` picks one, `StoryRunner.Death` plays it, `GameState.Die` counts it (`told_death_<n>`, kept). **None of the eight is written.** Until then `KillCam` shows the hug or the grab. Number 8 belongs to the last run "wherever it ends": its entry needs `"anywhere": true`, otherwise the room or number 1 wins there.
+
+How chapters, endings and deaths are written: `story-authoring.md`.
+
 - `docs/tasarim/00-decisions.md` settles what the design documents left open.
 
 ## 1. Boot order
@@ -42,12 +61,13 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 | order | service | order | service |
 |---|---|---|---|
 | -1000 | GameState | 0 | everything without a number |
-| -900 | SettingsService | 20 | MinigameHub |
-| -400 | UIService | 40 | CoopService |
-| -200 | WorldService | 50 | ModesService |
-| -100 | PlayerController | 60 | StoryRunner |
-| -50 | EnemyService | 1000 | AutoplayBot |
-| -20 | AudioDirector | | |
+| -1000 | ScreenShape | 20 | MinigameHub |
+| -900 | SettingsService | 40 | CoopService |
+| -400 | UIService | 50 | ModesService |
+| -200 | WorldService | 58 | NightThings |
+| -100 | PlayerController | 59 | NightWork |
+| -50 | EnemyService | 60 | StoryRunner |
+| -20 | AudioDirector | 1000 | AutoplayBot |
 
 3. `Bootstrap.Start` waits one frame, then `GameState.Boot()`: content warning and menu, or straight into a run with `-autoplay`, `-checkpoint` or `-mode`.
 4. A run: `GameState.Begin` (one step at a time) → fade out → scene `Mall` → `Ev.RunStarted` (every service resets here) → `IStory.Start(beat)` → the beat's `Setup` → fade in → `Run`.
@@ -56,7 +76,8 @@ Frame order (`DefaultExecutionOrder`): GameState -1000, default 0, EnemyService 
 
 Rules that are easy to break:
 - `Ev.RunStarted` comes **after** the scene is loaded and **before** the first beat. Do not start story things there.
-- Death belongs to `GameState`. The only trigger is `IPlayer.Die`.
+- Death belongs to `GameState`. The only trigger is `IPlayer.Die`. `GameState` hears `Ev.PlayerDied` before everybody else: whatever it starts must let that frame pass first.
+- `G.Run.Panels`, `G.Run.Hides` and `NightWork.Now.Sections` are new objects after every load. Never keep one.
 - Time runs at `min(8, base * IGame.FastForward)`. Set `FastForward`, never `Time.timeScale`.
 - `StoryContext.Freeze(reason, play: true)` when the player still plays while the story holds the body (scooter). Without `play` the part counts as a cutscene and [Skip] works.
 - Holding [Skip]: a part that can be left out is jumped after 0.7 s; a part that cannot runs forward at 3x, then 8x.
@@ -99,7 +120,9 @@ export TYPECHECK_OUT=/tmp/ow-typecheck
 tools/dev/typecheck.sh Core World Player Characters Minigames UI Audio Story Net Modes Editor Tests   # about 2 minutes, every line must end in "ok"
 ```
 
-## 4. The minute the Editor is licensed
+Tests that need both malls take them from `Tests/EditMode/Shared/Malls.cs`; set `OW_LAYOUT_NEXT=<file>` and every rule is also held against that second `layout.json`.
+
+## 4. With the Editor
 
 ```bash
 cd /home/user/oyun
@@ -126,7 +149,7 @@ G=$(find game/Builds -name '*.x86_64' | head -1)
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -until menu -shotdir /tmp/ow-shots -logFile /tmp/ow-bot.log; echo "exit $?"
 grep -E "^BEAT|^BOT|Warning|Exception" /tmp/ow-bot.log
 for cp in c1.01 c1.07 c1.09; do xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint $cp -until menu -logFile /tmp/ow-$cp.log; echo "$cp $?"; done
-xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint end.1_dinner -logFile /tmp/ow-dinner.log; echo "dinner $?"
+xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint c1.07b -until menu -logFile /tmp/ow-supper.log; echo "supper $?"
 
 # 5. Two players on one machine. The host starts the run by itself when the partner is there (no -mode here).
 xvfb-run -a "$G" -coophost -coopport 7777 -profile host -logFile /tmp/ow-host.log &
@@ -152,7 +175,9 @@ Look at these first, because only the real engine can show them:
 **Not written yet**
 - Chapters 2 to 5 and the later endings. After c1.12 the game logs that nothing comes after and returns to the menu.
 - Beats for two players. Co-op plays the solo story from c0.01.
-- The design moved on while the code was written: new beats (`c1.21`, `c2.21`, `c3.21`, `c4.21`…`c5.21`), `docs/tasarim/09-endings.md` and `StreamingAssets/endings.json` are read by no game code. `Core/Rules.cs`, `UI/Logic/Flow.cs` and the menu windows still follow the older list of endings. The ids c0.01 to c1.12 are the same in both.
+- The eight deaths and the scenes of the endings. An ending without a scene goes straight to the credits. Which one it is, the counters and the texts come from `endings.json`, the menu windows too.
+- The mall of the game (`layout.json`, 35 rooms) has no steps, things or circuits: the work of the night sleeps there. It needs the large one.
+- Models without a file: winding_handle, walkie, walt_map, windup_mouse, fuse_card, coin_tin, chalk, repair_kit, car_key, tv_cart, appointment_book.
 - `Audio/VO` is empty. A release build can demand the files with `-needvoice`.
 - Made for later chapters and called by nobody so far: `IGame.UseItem`; security cameras and `FogGlass`; most of `IHazards`; `IPlayer.EnterPose`, `ForceCrouch`, `GlassFog`; `IEnemies.PeekyScreen`, `TryJumpscare`; `IUI.Fake`, `ShowNote`; `ICoop.Meet`, `Secret`, `Clues`. They compile and their logic is tested where it is plain, but no scene has used them.
 
@@ -181,5 +206,5 @@ Look at these first, because only the real engine can show them:
 | Peeky notices | full after 2.4 s in the centre of the view, gone after 9 s | |
 | Peeky hunts | 4.9 m/s, slower when close; grab at 1.15 m | a clean run with doors escapes, running straight does not |
 | mannequin | 1.15 m per step, starts 0.38 s after it is out of view, view edge +6° | below 0.3 s it feels like cheating |
-| death | first look 3.2 s, later 1.4 s; the page goes on by itself after 11 s | |
+| death | written scene: up to 9 s once per run, skip after 2 s, then 1.5 s; without one: hug or grab, 1.5 s the second time, none from the third; the page goes on by itself after 11 s | |
 | the building speaks | every 38 to 95 s, never in danger, speech, hiding poses or cutscenes | |

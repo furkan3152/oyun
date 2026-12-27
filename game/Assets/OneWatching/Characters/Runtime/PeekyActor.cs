@@ -18,7 +18,7 @@ namespace OneWatching.Chars
         string touch = "none"; float touchLeft, touchTime; bool touched; IReadOnlyList<SearchSpot> spots; PeekyState announced = PeekyState.Dormant; int tells; bool inspecting, hugging; Vector3 leadHand;
         readonly SeamLogic seam = new(); readonly Attention turned = new(); Transform subject; float muted, stirIn, waitTime; float? scriptYaw; GameObject inner, pin; string occupying; bool away, appearing, sewn;
 
-        public PeekyActor(EnemyService s) { svc = s; walk.AtDoor = AtDoor; brain.Search.Closed = Closed; }
+        public PeekyActor(EnemyService s) { svc = s; walk.AtDoor = AtDoor; walk.Tall = 2.3f; brain.Search.Closed = Closed; }
 
         // ------------------------------------------------------------------ contract
         public string Id => "peeky"; public Transform Transform => root ? root.transform : null; public string PoseName => pose ?? seam.State switch { Seam.Tears => "torn", Seam.Held => "cover_tear", Seam.Pinned => "pinned", _ => sewn ? "whole" : null }; public PeekyRig Rig => rig; public bool Hugging => hugging; public Vector3 Eye => rig != null ? rig.EyePoint : Transform ? Transform.position + Vector3.up * 2.3f : Vector3.zero;
@@ -68,7 +68,7 @@ namespace OneWatching.Chars
         public void Occupy(string placeId)
         {
             if (G.Layout == null || placeId == null || !G.Layout.TryGet(placeId, out var a)) { Env.Warn($"no place '{placeId}' for Peeky"); return; } bool walks = visible && brain.State is not (PeekyState.Dormant or PeekyState.HoldsDown) && G.Player != null && (G.Player.Sees(Eye, .05f) || G.Player.Sees(a.Pos + Vector3.up * 1.2f, .05f));
-            Leave(); Enter(PeekyState.Occupies); scripted = true; occupying = placeId; scriptYaw = a.Yaw; if (Env.Family(placeId) != null) HidePlaces.Occupy(placeId, "peeky"); away = false; if (walks) { scriptWalk = true; scriptTo = a.Pos; scriptSpeed = 1.35f * Mathf.Max(.2f, brain.SpeedScale); } else { Place(a.Pos, a.Yaw); Show(true); }
+            Leave(); Enter(PeekyState.Occupies); scripted = true; occupying = placeId; scriptYaw = a.Yaw; if (Env.Family(placeId) != null) HidePlaces.Occupy(placeId, "peeky"); away = false; if (walks) { scriptWalk = true; scriptTo = HidePlaces.At(a); scriptSpeed = 1.35f * Mathf.Max(.2f, brain.SpeedScale); } else { Place(HidePlaces.At(a), a.Yaw); Show(true); }
         }
         void Leave() { if (occupying == null) return; if (HidePlaces.By(occupying) == "peeky") HidePlaces.Free(occupying); occupying = null; scriptYaw = null; }
         static bool Closed(string id) => HidePlaces.Marked(id) || HidePlaces.By(id) is not (null or "danny" or "zoe");
@@ -111,7 +111,7 @@ namespace OneWatching.Chars
         void Enter(PeekyState s)
         {
             sent.Sent(false); if (s != PeekyState.Occupies) Leave(); if (s == PeekyState.HoldsDown && !appearing) { away = true; Body(); Show(false); } else if (away) { away = false; if (s != PeekyState.Dormant) Show(true); }      // with his hand on a button somewhere: he is nowhere else
-            if (s != PeekyState.Dormant) Body(); StopInspect(); act = PerformAct.None; mimicking = false; if (s != PeekyState.Perform && !tame) { scripted = false; scriptWalk = false; } if (tame) scripted = true; pose = null; brain.Difficulty = Env.Difficulty; brain.Spots = spots ??= Spots(); brain.Set(s);
+            if (s != PeekyState.Dormant) Body(); StopInspect(); act = PerformAct.None; mimicking = false; if (s != PeekyState.Perform && !tame) { scripted = false; scriptWalk = false; } if (tame) scripted = true; pose = null; brain.Difficulty = Env.Difficulty; brain.Spots = Known(); brain.Set(s);
             if (s == PeekyState.Inspect) { brain.Inspect.Duration = inspectSeconds; tells = 0; inspecting = true; } if (s == PeekyState.Chase && G.Player != null) brain.Know(Target(out _), playerVel); if (s == PeekyState.Sleep) EyesOn = false; walk.Halt(); Announce();
         }
         void Announce() { if (announced == brain.State) return; announced = brain.State; Ev.PeekyChanged?.Invoke(announced); }
@@ -120,11 +120,12 @@ namespace OneWatching.Chars
         /// <summary>The player module noticed a slip while posing.</summary>
         public void Slip() { if (brain.State == PeekyState.Inspect) brain.Inspect.Tell(); }
         public void Calm() { brain.Permanent = false; brain.Attention.Reset(); if (brain.State is PeekyState.Chase or PeekyState.Search or PeekyState.Approach or PeekyState.Inspect) Enter(PeekyState.Lurk); }
+        int spotsOf; /** a carton can have moved since he looked last */ IReadOnlyList<SearchSpot> Known() { if (spotsOf != HidePlaces.Version) { spotsOf = HidePlaces.Version; spots = null; } return spots ??= Spots(); }
         public void Forget() { spots = null; brain.Doors.Reset(); ReverseGaze(null); seam.Set(Seam.Whole); sewn = false; if (rig != null) Sew("whole"); sewn = false; }
 
         static List<SearchSpot> Spots()
         {
-            var l = new List<SearchSpot>(); if (G.Layout == null) return l; foreach (var h in G.Layout.Hide.Values) l.Add(new SearchSpot { Id = h.Id, Pos = h.Pos, IsHide = true, Family = h.Family }); foreach (var h in G.Layout.Cover.Values) l.Add(new SearchSpot { Id = h.Id, Pos = h.Pos, IsHide = true, Family = HideKinds.Cover }); foreach (var a in G.Layout.Anchors.Values) if (a.Id.StartsWith("corridor") || a.Id.StartsWith("bench") || a.Id.StartsWith("gallery") || a.Id.EndsWith("_door")) if (!a.Cover) l.Add(new SearchSpot { Id = a.Id, Pos = a.Pos }); return l;
+            var l = new List<SearchSpot>(); if (G.Layout == null) return l; foreach (var h in G.Layout.Hide.Values) l.Add(new SearchSpot { Id = h.Id, Pos = HidePlaces.At(h), IsHide = true, Family = h.Family }); foreach (var h in G.Layout.Cover.Values) l.Add(new SearchSpot { Id = h.Id, Pos = h.Pos, IsHide = true, Family = HideKinds.Cover }); foreach (var a in G.Layout.Anchors.Values) if (a.Id.StartsWith("corridor") || a.Id.StartsWith("bench") || a.Id.StartsWith("gallery") || a.Id.EndsWith("_door")) if (!a.Cover) l.Add(new SearchSpot { Id = a.Id, Pos = a.Pos }); return l;
         }
 
         // ------------------------------------------------------------------ body
@@ -169,7 +170,7 @@ namespace OneWatching.Chars
             var at = Target(out var eye); var p = G.Player; var c = partner ? G.Coop.PartnerInfo : default; string hide = partner ? string.IsNullOrEmpty(c.HidingIn) ? null : c.HidingIn : p?.HidingIn; var self = root.transform.position; var w = svc.Watch(partner); bool posing = !partner && brain.State != PeekyState.Inspect && p != null && p.HideFamily == HideKinds.Pose;
             var s = new PeekySenses { Self = self, Player = at, PlayerVel = partner ? Vector3.zero : svc.PlayerVelocity, PlayerHidden = hide != null || posing, HideId = hide ?? (partner ? null : p?.Cover), HidePos = at, Family = w.Family, Habit = w.Counted ? w.Habit : null, Marked = HidePlaces.Marked(hide), HiddenFor = w.Seconds, First = svc.Hides(partner)?.First, Waits = Env.Waits, HoldingBreath = partner ? c.HoldingBreath : p != null && p.HoldingBreath, Posing = partner ? c.Posing : p != null && p.IsPosing, PlayerDead = partner ? c.Dead || c.Caught : p == null || p.Dead, Grace = svc.Grace && !brain.Permanent, Recentred = p != null && !partner ? p.NudgeRecentred : 0, Noise = svc.PlayerNoise };
             if (partner) { partnerVel = Vector3.Lerp(partnerVel, (at - partnerLast) / Mathf.Max(dt, .001f), Qx.K(8f, dt)); partnerLast = at; s.PlayerVel = partnerVel; } playerVel = s.PlayerVel;
-            if (hide != null && G.Layout != null && G.Layout.Hide.TryGetValue(hide, out var h)) s.HidePos = h.Pos; s.Centred = !GazeReversed && Centred(Env.Chapter);
+            if (hide != null && G.Layout != null && G.Layout.Hide.TryGetValue(hide, out var h)) s.HidePos = HidePlaces.At(h); s.Centred = !GazeReversed && Centred(Env.Chapter);
             var to = eye - Eye; float d = to.magnitude; if (!s.PlayerHidden && d < 40f && (d < 3f || Vector3.Angle(Qx.Flat(rig.HeadForward), Qx.Flat(to)) < 75f)) s.CanSee = (partner || p == null || p.VisibleFrom(Eye)) && (Env.Sight(Eye, eye) || Env.Sight(Eye, at + Vector3.up * .9f)); SeesPlayer = s.CanSee;
             gapIn -= dt; if (gapIn <= 0) { gapIn = .2f; gap = Env.Path(self, at, gapPath) ? Env.Length(self, gapPath) : 0; } s.Gap = gap; return s;
         }
@@ -188,7 +189,7 @@ namespace OneWatching.Chars
             if (!root || !visible) return; if (svc.TameTime && !tame && brain.State != PeekyState.Dormant) Tame = true; poseTime += dt; actTime += dt; waitTime = brain.Waiting ? waitTime + dt : 0; Seams(dt);
             if (hugging) { velocity = Vector3.zero; return; } if (holder) { HoldCamera(false); return; }
             if (!G.Authority) { Follow(dt); return; } if (brain.State == PeekyState.Dormant) return;
-            brain.Difficulty = Env.Difficulty; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted && brain.State != PeekyState.Caring) Script(dt); else Think(dt); if (hugging || !visible) return; Move(dt); Announce(); stirIn -= dt; if (stirIn <= 0 && velocity.sqrMagnitude > .04f) { stirIn = .5f; G.World?.Stir(root.transform.position, "peeky"); }       // a catch starts the hug at once, inside Think
+            brain.Difficulty = Env.Difficulty; brain.Learns = svc.Learns; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted && brain.State != PeekyState.Caring) Script(dt); else Think(dt); if (hugging || !visible) return; Move(dt); Announce(); stirIn -= dt; if (stirIn <= 0 && velocity.sqrMagnitude > .04f) { stirIn = .5f; G.World?.Stir(root.transform.position, "peeky"); }       // a catch starts the hug at once, inside Think
         }
         PeekyOrder order; bool runs;
         void Think(float dt)

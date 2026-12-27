@@ -14,6 +14,7 @@ namespace OneWatching
             arms.Tick(new HandsInput { Run = runShow, Crouch = crouch01, Film = filmShow, Phone = phoneShow, Peek = peekShow, PeekSide = stance == Stance.Hiding ? 1f : peekSide, Mouth = mouth, Chest = chest, Reach = reach, ReachAt = reachAt, Pose = poseShow, Struggle = struggleShow, GaitPhase = gait.Phase, GaitAmount = gait.Amount, Breath = breath.Volume, Panic = Panic01, Torch = !HandsFull && (torch.On && !battery.Reserve || LampHeld), Lit = torch.On && !battery.Reserve, CarryOne = carried != null && !carryTwoHands, CarryTwo = TwoHands, Low = held != null && heldKind.Grip == Grip.Low ? 1f : 0f, Read = held != null && heldKind.Grip == Grip.Read ? 1f : 0f, Climb = climbShow, ClimbAt = climb.Height / ClimbModel.Rung, Dead = Dead, LookRate = dt > 0f ? lastDelta / dt : Vector2.zero, LocalVel = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * vel, WallAhead = wall }, dt);
             arms.SetPhoneScreen(phoneCam.Picture);
         }
+        float low, lowT; public void LowerLight(float seconds) => lowT = Mathf.Max(lowT, seconds);
         void TickTorch(float dt)
         {
             bool first = view == ViewMode.First; Vector3 dir = cam.transform.forward, at;
@@ -22,6 +23,7 @@ namespace OneWatching
             // aim at what the eyes are on, not parallel to them: the beam and the centre of the view meet out there
             if (first && Physics.Raycast(cam.transform.position, dir, out var h, 14f, Phys.Walls | 1 << Phys.Enemy, QueryTriggerInteraction.Ignore) && h.distance > 1.2f) dir = (h.point - at).normalized; else if (first) dir = (cam.transform.position + dir * 14f - at).normalized;
             float jolt = gait.Amount * Mathf.Cos(gait.Phase * 4f * Mathf.PI) * (running ? 2.2f : 0.7f); if (film.Raised > 0.3f && first) jolt *= 0.5f;
+            lowT -= dt; low = Ease.To(low, lowT > 0f ? 1f : 0f, .32f, dt); if (low > .01f) dir = Vector3.Slerp(dir, (Vector3.down + body.forward * .6f).normalized, low * .92f);
             torch.Tick(at, dir, battery, now, jolt, G.Settings != null && G.Settings.On(Cfg.ReduceFlicker), HasLamp, dt);
         }
     }

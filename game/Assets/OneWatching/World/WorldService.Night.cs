@@ -32,9 +32,10 @@ namespace OneWatching.World
         public void StandLift(string storey, string id = "lift") { foreach (var c in lifts) if (c.Plan.Id == id) { int h = c.Plan.Halts.FindIndex(x => x.Storey == storey); if (h >= 0) c.Stand(h); } }
         /// <summary>The next ride of the player takes so many seconds, and the doors open once at a storey nobody chose.</summary>
         public void LiftTrip(float seconds, string stopAt = null, string id = "lift") { foreach (var c in lifts) if (c.Plan.Id == id) c.Trip(seconds, stopAt == null ? -1 : c.Plan.Halts.FindIndex(x => x.Storey == stopAt)); }
-        void TickNight(float dt) { foreach (var k in ladders.Values) k.Tick(dt); for (int i = 0; i < lifts.Count; i++) lifts[i].Tick(dt); foreach (var s in shutters.Values) s.Tick(dt); clock?.Tick(dt); }
+        HideThings hideThings; PlinthDust dust; public GameObject HideThing(string hideId) => hideThings?[hideId];
+        void TickNight(float dt) { hideThings?.Tick(); dust?.Tick(dt, G.Game != null && G.Game.Get("plinth_dusted", false), fresh); foreach (var k in ladders.Values) k.Tick(dt); for (int i = 0; i < lifts.Count; i++) lifts[i].Tick(dt); foreach (var s in shutters.Values) s.Tick(dt); clock?.Tick(dt); }
         void ResetNight() { fresh = true; step = null; stepAfter = false; doorSteps.Forget(); foreach (var k in ladders.Values) k.Reset(); foreach (var c in lifts) c.Reset(); foreach (var s in shutters.Values) s.Reset(); clock?.Set(null); }
-        void EndNight() { foreach (var k in ladders.Values) k.Dispose(); foreach (var c in lifts) c.Dispose(); }
+        void EndNight() { dust?.Dispose(); foreach (var k in ladders.Values) k.Dispose(); foreach (var c in lifts) c.Dispose(); }
     }
     /// <summary>The hands of the street clock. A model brings its own ("hand_hour", "hand_minute"); until then four plain faces.</summary>
     sealed class StreetClockFace

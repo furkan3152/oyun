@@ -34,13 +34,17 @@ namespace OneWatching
         readonly List<Action> scope = new();
         /// <summary>Runs when the current scene is left, however it is left.</summary>
         public void OnLeave(Action a) => scope.Add(a);
+        /** what he may look into without being asked: PROBE */ internal readonly List<SideChance> Sides = new(); float sideT;
+        void TickSides(float dt) { if (Sides.Count == 0 || (sideT += dt) < .25f) return; float d = sideT; sideT = 0f; foreach (var s in Sides) if (s.Tick(d)) G.Run?.Mind.Note(Habit.PROBE, true, s.Id); }
+        /// <summary>The scene has been played to its end: what he saw and left alone counts too. Not after a death, not after going to the menu.</summary>
+        internal void PassedSides() { foreach (var s in Sides) { if (s.Tick(0f)) G.Run?.Mind.Note(Habit.PROBE, true, s.Id); else if (s.Passed()) G.Run?.Mind.Note(Habit.PROBE, false, s.Id); } }
         /// <summary>The beat whose doing it is: the running one, or the one the runner makes up for after a jump.</summary>
         public string Acting => Assumed ?? Beat?.Id; internal string Assumed;
         internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; if (loading) { later.Clear(); foreign = null; } }
         internal void Leave()
         {
             for (int i = scope.Count - 1; i >= 0; i--) { try { scope[i](); } catch (Exception e) { Debug.LogException(e); } }
-            scope.Clear(); goals.Clear(); CutDepth = Frozen = 0; CameraTaken = false;
+            scope.Clear(); Sides.Clear(); goals.Clear(); CutDepth = Frozen = 0; CameraTaken = false;
         }
 
         // ---- goals (autoplay bot, stall watch)
@@ -120,7 +124,7 @@ namespace OneWatching
             if (lineNow != null && Now >= voiceEnd) FinishLine();
             if (Count.Tick(dt) && Live) G.UI?.SetViewers(Count.Shown);
             if (Live && CutDepth == 0) { var m = Feed.Tick(dt, Count.Shown); if (m != null) Post(m, 0f); }
-            Desk.Tick(dt);
+            Desk.Tick(dt); TickSides(dt);
             for (int i = later.Count - 1; i >= 0; i--) if (Now >= later[i].at && CutDepth == 0) { var q = later[i].id; later.RemoveAt(i); if (Live) Post(q, 30f); }
             if (G.Player != null && (G.Player.Locked || G.Player.CameraTaken) && GameInput.Down(GameAction.Film)) FilmPresses++; // the player module only reports [Film] while he has control
             if (ObjectiveId != null && objHint != null && Now - objSince > 240f) { var h = objHint; objHint = null; Show(h); }

@@ -13,7 +13,9 @@ namespace OneWatching.EditorTools
     /// <summary>What a file is, decided by its folder and its name only, so a rebuilt asset always imports the same way.</summary>
     public static class ArtNames
     {
-        public const string Art = "Assets/Art/", Audio = "Assets/Audio/", Humans = Art + "Chars/Humans/", Chars = Art + "Chars/";
+        public const string Art = "Assets/Art/", Audio = "Assets/Audio/", Humans = Art + "Chars/Humans/", Chars = Art + "Chars/", Mannequins = Chars + "Monsters/Mannequins/";
+        /// <summary>Meshes that are taken apart while the game runs: rooms and props are joined per room, Danny's own arms are cut out of his body, people and mannequins become crowds and full houses.</summary>
+        public static bool Read(string model) => !model.StartsWith(Chars, StringComparison.Ordinal) || model.StartsWith(Humans, StringComparison.Ordinal) || model.StartsWith(Mannequins, StringComparison.Ordinal);
         public static bool Ours(string path) => path.StartsWith(Art, StringComparison.Ordinal) || path.StartsWith(Audio, StringComparison.Ordinal);
         static readonly string[] normal = { "_n", "_N", "_normal" }, data = { "_m", "_M", "_MS", "_MOS", "_mask", "_rough", "_ao", "_height", "_detail" };
         public static TextureKind Texture(string path)
@@ -78,8 +80,7 @@ namespace OneWatching.EditorTools
             if (!Mine) return; var m = (ModelImporter)assetImporter; bool chars = assetPath.StartsWith(ArtNames.Chars, StringComparison.Ordinal), human = assetPath.StartsWith(ArtNames.Humans, StringComparison.Ordinal);
             m.globalScale = 1f; m.useFileScale = true; m.bakeAxisConversion = false; m.importCameras = m.importLights = m.importVisibility = m.importConstraints = false; m.addCollider = false; m.generateSecondaryUV = false; m.swapUVChannels = false;
             m.importNormals = ModelImporterNormals.Import; m.importTangents = ModelImporterTangents.CalculateMikk; m.meshCompression = ModelImporterMeshCompression.Off; m.meshOptimizationFlags = MeshOptimizationFlags.Everything; m.keepQuads = false; m.weldVertices = true; m.indexFormat = ModelImporterIndexFormat.Auto;
-            // rooms and props are joined per room at start; Danny's own arms are cut out of his body
-            m.isReadable = !chars || human;
+            m.isReadable = ArtNames.Read(assetPath);
             m.importBlendShapes = chars; if (chars) { m.importBlendShapeNormals = ModelImporterNormals.Calculate; m.normalSmoothingAngle = 180f; }
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; m.materialLocation = ModelImporterMaterialLocation.InPrefab; m.maxBonesPerVertex = 4; m.skinWeights = ModelImporterSkinWeights.Standard;
             m.optimizeGameObjects = false; m.importAnimation = chars;

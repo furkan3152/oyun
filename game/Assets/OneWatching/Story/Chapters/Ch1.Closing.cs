@@ -9,23 +9,16 @@ namespace OneWatching
         // ---- c1.07 : "Hey. It's ready."
         static void DinnerSetup(StoryContext c)
         {
-            if (c.Loading && c.Get("dinner_return", false)) { if (G.Game != null) G.Game.HoldBlack = true; } // he is still at the table
-            Day(c, c.Get("dinner_return", false) ? "spawn_main" : "atrium_center"); G.World?.AddLamp("sunset", StoryContext.Up("main_doors", 2.4f) - StoryContext.At("main_doors").Forward * 1.5f, StoryContext.At("spawn_main").Forward + Vector3.down * 0.35f, new Color(1f, 0.52f, 0.2f), 1.4f, 26f, 70f); c.OnLeave(() => G.World?.RemoveLamp("sunset"));
+            bool back = c.Get(SupperScene.Back, false); if (c.Loading && back && G.Game != null) G.Game.HoldBlack = true; Day(c, back ? "spawn_main" : "atrium_center"); G.World?.AddLamp("sunset", StoryContext.Up("main_doors", 2.4f) - StoryContext.At("main_doors").Forward * 1.5f, StoryContext.At("spawn_main").Forward + Vector3.down * 0.35f, new Color(1f, 0.52f, 0.2f), 1.4f, 26f, 70f); c.OnLeave(() => G.World?.RemoveLamp("sunset"));
         }
         static async Awaitable Dinner(StoryContext c)
         {
-            bool back = c.Get("dinner_return", false);
-            if (back)
-            {
-                // Continue, after the first ending: a fork goes down in the dark
-                c.Set("dinner_return", false); await c.Fade(1f, 0f); c.Rec(false); G.UI?.Hud(false); await c.Wait(0.8f); c.Sfx("fork_down"); await c.Wait(1.4f); await c.Say("e1_danny_06"); await c.Say("e1_mom_06"); await c.Wait(1.2f); c.Sfx("door_house"); await c.Wait(2.2f);
-                c.Set("mom_called", true); G.UI?.Hud(true); c.Rec(true); await c.Fade(0f, 1.6f);
-            }
+            if (c.Get(SupperScene.Back, false)) { G.Enemies?.SetCrowd("mall_closing"); await SupperScene.ForgetSomething(c); }
             else if (!c.Get("mom_called", false))
             {
                 await c.Until(() => !c.S.Speaking); c.Music(MusicState.Mom, 3f); if (c.Loading) await c.Wait(2f);
-                await c.Ring("c1_07_ui_03", "c1_07_ui_04", 45f); c.Set("mom_called", true); c.Sfx("phone_unlock"); c.Anim("phone_ear"); await c.Wait(0.5f); // if he lets it ring, it answers itself in his pocket: he would never not pick up
-                await c.Say("c1_07_mom_01"); await c.Say("c1_07_danny_01", 0.15f); await c.Say("c1_07_mom_02"); await c.Say("c1_07_danny_02"); await c.Say("c1_07_mom_03"); await c.Say("c1_07_danny_03"); await c.Wait(0.9f); await c.Say("c1_07_mom_04"); await c.Say("c1_07_danny_04"); await c.Say("c1_07_mom_05"); await c.Wait(0.7f);
+                bool took = await c.Ring("c1_07_ui_03", "c1_07_ui_04", 45f); c.Set("mom_called", true); c.Sfx("phone_unlock"); c.Anim("phone_ear"); await c.Wait(0.5f); // if he lets it ring, it answers itself in his pocket: he would never not pick up
+                await c.Say("c1_07_mom_01"); await c.Say("c1_07_danny_01", 0.15f); await c.Say("c1_07_mom_02"); await c.Say("c1_07_danny_02"); await c.Say("c1_07_mom_03"); await c.Say("c1_07_danny_03"); await c.Wait(0.9f); await c.Say("c1_07_mom_04"); await c.Say("c1_07_danny_04"); await c.Say("c1_07_mom_05"); if (took) c.LetIn(); await c.Wait(0.7f);
                 c.Sfx("phone_hangup"); c.Anim("idle", 0.4f); c.Beside(async b => { await b.Wait(40f); b.Text("c1_07_mom_06"); }); await c.Wait(0.8f); await c.Say("c1_07_danny_05"); c.ChatAt((1f, "c1_07_chat_01"), (4.5f, "c1_07_chat_02"));
             }
             G.Enemies?.SetCrowd("mall_closing"); c.Music(MusicState.MallClosing, 4f); c.Beside(async b => { await b.Wait(2f); await b.Say("c1_07_pa_01"); await b.Wait(5f); b.Chat("c1_07_chat_03"); await b.Wait(3.5f); b.Chat("c1_07_chat_04"); await b.Wait(6f); b.Chat("c1_07_chat_05"); b.ChatLater("c1_07_chat_06", 48f); });
@@ -103,6 +96,8 @@ namespace OneWatching
         /// <summary>"Kid. Come on." Then twenty seconds are taken back.</summary>
         static async Awaitable Caught(StoryContext c, ICharacter guard, int times)
         {
+            // walking up to him is meant; being found is not
+            if (G.Player is { HidingIn: null } p && c.Near(guard.Transform.position, 4f) && p.GazeAngle(guard.Transform.position + Vector3.up * 1.5f) < 25f) c.Refuse();
             using var hold = c.Freeze("caught"); guard.LookAt(G.Player?.Transform); guard.MoveTo(guard.Transform.position, 1f); await c.Until(() => !c.S.Speaking, 3f); c.Hush(); await c.Say("c1_08_crowd_01"); if (times == 0) await c.Say("c1_08_danny_03");
             await c.Fade(1f, 0.4f); if (G.Player != null && G.Player.HidingIn != "hide_photo_booth") { if (G.Player.HidingIn != null) G.Player.LeaveHiding(); G.Player.HideIn("hide_photo_booth"); } guard.LookAt(null); guard.Teleport(StoryContext.Pos("corridor_g_sw"), 90f); await c.Wait(0.8f); await c.Fade(0f, 0.6f);
         }

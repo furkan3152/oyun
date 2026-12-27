@@ -19,6 +19,18 @@ namespace OneWatching.Tests
             var f = new PathFollower(1); f.Set(new List<Vector3> { Vector3.zero, new(5, 0, 0), new(5, 0, 5) }); var p = Vector3.zero; int n = 0;
             while (!f.Empty && n++ < 2000) p += f.Step(p, .5f, .02f, out _) * (2.6f * .02f); Assert.Less((p - new Vector3(5, 0, 5)).magnitude, .6f); Assert.AreEqual(0, f.Unstuck);
         }
+        [Test] public void OnASlowMachineTheBotStillWalks()
+        {
+            // the player moves first in a frame, then the bot gives its order for the next one
+            foreach (float dt in new[] { .016f, .34f, 1.34f })
+            {
+                var f = new PathFollower(5); f.Set(new List<Vector3> { Vector3.zero, new(6, 0, 0), new(6, 0, 9) }); var order = new BotOrder(); var p = Vector3.zero; var dir = Vector3.zero; float now = 0; int frame = 100;
+                for (; now < 60 && !f.Empty; frame++) { now += dt; if (order.Holds(now, frame)) p += dir * Mathf.Min(1.5f * dt, 2f); dir = f.Step(p, .6f, dt, out _); order.Give(now, frame); if (dt > 1 && now > 20) break; }
+                Assert.Greater(p.magnitude, 3f, "steps of " + dt); if (dt < 1) Assert.IsTrue(f.Empty, "steps of " + dt);
+            }
+            var o = new BotOrder(); Assert.IsFalse(o.Holds(0, 0)); o.Give(5, 10); Assert.IsTrue(o.Holds(5.4f, 40)); Assert.IsTrue(o.Holds(9f, 12)); Assert.IsFalse(o.Holds(9f, 13)); Assert.IsFalse(o.Holds(9f, 5), "frames of another run");
+            foreach (float s in new[] { 0f, 1f, 4f, 8f }) Assert.That(FrameStep.Most(s) * Mathf.Max(1, s), Is.InRange(.09f, .41f));
+        }
         [Test] public void SlipsPastAnObstacle()
         {
             // a pillar in the way: moving into it is refused, only sideways steps get past

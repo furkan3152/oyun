@@ -66,6 +66,10 @@ namespace OneWatching.World
                 string s = S(v["surface"]); m.Transparent = s == "transparent"; m.Cutout = s == "cutout"; if (v["emission"] is JArray e) { m.Emission = new Color((float)e[0], (float)e[1], (float)e[2]); m.EmissionTex = m.Base; } Materials[n] = m;
             }
         }
+        /// <summary>What a prop is made of for hands, feet and eyes, in its own space.</summary>
+        public List<Bounds> Boxes(Layout.PropDef p, Vector3 size) => p.Parts ?? (PropColliders.TryGetValue(p.Type ?? p.Id, out var l) && l.Count > 0 ? l : new List<Bounds> { new(Vector3.up * size.y / 2, size) });
+        /// <summary>The same as the building has it: every solid prop of the plan as boxes that stand still.</summary>
+        public void AddProps(Layout l, List<Solid> to) { foreach (var p in l.Props) { if (!p.Solid || p.Dynamic) continue; var size = p.Size.sqrMagnitude > .0001f ? p.Size : PropSizes.TryGetValue(p.Type ?? p.Id, out var s) ? s : l.PropTypes.TryGetValue(p.Type ?? "", out var t) ? t.Size : Vector3.one * .4f; var q = Quaternion.Euler(0, p.Yaw, 0); foreach (var b in Boxes(p, size)) to.Add(new Solid { Id = p.Id, Kind = "furniture", Center = p.Pos + q * b.center, Size = b.size, Rot = q }); } }
         /// <summary>Art/Props/catalog.json: sizes and colliders, in prop space.</summary>
         public void ReadPropCatalog(string json)
         {

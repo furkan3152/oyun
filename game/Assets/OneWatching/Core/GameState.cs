@@ -94,13 +94,15 @@ namespace OneWatching
         void ForceHabits() { if (Args.Has("habits")) run.Night.Mind.Force(Args.Str("habits")); }
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
-            var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
+            EmptyHands(); var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
             run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false); takenUpAt = -999f;
             if (mode == GameMode.Story) { Mind old = null; if (last != null) { var o = new RunState(); o.Load(last); old = o.Night.Mind; } MindMemory.Begin(meta, run.Night.Mind, old); }
             SetUpMind(); if (Args.Has("night")) run.Night.Night.Give(Args.Str("night"), (k, v) => { run.Flags.Set(k, v); run.Keep(k); }); string beat = startBeat ?? (mode == GameMode.Coop && G.Story?.BeatIds is { } ids && Has(ids, Beats.CoopStart) ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
         }
         static bool Has(IReadOnlyList<string> ids, string beat) { foreach (var i in ids) if (Beats.Short(i) == Beats.Short(beat)) return true; return false; }
+        /// <summary>What he still carries belongs to the run that ends here, not to the next one (a host who starts again in the middle of a night).</summary>
+        void EmptyHands() { if (!inMenu && G.Player != null && G.Player.Carried) G.Player.Drop(); }
         /// <summary>What the habits need to know beyond the save: earlier nights, and whether this night is the same for everybody (speedrun, two players).</summary>
         void SetUpMind()
         {
@@ -117,7 +119,7 @@ namespace OneWatching
         public void ContinueFrom(string beatId) { var d = Saved(GameMode.Story)?.From(beatId); if (d == null) { Debug.LogWarning("GameState: this run has not been in " + beatId); return; } GoOn(d); }
         void GoOn(SaveData d)
         {
-            d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+            EmptyHands(); d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
         }
         static bool restedOnce; float checkpointAt = -999f, takenUpAt = -999f;
         public void RestartFromCheckpoint() { if (run.Checkpoint == null || inMenu) return; Begin(ct => Respawn(null, ct)); }
@@ -218,7 +220,9 @@ namespace OneWatching
 
             var frame = p?.DeathFrame;
             float len = DeathLog.KillSeconds(peeky ? run.Deaths.ByPeeky : mannequin ? run.Deaths.ByMannequin : 3);
-            if (len >= 0 && G.Enemies != null)
+            // each of the eight is told once in a run; after that it is a second and a half
+            string scene = peeky || mannequin ? DeathPlan.Of(G.Layout, room, beat) : null, told = "told_death_" + scene; bool played = scene != null && G.Story != null && await G.Story.Death(scene, cause, Get(told, 0) > 0, ct); if (played) { Set(told, Get(told, 0) + 1); Keep(told); }
+            if (!played && len >= 0 && G.Enemies != null)
             {
                 bool done = false; G.Enemies.KillCam(peeky ? "peeky" : "mannequin", () => done = true);
                 float limit = len > 0 ? len : 9f; for (float t = 0; t < limit && !done; t += Time.unscaledDeltaTime * Mathf.Max(1f, Time.timeScale)) await Awaitable.NextFrameAsync(ct);
@@ -245,7 +249,7 @@ namespace OneWatching
         /// <summary>In co-op the world goes on; only the menu opens.</summary>
         public bool Paused { get => paused; set { if (paused == value) return; paused = value; ApplyTime(); } }
         bool Frozen => paused && !(G.Net != null && G.Net.Active);
-        void ApplyTime() { Time.timeScale = Frozen ? 0f : Mathf.Min(8f, baseScale * forward); if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
+        void ApplyTime() { float ts = Frozen ? 0f : Mathf.Min(8f, baseScale * forward); if (Time.timeScale != ts || Time.maximumDeltaTime > .1001f) { Time.timeScale = ts; Time.maximumDeltaTime = FrameStep.Most(ts); } if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
         void OnApplicationFocus(bool focus)
         {
             if (focus || Args.Autoplay || Application.isEditor || inMenu || Busy || paused || (G.Net != null && G.Net.Active)) return;

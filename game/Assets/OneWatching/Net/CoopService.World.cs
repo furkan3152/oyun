@@ -50,7 +50,7 @@ namespace OneWatching.Coop
         void Fresh()
         {
             guard.Reset(); ledger.Clear(); race.Reset(); avatarTrack.Reset(); peekyTrack.Reset(); figs.Clear(); figById.Clear(); figByNet.Clear(); poseNames.Clear(); nextFig = 0; hasFrame = false; hordeSeen = 0; peekyWas = false; peekySeenShown = false; seenCount = 0;
-            doors.Clear(); props.Clear(); tablesReady = false; readySent = false; ResetRules(); posts.Clear(); partnerPosts.Clear();
+            doors.Clear(); props.Clear(); tablesReady = false; readySent = false; ResetRules(); FreshNight(); posts.Clear(); partnerPosts.Clear();
         }
         void Resend() { foreach (var f in figs) f.PoseSent = null; foreach (var d in doors) d.Sent = 255; for (int i = 0; i < power.Length; i++) power[i] = 255; foreach (var p in props) p.SentPos = Vector3.positiveInfinity; SendNames(null); }
 
@@ -60,14 +60,14 @@ namespace OneWatching.Coop
             readySent = false; if (IsHost && InRun) Resend();
             foreach (var kv in posts) { w.Begin(Msg.Post).Str(kv.Key).Str(kv.Value); Send(true); }
         }
-        void OnApart() { DropAvatar(); race.Release(); ledger.Clear(); ReleaseProps(); ApartRules(); }
+        void OnApart() { G.Things?.Alone(); DropAvatar(); race.Release(); ledger.Clear(); ReleaseProps(); ApartRules(); }
         void StopWorld() { DropAvatar(); ReleaseProps(); G.Enemies?.Despawn(LeftId); EndVision(); ClearCaughtLocal(); }
         void DropAvatar() { avatar?.Destroy(); avatar = null; hasFrame = false; }
 
         // ---- every frame
         void TickWorld(float dt)
         {
-            Tables(); if (!tablesReady || !InRun || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; w.Begin(Msg.Joined); Send(true); }
+            Tables(); if (!tablesReady || !InRun || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; w.Begin(Msg.Joined); Send(true); TellEverything(); }
             avatarIn -= dt; if (avatarIn <= 0) { avatarIn = Mathf.Max(avatarIn + AvatarEvery, 0); SendAvatar(); if (!IsHost) SendSeen(false); }
             if (IsHost)
             {
@@ -78,7 +78,7 @@ namespace OneWatching.Coop
             else SendSeen(true);
             doorIn -= dt; if (doorIn <= 0) { doorIn = DoorEvery; if (IsHost) SendDoors(); else WatchDoors(); }
             propIn -= dt; if (propIn <= 0) { propIn = Mathf.Max(propIn + PropEvery, 0); SendProps(); }
-            SharePause();
+            TickNight(dt); SharePause();
         }
         void ShowWorld(float dt)
         {

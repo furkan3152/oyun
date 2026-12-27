@@ -22,7 +22,7 @@ namespace OneWatching.Chars
         public static bool Sight(Vector3 a, Vector3 b) => G.World != null ? G.World.CanSee(a, b) : !Physics.Linecast(a, b, 1 << LSight, QueryTriggerInteraction.Ignore);
         public static bool Path(Vector3 a, Vector3 b, List<Vector3> corners)
         {
-            corners.Clear(); if (G.World != null) return G.World.TryPath(a, b, corners) && corners.Count > 0; corners.Add(b); return Clear(a, b, .2f);
+            corners.Clear(); if (G.World != null) return G.World.TryWalk(a, b, corners) && corners.Count > 0; corners.Add(b); return Clear(a, b, .2f);
         }
         public static float Length(Vector3 from, List<Vector3> c) { float d = 0; for (int i = 0; i < c.Count; i++) { d += Vector3.Distance(from, c[i]); from = c[i]; } return d; }
         /// <summary>What kind of hiding a place is; plinths have no kind in the layout. Null: a chair, a door, anything else.</summary>
@@ -43,28 +43,25 @@ namespace OneWatching.Chars
         public static int Quality { get { int q = G.Settings != null ? Mathf.RoundToInt(G.Settings.Get(Cfg.GfxPreset, 1)) : 1; return q < 0 ? 1 : Mathf.Clamp(q, 0, 2); } }
         public static void Sfx(string name, Vector3 at, float volume = 1f, float pitch = 1f) => G.Audio?.Sfx(name, at, volume, pitch);
         /// <summary>Recorded step for the floor under a point.</summary>
-        public static string Step(Vector3 p)
-        {
-            var id = Room(p); if (id == null || !G.Layout.Rooms.TryGetValue(id, out var r)) return "foot_terrazzo";
-            switch (r.Style) { case "cinema": case "cinema_hall": case "arcade": case "playhouse": case "fashion": case "fitting": return "foot_carpet"; case "chapel": case "stairs": case "generator": case "boiler": case "loading": case "storage": case "archive": case "closed": case "service": return "foot_stone"; case "studio": case "coffee": return "foot_wood"; default: return "foot_terrazzo"; }
-        }
+        /// <summary>The sound of his step, from the same table as the player's own.</summary>
+        public static string Step(Vector3 p) => Surfaces.Clip(Surfaces.At(p + Vector3.up * .3f), false);
         public static float HeightAt(Vector3 p) { var id = Room(p); return id != null && G.Layout.Rooms.TryGetValue(id, out var r) ? r.Y + r.H - p.y : 9f; }
     }
 
     /// <summary>The doors of the building in a flat list, with their clear height. Refreshed when a run starts.</summary>
     sealed class DoorMap
     {
-        public struct Item { public IDoor Door; public Vector3 Pos; public float Height, Width; public bool AlongX; }
+        public struct Item { public IDoor Door; public Vector3 Pos; public float Height, Width; public bool AlongX, Grille; /** nobody lifts the steel of the front doors by hand */ public bool Fast; }
         readonly List<Item> items = new(); IWorld of; public IReadOnlyList<Item> Items => items;
         public void Refresh(bool force = false)
         {
             var w = G.World; if (w == null) { items.Clear(); of = null; return; } if (!force && of == w && items.Count > 0) return; of = w; items.Clear(); if (w.Doors == null) return;
-            foreach (var d in w.Doors) { if (d == null) continue; var i = new Item { Door = d, Pos = d.Position, Height = 2.4f, Width = 1.2f }; if (G.Layout != null && G.Layout.Doors.TryGetValue(d.Id, out var def)) { i.Pos = def.Pos; i.Height = def.H; i.Width = def.W; i.AlongX = def.AlongX; } items.Add(i); }
+            foreach (var d in w.Doors) { if (d == null) continue; var i = new Item { Door = d, Pos = d.Position, Height = 2.4f, Width = 1.2f }; if (G.Layout != null && G.Layout.Doors.TryGetValue(d.Id, out var def)) { i.Pos = def.Pos; i.Height = def.H; i.Width = def.W; i.AlongX = def.AlongX; i.Fast = def.Exterior; } i.Grille = d.Kind == "shutter"; items.Add(i); }
         }
-        /// <summary>The first closed door that the segment from a to b goes through.</summary>
-        public IDoor Blocking(Vector3 a, Vector3 b, float open = .8f)
+        /// <summary>The first door on the segment from a to b that is not open enough: a leaf that has not swung out of the way, a grille that hangs lower than somebody so tall.</summary>
+        public IDoor Blocking(Vector3 a, Vector3 b, float tall, out bool fast)
         {
-            for (int k = 0; k < items.Count; k++) { var i = items[k]; if (Crosses(i, a, b) && i.Door.Openness < open) return i.Door; } return null;
+            for (int k = 0; k < items.Count; k++) { var i = items[k]; if (!Crosses(i, a, b) || (i.Grille ? i.Door.Headroom >= Mathf.Min(tall, i.Height * .96f) : i.Door.Openness >= .8f)) continue; fast = i.Grille ? i.Fast || !i.Door.Passable : i.Door.Locked && !i.Door.IsOpen; return i.Door; } fast = false; return null;
         }
         static bool Crosses(in Item i, Vector3 a, Vector3 b)
         {
@@ -74,7 +71,7 @@ namespace OneWatching.Chars
         /// <summary>Clear height of the lowest opening within reach, for a body that has to bow.</summary>
         public float Lintel(Vector3 p, float reach)
         {
-            float h = 9f; for (int k = 0; k < items.Count; k++) { var i = items[k]; if (Mathf.Abs(i.Pos.y - p.y) > 1.2f) continue; float d = Qx.FlatDist(i.Pos, p); if (d < reach + i.Width * .5f && Mathf.Abs(i.AlongX ? i.Pos.z - p.z : i.Pos.x - p.x) < reach) h = Mathf.Min(h, i.Height); } return h;
+            float h = 9f; for (int k = 0; k < items.Count; k++) { var i = items[k]; if (Mathf.Abs(i.Pos.y - p.y) > 1.2f) continue; float d = Qx.FlatDist(i.Pos, p); if (d < reach + i.Width * .5f && Mathf.Abs(i.AlongX ? i.Pos.z - p.z : i.Pos.x - p.x) < reach) h = Mathf.Min(h, i.Grille && i.Door.Passable ? Mathf.Min(i.Height, i.Door.Headroom) : i.Height); } return h;
         }
     }
 
@@ -85,20 +82,20 @@ namespace OneWatching.Chars
         public void Place(Vector3 p, float yaw) { Run.Place(p, yaw); goal = p; repath = 0; waiting = 0; door = null; Unreachable = false; }
         public void Halt() { if (Run.HasPath) Run.Stop(); goal = Run.Pos; repath = 0; waiting = 0; door = null; }
         /// <summary>Asks how to treat a closed door: seconds to wait before it opens, and how long the opening takes. Negative = leave it.</summary>
-        public Func<IDoor, (float wait, float open)> AtDoor;
+        public Func<IDoor, (float wait, float open)> AtDoor; /** how high a grille has to hang for him; the player ducks under one metre, he lifts it */ public float Tall = 1.9f;
         public bool Tick(float dt, Vector3 target, float speed, float stopAt, DoorMap doors, bool faceMotion = true)
         {
-            repath -= dt; bool moved = (target - goal).sqrMagnitude > .16f;
+            repath -= dt; bool moved = (target - goal).sqrMagnitude > .16f; if (moved) Unreachable = false; // another place, another way
             if (repath <= 0 || moved && repath < .2f) { repath = .35f; goal = target; if (Env.Path(Run.Pos, target, corners)) { Unreachable = false; Length = Env.Length(Run.Pos, corners); Run.SetPath(corners); } else { Unreachable = true; Run.Stop(); } }
             if (waiting > 0) { waiting -= dt; if (door != null && door.Openness > .75f) waiting = 0; Run.Tick(dt, 0, 0, faceMotion); return false; }
             if (doors != null && Run.HasPath && speed > .05f)
             {
-                var d = Run.NextCorner - Run.Pos; var ahead = Run.Pos + Vector3.ClampMagnitude(d, Mathf.Max(1.35f, Run.Speed * .32f)); var hit = doors.Blocking(Run.Pos, ahead);
+                var d = Run.NextCorner - Run.Pos; var ahead = Run.Pos + Vector3.ClampMagnitude(d, Mathf.Max(1.35f, Run.Speed * .32f)); var hit = doors.Blocking(Run.Pos, ahead, Tall, out bool fast);
                 if (hit != null)
                 {
-                    if (hit.Locked && !hit.IsOpen) { Unreachable = true; Run.Stop(); return true; }
+                    if (fast) { Unreachable = true; Run.Stop(); return true; }
                     sinceOpen += dt; if (hit != door || !opening && hit.Openness < .05f && sinceOpen > openTime + .6f) { door = hit; var (w, o) = AtDoor?.Invoke(hit) ?? (.45f, 1.2f); if (w < 0) { Unreachable = true; Run.Stop(); return true; } waiting = w; openTime = o; opening = true; Run.Tick(dt, 0, 0, faceMotion); return false; }
-                    if (opening) { opening = false; sinceOpen = 0; hit.Open(openTime); }
+                    if (opening) { opening = false; sinceOpen = 0; if (hit.Kind == "shutter") hit.OpenBy(Tall, openTime + .6f); else hit.Open(openTime); } // a grille goes up in his hands, and one hears it
                     Run.Tick(dt, Mathf.Min(speed, .15f), 0, faceMotion); return false;      // the leaf is still swinging
                 }
                 if (door != null) { door = null; opening = false; }

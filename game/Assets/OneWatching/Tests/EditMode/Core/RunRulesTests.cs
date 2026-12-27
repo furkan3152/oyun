@@ -47,7 +47,7 @@ namespace OneWatching.Tests
         }
         [Test] public void AnEndingLeavesATraceSupperDoesNot()
         {
-            var m = new FlagBag(); Assert.IsFalse(EndingLog.Add(m, Endings.Dinner, 900f, GameMode.Story, "")); Assert.AreEqual(0, m.Get("playthroughs", 0)); Assert.IsFalse(m.Has("best_story"));
+            var m = new FlagBag(); Assert.IsFalse(EndingLog.Add(m, "end.1_dinner", 900f, GameMode.Story, "")); Assert.AreEqual(0, m.Get("playthroughs", 0)); Assert.IsFalse(m.Has("best_story"));
             Assert.IsTrue(EndingLog.Add(m, "end.6", 9000f, GameMode.Story, "clips_night=1")); Assert.IsTrue(m.Get("zero_watching", false)); Assert.IsTrue(EndingLog.Add(m, Endings.RedLight, 9500f, GameMode.Story, "x")); Assert.IsTrue(EndingLog.Add(m, Endings.Morning, 8000f, GameMode.Speedrun, "y")); m.Set("zero_watching", false);
             CollectionAssert.AreEqual(new[] { Endings.Morning, Endings.RedLight }, EndingLog.Seen(m)); Assert.AreEqual(3, m.Get("playthroughs", 0)); Assert.AreEqual(2, m.Get("ending_count_6", 0)); Assert.AreEqual(9000f, m.Get("best_story", 0f)); Assert.AreEqual(8000f, m.Get("best_speedrun", 0f)); Assert.AreEqual(14, NgPlus.PageViews(m.Get("playthroughs", 0)));
             for (int i = 0; i < 60; i++) EndingLog.Add(m, Endings.Viral, 1f, GameMode.Story, i.ToString()); var n = m.Get("nights", new List<string>()); Assert.AreEqual(EndingLog.KeepNights, n.Count); Assert.AreEqual("end.5_viral 59", n[^1]);
@@ -87,6 +87,6 @@ namespace OneWatching.Tests
             CollectionAssert.AreEqual(new[] { "c1.01_intro_takes", "c2.01_first_person" }, c.Checkpoint.ChapterStarts()); c.Night.Night.Once(NightCounters.Answers, "c3.01"); c.Save("c4.01_night_lock"); c.Save("c5.21_last_round"); var e = c.AfterEnding(Endings.Morning); Assert.AreEqual(4, e.ChapterStarts().Count); var f = new RunState(); f.Load(e.From("c4.01")); Assert.AreEqual(2, f.Night.Night.Count(NightCounters.Answers), "chapter 4 of the new way"); Assert.IsNull(d.From("c3.01")); Assert.IsNull(d.From("end.3"));
         }
         [Test] public void AChapterStaysAsItWasThenThroughDeaths() { var r = Start(); r.Night.Night.Once(NightCounters.Answers, "c2.01"); r.Rewind(); r.Save("c2.01_first_person"); Assert.AreEqual(1, r.Night.Night.Count(NightCounters.Answers)); var c = new RunState(); c.Load(r.AfterEnding(Endings.Viral).From("c2.01")); Assert.AreEqual(0, c.Night.Night.Count(NightCounters.Answers)); }
-        [Test] public void AStepBackIsSavedOnEveryDifficulty() { var r = Start(Difficulty.Lost); r.Save("c1.01_intro_takes"); r.Flags.Set("dinner_return", true); Assert.IsFalse(r.Save("c1.07_dinners_ready")); Assert.IsTrue(r.Save("c1.07_dinners_ready", true)); var d = r.AfterEnding(Endings.Dinner); Assert.IsNull(d.Ended, "supper is no ending"); Assert.AreEqual("c1.07_dinners_ready", d.Beat); r.Rewind(); Assert.IsTrue(r.Flags.Get("dinner_return", false)); }
+        [Test] public void AStepBackIsSavedOnEveryDifficulty() { var r = Start(Difficulty.Lost); r.Save("c1.01_intro_takes"); r.Flags.Set("supper_back", true); Assert.IsFalse(r.Save("c1.07_dinners_ready")); Assert.IsTrue(r.Save("c1.07_dinners_ready", true)); r.Rewind(); Assert.IsTrue(r.Flags.Get("supper_back", false)); }
     }
 }

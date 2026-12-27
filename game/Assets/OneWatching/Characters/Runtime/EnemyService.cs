@@ -49,7 +49,7 @@ namespace OneWatching.Chars
             bool auth = G.Authority; int chapter = Env.Chapter; float ease = G.Game?.EnemyEase ?? 1f, pace = director.Pace * ease; int steps = Mathf.Clamp(Mathf.CeilToInt(all / MaxStep), 1, 8); float dt = all / steps;
             for (int s = 0; s < steps; s++)
             {
-                if (!kill.Holding) peeky.Tick(dt); if (auth && !kill.Holding) { if (s == 0) Tokens(); for (int i = 0; i < mannequins.Count; i++) mannequins[i].Tick(dt, pace, chapter); } for (int i = 0; i < cast.Count; i++) cast[i].Tick(dt);
+                if (!kill.Holding && !Still) peeky.Tick(dt); if (auth && !kill.Holding && !Still) { if (s == 0) Tokens(); for (int i = 0; i < mannequins.Count; i++) mannequins[i].Tick(dt, pace, chapter); } for (int i = 0; i < cast.Count; i++) cast[i].Tick(dt);
             }
             for (int i = 0; i < mannequins.Count; i++) mannequins[i].LateTick(); crowd.Tick(all); seats.Tick(all); if (auth) Moves(all); Feel(all);
         }
@@ -135,14 +135,16 @@ namespace OneWatching.Chars
         }
         public void DespawnAll()
         {
-            kill.Release(); for (int i = mannequins.Count - 1; i >= 0; i--) if (mannequins[i].Id.StartsWith(HideFigure)) Despawn(mannequins[i].Id); seats.Clear(); foreach (var r in moves) r.End(); moves.Clear(); DarkFrame = false; foreach (var m in mannequins) m.Destroy(); foreach (var c in cast) c.Destroy(); mannequins.Clear(); shown.Clear(); byId.Clear(); cast.Clear(); people.Clear(); screens.Clear(); Killer = null; peeky.AsCameraHolder = false; peeky.ReverseGaze(null); peeky.Vanish(); threat = 0; hunting = false; spike = 0;
+            kill.Release(); for (int i = mannequins.Count - 1; i >= 0; i--) if (mannequins[i].Id.StartsWith(HideFigure)) Despawn(mannequins[i].Id); seats.Clear(); foreach (var r in moves) r.End(); moves.Clear(); DarkFrame = Still = false; foreach (var m in mannequins) m.Destroy(); foreach (var c in cast) c.Destroy(); mannequins.Clear(); shown.Clear(); byId.Clear(); cast.Clear(); people.Clear(); screens.Clear(); Killer = null; peeky.AsCameraHolder = false; peeky.ReverseGaze(null); peeky.Vanish(); threat = 0; hunting = false; spike = 0;
         }
         public void CalmAll() { peeky.Calm(); foreach (var m in mannequins) m.Calm(); }
         public void SetCrowd(string preset) => crowd.Set(preset); public void CrowdReact(string kind, Vector3? at = null, float strength = 1f) => crowd.React(kind, at, strength);
         public void PeekyScreen(string id, Transform screen) { if (id == null) return; if (screen) screens[id] = screen; else screens.Remove(id); }
         public bool MayAppear(Vector3 at) => !peeky.Here && peeky.State != PeekyState.HoldsDown && director.MayAppear(Env.Chapter < 5) && director.FairSpawn(G.Player != null && G.Player.Sees(at + Vector3.up * 1.6f, .05f), PlayerDistance(at));
         // ------------------------------------------------------------------ the shop moves, a full house, somebody in your place
-        const string HideFigure = "hide_figure_"; public bool DarkFrame { get; set; }
+        const string HideFigure = "hide_figure_"; public bool DarkFrame { get; set; } public bool Still { get; set; }
+        /// <summary>He learns in this beat: they come as near as they like, but nobody kills him (layout.json, "no_kill").</summary>
+        internal bool Learns { get { string s = G.World?.Step ?? G.Story?.CurrentBeat; if (!ReferenceEquals(s, learnsIn)) { learnsIn = s; learns = DeathPlan.Learns(G.Layout, s); } return learns; } } string learnsIn; bool learns;
         /// <summary>Somebody looks at a figure that stands or would stand there.</summary>
         internal bool Watched(Vector3 at) { var p = G.Player; for (int i = 0; i < 2; i++) { var q = at + Vector3.up * (i == 0 ? 1.5f : .7f); if (p != null && p.Sees(q, .04f)) return true; if (G.Coop is { PartnerConnected: true, Solo: false } c && c.AnyoneSees(q)) return true; } return false; }
         bool Place(string id, out Vector3 at) { at = default; if (id == null) return false; if (byId.TryGetValue(id, out var m)) { at = m.Position; return true; } if (G.Layout == null || !G.Layout.TryGet(id, out var a)) return false; at = a.Pos; return true; }
@@ -163,7 +165,7 @@ namespace OneWatching.Chars
         public IMannequin FillHide(string hideId)
         {
             if (hideId == null || G.Layout == null || !G.Layout.Hide.TryGetValue(hideId, out var a) && !G.Layout.TryGet(hideId, out a)) { Env.Warn($"no hiding place '{hideId}' to fill"); return null; }
-            var id = HideFigure + hideId; var m = SpawnMannequin(id, a.Pos, a.Yaw, PoseSentence.Inside(Env.Family(hideId), a.Eye)); m.Lethal = false; HidePlaces.Occupy(hideId, id); return m;
+            var id = HideFigure + hideId; var m = SpawnMannequin(id, HidePlaces.At(a), a.Yaw, PoseSentence.Inside(Env.Family(hideId), a.Eye)); m.Lethal = false; HidePlaces.Occupy(hideId, id); return m;
         }
         public bool TryJumpscare() { bool ok = director.TryScare(); if (ok) Store(); return ok; }
         public void MakeNoise(Vector3 pos, float loudness, string who = "player") => Ev.Noise?.Invoke(pos, Mathf.Clamp01(loudness), who);

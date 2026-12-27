@@ -27,7 +27,7 @@ namespace OneWatching
         public void Touched(string id) => Of(id).Gone = 0f;
     }
 
-    public enum ThingAt { /** where layout.json has it, or on the anchor that became its hook */ Hook, /** put down somewhere */ Lies, /** in the hand or in the bag */ With, /** used up, or taken away */ Gone }
+    public enum ThingAt { /** where layout.json has it, or on the anchor that became its hook */ Hook, /** put down somewhere */ Lies, /** in the hand or in the bag */ With, /** used up, or taken away */ Gone, /** the other player has it */ Other }
     /// <summary>Where every thing of the night is. One entry of the run flags: after a death all of it is where it was at the checkpoint.</summary>
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class ThingBook
@@ -42,6 +42,14 @@ namespace OneWatching
         public bool Give(string id) => Move(id, ThingAt.With); public bool Take(string id) => Move(id, ThingAt.Gone); public bool Back(string id) => Move(id, ThingAt.Hook);
         bool Move(string id, ThingAt to) { if (At(id) == to) return false; Of(id).At = to; return true; }
         public void Lay(string id, Vector3 p, float yaw) { var r = Of(id); r.At = ThingAt.Lies; (r.X, r.Y, r.Z, r.Yaw) = (p.x, p.y, p.z, yaw); }
+        /// <summary>He has left: what he carried hangs in its place again. True when there was something.</summary>
+        public bool Alone() { bool any = false; foreach (var r in all.Values) if (r.At == ThingAt.Other) { r.At = ThingAt.Hook; any = true; } return any; }
+        /// <summary>What the other machine says about it. False: it does not hold here, and he should be told how it is.</summary>
+        public bool Theirs(string id, ThingAt at, Vector3 p, float yaw, bool heWins)
+        {
+            if (at == ThingAt.Other) return Has(id); if (at == ThingAt.With) { if (Has(id) && !heWins) return false; Move(id, ThingAt.Other); return true; }
+            if (Has(id) && !heWins) return false; if (at == ThingAt.Lies) Lay(id, p, yaw); else Move(id, at); return true;
+        }
         public void HookAt(string id, string anchor) => Of(id).Hook = anchor; public void NeedAt(string id, string anchor) => Of(id).Need = anchor;
     }
 }

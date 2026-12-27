@@ -21,7 +21,7 @@ namespace OneWatching
         public static void Forget() { if (G.Things is NightThings t && t) t.OnRun(); }
         void OnMenu() { beat = null; night = false; Clear(); book = new(); saved = ""; }
         void Clear() { foreach (var id in objects.Keys) G.World?.Despawn(ObjectId(id)); objects.Clear(); back = null; dirty = false; hand = false; }
-        void Read() { saved = G.Game?.Get(Key, "") ?? ""; book = saved.Length > 0 ? SaveJson.Parse<ThingBook>(saved) ?? new() : new(); }
+        void Read() { saved = G.Game?.Get(Key, "") ?? ""; book = saved.Length > 0 ? SaveJson.Safe<ThingBook>(saved) ?? new() : new(); if (G.Net == null || !G.Net.PartnerConnected) book.Alone(); }
         void Save() { if (G.Game == null || G.Game.InMenu) return; string s = SaveJson.Text(book); if (s == saved) return; saved = s; G.Game.Set(Key, s); }
         /// <summary>The flags go back with a death; the runner starts the scene again. So the book is opened anew at the start of every scene.</summary>
         void OnBeat(string id)
@@ -34,10 +34,11 @@ namespace OneWatching
             if (G.World == null) return Vector3.Distance(a, b); corners.Clear(); if (!G.World.TryPath(a, b, corners) || corners.Count < 2) return Vector3.Distance(a, b); float d = 0f; for (int i = 1; i < corners.Count; i++) d += Vector3.Distance(corners[i - 1], corners[i]); return d;
         }
         static readonly List<Vector3> corners = new();
+        static bool CutOff(Vector3 a, Vector3 b) { if (G.World == null) return false; corners.Clear(); return !G.World.TryPath(a, b, corners); }
 
         // ---- IThings
         public Layout.ItemDef Def(string id) => id != null && G.Layout != null && G.Layout.Items.TryGetValue(id, out var d) ? d : null;
-        public GameObject Object(string id) { if (id == null) return null; if (objects.TryGetValue(id, out var o) && o) return o; if (!night || Def(id) == null || book.At(id) == ThingAt.Gone) return null; Show(id); return objects.TryGetValue(id, out o) ? o : null; }
+        public GameObject Object(string id) { if (id == null) return null; if (objects.TryGetValue(id, out var o) && o) return o; if (!night || Def(id) == null || book.At(id) is ThingAt.Gone or ThingAt.Other) return null; Show(id); return objects.TryGetValue(id, out o) ? o : null; }
         public bool Has(string id) => id != null && book.Has(id); public ThingAt Where(string id) => book.At(id);
         public void Give(string id)
         {
@@ -55,6 +56,11 @@ namespace OneWatching
         }
         public void Hook(string id, string anchor) { if (!Known(id)) return; book.HookAt(id, anchor); back?.Hook(id, HookPos(id)); Save(); if (night && book.At(id) == ThingAt.Hook) Show(id); }
         public void Need(string id, string anchor) { if (!Known(id)) return; book.NeedAt(id, anchor); back?.Need(id, NeedPos(id)); Save(); }
+        public bool Theirs(string id, ThingAt at, Vector3 pos, float yaw, bool heWins)
+        {
+            if (!Known(id)) return true; var was = book.At(id); if (!book.Theirs(id, at, pos, yaw, heWins)) return false; if (was == book.At(id) && was != ThingAt.Lies) return true; back?.Touched(id); if (was == ThingAt.With) Ev.ThingChanged?.Invoke(id, "taken"); Save(); Show(id); return true;
+        }
+        public void Alone() { if (book.Alone()) { Save(); if (night && G.Layout != null) foreach (var i in G.Layout.Items.Values) Show(i.Id); } }
         bool Known(string id) { if (Def(id) != null) return true; if (id != null && G.Layout != null && G.Layout.Items.Count > 0) Debug.LogWarning($"Things: '{id}' is not in layout.json"); return false; }
 
         // ---- the objects
@@ -66,7 +72,7 @@ namespace OneWatching
         {
             var at = book.At(id); bool here = night && at is ThingAt.Hook or ThingAt.Lies; if (!objects.TryGetValue(id, out var o) || !o)
             {
-                if (!night || at == ThingAt.Gone || G.World == null) return; var d = Def(id); o = G.World.SpawnProp(d.Type, at == ThingAt.Lies ? book.Lies(id) : HookPos(id), book.Yaw(id), ObjectId(id)); if (!o) return; objects[id] = o; if (OwnPrompt(d.Type) && !o.TryGetComponent<UsedInPlace>(out _)) o.AddComponent<UsedInPlace>();
+                if (!night || at is ThingAt.Gone or ThingAt.Other || G.World == null) return; var d = Def(id); o = G.World.SpawnProp(d.Type, at == ThingAt.Lies ? book.Lies(id) : HookPos(id), book.Yaw(id), ObjectId(id)); if (!o) return; objects[id] = o; if (OwnPrompt(d.Type) && !o.TryGetComponent<UsedInPlace>(out _)) o.AddComponent<UsedInPlace>();
             }
             if (here) o.transform.SetPositionAndRotation(at == ThingAt.Lies ? book.Lies(id) : HookPos(id), Quaternion.Euler(0f, at == ThingAt.Lies ? book.Yaw(id) : 0f, 0f)); if (at == ThingAt.With && G.Player != null && G.Player.Held == id) return; if (o.activeSelf != here) o.SetActive(here);
         }
@@ -82,6 +88,7 @@ namespace OneWatching
             foreach (var i in G.Layout.Items.Values)
             {
                 if (book.At(i.Id) != ThingAt.Lies) continue; Vector3 at = book.Lies(i.Id), to = back.Place(i.Id, at); if ((to - at).sqrMagnitude < .04f) continue; float away = Vector3.Distance(me, at); if (friend) away = Mathf.Min(away, Vector3.Distance(friend.position, at));
+                if (away <= PutsBack.Away && !friend && CutOff(me, at)) away = float.MaxValue; // near, but behind a door that is locked by now: he would never get it back
                 bool seen = G.Player.Sees(at, .1f) || G.Player.Sees(to, .1f) || friend && (G.Net.PartnerSees(at) || G.Net.PartnerSees(to)); if (!back.Tick(i.Id, away, seen, dt)) continue;
                 if ((to - HookPos(i.Id)).sqrMagnitude < .01f) Place(i.Id); else { book.Lay(i.Id, to, 0f); Save(); Show(i.Id); Ev.ThingChanged?.Invoke(i.Id, "back"); }
             }

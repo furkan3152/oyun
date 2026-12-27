@@ -15,7 +15,7 @@ namespace OneWatching
         // ---- turning
         void TickLook(float dt)
         {
-            bool phone = G.UI != null && G.UI.PhoneOpen; Vector2 d = Vector2.zero; bool bot = botAimUntil > now;
+            bool phone = G.UI != null && G.UI.PhoneOpen; Vector2 d = Vector2.zero; bool bot = BotLooks;
             if (InControl && !phone) { d = GameInput.LookDelta(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); d.y = -d.y; if (film.Raised > 0f) d *= Mathf.Lerp(1f, 0.72f, film.Raised); }
             if (Grabbed) { var s = GameInput.LookDelta(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); struggle = Mathf.Min(1f, struggle + s.magnitude * 0.012f + GameInput.Move.magnitude * dt * 1.5f); }
             idleLook = d.sqrMagnitude > 0.0001f ? 0f : idleLook + dt; if (Mathf.Abs(d.x) > 0.2f) backSide = Mathf.Sign(d.x);

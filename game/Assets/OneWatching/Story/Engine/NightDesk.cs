@@ -17,7 +17,7 @@ namespace OneWatching
         /// <param name="before">the beat (short id) lies behind the place where he goes on</param>
         internal void Reload(Func<string, bool> before)
         {
-            Take(); Queue.Clear(); say.Clear(); then = null; roof = false; Voices = 0; slow = 0f; string j = G.Game?.Get(Key, ""); book = string.IsNullOrEmpty(j) ? new QuestionBook() : SaveJson.Parse<QuestionBook>(j) ?? new QuestionBook(); book.Reload(before);
+            Take(); Queue.Clear(); say.Clear(); then = null; roof = false; Voices = 0; slow = 0f; string j = G.Game?.Get(Key, ""); book = string.IsNullOrEmpty(j) ? new QuestionBook() : SaveJson.Safe<QuestionBook>(j) ?? new QuestionBook(); book.Reload(before);
             s.Mom.Known = G.Game != null && G.Game.Get(KnownKey, false); foreach (var id in book.Queued()) Queue.Add(id, MomQueue.Kind.Question, s.Now + 5f);
         }
         void Save() => G.Game?.Set(Key, SaveJson.Text(book));
@@ -41,7 +41,7 @@ namespace OneWatching
         internal void OnAnswered(string id)
         {
             if (id == shown) { shown = null; shownFor = 0f; } if (id.StartsWith("mom_vm", StringComparison.Ordinal)) { book.Answer(id); Save(); if (int.TryParse(id.Substring(6), out int n)) Replay?.Invoke(n); return; }
-            var q = book.Of(id); if (q == null || !book.Answer(id)) return; Save(); string beat = q.Beat, p = id.IndexOf("_chat_", StringComparison.Ordinal) is var i && i > 0 ? id.Substring(0, i) : id;
+            var q = book.Of(id); if (q == null || !book.Answer(id)) return; Save(); G.Player?.LowerLight(2.6f); string beat = q.Beat, p = id.IndexOf("_chat_", StringComparison.Ordinal) is var i && i > 0 ? id.Substring(0, i) : id;
             Count(beat); string late = p + "_reply_02"; say.Enqueue((roof && StoryState.Has(late) ? late : p + "_reply_01", roof ? null : p + "_reply_chat_01", q.Reply));
         }
         /// <summary>He has let her in.</summary>

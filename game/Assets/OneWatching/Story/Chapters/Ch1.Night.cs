@@ -34,7 +34,7 @@ namespace OneWatching
             {
                 int k = !popped ? 0 : !jumped ? 1 : spoke == 0 ? 2 : 3; using var g = c.Goal("interact", toys[k].Id, toys[k].Focus, toys[k].Range); int was = used; await c.Until(() => used > was); await c.Until(() => c.Now > busy && !c.S.Speaking, 14f);
             }
-            await c.Until(() => c.S.Count.Shown >= 290 && forty && !c.S.Speaking, 40f); c.Chat("c1_09_chat_16", 1f); await c.Wait(3f); await c.Say("c1_09_danny_08"); c.Done(); await c.Wait(2f);
+            await c.Until(() => c.S.Count.Shown >= 290 && forty && !c.S.Speaking, 40f); c.Chat("c1_09_chat_16", 1f); await c.Wait(3f); await c.Say("c1_09_danny_08"); c.Probe("all_of_it", used > 3); c.Done(); await c.Wait(2f);
         }
         static async Awaitable Cannonball(StoryContext c, bool first)
         {

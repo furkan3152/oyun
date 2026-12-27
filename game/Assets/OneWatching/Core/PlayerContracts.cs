@@ -47,6 +47,15 @@ namespace OneWatching
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { drops.Clear(); Changed = null; }
     }
 
+    /// <summary>Where he has put a tick of chalk. A chapter asks whether the crate, the door or the figure there has one: ChalkMarks.Near(point, 1f) != null. Gone with a new run.</summary>
+    public static class ChalkMarks
+    {
+        public const int Most = 60; static readonly List<(Vector3 pos, Vector3 normal)> marks = new(); public static IReadOnlyList<(Vector3 pos, Vector3 normal)> All => marks; public static Action<Vector3> Made;
+        public static void Add(Vector3 p, Vector3 normal) { if (marks.Count >= Most) marks.RemoveAt(0); marks.Add((p, normal)); Made?.Invoke(p); } public static void Clear() => marks.Clear();
+        public static Vector3? Near(Vector3 p, float within) { Vector3? best = null; float d = within * within; foreach (var m in marks) if ((m.pos - p).sqrMagnitude < d) { d = (m.pos - p).sqrMagnitude; best = m.pos; } return best; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { marks.Clear(); Made = null; }
+    }
+
     /// <summary>Optional, on a prop that can be carried. Without it any prop can be carried and returns to where it was picked up when lost.</summary>
     public interface ICarryable { bool TwoHands { get; } bool Throwable { get; } /** loudness 0..1 when it lands */ float ImpactNoise { get; } void OnCarried(bool carried); }
 }

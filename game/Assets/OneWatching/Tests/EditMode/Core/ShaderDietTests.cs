@@ -8,7 +8,7 @@ namespace OneWatching.Tests
     /// <summary>ShaderDiet leaves versions of the post effects out of the build. If the game starts to use one of them, the player would silently get another picture than the Editor.</summary>
     public class ShaderDietTests
     {
-        [TestCase(@"TonemappingMode\.(ACES|AGX|AgX)")]
+        [TestCase(@"TonemappingMode\.(AGX|AgX)")]
         [TestCase(@"highQualityFiltering(\.value\s*=\s*true|\.Override\(\s*true)")]
         [TestCase(@"\bdirtTexture\b|\bdirtIntensity(\.value\s*=|\.Override\()(?!\s*0\s*[;)])")]
         [TestCase(@"useFastSRGBLinearConversion\s*=\s*true")]
