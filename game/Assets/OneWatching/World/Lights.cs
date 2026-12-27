@@ -231,7 +231,9 @@ namespace OneWatching.World
             Shader.SetGlobalVectorArray(Lit, lit); Shader.SetGlobalVectorArray(LitK, litK); Shader.SetGlobalFloat(LitCount, c); near.RemoveAll(x => !x.Chosen && x.Weight <= 0 && Off(x));
         }
         // The torch in his hand gets the lens of the plan: a bright middle, a dirty ring, a quick end.
-        Light hand; void Hand() { if (hand) return; var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) { hand.cookie = Cookies.Get("torch"); var back = hand.transform.Find("Spill"); if (back) back.localPosition = new Vector3(-.8f, .6f, -.35f); /* what the walls give back falls on the side of the hand that he sees */ } }
+        Light hand; void Hand() { if (hand) return; var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) { hand.cookie = Cookies.Get("torch"); var back = hand.transform.Find("Spill"); if (back) back.localPosition = new Vector3(-1f, .75f, -.45f); /* what the walls give back falls on the side of the hand that he sees */
+            // The box a body is left out by stays where he stood. When he sits before the camera his head is half a metre lower: without this it is not drawn, and has no shadow.
+            foreach (var body in hand.transform.parent.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var b = body.localBounds; b.Expand(3.2f); body.localBounds = b; } } }
         /// <summary>What the burning lamps throw back from floors to a point: for the hands in front of the eye, which have an ordinary material.</summary>
         public Color Around(Vector3 p)
         {

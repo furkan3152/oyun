@@ -94,5 +94,18 @@ def nightsky():
     g = lambda q, w, h, k: k * np.exp(-(((u - q + .5) % 1 - .5) / w) ** 2) * np.exp(-np.degrees(el) / h); a = a + (g(.40, .11, 6.5, .055) + g(.13, .07, 3.6, .024) + g(.40, .3, 16, .010))[..., None] * np.array([1.12, 1., .84]) * (.5 + .8 * c[..., None]) + g(0., .2, 8., .013)[..., None] * np.array([.96, 1., 1.05])
     st = np.where(r.random((H, W)) > .99955, r.uniform(.1, .5, (H, W)), 0) * np.clip(1 - c * 1.8 - c2, 0, 1) * np.clip((np.degrees(el) - 8) / 20, 0, 1); a = a + nd.gaussian_filter(st, .5)[..., None] * 1.1
     a = np.clip(a * 4, 0, 1) ** (1 / 2.2); a = a + r.normal(0, .004, (H, W, 1)); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{TX.OUT}/nightsky_a.jpg', quality=95, subsampling=0)      # stored four times as bright as it is: the material takes that back
+def glassroof():
+    """the glass roof seen from outside at night, lit from below: four bays side by side, one slope high (v = 0 at the gutter). Wired glass, soot that runs down from every bar, leaves in the gutter, soft pools where the lamps of the hall hang"""
+    W, H = 2048, 1024; u, v = np.meshgrid((np.arange(W) + .5) / W, 1 - (np.arange(H) + .5) / H); r = np.random.default_rng(31); G = lambda sx, sy, k: (lambda n: (n - n.mean()) / n.std())(nd.gaussian_filter(np.random.default_rng(k).normal(0, 1, (H, W)), (sy, sx), mode='wrap'))
+    x = u * 8.; y = v * 5.5; lum = .34 + sum(a * np.exp(-(((x - cx + 4) % 8 - 4) / wx) ** 2 - ((y - cy) / wy) ** 2) for a, cx, cy, wx, wy in ((.62, 1.1, 1.5, 1.1, 1.0), (.5, 4.9, 1.9, 1.3, 1.2), (.3, 6.7, 4.1, .9, .9), (.24, 3.0, 4.4, .8, .8)))
+    half = (v * 2) % 1; run = np.clip(G(5, 150, 32) * .5 + G(14, 220, 33) * .5, -.6, 2.2); soot = .16 + .13 * run + .10 * G(60, 60, 34) + .30 * np.exp(-half / .07) + .16 * np.exp(-(1 - half) / .05)
+    bx = (x % (2 / 3.)); bx = np.minimum(bx, 2 / 3. - bx); soot = soot + .26 * np.exp(-bx / .035); sp = nd.gaussian_filter((r.random((H, W)) > .9992) * 1., 1.6); soot = soot + sp / sp.max() * .5
+    lum = lum * (1 - np.clip(soot, 0, .92)); wire = np.minimum(np.abs((x / .05 + y / .05) % 1 - .5), np.abs((x / .05 - y / .05) % 1 - .5)); lum = lum * (1 - .10 * np.exp(-(wire / .09) ** 2))
+    leaf = np.zeros((H, W), np.float32); Y, X = np.mgrid[:H, :W]
+    for _ in range(150):
+        b = r.random() < .5; cx, cy = r.uniform(0, W), H * (1 - (.5 if b else 0)) - abs(r.normal(0, 20)) - 6; a, l, w = r.uniform(0, 3.14), r.uniform(7, 15), r.uniform(3, 6); i0, i1, j0, j1 = max(0, int(cy - 18)), min(H, int(cy + 18)), max(0, int(cx - 18)), min(W, int(cx + 18)); p, q = X[i0:i1, j0:j1] - cx, Y[i0:i1, j0:j1] - cy
+        leaf[i0:i1, j0:j1] = np.maximum(leaf[i0:i1, j0:j1], np.clip(1.6 - 1.6 * ((p * np.cos(a) + q * np.sin(a)) ** 2 / l ** 2 + (q * np.cos(a) - p * np.sin(a)) ** 2 / w ** 2), 0, 1))
+    lum = lum * (1 - .93 * leaf); t = np.clip(soot, 0, 1)[..., None]; a = np.clip(lum, 0, 1)[..., None] * ((1 - t) * np.array([1., .90, .70]) + t * np.array([1., .80, .52]))
+    Image.fromarray((np.clip(a, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(f'{TX.OUT}/glassroof_a.jpg', quality=92, subsampling=0)
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('parkfloor', 'parkbay', 'gravel', 'asphalt', 'nightsky'): globals()[n](); print(n, flush=True)
+    for n in sys.argv[1:] or ('parkfloor', 'parkbay', 'gravel', 'asphalt', 'nightsky', 'glassroof'): globals()[n](); print(n, flush=True)

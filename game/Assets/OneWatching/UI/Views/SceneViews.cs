@@ -39,7 +39,7 @@ namespace OneWatching.UI
             this.act = act; this.canContinue = canContinue; turned = Mathf.Clamp(visits, 0, order.Length); Add(stage = El.Div("menu-stage")); stage.Add(El.Div("menu-picture").Pic("menu_window"));
             VisualElement Part(string id, Rect r) => El.Div("menu-part").Pic(id).At(r.x, r.y).Size(r.width, r.height).Op(0).In(stage);
             sit = traces.Figure(1) == 2 && AssetCatalog.Has<Texture2D>("menu_sit_0"); if (sit) Part("menu_sit_0", Seats).Op(1); for (int i = 0; i < 8; i++) lamps[i] = Part(sit ? $"menu_sit_{i + 1}" : $"menu_lamp_{i + 1}", sit ? Seats : Window);
-            if (!sit) for (int i = 0; i < 7; i++) for (int k = 0; k < 4; k++) { int l = k == 0 ? 0 : i + k - 1; string id = $"menu_head_{i + 1}_{l}"; if (k == 0 || l > 0) heads[i, k] = Part(id, new Rect(X[i] - HeadW / 2 + HeadDx, 285, HeadW, 135)); }
+            if (!sit) for (int i = 0; i < 7; i++) for (int k = 0; k < 4; k++) { int l = k == 0 ? 0 : i + k - 1; string id = $"menu_head_{i + 1}_{l}"; if (k == 0 || l > 0) heads[i, k] = Part(id, new Rect(X[i] - HeadW / 2 + HeadDx(i), 285, HeadW, 135)); }
             VisualElement[] Eight(string kind) => new[] { Part($"menu_eight_{kind}_0", Eighth), Part($"menu_eight_{kind}_7", Eighth), Part($"menu_eight_{kind}_8", Eighth) };
             if (traces.Has(MenuTraces.RaisedHand)) { for (int k = 0; AssetCatalog.Has<Texture2D>($"menu_eight_hand{k}_0"); k++) eighth.Add(Eight("hand" + k)); if (eighth.Count > 0) hand = 0; } back = Eight("back"); face = Eight("front");
             for (int k = 1; k < 4; k++) far[k] = Part($"menu_way_{k}", Way); wayDark = Part("menu_way_0", Way);
@@ -58,7 +58,7 @@ namespace OneWatching.UI
             Add(marks = El.Div("fill")); marks.Add(light = new RecLight(traces.Has(MenuTraces.BlackTape) ? MenuTraces.Peel(starts) : null)); if (traces.Has(MenuTraces.DoorHandle)) { var h = TraceArt.Handle(null); h.style.position = Position.Absolute; h.style.right = 0; h.style.top = 330; marks.Add(h.Size(168, 430)); marks.Add(unsent = new UnsentBox()); unsent.style.left = 680; }
             darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); farAt = 40 + Roll * 50; RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0); Lay();
         }
-        const float HeadDx = 0; static float Roll => UnityEngine.Random.value;
+        static float HeadDx(int i) => i == 5 ? 14 : 0; /* her hair reaches further to the right */ static float Roll => UnityEngine.Random.value;
         /// <summary>Narrow screens lose the right edge first: the board has to be there, the shutter behind the eighth has not.</summary>
         public static float Left(float width) => width >= PictureW ? (width - PictureW) / 2 : -Mathf.Min((PictureW - width) / 2, Board.x - Margin);
         void Fit() { float w = contentRect.width; if (w > 1) stageX = Left(w); }

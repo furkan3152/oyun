@@ -57,7 +57,7 @@ def car_park(z):
     shaft = sbox(76.48, -12.72, 79.92, -2.08); way = LineString([(37.1, 0), (72.4, 0), (75.5, -3.1), (75.5, -11.75), (76.6, -11.75)]).buffer(.95, join_style=1, cap_style=2); booth = sbox(38.94, 14.24, 41.76, 16.96)
     # floor: the slab, forty bays from an atlas, the path
     bays = [(sbox(*b['rect']), b) for b in L['bays']]; bu = unary_union([b[0] for b in bays]).buffer(.001)
-    ln = unary_union([way.boundary.buffer(.05).difference(sbox(30, -1.2, 37.3, 1.2)), arrow(44, 9.2), arrow(47.2, 12.8, dz=-1), arrow(41, -7.4, dz=-1), arrow(73.2, 9.0, dz=-1), floortext('EXIT', .95, 44, 8.6, 180), floortext('IN', .95, 47.2, 13.9, 0)])
+    ln = unary_union([way.boundary.buffer(.05).difference(sbox(30, -1.2, 37.3, 1.2)), arrow(44, 10.6), arrow(47.2, 11.9, dz=-1), arrow(41, -7.4, dz=-1), arrow(73.2, 9.0, dz=-1), floortext('EXIT', .95, 44, 8.6, 180), floortext('IN', .95, 47.2, 13.9, 0)])
     hatch = unary_union([LineString([(45.05 + q, 13.4), (45.05 + q + 1.2, 14.6)]).buffer(.05) for q in np.arange(-1.6, 1.2, .36)] + [LineString([(37.3 + q, 7.4), (37.3 + q + 2.2, 9.6)]).buffer(.055) for q in np.arange(-2, 3, .5)]).intersection(unary_union([sbox(44.6, 13.4, 45.95, 14.6), sbox(37.2, 7.4, 39.6, 9.6)]))
     z.floor('mat_slab', [(way, 'mat_slab_way'), (ln.union(hatch), 'mat_slab_line')], minus=bu.union(shaft))
     for i, (p, b) in enumerate(bays):
@@ -210,14 +210,14 @@ def trailer(z):
     for sd, k, q in (('w', x0, 1), ('e', x1, -1)):
         for zz in np.arange(24.62, 36.9, .61): z.box(k, y + .3, zz - .022, k + q * .024, y + h, zz + .022, 'mat_steel', b=.004, w=.6)
         for i in range(48): zz = 24.75 + i * .25; z.flat(rrect(zz - .03, y + 1.455, zz + .03, y + 1.505, .012), '+x' if q > 0 else '-x', k + q * .002, 'mat_plastic_black', w=.2)
-        z.box(k, y, 24.1, k + q * .05, y + .3, z1, 'mat_corrugated', b=.01)
+        z.box(k, y, 24.75, k + q * .05, y + .3, z1, 'mat_corrugated', b=.01)
     z.ceil('mat_corrugated', shapes=[(sbox(x0 + .3, a, x1 - .3, a + 2.2), 'mat_grp') for a in (27.4, 32.2)])
     for zz in np.arange(24.62, 37, .61): z.box(x0, z.top - .05, zz - .018, x1, z.top, zz + .018, 'mat_steel', b=.004, skip='+y', w=.6)
-    for a in (27.4, 32.2): z.light('area', (2.3, z.top - .02, a + 1.1), '#c9ccd0', .55, 'emer', (1.7, 2.1), spread=150)      # night through the glass-fibre sheets
+    for a in (27.4, 32.2): z.light('area', (2.3, z.top - .02, a + 1.1), '#c9ccd0', 3.2, 'emer', (1.7, 2.1), spread=150)      # night through the glass-fibre sheets
     for _, _, zz in fittings('trailer'): z.box(2.14, z.top - .1, zz - .3, 2.46, z.top - .02, zz + .3, 'mat_plastic_cream', b=.02); z.flat(rrect(2.17, zz - .27, 2.43, zz + .27, .03), '-y', z.top - .102, 'emi_panel_warm', w=.3); z.light('area', (2.3, z.top - .12, zz), '#ffe6c6', 26, 'main', (.24, .5), fixture=True)
     # rubber seal of the dock and the lip of the leveller
-    for a, b in (((x0, y, 24.12), (x0 + .22, y + h, 24.42)), ((x1 - .22, y, 24.12), (x1, y + h, 24.42))): z.box(*a, *b, 'mat_rubber', b=.05)
-    z.box(x0, z.top - .3, 24.12, x1, z.top, 24.4, 'mat_rubber', b=.05); [z.flat(sbox(k0, y + .3 + i * .42, k0 + .1, y + .52 + i * .42), '+z', 24.421, 'mat_metalpaint_ochre', w=.4) for k0 in (x0 + .06, x1 - .16) for i in range(5)]
+    for a, b in (((x0, y, 24.12), (x0 + .15, y + h, 24.42)), ((x1 - .15, y, 24.12), (x1, y + h, 24.42))): z.box(*a, *b, 'mat_rubber', b=.05)
+    z.box(x0, z.top - .2, 24.12, x1, z.top, 24.4, 'mat_rubber', b=.05); [z.flat(sbox(k0, y + .3 + i * .42, k0 + .1, y + .52 + i * .42), '+z', 24.421, 'mat_metalpaint_ochre', w=.4) for k0 in (x0 + .03, x1 - .13) for i in range(5)]
     # straps round the seven, two to each, a ratchet at the height of a hand
     for i, zz in enumerate((25.8, 26.93, 28.07, 29.2, 30.33, 31.47, 32.6)):
         for hh in (.72, 1.5): z.tube([(x0 + .02, y + hh, zz - .5), (2.12, y + hh, zz - .46), (2.14, y + hh, zz + .46), (x0 + .02, y + hh, zz + .5)], .014, 'mat_metalpaint_ochre', 6, w=.5) if i not in (4,) or hh < 1 else z.tube([(x0 + .02, y + hh, zz - .5), (x0 + .06, y + hh - .5, zz - .47), (x0 + .1, y + .33, zz - .4), (x0 + .35, y + .02, zz - .44)], .014, 'mat_metalpaint_ochre', 6, w=.5)
@@ -287,7 +287,7 @@ def cage(z, x, y, zz, power=26, top=None, layer='main'):
     with z.at(T(x, y, zz)), z.lm(.5):
         z.cyl(0, .02, 0, .07, .07, 'mat_metalpaint_grey', 14, bot=True); z.lathe([(.001, -.13), (.03, -.125), (.052, -.09), (.056, -.03), (.05, .02)], 'emi_bulb', 14, w=.2); z.tube([(0, .09, 0), (0, top - y, 0)], .011, 'mat_steel', 6)
         for q in np.arange(6) * math.pi / 3: z.tube([(.074 * math.cos(q), .02, .074 * math.sin(q)), (.08 * math.cos(q), -.09, .08 * math.sin(q)), (.02 * math.cos(q), -.16, .02 * math.sin(q))], .0035, 'mat_steel', 4, w=.2)
-    z.light('point', (x, y - .06, zz), '#ffd09a', power, layer, (.05,), fixture=True)
+    z.light('point', (x, y - .24, zz), '#ffd09a', power, layer, (.05,), fixture=True)      # under the glass, else the glass keeps it
 def tilebacks(z, reg, y, holes=(), seed=1, wool=26, keep=()):
     """the back of a suspended ceiling: boards, tees, hanger wires, rolls of wool that a man in a hurry threw where they fell. holes = panels that are out: (x, z, w, d, strength)"""
     ho = unary_union([sbox(h[0] - h[2] / 2, h[1] - h[3] / 2, h[0] + h[2] / 2, h[1] + h[3] / 2) for h in holes]) if holes else Polygon(); r = random.Random(seed); x0, z0, x1, z1 = reg.bounds; q = reg.difference(ho); kp = unary_union([sbox(*k).buffer(.25) for k in keep]) if keep else Polygon()
@@ -301,14 +301,14 @@ def tilebacks(z, reg, y, holes=(), seed=1, wool=26, keep=()):
     for h in holes:      # the light of the room below stands in the hole
         x, zz, w, d, p = h
         for a, b, pl, k in ((zz - d / 2, zz + d / 2, '+x', x - w / 2), (zz - d / 2, zz + d / 2, '-x', x + w / 2), (x - w / 2, x + w / 2, '+z', zz - d / 2), (x - w / 2, x + w / 2, '-z', zz + d / 2)): z.flat(sbox(a, y - .12, b, y + .02), pl, k, 'mat_board_back', w=.6)
-        z.light('area', (x, y - .1, zz), '#ffdfb4', p * 5, 'main', (w * .9, d * .9), d=(0, 1, 0), spread=150); z.light('area', (x, y - .1, zz), '#ffd9a8', p * .1, 'emer', (w * .9, d * .9), d=(0, 1, 0), spread=150)
+        z.light('area', (x, y - .1, zz), '#ffdfb4', p * 16, 'main', (w * .9, d * .9), d=(0, 1, 0), spread=150); z.light('area', (x, y - .1, zz), '#ffd9a8', p * .5, 'emer', (w * .9, d * .9), d=(0, 1, 0), spread=150)
         z.box(x + w / 2 + .05, y + .02, zz - d / 2 + .1, x + w / 2 + .07 + w, y + .045, zz + d / 2 + .1, 'mat_board_back', b=.004) if not kp.intersects(Point(x + w, zz)) else None      # the panel, laid beside it
     n = 0
     while n < wool:
         x, zz = r.uniform(x0 + .7, x1 - .7), r.uniform(z0 + .7, z1 - .7); n += 1
         if not reg.buffer(-.6).contains(Point(x, zz)) or kp.intersects(Point(x, zz)) or ho.distance(Point(x, zz)) < 1.2: continue
         with z.at(T(x, y + .05, zz), RY(r.choice((0, 90)) + r.uniform(-7, 7))): z.box(-1.1 * r.uniform(.6, 1), 0, -.29, 1.1, .13 + .05 * r.random(), .29, 'mat_wool_pink', b=.06, seg=2)
-def cans(z, pts, y, r=.13, p=2.):
+def cans(z, pts, y, r=.13, p=5.):
     """backs of downlights: a warm ring burns round each of them where the hole was cut too wide"""
     for x, zz in pts:
         with z.at(T(x, y, zz)), z.lm(.5): z.lathe([(r, .0), (r, .2), (r * .75, .26), (.001, .26)], 'mat_steel_worn', 14, crease=40); z.tube([(0, .26, 0), (.1, .34, .05), (.42, .1, .2), (.7, .03, .3)], .009, 'mat_plastic_black', 5, w=.3); z.flat(circle(0, 0, r + .022, 18).difference(circle(0, 0, r + .002, 18)), '+y', .003, 'emi_leak', w=.2)
@@ -339,15 +339,15 @@ def cat_ring(z):
     for e in z.edges: z.flat(sbox(e['lo'], yc, e['hi'], y), e['plane'], e['k'], 'mat_block_grey', w=.6)
     for sd, k, a, b, w in (('s', -5.12, -9.12, 9.12, (-6.6, -2.2, 2.2, 6.6)), ('n', 5.12, -9.12, 9.12, (-6.6, -2.2, 2.2, 6.6)), ('e', -9.12, -5.12, 5.12, (-1.7, 1.7)), ('w', 9.12, -5.12, 5.12, (-1.7, 1.7))):
         studwall(z, sd, k, a, b, yc, z.top, w, ord(sd)); d = {'s': (0, .12, -1), 'n': (0, .12, 1), 'e': (-1, .12, 0), 'w': (1, .12, 0)}[sd]      # the glass roof glows behind the panes
-        for c in w: z.light('area', (c, yc + 1.64, k + d[2] * .05) if sd in 'ns' else (k + d[0] * .05, yc + 1.64, c), '#ffdcb0', 15, 'main', (1., .4), d=d, u=(1, 0, 0) if sd in 'ns' else (0, 0, 1), spread=130); z.light('area', (c, yc + 1.64, k + d[2] * .05) if sd in 'ns' else (k + d[0] * .05, yc + 1.64, c), '#c9ccd2', .10, 'emer', (1., .4), d=d, u=(1, 0, 0) if sd in 'ns' else (0, 0, 1), spread=130)
+        for c in w: z.light('area', (c, yc + 1.64, k + d[2] * .05) if sd in 'ns' else (k + d[0] * .05, yc + 1.64, c), '#ffdcb0', 60, 'main', (1., .4), d=d, u=(1, 0, 0) if sd in 'ns' else (0, 0, 1), spread=130); z.light('area', (c, yc + 1.64, k + d[2] * .05) if sd in 'ns' else (k + d[0] * .05, yc + 1.64, c), '#d9cdb4', 1.2, 'emer', (1., .4), d=d, u=(1, 0, 0) if sd in 'ns' else (0, 0, 1), spread=130)
     z.ceil('mat_deck'); joists(z, z.reg, 'z', 1.55, z.top)
     [z.box(a, z.top - .3, c - .07, b, z.top - .04, c + .07, 'mat_joist', b=.01) for a, b, c in ((-13.9, 13.9, -7.9), (-13.9, 13.9, 5.6))]
-    for _, p in enumerate(L['lights']['main_cat_ring']['fittings'] + L['lights'].get('night_cat_ring', {}).get('fittings', [])): cage(z, p[0], p[1], p[2], 70)
+    for _, p in enumerate(L['lights']['main_cat_ring']['fittings'] + L['lights'].get('night_cat_ring', {}).get('fittings', [])): cage(z, p[0], p[1], p[2], 34)
     # air: a trunk round the outside with soft hoses that go down to the ceiling of the hall
     z.duct(-12.9, -9.2, -12.9, 14.2, yc + .1, .8, .62); z.duct(-12.4, 9.6, 10.4, 9.6, yc + .1, .8, .62); z.duct(-12.4, 13.2, 10.2, 13.2, yc + .15, .6, .45)
     for x, zz, tx, tz in ((-12.9, -4.6, -11.0, -8.9), (-6, 9.6, -6.2, 12), (0, 9.6, 1.2, 11.7), (6, 9.6, 6.3, 11.6), (-12.9, 6.4, -10.8, 8.6)):
         p = [A([x, yc + .72, zz]), A([x + (tx - x) * .3, yc + .98, zz + (tz - zz) * .3]), A([x + (tx - x) * .75, yc + .6, zz + (tz - zz) * .75]), A([tx, yc + .02, tz])]; c = [(1 - t) ** 3 * p[0] + 3 * t * (1 - t) ** 2 * p[1] + 3 * t * t * (1 - t) * p[2] + t ** 3 * p[3] for t in np.linspace(0, 1, 13)]; z.tube(c, .13, 'mat_foil', 12); [z.tube([c[i] * .52 + c[i + 1] * .48, c[i] * .48 + c[i + 1] * .52], .137, 'mat_foil', 12, w=.3) for i in range(12)]
-    z.pipe([(-13.7, 11.3, -9.7), (13.6, 11.3, -9.7)], .045, 'mat_metalpaint_oxblood', 3.); z.pipe([(-13.7, 11.05, -9.75), (13.6, 11.05, -9.75)], .03, 'mat_metalpaint_grey', 3.); z.trunking([(13.8, 11.7, -9.6), (13.8, 11.7, -.9)], .1, .06, 'mat_metalpaint_grey')
+    [z.pipe([(-13.7, h, q), (-1.25 + d, h, q), (-1.25 + d, h2, q), (1.25 - d, h2, q), (1.25 - d, h, q), (13.6, h, q)], rr, m, 3.) for h, h2, q, rr, m, d in ((11.3, 12.27, -9.7, .045, 'mat_metalpaint_oxblood', 0), (11.05, 12.18, -9.75, .03, 'mat_metalpaint_grey', .14))]      # up and over the way to the shops; z.trunking([(13.8, 11.7, -9.6), (13.8, 11.7, -.9)], .1, .06, 'mat_metalpaint_grey')
     # the hatch over the exit corridor, its ladder folded on it
     x, zz = 12, 13.5; z.box(x - .5, y + .012, zz - .75, x + .5, y + .05, zz + .75, 'mat_metalpaint_ochre', b=.01); z.box(x - .42, y + .05, zz - .67, x + .42, y + .062, zz + .67, 'mat_diamond', b=.003); z.tube([(x - .1, y + .06, zz - .5), (x - .1, y + .11, zz - .5), (x + .1, y + .11, zz - .5), (x + .1, y + .06, zz - .5)], .009, 'mat_steel', 7)
     for k in range(2): [z.box(x + s * .22 - .016, y + .075 + k * .05, zz - .42, x + s * .22 + .016, y + .115 + k * .05, zz + .62, 'mat_steel', b=.004) for s in (-1, 1)]; [z.tube([(x - .22, y + .095 + k * .05, zz - .34 + i * .25), (x + .22, y + .095 + k * .05, zz - .34 + i * .25)], .012, 'mat_steel', 6, w=.4) for i in range(4)]
@@ -367,12 +367,12 @@ def cat_home(z):
         for a, b in zip(c[:-1], c[1:]):
             if abs(a[0] - b[0]) < 1e-6 and min(abs(a[0] - z.i[0]), abs(a[0] - z.i[2])) < .05 or abs(a[1] - b[1]) < 1e-6 and min(abs(a[1] - z.i[1]), abs(a[1] - z.i[3])) < .05: continue
             lo, hi = np.minimum(a, b), np.maximum(a, b); z.box(lo[0] - .05, 9.38, lo[1] - .05, hi[0] + .05, yc + .16, hi[1] + .05, 'mat_metalpaint_black', b=.01)
-    z.ceil('mat_deck'); joists(z, z.reg, 'x', 2.05, z.top, .42, .8)
+    z.ceil('mat_deck'); joists(z, z.reg, 'x', 2.05, z.top, .42, .8, off=.12)
     for x in (-21, -11, -1): z.box(x - .09, z.top - .5, z.i[1], x + .09, z.top - .02, z.i[3], 'mat_joist', b=.012); 
     for k in ('main_cat_home', 'night_cat_home'):
-        for p in L['lights'].get(k, {}).get('fittings', []): cage(z, p[0], p[1], p[2], 80)
+        for p in L['lights'].get(k, {}).get('fittings', []): cage(z, p[0], p[1], p[2], 90)
     # the lamps of the sets below throw their light up between the walls
-    for x, zz, p in ((-18.4, -49, 5.5), (-11, -44, 6.5), (-27.6, -44.5, 5), (-20.2, -44, 6), (-8.4, -33.4, 5), (-16.6, -32.6, 5), (-27.4, -34, 4.5), (0, -43, 5.5), (6, -48, 4.5)): z.light('area', (x, 7.3, zz), '#ffd3a0', p * 6, 'main', (2.2, 2.2), d=(0, 1, 0), spread=120); z.light('area', (x, 7.3, zz), '#ffc792', p * .12, 'emer', (2.2, 2.2), d=(0, 1, 0), spread=120)
+    for x, zz, p in ((-18.4, -49, 5.5), (-11, -44, 6.5), (-27.6, -44.5, 5), (-20.2, -44, 6), (-8.4, -33.4, 5), (-16.6, -32.6, 5), (-27.4, -34, 4.5), (0, -43, 5.5), (6, -48, 4.5)): z.light('area', (x, 7.3, zz), '#ffd3a0', p * 30, 'main', (2.2, 2.2), d=(0, 1, 0), spread=120); z.light('area', (x, 7.3, zz), '#ffc792', p * .8, 'emer', (2.2, 2.2), d=(0, 1, 0), spread=120)
     # what a shop of 1992 hung from its roof: pipes with lamps on them, ducts, black
     for zz in (-49.6, -45.6, -36.6, -31.4): z.tube([(-30.7, 9.62, zz), (-5.3 if zz > -36 else 8.6, 9.62, zz)], .024, 'mat_metalpaint_black', 7); [z.tube([(x, 9.62, zz), (x, z.top - .4, zz)], .006, 'mat_steel_worn', 4, w=.3) for x in np.arange(-29, -6 if zz > -36 else 8, 3.4)]
     z.duct(-30.2, -47.6, 8.4, -47.6, 9.55, .9, .62, 'mat_metalpaint_black', 2.4); z.duct(-24.6, -30.4, -24.6, -11, yc + .1, .8, .6); z.duct(-24.2, -14.5, -1.4, -14.5, yc + .1, .8, .6); z.pipe([(2.2, 11.4, -10.4), (2.2, 11.4, -51.6)], .05, 'mat_metalpaint_oxblood', 3.2); z.pipe([(-3.4, 11.5, -10.4), (-3.4, 11.5, -27)], .035, 'mat_metalpaint_grey', 3.2)
@@ -408,17 +408,36 @@ def plant(z):
     for x, zz in ((26.8, -4.6), (26.8, 4.8)): z.box(x - .45, y + 2.0, zz - .5, x + .45, z.top, zz + .5, 'mat_duct', b=.01); z.box(x - .5, y + 1.98, zz - .55, x + .5, y + 2.05, zz + .55, 'mat_steel', b=.006)
     z.box(16.4, y + 2.0, 5.2, 17.6, z.top, 6.0, 'mat_duct', b=.01); z.pipe([(28.6, y + .5, -7.6), (28.6, y + .5, 7.6)], .06, 'mat_metalpaint_bottle', 1.9); z.pipe([(28.6, y + .72, -7.6), (28.6, y + .72, 7.6)], .06, 'mat_metalpaint_oxblood', 1.9); [z.valve((28.5, y + .61, zz), 'x', .1) for zz in (-1.2, 1.4)]
     z.trunking([(20.6, y + 2.2, z0 + .06), (28.7, y + 2.2, z0 + .06)], .14, .08, 'mat_metalpaint_grey'); [z.trunking([(x, y + 2.05, z0 + .08), (x, y + 2.2, z0 + .08)], .1, .06, 'mat_metalpaint_grey') for x in (20.6, 21.7)]
+    # water for the coils: a vessel on saddles, two pumps, one of them in pieces
+    zc = -5.25; xt = 15.6; L_ = [(.001, -1.62), (.3, -1.58), (.48, -1.46), (.55, -1.28), (.55, 1.28), (.48, 1.46), (.3, 1.58), (.001, 1.62)]
+    with z.at(T(xt, y + 1.0, zc), RX(90)): z.lathe(L_, 'mat_metalpaint_bottle', 32, crease=30); [z.lathe([(.555, q - .03), (.565, q - .03), (.565, q + .03), (.555, q + .03)], 'mat_steel_worn', 32, w=.5) for q in (-.9, 0, .9)]
+    for q in (-.95, .95): z.box(xt - .5, y, zc + q - .07, xt + .5, y + .62, zc + q + .07, 'mat_metalpaint_grey', b=.012)
+    z.pipe([(xt, y + 1.5, zc - .9), (xt, z.top - .3, zc - .9), (28.6, z.top - .3, zc - .9)], .055, 'mat_metalpaint_bottle', 2.4, sides=12); z.pipe([(xt, y + 1.5, zc + .9), (xt, z.top - .3, zc + .9), (24.9, z.top - .3, zc + .9)], .055, 'mat_metalpaint_oxblood', 2.4, sides=12)
+    pad(z, 14.9, -3.2, 16.3, -2.1); [z.valve((xt, y + 1.75, zc + q), 'x', .11) for q in (-.9, .9)]
+    for i, x in enumerate((15.25, 15.95)):      # pumps
+        with z.at(T(x, y + .34, -2.65), RX(90)): z.lathe([(.001, -.42), (.12, -.4), (.14, -.34), (.14, .08), (.17, .1), (.17, .14), (.08, .16), (.08, .22), (.15, .24), (.19, .3), (.15, .4), (.001, .42)], 'mat_metalpaint_grey' if i else 'mat_metalpaint_oxblood', 20, crease=25); [z.box(-.147, -.32 + k * .05, -.012, .147, -.3 + k * .05, .012, 'mat_darkmetal', b=0, w=.2) for k in range(7)]
+        z.box(x - .16, y + .1, -3.0, x + .16, y + .2, -2.3, 'mat_darkmetal', b=.01)
+    z.col(15.0, y, -7.1, 16.2, y + 1.6, -3.8); z.col(14.9, y, -3.2, 16.3, y + .55, -2.1)
+    # mesh round the machine, with the gap where the gate was
+    fx0, fz0, fx1, fz1 = 20.75, -4.75, 23.75, -1.95; F = [((fx0, fz0), (fx1, fz0)), ((fx1, fz0), (fx1, fz1)), ((fx0, fz1), (21.9, fz1)), ((22.9, fz1), (fx1, fz1))]; G = 'mat_metalpaint_ochre'
+    for (a, b), (c, d) in F:
+        for h in (.12, 1.42): z.tube([(a, y + h, b), (c, y + h, d)], .016, G, 7, w=.6)
+        for q in (0, 1): z.tube([(a + (c - a) * q, y, b + (d - b) * q), (a + (c - a) * q, y + 1.42, b + (d - b) * q)], .02, G, 7, w=.6)
+        n = round(math.dist((a, b), (c, d)) / .075); [z.tube([(a + (c - a) * i / n, y + .12, b + (d - b) * i / n), (a + (c - a) * i / n, y + 1.42, b + (d - b) * i / n)], .0028, 'mat_steel_worn', 3, caps=False, w=.15) for i in range(1, n)]; [z.tube([(a, y + .12 + 1.3 * k / 17, b), (c, y + .12 + 1.3 * k / 17, d)], .0028, 'mat_steel_worn', 3, caps=False, w=.15) for k in range(1, 17)]
+        z.col(min(a, c) - .03, y, min(b, d) - .03, max(a, c) + .03, y + 1.42, max(b, d) + .03)
+    # rope left over from the last change, coils of it, a drum
+    for (x, zz, R) in ((18.6, -7.1, .34), (19.3, -6.95, .26)): [z.tube([((R - .02 * (k % 2)) * math.cos(q) + x, y + .03 + k * .028, (R - .02 * (k % 2)) * math.sin(q) + zz) for q in np.arange(20) * math.pi / 10], .013, 'mat_steel_worn', 5, closed=True, w=.4) for k in range(5)]
     # the way up: a coaming, a lid with a line of night round it
     for a_, b_, c_, d_ in ((23.5, 4.5, 23.56, 5.5), (24.44, 4.5, 24.5, 5.5), (23.56, 4.5, 24.44, 4.56), (23.56, 5.44, 24.44, 5.5)): z.box(a_, z.top - .02, b_, c_, 13.36, d_, 'mat_metalpaint_ochre', b=.004)
-    z.flat(sbox(23.6, 4.6, 24.4, 5.4), '-y', 13.34, 'mat_metalpaint_grey', w=.6); z.box(23.62, 13.24, 4.98, 24.38, 13.28, 5.02, 'mat_steel', b=.006); z.flat(sbox(23.56, 4.56, 24.44, 5.44).difference(sbox(23.6, 4.6, 24.4, 5.4)), '-y', 13.35, 'emi_night_gap', w=.3); z.light('area', (24, 13.3, 5), '#c6cad0', .9, 'emer', (.7, .7), spread=100)
+    z.flat(sbox(23.6, 4.6, 24.4, 5.4), '-y', 13.34, 'mat_metalpaint_grey', w=.6); z.box(23.62, 13.24, 4.98, 24.38, 13.28, 5.02, 'mat_steel', b=.006); z.flat(sbox(23.56, 4.56, 24.44, 5.44).difference(sbox(23.6, 4.6, 24.4, 5.4)), '-y', 13.35, 'emi_night_gap', w=.3); z.light('area', (24, 13.3, 5), '#c6cad0', 9, 'emer', (.7, .7), spread=100)
     with z.at(z.on('n', 24.4)): z.extrude(rrect(-.62, 1.0, .62, 1.85, .01), 0, .02, 'mat_osb', bevel=.004); [z.flat(sbox(u, v, u + .19, v + .26), '+z', .0215 + i * .0003, 'mat_paper' if i % 3 else 'mat_paper_yellow', w=.5) for i, (u, v) in enumerate(((-.55, 1.5), (-.32, 1.52), (-.55, 1.12), (-.08, 1.49), (.2, 1.5), (-.3, 1.1)))]; line(z, 'LIFT 1  M', .06, 1.72, 'mat_plastic_black', x=.35, d=.0215)
     with z.at(z.on('n', 18.4)): plate(z, 'LIFT MOTOR ROOM  NO ADMITTANCE', y=1.62, h=.07)
     z.vent('e', 0, 1.4, .9, .6); safety(z)
 mats.emi('emi_night_gap', '#aeb3ba', .6, 'emer', light=False); mat('mat_epoxy_grey', 'concretefloor', '#8f8b80', 3., 0, 1., .8)
 # =================================================================== under the sky
-mats.emi('emi_nightsky', '#ffffff', .25, 'emer', set='nightsky', light=False); mats.M['emi_nightsky']['etex'] = 'nightsky'; mats.emi('emi_glassroof', '#e9dcb8', .16, 'emer', light=False); mats.emi('emi_sodium', '#ffb765', 9., 'emer', light=False); mats.emi('emi_window_far', '#e8b878', .5, 'emer', light=False)
-mat('mat_silhouette', 'smooth', '#0b0b0b', 1., 0, .1, .1); mat('mat_puddle', 'smooth', '#0e0e0f', 1., 0, 1.3, .06); mat('mat_zinc', 'laminate', '#8e8f8a', 1.2, .4, .85, 1.); mat('mat_paver', 'concretefloor', '#8a857a', 3., 0, .5, 1.)
-def puddle(r, x, zz, s): n = 22; ph = [r.uniform(0, 6.28) for _ in range(4)]; return Polygon([(x + s * (1 + .28 * math.sin(2 * a + ph[0]) + .16 * math.sin(3 * a + ph[1]) + .09 * math.sin(5 * a + ph[2])) * math.cos(a) * 1.35, zz + s * (1 + .22 * math.sin(2 * a + ph[3]) + .14 * math.sin(4 * a + ph[1])) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))])
+mats.emi('emi_nightsky', '#ffffff', .25, 'emer', set='nightsky', light=False); mats.M['emi_nightsky']['etex'] = 'nightsky'; [(mats.emi('emi_glassroof' + k, '#ffffff', e, 'emer', set='glassroof', light=False), mats.M['emi_glassroof' + k].update(etex='glassroof')) for k, e in (('', .34), ('_dim', .1))]; mats.emi('emi_sodium', '#ffb765', 9., 'emer', light=False); mats.emi('emi_window_far', '#e8b878', .5, 'emer', light=False)
+mat('mat_silhouette', 'smooth', '#0b0b0b', 1., 0, .1, .1); mat('mat_puddle', 'gravel', '#4b4b4a', 2., 0, 1.3, .07, mset='smooth'); mat('mat_puddle_lot', 'asphalt', '#5a5a5a', 4., 0, 1.3, .06, mset='smooth'); mat('mat_zinc', 'laminate', '#8e8f8a', 1.2, .4, .85, 1.); mat('mat_paver', 'concretefloor', '#8a857a', 3., 0, .5, 1.)
+def puddle(r, x, zz, s): n = 44; ph = [r.uniform(0, 6.28) for _ in range(4)]; return Polygon([(x + s * (1 + .28 * math.sin(2 * a + ph[0]) + .16 * math.sin(3 * a + ph[1]) + .09 * math.sin(5 * a + ph[2])) * math.cos(a) * 1.35, zz + s * (1 + .22 * math.sin(2 * a + ph[3]) + .14 * math.sin(4 * a + ph[1])) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))])
 def sky(z, box, y, L_, hexc='#c9ccd1'):
     """what a covered night sky gives: a wide soft light without a direction. L_ = its brightness"""
     x0, z0, x1, z1 = box; z.light('area', ((x0 + x1) / 2, y, (z0 + z1) / 2), hexc, L_ * math.pi * (x1 - x0) * (z1 - z0), 'emer', (x1 - x0, z1 - z0))
@@ -444,14 +463,15 @@ def roof(z):
     for s in (-1, 1):
         for i in range(n):
             a, b = -9 + 2 * i + .05, -9 + 2 * i + 1.95
-            for f0, f1 in ((0, .5), (.5, 1)): z.quad((a, yb + (ry - yb) * f0, s * 5 * (1 - f0)), (b, yb + (ry - yb) * f0, s * 5 * (1 - f0)), (b, yb + (ry - yb) * f1, s * 5 * (1 - f1)), (a, yb + (ry - yb) * f1, s * 5 * (1 - f1)), 'emi_glassroof' if (i * 5 + int(f0 * 2) * 3 + s) % 11 else 'mat_board_back', two=False)
+            for c in (.63, 1.27): z.tube([(a + c - .05, yb + .02, s * 5), (a + c - .05, ry + .02, 0)], .014, 'mat_zinc', 5, w=.4)
+            for f0, f1 in ((0, .5), (.5, 1)): dim = (i * 7 + int(f0 * 2) * 3 + s * 2) % 5 == 0; z.quad((a, yb + (ry - yb) * f0, s * 5 * (1 - f0)), (b, yb + (ry - yb) * f0, s * 5 * (1 - f0)), (b, yb + (ry - yb) * f1, s * 5 * (1 - f1)), (a, yb + (ry - yb) * f1, s * 5 * (1 - f1)), 'mat_board_back' if (i, f0, s) in ((2, .5, 1), (6, 0, -1)) else 'emi_glassroof_dim' if dim else 'emi_glassroof', uv=[((i * 3 + s) % 4 / 4 + .006, f0), ((i * 3 + s) % 4 / 4 + .244, f0), ((i * 3 + s) % 4 / 4 + .244, f1), ((i * 3 + s) % 4 / 4 + .006, f1)])      # some panes were painted over, two are boarded
         for i in range(n + 1): x = -9 + 2 * i; z.tube([(x, yb + .03, s * 5), (x, ry + .03, 0)], .04, 'mat_zinc', 6, w=.6)
         z.tube([(-9, (yb + ry) / 2 + .03, s * 2.5), (9, (yb + ry) / 2 + .03, s * 2.5)], .035, 'mat_zinc', 6, w=.6)
     z.box(-9, ry - .02, -.16, 9, ry + .07, .16, 'mat_zinc', b=.02); [z.add([[(x, yb, -5), (x, yb, 5), (x, ry, 0)][::s]], 'mat_zinc', chart=True) for x, s in ((-8.99, 1), (8.99, -1))]
     rail = [(-9.5, -5.5), (9.5, -5.5), (9.5, 5.5), (-9.5, 5.5), (-9.5, -5.5)]; G = 'mat_steel_worn'      # rail round the pit
     for a, b in zip(rail[:-1], rail[1:]): a, b = A(a), A(b); n_ = round(np.linalg.norm(b - a) / 1.9); [z.tube([(a[0], y + h, a[1]), (b[0], y + h, b[1])], .021 if h > .8 else .015, G, 8) for h in (1.05, .6)]; [z.tube([(p[0], y, p[1]), (p[0], y + 1.05, p[1])], .02, G, 7, w=.6) for p in (a + (b - a) * i / n_ for i in range(n_))]
     z.col(-9.5, y, -5.5, 9.5, y + 1.05, 5.5)
-    z.light('area', (0, 12.95, 0), '#e9e2c2', 26, 'emer', (15, 7), d=(0, 1, 0), spread=170)
+    z.light('area', (0, 12.95, 0), '#e9e2c2', 110, 'emer', (15, 7), d=(0, 1, 0), spread=170)
     # hatch: upstand under the lid of the prop
     for a in ((23.42, 4.42, 24.58, 4.5), (23.42, 5.5, 24.58, 5.58), (23.42, 4.5, 23.5, 5.5), (24.5, 4.5, 24.58, 5.5)): z.box(a[0], y, a[1], a[2], y + .3, a[3], 'mat_bitumen', b=.012, skip='-y')
     # pipes on blocks, a trunk between the machines, one conductor with its clips
@@ -465,7 +485,7 @@ def roof(z):
         for s in (-1, 1): z.box(s * .28 - .05, 1.142, -.3, s * .28 + .05, 1.147, .05, 'mat_rust', b=.001)
     # the seat: two bricks and a board against the machine, a tin full of ends
     z.box(10.1, y + .3, 4.6 + 1.45, 11.2, y + .335, 4.95 + 1.45, 'mat_planks_old', b=.006); [z.box(x, y, 6.12, x + .2, y + .3, 6.32, 'mat_block_grey', b=.008) for x in (10.2, 10.9)]
-    sky(z, (-30, -28, 50, 31), y + 11, .044)
+    sky(z, (-30, -28, 50, 31), y + 11, .19)
 def tree(z, r, x, zz, h, face='-z'):
     """a bare tree against the sky, flat: nobody will ever walk round it"""
     P = []
@@ -481,7 +501,7 @@ def night_view(z):
     P = [puddle(r, x, zz, s) for x, zz, s in ((5.8, 34.5, 1.7), (-2.6, 38, 2.4), (1.6, 44.6, 1.5), (11, 41, 1.9), (-11, 34, 1.4), (-16, 46, 2.6), (22, 37, 2.2), (-28, 39, 2.0), (30, 50, 2.6), (3, 55, 2.8), (-6, 60, 1.6))]; ln = []
     for i in range(-15, 16): ln += [sbox(i * 2.8 - .06, 34.6, i * 2.8 + .06, 40), sbox(i * 2.8 - .06, 46, i * 2.8 + .06, 56.4)]
     ln += [sbox(-42.1, 51.14, 42.1, 51.26)]; old = [affinity.translate(q, .55, .3) for q in ln[::3]]
-    z.partition(lot, [(unary_union(old), 'mat_roadline_old'), (unary_union(ln), 'mat_roadline')] + [(p, 'mat_puddle') for p in P], 'mat_asphalt_wet', '+y', 0.)
+    z.partition(lot, [(unary_union(old), 'mat_roadline_old'), (unary_union(ln), 'mat_roadline')] + [(p, 'mat_puddle_lot') for p in P], 'mat_asphalt_wet', '+y', 0.)
     far = sbox(-170, -150, 170, 170).difference(unary_union([lot, sbox(-40, -52, 81, 28.78)])); road = sbox(-170, 68, 170, 76); z.partition(far, [(sbox(-170, 64, 170, 68), 'mat_soil_dark'), (road, 'mat_asphalt_wet'), (unary_union([sbox(-168 + i * 9, 71.9, -165 + i * 9, 72.08) for i in range(38)]), 'mat_roadline_old')], 'mat_soil_dark', '+y', -.012, .07)
     for a in ((-62, 63.8, -9, 64.05), (-2, 63.8, 62, 64.05)): z.box(a[0], 0, a[1], a[2], .15, a[3], 'mat_concrete', b=.02, w=.4)
     for i, x in enumerate((-22.4, 11.2, 33.6)):      # islands with what was planted in 1992
@@ -491,7 +511,7 @@ def night_view(z):
     for x, zz, on in ((4.7, 31.6, 1), (-22.4, 43, 0), (33.6, 43, 0), (11.2, 43, 0), (-44, 58, 0), (44, 58, 0)):
         H_ = 5.6 if on else 8.4; dx = -.5 if on else 0; z.cyl(x, 0, zz, .24, .62, 'mat_concrete', 16); z.tube([(x, .6, zz), (x, H_ - .5, zz)], .075, 'mat_metalpaint_grey', 10); z.tube([(x, H_ - .5, zz), (x + dx * .3, H_ - .16, zz - .1), (x + dx, H_ - .1, zz - .6 if on else zz - .9)], .045, 'mat_metalpaint_grey', 8)
         hx, hz = x + dx, (zz - .6 if on else zz - .9); z.box(hx - .17, H_ - .2, hz - .42, hx + .17, H_ - .04, hz + .22, 'mat_metalpaint_grey', b=.04); z.flat(rrect(hx - .13, hz - .36, hx + .13, hz + .06, .03), '-y', H_ - .203, 'emi_sodium' if on else 'mat_plastic_cream', w=.2)
-        if on: z.light('spot', (hx, H_ - .24, hz - .15), '#ffb468', 640, 'emer', (.14,), angle=158, blend=.7)
+        if on: z.light('spot', (hx, H_ - .24, hz - .15), '#ffb468', 1200, 'emer', (.14,), angle=158, blend=.7)
     # the sign by the road: names out of fashion, then empty boards
     x, zz = -19.5, 61.4; [z.box(x + s * 2.1 - .16, 0, zz - .16, x + s * 2.1 + .16, 10.2, zz + .16, 'mat_metalpaint_grey', b=.02, w=.5) for s in (-1, 1)]; z.box(x - 2.7, 7.6, zz - .3, x + 2.7, 10.4, zz + .3, 'mat_enamel_oxblood', b=.05, w=.5)
     with z.at(T(x, 0, zz - .3), RY(180)): t, w = font.text('MERRYFIELD', .58, .2); z.extrude(affinity.translate(t, 0, 9.3), 0, .06, 'mat_plastic_cream'); t, w = font.text('MALL', .95, .2); z.extrude(affinity.translate(t, 0, 7.95), 0, .06, 'mat_plastic_cream')
@@ -563,7 +583,7 @@ def first_aid(z):
     for zz in (18.2, 20.9): 
         with z.at(z.on('w', zz)): z.box(-.5, .95, 0, .5, 1.08, .05, 'mat_enamel_cream', b=.01); outlet(z, -.3, .985); outlet(z, -.18, .985); z.flat(circle(.25, 1.015, .022, 12), '+z', .0505, 'mat_enamel_bottle', w=.3)
     z.vent('s', 23.2, 2.6, .6, .3); safety(z, y + hc)
-mat('mat_lino_hosp_worn', 'vct_plain', '#c4b795', 2.4, 0, 1.25, .8, nset='vct', mset='vct'); mat('mat_cloth_cream_dull', 'velvet', '#f3ead3', .8, 0, .12, 1.)
+mat('mat_lino_hosp_worn', 'vct_plain', '#c4b795', 2.4, 0, 1.25, .8, nset='vct', mset='vct'); mat('mat_cloth_cream_dull', 'smooth', '#d3c7aa', .8, 0, .1, 1., nset='velvet')
 @zone
 def mgmt(z):
     """Centre Management, moved out in March. The carpet remembers the desks; the sockets hang from the wall; the plate of the door lies on the sill inside"""

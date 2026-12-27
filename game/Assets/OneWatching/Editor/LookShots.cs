@@ -76,7 +76,7 @@ namespace OneWatching.EditorTools
         static IEnumerator All()
         {
             Time.captureDeltaTime = 1 / 30f; Application.runInBackground = true; ShaderUtil.allowAsyncCompilation = false; // no picture with half the shaders
-            Bootstrap.Run(t => t.Name is "SettingsService" or "WorldService" or "PlayerController"); var cam = G.Player.Cam; for (int i = 0; i < 6; i++) yield return null; Debug.Log("LOOK ready");
+            Bootstrap.Run(t => t.Name is "SettingsService" or "WorldService" or "PlayerController"); var cam = G.Player.Cam; if (args.ContainsKey("lean")) G.Settings.Set(Cfg.Textures, 1); /* half as sharp, a quarter of the memory: for a machine that others need too */ for (int i = 0; i < 6; i++) yield return null; Debug.Log("LOOK ready");
             string watch = args.TryGetValue("watch", out var w) && w != "" ? w : null;
             if (watch == null) { var job = args.TryGetValue("shots", out var f) && f != "" ? JsonUtility.FromJson<Job>(File.ReadAllText(f)) : new Job(); if (args.TryGetValue("only", out var o) && o != "") job.only = o.Split(','); if (args.TryGetValue("shotsOut", out var d) && d != "") job.dir = d; for (var j = Take(job, cam); j.MoveNext();) yield return null; yield break; }
             Directory.CreateDirectory(watch); string ask = Path.Combine(watch, "job.json"), done = Path.Combine(watch, "done.txt"); File.WriteAllText(done, "ready");

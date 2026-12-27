@@ -13,14 +13,16 @@
   "wps": 2.45
  },
  "clerk_real": {
-  "f0": 200.6,
-  "f0_range_st": 21.4,
-  "noise_db": -78.7,
-  "prompt": "(A 72-year-old American man with a gentle, thin, kindly, creaky grandfather voice, gentle, kindly, unhurried, close microphone, dry room, natural, not an announcer)First try! That's two. You've got room for one more. Go on, whisper something. She'll say it right back.",
-  "seed": 45640,
-  "take": 2,
+  "f0": 191.1,
+  "f0_range_st": 8.1,
+  "hum": 0.37,
+  "noise_db": -34.1,
+  "prompt": "(A 71-year-old American woman with a low, gentle, husky, slightly creaky alto voice, slow and kindly, gentle, kindly, unhurried, close microphone, dry room, natural, not an announcer)Go on, whisper something. She'll say it right back. That's two. You've got room for one more.",
+  "seed": 45641,
+  "take": 3,
   "wer": 0.0,
-  "wps": 2.6
+  "why": "a woman of seventy, as her line says; low, a little creak, moves; far from every other voice",
+  "wps": 3.33
  },
  "counter_guy_real": {
   "f0": 122.8,
@@ -439,14 +441,16 @@
   "wps": 1.8
  },
  "woman_outside_real": {
-  "f0": 378.7,
-  "f0_range_st": 18.7,
-  "noise_db": -82.6,
-  "prompt": "(A 40-year-old American woman with a clear, bright, carrying voice, calling out loud from a car window, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer)Hon? Dinner!",
-  "seed": 65567,
-  "take": 2,
-  "wer": 0.5,
-  "wps": 1.06
+  "f0": 215.2,
+  "f0_range_st": 12.4,
+  "hum": 0.66,
+  "noise_db": -52.8,
+  "prompt": "(A 42-year-old American woman with a warm, full, medium-low voice, raising her voice a little across a parking lot, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer)Hun? Dinner! Come on, it's getting cold. Hun? Get in the car, honey.",
+  "seed": 65565,
+  "take": 0,
+  "wer": 0.0,
+  "why": "a grown woman raising her voice, all words clear; the others climbed to a squeal",
+  "wps": 2.64
  },
  "zoe_camera": {
   "f0": 182.7,

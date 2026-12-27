@@ -554,26 +554,26 @@
    "auditions": 3
   },
   "clerk": {
-   "role": "Toy store clerk, 70s, gentle.",
-   "person": "A 72-year-old American man with a gentle, thin, kindly, creaky grandfather voice",
+   "role": "Toy store clerk, a woman of seventy, gentle, has given this demo a thousand times.",
+   "person": "A 71-year-old American woman with a low, gentle, husky, slightly creaky alto voice, slow and kindly",
    "registers": {
     "real": {
      "style": "gentle, kindly, unhurried",
      "describe": "gentle, kindly, unhurried, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "audition": "Go on, whisper something. She'll say it right back. That's two. You've got room for one more."
     }
    },
    "check": {
     "f0": [
-     130,
-     301
+     124,
+     287
     ],
     "wps": [
      1.3,
      4.2
     ]
    },
-   "auditions": 3
+   "auditions": 4
   },
   "guard": {
    "role": "Security guard, 60s, last night on the job.",
@@ -810,25 +810,25 @@
   },
   "woman_outside": {
    "role": "A woman calling from a car, 1996. Must not hint at who she is: cast nobody else's voice here except on purpose.",
-   "person": "A 40-year-old American woman with a clear, bright, carrying voice",
+   "person": "A 42-year-old American woman with a warm, full, medium-low voice",
    "registers": {
     "real": {
-     "style": "calling out loud from a car window, ordinary, impatient, loving",
-     "describe": "calling out loud from a car window, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "style": "raising her voice across a parking lot, ordinary, impatient, loving",
+     "describe": "raising her voice a little across a parking lot, ordinary, impatient, loving, close microphone, dry room, natural, not an announcer",
+     "audition": "Hun? Dinner! Come on, it's getting cold. Hun? Get in the car, honey."
     }
    },
    "check": {
     "f0": [
-     246,
-     568
+     150,
+     420
     ],
     "wps": [
      0.7,
      4.0
     ]
    },
-   "auditions": 3
+   "auditions": 5
   },
   "girl_back": {
    "role": "Girl at the back, about 18, not sure she is allowed.",
@@ -1182,6 +1182,10 @@
   "t5_nell_01": "c2_04_doll_01"
  },
  "say": {
+  "t2_crowd_04": "They can quit any time they want, hun. It's a contest.",
+  "t3_crowd_01": "Last line, hun. Print it nice and big.",
+  "t3_crowd_02": "Hun? Dinner!",
+  "t6_crowd_02": "Shhh, hun.",
   "c1_12_danny_02": "Eighty-four percent. What do you mean, eighty—",
   "c1_09_danny_01": "Hello? ...Hello! Oh, this is the best thing I've ever done.",
   "ep_01_detective_05": "Mm-hm."

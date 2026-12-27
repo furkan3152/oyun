@@ -49,8 +49,10 @@ def main(d, o, only=None):
     if do('head'):
         s = S.rest('B'); h = (px(HEAD[2]), px(HEAD[0])); al = np.minimum(edge(h[0], 20)[:, None], edge(h[1], 14)[None])
         for i in range(7):
-            r = (X[i] - HEAD[0] / 2, HEAD[1], HEAD[0], HEAD[2])
-            for l in {0, i, i + 1, i + 2}: save(out(cut(s, 'B', r) + (cut(S.lamp('B', l), 'B', r) if l else 0)), f'{o}/menu_head_{i + 1}_{l}', alpha=al)
+            r = (X[i] - HEAD[0] / 2 + (14 if i == 5 else 0), HEAD[1], HEAD[0], HEAD[2])
+            m = max(0, px(CROP['B'][0]) - px(r[0])); b = al.copy(); pad = lambda v: np.pad(cut(v, 'B', (r[0] + m / K, r[1], r[2] - m / K, r[3])), ((0, 0), (h[1] - px(r[2] - m / K), 0), (0, 0)), 'edge')      # the first one stands so near the frame that the sheet ends beside him
+            if m: b[:, :m] = 0; b[:, m:m + 14] *= edge(28, 14)[None, :14]
+            for l in {0, i, i + 1, i + 2}: save(out(pad(s) + (pad(S.lamp('B', l)) if l else 0)), f'{o}/menu_head_{i + 1}_{l}', alpha=b)
     if do('sit'):
         s = S.rest('C'); e = np.minimum(edge(px(SEATS[2]), 40)[None], edge(px(SEATS[3]), 40, True, False)[:, None])[..., None]; r0 = cut(S.rest('R'), 'R', SEATS)
         for k in range(0, 9): v = cut(s, 'C', SEATS) + (cut(S.lamp('C', k), 'C', SEATS) if k else 0); save(out(r0 * (1 - e) + v * e), f'{o}/menu_sit_{k}', 90)

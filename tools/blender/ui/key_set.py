@@ -1,5 +1,5 @@
 """The key picture of the shop page and of the window title: the street of the menu, somebody who stands before the window, and somebody who looks at you.
-/opt/bl/bin/python key_set.py OUT PEEKY.blend SHADOW.blend [--w 2560] [--spp 64] [--square] [--name key]      PEEKY.blend: peeky_still.py OUT idle_peek 120 --fur 480000 --head; SHADOW.blend: the same tool, idle_sway 150
+/opt/bl/bin/python key_set.py OUT PEEKY.blend SHADOW.blend [--w 2560] [--spp 64] [--square] [--name key]      PEEKY.blend: peeky_still.py OUT idle_peek 120 --fur 700000 --head --smile .85; SHADOW.blend: the same tool, idle_sway 150
 One lamp: over the place in the window that is still free. It draws the one who stands before it as a dark shape and throws his shadow at us; and the shadow is not his.
 The lamps come out on sheets of their own (menu_set.layers), key_grade.py makes the picture."""
 import sys, os, math, argparse
@@ -11,7 +11,7 @@ M.A_ = argparse.Namespace(out=Q.out); M.board = lambda *k: None; M.SIGN = ''    
 VIEW = (2.55, 2.00, 10.6, 2.40, 4.18) if not Q.square else (3.1, 2.00, 10.6, 3.90, 4.42)      # x, eye, z, middle of the picture at the wall, upper edge at the wall
 WIDE = 9.7 if not Q.square else 5.6                                                             # metres of the wall from left to right
 MAN = (4.87, 0., .82)                                                                            # seen from here he is the one on eight
-FACE = dict(d=1.72, u=-.345, v=-.015, turn=16) if not Q.square else dict(d=2.0, u=-.29, v=-.085, turn=16)   # his face: distance, and where in the picture (share of the width / height from the middle)
+FACE = dict(d=1.72, u=-.345, v=-.015, turn=16) if not Q.square else dict(d=2.0, u=-.285, v=-.105, turn=13)   # his face: distance, and where in the picture (share of the width / height from the middle)
 TITLE = (3.36, 3.69, .64) if not Q.square else (3.66, 3.69, .60)                               # middle of the letters, height of their middle, size
 def main():
     import bpy, numpy as np; from mathutils import Vector, Matrix
@@ -54,7 +54,7 @@ def main():
     c = bpy.data.curves.new('title', 'FONT'); c.body = '1 WATCHING'; c.font = bpy.data.fonts.load(M.ROOT + '/game/Assets/Art/UI/Fonts/Corben-Bold.ttf'); c.size = TITLE[2] / .70; c.extrude = .035; c.bevel_depth = .006; c.bevel_resolution = 2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = 1.03
     t = bpy.data.objects.new('title', c); S.collection.objects.link(t); t.location = (TITLE[0], -.36, TITLE[1]); t.rotation_euler = (math.pi / 2, 0, 0); m = bpy.data.materials.new('sign'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.80, .74, .60, 1); b.inputs['Roughness'].default_value = .38; c.materials.append(m)
     lamp('AREA', (TITLE[0], TITLE[1] - 1.5, 2.6), (TITLE[0], TITLE[1], .3), 60, '#ffe2b4', 'title', 3.6, size_y=.3, only=[t])
-    c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); S.collection.objects.link(o); S.camera = o; o.location = (cx, -cz, cy); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_width = 36; c.sensor_fit = 'HORIZONTAL'; c.lens = 36 * cz / WIDE; c.shift_x = (mid - cx) / WIDE; c.shift_y = (top - h_ / 2 - cy) / WIDE; c.dof.use_dof = True; c.dof.focus_distance = 5.2; c.dof.aperture_fstop = 9.; c.clip_start = .05
+    c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); S.collection.objects.link(o); S.camera = o; o.location = (cx, -cz, cy); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_width = 36; c.sensor_fit = 'HORIZONTAL'; c.lens = 36 * cz / WIDE; c.shift_x = (mid - cx) / WIDE; c.shift_y = (top - h_ / 2 - cy) / WIDE; c.dof.use_dof = True; c.dof.focus_distance = 3.0; c.dof.aperture_fstop = 16.; c.clip_start = .05
     w, h = Q.w, Q.w if Q.square else Q.w * 9 // 16; M.cycles(bpy, S, Q.spp, Q.thr); S.render.resolution_x, S.render.resolution_y = w, h; S.render.resolution_percentage = 100; S.cycles.max_bounces = 6; S.cycles.transparent_max_bounces = 12
     if Q.crop: x0, x1, y0, y1 = map(float, Q.crop.split(',')); q = S.render; q.use_border = q.use_crop_to_border = True; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = x0, x1, 1 - y1, 1 - y0
     f = f'{Q.out}/{Q.name}'; n = M.layers(bpy, S, f); S.render.image_settings.file_format = 'OPEN_EXR'; S.render.filepath = f + '_all.exr'; bpy.ops.render.render(write_still=False); print('LAYERS', f, n)

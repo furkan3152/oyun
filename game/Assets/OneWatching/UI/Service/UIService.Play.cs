@@ -188,12 +188,11 @@ namespace OneWatching
         VisualElement drawn; string banner; float looksOut, drawnA = 1f;
         void DrawPhone(float udt)
         {
-            if (phone == null) return; bool calls = ring != null; if (phoneState.Banner != banner) { banner = phoneState.Banner; looksOut = banner == null ? 0f : 3.2f; } if (phoneUp) looksOut = 0f;
+            if (phone == null) return; if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); } bool calls = ring != null; if (phoneState.Banner != banner) { banner = phoneState.Banner; looksOut = banner == null ? 0f : 3.2f; } if (phoneUp) looksOut = 0f;
             bool wanted = OnePhone.Wanted(phoneUp, calls, looksOut), held = OnePhone.Held && !phoneUp && !calls; float a = Mathf.MoveTowards(drawnA, held ? 0f : 1f, udt * 7f); if (a != drawnA) phone.Op(drawnA = a);
             if (!wanted && (phone.Gone || held && a <= 0f)) { if (OnePhone.Drawn) { OnePhone.Away(); phone.Show(false); } if (looksOut <= 0f) phoneState.Banner = banner = null; return; } if (!OnePhone.Drawn) phone.Show(true); if (!held) looksOut -= udt;
             Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt);
             if (drawn == null || drawn.parent != phone) drawn = phone.Q(null, "phone"); var at = drawn.style.translate.value; OnePhone.Draw(new Vector2(at.x.value, at.y.value), drawn.style.rotate.value.angle.value, calls);
-            if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); }
         }
         bool wasCut; float cutFor;
         /// <summary>The first two times he loses the controls he is told how to run it forward; later only when he presses something.</summary>

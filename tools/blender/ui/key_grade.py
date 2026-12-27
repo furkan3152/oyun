@@ -3,7 +3,7 @@ import sys, os, argparse, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import menu_grade as G
 from scipy.ndimage import gaussian_filter as gf
 from PIL import Image
-GAIN = dict(base=.80, l8=1.6, throw=1.05, title=.62, eye=1., rim=1.4, face=.35, him=.10, inside=.45, exp=2.2, glow=.10, red=.5)
+GAIN = dict(base=.80, l8=1.6, throw=1.05, title=.62, eye=1., rim=2.9, face=.95, him=.10, inside=.45, exp=2.2, glow=.10, red=.5)
 TINT = np.array((.93, 1.0, 1.10), np.float32)
 def grade(d, n, left=.29, **k):
     g = {**GAIN, **k}; R = lambda l: G.exr(f'{d}/{n}_{l}.exr'); z = R('z')[..., 0]; H = z.shape[0]; px = H / 1440; him = gf((z < 3.2).astype(np.float32), .6 * px + .3)[..., None]

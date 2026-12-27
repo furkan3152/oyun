@@ -13,7 +13,7 @@ def shot(w=1920, h=1080, lamp=1, size=1., turned=0, eight=None, way=0, sit=False
     if sit: pic('menu_sit_0', SE)
     if lamp: pic(f'menu_sit_{lamp}' if sit else f'menu_lamp_{lamp}', SE if sit else WIN)
     if not sit:
-        for i in ORDER[:turned]: r = (X[i - 1] - 60, 285, 120, 135); pic(f'menu_head_{i}_0', r); abs(lamp - i) < 2 and lamp and pic(f'menu_head_{i}_{lamp}', r)
+        for i in ORDER[:turned]: r = (X[i - 1] - 60 + (14 if i == 6 else 0), 285, 120, 135); pic(f'menu_head_{i}_0', r); abs(lamp - i) < 2 and lamp and pic(f'menu_head_{i}_{lamp}', r)
     if eight: pic(f'menu_eight_{eight}_0', E8); lamp in (7, 8) and pic(f'menu_eight_{eight}_{lamp}', E8)
     if way: pic(f'menu_way_{way}', (924, 120, 222, 660))
     if lamp:

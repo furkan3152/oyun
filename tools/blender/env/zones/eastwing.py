@@ -7,13 +7,13 @@ from .home import safety, corr, portal, line, stencil, paint, shell, ghost, outl
 from .concourse import front
 Z = {}
 def zone(f): Z[f.__name__] = f; return f
-WARM = '#ffcd94'; TUBE = '#efeede'
+WARM = '#ffdcae'; NIGHT = '#c6cace'; TUBE = '#efeede'
 _m = mats.mat; G = 'mat_terrazzo_'
 _m('mat_posters_old', 'postersold', '#ffffff', 1., 0, .7, .3, nset='smooth', mset='smooth')
 _m('mat_leaf_dead', 'smooth', '#6e5334', 1., 0, .3, .5); _m('mat_leaf_dead_dark', 'smooth', '#4a3828', 1., 0, .3, .5); _m('mat_bark', 'oldplanks', '#a3937f', 1.1, 0, .5, 1.3)
-_m('mat_damp', 'paint_ceil', '#d3c2a1', 3., 0, .5, .8, nset='paint'); _m('mat_damp_rim', 'paint_ceil', '#a78a60', 3., 0, .5, .8, nset='paint'); _m('mat_lime', 'paint', '#d8d6c6', 2., 0, .3, 1.2); _m('mat_dirt', 'soil', '#7d6f5f', 1.2, 0, .3, 1.)
-_m(G + 'tide', 'terra_cream', '#9d8c70', mats.M[G + 'cream']['tile'], 0, .55, 1., **{k: v for k, v in mats.M[G + 'cream'].items() if k in ('nset', 'mset')}); _m('mat_kraft', 'paint', '#c6b492', 1.7, 0, .35, .6); _m('mat_kraft_dark', 'paint', '#b3a07c', 1.7, 0, .35, .6); _m('mat_tape', 'smooth', '#c9bb94', 1., 0, .9, .3); _m('mat_tarp', 'cardboard', '#4d5148', 2., 0, .5, 1.)
-[_m('mat_carpet_track' + str(i), 'carpet', c, 1.5, 0, .3, 1.) for i, c in enumerate(('#595f62', '#5f6261', '#67655f'))]; _m('mat_wall_tea', 'paint', '#a89a7c', 3., 0, .9, 1.); _m('mat_wood_map', 'oak', '#8c7a66', 1.5, 0, 1., 1.); _m('mat_planks_studio', 'oldplanks', '#8a7f72', 2., 0, .6, .8); _m('mat_checker_dust', mats.M['mat_checker_bw']['set'], '#b8ad99', mats.M['mat_checker_bw']['tile'], 0, .45, 1., **{k: v for k, v in mats.M['mat_checker_bw'].items() if k in ('nset', 'mset')}); _m('mat_wall_powder', 'paint', '#b39c89', 3., 0, .9, 1.); _m('mat_velvet_oxblood', 'velvet', '#6b2a28', 1., 0, .4, 1.); _m('mat_sheet_steel', 'steelwork', '#8d8f8c', 1.6, 1., .7, 1.); _m('mat_keys', 'steelwork', '#b9b5a8', .5, 1., .9, .6); _m('mat_sheers', 'velvet', '#cfc3aa', .8, 0, .2, 1.)
+_m('mat_damp', 'paint_ceil', '#d3c2a1', 3., 0, .5, .8, nset='paint'); _m('mat_damp_rim', 'paint_ceil', '#a78a60', 3., 0, .5, .8, nset='paint'); _m('mat_lime', 'paint', '#d8d6c6', 2., 0, .3, 1.2); _m('mat_lime_wall', 'paint', '#94a092', 2., 0, .3, 1.2); _m('mat_dirt', 'soil', '#7d6f5f', 1.2, 0, .3, 1.)
+_m(G + 'tide', 'terra_cream', '#bfb092', mats.M[G + 'cream']['tile'], 0, .55, 1., **{k: v for k, v in mats.M[G + 'cream'].items() if k in ('nset', 'mset')}); _m('mat_kraft', 'paint', '#c6b492', 1.7, 0, .35, .6); _m('mat_kraft_dark', 'paint', '#b3a07c', 1.7, 0, .35, .6); _m('mat_tape', 'smooth', '#c9bb94', 1., 0, .9, .3); _m('mat_tarp', 'cardboard', '#4d5148', 2., 0, .5, 1.)
+[_m('mat_carpet_track' + str(i), 'carpet', c, 1.5, 0, .3, 1.) for i, c in enumerate(('#595f62', '#5f6261', '#67655f'))]; _m('mat_wall_tea', 'paint', '#a89a7c', 3., 0, .9, 1.); _m('mat_wood_map', 'oak', '#c4ae92', 1.5, 0, 1., 1.); _m('mat_planks_studio', 'oldplanks', '#8a7f72', 2., 0, .6, .8); _m('mat_checker_dust', mats.M['mat_checker_bw']['set'], '#b8ad99', mats.M['mat_checker_bw']['tile'], 0, .45, 1., **{k: v for k, v in mats.M['mat_checker_bw'].items() if k in ('nset', 'mset')}); _m('mat_rust_old', 'paint', '#75533e', 1.2, 0, .4, 1.); _m('mat_glaze_camel', 'glaze_cream', '#8f7c5f', 1.6, 0, 1., 1., nset='glaze', mset='glaze'); _m('mat_wall_powder', 'paint', '#b39c89', 3., 0, .9, 1.); _m('mat_velvet_oxblood', 'velvet', '#54292a', 1., 0, .4, 1.); _m('mat_sheet_steel', 'steelwork', '#8d8f8c', 1.6, 1., .7, 1.); _m('mat_keys', 'steelwork', '#b9b5a8', .5, 1., .9, .6); _m('mat_sheers', 'velvet', '#cfc3aa', .8, 0, .2, 1.)
 OLD = 'mat_posters_old'; BONE, SMOKED, OAK = 'mat_wall_bone', 'mat_wood_smoked', 'mat_wood_oak'
 # =================================================================== small vocabulary of the wing
 def pic(z, x, y, w, h, i, fr='mat_darkmetal', d=.03, border=.03, curl=False):
@@ -36,21 +36,21 @@ def damp(cx, cz, r, seed=0, **k):
     a, b, c = blob(cx, cz, r, seed, **k), blob(cx, cz, r * .955, seed, **k), blob(cx + r * .1, cz, r * .6, seed + 1, **k); return [(a, 'mat_damp_rim'), (b, 'mat_damp'), (c, 'mat_damp_rim'), (c.buffer(-r * .025), 'mat_damp')]
 def tide(cx, cz, r, seed=0, **k):
     """the same water on a stone floor: shapes that go under the pattern, and rings of lime that go over it"""
-    B = [blob(cx, cz, r * q, seed + i // 2, **k) for i, q in enumerate((1., .93, .7, .45))]; return [(B[0], G + 'tide'), (B[2], G + 'cream_lo')], [(b.difference(b.buffer(-w)), 'mat_lime') for b, w in zip(B, (.016, .007, .012, .009))]
+    B = [blob(cx, cz, r * q, seed + i // 2, **k) for i, q in enumerate((1., .93, .7, .45))]; return [(B[0], G + 'tide'), (B[2], G + 'cream_lo')], [(b.difference(b.buffer(-w)), 'mat_lime') for b, w in zip(B, (.011, .005, .008, .005))]
 def leaves(z, n, spot, y, seed=0, s=(.035, .075), mat=('mat_leaf_dead', 'mat_leaf_dead_dark', 'mat_leaf_dead'), down=False):
     """dead leaves: spot(R) -> x, z"""
     R = random.Random(seed)
     for i in range(n):
         x, q = spot(R); a = R.uniform(0, 6.28); l = R.uniform(*s); w = l * R.uniform(.38, .62); c, s_ = math.cos(a), math.sin(a); f = lambda u, v, h: (x + u * c - v * s_, y + h, q + u * s_ + v * c); h = 0 if down else R.uniform(.002, .008)
         P = [f(-l, 0, .001), f(-.4 * l, w, h), f(.35 * l, w * .8, h), f(l, 0, .002), f(.35 * l, -w * .8, h * .6), f(-.4 * l, -w, h * .6)]; t = [[P[0], P[1], P[5]], [P[1], P[2], P[5]], [P[2], P[4], P[5]], [P[2], P[3], P[4]]]; z.add([k[::-1] for k in t] if down else t, mat[i % len(mat)], w=.12)
-def pendant(z, x, q, y=3.5, top=4.4, power=60, angle=128, lit=True):
+def pendant(z, x, q, y=3.5, top=4.4, power=240, angle=110, lit=True):
     """1992: a bell of smoked glass, brass below and above"""
     with z.at(T(x, y, q)), z.lm(.6):
         z.lathe([(.225, 0), (.228, .012), (.22, .05), (.19, .15), (.13, .25), (.07, .3), (.045, .32)], 'mat_enamel_smoke', 24, crease=40); z.lathe([(.05, .31), (.12, .24), (.18, .145), (.208, .05), (.214, .003)], 'mat_ceil_white', 20, crease=60)
         z.lathe([(.214, 0), (.222, -.012), (.234, -.006), (.234, .014), (.226, .018)], 'mat_brass', 24, crease=60); z.lathe([(.05, .315), (.055, .33), (.05, .37), (.02, .385), (.012, .4)], 'mat_brass', 16, crease=40)
         z.sphere(0, .13, 0, .055, 'emi_bulb' if lit else 'mat_plastic_white', 14, 8, w=.2); z.tube([(0, .185, 0), (0, .31, 0)], .02, 'mat_brass', 8, w=.3); z.tube([(0, .38, 0), (0, top - y, 0)], .009, 'mat_brass', 7, w=.6)
         z.lathe([(.012, top - y - .05), (.05, top - y - .035), (.06, top - y - .01), (.06, top - y)], 'mat_brass', 16, crease=40)
-    if lit: z.light('spot', (x, y - .01, q), WARM, power, 'main', (.09,), angle=angle, blend=.95, fixture=True)
+    if lit: z.light('spot', (x, y - .01, q), WARM, power, 'main', (.09,), angle=angle, blend=.8, fixture=True)
 def papered(z, name, x0, x1, y0, y1, k, plane='s', kinds=('mat_kraft', 'mat_kraft_dark', 'mat_kraft'), step=.92, seed=0, hole=None, low=None):
     """a shop window papered from inside: strips of wrapping paper, lapped, taped, seen from both sides. An object of its own (the engine may let it glow when a lamp burns behind it)"""
     R = random.Random(seed or name); n = max(2, round((x1 - x0) / step)); s = (x1 - x0) / n
@@ -67,7 +67,7 @@ def papered(z, name, x0, x1, y0, y1, k, plane='s', kinds=('mat_kraft', 'mat_kraf
                     for F, fl in ((P, 0), (P[:, ::-1], 1)): z.add(F, 'mat_paper', chart=True)
             else: z.flat(p, '+z', -e, m); z.flat(p, '-z', -e - .0008, m)
             for q in (y1 - .12, (y0 + y1) / 2 + .1, y0 + .16):
-                if not hole or not affinity.translate(hole, -ox, 0).buffer(.08).contains(Point(b, q)): z.flat(sbox(b - .075, q, b + .055, q + .045), '-z', -e - .003, 'mat_tape', w=.3)
+                if q > (low or 0) + .05 and i < n - 1 and (not hole or not affinity.translate(hole, -ox, 0).buffer(.08).contains(Point(b, q))): z.flat(sbox(b - .075, q, b + .055, q + .045), '-z', -e - .003, 'mat_tape', w=.3)
 def col(z, *a): z.col(*a)
 def cord(z, pts, r=.0065, mat='mat_metalpaint_ochre'): z.tube(pts, r, mat, 5, w=.3)
 # =================================================================== the street and its skylight
@@ -135,7 +135,7 @@ def site_wall(z):
     x0 = z.i[0]
     for zz in (2.5, -2.95): col(z, x0, 0, zz - .1, x0 + 1.42, 2.4, zz + .1)
     # where the old opening ends above the boards the mall still shows its face
-    with z.at(z.on('w', 0)): z.box(-3.88, H, 0, 3.88, H + .1, .13, 'mat_brass', b=.012); line(z, 'MAIN MALL', .3, H + .27, 'mat_brass', 0, 'serif', d=.03); z.extrude(font.outline('MAIN MALL', .3, 'serif', .02)[0] if False else sbox(-2.2, H + .2, -1.5, H + .22), 0, .02, 'mat_brass'); z.extrude(sbox(1.5, H + .2, 2.2, H + .22), 0, .02, 'mat_brass')
+    with z.at(z.on('w', 0)): z.box(-3.88, H, 0, 3.88, H + .1, .13, 'mat_brass', b=.012); line(z, 'MAIN MALL', .3, H + .27, 'mat_brass', 0, 'serif', d=.03); z.extrude(sbox(-2.2, H + .2, -1.5, H + .22), 0, .02, 'mat_brass'); z.extrude(sbox(1.5, H + .2, 2.2, H + .22), 0, .02, 'mat_brass')
     # the lamp of the site: a halogen flood on a stand, cable to the door
     x, y, q = 33.2, 2.2, 2.9
     with z.at(T(x, 0, q)):
@@ -159,7 +159,6 @@ def tree(z, x, q, y0, h, seed=5, room=None):
         z.tube(pts, r, 'mat_bark', 8 if r > .03 else 5 if r > .01 else 4, w=.6 if r > .02 else .3); n[0] += 1
         if k == 0 or r < .004: return
         for i in range(3 if k > 3 else 2 if R.random() < .75 else 3): a = R.uniform(0, 6.28); f = unit(e * R.uniform(.75, 1.15) + A([math.cos(a), R.uniform(-.1, .35), math.sin(a)]) * .72); grow(p, f, r * R.uniform(.55, .7), ln * R.uniform(.62, .84), k - 1)
-    z.lathe([(.12, 0), (.085, .1), (.07, .3)], 'mat_bark', 10) if False else None
     with z.lm(.8): z.tube([(x, y0 - .05, q), (x + .02, y0 + .5, q - .02), (x - .02, y0 + 1.05, q + .02)], .062, 'mat_bark', 10)
     for a in (.4, 2.3, 4.4): grow((x - .02, y0 + 1.02, q + .02), (math.cos(a) * .5, 1, math.sin(a) * .5), .036, .85, 5)
 def shutter_grille(z, w, h, y0, bow=0.):
@@ -194,7 +193,7 @@ def ew_street(z):
     F += O
     z.floor(G + 'cream', F)
     # ---- walls: every shop keeps the colour of its front
-    N = [(31, 43, 'mat_glaze_oxblood', 'mat_wall_bone'), (43, 53, 'mat_glaze_bottle', 'mat_wall_smoke'), (53, 65, 'mat_glaze_honey', 'mat_wall_bone'), (65, 75, 'mat_glaze_slate', 'mat_wall_stone')]
+    N = [(31, 43, 'mat_glaze_oxblood', 'mat_wall_bone'), (43, 53, 'mat_glaze_bottle', 'mat_wall_smoke'), (53, 65, 'mat_glaze_camel', 'mat_wall_bone'), (65, 75, 'mat_glaze_slate', 'mat_wall_stone')]
     def side(sd):
         if sd == 'n': return 'mat_wall_bone', [(sbox(a, 0, b, 2.98), t) for a, b, t, w in N] + [(sbox(a, 2.98, b, 4.4), w) for a, b, t, w in N]
         if sd == 's': return 'mat_wall_bone', [(sbox(31, 0, 47.2, 1.1), 'mat_glaze_oxblood'), (sbox(31, 1.1, 47.2, 1.2), 'mat_glaze_bottle'), (sbox(31, 1.2, 47.2, 2.9), 'mat_glaze_cream'), (sbox(60.8, 0, 75, 4.4), 'mat_travertine')]
@@ -206,6 +205,7 @@ def ew_street(z):
     for x, q, r, s in ((36.4, -1.9, .8, 1), (45.1, 2.2, 1.1, 2), (53.2, 2.5, 1.35, 3), (58.6, -2.5, .9, 5), (66.2, 2.3, .8, 6), (70.6, -.6, 1.0, 8)): C += damp(x, q, r, s)
     hole = sbox(SX0, -SZ, SX1, SZ); z.ceil('mat_ceil_white', [hole], shapes=C, w=.6)
     with z.lm(.5): ridge(z); z.crown('mat_ceil_white', .16)
+    z.light('area', (53.3, 4.95, 0), NIGHT, 42, 'emer', (13.2, 2.9), spread=140)      # the night sky where no tarpaulin lies on the glass
     for q in (-2.55, 2.55):      # two raised lines run the length of the street, with the slots of the air between them
         z.box(X0, z.top - .03, q - .05, X1, z.top + .01, q + .05, 'mat_brass', b=.006, w=.3) if q < 0 else (z.box(X0, z.top - .03, q - .05, X1, z.top + .01, q + .05, 'mat_brass', b=.006, w=.3))
         for x in (39, 49.5, 56.5, 63, 72): z.slot(x - .9, q * 1.28 - .06, x + .9, q * 1.28 + .06)
@@ -215,7 +215,7 @@ def ew_street(z):
         if SX0 < x < SX1: z.box(x - .03, z.top + .55, -SZ, x + .03, z.top + .62, SZ, 'mat_metalpaint_cream', b=.006, skip='+z-z', w=.6)
     # a plaster patch came down where the pane is missing: lath, wire, dust
     # ---- fronts of the four shops
-    with z.lm(.62): front(z, 'n', 31.2, 42.95, 'mat_enamel_rust', bulk='mat_glaze_oxblood', lamps=False); front(z, 'n', 43.05, 52.95, 'mat_enamel_bottle', bulk='mat_glaze_bottle', lamps=False); front(z, 'n', 53.05, 64.95, 'mat_enamel_ochre', bulk='mat_glaze_honey', lamps=False); front(z, 'n', 65.05, 74.8, 'mat_enamel_slate', bulk='mat_glaze_slate', lamps=False)
+    with z.lm(.62): front(z, 'n', 31.2, 42.95, 'mat_enamel_rust', bulk='mat_glaze_oxblood', lamps=False); front(z, 'n', 43.05, 52.95, 'mat_enamel_bottle', bulk='mat_glaze_bottle', lamps=False); front(z, 'n', 53.05, 64.95, 'mat_enamel_ochre', bulk='mat_glaze_camel', lamps=False); front(z, 'n', 65.05, 74.8, 'mat_enamel_slate', bulk='mat_glaze_slate', lamps=False)
     with z.at(z.on('n', 37.05), T(0, 3.52, 0)):
         z.letters('Shear Delight', .44, 'mat_brass', 'mat_brass', d=.05, z=.175, font_='serif', bevel=.006)
         for s in (-1, 1):      # a pair of combs
@@ -236,7 +236,7 @@ def ew_street(z):
     with z.at(z.on('s', 34.5)):
         for s in (-1, 1): z.box(s * 3.22 - .2, 0, 0, s * 3.22 + .2, .2, .26, 'mat_travertine', b=.012); z.box(s * 3.22 - .17, .2, 0, s * 3.22 + .17, 4.3, .2, 'mat_glaze_cream', b=.015); z.box(s * 3.22 - .19, 3.2, 0, s * 3.22 + .19, 3.27, .23, 'mat_brass', b=.01)
         n = 5; w = 6.04 / n
-        for i in range(n): p = sbox(-3.02 + i * w + .004, .03, -3.02 + (i + 1) * w - .004, 3.2); z.extrude(p, .02, .042 + R.uniform(0, .006), 'mat_osb' if i == 3 else 'mat_wall_slate', OAK, bevel=.002); [z.extrude(circle(-3.02 + i * w + (.05 if k else w - .05), y, .008, 6), .045, .052, 'mat_steel', wface=.2) for k in (0, 1) for y in (.2, 1.2, 2.2, 3.05)]
+        for i in range(n): p = sbox(-3.02 + i * w + .004, .03, -3.02 + (i + 1) * w - .004, 3.2); z.extrude(p, .02, .042 + R.uniform(0, .006), 'mat_osb' if i == 3 else 'mat_wall_smoke', OAK, bevel=.002); [z.extrude(circle(-3.02 + i * w + (.05 if k else w - .05), y, .008, 6), .045, .052, 'mat_steel', wface=.2) for k in (0, 1) for y in (.2, 1.2, 2.2, 3.05)]
         band = sbox(-3, 1.5, 3, 2.5).difference(sbox(-3.02 + 3 * w, 0, -3.02 + 4 * w, 9)); t = affinity.translate(font.outline('SPACE TO LET', .56, 'sansb', .02)[0], 0, 1.72); z.flat(t.intersection(band), '+z', .0495, 'mat_wall_cream', w=.6); z.flat(affinity.translate(font.outline('6 500 sq ft  Ask at the desk', .13, 'serif', .02)[0], 0, 1.36).intersection(sbox(-3, 0, -3.02 + 3 * w, 9)), '+z', .0495, 'mat_wall_cream', w=.5)
         z.extrude(rrect(-3.0, 3.34, 3.0, 4.16, .1), 0, .12, 'mat_enamel_stone', bevel=.015); g = affinity.translate(font.outline('Carousel Shoes', .4, 'serif', .02)[0], 0, 3.55); z.flat(g, '+z', .1212, 'mat_wall_cream')      # the name came down, its outline stayed clean
         [z.sphere(x, 3.75 + .16 * (k % 2), .122, .009, 'mat_rust', 6, 4, w=.1) for k, x in enumerate(np.linspace(-1.9, 1.9, 14))]
@@ -244,7 +244,7 @@ def ew_street(z):
     # ---- KEY BAR
     with z.at(z.on('s', 42.4)):      # local x runs west
         u = lambda x: 42.4 - x
-        z.extrude(rrect(-3.1, 3.02, 3.1, 4.14, .12), 0, .15, 'mat_enamel_oxblood', bevel=.018); z.box(-3.14, 2.95, 0, 3.14, 3.03, .19, 'mat_brass', b=.012); z.letters('KEY BAR', .5, 'mat_brass', 'mat_brass', d=.05, z=.152, font_='sansb', bevel=.008, track=.06) if False else None
+        z.extrude(rrect(-3.1, 3.02, 3.1, 4.14, .12), 0, .15, 'mat_enamel_oxblood', bevel=.018); z.box(-3.14, 2.95, 0, 3.14, 3.03, .19, 'mat_brass', b=.012)
         t, w = font.outline('KEY BAR', .46, 'sansb', .08); z.extrude(affinity.translate(t, 1.35, 3.36), .152, .2, 'mat_brass', bevel=.006, wside=.5)
         k = unary_union([circle(-2.45, 3.58, .36, 34).difference(circle(-2.45, 3.58, .21, 28)), sbox(-2.12, 3.51, -.35, 3.65), sbox(-.62, 3.3, -.46, 3.55), sbox(-.95, 3.36, -.8, 3.55), sbox(-1.2, 3.42, -1.1, 3.55)]); z.extrude(k, .152, .215, 'mat_brass', bevel=.012, wside=.5)
         for a, b in ((u(41.15), u(39.7)),):      # show window beside the shutter
@@ -266,7 +266,7 @@ def ew_street(z):
         # doors: bronze, chained
         z.extrude(sbox(-1.42, .0, 1.42, 3.18).difference(sbox(-1.2, -1, 1.2, 2.96)), 0, .1, 'mat_marble_black', bevel=.012); z.flat(sbox(-1.2, .34, 1.2, 2.96), '+z', .004, 'mat_enamel_brown')
         for s in (-1, 1):
-            z.extrude(sbox(min(s * .01, s * 1.19), .02, max(s * .01, s * 1.19), 2.94), .16 if False else .02, .06, 'mat_enamel_brown', bevel=.006)
+            z.extrude(sbox(min(s * .01, s * 1.19), .02, max(s * .01, s * 1.19), 2.94), .02, .06, 'mat_enamel_brown', bevel=.006)
             for y0, y1 in ((.24, .95), (1.12, 1.95), (2.1, 2.78)): q = sbox(min(s * .16, s * 1.04), y0, max(s * .16, s * 1.04), y1); z.extrude(q.difference(q.buffer(-.045, join_style=2)), .06, .075, B, bevel=.006, wside=.4); z.extrude(q.buffer(-.09, join_style=2), .06, .07, 'mat_enamel_brown', bevel=.008, wside=.4)
             z.tube([(s * .085, .9, .06), (s * .085, .93, .13), (s * .085, 1.52, .13), (s * .085, 1.55, .06)], .016, B, 10)
         z.tube([(.1 * math.cos(t), 1.18 + .045 * math.sin(t) + .015 * math.sin(3 * t), .135 + .035 * math.sin(t)) for t in np.linspace(0, 6.28, 25)][:-1], .012, 'mat_steel', 6, closed=True); z.box(-.035, 1.02, .15, .035, 1.11, .185, B, b=.008); z.tube([(-.02, 1.11, .168), (-.02, 1.15, .168), (.02, 1.15, .168), (.02, 1.11, .168)], .006, 'mat_steel', 6)
@@ -286,8 +286,7 @@ def ew_street(z):
         z.extrude(rrect(-1.95, 2.95, 1.95, 3.95, .1), 0, .1, 'mat_enamel_bottle', bevel=.015); line(z, 'EAST ENTRANCE', .26, 3.5, 'mat_enamel_cream', 0, d=.102); line(z, 'PARKING  LEVEL P', .17, 3.14, 'mat_enamel_cream', .16, d=.102); z.extrude(Polygon([(-1.52, 3.33), (-1.3, 3.33), (-1.3, 3.24), (-1.22, 3.24), (-1.41, 3.1), (-1.6, 3.24), (-1.52, 3.24)]), .1, .104, 'mat_enamel_cream')
         for v in (-3.05, 2.35): 
             with z.at(T(0, 0, 0)): lightbox(z, v, 1.0, .78, 1.17, 3 if v < 0 else 7) if v < 0 else None
-    z.skirting('mat_terrazzo_charcoal', .16, .025); z.rail('mat_brass', 1.1, [(0, 0), (.012, .004), (.012, .02), (0, .024)]) if False else None
-    for x in (47.12, 60.88): z.guard(x, 4.0 - WT, 1 if x < 50 else -1, -1) if False else None
+    z.skirting('mat_terrazzo_charcoal', .16, .025)
     with z.lm(.7): site_wall(z)
     safety(z)
     # ---- what came in through the pane, and the letter that fell
@@ -307,7 +306,7 @@ def ew_court(z):
         b = [(sbox(-99, 0, 99, 1.1), 'mat_glaze_bottle'), (sbox(-99, 1.1, 99, 1.2), 'mat_glaze_oxblood'), (sbox(-99, 1.2, 99, 2.9), 'mat_glaze_cream')]
         if sd == 's':      # the water wall behind the fountain, dry, with the beard the water left
             b += [(sbox(51.7, 0, 57.5, 3.5), 'mat_glaze_bottle')]; r = random.Random(5)
-            for i in range(30): x = r.uniform(51.8, 57.3); w = r.uniform(.03, .16); h = r.uniform(.3, 3.2); b.append((Polygon([(x - w, 3.44), (x + w, 3.44), (x + w * .5, 3.44 - h), (x, 3.38 - h * 1.03), (x - w * .6, 3.44 - h)]).intersection(sbox(51.72, .3, 57.48, 3.5)), 'mat_lime'))
+            for i in range(34): x = r.uniform(51.8, 57.3); w = r.uniform(.02, .11); h = r.uniform(.3, 3.2); b.append((Polygon([(x - w, 3.44), (x + w, 3.44), (x + w * .5, 3.44 - h), (x, 3.38 - h * 1.03), (x - w * .6, 3.44 - h)]).intersection(sbox(51.72, .3, 57.48, 3.5)), 'mat_lime' if i % 4 == 0 else 'mat_lime_wall'))
             b.append((blob(54.2, .22, .8, 3, sx=3.2, sz=.35).intersection(sbox(51.72, .0, 57.48, .6)), 'mat_lime'))
         return 'mat_wall_cream', b
     shell(z, side, 'mat_brass'); z.skirting('mat_terrazzo_charcoal', .16, .025); z.crown('mat_ceil_white', .16)
@@ -336,12 +335,11 @@ def ew_court(z):
         z.box(-2.95, 3.44, 0, 2.95, 3.72, .34, 'mat_brass', b=.02); z.box(-2.9, 3.5, .34, 2.9, 3.52, .37, 'mat_brass', b=.003, w=.4)
         for s in (-1, 1): z.box(s * 3.08 - .19, 0, 0, s * 3.08 + .19, 3.86, .3, 'mat_glaze_oxblood', b=.015); z.box(s * 3.08 - .21, 3.86, 0, s * 3.08 + .21, 3.95, .33, 'mat_brass', b=.012); z.box(s * 3.08 - .21, 0, 0, s * 3.08 + .21, .2, .34, 'mat_travertine', b=.012)
         z.box(-2.9, 0, 0, 2.9, .3, .42, 'mat_travertine', b=.02); z.box(-2.76, .3, .1, 2.76, .302, .34, 'mat_lime', b=0, skip='-y')
-        line(z, 'MAKE A WISH', .2, 4.02, 'mat_brass', 0, 'serif', d=.02) if False else None
     for s in (-1, 1): z.col(cx + s * 3.08 - .21, 0, Z1 - .34, cx + s * 3.08 + .21, 4, Z1)
     z.col(cx - 2.9, 0, Z1 - .42, cx + 2.9, .3, Z1)
     leaves(z, 60, lambda r: (cx + r.uniform(-2.7, 2.7), Z1 - r.uniform(.12, .32)), .303, 41); leaves(z, 170, lambda r: (cx + r.gauss(.2, .75), cz + r.gauss(.2, .75)), .004, 42)
     for i in range(110):      # wishes that nobody collected
-        a, r = R.uniform(0, 6.28), 1.9 * math.sqrt(R.random()); x, q = cx + r * math.cos(a), cz + r * math.sin(a); z.extrude(circle(0, 0, .0, 3), 0, .001, 'mat_brass') if False else None
+        a, r = R.uniform(0, 6.28), 1.9 * math.sqrt(R.random()); x, q = cx + r * math.cos(a), cz + r * math.sin(a)
         with z.at(T(x, .003, q), RX(-90)): z.flat(circle(0, 0, R.uniform(.009, .0125), 7), '+z', .002 * R.random(), ('mat_brass', 'mat_steel', 'mat_rust')[i % 3], w=.1)
     # ---- posters of 2019 in their cases
     with z.at(z.on('w', 7.0)): lightbox(z, 0, .95, .92, 1.38, 6)
@@ -354,6 +352,7 @@ def ew_court(z):
         z.lathe([(.72, 0), (.72, .06), (.68, .08), (.68, .38), (.74, .4), (.78, .43), (.76, .47), (.56, .47), (.54, .45), (.54, .36)], 'mat_travertine', 32, crease=35); z.lathe([(.682, .12), (.69, .13), (.69, .32), (.682, .33)], 'mat_glaze_oxblood', 32, crease=60, w=.7); z.flat(circle(0, 0, .55, 24), '+y', .37, 'mat_soil')
     z.col(tx - .74, 0, tz - .74, tx + .74, .47, tz + .74, 'cyl'); tree(z, tx, tz, .37, 3.75, 12, z.reg.buffer(-.12)); leaves(z, 55, lambda r: (tx + r.gauss(0, .2), tz + r.gauss(0, .2)), .374, 51); leaves(z, 150, lambda r: (tx + r.gauss(-.2, .8), tz + r.gauss(0, .85)), .003, 52)
     for x, q in ((51.6, 4.2), (57.6, 4.2)): z.column(x, q, .3, tile_='mat_glaze_bottle', line='mat_glaze_oxblood', glow=False, seg=28)
+    z.light('area', (cx, y1 + 1.66, cz), NIGHT, 9, 'emer', (1.5, 1.5), spread=120)      # night in the eye of the drum
     for x, y, q in fittings('ew_court'): pendant(z, x, q, y, z.top if math.dist((x, q), (cx, cz)) > r0 else z.top + 1.05, 240)
     z.services(avoid=[hole.buffer(.3)], step=4.2, air=8, smoke=12, talk=14); safety(z)
 # =================================================================== three units nobody enters: only what a torch finds through a grille is there
@@ -374,8 +373,9 @@ def ew_keys(z):
         z.box(-2.3, .95, 0, 2.3, 2.95, .025, SMOKED, b=.008); 
         with z.at(T(0, 0, .024)): keywall(z, -2.2, 2.2, 1.05, 2.8, 3, .085, .11)
     z.box(41.2, 0, 5.75, 45.6, .92, 6.15, 'mat_wood_walnut', b=.01); z.box(41.1, .92, 5.65, 45.7, .97, 6.25, 'mat_brass', b=.012)
-    for x in (42.0, 43.0, 44.1): z.cyl(x, 0, 5.15, .19, .02, 'mat_steel', 18); z.tube([(x, .02, 5.15), (x, .68, 5.15)], .022, 'mat_chrome', 10); z.lathe([(.001, .78), (.15, .77), (.175, .75), (.175, .7), (.15, .68), (.02, .68)], 'mat_vinyl_oxblood' if 'mat_vinyl_oxblood' in mats.M else 'mat_enamel_oxblood', 20) if False else z.cyl(x, .68, 5.15, .175, .08, 'mat_enamel_oxblood', 20, b=.02)
+    for x in (42.0, 43.0, 44.1): z.cyl(x, 0, 5.15, .19, .02, 'mat_steel', 18); z.tube([(x, .02, 5.15), (x, .68, 5.15)], .022, 'mat_chrome', 10); z.cyl(x, .68, 5.15, .175, .08, 'mat_enamel_oxblood', 20, b=.02)
     z.box(44.6, .97, 5.8, 45.05, 1.27, 6.1, 'mat_metalpaint_bottle', b=.02); z.cyl(44.75, 1.27, 5.95, .05, .06, 'mat_steel', 12); z.box(42.0, .97, 5.85, 42.34, 1.02, 6.08, 'mat_rubber', b=.006)
+    z.light('area', (43, 2.3, 4.3), WARM, 1.2, 'main', (2.7, .5), (0, -.35, 1), spread=150); z.light('area', (43, 2.3, 4.3), NIGHT, .03, 'emer', (2.7, .5), (0, -.35, 1), spread=150)      # what the street lends: the bar has no lamp of its own that still burns
     z.reg = sbox(41.6, 4.13, 44.4, 5.0)      # nobody stands in here: tests look from the grille
 # =================================================================== Shear Delight: somebody lives here and is tidy
 TORN = affinity.translate(unary_union([Polygon([(-.05, -.07), (.03, -.08), (.09, -.01), (.05, .07), (-.02, .09), (-.075, .03)]), Polygon([(-.02, -.06), (.02, -.3), (.05, -.05)])]), 35.15, 1.52)
@@ -385,7 +385,7 @@ def mirror_arch(z, w=1.04, y0=.82, h=1.62, bulbs=True, lit=True):
     if bulbs:
         for i in range(19):
             t = i / 18; k = t * (2 * (h - r - .08) + math.pi * r); v = h - r - .08; x, y = (-r, y0 + .08 + k) if k < v else (r, y0 + .08 + (2 * v + math.pi * r - k)) if k > v + math.pi * r else (-r * math.cos((k - v) / r), y0 + h - r + r * math.sin((k - v) / r)); q = 1 + .07 / math.hypot(x, max(y - (y0 + h - r), 0)) if y > y0 + h - r else 1; x, y = (x * q, y0 + h - r + (y - y0 - h + r) * q) if q > 1 else (x + math.copysign(.07, x), y)
-            z.lathe([(.022, 0), (.022, .012)], 'mat_brass', 10) if False else None; z.sphere(x, y, .082, .026, 'emi_bulb' if lit and i % 6 != 4 else 'mat_plastic_white', 10, 6, w=.15); z.extrude(circle(x, y, .02, 10), .06, .066, 'mat_brass', wface=.2)
+            z.sphere(x, y, .082, .026, 'emi_bulb' if lit and i % 6 != 4 else 'mat_plastic_white', 10, 6, w=.15); z.extrude(circle(x, y, .02, 10), .06, .066, 'mat_brass', wface=.2)
 @zone
 def ew_salon(z):
     X0, Z0, X1, Z1 = z.i; R = random.Random(2); y = z.y
@@ -424,7 +424,6 @@ def ew_salon(z):
                 g = unary_union([Polygon([(-.02, .045 * s), (.5, .13 * s), (1.32, .235 * s), (1.36, .225 * s), (.5, .035 * s), (-.02, -.045 * s)]), LineString([(0, 0), (-.42, -.09 * s), (-.62, -.17 * s)]).buffer(.036), ellipse(-.86, -.235 * s, .25, .145, 30).difference(ellipse(-.86, -.235 * s, .19, .09, 26))]); z.extrude(g, .0 if s > 0 else .022, .022 if s > 0 else .044, 'mat_brass', bevel=.006, wside=.5)
         z.extrude(circle(0, 0, .042, 16), .04, .06, 'mat_steel', bevel=.006); [z.tube([(x, q, -.02), (x, q, .01)], .012, 'mat_steel', 6, w=.2) for x, q in ((.9, .1), (.9, -.1), (-.7, .16), (-.7, -.16))]
     with z.at(z.on('n', 37.3)): [ghost(z, w, h, q, x, 'mat_wall_bone') for x, q, w, h in ((-.1, 1.5, .5, .7), (-.9, 1.42, .42, .6))]
-    with z.at(z.on('n', 34.55)): lightbox(z, 0, 1.2, .7, 1.05, 6) if False else None
     with z.at(z.on('w', -5.0)): pic(z, -.0, 1.3, .62, .93, 6, 'mat_brass')
     # ---- what makes it a home: a line with a sheet round the bed, hooks with one coat hanger each
     yc = 2.28; z.tube([(31.14, yc, -13.05), (34.5, yc, -13.05), (34.68, yc, -13.2), (34.68, yc, Z0)], .012, 'mat_steel', 8, w=.5)
@@ -432,10 +431,8 @@ def ew_salon(z):
     with z.at(T(0, 0, -13.05)): z.curtain(31.2, 32.2, .06, yc, 'mat_sheers', 9, .045, 0, two=True)
     with z.at(T(34.68, 0, 0), RY(90)): z.curtain(13.5, 14.35, .06, yc, 'mat_sheers', 8, .045, 0, two=True)
     with z.at(z.on('n', 34.2)): z.box(-.5, 1.7, 0, .3, 1.8, .02, SMOKED, b=.004); [z.tube([(x, 1.76, .02), (x, 1.75, .07), (x, 1.79, .085)], .006, 'mat_brass', 6, w=.3) for x in (-.4, -.2, 0., .2)]
-    with z.at(z.on('w', -12.2)): z.box(-.62, 1.42, 0, .62, 1.445, .2, SMOKED, b=.004); [z.box(x - .012, 1.3, 0, x + .012, 1.42, .16, 'mat_brass', b=.003, w=.4) for x in (-.5, .5)]; [z.lathe([(.0, .0)], 'mat_brass') if False else z.cyl(x, 1.445, .1, r, h, m, 12, b=.006, w=.4) for x, r, h, m in ((-.45, .05, .13, 'mat_enamel_cream'), (-.3, .05, .13, 'mat_enamel_cream'), (-.12, .045, .1, 'mat_enamel_bottle'), (.12, .05, .15, 'mat_enamel_cream'), (.34, .04, .09, 'mat_enamel_oxblood'))]
+    with z.at(z.on('w', -12.2)): z.box(-.62, 1.42, 0, .62, 1.445, .2, SMOKED, b=.004); [z.box(x - .012, 1.3, 0, x + .012, 1.42, .16, 'mat_brass', b=.003, w=.4) for x in (-.5, .5)]; [z.cyl(x, 1.445, .1, r, h, m, 12, b=.006, w=.4) for x, r, h, m in ((-.45, .05, .13, 'mat_enamel_cream'), (-.3, .05, .13, 'mat_enamel_cream'), (-.12, .045, .1, 'mat_enamel_bottle'), (.12, .05, .15, 'mat_enamel_cream'), (.34, .04, .09, 'mat_enamel_oxblood'))]
     # ---- backwash wall: a tiled splash with a shelf of bottles in one row, labels to the front
-    with z.at(z.on('n', 36.55)):
-        z.box(-1.35, 1.1, 0, 1.4, 1.125, .16, 'mat_brass', b=.004) if False else None
     # ---- the nook where colours were mixed: two thin walls, a curtain of beads
     t = .06; Wm = 'mat_wall_powder'
     def nook(x0, z0, x1, z1): z.box(x0, 0, z0, x1, 2.4, z1, Wm, b=.004, skip='-y'); z.box(x0 - .012, 0, z0 - .012, x1 + .012, .12, z1 + .012, 'mat_terrazzo_charcoal', b=.003, skip='-y'); z.box(x0 - .01, 2.4, z0 - .01, x1 + .01, 2.44, z1 + .01, 'mat_brass', b=.005)
@@ -464,23 +461,22 @@ def ew_salon(z):
 def ew_portrait(z):
     X0, Z0, X1, Z1 = z.i; R = random.Random(4); zs = -9.0      # front: counter and samples. behind the arch: the studio
     marks = [(49.4 + .52 * (i % 4 - 1.5) + (.0 if i < 4 else .0), -11.35 - .62 * (i // 4)) for i in range(8)]
-    F = [(sbox(X0, Z0, X1, zs), 'mat_planks_studio'), (sbox(47.35, -14.6, 51.45, -10.4).buffer(.0), 'mat_wall_smoke' if False else 'mat_rubber'), (sbox(46.9, -8.4, 49.1, -4.3), 'mat_carpet_oxblood' if 'mat_carpet_oxblood' in mats.M else 'mat_carpet_taupe')]
+    F = [(sbox(X0, Z0, X1, zs), 'mat_planks_studio'), (sbox(47.35, -14.6, 51.45, -10.4).buffer(.0), 'mat_rubber'), (sbox(46.9, -8.4, 49.1, -4.3), 'mat_carpet_oxblood' if 'mat_carpet_oxblood' in mats.M else 'mat_carpet_taupe')]
     for i, (x, q) in enumerate(marks):      # eight pairs of feet in white tape, numbered. The eighth is newer
         m = 'mat_paper' if i == 7 else 'mat_tape'
         for s in (-1, 1): F.append((unary_union([ellipse(x + s * .075, q - .03, .042, .07, 16), ellipse(x + s * .07, q + .075, .032, .042, 12)]), m))
-        F.append((affinity.scale(font.text(str(i + 1), .1, .2)[0], 1, -1, origin=(0, 0)).buffer(0), m)) if False else None
     z.floor('mat_vct_stone', F)
     for i, (x, q) in enumerate(marks):
         with z.at(T(x, .0015, q + .2), RX(-90)): t, w = font.text(str(i + 1), .085, .22); z.flat(t, '+z', 0, 'mat_paper' if i == 7 else 'mat_tape', w=.4)
     def side(sd):
         k = (lambda a, b: sbox(a, 0, b, 4.4))
-        base = [(sbox(-99, 0, 99, .95), 'mat_wood_walnut' if False else 'mat_glaze_bottle'), (sbox(-99, .95, 99, 1.03), 'mat_glaze_bone')]
+        base = [(sbox(-99, 0, 99, .95), 'mat_glaze_bottle'), (sbox(-99, .95, 99, 1.03), 'mat_glaze_bone')]
         dark = [(k(-17, zs), 'mat_wall_smoke'), (sbox(-17, 0, zs, .3), 'mat_ceil_black')] if sd in 'we' else [(k(40, 60), 'mat_wall_smoke'), (sbox(40, 0, 60, .3), 'mat_ceil_black')] if sd == 'n' else []
         return 'mat_wall_olive', base + dark
     shell(z, side, 'mat_brass'); z.skirting('mat_wood_black', .12, .018)
     z.partition(z.reg.intersection(sbox(X0, zs, X1, Z1)), damp(51.3, -6.2, .7, 71), 'mat_ceil_white', '-y', 3.5); z.flat(z.reg.intersection(sbox(X0, Z0, X1, zs)), '-y', z.top, 'mat_ceil_black')
     # ---- the proscenium between shop and studio: walnut, and a velvet curtain somebody drew aside and tied
-    z.flat(sbox(X0, 3.5, X1, z.top), '-z', zs, 'mat_ceil_black') if False else z.flat(sbox(X0, 3.1, X1, z.top), '-z', zs - .06, 'mat_ceil_black')
+    z.flat(sbox(X0, 3.1, X1, z.top), '-z', zs - .06, 'mat_ceil_black')
     z.box(X0, 3.0, zs - .06, X1, 3.52, zs + .06, 'mat_wood_walnut', b=.012, skip='-x+x'); z.box(X0, 2.97, zs - .08, X1, 3.03, zs + .08, 'mat_brass', b=.01, skip='-x+x')
     for x0, x1 in ((X0, 43.62), (52.38, X1)): z.box(x0, 0, zs - .08, x1, 3.0, zs + .08, 'mat_wood_walnut', b=.012); z.box(x0, 0, zs - .1, x1, .2, zs + .1, 'mat_wood_black', b=.01); z.col(x0, 0, zs - .08, x1, 3, zs + .08)
     z.tube([(43.6, 2.9, zs - .12), (52.4, 2.9, zs - .12)], .018, 'mat_brass', 9, w=.5)
@@ -493,8 +489,8 @@ def ew_portrait(z):
         if q < zs:
             z.tube([(x, 3.75 if q < zs else 3.5, q), (x, 3.52, q)], .014, 'mat_metalpaint_black', 6, w=.4)
             with z.at(T(x, 3.42, q), RX(16)): z.lathe([(.03, .16), (.08, .14), (.09, .1), (.09, -.08), (.105, -.1), (.098, -.1), (.082, -.075)][::-1], 'mat_metalpaint_black', 18, crease=40, w=.6); z.flat(circle(0, 0, .082, 18), '-y', -.07, 'emi_bulb', w=.1); [z.quad((k * .1, -.1, -.08), (k * .1, -.1, .08), (k * .17, -.22, .09), (k * .17, -.22, -.09), 'mat_metalpaint_black', two=True, w=.3) for k in (-1, 1)]
-            z.light('spot', (x, 3.32, q), WARM, 160, 'main', (.07,), (0, -1, .25), angle=70, blend=.7, fixture=True)
-        else: z.down(x, q, 3.5, 100, WARM, .1, 'mat_brass', 84)
+            z.light('spot', (x, 3.32, q), WARM, 300, 'main', (.07,), (0, -1, .25), angle=70, blend=.7, fixture=True)
+        else: z.down(x, q, 3.5, 34, WARM, .1, 'mat_brass', 84)
     # ---- the big thing: nine sample portraits hung on wire in the street half, bleached until only the eyes were left
     for x, q, h, yw, i in ((44.75, -5.0, 1.0, 180, 4), (45.95, -5.05, .92, 180, 5), (50.1, -5.0, .98, 180, 5), (51.4, -5.05, 1.05, 180, 4)):
         with z.at(T(x, h, q), RY(yw)):
@@ -504,7 +500,7 @@ def ew_portrait(z):
     # and one of them on the back wall, two metres high, eyes at the height of eyes
     with z.at(z.on('e', -7.1)):
         for i in range(3):
-            for j in range(2): (ghost if (i, j) != (2, 0) else lambda *a: None)(z, .34, .46, 1.3 + j * .62, -1.35 + i * .52 - (.6 if False else 0), 'mat_wall_bone')
+            for j in range(2): (ghost if (i, j) != (2, 0) else lambda *a: None)(z, .34, .46, 1.3 + j * .62, -1.35 + i * .52 - (0), 'mat_wall_bone')
     # rolls of painted sky on brackets along the east wall
     for k, (yy, m) in enumerate(((2.2, 'mat_cloth_cream'), (1.9, 'mat_cloth_grey'), (1.6, 'mat_velvet_teal'), (1.3, 'mat_wall_dusk' if 'mat_wall_dusk' in mats.M else 'mat_cloth_grey'))): z.tube([(X1 - .16, yy, -15.6 + k * .06), (X1 - .16, yy, -13.75 + k * .1)], .062, m, 14, w=.6); z.tube([(X1 - .16, yy, -15.75), (X1 - .16, yy, -13.5)], .022, 'mat_cardboard', 8, w=.3)
     for q in (-15.3, -14.0): z.box(X1 - .05, 1.2, q - .02, X1, 2.3, q + .02, 'mat_steel', b=.003, w=.4); [z.box(X1 - .24, yy - .085, q - .015, X1 - .02, yy - .065, q + .015, 'mat_steel', b=.002, w=.3) for yy in (2.2, 1.9, 1.6, 1.3)]
@@ -524,7 +520,7 @@ def ew_pets(z):
     for i, (x, q) in enumerate(P): F.append((paw(x, q, 0 if i < 9 else -78, 1.35), 'mat_wall_oxblood'))
     F += [(p, m) for p, m in tide(56.2, -14.9, .9, 81)[1]]
     z.floor('mat_vct_stone', F)
-    def side(sd): return 'mat_wall_bone', [(sbox(-99, 0, 99, 1.3), 'mat_glaze_honey'), (sbox(-99, 1.3, 99, 1.4), 'mat_glaze_oxblood'), (sbox(-99, 3.0, 99, 4.4), 'mat_wall_ochre')]
+    def side(sd): return 'mat_wall_bone', [(sbox(-99, 0, 99, 1.3), 'mat_glaze_camel'), (sbox(-99, 1.3, 99, 1.4), 'mat_glaze_oxblood'), (sbox(-99, 3.0, 99, 4.4), 'mat_wall_olive')]
     shell(z, side, 'mat_brass'); z.skirting('mat_terrazzo_charcoal', .14, .02)
     lost = sbox(56.4, -15.6, 57.6, -14.4); z.ceil('mat_ceil_tile', [lost], shapes=z.stains(7) + [(circle(55.7, -15.0, .5, 24), 'mat_ceil_stain')])
     # two tiles came down in the wet corner: slab, hanger, a pipe with its patch
@@ -566,7 +562,7 @@ def ew_pets(z):
     with z.at(z.on('e', -8.4)): plate(z, 'PLEASE DO NOT WAKE THEM', None, 2.0, 'mat_enamel_oxblood', 'mat_enamel_cream', .11); z.box(-1.6, 1.62, 0, 1.6, 1.7, .025, SMOKED, b=.004); [z.tube([(x, 1.65, .03), (x, 1.64, .06)] , .006, 'mat_brass', 5, w=.2) for x in np.arange(-1.4, 1.5, .28)]; [z.tube([(x + .012 * math.sin(k * 5), 1.64 - k * .1, .055 + .008 * (k % 2)) for k in range(7)] + [(x + .05, 1.0, .055), (x + .06, 1.3, .058)], .006, m, 5, w=.3) for x, m in ((-.84, 'mat_enamel_oxblood'), (-.28, 'mat_wood_walnut'), (.56, 'mat_enamel_bottle'))]
     with z.at(T(0, .002, 0)): z.box(62.95, -.002, -15.3, 63.1, .004, -11.4, 'mat_steel', b=.001); [z.box(62.96, .002, q, 63.09, .006, q + .02, 'mat_plastic_black', b=0, w=.2) for q in np.arange(-15.2, -11.45, .06)]
     with z.at(z.on('n', 62.4)): lightbox(z, 0, 1.55, .8, 1.2, 7)
-    with z.at(z.on('n', 58.1)): z.camsign('n', 0) if False else None; line(z, 'THEY KNOW WHEN YOU ARE SAD', .13, 2.4, 'mat_wall_oxblood', 0, 'serif')
+    with z.at(z.on('n', 58.1)): line(z, 'THEY KNOW WHEN YOU ARE SAD', .13, 2.4, 'mat_wall_oxblood', 0, 'serif')
     papered(z, 'ew_paper_pets_l', 53.83, 57.57, .4, 2.84, -4.05, kinds=('mat_kraft_dark', 'mat_kraft'), low=1.75); papered(z, 'ew_paper_pets_r', 60.43, 64.17, .4, 2.84, -4.05, kinds=('mat_kraft', 'mat_kraft_dark'), low=2.2)
     leaves(z, 30, lambda r: (r.uniform(58.4, 59.9), -4.3 - abs(r.gauss(0, .6))), .003, 6); z.services(avoid=[lost.buffer(.3)] + [sbox(x - .85, q - .15, x + .85, q + .15) for x, _, q in fittings('ew_pets')], step=3.6, air=5.4, talk=9); safety(z)
 # =================================================================== One Way Travel
@@ -618,23 +614,21 @@ def ew_travel(z):
     with z.at(z.on('e', -6.2)): t, w = font.outline('SOMEWHERE', .24, 'sansb', .05); z.extrude(affinity.translate(t, 0, 2.4), 0, .02, 'mat_brass', bevel=.004, wside=.4); t, w = font.outline('ELSE', .24, 'sansb', .05); z.extrude(affinity.translate(t, -.63, 2.05), 0, .02, 'mat_brass', bevel=.004, wside=.4)
     # an aeroplane on wires in the shop window half
     with z.at(T(70.1, 3.0, -6.4), RY(-62), RZ(-11), RX(-7)):
-        z.lathe([(.0, -.02)], 'mat_enamel_cream') if False else None
-        with z.at(RX(90)): z.lathe([(.006, -.86), (.06, -.7), (.1, -.4), (.105, .35), (.085, .55), (.03, .72), (.004, .75)], 'mat_enamel_cream', 16, crease=50); z.lathe([(.1055, -.35), (.107, -.35), (.107, .4), (.1055, .4)], 'mat_enamel_oxblood', 16, a0=70, a1=110) if False else None
+        with z.at(RX(90)): z.lathe([(.006, -.86), (.06, -.7), (.1, -.4), (.105, .35), (.085, .55), (.03, .72), (.004, .75)], 'mat_enamel_cream', 16, crease=50)
         for s in (-1, 1):
             for up in (0, 1): p = [(s * .08, -.03 + up * .018, .16), (s * 1.02, .05 + up * .012, -.24), (s * 1.02, .05 + up * .012, -.36), (s * .08, -.03 + up * .018, -.2)]; z.quad(*(p if (s > 0) == bool(up) else p[::-1]), 'mat_enamel_cream')
-            p = [(s * .02, .03, -.6), (s * .4, .06, -.76), (s * .4, .06, -.84), (s * .02, .03, -.82)]; z.quad(*p, 'mat_enamel_oxblood', two=True); z.lathe([(.001, 0)], 'mat_steel') if False else None
+            p = [(s * .02, .03, -.6), (s * .4, .06, -.76), (s * .4, .06, -.84), (s * .02, .03, -.82)]; z.quad(*p, 'mat_enamel_oxblood', two=True)
             with z.at(T(s * .42, -.05, .02), RX(90)): z.lathe([(.02, -.12), (.045, -.08), (.045, .1), (.036, .13), (.03, .12)], 'mat_steel', 12, w=.5)
         z.quad((0, .06, -.56), (0, .38, -.8), (0, .38, -.9), (0, .04, -.84), 'mat_enamel_oxblood', two=True); [z.tube([(s * .5, .01, -.06), (s * .3, 1.4, -.02)], .0022, 'mat_steel', 3, w=.1) for s in (-1, 1)]
     papered(z, 'ew_paper_travel_l', 65.83, 68.57, .4, 2.84, -4.05); papered(z, 'ew_paper_travel_r', 71.43, 74.17, .4, 2.84, -4.05)
-    with z.at(z.on('n', 71.2)): switch(z, .1) if False else None
     z.services(avoid=[lost.buffer(.3), Polygon([(69, -7.6), (71.2, -7.6), (71.2, -5.4), (69, -5.4)])] + [sbox(x - .7, q - .4, x + .7, q + .4) for x, _, q in fittings('ew_travel')], step=3.5, air=5, talk=9); safety(z)
 # =================================================================== the east end: the way out that was closed first
 @zone
 def ew_end(z):
     X0, Z0, X1, Z1 = z.i; h = next(o['rect'] for o in L['holes'] if o['storey'] == 'G' and o['rect'][0] == 77); hx0, hz0, hx1, hz1 = h; hole = sbox(*h); y = z.y; R = random.Random(31); st = L['sealed_exits']['east_entrance']; ez, ew = st['pos'][2], st['w'] / 2
     ways = [[(75, 0), (76.2, -1.2), (78.2, -1.5)], [(76, -1.2), (76, -15), (76.1, -16)]]; F = z.worn(ways, .8, 1.7, 1.2)
-    F += [(z.reg.difference(z.reg.buffer(-.5, join_style=2)), G + 'bottle'), (z.reg.buffer(-.5, join_style=2).difference(z.reg.buffer(-.56, join_style=2)), G + 'charcoal'), (sbox(78.7, ez - ew, 80.88, ez + ew), G + 'charcoal'), (sbox(78.78, ez - ew + .08, 80.88, ez + ew - .08), 'mat_rubber'), (sbox(hx0 - .3, hz0 - .3, hx1 + .3, hz1 + .3), G + 'charcoal'), (sbox(hx0 - .22, hz0 - .22, hx1 + .22, hz1), G + 'oxblood')] + [(sbox(hx0, hz1 + k * .12, hx1, hz1 + .06 + k * .12), 'mat_rubber') for k in range(4)]
-    F += tide(77.0, 7.2, .8, 14)[1]; z.floor(G + 'cream', F, minus=hole)
+    F += [(z.reg.difference(z.reg.buffer(-.5, join_style=2)), G + 'bottle'), (z.reg.buffer(-.5, join_style=2).difference(z.reg.buffer(-.56, join_style=2)), G + 'charcoal'), (sbox(78.7, ez - ew, 80.88, ez + ew), G + 'charcoal'), (sbox(78.78, ez - ew + .08, 80.88, ez + ew - .08), 'mat_rubber'), (sbox(hx0 - .3, hz0 - .3, hx1 + .3, hz1 + .3), G + 'charcoal'), (sbox(hx0 - .22, hz0 - .22, hx1 + .22, hz1 + .2), G + 'oxblood')] + [(sbox(hx0, hz1 + .24 + k * .12, hx1, hz1 + .3 + k * .12), 'mat_rubber') for k in range(4)]
+    F += tide(77.0, 7.2, .8, 14)[1]; z.floor(G + 'cream', F, minus=sbox(hx0, hz0, hx1, hz1 + .2))
     def side(sd):
         b = [(sbox(-99, 0, 99, 1.1), 'mat_glaze_bottle'), (sbox(-99, 1.1, 99, 1.2), 'mat_glaze_oxblood'), (sbox(-99, 1.2, 99, 2.9), 'mat_glaze_cream')]
         if sd == 'e': b += [(sbox(ez - ew - .5, 0, ez + ew + .5, 4.4), 'mat_travertine')]
@@ -650,16 +644,19 @@ def ew_end(z):
             a, b = -w + i * s + .006, -w + (i + 1) * s - .006; yb = H if i != 2 else H - .03; z.extrude(sbox(a, .015, b, yb), .1, .112 + .003 * (i % 2), 'mat_sheet_steel', bevel=.0015)
             for yy in (.2, .9, 1.6, 2.3, H - .14): [z.extrude(circle(x, yy, .016, 6), .115, .128, 'mat_rust' if yy < .5 else 'mat_steel', wface=.2) for x in (a + .06, b - .06)]
             for yy in (.55, 1.95): z.box(a - .01, yy - .035, .115, b + .01, yy + .035, .122, 'mat_steel', b=.002, w=.4)
-        z.flat(Polygon([(-w, .02), (w, .02), (w, .2), (1.4, .32), (.6, .17), (-.4, .4), (-1.2, .2), (-w, .34)]), '+z', .1165, 'mat_rust')
+        rr = random.Random(67); foot = [(x_, .05 + .035 * math.sin(x_ * 5.1) + rr.uniform(0, .05)) for x_ in np.linspace(w, -w, 60)]; z.flat(Polygon([(-w, .016), (w, .016)] + foot), '+z', .1165, 'mat_rust_old')      # street water from below
+        for i in range(n):
+            for x_ in (-w + i * s + .06, -w + (i + 1) * s - .06): 
+                for yy in (.9, 1.6, 2.3):
+                    if rr.random() < .6: q_ = rr.uniform(.12, .5); z.flat(Polygon([(x_ - .012, yy), (x_ + .012, yy), (x_ + .004, yy - q_), (x_ - .003, yy - q_)]), '+z', .1163, 'mat_rust_old', w=.5)
         t, tw = font.text('HSS 6/7', .3, .2); z.flat(affinity.translate(t, -.9, 1.35), '+z', .1166, 'mat_metalpaint_black'); line(z, 'NO EXIT', .15, 1.1, 'mat_metalpaint_black', -.9, d=.1166); line(z, 'USE MAIN MALL', .085, .95, 'mat_metalpaint_black', -.9, d=.1166)
-        for s_ in (-1, 1): z.tube([(s_ * (w - .1), 1.0, .3), (s_ * (w - .1), 1.0, .14)], .02, 'mat_brass', 8, w=.3) if False else None
         # a push bar of the old doors still sticks out between two sheets
         z.tube([(.16, 1.03, .17), (1.0, 1.03, .17)], .019, 'mat_brass', 10); [z.tube([(x, 1.03, .11), (x, 1.03, .17)], .014, 'mat_brass', 8, w=.4) for x in (.24, .92)]
     z.col(X1 - .13, 0, ez - ew, X1, st['h'], ez + ew); z.col(X1 - .3, 0, ez - ew - .42, X1, 3.4, ez - ew); z.col(X1 - .3, 0, ez + ew, X1, 3.4, ez + ew + .42)
     leaves(z, 160, lambda r: (80.7 - abs(r.gauss(0, .35)), ez + r.uniform(-ew, ew)), .003, 32); leaves(z, 60, lambda r: (r.uniform(75.4, 80), 11.7 - abs(r.gauss(0, .3))), .003, 33)
     # ---- the well: edge of the slab, kerb, brass rail on three sides, chain across nothing
-    for p, q, pl, k in ((hx0, hx1, '+z', hz0), (hx0, hx1, '-z', hz1)): z.partition(sbox(p, -.8, q, 0), [(sbox(p, -.14, q, 0), G + 'charcoal')], 'mat_wall_cream', pl, k) if pl == '+z' else None
-    for p, q, pl, k in ((hz0, hz1, '+x', hx0), (hz0, hz1, '-x', hx1)): z.partition(sbox(p, -.8, q, 0), [(sbox(p, -.14, q, 0), G + 'charcoal')], 'mat_wall_cream', pl, k)
+    for p, q, pl, k in ((hz0, hz1 + .2, '+x', hx0), (hz0, hz1 + .2, '-x', hx1)): z.partition(sbox(p, -.3, q, 0), [(sbox(p, -.13, q, 0), G + 'charcoal')], 'mat_wall_cream', pl, k)
+    z.flat(sbox(76.72, hz0, 79.68, -2.42).difference(sbox(hx0, hz0 - 1, hx1, 0)), '-y', -.3, 'mat_ceil_concrete', w=.5)      # the slab stands over the walls of the shaft (those, the steps and the slab at the north end belong to Level P)
     e = .11; rl = [(hx0 - e, hz1 + .02), (hx0 - e, hz0 - e), (hx1 + e, hz0 - e), (hx1 + e, hz1 + .02)]; z.railing(rl, 0, gap=1.35, glass=z.rail_glass)
     for (a, b), (c, d) in zip(rl[:-1], rl[1:]): z.box(min(a, c) - .07, 0, min(b, d) - .07, max(a, c) + .07, .09, max(b, d) + .07, 'mat_travertine', b=.012, w=.6); z.col(min(a, c) - .05, 0, min(b, d) - .05, max(a, c) + .05, 1.12, max(b, d) + .05)
     for x in (hx0 - e, hx1 + e):      # newel posts with a globe that has gone dark
@@ -675,6 +672,7 @@ def ew_end(z):
     with z.at(z.on('n', 79.2)): lightbox(z, 0, .95, .92, 1.38, 5)
     with z.at(z.on('s', 78)): z.extrude(rrect(-1.9, 2.95, 1.9, 3.75, .1), 0, .08, 'mat_enamel_bottle', bevel=.014); line(z, 'EAST WING', .3, 3.2, 'mat_enamel_cream', 0, 'serif', d=.082); pic(z, -.0, 1.2, 1.6, .4, 11, 'mat_brass')
     with z.at(T(hx0 + 1.2, 2.72, hz1 - .2)): z.extrude(rrect(-1.05, 0, 1.05, .42, .06), -.05, .05, 'mat_enamel_bottle', bevel=.01, back=True); line(z, 'P', .28, .07, 'mat_enamel_cream', -.78, d=.052); line(z, 'PARKING', .19, .12, 'mat_enamel_cream', .1, d=.052); z.extrude(Polygon([(.76, .32), (.88, .32), (.88, .2), (.96, .2), (.82, .07), (.68, .2), (.76, .2)]), .05, .054, 'mat_enamel_cream'); [z.tube([(x, .42, 0), (x, z.top - 2.72, 0)], .01, 'mat_brass', 6, w=.4) for x in (-.8, .8)]
+    with z.at(T(hx0 + 1.2, 2.72, hz1 - .2), RY(180)): line(z, 'MAIN MALL', .19, .12, 'mat_enamel_cream', 0, d=.052)      # what you read coming up from the car
     z.services(step=4.2, air=8, talk=11, smoke=11, avoid=[Point(x, q).buffer(.4) for x, _, q in fittings('ew_end')], off=(1.1, 0)); safety(z)
 # =================================================================== behind the shops
 @zone
@@ -711,6 +709,6 @@ def ew_link(z):
     q = L['sealed_exits']['yard_door']
     from .home import sealed
     sealed(z, 'e', q['pos'][2], q['w'], q['h'], 'HSS 4/7')
-    with z.at(z.on('w', -24.0)): line(z, 'EAST WING', .24, 2.1, 'mat_metalpaint_black', 0); z.flat(Polygon([(-.95, 1.84), (-.95, 1.98), (.55, 1.98), (.55, 2.05), (.85, 1.91), (.55, 1.77), (.55, 1.84)]), '+z', .004, 'mat_metalpaint_black') if False else None
+    with z.at(z.on('w', -24.0)): line(z, 'EAST WING', .24, 2.1, 'mat_metalpaint_black', 0)
     with z.at(z.on('w', -20.4)): line(z, '1992', .16, 1.6, 'mat_metalpaint_grey', 0)
     safety(z)

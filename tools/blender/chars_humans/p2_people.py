@@ -22,7 +22,7 @@ def mom(res=2048):
     night = P.pieces[-1]
     trees = list(P.trees)      # the slippers come last: the coat has to feel the gown, and only the last two layers push
     with mended(sewn): ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=over_gown(P, night), relax=2, post=taut(P), hide=False, obj='Coat')
-    P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); m = (smooth(.39, .45, night.v[:, 2]) * smooth(.060, .035, cKDTree(P.pieces[P.coat_at].v).query(night.v)[0]))[:, None]; night.W = night.W * (1 - m) + like(night.v, P.pieces[P.coat_at]) * m; k = len(P.trees); slippers(P, res); P.skin_trees = trees + P.trees[k:]; return finish_mom(P, res)
+    P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); m = (smooth(.39, .45, night.v[:, 2]) * smooth(.060, .035, cKDTree(P.pieces[P.coat_at].v).query(night.v)[0]))[:, None]; night.W = night.W * (1 - m) + like(night.v, P.pieces[P.coat_at]) * m; tuck(P, night, P.pieces[P.coat_at]); k = len(P.trees); slippers(P, res); P.skin_trees = trees + P.trees[k:]; return finish_mom(P, res)
 def finish_mom(P, res):
     hr.long(P, length=.225, part=-.030, wave=(.0125, .100), n=(160, 270, 200), width=.0132, lift=.42, vol=.015, taper=.45, mess=.095, seg=10, grav=.60, stiff=.50, face=.058); temples(P); P.atl['hair'] = hr.texture(P, res // 2); return P
 def temples(P):
@@ -57,6 +57,17 @@ def over_gown(P, gown_):
         "the coat moves with what is under it, only its sleeves are its own"
         q = coat(v, g); t = like(q, gown_); m = (smooth(.070, .030, cKDTree(gown_.v).query(q)[0]) * smooth(.46, .40, q[:, 2]))[:, None]; g.W = hang(P, q, g.W * (1 - m) + t * m); return q
     return pre
+PITS = [((.180, -.085, 1.262), .034, .0095), ((.265, -.022, 1.250), .036, .0075), ((.130, -.010, 1.342), .026, .0110)]      # where (m, on the floor), how wide, how deep
+def tuck(P, gown_, coat_, gap=.010, reach=.022):
+    "where the coat lies close, skin and gown sink a few millimetres together: no elbow and no strap comes through when she bends"
+    from mathutils import Vector
+    T = fg.bvh(coat_.v, fg.tris(coat_.f)[0]); bt = np.asarray(P.bt)[:, :3]; b = np.unique(bt.ravel()); b = b[b < 13380]; b = b[P.v[b][:, 2] < .545]; nb = fg.normals(P.v, np.c_[bt, np.full(len(bt), -1)])[b]; ng = fg.normals(gown_.v, gown_.f); a = np.concatenate([P.v[b], gown_.v]); n = np.concatenate([nb, ng]); need = np.zeros(len(a))
+    for i in range(len(a)):
+        h = T.ray_cast(Vector(a[i]), Vector(n[i]), reach)
+        if h[0] is not None: need[i] = max(0, gap - h[3])
+    t = cKDTree(a); d, j = t.query(a, 24, distance_upper_bound=.030); w = np.where(np.isfinite(d), np.exp(-(np.minimum(d, 1) / .013) ** 2), 0); nx = np.append(need, 0)[np.minimum(j, len(a))]; e = np.maximum(need, (w * nx).sum(1) / w.sum(1) * 1.25); e[:len(b)] = np.maximum(e[:len(b)], np.where(cKDTree(gown_.v).query(P.v[b])[0] < .02, e[len(b):][cKDTree(gown_.v).query(P.v[b])[1]], 0)); e = np.minimum(e, gap); c = a + P.up      # armpit and strap: there the coat hangs wide at rest and comes close when she lifts her arms
+    for q, r, k in PITS: e = np.maximum(e, k * np.exp(-(np.linalg.norm(c - np.array(q), axis=1) / r) ** 2)); e = np.maximum(e, k * np.exp(-(np.linalg.norm(c - np.array(q) * [-1, 1, 1], axis=1) / r) ** 2))
+    P.v[b] -= nb * e[:len(b), None]; gown_.v = gown_.v - ng * e[len(b):, None]; print('  tuck: skin %d gown %d points, most %.1f mm' % ((e[:len(b)] > .0005).sum(), (e[len(b):] > .0005).sum(), e.max() * 1000), flush=True)
 def longer_(v, P):
     "short close dress without sleeves -> a wide cotton nightgown that ends on the calf"
     w = v.copy(); z = v[:, 2]; z0 = .20; lo = z.min(); k = np.clip((z0 - z) / (z0 - lo), 0, 1); w[:, 2] = np.where(z < z0, z0 - k * (z0 + .585), z); a = 1 + .05 * smooth(.42, .30, z) + .10 * smooth(.30, .12, z) + .16 * smooth(.0, .5, k) + .22 * smooth(.35, 1, k); w[:, 0] = v[:, 0] * a; w[:, 1] = (v[:, 1] - .02) * (1 + (a - 1) * 1.15) + .02; return w

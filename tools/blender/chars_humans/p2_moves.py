@@ -119,7 +119,7 @@ def f(t, T=4.6):
     d = flow(t, K); return alive(d, t, 1.0, 2.9)
 @move('forehead', 'Danny', 7.0, note='she stands .37 m in front, her right side to him: his forehead goes to her temple and stays; his left hand lies between her shoulders')
 def f(t, T=7.0):
-    s0 = stand(); z = H('Hips')[2]; L1_ = ((.182, -.350, 1.275), (-.22, -.95, .10), (-.96, .12, .0), (.9, .3, -.45), (.10, .16, .18, .20))
+    s0 = stand(); z = H('Hips')[2]; L1_ = ((.133, -.232, 1.205), (-.20, -.95, .20), (-.97, .16, .05), (.95, .25, -.40), (.10, .15, .17, .19))
     a = mix(s0, **W((.018, .030, z - .024), (2, -3, 1), ((.255, -.200, 1.080), (-.1, -.9, .3), (-.9, .2, -.3), (.8, .6, -.4), .22), None, spine=(8, 3, -2)))
     ln = lambda p, zz=0, r=0: mix(s0, **W((.004, .092, z - .062 + zz), (9, 0, 0), L1_, ((-.228, -.120, .872), (.10, -.25, -1), (1, -.10, .05), (-.55, 1, -.2), .34)), FR=None, spine=(8 + p * .4, 0, 0), chest=(5 + p * .6, 0, 0), neck=(8, 0, 2 + r), head=(11 + p, 0, 5 + r))
     for q in (s0, a): q.pop('gaze', None); q.pop('gazek', None)
@@ -239,6 +239,28 @@ def f(t, T=6.4):
     w, b = wob(t, T, 5), np.sin(2 * np.pi * t / T); z = H('Hips')[2]; rub = .012 * np.exp(-((t - 2.4) / .30) ** 2) - .008 * np.exp(-((t - 3.1) / .35) ** 2)
     rh = ((-.040, -.175, .905), (.38, -.30, -.88), (.72, .55, .10), (-.65, .85, -.15), (.24, .34, .40, .44)); lh = ((.066 + rub, -.205, .955 + rub * .5), (-.90, -.22, -.40), (-.10, .95, -.25), (.75, .75, -.20), (.36, .50, .54, .58))
     return alive(W((.034 + .004 * b, .004, z - .018), (-1, -5, 4), lh, rh, (.100, .010, 0, 0, 8), (-.140, -.070, 0, 0, -19), spine=(7, 4, -4), chest=(4, 2, -1), gaze=(3 + 1.2 * w, 3 * w - 2, 4 + 1.0 * b), gazek=.95, lk=(.10, -1, 0), rk=(-.25, -1, 0), lsh=(4, 5), rsh=(4, 5)), t, 1., T / 2)
+# ---------------------------------------------------------------- three small ones the chapters call every now and then
+@move('danny_sit', 'Danny', 16., note='from standing or crouching down onto the floor, a hand behind him takes the weight; then knees up, forearms over them, no wall at his back. He sits at 1.2 and stays; long, because it plays once')
+def f(t, T=16.):
+    s0 = stand(); z = H('Hips')[2]; free = lambda **k: seated(**dict(dict(hipr=(-3, 2, 0), spine=(19, -2, 1), chest=(14, 0, 0), neck=(3, 0, 0), head=(-5, 2, 1)), **k)); FT = dict(FL=(.112, -.250, 0, 0, 10), FR=(-.128, -.215, 0, 0, -14))
+    knee = ((.172, -.285, .560), (.10, -.66, -.74), (-.30, .55, -.78), (.9, .3, -.2), .26); back = lambda x, y, h: ((x, y, h), (-.45, .62, -.62), (.12, -.68, -.72), (-.8, .5, .4), .10)
+    a = mix(s0, **W((.010, .055, z - .27), (20, 0, 0), ((.205, -.210, .640), (.0, -.55, -.83), (-.6, .4, -.7), (.9, .4, .1), .24), ((-.250, .100, .560), (-.18, .15, -1), (.8, .3, -.2), (-.6, .9, 0), .20), FL=(.106, -.120, 0, 0, 9), FR=(-.126, -.030, 0, 8, -14)), spine=(16, 0, 0), chest=(8, 0, 0), gaze=(26, 0, 0), gazek=.8, lk=(.18, -1, .2), rk=(-.24, -1, .2))
+    b = W((-.012, .150, .345), (6, 3, -3), knee, back(-.290, .335, .180), **FT, spine=(17, -4, 3), chest=(9, -4, 0), neck=(4, 0, 0), head=(3, -6, 0), lk=(.20, -1, .6), rk=(-.28, -1, .6))
+    c = W((-.010, .155, .150), (-6, 3, -3), knee, back(-.300, .400, .085), **SEAT_FEET, spine=(15, -5, 4), chest=(10, -4, 0), neck=(4, 0, 0), head=(2, -4, 0), lk=(.20, -1, .9), rk=(-.30, -1, .9))
+    e = mix(c, **W((.0, .140, .026), (-5, 2, 0), knee, back(-.285, .390, .062), **SEAT_FEET), spine=(19, -4, 3)); st = free()
+    g = lambda x, y, r, **k: free(neck=(3 + .3 * x, .4 * y, 0), head=(-5 + .7 * x, .6 * y, r), **k); rub = free(rh=(-.150, -.182, .512), rc=(.30, .44, .44, .40))
+    return alive(flow(t, [(0, s0), (.42, a), (.86, b), (1.14, c), (1.30, e), (2.15, st), (3.4, st), (4.3, g(-9, 14, -2)), (6.2, g(-7, 12, -2)), (7.1, g(6, -3, 1)), (8.6, rub), (9.4, st), (11.0, g(-11, -8, 2)), (13.2, g(-10, -10, 2)), (14.4, st), (T, st)], lead=dict(neck=-.02, head=-.03)), t, 1.1 * ease(t, 1.3, 2.2), 4.0)
+@move('danny_reach', 'Danny', 2.3, note='his right hand goes out to something in front of him, .55 m away and 1.0 m up: a tap, a gap under a grille. It is there at .5, stays, turns a little and comes back')
+def f(t, T=2.3):
+    s0 = stand(); z = H('Hips')[2]; F = dict(FL=(.100, -.075, 0, 0, 8), FR=(-.125, .045, 0, 9, -16)); lh = ((.235, -.045, .885), (-.05, -.25, -1), (-1, -.05, .05), (.6, .9, -.2), .30)
+    out = lambda y, zz, r, c, g: mix(s0, **W((.018, -.030, z - .028), (8, 6, 2), lh, ((-.088, y, zz), (.14, -.97, -.14), (.62 + r, -.05, -.76 + r), (-.75, .25, -.75), c), **F), spine=(12, 9, -1), chest=(4, 7, 0), gaze=(20, g, 0), gazek=.9, rsh=(3, 9), rsp=.4)
+    a = mix(s0, **W((.024, -.010, z - .018), (2, 2, 3), lh, ((-.200, -.215, .960), (.12, -.92, -.35), (.80, -.05, -.55), (-.7, .6, -.5), .26), **F), spine=(8, 0, -3), gaze=(18, -3, 0))
+    return alive(flow(t, [(0, s0), (.22, a), (.52, out(-.405, 1.010, 0, .16, -4)), (.74, out(-.418, 1.004, 0, .34, -4)), (1.05, out(-.416, 1.006, .22, .52, -5)), (1.36, out(-.410, 1.010, .05, .38, -3)), (1.72, a), (2.12, s0), (T, s0)]), t, .5, 3.4, False)
+@move('danny_clap', 'Danny', 1.35, note='one dry clap, loud enough for a tape: the palms meet at .10, stay a moment, part, and he rubs them once on the way down')
+def f(t, T=1.35):
+    s0 = stand(); z = H('Hips')[2]; hand = lambda s, x, y, zz, c, up=.34: ((s * x, y, zz), (-s * .22, -.90, up), (-s * .97, .16, .05), (s * .85, .45, -.60), c)
+    P_ = lambda x, y, zz, c, g, **k: mix(s0, **W((.022, .004, z - .015), (0, -2, 3), hand(1, x, y - .012, zz + .012, c), hand(-1, x, y, zz, c)), spine=(5, 3, -4), chest=(2, 1, 0), gaze=(g, 0, 2), lsh=(3, 5), rsh=(3, 5), **k)
+    return flow(t, [(0, P_(.215, -.205, 1.120, .16, 3)), (.10, P_(.036, -.262, 1.160, .12, 2)), (.155, P_(.036, -.262, 1.156, .14, 2)), (.34, P_(.100, -.245, 1.130, .20, 4)), (.52, P_(.044, -.235, 1.085, .22, 7)), (.66, P_(.044, -.215, 1.050, .24, 7)), (1.12, s0), (T, s0)], lead=dict(lc=0, rc=0))
 # ---------------------------------------------------------------- out
 def frames(n, fps=30):
     m = MOVES[n]; p2_rigs.use(m['who']); k = int(round(m['T'] * fps)); R, Hp = [], []
