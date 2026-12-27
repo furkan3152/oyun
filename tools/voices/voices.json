@@ -1,0 +1,42 @@
+{
+ "about": "How the voices that nobody can understand are made (tools/voices/make.py). hum = middle pitch in Hz, sing = how far the melody goes in semitones, pace = syllables a second, broken = 0 to 1, how much of the crackle this voice carries, soft = 0 to 1, how round it stays, tune = how strongly the melody leans on the five notes of the mall's song.",
+ "voices": {
+  "danny":       {"range": [68, 300],  "pace": 4.7, "broken": 0.50, "soft": 0.35, "tune": 0.25, "hum": {"real": 112, "camera": 121, "afraid": 126, "spent": 108, "shout": 158}, "sing": {"real": 4.4, "camera": 6.2, "afraid": 4.8, "spent": 3.0, "shout": 5.0}},
+  "mom":         {"range": [110, 420], "pace": 4.1, "broken": 0.22, "soft": 0.80, "tune": 0.45, "hum": {"real": 186, "whisper": 172}, "sing": {"real": 4.4, "whisper": 2.8}},
+  "zoe":         {"range": [110, 400], "pace": 5.0, "broken": 0.50, "soft": 0.30, "tune": 0.20, "hum": {"real": 192, "camera": 184}, "sing": {"real": 3.0, "camera": 4.4}},
+  "guard":       {"range": [58, 230],  "pace": 3.5, "broken": 0.45, "soft": 0.60, "tune": 0.20, "hum": {"real": 92}, "sing": {"real": 3.0}},
+  "guard_young": {"range": [75, 300],  "pace": 3.8, "broken": 0.60, "soft": 0.50, "tune": 0.30, "hum": {"real": 126}, "sing": {"real": 3.0}},
+  "ricky":       {"range": [80, 420],  "pace": 4.4, "broken": 0.65, "soft": 0.20, "tune": 0.60, "hum": {"real": 172, "close": 150}, "sing": {"real": 6.5, "close": 4.5}},
+  "nell":        {"range": [120, 480], "pace": 4.5, "broken": 0.55, "soft": 0.45, "tune": 0.60, "hum": {"real": 216}, "sing": {"real": 4.8}},
+  "sam":         {"range": [80, 360],  "pace": 4.5, "broken": 0.60, "soft": 0.50, "tune": 0.35, "hum": {"real": 143}, "sing": {"real": 4.8}},
+  "officer_a":   {"range": [65, 260],  "pace": 4.4, "broken": 0.70, "soft": 0.20, "tune": 0.10, "hum": {"real": 110}, "sing": {"real": 2.4}},
+  "officer_b":   {"range": [70, 280],  "pace": 4.3, "broken": 0.70, "soft": 0.30, "tune": 0.10, "hum": {"real": 130}, "sing": {"real": 3.2}},
+  "dad":         {"range": [65, 260],  "pace": 4.0, "broken": 0.35, "soft": 0.70, "tune": 0.40, "hum": {"real": 112}, "sing": {"real": 3.4}},
+  "danny_age_7": {"range": [150, 600], "pace": 4.2, "broken": 0.35, "soft": 0.60, "tune": 0.45, "hum": {"real": 272}, "sing": {"real": 5.0}},
+  "kid":         {"range": [160, 620], "pace": 4.2, "broken": 0.45, "soft": 0.40, "tune": 0.25, "hum": {"real": 296}, "sing": {"real": 3.4}},
+  "whisper":     {"range": [100, 500], "pace": 3.6, "broken": 0.45, "soft": 0.50, "tune": 0.00, "hum": {}, "sing": {}},
+  "pa":          {"range": [120, 420], "pace": 3.5, "broken": 0.75, "soft": 0.20, "tune": 0.70, "hum": {"real": 204}, "sing": {"real": 4.6}},
+  "scooter":     {"range": [180, 620], "pace": 4.4, "broken": 0.80, "soft": 0.10, "tune": 0.90, "hum": {"real": 350}, "sing": {"real": 5.0}},
+  "*":           {"range": [80, 480],  "pace": 4.3, "broken": 0.60, "soft": 0.35, "tune": 0.35, "hum": {}, "sing": {}}
+ },
+ "registers": {
+  "real":    {"pace": 1.00, "sing": 3.6, "broken": 1.00, "break": 0.5, "hold": 1.00},
+  "camera":  {"pace": 1.10, "sing": 4.8, "broken": 0.85, "break": 0.4, "hold": 0.95},
+  "close":   {"pace": 0.90, "sing": 4.0, "broken": 0.80, "break": 0.4, "hold": 1.10},
+  "whisper": {"pace": 0.90, "sing": 0.0, "broken": 1.10, "break": 0.6, "hold": 1.10},
+  "afraid":  {"pace": 1.08, "sing": 4.0, "broken": 1.60, "break": 1.6, "hold": 0.90},
+  "spent":   {"pace": 0.80, "sing": 2.6, "broken": 1.35, "break": 1.1, "hold": 1.25},
+  "shout":   {"pace": 0.95, "sing": 5.0, "broken": 1.50, "break": 1.2, "hold": 1.20},
+  "weeping": {"pace": 0.78, "sing": 4.2, "broken": 1.10, "break": 0.9, "hold": 1.30}
+ },
+ "sources": {
+  "note": "First match wins. A line without a match is heard by the camcorder's own microphone.",
+  "rules": [
+   {"match": "^(c0_02_mom|c0_03_mom|e1_mom|e4_mom|e8_mom|c4_08_mom)", "source": "home"},
+   {"match": "^c4_09_|^c4_92_", "source": "homevideo"},
+   {"match": "^bark_whisper", "source": "ear"}
+  ],
+  "of_chain": {"phone": "phone", "voicemail": "phone", "badline": "badline", "vhs": "tape", "handmic": "tape", "pa": "speaker", "tiny": "toy", "laptop": "stream", "television": "homevideo", "bodycam": "radio", "camcorder": "homevideo", "doll": "doll", "doll_worn": "doll", "film": "cinema", "walkie": "radio", "ear": "ear", "glass": "camcorder", "door": "camcorder", "plush": "camcorder"}
+ },
+ "same_tune": {"note": "id: whose melody. The man of 29 says it in the girl's two notes.", "e4_danny_22": "t2_nell_01"}
+}

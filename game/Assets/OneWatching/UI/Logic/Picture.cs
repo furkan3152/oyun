@@ -40,7 +40,7 @@ namespace OneWatching.UI
     public sealed class ChannelFlow
     {
         public int Refreshes { get; private set; } public bool Landed { get; private set; } public bool Opened { get; private set; } bool subs; float idle, busy = -1; readonly Action<string> say; readonly Func<bool> may; public const float IdleAfter = 15f, Loading = .7f; public bool Busy => busy >= 0;
-        public ChannelFlow(Action<string> say, Func<bool> may) { this.say = say; this.may = may; }
+        /** done: how often he has refreshed it already, when the page is opened again */ public ChannelFlow(Action<string> say, Func<bool> may, int done = 0) { this.say = say; this.may = may; Refreshes = done; }
         public bool Refresh() { if (Busy) return false; idle = 0; busy = 0; return true; }
         public void Subs() { idle = 0; if (subs) return; subs = true; say?.Invoke("subs"); }
         public void Open() { idle = 0; if (!Landed || Opened) return; Opened = true; say?.Invoke("comment_open"); }

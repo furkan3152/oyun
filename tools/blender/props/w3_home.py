@@ -120,7 +120,7 @@ def _(p):
     """nine moving boxes along the wall, taped shut since April, his block letters. One origin for all of them, at the writing: place at (1.72, .72, 3.40) of the set with yaw 0"""
     L = ['w3_box_books', 'w3_box_kitchen2', 'w3_box_cables', 'w3_box_misc', 'w3_box_kitchen', 'w3_box_weddings', None, 'w3_box_bath', 'w3_box_winter']; O = V(1.72, .72, 3.40)
     for i in range(9):
-        c, up = i // 3, i % 3; q = V(-.2 + c * .53 + up * .015, up * .342, 3.5 - (i * 7 % 5) * .006) if c < 2 else V(1.845, up * .342, 3.44 - up * .02); yaw = (180 if c < 2 else -90) + (i * 37 % 7 - 3) * .8; d = q - O; carton9(p, -d.x, -d.z, d.y, -yaw, L[i], i); p.col(-d.x, -d.z, d.y, .5 if c < 2 else .381, .381 if c < 2 else .5, .341)
+        c, up = i // 3, i % 3; q = V(-.2 + c * .53 + up * .015, up * .342, 3.5 - (i * 7 % 5) * .006) if c < 2 else V(1.880, up * .342, 3.475 - up * .006); yaw = (180 if c < 2 else -90) + (i * 37 % 7 - 3) * .8; d = q - O; carton9(p, -d.x, -d.z, d.y, -yaw, L[i], i, W=.50 if c < 2 else .44); p.col(-d.x, -d.z, d.y, .5 if c < 2 else .381, .381 if c < 2 else .44, .341)   # the third stack fits between the door and the closet
     d = V(.42, 1.0265, 3.44) - O   # the cup that has stood there since then
     with p.at(-d.x, -d.z, d.y): p.lathe(0, 0, 0, [(0, .003), (.028, .003), (.030, 0), (.038, .004), (.041, .020), (.0415, .088), (.0405, .0915), (.0385, .090), (.037, .070), (.036, .010)], GL, 'ivory', 22); p.cyl(0, 0, .030, .0365, .001, 'mat_liquid', seg=18, bev=0); p.tube(cr([(.040, 0, .074), (.058, 0, .078), (.068, 0, .058), (.060, 0, .032), (.041, 0, .024)], 3), .0046, GL, 'ivory', 7, sx=1.5, up=(0, 1, 0))
 @prop('bedroom_shoebox')

@@ -31,8 +31,12 @@ namespace OneWatching.UI
         public static Color Legible(Color c) { for (int i = 0; i < 20 && Light(c) < .62f; i++) c = Color.Lerp(c, Color.white, .1f); return c; }
         /// <summary>Black under subtitles. The project mixes in linear light, where half black hides hardly anything; so half here is half to the eye.</summary>
         public static Color Under(float back) => new(0f, 0f, 0f, 1f - Mathf.Pow(1f - Mathf.Clamp01(back) * .92f, 2.2f));
-        /// <summary>Speaker colours follow the colour rule: orange is only Mom.</summary>
-        public static Color Speaker(string s) => s == null ? Cream : s.IndexOf("mom", StringComparison.OrdinalIgnoreCase) >= 0 ? Orange : s.IndexOf("danny", StringComparison.OrdinalIgnoreCase) >= 0 ? C(0xffffff) : s.IndexOf("zoe", StringComparison.OrdinalIgnoreCase) >= 0 ? C(0xc9b3e6) : Cold;
+        /// <summary>Speaker colours follow the colour rule: orange is only Mom, pale yellow only those the show looks at. With voices nobody understands, name and colour say who speaks.</summary>
+        public static Color Speaker(string s)
+        {
+            if (s == null) return Cream; bool Is(params string[] n) { foreach (var x in n) if (s.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
+            return Is("mom") ? Orange : Is("danny") ? C(0xffffff) : Is("zoe") ? C(0xc9b3e6) : Is("nell", "ricky") ? C(0xeadb9a) : Is("sam") ? C(0xd9b98c) : Is("gary", "guard") ? C(0xb9cbb0) : Is("officer") ? C(0xa9bccb) : Is("kid", "boy") ? C(0xe8b9b0) : Cold;
+        }
     }
 
     public static class El

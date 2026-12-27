@@ -102,7 +102,7 @@ def front_band(P, coat, s, E, width=.044, m=13, lift=.0032):
         if ok.sum() < 3: Y[i] = E[i, 1]; continue
         c = np.polyfit(w[ok], Y[i, ok], 1); r = np.polyval(c, w); Y[i] = np.where(ok, .5 * Y[i] + .5 * r, r); Y[i] = np.minimum(Y[i], np.where(np.isfinite(Y[i]), Y[i], r))
     Y = np.minimum(ndimage.gaussian_filter(Y, (2.2, 1.6), mode='nearest'), ndimage.gaussian_filter(ndimage.minimum_filter(Y, (3, 3), mode='nearest'), (1.2, 1.), mode='nearest') + .0015) - lift
-    F = np.stack([E[:, None, 0] + s * w[None], Y, np.broadcast_to(E[:, None, 2], Y.shape)], -1); a = F[:, 0]; back = np.stack([a + [s * .016, .0105, 0], a + [s * .006, .0100, 0], a + [s * .0006, .0070, 0], a + [-s * .0006, .0035, 0]], 1); return np.concatenate([back, F], 1)
+    w = w[None] + .014 * smooth(.600, .632, E[:, 2])[:, None]; F = np.stack([E[:, None, 0] + s * w, Y, np.broadcast_to(E[:, None, 2], Y.shape)], -1); a = F[:, 0]; back = np.stack([a + [s * .016, .0105, 0], a + [s * .006, .0100, 0], a + [s * .0006, .0070, 0], a + [-s * .0006, .0035, 0]], 1); return np.concatenate([back, F], 1)
 def duck_strip(col, lines, kind='twill', worn=.5):
     "canvas of a doubled part: stitched parallel to its edges, bald on the ridge"
     def look(L):

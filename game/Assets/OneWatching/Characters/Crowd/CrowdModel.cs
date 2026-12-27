@@ -23,11 +23,17 @@ namespace OneWatching.Chars
         {
             GameObject g = null; if (p) { var rs = p.GetComponentsInChildren<SkinnedMeshRenderer>(true); bool ok = rs.Length > 0; foreach (var r in rs) ok &= r.sharedMesh && r.sharedMesh.isReadable; if (ok) { g = Object.Instantiate(p, workshop, false); if (!new RigMap(g.transform).Complete) { Object.Destroy(g); g = null; } } else if (rs.Length > 0) Env.Warn($"model '{id}' is not readable; turn on Read/Write to use it in the crowd"); }
             if (!g) { Env.Warn(still ? "no readable mannequin for a full house; turned figures sit there" : "crowd models are missing; turned figures fill the mall"); g = Bodies.Turn(kind, seed, workshop); } g.SetActive(true); g.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); foreach (var a in g.GetComponentsInChildren<Animator>(true)) a.enabled = false;
-            var m = new CrowdModel(); m.Merge(g, still ? Skin.Mannequin : Skin.Person, seed, out var bones, out var binds, out var head); m.Record(g, bones, binds, seed, still); foreach (var x in m.Materials) { x.SetTexture(BoneTex, m.Bones); x.SetVector(BoneTexSize, new Vector4(1f / m.Bones.width, 1f / m.Bones.height, m.Bones.width, m.Bones.height)); x.SetVector(HeadPivot, new Vector4(head.x, head.y, head.z, m.Near.bounds.max.y)); } foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false; Object.Destroy(g); return m;
+            var m = new CrowdModel(); var hand = still ? null : Phone(g.transform); m.Merge(g, still ? Skin.Mannequin : Skin.Person, seed, hand, out var bones, out var binds, out var head); m.Record(g, bones, binds, seed, still, hand); foreach (var x in m.Materials) { x.SetTexture(BoneTex, m.Bones); x.SetVector(BoneTexSize, new Vector4(1f / m.Bones.width, 1f / m.Bones.height, m.Bones.width, m.Bones.height)); x.SetVector(HeadPivot, new Vector4(head.x, head.y, head.z, m.Near.bounds.max.y)); } foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false; Object.Destroy(g); return m;
+        }
+
+        /// <summary>Whoever films or looks at a phone has one: one more bone of the skeleton, no larger than nothing in every other movement. Only the near mesh has it.</summary>
+        static Transform Phone(Transform body)
+        {
+            var src = AssetCatalog.Has<GameObject>("phone") ? AssetCatalog.Get<GameObject>("phone") : null; if (!src) return null; foreach (var f in src.GetComponentsInChildren<MeshFilter>(true)) { var r = f.GetComponent<MeshRenderer>(); if (!r || !r.sharedMaterial || !f.sharedMesh || !f.sharedMesh.isReadable || f.name.Contains("screen")) continue; var o = Object.Instantiate(f.gameObject, body, false); o.name = "Phone"; o.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); o.transform.localScale = Vector3.one; return o.transform; } return null;
         }
 
         // All renderers of a model become one mesh in the space of its feet.
-        void Merge(GameObject g, Skin skin, int seed, out List<Transform> bones, out List<Matrix4x4> binds, out Vector3 headPivot)
+        void Merge(GameObject g, Skin skin, int seed, Transform phone, out List<Transform> bones, out List<Matrix4x4> binds, out Vector3 headPivot)
         {
             var map = new RigMap(g.transform); bones = new List<Transform>(); binds = new List<Matrix4x4>(); var index = new Dictionary<Transform, int>(); var v = new List<Vector3>(); var n = new List<Vector3>(); var tan = new List<Vector4>(); var uv = new List<Vector2>(); var col = new List<Color>(); var bi = new List<Vector4>(); var bw = new List<Vector4>(); var main = new List<int>(); var tris = new List<List<int>>(); var mats = new List<Material>(); var root = g.transform.worldToLocalMatrix; var head = map.Has(Bone.Head) ? map[Bone.Head] : null; headPivot = head ? root.MultiplyPoint3x4(head.position) : Vector3.up * 1.5f;
             foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -41,29 +47,38 @@ namespace OneWatching.Chars
                 }
                 var sm = r.sharedMaterials; for (int k = 0; k < mesh.subMeshCount; k++) { var src = k < sm.Length ? sm[k] : null; if (!src) continue; int at = mats.IndexOf(src); if (at < 0) { at = mats.Count; mats.Add(src); tris.Add(new List<int>()); } var t = mesh.GetTriangles(k); foreach (int i in t) tris[at].Add(start + i); }
             }
+            int body = v.Count, parts = tris.Count; if (phone)
+            {
+                var pm = phone.GetComponent<MeshFilter>().sharedMesh; var pv = pm.vertices; var pn = pm.normals; var pu = pm.uv; int k = bones.Count; bones.Add(phone); binds.Add(Matrix4x4.identity); var own = new List<int>();
+                for (int i = 0; i < pv.Length; i++) { v.Add(pv[i]); n.Add(pn.Length > i ? pn[i] : Vector3.forward); tan.Add(new Vector4(1, 0, 0, 1)); uv.Add(pu.Length > i ? pu[i] : default); col.Add(Color.white); bi.Add(new Vector4(k, k, k, 0)); bw.Add(new Vector4(1, 0, 0, 0)); main.Add(k); } for (int j = 0; j < pm.subMeshCount; j++) foreach (int i in pm.GetTriangles(j)) own.Add(body + i); mats.Add(phone.GetComponent<MeshRenderer>().sharedMaterial); tris.Add(own);
+            }
             Mesh Build(string name, List<int> keep, List<List<int>> t)
             {
                 var m = new Mesh { name = name, hideFlags = HideFlags.DontSave, indexFormat = keep.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; List<T> Take<T>(List<T> l) { var o = new List<T>(keep.Count); foreach (int i in keep) o.Add(l[i]); return o; }
                 m.SetVertices(Take(v)); m.SetNormals(Take(n)); m.SetTangents(Take(tan)); m.SetUVs(0, Take(uv)); m.SetColors(Take(col)); m.SetUVs(2, Take(bi)); m.SetUVs(3, Take(bw)); m.subMeshCount = t.Count; for (int k = 0; k < t.Count; k++) m.SetTriangles(t[k], k); m.RecalculateBounds(); m.UploadMeshData(true); return m;
             }
-            var all = new List<int>(v.Count); for (int i = 0; i < v.Count; i++) all.Add(i); Near = Build("crowd", all, tris); var far = new List<int>(); var ft = new List<List<int>>(); foreach (var t in tris) { var ov = new List<int>(); var ot = new List<int>(); Decimate.Cluster(v, uv, main, t, .028f, ov, ot); int o = far.Count; far.AddRange(ov); for (int i = 0; i < ot.Count; i++) ot[i] += o; ft.Add(ot); } Far = Build("crowd_far", far, ft);
+            var all = new List<int>(v.Count); for (int i = 0; i < v.Count; i++) all.Add(i); Near = Build("crowd", all, tris); var far = new List<int>(); var ft = new List<List<int>>(); foreach (var t in tris.GetRange(0, parts)) { var ov = new List<int>(); var ot = new List<int>(); Decimate.Cluster(v, uv, main, t, .028f, ov, ot); int o = far.Count; far.AddRange(ov); for (int i = 0; i < ot.Count; i++) ot[i] += o; ft.Add(ot); } Far = Build("crowd_far", far, ft);
             Materials = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) { var d = Dress.Get(mats[i], skin, seed); var c = new Material(Dress.Find("Crowd")) { name = "crowd_" + d.name, hideFlags = HideFlags.DontSave, enableInstancing = true }; foreach (var t in new[] { "_BaseMap", "_BumpMap", "_MaskMap" }) if (d.HasProperty(t) && c.HasProperty(t) && d.GetTexture(t)) c.SetTexture(t, d.GetTexture(t)); foreach (var t in new[] { "_BaseColor", "_SheenColor", "_WrapColor" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetColor(t, d.GetColor(t)); foreach (var t in new[] { "_Smoothness", "_Metallic", "_VertexAO", "_Cull" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetFloat(t, d.GetFloat(t)); Dress.Clip(d, c); Materials[i] = c; }
         }
 
-        void Record(GameObject g, List<Transform> bones, List<Matrix4x4> binds, int seed, bool still)
+        void Record(GameObject g, List<Transform> bones, List<Matrix4x4> binds, int seed, bool still, Transform phone)
         {
-            var rows = new List<Color>(bones.Count * 3 * 240); var rig = new HumanRig(g.transform, seed, p => new Vector3(p.x, 0, p.z)); var inv = g.transform.worldToLocalMatrix; var origin = g.transform.position; int frames = 0; void Row() { for (int i = 0; i < bones.Count; i++) { var m = inv * bones[i].localToWorldMatrix * binds[i]; rows.Add(new Color(m.m00, m.m01, m.m02, m.m03)); rows.Add(new Color(m.m10, m.m11, m.m12, m.m13)); rows.Add(new Color(m.m20, m.m21, m.m22, m.m23)); } frames++; }
+            var rows = new List<Color>(bones.Count * 3 * 240); var rig = new HumanRig(g.transform, seed, p => new Vector3(p.x, 0, p.z)); var inv = g.transform.worldToLocalMatrix; var origin = g.transform.position; int frames = 0; var held = PhoneInHand.Hold.None; void Row() { if (phone) Hold(rig, phone, held); for (int i = 0; i < bones.Count; i++) { var m = inv * bones[i].localToWorldMatrix * binds[i]; rows.Add(new Color(m.m00, m.m01, m.m02, m.m03)); rows.Add(new Color(m.m10, m.m11, m.m12, m.m13)); rows.Add(new Color(m.m20, m.m21, m.m22, m.m23)); } frames++; }
             void Keep() { Bones = new Texture2D(bones.Count * 3, frames, TextureFormat.RGBAHalf, false, true) { name = "crowd_bones", hideFlags = HideFlags.DontSave, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; Bones.SetPixels(rows.ToArray()); Bones.Apply(false, true); }
             if (still) { void Freeze(CrowdAct a, in BodyPose p) { Clips[(int)a] = new CrowdClip { Start = frames, Count = 1, Length = 1 }; rig.Snap(p, "sit"); Row(); } for (int i = 0; i < SeatedLogic.Sits.Length; i++) Freeze(SeatedLogic.Sits[i], SeatedLogic.Sitting(i)); Freeze(CrowdAct.Stand, Poses.Get("stand")); Keep(); return; }
             void Run(float seconds, Vector3 v = default) { for (float t = 0; t < seconds; t += .05f) rig.Tick(.05f, v); }
             void Clip(CrowdAct a, int n, float length, bool pp) { var c = new CrowdClip { Start = frames, Count = n, Length = length, PingPong = pp }; float step = length / Mathf.Max(1, pp ? n - 1 : n); for (int i = 0; i < n; i++) { Row(); rig.Tick(step, default); } Clips[(int)a] = c; }
-            void Pose(CrowdAct a, string pose, int n, float length) { rig.EndGesture(); rig.SetPose(pose, 0); Run(1.6f); Clip(a, n, length, true); }
+            void Pose(CrowdAct a, string pose, int n, float length) { rig.EndGesture(); rig.SetPose(pose, 0); Run(1.6f); held = PhoneInHand.Of(pose, false); Clip(a, n, length, true); held = PhoneInHand.Hold.None; }
             void Gest(CrowdAct a, string pose, string p1, string p2, int n) { rig.SetPose(pose, 0); rig.Gesture(p1, p2, 999f, 1f); Run(1.2f); Clip(a, n, .5f, true); }
             Pose(CrowdAct.Stand, "stand", 18, 5f); Pose(CrowdAct.Phone, "phone_look", 14, 5f); Pose(CrowdAct.Film, "copy_film", 14, 5f); Pose(CrowdAct.Look, "look_up", 12, 4f); Pose(CrowdAct.Point, "point", 10, 3f); Pose(CrowdAct.Sit, "sit", 16, 5f); Pose(CrowdAct.Laugh, "laugh", 12, 1.1f); Gest(CrowdAct.SitLaugh, "sit", "laugh", null, 12); Gest(CrowdAct.Clap, "stand", "clap_open", "clap_shut", 10); Gest(CrowdAct.SitClap, "sit", "clap_open", "clap_shut", 10); Gest(CrowdAct.Cheer, "stand", "cheer", "clap_open", 12); Gest(CrowdAct.SitCheer, "sit", "cheer", "clap_open", 12);
             // A walk is recorded in place over exactly one cycle, and played back by distance, so no foot ever slides.
             rig.EndGesture(); rig.SetPose("stand", 0); var vel = g.transform.forward * 1.25f; for (float t = 0; t < 3f; t += .02f) { g.transform.position += vel * .02f; rig.Tick(.02f, vel); } float cycle = GaitStyle.Human.Cycle(1.25f), until = 0; while (rig.Gait.Clock < .5f && until < 3f) { g.transform.position += vel * .01f; rig.Tick(.01f, vel); until += .01f; } while (rig.Gait.Clock > .5f && until < 6f) { g.transform.position += vel * .01f; rig.Tick(.01f, vel); until += .01f; }
             var w = new CrowdClip { Start = frames, Count = 24, Length = cycle * 1.25f }; for (int i = 0; i < 24; i++) { inv = g.transform.worldToLocalMatrix; Row(); for (int k = 0; k < 4; k++) { g.transform.position += vel * (cycle / 96f); rig.Tick(cycle / 96f, vel); } } Clips[(int)CrowdAct.Walk] = w; g.transform.position = origin;
             Keep();
+        }
+        static void Hold(HumanRig rig, Transform phone, PhoneInHand.Hold how)
+        {
+            if (how == PhoneInHand.Hold.None || !rig.Map.Has(Bone.HandR)) { phone.localScale = Vector3.zero; return; } var h = rig.Map[Bone.HandR]; var q = rig.Map.Orientation(Bone.HandR); PhoneInHand.Place(how, h.position, q * rig.Map.HandForward[1], q * rig.Map.HandBack[1], h.position, out var at, out var turn); phone.SetPositionAndRotation(at, turn); phone.localScale = Vector3.one;
         }
     }
 

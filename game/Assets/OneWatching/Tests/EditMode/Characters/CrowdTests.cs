@@ -11,6 +11,14 @@ namespace OneWatching.Tests.Characters
         static CrowdFloor Hall() { var f = new CrowdFloor(Rect.MinMaxRect(-31, -24, 31, 12), 0); f.Open(Rect.MinMaxRect(-31, -12, 31, 12), .55f); f.Open(Rect.MinMaxRect(-7, -24, 7, -12), .7f); f.Open(Rect.MinMaxRect(-3.5f, -13.2f, 3.5f, -10.8f)); f.Block(Hole, .5f); f.Block(Rect.MinMaxRect(-25, -2.5f, -19, 2.5f), .45f); foreach (var x in new[] { -28f, -16f, 0f, 16f, 28f }) f.AddGoal(new Vector3(x, 0, 10)); f.AddGoal(new Vector3(0, 0, -23)); return f; }
         static CrowdSim Sim(int n, bool leaving = false) { var s = new CrowdSim(96, Hall(), 5) { Exit = 5 }; s.Shoppers(n, 6, 2, leaving); return s; }
 
+        [Test] public void WhoeverFilmsHasAPhoneAndItsGlassFacesHim()
+        {
+            foreach (var n in new[] { "film", "copy_film", "phone", "phone_look" }) Assert.AreNotEqual(PhoneInHand.Hold.None, PhoneInHand.Of(n, false), n); foreach (var n in new[] { "idle", "walk", "crouch", null }) Assert.AreEqual(PhoneInHand.Hold.None, PhoneInHand.Of(n, true)); Assert.AreEqual(PhoneInHand.Hold.Palm, PhoneInHand.Of("phone", true)); Assert.AreEqual(PhoneInHand.Hold.Ends, PhoneInHand.Of("film", true));
+            foreach (var n in new[] { "copy_film", "phone_look" })
+            {
+                var p = Poses.Get(n); PhoneInHand.Place(PhoneInHand.Hold.Ends, p.HandR, p.FingersR, p.BackR, p.HandR, out var at, out var turn); Vector3 mid = at + turn * new Vector3(0f, .03f, .005f), eye = new(0f, 1.6f, .1f), glass = turn * Vector3.forward; Assert.Less(Mathf.Abs(mid.x), .03f, n + ": between both hands"); Assert.Greater(Vector3.Dot(glass, (eye - mid).normalized), .75f, n + ": he sees the glass"); Assert.Greater(Mathf.Abs((turn * Vector3.up).x), .95f, n + ": it lies"); Assert.Less((mid - p.HandR).magnitude, .2f);
+            }
+        }
         [Test] public void EveryGoalIsReachable() { var f = Hall(); Assert.AreEqual(6, f.Goals.Count); for (int g = 0; g < 6; g++) Assert.IsTrue(f.Reaches(new Vector3(-28, 0, 0), g)); }
         [Test] public void NobodyWalksOnTheGlassOrThroughWalls()
         {

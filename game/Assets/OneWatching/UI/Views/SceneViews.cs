@@ -30,7 +30,7 @@ namespace OneWatching.UI
         public static readonly string[] Ids = { "continue", "new", "coop", "modes", "settings", "wipe", "quit", "eight" };
         /// <summary>In which order they turn their heads.</summary>
         static readonly int[] order = { 3, 6, 1, 5, 2, 7, 4 }; public static bool Turned(int figure, int count) { for (int i = 0; i < count && i < order.Length; i++) if (order[i] == figure) return true; return false; }
-        readonly VisualElement stage, near, cone, dark, print, wayDark; readonly VisualElement[] lamps = new VisualElement[8], far = new VisualElement[4], rows = new VisualElement[8]; readonly Label[] names = new Label[8], numbers = new Label[8]; readonly Label note, seen; readonly VisualElement[,] heads = new VisualElement[7, 4]; readonly List<VisualElement[]> eighth = new(); readonly VisualElement[] back, face, haze = new VisualElement[3], dust = new VisualElement[18]; readonly Vector4[] motes = new Vector4[18];
+        readonly VisualElement stage, near, cone, dark, print, plan, wayDark; readonly VisualElement[] lamps = new VisualElement[8], far = new VisualElement[4], rows = new VisualElement[8]; readonly Label[] names = new Label[8], numbers = new Label[8]; readonly Label note, seen, you; readonly VisualElement[,] heads = new VisualElement[7, 4]; readonly List<VisualElement[]> eighth = new(); readonly VisualElement[] back, face, haze = new VisualElement[3], dust = new VisualElement[18]; readonly Vector4[] motes = new Vector4[18];
         readonly float[] lamp = new float[8], lampAge = new float[8]; readonly Action<string> act; readonly bool canContinue, sit; public bool Calm; float idle, clock; int turned;
         /// <param name="starts">how often the game has been started since there is tape on the red light</param>
         /// <param name="visits">how often somebody has stood here before: so many of the seven have turned to him</param>
@@ -54,11 +54,17 @@ namespace OneWatching.UI
                 if (id == "continue" && can && continueNote != null) near.Add(note = El.Txt(continueNote, "dir-s"));
             }
             if (photo) { near.Add(print = El.Div("dir-print")); var p = El.Div("dir-photo").In(print); p.style.backgroundImage = photo; print.Add(seen = El.Txt(T.S("menu_last_seen"), "dir-seen")); RegisterCallback<DetachFromPanelEvent>(_ => UnityEngine.Object.Destroy(photo)); } // the last picture somebody took of him
+            else if (AssetCatalog.Has<Texture2D>("menu_plan")) { near.Add(plan = El.Div("dir-plan").Pic("menu_plan")); if (Other(visits) is Vector2 o) Pin("dir-pin other", o); Pin("dir-pin", Here); plan.Add(you = El.Txt(T.S("menu_here"), "dir-you")); }
 
             Add(marks = El.Div("fill")); marks.Add(light = new RecLight(traces.Has(MenuTraces.BlackTape) ? MenuTraces.Peel(starts) : null)); if (traces.Has(MenuTraces.DoorHandle)) { var h = TraceArt.Handle(null); h.style.position = Position.Absolute; h.style.right = 0; h.style.top = 330; marks.Add(h.Size(168, 430)); marks.Add(unsent = new UnsentBox()); unsent.style.left = 680; }
             darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); farAt = 40 + Roll * 50; RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0); Lay();
         }
         static float HeadDx(int i) => i == 5 ? 14 : 0; /* her hair reaches further to the right */ static float Roll => UnityEngine.Random.value;
+        /// <summary>The plan on the board: metres of the mall, x and z of its layout. He stands before the window. Whoever the other pin is, it is nearer every time.</summary>
+        public static readonly Rect PlanAt = new(-38, -26, 121, 52); static readonly Vector2 Here = new(-20, -7); static readonly Vector2[] other = { new(68, 0), new(54, 0), new(40, 1), new(26, 6), new(12, 7), new(-2, 6), new(-12, 0), new(-17.4f, -5.6f) };
+        /// <summary>Where it is after so many visits; the first time there is none.</summary>
+        public static Vector2? Other(int visits) => visits < 1 ? null : other[Mathf.Min(visits, other.Length) - 1];
+        void Pin(string cls, Vector2 at) { var p = El.Div(cls).In(plan); p.style.left = Length.Percent((at.x - PlanAt.x) / PlanAt.width * 100); p.style.top = Length.Percent((at.y - PlanAt.y) / PlanAt.height * 100); }
         /// <summary>Narrow screens lose the right edge first: the board has to be there, the shutter behind the eighth has not.</summary>
         public static float Left(float width) => width >= PictureW ? (width - PictureW) / 2 : -Mathf.Min((PictureW - width) / 2, Board.x - Margin);
         void Fit() { float w = contentRect.width; if (w > 1) stageX = Left(w); }
@@ -68,9 +74,9 @@ namespace OneWatching.UI
         public const float RowH = 49, RowT = 31, HeadH = 78, NoteH = 26; /** where line i begins, how high it is */ public static Vector2 Row(int i, float size, bool note) { float free = Board.height - HeadH - 26, h = Mathf.Min(RowH * size, (free - (note ? NoteH * size : 0)) / 8); return new Vector2(HeadH + i * h + (note && i > 0 ? NoteH * size : 0), h); }
         void Lay()
         {
-            bool n = note != null; float inner = Board.width - 52, num = size < 1.5f ? 44 * size : 0; for (int i = 0; i < 8; i++) { var r = Row(i, size, n); rows[i].At(26, r.x).Size(inner, r.y); names[i].Font(RowT * size); numbers[i].Font(RowT * size * .8f).Show(num > 0 || i == 7); numbers[i].style.width = num > 0 ? num : StyleKeyword.Auto; }
-            if (n) note.At(26 + num + 22, Row(0, size, true).x + Row(0, size, true).y - 5 * size).Font(20 * size); if (print == null) return;
-            float top = Row(7, size, n).x + Row(7, size, n).y + 14, room = Board.height - 26 - top - 34, h = Mathf.Min(room, 196); print.Show(h > 84); print.At(Board.width / 2 - h * 8 / 9, top + (room - h) / 2).Size(h * 16 / 9, h + 34); seen.Font(Mathf.Min(20 * size, 24));
+            bool n = note != null; float inner = Board.width - 52, num = size < 1.5f ? 44 * size : 0; for (int i = 0; i < 8; i++) { var r = Row(i, size, n); rows[i].At(26, r.x).Size(inner, r.y); names[i].Font(RowT * size); numbers[i].Font(RowT * size * .8f).Show(num > 0 || i == 7); numbers[i].style.width = num > 0 ? num : StyleKeyword.Auto; names[i].Font(Mathf.Min(RowT * size, (inner - 28 - num) / (0.6f * Mathf.Max(names[i].text.Length, 1)))); }
+            if (n) note.At(26 + num + 22, Row(0, size, true).x + Row(0, size, true).y - 5 * size).Font(20 * size);
+            float top = Row(7, size, n).x + Row(7, size, n).y + 14, room = Board.height - 26 - top - 34, h = Mathf.Min(room, 196); if (plan != null) { float high = Mathf.Min(room + 20, (Board.width - 76) * PlanAt.height / PlanAt.width), wide = high * PlanAt.width / PlanAt.height; plan.Show(high > 120); plan.At((Board.width - wide) / 2, top + Mathf.Max(0, (room + 34 - high) / 2)).Size(wide, high); you.At(wide * (Here.x - PlanAt.x) / PlanAt.width + 14, high * (Here.y - PlanAt.y) / PlanAt.height - 13).Font(Mathf.Min(19 * size, 22)); } if (print == null) return; print.Show(h > 84); print.At(Board.width / 2 - h * 8 / 9, top + (room - h) / 2).Size(h * 16 / 9, h + 34); seen.Font(Mathf.Min(20 * size, 24));
         }
         public override void Shown() => Focus(canContinue ? 0 : 1, true);
 
@@ -83,7 +89,8 @@ namespace OneWatching.UI
 
         void Pick(int i) { idle = 0; if (wipe >= 0 || Asleep) return; if (Ids[i] == "eight") { lampAge[7] = 0; Sound?.Invoke("menu_clap"); return; } act(Ids[i]); }
         protected override void FocusChanged(Item it, bool pointer) { idle = 0; lampAge[Index] = 0; }
-        public override bool Cancel() => false;
+        /// <summary>Esc looks for the way out: first the light goes to the last line, then that line is chosen.</summary>
+        public override bool Cancel() { if (wipe >= 0 || Asleep) return false; int quit = Array.IndexOf(Ids, "quit"); if (Index == quit) Submit(); else Focus(quit); return true; }
 
         // ---- "Wipe My Memory": the light goes from one to the next and leaves each of them in the dark. Then somebody is standing on eight
         float wipe = -1; bool wiped; int said; Action onWipe, onDone; Action<string> say; public bool Wiping => wipe >= 0;

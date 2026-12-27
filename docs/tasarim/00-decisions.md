@@ -70,14 +70,17 @@
 
 19. **Voices are crackle, not words (the owner, 27 December).** "Plain speech is not universal": nobody in this game speaks understandable words. Every spoken line is a voice that cannot be understood, broken up by crackle as if it came over an old tape, a radio or a bad line; the captions carry the words. It overrides every older sentence about spoken English, clear lines included: there is no exception. Each character keeps an own timbre, speed and melody, and the feeling of the line must be heard without the words. Breath, laughter, weeping and screams are not speech and stay human. Because the words are only read: captions are on from the start and large enough; in a chase a line is at most six words; nothing the player must know is only heard. Credits say how the voices were made.
 
+20. **Also on phones and tablets, and on weak computers (the owner, 27 December).** The same whole game, landscape only, as an Android APK (ARM64), with touch controls made for it, not a keyboard drawn on glass; and quality levels from a weak laptop to a strong PC, chosen by the machine itself and changeable in the settings. What frightens is the same on every level: darkness, silhouettes, the rule of looking, sound and captions are never cut; cost is cut in shadows, texture size, reflections, crowd and small props. The desktop version stays the leading one and must not get worse for it. iPhone needs a Mac and an Apple account: prepared in code, not built.
+
 ### Seen in the running game, to be repaired (whoever owns the file)
-- c1.08: the task says "Stay hidden" and the prompt says "Step out", but the picture is taken from outside the photo booth. From the moment he is hidden the camera must be inside, behind the curtain.
-- White text of the camcorder, the task and the chat cannot be read on light floors (c1.04, c1.08): a soft dark shade behind it, also at 200 percent text size.
-- c1.04: by day Danny is cut in half by the left edge of the picture while he stands at the window. Keep him whole or leave him out.
+- c1.08 (done, see below): the task says "Stay hidden" and the prompt says "Step out", but the picture is taken from outside the photo booth. From the moment he is hidden the camera must be inside, behind the curtain.
+- DONE (repair): c1.08 above. While he hides he sees with his own eyes, by day too; own doors and curtains of the hiding place are replaced by the painted opening (`HideShapes.Replaces`). Every place in both layouts is tested in `HideEyeTests.cs`.
+- DONE (repair): white text on light floors. `Shade` in `UI/Kit/Shapes.cs` lies under everything that is written over the picture; at least 4.5 to 1 on the brightest floor at 100 and 200 percent. Whatever is new over the picture gets one too.
+- DONE (repair): c1.04. By day Danny is whole at the third of the picture or not in it (`OperatorBrain`, `HeldShot`; `DayShotTests.cs`).
 - c1.09: far too dark in the built game; the curtain of the booth he may hide behind must be readable.
 - Booth pictures `photo_strip_1..4`: render them again with `p2_booth.py` as soon as Danny's new clothes are exported; the torn collar shows in all four.
 - c1.08, cause found: the curtain is a fixed part of the booth model and Danny's body is hidden (`PlayerController.Look.cs`, `Outside`), so the booth looks empty. The curtain has to close behind him.
 - c1.07: `esc_down` reaches 0.4 m over the glass floor and `concourse_g_escalator_sign_2` stands on the glass, in both layouts.
 - c1.01, c1.07: no visitors in the mall by day; find out whether the crowd models are missing or only not in the catalogue.
 - By day the staff doors of the larger mall are unlocked: lock them in the daytime steps, without a lock in sight.
-- `Tests/EditMode/World/HideEyeTests.cs` line 69 does not compile (`Layout.Anchor` where a `Vector3` is expected); text size stops at 130 percent (`Core/Cfg.cs` line 31), 200 was promised.
+- `Tests/EditMode/World/HideEyeTests.cs` line 69 does not compile (`Layout.Anchor` where a `Vector3` is expected); text size stops at 130 percent (`Core/Cfg.cs` line 31), 200 was promised. DONE (repair), both.

@@ -19,7 +19,8 @@ namespace OneWatching
             if (string.IsNullOrWhiteSpace(text)) return; if (string.IsNullOrEmpty(speaker)) { if (On(Cfg.Captions)) captions.Add(text, text, null, seconds); return; }
             subtitles.Say(speaker, text, seconds, Mathf.RoundToInt(96 / Val(Cfg.SubtitleSize, 1f)));
         }
-        public void ClearSubtitles() => subtitles.Clear();
+        /// <summary>The voice stopped. The words stay until they have been read; ResetPlay (death, menu) takes them away at once.</summary>
+        public void ClearSubtitles() => subtitles.Release();
         public void Caption(string lineId, Vector3? pos, float seconds = 2f) { if (!On(Cfg.Captions) || string.IsNullOrEmpty(lineId)) return; captions.Add(lineId, (T.Has(lineId) ? T.S(lineId) : lineId).Replace(", {direction}", ""), pos, seconds); } // where it comes from is the arrow beside it
 
         // ---- objectives. TaskList is the truth when the story sends one; Objective alone still makes a list
@@ -91,7 +92,7 @@ namespace OneWatching
         public async Awaitable<string> Page(string id, PageArgs args, CancellationToken ct)
         {
             args ??= new PageArgs(); if (id is "write" or "call" or "voicemail") return await OnPhone(id, args, ct); Page p; Func<bool> done;
-            if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
+            if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment, args.Refreshed); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
             else if (id == "credits") { p = Credits(args.Thread ?? Array.Empty<string>(), args.Frame); done = () => false; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) { var c = p; p.schedule.Execute(() => { if (c.IsOpen) c.Close(); }).StartingIn(1200); } }
             else if (id == "speedcard") { if (G.Modes?.Card is not { } night) return null; CloseMinigame(); ClosePhone(); p = new SpeedCardPage(night, SaveCard); done = () => false; }
             else if (id == "views") { p = new ViewsPage(NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }

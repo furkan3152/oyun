@@ -19,8 +19,10 @@ namespace OneWatching
         {
             CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; traces = new MenuTraces(Ended, Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); if (!counted && traces.Has(MenuTraces.BlackTape)) G.Game.SetMeta("tape_starts", G.Game.Meta("tape_starts", 0) + 1); counted = true; int visits = G.Game?.Meta("menu_visits", 0) ?? 0; G.Game?.SetMeta("menu_visits", Mathf.Min(visits + 1, 999));
             menu = Push(new MainMenu(traces, G.Game?.Meta("tape_starts", 1) ?? 1, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct, cont ? NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story))) : null, visits)); menu.Calm = Calm; menu.TextSize = Val(Cfg.UiScale, 1f); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) menu.Wake(); menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
-            if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
+            MenuMusic(1.5f); if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
         }
+        /// <summary>The theme of the game; after an ending with a morning in it, the same tune by daylight.</summary>
+        static void MenuMusic(float fade) => G.Audio?.Music((G.Game?.Meta("ending_last", 0) ?? 0) is 6 or 7 ? MusicState.MenuMorning : MusicState.Menu, fade);
         MenuTraces traces = new(); bool counted; static IReadOnlyList<string> Ended => (G.Game as GameState)?.EndingsSeen ?? Array.Empty<string>();
         /// <summary>A run that has come to an ending has chapters to go back to.</summary>
         void Again() { var from = G.Game.ChapterStarts; if (from == null || from.Count == 0) { Leave(() => G.Game.Continue()); return; } Push(new AgainPage(from, id => Leave(() => G.Game.ContinueFrom(id)), n => NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story), n)))); }
@@ -46,7 +48,7 @@ namespace OneWatching
 #endif
         }
         /// <summary>The title shrinks into its corner while the shop window goes dark; then the game starts.</summary>
-        void Leave(Action start) { if (leaving) return; leaving = true; counter.Big(false, false); Click("ui_go"); start(); } bool leaving;
+        void Leave(Action start) { if (leaving) return; leaving = true; counter.Big(false, false); Click("ui_go"); G.Audio?.Music(MusicState.None, 1.2f); start(); } bool leaving;
         void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); })); }
 
         void Settings(string first = "access") { Push(new SettingsPage(k => Val(k, Cfg.TryGet(k, out var d) ? d.Value : 0), (k, v) => G.Settings?.Set(k, v), g => (G.Settings as SettingsService)?.ResetGroup(g), Sizes, first), () => G.Settings?.Save()); }
@@ -57,7 +59,7 @@ namespace OneWatching
         // ---- modes
         void Modes() => Push(new ModesPage(id => { float b = id == "speedrun" ? BestRun() : 0f; return id == "speedrun" && b > 0 ? Num.Run(b) : null; }, id =>
         {
-            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": Speedrun(); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
+            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": Speedrun(); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => { if (!leaving) MenuMusic(2f); }; break; }
         }));
         void Streamer()
         {

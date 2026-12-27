@@ -389,6 +389,11 @@
     "text": "Some lights flicker, and some sounds are sudden.",
     "beat": "sys"
   },
+  "ui_warn_voices": {
+    "who": "ui",
+    "text": "Nobody in here speaks a language you know. What they say is written below the picture, with their name. Leave that on.",
+    "beat": "sys"
+  },
   "ui_warn_go": {
     "who": "ui",
     "text": "I'm watching",

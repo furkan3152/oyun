@@ -135,6 +135,8 @@ Other words after the underscore are not layers (`Mom_vm1_03` is a voice line). 
 **Characters** (`Art/Chars`): `Peeky`, `Mannequin_{F,M}_{A,B}`, `Mannequin_Child`, `Contestant_1…8`, `DamagedMannequin`, `LittleEcho`, `Danny`, `Danny_FP`, `Crowd_A…F`, `Kid_a`, `Kid_b`, `Guard`, `Officer`, `Detective`, `Doctor`, `Nell`, `Ricky`, `Zoe`. Materials come from the json next to the FBX: `materials: { name: { BC, N, MOS, cutout, double_sided } }`. Shared clips by clip name. Anything not there is built from simple shapes.
 **World** (`Art/Env`): room models by room id, lightmaps `<room>_main`, `<room>_emer`, doors `door_leaf_<kind>`, `bedroom` with children `bedroom_*`, props by prop type (`Art/Props/Models`), texts `materials`, `catalog`, `manifest`.
 **Interface** (`Art/UI`): `ow_theme`, `ow_panel`, the menu (`menu_window`, `menu_board`, `menu_lamp_<1..8>`, `menu_head_<n>_<lamp>`, `menu_sit_<0..8>`, `menu_eight_{hand0,hand1,hand2,back,front}_{0,7,8}`, `menu_way_<0..3>`, `menu_haze_<0..2>`: finished pictures that lie over each other, rectangles in `MainMenu`; made again with `tools/blender/ui/menu_set.py` and `menu_pack.py`), `ending_<n>_{off,on}`, fonts `Anton-Regular`, `Corben-Bold`, `Onest-Regular`, `ReenieBeanie`.
+
+**The first minutes.** `ShowMenu` starts the menu's music (`MenuMorning` after endings 6 and 7) and starting a night fades it out. The board shows `menu_plan` (made by `tools/blender/ui/menu_plan.py`, which also lights the head strip of `menu_board` again whenever `menu_pack.py` has written it anew) until there is a photo of a night; the unlabelled pin is `MainMenu.Other(visits)`. In c0.02 the comment still keeps its 60 s from Mom's voice: after the third refresh the page closes, the room can be used, and the page opens again with `PageArgs.Refreshed = 3`.
 **Shaders**: `OneWatching{Actor,Fur,Porcelain,Lens,Crowd,World,Glass,Dust,Shaft,Screen,Terrazzo}`.
 
 ### Props, third wave (27 December, evening)
@@ -288,6 +290,8 @@ Look at these first, because only the real engine can show them:
 |---|---|---|
 | walk / run / crouch | 2.6 / 4.6 / 1.3 m/s, 7 s of running, 9 s to recover | |
 | scooter | 6.2 m/s, 3.6 m/s², turns within a radius of 4.4 m at full speed | was as fast as running; a lap is about 86 m, 15 s without a mistake |
+| dark under the text | `Shade.Dark` .87, mixed in linear light | below .8 the pale names in the chat fall under 4.5 to 1 on the floor at noon |
+| hands over the opening of a hiding place | the painted opening draws at queue 3400, arms and phone at 3410 while it is there | `Parts` in the layout are in the space of the catalogue: front is +z, not mirrored |
 | the camera that films Danny | 3.3 m behind, about 1.0 m late when he walks, 1.4 m when he runs | it is somebody, not a spring arm; lower the lag first if players complain |
 | Peeky notices | full after 2.4 s in the centre of the view, gone after 9 s | |
 | Peeky hunts | 4.9 m/s, slower when close; grab at 1.15 m | a clean run with doors escapes, running straight does not |

@@ -4,7 +4,7 @@ namespace OneWatching.Audio
 {
     public sealed partial class AudioDirector
     {
-        sealed class Mouth { public AudioSource S; public AudioLowPassFilter L; public AudioHighPassFilter H; public Transform T, From; public string Line, Who; public float End, Began; public bool Busy, Tracked, Clip, Follows3D; public Vector3 Pos; public int Room = -1; public float NextRoom; }
+        sealed class Mouth { public AudioSource S; public AudioLowPassFilter L; public AudioHighPassFilter H; public VoiceCrackleFilter K; public Transform T, From; public string Line, Who; public float End, Began; public bool Busy, Tracked, Clip, Follows3D; public Vector3 Pos; public int Room = -1; public float NextRoom; }
         readonly List<Mouth> mouths = new(); readonly float[] pcm = new float[256]; float level, tape = 1f;
         public bool Speaking { get { foreach (var m in mouths) if (m.Busy) return true; return false; } }
         /// <summary>0..1, follows the loudest voice; drives jaws and the video call meter.</summary>
@@ -21,7 +21,7 @@ namespace OneWatching.Audio
             if (danny) { v.From = G.Player != null && G.Player.View != ViewMode.First ? body : null; v.Tracked = v.From; } // in first person his voice is inside your own head
             v.Follows3D = v.From || pa && speakers.Count > 0; if (pa && !v.From && speakers.Count > 0) v.Pos = NearestSpeaker();
             var s = v.S; s.Stop(); s.clip = clip; s.spatialBlend = v.Follows3D ? (danny ? .65f : 1f) : 0f; s.maxDistance = pa ? 70 : 30; s.bypassReverbZones = !v.Follows3D; s.reverbZoneMix = pa ? 1.1f : .8f; s.panStereo = phone ? .12f : 0; s.pitch = Mathf.Min(3f, tape); s.priority = 4;
-            v.H.enabled = pa || phone; v.H.cutoffFrequency = pa ? 380 : 300; v.L.enabled = pa || phone; v.L.cutoffFrequency = pa ? 3600 : 3900; PlaceMouth(v); if (clip) s.Play();
+            v.H.enabled = pa || phone; v.H.cutoffFrequency = pa ? 380 : 300; v.L.enabled = pa || phone; v.L.cutoffFrequency = pa ? 3600 : 3900; v.K.Core.Begin(lineId); v.K.Core.Strength = Fray(v); PlaceMouth(v); if (clip) s.Play();
             string shown = !string.IsNullOrEmpty(line.Speaker) ? line.Speaker : Text("who_" + who); G.UI?.Subtitle(shown, GameInput.Expand(line.Text), len + .25f); Ev.LineStarted?.Invoke(lineId, len); return len;
         }
         public void StopVoice() { bool any = false; foreach (var m in mouths) if (m.Busy) { Hush(m); any = true; } if (any) G.UI?.ClearSubtitles(); }
@@ -29,8 +29,10 @@ namespace OneWatching.Audio
         Mouth NewMouth()
         {
             var go = new GameObject("Voice line"); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.dopplerLevel = 0; s.rolloffMode = AudioRolloffMode.Custom; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, rolloff);
-            var l = go.AddComponent<AudioLowPassFilter>(); var h = go.AddComponent<AudioHighPassFilter>(); return new Mouth { S = s, L = l, H = h, T = go.transform };
+            var l = go.AddComponent<AudioLowPassFilter>(); var h = go.AddComponent<AudioHighPassFilter>(); return new Mouth { S = s, L = l, H = h, K = go.AddComponent<VoiceCrackleFilter>(), T = go.transform };
         }
+        /// <summary>The line itself is broken already; what is added lives with the night. Danger must be there: by day, or with nobody near, this is nothing.</summary>
+        float Fray(Mouth m) { var e = G.Enemies; return VoiceCrackle.Amount(subtraction, G.Game?.Sanity ?? 100f, e != null && e.AnyoneHunting, m.Who == "mom"); }
         Vector3 NearestSpeaker() { int b = 0; float bd = float.MaxValue; for (int i = 0; i < speakers.Count; i++) { float d = graph.Evaluate(speakerRooms[i], speakers[i]).Distance; if (d < bd) { bd = d; b = i; } } return speakers[b]; }
         void PlaceMouth(Mouth m)
         {
@@ -50,7 +52,7 @@ namespace OneWatching.Audio
             {
                 var m = mouths[i]; if (!m.Busy) continue; if (Time.time >= m.End) { Hush(m); continue; }
                 if (moved && m.Clip) { m.S.pitch = Mathf.Min(3f, speed); if (speed <= 1f) { float at = Time.time - m.Began; if (at < m.S.clip.length - .05f) m.S.time = at; } }
-                PlaceMouth(m); if (speed > 1f) m.S.volume *= .55f; // game time, so the autoplay bot never waits for real speech
+                PlaceMouth(m); m.K.Core.Strength = speed > 1f ? 0f : Fray(m); if (speed > 1f) m.S.volume *= .55f; // game time, so the autoplay bot never waits for real speech
                 if (m.Clip && m.S.isPlaying) { m.S.GetOutputData(pcm, 0); float sum = 0; for (int k = 0; k < pcm.Length; k++) sum += pcm[k] * pcm[k]; loud = Mathf.Max(loud, Mathf.Clamp01(Mathf.Sqrt(sum / pcm.Length) * 5.5f / Mathf.Max(.15f, m.S.volume))); }
                 else if (!m.Clip) { float t = Time.time - m.Began; loud = Mathf.Max(loud, .25f + .35f * Mathf.Abs(Mathf.Sin(t * 11f)) * Mathf.Abs(Mathf.Sin(t * 2.3f + 1f))); }
             }

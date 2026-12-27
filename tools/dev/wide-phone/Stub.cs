@@ -32,7 +32,10 @@ namespace UnityEngine.UIElements
         public void Arc(Vector2 o, float r, Angle a, Angle b) { for (int i = 0; i <= 48; i++) { float t = Mathf.Lerp(a.value, b.value, i / 48f) * Mathf.Deg2Rad; var v = o + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * r; if (d.Length == 0) MoveTo(v); else LineTo(v); } }
         public void Fill() => svg.Append($"<path d=\"{d}\" fill=\"{C(fillColor)}\" fill-opacity=\"{F(fillColor.a)}\"/>"); public void Stroke() => svg.Append($"<path d=\"{d}\" fill=\"none\" stroke=\"{C(strokeColor)}\" stroke-opacity=\"{F(strokeColor.a)}\" stroke-width=\"{F(lineWidth)}\" stroke-linecap=\"{(lineCap == LineCap.Round ? "round" : "butt")}\"/>");
     }
-    public class MeshGenerationContext { public Painter2D painter2D = new(); }
+    public class MeshGenerationContext { public Painter2D painter2D = new(); public MeshWriteData Allocate(int v, int i) => new(); }
+    // meshes (the soft shade under the HUD) are not drawn here
+    public class MeshWriteData { public void SetNextVertex(Vertex v) { } public void SetNextIndex(ushort i) { } }
+    public struct Vertex { public static readonly float nearZ = 0f; public Vector3 position; public Color32 tint; public Vector2 uv; }
     public class VisualElement
     {
         public static int Next; public static Dictionary<int, float[]> Boxes = new(); public readonly int Id = Next++; public readonly List<VisualElement> kids = new(); public readonly List<string> cls = new(); public VisualElement parent; public Style style = new(); public Resolved resolvedStyle; public PickingMode pickingMode; public Action<MeshGenerationContext> generateVisualContent; public static int Lost;

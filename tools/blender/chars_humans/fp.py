@@ -83,7 +83,7 @@ def f(t, T=4.0):
 # ---------------------------------------------------------------- geometry
 def arms(res):
     "sleeves from the simulated jacket with the hoodie's cuff looking out of it, hands and forearms from the base mesh, one step finer than on the body model"
-    import person as ps, cast, skin, export as ex, garment as gm
+    import person as ps, cast, skin, export as ex, garment as gm, workwear as ww
     class Stop(Exception): pass
     wear, box = ps.wear, {}
     def hook(P, src, look, pick=None, levels=2, low=1, tris=None, **k):

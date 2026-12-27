@@ -23,30 +23,33 @@ namespace OneWatching
         }
         static async Awaitable ColdOpen(StoryContext c)
         {
-            var stand = StoryContext.At("studio_pedestal"); Vector3 glass = stand.Pos + stand.Forward * 0.62f; bool rows = false, refused = false; float claps = 1f; Transform house = c.S.Point("house", StoryContext.Up("studio_audience", 1.4f), Quaternion.identity);
+            var stand = StoryContext.At("studio_pedestal"); Vector3 glass = stand.Pos + stand.Forward * 0.62f; bool rows = false, refused = false; float claps = 1f, full = 1f; Transform house = c.S.Point("house", StoryContext.Up("studio_audience", 1.4f), Quaternion.identity);
             c.Spawn(c.NG ? "name_tag_8" : "name_tag_7", stand.Pos + Vector3.up * 1.22f + stand.Forward * 0.2f, stand.Yaw, "cold_name_tag"); c.OnLeave(() => c.S.Place("ricky", null)); c.OnLeave(() => PlanLamps.Set("st_front_l st_front_r st_top st_side_l st_side_r st_house applause", 1f)); c.OnLeave(() => PlanLamps.Set("st_window", 0f));
             int applause = c.Loop("applause_loop", house, 1f, 40f); c.Objective("c0_01_ui_01"); using var wait = c.Goal("wait", "hold_still"); Hands(c, stand);
 
             // the crowd answers every flinch, and every five seconds of obedience
             c.Beside(async b =>
             {
-                var still = StillMeter.For(b.Diff); float cheer = 5f, sorry = -9f, away = 0f; bool first = true, told = false;
+                var still = StillMeter.For(b.Diff); float cheer = 5f, sorry = -9f, away = 0f, held = 0f; bool first = true, told = false; int moved = 0;
                 while (!rows)
                 {
-                    if (still.Tick(b.Me, G.Player?.LookDir ?? Vector3.forward, b.Dt)) { cheer = 5f; if (b.Now - sorry > 2.6f) { sorry = b.Now; told = true; b.Sfx("crowd_aww", house.position); b.Caption("c0_01_crowd_01", house.position); if (first && b.S.BeatTime > 7f) { first = false; b.TrySay("c0_01_ricky_02"); } } }
+                    if (still.Tick(b.Me, G.Player?.LookDir ?? Vector3.forward, b.Dt)) { cheer = 5f; if (b.Now - sorry > 2.6f) { sorry = b.Now; told = true; if (++moved == 2) G.UI?.Toast(StoryContext.T("c0_01_ui_02"), 3f); b.Sfx("crowd_aww", house.position); b.Caption("c0_01_crowd_01", house.position); if (first && b.S.BeatTime > 7f) { first = false; b.TrySay("c0_01_ricky_02"); } } }
                     else if (still.StillSeconds > cheer) { cheer += 7f; b.Sfx("crowd_cheer", house.position); b.Caption("c0_01_crowd_02", house.position); }
+                    // they hold it with him: the hall goes thin while he does, and is glad when he lets go
+                    if (G.Player is { HoldingBreath: true }) held += b.Dt; else { if (held > 1.2f && b.Now - sorry > 2.6f) { b.Sfx("crowd_cheer", house.position); b.Caption("c0_01_crowd_02", house.position); } held = 0f; }
+                    full = Mathf.MoveTowards(full, held > 0f ? 0.18f : 1f, b.Dt * (held > 0f ? 0.9f : 2.2f)); G.Audio?.LoopParam(applause, full, 1f);
                     // looking away counts only when it is clear that it matters
                     float was = away; away = told && Vector3.Angle(G.Player?.LookDir ?? stand.Forward, stand.Forward) > 40f ? away + b.Dt : 0f; if (was < 2f && away >= 2f) { refused = true; b.Refuse(); }
                     await b.Frame();
                 }
             });
-            c.Timeline((1.8f, () => c.SayOver("c0_01_ricky_01")), (9f, () => G.UI?.Toast(StoryContext.T("c0_01_ui_02"), 4f)), (17f, () => G.UI?.Toast(StoryContext.T("c0_01_ui_03"), 4f)), (28f, () => { c.Hush(); c.SayOver("c0_01_ricky_03"); }));
+            c.Timeline((1.8f, () => c.SayOver("c0_01_ricky_01")), (17f, () => G.UI?.Toast("[" + GameInput.Label(GameAction.HoldBreath) + "] " + StoryContext.T("c0_01_ui_03"), 5f)), (28f, () => { c.Hush(); c.SayOver("c0_01_ricky_03"); }));
             await c.Wait(35f);
 
             // rows go dark from the back, and the love goes with them
             rows = true; if (!refused) G.Run?.Mind.Note(Habit.OBEY, true, "c0.01.still"); c.Music(MusicState.None, 1.2f); G.World?.ShutRows(stand.Pos, 5f, 0f, null);
             c.Timeline((0.7f, () => PlanLamps.Set("st_house", 0f)), (1.4f, () => PlanLamps.Set("applause", 0f)), (2.1f, () => PlanLamps.Set("st_side_l", 0f)), (2.8f, () => PlanLamps.Set("st_side_r", 0f)), (3.5f, () => PlanLamps.Set("st_top", 0f)), (4.2f, () => PlanLamps.Set("st_front_r", 0f)), (4.9f, () => { PlanLamps.Set("st_front_l", 0f); PlanLamps.Set("st_window", 1f); }));
-            for (float t = 0; t < 4f; t += c.Dt) { claps = 1f - t / 4f; G.Audio?.LoopParam(applause, claps * claps, 1f); await c.Frame(); }
+            for (float t = 0; t < 4f; t += c.Dt) { claps = 1f - t / 4f; G.Audio?.LoopParam(applause, full * claps * claps, 1f); await c.Frame(); }
             G.Audio?.LoopParam(applause, 0f, 1f); G.Enemies?.SetCrowd("none"); c.Caption("c0_01_crowd_03", house.position, 4f);
             for (int i = 0; i < 6; i++) { c.Sfx("clap_single", Vector3.Lerp(house.position, glass, i / 7f), 0.85f, 1f - i * 0.012f); await c.Wait(0.62f + i * 0.09f); }
 
@@ -84,11 +87,11 @@ namespace OneWatching
             var room = new Around(c); bool said = false, open = false;
             c.Beside(async b => { await b.Wait(2.4f); Shade(b, true); b.Sfx("knock_soft", Bedroom.Door + Vector3.up * 1.3f); await b.Wait(0.9f); await b.Say("c0_02_mom_01"); await b.Say("c0_02_danny_01", 0.1f); await b.Say("c0_02_mom_02"); Shade(b, false); await b.Wait(0.8f); said = true; room.Last = Mathf.Max(room.Last, b.Now - 3f); });
             // his hands are on the keys, so that is where his work is. Everything else in the room can wait, and is worth a look
-            var things = new List<StorySpot> { c.Spot("monitor", Around.Seen(0f, 0.92f, 0.6f), "c0_02_ui_07", _ => open = true) }; things.AddRange(room.Things()); await c.Desk(things, () => said && (open || c.Now - room.Last > 7f));
+            var things = new List<StorySpot> { c.Spot("monitor", Around.Seen(0f, 0.92f, 0.6f), "c0_02_ui_07", _ => { open = true; c.Sfx("mouse_click", Bedroom.Lens, 0.5f); }, once: false) }; things.AddRange(room.Things()); await c.Desk(things, () => said && (open || c.Now - room.Last > 7f));
             c.Probe("room", room.Touched);
 
-            int refreshed = 0; bool landed = false, opened = false; var news = new Queue<string>(); await c.Say("c0_02_danny_02", 0.5f);
-            var args = new PageArgs { Item = c.Runs, MayComment = () => refreshed >= 3 && c.S.Mom.UntilChat(c.Now) <= 0f, Event = news.Enqueue };
+            int refreshed = 0; bool landed = false, opened = false, away = false; float again = 0f; var news = new Queue<string>(); await c.Say("c0_02_danny_02", 0.5f);
+            var args = new PageArgs { Item = c.Runs, MayComment = () => refreshed >= 3 && c.Now >= again && c.S.Mom.UntilChat(c.Now) <= 0f, Event = news.Enqueue };
             async Awaitable Listen(StoryContext b)
             {
                 bool hovered = false, alone = false; float landedAt = 0f;
@@ -96,7 +99,7 @@ namespace OneWatching
                 {
                     if (news.Count == 0) { if (landed && b.Now - landedAt > 45f) news.Enqueue("comment_open"); await b.Frame(); continue; } // he reads it either way
                     string e = news.Dequeue(); if (e.StartsWith("refresh", StringComparison.Ordinal)) refreshed++;
-                    if (e.StartsWith("refresh", StringComparison.Ordinal) && refreshed <= 3) { b.Sfx("mouse_click", Bedroom.Lens, 0.5f); await b.Wait(0.8f); await b.Say(refreshed == 1 ? b.NG ? "c0_02_danny_11" : "c0_02_danny_03" : refreshed == 2 ? "c0_02_danny_04" : "c0_02_danny_05"); }
+                    if (e.StartsWith("refresh", StringComparison.Ordinal) && refreshed <= 3) { b.Sfx("mouse_click", Bedroom.Lens, 0.5f); await b.Wait(0.8f); await b.Say(refreshed == 1 ? b.NG ? "c0_02_danny_11" : "c0_02_danny_03" : refreshed == 2 ? "c0_02_danny_04" : "c0_02_danny_05"); if (refreshed == 3 && !landed && b.S.Mom.UntilChat(b.Now) > 6f) { away = alone = true; b.Beside(async x => { await x.Wait(2.5f); await x.Say("c0_02_danny_07"); await x.Say("c0_02_danny_08"); }); } }
                     else if (e == "subs" && !hovered) { hovered = true; await b.Say("c0_02_danny_06"); }
                     else if (e == "idle_refresh" && !alone) { alone = true; await b.Say("c0_02_danny_07"); await b.Say("c0_02_danny_08"); }
                     else if (e == "comment" && !landed) { landed = true; landedAt = b.Now; b.S.Mom.Chat(b.Now); }
@@ -104,17 +107,22 @@ namespace OneWatching
                 }
                 await b.Wait(0.9f);
             }
-            await c.Race(b => Channel(b, args, () => landed, news), Listen);
+            await c.Race(b => Channel(b, args, () => landed, news, () => away, Meanwhile), Listen);
+
+            // nothing comes, so he pushes the keyboard away and has his room again, until the machine makes its small sound or he cannot leave it alone
+            async Awaitable Meanwhile(StoryContext b)
+            {
+                away = open = false; await b.Desk(things, () => open || b.S.Mom.UntilChat(b.Now) <= 0f && !b.S.Speaking); args.Refreshed = 3; again = b.Now + 1.4f;
+            }
         }
         /// <summary>His channel page. When the interface has no such page, the monitor itself can be clicked.</summary>
-        static async Awaitable Channel(StoryContext c, PageArgs args, Func<bool> landed, Queue<string> news)
+        static async Awaitable Channel(StoryContext c, PageArgs args, Func<bool> landed, Queue<string> news, Func<bool> away, Func<StoryContext, Awaitable> room)
         {
-            using (c.Goal("choose", "channel"))
-                while (G.UI != null)
-                {
-                    try { await G.UI.Page("channel", args, c.Token); } catch (NotSupportedException) { break; }
-                    await c.Frame();
-                }
+            while (G.UI != null)
+            {
+                bool none = false; using (c.Goal("choose", "channel")) await c.Race(async b => { try { await G.UI.Page("channel", args, b.Token); } catch (NotSupportedException) { none = true; } }, async b => await b.Until(() => away()));
+                if (none) break; if (away()) await room(c); else await c.Frame();
+            }
             int n = 0; var button = c.Spot("refresh", Bedroom.Lens + Vector3.down * 0.3f, "c0_02_ui_07", _ => news.Enqueue("refresh:" + ++n), once: false);
             c.Beside(async b => { await b.Until(args.MayComment); if (landed()) return; var l = G.Lines.Get("c0_02_chat_01"); G.UI?.Toast(l.User + "\n" + l.Text, 8f); news.Enqueue("comment"); await b.Wait(4f); news.Enqueue("comment_open"); });
             await c.Desk(new[] { button }, () => false);

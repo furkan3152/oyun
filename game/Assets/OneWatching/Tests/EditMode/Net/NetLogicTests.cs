@@ -96,6 +96,11 @@ namespace OneWatching.Tests
             var a = new AttentionRace(); for (int i = 0; i < 60; i++) a.Tick(.02f, true, false, .5f); Assert.IsFalse(a.PartnerOwns); for (int i = 0; i < 60; i++) a.Tick(.02f, true, true, .5f); Assert.IsTrue(a.PartnerOwns);
             for (int i = 0; i < 60; i++) a.Tick(.02f, false, false, .5f); Assert.IsTrue(a.PartnerOwns, "he remembers"); a.Release(); Assert.IsFalse(a.PartnerOwns);
         }
+        [Test] public void AChatShortensOnlyTheTimeOfItsOwnPlayer()
+        {
+            var a = new AttentionRace(); for (int i = 0; i < 15; i++) a.Tick(.02f, true, true, .25f, .5f); Assert.IsFalse(a.PartnerOwns); float mine = First(.25f, .5f, true), theirs = First(.25f, .5f, false); Assert.AreEqual(.25f, mine, .03f); Assert.AreEqual(.5f, theirs, .03f);
+            static float First(float own, float other, bool me) { var r = new AttentionRace(); for (int i = 1; i < 100; i++) { r.Tick(.02f, me, !me, own, other); if (me ? r.IFeed : r.TheyFeed) return i * .02f; } return 9f; }
+        }
     }
 
     public class GuardTests

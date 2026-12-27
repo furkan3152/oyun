@@ -122,6 +122,7 @@ namespace OneWatching
         public async Awaitable Fade(float toAlpha, float seconds, CancellationToken ct, Color? color = null)
         {
             int id = ++fadeId; fadeFrom = fadeA; fadeTo = Mathf.Clamp01(toAlpha); fadeT = 0; fadeLen = Mathf.Max(0, seconds); if (color.HasValue) fadeColor = color.Value; else if (fadeA < .01f || toAlpha > .5f) fadeColor = Color.black; if (fadeLen <= 0) { fadeA = fadeTo; ShowFade(); return; }
+            ShowFade(); // what has just been laid under it must not be seen for a frame
             while (id == fadeId && fadeT < fadeLen) { if (ct.IsCancellationRequested) return; await Awaitable.NextFrameAsync(); if (this == null) return; }
         }
         void TickFade() { if (fadeT < fadeLen) { fadeT += Udt; fadeA = Mathf.Lerp(fadeFrom, fadeTo, Mathf.Clamp01(fadeT / fadeLen)); if (fadeT >= fadeLen) fadeA = fadeTo; ShowFade(); } }

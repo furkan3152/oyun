@@ -206,6 +206,13 @@
     "vo": false,
     "beat": "sys"
   },
+  "menu_here": {
+    "who": "ui",
+    "text": "You Are Here",
+    "when": "on the plan of the mall on the board of the menu, beside the mustard pin; only as long as there is no picture of his last night",
+    "vo": false,
+    "beat": "sys"
+  },
   "menu_last_seen": {
     "who": "ui",
     "text": "LAST SEEN",

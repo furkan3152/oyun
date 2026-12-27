@@ -76,10 +76,12 @@ namespace OneWatching.UI
         }
     }
 
-    /// <summary>Cuts a long spoken line into readable pieces: at a sentence end if possible, else at a comma, else at a space. Pieces share the time by length.</summary>
+    /// <summary>Cuts a long spoken line into readable pieces: at a sentence end if possible, else at a comma, else at a space. Every piece stays as long as its words need, and longer when the voice takes longer.</summary>
     public static class SubtitleSplit
     {
-        public const float MinPiece = 0.9f;
+        /// <summary>About 185 words a minute, and a moment to find the line and see whose it is. The words are only written: this is the time the player gets, whatever the voice does.</summary>
+        public static float ReadTime(string text) { int n = Words(text); return n == 0 ? 0f : Mathf.Max(1.25f, 0.65f + 0.325f * n); }
+        public static int Words(string text) { int n = 0; bool on = false; foreach (char c in text ?? "") { bool w = !char.IsWhiteSpace(c); if (w && !on) n++; on = w; } return n; }
         public static List<(string text, float seconds)> Split(string text, float seconds, int maxChars = 84)
         {
             var r = new List<(string, float)>(); text = (text ?? "").Trim(); if (text.Length == 0) return r;
@@ -89,10 +91,8 @@ namespace OneWatching.UI
                 int cut = Best(rest, maxChars); p.Add(rest.Substring(0, cut).Trim()); rest = rest.Substring(cut).Trim();
             }
             if (rest.Length > 0) p.Add(rest);
-            // too many pieces for the time: a flash of text helps nobody
-            while (p.Count > 1 && seconds / p.Count < MinPiece) { p[p.Count - 2] += " " + p[p.Count - 1]; p.RemoveAt(p.Count - 1); }
-            float total = 0; foreach (var s in p) total += s.Length + 8;
-            foreach (var s in p) r.Add((s, seconds * (s.Length + 8) / total));
+            float need = 0; foreach (var x in p) need += ReadTime(x);
+            float stretch = Mathf.Max(1f, seconds / need); foreach (var x in p) r.Add((x, ReadTime(x) * stretch));
             return r;
         }
         static int Best(string s, int max)

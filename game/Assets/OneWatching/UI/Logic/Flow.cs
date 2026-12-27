@@ -4,26 +4,34 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace OneWatching.UI
 {
-    /// <summary>Up to two people can talk at once. A new line replaces the old one of the same speaker.</summary>
+    /// <summary>What is being said. Nobody in this game can be understood by ear, so no line may leave before it can be read: a new line stands under the old one until the old one has had its time.</summary>
     public sealed class SubtitleFlow
     {
-        public sealed class Row { public string Speaker, Text; public float Left; internal readonly Queue<(string text, float seconds)> Next = new(); }
-        public const int MaxRows = 2; readonly List<Row> rows = new(); public IReadOnlyList<Row> Rows => rows; public int Version { get; private set; }
+        public sealed class Row { public string Speaker, Text; public float Left; /** seconds it still needs to be read */ public float Read; internal readonly Queue<(string text, float seconds)> Next = new(); internal float Needs { get { float n = Mathf.Max(0f, Read); foreach (var x in Next) n += SubtitleSplit.ReadTime(x.text); return n; } } }
+        public const int MaxRows = 3; const float AfterCut = 1.8f; readonly List<Row> rows = new(); readonly List<Row> waiting = new(); public IReadOnlyList<Row> Rows => rows; public int Waiting => waiting.Count; public int Version { get; private set; }
         public void Say(string speaker, string text, float seconds, int maxChars)
         {
-            var parts = SubtitleSplit.Split(text, Mathf.Max(0.5f, seconds), maxChars); if (parts.Count == 0) return; speaker ??= "";
-            rows.RemoveAll(x => x.Speaker == speaker); if (rows.Count >= MaxRows) rows.RemoveAt(0);
-            var r = new Row { Speaker = speaker, Text = parts[0].text, Left = parts[0].seconds }; for (int i = 1; i < parts.Count; i++) r.Next.Enqueue(parts[i]);
-            rows.Add(r); Version++;
+            var parts = SubtitleSplit.Split(text, Mathf.Max(0.5f, seconds), maxChars); if (parts.Count == 0) return; speaker ??= ""; string whole = parts[0].text;
+            rows.RemoveAll(x => x.Text == whole && x.Next.Count == parts.Count - 1); // the same words again (a ping, or two modules announcing one line) are one line
+            foreach (var x in rows) if (x.Speaker == speaker) Hurry(x); rows.RemoveAll(x => x.Speaker == speaker && x.Left <= 0f); // he has begun a new sentence: the old one goes as soon as it has been read
+            var r = new Row { Speaker = speaker, Text = whole, Left = parts[0].seconds, Read = SubtitleSplit.ReadTime(whole) }; for (int i = 1; i < parts.Count; i++) r.Next.Enqueue(parts[i]);
+            if (rows.Count >= MaxRows) { int i = rows.FindIndex(x => x.Needs <= 0f); if (i >= 0) rows.RemoveAt(i); else foreach (var x in rows) Hurry(x); }
+            if (rows.Count < MaxRows && waiting.Count == 0) rows.Add(r); else waiting.Add(r); Version++;
         }
-        public void Clear() { if (rows.Count == 0) return; rows.Clear(); Version++; }
+        static void Hurry(Row r) { r.Left = Mathf.Min(r.Left, Mathf.Max(0f, r.Read)); if (r.Next.Count == 0) return; var a = r.Next.ToArray(); r.Next.Clear(); foreach (var (t, s) in a) r.Next.Enqueue((t, Mathf.Min(s, SubtitleSplit.ReadTime(t)))); }
+        /// <summary>The scene is over, he is dead, the menu: gone at once.</summary>
+        public void Clear() { waiting.Clear(); if (rows.Count == 0) return; rows.Clear(); Version++; }
+        /// <summary>The voice was cut off in the middle. What was on screen may still be read; what was not said yet is not shown.</summary>
+        public void Release() { waiting.Clear(); foreach (var r in rows) { r.Next.Clear(); r.Left = Mathf.Min(r.Left, Mathf.Clamp(r.Read, 0f, AfterCut)); } Drop(); }
+        void Drop() { if (rows.RemoveAll(x => x.Left <= 0f && x.Next.Count == 0) > 0) Version++; }
         public void Tick(float dt)
         {
             for (int i = rows.Count - 1; i >= 0; i--)
             {
-                var r = rows[i]; r.Left -= dt; if (r.Left > 0) continue; Version++;
-                if (r.Next.Count > 0) { var n = r.Next.Dequeue(); r.Text = n.text; r.Left += n.seconds; } else rows.RemoveAt(i);
+                var r = rows[i]; r.Left -= dt; r.Read -= dt; if (r.Left > 0) continue; Version++;
+                if (r.Next.Count > 0) { var n = r.Next.Dequeue(); r.Text = n.text; r.Left += n.seconds; r.Read = SubtitleSplit.ReadTime(n.text); } else rows.RemoveAt(i);
             }
+            while (waiting.Count > 0 && rows.Count < MaxRows) { rows.Add(waiting[0]); waiting.RemoveAt(0); Version++; }
         }
     }
 

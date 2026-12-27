@@ -21,7 +21,7 @@
   },
   "ui_tab_access_help": {
     "who": "ui",
-    "text": "Subtitles, captions, flicker, camera movement, reading size.",
+    "text": "Captions, flicker, camera movement, reading size.",
     "beat": "sys"
   },
   "ui_tab_controls": {
@@ -51,7 +51,7 @@
   },
   "ui_tab_audio_help": {
     "who": "ui",
-    "text": "Headphones are worth it.",
+    "text": "Headphones are worth it. Nobody can be understood, with or without them.",
     "beat": "sys"
   },
   "ui_tab_graphics": {
@@ -174,6 +174,11 @@
     "text": "Everything",
     "beat": "sys"
   },
+  "ui_set_vol_voice_help": {
+    "who": "ui",
+    "text": "They break up. That is how they are meant to sound. What they say is in the captions.",
+    "beat": "sys"
+  },
   "ui_set_vol_music": {
     "who": "ui",
     "text": "Music",
@@ -256,7 +261,12 @@
   },
   "ui_set_subtitles": {
     "who": "ui",
-    "text": "Subtitles",
+    "text": "Captions",
+    "beat": "sys"
+  },
+  "ui_set_subtitles_help": {
+    "who": "ui",
+    "text": "What people say. The voices in this game are crackle and no language, so this is the only place where their words are.",
     "beat": "sys"
   },
   "ui_set_subtitle_speakers": {
@@ -266,12 +276,12 @@
   },
   "ui_set_subtitle_size": {
     "who": "ui",
-    "text": "Subtitle size",
+    "text": "Caption size",
     "beat": "sys"
   },
   "ui_set_subtitle_back": {
     "who": "ui",
-    "text": "Subtitle background",
+    "text": "Caption background",
     "beat": "sys"
   },
   "ui_set_captions": {

@@ -15,7 +15,7 @@
 
 /* ---- the soft dark field under everything that lies over the picture (Shade in Shapes.cs) */
 .shade { position: absolute; left: -36px; right: -36px; top: -26px; bottom: -27px; }
-.shade.under-chat { left: -34px; right: -30px; top: -26px; bottom: -26px; }
+.shade.under-chat { left: -34px; right: -30px; top: -17px; bottom: -26px; }
 .shade.under-line { left: -30px; right: -30px; top: -26px; bottom: -26px; }
 
 /* ---- the number */
@@ -94,8 +94,8 @@
 .run { position: absolute; right: 60px; top: 100px; align-items: flex-end; transform-origin: right top; }
 .run-time { font-size: 32px; -unity-text-align: upper-right; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); }
 .run-splits { flex-direction: column; background-color: rgba(13, 12, 10, 0.86); padding: 4px 12px 6px 12px; }
-.crowd { position: absolute; left: 48px; top: 130px; width: 330px; opacity: 0.85; flex-direction: column; transform-origin: left top; }
-.crowd .chat-text { font-size: 20px; }
+.crowd { position: absolute; left: 48px; top: 130px; width: 330px; flex-direction: column; transform-origin: left top; }
+.crowd .chat-text { font-size: 20px; color: rgba(241, 237, 228, 0.85); }
 .split { flex-direction: row; justify-content: flex-end; }
 .split-name { font-size: 22px; color: rgba(239, 230, 210, 0.75); width: 230px; }
 .split-delta { font-size: 22px; width: 86px; -unity-text-align: upper-right; color: #efe6d2; }
@@ -497,6 +497,11 @@
 .dir.focus .dir-t { color: #fff6e2; }
 .dir.spent .dir-t { color: #6a6457; }
 .dir.spent .dir-n { color: #5d5340; }
+/* until there is a picture of him: the plan, his pin, and one that nobody has put a word to */
+.dir-plan { position: absolute; background-size: 100% 100%; }
+.dir-pin { position: absolute; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-radius: 7px; background-color: #e3a81c; }
+.dir-pin.other { width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; border-radius: 5px; background-color: #efe6d2; }
+.dir-you { position: absolute; color: #d9b45c; white-space: nowrap; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); }
 .dir-print { position: absolute; align-items: center; rotate: -1.4deg; }
 .dir-photo { width: 100%; flex-grow: 1; border-width: 6px; border-color: #cfc7b4; -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: #cfc6b4; }
 .dir-seen { height: 34px; margin-top: 4px; color: #b9ad92; letter-spacing: 3px; -unity-font-definition: url("Fonts/Onest-SemiBold.ttf"); white-space: nowrap; }

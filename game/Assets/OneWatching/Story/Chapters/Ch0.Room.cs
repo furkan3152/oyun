@@ -22,7 +22,7 @@ namespace OneWatching
             void Put(string prop, string id, float x, float y, float z, float yaw) { var g = c.Spawn(prop, set + new Vector3(x, y, z), yaw, id, keep: true); if (g && !g.activeSelf) g.SetActive(true); }
             if (G.World?.Prop("bedroom_boxes") == null)
                 for (int i = 0; i < 9; i++) { int col = i / 3, up = i % 3; if (col < 2) Put("box_carton", "bedroom_box_" + i, -0.2f + col * 0.53f + up * 0.015f, up * 0.342f, 3.5f, 180f + (i * 37 % 7 - 3)); else Put("box_carton", "bedroom_box_" + i, 1.85f, up * 0.342f, 3.44f - up * 0.02f, -90f + (i * 53 % 7 - 3)); }
-            Put("backpack", "bedroom_backpack", -1.3f, 0.485f, 2.15f, 160f); Put("plush_bear", "bedroom_plush", -1.28f, 0.53f, 3.12f, 168f);
+            Put("backpack", "bedroom_backpack", -1.5f, 0.485f, 2.36f, 160f); Put("plush_bear", "bedroom_plush", -1.28f, 0.53f, 3.12f, 168f);
             // whoever has been through the night has brought something back
             int dolls = G.Game?.Meta("dolls", 0) ?? 0; for (int n = 1; n <= 12; n++) if ((dolls >> (n - 1) & 1) != 0 && G.World?.Prop("bedroom_doll_" + n) is { } at && at) { var g = c.Spawn("peeky_doll", at.transform.position, -90f, "shelf_doll_" + n, keep: true); if (g) g.transform.localScale = Vector3.one * 0.62f; }
         }

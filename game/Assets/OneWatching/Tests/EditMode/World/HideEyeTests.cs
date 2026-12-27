@@ -59,6 +59,11 @@ namespace OneWatching.Tests
             }
             CollectionAssert.IsEmpty(bad, "from there one sees nothing");
         }
+        [Test] public void OnlyWhatIsPaintedGoesAway()
+        {
+            Assert.IsTrue(HideShapes.Replaces(HideView.Slats, "lockers_row", "door_3")); Assert.IsTrue(HideShapes.Replaces(HideView.Window, "photo_booth", "curtain")); Assert.IsFalse(HideShapes.Replaces(HideView.Window, "photo_booth", "photo_booth")); Assert.IsFalse(HideShapes.Replaces(HideView.Ankles, "cinema_seats", "seat_1")); Assert.IsFalse(HideShapes.Replaces(HideView.Floor, "table_tech", "table_tech"));
+            foreach (var (name, l) in Malls.All) { Assert.AreEqual("photo_booth", l.InsideOf(l.Hide["hide_photo_booth"])?.Type, name); if (l.Hide.TryGetValue("hide_backdrop", out var b)) Assert.AreEqual("photo_backdrop", l.InsideOf(b)?.Type); if (l.Hide.TryGetValue("hide_toy_tent", out var t)) { var p = l.InsideOf(t); Assert.AreEqual("play_tent", p.Type); Assert.IsFalse(p.Parts.Exists(x => x.center.z > .3f && x.size.x > 1f), "the tent is open in front"); } }
+        }
         /// <summary>c1.08: he comes to the booth twice. The places are those of Ch1.Closing.Gary.</summary>
         [Test] public void TheGuardPassesBeforeTheBoothInView()
         {
@@ -69,7 +74,8 @@ namespace OneWatching.Tests
                 {
                     int n = 0, seen = 0; for (float h = .1f; h < 1.8f; h += .1f) for (float w = -.2f; w < .25f; w += .1f) { var to = foot + Vector3.up * h - eye; to += Vector3.Cross(Vector3.up, to.normalized) * w; var q = Quaternion.Inverse(a.Rot) * to; float yaw = Mathf.Atan2(q.x, q.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(q.y, new Vector2(q.x, q.z).magnitude) * Mathf.Rad2Deg; n++; if (Mathf.Abs(yaw) < s.Yaw + 30f && HideShapes.Paint(s.View, false, yaw, pitch, 7).a < .5f && Sees(near, own, null, eye, to.normalized, to.magnitude) > to.magnitude - .05f) seen++; } return seen / (float)n;
                 }
-Vector3 from = l.Anchors["corridor_g_sw"].Pos; float at = Seen(front), way = 0f, longest = 0f; for (float t = 0f; t < 1f; t += .01f) { float m = Seen(Vector3.Lerp(from, pass, t)) > .5f ? (pass - from).magnitude * .01f : -way; way += m; longest = Mathf.Max(longest, way); }
+                // he comes out of the coffee shop to beside the booth, and later from there to before the curtain
+                float at = Seen(front), way = 0f, longest = 0f; foreach (var (from, to) in new[] { (l.Doors["d_coffee"].Pos, pass), (pass, front) }) { float step = (to - from).magnitude * .01f; for (float t = 0f; t < 1f; t += .01f) { if (Seen(Vector3.Lerp(from, to, t)) > .5f) way += step; else way = 0f; longest = Mathf.Max(longest, way); } }
                 System.Console.WriteLine($"c1.08 {name}: he stands before it {at:0%} in view, going past {longest:0.0} m of his way"); Assert.Greater(at, .5f, name + ": he stands before the curtain"); Assert.Greater(longest, 2f, name + ": he goes past");
             }
         }

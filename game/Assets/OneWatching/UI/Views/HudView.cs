@@ -35,14 +35,14 @@ namespace OneWatching.UI
     {
         public readonly RecView Rec = new(); /** the part that stays readable over a black screen */ public readonly VisualElement Over = El.Div("fill over"); readonly VisualElement parts; readonly VisualElement chat, tasks, prompt, promptKeys, promptBar, promptFill, subs, caps, toast, title, titleLine, barTop, barBottom, marker, run, vote, order, dot, noise; readonly Label toastText, titleSmall, markerText, runTime, voteTitle, voteLeft, orderText, titlePlain;
         readonly List<ChatRow> chatRows = new(); readonly List<Label> letters = new(); readonly List<float> letterAt = new(); readonly VisualElement voteRows, runSplits, taskRows, skip, skipKeys, skipMarks;
-        sealed class ChatRow : VisualElement { public readonly Label Text; public ChatWindow.Row Of; public ChatRow() { this.Cls("chat-row"); pickingMode = PickingMode.Ignore; Add(new Shade("under-chat")); Add(Text = El.Txt("", "chat-text")); } }
+        sealed class ChatRow : VisualElement { public readonly Label Text; public ChatWindow.Row Of; public ChatRow() { this.Cls("chat-row"); pickingMode = PickingMode.Ignore; Add(Text = El.Txt("", "chat-text")); } }
 
         public HudView()
         {
             this.Cls("fill"); pickingMode = PickingMode.Ignore; var o = Over; Add(parts = El.Div("fill safe"));
             Insert(0, noise = El.Div("fill rec-noise")); noise.Pic("ui_sensor_noise"); Insert(1, barTop = El.Div("letterbox top")); Insert(2, barBottom = El.Div("letterbox bottom")); parts.Add(Rec);
             Add(marker = El.Div("marker", Shapes.Brackets("marker-art"), El.Div("marker-line", new Shade("under-line"), markerText = El.Txt("", "osd marker-text")))); Add(dot = El.Div("center-dot"));
-            parts.Add(chat = El.Div("chat")); parts.Add(crowd); parts.Add(tasks = El.Div("tasks", new Shade(), taskRows = El.Div())); parts.Add(run = El.Div("run", El.Div(null, new Shade("under-line"), runTime = El.Txt("", "osd run-time")), runSplits = El.Div("run-splits")));
+            parts.Add(chat = El.Div("chat", new Shade("under-chat"))); parts.Add(crowd); parts.Add(tasks = El.Div("tasks", new Shade(), taskRows = El.Div())); parts.Add(run = El.Div("run", El.Div(null, new Shade("under-line"), runTime = El.Txt("", "osd run-time")), runSplits = El.Div("run-splits")));
             parts.Add(vote = El.Div("vote", voteTitle = El.Txt("", "vote-title"), voteRows = El.Div(), voteLeft = El.Txt("", "vote-left")));
             parts.Add(prompt = El.Div("prompt", El.Div(null, new Shade(), promptKeys = El.Div("row")), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
             parts.Add(skip = El.Div("skip row", new Shade(), skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
@@ -54,7 +54,7 @@ namespace OneWatching.UI
 
         /// <summary>Everything except speech and orders.</summary>
         public void Parts(bool on) { if (parts.visible != on) parts.visible = on; parts.Show(on); marker.Op(on ? 1 : 0); if (!on) { marker.Show(false); dot.Show(false); } }
-        public void Scale(float s) { foreach (var e in new[] { chat, crowd, tasks, prompt, run, vote, toast, skip }) e.Zoom(s); }
+        float zoomed = 1f; public void Scale(float s) { zoomed = s; crowd.style.marginTop = Mathf.Max(0f, s - 1f) * 58f; /* the count above them grows as well */ foreach (var e in new[] { chat, crowd, tasks, prompt, run, vote, toast, skip }) e.Zoom(s); }
 
         // ---- camcorder
         int noiseStep;
@@ -63,7 +63,7 @@ namespace OneWatching.UI
         public void TickNoise(float time, float amount, bool still) { noise.Op(amount); int s = still ? 0 : (int)(time * 12f); if (s == noiseStep) return; noiseStep = s; uint h = (uint)s * 2654435761u; noise.Move(-(h >> 8 & 255), -(h >> 16 & 255)); }
 
         // ---- chat
-        int chatVersion = -1, crowdVersion = -1; readonly VisualElement crowd = El.Div("crowd"); readonly List<ChatRow> crowdRows = new(); bool asks;
+        int chatVersion = -1, crowdVersion = -1; readonly VisualElement crowd = El.Div("crowd", new Shade("under-chat")); readonly List<ChatRow> crowdRows = new(); bool asks;
         public void Chat(ChatWindow w) => Rows(chat, chatRows, w, ref chatVersion);
         /// <summary>The real audience: a narrow column at the edge, fainter than everything that belongs to the night. A vote stands in the same place, and then the column waits.</summary>
         public void Crowd(ChatWindow w, bool on) { on &= w.Rows.Count > 0 && !asks; crowd.Show(on); if (on) Rows(crowd, crowdRows, w, ref crowdVersion); }
@@ -78,7 +78,7 @@ namespace OneWatching.UI
                     r.Text.text = Line(m); r.Is("quiet", m.Quiet);
                 }
             }
-            for (int i = 0; i < w.Rows.Count && i < chatRows.Count; i++) { var m = w.Rows[i]; float a = m.Alpha * Mathf.Clamp01(m.Age * 6f + .2f); chatRows[i].Op(a); chatRows[i].Move(0, m.Age < .16f ? (1 - m.Age / .16f) * 14f : 0); }
+            float most = 0f; for (int i = 0; i < w.Rows.Count && i < chatRows.Count; i++) { var m = w.Rows[i]; float a = m.Alpha * Mathf.Clamp01(m.Age * 6f + .2f); most = Mathf.Max(most, a); chatRows[i].Op(a); chatRows[i].Move(0, m.Age < .16f ? (1 - m.Age / .16f) * 14f : 0); } chat[0].Op(most); // the shade goes with the last of them
         }
         public static string Line(ChatWindow.Row m) => string.IsNullOrEmpty(m.User) ? El.Safe(m.Text) : $"<color={El.Hex(Pal.Legible(m.Color ?? Pal.Name(m.User)))}><b>{El.Safe(m.User)}</b></color>  {El.Safe(m.Text)}";
         public void ChatAt(bool rec, bool letterbox) { chat.Is("in-rec", rec); chat.Is("in-bars", letterbox); subs.Is("in-rec", rec); subs.Is("in-bars", letterbox); }
@@ -199,7 +199,7 @@ namespace OneWatching.UI
         // ---- speedrun
         public void Run(bool on, double t, SplitBook book, System.Func<string, string> name)
         {
-            run.Show(on); tasks.Is("timed", on); tasks.Is("rows", on && book is { Rows: { Count: > 0 } }); if (!on) return; runTime.Set(Num.Run(t)); int n = book?.Rows.Count ?? 0; if (runSplits.childCount == Mathf.Min(4, n) && (string)runSplits.userData == n.ToString()) return; runSplits.userData = n.ToString(); runSplits.Clear();
+            run.Show(on); tasks.Is("timed", on); tasks.Is("rows", on && book is { Rows: { Count: > 0 } }); tasks.style.marginTop = on ? Mathf.Max(0f, zoomed - 1f) * (book is { Rows: { Count: > 0 } } ? 206f : 58f) : 0f; /* the clock above them grows as well */ if (!on) return; runTime.Set(Num.Run(t)); int n = book?.Rows.Count ?? 0; if (runSplits.childCount == Mathf.Min(4, n) && (string)runSplits.userData == n.ToString()) return; runSplits.userData = n.ToString(); runSplits.Clear();
             for (int i = Mathf.Max(0, n - 4); i < n; i++) { var r = book.Rows[i]; runSplits.Add(El.Div("split", El.Txt(name(r.Id), "split-name"), El.Txt(r.Delta.HasValue ? Num.Delta(r.Delta.Value) : "", r.Delta.HasValue && r.Delta < 0 ? "split-delta ahead" : "split-delta"), El.Txt(Num.Run(r.Time), "split-time"))); }
         }
 

@@ -10,7 +10,7 @@ namespace OneWatching
         Vector3 Hers => Mom?.Transform ? Mom.Transform.position : d.P(0.2f, 0.7f); public Vector3 Head { get { var h = Kit.Bone(Mom?.Transform, HumanBodyBones.Head); return h ? h.position + Vector3.up * 0.07f : Hers + Vector3.up * 1.55f; } }
 
         // from the road round the lamp post, and then straight at the doors
-        Vector3 Road => d.P(26f, 46f); Vector3[] Swing => new[] { d.P(4f, 38f), d.P(-3.4f, 23.5f) }; Vector3 Nose => d.P(0.6f, -4.5f) - d.Car;
+        Vector3 Road => d.P(26f, 46f); Vector3[] Swing => new[] { d.P(-2f, 44f), d.P(-4.4f, 30.5f) } /* over the gap in the kerb, clear of the lamp post in the middle of the lot */; Vector3 Nose => d.P(0.6f, -4.5f) - d.Car;
         void Stands(Vector3 at, float yaw) { Mom ??= c.Person("mother", "mom", at, yaw); if (Mom?.Transform) { c.S.Place("mom", Mom.Transform); c.OnLeave(() => c.S.Place("mom", null)); } }
         /// <summary>From the road to the glass. 6 s.</summary>
         public async Awaitable Arrive(StoryContext b)
