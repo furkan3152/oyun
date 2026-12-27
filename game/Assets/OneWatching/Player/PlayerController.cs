@@ -39,7 +39,7 @@ namespace OneWatching
         void ResetForRun()
         {
             locks.Clear(); Revive(); battery.Level = 1f; torch.On = false; FlashlightAvailable = false; AllowAbilities(); Recording = false; RefuseFilm = false; BreathCovered = false;
-            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First); trail.Clear(); FuelTrail.Clear(); filmChance.Clear(); hideChance.Reset(); hinted.Clear(); chances = 0; mineDirty = true; ForgetUses();
+            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First); trail.Clear(); FuelTrail.Clear(); filmChance.Clear(); hideChance.Reset(); hinted.Clear(); chances = 0; mineDirty = true; ForgetUses(); MarkedBack = G.Game?.Get("chalk_tick", false) ?? false;
         }
 
         // ---- frame
@@ -58,7 +58,7 @@ namespace OneWatching
         void LateUpdate()
         {
             if (Halted) return; float dt = Time.deltaTime;
-            TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(view == ViewMode.First && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
+            TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(OwnEyes && view != ViewMode.Webcam && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); arms.Before(insideView.Shows); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
         }
 
         public bool MarkedBack { get; set; }
@@ -93,8 +93,8 @@ namespace OneWatching
         public void SetWebcam(Transform camPoint) { webcam = camPoint; if (camPoint) SetView(ViewMode.Webcam); }
         void ApplyView()
         {
-            bool first = view == ViewMode.First; danny.SetFirstPerson(first); arms.Visible = first; torch.Snap();
-            cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.OtherEyes | (first ? 0 : 1 << Phys.FirstPerson));
+            bool first = view == ViewMode.First, eyes = first || view == ViewMode.Third && OwnEyes; danny.SetHidden(eyes && !first); danny.SetFirstPerson(first); arms.Visible = first; torch.Snap();
+            cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.OtherEyes | (eyes ? 0 : 1 << Phys.FirstPerson));
         }
 
         // ---- cursor

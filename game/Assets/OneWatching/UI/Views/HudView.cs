@@ -11,8 +11,8 @@ namespace OneWatching.UI
         public RecView()
         {
             this.Cls("rec fill"); pickingMode = PickingMode.Ignore; Add(Shapes.Corners("rec-corners", 74, 4)); Add(focus = Shapes.Corners("rec-focus", 22, 3));
-            Add(El.Div("rec-top", El.Div("row", dot = Shapes.Dot("rec-dot", Pal.Red), state = El.Txt("", "osd rec-state")), time = El.Txt("0:00:00", "osd rec-time"), El.Div("row rec-bat", battery = El.Txt("", "osd rec-pct"), cells = Shapes.Battery("rec-cells", () => charge))));
-            Add(date = El.Txt("", "osd rec-date")); Add(El.Div("rec-foot", card = El.Txt("", "osd rec-card"), meter = Shapes.Meter("rec-meter", () => levelL, () => levelR))); State(true);
+            Add(El.Div("rec-top", new Shade(), El.Div("row", dot = Shapes.Dot("rec-dot", Pal.Red), state = El.Txt("", "osd rec-state")), time = El.Txt("0:00:00", "osd rec-time"), El.Div("row rec-bat", battery = El.Txt("", "osd rec-pct"), cells = Shapes.Battery("rec-cells", () => charge))));
+            Add(El.Div("rec-date", new Shade(), date = El.Txt("", "osd"))); Add(El.Div("rec-foot", new Shade(), card = El.Txt("", "osd rec-card"), meter = Shapes.Meter("rec-meter", () => levelL, () => levelR))); State(true);
         }
         public void State(bool recording) { rec = recording; state.Set(T.S(recording ? "ui_osd_rec" : "ui_osd_stby")); dot.style.visibility = recording ? Visibility.Visible : Visibility.Hidden; }
         public void Tick(float dt, float runTime, int minute, int percent, float voice, float bright, bool calm)
@@ -35,18 +35,18 @@ namespace OneWatching.UI
     {
         public readonly RecView Rec = new(); /** the part that stays readable over a black screen */ public readonly VisualElement Over = El.Div("fill over"); readonly VisualElement parts; readonly VisualElement chat, tasks, prompt, promptKeys, promptBar, promptFill, subs, caps, toast, title, titleLine, barTop, barBottom, marker, run, vote, order, dot, noise; readonly Label toastText, titleSmall, markerText, runTime, voteTitle, voteLeft, orderText, titlePlain;
         readonly List<ChatRow> chatRows = new(); readonly List<Label> letters = new(); readonly List<float> letterAt = new(); readonly VisualElement voteRows, runSplits, taskRows, skip, skipKeys, skipMarks;
-        sealed class ChatRow : VisualElement { public readonly Label Text; public ChatWindow.Row Of; public ChatRow() { this.Cls("chat-row"); pickingMode = PickingMode.Ignore; Add(Text = El.Txt("", "chat-text")); } }
+        sealed class ChatRow : VisualElement { public readonly Label Text; public ChatWindow.Row Of; public ChatRow() { this.Cls("chat-row"); pickingMode = PickingMode.Ignore; Add(new Shade("under-chat")); Add(Text = El.Txt("", "chat-text")); } }
 
         public HudView()
         {
             this.Cls("fill"); pickingMode = PickingMode.Ignore; var o = Over; Add(parts = El.Div("fill safe"));
             Insert(0, noise = El.Div("fill rec-noise")); noise.Pic("ui_sensor_noise"); Insert(1, barTop = El.Div("letterbox top")); Insert(2, barBottom = El.Div("letterbox bottom")); parts.Add(Rec);
-            Add(marker = El.Div("marker", Shapes.Brackets("marker-art"), markerText = El.Txt("", "osd marker-text"))); Add(dot = El.Div("center-dot"));
-            parts.Add(chat = El.Div("chat")); parts.Add(crowd); parts.Add(tasks = El.Div("tasks", taskRows = El.Div())); parts.Add(run = El.Div("run", runTime = El.Txt("", "osd run-time"), runSplits = El.Div("run-splits")));
+            Add(marker = El.Div("marker", Shapes.Brackets("marker-art"), El.Div("marker-line", new Shade("under-line"), markerText = El.Txt("", "osd marker-text")))); Add(dot = El.Div("center-dot"));
+            parts.Add(chat = El.Div("chat")); parts.Add(crowd); parts.Add(tasks = El.Div("tasks", new Shade(), taskRows = El.Div())); parts.Add(run = El.Div("run", El.Div(null, new Shade("under-line"), runTime = El.Txt("", "osd run-time")), runSplits = El.Div("run-splits")));
             parts.Add(vote = El.Div("vote", voteTitle = El.Txt("", "vote-title"), voteRows = El.Div(), voteLeft = El.Txt("", "vote-left")));
-            parts.Add(prompt = El.Div("prompt", promptKeys = El.Div("row"), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
-            parts.Add(skip = El.Div("skip row", skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
-            o.Add(order = El.Div("order", orderText = El.Txt("", "sign order-text"))); o.Add(caps = El.Div("fill")); o.Add(subs = El.Div("subs")); o.Add(toast = El.Div("toast", toastText = El.Txt("", "toast-text")));
+            parts.Add(prompt = El.Div("prompt", El.Div(null, new Shade(), promptKeys = El.Div("row")), promptBar = El.Div("prompt-bar", promptFill = El.Div("prompt-fill"))));
+            parts.Add(skip = El.Div("skip row", new Shade(), skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
+            o.Add(order = El.Div("order", El.Div(null, new Shade(), orderText = El.Txt("", "sign order-text")))); o.Add(caps = El.Div("fill")); o.Add(subs = El.Div("subs")); o.Add(toast = El.Div("toast", toastText = El.Txt("", "toast-text")));
             o.Add(title = El.Div("title", titleSmall = El.Txt("", "sign title-small"), titleLine = El.Div("title-line"), titlePlain = El.Txt("", "sign title-big plain")));
             foreach (var e in new[] { noise, Rec, marker, dot, run, vote, prompt, order, toast, title, skip }) e.Show(false);
             subs.RegisterCallback<GeometryChangedEvent>(_ => LiftChat()); chat.RegisterCallback<GeometryChangedEvent>(_ => LiftChat());
@@ -80,7 +80,7 @@ namespace OneWatching.UI
             }
             for (int i = 0; i < w.Rows.Count && i < chatRows.Count; i++) { var m = w.Rows[i]; float a = m.Alpha * Mathf.Clamp01(m.Age * 6f + .2f); chatRows[i].Op(a); chatRows[i].Move(0, m.Age < .16f ? (1 - m.Age / .16f) * 14f : 0); }
         }
-        public static string Line(ChatWindow.Row m) => string.IsNullOrEmpty(m.User) ? El.Safe(m.Text) : $"<color={El.Hex(m.Color ?? Pal.Name(m.User))}><b>{El.Safe(m.User)}</b></color>  {El.Safe(m.Text)}";
+        public static string Line(ChatWindow.Row m) => string.IsNullOrEmpty(m.User) ? El.Safe(m.Text) : $"<color={El.Hex(Pal.Legible(m.Color ?? Pal.Name(m.User)))}><b>{El.Safe(m.User)}</b></color>  {El.Safe(m.Text)}";
         public void ChatAt(bool rec, bool letterbox) { chat.Is("in-rec", rec); chat.Is("in-bars", letterbox); subs.Is("in-rec", rec); subs.Is("in-bars", letterbox); }
 
         /// <summary>A long subtitle never lies on top of the chat: the chat moves up while it is there.</summary>
@@ -136,7 +136,7 @@ namespace OneWatching.UI
         public static VisualElement SubRow(string who, string text, bool names, float size, float back)
         {
             bool cap = string.IsNullOrEmpty(who); var c = Pal.Speaker(who); string body = El.Safe(text); if (!cap && names) body = $"<color={El.Hex(c)}><b>{El.Safe(who)}</b></color>  " + body; else if (!cap && c != Color.white) body = $"<color={El.Hex(Color.Lerp(c, Color.white, .55f))}>{body}</color>";
-            return El.Div("sub", El.Txt(body, cap ? "sub-text cap" : "sub-text").Font(31f * size)).Fill(new Color(0, 0, 0, back * .92f));
+            return El.Div("sub", El.Txt(body, cap ? "sub-text cap" : "sub-text").Font(31f * size)).Fill(Pal.Under(back));
         }
 
         // ---- sound captions, placed around the picture where the sound comes from
@@ -148,7 +148,7 @@ namespace OneWatching.UI
                 capVersion = f.Version; caps.Clear(); capRows.Clear();
                 foreach (var r in f.Rows)
                 {
-                    var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count > 1 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(new Color(0, 0, 0, Mathf.Max(.35f, back * .92f)))); caps.Add(box); capRows.Add((box, arrow, r));
+                    var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count > 1 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(Pal.Under(Mathf.Max(.5f, back)))); caps.Add(box); capRows.Add((box, arrow, r));
                 }
             }
             for (int i = 0; i < capRows.Count; i++)
@@ -214,7 +214,7 @@ namespace OneWatching.UI
         /// <param name="dt">game time: subtitles and tasks wait while the game is paused</param>
         public void Tick(float dt, bool live)
         {
-            if (taskRows.childCount > 0) { taskAge += dt; float a = taskAge < .3f ? taskAge / .3f : Mathf.Lerp(1f, .5f, Mathf.Clamp01((taskAge - 9f) / 1.5f)); tasks.Op(a); }
+            if (taskRows.childCount > 0) { taskAge += dt; float a = taskAge < .3f ? taskAge / .3f : Mathf.Lerp(1f, .9f, Mathf.Clamp01((taskAge - 9f) / 1.5f)); taskRows.Op(a); }
             if (orderT >= 0) { orderT += dt; order.Op(orderT < .1f ? orderT * 10 : orderT < 3.6f ? 1 : Mathf.Clamp01(1 - (orderT - 3.6f) / .8f)); if (orderT > 4.4f) Order(null); }
             if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) toast.Show(false); else if (toastLeft < .3f) toast.Op(toastLeft / .3f); }
             float want = barsOn ? 1 : 0; if (bars != want) { bars = Mathf.MoveTowards(bars, want, dt * 1.8f); float k = bars * bars * (3 - 2 * bars); barTop.PctH(k * 11f); barBottom.PctH(k * 11f); } chat.Show(live);

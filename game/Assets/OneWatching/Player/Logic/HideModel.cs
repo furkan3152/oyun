@@ -25,6 +25,8 @@ namespace OneWatching.PlayerLogic
         {
             Style = style; State = Phase.In; Depth = Seconds = FeetUp = Peek = Stir = Fog = DentLeft = Noise = turn = cooldown = walkOut = effort = stepT = seat = crawled = ring = 0f; Moved = stepDir = Vector2.zero; seed = placeSeed; CanLift = style.Feet > 0f && style.FeetUp && good; wantUp = CanLift; light = backlit = breath = released = false;
         }
+        /// <summary>The scene opens with him already in there: no way in.</summary>
+        public void Settle() { if (State != Phase.In) return; State = Phase.Inside; Depth = 1f; Seconds = Style.Enter; if (CanLift) FeetUp = 1f; }
         public void End() { State = Phase.None; Depth = Stir = Peek = Noise = 0f; }
         /// <summary>He wants out. Slow places are slow in both directions.</summary>
         public void Leave() { if (State is Phase.In or Phase.Inside) { State = Phase.Out; Peek = 0f; } }

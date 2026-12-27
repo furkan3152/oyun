@@ -495,7 +495,7 @@ def ew_portrait(z):
     for x, q, h, yw, i in ((44.75, -5.0, 1.0, 180, 4), (45.95, -5.05, .92, 180, 5), (50.1, -5.0, .98, 180, 5), (51.4, -5.05, 1.05, 180, 4)):
         with z.at(T(x, h, q), RY(yw)):
             for f in (0, 180):
-                with z.at(RY(f), T(0, 0, .008)): pic(z, 0, 0, .98, 1.47, i, None)
+                with z.at(RY(f), T(0, 0, -.004)): pic(z, 0, 0, .98, 1.47, i, None)      # the two prints lie back to back in one plane
             z.box(-.51, -.02, -.01, .51, 0, .01, 'mat_brass', b=.002, w=.4); z.box(-.51, 1.47, -.01, .51, 1.49, .01, 'mat_brass', b=.002, w=.4); [z.tube([(k, 1.48, 0), (k, 3.5 - h, 0)], .002, 'mat_steel', 3, w=.1) for k in (-.4, .4)]
     # and one of them on the back wall, two metres high, eyes at the height of eyes
     with z.at(z.on('e', -7.1)):
@@ -540,7 +540,7 @@ def ew_pets(z):
             for i in range(n):
                 xa, xb = -W + i * w + .03, -W + (i + 1) * w - .03; ya, yb = yy + .045, yy + .6; k = (i * 3 + j * 5) % 7; lv = (.62, .3, .78, .12, .5, .7, .22)[k]
                 z.flat(sbox(xa, ya, xb, yb), '+z', .02, 'mat_wall_smoke' if k % 3 else 'mat_wall_bottle', w=.8); z.flat(Polygon([(xa, ya)] + [(xa + (xb - xa) * u, ya + .55 * lv + .012 * math.sin(u * 19 + i)) for u in np.linspace(0, 1, 9)] + [(xb, ya)]), '+z', .022, 'mat_wall_olive', w=.6); z.flat(LineString([(xa + (xb - xa) * u, ya + .55 * lv + .012 * math.sin(u * 19 + i)) for u in np.linspace(0, 1, 9)]).buffer(.009, cap_style=2).intersection(sbox(xa, ya, xb, yb)), '+z', .024, 'mat_lime', w=.4)
-                for x, pl in ((xa, '+x'), (xb, '-x')): z.flat(sbox(-dp + .01, ya, -.02, yb), pl, x, 'mat_wall_smoke', w=.4)
+                for x, pl in ((xa, '+x'), (xb, '-x')): z.flat(sbox(.02, ya, dp - .01, yb), pl, x, 'mat_wall_smoke', w=.4)
                 z.flat(sbox(xa, -dp + .02, xb, -.02), '+y', ya + .03, 'mat_dirt' if k % 2 else 'mat_lime', w=.5)
                 for x in (xa, xb): z.box(x - .012, ya - .01, dp - .03, x + .012, yb, dp, 'mat_plastic_black', b=.002, w=.3)
                 z.box(xa, yb - .04, .03, xb, yb, dp, 'mat_plastic_black', b=.004, w=.4); z.box(xa, ya - .01, dp - .015, xb, ya + .03, dp, 'mat_plastic_black', b=.002, w=.3)

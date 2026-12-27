@@ -25,6 +25,12 @@ namespace OneWatching.UI
         static readonly Color[] names = { C(0x8fb7d9), C(0xb79ad1), C(0xd99ab4), C(0x86c2bd), C(0xc7b49a), C(0xa9b0c9), C(0xcf9f8d), C(0xb5c4d6) };
         /// <summary>The numbers account never picked a colour.</summary>
         public static Color Name(string user) { if (string.IsNullOrEmpty(user) || user.StartsWith("user_", StringComparison.Ordinal)) return C(0xd8d4cb); int h = 17; foreach (char c in user) h = h * 31 + c; return names[(h & 0x7fffffff) % names.Length]; }
+        /// <summary>How light a colour is, 0..1, as the rule for readable text counts it.</summary>
+        public static float Light(Color c) { static float L(float v) => v <= .04045f ? v / 12.92f : Mathf.Pow((v + .055f) / 1.055f, 2.4f); return .2126f * L(c.r) + .7152f * L(c.g) + .0722f * L(c.b); }
+        /// <summary>The same colour, as pale as it has to be to stand on a Shade. A viewer may have chosen black.</summary>
+        public static Color Legible(Color c) { for (int i = 0; i < 20 && Light(c) < .62f; i++) c = Color.Lerp(c, Color.white, .1f); return c; }
+        /// <summary>Black under subtitles. The project mixes in linear light, where half black hides hardly anything; so half here is half to the eye.</summary>
+        public static Color Under(float back) => new(0f, 0f, 0f, 1f - Mathf.Pow(1f - Mathf.Clamp01(back) * .92f, 2.2f));
         /// <summary>Speaker colours follow the colour rule: orange is only Mom.</summary>
         public static Color Speaker(string s) => s == null ? Cream : s.IndexOf("mom", StringComparison.OrdinalIgnoreCase) >= 0 ? Orange : s.IndexOf("danny", StringComparison.OrdinalIgnoreCase) >= 0 ? C(0xffffff) : s.IndexOf("zoe", StringComparison.OrdinalIgnoreCase) >= 0 ? C(0xc9b3e6) : Cold;
     }

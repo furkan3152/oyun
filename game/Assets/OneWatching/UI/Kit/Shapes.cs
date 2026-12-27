@@ -12,6 +12,29 @@ namespace OneWatching.UI
         void Paint(MeshGenerationContext c) { float w = contentRect.width, h = contentRect.height; if (w < 1f || h < 1f) return; draw(c.painter2D, w, h); }
     }
 
+    /// <summary>
+    /// The soft dark field a camcorder of the nineties lays under the letters of its display. Full under the text, gone a finger's breadth beside it. In a dark room nobody sees it; on a white floor it is what makes the letters readable.
+    /// First child of what it lies under; it takes no room of its own.
+    /// </summary>
+    public sealed class Shade : VisualElement
+    {
+        /** the project mixes in linear light: this much black looks like a little more than half */ public const float Dark = .87f; public const float Soft = 26f; const int Rings = 6, Turn = 4, Round = 4 * (Turn + 1);
+        public Shade(string cls = null) { this.Cls("shade").Cls(cls); pickingMode = PickingMode.Ignore; generateVisualContent += Paint; }
+        /// <summary>How dark it is this far inside its edge, 0..1.</summary>
+        public static float At(float inside) { float k = Mathf.Clamp01(inside / Soft); return k * k * (3f - 2f * k); }
+        void Paint(MeshGenerationContext c)
+        {
+            float w = contentRect.width, h = contentRect.height; if (w < 4f || h < 4f) return; float soft = Mathf.Min(Soft, Mathf.Min(w, h) / 2f - .5f); var m = c.Allocate(Rings * Round, (Rings - 1) * Round * 6 + (Round - 2) * 3);
+            for (int r = 0; r < Rings; r++)
+            {
+                float k = r / (Rings - 1f), d = (1f - k) * soft; var tint = new Color(0f, 0f, 0f, Dark * At(k * Soft));
+                for (int i = 0; i < Round; i++) { int q = i / (Turn + 1); float a = (180f + 90f * q + 90f * (i % (Turn + 1)) / Turn) * Mathf.Deg2Rad; m.SetNextVertex(new Vertex { position = new Vector3((q is 0 or 3 ? soft : w - soft) + Mathf.Cos(a) * d, (q < 2 ? soft : h - soft) + Mathf.Sin(a) * d, Vertex.nearZ), tint = tint }); }
+            }
+            for (int r = 0; r < Rings - 1; r++) for (int i = 0; i < Round; i++) { int a = r * Round + i, b = r * Round + (i + 1) % Round; Tri(a, b, b + Round); Tri(a, b + Round, a + Round); } for (int i = 1; i < Round - 1; i++) { int o = (Rings - 1) * Round; Tri(o, o + i, o + i + 1); }
+            void Tri(int a, int b, int d) { m.SetNextIndex((ushort)a); m.SetNextIndex((ushort)b); m.SetNextIndex((ushort)d); }
+        }
+    }
+
     public static class Shapes
     {
         static Vector2 V(float x, float y) => new(x, y);

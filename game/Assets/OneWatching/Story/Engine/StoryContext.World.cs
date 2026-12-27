@@ -75,7 +75,11 @@ namespace OneWatching
         public Transform Shot(Vector3 from, Vector3 lookAt, float blend = 0f, float fov = 0f, bool handheld = true) { var t = S.Point("shot", from, Quaternion.LookRotation((lookAt - from).sqrMagnitude > 1e-4f ? lookAt - from : Vector3.forward)); G.Player?.TakeCamera(t, blend, fov, handheld); S.CameraTaken = true; OnLeave(() => G.Player?.ReleaseCamera(0f)); return t; }
         /// <summary>The camera of chapter 1, on Danny: 2.7 m up, a little down, with room for a second person beside him.</summary>
         /// <param name="yaw">the way he faces</param>
-        public Transform Held(Vector3 danny, float yaw, float blend = 0f, float distance = 3.1f) { var q = Quaternion.Euler(0, yaw, 0); return Shot(danny + q * new Vector3(0.45f, 2.7f, distance), danny + q * new Vector3(0.42f, 1.32f, 0f), blend); }
+        public Transform Held(Vector3 danny, float yaw, float blend = 0f, float distance = 3.1f) { var (eye, look) = HeldShot.Place(danny, yaw, distance, Clear); return Shot(eye, look, blend); }
+        static float Clear(Vector3 from, Vector3 dir, float far)
+        {
+            const int walls = 1 << 8 | 1 << 14; float d = Physics.SphereCast(from, HeldShot.Radius, dir, out var h, far, walls, QueryTriggerInteraction.Ignore) ? h.distance : far; return Physics.Raycast(from, dir, out h, far + HeldShot.Radius, walls, QueryTriggerInteraction.Ignore) ? Mathf.Clamp(h.distance - HeldShot.Radius, 0f, d) : d;
+        }
         /// <summary>Moves the player's body through the scenery (sliding, riding, scripted steps). Returns what was really moved.</summary>
         public Vector3 MoveBody(Vector3 delta)
         {

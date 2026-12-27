@@ -99,14 +99,22 @@ namespace OneWatching.Chars
             var v = (t.position - last) / Mathf.Max(dt, 1e-4f); if ((t.position - last).sqrMagnitude > 2f) v = Vector3.zero; velocity = Vector3.Lerp(velocity, v, Qx.K(12f, dt)); last = t.position; float s = Qx.Flat(velocity).magnitude;
             if (action != null && !float.IsPositiveInfinity(actionLeft)) { actionLeft -= dt; if (actionLeft <= 0) { action = null; Loco(.3f); } } if (clipMode && clips != null) { if (moving || action is "walk" or "run" or "crouch_walk") clips.Speed = Mathf.Clamp(s / (action == "run" || moving && speed > 3f ? 4.3f : action == "crouch_walk" ? .95f : 1.55f), .35f, 1.7f); clips.Tick(dt); }
             if (!external && clipMode && moving) { stride += s * dt; if (stride > (s > 3f ? 1.3f : .76f)) { stride = 0; Env.Sfx(Env.Step(t.position), t.position, s > 3f ? .8f : .42f); } }
-            zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .5f; int z = Env.Zone(t.position); foreach (var r in renderers) if (r) Env.SetZone(r, z); }
+            zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .5f; int z = Env.Zone(t.position); foreach (var r in renderers) if (r) Env.SetZone(r, z); if (phone) foreach (var r in glass) if (r) Env.SetZone(r, z); }
         }
         public void Animate(float dt)
         {
             if (!visible || dt <= 0) return; var target = look ? look.position : (Vector3?)null; if (target.HasValue && look == G.Player?.Transform) target = G.Player.EyePos;
             if (clipMode) Head(dt, target); else { rig.LookAt = target; rig.Tick(dt, velocity); if (rig.Landed && !external) Env.Sfx(Env.Step(rig.LandedAt), rig.LandedAt, Qx.Flat(velocity).magnitude > 3f ? .8f : .42f); }
             if (seam < 1) { seam = Mathf.Min(1, seam + dt / .28f); float k = Qx.Smooth(seam); for (int i = 0; i < bones.Length; i++) bones[i].localRotation = Quaternion.Slerp(saved[i], bones[i].localRotation, k); if (rig.Map.Has(Bone.Hips)) { var h = rig.Map[Bone.Hips]; h.localPosition = Vector3.Lerp(savedHip, h.localPosition, k); } }
-            Face(dt); if (torch) Beam(dt);
+            Face(dt); if (torch) Beam(dt); Phone();
+        }
+        GameObject phone; bool phoneTried; Renderer[] glass;
+        /// <summary>Nobody films with empty hands. The partner in co-op is one of these people as well.</summary>
+        void Phone()
+        {
+            var hold = PhoneInHand.Of(pose ?? action, clipMode); if (!rig.Map.Has(Bone.HandR)) hold = PhoneInHand.Hold.None; if (hold == PhoneInHand.Hold.None) { if (phone && phone.activeSelf) phone.SetActive(false); return; } var hand = rig.Map[Bone.HandR]; var palm = rig.Map.Has(Bone.PropR) ? rig.Map[Bone.PropR] : hand;
+            if (!phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (!src) { Env.Warn("model 'phone' is missing; people film with empty hands"); return; } phone = Object.Instantiate(src, palm, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) Object.Destroy(c); foreach (var t in phone.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Env.LEnemy; glass = phone.GetComponentsInChildren<Renderer>(true); zoneIn = 0; }
+            if (!phone) return; if (!phone.activeSelf) phone.SetActive(true); var q = rig.Map.Orientation(Bone.HandR); PhoneInHand.Place(hold, hand.position, q * rig.Map.HandForward[1], q * rig.Map.HandBack[1], palm.position, out var at, out var turn); phone.transform.SetPositionAndRotation(at, turn);
         }
         void Head(float dt, Vector3? at)
         {

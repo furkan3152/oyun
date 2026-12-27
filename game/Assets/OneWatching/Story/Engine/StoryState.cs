@@ -40,7 +40,7 @@ namespace OneWatching
         internal void PassedSides() { foreach (var s in Sides) { if (s.Tick(0f)) G.Run?.Mind.Note(Habit.PROBE, true, s.Id); else if (s.Passed()) G.Run?.Mind.Note(Habit.PROBE, false, s.Id); } }
         /// <summary>The beat whose doing it is: the running one, or the one the runner makes up for after a jump.</summary>
         public string Acting => Assumed ?? Beat?.Id; internal string Assumed;
-        internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; draws.Clear(); if (loading) { later.Clear(); foreign = null; aside.Clear(); mail.Clear(); mailOver = null; after.Clear(); } } readonly Dictionary<string, int> draws = new(); /** the how-manieth draw of this topic in this scene, see Rng */ internal int Draw(string topic) { draws.TryGetValue(topic, out int n); draws[topic] = n + 1; return n; }
+        internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; if (idleStage > 0) G.Audio?.Mute("idle", 0f, 2f); /* nobody else lifts it once the count begins again */ idleStage = 0; draws.Clear(); if (loading) { later.Clear(); foreign = null; aside.Clear(); mail.Clear(); mailOver = null; after.Clear(); } } readonly Dictionary<string, int> draws = new(); /** the how-manieth draw of this topic in this scene, see Rng */ internal int Draw(string topic) { draws.TryGetValue(topic, out int n); draws[topic] = n + 1; return n; }
         internal void Leave()
         {
             for (int i = scope.Count - 1; i >= 0; i--) { try { scope[i](); } catch (Exception e) { Debug.LogException(e); } }

@@ -23,7 +23,7 @@ namespace OneWatching
             if (soft.Active)
             {
                 if (softT == null && softO == Vector3.zero) soft.Cancel();
-                else { Vector2 to = Ease.YawPitch((softT ? softT.position : Vector3.zero) + softO - cam.transform.position); var add = soft.Step(new Vector2(Mathf.DeltaAngle(yaw, to.x), to.y - (view == ViewMode.Third ? OperatorBrain.DownTilt : 0f) - pitch), d, dt, out float through); d = d * through + add; }
+                else { Vector2 to = Ease.YawPitch((softT ? softT.position : Vector3.zero) + softO - cam.transform.position); var add = soft.Step(new Vector2(Mathf.DeltaAngle(yaw, to.x), to.y - (OwnEyes ? 0f : OperatorBrain.DownTilt) - pitch), d, dt, out float through); d = d * through + add; }
             }
             if (nudgeLeft > 0f) { float k = Mathf.Min(1f, dt / nudgeLeft); var a = new Vector2(nudgeYaw, nudgePitch) * k; nudgeYaw -= a.x; nudgePitch -= a.y; nudgeLeft -= dt; yaw += a.x; pitch += a.y; }
             else if (nudgeDir != Vector2.zero) nudgeBack = Mathf.Clamp(nudgeBack - Vector2.Dot(d, nudgeDir), 0f, 90f);
@@ -31,13 +31,13 @@ namespace OneWatching
             if (lookTween.Active)
             {
                 lookTween.T += dt; Vector2 to = Ease.YawPitch(lookTween.Target - ViewOrigin()); float k = Ease.S(lookTween.T / Mathf.Max(0.01f, lookTween.Len));
-                float y = lookTween.Yaw0 + Mathf.DeltaAngle(lookTween.Yaw0, to.x) * k, p = Mathf.Lerp(lookTween.Pitch0, view == ViewMode.Third ? to.y - OperatorBrain.DownTilt : to.y, k); d = new Vector2(Mathf.DeltaAngle(yaw, y), p - pitch); if (k >= 1f) lookTween.Active = false;
+                float y = lookTween.Yaw0 + Mathf.DeltaAngle(lookTween.Yaw0, to.x) * k, p = Mathf.Lerp(lookTween.Pitch0, OwnEyes ? to.y : to.y - OperatorBrain.DownTilt, k); d = new Vector2(Mathf.DeltaAngle(yaw, y), p - pitch); if (k >= 1f) lookTween.Active = false;
             }
             else if (bot && !Dead && !Grabbed)
             {
-                Vector2 to = Ease.YawPitch(botAim - ViewOrigin()); if (view == ViewMode.Third) to.y -= OperatorBrain.DownTilt; float k = Ease.K(0.05f, dt); d += new Vector2(Mathf.DeltaAngle(yaw, to.x) * k, (to.y - pitch) * k);
+                Vector2 to = Ease.YawPitch(botAim - ViewOrigin()); if (!OwnEyes) to.y -= OperatorBrain.DownTilt; float k = Ease.K(0.05f, dt); d += new Vector2(Mathf.DeltaAngle(yaw, to.x) * k, (to.y - pitch) * k);
             }
-            else if (view == ViewMode.Third && idleLook > 0.9f && InControl)
+            else if (!OwnEyes && idleLook > 0.9f && InControl)
             {
                 // Hands off the camera: whoever holds it walks round behind him, unhurried.
                 Vector3 m = planar; float sp = m.magnitude; if (sp > 0.8f) { float a = Mathf.DeltaAngle(yaw, Ease.YawPitch(m).x); if (Mathf.Abs(a) < 135f) d.x += Mathf.Clamp(a * 0.9f, -42f, 42f) * dt * Mathf.InverseLerp(0.9f, 1.9f, idleLook); }
@@ -45,7 +45,7 @@ namespace OneWatching
             }
 
             lastDelta = d; yaw += d.x; pitch += d.y; yawRate = Ease.To(yawRate, d.x / dt, 0.04f, dt);
-            if (view == ViewMode.First)
+            if (OwnEyes && view != ViewMode.Webcam)
             {
                 float up = -82f, down = 80f;
                 if (stance == Stance.Hiding && inside.State == HideModel.Phase.Inside) { var s = inside.Style; if (s.Yaw < 175f) yaw = spotYaw + Mathf.Clamp(Mathf.DeltaAngle(spotYaw, yaw), -s.Yaw, s.Yaw); up = -s.Up; down = s.Down; }
@@ -75,7 +75,7 @@ namespace OneWatching
         }
         static float Ahead(Vector3 p, Vector3 f) => Physics.Raycast(p, f, out var h, 9f, Phys.Walls, QueryTriggerInteraction.Ignore) ? h.distance : 9f;
 
-        public void LookAt(Vector3 target, float seconds) { soft.Cancel(); lookTween = new LookTween { Active = true, Target = target, Len = seconds, Yaw0 = yaw, Pitch0 = pitch }; if (seconds <= 0f) { Vector2 to = Ease.YawPitch(target - ViewOrigin()); yaw = to.x; pitch = view == ViewMode.Third ? to.y - OperatorBrain.DownTilt : to.y; lookTween.Active = false; if (view == ViewMode.Third) op.Cut(body.position, yaw, pitch); } }
+        public void LookAt(Vector3 target, float seconds) { soft.Cancel(); lookTween = new LookTween { Active = true, Target = target, Len = seconds, Yaw0 = yaw, Pitch0 = pitch }; if (seconds <= 0f) { Vector2 to = Ease.YawPitch(target - ViewOrigin()); yaw = to.x; pitch = OwnEyes ? to.y : to.y - OperatorBrain.DownTilt; lookTween.Active = false; if (!OwnEyes) op.Cut(body.position, yaw, pitch); } }
         public void SoftLook(Transform target, Vector3 offset, float strength, float seconds) { softT = target; softO = offset; if (target == null && offset == Vector3.zero) return; soft.Begin(strength, seconds); }
         public void EndSoftLook(float fade = 0.5f) => soft.End(fade); public float SoftLookResistance => soft.Active ? soft.Resistance : 0f;
         public void NudgeView(float y, float p, float seconds) { nudgeYaw = y; nudgePitch = p; nudgeLeft = Mathf.Max(0.02f, seconds); nudgeDir = new Vector2(y, p).normalized; nudgeBack = 0f; }
@@ -86,7 +86,9 @@ namespace OneWatching
         void Blend(float seconds) { if (seconds <= 0f) { blendT = 1f; return; } blendFrom = lastPose; blendT = 0f; blendLen = seconds; }
 
         // ---- where the picture comes from
-        Vector3 ViewOrigin() => view == ViewMode.Third ? op.Position : body.position + Vector3.up * eyeHeight;
+        /// <summary>The picture comes from where his eyes are. By day somebody else holds the camera, but nobody can hold one in front of the place he hides in: from the moment he goes in it is in there with him, and it looks out of the gap he looks out of.</summary>
+        bool OwnEyes => view != ViewMode.Third || stance == Stance.Hiding;
+        Vector3 ViewOrigin() => OwnEyes ? body.position + Vector3.up * (stance == Stance.Hiding ? spotEye : eyeHeight) : op.Position;
         float UserFov() => GazeMath.VerticalFov(G.Settings != null ? G.Settings.Get(Cfg.Fov, 75f) : 75f);
         void TickView(float dt)
         {
@@ -96,12 +98,11 @@ namespace OneWatching
             zoom = Ease.To(zoom, view == ViewMode.First ? film.Raised * -7f + (running ? 3f : 0f) - (stance == Stance.Posing ? 2f : 0f) : 0f, 0.14f, dt); fov = Mathf.Clamp(fov + zoom, 25f, 85f);
             head.Tick(gait, breath, Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * new Vector3(vel.x, 0f, vel.z), yawRate, running ? 1f : 0f, panic, peekHeld * peekSide, bob, shake, dt);
 
-            Pose p; bool hiding = stance == Stance.Hiding;
+            Pose p;
             if (view == ViewMode.Webcam && webcam != null) p = Webcam(shake, fov);
-            else if (view == ViewMode.Third && hiding) p = Outside(shake, fov, dt);
-            else if (view == ViewMode.Third)
+            else if (!OwnEyes)
             {
-                op.Tick(body.position, new Vector3(vel.x, 0f, vel.z), yaw + BackTurn(), pitch, fov * 0.5f, shake, eyes, dt); danny.SetHidden(op.Reach < 0.75f);
+                op.Tick(body.position, new Vector3(vel.x, 0f, vel.z), yaw + BackTurn(), pitch, fov * 0.5f, shake, eyes, dt, cam.aspect); danny.SetHidden(!op.Shown || blendT < 1f && (lastPose.P - body.position - Vector3.up * 1.5f).sqrMagnitude < 0.6f);
                 var n = ShakeOnly(); p = new Pose { P = op.Position, R = op.Rotation * n, Fov = fov };
             }
             else p = First(fov);
@@ -134,13 +135,6 @@ namespace OneWatching
             return new Pose { P = o + want + Vector3.up * off.y + swing, R = q * Quaternion.Euler(pitch + head.Tilt.x, head.Tilt.y, head.Tilt.z), Fov = fov };
         }
         Pose Webcam(float shake, float fov) => new() { P = webcam.position, R = webcam.rotation * Quaternion.Euler(0.05f * Ease.Drift(now * 0.4f, 21f) * shake, 0.05f * Ease.Drift(now * 0.3f, 22f) * shake, 0f) * ShakeOnly(), Fov = Mathf.Min(fov, 48f) };
-        /// <summary>Danny hides and the camera does not: it stays outside, looking at the curtain.</summary>
-        Pose Outside(float shake, float fov, float dt)
-        {
-            Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward, e = spotPos + Vector3.up * 1.35f; float d = eyes.Clear(e, f, 3.1f, 0.2f); Vector3 p = spotPos + f * Mathf.Max(1.2f, d - 0.1f) + Vector3.up * Mathf.Min(OperatorBrain.Height, 1.35f + eyes.Clear(spotPos + f * Mathf.Max(1.2f, d - 0.1f) + Vector3.up * 1.35f, Vector3.up, 1.35f, 0.2f));
-            p += Vector3.up * (0.011f * Mathf.Sin(now * 1.35f) * shake); Vector2 a = Ease.YawPitch(e - p); float look = Mathf.Clamp(Mathf.DeltaAngle(spotYaw + 180f, yaw), -70f, 70f); if (enterT < 1f) yaw = spotYaw + 180f + look * (1f - enterT); danny.SetHidden(enterT > 0.6f);
-            return new Pose { P = p, R = Quaternion.Euler(a.y + pitch * 0.6f + 0.35f * Ease.Drift(now * 0.8f, 1f) * shake, a.x + look + 0.45f * Ease.Drift(now * 0.6f, 2f) * shake, 0.3f * Ease.Drift(now * 0.5f, 3f) * shake), Fov = fov };
-        }
 
         // ---- held
         public bool Grabbed => grabber != null || grabT > 0f;

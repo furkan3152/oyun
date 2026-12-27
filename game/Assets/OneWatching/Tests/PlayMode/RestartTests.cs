@@ -14,7 +14,7 @@ namespace OneWatching.Tests
     {
         const BindingFlags Any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         /// <summary>Everything of the game that other things sign up with, and who has.</summary>
-        static SortedDictionary<string, int> Inventory()
+        internal static SortedDictionary<string, int> Inventory()
         {
             var have = new SortedDictionary<string, int>(StringComparer.Ordinal); void Count(string what) => have[what] = have.GetValueOrDefault(what) + 1;
             foreach (var type in new[] { typeof(Ev), typeof(GameInput), typeof(FuelTrail), typeof(ChalkMarks) }) foreach (var f in type.GetFields(Any)) if (typeof(Delegate).IsAssignableFrom(f.FieldType) && f.GetValue(null) is Delegate d) foreach (var l in d.GetInvocationList()) Count($"{type.Name}.{f.Name} <- {l.Method.DeclaringType?.Name}.{l.Method.Name}");
@@ -23,14 +23,14 @@ namespace OneWatching.Tests
             if (Bootstrap.Root) foreach (Transform t in Bootstrap.Root.transform) Count("service " + t.name); if (G.Player is { } p) { if (p.Locked) Count("he cannot move"); if (p.CameraTaken) Count("the camera is taken"); if (p.HidingIn != null) Count("he hides"); if (p.Held != null) Count("he holds " + p.Held); }
             return have;
         }
-        static string Differences(SortedDictionary<string, int> was, SortedDictionary<string, int> now) => string.Join("\n", was.Keys.Union(now.Keys).Where(k => was.GetValueOrDefault(k) != now.GetValueOrDefault(k)).Select(k => $"{k}: {was.GetValueOrDefault(k)} -> {now.GetValueOrDefault(k)}"));
+        internal static string Differences(SortedDictionary<string, int> was, SortedDictionary<string, int> now) => string.Join("\n", was.Keys.Union(now.Keys).Where(k => was.GetValueOrDefault(k) != now.GetValueOrDefault(k)).Select(k => $"{k}: {was.GetValueOrDefault(k)} -> {now.GetValueOrDefault(k)}"));
 
         /// <summary>Plays until the scene wants him to hide and he is in there. Fails when the bot gives up first.</summary>
         static IEnumerator IntoHiding()
         {
             while (AutoplayBot.LastExit < 0 && G.Player?.HidingIn == null) yield return null; Assert.AreEqual(-1, AutoplayBot.LastExit, AutoplayBot.LastReason);
         }
-        static IEnumerator Until(string what, Func<bool> then, float seconds = 60f) { for (float t = 0; !then(); t += Time.unscaledDeltaTime) { Assert.Less(t, seconds, what); Assert.AreEqual(-1, AutoplayBot.LastExit, AutoplayBot.LastReason); yield return null; } }
+        internal static IEnumerator Until(string what, Func<bool> then, float seconds = 60f) { for (float t = 0; !then(); t += Time.unscaledDeltaTime) { Assert.Less(t, seconds, what); Assert.AreEqual(-1, AutoplayBot.LastExit, AutoplayBot.LastReason); yield return null; } }
 
         [UnityTest, Timeout(1800000)]
         public IEnumerator ToTheMenuAndBackTwice()

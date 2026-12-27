@@ -332,7 +332,7 @@ def outfit(oid, R, folder, material, first=None, textures=True):
         h = _hood(R, k, material)
         obs.append(h)
     if opt.get('hood') is not None:                                 # a hood without the rest: its cloth comes from a quiet corner of the piece named
-        t = c['vt'][np.unique([i for f in ps[opt['hood']] for i in c['T'][f]])]
+        t = np.asarray(c['vt'])[np.unique([i for f in ps[opt['hood']] for i in c['T'][f]])]
         obs.append(_hood(R, k, material, np.median(t, 0), .02))
     if opt.get('hoodie'):
 

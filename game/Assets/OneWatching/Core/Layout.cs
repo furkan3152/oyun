@@ -16,7 +16,7 @@ namespace OneWatching
         public class NightDoor { public float Gap; public string Why, Until; }
         public class Anchor { public string Id, Room, Storey, Kind; public Vector3 Pos; public float Yaw; /** hiding: what he remembers ("rack","box","deaf"...), height of the eyes above the floor (0 = by kind), a place that lasts */ public string Family; public float Eye; public bool Good; /** a counter or pillar to crouch behind: no prompt, no hold */ public bool Cover; public int Wave = 1; public Quaternion Rot => Quaternion.Euler(0, Yaw, 0); public Vector3 Forward => Rot * Vector3.forward; }
         public class Ramp { public string Id, Style; public Rect XZ; public bool AlongX; /** y at min and max of the slope axis in Unity space */ public float YMin, YMax; }
-        public class PropDef { public string Id, Type; public Vector3 Pos, Size; public float Yaw; public bool Dynamic, Solid; /** solid pieces of a thing one can get into, in its own space; null: one box */ public List<Bounds> Parts; public Dictionary<string, object> Extra; }
+        public class PropDef { public string Id, Type; public Vector3 Pos, Size; public float Yaw; public bool Dynamic, Solid; /** solid pieces of a thing one can get into, in its own space as in the catalogue of the props (front is +z); null: one box */ public List<Bounds> Parts; public Dictionary<string, object> Extra; }
 
         // ---- the larger mall. Everything below is empty when the file does not have it.
         public class StoreyDef { public string Id; public float Y, H; }
@@ -109,7 +109,7 @@ namespace OneWatching
             foreach (var c in j.columns) { L.Columns.Add(V(c.pos)); L.Pillars.Add(new Column { Foot = V(c.pos), Radius = c.r, H = L.StoreyH(c.storey) }); }
             void A(Dictionary<string, JAnchor> s, Dictionary<string, Anchor> d) { foreach (var (id, a) in s) d[id] = new Anchor { Id = id, Room = a.room, Storey = a.storey, Kind = a.kind, Pos = V(a.pos), Yaw = -a.yaw, Family = a.cover ? "cover" : a.kind == null ? null : a.family ?? HideKinds.Family(a.kind), Eye = a.eye, Good = a.quality == null || a.quality == "good", Cover = a.cover, Wave = a.wave }; }
             A(j.anchors, L.Anchors); A(j.hide, L.Hide); A(j.pose, L.Pose);
-            foreach (var p in j.props) L.Props.Add(new PropDef { Id = p.id, Type = p.type, Pos = V(p.pos), Size = p.size == null ? Vector3.zero : new(p.size[0], p.size[1], p.size[2]), Yaw = -p.yaw, Dynamic = p.dynamic, Solid = p.solid, Parts = p.parts?.ConvertAll(b => new Bounds(new Vector3(b[0], b[1], -b[2]), new Vector3(b[3], b[4], b[5]))), Extra = p.extra });
+            foreach (var p in j.props) L.Props.Add(new PropDef { Id = p.id, Type = p.type, Pos = V(p.pos), Size = p.size == null ? Vector3.zero : new(p.size[0], p.size[1], p.size[2]), Yaw = -p.yaw, Dynamic = p.dynamic, Solid = p.solid, Parts = p.parts?.ConvertAll(b => new Bounds(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]))), Extra = p.extra });
             foreach (var (id, a) in L.Anchors) if (a.Cover) L.Cover[id] = a;
             string[] S(string[] x) => x ?? Array.Empty<string>();
             foreach (var (id, l) in j.links ?? new()) L.Links.Add(new Link { Id = id, Kind = l.kind, From = l.from, A = V(l.a.pos), B = V(l.b.pos), Seconds = l.seconds, Doors = S(l.doors) });
@@ -143,6 +143,12 @@ namespace OneWatching
         public HashSet<string> FurnitureAt(Vector3 at)
         {
             var s = new HashSet<string>(StringComparer.Ordinal); foreach (var p in Props) { if (!p.Solid || p.Id == null || Mathf.Abs(p.Pos.y - at.y) > 1f) continue; Vector3 d = at - p.Pos; if (d.x * d.x + d.z * d.z > 9f) continue; d = Quaternion.Euler(0f, -p.Yaw, 0f) * d; if (Mathf.Abs(d.x) < p.Size.x / 2 + .15f && Mathf.Abs(d.z) < p.Size.z / 2 + .15f) s.Add(p.Id); } return s;
+        }
+        /// <summary>The one thing somebody at this hiding place is in, under or, if it is a paper backdrop, behind: of those whose floor he stands on, the nearest. Null in a corner, behind a wall, in a thing that is built into the room.</summary>
+        public PropDef InsideOf(Anchor a) => InsideOf(a.Pos) ?? (InsideOf(a.Pos + a.Forward * .8f) is { Type: "photo_backdrop" } p ? p : null);
+        PropDef InsideOf(Vector3 at)
+        {
+            PropDef best = null; float near = 1e9f; foreach (var p in Props) { if (!p.Solid || p.Id == null || Mathf.Abs(p.Pos.y - at.y) > 1f) continue; Vector3 d = at - p.Pos; float q = d.x * d.x + d.z * d.z; if (q > 9f || q >= near) continue; d = Quaternion.Euler(0f, -p.Yaw, 0f) * d; if (Mathf.Abs(d.x) < p.Size.x / 2 + .15f && Mathf.Abs(d.z) < p.Size.z / 2 + .15f) { near = q; best = p; } } return best;
         }
         /// <summary>A thing that stands inside a block (the photo booth in the west kiosk) has an alcove there: the block is cut around it, open to the side it is flush with. Otherwise nobody could get at it, and nothing could look in.</summary>
         static void Alcoves(Layout l)

@@ -15,15 +15,18 @@ namespace OneWatching
         readonly Queue<bool> queue = new(); bool virt, queued, raw, latch;
         public bool Raw => raw; public bool Held { get; private set; } public bool Down { get; private set; } public bool Up { get; private set; }
         public void Virtual(bool down) { if (queued == down) return; queued = down; queue.Enqueue(down); }
-        public void Tick(bool realHeld, bool realPressed, bool toggle)
+        /// <param name="kept">it was down already when the keys were given back: it is held, but nobody has pressed it</param>
+        public void Tick(bool realHeld, bool realPressed, bool toggle, bool kept = false)
         {
             if (queue.Count > 0) virt = queue.Dequeue();
             bool now = realHeld || virt, was = raw, heldWas = Held; raw = now;
-            Down = realPressed || (now && !was);
+            Down = realPressed || (now && !was && (virt || !kept));
             if (toggle) { if (Down) latch = !latch; Held = latch; } else { latch = false; Held = now; }
             Up = (heldWas && !Held) || (!toggle && realPressed && !now);
         }
         public void ClearToggle() { latch = false; }
+        /// <summary>The press of this frame belonged to somebody else.</summary>
+        public void Undo(bool toggle) { if (toggle && Down) Held = latch = !latch; Down = false; }
         public void Reset() { queue.Clear(); virt = queued = raw = latch = false; Held = Down = Up = false; }
     }
 
@@ -33,10 +36,10 @@ namespace OneWatching
     {
         public const float MouseDegreesPerPixel = 0.075f, StickDegreesPerSecond = 170f, StickDeadZone = 0.12f;
         sealed class Slot { public string Id; public int Index; public bool Pad; public string Default; }
-        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad; }
+        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public bool Spent; public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad; }
 
         static InputActionMap map; static Entry[] entries; static InputActionRebindingExtensions.RebindingOperation op;
-        static readonly HashSet<string> suspended = new(); static int tickFrame = -1; static Vector2 vMove, vLook, vLookNow; static float idle; static bool pad;
+        static readonly HashSet<string> suspended = new(); static bool closed; static int tickFrame = -1; static Vector2 vMove, vLook, vLookNow; static float idle; static bool pad;
         /// <summary>The prompt glyphs must change: another device is in use, or a binding changed.</summary>
         public static event Action LabelsChanged;
         /// <summary>A gamepad that was in use has been unplugged.</summary>
@@ -44,7 +47,7 @@ namespace OneWatching
         static string BindingsPath => Path.Combine(Application.persistentDataPath, "bindings.json");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = false; LabelsChanged = null; GamepadLost = null; }
+        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); closed = false; tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = false; LabelsChanged = null; GamepadLost = null; }
 
         static Entry E(GameAction a) { Init(); return entries[(int)a]; }
         static void Init()
@@ -97,18 +100,25 @@ namespace OneWatching
             {
                 var e = entries[i]; if (e.Id <= GameAction.Look) continue;
                 bool open = suspended.Count == 0 || e.Id == GameAction.Pause || e.Id == GameAction.Skip;
-                bool pressed = open && e.Action.WasPressedThisFrame();
-                e.Latch.Tick(open && e.Action.IsPressed(), pressed, e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey));
+                bool now = e.Action.WasPressedThisFrame(), pressed = open && now;
+                // the press that chose something in a menu or put a note away is used up: it does nothing in the room until the key has been let go
+                if (now) e.Spent = !open; else if (!e.Action.IsPressed()) e.Spent = false;
+                e.Latch.Tick(open && !e.Spent && e.Action.IsPressed(), pressed, Toggles(e), closed);
                 if (e.Latch.Raw || pressed) active = true;
                 if (pressed && e.Action.activeControl != null) padNow = e.Action.activeControl.device is Gamepad;
             }
-            var kb = Keyboard.current; var mouse = Mouse.current; var gp = Gamepad.current;
+            closed = suspended.Count > 0; var kb = Keyboard.current; var mouse = Mouse.current; var gp = Gamepad.current;
             if ((kb != null && kb.anyKey.isPressed) || (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed))) { active = true; padNow = false; }
             if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.09f || gp.rightStick.ReadValue().sqrMagnitude > 0.09f)) { active = true; padNow = true; }
             if (padNow != pad) { pad = padNow; LabelsChanged?.Invoke(); }
             if (active) idle = 0; else if (Application.isFocused && !(pad && gp == null)) idle += Time.deltaTime;
         }
 
+        static bool Toggles(Entry e) => e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey);
+        /// <summary>The interface has used this press (B put the phone away): it must not make him crouch as well.</summary>
+        public static void Spend(GameAction a) { var e = E(a); if (!e.Action.IsPressed()) return; e.Spent = true; e.Latch.Undo(Toggles(e)); }
+        /// <summary>It is the d-pad that is pressed for this action. On the open phone the d-pad moves from line to line.</summary>
+        public static bool ByDpad(GameAction a) => E(a).Action.activeControl?.parent is UnityEngine.InputSystem.Controls.DpadControl;
         public static bool Down(GameAction a) { Tick(); return E(a).Latch.Down; }
         public static bool Held(GameAction a) { Tick(); return E(a).Latch.Held; }
         public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }

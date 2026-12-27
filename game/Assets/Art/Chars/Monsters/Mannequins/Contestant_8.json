@@ -1,9 +1,9 @@
 {
  "materials": {
-  "mat_cloth_hoodie": {
-   "BC": "cloth_hoodie_albedo.jpg",
-   "N": "cloth_hoodie_normal.png",
-   "MOS": "cloth_hoodie_mask.png",
+  "mat_cloth_danny": {
+   "BC": "cloth_danny_albedo.jpg",
+   "N": "cloth_danny_normal.png",
+   "MOS": "cloth_danny_mask.png",
    "double_sided": true
   },
   "mat_cloth_shoes_white": {
@@ -49,13 +49,13 @@
   }
  },
  "facts": {
-  "height": 1.946,
+  "height": 1.942,
   "triangles": {
    "man_Head": 4600,
    "man_Body": 3186,
    "Tag": 8,
    "Cord": 166,
-   "Clothes": 2699,
+   "Clothes": 3898,
    "Hood": 1024,
    "Clothes.001": 900,
    "Sash": 448,
@@ -67,7 +67,7 @@
   "number": 8,
   "person": "Danny",
   "dressed": [
-   "hoodie",
+   "danny",
    "shoes_white"
   ]
  }

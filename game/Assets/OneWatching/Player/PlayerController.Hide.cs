@@ -30,8 +30,14 @@ namespace OneWatching
         {
             if (Dead || Grabbed) return; if (stance != Stance.Free) LeaveStance(false); hideAt = a; inside.Begin(HideStyle.Of(a.Family ?? HideKinds.Family(a.Kind)), a.Good, Seed(a.Id)); shifts = inside.Style.Way == HideWay.Shift ? G.World?.HideThing(a.Id) : null; Enter(Stance.Hiding, a.Id, HidePlaces.At(a), a.Yaw, eye);
             // between coats one walks in: nothing turns his head for him
-            if (walked && inside.Style.Enter < .5f) lookTween.Active = false; insideView.Begin(inside.Style, Seed(a.Id));
+            if (walked && inside.Style.Enter < .5f) lookTween.Active = false; if (view == ViewMode.Third) GoInside(walked); insideView.Begin(inside.Style, Seed(a.Id), a);
             leaf = G.World?.Door(a.Id); if (leaf != null) { leaf.Open(.3f); leafShuts = true; } SaySpot(inside.Style.InSound, .7f, leaf == null); Noise(inside.Style.InNoise);
+        }
+        /// <summary>By day: whoever holds the camera goes in with him. Walking in he has a third of a second for the way to his eyes, and Danny is not in his way; when the story puts him in there it is a cut.</summary>
+        void GoInside(bool walked)
+        {
+            ApplyView(); peekHeld = 0f; if (walked) { pitch += OperatorBrain.DownTilt; lookTween.Pitch0 = pitch; Blend(Mathf.Min(.35f, inside.Style.Enter)); return; }
+            inside.Settle(); enterT = 1f; blendT = 1f; lookTween.Active = false; yaw = spotYaw; pitch = 0f;
         }
         static int Seed(string id) { int n = 17; foreach (char c in id) n = n * 31 + c; return n & 0xFFFF; }
         void SaySpot(string sfx, float volume, bool own = true) { if (own) G.Audio?.Sfx(sfx, body.position + Vector3.up * Mathf.Min(1f, Mathf.Max(.2f, spotEye)), volume, 1f + .06f * Ease.Drift(now * 3f, 5f)); }
@@ -42,14 +48,14 @@ namespace OneWatching
             Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward;
             // Placed there by the story from far away: come out in front of it.
             if ((returnPos - pos).sqrMagnitude > 9f || Mathf.Abs(returnPos.y - pos.y) > 1.2f) { returnPos = pos + f * 0.95f; returnPos.y = Phys.FloorY(returnPos, 1f, 2f, pos.y); foreach (var way in HideStyle.WaysOut(pos, f)) if (Standable(way, pos.y, pos) is Vector3 free) { returnPos = free; break; } enterFrom = pos; }
-            body.position = pos; body.rotation = Quaternion.Euler(0f, spotYaw, 0f); bodyYaw = spotYaw; Physics.SyncTransforms(); if (view == ViewMode.First) lookTween = new LookTween { Active = true, Target = pos + Vector3.up * eye + f * 6f, Len = s == Stance.Hiding ? Mathf.Min(0.75f, inside.Style.Enter) : 0.5f, Yaw0 = yaw, Pitch0 = pitch };
+            body.position = pos; body.rotation = Quaternion.Euler(0f, spotYaw, 0f); bodyYaw = spotYaw; Physics.SyncTransforms(); if (OwnEyes) lookTween = new LookTween { Active = true, Target = pos + Vector3.up * eye + f * 6f, Len = s == Stance.Hiding ? Mathf.Min(0.75f, inside.Style.Enter) : 0.5f, Yaw0 = yaw, Pitch0 = pitch };
             lungs.Reset(); planar = vel = Vector3.zero;
             if (s == Stance.Hiding) { hidingIn = id; hideSince = now; Flashlight = false; HidePlaces.Occupy(id, Side.Pick("danny", "zoe")); G.World?.Stir(pos); Ev.HideChanged?.Invoke(id); } else { poseId = id; pose.Begin(); G.Audio?.Sfx("foot_wood", pos, 0.6f); }
         }
         void LeaveStance(bool walkOut)
         {
-            if (stance == Stance.Free) return; var was = stance; if (was == Stance.Climbing) { StepOff(0f, false); return; } stance = Stance.Free; poseHeld = false; danny.SetHidden(false); enterT = 1f; Vector3 from = body.position;
-            body.position = returnPos; body.rotation = Quaternion.Euler(0f, returnYaw, 0f); Physics.SyncTransforms(); cc.enabled = true; fallSpeed = 0f; airT = 0f; head.Reset(); if (lookTween.Active) lookTween.Active = false; if (walkOut) { Blend(was == Stance.Hiding && inside.State == HideModel.Phase.None ? 0.18f : 0.5f); if (view == ViewMode.Third) op.Cut(body.position, yaw, pitch); }
+            if (stance == Stance.Free) return; var was = stance; if (was == Stance.Climbing) { StepOff(0f, false); return; } bool cameOut = view == ViewMode.Third && was == Stance.Hiding; stance = Stance.Free; poseHeld = false; danny.SetHidden(false); if (cameOut) ApplyView(); enterT = 1f; Vector3 from = body.position;
+            body.position = returnPos; body.rotation = Quaternion.Euler(0f, returnYaw, 0f); Physics.SyncTransforms(); cc.enabled = true; fallSpeed = 0f; airT = 0f; head.Reset(); if (lookTween.Active) lookTween.Active = false; if (walkOut) { Blend(was == Stance.Hiding && inside.State == HideModel.Phase.None ? 0.18f : 0.5f); if (view == ViewMode.Third && !cameOut) op.Cut(body.position, yaw, pitch); } if (cameOut) { pitch = Mathf.Clamp(pitch - OperatorBrain.DownTilt, -52f, 46f); op.Cut(body.position, yaw, pitch); }
             if (was == Stance.Hiding)
             {
                 string id = hidingIn; hidingIn = null; SeenHiding = false; if (!outSaid) { G.Audio?.Sfx(leaf != null ? "cloth_move" : inside.Style.OutSound, from, 0.7f); Noise(inside.Style.OutNoise); } inside.End(); insideView.End(); Mute(0f); GameInput.ClearToggle(GameAction.Crouch); GameInput.ClearToggle(GameAction.Peek);
@@ -72,6 +78,7 @@ namespace OneWatching
         float hideSince, backlitT, ringT, muted; bool backlit; readonly HashSet<string> hinted = new(); Func<Vector2, float> freeWay;
         void TickHide(float dt)
         {
+            if (leaf is UnityEngine.Object gone && !gone) { leaf = null; leafShuts = false; } // it went with its mall while he was on the way out
             if (leafShuts && leaf != null && (stance == Stance.Hiding ? inside.Depth > .6f : (leafT -= dt) <= 0f)) { leafShuts = false; leaf.Close(.35f); }
             if (stance != Stance.Hiding) return; bool can = locks.Count == 0 && !Dead && !Grabbed && taken == null && view != ViewMode.Webcam && !(G.UI != null && G.UI.PhoneOpen) && !(G.Game != null && G.Game.InMenu); var s = inside.Style;
             if (can && GameInput.Down(GameAction.Interact) && now - hideSince > .35f) ClimbOut();

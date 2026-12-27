@@ -137,8 +137,8 @@ namespace OneWatching.Coop
         void Race(float dt)
         {
             var pk = G.Enemies?.Peeky; if (pk == null || !pk.Transform || !pk.Visible || pk.State is PeekyState.Dormant or PeekyState.Sleep) { race.Tick(dt, false, false, 1f); return; }
-            var head = pk.Transform.position + Vector3.up * 2.2f; var me = Me; float dwell = Gaze.PeekyDwell(G.Game.Difficulty);
-            race.Tick(dt, me != null && !Caught && me.InGaze(head, Gaze.PeekyHalfAngle), !PartnerCaught && PartnerInGaze(head, Gaze.PeekyHalfAngle), dwell); if (PartnerCaught) race.Release();
+            var head = pk.Transform.position + Vector3.up * 2.2f; var me = Me; float dwell = Gaze.PeekyDwell(G.Game.Difficulty), own = dwell * (G.Modes?.ChatDwell ?? 1f); // a real chat that calls him makes it shorter, for the one whose chat it is
+            race.Tick(dt, me != null && !Caught && me.InGaze(head, Gaze.PeekyHalfAngle), !PartnerCaught && PartnerInGaze(head, Gaze.PeekyHalfAngle), own, dwell); if (PartnerCaught) race.Release();
         }
         public bool PeekyWantsPartner => PartnerConnected && !PartnerCaught && (race.PartnerOwns || Caught);
 

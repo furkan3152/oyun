@@ -13,7 +13,11 @@ class Sheets:
     """linear light on the canvas of the whole picture, one sheet after the other and forgotten again"""
     def __init__(s, d): s.d = d
     def raw(s, n, l): return G.exr(f'{s.d}/{n}_{l}.exr')[..., :3]
-    def rest(s, n, far=1.): return s.raw(n, 'base') * G.GAIN['base'] + s.raw(n, 'far') * (G.GAIN['far'] * far) + (s.raw(n, 'board') * G.GAIN['board'] if os.path.exists(f'{s.d}/{n}_board.exr') else 0)
+    def rest(s, n, far=1.):
+        a = s.raw(n, 'base') * G.GAIN['base'] + s.raw(n, 'far') * (G.GAIN['far'] * far) + (s.raw(n, 'board') * G.GAIN['board'] if os.path.exists(f'{s.d}/{n}_board.exr') else 0)
+        c = 1493 - px(CROP[n][0])                                                   # three pixels of polished door frame mirror the two lamps of the passage: true, and it looks like a mistake
+        if 0 <= c < a.shape[1]: a[:, c:c + 7] = np.minimum(a[:, c:c + 7], .012)
+        return a
     def lamp(s, n, k): return s.raw(n, f'l{k}') * TINT * G.GAIN['lamp']
 def px(v): return int(round(v * K))
 def cut(a, n, r):

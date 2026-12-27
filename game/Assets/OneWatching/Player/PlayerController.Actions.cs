@@ -19,7 +19,7 @@ namespace OneWatching
             if (control && GameInput.Down(GameAction.Flashlight) && FlashlightAvailable && !phone) { if (HandsFull) FullHands(); else Flashlight = !Flashlight; } TickPower(control && !phone, dt);
             bool wasOut = battery.Reserve; battery.Tick(torch.On, G.Game != null ? Gaze.BatteryDrain(G.Game.Difficulty) : 1f, dt); if (!wasOut && battery.Reserve) G.Audio?.Sfx("flash_die", null, 0.8f);
             if ((control || (view == ViewMode.Webcam && locks.Count == 0)) && canFilm && GameInput.Down(GameAction.Film)) ToggleFilm();
-            if ((control || view == ViewMode.Webcam) && locks.Count == 0 && canPhone && G.UI != null && GameInput.Down(GameAction.Phone) && film.State == FilmModel.Phase.Down && stance is not (Stance.Posing or Stance.Climbing)) { if (HandsFull) FullHands(); else if (phone) G.UI.ClosePhone(); else G.UI.OpenPhone(PhonePage.Home); }
+            if ((control || view == ViewMode.Webcam) && locks.Count == 0 && canPhone && G.UI != null && GameInput.Down(GameAction.Phone) && film.State == FilmModel.Phase.Down && stance is not (Stance.Posing or Stance.Climbing)) { if (HandsFull) FullHands(); else if (!phone) G.UI.OpenPhone(PhonePage.Home); else if (!GameInput.ByDpad(GameAction.Phone)) G.UI.ClosePhone(); /* the d-pad moves about in it, B puts it away */ }
             TickFilm(dt); TickPose(control, dt); TickHide(dt); TickFocus(control && !phone, dt); TickCarry(control && !phone, dt); TickHomes(dt); TickCoins();
         }
 

@@ -4,11 +4,11 @@ import numpy as np, mh, person as ps, forge as fg, garment as gm, skin, props as
 from forge import lin, smooth, unit
 from scipy import ndimage, sparse
 from scipy.spatial import cKDTree
-import p2_uniform as un
+import p2_uniform as un, nightwear as nw
 from p2_uniform import like
 C = 'sys/clothes/'; QUICK = bool(__import__('os').environ.get('QUICK'))      # QUICK=1: only the head, to judge a face
 # ---------------------------------------------------------------- his mother
-CAMEL, NIGHT = (.604, .482, .341), (.735, .765, .800)      # the coat is the one that lies round his shoulders later
+CAMEL, NIGHT = (.604, .482, .341), (.650, .685, .725)      # the coat is the one that lies round his shoulders later
 WRINKLES = [([(.0500, -.127, .7325), (.0560, -.12, .7362), (.0625, -.115, .7415)], .0008, .95), ([(.0508, -.126, .7275), (.0575, -.12, .7272), (.0640, -.115, .7285)], .0008, 1.0), ([(.0500, -.127, .7225), (.0560, -.12, .7188), (.0615, -.116, .7135)], .0008, .8),
     ([(.0185, -.146, .7165), (.0290, -.148, .7100), (.0405, -.142, .7125)], .0011, .75), ([(.0, -.155, .7735), (.018, -.153, .7748), (.036, -.145, .7722)], .0011, .34), ([(.0, -.155, .7845), (.018, -.152, .7858), (.032, -.147, .7842)], .0011, .28), ([(.0060, -.158, .7480), (.0066, -.158, .7545), (.0060, -.157, .7610)], .0009, .10),
     ([(.0165, -.156, .6945), (.0268, -.147, .6825), (.0330, -.140, .6655)], .0014, .62), ([(.0300, -.142, .6620), (.0315, -.138, .6540), (.0305, -.135, .6450)], .0010, .28), ([(.007, -.158, .6795), (.0068, -.158, .6765)], .0006, .5), ([(.013, -.157, .6785), (.0135, -.157, .6755)], .0006, .45)]
@@ -18,8 +18,8 @@ def mom(res=2048):
         body=ca.cau(gender=.0, age=.76, muscle=.42, weight=.565, proportions=.52, height=.515, cup=.55, firm=.25), face={'eyes/@-eye-scale-incr': .36, 'eyes/@-eye-height2-incr': .16, 'eyes/@-eye-bag-incr': .52, 'eyes/@-eye-eyefold-down': .24, 'eyes/@-eye-corner2-down': .22, 'eyebrows/eyebrows-angle-up': .80, 'eyebrows/eyebrows-trans-up': .55, 'eyebrows/eyebrows-trans-backward': .20, 'nose/nose-hump-incr': .16, 'nose/nose-volume-decr': .12, 'nose/nose-point-up': .12, 'mouth/mouth-scale-horiz-incr': .16, 'mouth/mouth-laugh-lines-in': .30, 'mouth/mouth-angles-up': .54, 'mouth/mouth-lowerlip-volume-incr': .42, 'mouth/mouth-upperlip-volume-incr': .40, 'mouth/mouth-cupidsbow-incr': .20, 'head/head-oval': .55, 'cheek/@-cheek-volume-incr': .34, 'cheek/@-cheek-bones-incr': .28, 'chin/chin-width-decr': .42, 'chin/chin-triangle': .18, 'chin/chin-height-decr': .12, 'ears/@-ear-wing-incr': .15, 'asym/asym-nose-1-l': .12, 'asym/asym-mouth-1-r': .16, 'asym/asym-brown-1-l': .22, 'asym/asym-eye-3-r': .12})
     P = ps.make('Mom', c); P.c['cull_reach'] = .0
     if QUICK: return finish_mom(P, res)
-    with mended(edge_cut): ps.wear(P, 'dress01/clothes/toigo_shift_dress', gown, None, 1, 0, 4200, rect=(.60, .30, 1, 1), ease=.03, inflate=.004, pins=dict(neck=(1, .04), cuff=(1, .04), hem=(0, .01)), pre=longer(P), frames=34)
-    night = P.pieces[-1]
+    with mended(edge_cut): ps.wear(P, 'dress01/clothes/toigo_shift_dress', gown, None, 1, 0, 4200, rect=(.60, .30, 1, 1), ease=.03, inflate=.004, pins=dict(neck=(1, .04), cuff=(1, .04), hem=(0, .01)), pre=longer(P), frames=34, post=nw.fall())
+    night = P.pieces[-1]; k = len(P.cols) - 1; zn = mh.joint(P.v, 'neck')[2]; nw.yoke(P, night, nw.cotton(NIGHT, (.004, .013, -.014, -.017), (zn - .062, zn - .100)), (.24, 0, .60, .20), res); nw.sleeves(P, night, nw.cotton(NIGHT, (-.012, -.015)), dict(l=(.61, .005, 1, .145), r=(.61, .15, 1, .29)), res); w = P.cols[k:]; at = np.cumsum([0] + [len(v) for v, _ in w[:-1]]); P.cols[k:] = [(np.vstack([v for v, _ in w]), np.vstack([t + a for (_, t), a in zip(w, at)]))]
     trees = list(P.trees)      # the slippers come last: the coat has to feel the gown, and only the last two layers push
     with mended(sewn): ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=over_gown(P, night), relax=2, post=taut(P), hide=False, obj='Coat')
     P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); m = (smooth(.39, .45, night.v[:, 2]) * smooth(.060, .035, cKDTree(P.pieces[P.coat_at].v).query(night.v)[0]))[:, None]; night.W = night.W * (1 - m) + like(night.v, P.pieces[P.coat_at]) * m; tuck(P, night, P.pieces[P.coat_at]); k = len(P.trees); slippers(P, res); P.skin_trees = trees + P.trees[k:]; return finish_mom(P, res)
@@ -30,20 +30,8 @@ def temples(P):
     g = np.random.default_rng(5); co = hr.Coll(P, False); n = 16; s = np.where(np.arange(n) % 2, 1., -1.); q0 = np.stack([s * g.uniform(.050, .066, n), g.uniform(-.112, -.086, n), g.uniform(.752, .776, n)], 1); nz = skin.neutral(); i = np.array([np.argmin(np.linalg.norm(nz[:13380] - q, axis=1)) for q in q0]); q, q0 = P.v[i], nz[i]
     pts, N = hr.grow(P, co, q, q0, g.uniform(.035, .070, n), lambda p, nn: hr.tang(np.stack([np.sign(p[:, 0]) * .10, .28 + 0 * p[:, 0], -np.ones(len(p))], 1), nn), 7, lift=.0, offs=.0012, grav=.05, mess=.10, stiff=.62, wave=(.0022, .035), seed=8); P.pieces.append(hr.strips(P, pts, N, .0050, (0, 8), .3, 1, .10, 31, layer=.9))
 def gown(L):
-    "cotton washed a hundred times: small faded sprigs, a yoke with four buttons, a narrow edge at neck, sleeves and hem"
-    def sprigs(L, c, h):
-        g = np.random.default_rng(8); yy, xx = np.mgrid[0:L.res, 0:L.res] * L.mpp; s = .030; n = int(L.res * L.mpp / s) + 1; w, d = np.zeros((L.res, L.res)), np.zeros((L.res, L.res))
-        for i in range(n):
-            for j in range(n):
-                cx, cy = (i + .5 * (j % 2) + g.uniform(-.2, .2)) * s, (j + g.uniform(-.2, .2)) * s * .85; r = int(.0075 / L.mpp) + 2; a, b = int(cx / L.mpp), int(cy / L.mpp); y0, y1, x0, x1 = max(b - r, 0), min(b + r, L.res), max(a - r, 0), min(a + r, L.res)
-                if y1 <= y0 or x1 <= x0: continue
-                X, Y = xx[y0:y1, x0:x1] - cx, yy[y0:y1, x0:x1] - cy; t = g.uniform(0, 6.28); u, v = X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t); stem = smooth(.0009, .0004, np.abs(v - 12 * u ** 2)) * (np.abs(u) < .0055); f = np.maximum(smooth(.0022, .0015, np.hypot(u - .0045, v - .0004)), smooth(.0017, .0011, np.hypot(u + .001, v - .0022))); w[y0:y1, x0:x1] = np.maximum(w[y0:y1, x0:x1], f); d[y0:y1, x0:x1] = np.maximum(d[y0:y1, x0:x1], stem)
-        c = c * (1 - .55 * w)[..., None] + lin(np.array((.70, .47, .50))) * .55 * w[..., None]; c = c * (1 - .45 * d)[..., None] + lin(np.array((.43, .52, .47))) * .45 * d[..., None]; return c, h
-    def yoke(L, c, h, r):
-        x, y, z = L.P[..., 0], L.P[..., 1], L.P[..., 2]; f = y < -.01; zt = L.neck; e = np.abs(np.abs(x) - .016); pl = smooth(.0165, .0150, np.abs(x)) * f * (z > zt - .185); h = h + .0010 * pl; s = np.exp(-((e - .002) / .0008) ** 2) * f * (z > zt - .185); h = h - .0004 * s; c = c * (1 - .16 * s)[..., None]
-        for k in range(4): q = np.hypot(x, z - (zt - .030 - .040 * k)); b = smooth(.0058, .0050, q) * f; hole = smooth(.0010, .0006, np.minimum(np.abs(q - .0016), 9)); h = h + .0016 * b * (1 - .4 * hole); c = c * (1 - b)[..., None] + lin(np.array((.88, .86, .80))) * (1 - .5 * hole * b)[..., None] * b[..., None]; r = r * (1 - b) + .40 * b
-        t = np.abs(z - (zt - .118)); st = np.exp(-(t / .0010) ** 2) * (np.abs(x) < .19); h = h - .0006 * st; c = c * (1 - .14 * st)[..., None]; g_ = smooth(zt - .118, zt - .124, z) * smooth(zt - .25, zt - .13, z) * (np.abs(x) < .17); pk = np.sin(x * 2 * np.pi / .0135 + 1.2 * np.sin(z * 24)); h = h + .0010 * g_ * pk; c = c * (1 + .05 * g_ * pk)[..., None]; return c, h, r
-    L.neck = float(max(L.g.hi[l][:, 2].min() for l in L.g.loops.get('neck', [np.arange(1)]))); return gm.cloth_look(L, NIGHT, 'plain', .90, src=0, fade=.16, dirt=.10, hemline=('hem', 'cuff', 'neck'), hem_w=.014, pattern=sprigs, extra=yoke, seams=False)
+    "plain cotton washed a hundred times; nothing on it but the hem"
+    return gm.cloth_look(L, NIGHT, 'plain', .92, src=0, fade=.16, dirt=.12, hemline=('hem',), hem_w=.016, wk=1.3, seams=False)
 def longer(P):
     def pre(v, g): q = longer_(v, P); g.W = hang(P, q, g.W); return q
     return pre

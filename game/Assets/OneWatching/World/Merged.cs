@@ -107,9 +107,9 @@ namespace OneWatching.World
         /// <summary>Somebody has asked for this thing: from now on it is looked at in every frame.</summary>
         public void Ask(GameObject g) { if (g && things.TryGetValue(g.transform, out var t) && isAsked.Add(t)) asked.Add(t); }
         /// <summary>Whoever has been touched is drawn by himself. Things that nobody asked for by name have their turn too, a few in every frame.</summary>
-        public void Look() { for (int i = 0; i < asked.Count; i++) Check(asked[i], false); for (int i = 0; i < 24 && all.Count > 0; i++) { round = (round + 1) % all.Count; Check(all[round], false); } }
+        public void Look() { if (apart) return; for (int i = 0; i < asked.Count; i++) Check(asked[i], false); for (int i = 0; i < 24 && all.Count > 0; i++) { round = (round + 1) % all.Count; Check(all[round], false); } }
         /// <param name="back">what stands where it stood on the first evening goes back into the mesh</param>
-        public void LookAll(bool back) { foreach (var t in all) Check(t, back); if (back) { asked.Clear(); isAsked.Clear(); sources.Clear(); } }
+        public void LookAll(bool back) { if (apart) return; foreach (var t in all) Check(t, back); if (back) { asked.Clear(); isAsked.Clear(); sources.Clear(); } }
         void Check(Thing t, bool back)
         {
             foreach (var p in t.Parts)
@@ -126,6 +126,12 @@ namespace OneWatching.World
         {
             int[] tris = null; int n = (int)p.Mesh.GetIndexCount(q.Sub); if (n == 0) return; var ix = new NativeArray<uint>(n, Allocator.Temp); if (there) { tris = p.Mesh.GetTriangles(q.Sub); Order(tris, p.Mesh.vertexCount); Indices(tris, q.Base, p.At.determinant < 0, ix, 0); } using (var b = q.C.M.GetIndexBuffer()) b.SetData(ix, 0, q.Start, n); ix.Dispose();
         }
+        /// <summary>For comparing pictures: everything drawn by itself, as if nothing had been merged, and back.</summary>
+        public void Apart(bool on)
+        {
+            root.gameObject.SetActive(!on); foreach (var t in all) foreach (var p in t.Parts) if (!p.Out && p.R) { if (on) { p.R.forceRenderingOff = !mall.Seen.Has(p.Zone); p.R.enabled = mall.Awake.Has(p.Zone); mall.Renderers[p.Zone].Add(p.R); } else { p.R.enabled = p.R.forceRenderingOff = true; mall.Renderers[p.Zone].Remove(p.R); } } apart = on;
+        }
+        bool apart;
         public void Dispose() { foreach (var c in chunks) if (c.M) Object.Destroy(c.M); foreach (var d in dark.Values) Object.Destroy(d); if (root) Object.Destroy(root.gameObject); }
     }
 }

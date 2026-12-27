@@ -8,19 +8,19 @@ namespace OneWatching.UI
     /// <summary>The number in the corner. It is there from the first second to the last menu and never moves, blinks or explains itself.</summary>
     public sealed class Counter : VisualElement
     {
-        readonly Label n, w; int shown = int.MinValue; float size = 1, want = 1;
-        public Counter() { this.Cls("counter"); pickingMode = PickingMode.Ignore; Add(n = El.Txt("", "sign counter-n")); Add(w = El.Txt(T.S("ui_watching", "").Trim(), "sign counter-w")); }
+        readonly Label n, w; readonly Shade shade; int shown = int.MinValue; float size = 1, want = 1;
+        public Counter() { this.Cls("counter"); pickingMode = PickingMode.Ignore; Add(shade = new Shade()); Add(n = El.Txt("", "sign counter-n")); Add(w = El.Txt(T.S("ui_watching", "").Trim(), "sign counter-w")); }
         public void Set(int v) { if (v == shown) return; shown = v; n.Set(Num.Group(v)); }
         public int Value => shown;
         /// <summary>In the menu the counter is the title of the game: the same words, larger.</summary>
         public void Big(bool on, bool now) { want = on ? 2.35f : 1f; if (now) { size = want; Apply(); } }
         public void Tick(float dt) { if (size == want) return; size = Mathf.Abs(want - size) < .004f ? want : Mathf.Lerp(size, want, 1 - Mathf.Exp(-dt * 5f)); Apply(); }
-        void Apply() { n.Font(40 * size); w.Font(40 * size); this.At(Mathf.Lerp(48, 72, (size - 1) / 1.35f), Mathf.Lerp(30, 40, (size - 1) / 1.35f)); }
+        void Apply() { /* as a title it stands on a finished picture */ shade.Op(Mathf.Clamp01((1.3f - size) * 4f)); n.Font(40 * size); w.Font(40 * size); this.At(Mathf.Lerp(48, 72, (size - 1) / 1.35f), Mathf.Lerp(30, 40, (size - 1) / 1.35f)); }
     }
 
     /// <summary>
     /// Bellamy's window at night, and in front of it the board with the plan of the mall. One lamp burns in the window: over the figure whose number stands before the line one is on.
-    /// Everything is a finished picture (tools/blender/ui/menu_set.py, menu_pack.py); this class only decides which of them one sees. Nothing here moves in a circle one could count.
+    /// Everything is a finished picture; this class only decides which of them one sees. Nothing here moves in a circle one could count.
     /// </summary>
     public sealed class MainMenu : Page
     {

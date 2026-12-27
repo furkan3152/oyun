@@ -22,7 +22,7 @@ namespace OneWatching
             if (page != PhonePage.Home) phone.Go(page);
         }
         /// <summary>Also ends the call he is in.</summary>
-        public void ClosePhone() { if (ring != null && ring.Talking) EndCall(); if (!phoneUp || writing != null) return; phoneUp = false; if (byHand) StopVoicemail(); phone.Calling(null); phone.Raise(false); Click("phone_lock"); }
+        public void ClosePhone() { if (ring != null && ring.Talking) EndCall(); if (!phoneUp || writing != null) return; phoneUp = false; if (byHand) StopVoicemail(); EndVideo(); phone.Calling(null); phone.Raise(false); Click("phone_lock"); }
         bool Cracked => PhoneLine.Cracked(beat) || (G.World?.Hazards != null && G.World.Hazards.GlassBroken);
         int Minute => PhoneClock.Minute(beat, beatTime);
         /// <summary>It looks out of the pocket for a moment, with one line on it.</summary>
@@ -96,10 +96,12 @@ namespace OneWatching
         /// <summary>Home videos in the locked album. The picture stands still; the voices are the film.</summary>
         async void Video(int n)
         {
-            StopVoicemail(); int me = ++playId; if (n < 1 || n > videos.Length) { G.Audio?.StopVoice(); ClearSubtitles(); return; } Ev.Interacted?.Invoke("video_normal_" + n);
-            try { foreach (var id in videos[n - 1]) { if (!T.Has(id)) continue; float len = G.Audio?.Say(id) ?? 0; if (len <= 0) { var l = G.Lines.Get(id); len = 1.4f + l.Text.Length * .06f; Subtitle(T.Or("who_" + l.Who, ""), l.Text, len); } for (float t = 0; t < len + .3f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } } Click("phone_record_off"); }
+            StopVoicemail(); int me = ++playId; if (n < 1 || n > videos.Length) { G.Audio?.StopVoice(); ClearSubtitles(); return; } Ev.Interacted?.Invoke("video_normal_" + n); watching = me;
+            try { foreach (var id in videos[n - 1]) { if (!T.Has(id)) continue; float len = G.Audio?.Say(id) ?? 0; if (len <= 0) { var l = G.Lines.Get(id); len = 1.4f + l.Text.Length * .06f; Subtitle(T.Or("who_" + l.Who, ""), l.Text, len); } for (float t = 0; t < len + .3f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } } watching = 0; Click("phone_record_off"); }
             catch (OperationCanceledException) { }
         }
+        /// <summary>The phone goes away in the middle of a video, or he goes to the menu: the voices go with it.</summary>
+        void EndVideo() { bool on = watching != 0 && watching == playId; watching = 0; if (!on) return; playId++; G.Audio?.StopVoice(); ClearSubtitles(); } int watching;
 
         // ---- [E] Answer
         readonly Answers answers = new(); HoldPrompt askShown, stopShown, takeShown; public string Answering => answers.First;

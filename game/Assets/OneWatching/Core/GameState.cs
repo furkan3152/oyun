@@ -251,11 +251,10 @@ namespace OneWatching
         public bool Paused { get => paused; set { if (paused == value) return; paused = value; ApplyTime(); } }
         bool Frozen => paused && !(G.Net != null && G.Net.Active);
         void ApplyTime() { float ts = Frozen ? 0f : Mathf.Min(8f, baseScale * forward); if (Time.timeScale != ts || Time.maximumDeltaTime > .1001f) { Time.timeScale = ts; Time.maximumDeltaTime = FrameStep.Most(ts); } if (audioWasPaused != Frozen) { audioWasPaused = Frozen; AudioListener.pause = Frozen; } }
-        void OnApplicationFocus(bool focus)
-        {
-            if (focus || Args.Autoplay || Application.isEditor || inMenu || Busy || paused || (G.Net != null && G.Net.Active)) return;
-            Paused = true; G.UI?.ShowPause(true);
-        }
+        void OnApplicationFocus(bool focus) { if (!Application.isEditor) InFront(focus); }
+        /// <summary>Another window is in front: the game rests. When it cannot rest yet (black picture, a death, loading), it does so as soon as he could play; the program runs on in the background.</summary>
+        public void InFront(bool front) { away = !front; Rest(); } bool away;
+        void Rest() { if (!away || Args.Autoplay || inMenu || Busy || paused || (G.Net != null && G.Net.Active)) return; Paused = true; G.UI?.ShowPause(true); }
 
         void OnEnable() { Ev.LineStarted += OnLine; Ev.BeatStarted += LogNight; }
         void OnDisable() { Ev.LineStarted -= OnLine; Ev.BeatStarted -= LogNight; }
@@ -263,7 +262,7 @@ namespace OneWatching
 
         void Update()
         {
-            GameInput.Tick();
+            GameInput.Tick(); Rest();
             FlushMeta();
             var err = disk.TakeError(); if (err != null) { Debug.LogWarning("GameState: save failed: " + err); Say("core_save_failed", 6f); }
             bool still = inMenu || Busy || Time.timeScale <= 0; var mind = run.Night.Mind; mind.Reading = Args.Autoplay || MindGate.Open(Time.unscaledTime - checkpointAt, Time.unscaledTime - takenUpAt, still || !Application.isFocused); mind.Away = !Args.Autoplay && GameInput.IdleSeconds >= MindGate.NoInput;

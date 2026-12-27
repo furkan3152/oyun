@@ -7,6 +7,16 @@ namespace OneWatching.PlayerLogic
         public const float Radius = .5f;
         /// <summary>Kinds whose walls are real (seats) paint nothing.</summary>
         public static bool Paints(HideView v) => v is not HideView.Ankles;
+        /// <summary>What is painted takes the place of this part of the thing he is in: the door of the locker, the drawn curtain of the shower. The model itself is closed and has no gap; drawn as well, it would stand right behind the gap that is painted.</summary>
+        /// <param name="type">of the prop</param><param name="part">name of the piece of its model</param>
+        public static bool Replaces(HideView v, string type, string part) => v switch
+        {
+            HideView.Slats or HideView.Hole or HideView.Cloth or HideView.Dark or HideView.Slits => true,
+            HideView.Floor => type.Contains("bed"), // the blanket hangs to the floor
+            HideView.Gap => part.StartsWith("curtain", System.StringComparison.OrdinalIgnoreCase) || type == "photo_backdrop",
+            HideView.Window => part.StartsWith("curtain", System.StringComparison.OrdinalIgnoreCase),
+            _ => false
+        };
         /// <summary>Leaning to the opening looks through another hole than sitting still: the gap under the door, the lid held ajar.</summary>
         public static bool OwnPeek(HideView v) => v is HideView.UnderDoor or HideView.Balls or HideView.Dark;
         /// <summary>Where the eyes go when he leans: to the right, up, forward, in metres from where they rest.</summary>

@@ -93,7 +93,7 @@ namespace OneWatching
         static async Awaitable<bool> Gary(StoryContext c, Vector3 booth)
         {
             var far = StoryContext.Pos(G.Layout != null && G.Layout.Has("wc_lobby") ? "wc_lobby" : "corridor_g_se"); var guard = c.Person("guard", "guard", far, 0f); if (!Here(guard)) { await c.Wait(24f); return false; }
-            c.S.Place("crowd", guard.Transform); float whistle = 6f, stride = c.ByDiff(1.6f, 1.45f, 1.35f); int caught = 0; bool refused = false, said = false, told = false, looked = false; Vector3 seat = StoryContext.Pos("photo_booth_inside"), front = booth + StoryContext.At("photo_booth_inside").Forward * -0.2f + Vector3.right * 1.1f; bool Free() => caught >= 3 || G.Player == null;
+            c.S.Place("crowd", guard.Transform); float whistle = 6f, stride = c.ByDiff(1.6f, 1.45f, 1.35f); int caught = 0; bool refused = false, said = false, told = false, looked = false; Vector3 seat = StoryContext.Pos("photo_booth_inside"), front = booth + StoryContext.At("photo_booth_inside").Forward * 0.15f + Vector3.right * 0.5f; /* before the open half of the curtain: further to the side the machine is between him and the eyes of whoever hides */ bool Free() => caught >= 3 || G.Player == null;
             bool Behind() => G.Player != null && (G.Player.HidingIn != null || G.Player.Cover != null && G.Player.IsCrouching);
             bool Seen()
             {

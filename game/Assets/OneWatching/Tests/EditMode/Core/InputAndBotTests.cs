@@ -9,6 +9,9 @@ namespace OneWatching.Tests
         [Test] public void ToggleStaysOnUntilTheNextPress() { var b = new ButtonLatch(); b.Tick(true, true, true); b.Tick(false, false, true); Assert.IsTrue(b.Held); b.Tick(true, true, true); Assert.IsTrue(!b.Held && b.Up); b.Tick(false, false, true); b.Tick(true, true, true); b.ClearToggle(); b.Tick(false, false, true); Assert.IsFalse(b.Held); }
         [Test] public void AVeryShortRealPressIsSeen() { var b = new ButtonLatch(); b.Tick(false, true, false); Assert.IsTrue(b.Down && b.Up); }
         [Test] public void FastVirtualTapsAreNotLost() { var b = new ButtonLatch(); b.Virtual(true); b.Virtual(false); b.Virtual(true); b.Virtual(true); int downs = 0, ups = 0; for (int i = 0; i < 5; i++) { b.Tick(false, false, false); if (b.Down) downs++; if (b.Up) ups++; } Assert.AreEqual(2, downs); Assert.AreEqual(1, ups); Assert.IsTrue(b.Held); }
+        /// <summary>A key that was down before a page opened is still held when the page has gone, but it is no new press; a press of the bot is one.</summary>
+        [Test] public void AKeyThatStayedDownIsNoNewPress([Values] bool toggle) { var b = new ButtonLatch(); b.Tick(true, true, toggle); b.Tick(false, false, toggle); bool held = b.Held; b.Tick(true, false, toggle, true); Assert.IsFalse(b.Down); Assert.AreEqual(!toggle || held, b.Held); b.Tick(false, false, toggle); b.Virtual(true); b.Tick(false, false, toggle, true); Assert.IsTrue(b.Down); }
+        [Test] public void APressSomebodyElseHasUsedLeavesNoTrace([Values] bool toggle) { var b = new ButtonLatch(); b.Tick(true, true, toggle); b.Undo(toggle); Assert.IsFalse(b.Down); if (toggle) Assert.IsFalse(b.Held); b.Tick(false, false, toggle); Assert.IsFalse(b.Held || b.Down); }
         [TestCase("interact", true)] [TestCase("HoldBreath", true)] [TestCase("Jump", false)] [TestCase("99", false)] public void ActionNames(string s, bool ok) => Assert.AreEqual(ok, GameInput.TryParse(s, out _));
     }
     public class BotLogicTests

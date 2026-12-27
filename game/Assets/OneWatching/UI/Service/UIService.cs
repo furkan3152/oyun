@@ -82,8 +82,8 @@ namespace OneWatching
             bool pause = GameInput.PressedRaw(GameAction.Pause), cancel = Hit(g?.buttonEast);
             if (WriteInput(pause, dt)) return;
             if (to is ChoiceView && pause) { Pause(true); typed.Clear(); return; } // the way out of a choice is the pause menu, which stops its clock
-            if (pause || (cancel && to != null)) { if (to != null) { if (to.Cancel()) { typed.Clear(); return; } if (onPhone) { ClosePhone(); return; } if (pause && CanPause && !(to is MainMenu or WarningPage)) Pause(true); } else if (pause && CanPause) Pause(true); typed.Clear(); return; }
-            if (onPhone && phone.Settled && GameInput.PressedRaw(GameAction.Phone) && G.Player != null && G.Player.Locked) { ClosePhone(); return; } // while he sits still the player module does not listen to this key
+            if (pause || (cancel && to != null)) { if (to != null) { if (to.Cancel()) { if (onPhone && cancel) GameInput.Spend(GameAction.Crouch); typed.Clear(); return; } if (onPhone) { ClosePhone(); if (cancel) GameInput.Spend(GameAction.Crouch); return; } if (pause && CanPause && !(to is MainMenu or WarningPage)) Pause(true); } else if (pause && CanPause) Pause(true); typed.Clear(); return; }
+            if (onPhone && phone.Settled && GameInput.PressedRaw(GameAction.Phone) && !GameInput.ByDpad(GameAction.Phone) && G.Player != null && G.Player.Locked) { ClosePhone(); return; } // while he sits still the player module does not listen to this key
             if (to == null) { typed.Clear(); return; }
             var dir = Direction(p != null && p.Modal); if (dir != held) { held = dir; repeat = .38f; if (dir != default) to.Nav(dir); } else if (dir != default && (repeat -= dt) <= 0) { repeat = .09f; to.Nav(dir); }
             bool space = Hit(k?.spaceKey) && to.Modal, enter = Hit(k?.enterKey) || Hit(k?.numpadEnterKey), e = to.Modal && Hit(k?.eKey) && !(to is EntryPage); if ((enter || space || e || Hit(g?.buttonSouth)) && !(to is EntryPage && (enter || space))) to.Submit();

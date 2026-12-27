@@ -236,11 +236,13 @@ def walks(z):
     return out
 def strips(z, bars, mat, w=.35, ends=False):
     """many long thin bars as three charts instead of five each: bars = [(axis, along0, along1, across, half width, bottom, top)]"""
-    F = {'t': [], 'l': [], 'r': []}
-    for i, (ax, a, b, c, h, y0, y1) in enumerate(bars):
-        P = (lambda t, o, y: (t, y, c + o)) if ax == 'x' else (lambda t, o, y: (c - o, y, t)); H = y1 - y0 + .006
-        F['t'].append(([P(a, h, y1), P(b, h, y1), P(b, -h, y1), P(a, -h, y1)], [(a, -c - h), (b, -c - h), (b, -c + h), (a, -c + h)] if ax == 'x' else [(a, c - h), (b, c - h), (b, c + h), (a, c + h)], (0, 1, 0)))
-        F['l'].append(([P(a, h, y0), P(b, h, y0), P(b, h, y1), P(a, h, y1)], [(a, i * H), (b, i * H), (b, i * H + y1 - y0), (a, i * H + y1 - y0)], P(0, 1, 0))); F['r'].append(([P(b, -h, y0), P(a, -h, y0), P(a, -h, y1), P(b, -h, y1)], [(b, i * H), (a, i * H), (a, i * H + y1 - y0), (b, i * H + y1 - y0)], P(0, -1, 0)))
+    F = {'t': [], 'l': [], 'r': []}; R0 = 0.; used = []
+    for ax, a, b, c, h, y0, y1 in bars:
+        P = (lambda t, o, y: (t, y, c + o)) if ax == 'x' else (lambda t, o, y: (c - o, y, t)); H = y1 - y0 + .006; v0 = R0; R0 += H; k = c
+        while any(k - h < d + .004 and k + h > c_ - .004 and a < b_ and b > a_ for a_, b_, c_, d in used): k += .012      # a bar above another one gets its own strip
+        used.append((a, b, k - h, k + h))
+        F['t'].append(([P(a, h, y1), P(b, h, y1), P(b, -h, y1), P(a, -h, y1)], [(a, -k - h), (b, -k - h), (b, -k + h), (a, -k + h)] if ax == 'x' else [(a, k - h), (b, k - h), (b, k + h), (a, k + h)], (0, 1, 0)))
+        F['l'].append(([P(a, h, y0), P(b, h, y0), P(b, h, y1), P(a, h, y1)], [(a, v0), (b, v0), (b, v0 + y1 - y0), (a, v0 + y1 - y0)], P(0, 1, 0))); F['r'].append(([P(b, -h, y0), P(a, -h, y0), P(a, -h, y1), P(b, -h, y1)], [(b, v0), (a, v0), (a, v0 + y1 - y0), (b, v0 + y1 - y0)], P(0, -1, 0)))
     for k, q in F.items():
         t, u, n = [], [], []
         for p, uv, no in q:

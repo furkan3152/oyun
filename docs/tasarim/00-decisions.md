@@ -76,3 +76,8 @@
 - c1.04: by day Danny is cut in half by the left edge of the picture while he stands at the window. Keep him whole or leave him out.
 - c1.09: far too dark in the built game; the curtain of the booth he may hide behind must be readable.
 - Booth pictures `photo_strip_1..4`: render them again with `p2_booth.py` as soon as Danny's new clothes are exported; the torn collar shows in all four.
+- c1.08, cause found: the curtain is a fixed part of the booth model and Danny's body is hidden (`PlayerController.Look.cs`, `Outside`), so the booth looks empty. The curtain has to close behind him.
+- c1.07: `esc_down` reaches 0.4 m over the glass floor and `concourse_g_escalator_sign_2` stands on the glass, in both layouts.
+- c1.01, c1.07: no visitors in the mall by day; find out whether the crowd models are missing or only not in the catalogue.
+- By day the staff doors of the larger mall are unlocked: lock them in the daytime steps, without a lock in sight.
+- `Tests/EditMode/World/HideEyeTests.cs` line 69 does not compile (`Layout.Anchor` where a `Vector3` is expected); text size stops at 130 percent (`Core/Cfg.cs` line 31), 200 was promised.

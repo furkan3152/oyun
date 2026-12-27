@@ -134,7 +134,18 @@ namespace OneWatching
                 if (held > 0f && a.T[1] != null && a.T[2] != null) { var t = grasp.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; loose = Quaternion.Slerp(loose, Quaternion.FromToRotation(along, fw * t.x + up * t.y + side * t.z) * b.rotation, held); } b.rotation = loose;
             }
         }
-        public void Dispose() { OnePhone.Held = false; foreach (var m in made) if (m) UnityEngine.Object.Destroy(m); held?.Dispose(); }
+        /// <summary>Between coats or behind slats they hang closer to his eyes than his hands reach. He holds the phone out through the gap: hand and phone are drawn after what hangs there, or it would lie on top of them.</summary>
+        public void Before(bool hung)
+        {
+            if (hung == inFront || model == null) return; inFront = hung; foreach (var g in new[] { model, phone, flash }) if (g) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = Swap(ms[i], hung); r.sharedMaterials = ms; }
+        }
+        bool inFront; readonly Dictionary<Material, Material> late = new(), plain = new();
+        Material Swap(Material m, bool hung)
+        {
+            if (m == null) return null; if (!hung) return plain.TryGetValue(m, out var p) ? p : m; if (plain.ContainsKey(m)) return m;
+            if (!late.TryGetValue(m, out var l)) { late[m] = l = new Material(m) { name = m.name, renderQueue = InsideView.InHand, hideFlags = HideFlags.DontSave }; plain[l] = m; } return l;
+        }
+        public void Dispose() { OnePhone.Held = false; foreach (var m in late.Values) if (m) UnityEngine.Object.Destroy(m); foreach (var m in made) if (m) UnityEngine.Object.Destroy(m); held?.Dispose(); }
     }
 
     /// <summary>The model of his phone, measured, with a glass for a wide picture: the one of the model is laid out for an upright one.</summary>
