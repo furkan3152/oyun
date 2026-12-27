@@ -93,5 +93,25 @@
 "say": "(proud little boy showing his dad a trick, asking, curious)Wothol gob. Runom thondel semel hoolm dooten, woogi weetyllal herel!",
 "seed": 273437356,
 "len": 6.2
+},
+"danny_spent_weep_2": {
+"say": "(crying quietly, sobbing breath, only weeping)Hhh... mm... hh, hh, ah.",
+"seed": 979430482,
+"len": 3.46
+},
+"mom_real_0": {
+"say": "(ordinary, tender, a little tired, unhurried)Voovevin wonna mowtasty? Lov loollot rindyl thadan dabenvo.",
+"seed": 347013653,
+"len": 5.28
+},
+"mom_whisper_0": {
+"say": "(soft bedtime voice, breathy, nearly a whisper)Hover baft trebot studa tremer, noft branth... Gasel wowmerra bresil.",
+"seed": 1925398685,
+"len": 6.08
+},
+"mom_real_laugh_0": {
+"say": "(laughing softly, tender, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 2065594242,
+"len": 3.03
 }
 }

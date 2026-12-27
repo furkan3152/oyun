@@ -296,7 +296,7 @@ Look at these first, because only the real engine can show them:
 | look | drag on the right half; slow aims, fast turns round; a resting thumb has 0.35 mm of slack; tilting the device is an option, off |
 | use | the large button, or a short tap beside the buttons; not while he hides, poses or has the phone up |
 | hold breath, film, pose | hold and slide: the same thumb looks. Crouch and pose stay until the next press |
-| lean, door gap | hold and slide: left or right; in a hiding place up and down opens and closes the gap |
+| lean, door gap | hold and slide: left or right; in a hiding place up and down opens and closes the gap. Where walking moves him nowhere (locker, stall) the breath then lies in the other lower corner: one thing for each thumb |
 | look back, throw, light, phone, breathe | a button while it means something |
 | two players | hold Sign and slide: up look, right don't look, left wait, down here |
 | panels, desk, map | the finger is the hand; touching is using |
@@ -305,7 +305,7 @@ Look at these first, because only the real engine can show them:
 | writing a message | any tap is a letter |
 | cut scene | any touch shows Forward, holding it runs |
 
-- A new module offers its buttons through `TouchOffers.Player`, `.Panel` or `Ev.BotGoal`. What a prompt names with `{Action}` has a button by itself.
+- A new module offers its buttons through `TouchOffers.Player`, `.Panel` or `Ev.BotGoal`. What a prompt or a short message names with `[{Action}]` has a button by itself. What a scene listens to without saying so is lent with `using var b = TouchOffers.Also(GameAction.Film)`.
 - The device used last decides about signs in prompts: `GameInput.Device` (0 keys, 1 gamepad, 2 fingers). Never keep a text with a key in it without that number.
 - The wide reach (`touch_aim`) works on things he can use. It must never touch what he has to look at.
 - A shake goes through `Buzz.Do`, beside the rumble of the gamepad.

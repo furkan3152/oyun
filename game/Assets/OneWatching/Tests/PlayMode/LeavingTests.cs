@@ -15,6 +15,7 @@ namespace OneWatching.Tests
     public class LeavingTests
     {
         static bool Plays => G.Story is { CurrentBeat: not null } && !G.Game.InMenu && !G.Game.Busy;
+        static IEnumerable<string> Pages() => ((IEnumerable)G.UI.GetType().GetField("stack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(G.UI)).Cast<object>().Select(p => p.GetType().Name);
         static AutoplayBot Bot => Bootstrap.Root.GetComponentInChildren<AutoplayBot>();
         static IEnumerator Evening() { yield return RestartTests.Until("the evening begins", () => Plays && !G.Player.Locked, 240f); }
 
@@ -32,7 +33,7 @@ namespace OneWatching.Tests
                 case "phone": G.UI.OpenPhone(PhonePage.Messages); yield return new WaitForSeconds(1f); Assert.IsTrue(G.UI.PhoneOpen); break;
                 case "video": G.UI.OpenPhone(PhonePage.Gallery); yield return new WaitForSeconds(1f); G.UI.GetType().GetMethod("Video", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(G.UI, new object[] { 1 }); yield return new WaitForSeconds(.3f); left = 12f; break;
                 case "dying": G.Player.Die("mannequin"); for (int i = 0; i < 20; i++) yield return null; Assert.IsTrue(G.Game.Busy); break;
-                case "dead": G.Player.Die("mannequin"); yield return new WaitForSecondsRealtime(1.5f); Assert.IsTrue(G.Game.Busy, "he is up again already"); break;
+                case "dead": G.Player.Die("mannequin"); yield return RestartTests.Until("the picture of his death", () => Pages().Contains("DeathPage"), 90f); Assert.IsTrue(G.Game.Busy); break;
             }
             G.Game.QuitToMenu(); yield return RestartTests.Until("the menu", () => G.Game.InMenu && !G.Game.Busy); Ev.LineStarted += Line;
             try { yield return new WaitForSeconds(left); } finally { Ev.LineStarted -= Line; } // a leaf shuts, a voice goes on: whatever was still to come has come

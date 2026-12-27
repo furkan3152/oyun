@@ -1,4 +1,5 @@
 from lib.arch import *
+from lib import mats
 from .concourse import WARM, lift_block
 from .shops import track, bignum
 from .upper import service_walls
@@ -9,6 +10,7 @@ def corridor(z, lamps, dado='mat_block_stone', casing='mat_metalpaint_grey', str
     """each corridor has the colour of its side of the house, as the plan on the wall says"""
     z.floor('mat_concrete_floor', list(stripes)); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, dado), (1.2, 1.24, 'mat_metalpaint_yellow')], casing=casing); z.skirting('mat_concrete_dark', .1, .012); z.ceil('mat_ceil_concrete')
     for l in lamps: z.tube_lamp(l[0], l[1], 1.3, z.y + 3.3, l[3] if len(l) > 3 else 58, l[2], drop=.45, broken=len(l) > 4, color=COOL)
+mats.mat('mat_concrete_tyre', 'concretefloor', '#b1a999', 3., 0, .8, 1.); mats.mat('mat_concrete_oil', 'concretefloor', '#867d70', 3., 0, 1.2, .8)
 def stain(cx, cz, r, seed, sx=1., sz=1.):
     q = random.Random(seed); a = [q.uniform(0, 6.28) for _ in range(4)]
     return Polygon([(cx + sx * r * k * math.cos(t), cz + sz * r * k * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 44, endpoint=False) for k in [1 + .13 * math.sin(2 * t + a[0]) + .1 * math.sin(3 * t + a[1]) + .06 * math.sin(7 * t + a[2]) + .04 * math.sin(11 * t + a[3])]])
@@ -17,8 +19,10 @@ def slab(z, seed, oil=(), drains=(), gone=(), tracks=(), bay=(6., 6.), patch=())
     q = random.Random(seed); x0, z0, x1, z1 = z.i; S = []; y = z.y
     for x, zz, w, d in patch: S += [(sbox(x - w / 2, zz - d / 2, x + w / 2, zz + d / 2), 'mat_concrete')]
     for pts in tracks:
-        l = LineString(pts); [S.append((l.parallel_offset(.42, sd).buffer(.055, cap_style=2).difference(unary_union([stain(*l.interpolate(q.uniform(0, l.length)).coords[0], .55, q.random()) for _ in range(max(2, int(l.length / 3)))])), 'mat_concrete_dark')) for sd in ('left', 'right')]
-    for i, (x, zz, r) in enumerate(oil): S += [(stain(x, zz, r, seed + i, q.uniform(.8, 1.3), q.uniform(.7, 1.1)), 'mat_concrete_dark'), (stain(x + r * .1, zz, r * .45, seed + 40 + i), 'mat_concrete_wet')]
+        pts = np.array(pts, float)
+        for _ in range(4): pts = np.concatenate([pts[:1], np.stack([.75 * pts[:-1] + .25 * pts[1:], .25 * pts[:-1] + .75 * pts[1:]], 1).reshape(-1, 2), pts[-1:]])      # a truck does not turn on the spot
+        l = LineString(pts); [S.append((l.parallel_offset(.42, sd).buffer(.06, cap_style=2).difference(unary_union([stain(*l.interpolate(q.uniform(0, l.length)).coords[0], .7, q.random()) for _ in range(max(2, int(l.length / 2.4)))])), 'mat_concrete_tyre')) for sd in ('left', 'right')]
+    for i, (x, zz, r) in enumerate(oil): S += [(stain(x, zz, r, seed + i, q.uniform(.8, 1.3), q.uniform(.7, 1.1)), 'mat_concrete_tyre'), (stain(x + r * .1, zz, r * .5, seed + 40 + i), 'mat_concrete_oil')]
     for x, zz, w, d in gone:
         g = sbox(x - w / 2, zz - d / 2, x + w / 2, zz + d / 2); S += [(g.buffer(.05, join_style=2), 'mat_concrete_dark'), (g, 'mat_concrete')]
         for a in (-1, 1):

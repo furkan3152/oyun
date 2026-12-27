@@ -65,7 +65,7 @@ namespace OneWatching
             for (int i = 0; i < plan.Spots.Count; i++) { var s = plan.Spots[i]; float d = (s.At - f.At).magnitude; if (d <= s.Reach && d / s.Reach < best) { best = d / s.Reach; at = i; } }
             if (at >= 0) { h.Job = Job.Button; h.Action = plan.Spots[at].Action; h.Slide = plan.Spots[at].Slide; pressed |= 1 << (int)h.Action; slides[(int)h.Action] = Vector2.zero; return h; }
             if (plan.Closed || plan.Taken != null && plan.Taken(f.At)) return h;
-            if (plan.Points) { h.Job = Job.Point; pressed |= 1 << (int)GameAction.Interact; return h; }
+            if (plan.Points) { if (hands.Exists(x => x.Job == Job.Point)) return h; /* one hand works, the other only holds the phone */ h.Job = Job.Point; pressed |= 1 << (int)GameAction.Interact; return h; }
             h.Job = plan.Stick.Contains(f.At) && !hands.Exists(x => x.Job == Job.Stick) ? Job.Stick : Job.Look; return h;
         }
 

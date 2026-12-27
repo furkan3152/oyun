@@ -160,7 +160,7 @@ namespace OneWatching
                     G.Audio?.LoopParam(fan, 0.3f * Back(0.4f), 1f); G.Audio?.LoopParam(pipe, 0.32f * Back(1.5f), 1f); G.Audio?.LoopParam(house, 0.45f * Back(2.6f), 1f); await b.Frame();
                 }
             });
-            bool Film() => c.S.FilmPresses != film; c.Beside(async b => { bool was = false; while (true) { if (onHim && dots && !was) { b.Sfx("lens_focus", t.position + t.forward * 0.1f, 0.55f); b.Sfx("danny_breath_hold", Face(), 0.35f); } else if (!onHim && was) b.Sfx("danny_breath_release", Face(), 0.3f); was = onHim && dots; await b.Wait(0.2f); } });
+            bool Film() => c.S.FilmPresses != film; using var button = TouchOffers.Also(GameAction.Film); c.Beside(async b => { bool was = false; while (true) { if (onHim && dots && !was) { b.Sfx("lens_focus", t.position + t.forward * 0.1f, 0.55f); b.Sfx("danny_breath_hold", Face(), 0.35f); } else if (!onHim && was) b.Sfx("danny_breath_release", Face(), 0.3f); was = onHim && dots; await b.Wait(0.2f); } });
 
             // brushing his teeth, for nobody
             await c.Wait(1.1f); await c.Fade(0f, 1.6f); await c.Wait(1.8f); c.S.Place("danny", c.S.Point("bathroom", Bedroom.Hall + new Vector3(1.6f, 1.5f, 0.8f), Quaternion.identity)); await c.Say("e4_danny_01"); c.S.Place("danny", null); await c.Wait(2f);

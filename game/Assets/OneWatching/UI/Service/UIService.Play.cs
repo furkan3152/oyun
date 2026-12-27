@@ -46,7 +46,7 @@ namespace OneWatching
         public void Hud(bool visible) => hudOn = visible; public void Letterbox(bool on) => hud.Letterbox(on);
         string promptRaw;
         static readonly Func<GameAction, string> keyName = GameInput.Label; public void Prompt(string text, float hold01 = 0f) { promptRaw = text; hud.Prompt(text, hold01, keyName); }
-        public void Toast(string text, float seconds = 3f) => hud.Toast(text, seconds);
+        public void Toast(string text, float seconds = 3f) { hud.Toast(text, seconds); Says(text, seconds); }
         void OnVote(VoteInfo v) => Vote(v.Open ? T.S("tw_vote_open", v.Prompt) : null, v.Options, v.Counts, v.SecondsLeft); public void Vote(string prompt, string[] options, int[] counts, float secondsLeft) => hud.Vote(prompt, options, counts, secondsLeft);
 
         public async Awaitable Title(string small, string big, float seconds, CancellationToken ct)

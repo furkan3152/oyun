@@ -88,7 +88,7 @@ namespace OneWatching
             var g = Flat(c, name, picture, w, h, true, colour); if (!g) return null; var m = g.GetComponent<MeshRenderer>().sharedMaterial; m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.One); m.SetFloat("_ZWrite", 0f); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)RenderQueue.Transparent + 40; return g;
         }
         /// <summary>[Film] was pressed. Unlike FilmPress it is no wish: whoever plays by himself does not do it.</summary>
-        static async Awaitable FilmPressed(this StoryContext c) { int n = c.S.FilmPresses; await c.Until(() => c.S.FilmPresses > n); }
+        static async Awaitable FilmPressed(this StoryContext c) { int n = c.S.FilmPresses; using var thumb = TouchOffers.Also(GameAction.Film); await c.Until(() => c.S.FilmPresses > n); }
         /// <summary>A thing that has a model. Without one there is nothing: a cardboard box in the hand of a mother is worse.</summary>
         public static GameObject Thing(StoryContext c, string type, Vector3 at, float yaw, string id, string standIn = null, bool keep = false)
         {

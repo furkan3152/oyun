@@ -132,8 +132,8 @@ namespace OneWatching
         void TickMenu(float udt)
         {
             if (G.Game != null && !G.Game.InMenu) { leaving = false; return; } if (menu == null) return; if (leaving) { leaving = Top != null && G.Game != null && (G.Game.Busy || fadeA > 0 || fadeT < fadeLen || leaveT < 3f); leaveT += udt; } else leaveT = 0;
-            if (menu.Dark && AnyKey) menu.Wake(); bool under = Top != menu; if (under && !covered) menu.LookedAway(); covered = under; bool stopped = traces.Has(MenuTraces.DoorHandle); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
+            if (!small && Tiers.Phone && Top == menu && !menu.Dark && fadeA < .01f) { small = true; if (Tiers.Unfit(true, true, SystemInfo.systemMemorySize) != null) Toast(T.S("ui_touch_memory"), 9f); } if (menu.Dark && AnyKey) menu.Wake(); bool under = Top != menu; if (under && !covered) menu.LookedAway(); covered = under; bool stopped = traces.Has(MenuTraces.DoorHandle); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
         }
-        float leaveT; bool covered;
+        float leaveT; bool covered, /** this phone has been told that it is a small one */ small;
     }
 }

@@ -49,16 +49,29 @@ def cotton(col, edges=(), placket=False):
             n = L.nz(.03, 71, 2); return c, h + .0006 * n, r
         return gm.cloth_look(L, col, 'plain', .92, seams=False, fade=.16, dirt=.14, wk=1.3, extra=e)
     return look
-def room_for(P, coat, night, gap=.0065, reach=.034, rounds=4, zmin=.02):
-    "coat and gown come to terms: on the arms the wool gives way a little, everywhere else the thin cotton sinks back. Whole patches move together, so neither loses its shape"
+def room_for(P, coat, night, gap=.0060):
+    """coat and gown come to terms, measured from the middle of the body and of each arm outwards: the thin cotton sinks back below the wool as far as the skin lets it, the rest the wool gives.
+    Whole patches move together and every layer of a hem by the same amount, so neither loses its shape"""
     from mathutils import Vector
-    body = fg.bvh(P.v, P.bt); more = lambda t, v, s, k: (lambda d, j: (np.exp(-(d / s) ** 2), j, d))(*cKDTree(t).query(v, k=k))
-    for r in range(rounds):
-        n = fg.unit(fg.lap(fg.normals(night.v, night.f), night.f, 4, .5)); T = fg.bvh(coat.v, fg.tris(coat.f)[0]); need = np.zeros(len(night.v)); q = night.v
-        for k in np.nonzero(q[:, 2] > zmin)[0]:
-            a = T.ray_cast(Vector(q[k] + n[k] * .0004), Vector(-n[k]), reach); b = T.ray_cast(Vector(q[k] - n[k] * .0004), Vector(n[k]), gap)
-            if b[0] is not None: need[k] = max(0, gap - b[3])
-            elif a[0] is not None and body.ray_cast(Vector(q[k] - n[k] * .0004), Vector(-n[k]), a[3])[0] is None: need[k] = a[3] + gap
-        arm = smooth(.165, .205, np.abs(q[:, 0])); field = lambda v, f, s: (lambda w, j, d: (np.maximum((w * f[j]).max(1) * .85, (w * f[j]).sum(1) / (w.sum(1) + 1e-9)), j, d))(*more(q, v, s, 40))
-        out, j, d = field(coat.v, need * arm, .030); D = fg.unit(n[j[:, :16]].mean(1)); out = np.minimum(out, .008) * smooth(.050, .030, d[:, 0]) * smooth(.150, .200, np.abs(coat.v[:, 0])); w, m, _ = more(coat.v, coat.v, .020, 24); out = np.maximum(out * .8, (w * out[m]).sum(1) / w.sum(1)); back, _, _ = field(q, need * (1 - arm), .022); coat.v = coat.v + D * out[:, None]; night.v = fg.outside(q - n * np.minimum(back, .012)[:, None], body, .0030, .02); print('  coat and gown: %.1f mm, %d points' % (need.max() * 1000, (need > .001).sum()), flush=True)
-    coat.n = fg.normals(coat.v, coat.f); night.n = fg.normals(night.v, night.f)
+    T, B = fg.bvh(coat.v, fg.tris(coat.f)[0]), fg.bvh(P.v, P.bt); q = night.v; arm_ = night.W[:, [i for i, n in enumerate(P.nm) if any(k in n for k in ('UpperArm', 'LowerArm'))]].sum(1); on = np.zeros(len(q), int); ax = []
+    for i, (s, sg) in enumerate((('l', 1), ('r', -1))): a, b = mh.joint(P.v, s + '-shoulder'), mh.joint(P.v, s + '-elbow'); ax.append((a, unit(b - a))); on[(arm_ > .45) & (q[:, 0] * sg > .16)] = i + 1
+    def frame(v, k):
+        if k == 0: c = np.stack([v[:, 0] * 0, v[:, 0] * 0 - .012, v[:, 2]], 1)
+        else: a, u = ax[k - 1]; c = a + np.outer((v - a) @ u, u)
+        d = v - c; r = np.linalg.norm(d, axis=1); return c, d / np.maximum(r, 1e-6)[:, None], r
+    pull, give, D = np.zeros(len(q)), np.zeros(len(q)), np.zeros_like(q)
+    for k in range(3):
+        i = np.nonzero((on == k) & (q[:, 2] > .16))[0]
+        if not len(i): continue
+        c, d, r = frame(q[i], k); D[i] = d
+        for j, m in enumerate(i):
+            h = T.ray_cast(Vector(c[j] + d[j] * max(r[j] - .034, .02)), Vector(d[j]), .034 + gap)
+            if h[0] is None: continue
+            rc = max(r[j] - .034, .02) + h[3]; need = max(0, r[j] - rc + gap); b = B.ray_cast(Vector(q[m]), Vector(-d[j]), .05); room = max(0, b[3] - .0028) if b[0] is not None else (.05 if k == 0 else 0); pull[m] = min(need, room); give[m] = need - pull[m]
+    def spread(v, f, s, kind):
+        e, j = cKDTree(q[kind]).query(v, k=32); w = np.exp(-(e / s) ** 2); g = f[kind][j]; x = np.maximum((w * g).max(1), (w * g).sum(1) / (w.sum(1) + 1e-9)); return x, j, e
+    out = q.copy(); cv = coat.v.copy(); arms = coat.W[:, [i for i, n in enumerate(P.nm) if any(k in n for k in ('UpperArm', 'LowerArm'))]].sum(1)
+    for k in range(3):
+        kind = np.nonzero(on == k)[0]; x, _, _ = spread(q[kind], pull, .012, kind); out[kind] -= D[kind] * x[:, None]
+        if k: m = np.nonzero((np.sign(coat.v[:, 0]) == (1 if k == 1 else -1)) & (arms > .30))[0]; x, j, e = spread(coat.v[m], give, .035, kind); _, d, _ = frame(coat.v[m], k); w = cKDTree(coat.v[m]).query(coat.v[m], k=24); g = np.exp(-(w[0] / .022) ** 2); x = np.minimum((g * x[w[1]]).sum(1) / g.sum(1) * 1.15, .012) * smooth(.30, .55, arms[m]); cv[m] += d * x[:, None]
+    print('  coat and gown: cotton sinks %.1f mm at most (%d points), wool gives %.1f mm' % (pull.max() * 1000, (pull > .001).sum(), np.linalg.norm(cv - coat.v, axis=1).max() * 1000), flush=True); night.v = out; coat.v = cv; coat.n = fg.normals(coat.v, coat.f)

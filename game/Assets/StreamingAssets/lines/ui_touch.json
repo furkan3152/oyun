@@ -218,5 +218,10 @@
     "who": "ui",
     "text": "Tap: skip",
     "beat": "sys"
+  },
+  "ui_touch_memory": {
+    "who": "ui",
+    "text": "This device has little memory. The game may close by itself.",
+    "beat": "sys"
   }
 }

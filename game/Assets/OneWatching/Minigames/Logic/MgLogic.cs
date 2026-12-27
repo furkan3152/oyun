@@ -225,7 +225,7 @@ namespace OneWatching.Minigames
             PressAge += dt; since += dt; Message -= dt; if (Lock > 0) { float b = Lock; Lock -= dt; if ((int)(b / .9f) != (int)(Lock / .9f)) { Sound("mg_lockout", .8f); Noise(.45f); } return; }
             int key = i.Digit is >= 0 and <= 9 ? Layout.IndexOf((char)('0' + i.Digit)) : -1; if (i.Down) for (int k = 0; k < 12; k++) { var p = KeyPos(k); if (Mathf.Abs(Ptr.x - p.x) < .029f && Mathf.Abs(Ptr.y - p.y) < .027f) key = k; }
             if (Level == 3 && Entry.Length > 0 && since > 6f) { Entry = ""; Sound("mg_key_soft", .5f, .6f); since = 0; } // it goes back to sleep
-            if (key < 0) return; Pressed = key; PressAge = 0; since = 0; char c = Layout[key]; if (c is 'C' or 'E') Sound("mg_key_soft", 1, c == 'C' ? .85f : .9f); else Sound(tones[c - '0']); // like a telephone: the ear learns the code too Noise(.05f); if (Message > 0) { Message = 0; }
+            if (key < 0) return; Pressed = key; PressAge = 0; since = 0; char c = Layout[key]; if (c is 'C' or 'E') Sound("mg_key_soft", 1, c == 'C' ? .85f : .9f); else Sound(tones[c - '0']); /* like a telephone: the ear learns the code too */ Noise(.05f); if (Message > 0) { Message = 0; }
             if (c == 'C') { Entry = ""; return; } if (c != 'E') { if (Entry.Length < Right.Length) Entry += c; if (Entry.Length < Right.Length) return; } if (Entry.Length == 0) return;
             bool ok = Entry == Right; Out.Add(new MgEvent { Kind = MgOut.Code, Name = Entry, I = ok ? 1 : 0 }); if (ok) { Sound("mg_key_ok"); StepDone(1, 1); Finish(); return; }
             Wrong = true; Message = 1.2f; Entry = ""; Mistake("mg_key_wrong", .3f); if (++bad >= 3) { bad = 0; Lock = Pick(3.5f, 5.4f, 7.2f); }

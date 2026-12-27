@@ -8,7 +8,7 @@ namespace OneWatching
         float sightT; bool worthFilming;
         void TickOffers(float dt)
         {
-            if (!GameInput.UsingTouch) { TouchOffers.Player = 0; return; }
+            if (!GameInput.UsingTouch) { TouchOffers.Player = 0; TouchOffers.StaysPut = false; return; } TouchOffers.StaysPut = stance == Stance.Hiding && inside.Style.Way == HideWay.Out;
             int m = 0; void Give(GameAction a, bool on) { if (on) m |= TouchOffers.Bit(a); } bool phone = G.UI != null && G.UI.PhoneOpen;
             if (view == ViewMode.Webcam && locks.Count == 0) { Give(GameAction.Film, canFilm); Give(GameAction.Phone, canPhone); TouchOffers.Player = m; return; }
             if (!InControl) { bool frozen = stance == Stance.Posing && !Dead && !Grabbed && locks.Count == 0; Give(GameAction.HoldBreath, frozen); TouchOffers.Player = m; return; }

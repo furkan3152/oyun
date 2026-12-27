@@ -105,7 +105,7 @@ namespace OneWatching
                 bool open = suspended.Count == 0 || e.Id == GameAction.Pause || e.Id == GameAction.Skip;
                 bool ghost = ghosts && e.Action.activeControl?.device is Mouse, real = !ghost && e.Action.WasPressedThisFrame(), now = real || hands.Pressed(e.Id), down = !ghost && e.Action.IsPressed() || hands.Held(e.Id), pressed = open && now; if (pressed && hands.Pressed(e.Id) && (e.Id == GameAction.Crouch || e.Id == GameAction.Pose)) e.Sticky = true;
                 // the press that chose something in a menu or put a note away is used up: it does nothing in the room until the key has been let go
-                if (now) e.Spent = !open; else if (!down) e.Spent = false;
+                if (now) e.Spent = !open && e.Id != GameAction.Run; /* nobody chooses with it, and who holds it wants to run on */ else if (!down) e.Spent = false;
                 e.Latch.Tick(open && !e.Spent && down, pressed, Toggles(e), closed); if (e.Sticky && !e.Latch.Held && !e.Latch.Raw) e.Sticky = false;
                 if (e.Latch.Raw || pressed) active = true;
                 if (pressed && real && e.Action.activeControl != null && !(touch && ByBack(e.Action.activeControl))) { padNow = e.Action.activeControl.device is Gamepad; touchNow = false; }
@@ -132,7 +132,7 @@ namespace OneWatching
             if (touch && HandDevice.Spin is { } spin && suspended.Count == 0 && !(G.Player?.IsPosing ?? false)) tilt = TouchLook.Tilt(spin, Time.unscaledDeltaTime, G.Settings?.Get(Cfg.TouchGyroSens, 1f) ?? 1f);
         }
 
-        static bool Toggles(Entry e) => e.Sticky || e.ToggleKey != null && G.Settings != null && G.Settings.On(e.ToggleKey);
+        static bool Toggles(Entry e) => e.Sticky || e.ToggleKey != null && !(touch && e.Id == GameAction.Run) /* the stick says itself when he runs */ && G.Settings != null && G.Settings.On(e.ToggleKey);
         /// <summary>The interface has used this press (B put the phone away): it must not make him crouch as well.</summary>
         public static void Spend(GameAction a) { var e = E(a); if (!e.Action.IsPressed() && !hands.Held(a)) return; e.Spent = true; e.Latch.Undo(Toggles(e)); }
         /// <summary>It is the d-pad that is pressed for this action. On the open phone the d-pad moves from line to line.</summary>

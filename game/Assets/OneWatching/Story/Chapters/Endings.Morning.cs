@@ -43,7 +43,7 @@ namespace OneWatching
             var lens = c.S.Point("lens", eye.At, Quaternion.identity); she.Mom?.LookAt(lens); she.Mom?.Expression("sad"); Kit.Act(she.Mom, "hand_to_hair", "idle_scared", 0.6f); await c.Wait(1f); await c.Say("e6_mom_09", 0f, 1.2f);
 
             // he comes to us, and he is not afraid of us. And the picture comes down to him
-            film.Dispose(); int presses = c.S.FilmPresses; bool Stop() => c.S.FilmPresses != presses; Vector3 near = d.P(-0.33f, -4.02f); await Kit.Walk(c, p?.Transform, near, 1.05f, on => c.Anim(on ? "walk" : "look_at_camera", 0.35f)); await Kit.Turn(c, p?.Transform, eye.At + d.In * 0.4f, 160f, 0.8f);
+            film.Dispose(); using var button = TouchOffers.Also(GameAction.Film); int presses = c.S.FilmPresses; bool Stop() => c.S.FilmPresses != presses; Vector3 near = d.P(-0.33f, -4.02f); await Kit.Walk(c, p?.Transform, near, 1.05f, on => c.Anim(on ? "walk" : "look_at_camera", 0.35f)); await Kit.Turn(c, p?.Transform, eye.At + d.In * 0.4f, 160f, 0.8f);
             Vector3 Face() { var h = Kit.Bone(p?.Transform, HumanBodyBones.Head); return h ? h.position + Vector3.up * 0.05f : near + Vector3.up * 1.7f; } c.Beside(b => eye.Sink(b, 1.9f, Face, 1.6f)); await c.Wait(0.05f); c.SayOver("e6_danny_05"); bool stopped = await c.Until(Stop, 4.4f);
             if (!stopped) { c.SayOver("e6_danny_06"); stopped = await c.Until(Stop, 1.1f); }
             var veil = new Slate(c, "palm"); if (stopped) { c.Set(Stopped, true); c.Sfx("cam_rec_off"); Slate.Box(veil.Root, 0, 0, 4000, 2000, Color.black); } else await Palm(c, veil); c.Hush(); c.Rec(false); await InTheDark(c, d, she, veil);

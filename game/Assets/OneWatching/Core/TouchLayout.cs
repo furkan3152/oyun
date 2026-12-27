@@ -7,8 +7,11 @@ namespace OneWatching
     /// <summary>What the modules have to offer right now, one bit for each GameAction. The player, the panel he works at and the story write it; only the interface reads it.</summary>
     public static class TouchOffers
     {
-        /** he has his hands free, and these mean something */ public static int Player; /** the panel he works at */ public static int Panel; /** the scene waits for exactly this (Ev.BotGoal) */ public static int Scene; /** the panel or the desk is worked with the finger itself */ public static bool PanelPoints, DeskPoints; /** 0..1, how far the gap is open that he holds */ public static float Gap => GameInput.UsingTouch ? TouchRules.Gap(GameInput.Hands.SlideOf(GameAction.Peek).y) : 1f;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { Player = Panel = Scene = 0; PanelPoints = DeskPoints = false; }
+        /** he has his hands free, and these mean something */ public static int Player; /** the panel he works at */ public static int Panel; /** the scene listens to these without a goal: see Also */ public static int Scene; /** the panel or the desk is worked with the finger itself */ public static bool PanelPoints, DeskPoints; /** he hides where walking moves him nowhere: his left thumb is free */ public static bool StaysPut; /** 0..1, how far the gap is open that he holds */ public static float Gap => GameInput.UsingTouch ? TouchRules.Gap(GameInput.Hands.SlideOf(GameAction.Peek).y) : 1f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { Player = Panel = Scene = 0; PanelPoints = DeskPoints = StaysPut = false; }
+        /// <summary>The scene listens to this button without asking for it: it is there until the loan is given back. Nothing but the glass knows of it.</summary>
+        public static Loan Also(GameAction a) { Scene |= Bit(a); return new Loan(Bit(a)); }
+        public readonly struct Loan : IDisposable { readonly int bit; public Loan(int bit) => this.bit = bit; public void Dispose() => Scene &= ~bit; }
         public static int Bit(GameAction a) => 1 << (int)a; public static bool Has(int mask, GameAction a) => (mask & 1 << (int)a) != 0;
     }
 
@@ -69,14 +72,17 @@ namespace OneWatching
         };
         const float Tall = 4.12f;
 
-        public static TouchLayout Of(in TouchGlass g, in TouchTaste t, int buttons)
+        public static TouchLayout Of(in TouchGlass g, in TouchTaste t, int buttons, bool still = false)
         {
             var l = new TouchLayout(); float w = l.Width = ScreenShape.WidthInReference(g.W, g.H), h = ScreenShape.Reference, mm = g.UnitsPerMm; var ins = l.Insets = g.Insets; float unit = Mathf.Max(LeastUnits, PlainMm * mm) * Mathf.Clamp(t.Size, 1f, 1.6f), edge = Mathf.Max(26f, 3f * mm);
             float corner = t.Left ? ins.x : ins.z; unit = Mathf.Min(unit, Mathf.Max(LeastMm * mm, (h - ins.y - ins.w - 2f * edge) / Tall)); l.Unit = unit; float x0 = corner + edge + Mathf.Clamp01(t.In) * Mathf.Max(0f, Mathf.Min((w * .46f - corner - edge - 3.38f * unit) * .8f, w * .5f - 170f - corner - edge - 3.5f * unit)), y0 = ins.w + edge + Mathf.Clamp01(t.Up) * Mathf.Max(0f, h - ins.w - ins.y - 2f * edge - Tall * unit);
             bool left = t.Left; float X(float across) => left ? across : w - across; float side = x0 + 2.04f * unit; l.Top = h;
             foreach (var (a, x, y, size) in arc)
             {
-                if (!TouchOffers.Has(buttons, a)) continue; var s = new Spot { Action = a, At = new Vector2(X(x0 + x * unit), h - y0 - y * unit), Hit = size * unit, Draw = size * unit * .86f }; l.Spots.Add(s); l.Top = Mathf.Min(l.Top, s.At.y - s.Hit / 2f); if (h - s.At.y - s.Hit / 2f < 190f) side = Mathf.Max(side, x0 + (x + size / 2f) * unit); // what stands as low as the captions
+                if (!TouchOffers.Has(buttons, a)) continue;
+                // in a locker the breath and the gap are needed together: one for each thumb
+                if (still && a == GameAction.HoldBreath) { float far = (t.Left ? ins.z : ins.x) + edge; l.Spots.Add(new Spot { Action = a, At = new Vector2(t.Left ? w - far - unit / 2f : far + unit / 2f, h - ins.w - edge - unit / 2f), Hit = unit, Draw = unit * .86f }); side = Mathf.Max(side, far + unit); continue; }
+                var s = new Spot { Action = a, At = new Vector2(X(x0 + x * unit), h - y0 - y * unit), Hit = size * unit, Draw = size * unit * .86f }; l.Spots.Add(s); l.Top = Mathf.Min(l.Top, s.At.y - s.Hit / 2f); if (h - s.At.y - s.Hit / 2f < 190f) side = Mathf.Max(side, x0 + (x + size / 2f) * unit); // what stands as low as the captions
             }
             if (TouchOffers.Has(buttons, GameAction.Pause)) l.Spots.Add(new Spot { Action = GameAction.Pause, At = new Vector2(w / 2f, ins.y + Mathf.Max(unit / 2f, 40f)), Hit = Mathf.Max(LeastMm * mm, 80f), Draw = Mathf.Max(LeastMm * mm, 80f) * .6f });
             l.Side = side + .12f * unit; l.Column = x0 + 1.08f * unit; l.Full = y0 + Tall * unit + 12f; l.Back = new Spot { Action = GameAction.Pause, At = new Vector2(w - (ins.z + edge + unit / 2f), ins.y + edge * .6f + unit / 2f), Hit = unit, Draw = unit * .8f };
@@ -87,7 +93,7 @@ namespace OneWatching
         public void Fill(TouchPlan p, in TouchGlass g, bool hiding)
         {
             p.Spots.Clear(); foreach (var s in Spots) p.Spots.Add(new TouchSpot { Action = s.Action, At = g.ToScreen(s.At), Reach = s.Hit / 2f * g.Scale, Slide = TouchRules.Slide(s.Action, hiding) });
-            Vector2 a = g.ToScreen(new Vector2(Stick.xMin, Stick.yMax)), b = g.ToScreen(new Vector2(Stick.xMax, Stick.yMin)); p.Stick = Rect.MinMaxRect(a.x, a.y, b.x, b.y); p.PixelsPerMm = g.PixelsPerMm;
+            Vector2 a = g.ToScreen(new Vector2(Stick.xMin, Stick.yMax)), b = g.ToScreen(new Vector2(Stick.xMax, Stick.yMin)); p.Stick = Rect.MinMaxRect(Stick.xMin <= 0f ? 0f : a.x, 0f, Stick.xMax >= Width - .5f ? g.W : b.x, b.y); /* the black bar below the picture is glass as well */ p.PixelsPerMm = g.PixelsPerMm;
         }
     }
 

@@ -58,6 +58,10 @@ namespace OneWatching.Tests
         {
             var h = new TouchHands(); var p = Plan(); p.Points = true; T(h, p, F(1, 300, 300)); Assert.AreEqual(new Vector2(300, 300), h.Pointer); Assert.IsTrue(h.Pressed(GameAction.Interact)); T(h, p, F(1, 400, 300)); Assert.AreEqual(new Vector2(400, 300), h.Pointer); Assert.AreEqual(Vector2.zero, h.Move);
         }
+        [Test] public void ASecondFingerAtAPanelTakesNothingOutOfTheHand()
+        {
+            var h = new TouchHands(); var p = Plan(); p.Points = true; T(h, p, F(1, 300, 300)); T(h, p, F(1, 320, 300), F(2, 1500, 500)); Assert.AreEqual(new Vector2(320, 300), h.Pointer); Assert.IsFalse(h.Pressed(GameAction.Interact)); T(h, p, F(2, 1500, 500)); Assert.IsNull(h.Pointer); T(h, p, F(2, 1500, 500), F(3, 400, 300)); Assert.AreEqual(new Vector2(400, 300), h.Pointer, "and the next touch works again");
+        }
         [Test] public void UnderAPageNobodyWalks()
         {
             var h = new TouchHands(); var p = Plan(); T(h, p, F(1, 300, 300)); p.Closed = true; T(h, p, F(1, 300, 500), F(2, 1500, 300)); T(h, p, F(1, 300, 500), F(2, 1600, 300)); Assert.AreEqual(Vector2.zero, h.Move); Assert.AreEqual(Vector2.zero, h.Look); p.Closed = false; p.Taken = _ => true; T(h, p, F(1, 300, 500), F(2, 1600, 300), F(3, 1500, 300)); T(h, p, F(1, 300, 500), F(2, 1600, 300), F(3, 1300, 300)); Assert.AreEqual(Vector2.zero, h.Look, "what a page took it keeps");
@@ -105,6 +109,19 @@ namespace OneWatching.Tests
                 foreach (var x in l.Spots) { Assert.GreaterOrEqual(Gap(subs, x.At), x.Draw / 2 - 1, at + ": captions under " + x.Action); Assert.GreaterOrEqual(Gap(count, x.At), x.Draw / 2 - 1, at + ": the count under " + x.Action); Assert.GreaterOrEqual(Gap(faces, x.At), x.Draw / 2, at + ": the middle under " + x.Action); }
             } }
         }
+        [Test] public void InALockerEveryThumbHasOneOfTheTwo()
+        {
+            foreach (var sc in screens) { var g = Glass(sc); foreach (var t in Tastes())
+            {
+                var l = TouchLayout.Of(g, t, -1, true); var breath = l.Spots.Find(s => s.Action == GameAction.HoldBreath); var gap = l.Spots.Find(s => s.Action == GameAction.Peek); string at = $"{sc.name} left {t.Left} size {t.Size} in {t.In}"; Assert.AreEqual(1, l.Spots.FindAll(s => s.Action == GameAction.HoldBreath).Count);
+                Assert.IsTrue(breath.At.x < l.Width / 2 != gap.At.x < l.Width / 2, at); float r = breath.Hit / 2; Assert.IsTrue(breath.At.x - r >= l.Insets.x - .5f && breath.At.x + r <= l.Width - l.Insets.z + .5f && breath.At.y + r <= 1080 - l.Insets.w + .5f, at + ": on the glass"); Assert.GreaterOrEqual(l.Side, Mathf.Min(breath.At.x, l.Width - breath.At.x) + r - .5f, at + ": captions beside it"); Assert.Less(1080 - breath.At.y + r, 33f * g.UnitsPerMm + 1f + l.Insets.w + (t.Size - 1f) * 33f * g.UnitsPerMm, at + ": below the chat");
+            } }
+        }
+        [Test] public void TheBlackBarBelowThePictureIsTheStickToo()
+        {
+            foreach (bool left in new[] { false, true }) foreach (var sc in screens) { var g = Glass(sc); var t = TouchTaste.Plain; t.Left = left; var p = new TouchPlan(); TouchLayout.Of(g, t, 0).Fill(p, g, false); Assert.IsTrue(p.Stick.Contains(new Vector2(left ? sc.w - 2 : 1, 1)), sc.name); Assert.IsFalse(p.Stick.Contains(new Vector2(left ? 1 : sc.w - 2, 1)), sc.name); }
+        }
+        [Test] public void WhatTheSceneListensToIsLentAndGivenBack() { TouchOffers.Clear(); using (TouchOffers.Also(GameAction.Film)) Assert.AreEqual(M(GameAction.Film), TouchOffers.Scene); Assert.AreEqual(0, TouchOffers.Scene); }
         [Test] public void AfterASetSizeThereIsStillRoomForTheCaption() { foreach (var sc in screens) foreach (var t in Tastes()) { var l = TouchLayout.Of(Glass(sc), t, -1); Assert.Greater(l.Width - 2 * l.Side, 300f, $"{sc.name} size {t.Size} in {t.In}"); } }
         [Test] public void WhatIsDrawnIsWhatIsTouched()
         {
