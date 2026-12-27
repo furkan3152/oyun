@@ -103,10 +103,11 @@ def wiper(p, name, piv, tip, n):
     """rests at the foot of the glass; pivot = its axle. n = normal of the glass"""
     with p.part(name, pivot=piv):
         a, b = Vector(piv), Vector(tip); n = Vector(n).normalized(); d = (b - a).normalized(); m = a + (b - a) * .56; p.tube([a + n * .008, a + d * .05 + n * .022, m + n * .020], [.0065, .0055, .004], DK, None, 6); q = (b - a).length * .44; p.tube([m - d * q * .95 + n * .009, m + n * .012, m + d * q + n * .009], .0048, DK, None, 5); p.cyl(a.x, a.y, a.z - .006, .010, .022, DK, seg=10, bev=.002)
-def steering(p, x, y, z, r=.185, rx=62):
-    with p.at(x, y, z, rx=rx): p.torus(0, 0, 0, r, .0135, DK, None, 26, 6); p.lathe(0, 0, -.035, [(0, 0), (.055, 0), (.062, .02), (.050, .042), (0, .046)], OF, None, 16); [p.box(q * r * .52, 0, -.012, r * .86, .034, .014, OF, r=.004, seg=1) for q in (-1, 1)]; p.box(0, -r * .52, -.012, .034, r * .86, .014, OF, r=.004, seg=1); p.cyl(0, 0, -.24, .030, .21, OF, seg=8, bev=0)
+def steering(p, x, y, z, r=.185, rx=62, col=.21):
+    "both cars have the wheel at the same place for whoever sits in them: .345 in front of the hips and .235 above, radius .182, so that one way of sitting (sit_drive) holds both"
+    with p.at(x, y, z, rx=-rx): p.torus(0, 0, 0, r, .0135, DK, None, 26, 6); p.lathe(0, 0, -.035, [(0, 0), (.055, 0), (.062, .02), (.050, .042), (0, .046)], OF, None, 16); [p.box(q * r * .52, 0, -.012, r * .86, .034, .014, OF, r=.004, seg=1) for q in (-1, 1)]; p.box(0, r * .52, -.012, .034, r * .86, .014, OF, r=.004, seg=1); p.cyl(0, 0, -.03 - col, .030, col, OF, seg=8, bev=0)
 # ================================================================== the small car
-@prop('car_mom', recenter=False)
+@prop('car_mom', recenter=False, weld='mat_w3_paint')
 def _(p):
     """a small hatchback, twenty years old, kept: a dent in the wing, one hub cap that does not match, a rosary of parking stubs behind the glass, his baby shoe on the mirror. She has driven here in slippers.
     Parts: `door_l` driver's door, hinge in front (yaw +62 = open); `boot` tailgate, hinge at the roof; `wiper_l`, `wiper_r`; `lamp_head`, `lamp_tail` = lamps, dead material until they get `emi_white` / `emi_red`"""
@@ -150,13 +151,17 @@ def _(p):
         pass
     q = Vector(ws(.86, .0)) + n * .012; wiper(p, 'wiper_l', q, Vector(ws(.40, .045)) + n * .010, n); q = Vector(ws(.42, .0)) + n * .012; wiper(p, 'wiper_r', q, Vector(ws(.075, .055)) + n * .010, n)
     # ---- details of both flanks
-    P2 = lambda s, y, z, o=.0008: (s * (c.hw(y, z) + o), y, z)
+    def P2(s, y, z, o=.0012):
+        "a point on the sheet metal as it is meshed (the plan between two stations is straight, and a line drawn on the ideal curve sinks into it)"
+        b = max(1, min(len(st) - 1, next((i for i, v in enumerate(st) if v >= y), len(st) - 1))); y0, y1 = st[b - 1], st[b]; k = max(0, min(1, (y - y0) / (y1 - y0))); X = [lerpt([(q[2], q[0]) for q in dict((round(q[2], 5), q) for q in c.sec(yy)).values()], z) for yy in (y0, y1)]
+        return (s * (X[0] + (X[1] - X[0]) * k + o), y, z)
+    def fine(L, m=6): return [tuple(a + (b - a) * i / m for a, b in zip(u, v)) for u, v in zip(L, L[1:]) for i in range(m)] + [L[-1]]
     for s in (-1, 1):
         for y in (dy0, dy1):
-            if s < 0: p.tube([P2(s, y, z) for z in (.245, .40, .55, .72, .895)], .0036, DK, None, 4, caps=False)
-        p.tube([P2(s, y, z) for y, z in ((.925, .885), (.915, .76), (.885, .66), (.850, .60), (.79, .52), (.76, .40), (.755, .245))], .0036, DK, None, 4, caps=False) if 0 else p.tube([P2(s, y, z) for y, z in ((.990, .895), (.985, .78), (.94, .66), (.870, .575))], .0036, DK, None, 4, caps=False)
-        if s < 0: p.tube([P2(s, y, .243) for y in (dy0, -.4, 0, dy1)], .0036, DK, None, 4, caps=False)
-        p.tube([P2(s, y, .243) for y in (dy1, .45, .66, .84)], .0036, DK, None, 4, caps=False); p.box(s * (c.hw(.36, .80) + .005), .345, .795, .016, .125, .030, TR, r=.006, seg=1)
+            if s < 0: p.tube([P2(s, *q) for q in fine([(y, z) for z in (.245, .40, .55, .72, .895)])], .0036, DK, None, 4, caps=False)
+        p.tube([P2(s, y, z) for y, z in ((.925, .885), (.915, .76), (.885, .66), (.850, .60), (.79, .52), (.76, .40), (.755, .245))], .0036, DK, None, 4, caps=False) if 0 else p.tube([P2(s, *q) for q in fine(((.990, .895), (.985, .78), (.94, .66), (.870, .575)))], .0036, DK, None, 4, caps=False)
+        if s < 0: p.tube([P2(s, y, .243) for y in Yd], .0036, DK, None, 4, caps=False)
+        p.tube([P2(s, y, .243) for y in Yr if y < .86], .0036, DK, None, 4, caps=False); p.box(s * (c.hw(.36, .80) + .005), .345, .795, .016, .125, .030, TR, r=.006, seg=1)
         for ys in ([y for y in st if -.86 <= y <= dy0 + .001] + ([] if s > 0 else [y for y in st if dy0 < y < dy1]), [y for y in st if dy1 <= y <= .845], [y for y in st if y >= 1.545]):
             if len(ys) > 1: side(p, s, [(c.hw(y, .535) + .004, y, .520) for y in ys], [(c.hw(y, .565) + .010, y, .545) for y in ys], TR); side(p, s, [(c.hw(y, .565) + .010, y, .545) for y in ys], [(c.hw(y, .565) + .004, y, .572) for y in ys], TR)
         p.tube([(s * .545 * 1.02, y, 1.372) for y in (-.33, .4, 1.22)], .007, RB, None, 4)
@@ -202,7 +207,7 @@ def _(p):
         p.quad(s * .700, .72, .58, .98, .70, None, TR, '-x' if s > 0 else 'x'); p.box(s * .640, 1.38, .465, .10, .62, .46, TR, r=.02, seg=1)
     p.grid(lambda u, v: ((2 * u - 1) * .705, lerpt([(0, -.90), (.30, -.76), (.52, -.61), (.72, -.555), (1, -.60)], v), lerpt([(0, .925), (.30, .945), (.52, .915), (.72, .83), (1, .53)], v)), 8, 9, TR); DX = .335
     with p.at(DX, -.590, .850, rx=-16): p.quad(0, 0, .020, .30, .30 / R_('w3_dash_mom'), 'w3_dash_mom', TG, 'y'); p.box(0, -.035, .066, .35, .13, .022, TR, r=.009, seg=2)
-    p.box(0, -.560, .60, .235, .050, .22, TR, r=.012, seg=1); p.quad(0, -.5335, .770, .150, .040, 'w3_radio', TG, 'y'); [p.cyl(q * .062, -.534, .700, .015, .012, OF, seg=12, axis='-y', bev=.002) for q in (-1, 0, 1)]; steering(p, DX, -.405, .835, .178)
+    p.box(0, -.560, .60, .235, .050, .22, TR, r=.012, seg=1); p.quad(0, -.5335, .770, .150, .040, 'w3_radio', TG, 'y'); [p.cyl(q * .062, -.534, .700, .015, .012, OF, seg=12, axis='-y', bev=.002) for q in (-1, 0, 1)]; steering(p, DX, -.465, .835, .182, 62, .16)
     p.box(0, -.10, .245, .17, .60, .16, TR, r=.025, seg=1); p.tube([(0, -.30, .40), (0, -.315, .52)], .008, STEEL, 'steel', 6); p.ball(0, -.315, .535, .023, DK, seg=10, rings=6); p.tube([(.055, .02, .41), (.055, -.13, .47)], .012, DK, None, 7)
     [seat(p, q * DX, -.12, .34, vel, w=.47, back=.54) for q in (-1, 1)]; puff(p, 0, .62, .34, 1.18, .46, .15, vel, r=.05, crown=.012, n=3, arc=1)
     with p.at(0, .86, .46, rx=-16): puff(p, 0, 0, 0, 1.18, .12, .46, vel, r=.05, crown=0, n=3, bulge=.008, arc=1)
@@ -223,7 +228,7 @@ def _(p):
 
 # ================================================================== Gary's pickup
 MATS.update({'mat_w3_diamond': M('9A9D9E', .85, .50, normal='T_w2_cord_N.jpg', ns=.8, tile=9.0, detail=.35), 'mat_w3_vinyl': M('3B3A3C', smooth=.42, normal='T_leather_N.jpg', ns=.6, tile=3.0, detail=.9), 'mat_w3_cone': M('D8511C', smooth=.35, detail=.8), 'mat_w3_steelwheel': M('D9D6CB', .1, .55, normal='T_rust_N.jpg', ns=.25, tile=1.5, detail=1.0)})
-@prop('truck', recenter=False)
+@prop('truck', recenter=False, weld='mat_w3_paint')
 def _(p):
     """the caretaker's pickup of the mall: two colours, seventeen winters, magnetic sign on both doors, amber light on the roof with its cable through the window, bed full of what a man needs who repairs everything himself.
     Parts: `door_l` (yaw +60 = open), `tailgate` (hinge below), `wheel_fl/fr/rl/rr` (turn about local x), `beacon` (turns about y; dead until it gets `emi_amber`), `lamp_head`, `lamp_tail`"""
@@ -314,7 +319,7 @@ def _(p):
     bx(p, 0, -.15, .445, 1.74, 1.46, .030, 'mat_w2h_carpet', r=0); s = -1; p.quad(-.868, -.25, .80, 1.18, .66, None, CM, 'x'); p.box(-.840, -.16, .86, .055, .40, .050, VI, r=.018, seg=2)
     p.grid(lambda u, v: ((2 * u - 1) * .860, lerpt([(0, -.96), (.30, -.86), (.50, -.70), (.62, -.665), (.80, -.655), (1, -.72)], v), lerpt([(0, 1.095), (.30, 1.110), (.50, 1.095), (.62, 1.05), (.80, .93), (1, .70)], v)), 8, 9, NV); DX = .40; p.box(0, -.655, .955, 1.66, .018, .060, STEEL, 'steel', r=.004, seg=1)
     with p.at(DX, -.640, 1.005, rx=-8): p.quad(0, 0, .010, .36, .36 / R_('w3_dash_truck'), 'w3_dash_truck', TG, 'y'); p.box(0, -.045, .068, .40, .12, .020, VI, r=.008, seg=2)
-    p.quad(0, -.6445, .985, .160, .044, 'w3_radio', TG, 'y'); [p.cyl(q * .055, -.648, .905, .014, .016, OF, seg=12, axis='-y', bev=.002) for q in (-1, 0, 1)]; steering(p, DX, -.415, 1.010, .205, 58); p.tube([(DX - .03, -.50, .985), (DX - .20, -.46, 1.03)], .0065, CR, None, 6); p.ball(DX - .21, -.457, 1.033, .014, OF, seg=8, rings=5)
+    p.quad(0, -.6445, .985, .160, .044, 'w3_radio', TG, 'y'); [p.cyl(q * .055, -.648, .905, .014, .016, OF, seg=12, axis='-y', bev=.002) for q in (-1, 0, 1)]; steering(p, DX, -.245, 1.105, .182, 62, .46); p.tube([(DX - .03, -.50, .985), (DX - .20, -.46, 1.03)], .0065, CR, None, 6); p.ball(DX - .21, -.457, 1.033, .014, OF, seg=8, rings=5)
     puff(p, 0, .115, .575, 1.50, .52, .19, VI, r=.055, crown=.012, n=6, arc=1); p.box(0, .12, .475, 1.44, .46, .10, DK, r=.006, seg=1)
     with p.at(0, .40, .74, rx=-13): puff(p, 0, 0, 0, 1.50, .13, .52, VI, r=.05, crown=0, n=6, bulge=.008, arc=1)
     p.box(-.12, .10, .775, .24, .32, .012, 'mat_w2h_carton', r=.002, seg=1); p.quad(-.12, .10, .7885, .215, .28, 'w3_missing_back', TP, 'z'); p.lathe(-.52, .06, .770, [(0, 0), (.055, 0), (.058, .02), (.058, .235), (.048, .262), (.048, .272), (.052, .275), (.052, .335), (0, .338)], GL, 'forest', 18) if 0 else p.lathe(-.52, .06, .770, [(0, 0), (.055, 0), (.058, .02), (.058, .235), (.048, .262), (.048, .272), (.052, .275), (.052, .335), (0, .338)], 'mat_w3_paint_navy', None, 18)

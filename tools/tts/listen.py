@@ -22,7 +22,7 @@ SAME = {"gonna": "going to", "gotta": "got to", "wanna": "want to", "ok": "okay"
 def words(s):
     s = s.lower().replace("’", "'").replace("%", " percent ").replace("911", " nine one one "); s = re.sub(r"\$(\d+)", r"\1 dollars", s); s = re.sub(r"(\d),(\d)", r"\1\2", s); s = re.sub(r"(\d)\.(\d)", r"\1 point \2", s); s = re.sub(r"(\d+):(\d+)", r"\1 \2", s)
     s = re.sub(r"(\d+)(th|st|nd|rd|s)\b", r"\1", s); s = re.sub(r"\d+", lambda m: " " + number(int(m.group())) + " ", s)
-    s = re.sub(r"merr?y field|mary field", "merryfield", s); s = re.sub(r"[^a-z' ]", " ", s).replace("'", "")
+    s = re.sub(r"merr?y field|mary field", "merryfield", s); s = re.sub(r"\bsh+\b", "shh", s); s = re.sub(r"[^a-z' ]", " ", s).replace("'", "")
     return " ".join(SAME.get(w, w) for w in s.split()).split()
 def wer(a, b):
     """Word errors, but joined/split words ("goodnight" / "good night") do not count."""

@@ -30,7 +30,7 @@ Needs about 4 GB of memory and two threads. `VOICE_LIGHT=0` keeps all weights in
 
 References that only served as a starting point: `guard_first` (old Gary's first, short one), `guard_younger` (Gary moved up, for `guard_young`), `ad_announcer_lower`.
 
-Redo one line with new seeds: `record.py --again '^c1_01_danny_08$'`. Change how a line is acted without touching the script: `act` in `cast.json`. Lines the recorder is unsure about are printed with `CHECK`; the reason is under `why` in `state.json`.
+Redo one line with new seeds: `record.py --again '^c1_01_danny_08$'`. Change how a line is acted without touching the script: `act` in `cast.json`. How a word is said, when the spelling misleads: `say` in `cast.json` ("hon" is written "hun" there; the caption keeps the script's spelling). A take in which the voice tips over into falsetto counts as failed (`breaks`). Lines the recorder is unsure about are printed with `CHECK`; the reason is under `why` in `state.json`.
 
 `durations.json`: `"<id>": {"len": seconds, "env": "0379..."}`. `env` is one digit (0 closed, 9 wide open) per 1/30 s, measured on the dry voice, so it also works for tape, phone and doll lines. It can be shorter than the clip when the effect leaves a tail: treat the rest as closed.
 

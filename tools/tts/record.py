@@ -45,6 +45,7 @@ def judge(l, m, runaway):
     if top and own and m.get("f0") and m["voiced"] > .25: p["another_man"] = .8 * max(0, m["f0"] / own / top - 1) # he has jumped out of his chest voice where the line does not ask for it
     if whisper and not CAST["voices"][l["voice"]]["registers"]["whisper"].get("soft"): p["not_whispered"] = .5 * max(0, m["hum"] - .35)
     if not whisper and n >= 4 and m.get("spread", 9) < 1.25: p["flat"] = .25 # read out, not said
+    if not whisper and m.get("spread", 0) > 8: p["breaks"] = .3 # the voice tips over into falsetto in the middle of the line; a shout stays under 7.2
     if m.get("opens", -90) > -16: p["clipped_start"] = .22 # the voice was already sounding in the first hundredth of a second
     # Taste: decides between takes that are all correct. Closer to the reference, natural pace, not flat.
     t = .25 * max(0, .75 - m.get("same", .75)) + (0 if short else .06 * abs(np.log(max(.3, m["wps"]) / (lo * hi) ** .5))) + (0 if whisper or short else .06 * max(0, 2.2 - m.get("spread", 2.2))); p["taste"] = min(.3, t)

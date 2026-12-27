@@ -19,7 +19,39 @@ BASE = {('Sfx', 0): SOUND, ('Loop', 0): SOUND, ('SfxAt', 0): SOUND, ('SpawnProp'
 # names that also mean something else; the file has to end like this for the call to count
 ONLY = {('Loop', 0): None, ('Play', 0): None}
 # Not a gap although no file has the name: pattern, where, reason.  Keep it short; a line nobody needs is reported.
-KNOWN = []
+KNOWN = [
+    # one of two names, the other one is there
+    ('model', 'Peeky_Rig', 'Bodies.cs', 'older name of the body; Peeky is asked for too and is there'),
+    ('model', 'peeky_suit', 'Bodies.cs', 'older name of the body; Peeky is asked for too and is there'),
+    ('model', 'set_bedroom', 'BedroomSet.cs', 'second choice after "bedroom", which is there'),
+    ('model', 'mop', 'MopTool.cs', 'the mop is made in code when there is no model: a pole and 34 strings'),
+    ('text', 'music_manifest', '', 'second name of the list "music", which is there'),
+    ('style', 'ow_panel', '', 'an asset of Unity, made by UI/Service/PanelAsset.cs when the editor opens the project; without it one is made at run time'),
+    ('picture', 'cookie_flashlight', 'Torch.cs', 'the light pattern is drawn in code when there is no picture'),
+    # the first half of a name; the second half is added in a way this file does not follow
+    ('model', 'mannequin', '', 'the beginning of a name: every model that starts so (All)'),
+    ('model', 'door_leaf_', 'WorldDoor.cs', 'the beginning of a name, the kind of door follows'),
+    ('sound', 'doll_note_', '', 'the beginning of a name, 01 to 12 follow'),
+    ('picture', 'peeky_*', 'Dress.cs', 'the beginning of a name, _albedo and so on follow'),
+    ('picture', '*_1996', 'Dress.cs', 'the older look of a texture, used where there is one'),
+    ('clip of a person', 'Danny@*', '', 'a clip that would replace an act of his by the same name, used where there is one'),
+    ('sound', 'open', 'WorldDoor.cs', 'the end of a name: door_<kind>_open'), ('sound', 'close', 'WorldDoor.cs', 'the end of a name: door_<kind>_close'),
+    ('sound', 'peek', 'WorldDoor.cs', 'the end of a name'), ('sound', 'ease', 'WorldDoor.cs', 'the end of a name'),
+    ('sound', 'tile', 'PartnerAvatar.cs', 'the end of a name: foot_<floor>'), ('sound', 'carpet', 'PartnerAvatar.cs', 'the end of a name: foot_<floor>'), ('sound', 'concrete', 'PartnerAvatar.cs', 'the end of a name: foot_<floor>'), ('sound', 'foam', 'PartnerAvatar.cs', 'the end of a name: foot_<floor>'),
+    # not a file at all
+    ('sound', 'box', 'Endings', 'an instrument (Kit.Notes), not a recording'), ('sound', 'bedroom', 'AudioDirector.Space.cs', 'the name of a room, compared with'),
+    ('model', 'smooth_?', '', 'end of a texture name (Dress), the same method also gets models'), ('model', '[*]_m', '', 'end of a texture name (Dress)'),
+    ('clip of a person', 'smooth_?', '', 'end of a texture name (Dress)'), ('clip of a person', '[*]_[mn]', '', 'end of a texture name (Dress)'),
+    ('clip of a person', 'down', 'DannyMotion.cs', 'the name of a stage inside an act'), ('clip of a person', 'plinth', 'DannyMotion.cs', 'the name of a stage inside an act'),
+    ('person', '*', 'Ch3.Tapes.cs:44', 'a row of poses, not of people'),
+    ('pose', 'curtain', 'EnemyService.cs', 'a family of poses (PoseSentence.Inside)'), ('pose', 'row', 'EnemyService.cs', 'a family of poses (PoseSentence.Inside)'),
+    ('pose', 'neutral', '', 'the version of a night (Mind.Neutral), chosen between by a switch that ends in a pose'),
+    ('model', 'chain_tag', 'Endings.Door.cs', 'the id of the thing in the world; its kind is tag_hold'), ('model', 'pose_doors', 'Endings.Door.cs', 'the id of a place'),
+    ('face', 'idle', 'Ch1.Ready.cs', 'no such face means the neutral one, and that is what is wanted there'),
+    ('part', 'Crowd', '', 'the short name of a shader (Dress.Find)'), ('part', 'Actor', '', 'the short name of a shader (Dress.Find)'),
+    ('part', 'Arms', '', 'FpArms.cs gives the model this name when it hangs it on the camera'),
+    ('file', 'ui_scanlines.png', '', 'a tile of 8 by 8 points, 90 bytes are right'),
+]
 
 # ------------------------------------------------------------------ the sources
 def clean(s):
@@ -164,7 +196,7 @@ class World:
                             if n in names and names[n] - this >= 0:
                                 key = (m.name, names[n] - this)
                                 if key in STOP or key in BASE and m.open: continue
-                                if m.cls not in w.own[key]: WHY.append((k, key, m.cls, os.path.basename(m.file), c.group(1), i)); w.own[key][m.cls] = k; new += 1
+                                if m.cls not in w.own[key]: w.own[key][m.cls] = k; new += 1
                                 if m.open and m.name not in NEAR and key not in w.sinks: w.sinks[key] = k; new += 1
             if not new: return
 
@@ -298,7 +330,6 @@ def strip(a):
 PASS = {'Sound', 'Any', 'Array', 'Concat', 'Pick', 'Or', 'First', 'Prefer'}                  # calls that give back one of their arguments
 WORDS = {'null', 'true', 'false', 'is', 'not', 'and', 'or', 'new', 'default', 'this', 'when', 'out', 'var', 'string', 'switch', 'as', 'float', 'int'}
 STOP = {(n, i) for n in 'Get Has Need All TryGet WarnOnce Warn'.split() for i in range(3)} | {('KillCam', 0)}                  # these load only when AssetCatalog is asked
-WHY = []
 NEAR = set('Face Make Put On Set Add Text Quad Box Shared Line Of At One Gesture Snap Strike Sheet Panel Run Prop Out Made Asset Model Figure Start Take Mark Thing Play'.split())   # too common a word: followed only inside its own class
 
 

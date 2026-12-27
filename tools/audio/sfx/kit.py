@@ -107,8 +107,15 @@ def save(name, x, sub):
     with sf.SoundFile(p, "w", SR, 1 if x.ndim == 1 else 2, format="OGG", subtype="VORBIS", compression_level=.42) as f:
         for i in range(0, len(x), 24000): f.write(x[i:i + 24000])
     return p
+TUNED = ("doll_note", "body_", "heart_", "phone_buzz", "jingle_", "keypad")          # the same thing again is right here: a melody, a heart, a motor
+def twin(a, b):
+    """how much two takes are one take, 0 to 1 (whatever the shift between them)"""
+    a, b = (sg.resample_poly(mono(np.asarray(x, float)), 1, 8)[:12000] for x in (a, b)); return float(np.abs(sg.correlate(a, b, "full", "fft")).max() / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
 def build(name):
-    e = REG[name]; out = []
+    e = REG[name]; out = []; got = []
     for i, f in enumerate(files(e)):
-        r = rng_for(f); x = e["fn"](r, i); x = master(x, e, f); out.append(save(f, x, e["sub"]))
+        r = rng_for(f); x = e["fn"](r, i)
+        if i and not e["loop"] and not name.startswith(TUNED) and max(twin(x, q) for q in got) > .9:          # nobody closes a door twice in the same way
+            up = 1 if i % 2 else -1; x = hshelf(pitch(x, up * (.55 + .35 * (i // 2)) + r.uniform(-.1, .1)), 2800, -up * r.uniform(1.5, 2.8))
+        got.append(x); x = master(x, e, f); out.append(save(f, x, e["sub"]))
     return out

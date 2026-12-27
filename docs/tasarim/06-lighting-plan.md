@@ -98,29 +98,29 @@ Tone mapping is AgX in all states, graded in high range (48 cube): the low range
 
 | State | Preset now | Post exposure | Contrast | Saturation | Temp / tint | Filter | Split: shadows, highlights, balance | Bloom | Vignette | Grain | Fog (exp2) | Ambient sky, ground, level |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `day` | Open | 0.2 | 8 | 0 | -5 / 0 | #ffffff | #7a8085 #85807a 0 | 0.1 | 0.16 | 0.08 | #9d968a 0.0035 | #6b6256 #3e372f x1 |
-| `day_sunset` | Open | 0.08 | 10 | 6 | 12 / 1 | #ffffff | #74808c #8a8074 0 | 0.14 | 0.18 | 0.08 | #8a6f5c 0.0045 | #5e5044 #3a2f28 x0.9 |
-| `closed_night` | ClosedNight | 0.45 | 5 | 0 | -1 / 0 | #ffffff | #7c7f85 #86807a -10 | 0.16 | 0.22 | 0.14 | #050506 0.01 | #0d0e10 #070707 x2.2 |
-| `cut` | Blackout | 0.75 | 4 | -8 | -1 / 0 | #ffffff | #7c7f84 #83807d -10 | 0.12 | 0.26 | 0.2 | #030304 0.016 | #0b0c0e #060606 x3.6 |
-| `circuit_a` | Blackout | 0.6 | 5 | -5 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.14 | 0.25 | 0.18 | #030304 0.014 | #0b0c0e #060606 x3.4 |
-| `circuit_ab` | Blackout | 0.58 | 5 | -4 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.15 | 0.25 | 0.18 | #030304 0.013 | #0b0c0e #060606 x5 |
-| `circuit_abc` | Blackout | 0.58 | 5 | -4 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.15 | 0.25 | 0.18 | #030304 0.012 | #0b0c0e #060606 x3.4 |
-| `music` | ClosedNight | 0.42 | 6 | 2 | 0 / 0 | #ffffff | #7c7f85 #89817a -8 | 0.2 | 0.22 | 0.16 | #060606 0.011 | #0e0f11 #070707 x2 |
-| `below` | Blackout | 0.85 | 4 | -8 | -1 / 0 | #ffffff | #7e8082 #84807c -10 | 0.13 | 0.27 | 0.22 | #030303 0.02 | #0a0b0c #060606 x4 |
-| `generator` | Generator | 0.5 | 6 | -8 | 0 / 0 | #ffffff | #7e7f80 #86817b -8 | 0.14 | 0.24 | 0.18 | #070706 0.01 | #0e0d0c #070706 x1.6 |
-| `sections` | Generator | 0.55 | 6 | -8 | 0 / 0 | #ffffff | #7d7f82 #85817c -8 | 0.14 | 0.25 | 0.18 | #070707 0.012 | #0d0d0d #070707 x2 |
-| `generator_a` | Generator | 0.42 | 7 | -6 | 0 / 0 | #ffffff | #7d7f82 #87817b -8 | 0.18 | 0.24 | 0.16 | #080808 0.01 | #0e0d0c #070706 x2 |
+| `day` | Open | 0.5 | 18 | 4 | -18 / 2 | #ffffff | #7a8085 #85807a 0 | 0.1 | 0.16 | 0.08 | #9d968a 0.0035 | #6b6256 #3e372f x1 |
+| `day_sunset` | Open | 0.35 | 18 | 4 | 0 / 2 | #ffffff | #74808c #8a8074 0 | 0.14 | 0.18 | 0.08 | #8a6f5c 0.0045 | #5e5044 #3a2f28 x0.9 |
+| `closed_night` | ClosedNight | 1.45 | 16 | 0 | -1 / 0 | #ffffff | #7c7f85 #86807a -10 | 0.16 | 0.22 | 0.14 | #050506 0.01 | #0d0e10 #070707 x2.2 |
+| `cut` | Blackout | 1.6 | 16 | -8 | -1 / 0 | #ffffff | #7c7f84 #83807d -10 | 0.12 | 0.26 | 0.2 | #030304 0.016 | #0b0c0e #060606 x5 |
+| `circuit_a` | Blackout | 1.4 | 16 | -5 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.14 | 0.25 | 0.18 | #030304 0.014 | #0b0c0e #060606 x4.6 |
+| `circuit_ab` | Blackout | 1.5 | 16 | -4 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.15 | 0.25 | 0.18 | #030304 0.013 | #0b0c0e #060606 x7.5 |
+| `circuit_abc` | Blackout | 1.5 | 16 | -4 | -1 / 0 | #ffffff | #7c7f84 #86807a -10 | 0.15 | 0.25 | 0.18 | #030304 0.012 | #0b0c0e #060606 x5 |
+| `music` | ClosedNight | 1.35 | 16 | 2 | 0 / 0 | #ffffff | #7c7f85 #89817a -8 | 0.2 | 0.22 | 0.16 | #060606 0.011 | #0e0f11 #070707 x2 |
+| `below` | Blackout | 1.65 | 14 | -8 | -1 / 0 | #ffffff | #7e8082 #84807c -10 | 0.13 | 0.27 | 0.22 | #030303 0.02 | #0a0b0c #060606 x6.5 |
+| `generator` | Generator | 1.3 | 16 | -8 | 0 / 0 | #ffffff | #7e7f80 #86817b -8 | 0.14 | 0.24 | 0.18 | #070706 0.01 | #0e0d0c #070706 x2.4 |
+| `sections` | Generator | 1.4 | 16 | -8 | 0 / 0 | #ffffff | #7d7f82 #85817c -8 | 0.14 | 0.25 | 0.18 | #070707 0.012 | #0d0d0d #070707 x2 |
+| `generator_a` | Generator | 1.25 | 16 | -6 | 0 / 0 | #ffffff | #7d7f82 #87817b -8 | 0.18 | 0.24 | 0.16 | #080808 0.01 | #0e0d0c #070706 x2 |
 | `false_morning` | FakeMorning | 0.3 | -8 | 8 | 18 / 0 | #fffaf2 | #8a8078 #908270 0 | 0.3 | 0.08 | 0.04 | #8c6a4a 0.01 | #8a6a4c #6a5340 x2 |
-| `cut_late` | Blackout | 0.85 | 4 | -12 | -1 / 0 | #ffffff | #7d7f82 #82807e -10 | 0.1 | 0.27 | 0.2 | #030303 0.015 | #0a0b0c #060606 x2 |
-| `last_round` | Generator | 0.5 | 5 | -8 | -1 / 0 | #ffffff | #7d7f83 #84817d -8 | 0.12 | 0.22 | 0.14 | #090909 0.009 | #101113 #080808 x2 |
-| `chase` | Blackout | 0.5 | 7 | -10 | -1 / 0 | #ffffff | #7c7f84 #82817f -10 | 0.14 | 0.24 | 0.16 | #070708 0.012 | #0e0f11 #070707 x2.6 |
-| `dawn` | Blackout | 0.3 | 4 | -4 | -1 / 0 | #ffffff | #7c8086 #838281 -5 | 0.14 | 0.18 | 0.1 | #1a1e22 0.008 | #1c2024 #101215 x2 |
-| `studio_1996` | Flashback1996 | 0.55 | 7 | 4 | 4 / 2 | #fffaf2 | #887e78 #8c826e 0 | 0.26 | 0.28 | 0.3 | #2c1d10 0.012 | #3a2716 #1c120b x2 |
-| `studio_spot` | Flashback1996 | 0.35 | 7 | -2 | 6 / 2 | #ffffff | #7e7f84 #8a8272 -6 | 0.2 | 0.3 | 0.24 | #120c08 0.015 | #14100d #0a0706 x2 |
-| `bedroom` | Open | 0.2 | 6 | 2 | 0 / 0 | #ffffff | #7c7f84 #8a8172 -5 | 0.14 | 0.22 | 0.1 | #060506 0.002 | #100f10 #0c0b0d x2 |
-| `roof_night` | Generator | 0.55 | 4 | -6 | -1 / 0 | #ffffff | #7c7f85 #828282 -8 | 0.12 | 0.2 | 0.12 | #0b0d0f 0.006 | #15171b #0a0b0c x1 |
+| `cut_late` | Blackout | 1.65 | 14 | -12 | -1 / 0 | #ffffff | #7d7f82 #82807e -10 | 0.1 | 0.27 | 0.2 | #030303 0.015 | #0a0b0c #060606 x3.5 |
+| `last_round` | Generator | 1.35 | 14 | -8 | -1 / 0 | #ffffff | #7d7f83 #84817d -8 | 0.12 | 0.22 | 0.14 | #090909 0.009 | #101113 #080808 x2 |
+| `chase` | Blackout | 1.35 | 16 | -10 | -1 / 0 | #ffffff | #7c7f84 #82817f -10 | 0.14 | 0.24 | 0.16 | #070708 0.012 | #0e0f11 #070707 x2.6 |
+| `dawn` | Blackout | 0.7 | 12 | -4 | -1 / 0 | #ffffff | #7c8086 #838281 -5 | 0.14 | 0.18 | 0.1 | #1a1e22 0.008 | #1c2024 #101215 x2 |
+| `studio_1996` | Flashback1996 | 0.8 | 14 | 4 | 4 / 2 | #fffaf2 | #887e78 #8c826e 0 | 0.26 | 0.28 | 0.3 | #2c1d10 0.012 | #3a2716 #1c120b x2 |
+| `studio_spot` | Flashback1996 | 0.95 | 14 | -2 | 6 / 2 | #ffffff | #7e7f84 #8a8272 -6 | 0.2 | 0.3 | 0.24 | #120c08 0.015 | #14100d #0a0706 x2 |
+| `bedroom` | Open | 0.5 | 14 | 2 | 0 / 0 | #ffffff | #7c7f84 #8a8172 -5 | 0.14 | 0.22 | 0.1 | #060506 0.002 | #100f10 #0c0b0d x2 |
+| `roof_night` | Generator | 1.2 | 12 | -6 | -1 / 0 | #ffffff | #7c7f85 #828282 -8 | 0.12 | 0.2 | 0.12 | #0b0d0f 0.006 | #15171b #0a0b0c x1 |
 
-Fog in service rooms is multiplied by 1.4. Walking into a room of another kind adds an exposure step, sliding over 1.2 s: home -0.10, service +0.05, store +0.15, hall +0.20, chapel +0.10, wing +0.10, park +0.10, attic +0.20. A beat may add `ev`. The blackout grade in the engine today has contrast 14 and saturation -14. With this much black in the picture that contrast crushes the lower third to nothing; 4 to 7 is what the frames of chapter 11 were judged with.
+Fog in service rooms is multiplied by 1.4. Walking into a room of another kind adds an exposure step, sliding over 1.2 s: home -0.10, service +0.05, store +0.15, hall +0.20, chapel +0.10, wing +0.10, park +0.10, attic +0.20. A beat may add `ev`. Night is exposed about one stop brighter than first planned, and contrast is 14 to 16: the exposure lifts what is lit, the contrast keeps the rest dark. With less exposure the brightest spot stays a dull grey and a small screen shows only mud. Contrast without the exposure crushes the lower third to nothing.
 
 ## 5. Budget
 
@@ -247,9 +247,9 @@ Intensity is `Light.intensity` in URP: a white matt surface facing the lamp show
 | `ring_light` | ring light on a stand | VoltHouse, one ending | 5000 K | spot | 10 | 5 | 120 / 70 | 9 | led | realtime | no |
 | `salon_lamp` | the only tidy lamp of the wing | salon table | 2800 K | point | 3.2 | 7 | - | 6 | hand | realtime | yes |
 | `street_lamp` | a lamp on the empty lot | outside the main doors | 2500 K | spot | 60 | 18 | 120 / 60 | 10 | none | realtime | no |
-| `moon` | the moon through the glass roof | atrium, glass floor, chapel | #d6dbe3 | spot | 320 | 34 | 62 / 44 | 0 | none | both | yes |
+| `moon` | the moon through the glass roof | atrium, glass floor, chapel | #d6dbe3 | spot | 400 | 34 | 62 / 44 | 0 | none | both | yes |
 | `sky_glass` | open sky through glass: dawn, or a grey first hint | atrium, dock gap, main doors | #b9c6d8 | spot | 60 | 30 | 120 / 70 | 0 | none | realtime | yes |
-| `sun` | low evening sun through the glass front | entrance | 2500 K | spot | 22000 | 60 | 34 / 28 | 0 | none | both | yes |
+| `sun` | low evening sun through the glass front | entrance | 2500 K | spot | 30000 | 60 | 34 / 28 | 0 | none | both | yes |
 
 How a lamp starts and dies:
 
@@ -408,7 +408,7 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Silhouette: a pale hand on a hanger; then a crouching figure against the shop window. Eye: before: panel lamp behind the rail. After: the way out, brighter than the way in.
 - Walk: back out of the shop, watching it, into the light he has just made. Hiding: curtain 1: dark mouth, bright floor before it. The rack stands in the light of the ring.
 - Changes: three switches, three groups: fitting rooms, racks, windows. 0.6 s apart. The figure is between the second and the third.
-- Also burning: `fit_ring`, `torch`, `moon_roof`.
+- Also burning: `fit_ring`, `torch`, `moon_roof`. Taken over: `fitting` ceiling 0.02, no pools.
 
 **c2.06** · state `circuit_a` · key `last_lamp` · 8 lamps, shadows from `last_lamp`, `moon_roof`, `torch`
 - Silhouette: Peeky from above: lit head and shoulders, no face, legs lost. Eye: the last lamp of the street.
@@ -829,18 +829,18 @@ Twelve views, taken in the game itself with `Editor/LookShots.cs` and looked at 
 
 | View | Beat | Key light | Black | Middle grey (0-255) | Brightest hundredth |
 |---|---|---|---|---|---|
-| Entrance, by day | c1.01 | `sun_doors` | 0 % | 93 | 199 |
-| Ground street, by day | c1.02 | `moon_roof` | 0 % | 101 | 201 |
-| Ground street, after closing | c1.09 | `moon_roof` | 11 % | 24 | 133 |
-| Ground street, power cut and torch | c2.01 | `moon_roof` | 28 % | 12 | 121 |
-| Toy Kingdom, at night | c2.04 | `toy_shelf` | 19 % | 15 | 129 |
-| Bellamy's coats, at night | c2.05 | `win_bell_r` | 25 % | 19 | 154 |
-| Upper gallery, moon through the glass roof | c2.23 | `vend_f` | 36 % | 12 | 87 |
-| Arcade | c2.07 | `cab_a` | 45 % | 7 | 164 |
-| Service corridor | c3.01 | `bulb` | 40 % | 8 | 119 |
-| Mannequin store | c3.02 | `cord_2` | 29 % | 11 | 110 |
-| Chapel | c3.05 | `candles_l` | 32 % | 15 | 146 |
-| Generator hall | c3.08 | `gen_work_1` | 20 % | 17 | 182 |
+| Entrance, by day | c1.01 | `sun_doors` | 0 % | 103 | 213 |
+| Ground street, by day | c1.02 | `moon_roof` | 1 % | 111 | 215 |
+| Ground street, after closing | c1.09 | `moon_roof` | 9 % | 36 | 163 |
+| Ground street, power cut and torch | c2.01 | `moon_roof` | 20 % | 22 | 161 |
+| Toy Kingdom, at night | c2.04 | `toy_shelf` | 19 % | 21 | 166 |
+| Bellamy's coats, at night | c2.05 | `win_bell_r` | 24 % | 25 | 189 |
+| Upper gallery, moon through the glass roof | c2.23 | `vend_f` | 31 % | 23 | 113 |
+| Arcade | c2.07 | `cab_a` | 39 % | 9 | 202 |
+| Service corridor | c3.01 | `bulb` | 30 % | 16 | 152 |
+| Mannequin store | c3.02 | `cord_2` | 24 % | 17 | 143 |
+| Chapel | c3.05 | `candles_l` | 33 % | 18 | 173 |
+| Generator hall | c3.08 | `gen_work_1` | 42 % | 11 | 175 |
 
 ## 12. For the environment team
 
@@ -953,11 +953,11 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 
 | Lamp | Room | Fitting | Source | Position | Aim | Colour | Int. | Range | Cone | Shadow |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `moon_roof` | concourse_f | moon | hole:skylight | -1.6 16.5 0.8 | 0 0 0 | #d6dbe3 | 320 | 34 | 62/44 | yes |
+| `moon_roof` | concourse_f | moon | hole:skylight | -1.6 16.5 0.8 | 0 0 0 | #d6dbe3 | 400 | 34 | 62/44 | yes |
 | `moon_chapel` | chapel | moon | hole:glass_floor | -0.6 4.9 0.4 | 0 -5 0.4 | #d6dbe3 | 36 | 15 | 64/50 | yes |
 | `dawn_roof` | concourse_f | sky_glass | hole:skylight | 0 15.5 0 | 0 0 0.5 | #b9c6d8 | 95 | 30 | 84/60 | yes |
 | `dawn_chapel` | chapel | sky_glass | hole:glass_floor | 0 4.9 0 | 0 -5 0.5 | #b9c6d8 | 62 | 15 | 56/34 | yes |
-| `sun_doors` | entrance | sun | door:d_main | 17 8.6 52 | -2.5 0 7.5 | #ffbb72 | 22000 | 60 | 34/28 | yes |
+| `sun_doors` | entrance | sun | door:d_main | 17 8.6 52 | -2.5 0 7.5 | #ffbb72 | 30000 | 60 | 34/28 | yes |
 | `gap_doors` | entrance | sky_glass | door:d_main | 0 0.16 24.6 | 0 0 19 | #b3bfd0 | 5 | 8 | 150/90 | no |
 | `gap_doors_2` | entrance | sky_glass | door:d_main | 0 1.9 25.2 | 0 0.3 14 | #c3ccd9 | 34 | 18 | 100/60 | yes |
 | `lot_lamp` | entrance | street_lamp | door:d_main | 4.2 5.2 31 | 0 0 21 | #ffbb72 | 60 | 18 | 120/60 | no |
@@ -986,8 +986,8 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `car_r` | entrance | headlight | door:d_main | 1.62 0.61 31.48 | -0.6 0.8 16 | #ffdeb7 | 70 | 26 | 52/24 | no |
 | `car_far_l` | entrance | headlight | door:d_main | -13.5 0.61 76 | -2.9 1.1 22 | #ffdeb7 | 1300 | 90 | 30/12 | yes |
 | `car_far_r` | entrance | headlight | door:d_main | -12.5 0.61 76 | -1.9 1.1 22 | #ffdeb7 | 1300 | 90 | 30/12 | no |
-| `desk_lamp` | bedroom | set_lamp | set:bedroom | -0.62 1.12 -0.86 | - | #ffc584 | 0.85 | 3.6 | all round | yes |
-| `desk_monitor` | bedroom | monitor | set:bedroom | 0 1.15 -0.72 | 0 1.12 0.3 | #a6caff | 0.55 | 3.2 | 140/70 | no |
+| `desk_lamp` | bedroom | set_lamp | set:bedroom | -0.62 1.12 -0.86 | - | #ffc584 | 1.5 | 3.6 | all round | yes |
+| `desk_monitor` | bedroom | monitor | set:bedroom | 0 1.15 -0.72 | 0 1.12 0.3 | #a6caff | 0.3 | 3.2 | 140/70 | no |
 | `door_line` | bedroom | door_gap | set:bedroom | 1.75 0.03 -2.9 | 0.6 0 -2.4 | #ffc584 | 0.9 | 3.2 | 160/90 | no |
 | `door_open` | bedroom | door_gap | set:bedroom | 1.75 1.6 -3 | 0 0.9 -1.4 | #ffc584 | 6 | 6 | 80/50 | no |
 | `slat_line` | bedroom | door_gap | set:bedroom | 0 1.3 -0.4 | 0 1.2 0.3 | #dfe6ff | 0.35 | 1.6 | 160/90 | no |
@@ -995,7 +995,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `toy_glow` | toy_kingdom | toy_light | prop:toy_kingdom_shelf_toys_b_4 | 9.4 0.75 -17.2 | - | #ffe3c0 | 1.1 | 6 | all round | no |
 | `arc_panel` | arcade | panel_lamp | prop:panel_arcade | 30.1 7.6 -22.4 | 30.6 5.4 -22.7 | #ffc584 | 15 | 6 | 118/70 | yes |
 | `toy_shelf` | toy_kingdom | track | fx:toy_kingdom | 5 3.78 -13.87 | 6.5 1.2 -14.7 | #ffd29f | 42 | 7 | 38/14 | yes |
-| `fit_ring` | fitting | mirror_light | fx:fitting | -27.4 3 -19.4 | -29.2 0.8 -21.6 | #ffd29f | 3.2 | 4.5 | 130/80 | no |
+| `fit_ring` | fitting | mirror_light | fx:fitting | -27.4 3 -19.4 | -29.2 0.8 -21.6 | #ffd29f | 2.4 | 4.5 | 130/80 | no |
 | `last_lamp` | concourse_g | downlight | fx:concourse_g | 22.7 4.37 -4.6 | 22.7 0 -4.6 | #ffd29f | 15 | 7 | 64/30 | yes |
 | `wc_in` | wc_g_women | downlight | fx:wc_g_women | 16.05 2.9 15.65 | 16.05 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | yes |
 | `wc_stalls` | wc_g_women | downlight | fx:wc_g_women | 14.15 2.9 15.65 | 14.15 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | no |
@@ -1021,8 +1021,8 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `cab_f` | arcade | cabinet | prop:arcade_arcade_3_1 | 13.2 6.2 -18.8 | 16.8 5.2 -17.8 | #ff96dc | 8.5 | 6.5 | 140/70 | no |
 | `cab_g` | arcade | cabinet | prop:arcade_arcade_2_7 | 22.4 6.35 -20.9 | 22.4 5.2 -21.9 | #6fd6ff | 8.5 | 6.5 | 140/70 | no |
 | `cab_h` | arcade | cabinet | anchor:arcade_claw | 13 6.5 -15.2 | 16.4 5.2 -15.4 | #ffe2b0 | 8.5 | 6.5 | 140/70 | no |
-| `play_night` | playhouse | night_light | window:w_play_l | -2.6 5.5 -13.3 | - | #ffd29f | 1.6 | 6.5 | all round | no |
-| `play_far` | playhouse | night_light | prop:slide | -6.3 5.6 -21.4 | - | #ffd29f | 0.9 | 5 | all round | no |
+| `play_night` | playhouse | night_light | window:w_play_l | -2.6 5.5 -13.3 | - | #ffd29f | 2.4 | 8 | all round | no |
+| `play_far` | playhouse | night_light | prop:slide | -6.3 5.6 -21.4 | - | #ffd29f | 2.4 | 9 | all round | no |
 | `beam` | cinema | projector | prop:projector | -11.6 7.4 -20 | -30.6 7.3 -20 | #c5ddff | 90 | 24 | 17/15 | yes |
 | `screen` | cinema | screen_bounce | anchor:cinema_screen | -30.3 7.3 -20 | -14 5.2 -20 | #c5ddff | 5 | 17 | 160/90 | no |
 | `booth` | cinema | mirror_light | prop:projector | -9.9 7.1 -19.1 | -9.9 5 -20.4 | #ffc584 | 1.6 | 4.5 | 130/80 | no |
@@ -1038,8 +1038,8 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `cord_3` | mannequin_storage | pull_cord | fx:mannequin_storage | -14 -2.1 -11.6 | -14 -4.1 -11.6 | #ffc584 | 15 | 9 | 104/50 | yes |
 | `cord_4` | mannequin_storage | pull_cord | fx:mannequin_storage | -20 -2.1 -19.6 | -20 -4.1 -19.6 | #ffc584 | 15 | 9 | 104/50 | yes |
 | `cart_studio` | studio_1996 | crt | prop:studio_tv | 9.95 -3.9 -14.8 | 7.4 -4.4 -14.2 | #98c1ff | 2.2 | 5.5 | 140/60 | no |
-| `cart_archive` | archive | crt | prop:archive_tv | -28.3 -3.9 21 | -25.4 -4.4 19.6 | #98c1ff | 2.4 | 6.5 | 140/60 | no |
-| `archive_desk` | archive | set_lamp | fx:archive | -14 -2.7 21 | -14 -4.3 21 | #ffc584 | 6 | 7 | 100/50 | no |
+| `cart_archive` | archive | crt | prop:archive_tv | -28.3 -3.9 21 | -25.4 -4.4 19.6 | #98c1ff | 4 | 8 | 140/60 | no |
+| `archive_desk` | archive | set_lamp | fx:archive | -14 -2.7 21 | -14 -4.3 21 | #ffc584 | 15 | 9 | 100/50 | no |
 | `archive_table` | archive | set_lamp | prop:archive_lamp_table_1 | -20.45 -3.95 13.93 | - | #ffc584 | 0.9 | 5.5 | all round | yes |
 | `candles_l` | chapel | candle_group | prop:candle_rack | -2.7 -4.17 -5.48 | - | #ff9936 | 1.5 | 7 | all round | yes |
 | `candles_altar` | chapel | candle_group | prop:altar | -0.72 -3.36 -3.92 | - | #ff9936 | 0.9 | 7 | all round | yes |
@@ -1051,9 +1051,9 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `gen_gauge` | generator | standby | prop:generator | 21 -3.9 -12.6 | - | #ffb43c | 0.35 | 3 | all round | no |
 | `gen_sign` | generator | exit_sign | door:d_generator | 14 -2.4 -2.4 | - | #35ff86 | 0.8 | 6 | all round | no |
 | `gen_sign_2` | generator | exit_sign | door:d_studio_gen | 11.4 -2.3 -18 | - | #35ff86 | 0.8 | 6 | all round | no |
-| `gen_work_1` | generator | dome | fx:generator | 21 -2.1 -9 | 21 -4.1 -9 | #ffcc92 | 40 | 9 | 96/60 | yes |
-| `gen_work_2` | generator | dome | fx:generator | 14 -2.1 -21 | 14 -4.1 -21 | #ffcc92 | 17 | 9 | 96/60 | no |
-| `gen_work_3` | generator | dome | fx:generator | 28 -2.1 -14 | 28 -4.1 -14 | #ffcc92 | 34 | 9 | 96/60 | yes |
+| `gen_work_1` | generator | dome | fx:generator | 21 -2.1 -9 | 21.2 -4.1 -12.6 | #ffcc92 | 27 | 9 | 90/60 | yes |
+| `gen_work_2` | generator | dome | fx:generator | 14 -2.1 -21 | 20.4 -4.7 -15 | #ffcc92 | 60 | 14 | 96/60 | yes |
+| `gen_work_3` | generator | dome | fx:generator | 28 -2.1 -14 | 28 -4.1 -14 | #ffcc92 | 26 | 9 | 96/60 | no |
 | `gen_work_4` | generator | dome | fx:generator | 14 -2.1 -5 | 14 -4.1 -5 | #ffcc92 | 16 | 9 | 96/60 | no |
 | `st_front_l` | studio_1996 | stage | fx:studio_1996 | -3.1 -1.62 -19.7 | 0 -3.6 -22.8 | #ffce96 | 34 | 14 | 46/24 | yes |
 | `st_front_r` | studio_1996 | stage | fx:studio_1996 | 3.1 -1.62 -19.7 | 0 -3.6 -22.8 | #ffce96 | 34 | 14 | 46/24 | no |

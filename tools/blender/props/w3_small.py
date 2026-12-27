@@ -11,10 +11,10 @@ def R_(n): return PRN[n][4]
 def _(p):
     """a roll of gauze from the first aid box, begun: a hand's length of it lies unrolled in front"""
     L, T_ = .072, 6.4; P_ = []
-    for i in range(int(T_ * 15) + 1): t = i / 15; a = t * 2 * pi; r = .0055 + .0033 * t + .0006 * nz((t * 1.7, 0, 0), 1); P_.append((r * sin(a), .0266 - r * cos(a) * .97))
+    for i in range(int(T_ * 26) + 1): t = i / 26; a = t * 2 * pi; r = .0055 + .0033 * t + .0006 * nz((t * 1.7, 0, 0), 1); P_.append((r * sin(a), .0266 - r * cos(a) * .97))
     y0, z0 = P_[-1]; k = -1 if y0 < 0 else 1; tail = [(-.018, .0035), (-.030, .0012), (-.045, .0034), (-.060, .0010), (-.078, .0016), (-.096, .0042), (-.108, .0014), (-.122, .0010)]
-    i0 = min(range(len(P_) - 15, len(P_)), key=lambda i: P_[i][1]); P_ = P_[:i0 + 1] + tail; n = len(P_) - 1; S_ = [0]; [S_.append(S_[-1] + math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(P_, P_[1:])]; tl = lambda i: max(0, i - i0) / 8
-    f = lambda u, v: (lambda i: ((v - .5) * (L + .0016 * nz((i * .8, 0, 0), 1, 2)) + .010 * tl(i) ** 2 + .0016 * nz((i * .23, v * 2, 0), 1), P_[i][0] + .004 * tl(i) * (v - .5), P_[i][1] + (.0012 + .0016 * tl(i)) * abs(nz((i * .5, v * 3.1, 0), 1)) + .0002))(round(u * n))
+    i0 = min(range(len(P_) - 26, len(P_)), key=lambda i: P_[i][1]); P_ = P_[:i0 + 1] + tail; n = len(P_) - 1; S_ = [0]; [S_.append(S_[-1] + math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(P_, P_[1:])]; tl = lambda i: max(0, i - i0) / 8
+    f = lambda u, v: (lambda i, k: ((v - .5) * (L + .0016 * nz((k * .8, 0, 0), 1, 2)) + .010 * tl(i) ** 2 + .0016 * nz((k * .23, v * 2, 0), 1), P_[i][0] + .004 * tl(i) * (v - .5), P_[i][1] + (.0012 + .0016 * tl(i)) * abs(nz((k * .5, v * 3.1, 0), 1)) + .0002))(round(u * n), min(round(u * n), i0) * 15 / 26 + max(0, round(u * n) - i0))
     p.grid(f, n, 6, 'mat_w3_gauze', metres=(S_[-1], L))
     for i in range(9): x = L * (.02 + .12 * i) - L / 2 + .010; e = f(1, .02 + .12 * i); p.tube([e, (e[0] + .0012 * (-1) ** i, e[1] - .004 - .003 * ((i * 7) % 5) / 5, .0008)], .00022, 'mat_w3_gauze', None, 3)
 @prop('pen')

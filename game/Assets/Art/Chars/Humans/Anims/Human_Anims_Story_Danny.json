@@ -11,6 +11,30 @@
    "source": "keyed by hand",
    "body": "Danny"
   },
+  "danny_clap": {
+   "loop": false,
+   "length": 1.3333,
+   "frames": 41,
+   "note": "one dry clap, loud enough for a tape: the palms meet at .10, stay a moment, part, and he rubs them once on the way down",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "danny_reach": {
+   "loop": false,
+   "length": 2.3,
+   "frames": 70,
+   "note": "his right hand goes out to something in front of him, .55 m away and 1.0 m up: a tap, a gap under a grille. It is there at .5, stays, turns a little and comes back",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "danny_sit": {
+   "loop": false,
+   "length": 16.0,
+   "frames": 481,
+   "note": "from standing or crouching down onto the floor, a hand behind him takes the weight; then knees up, forearms over them, no wall at his back. He sits at 1.2 and stays; long, because it plays once",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
   "forehead": {
    "loop": false,
    "length": 7.0,

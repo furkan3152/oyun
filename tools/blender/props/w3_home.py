@@ -31,15 +31,26 @@ def _(p):
         pts = [(.262, .000, .124), (.318, .000, .096), (.352, -.002, .036), (.374, -.006, -.045), (.392, -.014, -.160), (.402, -.028, -.280), (.404, -.046, -.400), (.402, -.054, -.470)]; R = cr([(s * x, cy + y, z) for x, y, z in pts], 4); n = len(R); seg = 14; W = [.046, .074, .086, .088, .084, .079, .074, .073]; vs2, uv2 = [], []; w_ = lambda i: (lambda t: W[int(t)] * (1 - t % 1) + W[min(7, int(t) + 1)] * (t % 1))(i / (n - 1) * 7)
         for i, c in enumerate(R):
             d = (R[min(n - 1, i + 1)] - R[max(0, i - 1)]).normalized(); fx = V(0, 1, 0); fx = (fx - d * fx.dot(d)).normalized(); fy = d.cross(fx) * s; fy = fy if fy.x * s > 0 else -fy
-            for j in range(seg + 1): q = 2 * pi * j / seg; wr = 1 + .10 * nz((i * .55, cos(q) * 1.5 + 3 * s, sin(q) * 1.5), 1); vs2.append(c + fx * w_(i) * cos(q) * wr + fy * w_(i) * (.24 + .07 * nz((i * .4, 0, s), 1)) * sin(q) * wr); uv2.append((j / seg * .42 * 2.2, i / n * .62 * 2.2))
+            for j in range(seg + 1): q = 2 * pi * j / seg; wr = 1 + .10 * nz((i * .55, cos(q) * 1.5 + 3 * s, sin(q) * 1.5), 1); vs2.append(c + fx * w_(i) * cos(q) * wr + fy * w_(i) * (.24 + .07 * nz((i * .4, 0, s), 1)) * sin(q) * wr); uv2.append((j / seg * .42 * 5, i / n * .62 * 5))
+        need = [0.] * n       # below the shoulder the sleeve lies on the skirt of the coat, it does not sink into it
+        for j, v in enumerate(vs2):
+            if v.z < .02:
+                h = tr.ray_cast(V(s * 1.2, v.y, v.z), V(-s, 0, 0))
+                if h[0]: k_ = j // (seg + 1); need[k_] = max(need[k_], (s * h[0].x + .005 - s * v.x) * min(1, (.02 - v.z) / .12))
+        need = [max(need[max(0, i - 2):i + 3]) for i in range(n)]; need = [sum(need[max(0, i - 2):i + 3]) / len(need[max(0, i - 2):i + 3]) for i in range(n)]; print('  sleeve moved out by at most %.0f mm' % (max(need) * 1000))
+        for j, v in enumerate(vs2): v.x += s * need[j // (seg + 1)]
+        R = [c + V(s * need[i], 0, 0) for i, c in enumerate(R)]
         f2 = [[i * (seg + 1) + j, i * (seg + 1) + j + 1, (i + 1) * (seg + 1) + j + 1, (i + 1) * (seg + 1) + j] for i in range(n - 1) for j in range(seg)]; a, b, c_ = (vs2[k] for k in f2[(n // 2) * seg][:3]); out = (b - a).cross(c_ - a).dot((a - R[n // 2])); f2 = f2 if out > 0 else [f[::-1] for f in f2]; p.add(vs2, f2, C, uv=uv2); L = vs2[-(seg + 1):]; ce = sum(L[:-1], V(0, 0, 0)) / seg
-        p.tube(L[:-1], .0042, C, None, 5, closed=True); L2 = [v * .90 + ce * .10 + V(0, 0, .05) for v in L]; p.add(L + L2, [[j, j + 1, seg + 2 + j, seg + 1 + j] if (out > 0) != (1 > 0) else [j + 1, j, seg + 1 + j, seg + 2 + j] for j in range(seg)], 'mat_w3_lining'); p.add(L2 + [ce + V(0, 0, .055)], [[j, j + 1, seg + 1] for j in range(seg)], 'mat_w2h_dark')
-        k = R[n - 5]; p.tube([V(*v) for v in vs2[(n - 5) * (seg + 1):(n - 5) * (seg + 1) + seg]], .0052, C, None, 5, closed=True, sx=2.2, up=(0, 0, 1)); p.cyl(k.x + s * .034, k.y - .010, k.z, .0105, .004, GL, 'soil', seg=12, axis='x', bev=.001)
+        p.tube(L[:-1], .0042, C, None, 5, closed=True); I_ = [L]
+        for k_ in range(1, 6): K_ = vs2[(n - k_) * (seg + 1):(n - k_ + 1) * (seg + 1)] if k_ > 1 else L; ck = sum(K_[:-1], V(0, 0, 0)) / seg; I_.append([v * .74 + ck * .26 for v in K_])      # the lining runs up inside, ring by ring
+        for A_, B_ in zip(I_, I_[1:]): p.add(A_ + B_, [[j, j + 1, seg + 2 + j, seg + 1 + j] if (out > 0) != (1 > 0) else [j + 1, j, seg + 1 + j, seg + 2 + j] for j in range(seg)], 'mat_w3_lining')
+        p.add(I_[-1] + [ck], [[j, j + 1, seg + 1] for j in range(seg)], 'mat_w2h_dark')
+        k = R[n - 5]; p.tube([V(*v) for v in vs2[(n - 5) * (seg + 1):(n - 5) * (seg + 1) + seg]], .0052, C, None, 5, closed=True, sx=2.2, up=(0, 0, 1)); p.cyl(k.x + s * .0215, k.y - .010, k.z, .0105, .004, GL, 'soil', seg=12, axis='x', bev=.001)
     # pockets and buttons lie on the cloth that fell
     for s in (-1, 1):
-        A = [on(s * (.165 + .032 * i), -.340 - .004 * i, .003) for i in range(5)]; B = [on(s * (.165 + .032 * i), -.396 - .004 * i, .0055) for i in range(5)]; vv = [a[0] for a in A] + [b[0] for b in B]; ff = [[i, i + 1, 6 + i, 5 + i] for i in range(4)]; p.add(vv, ff if s < 0 else [f[::-1] for f in ff], C, uv=[(v.x * 2.2, v.z * 2.2) for v in vv]); p.tube([a[0] for a in A], .0022, C, None, 4); p.tube([B[0][0], *[b[0] for b in B], ], .0030, C, None, 4)
+        A = [on(s * (.165 + .032 * i), -.340 - .004 * i, .003) for i in range(5)]; B = [on(s * (.165 + .032 * i), -.396 - .004 * i, .0055) for i in range(5)]; vv = [a[0] for a in A] + [b[0] for b in B]; ff = [[i, i + 1, 6 + i, 5 + i] for i in range(4)]; p.add(vv, ff if s < 0 else [f[::-1] for f in ff], C, uv=[(v.x * 5, v.z * 5) for v in vv]); p.tube([a[0] for a in A], .0022, C, None, 4); p.tube([B[0][0], *[b[0] for b in B], ], .0030, C, None, 4)
     fe = sorted([v for v in vs if v.x > .01 and v.y < cy - .02 and v.x < .20], key=lambda v: v.z)
-    for z in (-.06, -.17, -.28, -.39):
+    for z in (-.06, -.18, -.30, -.46):
         row = [v for v in fe if abs(v.z - z) < .03]
         if row: m = min(row, key=lambda v: v.x); h, n = on(m.x + .026, z, .002); q = V(0, 0, 1).rotation_difference(n if n.y < 0 else -n).to_euler(); 
         with p.at(*h, rx=math.degrees(q.x), ry=math.degrees(q.y), rz=math.degrees(q.z)): p.lathe(0, 0, 0, [(.0135, 0), (.0142, .0016), (.0128, .0036), (.0100, .0030), (0, .0028)], GL, 'soil', 16); [p.cyl(sx * .0028, sy * .0028, .0026, .0010, .0006, 'mat_w2h_dark', seg=5, bev=0) for sx in (-1, 1) for sy in (-1, 1)]

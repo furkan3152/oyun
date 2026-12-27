@@ -261,6 +261,13 @@ def f(t, T=1.35):
     s0 = stand(); z = H('Hips')[2]; hand = lambda s, x, y, zz, c, up=.34: ((s * x, y, zz), (-s * .22, -.90, up), (-s * .97, .16, .05), (s * .85, .45, -.60), c)
     P_ = lambda x, y, zz, c, g, **k: mix(s0, **W((.022, .004, z - .015), (0, -2, 3), hand(1, x, y - .012, zz + .012, c), hand(-1, x, y, zz, c)), spine=(5, 3, -4), chest=(2, 1, 0), gaze=(g, 0, 2), lsh=(3, 5), rsh=(3, 5), **k)
     return flow(t, [(0, P_(.215, -.205, 1.120, .16, 3)), (.10, P_(.036, -.262, 1.160, .12, 2)), (.155, P_(.036, -.262, 1.156, .14, 2)), (.34, P_(.100, -.245, 1.130, .20, 4)), (.52, P_(.044, -.235, 1.085, .22, 7)), (.66, P_(.044, -.215, 1.050, .24, 7)), (1.12, s0), (T, s0)], lead=dict(lc=0, rc=0))
+@move('sit_drive', 'Guard', 6.0, True, note='behind a wheel .345 m in front of the hips and .235 above them, radius .182 (both cars of the game are built for this): hands at ten and two, small corrections, the eyes on the road and once in the mirror. The seat is .37 above the floor')
+def f(t, T=6.0):
+    hz = .60; fl = .23; k = 2 * np.pi / T; st = np.radians(5.0 * np.sin(k * t) + 2.6 * np.sin(3 * k * t + 1.1)); tl = np.radians(62); c0 = np.array([0, -.345, hz + .235]); u = np.array([0, -np.cos(tl), np.sin(tl)]); x = np.array([1., 0, 0]); b = np.sin(2 * k * t)
+    def hold(s, a):
+        a = np.radians(a) * 1. + s * st; r = .182 * (x * s * np.cos(a) + u * np.sin(a)); T_ = -x * s * np.sin(a) + u * np.cos(a); q = grip(s, (0, 0, 0), T_, (-s * .25, -.90, .30), (s * .75, .25, -.85), .80); w = c0 + r - q[1] * .078 - q[2] * .026; return (tuple(w), *q[1:])
+    m = np.exp(-((t - 3.9) / .32) ** 2); ft = lambda n, y: (H(n)[0] * 1.02, y, fl, 24, 6 if H(n)[0] > 0 else -6)
+    return alive(W((0, 0, hz), (-13, 0, 0), hold(1, 38), hold(-1, 34), ft('LeftFoot', -.50), ft('RightFoot', -.56), spine=(4, 0, 0), chest=(6, 0, 0), gaze=(3 - 9 * m + .8 * b, -2 - 26 * m + 3 * np.sin(k * t + .6), 1.5 * m), gazek=.95, lk=(.22, -1, .9), rk=(-.16, -1, .9), lsp=.2, rsp=.2), t, .8, T / 2, False)
 # ---------------------------------------------------------------- out
 def frames(n, fps=30):
     m = MOVES[n]; p2_rigs.use(m['who']); k = int(round(m['T'] * fps)); R, Hp = [], []

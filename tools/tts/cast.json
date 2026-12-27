@@ -820,7 +820,7 @@
    },
    "check": {
     "f0": [
-     150,
+     185,
      420
     ],
     "wps": [
@@ -1185,7 +1185,7 @@
   "t2_crowd_04": "They can quit any time they want, hun. It's a contest.",
   "t3_crowd_01": "Last line, hun. Print it nice and big.",
   "t3_crowd_02": "Hun? Dinner!",
-  "t6_crowd_02": "Shhh, hun.",
+  "t6_crowd_02": "Shh, hun.",
   "c1_12_danny_02": "Eighty-four percent. What do you mean, eighty—",
   "c1_09_danny_01": "Hello? ...Hello! Oh, this is the best thing I've ever done.",
   "ep_01_detective_05": "Mm-hm."
@@ -1193,6 +1193,8 @@
  "act": {
   "note": "Replaces the direction from the line file when the model needs plainer words. The line file still decides when to re-record.",
   "c5_05_danny_05": "low and friendly, then out loud and glad, a small laugh in it, a man leaving a party early",
+  "t5_crowd_03": "only making conversation, kindly",
+  "t6_crowd_02": "soft and short, without turning round",
   "c1_07_mom_02": "low, half a smile, she knows the answer already, moving a pan"
  }
 }

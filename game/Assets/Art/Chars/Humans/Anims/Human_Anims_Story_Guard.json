@@ -10,6 +10,14 @@
    "note": "long cutters, grips .26 m in front at 1.02, jaws on a chain .83 m in front at 1.05: he sets them, leans in, they snap shut at .9; then he lowers them",
    "source": "keyed by hand",
    "body": "Guard"
+  },
+  "sit_drive": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "note": "behind a wheel .345 m in front of the hips and .235 above them, radius .182 (both cars of the game are built for this): hands at ten and two, small corrections, the eyes on the road and once in the mirror. The seat is .37 above the floor",
+   "source": "keyed by hand",
+   "body": "Guard"
   }
  }
 }

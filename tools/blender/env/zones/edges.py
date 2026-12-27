@@ -27,12 +27,6 @@ def arrow(x, zz, ln=2.6, w=.34, head=.95, dz=1):
 def floortext(txt, h, x, zz, yaw=0, weight=.2, stretch=1.7):
     """letters on the road, drawn long; yaw 0: read by somebody who looks north"""
     t, w = font.text(txt, h, weight); return affinity.translate(affinity.rotate(affinity.scale(t, 1, -stretch, origin=(0, 0)), -yaw, origin=(0, 0)), x, zz)
-def dirt(z, side, y0, h, mat, seed=0, step=.5):
-    """a ragged tide line along a wall: list of (polygon in u, y) for one side"""
-    r = random.Random(f'{z.rid}{side}{seed}'); out = []
-    for e in z.edge(side):
-        n = max(2, int((e['hi'] - e['lo']) / step)); v = [y0 + h * (.35 + .65 * r.random()) for _ in range(n + 1)]; out.append(Polygon([(e['lo'], y0)] + [(e['lo'] + (e['hi'] - e['lo']) * i / n, q) for i, q in enumerate(v)] + [(e['hi'], y0)]))
-    return unary_union(out)
 def grate(z, x0, z0, x1, z1, y, mat='mat_darkmetal', gap=.055):
     """slotted channel in the floor"""
     z.flat(sbox(x0, z0, x1, z1), '+y', y + .001, 'mat_plastic_black', w=.3); lx = x1 - x0 > z1 - z0; a, b = (x0, x1) if lx else (z0, z1); n = int((b - a) / gap)
@@ -436,8 +430,10 @@ def plant(z):
 mats.emi('emi_night_gap', '#aeb3ba', .6, 'emer', light=False); mat('mat_epoxy_grey', 'concretefloor', '#8f8b80', 3., 0, 1., .8)
 # =================================================================== under the sky
 mats.emi('emi_nightsky', '#ffffff', .25, 'emer', set='nightsky', light=False); mats.M['emi_nightsky']['etex'] = 'nightsky'; [(mats.emi('emi_glassroof' + k, '#ffffff', e, 'emer', set='glassroof', light=False), mats.M['emi_glassroof' + k].update(etex='glassroof')) for k, e in (('', .34), ('_dim', .1))]; mats.emi('emi_sodium', '#ffb765', 9., 'emer', light=False); mats.emi('emi_window_far', '#e8b878', .5, 'emer', light=False)
-mat('mat_silhouette', 'smooth', '#0b0b0b', 1., 0, .1, .1); mat('mat_puddle', 'gravel', '#4b4b4a', 2., 0, 1.3, .07, mset='smooth'); mat('mat_puddle_lot', 'asphalt', '#5a5a5a', 4., 0, 1.3, .06, mset='smooth'); mat('mat_zinc', 'laminate', '#8e8f8a', 1.2, .4, .85, 1.); mat('mat_paver', 'concretefloor', '#8a857a', 3., 0, .5, 1.)
-def puddle(r, x, zz, s): n = 44; ph = [r.uniform(0, 6.28) for _ in range(4)]; return Polygon([(x + s * (1 + .28 * math.sin(2 * a + ph[0]) + .16 * math.sin(3 * a + ph[1]) + .09 * math.sin(5 * a + ph[2])) * math.cos(a) * 1.35, zz + s * (1 + .22 * math.sin(2 * a + ph[3]) + .14 * math.sin(4 * a + ph[1])) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))])
+mat('mat_silhouette', 'smooth', '#0b0b0b', 1., 0, .1, .1); mat('mat_puddle', 'gravel', '#86857f', 2., 0, 1.3, .07, mset='smooth'); mat('mat_puddle_lot', 'asphalt', '#8c8b86', 4., 0, 1.3, .06, mset='smooth'); mat('mat_zinc', 'laminate', '#8e8f8a', 1.2, .4, .85, 1.); mat('mat_paver', 'concretefloor', '#8a857a', 3., 0, .5, 1.)
+def puddle(r, x, zz, s):
+    """water in a hollow: one closed soft outline, wider than deep"""
+    ph = [r.uniform(0, 6.28) for _ in range(4)]; n = 48; R = lambda a: s * (1 + .20 * math.sin(2 * a + ph[0]) + .11 * math.sin(3 * a + ph[1]) + .06 * math.sin(5 * a + ph[2]) + .03 * math.sin(8 * a + ph[3])); return Polygon([(x + 1.3 * R(a) * math.cos(a), zz + R(a) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))])
 def sky(z, box, y, L_, hexc='#c9ccd1'):
     """what a covered night sky gives: a wide soft light without a direction. L_ = its brightness"""
     x0, z0, x1, z1 = box; z.light('area', ((x0 + x1) / 2, y, (z0 + z1) / 2), hexc, L_ * math.pi * (x1 - x0) * (z1 - z0), 'emer', (x1 - x0, z1 - z0))
@@ -594,7 +590,8 @@ def mgmt(z):
     for sd, v in (('w', 17.6), ('w', 20), ('s', 20.4)):
         with z.at(z.on(sd, v)): outlet(z, 0); outlet(z, .09); z.tube([(.25, .36, .004), (.27, .3, .05), (.3, .12, .09), (.42, .02, .16), (.6, .012, .3)], .004, 'mat_plastic_cream', 5, w=.3)
     z.box(15.3, y, 23.2, 15.9, y + .34, 23.7, 'mat_cardboard', b=.006); z.tube([(18.5, y + 3., 20), (18.52, y + 2.1, 20.02), (18.46, y + 1.7, 20)], .005, 'mat_plastic_black', 5, w=.3); z.flat(rrect(21.2, 23.3, 21.6, 23.4, .003), '+y', y + .012, 'mat_brass', w=.5)
-    z.light('area', (18.5, y + 2.9, 19.5), '#ffe0b8', 40, 'main', (1.2, .6)); safety(z, y + 3.)
+    z.troffer(17.4, 18.3, 1.2, .6, y + 3., 40); [z.flat(sbox(a - .59, b - .29, a + .59, b + .29), '-y', y + 2.997, 'mat_darkmetal') for a, b in ((20.1, 21.3),)]      # one fitting left, one hole where they took the other
+    z.services(y + 3., [sbox(16.6, 17.8, 18.2, 18.8), sbox(19.3, 20.8, 20.9, 21.8), sbox(18.2, 19.7, 18.8, 20.3)], air=30, talk=30); safety(z, y + 3.)
 @zone
 def meter_room(z):
     """Belongs to the power company, not to the mall. Forty-eight meters behind glass, one for every shop there ever was: forty-seven stand still"""

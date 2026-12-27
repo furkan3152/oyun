@@ -56,7 +56,7 @@ Tone mapping is AgX in all states, graded in high range (48 cube): the low range
 
 {{post}}
 
-Fog in service rooms is multiplied by 1.4. Walking into a room of another kind adds an exposure step, sliding over 1.2 s: {{trims}}. A beat may add `ev`. The blackout grade in the engine today has contrast 14 and saturation -14. With this much black in the picture that contrast crushes the lower third to nothing; 4 to 7 is what the frames of chapter 11 were judged with.
+Fog in service rooms is multiplied by 1.4. Walking into a room of another kind adds an exposure step, sliding over 1.2 s: {{trims}}. A beat may add `ev`. Night is exposed about one stop brighter than first planned, and contrast is 14 to 16: the exposure lifts what is lit, the contrast keeps the rest dark. With less exposure the brightest spot stays a dull grey and a small screen shows only mud. Contrast without the exposure crushes the lower third to nothing.
 
 ## 5. Budget
 

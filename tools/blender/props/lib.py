@@ -212,14 +212,23 @@ def material(name):
 def _poster_mat(n): from mats import M; return M(tex=f'T_poster_{n[11:]}.jpg', smooth=.35, detail=.3)
 
 # ------------------------------------------------------------------ finish: mesh objects with normals + AO
-def finish(p, sharp=48, ao=True, rays=40, coll=None, recenter=True, ao_dist=None, ground=True):
+def _weld(p, pre):
+    "one skin: strips of one paint that touch share their points, or every strip gets its own light and its own dirt, and the panel shows as blocks"
+    for q in p.parts.values():
+        seen, to = {}, list(range(len(q['v'])))
+        for f, m in zip(q['f'], q['m']):
+            if m.startswith(pre):
+                for i in f: v = q['v'][i]; to[i] = seen.setdefault((m, round(v.x, 4), round(v.y, 4), round(v.z, 4)), i)
+        q['f'] = [[to[i] for i in f] if len({to[i] for i in f}) == len(f) else f for f in q['f']]
+def finish(p, sharp=48, ao=True, rays=40, coll=None, recenter=True, ao_dist=None, ground=True, weld=None):
+    if weld: _weld(p, weld)
     allv = [v for q in p.parts.values() for v in q['v']]; lo = Vector([min(v[i] for v in allv) for i in range(3)]); hi = Vector([max(v[i] for v in allv) for i in range(3)])
     off = Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)) if recenter else Vector((0, 0, 0)); p.size = hi - lo; p.off = off; objs = []
     # occluder: every opaque face of the prop + ground plane
     ov, of = [], []
     for q in p.parts.values():
         b = len(ov); ov += [v + off for v in q['v']]; of += [[b + i for i in f] for f, m in zip(q['f'], q['m']) if MATS.get(m, {}).get('alpha', 1) >= 1 and m != 'emi_white']
-    if ground: b = len(ov); g = 20; ov += [Vector((-g, -g, -.001)), Vector((g, -g, -.001)), Vector((g, g, -.001)), Vector((-g, g, -.001))]; of.append([b, b + 1, b + 2, b + 3])
+    if ground and lo.z + off.z > -.02: b = len(ov); g = 20; ov += [Vector((-g, -g, -.001)), Vector((g, -g, -.001)), Vector((g, g, -.001)), Vector((-g, g, -.001))]; of.append([b, b + 1, b + 2, b + 3])
     bvh = BVHTree.FromPolygons(ov, of); D = ao_dist or max(.08, min(.7, .35 * max(p.size))); dirs = _hemi(rays)
     for name, q in p.parts.items():
         piv = p.pivots.get(name); o0 = (piv + off) if piv is not None else Vector((0, 0, 0)); me = bpy.data.meshes.new(name if name != p.name else p.name)

@@ -24,7 +24,7 @@ def main():
         t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); lib._img.clear(); fn, o = REG[t]; p = Prop(t)
         try: fn(p)
         except Exception as e: import traceback; bad.append(t); print('FAILED', t, repr(e), traceback.format_exc().strip().splitlines()[-4:-1]); continue
-        objs = finish(p, ao=ao and o.get('ao', True), sharp=o.get('sharp', 48), ground=not o.get('wall', False), ao_dist=o.get('ao_dist'), recenter=o.get('recenter', True))
+        objs = finish(p, ao=ao and o.get('ao', True), sharp=o.get('sharp', 48), ground=not o.get('wall', False), ao_dist=o.get('ao_dist'), recenter=o.get('recenter', True), weld=o.get('weld'))
         bpy.ops.object.select_all(action='DESELECT'); [ob.select_set(True) for ob in objs]; bpy.context.view_layer.objects.active = objs[0]
         bpy.ops.export_scene.fbx(filepath=f'{ART}/Models/{t}.fbx', use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL', use_space_transform=True, bake_space_transform=True, axis_forward='-Z', axis_up='Y', object_types={'MESH'}, mesh_smooth_type='OFF', use_mesh_modifiers=False, colors_type='LINEAR', bake_anim=False, add_leaf_bones=False, path_mode='STRIP', use_metadata=False)
         bpy.data.libraries.write(f'{cache}/{t}.blend', set(objs), fake_user=True)
