@@ -9,8 +9,8 @@ namespace OneWatching
 
         static void DoorSetup(StoryContext c)
         {
-            Night(c, "lift_b_door", LightPreset.Blackout, MusicState.None, Comes(c) ? 0 : 1); c.Light(LightPreset.Blackout, 1.2f); Hole(c); ChairsDown(); Stripped(c); PlaceIsEmpty(c); Away(row); Away("plinth_7"); if (G.Enemies?.Peeky is { } he && (he.Transform == null || Unseen(he.Transform.position))) he.Vanish();
-            c.Dial(ShutterDial.FirstLight, false); HandleOnShaft(c); c.HasWith(Handle); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); G.World?.Despawn("door_red_hand"); PlanLamps.Set("gap_doors", 1f); PlanLamps.Set("gap_doors_2", 0f); if (!InView(StoryContext.Up("lift_b_door", 1.2f)) || c.Loading) G.World?.StandLift("B");
+            Night(c, "lift_b_door", LightPreset.Blackout, MusicState.None, Comes(c) ? 0 : 1); c.Light(LightPreset.Blackout, 1.2f); Hole(c); ChairsDown(); Stripped(c); PlaceIsEmpty(c); if (G.Enemies?.Peeky is { } he && (he.Transform == null || Unseen(he.Transform.position))) he.Vanish();
+            c.Dial(ShutterDial.FirstLight, false); HandleOnShaft(c); c.HasWith(Handle); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); G.World?.Despawn("door_red_hand"); PlanLamps.Set("gap_doors", 1f); PlanLamps.Set("gap_doors_2", 0f); if (G.World?.Door("d_main") is { Locked: false } front) front.Lock(); /* the leaves are held from outside: they give when he pushes, and only then */ if (!InView(StoryContext.Up("lift_b_door", 1.2f)) || c.Loading) G.World?.StandLift("B");
             // It has hung there since nine in the evening. The same contractor, the same chain as upstairs.
             Vector3 handle = StoryContext.Pos("main_doors") + Out5 * 1.12f + Vector3.up * 1.05f + Vector3.Cross(Vector3.up, Out5) * .12f; if (!G.World?.Prop("door_chain") && AssetCatalog.Has<GameObject>("door_chain")) c.Spawn("door_chain", handle, StoryContext.At("main_doors").Yaw, "door_chain", true); if (!G.World?.Prop("chain_tag") && AssetCatalog.Has<GameObject>("tag_hold")) c.Spawn("tag_hold", handle + Vector3.down * .22f, StoryContext.At("main_doors").Yaw + 180f, "chain_tag", true);
             if (Is("pose_doors") && G.World?.Prop("plinth_doors")) { var a = StoryContext.At("pose_doors"); Thing(c, "name_tag_8", a.Pos + a.Forward * .56f + Vector3.up * .3f, a.Yaw, "door_tag_8"); }
@@ -20,7 +20,7 @@ namespace OneWatching
 
         static async Awaitable TheDoor(StoryContext c)
         {
-            var p = G.Player; if (p == null) return; var he = G.Enemies?.Peeky; c.Objective("c5_07_ui_01", "main_doors", "c5_07_ui_01_hint"); bool Up() => c.Me.y > StoryContext.Pos("lift_b_door").y + 3f; if (!Up()) await RidesUp(c, Up);
+            var p = G.Player; if (p == null) return; var he = G.Enemies?.Peeky; c.Objective("c5_07_ui_01", "main_doors", "c5_07_ui_01_hint"); bool Up() => c.Me.y > StoryContext.Pos("lift_b_door").y + 3f; if (!Up()) await RidesUp(c, Up); Away(row); Away("plinth_7"); he?.Vanish();
             c.Beside(b => HalfABeatLate(b, he)); if (he != null) c.Beside(b => LooksRound(b, he)); if (Is("pose_doors")) Prints.Put(c, ("c5_05_ui_02", StoryContext.At("pose_doors").Pos + StoryContext.At("pose_doors").Forward * .56f + Vector3.up * .3f, 3f)); if (Turned < ShutterDial.Full - .5f) await Cranks(c); await ThreeCentimetres(c); await WhoIsFilming(c, he);
         }
 
@@ -46,14 +46,14 @@ namespace OneWatching
                 if (walked < .78f && !(owed > 0 && still > .3f)) continue; if (walked >= .78f) owed = 1; else owed = 0; walked = 0f; Vector3 back = me - Flatten(G.Player.LookDir) * 3.6f; float v = Mathf.Lerp(.32f, .6f, Turned / ShutterDial.Full); c.Beside(async b => { await b.Wait(.34f); if (!looksBack) b.Sfx("peeky_step_soft", back, v, .92f); });
             }
         }
-        static bool looksBack; static float lastStep;
+        static bool looksBack;
         /// <summary>It gets bored if you don't look. Whoever does look finds him there, and each time he has come a third of the way.</summary>
         static async Awaitable LooksRound(StoryContext c, IPeeky he)
         {
             looksBack = false; c.OnLeave(() => looksBack = false); int looks = 0; Vector3 shaft = StoryContext.Pos("shutter_shaft"); while (Turned < ShutterDial.Full - .5f)
             {
                 await c.Wait(.1f); var p = G.Player; if (Turned < ShutterDial.FirstLight + 4f || !c.Near(shaft, 3.4f)) continue; Vector3 look = Flatten(p.LookDir), into = -Out5; if (Vector3.Dot(look, into) < .35f) continue;
-                float far = Mathf.Max(1.35f, 8.2f - looks * 2.7f); Vector3 at = c.Me + into * far - Beside5 * Mathf.Clamp(c.Me.x - StoryContext.Pos("main_doors").x, -2.2f, 2.2f) * (far / 9f) * Mathf.Sign(Beside5.x); if (G.World != null && !G.World.CanSee(p.EyePos, at + Vector3.up * 1.6f)) at = c.Me + into * Mathf.Min(far, 2.4f); looks++; looksBack = true;
+                float far = Mathf.Max(1.35f, 8.2f - looks * 2.7f); Vector3 at = c.Me + into * far; at.x = Mathf.Lerp(at.x, StoryContext.Pos("main_doors").x, far / 9f); if (G.World != null && !G.World.CanSee(p.EyePos, at + Vector3.up * 1.6f)) at = c.Me + into * Mathf.Min(far, 2.4f); looks++; looksBack = true;
                 he.Appear(at, YawTo(at, c.Me), PeekyState.Display); he.Lethal = false; he.EyesOn = true; he.SetPose("pinned"); he.SetPose("stand", 0f); he.LookAt(p.Transform); c.Mute(.8f, .1f); G.Game?.AddPanic(12f); if (looks == 1 && G.Enemies != null && G.Enemies.TryJumpscare()) c.Sfx("sting_wrong", null, .3f); if (far < 2f) c.Sfx("peeky_breath", at + Vector3.up * 1.9f, .8f);
                 await c.Until(() => Vector3.Dot(Flatten(p.LookDir), into) < .1f && Unseen(he.Transform.position, 1.5f)); he.Vanish(); c.Mute(0f, 1.2f); looksBack = false; await c.Wait(1.2f);
             }
@@ -78,7 +78,7 @@ namespace OneWatching
         {
             var door = G.World?.Door("d_main"); Vector3 leaf = StoryContext.Pos("main_doors") + Vector3.up * 1.15f + Out5 * .45f; int pushes = 0; float busy = 0f; var push = c.Spot("push_doors", leaf, "c1_07_ui_05", _ =>
             {
-                pushes++; busy = c.Now + 1.1f; c.Anim("push_door"); c.Sfx("door_push_bar", leaf, .9f); door?.OpenBy(.03f, .16f); G.Player?.Shake(.12f, .2f); c.Beside(async b => { await b.Wait(.17f); b.Sfx("keys_jingle", leaf + Out5 * .4f, .9f, .62f); b.Sfx("door_locked", leaf, .5f, .8f); await b.Wait(.3f); b.Sfx("keys_jingle", leaf + Out5 * .4f, .35f, .5f); await b.Wait(.25f); door?.Close(.35f); RedHand(b); });
+                pushes++; busy = c.Now + 1.1f; c.Anim("push_door"); c.Sfx("door_push_bar", leaf, .9f); door?.OpenBy(.06f, .16f); /* three centimetres each */ G.Player?.Shake(.12f, .2f); c.Beside(async b => { await b.Wait(.17f); b.Sfx("keys_jingle", leaf + Out5 * .4f, .9f, .62f); b.Sfx("door_locked", leaf, .5f, .8f); await b.Wait(.3f); b.Sfx("keys_jingle", leaf + Out5 * .4f, .35f, .5f); await b.Wait(.25f); door?.Close(.35f); RedHand(b); });
             }, 0f, 2.4f, false, () => c.Now > busy); // it gives by the width of two fingers, every time
             using (c.Goal("interact", "push_doors", leaf, 1.6f)) await c.Until(() => pushes > 0); await c.Wait(1.5f); G.UI?.Toast(StoryContext.T("c1_07_note_01"), 4.5f); await c.Wait(1.3f); await c.Say("c5_07_danny_05"); if (c.Speedrun) return; await c.Until(() => pushes > 1, 4f); await c.Wait(1.2f); push.Dispose();
         }
@@ -87,11 +87,11 @@ namespace OneWatching
         /// <summary>By the doors stands the dead camera, on nothing, at two metres seventy, and its light is on. The picture is hers now. He notices, and turns round.</summary>
         static async Awaitable WhoIsFilming(StoryContext c, IPeeky he)
         {
-            var p = G.Player; he?.Vanish(); using var hold = c.Freeze("who_is_filming"); Vector3 stand = StoryContext.Pos("main_doors") - Out5 * .15f; float inwards = YawTo(Vector3.zero, -Out5); await c.Fade(1f, .06f); c.Sfx("cam_rec_on", stand - Out5 * 2.7f + Vector3.up * 2.7f, .9f); p.SetView(ViewMode.Third); p.Teleport(stand, inwards + 180f); c.Anim("idle", 0f); c.Held(stand, inwards, 0f, 2.7f); c.Rec(true); G.UI?.Hud(true); await c.Wait(.5f); await c.Fade(0f, .1f);
+            var p = G.Player; he?.Vanish(); using var hold = c.Freeze("filming"); Vector3 stand = StoryContext.Pos("main_doors") - Out5 * .15f; float inwards = YawTo(Vector3.zero, -Out5); await c.Fade(1f, .06f); c.Sfx("cam_rec_on", stand - Out5 * 2.7f + Vector3.up * 2.7f, .9f); p.SetView(ViewMode.Third); p.Teleport(stand, inwards + 180f); c.Anim("idle", 0f); c.Held(stand, inwards, 0f, 2.7f); c.Rec(true); G.UI?.Hud(true); await c.Wait(.5f); await c.Fade(0f, .1f);
             bool dark = false; c.Beside(async b => { while (true) { await b.Frame(); if (dark || !GameInput.Down(GameAction.Film)) continue; dark = true; await b.Fade(1f, .05f); for (int i = 0; i < 2; i++) { b.Sfx("breath_in_slow", stand - Out5 * 2.6f + Vector3.up * 2.6f, .6f); await b.Wait(1f); b.Sfx("breath_out_slow", stand - Out5 * 2.6f + Vector3.up * 2.6f, .6f); await b.Wait(1f); } await b.Fade(0f, .25f); dark = false; } }); // whoever wants to stop filming gets four seconds
             await c.Wait(2.6f); if (c.NG) await c.Say("c5_07_danny_02"); await TurnsRound(c, inwards); if (!c.NG) { await c.Wait(.7f); await c.Say("c5_07_danny_02"); }
             // Nobody answers. That is not something one can press a key for.
-            c.Anim("look_at_camera", .5f); await c.Wait(c.Speedrun ? 1f : 8f); await c.Say("c5_07_danny_03"); c.Sfx("breath_out_slow", stand + Vector3.up * 1.6f, .4f); await c.Wait(c.Speedrun ? .5f : 6f); await c.Until(() => !dark, 6f);
+            c.Anim("look_at_camera", .5f); await c.Wait(c.Speedrun ? 1f : 8f); await c.Say("c5_07_danny_03"); c.Sfx("breath_out_slow", stand + Vector3.up * 1.6f, .4f); G.World?.FogGlass(stand + Out5 * .55f + Vector3.up * 1.62f, .16f, .85f); await c.Wait(c.Speedrun ? .5f : 6f); await c.Until(() => !dark, 6f);
         }
         static async Awaitable TurnsRound(StoryContext c, float yaw)
         {

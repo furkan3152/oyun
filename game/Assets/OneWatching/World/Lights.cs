@@ -86,7 +86,7 @@ namespace OneWatching.World
         static float Noise(float x, float y) => Mathf.PerlinNoise(x + 31.7f, y + 8.3f);
         static Texture2D Make(string kind)
         {
-            int n = kind is "roof" or "sun" ? 512 : 256; var t = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { name = "cookie " + kind, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; var px = new Color32[n * n];
+            int n = kind is "roof" or "sun" ? 512 : 256; var t = new Texture2D(n, n, kind == "torch" ? TextureFormat.RGBAHalf : TextureFormat.RGBA32, false, true) { name = "cookie " + kind, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; var px = new Color32[n * n]; var deep = kind == "torch" ? new Color[n * n] : null; // the middle of the torch is far brighter than its rim
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
             {
                 float u = (x + .5f) / n * 2 - 1, v = (y + .5f) / n * 2 - 1, a = Mathf.Atan2(v, u), r = Mathf.Sqrt(u * u + v * v), k, dirt = .8f + .4f * Noise(u * 3.1f, v * 3.1f) * Noise(u * 9f, v * 7f) * 2; var c = Color.white;
@@ -96,13 +96,13 @@ namespace OneWatching.World
                     case "track": { float q = Mathf.Sqrt((u - .05f) * (u - .05f) + (v + .07f) * (v + .07f)); k = (.22f + .78f * Bell(q, 0, .38f) + .07f * Bell(r, .84f, .04f)) * S(.98f, .9f, r) * Mathf.Lerp(1, dirt, .25f); break; }
                     case "dome": r *= 1 + .012f * Mathf.Sin(a * 3 + 1); k = (.62f + .38f * Bell(r, 0, .5f)) * S(.99f, .80f, r) * Mathf.Lerp(1, dirt, .5f); c = Color.Lerp(Color.white, new Color(1, .84f, .62f), S(.6f, 1, r)); break;
                     case "stage": k = (.7f + .3f * Bell(r, 0, .5f)) * (1 + .045f * Mathf.Sin(r * 70)) * S(.99f, .93f, r) * Mathf.Lerp(1, dirt, .2f); break;
-                    case "torch": { float q = Mathf.Sqrt((u - .04f) * (u - .04f) + (v + .03f) * (v + .03f)), w = r * (1 + .02f * Mathf.Sin(a * 3 + .7f) + .008f * Mathf.Sin(a * 11)); k = (.16f + .84f * Bell(q, 0, .24f) + .15f * Bell(w, .47f, .045f) - .05f * Bell(w, .57f, .05f) + .10f * Bell(w, .80f, .035f)) * S(.985f, .84f, w) * Mathf.Lerp(1, dirt, .7f); c = Color.Lerp(Color.white, new Color(1, .87f, .66f), S(.35f, .85f, r)); break; }
+                    case "torch": { float q = Mathf.Sqrt((u - .04f) * (u - .04f) + (v + .03f) * (v + .03f)), w = r * (1 + .02f * Mathf.Sin(a * 3 + .7f) + .008f * Mathf.Sin(a * 11)); k = (.20f + 2.5f * Bell(q, 0, .20f) + .45f * Bell(q, 0, .42f) + .15f * Bell(w, .47f, .045f) - .05f * Bell(w, .57f, .05f) + .10f * Bell(w, .80f, .035f)) * S(.985f, .84f, w) * Mathf.Lerp(1, dirt, .7f); c = Color.Lerp(Color.white, new Color(1, .87f, .66f), S(.35f, .85f, r)); break; }
                     case "sun": { float q = u + v * .06f + (Noise(u * 9, v * 9) - .5f) * .03f, leaf = Mathf.Lerp(.35f, 1, S(.38f, .56f, Noise(u * 21, v * 17))); k = Mathf.Max(S(-.13f, -.115f, q) * S(.065f, .05f, q), .8f * S(.155f, .165f, q) * S(.225f, .215f, q)); k = Mathf.Max(k, .55f * leaf * S(-.40f, -.385f, q) * S(-.29f, -.305f, q)); k *= S(1, .9f, r); break; } // between the columns of the canopy and one thin tree
                     default: { float gx = (u * .5f + .5f) * 7, gy = (v * .5f + .5f) * 5, fx = gx - Mathf.Floor(gx), fy = gy - Mathf.Floor(gy), h = Mathf.Repeat(Mathf.Sin(Mathf.Floor(gx) * 12.99f + Mathf.Floor(gy) * 78.23f) * 43758.5f, 1); float bar = S(.02f, .055f, Mathf.Min(fx, 1 - fx)) * S(.02f, .05f, Mathf.Min(fy, 1 - fy)); k = S(1, .9f, r) * bar * Mathf.Lerp(.12f, 1, h * h) * (.75f + .5f * Noise(u * 5, v * 5) * Noise(u * 17, v * 17) * 2); break; } // panes that nobody has washed for years: each lets through another part of the moon
                 }
-                k = Mathf.Clamp01(k); px[y * n + x] = new Color32((byte)(k * c.r * 255), (byte)(k * c.g * 255), (byte)(k * c.b * 255), (byte)(k * 255));
+                if (deep != null) { deep[y * n + x] = new Color(k * c.r, k * c.g, k * c.b, k); continue; } k = Mathf.Clamp01(k); px[y * n + x] = new Color32((byte)(k * c.r * 255), (byte)(k * c.g * 255), (byte)(k * c.b * 255), (byte)(k * 255));
             }
-            t.SetPixels32(px); t.Apply(false, true); return t;
+            if (deep != null) t.SetPixels(deep); else t.SetPixels32(px); t.Apply(false, true); return t;
         }
     }
 
@@ -148,6 +148,7 @@ namespace OneWatching.World
         void Return(Real x)
         {
             x.Pool = 0; if (x.Fit?.Id is "screen_bounce" || x.Zone < 0) return; var r = mall.Rooms[x.Zone]; x.Box = boxes[x.Zone]; float floor = r.Y;
+            if (x.Fit?.Id is "cabinet" or "vending" or "tv_wall" or "crt" or "monitor") { x.Hit = x.Pos + x.Dir * .7f; x.Pool = .9f; x.Back = WorldManifest.Linear(x.Color) * (x.Intensity * .045f); return; } // a screen shines in all directions
             if (x.Angle <= 0) { x.Hit = x.Pos; x.Pool = .5f; x.Back = WorldManifest.Linear(x.Color) * (x.Intensity * .05f); return; }
             if (x.Dir.y > -.12f) { x.Hit = x.Pos + x.Dir * 1.2f; x.Pool = .6f; x.Back = WorldManifest.Linear(x.Color) * (x.Intensity * .06f); return; }
             if (x.Sky) for (int i = 0; i < mall.Rooms.Count; i++) { var o = mall.Rooms[i]; if (o.Y >= x.Pos.y || o.Outdoor) continue; var at = x.Pos + x.Dir * ((x.Pos.y - o.Y) / -x.Dir.y); if (o.Y <= floor && o.XZ.Contains(new Vector2(at.x, at.z)) && !mall.Layout.Holes.Exists(h => h.Id == o.Storey && Solids.RectOf(h).Contains(new Vector2(at.x, at.z)))) { floor = o.Y; var b = boxes[i]; x.Box = new Vector4(Mathf.Min(x.Box.x, b.x), Mathf.Min(x.Box.y, b.y), Mathf.Max(x.Box.z, b.z), Mathf.Max(x.Box.w, b.w)); } }
@@ -194,13 +195,15 @@ namespace OneWatching.World
             if (cam) GeometryUtility.CalculateFrustumPlanes(cam, frustum); near.Clear();
             foreach (var x in all)
             {
-                bool had = x.Chosen || x.Weight > 0; x.Chosen = false; x.Shadow = false; if (x.Shown < .004f && x.Want < .004f || !mall.Awake.Has(x.Zone) && !x.Sky) { if (had) near.Add(x); continue; }
+                bool had = x.Chosen || x.Weight > 0; x.Chosen = false; x.Shadow = false; if (x.Shown < .004f && x.Want < .004f || !(mall.Awake.Has(x.Zone) && mall.Seen.Has(x.Zone)) && !x.Sky) { if (had) near.Add(x); continue; }
                 float d = (x.Pos - eye).magnitude; bool seen = !cam || Seen(x); if (!seen && d > x.Range + 3) { if (had) near.Add(x); continue; }
-                x.Score = (x.Story ? 3f : 1f) * (x.Head ? 2 : 1) * (x.Rank > 0 ? 40 : 1) * x.Intensity * Mathf.Max(x.Shown, x.Want) / (16 + d * d) * (seen ? 1 : .12f) * (x.Weight > 0 ? 1.25f : 1); x.Chosen = true; near.Add(x);
+                x.Score = (x.Story ? 3f : 1f) * (x.Head ? 2 : 1) * (x.Rank > 0 ? 40 : 1) * (x.Sky || Same(x.Zone, eye) ? 1 : .35f) * x.Intensity * Mathf.Max(x.Shown, x.Want) / (16 + d * d) * (seen ? 1 : .12f) * (x.Weight > 0 ? 1.25f : 1); x.Chosen = true; near.Add(x);
             }
             near.Sort((a, b) => a.Chosen != b.Chosen ? a.Chosen ? -1 : 1 : b.Score.CompareTo(a.Score)); for (int i = max; i < near.Count; i++) near[i].Chosen = false;
             for (int pass = 0; pass < 2 && dark > 0; pass++) foreach (var x in near) { if (dark <= 0) break; if (!x.Chosen || x.Shadow || !x.CanShadow || pass == 0 && x.Rank == 0) continue; x.Shadow = true; dark--; }
         }
+        // a lamp two storeys away behind a door matters less than the one over his head
+        bool Same(int zone, Vector3 eye) { var b = boxes[zone]; var y = tall[zone]; return eye.x > b.x - 3 && eye.x < b.z + 3 && eye.z > b.y - 3 && eye.z < b.w + 3 && eye.y > y.x - 6 && eye.y < y.y + 6; }
         bool Seen(Real x) { var p = x.Pos; float r = x.Range; if (x.Angle > 0 && x.Angle < 120) { float half = x.Angle * .5f * Mathf.Deg2Rad; r = x.Range / (2 * Mathf.Cos(half)); if (half > .785f) r = x.Range * Mathf.Sin(half); p += x.Dir * (half > .785f ? x.Range * Mathf.Cos(half) : r); } foreach (var q in frustum) if (q.GetDistanceToPoint(p) < -r) return false; return true; }
         void Apply(Real x, float sag)
         {

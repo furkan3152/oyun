@@ -117,6 +117,15 @@ namespace OneWatching
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
         }
+        /// <summary>A closed door on the way: he stops, looks at it, uses the handle and waits until it stands open, like anybody.</summary>
+        bool Opens(IPlayer p, Vector3 pos)
+        {
+            IDoor door = null; if (G.World?.Doors is { } all) foreach (var d in all) if (!d.IsOpen && !d.Locked && BotRules.InTheWay(pos, path.Next(goal.Target), d.Position)) { door = d; break; }
+            if (door == null) { if (handle != null) { handle = null; Release(); } return false; }
+            bool moves = handle == door.Id && door.Openness > gap + .001f; handle = door.Id; gap = door.Openness; p.AimAt(door.Position + Vector3.up * 1.1f); if (!moves && p.InFocus?.Id != door.Id) return false;
+            p.BotMove(Vector3.zero, false); if (moves) return true; if (p.InFocus.HoldSeconds > 0f) Hold("Interact"); else Tap("Interact"); return true;
+        }
+        string handle; float gap;
         /// <summary>True on arrival.</summary>
         bool Walk(IPlayer p, float arrive, bool slow)
         {
@@ -128,7 +137,8 @@ namespace OneWatching
             }
             var dir = path.Step(pos, arrive, Time.deltaTime, out bool replan); if (replan) planAt = 0;
             if (dir == Vector3.zero) { dir = flat.normalized; planAt = 0; }
-            if (!slow) { var look = path.Next(target); look.y = pos.y + 1.55f; if ((look - pos).sqrMagnitude > 0.6f) p.AimAt(look); }
+            if (Opens(p, pos)) return false;
+            if (!slow && handle == null) { var look = path.Next(target); look.y = pos.y + 1.55f; if ((look - pos).sqrMagnitude > 0.6f) p.AimAt(look); }
             p.BotMove(dir, !slow && flat.magnitude > 6f); return false;
         }
 

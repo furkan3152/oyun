@@ -45,7 +45,7 @@ namespace OneWatching.EditorTools
             var s = new SerializedObject(a);
             Set("m_MainLightRenderingMode", (int)LightRenderingMode.Disabled); // no sun in a closed mall
             Set("m_MainLightShadowsSupported", 0); Set("m_AdditionalLightsRenderingMode", (int)LightRenderingMode.PerPixel); Set("m_AdditionalLightShadowsSupported", 1); Set("m_AdditionalLightsShadowResolutionTierLow", 256); Set("m_AdditionalLightsShadowResolutionTierMedium", 512); Set("m_AdditionalLightsShadowResolutionTierHigh", new[] { 512, 1024, 2048 }[q]);
-            Set("m_SoftShadowsSupported", 1); Set("m_SoftShadowQuality", new[] { 1, 2, 3 }[q]); Set("m_SupportsLightCookies", 1); Set("m_AdditionalLightsCookieResolution", 1024); Set("m_SupportsLightLayers", 1); Set("m_ReflectionProbeBlending", 0); Set("m_ReflectionProbeBoxProjection", 1); Set("m_ReflectionProbeAtlas", 1); Set("m_MixedLightingSupported", 0); Set("m_ScalingMode", 0); Set("m_SupportScreenSpaceLensFlare", 0);
+            Set("m_SoftShadowsSupported", 1); Set("m_SoftShadowQuality", new[] { 1, 2, 3 }[q]); Set("m_SupportsLightCookies", 1); Set("m_AdditionalLightsCookieResolution", 1024); Set("m_AdditionalLightsCookieFormat", (int)LightCookieFormat.ColorHDR); Set("m_SupportsLightLayers", 1); Set("m_ReflectionProbeBlending", 0); Set("m_ReflectionProbeBoxProjection", 1); Set("m_ReflectionProbeAtlas", 1); Set("m_MixedLightingSupported", 0); Set("m_ScalingMode", 0); Set("m_SupportScreenSpaceLensFlare", 0);
             s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(a); return a;
             void Set(string prop, int v)
             {

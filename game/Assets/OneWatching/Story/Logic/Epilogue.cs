@@ -14,6 +14,21 @@ namespace OneWatching
         public static float Sway(float t, float seconds) { float s = t - Late - seconds; return s <= 0f ? 0f : 0.022f * Mathf.Exp(-s * 1.5f) * Mathf.Sin(s * 5.2f); }
     }
 
+    /// <summary>The way to her (Take His Hand). He walks backwards and leads somebody who cannot see. Twice the hall claps, and the hand in his wants to go there.</summary>
+    public sealed class LeadingHim
+    {
+        /** metres a second while the player leads */ public const float Speed = 0.6f, /** and when nobody leads: he does it himself, slowly */ Alone = 0.3f, AfterRest = 2.5f, /** how hard he pulls, of the walking force */ Force = 0.4f, /** so long somebody has to lean against it */ Against = 2.4f, /** and so long it lasts for somebody who does nothing */ Longest = 6f, Lost = 0.7f;
+        readonly float length; readonly float[] pulls; int next; float pulling = -1f, against, rest, low; public LeadingHim(float length, params float[] pulls) { this.length = length; this.pulls = pulls; }
+        public float Way { get; private set; } /** 0..1 how much of him is with the hall */ public float Pull { get; private set; } public bool Pulling => pulling >= 0f; public int Pulls => next; public bool There => Way >= length - 0.01f;
+        public void Tick(bool leads, float dt)
+        {
+            rest = leads ? 0f : rest + dt; if (pulling < 0f && next < pulls.Length && Way >= pulls[next]) { next++; pulling = 0f; against = 0f; low = Way - Lost; }
+            float v = leads ? Speed : rest > AfterRest || Way <= 0f && rest > 1f ? Alone : 0f;
+            if (Pulling) { pulling += dt; if (leads) against += dt; v = leads ? Speed * (1f - Force) : -Speed * Force; if (against >= Against || pulling >= Longest) pulling = -1f; }
+            Pull = Mathf.MoveTowards(Pull, Pulling ? 1f : 0f, dt / (Pulling ? 0.9f : 1.4f)); Way = Mathf.Clamp(Way + v * dt, Pulling ? Mathf.Max(0f, low) : 0f, length);
+        }
+    }
+
     /// <summary>We walk (The Red Light). The picture moves first, and the foot comes down half a beat later. Whoever only waits is walked.</summary>
     public sealed class HeavySteps
     {
@@ -92,7 +107,7 @@ namespace OneWatching
         public readonly float Seconds, RulerAt; public readonly IReadOnlyList<Clip> Clips;
         EvidenceCut(float seconds, float rulerAt, params Clip[] clips) { Seconds = seconds; RulerAt = rulerAt; Clips = clips; }
         public static readonly EvidenceCut Full = new(42f, 0.50f, new Clip(What.Intro, 0f, 0.36f), new Clip(What.Night, 0.36f, 0.72f), new Clip(What.After, 0.72f, 1f));
-        /** between Gary and the closet there is one minute */ public static readonly EvidenceCut Short = new(30f, 0.40f, new Clip(What.Intro, 0f, 0.66f), new Clip(What.After, 0.66f, 1f));
+        /** between Gary and the closet there is one minute, seven seconds of it for the shelves */ public static readonly EvidenceCut Short = new(48f, 0.50f, new Clip(What.Intro, 0f, 0.68f), new Clip(What.After, 0.68f, 1f));
         public static readonly EvidenceCut Sitting = new(44f, 0.46f, new Clip(What.Intro, 0f, 0.34f), new Clip(What.Night, 0.34f, 0.64f), new Clip(What.Studio, 0.64f, 1f));
         public static EvidenceCut For(string ending) => ending == Endings.RedLight ? Short : ending == Endings.TakeHisHand ? Sitting : Full;
         /// <summary>The clip at a place of the whole, and the seconds since it began.</summary>
@@ -108,6 +123,13 @@ namespace OneWatching
             Endings.TakeHisHand => new[] { "ep_01_detective_03", "ep_01_detective_17" },
             _ => new[] { "ep_01_detective_03" }
         };
+        /// <summary>What is said, and from which place of the recording on. "" is a page that is turned. Whoever drags the bar past a word does not hear it; the last word is always said.</summary>
+        public static List<(float at, string[] ids)> Words(string ending, bool again)
+        {
+            var cut = For(ending); var talk = new List<string>(Exchange(ending)); if (talk.Count == 1) talk.Add("ep_01_detective_05"); else if (ending == Endings.TakeHisHand) talk.Add("ep_01_detective_05"); else if (ending == Endings.RedLight) talk.Add("");
+            var l = new List<(float, string[])> { (0.02f, new[] { "ep_01_detective_01" }), (0.15f, new[] { "ep_01_detective_02" }), (0.22f, talk.ToArray()), (cut.RulerAt - 3.2f / cut.Seconds, new[] { "ep_01_detective_06" }), (cut.RulerAt, new[] { "ep_01_detective_07", "ep_01_detective_08" }) }; float last = cut.Clips[^1].From;
+            if (ending != Endings.TakeHisHand) l.Add((last + 3.4f / cut.Seconds, new[] { "ep_01_detective_09" })); l.Add((1f - 3.6f / cut.Seconds, new[] { LastLine(ending, again) })); return l;
+        }
         /// <summary>Whoever plays again gets a second file instead of the question, except where the question is another one.</summary>
         public static string LastLine(string ending, bool again) => ending == Endings.TakeHisHand ? "ep_01_detective_20" : again && ending != Endings.RedLight ? "ep_01_detective_11" : "ep_01_detective_10";
         /// <summary>Ten seconds of voices after Morning.</summary>

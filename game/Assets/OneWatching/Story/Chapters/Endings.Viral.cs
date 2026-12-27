@@ -95,8 +95,8 @@ namespace OneWatching
             }
             async void Go()
             {
-                try { for (int f = 0; !over && wall; f++) { for (int i = 0; i < Side * Side; i++) { int late = i * 7 % 11 + i / Side; Graphics.CopyTexture(frames[(f + late) % frames.Count], 0, 0, 0, 0, W, H, wall, 0, 0, i % Side * W, i / Side * H); } await Awaitable.WaitForSecondsAsync(Every, Application.exitCancellationToken); } }
-                catch (Exception e) when (e is not OperationCanceledException) { Debug.LogException(e); } catch (Exception) { }
+                try { for (int f = 0; !over && wall; f++) { for (int i = 0; i < Side * Side; i++) { int late = i * 7 % 11 + i / Side; Graphics.CopyTexture(frames[(f + late) % frames.Count], 0, 0, 0, 0, W, H, wall, 0, 0, i % Side * W, i / Side * H); } for (float t = 0f; t < Every; t += Time.unscaledDeltaTime) await Awaitable.NextFrameAsync(Application.exitCancellationToken); } }
+                catch (Exception e) { if (!Application.exitCancellationToken.IsCancellationRequested) Debug.LogException(e); }
             }
             public void Dispose() { over = true; Ev.MenuEntered -= Dispose; foreach (var f in frames) { f.Release(); UnityEngine.Object.Destroy(f); } frames.Clear(); if (wall) { wall.Release(); UnityEngine.Object.Destroy(wall); } wall = null; }
         }

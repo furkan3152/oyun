@@ -5,7 +5,7 @@ namespace OneWatching
     /// <summary>The front of the mall at eight minutes past five, for the four endings that happen on one side of it or the other. All places are given as he sees them who stands inside and looks out: side (right is plus), out (outside is plus), up.</summary>
     sealed class FrontDoor
     {
-        /** the leaves slide apart; the hands of two people fit between them */ public const float Gap = 1.9f; const string ChainId = "door_chain", TagId = "chain_tag";
+        /** the leaves slide apart; the hands of two people fit between them */ public const float Gap = 1.9f; const string ChainId = "door_chain", TagId = "chain_tag", /** where he may choose to stand in c5.05; not every layout has it */ Pose = "pose_doors";
         readonly StoryContext c; readonly IDoor door; readonly Vector3 zero; public readonly Vector3 Out, Right; public Vector3 In => -Out; bool down;
         FrontDoor(StoryContext c) { this.c = c; var sill = StoryContext.At("main_doors"); door = G.World?.Door("d_main"); Out = Vector3.ProjectOnPlane(sill.Forward, Vector3.up).normalized; if (Out == Vector3.zero) Out = Vector3.back; Right = Vector3.Cross(Vector3.up, Out); zero = sill.Pos + Out * (door != null ? Mathf.Clamp(Vector3.Dot(door.Position - sill.Pos, Out), 0f, 3f) : 1f); }
         public Vector3 P(float side, float outside, float up = 0f) => zero + Right * side + Out * outside + Vector3.up * up;
@@ -24,8 +24,8 @@ namespace OneWatching
             else { if (AssetCatalog.Has<GameObject>(ChainId)) c.Spawn(ChainId, d.Handle, d.Yaw(0f), ChainId, keep: true); if (AssetCatalog.Has<GameObject>("tag_hold")) c.Spawn("tag_hold", d.Handle + Vector3.down * 0.22f, d.Yaw(180f), TagId, keep: true); }
             if (!c.Loading) return d;
             // loaded straight into the ending: the marks of the last hour have to be here as well
-            if (plinth) { Kit.Thing(c, "pedestal_8", d.P(3.1f, -0.75f), d.Yaw(180f), "door_plinth_8", "plinth_pose"); Kit.Thing(c, "name_tag_8", d.P(3.1f, -1.12f, 0.24f), d.Yaw(180f), "door_tag_8"); }
-            if (!Kit.Reduced && !broken) Kit.Thing(c, "blood_hand_on_glass", d.P(-0.55f, -0.03f, 1.38f), d.Yaw(180f), "door_red_hand");
+            if (plinth) { bool named = G.Layout != null && G.Layout.Has(Pose); Vector3 at = named ? StoryContext.Pos(Pose) : d.P(3.1f, -0.75f), front = named ? StoryContext.At(Pose).Forward : d.In; float yaw = Quaternion.LookRotation(front).eulerAngles.y; Kit.Thing(c, "plinth_pose", at, yaw, "plinth_doors", "pedestal_8"); Kit.Thing(c, "name_tag_8", at + front * 0.56f + Vector3.up * 0.3f, yaw, "door_tag_8"); }
+            if (!broken) Kit.Thing(c, "blood_hand_on_glass", d.P(0.5f, -0.03f, 1.3f), d.Yaw(180f), "door_red_hand");
             return d;
         }
         public void Push(float metres, float seconds = 0.5f) => door?.OpenBy(metres, seconds);

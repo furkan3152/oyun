@@ -65,8 +65,8 @@ namespace OneWatching
         /// <summary>Red on a hand of his, where it touched.</summary>
         public Trickle Red(Limb l, string trace, float along, float size, bool palm = true) { if (!l.Ok) return null; var (at, turn) = l.On(along, palm); return Bleed(trace, l.Hand, at, turn, 0f, size, false); }
         int things; /// <summary>A thing for a hand: no weight, no walls.</summary>
-        public GameObject Thing(string type, Vector3 at, float yaw = 0f) { var g = C.Spawn(type, at, yaw, "death_" + type + ++things); if (g) foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; return g; }
-        public Trickle Bleed(string trace, Transform on, Vector3 at, Quaternion turn, float radius = 0f, float size = 1f, bool local = true, bool dry = false) { var b = new Trickle(trace, on, at, turn, dry || D.Reduced, radius, size, local) { Down = 0f }; C.OnLeave(b.Dispose); return b; }
+        public GameObject Thing(string type, Vector3 at, float yaw = 0f) { var g = C.Spawn(type, at, yaw, "kill_" + type + ++things); if (g) foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; return g; }
+        public Trickle Bleed(string trace, Transform on, Vector3 at, Quaternion turn, float radius = 0f, float size = 1f, bool local = true, bool dry = false) { var b = new Trickle(trace, on, at, turn, dry || Blood.Reduced, radius, size, local) { Down = 0f }; C.OnLeave(b.Dispose); return b; }
 
         // ---- time
         /// <summary>Runs one stretch of the scene: every frame the hands and the eye, at their moment the sounds. Nothing is made while it runs.</summary>
@@ -82,7 +82,7 @@ namespace OneWatching
         }
         public void Jump() { Cam.position = Eye; Cam.rotation = Quaternion.LookRotation(On - Eye) * Quaternion.Euler(0f, 0f, Roll); }
         /// <summary>Somewhere else than where he was caught: the picture is gone for a moment, and he has been carried.</summary>
-        public async Awaitable Open(float dark = .45f, float up = .35f) { if (D.Brief || D.At == null) return; if (G.UI != null) await C.Fade(1f, 0f); Heard.Play("death_drag", Eye, .5f); await C.Wait(dark); Jump(); C.Beside(async c => await c.Fade(0f, up)); }
+        public async Awaitable Open(float dark = .45f, float up = .35f) { if (D.Brief || D.At == null) return; if (G.UI != null) await C.Fade(1f, 0f); Heard.Play("kill_drag", Eye, .5f); await C.Wait(dark); Jump(); C.Beside(async c => await c.Fade(0f, up)); }
 
         // ---- the thumbnail
         /// <summary>The last picture is the title picture of the death page. The page holds the same texture, so it is written over. Once early, in case he skips, and once at the end.</summary>
@@ -106,7 +106,7 @@ namespace OneWatching
         {
             var src = AssetCatalog.Get<GameObject>("Danny"); if (!src) return; var g = Object.Instantiate(src, at, turn); g.name = "death danny"; T = g.transform; s.C.OnLeave(() => { if (g) Object.Destroy(g); }); foreach (var c in g.GetComponentsInChildren<Collider>(true)) c.enabled = false; foreach (var a in g.GetComponentsInChildren<Animator>(true)) a.enabled = false;
             var live = G.Player.Transform.Find("Body"); foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { r.gameObject.layer = layer; r.forceRenderingOff = false; Blood.Room(r, at); var same = live ? DeathStage.Find(live, r.name) : null; if (same && r.name.IndexOf("pack", StringComparison.OrdinalIgnoreCase) >= 0) r.gameObject.SetActive(same.gameObject.activeSelf); if (r is SkinnedMeshRenderer k && k.sharedMesh) { k.updateWhenOffscreen = true; for (int i = 0; i < k.sharedMesh.blendShapeCount; i++) { string n = k.sharedMesh.GetBlendShapeName(i); shapes.Add((k, i, n.Substring(n.LastIndexOf('.') + 1))); } } }
-            Head = DeathStage.Find(T, "Head"); if (!hangs) return; armR = s.Hands.Add(T, true, src.transform, true); armL = s.Hands.Add(T, false, src.transform, true); Hang(0f);
+            DannyHand.Dress(T); Head = DeathStage.Find(T, "Head"); if (!hangs) return; armR = s.Hands.Add(T, true, src.transform, true); armL = s.Hands.Add(T, false, src.transform, true); Hang(0f);
         }
         /// <summary>Seen from inside: what sits on the neck is not drawn, the picture is there.</summary>
         public void Headless() { if (!T) return; foreach (var r in T.GetComponentsInChildren<Renderer>(true)) if (r.name.IndexOf("head", StringComparison.OrdinalIgnoreCase) >= 0 || r.name.IndexOf("hair", StringComparison.OrdinalIgnoreCase) >= 0) r.enabled = false; }

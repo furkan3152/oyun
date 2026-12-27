@@ -13,7 +13,7 @@ namespace OneWatching
             s.Eye = s.P(0f, Sits, 0f); s.On = screen; s.Jump(); s.Stand(s.P(.04f, 0f, -1.42f), DeathStage.Yaw(s.Front), "crouch"); Full(s); G.Enemies.SeatedWatch(House, s.Cam); c.OnLeave(() => { if (G.Enemies != null) G.Enemies.DarkFrame = false; });
             // the frame he died in, kept before it is written over
             var last = G.Player.DeathFrame; Texture2D still = null; if (last && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) { still = new Texture2D(last.width, last.height, last.format, false) { name = "last frame" }; Graphics.CopyTexture(last, still); } c.OnLeave(() => { G.World?.SetScreen(Screen, null); if (still) Object.Destroy(still); });
-            var lids = new Lids(s.Cam); c.OnLeave(lids.Dispose); s.Hands.After = lids.Draw; Trickle a = null, b2 = null; if (!d.Reduced) { a = s.Bleed("runs", s.Cam, new Vector3(-.0250f, -.004f, .0512f), Quaternion.Euler(0f, 180f, 4f), 0f, .085f); b2 = s.Bleed("runs", s.Cam, new Vector3(.0262f, -.0055f, .0512f), Quaternion.Euler(0f, 180f, -5f), 0f, .092f); }
+            var lids = new Lids(s.Cam); c.OnLeave(lids.Dispose); s.Hands.After = lids.Draw; Trickle a = null, b2 = null; if (!Blood.Reduced) { a = s.Bleed("runs", s.Cam, new Vector3(-.0250f, -.004f, .0512f), Quaternion.Euler(0f, 180f, 4f), 0f, .085f); b2 = s.Bleed("runs", s.Cam, new Vector3(.0262f, -.0055f, .0512f), Quaternion.Euler(0f, 180f, -5f), 0f, .092f); }
             bool brief = d.Brief; float from = brief ? 5.0f : 0f;
             void Each(float t0)
             {
@@ -26,10 +26,10 @@ namespace OneWatching
                 float fight = open > .9f ? .06f * Mathf.Max(0f, Mathf.Sin(t * 9f)) * Mathf.Max(0f, Mathf.Sin(t * 1.7f)) : 0f; lids.Upper = Mathf.Clamp01(eye + .40f * open - fight); lids.Lower = Mathf.Clamp01(eye + .30f * open - fight * .5f); if (a != null) { a.Down = DeathStage.S(6.5f, 8.8f, t); b2.Down = DeathStage.S(6.9f, 9f, t); }
             }
             void Dark() { c.Sfx("projector_stop", s.Eye - s.Front * 6f, .9f); G.World?.SetScreen(Screen, Texture2D.blackTexture); G.Enemies.DarkFrame = true; } void Film() { if (still) G.World?.SetScreen(Screen, still); c.Sfx("projector_start", s.Eye - s.Front * 6f, .8f); }
-            if (brief) { Dark(); Film(); await s.Short(Each, (.35f, () => Heard.Play("death_lids", s.Eye)), (.6f, () => c.Sfx("danny_gasp", s.Eye))); return; }
+            if (brief) { Dark(); Film(); await s.Short(Each, (.35f, () => Heard.Play("kill_lids", s.Eye)), (.6f, () => c.Sfx("danny_gasp", s.Eye))); return; }
             await s.Open(.4f, .4f); c.Beside(async b => { await b.Wait(1.55f); s.Photo(); });
-            await s.Run(d.Reduced ? 7.4f : 9.4f, Each, (.1f, () => c.Sfx("danny_breath", s.Eye, .8f)), (.75f, Dark), (2.7f, () => c.Sfx("peeky_fur", s.P(0f, 1.2f, -.4f))), (3.1f, () => { Heard.Play("death_grip", s.Eye); c.Sfx("danny_gasp", s.Eye); G.Player.Shake(.12f, .3f); }), (3.75f, Film), (4.3f, () => c.Sfx("danny_breath_hold", s.Eye)), (4.6f, () => c.Mute(.6f, .4f)), (4.8f, () => c.Sfx("peeky_breath", s.P(0f, 1.3f, -.25f))),
-                (5.45f, () => Heard.Play("death_lids", s.Eye)), (5.85f, () => Heard.Play("death_lids", s.Eye, .8f, 1.15f)), (6.1f, () => c.Sfx("danny_gasp", s.Eye, 1f, 1.05f)), (6.7f, () => c.Sfx("peeky_hum", s.P(0f, 1.3f, -.25f), .7f)), (7.0f, () => { c.Mute(0f, .5f); c.Sfx("applause_small", s.P(0f, 1f, 4f), .8f); }), (8.6f, () => c.Sfx("danny_shiver", s.Eye)));
+            await s.Run(Blood.Reduced ? 7.4f : 9.4f, Each, (.1f, () => c.Sfx("danny_breath", s.Eye, .8f)), (.75f, Dark), (2.7f, () => c.Sfx("peeky_fur", s.P(0f, 1.2f, -.4f))), (3.1f, () => { Heard.Play("kill_grip", s.Eye); c.Sfx("danny_gasp", s.Eye); G.Player.Shake(.12f, .3f); }), (3.75f, Film), (4.3f, () => c.Sfx("danny_breath_hold", s.Eye)), (4.6f, () => c.Mute(.6f, .4f)), (4.8f, () => c.Sfx("peeky_breath", s.P(0f, 1.3f, -.25f))),
+                (5.45f, () => Heard.Play("kill_lids", s.Eye)), (5.85f, () => Heard.Play("kill_lids", s.Eye, .8f, 1.15f)), (6.1f, () => c.Sfx("danny_gasp", s.Eye, 1f, 1.05f)), (6.7f, () => c.Sfx("peeky_hum", s.P(0f, 1.3f, -.25f), .7f)), (7.0f, () => { c.Mute(0f, .5f); c.Sfx("applause_small", s.P(0f, 1f, 4f), .8f); }), (8.6f, () => c.Sfx("danny_shiver", s.Eye)));
             s.Photo(); await c.Frame();
         }
         /// <summary>Every seat of the house but his own and the one behind it.</summary>

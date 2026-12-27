@@ -17,6 +17,12 @@ namespace OneWatching
     {
         /// <summary>Is the key down now? It is let go for a moment after every stretch, so that something that wants a new press gets one. The longest hold of the game is eight seconds.</summary>
         public static bool Presses(float age, float stretch = 14f, float pause = .4f) => age >= 0f && age % (stretch + pause) < stretch;
+        /// <summary>Does the next stretch of the way lead through this door, and is it close enough for the handle? Half a metre beyond the corner counts too: a corner of the way often lies on the sill.</summary>
+        public static bool InTheWay(Vector3 me, Vector3 next, Vector3 door, float reach = 1.7f)
+        {
+            if (Mathf.Abs(door.y - me.y) > 1.2f) return false; Vector2 at = new(door.x - me.x, door.z - me.z), way = new(next.x - me.x, next.z - me.z); float far = way.magnitude; if (far < .05f || at.magnitude > reach) return false;
+            way /= far; float on = Vector2.Dot(at, way); return on > 0f && on < far + .5f && (at - way * on).magnitude < .9f;
+        }
     }
 
     /// <summary>An order of the bot holds for half a second of the game, but always for the next two frames: on a slow machine one frame is longer than that, and he would never take a step.</summary>

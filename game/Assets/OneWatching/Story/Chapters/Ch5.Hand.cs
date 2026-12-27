@@ -7,7 +7,7 @@ namespace OneWatching
     {
         static void HandSetup(StoryContext c)
         {
-            Night(c, "studio_center", LightPreset.Flashback1996, MusicState.None, Comes(c) ? 0 : 1); if (!NightPanelOn()) c.PanelsAre(NightPanels.StageLights); c.Light(LightPreset.Flashback1996, 1.5f); Contest(c); c.Set("hand_taken", false); if (G.World?.Door("d_studio_gen") is { } way && !way.IsOpen) way.Open(0f); PlanLamps.Set("st_front_l st_front_r st_house applause st_plinth_8", 0f); if (G.Enemies?.Peeky is not { } he) return;
+            Night(c, "studio_center", LightPreset.Flashback1996, MusicState.None, Comes(c) ? 0 : 1); if (!NightPanelOn()) c.PanelsAre(NightPanels.StageLights); c.Light(LightPreset.Flashback1996, 1.5f); Contest(c); c.Set("hand_taken", false); if (G.World?.Door("d_studio_gen") is { } way && !way.IsOpen) way.Open(c.Loading ? 0f : 1.4f); PlanLamps.Set("st_front_l st_front_r st_house applause st_plinth_8", 0f); if (G.Enemies?.Peeky is not { } he) return;
             if (he.Transform == null || !he.Visible || Unseen(he.Transform.position)) HeStandsBeforeHer(c, he); he.Lethal = false; he.EyesOn = false; he.LookAt(null); if (Flat(he.Transform.position, BeforeSeven) > .5f) { he.State = PeekyState.Display; he.LeadTo(BeforeSeven); }
         }
         static void HandEnd(StoryContext c) { if (c.Get("hand_taken", false) && StoryContext.Offered(Endings.TakeHisHand)) return; if (G.Enemies?.Peeky is { } he) { he.HandOut = false; if (Unseen(he.Transform ? he.Transform.position : c.Me)) he.Vanish(); } }
@@ -15,8 +15,8 @@ namespace OneWatching
         static async Awaitable HisHand(StoryContext c)
         {
             var he = G.Enemies?.Peeky; var p = G.Player; if (he == null || p == null || !Is(Eight)) return; c.S.Place("peeky", he.Transform); bool taken = false, gone = false; void Did(string what) { if (what == "led_taken") taken = true; else if (what == "let_go") gone = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did);
-            c.Beside(async b => { int last = b.LoopAt("applause_small", House, .3f, 30f); await b.Wait(2.4f); G.Audio?.StopLoop(last, 1.8f); for (int i = 0; i < 7; i++) { b.Sfx("clap_one", House, .5f - i * .05f, 1f - i * .02f); await b.Wait(.7f + i * .13f); } }); // a house that empties: one pair of hands, slower, and then not that
-            await c.Until(() => Flat(he.Transform.position, BeforeSeven) < .5f || Leaves5(c), 9f); float yaw = StoryContext.At("studio_plinth_7").Yaw; he.Teleport(BeforeSeven, yaw); he.LookAt(null); he.SetPose("hand_out", .9f); c.Sfx("cloth_move", he.Transform.position + Vector3.up, .4f); await c.Wait(.6f); he.HandOut = true; bool said = false;
+            c.Beside(async b => { b.Sfx("applause_to_one", House, .5f); await b.Wait(10.6f); for (int i = 0; i < 3; i++) { b.Sfx("clap_one", House, .3f - i * .07f, .96f - i * .03f); await b.Wait(1.2f + i * .5f); } }); // a house that empties: one pair of hands, slower, and then not that
+            await c.Until(() => Flat(he.Transform.position, BeforeSeven) < .5f || Leaves5(c), 16f); float yaw = StoryContext.At("studio_plinth_7").Yaw; if (Flat(he.Transform.position, BeforeSeven) < .6f || Unseen(he.Transform.position)) he.Teleport(BeforeSeven, yaw); he.LookAt(null); he.SetPose("hand_out", .9f); c.Sfx("cloth_move", he.Transform.position + Vector3.up, .4f); await c.Wait(.6f); he.HandOut = true; bool said = false;
             using (c.Goal("goto", "d_studio_gen", WayOut + Vector3.right * 1.6f, 1f))
                 while (!Leaves5(c))
                 {

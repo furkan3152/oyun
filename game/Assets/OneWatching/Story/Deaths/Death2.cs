@@ -33,13 +33,13 @@ namespace OneWatching
             }
             void Pull(int i)
             {
-                if (d.Reduced && i > 1) return; Heard.Play("death_tape_tight", s.Eye, .9f, 1f + .1f * i); c.Sfx(i == 0 ? "danny_gasp" : "mg_choke", s.Eye, .9f - .15f * i, .95f); G.Player.Shake(.09f + .03f * i, .3f); if (i == 1) { red = s.Bleed("soak_2", knot, Vector3.zero, Quaternion.identity, 0f, .34f); red.Down = 1f; } if (i == 2) { c.Mute(.9f, .5f); c.Sfx("tinnitus", null, .5f); }
+                if (Blood.Reduced && i > 1) return; Heard.Play("kill_tape_tight", s.Eye, .9f, 1f + .1f * i); c.Sfx(i == 0 ? "danny_gasp" : "mg_choke", s.Eye, .9f - .15f * i, .95f); G.Player.Shake(.09f + .03f * i, .3f); if (i == 1) { red = s.Bleed("soak_2", knot, Vector3.zero, Quaternion.identity, 0f, .34f); red.Down = 1f; } if (i == 2) { c.Mute(.9f, .5f); c.Sfx("tinnitus", null, .5f); }
             }
-            he.LookAt(mark); if (brief) { await s.Short(Each, (0f, () => c.Sfx("cloth_move", s.Eye)), (.1f, () => Pull(1)), (.9f, () => Heard.Play("death_tape_snap", s.Eye))); return; }
+            he.LookAt(mark); if (brief) { await s.Short(Each, (0f, () => c.Sfx("cloth_move", s.Eye)), (.1f, () => Pull(1)), (.9f, () => Heard.Play("kill_tape_snap", s.Eye))); return; }
             await s.Open(); c.Beside(async b => { await b.Wait(1.45f); s.Photo(); });
-            await s.Run(d.Reduced ? 6.1f : 8.4f, Each, (.1f, () => Heard.Play("death_tape", s.E(0f, -.2f, .4f))), (.9f, () => c.Sfx("cloth_move", s.Eye, .6f)), (1.9f, () => Heard.Play("death_tape", s.Eye, .7f, 1.2f)), (2.7f, () => c.Sfx("lens_focus", s.P(0f, 1.6f, .5f), .7f)), (3.2f, () => c.Sfx("peeky_breath", s.P(0f, 1.6f, .5f), .8f)),
-                (4.45f, () => { he.Smile = .8f; c.Sfx("peeky_hum", s.P(0f, 1.6f, .5f), .7f); }), (7.2f, () => { if (!d.Reduced) c.Sfx("body_lub", s.Eye, .9f, .8f); }), (8.1f, () => c.Sfx("body_lub", s.Eye, .6f, .7f)));
-            s.Photo(); Heard.Play("death_tape_snap", s.Eye); await c.Frame();
+            await s.Run(Blood.Reduced ? 6.1f : 8.4f, Each, (.1f, () => Heard.Play("kill_tape", s.E(0f, -.2f, .4f))), (.9f, () => c.Sfx("cloth_move", s.Eye, .6f)), (1.9f, () => Heard.Play("kill_tape", s.Eye, .7f, 1.2f)), (2.7f, () => c.Sfx("lens_focus", s.P(0f, 1.6f, .5f), .7f)), (3.2f, () => c.Sfx("peeky_breath", s.P(0f, 1.6f, .5f), .8f)),
+                (4.45f, () => { he.Smile = .8f; c.Sfx("peeky_hum", s.P(0f, 1.6f, .5f), .7f); }), (7.2f, () => { if (!Blood.Reduced) c.Sfx("body_lub", s.Eye, .9f, .8f); }), (8.1f, () => c.Sfx("body_lub", s.Eye, .6f, .7f)));
+            s.Photo(); Heard.Play("kill_tape_snap", s.Eye); await c.Frame();
         }
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");

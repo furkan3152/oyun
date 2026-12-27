@@ -73,7 +73,7 @@ namespace OneWatching
         /// <summary>Single arms put exactly where the scene wants them, after everybody has been posed for the frame.</summary>
         public static DeathHands Rack(StoryContext c) { var g = new GameObject("ending hands"); c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g); }); return g.AddComponent<DeathHands>(); }
         /// <summary>He is not in this picture.</summary>
-        public static void Unseen(StoryContext c) { var t = G.Player?.Transform; if (!t) return; var all = t.GetComponentsInChildren<Renderer>(true); foreach (var r in all) r.forceRenderingOff = true; c.OnLeave(() => { foreach (var r in all) if (r) r.forceRenderingOff = false; }); }
+        public static Action Unseen(StoryContext c) { var t = G.Player?.Transform; if (!t) return () => { }; var all = t.GetComponentsInChildren<Renderer>(true); foreach (var r in all) r.forceRenderingOff = true; void Back() { foreach (var r in all) if (r) r.forceRenderingOff = false; } c.OnLeave(Back); return Back; }
         /// <summary>A second lens with a picture of its own: what a phone in the scene sees.</summary>
         public static (Camera eye, RenderTexture picture) Lens(StoryContext c, string name, int w, int h, float fov)
         {
@@ -103,10 +103,17 @@ namespace OneWatching
         {
             float was = 0f; for (int i = 0; i < count; i++) { await c.Wait((four[i] - was) * Beat); was = four[i]; string own = i == 3 && last != null ? "jingle_" + last + "_4" : null; c.Sfx(own != null && AssetCatalog.Has<AudioClip>(own) ? own : "jingle_" + timbre + "_" + (i + 1), at, loud); }
         }
-        static int under = -1;
+        static int under = -1, names;
         /// <summary>A sound that goes on under the credits. The menu ends it, or the two officers.</summary>
         public static void Under(string loop, float volume) { Hush(0.1f); under = G.Audio?.Loop(loop, G.Player?.Cam ? G.Player.Cam.transform : null, volume, 60f) ?? -1; }
         public static void Hush(float fade) { if (under >= 0) G.Audio?.StopLoop(under, fade); under = -1; }
+        /// <summary>The names are over: nothing of what was meant to be heard under them comes any more.</summary>
+        public static void NamesOver() { names++; Hush(1.2f); }
+        /// <summary>Something that happens when the scene is long over and the names go by. Whoever is back in the menu before that does not hear it any more.</summary>
+        public static async void Later(float seconds, Action what)
+        {
+            int mine = names; bool gone = false; void Off() => gone = true; Ev.MenuEntered += Off; try { for (float t = 0f; t < seconds && !gone && mine == names; t += Time.unscaledDeltaTime) await Awaitable.NextFrameAsync(Application.exitCancellationToken); if (!gone && mine == names) what(); } catch (Exception e) { if (!Application.exitCancellationToken.IsCancellationRequested) Debug.LogException(e); } finally { Ev.MenuEntered -= Off; }
+        }
         /// <summary>A thing falls out of a hand and lies there.</summary>
         public static async Awaitable Falls(StoryContext c, GameObject g, float floor, string sound, float loud = 0.8f)
         {
@@ -138,7 +145,7 @@ namespace OneWatching
         /// <summary>An invisible floor where feet stand for a scene.</summary>
         public static void Floor(StoryContext c, Vector3 centre, Vector3 size) { var g = new GameObject("ending_floor") { layer = 8 }; g.transform.SetParent(c.S.Root, false); g.transform.position = centre + Vector3.down * (size.y * 0.5f); g.AddComponent<BoxCollider>().size = size; Physics.SyncTransforms(); c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g); }); }
         static Shader lit, unlit;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { lit = unlit = null; under = -1; request = null; stick = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { lit = unlit = null; under = -1; names = 0; request = null; stick = false; }
         /// <summary>A flat piece of something: paper that takes the light, or glass that gives it.</summary>
         public static GameObject Flat(StoryContext c, string name, Texture picture, float w, float h, bool glows, Color? colour = null)
         {

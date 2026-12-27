@@ -9,8 +9,8 @@ namespace OneWatching
         {
             if (!DeathStage.Ready) return; var s = new DeathStage(c, d); if (s.He == null) return; var he = s.He; var mine = s.Mine(true); s.Mine(false).Let(); bool brief = d.Brief; float from = brief ? 5.35f : 0f, crack = 0f; bool broken = false; Trickle red = null;
             // the one that does it right, in the light of his lamp, on Danny's left
-            var place = s.P(-.52f, 0f, 1.75f); if (Physics.Linecast(s.Eye, place + Vector3.up * 1.2f, out var wall, 1 << 8, QueryTriggerInteraction.Ignore)) place = DeathStage.Ground(wall.point - (place - s.Eye).normalized * .35f); int who = 1; for (int i = 1; i < 8; i++) { bool there = false; foreach (var o in G.Enemies.Mannequins) there |= o.Number == i; if (!there) { who = i; break; } } var model = G.Enemies.SpawnMannequin("death_model", place, DeathStage.Yaw(s.Eye - place), "stand", who); Limb right = null;
-            if (model != null && model.Transform) { c.OnLeave(() => G.Enemies?.Despawn("death_model")); right = s.Hands.Add(model.Transform, true, DeathStage.Asset("Contestant_" + model.Number), true); right.Lag = 0f; right.Tremor = 0f; }
+            var place = s.P(-.52f, 0f, 1.75f); if (Physics.Linecast(s.Eye, place + Vector3.up * 1.2f, out var wall, 1 << 8, QueryTriggerInteraction.Ignore)) place = DeathStage.Ground(wall.point - (place - s.Eye).normalized * .35f); int who = 1; for (int i = 1; i < 8; i++) { bool there = false; foreach (var o in G.Enemies.Mannequins) there |= o.Number == i; if (!there) { who = i; break; } } var model = G.Enemies.SpawnMannequin("kill_model", place, DeathStage.Yaw(s.Eye - place), "stand", who); Limb right = null;
+            if (model != null && model.Transform) { c.OnLeave(() => G.Enemies?.Despawn("kill_model")); right = s.Hands.Add(model.Transform, true, DeathStage.Asset("Contestant_" + model.Number), true); right.Lag = 0f; right.Tremor = 0f; }
             s.Stand(s.P(.62f, 0f, 1.12f), DeathStage.Yaw(s.V(-.45f, 0f, -1f)), "inspect_face"); var mark = c.S.Point("mark", s.Eye, Quaternion.identity); he.LookAt(mark);
             void Each(float t0)
             {
@@ -28,12 +28,12 @@ namespace OneWatching
                 mark.position = Vector3.Lerp(mark.position, looks && model?.Transform ? model.Transform.position + Vector3.up * 1.35f : let > .3f ? s.Eye : Vector3.Lerp(w, e, .5f), c.Dt * 6f);
                 crack = Mathf.MoveTowards(crack, 0f, c.Dt * .9f); s.Near = DeathStage.Away; s.Eye = s.P(-.04f * turn - .05f * crack, DeathStage.Tall - .05f * crack + .02f * turn, .03f * turn); Vector3 arm = s.Eye + s.V(.30f, -.10f, 1f), other = s.Eye + s.V(-.24f, -.10f, 1f); s.On = Vector3.Lerp(Vector3.Lerp(arm, other, looks ? .62f : .12f), s.Eye + s.V(-.55f, .05f, 1f), crack * .8f); if (let > 0f) s.On = Vector3.Lerp(s.On, s.Eye + s.V(.02f, -.09f, 1f), let); s.Roll = -5f * turn - 7f * crack; s.Lag = crack > .5f ? .07f : .3f; s.Fov = Mathf.Lerp(47f, 43f, turn);
             }
-            void Joint(float pitch) { Heard.Play("death_joint", mine.Ok ? mine.Fore.position : s.Eye, .8f, pitch); G.Player.Shake(.05f, .5f); }
-            void Crack() { broken = true; crack = 1f; Heard.Play("death_joint_last", mine.Ok ? mine.Fore.position : s.Eye); c.Sfx("danny_gasp", s.Eye, 1f, 1.06f); G.Player.Shake(.22f, .45f); c.Mute(.6f, .2f); red = s.Red(s.L, "finger_tips", .15f, .9f); if (red != null) red.Down = 1f; }
+            void Joint(float pitch) { Heard.Play("kill_joint", mine.Ok ? mine.Fore.position : s.Eye, .8f, pitch); G.Player.Shake(.05f, .5f); }
+            void Crack() { broken = true; crack = 1f; Heard.Play("kill_joint_last", mine.Ok ? mine.Fore.position : s.Eye); c.Sfx("danny_gasp", s.Eye, 1f, 1.06f); G.Player.Shake(.22f, .45f); c.Mute(.6f, .2f); red = s.Red(s.L, "finger_tips", .15f, .9f); if (red != null) red.Down = 1f; }
             if (brief) { await s.Short(Each, (0f, () => Joint(.9f)), (.55f, Crack)); return; }
             c.Beside(async b => { await b.Wait(1.5f); s.Photo(); });
-            await s.Run(d.Reduced ? 6.0f : 8.7f, Each, (.05f, () => c.Sfx("danny_gasp", s.Eye, .8f)), (.2f, () => c.Sfx("peeky_fur", s.P(.4f, 1.4f, .7f), .7f)), (.9f, () => Heard.Play("death_grip", s.E(.2f, 0f, .4f), .7f)), (1.95f, () => Joint(1.15f)), (2.9f, () => c.Sfx("lens_focus", s.P(.4f, 1.8f, .7f), .6f)), (3.2f, () => c.Sfx("danny_breath", s.Eye)), (3.55f, () => Joint(1f)), (4.1f, () => Joint(.86f)), (4.7f, () => { c.Sfx("peeky_hum", s.P(.4f, 1.8f, .7f), .7f); c.Sfx("danny_shiver", s.Eye); }),
-                (5.85f, Crack), (6.8f, () => { he.Smile = 1f; c.Sfx("body_out", s.Eye, .9f, .9f); }), (7.7f, () => Heard.Play("death_wipe", s.P(.2f, 1.4f, .6f), .8f)), (8.2f, () => Heard.Play("death_wipe", s.P(.2f, 1.4f, .6f), .6f, 1.12f)));
+            await s.Run(Blood.Reduced ? 6.0f : 8.7f, Each, (.05f, () => c.Sfx("danny_gasp", s.Eye, .8f)), (.2f, () => c.Sfx("peeky_fur", s.P(.4f, 1.4f, .7f), .7f)), (.9f, () => Heard.Play("kill_grip", s.E(.2f, 0f, .4f), .7f)), (1.95f, () => Joint(1.15f)), (2.9f, () => c.Sfx("lens_focus", s.P(.4f, 1.8f, .7f), .6f)), (3.2f, () => c.Sfx("danny_breath", s.Eye)), (3.55f, () => Joint(1f)), (4.1f, () => Joint(.86f)), (4.7f, () => { c.Sfx("peeky_hum", s.P(.4f, 1.8f, .7f), .7f); c.Sfx("danny_shiver", s.Eye); }),
+                (5.85f, Crack), (6.8f, () => { he.Smile = 1f; c.Sfx("body_out", s.Eye, .9f, .9f); }), (7.7f, () => Heard.Play("kill_wipe", s.P(.2f, 1.4f, .6f), .8f)), (8.2f, () => Heard.Play("kill_wipe", s.P(.2f, 1.4f, .6f), .6f, 1.12f)));
             s.Photo(); await c.Frame();
         }
     }

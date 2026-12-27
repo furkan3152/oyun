@@ -12,18 +12,21 @@ namespace OneWatching
         static void Home(StoryContext c)
         {
             if (!c.Loading) G.UI?.Fade(1f, 0f, c.Token); else if (G.Game != null) G.Game.HoldBlack = true; c.S.ForgetObjective(); c.Set("mom_called", true); G.Game?.SaveCheckpoint(Doors); // whoever stops here goes on at the doors, behind the call
-            c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Door, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.Allow(false, false, false, false, false, false); Bedroom.Enter(c, sit: false); G.Player?.Teleport(Bedroom.Door, 180f); c.LoopAt("amb_kitchen_far", Bedroom.Hall, 0.7f, 14f);
+            c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Door, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.Allow(false, false, false, false, false, false); Bedroom.Enter(c, sit: false); G.Player?.Teleport(Bedroom.Door, 180f); c.LoopAt("amb_kitchen_far", Bedroom.Hall, 0.7f, 14f); Bedroom.DoorLight(1f); c.OnLeave(() => Bedroom.DoorLight(0f));
         }
         static async Awaitable Run(StoryContext c)
         {
             Vector3 table = Bedroom.Hall + Vector3.up * 0.8f, desk = Bedroom.Chair + Vector3.forward * -0.2f; async Awaitable If(string line) { if (StoryContext.Has(line)) await c.Say(line); }
+            // whoever has seen enough of it walks to the door, and he is a man who has something to do: what has not been said by then is not said
+            bool goes = false; async Awaitable Talk(string line) { if (!goes) await c.Say(line); } async Awaitable Plate(float pause) { if (goes) return; await c.Until(() => goes, pause); if (!goes) c.Sfx("plate_set", table); }
             using (c.Freeze("home"))
             {
-                await c.Fade(1f, 0f); c.Sfx("bus_door"); await c.Wait(2.2f); c.Sfx("door_house"); await c.Fade(0f, 1.5f); await c.Wait(0.5f); await c.Say("e1_danny_01"); await c.MomMaySpeak(); await c.Say("e1_mom_01"); await Walk(c, Bedroom.Door, desk, 2.4f); c.Anim("look_at_camera"); await c.Say("e1_danny_02");
+                await c.Fade(1f, 0f); c.Sfx("bus_door"); await c.Wait(2.2f); c.Sfx("door_house"); await c.Fade(0f, 1.5f); await c.Wait(0.5f); await c.Say("e1_danny_01"); await c.MomMaySpeak(); await c.Say("e1_mom_01"); await Walk(c, Bedroom.Door, desk, 2.4f); c.Anim("look_at_camera");
+                using var goal = c.Goal("wait", "supper"); var asks = c.BesideUntil(async b => { for (float held = 0f; held < 0.7f; held = GameInput.Move.sqrMagnitude > 0.1f ? held + b.Dt : 0f) await b.Frame(); goes = true; }); await Talk("e1_danny_02");
                 // one hears her lay the table. He does not take the bag off
-                c.Sfx("plate_set", table); await c.Say("e1_mom_03"); await c.Say("e1_danny_03"); await c.Wait(0.6f); c.Sfx("plate_set", table); await c.Say("e1_mom_04"); await c.Say("e1_danny_04"); await c.Wait(0.5f); c.Sfx("plate_set", table); await c.Say("e1_mom_05");
-                if (c.NG) { await c.Wait(0.9f); c.Sfx("plate_set", table); await c.Say("e1_danny_07"); await c.Say("e1_mom_07"); }
-                await c.Wait(2f); await c.Say("e1_danny_06"); await c.Say("e1_mom_06"); c.Beside(b => Walk(b, desk, Bedroom.Hall, 3.2f)); await c.Wait(1.4f); await If("c1_07_danny_10"); await c.Wait(1.4f); G.Player?.Teleport(Bedroom.Hall + Vector3.forward * 3f, 0f); c.Sfx("door_house");
+                await Plate(0.1f); await Talk("e1_mom_03"); await Talk("e1_danny_03"); await Plate(0.6f); await Talk("e1_mom_04"); await Talk("e1_danny_04"); await Plate(0.5f); await Talk("e1_mom_05");
+                if (c.NG) { await Plate(0.9f); await Talk("e1_danny_07"); await Talk("e1_mom_07"); }
+                await c.Until(() => goes, 2f); asks.Dispose(); await c.Say("e1_danny_06"); await c.Say("e1_mom_06"); c.Beside(b => Walk(b, desk, Bedroom.Hall, 3.2f)); await c.Wait(1.4f); await If("c1_07_danny_10"); await c.Wait(1.4f); G.Player?.Teleport(Bedroom.Hall + Vector3.forward * 3f, 0f); c.Sfx("door_house");
                 // the picture stays on the empty room. One plate is taken up, and put down again
                 await c.Wait(3.6f); c.Sfx("plate_set", table, 0.6f); await c.Wait(1.8f); c.Sfx("plate_set", table, 0.7f); await c.Wait(1.6f); await c.Fade(1f, 0.05f);
             }
@@ -31,7 +34,7 @@ namespace OneWatching
         }
         static async Awaitable Walk(StoryContext c, Vector3 from, Vector3 to, float seconds)
         {
-            var body = G.Player?.Transform; if (!body) return; c.Anim("walk"); Vector3 d = to - from; d.y = 0f; Quaternion was = body.rotation, face = Quaternion.LookRotation(d); for (float t = 0; t < seconds; t += c.Dt) { if (!body) return; body.SetPositionAndRotation(Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds)), Quaternion.Slerp(was, face, t * 3f)); await c.Frame(); } c.Anim("idle", 0.3f);
+            var body = G.Player?.Transform; if (!body) return; c.Anim("walk"); Vector3 d = to - from; d.y = 0f; Quaternion was = body.rotation, face = Quaternion.LookRotation(d); float step = 0.2f; for (float t = 0; t < seconds; t += c.Dt) { if (!body) return; if ((step -= c.Dt) < 0f) { step = 0.52f; c.Sfx("foot_carpet", body.position, 0.25f); } body.SetPositionAndRotation(Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds)), Quaternion.Slerp(was, face, t * 3f)); await c.Frame(); } c.Anim("idle", 0.3f);
         }
         /// <summary>The way home. Never mentioned, always there. Before the call he stands in the evening sun for a second and turns round; after it the first push gets a sentence and the second one goes home.</summary>
         public static void MainDoors(StoryContext c)

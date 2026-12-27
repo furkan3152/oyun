@@ -31,15 +31,15 @@ namespace OneWatching
             }
             void Rib(int i)
             {
-                if (d.Reduced && i > 2) return; Heard.Play("death_rib", s.P(0f, 1.25f, .05f), .75f + .05f * i, 1.06f - .05f * i); Heard.Play("death_gravel", s.P(0f, 1.2f, .05f), .5f, .9f + .07f * i); G.Player.Shake(.16f, .22f); if (i is 0 or 3) c.Sfx("danny_gasp", s.Eye, .8f, .94f);
+                if (Blood.Reduced && i > 2) return; Heard.Play("kill_rib", s.P(0f, 1.25f, .05f), .75f + .05f * i, 1.06f - .05f * i); Heard.Play("kill_gravel", s.P(0f, 1.2f, .05f), .5f, .9f + .07f * i); G.Player.Shake(.16f, .22f); if (i is 0 or 3) c.Sfx("danny_gasp", s.Eye, .8f, .94f);
             }
             void Reach() { red = s.Red(s.L, "glove_stroke", .115f, 1f); }
             if (brief) { await s.Short(Each, (.05f, () => c.Sfx("peeky_hug", s.Eye, .9f)), (.45f, () => from = 3.32f), (1.02f, () => Rib(4))); return; }
             c.Beside(async b => { await b.Wait(1.7f); s.Photo(); });
-            await s.Run(d.Reduced ? 7.7f : 9f, Each,
+            await s.Run(Blood.Reduced ? 7.7f : 9f, Each,
                 (.05f, () => c.Sfx("danny_gasp", s.Eye, .8f)), (.15f, () => c.Sfx("peeky_fur", s.P(0f, 1.6f, 1f), .8f)), (.9f, () => { he.Smile = 1f; c.Sfx("peeky_step_soft", s.P(0f, 0f, 1f)); }), (1.7f, () => { c.Sfx("peeky_hug", s.Eye); c.Mute(.55f, 1.6f); }),
-                (2.3f, () => Heard.Play("death_breath_out", s.Eye)), (2.6f, () => c.Sfx("peeky_squeeze", s.Eye, .7f)), (4.4f, () => c.Sfx("peeky_breath", s.P(-.2f, 1.6f, .1f), .8f)), (5.6f, () => c.Sfx("peeky_hum", s.P(-.2f, 1.6f, .1f), .75f)), (5.8f, () => { Reach(); if (red != null) red.Down = 1f; Heard.Play("death_stroke", s.P(.1f, 1.65f, -.1f)); }), (6.42f, () => Heard.Play("death_stroke", s.P(.1f, 1.65f, -.1f), .8f)),
-                (7.35f, () => Heard.Play("death_drop", s.P(.1f, .1f, .3f), .5f)), (7.95f, () => Heard.Play("death_wipe", s.P(-.1f, 1.3f, .3f))), (8.5f, () => Heard.Play("death_wipe", s.P(-.1f, 1.3f, .3f), .7f, 1.1f)));
+                (2.3f, () => Heard.Play("kill_breath_out", s.Eye)), (2.6f, () => c.Sfx("peeky_squeeze", s.Eye, .7f)), (4.4f, () => c.Sfx("peeky_breath", s.P(-.2f, 1.6f, .1f), .8f)), (5.6f, () => c.Sfx("peeky_hum", s.P(-.2f, 1.6f, .1f), .75f)), (5.8f, () => { Reach(); if (red != null) red.Down = 1f; Heard.Play("kill_stroke", s.P(.1f, 1.65f, -.1f)); }), (6.42f, () => Heard.Play("kill_stroke", s.P(.1f, 1.65f, -.1f), .8f)),
+                (7.35f, () => Heard.Play("kill_drop", s.P(.1f, .1f, .3f), .5f)), (7.95f, () => Heard.Play("kill_wipe", s.P(-.1f, 1.3f, .3f))), (8.5f, () => Heard.Play("kill_wipe", s.P(-.1f, 1.3f, .3f), .7f, 1.1f)));
             s.Photo(); await c.Frame();
         }
     }

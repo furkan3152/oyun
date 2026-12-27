@@ -28,6 +28,8 @@ namespace OneWatching
             // two headlights across the lot, low. They stand there
             var low = Pair(c, d); PlanLamps.Set(FrontDoor.Far, 0.25f); int air = c.LoopAt("amb_outside", d.P(Side, 2.5f, 2f), 0.16f, 24f); c.Beside(async b => { while (true) { await b.Wait(1.7f, 5.2f); b.Sfx("drip", d.P(UnityEngine.Random.Range(-3f, 7f), 0.7f, 0.1f), 0.3f); } });
 
+            if (c.Speedrun) { arm.At(at + d.Right * 0.235f + Vector3.down * 0.275f + d.Out * 0.37f, Vector3.up, d.In, 0.07f); c.Beside(async b => { while (true) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); await b.Frame(); } }); await c.Fade(0f, 0.3f); await c.Wait(3f); film.Dispose(); await c.Fade(1f, 0f); c.Hush(); Kit.Under("applause_endless_loop", 0.5f); return; }
+
             // the rule
             var hand = new RaisedHand(); bool sees = true, inside = true; float away = 0f; void Look(bool on) { sees = on; away = 0f; if (!on) hand.LooksAway(); }
             void Lift() { int n = hand.Raised; Vector3 w = n switch { 1 => new Vector3(0.21f, -0.47f, 0.33f), 2 => new Vector3(0.23f, -0.365f, 0.36f), _ => new Vector3(0.235f, -0.275f, 0.37f) }; arm.At(at + d.Right * w.x + Vector3.up * w.y + d.Out * w.z, Vector3.Lerp(d.Out * 0.8f + Vector3.up, Vector3.up, n / 3f), Vector3.Lerp(Vector3.up - d.Out * 0.2f, d.In, n / 3f), n switch { 1 => 0.42f, 2 => 0.24f, _ => 0.07f }); c.Sfx("mannequin_scrape", at + Vector3.down * 0.3f, 0.75f); c.S.Progress(); }

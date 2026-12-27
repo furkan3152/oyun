@@ -42,13 +42,13 @@ namespace OneWatching
             Vector3 eight = StoryContext.Pos(Eight); using (c.Goal("pose", Eight, eight, 1f))
                 while (true)
                 {
-                    await c.Frame(); if (Leaves5(c)) { away = true; break; } if (p.IsPosing && InStudio(c)) { if (await LooksHimOver(c, he, show)) break; show.Danger = 0f; continue; }
+                    await c.Frame(); if (Leaves5(c) || he.State == PeekyState.Display && !p.IsPosing && Flat(c.Me, WayOut) < 3.2f && Mathf.Abs(c.Me.y - WayOut.y) < 2f) { away = true; break; } /* across, between two waves: what happens behind him he can still turn round for */ if (p.IsPosing && InStudio(c)) { if (await LooksHimOver(c, he, show)) break; show.Danger = 0f; continue; }
                     if (he.State is PeekyState.Chase or PeekyState.Search or PeekyState.Approach or PeekyState.Caring or PeekyState.Inspect) continue; if (he.State != PeekyState.Display) { he.State = PeekyState.Display; Returns(he); } Watches(c, he, show);
                 }
             show.Over = true; if (away) { c.Done(); return; }
 
             // The red light is out. He has turned round. A door stands open, and there is light behind it. Everything says: go.
-            he.LookAt(null); he.EyesOn = false; c.Sfx("cam_rec_off", he.Transform.position + Vector3.up * 2f, .9f); he.Lethal = false; if (he.State != PeekyState.Display) he.State = PeekyState.Display; Returns(he); await c.Wait(1.1f); if (G.World?.Door("d_studio_gen") is { } way) way.Open(1.6f); c.Sfx("far_creak", WayOut + Vector3.up, .5f); if (c.Get("mom_missed", false) && c.First("sorry_mom")) { await c.Say("c5_05_danny_02"); }
+            he.LookAt(null); he.EyesOn = false; c.Sfx("cam_rec_off", he.Transform.position + Vector3.up * 2f, .9f); he.Lethal = false; if (he.State != PeekyState.Display) he.State = PeekyState.Display; Returns(he); await c.Wait(1.1f); if (G.World?.Door("d_studio_gen") is { } way) way.Open(1.6f); c.Sfx("far_creak", WayOut + Vector3.up, .5f); if (c.Get("missedher", false) && c.First("sorry_mom")) { await c.Say("c5_05_danny_02"); }
             if (!p.IsPosing) { await c.Wait(.6f); c.Done(); return; }
             string how = await c.Plinth(n => Cue(c, he, show, n), () => c.Sfx("foot_shuffle", c.Me, .25f)); if (how == "stays") { c.Done(); await c.Wait(1.2f); return; }
             c.Done(); c.Sfx("foot_carpet", c.Me, .6f); await c.Wait(.5f);
@@ -66,21 +66,21 @@ namespace OneWatching
         // ---- the hall claps, and stops
         static async Awaitable Applause(StoryContext c, Show s)
         {
-            int roar = c.LoopAt("applause_loop", House, 0f, 40f), low = c.LoopAt("applause_far", House + Vector3.up * 2f, .1f, 40f); float t = 0f, period = c.ByDiff(10f, 9f, 8f), quiet = c.ByDiff(3.2f, 3.8f, 4.4f);
-            while (!s.Over || s.Hand == -1) { t += c.Dt; float at = t % period, k = s.Dark ? 0f : s.Over ? .8f : Mathf.Clamp01(at / .9f) * Mathf.Clamp01((period - quiet - at) / .7f); s.K = Mathf.MoveTowards(s.K, k, c.Dt * 1.6f); G.Audio?.LoopParam(roar, s.K * .75f, 1f); G.Audio?.LoopParam(low, s.Dark ? 0f : .1f, 1f); if (s.Hand >= 0) break; await c.Frame(); }
+            int roar = c.LoopAt("applause_loop", House, 0f, 40f), low = c.LoopAt("applause_loop", House + Vector3.up * 2f, .1f, 40f); float t = 0f, period = c.ByDiff(10f, 9f, 8f), quiet = c.ByDiff(3.2f, 3.8f, 4.4f);
+            while (!s.Over || s.Hand == -1) { t += c.Dt; float at = t % period, k = s.Dark ? 0f : s.Over ? .8f : Mathf.Clamp01(at / .9f) * Mathf.Clamp01((period - quiet - at) / .7f); s.K = Mathf.MoveTowards(s.K, k, c.Dt * 1.6f); G.Audio?.LoopParam(roar, s.K * .75f, 1f); G.Audio?.LoopParam(low, s.Dark ? 0f : .1f, .8f); if (s.Hand >= 0) break; await c.Frame(); }
             // One pair of hands goes on. Then not even that.
             float v = s.K * .75f; for (float f = 0f; f < 2.2f; f += c.Dt) { G.Audio?.LoopParam(roar, v * (1f - f / 2.2f), 1f); await c.Frame(); } G.Audio?.StopLoop(roar, .1f); G.Audio?.StopLoop(low, .4f); Vector3 one = House + new Vector3(1.4f, 0f, .5f); while (s.Hand == 0) { c.Sfx("clap_one", one, .55f, UnityEngine.Random.Range(.94f, 1.05f)); await c.Wait(.62f, .8f); }
         }
         /// <summary>While they clap he belongs to them. When it is quiet he looks down the row, and whoever walks then is the one who walks.</summary>
         static void Watches(StoryContext c, IPeeky he, Show s)
         {
-            var p = G.Player; if (s.Dark || p.HidingIn != null || !InStudio(c) || p.IsPosing) { s.Danger = Mathf.MoveTowards(s.Danger, 0f, c.Dt * .3f); return; } if (s.Loud) { s.Danger = Mathf.MoveTowards(s.Danger, 0f, c.Dt * .22f); if (looks) { looks = false; he.EyesOn = false; he.LookAt(null); he.SetPose("clap", .4f); } return; }
-            if (s.K > .15f) return; Vector3 eye = he.Transform.position + Vector3.up * 1.9f; if (!looks) { looks = true; he.EyesOn = true; he.SetPose("stand", .35f); he.LookAt(p.Transform); c.Sfx("mannequin_turn", eye, .5f); c.Sfx("lens_focus", eye, .6f); stood = c.Me; } if (!p.VisibleFrom(eye)) return;
+            var p = G.Player; if (s.Dark || !InStudio(c) || p.IsPosing) { s.Danger = Mathf.MoveTowards(s.Danger, 0f, c.Dt * .3f); return; } if (s.Loud) { s.Danger = Mathf.MoveTowards(s.Danger, 0f, c.Dt * .22f); if (looks) { looks = false; he.EyesOn = false; he.LookAt(null); he.SetPose("clap", .4f); } return; }
+            if (s.K > .15f) return; Vector3 eye = he.Transform.position + Vector3.up * 1.9f; if (!looks) { looks = true; he.EyesOn = true; he.SetPose("stand", .35f); he.LookAt(p.Transform); c.Sfx("mannequin_turn", eye, .5f); c.Sfx("lens_focus", eye, .6f); stood = c.Me; } if (!p.VisibleFrom(eye)) { s.Danger = Mathf.MoveTowards(s.Danger, 0f, c.Dt * .25f); stood = c.Me; return; }
             float moved = c.Dt > 0f ? Flat(c.Me, stood) / c.Dt : 0f; stood = c.Me; float was = s.Danger; s.Danger += c.Dt * (moved > .3f ? 1f / c.ByDiff(2.2f, 1.7f, 1.3f) : 1f / 16f); s.Open += c.Dt;
             if (was < .45f && s.Danger >= .45f) { he.SetPose("offer_hand", .5f); c.Sfx("peeky_breath", eye, .7f); if (c.SheIsWithHim && c.First("doll_calls")) c.Beside(b => SheCalls(b, he, s)); } if (s.Danger < 1f) return;
             s.Danger = 0f; looks = false; he.LookAt(null); he.EyesOn = true; he.State = PeekyState.Chase; c.Sfx("applause_cut", House, .5f);
         }
-        static bool looks; static Vector3 stood; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { looks = false; stood = default; putAway.Clear(); }
+        static bool looks; static Vector3 stood; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { looks = looksBack = false; stood = default; putAway.Clear(); }
         /// <summary>From the far side of the room, small and clear. He turns round at once; he would know it anywhere.</summary>
         static async Awaitable SheCalls(StoryContext c, IPeeky he, Show s) { var far = c.S.Point("bag", StoryContext.Up("studio_dressing", 1f), Quaternion.identity); c.S.Place("nell", far); await c.Say("c5_05_doll_01"); he.SetPose("stand", .3f); he.LookAt(far); for (float t = 0f; t < 5.5f; t += c.Dt) { s.Danger = 0f; await c.Frame(); } he.LookAt(null); looks = false; }
 
@@ -92,7 +92,7 @@ namespace OneWatching
             bool done = false; int slips = 0; void Did(string what) { if (what == "inspect_done") done = true; else if (what == "tell") he.Touch(++slips == 1 ? "shoulder" : "chin", 1.8f); } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); he.InspectSeconds = c.Speedrun ? 12f : 24f; he.State = PeekyState.Inspect; float t = 0f; string call = null; bool rang = false, looking = false; float since = 0f; bool Moved() => call is "answered" or "declined";
             async Awaitable Rings(StoryContext b)
             {
-                b.Signal = PhoneSignal.WifiCalling; string r = G.UI == null ? "missed" : await G.UI.Page("call", new PageArgs { Thread = new[] { "mom" }, Seconds = 13f }, b.Token); call = r; if (r == "missed") { b.Set("mom_missed", true); await b.Wait(.6f); G.UI?.Toast(StoryContext.T("c5_05_ui_05"), 4f); return; } if (r != "answered") return;
+                b.Signal = PhoneSignal.WifiCalling; string r = G.UI == null ? "missed" : await G.UI.Page("call", new PageArgs { Thread = new[] { "mom" }, Seconds = 13f }, b.Token); call = r; if (r == "missed") { b.Set("missedher", true); await b.Wait(.6f); G.UI?.Toast(StoryContext.T("c5_05_ui_05"), 4f); return; } if (r != "answered") return;
                 await b.Say("c5_05_mom_01"); b.EndCall();
             }
             while (!done && he.State == PeekyState.Inspect)

@@ -38,6 +38,11 @@ namespace OneWatching.Tests
             while (!f.Empty && n++ < 4000) { var q = p + f.Step(p, .5f, .02f, out bool r) * (2.6f * .02f); asked |= r; if ((new Vector2(q.x - 3, q.z)).magnitude > .8f) p = q; }
             Assert.IsTrue(f.Empty, $"stopped at {p.x:0.0} {p.z:0.0}"); Assert.Greater(f.Unstuck, 0);
         }
+        [Test] public void OpensOnlyTheDoorHeWalksThrough()
+        {
+            var door = new Vector3(-31, 0, 5); Assert.IsTrue(BotRules.InTheWay(new Vector3(-30.6f, 0, 4.4f), new Vector3(-31.3f, 0, 4.7f), door), "the sill"); Assert.IsTrue(BotRules.InTheWay(new Vector3(-29.6f, 0, 5), new Vector3(-36, 0, 5), door));
+            Assert.IsFalse(BotRules.InTheWay(new Vector3(-29.6f, 0, 5), new Vector3(-20, 0, 5), door), "behind him"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-30, 0, 3.8f), new Vector3(-30, 0, 12), door + Vector3.left * .2f), "he walks past it"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-25, 0, 5), new Vector3(-36, 0, 5), door), "too far"); Assert.IsFalse(BotRules.InTheWay(new Vector3(-30, 5, 5), new Vector3(-36, 5, 5), door), "another storey");
+        }
         [Test] public void AHeldKeyIsLetGoNowAndThen() { Assert.IsTrue(BotRules.Presses(0f)); Assert.IsTrue(BotRules.Presses(8.5f), "the starter on the hardest setting"); Assert.IsFalse(BotRules.Presses(14.2f)); Assert.IsTrue(BotRules.Presses(14.5f)); Assert.IsFalse(BotRules.Presses(1.3f, 1.2f, .3f)); Assert.IsFalse(BotRules.Presses(-1f)); }
     }
     public class CommandLineTests
