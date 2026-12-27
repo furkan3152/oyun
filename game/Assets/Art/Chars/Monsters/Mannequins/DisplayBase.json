@@ -1,0 +1,16 @@
+{
+ "materials": {
+  "mat_chrome": {
+   "BC": "display_base_albedo.jpg",
+   "N": "display_base_normal.png",
+   "MOS": "display_base_mask.png"
+  }
+ },
+ "facts": {
+  "triangles": {
+   "Plate": 576,
+   "Rod": 272
+  },
+  "note": "plate 36 cm, rod to the right calf of the female figure in pose stand; hide Rod for other poses"
+ }
+}

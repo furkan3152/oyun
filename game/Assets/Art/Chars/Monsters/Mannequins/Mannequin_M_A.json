@@ -1,0 +1,194 @@
+{
+ "materials": {
+  "mat_mannequin_m_body": {
+   "BC": "mannequin_m_body_albedo.jpg",
+   "N": "mannequin_m_body_normal.png",
+   "MOS": "mannequin_m_body_mask.png"
+  },
+  "mat_mannequin_m_head": {
+   "BC": "mannequin_m_head_albedo.jpg",
+   "N": "mannequin_m_head_normal.png",
+   "MOS": "mannequin_m_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_albedo.png"
+  }
+ },
+ "clips": {
+  "pose_stand": {
+   "loop": false
+  },
+  "pose_head_turn": {
+   "loop": false
+  },
+  "pose_look_over_shoulder": {
+   "loop": false
+  },
+  "pose_hand_on_hip": {
+   "loop": false
+  },
+  "pose_wave": {
+   "loop": false
+  },
+  "pose_wave_low": {
+   "loop": false
+  },
+  "pose_present": {
+   "loop": false
+  },
+  "pose_cover_eyes": {
+   "loop": false
+  },
+  "pose_peek_fingers": {
+   "loop": false
+  },
+  "pose_shush": {
+   "loop": false
+  },
+  "pose_reach": {
+   "loop": false
+  },
+  "pose_reach_low": {
+   "loop": false
+  },
+  "pose_offer_hand": {
+   "loop": false
+  },
+  "pose_copy_crouch": {
+   "loop": false
+  },
+  "pose_copy_film": {
+   "loop": false
+  },
+  "pose_copy_flashlight": {
+   "loop": false
+  },
+  "pose_copy_stand": {
+   "loop": false
+  },
+  "pose_copy_run": {
+   "loop": false
+  },
+  "pose_copy_pose": {
+   "loop": false
+  },
+  "pose_knock": {
+   "loop": false
+  },
+  "pose_point": {
+   "loop": false
+  },
+  "pose_clap_open": {
+   "loop": false
+  },
+  "pose_clap_shut": {
+   "loop": false
+  },
+  "pose_sit": {
+   "loop": false
+  },
+  "pose_lie": {
+   "loop": false
+  },
+  "pose_hug": {
+   "loop": false
+  },
+  "pose_switch": {
+   "loop": false
+  },
+  "pose_close_door": {
+   "loop": false
+  },
+  "pose_arms_crossed": {
+   "loop": false
+  },
+  "pose_phone_look": {
+   "loop": false
+  },
+  "pose_look_up": {
+   "loop": false
+  },
+  "pose_laugh": {
+   "loop": false
+  },
+  "pose_cheer": {
+   "loop": false
+  },
+  "pose_talking": {
+   "loop": false
+  },
+  "pose_step_l": {
+   "loop": false
+  },
+  "pose_step_r": {
+   "loop": false
+  },
+  "pose_check_watch": {
+   "loop": false
+  },
+  "pose_fix_collar": {
+   "loop": false
+  },
+  "pose_lean_listen": {
+   "loop": false
+  },
+  "pose_lie_front": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.939,
+  "triangles": {
+   "low_M_Head": 6300,
+   "low_M_Body": 7200,
+   "Tag": 8,
+   "Cord": 166
+  },
+  "poses": {
+   "pose_stand": "stand",
+   "pose_head_turn": "head_turn",
+   "pose_look_over_shoulder": "look_over_shoulder",
+   "pose_hand_on_hip": "hand_on_hip",
+   "pose_wave": "wave",
+   "pose_wave_low": "wave_low",
+   "pose_present": "present",
+   "pose_cover_eyes": "cover_eyes",
+   "pose_peek_fingers": "peek_fingers",
+   "pose_shush": "shush",
+   "pose_reach": "reach",
+   "pose_reach_low": "reach_low",
+   "pose_offer_hand": "offer_hand",
+   "pose_copy_crouch": "copy_crouch",
+   "pose_copy_film": "copy_film",
+   "pose_copy_flashlight": "copy_flashlight",
+   "pose_copy_stand": "copy_stand",
+   "pose_copy_run": "copy_run",
+   "pose_copy_pose": "copy_pose",
+   "pose_knock": "knock",
+   "pose_point": "point",
+   "pose_clap_open": "clap_open",
+   "pose_clap_shut": "clap_shut",
+   "pose_sit": "sit",
+   "pose_lie": "lie",
+   "pose_hug": "hug",
+   "pose_switch": "switch",
+   "pose_close_door": "close_door",
+   "pose_arms_crossed": "arms_crossed",
+   "pose_phone_look": "phone_look",
+   "pose_look_up": "look_up",
+   "pose_laugh": "laugh",
+   "pose_cheer": "cheer",
+   "pose_talking": "talking",
+   "pose_step_l": "step_l",
+   "pose_step_r": "step_r",
+   "pose_check_watch": "check_watch",
+   "pose_fix_collar": "fix_collar",
+   "pose_lean_listen": "lean_listen",
+   "pose_lie_front": "lie_front"
+  }
+ }
+}
