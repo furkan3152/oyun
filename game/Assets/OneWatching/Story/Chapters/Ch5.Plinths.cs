@@ -50,7 +50,7 @@ namespace OneWatching
             // The red light is out. He has turned round. A door stands open, and there is light behind it. Everything says: go.
             he.LookAt(null); he.EyesOn = false; c.Sfx("cam_rec_off", he.Transform.position + Vector3.up * 2f, .9f); he.Lethal = false; if (he.State != PeekyState.Display) he.State = PeekyState.Display; Returns(he); await c.Wait(1.1f); if (G.World?.Door("d_studio_gen") is { } way) way.Open(1.6f); c.Sfx("far_creak", WayOut + Vector3.up, .5f); if (c.Get("missedher", false) && c.First("sorry_mom")) { await c.Say("c5_05_danny_02"); }
             if (!p.IsPosing) { await c.Wait(.6f); c.Done(); return; }
-            string how = await c.Plinth(n => Cue(c, he, show, n), () => c.Sfx("foot_shuffle", c.Me, .25f)); if (how == "stays") { c.Done(); await c.Wait(1.2f); return; }
+            string how = await c.Plinth(n => Cue(c, he, show, n), () => c.Sfx("foot_shuffle", c.Me, .25f)); if (how == "stays") { c.Done(); await c.ByHand(); await c.Wait(1.2f); return; }
             c.Done(); c.Sfx("foot_carpet", c.Me, .6f); await c.Wait(.5f);
             switch (how)
             {
@@ -69,7 +69,7 @@ namespace OneWatching
             int roar = c.LoopAt("applause_loop", House, 0f, 40f), low = c.LoopAt("applause_loop", House + Vector3.up * 2f, .1f, 40f); float t = 0f, period = c.ByDiff(10f, 9f, 8f), quiet = c.ByDiff(3.2f, 3.8f, 4.4f);
             while (!s.Over || s.Hand == -1) { t += c.Dt; float at = t % period, k = s.Dark ? 0f : s.Over ? .8f : Mathf.Clamp01(at / .9f) * Mathf.Clamp01((period - quiet - at) / .7f); s.K = Mathf.MoveTowards(s.K, k, c.Dt * 1.6f); G.Audio?.LoopParam(roar, s.K * .75f, 1f); G.Audio?.LoopParam(low, s.Dark ? 0f : .1f, .8f); if (s.Hand >= 0) break; await c.Frame(); }
             // One pair of hands goes on. Then not even that.
-            float v = s.K * .75f; for (float f = 0f; f < 2.2f; f += c.Dt) { G.Audio?.LoopParam(roar, v * (1f - f / 2.2f), 1f); await c.Frame(); } G.Audio?.StopLoop(roar, .1f); G.Audio?.StopLoop(low, .4f); Vector3 one = House + new Vector3(1.4f, 0f, .5f); if (s.Hand == 0) c.Caption("cap_hands_one_pair", one, 4f); while (s.Hand == 0) { c.Sfx("clap_one", one, .55f, UnityEngine.Random.Range(.94f, 1.05f)); await c.Wait(.62f, .8f); }
+            float v = s.K * .75f; for (float f = 0f; f < 2.2f; f += c.Dt) { G.Audio?.LoopParam(roar, v * (1f - f / 2.2f), 1f); await c.Frame(); } G.Audio?.StopLoop(roar, .1f); G.Audio?.StopLoop(low, .4f); Vector3 one = House + new Vector3(1.4f, 0f, .5f); if (s.Hand == 0) c.Caption("cap_hands_one_pair", one, 4f); while (s.Hand == 0) { c.Sfx("clap_one", one, .55f, c.Roll("scene", .94f, 1.05f)); await c.Wait(.62f, .8f); }
         }
         /// <summary>While they clap he belongs to them. When it is quiet he looks down the row, and whoever walks then is the one who walks.</summary>
         static void Watches(StoryContext c, IPeeky he, Show s)

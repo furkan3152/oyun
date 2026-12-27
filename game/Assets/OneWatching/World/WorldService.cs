@@ -139,7 +139,7 @@ namespace OneWatching.World
             id ??= type + "_s" + ++serial; Despawn(id); var size = WorldBuilder.SizeOf(mall, type); bool known = size != Vector3.zero; var g = WorldBuilder.Prop(mall, new Layout.PropDef { Id = id, Type = type, Pos = pos, Yaw = yaw, Solid = known && size.y > .45f && Mathf.Max(size.x, size.z) > .3f }, true); spawned.Add(id);
             if (g.TryGetComponent<BoxCollider>(out var c)) { var o = g.AddComponent<UnityEngine.AI.NavMeshObstacle>(); o.shape = UnityEngine.AI.NavMeshObstacleShape.Box; o.center = c.center; o.size = c.size; o.carving = true; } return g;
         }
-        public void Despawn(string id) { if (id == null || !spawned.Remove(id)) return; if (!mall.Props.Remove(id, out var g) || !g) return; foreach (var s in mall.Screens.Where(s => !s.Value.Renderer || s.Value.Renderer.transform.IsChildOf(g.transform)).Select(s => s.Key).ToList()) { mall.Screens[s].Dispose(); mall.Screens.Remove(s); } Destroy(g); }
+        public void Despawn(string id) { if (id == null || !spawned.Remove(id)) return; if (!mall.Props.Remove(id, out var g) || !g) return; foreach (var s in mall.Screens.Where(s => !s.Value.Renderer || s.Value.Renderer.transform.IsChildOf(g.transform)).Select(s => s.Key).ToList()) { cctv.RemoveMirror(mall.Screens[s]); mall.Screens[s].Dispose(); mall.Screens.Remove(s); } Destroy(g); }
         public bool CanSee(Vector3 from, Vector3 to) => !Physics.Linecast(from, to, Lay.SightMask, QueryTriggerInteraction.Ignore);
         public bool TryPath(Vector3 from, Vector3 to, List<Vector3> corners) => nav.TryPath(from, to, corners); public bool TryWalk(Vector3 from, Vector3 to, List<Vector3> corners) => nav.TryPath(from, to, corners, false);
         public void ShowSet(string setId) { if (setId != null && setId != "bedroom") { Sh.Once($"no set '{setId}'"); return; } if (Set == setId) return; Set = setId; bedroom.Show(setId == "bedroom"); Ev.SetShown?.Invoke(setId); }
@@ -151,8 +151,14 @@ namespace OneWatching.World
         int Screens(string id, System.Action<ScreenSurface> f) { if (id == null) return 0; if (mall.Screens.TryGetValue(id, out var one) && one.Renderer) { f(one); return 1; } int n = 0; foreach (var s in mall.Screens.Values) if (s.Group == id && s.Renderer) { f(s); n++; } return n; }
         public void SetScreen(string screenId, Texture tex) { if (Screens(screenId, s => { s.Fixed = tex; s.Show(tex, null); }) == 0) Sh.Once($"no screen '{screenId}'"); }
         public void AddCamera(string id, Vector3 pos, Vector3 lookAt, float fov = 70f) => cctv.Add(id, pos, lookAt, fov);
+        public void TakePicture(Vector3 pos, Vector3 lookAt, float fov, System.Action<Texture> done) => cctv.Once(pos, lookAt, fov, done);
         public void ShowCamera(string screenId, string cameraId) { if (cameraId != null && !cctv.Has(cameraId)) { Sh.Once($"no camera '{cameraId}'"); return; } if (Screens(screenId, s => { if (cameraId == null) s.Show(s.Fixed, null); else s.Show(cctv.Texture(cameraId), cameraId); }) == 0) Sh.Once($"no screen '{screenId}'"); }
         /// <summary>The live picture of a camera for somebody else to show. It keeps running until ResetState.</summary>
+        public void FacingGlass(string front, string behind)
+        {
+            ScreenSurface Of(string id) { var g = Prop(id); if (!g) return null; bool known = mall.Screens.ContainsKey(id); string type = null; foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.parent == g.transform && t.name.StartsWith("mirror_stand", System.StringComparison.Ordinal)) type = "mirror_stand"; var s = ScreenKit.Glass(mall, g, type); if (s != null && !known) cctv.AddMirror(s); return s; }
+            var a = Of(front); var b = Of(behind); if (a == null || b == null) cctv.Facing(null, null); else cctv.Facing(a, b);
+        }
         public Texture CameraFeed(string cameraId) { if (!cctv.Has(cameraId)) return null; cctv.Hold(cameraId); return cctv.Texture(cameraId); }
         public void FogGlass(Vector3 point, float radius, float breath, float smile = 0f)
         {

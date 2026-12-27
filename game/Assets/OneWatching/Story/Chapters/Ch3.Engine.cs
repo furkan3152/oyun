@@ -71,11 +71,40 @@ namespace OneWatching
         /// <summary>They have come as far as they came, and that is an arm's length. The engine is in front of him, so they are behind him; if he has walked off, behind him all the same.</summary>
         static void Gather(StoryContext c)
         {
+            if (c.Version("10") == "obey+") { Reserved(c); return; }
             Vector3 main = StoryContext.Pos("generator_main"), me = c.Me, look = G.Player?.LookDir ?? Vector3.forward; bool there = Flat(me, main) < 1.3f; Vector3 centre = there || !Among(c.Room, "generator") ? main : me, f = there || !Among(c.Room, "generator") ? StoryContext.At("generator_main").Forward : Flatten(look), r = Vector3.Cross(Vector3.up, f); int holds = c.NG ? 4 : -1;
             for (int i = 0; i < Hall; i++)
             {
                 var m = InHall(i); if (m == null) continue; var at = centre + r * ring[i].x - f * ring[i].y; m.State = MannequinState.Prop; if (Shown(m.Transform.position) || Flat(at, me) < .95f || !Fits(at)) { if (Flat(m.Transform.position, me) < 5f) { m.TurnHeadTo(G.Player?.EyePos ?? me); m.SetPose("wave_low"); } continue; }
                 m.Teleport(at, YawTo(at, me)); m.SetPose(i % 3 == 1 ? "reach" : "wave_low"); m.TurnHeadTo(G.Player?.EyePos ?? me); if (i == holds) c.Spawn("fuel_can", at + m.Transform.right * .3f + m.Transform.forward * .12f + Vector3.up * .5f, YawTo(at, me), "their_can", true);
+            }
+        }
+        // ---- slot 10, for somebody who does as he is told: they have kept a place for him
+        /// <summary>The middle of the ring, on the short way to the studio. Two stand between it and the engine and show him where to, eight stand round it, two wait behind those. Open are the side he comes from, the side to the studio, and one more.</summary>
+        static Vector3 KeptPlace => StoryContext.Pos("generator_main") + new Vector3(-3.8f, 0f, 1.4f); const float KeptRing = 1.55f, KeptClose = 1.12f; static readonly float[] kept = { 33f, 66f, 99f, 131f, 197f, 229f, 295f, 327f };
+        static Vector3 Kept(int i, float radius) { var way = Flatten(No3Door - KeptPlace); if (i < kept.Length) return KeptPlace + Quaternion.Euler(0f, kept[i], 0f) * way * radius; Vector3 main = StoryContext.Pos("generator_main"), to = Flatten(KeptPlace - main); int k = i - kept.Length; return k switch { 0 => main + to * 2.2f + Vector3.Cross(Vector3.up, to) * .95f, 1 => main + to * 1.2f - Vector3.Cross(Vector3.up, to) * .95f, _ => KeptPlace + Quaternion.Euler(0f, k == 2 ? 240f : 284f, 0f) * way * 2.7f }; }
+        /// <summary>He turns round, and they do not look at him. All of them look at a square of tape on the floor, the one he stood on this morning.</summary>
+        static void Reserved(StoryContext c)
+        {
+            var middle = KeptPlace; Ch1.TapeSquare(c, middle, YawTo(middle, No3Door), true); int holds = c.NG ? 4 : -1; for (int i = 0; i < Hall; i++)
+            {
+                var m = InHall(i); if (m == null) continue; var at = Kept(i, KeptRing); m.State = MannequinState.Prop; if (Shown(m.Transform.position) || Shown(at) || Flat(at, c.Me) < .95f || !Fits(at)) { m.TurnHeadTo(middle); continue; } bool shows = i - kept.Length is 0 or 1;
+                m.Teleport(at, shows ? YawTo(StoryContext.Pos("generator_main"), middle) + (i % 2 == 0 ? -70f : 70f) : YawTo(at, middle)); m.SetPose(shows ? "present" : "stand"); m.TurnHeadTo(middle + Vector3.up * .05f); if (i == holds) c.Spawn("fuel_can", at + m.Transform.right * .3f + m.Transform.forward * .12f + Vector3.up * .5f, YawTo(at, middle), "their_can", true);
+            }
+        }
+        /// <summary>Whoever goes round it goes round it, and they go on looking at the floor. Whoever stands on it for one second has been waited for: every head he does not see turns to him, and each comes the one step. The way he came is shut then; two ways out are left, and he has to squeeze.</summary>
+        static async Awaitable StandsOnIt(StoryContext c)
+        {
+            var middle = KeptPlace; Prints.Put(c, ("c1_02_note_02", middle, 3.5f)); float t = 0f; while (t < 1f) { await c.Frame(); t = Flat(c.Me, middle) < .52f ? t + c.Dt : 0f; }
+            int shuts = -1; var came = Kept(3, 1f) + Kept(4, 1f) - middle * 2f; var stepped = new bool[Hall]; float until = c.Now + 14f; Vector3 eye = Vector3.zero;
+            while (c.Now < until && Flat(c.Me, middle) < KeptRing + .4f)
+            {
+                eye = G.Player?.EyePos ?? c.Me; for (int i = 0; i < Hall; i++)
+                {
+                    if (stepped[i] || InHall(i) is not { } m || Shown(m.Transform.position)) continue; Vector3 at; if (Flat(m.Transform.position, middle) > 3f) { m.TurnHeadTo(eye); continue; } if (i < kept.Length) at = Kept(i, KeptClose); else if (shuts < 0) at = middle + Flatten(came) * KeptClose; else { m.TurnHeadTo(eye); continue; }
+                    if (Shown(at) || Flat(at, c.Me) < .5f || !Fits(at)) { m.TurnHeadTo(eye); continue; } if (i >= kept.Length) shuts = i; stepped[i] = true; m.Teleport(at, YawTo(at, c.Me)); m.SetPose(i % 3 == 1 ? "reach_low" : "wave_low"); m.TurnHeadTo(eye); c.Sfx("mannequin_hand", at + Vector3.up, .35f, .9f + i * .015f); await c.Wait(.09f);
+                }
+                await c.Wait(.2f);
             }
         }
         static async Awaitable LightsOn(StoryContext c)
@@ -86,11 +115,11 @@ namespace OneWatching
             {
                 // It coughs twice. In between it is as dark as before, and that is when they take the last step.
                 foreach (var id in hallIds) if (G.Enemies?.Mannequin(id) is { } m) m.State = MannequinState.Prop;
-                if (!calm) { c.Power("generator", .12f, .15f); await c.Wait(.5f); c.Power("generator", 0f, .1f); await c.Wait(.5f); Gather(c); await c.Wait(1.2f); c.Power("generator", .18f, .2f); c.Sfx("generator_pull", Lever, .6f); await c.Wait(.6f); c.Power("generator", 0f, .1f); await c.Wait(1.6f); } else { Gather(c); await c.Wait(2.4f); }
-                c.Sfx("breaker_clunk", StoryContext.Up("generator_panel", 1.4f)); c.Light(LightPreset.Generator, 2.4f); await c.Wait(.4f); c.Sfx("power_up", Lever, .8f);
+                if (c.Speedrun) Gather(c); else if (!calm) { c.Power("generator", .12f, .15f); await c.Wait(.5f); c.Power("generator", 0f, .1f); await c.Wait(.5f); Gather(c); await c.Wait(1.2f); c.Power("generator", .18f, .2f); c.Sfx("generator_pull", Lever, .6f); await c.Wait(.6f); c.Power("generator", 0f, .1f); await c.Wait(1.6f); } else { Gather(c); await c.Wait(2.4f); }
+                c.Sfx("breaker_clunk", StoryContext.Up("generator_panel", 1.4f)); c.Light(LightPreset.Generator, c.Speedrun ? .6f : 2.4f); if (!c.Speedrun) await c.Wait(.4f); c.Sfx("power_up", Lever, .8f);
             }
-            if (c.First("c3_08_danny_01")) { c.Music(MusicState.MallDay, .4f); c.Beside(async b => { await b.Wait(4.2f); b.Music(MusicState.None, .05f); }); await c.Wait(1.3f); await c.Say("c3_08_danny_01"); }
-            c.Aside("mind_mom_20"); if (version == "obey-") Clear(c); else if (version == "care-" && !c.Get(FallenUp, false) && InHall(1) is { } near)
+            if (c.First("c3_08_danny_01")) { c.Music(MusicState.MallDay, .4f); c.Beside(async b => { await b.Wait(4.2f); b.Music(MusicState.None, .05f); }); if (!c.Speedrun) await c.Wait(1.3f); await c.Say("c3_08_danny_01"); }
+            c.Aside("mind_mom_20"); if (version == "obey+") c.Beside(StandsOnIt); if (version == "obey-") Clear(c); else if (version == "care-" && !c.Get(FallenUp, false) && InHall(1) is { } near)
             {
                 // The one he stepped over in the store has got up by itself. It stands nearest, and the paper tag is still on its foot.
                 if (Stock(Fallen) != null) G.Enemies.Despawn(stockIds[Fallen]); near.SetPose("reach_low"); c.Spawn("tag_foot", near.Transform.position + near.Transform.right * .12f + near.Transform.forward * .1f + Vector3.up * .06f, near.Transform.eulerAngles.y, "tag_risen", true);

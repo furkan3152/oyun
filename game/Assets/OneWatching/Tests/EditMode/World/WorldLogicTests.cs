@@ -153,4 +153,18 @@ namespace OneWatching.Tests
         }
         [Test] public void TheRoomOfDannyIgnoresTheMall() { var a = LightPresets.Look(LightPreset.Open, LightPresets.Kind.Set); var b = LightPresets.Look(LightPreset.Blackout, LightPresets.Kind.Set); Assert.AreEqual(a.Main, b.Main); Assert.AreEqual(a.Sky, b.Sky); Assert.Greater(LightPresets.Look(LightPreset.FakeMorning, LightPresets.Kind.Set).Sky.r, a.Sky.r * 4); }
     }
+    public class MirrorTests
+    {
+        static bool HisBack(float x, float z, out Vector3 onFront, out Vector3 onBehind, out Vector3 side, out Vector3 middle)
+        {
+            Vector3 front = new(42.835f, 1.3f, 10f), eye = new(x, 1.66f, z), h = Quaternion.Euler(0f, 55f, 0f) * Vector3.forward, n = h * Mathf.Cos(6f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(6f * Mathf.Deg2Rad), look = Vector3.right; middle = new Vector3(40f, .918f, 9.4f) + h * .02f; side = Quaternion.Euler(0f, 55f, 0f) * Vector3.right; onFront = onBehind = default;
+            for (int i = 0; i < 8; i++) { var back = new Vector3(x, 1.36f, z) - look * .15f + Vector3.Cross(Vector3.up, look) * .045f; if (!MirrorMath.Twice(eye, back, front, Vector3.left, middle, n, out onFront, out onBehind)) return false; look = onFront - eye; look.y = 0f; look.Normalize(); } return true;
+        }
+        [Test] public void BehindTheFirstChairOneSeesOnesOwnBack()
+        {
+            foreach (var (x, z) in new[] { (40.6f, 10.2f), (41f, 10.6f), (41.2f, 10.8f) }) { Assert.IsTrue(HisBack(x, z, out var a, out var b, out var side, out var mid), x + " " + z); Assert.That(a.y, Is.InRange(.86f, 1.74f), "inside the glass on the wall"); Assert.That(a.z, Is.InRange(9.65f, 10.35f)); Assert.Less(Mathf.Abs(Vector3.Dot(b - mid, side)), .24f, "inside the standing one"); Assert.Less(Mathf.Abs(b.y - mid.y), .77f); }
+            Assert.IsFalse(HisBack(41f, 8.2f, out var c, out var d, out var s, out var m) && Mathf.Abs(c.z - 10f) < .35f && Mathf.Abs(Vector3.Dot(d - m, s)) < .24f, "from the door it is only a mirror");
+        }
+        [Test] public void AGlassTurnsTheWorldRoundOnce() { Vector3 n = Vector3.back; var (at, look) = MirrorMath.Across(new Vector3(.3f, 1.6f, -2f), Quaternion.identity, Vector3.up * 1.5f, n); Assert.AreEqual(2f, at.z, 1e-5f); Assert.AreEqual(.3f, at.x, 1e-5f); Assert.AreEqual(-1f, (look * Vector3.forward).z, 1e-5f); Assert.AreEqual(1f, (look * Vector3.up).y, 1e-5f); }
+    }
 }

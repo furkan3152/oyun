@@ -55,4 +55,14 @@ namespace OneWatching.Tests.Player
         [Test] public void TheTrailLeadsBack() { FuelTrail.Clear(); try { FuelTrail.Show(new[] { Vector3.zero, new Vector3(1f, 0f, 0f), new Vector3(2f, 0f, 0f) }); Assert.AreEqual(new Vector3(1f, 0f, 0f), FuelTrail.Near(new Vector3(1.2f, 0f, .1f), 2f)); Assert.IsNull(FuelTrail.Near(new Vector3(9f, 0f, 0f), 2f)); } finally { FuelTrail.Clear(); } }
         [Test] public void HandsOnALadderTakeTurns() { Assert.AreEqual(HandPose.Rung(0f).Pos.y, HandPose.Rung(.9999f).Pos.y, .01f, "no jump"); Assert.Greater(HandPose.Rung(.3f).Pos.y, HandPose.Rung(0f).Pos.y + .3f); for (float p = 0f; p < 1f; p += .05f) Assert.Less(Mathf.Min(HandPose.Rung(p).Pos.y, HandPose.Rung(p + .5f).Pos.y), .1f, "one hand always holds below"); }
     }
+    public class ChalkOnHisBackTests
+    {
+        static readonly Vector3[] cloth = { new(-1f, 0f, 0f), new(1f, 0f, 0f), new(1f, 2f, 0f), new(-1f, 2f, 0f), new(-1f, 0f, .4f), new(1f, 0f, .4f), new(1f, 2f, .4f) }; static readonly int[] front = { 0, 2, 1, 0, 3, 2, 4, 6, 5 };
+        [Test] public void TheHandMeetsTheNearestCloth()
+        {
+            float best = 3f; Vector3 n = default; Assert.IsTrue(SurfaceRay.Nearest(cloth, front, new Vector3(.2f, 1f, -1f), Vector3.forward, ref best, ref n)); Assert.AreEqual(1f, best, 1e-4f, "the back, not the chest behind it"); Assert.AreEqual(-1f, n.z, 1e-4f, "towards the hand, whichever way the triangle is turned");
+            best = 3f; Assert.IsTrue(SurfaceRay.Nearest(cloth, front, new Vector3(.2f, .5f, 2f), Vector3.back, ref best, ref n)); Assert.AreEqual(1.6f, best, 1e-4f); Assert.AreEqual(1f, n.z, 1e-4f); best = .5f; Assert.IsFalse(SurfaceRay.Nearest(cloth, front, new Vector3(.2f, 1f, -1f), Vector3.forward, ref best, ref n), "out of reach"); best = 3f; Assert.IsFalse(SurfaceRay.Nearest(cloth, front, new Vector3(4f, 1f, -1f), Vector3.forward, ref best, ref n));
+        }
+        [Test] public void ItIsATick() { var t = SurfaceRay.Tick; int low = 0; for (int i = 1; i < t.Length; i++) { Assert.Greater(t[i].x, t[i - 1].x, "drawn from left to right"); if (t[i].y < t[low].y) low = i; } Assert.That(low, Is.InRange(1, t.Length - 3)); Assert.Greater(t[^1].y, t[0].y + .08f, "the long stroke goes up on the right"); foreach (var p in t) Assert.That(p.z, Is.InRange(.004f, .02f)); }
+    }
 }

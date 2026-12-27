@@ -23,7 +23,7 @@ namespace OneWatching.Chars
         public MannequinState State = MannequinState.Prop; public float Speed = 1.15f; public bool Lethal = true, /** the beat is one in which nobody can kill him */ Learns; public bool Kills => Lethal && !Learns;
         public bool Seen { get; private set; } = true; public bool Lit { get; private set; } = true; public float UnseenFor { get; private set; } public int Steps { get; private set; }
         float next, dark, edge, close; bool angleSeen; Rng rng;
-        public MannequinBrain(int seed) { rng = new Rng(seed); next = 1f; }
+        public MannequinBrain(int seed) { rng = new Rng(seed); next = 1f; } public void Seed(int seed) => rng = new Rng(seed);
         public void Rest(float seconds) { next = Mathf.Max(next, seconds); close = 0; }
         public void ForgetSight() { UnseenFor = 0; Seen = true; angleSeen = true; edge = 0; close = 0; }
         public bool Moves => State is MannequinState.Stalker or MannequinState.Hunting or MannequinState.Returned;

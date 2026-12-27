@@ -101,9 +101,25 @@ namespace OneWatching
         /// <summary>The kind of place he used most tonight is taken. Somebody sits there as he sits. It does nothing. It was there first.</summary>
         static async Awaitable Twin(StoryContext c)
         {
+            bool his = c.Version("13") == "hide+";
             while (true)
             {
-                await c.Wait(2f); var a = HideTwins.At(G.Run?.Hides, G.Layout); if (a == null || G.Layout == null || !G.Layout.Has(a.Id)) continue; if (G.Player?.HidingIn == a.Id || !HidePlaces.IsFree(a.Id) || !Unseen(a.Pos, .9f) || Flat(a.Pos, c.Me) < 5f) continue; G.Enemies?.FillHide(a.Id); return;
+                await c.Wait(.5f); var a = his ? Taken() : HideTwins.At(G.Run?.Hides, G.Layout); if (a == null || G.Layout == null || !G.Layout.Has(a.Id)) continue; if (G.Player?.HidingIn == a.Id || !HidePlaces.IsFree(a.Id) || !Unseen(a.Pos, .9f) || Flat(a.Pos, c.Me) < 5f) continue; G.Enemies?.FillHide(a.Id); if (his) await Warm(c, a); return;
+            }
+        }
+        /// <summary>The place in here that is like his. Whoever has hidden all night without ever being hunted there has one as well.</summary>
+        static Layout.Anchor Taken() => HideTwins.At(G.Run?.Hides, G.Layout) ?? (G.Layout == null ? null : HideTwins.For(G.Run?.Hides?.Favourite(1), G.Layout) ?? HideTwins.For("rail", G.Layout));
+        /// <summary>One hears it from some way off: somebody in there breathes as he breathes, and holds it when he comes too near. If he tries it all the same, his hand finds a sleeve with an arm in it, and it is closed again from inside. Every other place in these rooms is his.</summary>
+        static async Awaitable Warm(StoryContext c, Layout.Anchor a)
+        {
+            var mouth = a.Pos + Vector3.up * Mathf.Max(.5f, a.Eye); bool touched = false; var try_ = c.Spot("taken_" + a.Id, mouth, "ui_player_hide_" + (a.Family == "cover" ? "any" : a.Family ?? "any"), _ => touched = true, 0f, 1.9f, true, () => !touched && G.Player is { HidingIn: null }); try_.NeedsHands = true;
+            c.Beside(async b =>
+            {
+                await b.Until(() => touched); b.Sfx("cloth_move", mouth, .9f); G.Player?.Shake(.35f, .3f); G.World?.Stir(a.Pos, "figure"); await b.Wait(1.1f); b.Sfx("breath_in_close", mouth, .5f); await b.Wait(.7f); b.Sfx("curtain_close", mouth, .7f); b.Caption("cap_rings", mouth); G.World?.Stir(a.Pos, "figure");
+            });
+            bool told = false; while (true)
+            {
+                await c.Until(() => Flat(a.Pos, c.Me) < 9f && (touched ? Flat(a.Pos, c.Me) > 5f : Flat(a.Pos, c.Me) > 1.5f)); c.Sfx("breath_in_slow", mouth, .55f); if (!told) { told = true; c.Caption("cap_breath_close", mouth, 2.5f); } if (Flat(a.Pos, c.Me) < 5f) G.World?.Stir(a.Pos, "figure"); await c.Wait(1.7f); if (Flat(a.Pos, c.Me) < 1.5f) { await c.Wait(2.5f); continue; } c.Sfx("breath_out_slow", mouth, .6f); await c.Wait(2.1f);
             }
         }
 

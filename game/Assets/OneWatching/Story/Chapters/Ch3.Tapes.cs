@@ -81,6 +81,7 @@ namespace OneWatching
         }
         static async Awaitable OpeningTape(StoryContext c)
         {
+            if (c.Speedrun) { await OpeningBrief(c); return; }
             int claps = 0; var nell = Contest(c, true); var bro = G.Enemies?.Peeky; bro?.SetPose("wave"); G.UI?.Toast(StoryContext.T("t1_label") + "\n" + StoryContext.T("t1_osd_01"), 4.5f); bool open = false; c.Sfx("applause_big", House, .9f);
             using var hands = Hands(c, () => { claps++; if (G.Player != null && G.Player.Battery < 30f) G.Player.Battery = Mathf.Min(30f, G.Player.Battery + 2f); }, () => open);
             if (c.NG) await Speak(c, "t1_ngp_ricky", "tape_ricky"); await Speak(c, "t1_ricky_01", "tape_ricky"); c.Sfx("crowd_cheer", House); open = true; await c.Wait(1f); await Speak(c, "t1_ricky_02", "tape_ricky"); c.Sfx("crowd_cheer", House, .8f); await c.Wait(.6f); await Speak(c, "t1_ricky_03", "tape_ricky");
@@ -126,6 +127,7 @@ namespace OneWatching
         }
         static async Awaitable NineTape(StoryContext c)
         {
+            if (c.Speedrun) { await NineBrief(c); return; }
             // 4:06 AM. One lamp, nobody in the chairs, and she sways like somebody on a boat.
             c.Power("studio_1996", .18f); c.Music(MusicState.None, .5f); var nell = Contest(c, false, false); G.UI?.Toast(StoryContext.T("t2_label") + "\n" + StoryContext.T("t2_osd_01"), 4.5f); c.LoopAt("clock_loop", House, .3f, 20f); bool night = true;
             c.Beside(async b => { float t = 0f; while (nell?.Transform) { t += b.Dt; var a = StoryContext.At("studio_plinth_7"); float k = night ? 2.6f : 1.6f; nell.Transform.rotation = Quaternion.Euler(Mathf.Sin(t * .9f) * k, a.Yaw, Mathf.Sin(t * .63f + 1f) * k * .7f); await b.Frame(); } });
@@ -169,6 +171,7 @@ namespace OneWatching
         }
         static async Awaitable LineTape(StoryContext c)
         {
+            if (c.Speedrun) { await LineBrief(c); return; }
             var nell = Contest(c, true); var bro = G.Enemies?.Peeky; bro?.SetPose("dance_1996"); var girl = c.Person("girl", "tape_girl", By("studio_audience", -1.9f, 1.3f), 0f); c.Person("woman", "tape_wife", By("studio_audience", -1f, .9f), 0f); G.UI?.Toast(StoryContext.T("t6_label") + "\n" + StoryContext.T("t6_osd_01"), 4.5f); bool wave = false; int pressed = 0, after = 0;
             using var hands = c.Verb("tape_hands", "t_prompt_clap", _ => { pressed++; if (wave) { after++; c.Anim("wave"); G.Enemies?.CrowdReact("cheer", null, .6f); } else { c.Anim("clap"); c.Sfx("clap_one", G.Player?.EyePos, .9f); c.Sfx("applause_small", House, .6f); } }); hands.Text = () => StoryContext.T(wave ? "t6_ui_01" : "t_prompt_clap");
             int roar = c.Loop("applause_loop", c.S.Point("house", House, Quaternion.identity), .55f, 40f); await c.Wait(4f); G.Audio?.LoopParam(roar, .12f, 1f); await c.Wait(1.2f);

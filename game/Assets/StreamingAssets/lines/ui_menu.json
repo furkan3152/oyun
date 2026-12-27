@@ -156,7 +156,7 @@
   },
   "ui_mode_speedrun_help": {
     "who": "ui",
-    "text": "No waiting, no small talk. A split at every checkpoint.",
+    "text": "Alone. No scenes. The clock starts when you can move.",
     "beat": "sys"
   },
   "ui_mode_streamer": {

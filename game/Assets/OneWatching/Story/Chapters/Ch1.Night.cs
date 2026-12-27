@@ -20,13 +20,14 @@ namespace OneWatching
         {
             c.Objective("c1_10_ui_01", "scooter_start", "c1_10_ui_01_hint"); var start = StoryContext.At("scooter_start"); var bike = G.World?.Prop("scooter_1"); if (!bike) bike = c.Spawn("scooter", "scooter_start", "scooter_1", keep: true); if (bike) bike.transform.SetPositionAndRotation(start.Pos, Quaternion.Euler(0, start.Yaw, 0));
             Prints.Put(c, ("c1_10_note_01", start.Pos + Vector3.up * 0.8f, 3f)); var waits = c.BesideUntil(async b => { await b.Until(() => b.Near(start.Pos, 5f)); await b.Idle(16f); b.Sfx("scooter_bell", start.Pos + Vector3.up, 0.5f); if (b.First("demo_voice")) await b.Say("c1_10_pa_01"); });
+            c.Vote("tw_q_speakers", new[] { "tw_o_box", "tw_o_chime", "tw_o_toy" }, (b, w) => { int air = G.Audio?.Jingle(new[] { "box", "chime", "toy" }[w], null, 4, 5f) ?? -1; b.OnLeave(() => G.Audio?.StopLoop(air, .6f)); });
             await c.Interact("scooter", "scooter_start", "story_ui_ride", 0f, 2.8f); waits.Dispose(); await c.Until(() => !c.S.Speaking, 4f); await c.Say("c1_10_danny_01"); c.Chat("c1_10_chat_01"); var route = new List<Vector3>(); foreach (var g in gates) route.Add(StoryContext.Pos(g)); var laps = new LapTracker(route, 5f); var cones = LapCones.Take(c);
             using var ride = c.Freeze("scooter", play: true); if (bike) { LapCones.Solid(bike, false); c.OnLeave(() => { if (bike) LapCones.Solid(bike, true); }); } if (G.Player != null) G.Player.Teleport(start.Pos, start.Yaw); c.Anim("ride_scooter", 0.4f); var body = new ScooterBody { Pos = start.Pos, Yaw = start.Yaw }; var cam = c.Shot(start.Pos + Quaternion.Euler(0, start.Yaw, 0) * new Vector3(0.6f, 2.7f, -3.6f), start.Pos + Vector3.up, 0.8f, 66f);
             c.Sfx("scooter_start", c.Me); int motor = c.Loop("scooter_motor_loop", G.Player?.Transform, 0.7f); int tune = c.Loop("scooter_jingle_loop", G.Player?.Transform, 0.3f); /* its only melody; it dies on him in chapter 2 */ c.ChatAt((7f, "c1_10_chat_02"), (13f, "c1_10_chat_06"), (19f, "c1_10_chat_07"), (25f, "c1_10_chat_03")); c.Viewers(640, 24f); c.Beside(b => b.Say("c1_10_danny_02")); G.Audio?.MusicParam("beat", 1f); c.OnLeave(() => G.Audio?.MusicParam("beat", 0f)); await c.Wait(1.6f);
             var ghost = c.NG ? new GhostRide(c, route, G.Game?.Meta("best_lap", 19f) ?? 19f) : null; var pilot = new AutoSteer(); bool bot = G.Game?.Cmd != null && G.Game.Cmd.Autoplay, counted = false, tidy = false, raced = false; int hits = 0; float quiet = 0f, coast = 0f, t0 = c.Now; Vector3 back = Vector3.zero; LapCones.Cone first = null; string version = c.Version("1");
             using (c.Goal("wait", "laps"))
                 // two laps are what he came for. Whoever keeps his hand on the throttle gets a third one, and gets off where he lets it roll out
-                while ((laps.Laps < 2 || !bot && laps.Laps == 2 && coast < 0.8f) && c.Now - t0 < 260f)
+                while ((laps.Laps < (c.Speedrun ? 1 : 2) || !bot && !c.Speedrun && laps.Laps == 2 && coast < 0.8f) && c.Now - t0 < 260f)
                 {
                     await c.Frame(); float dt = c.Dt; if (dt <= 0f) continue; var input = bot ? pilot.Steer(c.Me, body.Yaw, laps.NextGate, dt) : GameInput.Move; coast = input.y > 0.1f ? 0f : coast + dt; var want = body.Step(input, dt); var got = c.MoveBody(want); got.y = 0;
                     if (want.magnitude > 0.002f && got.magnitude < want.magnitude * 0.45f) { if (Mathf.Abs(body.Speed) > 1.6f) { c.Sfx("scooter_bump", c.Me); G.Player?.Shake(0.35f, 0.2f); } body.Speed *= 0.25f; }
@@ -45,9 +46,9 @@ namespace OneWatching
                     if (!counted && c.S.Count.Shown >= 900) { counted = true; Nine(c); }
                     quiet = Mathf.Abs(body.Speed) < 0.2f ? quiet + dt : 0f; if (quiet > 14f) { quiet = -30f; if (c.First("demo_voice")) c.TrySay("c1_10_pa_01"); }
                 }
-            float best = laps.Best < 9999f ? laps.Best : 0f; if (best > 0f && G.Game != null) { float old = G.Game.Meta("best_lap", 9999f); if (best < old) G.Game.SetMeta("best_lap", best); } if (!counted) { c.Viewers(960, 3f); await c.Until(() => c.S.Count.Shown >= 900, 6f); Nine(c); }
+            float best = laps.Best < 9999f ? laps.Best : 0f; if (best > 0f && G.Game != null) { float old = G.Game.Meta("best_lap", 9999f); if (best < old) G.Game.SetMeta("best_lap", best); } if (c.Speedrun) c.Viewers(960); else if (!counted) { c.Viewers(960, 3f); await c.Until(() => c.S.Count.Shown >= 900, 6f); Nine(c); }
             G.Audio?.StopLoop(tune, 0.4f); G.Audio?.StopLoop(motor, 0.9f); c.Sfx("scooter_stop", c.Me); for (float t = 0; t < 1.2f; t += c.Dt) { var d = body.Step(Vector2.down, c.Dt); c.MoveBody(d); if (bike) bike.transform.SetPositionAndRotation(c.Me, Quaternion.Euler(0, body.Yaw, 0)); await c.Frame(); }
-            if (G.Player?.Transform) G.Player.Transform.rotation = Quaternion.Euler(0, body.Yaw, 0); LapCones.Save(c, cones); await c.Until(() => c.S.Count.Shown >= 900 && !c.S.Speaking, 9f); await c.Wait(2.5f); c.Anim("idle", 0.5f); if (bike && G.Player != null) { var side = Quaternion.Euler(0, body.Yaw, 0) * Vector3.left; for (float t = 0; t < 0.5f; t += c.Dt) { c.MoveBody(side * (1.4f * c.Dt)); await c.Frame(); } } c.Done(); c.EndShot(1.2f);
+            if (G.Player?.Transform) G.Player.Transform.rotation = Quaternion.Euler(0, body.Yaw, 0); LapCones.Save(c, cones); if (!c.Speedrun) { await c.Until(() => c.S.Count.Shown >= 900 && !c.S.Speaking, 9f); await c.Wait(2.5f); } c.Anim("idle", 0.5f); if (bike && G.Player != null) { var side = Quaternion.Euler(0, body.Yaw, 0) * Vector3.left; for (float t = 0; t < 0.5f; t += c.Dt) { c.MoveBody(side * (1.4f * c.Dt)); await c.Frame(); } } c.Done(); c.EndShot(1.2f);
         }
         static void Nine(StoryContext c) { c.ChatAt((0.8f, "c1_10_chat_08"), (2.6f, "c1_10_chat_09"), (4.6f, "c1_10_chat_11"), (7f, "c1_10_chat_12"), (9.5f, "c1_10_chat_13")); c.Anim("smile_soft"); c.Beside(async b => { await b.Wait(0.6f); await b.Say("c1_10_danny_05"); }); }
         public static string Clock(float s) => s >= 9999f ? "-:--.-" : FormattableString.Invariant($"{(int)s / 60}:{(int)s % 60:00}.{(int)(s * 10) % 10}");
@@ -70,6 +71,7 @@ namespace OneWatching
         // ---- c1.11 : "tripods dont walk lol"
         static async Awaitable WhosFilming(StoryContext c)
         {
+            if (c.Speedrun) { await WhosFilmingBrief(c); return; }
             c.Record("c1.11"); var win = StoryContext.At("bellamys_window_l"); Vector3 stand = win.Pos + win.Forward * 2.6f; float face = win.Yaw + 180f; Vector3 along = Quaternion.Euler(0, win.Yaw, 0) * Vector3.left; if (Vector3.Dot(along, -win.Pos) < 0f) along = -along; // towards the open side of the corridor
             G.Enemies?.Mannequin("window_2")?.TurnHeadTo(stand + along * 1.4f + Vector3.up * 1.7f); var seven = Seven; seven?.SetPose("wave_low"); var sevensWindow = StoryContext.At("bellamys_window_r"); Vector3 raised = sevensWindow.Pos + Vector3.up * 1.35f; if (seven?.Transform) seven.TurnHeadTo(sevensWindow.Pos + sevensWindow.Forward * 4f + Vector3.up * 1.6f);
             G.Audio?.MusicParam("detune", 0.25f); c.OnLeave(() => G.Audio?.MusicParam("detune", 0f)); c.Objective("c1_11_ui_01", "bellamys_window_l", "c1_11_ui_02"); if (c.Get(Camp, "sofa") == "ballpit") c.ChatLater("c1_11_chat_01", 5f); c.ChatLater("c1_11_chat_02", 16f); c.Beside(b => b.Say(b.Get(Camp, "sofa") switch { "ballpit" => "c1_11_danny_01", "cinema" => "c1_11_danny_09", _ => "c1_11_danny_08" }));
@@ -101,6 +103,7 @@ namespace OneWatching
         // ---- c1.12 : 84%
         static async Awaitable EightyFour(StoryContext c)
         {
+            if (c.Speedrun) { await EightyFourBrief(c); return; }
             G.Audio?.MusicParam("detune", 0.5f); c.OnLeave(() => G.Audio?.MusicParam("detune", 0f)); c.S.ForgetObjective(); var centre = StoryContext.Pos("atrium_center"); await c.Go(centre, 5f, 70f); await c.Until(() => !c.S.Speaking, 6f); await c.Wait(1.2f);
             c.Chat("c1_12_chat_01", 1f); await c.Wait(2.2f); c.Beside(b => b.Say("c1_12_danny_01")); await c.Wait(1.4f); c.Music(MusicState.None, 5f); int note = G.Audio?.Jingle("chime", null, 1) ?? 0; c.OnLeave(() => G.Audio?.StopLoop(note, 0f));
             // the rows go out one by one, from the far ends towards him, both floors together. The world gives every row its own relay and place, and the drinks machines fall silent as it reaches them: that is how one learns that they were humming

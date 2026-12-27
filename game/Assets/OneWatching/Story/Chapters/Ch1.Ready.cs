@@ -15,6 +15,7 @@ namespace OneWatching
 
         static async Awaitable Ready(StoryContext c)
         {
+            if (c.Speedrun) { await ReadyBrief(c); return; }
             var boy = Boy(c, Door, 200f); var mother = Mother(c, InLine, Till.Yaw + 180f); await Meet(c, boy, mother);
             bool really = await Seek(c, boy); await c.Until(() => !c.S.Speaking, 4f); if (really) { await c.Say("c1_21_crowd_12"); await c.Wait(0.4f); await c.Say("c1_21_danny_01"); } await c.Wait(0.8f);
             await InTheCoats(c, boy, mother); c.Done(); await PickNext(c);

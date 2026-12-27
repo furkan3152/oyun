@@ -25,7 +25,7 @@ namespace OneWatching.UI
         public static readonly string[] Ids = { "continue", "new", "coop", "modes", "settings", "wipe", "quit", "eight" };
         readonly VisualElement stage, ghost, dark; readonly VisualElement[] emptyOn = new VisualElement[8], figureOff = new VisualElement[8], figureOn = new VisualElement[8], cards = new VisualElement[8]; readonly VisualElement back, face; readonly float[] lamp = new float[8], lampAge = new float[8]; readonly Action<string> act; public bool Calm; float idle; readonly bool canContinue;
         /// <param name="starts">how often the game has been started since there is tape on the red light</param>
-        public MainMenu(MenuTraces traces, int starts, bool canContinue, string continueNote, Action<string> act) : base("menu")
+        public MainMenu(MenuTraces traces, int starts, bool canContinue, string continueNote, Action<string> act, Texture2D photo = null) : base("menu")
         {
             this.act = act; this.canContinue = canContinue; Add(stage = El.Div("menu-stage")); stage.Add(El.Div("menu-picture").Pic("menu_window"));
             VisualElement Col(int i, string kind) => El.Div("menu-col").Pic($"menu_col_{i + 1}_{kind}").At(PictureW / 2 + X[i] - ColumnW / 2, 0).Op(0).In(stage);
@@ -39,6 +39,7 @@ namespace OneWatching.UI
                 int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var card = cards[i] = El.Div(id == "eight" ? "card blank" : can ? "card" : "card spent", El.Div("card-face", id == "eight" ? null : El.Txt(T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "sign card-t"), id == "continue" && can && continueNote != null ? El.Txt(continueNote, "card-s") : null)).At(PictureW / 2 + X[i] - 86, CardY).Turn(cardTurn[i]).In(stage);
                 var it = Button(card, () => Pick(n)); it.Enabled = can; it.Muted = id == "eight"; var hot = El.Div("menu-hot").At(PictureW / 2 + X[i] - 84, 330).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (it.Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && it.Enabled) { Focus(n); Submit(); } });
             }
+            if (photo) { var print = El.Div("card-photo"); print.style.backgroundImage = photo; cards[0].Add(print); RegisterCallback<DetachFromPanelEvent>(_ => UnityEngine.Object.Destroy(photo)); } // the last picture somebody took of him
             darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0);
         }
         void Fit() { float w = contentRect.width, k = Mathf.Min(1, w / 1600f); stage.Zoom(k); stage.At((w - PictureW) / 2, 0); }

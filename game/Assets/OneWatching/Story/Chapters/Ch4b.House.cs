@@ -22,9 +22,16 @@ namespace OneWatching
 
         static void HouseSetup(StoryContext c)
         {
-            Night(c, "ew_site", 1); Family(c); G.Enemies?.CalmAll(); if (!Below(c)) GoesUnseen(); float lamp = StoryContext.At("salon_lamp").Yaw; if (G.World == null) return;
+            c.Set(Chalked, true); Night(c, "ew_site", 1); Family(c); G.Enemies?.CalmAll(); if (!Below(c)) GoesUnseen(); float lamp = StoryContext.At("salon_lamp").Yaw; if (G.World == null) return;
             if (!Has("repair_kit") && !G.World.Prop("old_collar")) c.Spawn("blood_collar", Off("salon_lamp", -.46f, .72f, .765f), lamp + 25f, "old_collar", true); // whoever wore it first
-            if (!G.World.Prop("fourth_picture")) c.Spawn("photo_strip", Off("ew_mirror", -.7f, .86f, 1.55f), StoryContext.At("ew_mirror").Yaw + 180f, "fourth_picture", true);
+            // in the corner of the glass, behind the first chair
+            if (!G.World.Prop("fourth_picture") && c.Spawn("photo_strip", Off("ew_mirror", -1.27f, 1.128f, .95f), StoryContext.At("ew_mirror").Yaw, "fourth_picture", true) is { } strip && strip) strip.transform.rotation *= Quaternion.Euler(-90f, 0f, 0f);
+            SecondGlass(c);
+        }
+        /// <summary>Every hairdresser has two: one to look into, and one to show how it is from behind. This one stands where a customer would see his neck. Somebody has ticked him off, at some time tonight, and he has carried it about on his back since. Nobody says it.</summary>
+        static void SecondGlass(StoryContext c)
+        {
+            const string behind = "his_second_glass"; if (Plan("ew_salon_salon_station_2") is not { } front) return; c.Spawn("mirror_stand", front.Pos + new Vector3(-2.7f, 0f, -.6f), 55f, behind, true); G.World.FacingGlass(front.Id, behind); c.OnLeave(() => G.World?.FacingGlass(null, null));
         }
         /// <summary>All of it is in his bag: the kit, the key with the name on it, and a packet that was meant for the eighth plate.</summary>
         static void HouseEnd(StoryContext c) { c.HasWith("repair_kit car_key crackers"); c.Set(Chalked, true); c.Set(FurtherOut, true); if (Unseen(PropAt("ew_court_food_chair_8", c.Me), .6f)) EighthChair(); if (He is { } p) { p.EyesOn = true; p.SpeedScale = 1f; } GoesUnseen(); }

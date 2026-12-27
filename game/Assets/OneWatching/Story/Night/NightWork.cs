@@ -104,7 +104,7 @@ namespace OneWatching
         async Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs a, Action<MinigameArgs> more = null)
         {
             if (G.Minigames == null) return new MinigameResult { Ok = true }; if (busy || G.Minigames.Active) return default; busy = true; var token = run.Token;
-            try { a.Seed = 1 + (G.Game?.FinishedRuns ?? 0) * 7; more?.Invoke(a); return await G.Minigames.Play(kind, a, token); } catch (OperationCanceledException) { return default; } catch (Exception e) { Debug.LogException(e); return default; } finally { if (!token.IsCancellationRequested) busy = false; }
+            try { a.Seed = G.Game?.Mode == GameMode.Speedrun ? Mathf.Max(1, Rng.Tonight(a.Anchor ?? "repair").Seed) : 1 + (G.Game?.FinishedRuns ?? 0) * 7; more?.Invoke(a); return await G.Minigames.Play(kind, a, token); } catch (OperationCanceledException) { return default; } catch (Exception e) { Debug.LogException(e); return default; } finally { if (!token.IsCancellationRequested) busy = false; }
         }
         /// <summary>For taking it out he needs no tool. From now on nobody can press DOWN.</summary>
         void PullDown() { var s = spots.Find(x => x.Id == NightPanels.ConsoleFuse); Sfx("fuse_out", s); if (G.Things?.Def(DownFuse) != null) G.Things.Give(DownFuse); Panels.Undo(NightPanels.ConsoleFuse, beat, "player"); Cameras(); Done(NightPanels.ConsoleFuse); }

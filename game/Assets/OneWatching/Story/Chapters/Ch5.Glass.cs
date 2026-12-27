@@ -61,7 +61,7 @@ namespace OneWatching
         {
             var p = G.Player; using var hold = c.Freeze("fall"); Vector3 land = StoryContext.Pos("chapel_center"); c.Hush(); c.Mute(0f, .02f); h.ShatterGlassFloor(); if (On(Cfg.ReduceFlicker)) c.Beside(b => b.Fade(.5f, .3f)); p.LookAt(c.Me + Vector3.up * 5f + Flatten(he.Transform.position - c.Me) * 1.2f, .3f); c.Sfx("cloth_move", c.Me, 1f, 1.2f);
             Vector3 over = land - c.Me; over.y = 0f; float v = .5f; for (float t = 0f; t < 1.7f && c.Me.y > land.y + .2f; t += c.Dt) { v += 9.8f * c.Dt; c.MoveBody(Vector3.down * (v * c.Dt) + over * Mathf.Min(1f, c.Dt)); if (t > .3f && he.Transform) he.Teleport(he.Transform.position + Vector3.down * ((v - 2.9f) * c.Dt), he.Transform.eulerAngles.y); await c.Frame(); }
-            p.Shake(1f, .5f); c.Sfx("body_fall", land, 1f); await c.Fade(1f, .05f); c.Sfx("glass_debris", land + Vector3.up, .8f); he.Vanish(); p.Teleport(land, 0f); c.Mute(1f, .12f); G.Game?.AddPanic(20f); await c.Wait(2.6f);
+            p.Shake(1f, .5f); c.Sfx("body_fall", land, 1f); await c.Fade(1f, .05f); c.Sfx("glass_debris", land + Vector3.up, .8f); he.Vanish(); p.Teleport(land, 0f); c.Mute(1f, .12f); G.Game?.AddPanic(20f); await c.Wait(c.Speedrun ? .2f : 2.6f);
         }
     }
 }

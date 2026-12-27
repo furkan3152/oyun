@@ -22,7 +22,7 @@ namespace OneWatching
                 {
                     await c.Frame(); if (gone && !taken) { gone = false; await c.Until(() => Leaves5(c), 1.6f); if (!Leaves5(c)) await Offered5(c, he, yaw); continue; } if (!taken) continue; taken = false; gone = false;
                     // The fingers close round his, careful of the bandage. Either they know which way they want to go, or nobody does.
-                    G.Player?.Shake(.05f, .3f); if (c.TakeHand()) { c.Mute(.9f, .15f); c.Sfx("applause_cut", House, .7f); await c.Wait(1.4f); var bag = c.S.Point("bag", c.Me + Vector3.up * .9f - Flatten(p.LookDir) * .25f, Quaternion.identity); c.S.Place("nell", bag); c.OnLeave(() => c.S.Place("nell", null)); await c.Say("e7_doll_01"); await c.Wait(1.1f); return; }
+                    G.Player?.Shake(.05f, .3f); if (c.TakeHand()) { await c.ByHand(); c.Mute(.9f, .15f); c.Sfx("applause_cut", House, .7f); await c.Wait(1.4f); var bag = c.S.Point("bag", c.Me + Vector3.up * .9f - Flatten(p.LookDir) * .25f, Quaternion.identity); c.S.Place("nell", bag); c.OnLeave(() => c.S.Place("nell", null)); await c.Say("e7_doll_01"); await c.Wait(1.1f); return; }
                     float held = 0f; while (!gone && held < 13f && !Leaves5(c)) { held += c.Dt; if (!said && held > 3.2f) { said = true; await Quiet(c, 3f); await c.Say("e7_danny_18"); } await c.Frame(); }
                 }
             await c.Wait(.3f);

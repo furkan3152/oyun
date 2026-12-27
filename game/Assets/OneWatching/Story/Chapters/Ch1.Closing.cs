@@ -13,7 +13,7 @@ namespace OneWatching
         }
         static async Awaitable Dinner(StoryContext c)
         {
-            if (c.Get(SupperScene.Back, false)) { G.Enemies?.SetCrowd("mall_closing"); await SupperScene.ForgetSomething(c); } else if (!c.Get("mom_called", false)) await Call(c);
+            if (c.Get(SupperScene.Back, false)) { G.Enemies?.SetCrowd("mall_closing"); await SupperScene.ForgetSomething(c); } else if (!c.Get("mom_called", false)) { if (c.Speedrun) CallBrief(c); else await Call(c); }
             G.Enemies?.SetCrowd("mall_closing"); c.Music(MusicState.MallClosing, 4f); c.Beside(async b => { await b.Wait(2f); await b.Say("c1_07_pa_01"); await b.Wait(5f); b.Chat("c1_07_chat_03"); await b.Wait(3.5f); b.Chat("c1_07_chat_04"); await b.Wait(6f); b.Chat("c1_07_chat_05"); b.ChatLater("c1_07_chat_06", 48f); });
             c.Objective("c1_07_ui_01", "photo_booth", "c1_07_ui_02"); c.Beside(async b => { await b.Wait(70f); G.Enemies?.SetCrowd("none"); await b.Wait(3f); b.Sfx("guard_whistle", StoryContext.Up("corridor_g_e", 1.6f), 0.35f); });
             // the booth is where he should end up, and any other place is a place as well: the man with the whistle looks into all of them
@@ -71,6 +71,7 @@ namespace OneWatching
         }
         static async Awaitable Closing(StoryContext c)
         {
+            if (c.Speedrun) { await ClosingBrief(c); return; }
             c.Objective("c1_08_ui_01", null, "c1_08_ui_01_hint"); Vector3 booth = StoryContext.Pos("photo_booth"); await c.Wait(1.2f); c.Beside(async b => { await b.Say("c1_08_pa_01"); await b.Wait(0.7f); await b.Say("c1_08_pa_02"); await b.Wait(0.8f); await b.Say("c1_08_danny_01"); });
             c.ChatAt((3f, "c1_08_chat_01"), (12f, "c1_08_chat_04"), (19f, "c1_08_chat_02"), (26f, "c1_08_chat_03")); c.Beside(FarShops); if (Handle) G.Things.Take("winding_handle");
             bool refused = await Gary(c, booth); if (!refused) G.Run?.Mind.Note(Habit.OBEY, true, "c1.08.refuse"); c.Done(); await Outside(c); await Flashes(c, booth);
@@ -116,6 +117,9 @@ namespace OneWatching
                 return true;
             }
 
+            if (c.Speedrun) { guard.Teleport(StoryContext.Pos("corridor_g_sw"), 90f); await Leg(front + Vector3.right * 1.6f, stride); } // one round: straight to the last part of it
+            else
+            {
             // far off: a lamp that has forgotten him
             await c.Wait(9f); await c.Until(() => !c.S.Speaking, 8f); guard.Play("wave"); await c.Say("c1_08_crowd_03"); await c.Wait(1f);
             // Toy Kingdom by hand. The motor died in spring
@@ -129,6 +133,7 @@ namespace OneWatching
             await Leg(Door + new Vector3(3.1f, 0f, -0.7f), stride); Dark(c, "bellamys", 0f, 1.5f, "bellamys_door", 0.8f); var bell = G.World?.Door("d_bellamys"); bell?.OpenBy(1.1f, 4f); c.Sfx("shutter_down", Door + Vector3.up * 1.5f, 0.6f); await c.Wait(4.2f);
             // then the street itself, section by section, from the far end towards him, like the first minute of the game. The music runs down with the power
             G.World?.ShutRows(booth, 16f, 0.12f, LightPreset.ClosedNight); c.Beside(async b => { for (float t = 0; t < 16f; t += b.Dt) { G.Audio?.MusicParam("detune", t / 16f); await b.Frame(); } b.Music(MusicState.None, 2f); G.Audio?.MusicParam("detune", 0f); }); await Leg(StoryContext.Pos("corridor_g_nw"), stride); await c.Until(() => c.Now - first > 38f, 40f);
+            }
 
             // second round
             if (!Free()) G.Run?.Mind.Note(Habit.HIDE, Behind(), "c1.08.round_2");
@@ -139,7 +144,7 @@ namespace OneWatching
                 // the light goes under the cloth and rests on two shoes. For one second there is nothing else in this building
                 c.Mute(0.8f, 0.4f); guard.LookAt(c.S.Point("shoes", seat + Vector3.up * 0.12f, Quaternion.identity)); await c.Wait(0.8f); if (Seen()) { G.Audio?.WorldMute(0f, 0.6f); await Take(); continue; } await c.Wait(1f); looked = true;
             }
-            guard.LookAt(c.S.Point("curtain", booth + Vector3.up * 1.4f, Quaternion.identity)); await c.Wait(0.5f); guard.Play("fix_curtain"); c.Sfx("curtain_soft", front + Vector3.up * 1.4f); await c.Wait(2.2f); G.Audio?.WorldMute(0f, 1.5f); c.Chat("c1_08_chat_06");
+            guard.LookAt(c.S.Point("curtain", booth + Vector3.up * 1.4f, Quaternion.identity)); await c.Wait(0.5f); guard.Play("fix_curtain"); c.Sfx("curtain_soft", front + Vector3.up * 1.4f); await c.Wait(2.2f); G.Audio?.WorldMute(0f, 1.5f); c.Chat("c1_08_chat_06"); if (c.Speedrun) { c.Beside(async b => { guard.LookAt(null); guard.MoveTo(StoryContext.Pos("spawn_main"), 1.6f); await b.Until(() => !Here(guard) || !guard.Moving, 24f); }); return refused; }
             guard.LookAt(null); Vector3 doors = StoryContext.Pos("spawn_main"); guard.MoveTo(doors, 1.35f); c.ChatLater("c1_08_chat_07", 7f); await c.Wait(2.6f); await c.Until(() => !c.S.Speaking); guard.Talk(true); await c.Say("c1_08_crowd_02"); guard.Talk(false); c.ChatLater("c1_08_chat_08", 1.2f); // to nobody, or to everybody who ever worked here
             await c.Until(() => !Here(guard) || (guard.Transform.position - doors).magnitude < 1.5f || !guard.Moving, 24f); c.S.Place("crowd", null); G.Enemies?.Despawn("guard"); return refused;
         }

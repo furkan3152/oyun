@@ -22,19 +22,19 @@ namespace OneWatching
             foreach (var ch in chapters.OrderBy(c => c.Order)) { int cp = 0; foreach (var b in ch.Beats()) { b.Chapter = ch; b.CheckpointIndex = b.Checkpoint ? cp++ : -1; beats.Add(b.Id, b); ids.Add(b.Id); } }
             order = new BeatOrder(ids); deaths.Clear(); foreach (var t in typeof(StoryRunner).Assembly.GetTypes()) if (!t.IsAbstract && typeof(DeathScene).IsAssignableFrom(t)) { var d = (DeathScene)Activator.CreateInstance(t); deaths[d.Id] = d; }
         }
-        void OnEnable() { Ev.PlayerDied += OnDied; Ev.RunStarted += OnRun; Ev.FilmPressed += state.OnFilm; Ev.BreathSetDone += state.OnBreathSet; Ev.LineStarted += state.OnLineStarted; Ev.LineFinished += state.OnLineFinished; Ev.Answered += state.Desk.OnAnswered; Ev.VoicemailStopped += state.Desk.OnVoicemail; Ev.ObjectiveDone += OnTask; Ev.FilmSpotDone += OnClip; }
-        void OnDisable() { Ev.PlayerDied -= OnDied; Ev.RunStarted -= OnRun; Ev.FilmPressed -= state.OnFilm; Ev.BreathSetDone -= state.OnBreathSet; Ev.LineStarted -= state.OnLineStarted; Ev.LineFinished -= state.OnLineFinished; Ev.Answered -= state.Desk.OnAnswered; Ev.VoicemailStopped -= state.Desk.OnVoicemail; Ev.ObjectiveDone -= OnTask; Ev.FilmSpotDone -= OnClip; Halt(); }
+        void OnEnable() { stills.On(); Ev.PlayerDied += OnDied; Ev.RunStarted += OnRun; Ev.FilmPressed += state.OnFilm; Ev.BreathSetDone += state.OnBreathSet; Ev.LineStarted += state.OnLineStarted; Ev.LineFinished += state.OnLineFinished; Ev.Answered += state.Desk.OnAnswered; Ev.VoicemailStopped += state.Desk.OnVoicemail; Ev.ObjectiveDone += OnTask; Ev.FilmSpotDone += OnClip; }
+        void OnDisable() { stills.Off(); Ev.PlayerDied -= OnDied; Ev.RunStarted -= OnRun; Ev.FilmPressed -= state.OnFilm; Ev.BreathSetDone -= state.OnBreathSet; Ev.LineStarted -= state.OnLineStarted; Ev.LineFinished -= state.OnLineFinished; Ev.Answered -= state.Desk.OnAnswered; Ev.VoicemailStopped -= state.Desk.OnVoicemail; Ev.ObjectiveDone -= OnTask; Ev.FilmSpotDone -= OnClip; Halt(); }
         static void OnClip(string id) { foreach (var c in StoryTables.Clips) if (c.Id == id) G.Run?.Night.Once(NightCounters.Clips, c.Beat); }
         static void OnTask(string _) => G.Run?.Mind.AddStrain(Mind.By.Task);
         void OnRun() => state.Mom.Reset(); void OnDied(string _) { G.Game?.SetMeta("last_death", LastPose(G.Player)); Halt(); }
         /// <summary>What he was doing when it ended. On the second playthrough a mannequin at the mall stands like that.</summary>
         static string LastPose(IPlayer p) => p == null ? "reach" : p.HidingIn != null ? "cover_eyes" : p.IsFilming ? "copy_film" : p.IsRunning ? "copy_run" : p.IsCrouching ? "copy_crouch" : p.Flashlight ? "copy_flashlight" : "reach";
 
-        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new();
+        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new(); /** and somebody takes pictures of him */ readonly NightStills stills = new();
         void Update() => Tick(Time.deltaTime);
         public void Tick(float dt)
         {
-            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt);
+            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt); stills.Tick(state, dt);
             TickSkip(dt); if (dt > 0f && state.CutDepth == 0 && state.Reel == null) TickCloset(dt);
         }
         /// <summary>He settles down in a hiding place, nothing hunts him: c2.95 plays inside the running scene. Once in a run; whoever leaves before the door opens gets another chance.</summary>
@@ -59,11 +59,14 @@ namespace OneWatching
         public void Stop() { Halt(); state.Leave(); state.Enter(null, false); state.SetLive(false); state.ForgetObjective(); StoryContext.ForgetStage(); }
         /// <summary>Jumps over a part that can be left out. A part that must be seen runs forward instead.</summary>
         public void SkipCutscene() { state.Breaks++; skip.Push(); }
+        float stood; const float Moment = 1f, Brisk = 4f;
         void TickSkip(float dt)
         {
             bool open = dt > 0f && !(G.Game?.Paused ?? false), tape = open && state.CutDepth == 0 && state.InCutscene && !(G.Net != null && G.Net.Active), can = open && (tape || state.CutDepth > 0 || state.Speaking);
             if (!can) GameInput.ClearToggle(GameAction.Skip); // a tap that had nothing to skip must not wait for the next scene
-            float f = skip.Tick(can && GameInput.Held(GameAction.Skip), tape, Time.unscaledDeltaTime); if (skip.Jumped) { GameInput.ClearToggle(GameAction.Skip); state.Breaks++; }
+            // against the clock a part he only has to stand through takes a quarter of its time, but never less than a moment
+            bool stands = tape && state.Reel == null && state.Steady == 0 && StoryState.Timed; stood = stands ? stood + Time.unscaledDeltaTime : 0f;
+            float f = Mathf.Max(stood > Moment ? Brisk : 1f, skip.Tick(can && GameInput.Held(GameAction.Skip), tape, Time.unscaledDeltaTime)); if (skip.Jumped) { GameInput.ClearToggle(GameAction.Skip); state.Breaks++; }
             if (G.Game != null) G.Game.FastForward = f;
         }
 
@@ -102,6 +105,7 @@ namespace OneWatching
                     if (over) { await NightEnds(state.Ending, gen); return; }
                     await Awaitable.NextFrameAsync(); if (gen != generation) return;
                     if (next == null) { Debug.LogWarning($"Story: nothing comes after '{id}'"); running = false; G.Game?.QuitToMenu(); return; }
+                    if (G.Modes != null && G.Modes.EndsBefore(next)) { cts = new CancellationTokenSource(); try { await G.Modes.Decided(null, cts.Token); } catch (OperationCanceledException) { return; } if (gen != generation) return; }
                     id = next;
                 }
             }

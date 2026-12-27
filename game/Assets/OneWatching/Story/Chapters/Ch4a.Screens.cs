@@ -50,7 +50,8 @@ namespace OneWatching
             c.Beside(async b => { await b.Until(() => wall.HeIsOn && b.Looking(wall.HisPicture, 14f)); if (!await b.Until(() => !b.S.Speaking, 6f)) return; await b.Say("c4_02_danny_06"); });
 
             // He finds himself, says so, and only then understands what he has said.
-            await c.LookAt(Tv(Mine), .35f, 14f, 14f); if (wall.Dark == 0)
+            await c.LookAt(Tv(Mine), .35f, 14f, 14f); if (c.Speedrun) { G.World?.AddCamera(OfficeCam, Off("security_monitors", 0f, .45f, 2.5f), ChairAt() + Vector3.up * .5f, 62f); wall.Only(OfficeTv, OfficeCam); G.UI?.Toast(StoryContext.T("c4_02_ui_04"), 4f); await c.LookAt(Tv(OfficeTv), .5f, 13f, 6f); c.Done(); return; } // himself, and the room he has to go to
+            if (wall.Dark == 0)
             {
                 c.Viewers(26000, 30f); c.ChatAt((.4f, "c4_02_chat_01"), (3.4f, "c4_02_chat_08"), (6f, "c4_02_chat_09"), (9.5f, "c4_02_chat_07"), (13f, "c4_02_chat_02"), (18f, "c4_02_chat_04")); await c.Say("c4_02_danny_02"); await c.Wait(.5f); await c.Say("c4_02_danny_03"); await c.Wait(.7f);
                 if (c.NG) { film.Raise(3.2f); await c.Wait(1f); } else film.Arm(c.Now, 2.3f); c.Anim("wave", .15f); await c.Say("c4_02_danny_04"); await c.Wait(.6f); c.ChatLater("c4_02_chat_03", .4f); var lens = film.Eye;
@@ -96,7 +97,13 @@ namespace OneWatching
         {
             readonly StoryContext c; readonly string version; readonly string[] shows = new string[12]; readonly bool[] dead = new bool[12], circuit = new bool[3]; readonly List<string> places = new(); readonly float every; int step = -1, his = -1; bool frozen; Transform lens; string fed;
             public bool He; public int Dark { get; private set; } public bool HeIsOn => his >= 0 && !dead[his]; public Vector3 HisPicture => his >= 0 ? Tv(his) : Vector3.zero; public bool IsDark(int k) => circuit[k];
-            public Wall(StoryContext c, string version) { this.c = c; this.version = version; every = c.ByDiff(10f, 8f, 5f); Places(); }
+            public Wall(StoryContext c, string version) { this.c = c; this.version = version; every = c.ByDiff(10f, 8f, 5f); Places(); Stills(); }
+            /** what the night has taken of him, one set each, in the order in which it happened. Where there is none, a place that is empty now */ readonly Texture2D[] taken = new Texture2D[12];
+            void Stills()
+            {
+                if (G.Game == null || c.Speedrun) return; var free = new List<int>(); for (int i = 0; i < 12; i++) if (i != Mine && i != OfficeTv && !(version == "show+" && i % 4 == 1)) free.Add(i);
+                var l = NightAlbum.Pick(G.Game.Get(NightAlbum.Flag, ""), free.Count, version switch { "hide+" => "hide", "hide-" => "run", "care+" => "care", "show+" => "clip", "probe+" => "room", _ => null }); int n = 0; foreach (var s in l) if (NightAlbum.Load(s.Beat) is { } t) { taken[free[n]] = t; G.World?.SetScreen(tvs[free[n++]], t); }
+            }
             void Places()
             {
                 switch (version)
@@ -121,7 +128,7 @@ namespace OneWatching
             void Next()
             {
                 step++; if (fed != null) { G.Enemies?.PeekyScreen(fed, null); fed = null; } his = -1;
-                for (int i = 0; i < 12; i++) Put(i, i == Mine || version == "show+" && i % 4 == 1 ? Self : places[(i * 3 + step + i / 4) % places.Count]);
+                for (int i = 0; i < 12; i++) Put(i, i == Mine || version == "show+" && i % 4 == 1 ? Self : taken[i] ? null : places[(i * 3 + step + i / 4) % places.Count]);
                 if (!He) return; int at = -1; if (version == "look+") { float best = 40f; for (int i = 0; i < 12; i++) if (i != Mine && !dead[i] && G.Player != null && G.Player.GazeAngle(Tv(i)) is var a && a < best) { best = a; at = i; } } // where the eye rests, there he stands
                 if (at < 0) for (int k = 0; k < 12 && at < 0; k++) { int i = (step * 7 + k * 5 + 3) % 12; if (i != Mine && !dead[i]) at = i; } if (at < 0) return; if (Him() is not { } cam) return; his = at; Put(at, cam); fed = tvs[at]; lens = c.S.Point("his_picture", Tv(at), Quaternion.identity); G.Enemies?.PeekyScreen(fed, lens);
             }
@@ -137,7 +144,7 @@ namespace OneWatching
             void Stop() { frozen = true; He = false; if (fed != null) G.Enemies?.PeekyScreen(fed, null); fed = null; if (G.Enemies?.Peeky is { State: PeekyState.Display or PeekyState.Caring or PeekyState.Lurk } p && (p.Transform == null || Unseen(p.Transform.position))) p.Vanish(); }
             public void Only(int i, string cam) { Stop(); for (int k = 0; k < 12; k++) if (k != i) Kill(k); dead[i] = false; Put(i, cam); }
             public void All(string cam) { Stop(); for (int i = 0; i < 12; i++) { dead[i] = false; Put(i, cam); } }
-            public void Leave() => Stop();
+            public void Leave() { Stop(); for (int i = 0; i < 12; i++) if (taken[i]) { if (shows[i] == null) G.World?.SetScreen(tvs[i], null); UnityEngine.Object.Destroy(taken[i]); taken[i] = null; } }
         }
 
         /// <summary>Danny as the cameras of the house see him. His own body has no head in the first person, so a second one walks in his steps, half a second late, and only the lenses of the house see it. In a second night it is a second early.</summary>

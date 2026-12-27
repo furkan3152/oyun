@@ -10,7 +10,7 @@ namespace OneWatching.Chars
     [ServiceProvider(-50), DefaultExecutionOrder(100), DisallowMultipleComponent]
     public sealed class EnemyService : MonoBehaviour, IEnemies
     {
-        const string SeenKey = "director_peeky_seen", ScareKey = "director_scares"; const float MaxStep = .1f;
+        const string SeenKey = "director_peeky_seen", ScareKey = "director_scares"; const float MaxStep = .1f; /** decisions fall in steps of one length on every machine, or the same night would end differently at 144 pictures a second */ public const float Think = .02f; float thinks;
         readonly List<MannequinActor> mannequins = new(); readonly List<IMannequin> shown = new(); readonly Dictionary<string, MannequinActor> byId = new(); readonly Dictionary<string, IPuppet> people = new(); readonly List<IPuppet> cast = new(); readonly Dictionary<string, Transform> screens = new(); readonly List<string> deadScreens = new();
         readonly Director director = new(); readonly HashSet<string> poses = new(); PeekyActor peeky; CrowdStage crowd; KillCam kill; Vector3[] spots = new Vector3[16]; float[] distance = new float[16]; bool[] wants = new bool[16], token = new bool[16]; float doorsIn, spike, threat; Vector3 lastPlayer; bool hadPlayer, hunting;
         readonly HideWatch mine = new(), theirs = new(); HideMemory partnerHides = new(); readonly LookTally looks = new(); LetGoRule letGo; SeatedStage seats; readonly List<ShopRun> moves = new();
@@ -35,7 +35,9 @@ namespace OneWatching.Chars
         void OnDied(string cause) { director.Died(); Store(); }
         void OnRevived() { mine.Reset(); director.Revived(); kill.Release(); }
         /// <summary>A hunt that the plan of the night puts into this beat begins, whatever breath is left.</summary>
-        void OnBeat(string id) { var b = Beats.Short(id); bool hunts = false; if (G.Layout != null) foreach (var s in G.Layout.Steps) if (s.Id == b) hunts = s.Chase.Count > 0 || s.Hunt is { Length: > 0 }; director.Beat(b, hunts); }
+        void OnBeat(string id) { var b = Beats.Short(id); bool hunts = false; if (G.Layout != null) foreach (var s in G.Layout.Steps) if (s.Id == b) hunts = s.Chase.Count > 0 || s.Hunt is { Length: > 0 }; director.Beat(b, hunts); Reseed(); }
+        /// <summary>What they decide in this scene hangs on the seed of the night and on nothing that happened before.</summary>
+        void Reseed() { peeky.Reseed(OneWatching.Rng.Tonight("peeky").Seed); foreach (var m in mannequins) m.Reseed(); thinks = 0f; }
         void OnRun() { mine.Reset(); theirs.Reset(); partnerHides = new HideMemory(); kill.Release(); peeky.Forget(); Doors.Refresh(true); director.PeekyVisible = G.Game?.Get<float>(SeenKey) ?? 0; director.Scares = G.Game?.Get<int>(ScareKey) ?? 0; }
         void OnMenu() { DespawnAll(); SetCrowd("none"); }
         void OnTell(string kind) => peeky.Slip();
@@ -49,8 +51,9 @@ namespace OneWatching.Chars
             bool auth = G.Authority; int chapter = Env.Chapter; float ease = G.Game?.EnemyEase ?? 1f, pace = director.Pace * ease; int steps = Mathf.Clamp(Mathf.CeilToInt(all / MaxStep), 1, 8); float dt = all / steps;
             for (int s = 0; s < steps; s++)
             {
-                if (!kill.Holding && !Still) peeky.Tick(dt); if (auth && !kill.Holding && !Still) { if (s == 0) Tokens(); for (int i = 0; i < mannequins.Count; i++) mannequins[i].Tick(dt, pace, chapter); } for (int i = 0; i < cast.Count; i++) cast[i].Tick(dt);
+                if (!kill.Holding && !Still) peeky.Tick(dt); for (int i = 0; i < cast.Count; i++) cast[i].Tick(dt);
             }
+            thinks = Mathf.Min(thinks + all, 1f); if (auth && !kill.Holding && !Still) Tokens(); for (; thinks >= Think; thinks -= Think) if (auth && !kill.Holding && !Still) for (int i = 0; i < mannequins.Count; i++) mannequins[i].Tick(Think, pace, chapter);
             for (int i = 0; i < mannequins.Count; i++) mannequins[i].LateTick(); crowd.Tick(all); seats.Tick(all); if (auth) Moves(all); Feel(all);
         }
         void LateUpdate() { float dt = Time.deltaTime; if (dt > 0) { peeky.Animate(dt); for (int i = 0; i < cast.Count; i++) cast[i].Animate(dt); } crowd.Draw(); seats.Draw(); }

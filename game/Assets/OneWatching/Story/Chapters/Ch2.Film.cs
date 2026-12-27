@@ -106,7 +106,7 @@ namespace OneWatching
             c.Beside(b => OutOfTheWindows(b, gone, () => dark)); c.Beside(b => PastTheWindows(b, gone, how)); c.Beside(Coughs); c.Beside(HandLamp); c.Beside(BoothFlash); if (how == "look+") c.Beside(OneOfThem); if (how == "obey+") c.Beside(async b => { await b.Until(() => b.Near("stairs_f_door", 13f) || b.Near("corridor_g_w", 13f)); Sign("mind_note_01", 4.5f); });
 
             // Two percent every ten seconds, and then the dark, from the east. Whoever is quick meets it on the stairs
-            float all = c.Speedrun ? 60f : 150f, t = 0f, stairs = 0f, sink = 30f, tell = 5f; var lit = new List<(ILamp lamp, float full)>(); foreach (var id in new[] { "win_toys", "play_night", "win_bell_r", "starlite", "win_bell_l" }) if (G.World?.Lamp(id) is { } l) lit.Add((l, l.Intensity)); c.OnLeave(() => { foreach (var (l, full) in lit) l.Intensity = full; }); bool warned = false;
+            float all = c.Speedrun ? 15f : 150f, t = 0f, stairs = 0f, sink = 30f, tell = 5f; var lit = new List<(ILamp lamp, float full)>(); foreach (var id in new[] { "win_toys", "play_night", "win_bell_r", "starlite", "win_bell_l" }) if (G.World?.Lamp(id) is { } l) lit.Add((l, l.Intensity)); c.OnLeave(() => { foreach (var (l, full) in lit) l.Intensity = full; }); bool warned = false;
             using var g = c.Goal("goto", "stairs_b_door", StoryContext.Pos("stairs_b_door"), 1.6f); while (!Down(c) && !dark)
             {
                 await c.Frame(); if (watching) continue; t += c.Dt; if (Among(c.Room, "stairs_f stairs_g")) stairs += c.Dt; if (t > sink) { sink += 10f; float k = Mathf.Max(.5f, 1f - (sink - 30f) / 10f * .02f); foreach (var (l, full) in lit) l.Intensity = full * k; }

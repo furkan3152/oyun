@@ -18,12 +18,12 @@ namespace OneWatching
         public void ShowMenu()
         {
             CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; traces = new MenuTraces(Ended, Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); if (!counted && traces.Has(MenuTraces.BlackTape)) G.Game.SetMeta("tape_starts", G.Game.Meta("tape_starts", 0) + 1); counted = true;
-            menu = Push(new MainMenu(traces, G.Game?.Meta("tape_starts", 1) ?? 1, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct)); menu.Calm = Calm; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) menu.Wake(); menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
+            menu = Push(new MainMenu(traces, G.Game?.Meta("tape_starts", 1) ?? 1, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct, cont ? NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story))) : null)); menu.Calm = Calm; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) menu.Wake(); menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
             if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
         }
         MenuTraces traces = new(); bool counted; static IReadOnlyList<string> Ended => (G.Game as GameState)?.EndingsSeen ?? Array.Empty<string>();
         /// <summary>A run that has come to an ending has chapters to go back to.</summary>
-        void Again() { var from = G.Game.ChapterStarts; if (from == null || from.Count == 0) { Leave(() => G.Game.Continue()); return; } Push(new AgainPage(from, id => Leave(() => G.Game.ContinueFrom(id)))); }
+        void Again() { var from = G.Game.ChapterStarts; if (from == null || from.Count == 0) { Leave(() => G.Game.Continue()); return; } Push(new AgainPage(from, id => Leave(() => G.Game.ContinueFrom(id)), n => NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story), n)))); }
         /// <summary>"Chapter 2 · 0:48:10"</summary>
         static string SaveNote(GameMode m) { var s = (G.Game as GameState)?.SaveInfo(m); if (s == null) return null; int c = Beats.Chapter(s.Beat); return c >= 0 ? T.S("ui_save_note", c, Num.Timecode(s.RunTime)) : Num.Timecode(s.RunTime); }
         void MenuAct(string id)
@@ -47,7 +47,7 @@ namespace OneWatching
         }
         /// <summary>The title shrinks into its corner while the shop window goes dark; then the game starts.</summary>
         void Leave(Action start) { if (leaving) return; leaving = true; counter.Big(false, false); Click("ui_go"); start(); } bool leaving;
-        void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has && mode != GameMode.Speedrun, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); })); }
+        void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); })); }
 
         void Settings(string first = "access") { Push(new SettingsPage(k => Val(k, Cfg.TryGet(k, out var d) ? d.Value : 0), (k, v) => G.Settings?.Set(k, v), g => (G.Settings as SettingsService)?.ResetGroup(g), Sizes, first), () => G.Settings?.Save()); }
         static List<Vector2Int> sizes;
@@ -55,24 +55,26 @@ namespace OneWatching
         static IReadOnlyList<Vector2Int> Sizes() { if (sizes != null) return sizes; sizes = new(); foreach (var r in Screen.resolutions) { var v = new Vector2Int(r.width, r.height); if (r.height >= 720 && !sizes.Contains(v)) sizes.Add(v); } sizes.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y)); return sizes; }
 
         // ---- modes
-        /// <summary>The clock of the speedrun counts for each difficulty by itself; the page shows the quickest of them.</summary>
-        static float BestRun() { float b = 0f; if (G.Game != null) foreach (Difficulty d in Enum.GetValues(typeof(Difficulty))) { float t = G.Game.Meta("sr_time_" + d.ToString().ToLowerInvariant(), 0f); if (t > 0f && (b == 0f || t < b)) b = t; } return b; }
         void Modes() => Push(new ModesPage(id => { float b = id == "speedrun" ? BestRun() : 0f; return id == "speedrun" && b > 0 ? Num.Run(b) : null; }, id =>
         {
-            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": NewGame(GameMode.Speedrun); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
+            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": Speedrun(); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
         }));
         void Streamer()
         {
-            string channel = G.Game?.Meta("stream_channel", "") ?? ""; StreamerPage p = null; p = Push(new StreamerPage(channel, G.Modes != null && G.Modes.StreamerActive, () => G.Modes == null ? T.S("ui_stream_missing") : G.Modes.StreamStatus, id =>
+            static string Channel() => G.Game?.Meta("stream_channel", "") ?? ""; static bool Safe() => G.Settings == null || G.Settings.On(Cfg.StreamSafe, true); StreamerPage p = null;
+            p = Push(new StreamerPage(Channel, () => G.Modes != null && G.Modes.StreamerActive, () => G.Modes == null ? T.S("ui_stream_missing") : G.Modes.StreamStatus, () => PictureFolder, k => Val(k, Cfg.TryGet(k, out var d) ? d.Value : 0), (k, v) => { G.Settings?.Set(k, v); G.Settings?.Save(); }, id =>
             {
-                void Again() { Pop(p); Streamer(); }
-                switch (id) { case "channel": Push(new EntryPage(T.S("ui_stream_channel"), T.S("ui_stream_channel_help"), TextEntry.NameKeys, 3, 25, false, channel, s => { G.Game?.SetMeta("stream_channel", s); Again(); })); break; case "on": G.Modes?.ConnectTwitch(channel); Again(); break; case "off": G.Modes?.Disconnect(); Again(); break; case "settings": Settings("stream"); break; }
+                switch (id)
+                {
+                    case "channel": Push(new EntryPage(T.S("ui_stream_channel"), T.S("ui_stream_channel_help"), TextEntry.NameKeys, 3, 25, false, Safe() ? "" : Channel(), s => { G.Modes?.Disconnect(); G.Game?.SetMeta("stream_channel", s); p.Build(); }, Safe())); break;
+                    case "on": G.Modes?.ConnectTwitch(Channel()); p.Build(); break; case "off": G.Modes?.Disconnect(); p.Build(); break; case "forget": if (G.Modes != null) G.Modes.ForgetChannel(); else G.Game?.SetMeta("stream_channel", ""); p.Build(); break; case "settings": Settings("stream"); Top.Closed += p.Build; break;
+                }
             }));
         }
 
         // ---- two players
         CoopRole role = CoopRole.Danny; string netError; bool hosting;
-        LobbyPage.Info LobbyInfo() { var c = G.Coop; var n = G.Net; return new LobbyPage.Info { Available = n != null, Code = n?.RoomCode, Hosting = hosting && n != null, Joining = c != null && c.Link == CoopLink.Joining, Partner = n != null && n.PartnerConnected, CanContinue = G.Game != null && G.Game.HasSaveFor(GameMode.Coop), Role = role, Found = c?.Found, Error = c?.LastError != null ? T.S(c.LastError) : netError }; }
+        LobbyPage.Info LobbyInfo() { var c = G.Coop; var n = G.Net; return new LobbyPage.Info { Available = n != null, Code = n?.RoomCode, Hosting = hosting && n != null, Joining = c != null && c.Link == CoopLink.Joining, Partner = n != null && n.PartnerConnected, CanContinue = G.Game != null && G.Game.HasSaveFor(GameMode.Coop), Role = role, Found = c?.Found, Safe = G.Settings == null || G.Settings.On(Cfg.StreamSafe, true), Error = c?.LastError != null ? T.S(c.LastError) : netError }; }
         void Lobby()
         {
             if (Top is LobbyPage) return; net?.Cancel(); net = new CancellationTokenSource(); netError = null; hosting = G.Net != null && G.Net.Active && G.Net.IsHost; G.Coop?.StartSearch(); Push(new LobbyPage(LobbyInfo, LobbyAct), () => { G.Coop?.StopSearch(); if (!leaving) { net?.Cancel(); if (G.Net != null && G.Net.Active && (menu != null)) { G.Net.Leave(); hosting = false; } } });
@@ -85,7 +87,7 @@ namespace OneWatching
             {
                 case "host": Host(); break; case "leave": net?.Cancel(); net = new CancellationTokenSource(); n.Leave(); hosting = false; G.Coop?.StartSearch(); break; case "copy": GUIUtility.systemCopyBuffer = n.RoomCode; Toast(T.S("ui_coop_copied"), 2f); break;
                 case "role": role = role == CoopRole.Danny ? CoopRole.Zoe : CoopRole.Danny; G.Coop?.PreferRole(role); break;
-                case "join": Push(new EntryPage(T.S("ui_coop_join"), T.S("ui_coop_join_help"), TextEntry.CodeKeys, 4, 12, true, "", Join)); break; case "address": Push(new EntryPage(T.S("ui_coop_address"), T.S("ui_coop_address_help"), TextEntry.AddressKeys, 7, 21, false, "", Join)); break;
+                case "join": Push(new EntryPage(T.S("ui_coop_join"), T.S("ui_coop_join_help"), TextEntry.CodeKeys, 4, 12, true, "", Join, G.Settings == null || G.Settings.On(Cfg.StreamSafe, true))); break; case "address": Push(new EntryPage(T.S("ui_coop_address"), T.S("ui_coop_address_help"), TextEntry.AddressKeys, 7, 21, false, "", Join, G.Settings == null || G.Settings.On(Cfg.StreamSafe, true))); break;
                 case "start": NewGame(GameMode.Coop); break; case "continue": Leave(() => G.Game?.Continue(GameMode.Coop)); break;
             }
         }

@@ -26,7 +26,7 @@ namespace OneWatching
             var film = Kit.Blinks(c, records: false);
 
             // two headlights across the lot, low. They stand there
-            var low = Pair(c, d); PlanLamps.Set(FrontDoor.Far, 0.25f); int air = c.LoopAt("amb_outside", d.P(Side, 2.5f, 2f), 0.16f, 24f); c.Beside(async b => { while (true) { await b.Wait(1.7f, 5.2f); b.Sfx("drip", d.P(UnityEngine.Random.Range(-3f, 7f), 0.7f, 0.1f), 0.3f); } });
+            var low = Pair(c, d); PlanLamps.Set(FrontDoor.Far, 0.25f); int air = c.LoopAt("amb_outside", d.P(Side, 2.5f, 2f), 0.16f, 24f); c.Beside(async b => { while (true) { await b.Wait(1.7f, 5.2f); b.Sfx("drip", d.P(b.Roll("scene", -3f, 7f), 0.7f, 0.1f), 0.3f); } });
 
             if (c.Speedrun) { arm.At(at + d.Right * 0.235f + Vector3.down * 0.275f + d.Out * 0.37f, Vector3.up, d.In, 0.07f); c.Beside(async b => { while (true) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); await b.Frame(); } }); await c.Fade(0f, 0.3f); await c.Wait(3f); film.Dispose(); await c.Fade(1f, 0f); c.Hush(); Kit.Under("applause_endless_loop", 0.5f); return; }
 

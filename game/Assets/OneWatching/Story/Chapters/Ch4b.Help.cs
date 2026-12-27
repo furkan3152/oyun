@@ -20,7 +20,7 @@ namespace OneWatching
         static async Awaitable Help(StoryContext c)
         {
             Vector3 steel = StoryContext.Up("main_doors", 1.6f), pane = StoryContext.Pos("pose_bell_r"); c.Objective("c4_07_ui_01", NightPanels.A, "c4_07_ui_01_hint"); bool done = G.Run != null && G.Run.Panels.On(NightPanels.A);
-            await c.Panel(NightPanels.A); c.Done(); if (!done) { await c.Wait(.5f); await Quiet(c, 4f); await c.Say("c4_07_danny_01"); await c.Wait(.8f); }
+            await c.Panel(NightPanels.A); c.Done(); if (!done && !c.Speedrun) { await c.Wait(.5f); await Quiet(c, 4f); await c.Say("c4_07_danny_01"); await c.Wait(.8f); }
 
             // Outside somebody moves a chain out of the way. He has a key, and he is in no hurry.
             var cops = new Officers(c); c.OnLeave(cops.Leave); c.Beside(cops.Come); using (c.Goal("goto", "bellamys_window_r", StoryContext.Pos("bellamys_window_r"), 1.4f)) await c.Until(() => cops.Voices); c.Music(MusicState.None, 1.5f); float heard = c.Now;
@@ -29,7 +29,8 @@ namespace OneWatching
             if (!cops.Gone) { if (cops.AtPane) await HeldBack(c, cops); else await AsOneOfThem(c, cops); }
 
             // Ten seconds in which nobody speaks. Whoever listens hears that there is a chain now, and on which side.
-            c.Done(); using (c.Goal("wait", "chain")) { await c.Wait(1.6f); for (int i = 0; i < 7; i++) { Sound(c, "chain_link", "keys_jingle", steel, .5f - i * .02f, .58f + i % 3 * .05f); await c.Wait(i == 3 ? 1.5f : .85f); } await c.Wait(.7f); Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Music(MusicState.Dread, 5f); await c.Wait(1.8f); }
+            c.Done(); if (c.Speedrun) { Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Music(MusicState.Dread, 5f); return; }
+            using (c.Goal("wait", "chain")) { await c.Wait(1.6f); for (int i = 0; i < 7; i++) { Sound(c, "chain_link", "keys_jingle", steel, .5f - i * .02f, .58f + i % 3 * .05f); await c.Wait(i == 3 ? 1.5f : .85f); } await c.Wait(.7f); Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Music(MusicState.Dread, 5f); await c.Wait(1.8f); }
         }
 
         /// <summary>He runs to the glass, and gets as far as a hand on his shoulder. When it is light again he stands where the wires are, between the others, and somebody large stands behind him.</summary>
@@ -82,11 +83,11 @@ namespace OneWatching
 
             public async Awaitable Come(StoryContext x)
             {
-                bool brief = x.Speedrun; x.S.Place("detective", x.S.Point("at_doors", steel, Quaternion.identity)); await x.Wait(brief ? .2f : 1.6f); Sound(x, "chain_drag", "keys_jingle", steel, .45f, .55f); await x.Wait(1.3f); x.Sfx("key_unlock", steel, .5f); await x.Wait(.9f); x.Sfx("shutter_up", steel, .85f);
-                for (float t = 0f; t < 6f; t += x.Dt) { x.Dial(Mathf.Lerp(ShutterDial.Slack, ShutterDial.Full, t / 6f), false); if (a == null && t > 3.6f) Enter(); if (!Voices && t > 4.2f) { Voices = true; x.Beside(y => Line(y, "c4_07_detective_01", a)); } await x.Frame(); } x.Dial(ShutterDial.Full, false); x.Sfx("shutter_stop", steel, .7f);
+                bool brief = x.Speedrun; x.S.Place("detective", x.S.Point("at_doors", steel, Quaternion.identity)); await x.Wait(brief ? .2f : 1.6f); Sound(x, "chain_drag", "keys_jingle", steel, .45f, .55f); await x.Wait(brief ? .2f : 1.3f); x.Sfx("key_unlock", steel, .5f); await x.Wait(brief ? .2f : .9f); x.Sfx("shutter_up", steel, .85f);
+                for (float t = 0f; t < 6f; t += x.Dt * (brief ? 2f : 1f)) { x.Dial(Mathf.Lerp(ShutterDial.Slack, ShutterDial.Full, t / 6f), false); if (a == null && t > 3.6f) Enter(); if (!Voices && t > 4.2f) { Voices = true; x.Beside(y => Line(y, "c4_07_detective_01", a)); } await x.Frame(); } x.Dial(ShutterDial.Full, false); x.Sfx("shutter_stop", steel, .7f);
 
                 // eighteen seconds of a street that gets darker behind them
-                Vector3 toA = Off("bellamys_window_r", 1.1f, 3.5f), toB = Off("bellamys_window_r", -.9f, 3.1f); a?.MoveTo(toA, 1.9f); b?.MoveTo(toB, 1.85f); x.Beside(y => Sweep(y, beamA, Off("coffee_counter", 0f, 0f, 1.3f), 6f)); await x.Wait(3.2f); x.Sfx("radio_chatter", steel, .35f); x.Beside(y => Line(y, "c4_07_detective_02", b)); x.Beside(y => Sweep(y, beamB, Row(-1f, 2.2f), 8f)); await x.Wait(5f); await Sweep(x, beamA, Row(3f), 3f);
+                Vector3 toA = Off("bellamys_window_r", 1.1f, 3.5f), toB = Off("bellamys_window_r", -.9f, 3.1f); a?.MoveTo(toA, brief ? 3.2f : 1.9f); b?.MoveTo(toB, brief ? 3.1f : 1.85f); x.Beside(y => Sweep(y, beamA, Off("coffee_counter", 0f, 0f, 1.3f), brief ? 2f : 6f)); if (!brief) { await x.Wait(3.2f); x.Sfx("radio_chatter", steel, .35f); x.Beside(y => Line(y, "c4_07_detective_02", b)); x.Beside(y => Sweep(y, beamB, Row(-1f, 2.2f), 8f)); await x.Wait(5f); await Sweep(x, beamA, Row(3f), 3f); }
                 await x.Until(() => There(a, toA) && There(b, toB), 26f); a?.LookAt(beamA); b?.LookAt(beamB); AtPane = true;
 
                 await Show(async y =>
@@ -95,9 +96,10 @@ namespace OneWatching
                     // two seconds of light in his face. He could say anything now
                     await Sweep(y, beamB, Face, .9f); await y.Wait(y.NG ? 2.6f : 1.2f); if (!brief) { await Line(y, "c4_07_detective_06", b); await Line(y, "c4_07_detective_07", a); } y.Beside(z => Sweep(z, beamB, Row(-2f, .3f), 2f)); await y.Wait(.6f);
                     if (G.Player is { IsFilming: true, IsPosing: true }) { y.Beside(z => Sweep(z, beamB, Face + Vector3.down * .35f, .7f)); b?.Play("wave"); await Line(y, "c4_07_detective_10", b); y.Beside(z => Sweep(z, beamB, Row(-1.6f, .3f), 1.4f)); }
-                    await Line(y, "c4_07_detective_04", b); y.Beside(z => Sweep(z, beamA, Row(1.8f, .15f), 2.4f)); await Line(y, "c4_07_detective_05", a); await y.Wait(.3f); await Line(y, "c4_07_detective_11", b); y.Beside(z => Sweep(z, beamA, Face, .8f)); await y.Wait(1f); await Line(y, "c4_07_detective_12", a); y.Beside(z => Sweep(z, beamA, Row(-3.5f, .6f), 1.5f)); await y.Wait(.5f);
+                    await Line(y, "c4_07_detective_04", b); if (brief) return; y.Beside(z => Sweep(z, beamA, Row(1.8f, .15f), 2.4f)); await Line(y, "c4_07_detective_05", a); await y.Wait(.3f); await Line(y, "c4_07_detective_11", b); y.Beside(z => Sweep(z, beamA, Face, .8f)); await y.Wait(1f); await Line(y, "c4_07_detective_12", a); y.Beside(z => Sweep(z, beamA, Row(-3.5f, .6f), 1.5f)); await y.Wait(.5f);
                 }, x);
-                a?.LookAt(null); b?.LookAt(null); a?.MoveTo(doors + Vector3.right * .6f, 1.75f); b?.MoveTo(doors, 1.75f); x.Beside(y => Line(y, "c4_07_detective_08", b)); await x.Wait(6f); await Line(x, "c4_07_detective_09", a); await x.Until(() => There(a, doors, 2f) && There(b, doors, 1.6f), 22f); G.Enemies?.Despawn("officer_1"); G.Enemies?.Despawn("officer_2"); a = b = null;
+                a?.LookAt(null); b?.LookAt(null); a?.MoveTo(doors + Vector3.right * .6f, brief ? 3.2f : 1.75f); b?.MoveTo(doors, brief ? 3.2f : 1.75f); if (brief) { await x.Until(() => There(a, doors, 2f) && There(b, doors, 1.6f), 12f); G.Enemies?.Despawn("officer_1"); G.Enemies?.Despawn("officer_2"); a = b = null; x.Dial(0f, true); x.Sfx("shutter_slam", steel, .8f); Gone = true; return; }
+                x.Beside(y => Line(y, "c4_07_detective_08", b)); await x.Wait(6f); await Line(x, "c4_07_detective_09", a); await x.Until(() => There(a, doors, 2f) && There(b, doors, 1.6f), 22f); G.Enemies?.Despawn("officer_1"); G.Enemies?.Despawn("officer_2"); a = b = null;
                 x.Sfx("shutter_down", steel, .85f); for (float t = 0f; t < 5f; t += x.Dt) { x.Dial(Mathf.Lerp(ShutterDial.Full, ShutterDial.Slack, t / 5f), false); await x.Frame(); } x.Dial(0f, true); x.Sfx("shutter_slam", steel, .8f); await x.Wait(.6f); Gone = true;
             }
             /// <summary>Their talk at the window. A noise breaks it off: both lamps come back, stay on four still figures, and that was all.</summary>

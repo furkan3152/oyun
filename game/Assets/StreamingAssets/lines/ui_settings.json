@@ -790,5 +790,95 @@
     "text": "On by default, whether you stream or not.",
     "vo": false,
     "beat": "sys"
+  },
+  "ui_set_stream_show": {
+    "who": "ui",
+    "text": "Show chat in the game",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_stream_show_help": {
+    "who": "ui",
+    "text": "A narrow column at the edge. Off if you have your own overlay.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_stream_votes_help": {
+    "who": "ui",
+    "text": "Small things only, and never in the quiet parts.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_stream_names_help": {
+    "who": "ui",
+    "text": "Off by default. Only in the chat column, and only with the filter on.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_filter_locked": {
+    "who": "ui",
+    "text": "The filter stays on while names are shown.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_forget_help": {
+    "who": "ui",
+    "text": "Your channel name is the only thing the game remembers about your stream.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_blood": {
+    "who": "ui",
+    "text": "Blood",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_blood_full": {
+    "who": "ui",
+    "text": "Full",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_blood_reduced": {
+    "who": "ui",
+    "text": "Reduced",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_pictures": {
+    "who": "ui",
+    "text": "Saved pictures",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_stream_pictures_help": {
+    "who": "ui",
+    "text": "Shows the folder on this computer for ten seconds. Its path can have your name in it.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_speedrun_splits": {
+    "who": "ui",
+    "text": "Run splits",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_set_speedrun_splits_help": {
+    "who": "ui",
+    "text": "Your time at each chapter, or at every step of the way.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_opt_speedrun_splits_0": {
+    "who": "ui",
+    "text": "Chapters",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_opt_speedrun_splits_1": {
+    "who": "ui",
+    "text": "Every step",
+    "vo": false,
+    "beat": "sys"
   }
 }

@@ -35,7 +35,7 @@ namespace OneWatching
         /// <summary>One viewer. Below ground nobody else has ever stayed.</summary>
         static void Below(StoryContext c, string at, MusicState music, LightPreset light = LightPreset.Blackout)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c); Ch1.Stars(c); Ch2.OccupiedCard(c); Reels.Hanger(c, false);
+            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c); Ch1.Stars(c); Ch2.OccupiedCard(c); Reels.Hanger(c, false); StairsLocker(c);
         }
         /// <summary>A point beside an anchor, in metres of the plan: east, south, up.</summary>
         static Vector3 By(string anchor, float east, float south, float up = 0f) => StoryContext.Pos(anchor) + new Vector3(east, up, -south);
@@ -60,7 +60,7 @@ namespace OneWatching
         /// <summary>For the Setup of every scene of chapter 4 and of the last round: what he has left behind down here is still there, and what he began can still be finished. The engine hums, No. 3 lies or stands, the flower waits, a hand has gone over the candles.</summary>
         internal static void Keeps(StoryContext c)
         {
-            Ch1.Stars(c); Crack(c); Hum(c); Loosened(c); No3(c); Candle(c); Angel(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); Ch2.OccupiedCard(c); LapCones.Lie(c);
+            Ch1.Stars(c); Crack(c); Hum(c); Loosened(c); No3(c); Candle(c); Angel(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); Ch2.OccupiedCard(c); LapCones.Lie(c); StairsLocker(c);
         }
 
         // ---- things that lie where they lie, whichever scene is running
@@ -94,7 +94,7 @@ namespace OneWatching
         // ---- c3.01 : the bulb
         static void BulbSetup(StoryContext c)
         {
-            Below(c, "stairs_g_door", MusicState.Unease); c.LoopAt("drip", StoryContext.Up("svc_west_mid", 1.8f), .5f, 16f); var b = Lamp("bulb", "svc_west_bulb"); if (b != null) { b.Blink(0f, 0f); b.On = true; }
+            if (c.Version("7") == "hide+") c.Set(LockerOpen, true); Below(c, "stairs_g_door", MusicState.Unease); c.LoopAt("drip", StoryContext.Up("svc_west_mid", 1.8f), .5f, 16f); var b = Lamp("bulb", "svc_west_bulb"); if (b != null) { b.Blink(0f, 0f); b.On = true; }
         }
         /// <summary>Where it stands when he first looks down the corridor, by what this player does with his fear.</summary>
         static Vector3 FirstPlace(StoryContext c, string version) => version switch
@@ -103,9 +103,28 @@ namespace OneWatching
             "look-" => By("svc_west_mid", 5.4f, (G.Player?.LookDir.z ?? 0f) > 0f ? .95f : -.95f),                        // on the side he keeps turning away from
             _ => By("svc_west_mid", 6.2f, -.2f),
         };
+        const string Locker = "hide_stairs_b", LockerOpen = "stairs_locker";
+        /// <summary>For somebody who hides: a locker at the foot of the stairs, open, with room for one. It is nobody's trap. It stands there for the rest of the night, and he can use it whenever he comes by.</summary>
+        static void StairsLocker(StoryContext c)
+        {
+            if (!c.Get(LockerOpen, false) || G.Layout == null || !G.Layout.Has("stairs_b_door")) return; var at = By("stairs_b_door", -.2f, -1.53f); c.Spawn("locker", at, 180f, "locker_stairs_b", true); var inside = at + Vector3.back * .15f; if (!G.Layout.Has(Locker)) G.Layout.Anchors[Locker] = new Layout.Anchor { Id = Locker, Room = "svc_west", Storey = "B", Kind = "locker", Family = "locker", Good = true, Eye = 1.5f, Pos = inside, Yaw = 180f };
+            var s = c.Spot(Locker, inside + new Vector3(0f, 1.15f, -.25f), "ui_player_hide_locker", _ => G.Player?.HideIn(Locker), 0f, 1.9f, false, () => G.Player is { HidingIn: null } && HidePlaces.IsFree(Locker)); s.NeedsHands = true;
+        }
+        /// <summary>He sits in there, and it comes. With every light it stands further along: at the shelf, before the slats, and then on the stairs he came down, with its back to him, looking up. It has gone by, and the corridor is his. What he does when he is afraid was right.</summary>
+        /// <returns>it has passed; false: he came out before</returns>
+        static async Awaitable<bool> Past(StoryContext c, IMannequin one, Func<bool> lit)
+        {
+            one.State = MannequinState.Prop; bool In() => G.Player?.HidingIn == Locker; var way = new[] { By("stairs_b_door", 3.6f, .5f), By("stairs_b_door", -.25f, .15f), By("stairs_b_door", -2.7f, .1f) };
+            for (int i = 0; i < way.Length; i++)
+            {
+                Vector3 at = way[i], look = i < 2 ? way[i + 1] : at + Vector3.left; if (Flat(one.Transform.position, StoryContext.Pos("stairs_b_door")) < Flat(at, StoryContext.Pos("stairs_b_door")) && i == 0) continue; // it was nearer already
+                await c.Until(() => !In() || !lit() && !Shown(one.Transform.position) && !Shown(at)); if (!In()) return false; for (int k = 0; k < 2; k++) { c.Sfx("mannequin_scrape", Vector3.Lerp(one.Transform.position, at, k * .8f + .1f), .7f); await c.Wait(.7f); } if (!In()) return false; one.SetPose("stand"); one.Teleport(at, YawTo(at, look)); await c.Until(() => !In() || lit()); await c.Until(() => !In() || !lit()); if (!In() && i < 2) return false;
+            }
+            return true;
+        }
         static async Awaitable LightIsLooking(StoryContext c)
         {
-            string version = c.Version("7"); var bulb = Lamp("bulb", "svc_west_bulb"); bool talking = false; Vector3 store = StoryContext.Pos("storage_door"), foot = StoryContext.Pos("stairs_b_door"); IMannequin one = null; bool Down() => c.Me.y < foot.y + .7f;
+            string version = c.Version("7"); var bulb = Lamp("bulb", "svc_west_bulb"); bool talking = false; Vector3 store = StoryContext.Pos("storage_door"), foot = StoryContext.Pos("stairs_b_door"); IMannequin one = null; bool lit = true, past = false; bool Down() => c.Me.y < foot.y + .7f;
             c.Objective("c3_01_obj", "storage_door", "c3_01_obj_hint");
 
             // two kind voices, never one over the other
@@ -120,11 +139,11 @@ namespace OneWatching
             // Three seconds on, three off. Somebody wedged a button in the first year. It stays on for whoever stands still.
             c.Beside(async b =>
             {
-                var rest = new Rest(); float t = 0f, on = 3f, off = 3f; bool lit = true;
+                var rest = new Rest(); float t = 0f, on = 3f, off = 3f;
                 while (true)
                 {
                     await b.Frame(); bool still = rest.Tick(b, 5f) && (G.Player?.Flashlight ?? false); t += b.Dt; if (talking || still && lit) { t = Mathf.Min(t, on - .4f); }
-                    if (t < (lit ? on : off)) continue; t = 0f; lit = !lit; if (bulb != null) bulb.On = lit; else b.Power("svc_west", lit ? .5f : 0f, .2f); if (lit && b.NG) { on = UnityEngine.Random.Range(1.6f, 4.2f); off = UnityEngine.Random.Range(1.4f, 4.2f); }
+                    if (t < (lit ? on : off)) continue; t = 0f; lit = !lit; if (bulb != null) bulb.On = lit; else b.Power("svc_west", lit ? .5f : 0f, .2f); if (lit && b.NG) { on = b.Roll("scene", 1.6f, 4.2f); off = b.Roll("scene2", 1.4f, 4.2f); }
                 }
             });
 
@@ -135,14 +154,16 @@ namespace OneWatching
                 void Stepped(string id, Vector3 at) { if (id == "bulb_one" && G.Player != null && G.Player.GazeAngle(at + Vector3.up * 1.2f) < 17f) lookedInDark = true; } Ev.MannequinStepped += Stepped; b.OnLeave(() => Ev.MannequinStepped -= Stepped);
                 while (true)
                 {
-                    await b.Frame(); bool alone = !Down() || talking || !Among(b.Room, "svc_west mannequin_storage"); var want = alone ? MannequinState.Prop : MannequinState.Hunting; if (one.State != want) one.State = want;
+                    await b.Frame(); if (past) { if (one.State != MannequinState.Prop) one.State = MannequinState.Prop; continue; } if (version == "hide+" && !talking && Down() && G.Player is { HidingIn: Locker, SeenHiding: false }) { past = await Past(b, one, () => lit); continue; }
+                    bool alone = !Down() || talking || !Among(b.Room, "svc_west mannequin_storage"); var want = alone ? MannequinState.Prop : MannequinState.Hunting; if (one.State != want) one.State = want;
                     // he was looking right at it, and it did not count
                     if (!stared && lookedInDark && Shown(one.Transform.position) && !b.S.Speaking && !talking) { stared = true; await b.Wait(.5f); await b.Say("c3_01_danny_02"); }
                 }
             });
+            if (version == "hide+" && Lamp(LockerOpen) is { } inside) c.Beside(async b => { while (true) { bool on = G.Player?.HidingIn != Locker; if (inside.On != on) { inside.On = on; b.Sfx("switch_click", inside.Position, .35f); } await b.Frame(); } }); // a lamp like the one in a fridge: whoever is in there has it dark
             await c.Go("storage_door", 1.8f); await c.Until(() => !talking, 60f); await Quiet(c, 8f); c.Done();
             // It stays where the light has caught it. Whoever comes back this way passes it at arm's length.
-            if (one != null) one.State = MannequinState.Stalker; if (bulb != null) bulb.On = true;
+            if (one != null && !past) one.State = MannequinState.Stalker; if (bulb != null) bulb.On = true;
         }
     }
 }

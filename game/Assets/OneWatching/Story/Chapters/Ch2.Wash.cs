@@ -58,7 +58,7 @@ namespace OneWatching
                 {
                     using (b.Freeze("wash", true)) { b.Spawn("backpack", By("wc_w_basin", .1f, -.75f), StoryContext.At("wc_w_basin").Yaw + 25f, "bag_at_basin"); b.Sfx("bag_drop", b.Me, .5f); G.Player?.LookAt(tap + Vector3.down * .1f, .6f); await b.Wait(.6f); b.Sfx("valve_squeak", tap, .6f); Water(true); b.Anim("reach"); await b.Wait(.8f); b.Sfx("danny_shiver", null, .7f); if (b.Get(Hand, "") == "open") b.Spawn("blood_basin_run", tap + Vector3.down * .12f, StoryContext.At("wc_w_basin").Yaw + 180f, "basin_run"); await b.Wait(2.6f); G.Player?.LookAt(tap + StoryContext.At("wc_w_basin").Forward * .3f + Vector3.up * .55f, .9f); await b.Wait(2.4f); b.Anim("idle", .4f); }
                 });
-            }, 0f, 1.7f, false, () => c.Room == Room); using (c.Goal("interact", "tap", tap, 1.5f)) await c.Until(() => washed || !In() || c.Now - t0 > 50f); if (!In() && !washed) return; await c.Until(() => !In() && !c.S.Speaking || c.Now - t0 > (c.Speedrun ? 14f : 38f), 60f);
+            }, 0f, 1.7f, false, () => c.Room == Room); using (c.Goal("interact", "tap", tap, 1.5f)) await c.Until(() => washed || !In() || c.Now - t0 > 50f); if (!In() && !washed) return; await c.Until(() => !In() && !c.S.Speaking || c.Now - t0 > (c.Speedrun ? 6f : 38f), 60f);
 
             // 2. One scrape in the lobby
             if (In()) { var lobby = StoryContext.Pos("wc_lobby"); c.Sfx("mannequin_scrape", lobby, .7f); c.Caption("cap_scrape", lobby + Vector3.up); heard = true; using (c.Goal("hide", "hide_stall_w", StoryContext.Pos("hide_stall_w"), 1.2f)) await c.Until(() => G.Player?.HidingIn != null || !In(), 26f); }
@@ -74,7 +74,7 @@ namespace OneWatching
         {
             var p = G.Enemies?.Peeky; var leaf = G.World?.Door("d_wc_w"); bool Hid() => G.Player?.HidingIn != null; bool mine = false; void Lit(string id, bool on, string who) { if (id == Sensor && on && who == "player") mine = true; } Ev.SwitchChanged += Lit; c.OnLeave(() => Ev.SwitchChanged -= Lit); int cared = 0; void Did(string what) { if (what == "cared") cared++; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did);
             // 3. Nobody is moving, says the lamp
-            await c.Until(() => lamp is not { On: true } || !Hid(), 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
+            await c.Until(() => lamp is not { On: true } || !Hid(), c.Speedrun ? 6f : 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
 
             // 4. The lamp comes on. He has not moved
             var from = StoryContext.Pos("wc_lobby"); p.Appear(from, YawTo(from, door), PeekyState.Display); p.Lethal = false; p.EyesOn = false; p.SpeedScale = .62f; leaf?.Open(1.2f); c.Sfx("door_creak_slow", door, .3f); p.LeadTo(By("wc_w_basin", -.55f, -.75f)); mine = false;
@@ -89,7 +89,7 @@ namespace OneWatching
             if (!gone)
             {
                 p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
-                await c.Until(() => lamp is not { On: true } || !Hid() || mine, 21f); if (!mine && Hid()) { if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.6f); } mine = false; using var g = c.Goal("wait");
+                await c.Until(() => lamp is not { On: true } || !Hid() || mine, c.Speedrun ? 2.5f : 21f); if (!mine && Hid()) { if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.6f); } mine = false; using var g = c.Goal("wait");
                 while (still < need && Hid() && nearer < 3)
                 {
                     await c.Frame(); still += c.Dt * (G.Player is { HoldingBreath: true } ? 1.6f : 1f); if (!peeked && G.Player is { IsFilming: true } && InView(p.Transform ? p.Transform.position + Vector3.up * 1.9f : door)) { peeked = true; c.Sfx("peeky_servo_loop", p.Transform.position, .15f); c.Sfx("lens_focus", p.Transform.position + Vector3.up * 2f, .35f); mine = true; }

@@ -45,35 +45,62 @@ namespace OneWatching.World
         /// <summary>A section of the console and its cameras. Without current the picture is black; only the clock of the monitor goes on. Null: all of them.</summary>
         public void Section(string console, bool on) { foreach (var f in list) if ((console == null || f.Console == console) && f.Dark == on) { f.Dark = !on; if (on) plan.Fresh(f.Index); else if (f.Rt) Black(f); } }
         static void Black(Feed f) => Graphics.Blit(Texture2D.blackTexture, f.Rt);
-        public void AddMirror(ScreenSurface s) => mirrors.Add(s);
+        public void AddMirror(ScreenSurface s) => mirrors.Add(s); public void RemoveMirror(ScreenSurface s) { mirrors.Remove(s); if (mirror == s) mirror = null; if (ahead == s || rear == s) Facing(null, null); }
+        /** the glass he looks into, the one behind his back, and what that one shows in the first */ ScreenSurface ahead, rear; RenderTexture rearRt; bool turn;
+        public void Facing(ScreenSurface front, ScreenSurface behind) { rear?.Blind(); ahead = front; rear = behind; if (behind == null && rearRt) { rearRt.Release(); Object.Destroy(rearRt); rearRt = null; } }
         /** two glasses over one row of basins show one picture */ static bool OnePlane(ScreenSurface a, ScreenSurface b) => Vector3.Dot(a.Normal, b.Normal) > .9995f && Mathf.Abs(Vector3.Dot(a.Glass - b.Glass, a.Normal)) < .02f;
         /** from how far away a mirror is drawn */ const float MirrorRange = 12f;
         public void Tick(Camera main, float dt)
         {
             RenderedThisFrame = 0; if (!main || Time.frameCount == frame) return; frame = Time.frameCount; GeometryUtility.CalculateFrustumPlanes(main, planes); var eye = main.transform.position; bool Seen(ScreenSurface s, float range) => s.Renderer && !s.Renderer.forceRenderingOff && s.Renderer.gameObject.activeInHierarchy && (s.Renderer.bounds.center - eye).sqrMagnitude < range * range && GeometryUtility.TestPlanesAABB(planes, s.Renderer.bounds);
             int quality = Mathf.RoundToInt(G.Settings?.Get(Cfg.Reflections, 1) ?? 1); ScreenSurface best = null; float near = MirrorRange * MirrorRange; foreach (var s in mirrors) { var to = eye - s.Glass; float d = to.sqrMagnitude; if (d < near && Vector3.Dot(to, s.Normal) > .05f && Seen(s, MirrorRange)) { near = d; best = s; } }
-            foreach (var s in mirrors) if (s.Picture != null && (best != null ? !OnePlane(s, best) : (eye - s.Glass).sqrMagnitude > MirrorRange * MirrorRange)) s.Blind(); mirror = best; bool look = best != null;
+            bool twice = best != null && ahead != null && rear is { Renderer: not null } && OnePlane(best, ahead) && near < 25f; foreach (var s in mirrors) if (s.Picture != null && !(twice && s == rear) && (best != null ? !OnePlane(s, best) : (eye - s.Glass).sqrMagnitude > MirrorRange * MirrorRange)) s.Blind(); mirror = best; bool look = best != null;
             foreach (var f in list) f.Want = f.Rt && held.Count > 0 && Watched(f); foreach (var s in mall.Screens.Values) if (s.Camera != null && s.Lit && feeds.TryGetValue(s.Camera, out var f) && !f.Want && Seen(s, 26)) f.Want = true; foreach (var f in list) plan.Want(f.Index, f.Want && !f.Dead && !f.Dark);
-            int next = plan.Next(dt, look, quality == 0 ? 6 : 12, quality == 0 ? 3 : 1); if (look) { Mirror(main, quality); return; } if (next < 0) return; Feed feed = null; foreach (var f in list) if (f.Index == next) feed = f; if (feed == null) return; Texture(feed.Id); cam.transform.SetPositionAndRotation(feed.Pos, feed.Rot); cam.ResetProjectionMatrix(); cam.aspect = 4f / 3; cam.fieldOfView = feed.Fov; cam.cullingMask = ~(1 << Lay.CameraHolder | 1 << Lay.FirstPerson | 1 << 5); Render(feed.Rt, -1);
+            int next = plan.Next(dt, look, quality == 0 ? 6 : 12, quality == 0 ? 3 : 1); if (look) { turn = !turn; if (twice && (turn || !rearRt)) Behind(main); else Mirror(main, quality); return; } if (once != null) { Shoot(); return; } if (next < 0) return; Feed feed = null; foreach (var f in list) if (f.Index == next) feed = f; if (feed == null) return; Texture(feed.Id); cam.transform.SetPositionAndRotation(feed.Pos, feed.Rot); cam.ResetProjectionMatrix(); cam.aspect = 4f / 3; cam.fieldOfView = feed.Fov; cam.cullingMask = ~(1 << Lay.CameraHolder | 1 << Lay.FirstPerson | 1 << 5); Render(feed.Rt, -1);
+        }
+        // ---- one picture for the album of the night
+        RenderTexture onceRt; System.Action<Texture> once; Vector3 onceAt, onceLook; float onceFov;
+        public void Once(Vector3 at, Vector3 look, float fov, System.Action<Texture> done) { once?.Invoke(null); once = done; onceAt = at; onceLook = look; onceFov = fov; }
+        void Shoot()
+        {
+            var done = once; once = null; if (!onceRt) onceRt = new RenderTexture(NightAlbum.Width, NightAlbum.Height, 16, RenderTextureFormat.ARGB32) { name = "still" }; var d = onceLook - onceAt; if (!supported || d.sqrMagnitude < 1e-4f) { done(null); return; }
+            cam.transform.SetPositionAndRotation(onceAt, Quaternion.LookRotation(d)); cam.ResetProjectionMatrix(); cam.aspect = (float)NightAlbum.Width / NightAlbum.Height; cam.fieldOfView = Mathf.Clamp(onceFov, 20f, 110f); cam.cullingMask = ~(1 << Lay.CameraHolder | 1 << Lay.FirstPerson | 1 << 5); Render(onceRt, -1); done(supported ? onceRt : null);
         }
         // Somebody outside asked for this feed (the user interface, the evidence player).
         readonly HashSet<string> held = new(); public void Hold(string id) => held.Add(id); public void Release() => held.Clear(); bool Watched(Feed f) => held.Contains(f.Id);
         void Mirror(Camera main, int quality)
         {
-            int h = quality == 0 ? 270 : quality == 1 ? 432 : 720, w = Mathf.RoundToInt(h * main.aspect); if (!mirrorRt || mirrorRt.height != h || Mathf.Abs(mirrorRt.width - w) > 2) { if (mirrorRt) mirrorRt.Release(); mirrorRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "mirror" }; }
+            int h = quality == 0 ? 270 : quality == 1 ? 432 : 720; if (rear != null) h = Mathf.Max(h, 648); /* what there is to see in it is a hand wide and four metres away */ int w = Mathf.RoundToInt(h * main.aspect); if (!mirrorRt || mirrorRt.height != h || Mathf.Abs(mirrorRt.width - w) > 2) { if (mirrorRt) mirrorRt.Release(); mirrorRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "mirror" }; }
             // The reflected eye looks along the reflected direction; the picture comes out the right way round for a camera and is flipped by the shader.
-            var n = mirror.Normal; var p = mirror.Glass; Vector3 R(Vector3 v) => v - 2 * Vector3.Dot(v, n) * n; var e = main.transform.position; cam.transform.SetPositionAndRotation(p + R(e - p), Quaternion.LookRotation(R(main.transform.forward), R(main.transform.up))); cam.aspect = main.aspect; cam.fieldOfView = main.fieldOfView; cam.ResetProjectionMatrix();
-            var view = cam.worldToCameraMatrix; var cp = view.MultiplyPoint(p + n * .01f); var cn = view.MultiplyVector(n).normalized; cam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(cn.x, cn.y, cn.z, -Vector3.Dot(cp, cn))); cam.cullingMask = ~(1 << Lay.FirstPerson | 1 << 5); Render(mirrorRt, mirror.Zone); cam.ResetProjectionMatrix(); foreach (var s in mirrors) if (s.Picture != mirrorRt && s.Renderer && OnePlane(s, mirror)) s.Show(mirrorRt, null);
+            var (at, look) = MirrorMath.Across(main.transform.position, main.transform.rotation, mirror.Glass, mirror.Normal); Through(main, mirror, at, look); Render(mirrorRt, mirror.Zone); cam.ResetProjectionMatrix(); foreach (var s in mirrors) if (s.Picture != mirrorRt && s.Renderer && OnePlane(s, mirror)) s.Show(mirrorRt, null);
+        }
+        /// <summary>From behind the glass, and nothing that is behind it.</summary>
+        void Through(Camera main, ScreenSurface s, Vector3 at, Quaternion look)
+        {
+            cam.transform.SetPositionAndRotation(at, look); cam.aspect = main.aspect; cam.fieldOfView = main.fieldOfView; cam.ResetProjectionMatrix(); var view = cam.worldToCameraMatrix; var cp = view.MultiplyPoint(s.Glass + s.Normal * .01f); var cn = view.MultiplyVector(s.Normal).normalized; cam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(cn.x, cn.y, cn.z, -Vector3.Dot(cp, cn))); cam.cullingMask = ~(1 << Lay.FirstPerson | 1 << 5);
+        }
+        /// <summary>The second mirror, as the first one sees it: the eye goes through both. Its glass reads the picture by the place on the screen, so the first picture, drawn in the next frame, takes it as it is.</summary>
+        void Behind(Camera main)
+        {
+            int h = 648, w = Mathf.RoundToInt(h * main.aspect); if (!rearRt || Mathf.Abs(rearRt.width - w) > 2) { if (rearRt) { rearRt.Release(); Object.Destroy(rearRt); } rearRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "second mirror" }; }
+            var (one, a) = MirrorMath.Across(main.transform.position, main.transform.rotation, ahead.Glass, ahead.Normal); if (Vector3.Dot(one - rear.Glass, rear.Normal) < .05f) { rear.Blind(); return; } var (two, b) = MirrorMath.Across(one, a, rear.Glass, rear.Normal); Through(main, rear, two, b); rear.Blind(); Render(rearRt, rear.Zone); cam.ResetProjectionMatrix(); rear.Show(rearRt, null);
         }
         void Render(RenderTexture rt, int room)
         {
             if (!supported) return; request.destination = rt; if (!RenderPipeline.SupportsRenderRequest(cam, request)) { supported = false; Sh.Once("this render pipeline cannot draw security cameras"); return; } bool fog = RenderSettings.fog; RenderedThisFrame = 1; cull(cam, room); try { RenderPipeline.SubmitRenderRequest(cam, request); } finally { restore(); RenderSettings.fog = fog; }
         }
-        public void Dispose() { foreach (var f in list) if (f.Rt) { f.Rt.Release(); Object.Destroy(f.Rt); } if (mirrorRt) { mirrorRt.Release(); Object.Destroy(mirrorRt); } }
+        public void Dispose() { once?.Invoke(null); once = null; foreach (var f in list) if (f.Rt) { f.Rt.Release(); Object.Destroy(f.Rt); } if (mirrorRt) { mirrorRt.Release(); Object.Destroy(mirrorRt); } if (rearRt) { rearRt.Release(); Object.Destroy(rearRt); } if (onceRt) { onceRt.Release(); Object.Destroy(onceRt); } }
     }
 
     static class ScreenKit
     {
+        /// <summary>The glass of a prop that has been put there by a scene: its part "mirror", or for the one on two feet, whose glass is no part of its own, a pane laid over it.</summary>
+        public static ScreenSurface Glass(MallScene m, GameObject holder, string type)
+        {
+            if (!holder) return null; if (m.Screens.TryGetValue(holder.name, out var s)) return s.Kind == ScreenKind.Mirror ? s : null; int zone = m.Zone(holder.transform.position + Vector3.up * .2f); Renderer r = null; var n = holder.transform.forward; foreach (var t in holder.GetComponentsInChildren<MeshRenderer>(true)) if (t.name == "mirror") r = t; bool own = r;
+            if (!own) { if (type != "mirror_stand") return null; var tilt = holder.transform.rotation * Quaternion.Euler(-6f, 0f, 0f); n = tilt * Vector3.forward; r = Quad("mirror", holder.transform, holder.transform.TransformPoint(new Vector3(0f, .918f, -.021f)) + n * .003f, tilt, .5f, 1.56f); }
+            return m.Screens[holder.name] = new ScreenSurface(holder.name, "mirrors", r, zone, ScreenKind.Mirror, own) { Glass = r.bounds.center, Normal = n.normalized };
+        }
         /// <summary>A quad that faces along its own +z.</summary>
         public static Renderer Quad(string name, Transform parent, Vector3 pos, Quaternion rot, float w, float h)
         {

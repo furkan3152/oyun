@@ -54,7 +54,8 @@ namespace OneWatching
             using (c.Goal("goto", "chapel_center", StoryContext.Pos("chapel_center"), 1.4f)) await c.Until(() => Among(c.Room, "chapel") || Among(c.Room, "generator") || EngineOn); if (!Among(c.Room, "chapel")) return;
             // Without being told he has put it down at the door. One does not carry a can of diesel into a church.
             if (G.Player?.Held == NightWork.Can) { await c.Wait(.5f); var by = By("chapel_door", 1.05f, .35f); if (G.Player?.Held == NightWork.Can && Among(c.Room, "chapel")) { c.Anim("desk_reach"); G.Things.Place(NightWork.Can, by, 20f); c.Sfx("fuel_can_down", by, .5f); } }
-            bool Gone() => !Among(c.Room, "chapel"); if (!c.Get(Seated, false))
+            bool Gone() => !Among(c.Room, "chapel"); if (c.Speedrun) { c.Set(Seated, true); await c.Until(Gone); return; }
+            if (!c.Get(Seated, false))
             {
                 var rest = new Rest(); using (c.Goal("goto", "chapel_center", StoryContext.Pos("chapel_center"), 1.4f)) await c.Until(() => Gone() || c.Near("chapel_center", 2.2f) || rest.Tick(c, 12f)); int choice = 1;
                 if (!Gone()) await c.Race(async b => { choice = await b.Choose(new[] { "c3_05_choice_sit", "c3_05_choice_go" }, 20f, 0); }, async b => { await b.Until(Gone); });
@@ -107,7 +108,7 @@ namespace OneWatching
                 if (!Under() && !(filmed && version == "show+")) { his = Vector3.MoveTowards(his, new Vector3(me.x, his.y, me.z), c.Dt * 1.3f); if (moves && walked > next) { next = walked + 1.5f; c.Sfx("steps_above", his, .3f); } if (down) Up(); continue; }
                 his = at; if (sees && !glanced) { glanced = true; if (c.First("c3_06_danny_01")) c.Beside(async b => { await b.Wait(.5f); await b.Say("c3_06_danny_01"); }); }
                 bool counts = sees && !(version == "look+" && Mathf.Abs(at.x - StoryContext.Pos("chapel_glass_above").x) > GlassE - .6f) || filmed; stare = counts ? stare + c.Dt : Mathf.Max(0f, stare - c.Dt * 1.5f); wait -= c.Dt;
-                if (carries && moves && walked > next && !down) { bumps++; next = walked + UnityEngine.Random.Range(4.2f, 6.6f); wait = UnityEngine.Random.Range(1.2f, 2f); c.Sfx("fuel_can_down", me + Vector3.up * .5f, .28f, 1.15f); he.LeadTo(at); }
+                if (carries && moves && walked > next && !down) { bumps++; next = walked + c.Roll("scene", 4.2f, 6.6f); wait = c.Roll("scene2", 1.2f, 2f); c.Sfx("fuel_can_down", me + Vector3.up * .5f, .28f, 1.15f); he.LeadTo(at); }
                 if (listed) { if (moves) { listed = false; Up(); } continue; }
                 if (rest.Tick(c, 20f) && !listed) { listed = true; he.SetPose("prone", 1.4f); c.Sfx("glass_stress", at, .4f); continue; }           // as Danny lay there this afternoon
                 if (!down && (stare > dwell || !carries && G.Things?.Def(NightWork.Can) != null && !EngineOn && !Fuelled && glanced && idle > 2.5f && sees))

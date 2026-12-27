@@ -61,9 +61,10 @@ namespace OneWatching
             TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(view == ViewMode.First && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
         }
 
+        public bool MarkedBack { get; set; }
         readonly System.Collections.Generic.List<Renderer> worn = new(64); float litIn;
         /// <summary>The light of the room falls on him as on the wall beside him: his arms, his clothes, what he carries. Things come and go in his hands, so all of them are asked again.</summary>
-        void TickRoomLight(float dt) { litIn -= dt; if (litIn > 0f) return; litIn = .25f; danny.Pack(BagOnBack()); int z = RoomLight.At(body.position); if (z < 0) return; transform.GetComponentsInChildren(true, worn); foreach (var r in worn) RoomLight.Set(r, z); }
+        void TickRoomLight(float dt) { litIn -= dt; if (litIn > 0f) return; litIn = .25f; bool bag = BagOnBack(); danny.Pack(bag); danny.Marked(MarkedBack, bag, stance == Stance.Free && !IsCrouching && view != ViewMode.Webcam); int z = RoomLight.At(body.position); if (z < 0) return; transform.GetComponentsInChildren(true, worn); foreach (var r in worn) RoomLight.Set(r, z); }
 
         /// <summary>One bag: it is on his back or it stands somewhere, never both. At home it only goes on when he leaves.</summary>
         bool BagOnBack()

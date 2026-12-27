@@ -62,8 +62,8 @@ namespace OneWatching
             if ((quietIn -= dt) <= 0f) { quietIn = .25f; quiet = Quiet(); }
             book.Tick(dt, quiet, shown != null && G.UI?.Answering == shown);
             // his voice, then what she writes back
-            if (then != null && !s.Speaking) { var (back, after) = then.Value; then = null; if (back != null) Queue.Add(back, MomQueue.Kind.Reply, s.Now + after); else if (roof) G.UI?.Fake("typing", 3f); }
-            if (say.Count > 0 && then == null && !s.Speaking && s.CutDepth == 0) { var (line, back, after) = say.Dequeue(); if (StoryState.Has(line)) { s.StartLine(line); if (G.Player?.Transform) G.Enemies?.MakeNoise(G.Player.Transform.position, Loud); } else StoryState.T(line); then = (StoryState.Has(back) ? back : null, after); }
+            if (then != null && !s.Talking) { var (back, after) = then.Value; then = null; if (back != null) Queue.Add(back, MomQueue.Kind.Reply, s.Now + after); else if (roof) G.UI?.Fake("typing", 3f); }
+            if (say.Count > 0 && then == null && !s.Talking && s.CutDepth == 0) { var (line, back, after) = say.Dequeue(); if (StoryState.Has(line)) { s.StartLine(line); if (G.Player?.Transform) G.Enemies?.MakeNoise(G.Player.Transform.position, Loud); } else StoryState.T(line); then = (StoryState.Has(back) ? back : null, after); }
             if (s.Live && s.CutDepth == 0 && Queue.Next(s.Now, s.Mom, book.Open, book.Stands != null, Voices > 0) is { } m) Send(m.id, m.kind);
             Prompt(dt);
             // a minute in which nothing goes forward wears him down

@@ -71,8 +71,7 @@ namespace OneWatching.Modes
     public static class SpeedRules
     {
         public const string Out = "out", RedLight = "red_light", Morning = "morning", Viral = "viral", NumberEight = "number_eight", HisHand = "his_hand", Everything = "everything", Chapter = "chapter"; public const int Tapes = 7, Clips = 10;
-        /// <summary>What can be chosen. The three endings behind the front doors fill in by themselves.</summary>
-        public static readonly string[] Goals = { Out, NumberEight, HisHand, Everything }; public static readonly string[] All = { Out, RedLight, Morning, Viral, NumberEight, HisHand, Everything };
+        public static string[] Goals => SpeedPlan.Goals; public static string[] All => SpeedPlan.Tables;
         public static string Goal(in SpeedPlan p) => p.Chapter > 0 ? Chapter + p.Chapter : Array.IndexOf(Goals, p.Goal) >= 0 ? p.Goal : Out;
         /// <summary>The own table of an ending, null for everything that is none.</summary>
         public static string Of(string ending) => Endings.Index(ending) switch { 3 => NumberEight, 4 => RedLight, 5 => Viral, 6 => Morning, 7 => HisHand, _ => null };

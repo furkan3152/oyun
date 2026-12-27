@@ -64,6 +64,8 @@ namespace OneWatching
 
         public void SetFirstPerson(bool on) { first = on; Apply(); }
         GameObject pack; bool packKnown; /** the bag of the model */ public void Pack(bool on) { if (model == null) return; if (!packKnown) { packKnown = true; foreach (var s in skins) if (s.R.name.IndexOf("backpack", StringComparison.OrdinalIgnoreCase) >= 0) pack = s.R.gameObject; } if (pack && pack.activeSelf != on) pack.SetActive(on); }
+        // whole twins where there are some: in first person the mesh he wears himself has no sleeves
+        readonly BackMark back = new(); readonly List<SkinnedMeshRenderer> cloth = new(); public void Marked(bool on, bool bag, bool upright) { if (model == null) return; if (cloth.Count == 0) foreach (var s in skins) cloth.Add(s.Whole ? s.Whole : s.R); back.Tick(on, bag, upright, owner, model.transform, cloth, first ? Phys.OtherEyes : Phys.Player); }
         public void SetHidden(bool on) { if (hidden == on) return; hidden = on; Apply(); }
         void Apply()
         {
@@ -107,7 +109,7 @@ namespace OneWatching
             for (int s = 0; s < 2; s++) { var l = thumbs[s]; for (int i = 0; i < l.Length; i++) { var t = l[i].T; t.localRotation = l[i].Rest; var q = t.rotation; t.rotation = Quaternion.Slerp(q, Quaternion.FromToRotation(q * l[i].Along, PhoneHold.ThumbAtTheEnd(i, s == 0, turn)) * q, thumbW); } }
         }
         void Set(int k, float v) { v = Mathf.Clamp01(v); if (Mathf.Abs(v - faceNow[k]) < 0.004f) return; faceNow[k] = v; foreach (var s in face[k]) s.R.SetBlendShapeWeight(s.I, v * 100f); }
-        public void Dispose() { held?.Dispose(); clips?.Dispose(); foreach (var s in skins) if (s.Torso) UnityEngine.Object.Destroy(s.Torso); if (model) UnityEngine.Object.Destroy(model); }
+        public void Dispose() { back.Dispose(); held?.Dispose(); clips?.Dispose(); foreach (var s in skins) if (s.Torso) UnityEngine.Object.Destroy(s.Torso); if (model) UnityEngine.Object.Destroy(model); }
     }
 
     /// <summary>Small helpers for the shared humanoid skeleton (Hips, LeftUpperArm, LeftHand, LeftIndexProximal, PropL ...).</summary>

@@ -16,7 +16,7 @@ namespace OneWatching.Chars
 
         public MannequinActor(EnemyService s, string id, Vector3 pos, float yaw, string pose, int number)
         {
-            svc = s; Id = id; Number = number; seed = Hash(id) + number; brain = new MannequinBrain(seed); homePose = string.IsNullOrEmpty(pose) ? "idle" : pose; sentence = new PoseSentence(homePose, seed); if (!Poses.Has(homePose)) Env.Warn($"mannequins have no pose '{homePose}'; 'stand' is used");
+            svc = s; Id = id; Number = number; seed = Hash(id) + number; brain = new MannequinBrain(OneWatching.Rng.Tonight(id, number).Seed); homePose = string.IsNullOrEmpty(pose) ? "idle" : pose; sentence = new PoseSentence(homePose, seed); if (!Poses.Has(homePose)) Env.Warn($"mannequins have no pose '{homePose}'; 'stand' is used");
             root = new GameObject("Mannequin " + id) { layer = Env.LEnemy }; root.transform.SetParent(s.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .22f; body.height = 1.8f; body.center = new Vector3(0, .92f, 0); model = Bodies.Mannequin(root.transform, seed, number); rig = new HumanRig(model.transform, seed, Env.Ground); if (number > 0) tag = Bodies.HangTag(rig.Map, number, out tagMaterial);
             renderers = model.GetComponentsInChildren<Renderer>(true); foreach (var r in renderers) { r.gameObject.layer = Env.LEnemy; if (r is SkinnedMeshRenderer k) { var b = k.localBounds; b.Expand(1f); k.localBounds = b; } } home = Env.GroundAt(pos); homeYaw = yaw; Put(home, yaw); Strike(homePose); zoneIn = seed % 25 * .01f; // not all of a full shop in the same frame
         }
@@ -45,6 +45,7 @@ namespace OneWatching.Chars
         }
 
         // ------------------------------------------------------------------ tick
+        internal void Reseed() => brain.Seed(OneWatching.Rng.Tonight(Id, Number).Seed);
         public void Tick(float dt, float pace, int chapter)
         {
             if (!visible || !root) return; zoneIn -= dt; if (!brain.Moves) { if (State == MannequinState.Prop) { if (zoneIn <= 0) { float every = svc.PlayerDistance(Position) > 45f ? .75f : .25f; zoneIn += every; gaze = Look(Position, out _); Senses(every, 0, false, chapter, 999f, true); } } else if (State == MannequinState.Seated && (zoneIn <= 0)) { zoneIn += .25f; gaze = Look(Position, out _); Senses(.25f, svc.Light(Position), false, chapter, 999f, true); } return; }

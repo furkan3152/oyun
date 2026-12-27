@@ -60,10 +60,11 @@ namespace OneWatching
         /// <summary>The end of every daytime scene: he looks for the next thing. Two are enough, a third and fourth are there for whoever wants them.</summary>
         static async Awaitable PickNext(StoryContext c, int justDone = -1)
         {
-            int mask = c.Get(Bits, 0); if (justDone >= 0) c.Set(Bits, mask |= 1 << justDone); int have = Count(mask); if (have == 4) { c.Next = "c1.07_dinners_ready"; return; }
+            int mask = c.Get(Bits, 0); if (justDone >= 0) c.Set(Bits, mask |= 1 << justDone); int have = Count(mask); if (have == 4 || c.Speedrun && have >= 2) { c.Next = "c1.07_dinners_ready"; return; }
             int chosen = -1; bool free = have >= 2; float wait = free ? LastCall : Mathf.Max(20f, TimeLeft(c)); string head = have == 0 ? "c1_bits_ui_01" : "c1_bits_ui_02";
             if (!free) { c.Objective(head); c.Tasks(Enumerable.Range(0, 4).Where(i => (mask >> i & 1) == 0).Select(i => ("bit" + i, bits[i].objective, false)).ToArray()); }
             int first = -1; for (int i = 0; i < 4; i++) { if ((mask >> i & 1) != 0) continue; int k = i; if (first < 0) first = i; c.Spot("bit" + i, Point(i), bits[i].prompt, _ => chosen = k, 0f, 2.6f); }
+            if (have == 1) { var two = Enumerable.Range(0, 4).Where(i => (mask >> i & 1) == 0).OrderBy(i => (i * 5 + justDone) % 7).Take(2).ToArray(); c.Vote("tw_q_dare", two.Select(i => bits[i].objective).ToArray(), (b, w) => { if (chosen < 0) b.Objective(head, bits[two[w]].anchor); }); } // the mark goes there. He goes where he likes
             using (free ? c.Goal("wait", "last_call") : c.Goal("interact", "bit" + first, Point(first), 2.6f)) await c.Until(() => chosen >= 0, wait);
             if (chosen < 0 && !free) await c.Say("c1_bits_danny_01"); if (!free) c.Done(); c.Next = chosen >= 0 ? bits[chosen].beat : "c1.07_dinners_ready";
         }
@@ -82,6 +83,7 @@ namespace OneWatching
         // ---- c1.01 : three takes and four seconds of black
         static async Awaitable Intro(StoryContext c)
         {
+            if (c.Speedrun) { await IntroBrief(c); return; }
             if (!c.Loading) { await c.Fade(1f, 0f); if (G.UI != null) await G.UI.Title("", StoryContext.T("story_ui_ch1"), 3f, c.Token); await c.Fade(0f, 1.4f); }
             c.Record("c1.01"); c.Objective("c1_01_ui_01", "atrium_center", "c1_01_ui_02"); c.ChatAt((3f, "c1_01_chat_01"), (8.5f, "c1_01_chat_02")); c.Glance(StoryContext.Up("peeky_statue", 2f), 0.25f, 2.2f); Signs(c);
             await c.Go("atrium_center", 2f); c.Chat("c1_01_chat_03"); await c.Wait(0.6f);
@@ -139,7 +141,7 @@ namespace OneWatching
             Vector3 card = till.Pos + till.Forward * 0.62f + Vector3.up * 1.06f + Right(till) * -0.35f; c.Spawn("card_linda", card, till.Yaw + 180f, "card_linda"); Prints.Put(c, ("c1_03_note_01", till.Pos + till.Forward * 1.9f + Vector3.up * 2.5f, 5f), ("c1_03_note_02", card + Vector3.up * 0.1f, 2.4f));
             await c.Go("food_counter", 2.4f); if (c.NG && c.Recall("burger") != "") { await c.Say("c1_03_danny_07"); await c.Wait(0.6f); }
             guy?.Talk(true); await c.Say("c1_03_crowd_01"); guy?.Talk(false); await c.Say("c1_03_danny_01"); await c.Say("c1_03_crowd_02"); await c.Say("c1_03_danny_02"); await c.Say("c1_03_crowd_03"); c.Chat("c1_03_chat_04");
-            await c.Interact("sign_card", "food_counter", "story_ui_sign", 0.9f, 2.8f); c.Sfx("pen_write"); G.UI?.Toast(StoryContext.T("c1_03_note_03"), 5f); c.Set("signed_linda", true); await c.Wait(1.4f);
+            await c.Interact("sign_card", "food_counter", "story_ui_sign", 0.9f, 2.8f); c.Sfx("pen_write"); G.UI?.Toast(StoryContext.T("c1_03_note_03"), 5f); c.Set("signed_linda", true); if (!c.Speedrun) await c.Wait(1.4f);
 
             var table = StoryContext.At("food_table"); c.Spawn("merryfield_monster", table.Pos + Vector3.up * 0.76f + table.Forward * 0.55f, table.Yaw, "burger"); c.Sfx("tray_down", table.Pos); await c.Interact("sit_burger", "food_table", "story_ui_sit", 0f, 2.6f);
             bool ok; using (var hold = c.Freeze("burger"))
@@ -158,7 +160,7 @@ namespace OneWatching
             var win = StoryContext.At("bellamys_window_r"); if (c.NG && Seven is { } man) { man.SetPose(G.Game?.Meta("last_death", "reach") ?? "reach"); c.OnLeave(() => Seven?.SetPose("hand_on_hip")); } // it stands the way he died last
             Tags(c);
             Vector3 stand = win.Pos + win.Forward * 2.7f, eyes = win.Pos + Vector3.up * 1.72f; c.Objective("c1_04_ui_01", "bellamys_window_r", "c1_04_ui_01_hint"); await c.Go(stand, 1.1f); await c.LookAt(eyes, 0.3f, 24f, 8f); await c.Say("c1_04_danny_01"); c.Chat("c1_04_chat_01"); c.ChatLater("c1_04_chat_02", 2.4f);
-            bool won = false; for (int attempt = 0; attempt < 2 && !won; attempt++)
+            bool won = false; for (int attempt = 0; attempt < (c.Speedrun ? 1 : 2) && !won; attempt++)
             {
                 G.UI?.Toast(StoryContext.T("c1_04_ui_02"), 2.6f); await c.Wait(1.1f); var still = StillMeter.For(c.Diff); float t = 0; int cue = 0; bool moved = false; using var g = c.Goal("wait", "stare");
                 while (t < 15f)
@@ -169,7 +171,7 @@ namespace OneWatching
                 G.Audio?.WorldMute(0f, 1.2f); if (!moved) { won = true; if (cue >= 4) { await c.Until(() => !c.S.Speaking); c.Chat("c1_04_chat_05"); await c.Wait(1.5f); await c.Say("c1_04_danny_04"); } await c.Say("c1_04_danny_06"); c.ChatLater("c1_04_chat_08", 1f); }
                 else if (attempt == 0) { c.Chat("c1_04_chat_09"); await c.Say("c1_04_danny_05"); await c.Wait(0.8f); } else await c.Say("c1_04_danny_08");
             }
-            if (won) c.Glance(win.Pos + Vector3.up * 0.3f, 0.3f, 1.6f); c.Remember("contest", won ? "won" : "lost"); c.ChatLater("c1_04_chat_07", 5f); var eight = StoryContext.Up("pedestal_8", 0.6f); c.Glance(eight, 0.3f, 1.8f); await c.LookAt(eight, 0.5f, 22f, 7f); await c.Say("c1_04_danny_07"); c.Done(); await PickNext(c, 1);
+            if (won) c.Glance(win.Pos + Vector3.up * 0.3f, 0.3f, 1.6f); c.Remember("contest", won ? "won" : "lost"); c.ChatLater("c1_04_chat_07", 5f); var eight = StoryContext.Up("pedestal_8", 0.6f); c.Glance(eight, 0.3f, 1.8f); if (!c.Speedrun) await c.LookAt(eight, 0.5f, 22f, 7f); await c.Say("c1_04_danny_07"); c.Done(); await PickNext(c, 1);
         }
 
         /// <summary>A tag at every foot, one to seven. The eighth plinth has a tag as well, and nobody on it.</summary>
@@ -182,7 +184,7 @@ namespace OneWatching
         static async Awaitable FreePlay(StoryContext c)
         {
             c.Objective("c1_05_ui_01", "panel_arcade", "c1_05_ui_01_hint"); Vector3 cab = StoryContext.Up("arcade_cabinet", 1.35f); var screen = new CabinetScreen(c); screen.Show(false); await c.Go("panel_arcade", 2.2f); c.Chat("c1_05_chat_07"); c.Beside(b => b.Say("c1_05_danny_01"));
-            G.UI?.Toast(StoryContext.T("c1_05_ui_02"), 4f); c.ChatAt((7f, "c1_05_chat_01")); await c.Fix(MinigameKind.Breakers, "panel_arcade"); c.Sfx("arcade_wake", cab); screen.Show(true); c.Glance(cab, 0.4f, 1.5f);
+            G.UI?.Toast(StoryContext.T("c1_05_ui_02"), 4f); c.ChatAt((7f, "c1_05_chat_01")); await c.Fix(MinigameKind.Breakers, "panel_arcade"); c.Sfx("arcade_wake", cab); screen.Show(true); c.Glance(cab, 0.4f, 1.5f); if (c.Speedrun) { c.Done(); Claw(c); await PickNext(c, 2); return; }
             await c.Say("c1_05_danny_02"); await c.Wait(1.2f); await c.Say("c1_05_danny_03"); c.ChatLater("c1_05_chat_08", 1f); c.Beside(async b => { await b.Wait(5f); await b.Until(() => !b.S.Speaking); b.Text("c1_05_mom_01"); await b.Wait(6f); G.UI?.AddMessage(StoryContext.T("who_danny"), "c1_05_danny_05"); });
             await c.Interact("play_hold_still", "arcade_cabinet", "story_ui_play", 0f, 2.4f); using (c.Freeze("arcade", play: true)) await screen.Play();
             await c.Say("c1_05_danny_04"); c.ChatAt((0.6f, "c1_05_chat_02"), (4f, "c1_05_chat_03"), (7f, "c1_05_chat_04"), (10f, "c1_05_chat_05"), (13.5f, "c1_05_chat_06")); c.Done(); Claw(c); await PickNext(c, 2);

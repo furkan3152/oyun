@@ -37,6 +37,8 @@ namespace OneWatching
 
         // ---- stream
         public void Chat(string user, string text, Color? color = null) { if (string.IsNullOrWhiteSpace(text)) return; chat.Add(user, text, color, viewers <= 3); if (viewers <= 3 && Playing) G.Audio?.Sfx("ui_chat", null, .4f); }
+        /// <summary>What real people write. It has a lane of its own at the edge, is never on Danny's phone, and is gone with the scene.</summary>
+        public void StreamChat(string name, string text, Color? color = null) { if (string.IsNullOrWhiteSpace(text)) crowd.Forget(); else crowd.Add(name, text, color, false); } readonly ChatWindow crowd = new() { MaxRows = 4 };
         public void SetLiveHud(bool on) { live = on; if (!on) chat.ClearScreen(); }
         public void SetRecFrame(bool on) { rec = on; }
         public void SetViewers(int n) { n = Mathf.Max(0, n); if (n == viewers) return; int was = viewers; viewers = n; counter?.Set(n); if (n == 1 && was > 1 && live && Playing) G.Audio?.Sfx("ui_viewer_one", null, .8f); }
@@ -91,9 +93,10 @@ namespace OneWatching
             args ??= new PageArgs(); if (id is "write" or "call" or "voicemail") return await OnPhone(id, args, ct); Page p; Func<bool> done;
             if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
             else if (id == "credits") { p = Credits(args.Thread ?? Array.Empty<string>(), args.Frame); done = () => false; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) { var c = p; p.schedule.Execute(() => { if (c.IsOpen) c.Close(); }).StartingIn(1200); } }
+            else if (id == "speedcard") { if (G.Modes?.Card is not { } night) return null; CloseMinigame(); ClosePhone(); p = new SpeedCardPage(night, SaveCard); done = () => false; }
             else if (id == "views") { p = new ViewsPage(NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
             else if (id == "evidence") { var f = evidence = new EvidenceFlow(args.Seconds, args.RulerAt); p = new EvidencePage(args, f); done = () => f.Done; } else { Debug.LogWarning($"UI: no page '{id}'"); return null; }
-            Push(p); try { while (p.IsOpen && !done()) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { Pop(p); channel = null; evidence = null; } } return "done";
+            Push(p); try { while (p.IsOpen && !done()) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { Pop(p); channel = null; evidence = null; } } return p is SpeedCardPage card ? card.Answer : "done";
         }
 
         // ---- the false ending
@@ -151,12 +154,7 @@ namespace OneWatching
         }
         bool SaveThumb()
         {
-            try
-            {
-                string dir = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures); if (string.IsNullOrEmpty(dir)) dir = Application.persistentDataPath; dir = Path.Combine(dir, "1 WATCHING"); Directory.CreateDirectory(dir);
-                var old = RenderTexture.active; RenderTexture.active = thumbRt; var t = new Texture2D(1280, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); t.Apply(); RenderTexture.active = old; string f = Path.Combine(dir, $"thumbnail_{DateTime.Now:yyyyMMdd_HHmmss}.png"); File.WriteAllBytes(f, t.EncodeToPNG()); Destroy(t); Click("phone_photo"); return true;
-            }
-            catch (Exception x) { Debug.LogWarning("UI: could not save the thumbnail: " + x.Message); return false; }
+            var old = RenderTexture.active; RenderTexture.active = thumbRt; var t = new Texture2D(1280, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); t.Apply(); RenderTexture.active = old; bool ok = SavePicture(t, "thumbnail"); Destroy(t); if (ok) Click("phone_photo"); return ok;
         }
         void FreeTextures() { if (thumbRt) { thumbRt.Release(); Destroy(thumbRt); } if (creditsRt) { creditsRt.Release(); Destroy(creditsRt); } if (thumbPanel) Destroy(thumbPanel); if (creditsPanel) Destroy(creditsPanel); FreeClips(); }
         /// <summary>What he has filmed belongs to one night.</summary>
@@ -166,7 +164,7 @@ namespace OneWatching
         // ---- game events
         void OnRun()
         {
-            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); own.Clear(); tasks = null; FreeClips(); ResetPhone(); LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
+            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); crowd.Forget(); own.Clear(); tasks = null; FreeClips(); ResetPhone(); LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
         }
         void ResetPlay() { hud.ResetPlay(); subtitles.Clear(); captions.Clear(); targets.Clear(); own.Clear(); fromList = false; order = null; phoneState.Tasks = null; typing = 0; EndFake(); CloseMinigame(); EndCall(); EndWriting(); AnswerPrompt(null); ClosePhone(); }
         void OnBeat(string id) { beat = id; beatTime = 0; PhoneBeat(id); if (!Beats.Short(id).StartsWith("c4.08", StringComparison.Ordinal)) EndFake(); if (Top is CreditsPage or ViewsPage) CloseAll(); }
@@ -176,9 +174,9 @@ namespace OneWatching
         float volumeNoise; Vector2 look;
         void TickPlay(float dt, float udt)
         {
-            bool play = Playing, frozen = dt <= 0; beatTime += dt; subtitles.Tick(dt); captions.Tick(dt); chat.Tick(dt); hud.Letters(dt); if (doneAt > 0 && (doneAt -= dt) <= 0) { if (own.RemoveAll(t => t.done) > 0 && !fromList) Show(new List<(string, string, bool)>(own)); }
+            bool play = Playing, frozen = dt <= 0; beatTime += dt; subtitles.Tick(dt); captions.Tick(dt); chat.Tick(dt); crowd.Tick(dt); hud.Letters(dt); if (doneAt > 0 && (doneAt -= dt) <= 0) { if (own.RemoveAll(t => t.done) > 0 && !fromList) Show(new List<(string, string, bool)>(own)); }
             bool show = play && hudOn && !(Top is CreditsPage or ViewsPage or DeathPage) && fake == null; hud.Show(play); hud.Parts(show); hud.RecOn(show && rec); if (show && rec) { int m = Minute; float bright = G.Game?.Get("rec_stare", false) == true ? 1 : 0; hud.Rec.Tick(dt, G.Game.RunTime, m, PhoneClock.CameraBattery(m), G.Audio?.VoiceLevel ?? 0, bright, Calm); hud.TickNoise(Time.time, .05f * Val(Cfg.Grain, 1f), Calm || frozen); }
-            hud.ChatAt(rec, hud.BarsOn); if (show && live && !phoneUp) hud.Chat(chat); hud.Tick(dt, show && live && !phoneUp); hud.Subtitles(subtitles, On(Cfg.SubtitleSpeakers, true), On(Cfg.Subtitles, true) ? Val(Cfg.SubtitleSize, 1f) : 0, Val(Cfg.SubtitleBack, .6f));
+            hud.ChatAt(rec, hud.BarsOn); hud.Crowd(crowd, show); if (show && live && !phoneUp) hud.Chat(chat); hud.Tick(dt, show && live && !phoneUp); hud.Subtitles(subtitles, On(Cfg.SubtitleSpeakers, true), On(Cfg.Subtitles, true) ? Val(Cfg.SubtitleSize, 1f) : 0, Val(Cfg.SubtitleBack, .6f));
             var cam = G.Player?.Cam; var size = new Vector2(root.layout.width, root.layout.height); if (float.IsNaN(size.x) || size.x < 1) size = new Vector2(1920, 1080); if (cam != null) hud.Captions(captions, cam.transform.position, cam.transform.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size); else hud.Captions(captions, Vector3.zero, Vector3.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size);
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
             bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
@@ -205,7 +203,7 @@ namespace OneWatching
         void TickRun(bool show)
         {
             var m = G.Modes; bool on = show && m != null && m.SpeedrunActive && On(Cfg.SpeedrunTimer, true); if (on && (book == null || splits != m.Splits.Count)) { splits = m.Splits.Count; book = SplitBook.From(m.Splits); }
-            hud.Run(on, on ? m.SpeedrunTime : 0, book, id => T.Or("ui_split_" + Beats.Short(id).Replace('.', '_'), Beats.Short(id)));
+            hud.Run(on, on ? m.SpeedrunTime : 0, On(Cfg.SpeedrunSplits) ? book : null, id => T.Or("ui_split_" + Beats.Short(id).Replace('.', '_'), Beats.Short(id)));
         }
     }
 }

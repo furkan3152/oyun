@@ -70,7 +70,7 @@ namespace OneWatching
             c.Beside(async b => { foreach (float turn in new[] { 58f, 97f, 122f }) { await b.Until(() => Turned >= turn); G.Audio?.Jingle("box", b.S.Point("tune", b.Me - Out5 * 6.5f + Vector3.up * 1.6f, Quaternion.identity), 1); } });
             // Yellow thread. What mended his smile holds the door: whoever has it ties the handle down when his arm is tired, and does not have to be told.
             c.Beside(async b => { if (!HasIt(Kit5)) return; await b.Until(() => Turned >= Tired); var rest = new HoldMeter(2.2f, 1f); while (!rest.Tick(G.Minigames is not { Active: true } && b.Near("shutter_shaft", 2f), b.Dt)) await b.Frame(); b.Set(Tied, true); b.Sfx("cloth_move", ShaftAt, .5f, 1.4f); b.Sfx("peeky_stitch", ShaftAt, .35f, 1.2f); Thing(b, "needle_thread", ShaftAt + Vector3.up * .05f, 20f, "thread_on_handle"); });
-            await c.WindShutter(ShutterDial.Full); G.Minigames?.Cancel(); c.SfxAt("shutter_stop", "main_doors", 1f, 2.4f); c.Beside(async b => { await b.Wait(3.5f); PlanLamps.Set("lot_lamp", 0f); b.Sfx("switch_click", StoryContext.Pos("main_doors") + Out5 * 12f + Vector3.up * 4f, .3f); }); await c.Wait(1.2f);
+            await c.WindShutter(ShutterDial.Full); await c.ByHand(); G.Minigames?.Cancel(); c.SfxAt("shutter_stop", "main_doors", 1f, 2.4f); c.Beside(async b => { await b.Wait(3.5f); PlanLamps.Set("lot_lamp", 0f); b.Sfx("switch_click", StoryContext.Pos("main_doors") + Out5 * 12f + Vector3.up * 4f, .3f); }); await c.Wait(1.2f);
         }
 
         // ---- three centimetres

@@ -39,7 +39,10 @@ namespace OneWatching.UI
     /// <summary>Continue, after an ending: the chapters of this run by name, and nothing about what waits there.</summary>
     public sealed class AgainPage : ListPage
     {
-        public AgainPage(IReadOnlyList<string> beats, Action<string> go) : base(T.S("ui_again_title"), "ask") { Note(T.S("ui_again_note")); foreach (var b in beats) { string id = b; int n = Beats.Chapter(b); Line(T.Or("story_ui_ch" + n, T.Or("sr_chapter_" + n, "")), () => go(id)); } Focus(Items.Count - 1, true); }
+        readonly VisualElement photo = El.Div("cam-photo"); readonly Dictionary<int, Texture2D> pictures = new(); readonly List<int> chapters = new();
+        /// <param name="picture">what the night has taken of him in that chapter, or null</param>
+        public AgainPage(IReadOnlyList<string> beats, Action<string> go, Func<int, Texture2D> picture = null) : base(T.S("ui_again_title"), "ask") { column.Add(photo); photo.Show(false); RegisterCallback<DetachFromPanelEvent>(_ => { foreach (var t in pictures.Values) if (t) UnityEngine.Object.Destroy(t); pictures.Clear(); }); foreach (var b in beats) { int n = Beats.Chapter(b); chapters.Add(n); if (picture != null && !pictures.ContainsKey(n)) pictures[n] = picture(n); } Note(T.S("ui_again_note")); foreach (var b in beats) { string id = b; int n = Beats.Chapter(b); Line(T.Or("story_ui_ch" + n, T.Or("sr_chapter_" + n, "")), () => go(id)); } Focus(Items.Count - 1, true); }
+        protected override void FocusChanged(Item it, bool pointer) { base.FocusChanged(it, pointer); int i = Items.IndexOf(it); var t = i >= 0 && i < chapters.Count && pictures.TryGetValue(chapters[i], out var p) ? p : null; photo.Show(t); if (t) photo.style.backgroundImage = t; }
     }
 
     public sealed class DifficultyPage : ListPage
@@ -80,7 +83,7 @@ namespace OneWatching.UI
             bool Change(int dir)
             {
                 float v = get(d.Key); if (kind == SettingText.Kind.Resolution) { var s = SettingText.NextSize(sizes?.Invoke() ?? Array.Empty<Vector2Int>(), new Vector2Int((int)v, (int)get(Cfg.ResHeight)), dir); set(Cfg.ResWidth, s.x); set(Cfg.ResHeight, s.y); }
-                else { float n = kind is SettingText.Kind.Switch or SettingText.Kind.Named ? SettingText.Cycle(d, v, dir) : SettingText.Step(d, v, dir); if (n == v) return true; set(d.Key, n); }
+                else { float n = kind is SettingText.Kind.Switch or SettingText.Kind.Named ? SettingText.Cycle(d, v, dir) : SettingText.Step(d, v, dir); if (n == v) return true; if (d.Key == Cfg.StreamFilter && n < .5f && get(Cfg.StreamNames) > .5f) { Sound?.Invoke("ui_no"); base.help.Set(T.S("ui_stream_filter_locked")); return true; } set(d.Key, n); if (d.Key == Cfg.StreamNames && n > .5f) { set(Cfg.StreamFilter, 1f); Refresh?.Invoke(); } }
                 Show(); if (d.Group == "access") Preview(); if (d.Key == Cfg.GfxPreset || d.Group == "graphics") Refresh?.Invoke(); return true;
             }
             Show(); Refresh += Show; string help = T.Or((tog ? "ui_" : "ui_set_") + d.Key + "_help", tog ? T.S("ui_toggle_help") : ""); var it = Add(new Item { El = row, Submit = () => Change(1), Adjust = Change, Hint = help });
@@ -127,18 +130,19 @@ namespace OneWatching.UI
     /// <summary>Types text with a keyboard or, on a gamepad, picks letters from a grid.</summary>
     public sealed class EntryPage : ListPage
     {
-        string text; readonly string allowed; readonly int max; readonly bool upper; readonly Label shown; readonly Action<string> done; readonly int min; float t;
-        public EntryPage(string titleText, string note, string allowed, int min, int max, bool upper, string start, Action<string> done) : base(titleText, "entry")
+        string text; readonly string allowed; readonly int max; readonly bool upper; readonly Label shown; readonly Action<string> done; readonly int min; float t; readonly Curtain curtain; readonly bool secret;
+        public EntryPage(string titleText, string note, string allowed, int min, int max, bool upper, string start, Action<string> done, bool secret = false) : base(titleText, "entry")
         {
+            this.secret = secret; curtain = new Curtain(() => this.secret);
             this.allowed = allowed; this.max = max; this.min = min; this.upper = upper; this.done = done; text = start ?? ""; list.Body.Add(shown = El.Txt("", "osd entry-text")); Note(note); var grid = El.Div("entry-grid").In(list.Body);
             foreach (char c in allowed) { char k = c; Button(El.Div("entry-key", El.Txt(c.ToString(), "osd entry-key-t")).In(grid), () => Typed(k)); }
-            Button(El.Div("entry-key wide", El.Txt(T.S("ui_phone_delete"), "osd entry-key-t")).In(grid), () => Typed('\b')); Line(T.S("ui_entry_ok"), Ok); Draw();
+            Button(El.Div("entry-key wide", El.Txt(T.S("ui_phone_delete"), "osd entry-key-t")).In(grid), () => Typed('\b')); Line(T.S("ui_entry_ok"), Ok); if (secret) Line(T.S("ui_coop_show"), () => { curtain.Open(); Draw(); }); Draw();
         }
         void Ok() { if (text.Length < min) { Sound?.Invoke("ui_no"); return; } var v = text; Close(); done(v); }
         public void Fill(string s) { text = ""; if (s != null) foreach (char c in s.Trim()) text = TextEntry.Type(text, c, allowed, max, upper); Draw(); }
         public override void Typed(char c) { if (c == '\n') { Ok(); return; } var n = TextEntry.Type(text, c, allowed, max, upper); if (n == text) return; text = n; Sound?.Invoke("ui_key"); Draw(); }
-        bool caret; void Draw() => shown.Set(text + (caret && text.Length < max ? "_" : " "));
-        public override void Tick(float dt) { base.Tick(dt); t += dt; bool c = t % 1f < .55f; if (c != caret) { caret = c; Draw(); } }
+        bool caret; void Draw() => shown.Set((curtain.Drawn ? new string('\u2022', text.Length) : text) + (caret && text.Length < max ? "_" : " "));
+        public override void Tick(float dt) { base.Tick(dt); if (curtain.Tick(dt)) Draw(); t += dt; bool c = t % 1f < .55f; if (c != caret) { caret = c; Draw(); } }
     }
 
     public sealed class ModesPage : ListPage
@@ -149,25 +153,49 @@ namespace OneWatching.UI
         }
     }
 
-    public sealed class StreamerPage : ListPage
+    /// <summary>What is private stands behind dots, and comes out for ten seconds when somebody asks for it: the safe way is the one that needs no thought.</summary>
+    public sealed class Curtain
     {
-        readonly Label status; readonly Func<string> read;
-        public StreamerPage(string channel, bool connected, Func<string> statusText, Action<string> act) : base(T.S("ui_mode_streamer"), "streamer")
-        {
-            read = statusText; Line(T.S("ui_stream_channel"), () => act("channel"), T.S("ui_stream_channel_help"), string.IsNullOrEmpty(channel) ? T.S("ui_stream_nochannel") : channel);
-            if (connected) Line(T.S("ui_stream_off"), () => act("off")); else if (!string.IsNullOrEmpty(channel)) Line(T.S("ui_stream_on"), () => act("on"), T.S("ui_stream_on_help")); Line(T.S("ui_stream_settings"), () => act("settings"), T.S("ui_tab_stream_help")); list.Body.Add(status = El.Txt("", "cam-note"));
-            foreach (var n in new[] { "1", "2", "3" }) Note(T.S("ui_stream_note_" + n));
-        }
-        public override void Tick(float dt) { base.Tick(dt); status.Set(read() ?? ""); }
+        public const float Seconds = 10f; public const string Dots = "\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022"; readonly Func<bool> safe; float open; public Curtain(Func<bool> safe) { this.safe = safe; } public bool Drawn => safe() && open <= 0f; public void Open() => open = Seconds;
+        public string Of(string secret) => string.IsNullOrEmpty(secret) ? secret : Drawn ? Dots : secret;
+        /// <summary>True in the frame in which it falls shut again.</summary>
+        public bool Tick(float dt) { if (open <= 0f) return false; open -= dt; return open <= 0f; }
     }
 
-    /// <summary>Two players: who are you, open a room, or type a code. The code is big enough to be read out loud over a call.</summary>
+    public sealed class StreamerPage : ListPage
+    {
+        Label status; readonly Func<string> read, channel, pictures; readonly Func<bool> connected; readonly Action<string> act; readonly Func<string, float> get; readonly Action<string, float> set; readonly Curtain own, folder; bool was;
+        /// <param name="act">"channel", "on", "off", "forget", "settings"</param>
+        public StreamerPage(Func<string> channel, Func<bool> connected, Func<string> statusText, Func<string> pictures, Func<string, float> get, Action<string, float> set, Action<string> act) : base(T.S("ui_mode_streamer"), "streamer")
+        {
+            this.channel = channel; this.connected = connected; read = statusText; this.pictures = pictures; this.get = get; this.set = set; this.act = act; own = new Curtain(() => get(Cfg.StreamSafe) > .5f); folder = new Curtain(() => true); Build();
+        }
+        void Switch(string key, string text, string help, string on = "ui_on", string off = "ui_off")
+        {
+            void Flip() { bool now = get(key) <= .5f; set(key, now ? 1f : 0f); if (key == Cfg.StreamNames && now) set(Cfg.StreamFilter, 1f); Build(); } // names never come without the filter
+            var it = Line(T.S(text), Flip, help == null ? null : T.S(help), T.S(get(key) > .5f ? on : off)); it.Adjust = _ => { Flip(); return true; };
+        }
+        public void Build()
+        {
+            int keep = Mathf.Max(0, Index); ClearItems(); list.Body.Clear(); was = connected(); string c = channel(); bool has = !string.IsNullOrEmpty(c);
+            Line(T.S("ui_stream_channel"), () => act("channel"), T.S("ui_stream_channel_help"), has ? own.Of(c) : T.S("ui_stream_nochannel")); if (has && own.Drawn) Line(T.S("ui_coop_show"), () => { own.Open(); Build(); });
+            if (was) Line(T.S("ui_stream_off"), () => act("off")); else if (has) Line(T.S("ui_stream_on"), () => act("on"), T.S("ui_stream_on_help")); if (has) Line(T.S("ui_stream_forget"), () => act("forget"), T.S("ui_stream_forget_help")); list.Body.Add(status = El.Txt(read() ?? "", "cam-note"));
+            Switch(Cfg.StreamShow, "ui_stream_show", "ui_stream_show_help"); float fed = get(Cfg.StreamFeed); void Feed(int d) { set(Cfg.StreamFeed, Mathf.Clamp01(Mathf.Round(fed * 4f + d) / 4f)); Build(); }
+            var feed = Line(T.S("ui_set_stream_feed"), () => { if (fed >= 1f) set(Cfg.StreamFeed, 0f); else Feed(1); Build(); }, T.S("ui_set_stream_feed_help"), Mathf.RoundToInt(fed * 100f) + "%"); feed.Adjust = d => { Feed(d); return true; };
+            Switch(Cfg.StreamVotes, "ui_set_stream_votes", "ui_set_stream_votes_help"); Switch(Cfg.StreamNames, "ui_set_stream_names", "ui_set_stream_names_help"); Switch(Cfg.BloodReduced, "ui_stream_blood", "ui_set_blood_reduced_help", "ui_stream_blood_reduced", "ui_stream_blood_full"); Line(T.S("ui_stream_settings"), () => act("settings"), T.S("ui_tab_stream_help"));
+            Line(T.S("ui_stream_pictures"), () => { folder.Open(); Build(); }, T.S("ui_stream_pictures_help"), folder.Drawn ? T.S("ui_coop_show") : null); if (!folder.Drawn) Note(pictures());
+            foreach (var n in new[] { "1", "4", "2", "3" }) Note(T.S("ui_stream_note_" + n)); Note(T.S("tw_privacy")); Focus(Mathf.Clamp(keep, 0, Items.Count - 1), true);
+        }
+        public override void Tick(float dt) { base.Tick(dt); bool shut = own.Tick(dt) | folder.Tick(dt); if (shut || connected() != was) Build(); status.Set(read() ?? ""); }
+    }
+
+    /// <summary>Two players: who are you, open a room, or type a code. The code stands behind dots until it is asked for: it is the way to this computer.</summary>
     public sealed class LobbyPage : ListPage
     {
-        public struct Info { public string Code, Error, Address; public bool Hosting, Joining, Partner, CanContinue, Available; public CoopRole Role; public IReadOnlyList<LanGame> Found; }
-        readonly Func<Info> info; readonly Action<string> act; string key = "";
-        public LobbyPage(Func<Info> info, Action<string> act) : base(T.S("ui_mode_coop"), "lobby") { this.info = info; this.act = act; Build(info()); }
-        static string KeyOf(in Info i) { string s = i.Code + "|" + i.Error + "|" + i.Hosting + i.Joining + i.Partner + i.Role + i.CanContinue; if (i.Found != null) foreach (var g in i.Found) s += g.Code + g.Address + g.Full; return s; }
+        public struct Info { public string Code, Error, Address; public bool Hosting, Joining, Partner, CanContinue, Available, Safe; public CoopRole Role; public IReadOnlyList<LanGame> Found; }
+        readonly Func<Info> info; readonly Action<string> act; string key = ""; readonly Curtain code;
+        public LobbyPage(Func<Info> info, Action<string> act) : base(T.S("ui_mode_coop"), "lobby") { this.info = info; this.act = act; code = new Curtain(() => info().Safe); Build(info()); }
+        string KeyOf(in Info i) { string s = code.Drawn + i.Code + "|" + i.Error + "|" + i.Hosting + i.Joining + i.Partner + i.Role + i.CanContinue; if (i.Found != null) foreach (var g in i.Found) s += g.Code + g.Address + g.Full; return s; }
         void Build(in Info i)
         {
             key = KeyOf(i); int keep = Index; ClearItems(); list.Body.Clear();
@@ -175,8 +203,8 @@ namespace OneWatching.UI
             if (i.Joining) { Note(T.S("ui_coop_joining")); Line(T.S("ui_cancel"), () => act("leave")); }
             else if (i.Hosting)
             {
-                list.Body.Add(El.Div("lobby-code", El.Txt(string.IsNullOrEmpty(i.Code) ? T.S("ui_coop_opening") : i.Code, "osd lobby-code-t"))); Note(T.S(i.Partner ? "ui_coop_here" : "ui_coop_waiting")); if (!string.IsNullOrEmpty(i.Address)) Note(T.S("ui_coop_lan", i.Address));
-                if (i.Partner) { if (i.CanContinue) Line(T.S("ui_menu_continue"), () => act("continue")); Line(T.S("ui_coop_start"), () => act("start"), T.S("ui_coop_start_help")); } else if (!string.IsNullOrEmpty(i.Code)) Line(T.S("ui_coop_copy"), () => act("copy"), T.S("ui_coop_copy_help"));
+                list.Body.Add(El.Div("lobby-code", El.Txt(string.IsNullOrEmpty(i.Code) ? T.S("ui_coop_opening") : code.Of(i.Code), "osd lobby-code-t"))); Note(T.S(i.Partner ? "ui_coop_here" : "ui_coop_waiting")); if (!string.IsNullOrEmpty(i.Address) && !code.Drawn) Note(T.S("ui_coop_lan", i.Address));
+                if (i.Partner) { if (i.CanContinue) Line(T.S("ui_menu_continue"), () => act("continue")); Line(T.S("ui_coop_start"), () => act("start"), T.S("ui_coop_start_help")); } else if (!string.IsNullOrEmpty(i.Code)) { Line(T.S("ui_coop_copy"), () => act("copy"), T.S("ui_coop_copy_help")); if (code.Drawn) Line(T.S("ui_coop_show"), () => { code.Open(); Build(this.info()); }, T.S("ui_coop_show_help")); }
                 Line(T.S("ui_coop_role"), () => act("role"), T.S("ui_coop_role_help"), T.S(i.Role == CoopRole.Danny ? "who_danny" : "who_zoe")); Line(T.S("ui_coop_close"), () => act("leave"));
             }
             else if (i.Partner) { Note(T.S("ui_coop_guest")); Line(T.S("ui_coop_leave"), () => act("leave")); }
@@ -184,11 +212,11 @@ namespace OneWatching.UI
             {
                 Line(T.S("ui_coop_host"), () => act("host"), T.S("ui_coop_host_help")); Line(T.S("ui_coop_join"), () => act("join"), T.S("ui_coop_join_help")); Line(T.S("ui_coop_address"), () => act("address"), T.S("ui_coop_address_help"));
                 Line(T.S("ui_coop_role"), () => act("role"), T.S("ui_coop_role_help"), T.S(i.Role == CoopRole.Danny ? "who_danny" : "who_zoe"));
-                if (i.Found != null && i.Found.Count > 0) { Note(T.S("ui_coop_near"), "osd cam-sub"); foreach (var g in i.Found) { string a = g.Address; var it = Line(string.IsNullOrEmpty(g.Code) ? g.Address : g.Code, () => act("lan:" + a), T.S(g.SameVersion ? "ui_coop_near_help" : "ui_coop_version"), g.Full ? T.S("ui_coop_full") : T.S(g.HostRole == CoopRole.Danny ? "who_danny" : "who_zoe")); it.Enabled = g.SameVersion && !g.Full; it.El.Is("disabled", !it.Enabled); } }
+                if (i.Found != null && i.Found.Count > 0) { Note(T.S("ui_coop_near"), "osd cam-sub"); foreach (var g in i.Found) { string a = g.Address; var it = Line(T.S("ui_coop_found"), () => act("lan:" + a), T.S(g.SameVersion ? "ui_coop_near_help" : "ui_coop_version"), g.Full ? T.S("ui_coop_full") : T.S(g.HostRole == CoopRole.Danny ? "who_danny" : "who_zoe")); it.Enabled = g.SameVersion && !g.Full; it.El.Is("disabled", !it.Enabled); } }
             }
             if (!string.IsNullOrEmpty(i.Error)) Note(i.Error, "cam-note bad"); Focus(Mathf.Clamp(keep, 0, Items.Count - 1), true);
         }
-        public override void Tick(float dt) { base.Tick(dt); var i = info(); if (KeyOf(i) != key) Build(i); }
+        public override void Tick(float dt) { base.Tick(dt); code.Tick(dt); var i = info(); if (KeyOf(i) != key) Build(i); }
     }
 
     /// <summary>Before the first start: what is in the game, and two switches that can be set right away.</summary>

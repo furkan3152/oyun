@@ -17,7 +17,7 @@ namespace OneWatching
         {
             var centre = StoryContext.Pos("atrium_center"); var set = c.Loading ? By("atrium_center", 1.5f, .9f) : c.Me + (G.Player?.Transform ? G.Player.Transform.right * 1.1f - G.Player.Transform.forward * .5f : Vector3.right); Vector3 bench = set + Vector3.up * .06f; bool found = false, answered = false, asked = false; float start = c.Now;
             // A lamp cools down somewhere under the roof, slower and slower. Nothing else is there, and nothing comes.
-            c.Beside(async b => { float gap = .8f; while (gap < 14f) { b.Sfx("roof_tick", StoryContext.Up("atrium_center", 8.5f) + new Vector3(UnityEngine.Random.Range(-3f, 3f), 0f, UnityEngine.Random.Range(-2f, 2f)), .5f); await b.Wait(gap *= 1.22f); } });
+            c.Beside(async b => { float gap = .8f; while (gap < 14f) { b.Sfx("roof_tick", StoryContext.Up("atrium_center", 8.5f) + new Vector3(b.Roll("scene", -3f, 3f), 0f, b.Roll("scene2", -2f, 2f)), .5f); await b.Wait(gap *= 1.22f); } });
             void Said(string id) { if (id == "c2_01_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);
 
             // it buzzes on the floor until he picks it up
@@ -30,6 +30,7 @@ namespace OneWatching
 
             // it has gone on without a camera
             c.Beside(async b => { G.UI?.Toast(StoryContext.T("c2_01_ui_lost"), 2.4f); await b.Wait(2.6f); b.Signal = PhoneSignal.Wifi; b.S.Count.Snap(900); b.Live(true); b.Rec(true); b.Sfx("phone_notify_live", null, .6f); G.UI?.Toast(StoryContext.T("c2_01_ui_back"), 3.4f); b.Viewers(1, 6.5f); await b.Wait(3.8f); G.UI?.Toast(StoryContext.T("c2_01_ui_noservice"), 2.6f); });
+            if (c.Speedrun) { if (p != null && !p.Flashlight) { p.Flashlight = true; c.Sfx("flash_on", null, .7f); } c.Question("c2_01_chat_01"); await c.Say("c2_01_danny_03"); await c.Until(() => Flat(c.Me, centre) > 5f, 20f); return; }
             // his thumb finds the light by itself when he does not
             using (c.Goal("press", "Flashlight")) await c.Until(() => p == null || p.Flashlight, 5f); if (p != null && !p.Flashlight) { p.Flashlight = true; c.Sfx("flash_on", null, .7f); } await c.Wait(.35f); await c.Say("c2_01_danny_03"); c.S.Progress();
             c.Beside(async b =>
@@ -77,7 +78,7 @@ namespace OneWatching
             // one drinks machine at the end of the street. Now and then its light thinks about it
             c.Beside(async b => { while (true) { await b.Wait(14f, 24f); var l = G.World?.Lamp("vend_g"); if (l == null || GameInput.IdleSeconds < 8f) continue; l.On = false; b.Sfx("light_switch_far", l.Position, .5f); await b.Wait(1.1f); l.On = true; b.Sfx("light_switch_far", l.Position, .5f); } });
             await Steps(c, () => !HasIt("backpack") ? Take("backpack") : !c.Get(UpPressed, false) ? new Step("interact", "shutter_up", StoryContext.Up(NightPanels.Motor, 1.2f)) : default); if (c.Get(DeadCamera, "") == "neck") c.Set(DeadCamera, "bag");
-            c.Done(); if (!c.Early) await c.Wait(1.4f); await Quiet(c, 8f);
+            c.Done(); if (!c.Early && !c.Speedrun) await c.Wait(1.4f); await Quiet(c, 8f);
         }
         static void BagEnd(StoryContext c) { c.HasWith("backpack"); c.Set(UpPressed, true); if (c.Get(DeadCamera, "") == "neck") c.Set(DeadCamera, "bag"); }
 
@@ -202,6 +203,7 @@ namespace OneWatching
         static void CorridorSetup(StoryContext c) { Night(c, "exit_corridor_mid", early: true); DeadCameraLies(c); G.Enemies?.CalmAll(); }
         static async Awaitable SpokenToKindly(StoryContext c)
         {
+            if (c.Speedrun) { await c.Voicemail(1); await c.Until(() => !c.Near("exit_corridor_mid", 4f), 12f); c.Done(); return; } // she talks while he walks
             c.Objective("c2_03_ui_01", "info_desk", "c2_03_ui_01_hint"); bool skip = false; if (c.NG) c.Verb("skip_message", "c2_03_ngp_skip", _ => skip = true, false, () => !skip && G.UI != null && G.UI.PhoneOpen);
             // the door behind him eases shut, as fire doors do. It opens again at a touch
             c.Beside(async b => { await b.Until(() => b.Me.y > StoryContext.Pos("exit_corridor_mid").y - 1f && b.Near("exit_corridor_mid", 9f), 40f); await b.Wait(9f); var d = G.World?.Door("d_exit_lobby"); if (d != null && d.IsOpen) { d.Close(2.6f); b.Sfx("door_latch_exit", d.Position + Vector3.up, .35f); } });

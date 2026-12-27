@@ -53,7 +53,7 @@ namespace OneWatching
         public async Awaitable<MinigameResult> PlayOnce(MinigameKind kind, string anchor, int level = 1, int seed = 0, bool interruptible = true, Action<MinigameArgs> more = null)
         {
             if (G.Minigames == null) { WarnOnce("no minigame module: treated as solved"); return new MinigameResult { Ok = true }; }
-            using var g = Goal("minigame", kind.ToString(), anchor != null ? Pos(anchor) : Me); var args = new MinigameArgs { Level = level, Anchor = anchor, Seed = seed != 0 ? seed : 1 + Runs * 7, Interruptible = interruptible }; more?.Invoke(args); return await G.Minigames.Play(kind, args, Token);
+            using var g = Goal("minigame", kind.ToString(), anchor != null ? Pos(anchor) : Me); var args = new MinigameArgs { Level = level, Anchor = anchor, Seed = seed != 0 ? seed : G.Game?.Mode == GameMode.Speedrun ? Mathf.Max(1, Rng.Tonight("repair", S.Draw("repair")).Seed) : 1 + Runs * 7, Interruptible = interruptible }; more?.Invoke(args); return await G.Minigames.Play(kind, args, Token);
         }
 
         // ---- body

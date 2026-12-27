@@ -22,20 +22,21 @@ namespace OneWatching
         static async Awaitable NellsWindow(StoryContext c)
         {
             bool Here() => Among(c.Room, "studio_1996"); using (c.Goal("goto", "studio_center", StoryContext.Pos("studio_center"), 2f)) await c.Until(() => Here() || Upstairs(c), 75f); var he = G.Enemies?.Peeky; if (he == null || !Here()) return;
-            await c.Wait(2.2f); c.Mute(.35f, 2f); c.Music(MusicState.None, 1f);
+            if (!c.Speedrun) await c.Wait(2.2f); c.Mute(.35f, 2f); c.Music(MusicState.None, 1f);
             // Steps in the ring. Soft, and in no hurry at all.
-            Vector3 far = By("studio_door", -8f, 2.6f), door = By("studio_door", .1f, 1.7f), seven = StoryContext.Pos("studio_plinth_7"); for (int i = 0; i < 7; i++) { c.Sfx("peeky_step_soft", Vector3.Lerp(far, door, i / 6f), .4f + i * .07f); await c.Wait(.82f); if (i == 3) c.Objective("c3_09_obj", "studio_plinth_7"); }
+            Vector3 far = By("studio_door", -8f, 2.6f), door = By("studio_door", .1f, 1.7f), seven = StoryContext.Pos("studio_plinth_7"); if (c.Speedrun) c.Objective("c3_09_obj", "studio_plinth_7"); for (int i = c.Speedrun ? 5 : 0; i < 7; i++) { c.Sfx("peeky_step_soft", Vector3.Lerp(far, door, i / 6f), .4f + i * .07f); await c.Wait(.82f); if (i == 3) c.Objective("c3_09_obj", "studio_plinth_7"); }
             if (InView(door + Vector3.up * 1.5f)) await c.Until(() => !InView(door + Vector3.up * 1.5f), 5f); he.Appear(door, 0f); he.EyesOn = true; he.Smile = .3f; bool posed = false; bool Posing() => G.Player != null && G.Player.IsPosing;
             c.Beside(async b => { await b.Until(Posing); posed = true; await b.Wait(.6f); if (b.First("c3_09_danny_01") && he.State != PeekyState.Inspect) await b.Say("c3_09_danny_01"); });
 
             // One to six. He touches none of them, he only looks whether they are straight.
             using (c.Goal("pose", "studio_plinth_7", seven, 1f))
             {
-                for (int i = 0; i < plinthIds.Length; i++) { var stop = By("studio_plinth_" + (i + 1), i < 4 ? 1.55f : -1.55f, 0f); he.LookAt(null); he.LeadTo(stop); await c.Until(() => Flat(he.Transform.position, stop) < .4f || he.State != PeekyState.Display, 11f); if (G.Enemies?.Mannequin(plinthIds[i]) is { } f) he.LookAt(f.Transform); await c.Wait(i == 5 ? 1.1f : .35f); }
+                for (int i = c.Speedrun ? plinthIds.Length : 0; i < plinthIds.Length; i++) { var stop = By("studio_plinth_" + (i + 1), i < 4 ? 1.55f : -1.55f, 0f); he.LookAt(null); he.LeadTo(stop); await c.Until(() => Flat(he.Transform.position, stop) < .4f || he.State != PeekyState.Display, 11f); if (G.Enemies?.Mannequin(plinthIds[i]) is { } f) he.LookAt(f.Transform); await c.Wait(i == 5 ? 1.1f : .35f); }
                 var front = By("studio_plinth_7", -1.6f, 0f); he.LookAt(null); he.LeadTo(front); await c.Until(() => Flat(he.Transform.position, front) < .4f, 9f); he.LookAt(G.Player?.Transform); bool held = await AtTheEmptyOne(c, he, Posing); if (!held) { G.Run?.Mind.Note(Habit.OBEY, false, "c3.09.pose"); return; }
             }
             // Long after the steps have gone his body still does as it was told.
-            G.Run?.Mind.Note(Habit.OBEY, true, "c3.09.pose"); await Leaves(c, he, door); if (!posed || !Posing()) { G.Player?.LeavePose(); return; } await c.Wait(3.5f); await c.Say("c3_09_danny_02"); await c.Wait(.4f); G.Player?.LeavePose(); await c.Wait(2f);
+            G.Run?.Mind.Note(Habit.OBEY, true, "c3.09.pose"); if (c.Speedrun) { if (he.State != PeekyState.Display) he.State = PeekyState.Display; he.LookAt(null); he.SetPose("clap_once", .1f); c.Sfx("peeky_clap", he.Transform.position + Vector3.up * 1.5f); G.Player?.LeavePose(); he.LeadTo(door); await c.Until(() => Flat(he.Transform.position, door) < .5f || !Among(c.Room, "studio_1996"), 12f); return; }
+            await Leaves(c, he, door); if (!posed || !Posing()) { G.Player?.LeavePose(); return; } await c.Wait(3.5f); await c.Say("c3_09_danny_02"); await c.Wait(.4f); G.Player?.LeavePose(); await c.Wait(2f);
         }
 
         /// <summary>The seventh is empty, or somebody stands on it. True: he was looked at for twenty seconds and has not moved.</summary>
@@ -64,10 +65,10 @@ namespace OneWatching
             // Wherever the player has stepped up: he comes round to the front of it, and he comes before he inspects.
             var p = G.Player; var front = c.Me + Flatten(p.Transform.forward) * 1.35f; front.y = StoryContext.Pos("studio_center").y; if (he.State != PeekyState.Display) he.State = PeekyState.Display; he.SetPose("stand", .4f); he.LeadTo(front); he.LookAt(p.Transform);
             await c.Until(() => Flat(he.Transform.position, front) < .35f || !p.IsPosing, 12f); if (!p.IsPosing) return false; int slips = 0; bool done = false, chin = false;
-            void Did(string what) { if (what == "inspect_done") done = true; else if (what == "tell") { slips++; he.Touch(slips == 1 ? "shoulder" : "chin", 1.8f); } } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); he.InspectSeconds = c.Speedrun ? 10f : 20f; he.State = PeekyState.Inspect; float t = 0f; int roar = -1; G.Audio?.Mute("peeky", 0f);
+            void Did(string what) { if (what == "inspect_done") done = true; else if (what == "tell") { slips++; he.Touch(slips == 1 ? "shoulder" : "chin", 1.8f); } } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); he.InspectSeconds = 20f; he.State = PeekyState.Inspect; float t = 0f; int roar = -1; G.Audio?.Mute("peeky", 0f);
             while (!done && he.State == PeekyState.Inspect)
             {
-                await c.Frame(); t += c.Dt; if (!chin && t > (c.Speedrun ? 2.5f : 6f)) { chin = true; if (G.Enemies != null && G.Enemies.TryJumpscare()) c.Sfx("sting_wrong", null, .35f); he.Touch(c.NG ? "hair" : "chin", 2.6f); c.Sfx("peeky_stitch", he.Transform.position + Vector3.up * 1.4f, .5f); }
+                await c.Frame(); t += c.Dt; if (!chin && t > 6f) { chin = true; if (G.Enemies != null && G.Enemies.TryJumpscare()) c.Sfx("sting_wrong", null, .35f); he.Touch(c.NG ? "hair" : "chin", 2.6f); c.Sfx("peeky_stitch", he.Transform.position + Vector3.up * 1.4f, .5f); }
                 // Applause from nowhere, and behind him the empty chairs.
                 if (roar < 0 && t > 12f) roar = c.LoopAt("applause_far", House, .16f, 30f);
             }
@@ -89,7 +90,7 @@ namespace OneWatching
         const string Call = "d_lift_b" + "_call"; static IInteractable Button(string id) { foreach (var i in Interactables.All) if (i.Id == id) return i; return null; }
         static async Awaitable GoingUp(StoryContext c)
         {
-            c.Objective("c3_11_obj", "lift_b_door", "c3_11_ui_01_hint"); G.World?.LiftTrip(c.Speedrun ? 8f : 40f); Rect shaft = default; if (G.Layout != null && G.Layout.Lifts.TryGetValue("lift", out var def)) shaft = def.Shaft; Vector3 floor = StoryContext.Pos("lift_b_door"), cabin = shaft.width > 0f ? new Vector3(shaft.center.x, floor.y, shaft.center.y) : floor + StoryContext.At("lift_b_door").Forward * 2.4f;
+            c.Objective("c3_11_obj", "lift_b_door", "c3_11_ui_01_hint"); G.World?.LiftTrip(c.Speedrun ? 2f : 40f); Rect shaft = default; if (G.Layout != null && G.Layout.Lifts.TryGetValue("lift", out var def)) shaft = def.Shaft; Vector3 floor = StoryContext.Pos("lift_b_door"), cabin = shaft.width > 0f ? new Vector3(shaft.center.x, floor.y, shaft.center.y) : floor + StoryContext.At("lift_b_door").Forward * 2.4f;
             bool Up() => c.Me.y > floor.y + 3f; bool In() => !Up() && (shaft.width > 0f ? shaft.Contains(new Vector2(c.Me.x, c.Me.z)) : Flat(c.Me, cabin) < 1.1f); float Doors() => G.World?.Door("d_lift_b")?.Openness ?? 0f; bool Rides() => In() && Doors() < .04f;
             c.Beside(async b =>
             {
@@ -102,7 +103,8 @@ namespace OneWatching
             c.Beside(async b => { while (!Up()) { var rest = new Rest(); await b.Until(In); await b.Until(() => !In() || Rides() || rest.Tick(b, 15f)); if (In() && !Rides()) { b.Anim("desk_reach"); Button("lift_B_to_G")?.OnInteract(); await b.Wait(4f); } else await b.Until(() => !Rides()); } });
             c.Beside(async b =>
             {
-                await b.Until(Rides); await b.Wait(1.2f); int tune = G.Audio?.Jingle("box", b.S.Point("cabin", cabin + Vector3.up * 2.2f, Quaternion.identity), -1, 5f) ?? -1; b.OnLeave(() => G.Audio?.StopLoop(tune, .8f)); await b.Wait(b.Speedrun ? 1f : 6.5f); if (!Rides()) return;
+                await b.Until(In); var roof = b.S.Point("cabin", cabin + Vector3.up * 2.2f, Quaternion.identity); int tune = -1; bool off = false; b.Vote("tw_q_lift", new[] { "tw_o_yes", "tw_o_no", "tw_o_louder" }, (v, w) => { if (w == 1) { off = true; G.Audio?.StopLoop(tune, .8f); } else if (w == 2) { int more = G.Audio?.Jingle("chime", roof, -1, 2f) ?? -1; v.OnLeave(() => G.Audio?.StopLoop(more, .8f)); } });
+                await b.Until(Rides); await b.Wait(1.2f); if (!off) tune = G.Audio?.Jingle("box", roof, -1, 5f) ?? -1; b.OnLeave(() => G.Audio?.StopLoop(tune, .8f)); await b.Wait(b.Speedrun ? 1f : 6.5f); if (!Rides()) return;
                 // The number changes once. The cabin does not get any fuller.
                 b.Sfx("lift_ding", cabin + Vector3.up * 2f, .25f, .8f); G.UI?.Toast(StoryContext.T(b.NG ? "c3_11_ngp_load" : "c3_11_ui_load"), 5f); await b.Wait(b.Speedrun ? .5f : 8f); b.Question("c3_11_chat_01");
             });

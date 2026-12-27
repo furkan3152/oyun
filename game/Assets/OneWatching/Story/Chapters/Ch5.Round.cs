@@ -59,11 +59,11 @@ namespace OneWatching
             Vector3 stand = Is("pose_doors") ? StoryContext.Up("pose_doors", .4f) : StoryContext.Up("main_doors", .4f); c.Beside(async b => { await Noticed(b, () => stand, 7f, .8f, 18f); await Quiet(b); if (b.First("c5_21_danny_01")) await b.Say("c5_21_danny_01"); });
             c.Beside(ChairPushedIn);
             // The message has waited eight hours for one bar. It buzzes once, and the phone stays in the pocket: he does not have to look, he knows what it says.
-            async Awaitable Buzz(float after) { if (buzzed) return; buzzed = true; await c.Wait(after); if (c.Get("phone_delivered", 0) == 0) c.Delivered(4, 41); }
+            async Awaitable Buzz(float after) { if (buzzed) return; buzzed = true; if (!c.Speedrun) await c.Wait(after); if (c.Get("phone_delivered", 0) == 0) c.Delivered(4, 41); }
             if (!took) { await c.Fetch(Handle); if (HasIt(Handle)) await Buzz(1.1f); }
             if (c.Room != "entrance") await c.EnterRoom("entrance", "main_doors"); await Buzz(.6f);
             // Whoever has not looked at it says it here: it is the only thing in the hall that is new.
-            c.Glance(stand, .3f, 1.6f); await c.Wait(1.4f); await Quiet(c); if (c.First("c5_21_danny_01")) await c.Say("c5_21_danny_01"); c.Done();
+            c.Glance(stand, .3f, 1.6f); if (!c.Speedrun) await c.Wait(1.4f); await Quiet(c); if (c.First("c5_21_danny_01")) await c.Say("c5_21_danny_01"); c.Done();
         }
         /// <summary>The mouse runs one small circle on the floor in front of his bed, and stops where it began.</summary>
         static async Awaitable LittleRound(StoryContext c)

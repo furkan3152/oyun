@@ -101,6 +101,10 @@ namespace OneWatching
         /** By name: a lamp a scene added, or one of lighting.json. Of those Intensity is the share of what the plan gives them, 0 to 1; the next beat finds them as the plan has them. */ ILamp Lamp(string id) => null; void RemoveLamp(string id) { } /** The lamps and the air of another beat of lighting.json, in the middle of a scene that changes its place. Until the next beat begins. */ void LightAs(string beatId) { }
         /// <summary>Security cameras. All feeds together cost at most one extra camera render per frame.</summary>
         void AddCamera(string id, Vector3 pos, Vector3 lookAt, float fov = 70f) { } /** cameraId null = back to the texture of SetScreen */ void ShowCamera(string screenId, string cameraId) { } Texture CameraFeed(string cameraId) => null;
+        /// <summary>One picture, 512 by 288, by the second camera in the next frame in which it has nothing to do. The texture belongs to the camera: read it at once. Null: there will be none.</summary>
+        void TakePicture(Vector3 pos, Vector3 lookAt, float fov, System.Action<Texture> done) => done(null);
+        /// <summary>Two mirrors that look at each other, by the ids of their props (spawned ones may be used): in the glass in front one sees the glass behind, and in that one his own back. Nearly free: the two take turns, one picture in a frame. null, null lets go.</summary>
+        void FacingGlass(string front, string behind) { }
         /// <summary>Breath on the nearest glass pane, and a smile drawn into it (0..1 = how far it is drawn). breath 0 clears it.</summary>
         void FogGlass(Vector3 point, float radius, float breath, float smile = 0f) { }
         // ---- second wave
@@ -139,7 +143,7 @@ namespace OneWatching
         /// <summary>Metres of opening, 0 shut: a grille that hangs 1.1 m up, a door that stands ajar.</summary>
         void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); /** feet get through as it is now, maybe ducking */ bool Passable => IsOpen; /** clear height under it now */ float Headroom => 2.4f; }
     public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor(); /** as Shatter, but long ago: no sound, the pieces lie below */ void GlassIsGone() => ShatterGlassFloor();
-        /** metres to the nearest toy that would go off */ float NextToy(Vector3 feet) => float.MaxValue; /** The batteries of the next row are empty. Returns how many could still go off. */ int TireToys(Vector3 at, int row = 8) => 0;
+        /** metres to the nearest toy that would go off */ float NextToy(Vector3 feet) => float.MaxValue; /** As Toys, but only on the parts of the floor a scene allows. */ void Toys(bool on, System.Func<Vector3, bool> where) => Toys(on); /** The batteries of the next row are empty. Returns how many could still go off. */ int TireToys(Vector3 at, int row = 8) => 0;
         /// <summary>Cracks in the atrium glass, 0..1, growing from a point. Never shrinks except by ResetState.</summary>
         void CrackGlassFloor(float amount, Vector3? from = null) { } float GlassCrack => 0f; bool GlassBroken => false; /** Winds up a toy at a point: a throwable decoy that walks, claps and sets off its neighbours. */ void WindToy(Vector3 pos, GameObject what = null) { } /* what: this very thing runs, and lies where it stops. Null: one of the wind-up toys. */ }
 
@@ -188,6 +192,8 @@ namespace OneWatching
         string HideFamily => null; /** the piece of cover he crouches at, or null */ string Cover => null; float HideSeconds => 0f; /** somebody looked at him while he climbed in: this is not hiding */ bool SeenHiding { get => false; set { } }
         /// <summary>False when a place or the cover lies between the eye and the player. Everybody who looks for the player asks this, never HidingIn alone.</summary>
         bool VisibleFrom(Vector3 eye) => HidingIn == null;
+        /// <summary>Somebody has ticked him off: chalk on the back of his jacket. Seen in mirrors, and from behind.</summary>
+        bool MarkedBack { get => false; set { } }
         // ---- second wave: things in the hand
         /// <summary>Id of the thing in the right hand (IThings), or null. Hold shows it, null puts it into the bag. Things for two hands: no light, no phone, no running.</summary>
         string Held => null; void Hold(string thingId) { }
@@ -355,16 +361,23 @@ namespace OneWatching
         bool ShouldSkipBeat(string beatId) => false; int Seed => 0; IReadOnlyList<SplitInfo> Splits => Array.Empty<SplitInfo>(); /** what the next speedrun is after; the menu sets it before NewRun */ SpeedPlan Plan { get => default; set { } }
         /// <summary>The night a new run gets: the same for everybody, one that was typed in, or null for whatever comes.</summary>
         int? SeedOf(GameMode mode) => null;
-        /// <summary>The hand has decided the night: second 30 on the plinth, the hand held, turn 140. The clock stops and the card comes. Returns when he wants to see the ending; whoever runs again or leaves ends the scene.</summary>
+        /// <summary>One chapter is practised and this beat is no longer part of it.</summary>
+        bool EndsBefore(string beat) => false;
+        /// <summary>The hand has decided the night: second 30 on the plinth, the hand held, turn 140. The clock stops and the card comes. Returns when he wants to see the ending; whoever runs again or leaves ends the scene. Null: the practised chapter is over, and he may play on.</summary>
         async Awaitable Decided(string ending, CancellationToken ct) => await Awaitable.NextFrameAsync(ct);
         /// <summary>The clock has stopped and he watches the ending: it is told as in any other night.</summary>
-        bool Watching => false; /** the card of the run that has just ended, or null */ SpeedCard Card => null;
+        bool Watching => false; /** the card of the run that has just ended, or null */ SpeedCard Card => null; /** the own best time of a table in seconds, 0: none */ float SpeedBest(string goal, Difficulty d, bool any) => 0f;
         // streamer: LiveChat = real chat replaces the invented crowd (user_4471829 stays)
         bool LiveChat => false; string StreamStatus => null; VoteInfo Vote => default; /** two players: what the own chat makes of the time he has to be stared at, 1 = nothing */ float ChatDwell => 1f; /** the channel is not kept anywhere any more */ void ForgetChannel() { } /// <summary>"Killed by 214 people watching." or null.</summary>
         string DeathCredit => null; }
     public struct SplitInfo { public string BeatId; public float Time, Segment, Delta; public bool HasDelta, Best; }
     /// <summary>What a speedrun is after. Goal: an id of SpeedRules, null = "out". Seed: typed in, 0 = none. Chapter: only that chapter, 0 = the whole night.</summary>
-    public struct SpeedPlan { public string Goal; public bool Any; public int Seed, Chapter; }
+    public struct SpeedPlan
+    {
+        public string Goal; public bool Any; public int Seed, Chapter;
+        /// <summary>What can be chosen, and every table there is: the three endings behind the front doors fill in by themselves.</summary>
+        public static readonly string[] Goals = { "out", "number_eight", "his_hand", "everything" }, Tables = { "out", "red_light", "morning", "viral", "number_eight", "his_hand", "everything" };
+    }
     /// <summary>The result of a speedrun, as the card shows it.</summary>
     public sealed class SpeedCard
     {

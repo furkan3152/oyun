@@ -50,7 +50,7 @@ namespace OneWatching
         static async Awaitable Trailer(StoryContext c)
         {
             var open = PropAt("trailer_crate_open_1", StoryContext.Pos("trailer_crate_8")); Vector3 shape = open + Vector3.up * .5f; if (c.NG) c.Spawn("smartphone", shape + new Vector3(.16f, -.06f, .05f), 12f, "shape_phone", true);
-            c.Beside(async b => { while (true) { await b.Wait(5f, 11f); if (Among(b.Room, "trailer") || Among(b.Room, "loading") && b.Near("dock_door", 5f)) b.Sfx("roof_tick", StoryContext.Up("trailer_mid", 1.4f) + new Vector3(0f, 0f, UnityEngine.Random.Range(-3f, 3f)), .35f); } });
+            c.Beside(async b => { while (true) { await b.Wait(5f, 11f); if (Among(b.Room, "trailer") || Among(b.Room, "loading") && b.Near("dock_door", 5f)) b.Sfx("roof_tick", StoryContext.Up("trailer_mid", 1.4f) + new Vector3(0f, 0f, b.Roll("scene", -3f, 3f)), .35f); } });
             c.Beside(async b =>
             {
                 await b.Until(() => Among(b.Room, "loading") && b.Near("dock_hoist", 3.2f) && DockUp < .1f); if (b.First("c3_21_danny_01")) { await b.Wait(.7f); await Quiet(b); if (DockUp < .15f) await b.Say("c3_21_danny_01"); }

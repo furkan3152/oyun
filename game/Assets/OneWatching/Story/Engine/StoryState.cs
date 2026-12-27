@@ -10,7 +10,7 @@ namespace OneWatching
         public readonly LiveCount Count = new(7); public readonly ChatFeed Feed = new(11); public readonly MomClock Mom = new(); public readonly BarkBook Barks = new(5); public readonly NightDesk Desk; public readonly Transform Root;
         /// <summary>Game seconds since the story module started. Stops while paused.</summary>
         public float Now { get; private set; } public float Dt { get; private set; } public float BeatTime { get; private set; }
-        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public bool Early { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen;
+        public Beat Beat { get; private set; } public bool Loading { get; internal set; } public bool Early { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen, Steady;
         /// <summary>The story moves the camera. Shared by all parallel parts of a scene, so that whoever ends the shot really ends it.</summary>
         internal bool CameraTaken;
         /// <summary>The story has the controls and waits for nothing from the player: an answer, a press or a repair in the middle of such a part is play.</summary>
@@ -40,11 +40,11 @@ namespace OneWatching
         internal void PassedSides() { foreach (var s in Sides) { if (s.Tick(0f)) G.Run?.Mind.Note(Habit.PROBE, true, s.Id); else if (s.Passed()) G.Run?.Mind.Note(Habit.PROBE, false, s.Id); } }
         /// <summary>The beat whose doing it is: the running one, or the one the runner makes up for after a jump.</summary>
         public string Acting => Assumed ?? Beat?.Id; internal string Assumed;
-        internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; if (loading) { later.Clear(); foreign = null; } }
+        internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; draws.Clear(); if (loading) { later.Clear(); foreign = null; aside.Clear(); mail.Clear(); mailOver = null; after.Clear(); } } readonly Dictionary<string, int> draws = new(); /** the how-manieth draw of this topic in this scene, see Rng */ internal int Draw(string topic) { draws.TryGetValue(topic, out int n); draws[topic] = n + 1; return n; }
         internal void Leave()
         {
             for (int i = scope.Count - 1; i >= 0; i--) { try { scope[i](); } catch (Exception e) { Debug.LogException(e); } }
-            scope.Clear(); Reel = null; Sides.Clear(); goals.Clear(); CutDepth = Frozen = 0; CameraTaken = false;
+            scope.Clear(); Reel = null; Sides.Clear(); goals.Clear(); CutDepth = Frozen = Steady = 0; CameraTaken = false;
         }
 
         // ---- goals (autoplay bot, stall watch)
@@ -54,7 +54,7 @@ namespace OneWatching
 
         // ---- voices
         float voiceEnd; string lineNow, raisedLine; ICharacter talking; readonly Dictionary<string, Transform> places = new();
-        public bool Speaking => Now < voiceEnd; public float SpeechLeft => Mathf.Max(0f, voiceEnd - Now);
+        public bool Talking => Now < voiceEnd; /** scenes wait for it. Against the clock nothing waits for a voice: what is said is said while he walks */ public bool Speaking => Talking && !Timed; public static bool Timed => G.Game?.Mode == GameMode.Speedrun && !(G.Modes?.Watching ?? false); public float SpeechLeft => Mathf.Max(0f, voiceEnd - Now);
         /// <summary>Where a speaker is heard from. Null = in the ear (phone, narrator).</summary>
         public void Place(string who, Transform t) { places[who] = t; }
         public float StartLine(string id, Transform from = null)
@@ -71,8 +71,21 @@ namespace OneWatching
         }
         public static string Speaker(Line l) => !string.IsNullOrEmpty(l.Speaker) ? l.Speaker : Has("who_" + l.Who) ? G.Lines.Get("who_" + l.Who).Text : null;
         void FinishLine() { if (lineNow == null) return; var id = lineNow; lineNow = null; talking?.Talk(false); talking = null; if (finishedLine != id) Ev.LineFinished?.Invoke(id); finishedLine = null; }
-        string finishedLine;
-        public void Hush() { if (lineNow == null) return; voiceEnd = Now; G.Audio?.StopVoice(); G.UI?.ClearSubtitles(); FinishLine(); }
+        string finishedLine; readonly List<string> aside = new(); readonly List<(string line, string mail)> mail = new(); string mailOver; const int Aside = 3;
+        /// <summary>Against the clock: said as soon as nobody else speaks. Who is too far ahead to hear the oldest of four never hears it.</summary>
+        internal void SayAside(string id) { if (!Has(id)) { T(id); return; } if (id == lineNow || aside.Contains(id)) return; if (aside.Count >= Aside) aside.RemoveAt(0); aside.Add(id); }
+        /// <summary>Against the clock: a voicemail plays in his ear while he walks, also into the next scene. It counts when it is over.</summary>
+        internal void PlayAside(string id, IReadOnlyList<string> lines) { for (int i = 0; i < lines.Count; i++) mail.Add((lines[i], i == lines.Count - 1 ? id : null)); }
+        internal void StopAside() { mail.Clear(); mailOver = null; Quiet(); } readonly List<(float at, Action what)> after = new();
+        /// <summary>Some seconds from now, also when the next scene has begun by then; not after a death or a jump.</summary>
+        internal void After(float seconds, Action what) => after.Add((Now + seconds, what));
+        void TickAside()
+        {
+            for (int i = after.Count - 1; i >= 0; i--) if (Now >= after[i].at) { var w = after[i].what; after.RemoveAt(i); w(); }
+            if (Talking) return; if (mailOver != null) { var m = mailOver; mailOver = null; Ev.VoicemailStopped?.Invoke(m, 1f); }
+            if (mail.Count > 0) { var (line, last) = mail[0]; mail.RemoveAt(0); StartLine(line); mailOver = last; } else if (aside.Count > 0) { var line = aside[0]; aside.RemoveAt(0); StartLine(line); }
+        }
+        public void Hush() { aside.Clear(); Quiet(); } void Quiet() { if (lineNow == null) return; voiceEnd = Now; G.Audio?.StopVoice(); G.UI?.ClearSubtitles(); FinishLine(); }
         /** somebody else speaks: a voicemail on his phone */ string foreign; bool starting;
         internal void OnLineStarted(string id, float len) { raisedLine = id; if (starting) return; foreign = id; voiceEnd = Mathf.Max(voiceEnd, Now + len); if (Has(id) && G.Lines.Get(id).Who == "mom") Mom.Voice(Now + len); }
         internal void OnLineFinished(string id) { if (id == lineNow) finishedLine = id; else if (id != null && id == foreign) { foreign = null; if (lineNow == null) voiceEnd = Mathf.Min(voiceEnd, Now); } }
@@ -88,7 +101,6 @@ namespace OneWatching
             if (!Has(id)) { T(id); return; }
             var l = G.Lines.Get(id);
             if (l.User == MomUser) { if (Mom.UntilChat(Now) > 0f || Desk.Queue.Count > 0 || Desk.Book.Stands != null) { if (Mom.UntilChat(Now) <= patience) Desk.Write(id, MomQueue.Kind.Story, 0f, patience); return; } Mom.Chat(Now); }
-            else if (G.Modes != null && G.Modes.LiveChat) return; // real people are typing
             G.UI?.Chat(l.User, l.Text); Ev.ChatMessage?.Invoke(l.User, l.Text);
         }
         internal void FromHer(string id) { var l = G.Lines.Get(id); Mom.Chat(Now); G.UI?.Chat(l.User ?? MomUser, l.Text); Ev.ChatMessage?.Invoke(l.User ?? MomUser, l.Text); }
@@ -121,7 +133,7 @@ namespace OneWatching
         internal void Tick(float dt)
         {
             Dt = dt; if (dt <= 0f) return; Now += dt; BeatTime += dt;
-            if (lineNow != null && Now >= voiceEnd) FinishLine();
+            if (lineNow != null && Now >= voiceEnd) FinishLine(); TickAside();
             if (Count.Tick(dt) && Live) G.UI?.SetViewers(Count.Shown);
             if (Live && CutDepth == 0) { var m = Feed.Tick(dt, Count.Shown); if (m != null) Post(m, 0f); }
             Desk.Tick(dt); if (Reel == null) TickSides(dt);

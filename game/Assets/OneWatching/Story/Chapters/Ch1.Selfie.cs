@@ -10,6 +10,7 @@ namespace OneWatching
 
         static async Awaitable Selfie(StoryContext c)
         {
+            if (c.Speedrun) { await SelfieBrief(c); return; }
             var peeky = G.Enemies?.Peeky; var spot = StoryContext.At("peeky_selfie"); Vector3 toward = (StoryContext.Pos("peeky_statue") - spot.Pos).normalized, side = Vector3.Cross(Vector3.up, toward);
             // one square of tape, and nobody queues. Whoever stands in it does as he is told, and nobody would have minded
             Vector3 square = SquareAt; TapeSquare(c, square, 0f); bool read = false, stood = false; float inside = 0f; Prints.Put(c, i => read |= i == 1, ("c1_02_note_01", StoryContext.Up("peeky_statue", 0.9f), 4.5f), ("c1_02_note_02", square, 3.5f));

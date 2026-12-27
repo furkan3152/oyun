@@ -37,7 +37,12 @@ namespace OneWatching
         /// <summary>A warning, or something she writes because of a habit: only when nothing of the story is near, and dropped after some seconds.</summary>
         public void Aside(string id, float patience = 30f) => S.Desk.Write(id, MomQueue.Kind.Habit, 0f, patience);
         /// <summary>He is answering, or she is about to write back. For a scene that should not end in the middle of it.</summary>
-        public bool Answering => S.Desk.Busy;
+        /// <summary>A real audience may decide something that harms nobody (16-two-player-and-modes.md, 4.2). Danny never waits for it. Without an audience, or when nobody votes, nothing happens and everything stays as it was.</summary>
+        public void Vote(string prompt, string[] options, Action<StoryContext, int> picked)
+        {
+            if (G.Modes == null || Speedrun) return; var text = new string[options.Length]; for (int i = 0; i < text.Length; i++) text[i] = T(options[i]); var t = Token; G.Modes.StartVote(T(prompt), text, 20f, w => { if (w >= 0 && !t.IsCancellationRequested) picked(this, w); });
+        }
+        public bool Answering => !Speedrun && S.Desk.Busy; // against the clock nobody waits for him: the question stays open on the phone
         /// <summary>"user_4471829 is typing..." stands there for a while, and nothing comes.</summary>
         /// <param name="line">what she writes and deletes again, letter by letter. Null: only that she is typing</param>
         public void Typing(float seconds, string line = null) => G.UI?.Fake(line == null ? "typing" : "typing:" + line, seconds);
@@ -87,6 +92,8 @@ namespace OneWatching
         public bool TakeHand() { Set("hand_taken", true); return Offered(Endings.TakeHisHand); }
 
         // ---- the end
+        /// <summary>His hand has decided the night: second 30 on the plinth, the hand held, turn 140. Against the clock the run is over here, the card comes, and whoever wants to see the ending goes on from this line as in any other night. Otherwise nothing happens.</summary>
+        public async Awaitable ByHand() { if (Speedrun && G.Modes != null && G.Run is { } run && EndingBook.Current.Resolve(S.Beat.Id, run.Night.Value) is { } e) await G.Modes.Decided(e.Id, Token); }
         /// <summary>The ending that is playing, or has just played: for the two officers. Null before the night is decided.</summary>
         public EndingBook.Ending Ending => S.Ending;
         /// <summary>The credits run over this picture instead of black. What is playing (music, birds, applause) goes on under them until the next scene changes it.</summary>

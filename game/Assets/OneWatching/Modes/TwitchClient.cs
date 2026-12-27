@@ -11,7 +11,7 @@ namespace OneWatching.Modes
     {
         const int MaxQueue = 4000, MaxMessage = 256 * 1024;
         sealed class Link { public ClientWebSocket Socket; public CancellationTokenSource Stop; public readonly ConcurrentQueue<string> In = new(), Out = new(); public readonly SemaphoreSlim Wake = new(0); public volatile bool Opened, Closed; public bool Told; }
-        Link link; public readonly TwitchSession Session; readonly Uri url;
+        readonly System.Diagnostics.Stopwatch spent = new(); bool told; Link link; public readonly TwitchSession Session; readonly Uri url;
         public TwitchClient(int seed, string address = TwitchSession.Url) { url = new Uri(address); Session = new TwitchSession(seed) { Send = s => { var l = link; if (l == null) return; l.Out.Enqueue(s); l.Wake.Release(); }, Drop = Drop }; }
         public void Connect(string channel, double now) { Drop(); if (Session.Start(channel, now)) Open(); }
         public void Disconnect() { Session.Stop(); Drop(); }
@@ -23,7 +23,8 @@ namespace OneWatching.Modes
             var l = link; if (l != null)
             {
                 if (l.Opened && !l.Told) { l.Told = true; Session.Opened(now); }
-                for (int i = 0; i < 200 && link == l && l.In.TryDequeue(out var s); i++) Session.Receive(s, now);
+                spent.Restart(); // a flood costs the picture two thousandths of a second and no more; what does not fit is dropped at the other end
+                while (link == l && spent.Elapsed.TotalMilliseconds < 2 && l.In.TryDequeue(out var s)) try { Session.Receive(s, now); } catch (Exception x) { if (!told) { told = true; UnityEngine.Debug.LogWarning("Stream chat: a line could not be read (" + x.GetType().Name + ")"); } } // never the line itself
                 if (link == l && l.Closed && l.In.IsEmpty) { Drop(); Session.Closed(now); }
             }
             if (Session.Tick(now)) Open();

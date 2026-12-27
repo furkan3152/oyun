@@ -37,12 +37,12 @@ namespace OneWatching.Chars
             brain.Reset(PeekyState.Dormant); appearing = true; Enter(state); appearing = false; sent.Sent(svc.Director.Relieving); Place(pos, yaw); Show(true);
         }
         public void Vanish() { Unpeep(); Leave(); away = false; StopInspect(); if (brain.State != PeekyState.Dormant) { brain.Reset(PeekyState.Dormant); Announce(); } scripted = false; scriptWalk = false; pose = null; touchLeft = 0; hugging = false; if (!holder) Show(false); }
-        public void LeadTo(Vector3 p) { if (brain.State == PeekyState.Led) { brain.Lead(p); return; } brain.LeadTarget = p; scriptYaw = null; if (brain.State == PeekyState.Caring) Enter(brain.BeforeCare); scripted = true; scriptWalk = true; scriptTo = p; scriptSpeed = (tame ? 1.05f : 1.35f) * Mathf.Max(.2f, brain.SpeedScale); }
+        public void LeadTo(Vector3 p) { if (Peeps(pose)) SetPose(null, .4f); if (brain.State == PeekyState.Led) { brain.Lead(p); return; } brain.LeadTarget = p; scriptYaw = null; if (brain.State == PeekyState.Caring) Enter(brain.BeforeCare); scripted = true; scriptWalk = true; scriptTo = p; scriptSpeed = (tame ? 1.05f : 1.35f) * Mathf.Max(.2f, brain.SpeedScale); }
         public void LookAt(Transform t) => lookAt = t;
         public void SetPose(string name, float blend = 0f)
         {
             if (name is "torn" or "cover_tear" or "pinned" or "whole") { Sew(name); return; }
-            Body(); peepFrom = Peeps(pose) && Peeps(name) ? peep : PeepHidden; pose = string.IsNullOrEmpty(name) || name is "idle" or "stand" or "idle_sway" ? null : name; poseTime = 0; poseHold = 0; if (pose != null && !Known(pose)) Env.Warn($"Peeky has no pose '{pose}'; he stands"); if (blend <= 0 && rig != null) { Posture(); Hands(0); rig.Cut(); }
+            Body(); peepFrom = Peeps(pose) && Peeps(name) ? peep : name != null && name.EndsWith("_there", StringComparison.Ordinal) ? PeepShown : PeepHidden; pose = string.IsNullOrEmpty(name) || name is "idle" or "stand" or "idle_sway" ? null : name; poseTime = 0; poseHold = 0; if (pose != null && !Known(pose)) Env.Warn($"Peeky has no pose '{pose}'; he stands"); if (blend <= 0 && rig != null) { Posture(); Hands(0); rig.Cut(); }
         }
         public void Teleport(Vector3 pos, float yaw) { Body(); Place(pos, yaw); scriptWalk = false; }
         public void Touch(string kind, float seconds = 2f) { touch = kind ?? "none"; touchLeft = touch == "none" ? 0 : Mathf.Max(.6f, seconds); touchTime = 0; touched = false; if (touchLeft > 0) { Env.Sfx("peeky_fur", Eye, .5f); Did("touch"); } }
@@ -189,9 +189,10 @@ namespace OneWatching.Chars
             if (!root || !visible) return; if (svc.TameTime && !tame && brain.State != PeekyState.Dormant) Tame = true; poseTime += dt; actTime += dt; waitTime = brain.Waiting ? waitTime + dt : 0; Seams(dt);
             if (hugging) { velocity = Vector3.zero; return; } if (holder) { HoldCamera(false); return; }
             if (!G.Authority) { Follow(dt); return; } if (brain.State == PeekyState.Dormant) return;
-            brain.Difficulty = Env.Difficulty; brain.Learns = svc.Learns; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted && brain.State != PeekyState.Caring) Script(dt); else Think(dt); if (hugging || !visible) return; Move(dt); Announce(); stirIn -= dt; if (stirIn <= 0 && velocity.sqrMagnitude > .04f) { stirIn = .5f; G.World?.Stir(root.transform.position, "peeky"); }       // a catch starts the hug at once, inside Think
+            if (Peeps(pose) && brain.State == PeekyState.Display && !scripted) { brain.Attention.Reset(); velocity = Vector3.zero; Announce(); return; } // a glimpse: he only looks. Being looked at feeds nothing, and he never begins to perform
+            brain.Difficulty = Env.Difficulty; brain.Learns = svc.Learns; brain.Ease = G.Game?.EnemyEase ?? 1f; if (scripted && brain.State != PeekyState.Caring) Script(dt); else { thinks = Mathf.Min(thinks + dt, .5f); for (; thinks >= EnemyService.Think && !hugging && visible; thinks -= EnemyService.Think) Think(EnemyService.Think); } if (hugging || !visible) return; Move(dt); Announce(); stirIn -= dt; if (stirIn <= 0 && velocity.sqrMagnitude > .04f) { stirIn = .5f; G.World?.Stir(root.transform.position, "peeky"); }       // a catch starts the hug at once, inside Think
         }
-        PeekyOrder order; bool runs;
+        PeekyOrder order; bool runs; float thinks; internal void Reseed(int seed) { brain.Seed(seed); thinks = 0f; }
         void Think(float dt)
         {
             var s = Sense(dt); var was = brain.State; order = brain.Tick(dt, s); var cue = order.Cue; float d = Qx.FlatDist(s.Self, s.Player); if (brain.SawHiding && !partner && G.Player != null) G.Player.SeenHiding = true;
@@ -290,17 +291,17 @@ namespace OneWatching.Chars
         }
 
         // A glimpse (docs/tasarim/18-glimpses.md). He stands two feet behind an edge and looks round it: four fingers, then half a face, then nothing moves.
-        // "glimpse_left": the edge is at his left hand. "_low": the door is only 2.1 m high. "_back": he draws back, the fingers last. The body glides behind the wall, the place he stands on does not change.
-        const float PeepHidden = .75f, PeepShown = .12f; float peep, peepFrom = PeepHidden; static bool Peeps(string n) => n != null && n.StartsWith("glimpse_", StringComparison.Ordinal); float PeepSide => pose.StartsWith("glimpse_left", StringComparison.Ordinal) ? 1f : -1f; bool PeepBack => pose.EndsWith("_back", StringComparison.Ordinal); bool PeepLow => pose.Contains("_low");
+        // "glimpse_left": the edge is at his left hand. "_low": the door is only 2.1 m high. "_there": he stands at the edge already. "_back": he draws back, the fingers last; "_back_quick": somebody runs towards him. The body glides behind the wall, the place he stands on does not change.
+        const float PeepHidden = .75f, PeepShown = .12f; float peep, peepFrom = PeepHidden; static bool Peeps(string n) => n != null && n.StartsWith("glimpse_", StringComparison.Ordinal); float PeepSide => pose.StartsWith("glimpse_left", StringComparison.Ordinal) ? 1f : -1f; bool PeepBack => pose.Contains("_back"); float PeepPace => pose.EndsWith("_quick", StringComparison.Ordinal) ? .54f : 1f; bool PeepLow => pose.Contains("_low");
         PeekyPosture Peep()
         {
-            float k = PeepBack ? poseTime / 2.2f : (poseTime - .5f) / 1.9f; peep = Mathf.Lerp(peepFrom, PeepBack ? PeepHidden : PeepShown, Qx.Smooth(Mathf.Clamp01(k))); if (model) model.transform.localPosition = new Vector3(PeepSide * peep, 0, 0);
+            float k = PeepBack ? poseTime / (2.2f * PeepPace) : (poseTime - .5f) / 1.9f; peep = Mathf.Lerp(peepFrom, PeepBack ? PeepHidden : PeepShown, Qx.Smooth(Mathf.Clamp01(k))); if (model) model.transform.localPosition = new Vector3(PeepSide * peep, 0, 0);
             var p = PeekyPosture.Stand; p.Roll = PeepSide * 9f * Mathf.InverseLerp(PeepHidden, PeepShown, peep); if (PeepLow) { p.HipY = -.42f; p.HipPitch = 7f; p.Spine = 15f; } else p.HipPitch = 3f; return p;
         }
         void Unpeep() { if (peep == 0f) return; peep = 0f; if (model) model.transform.localPosition = Vector3.zero; }
         void PeepHand(ref bool l, ref bool r)
         {
-            if (PeepBack && poseTime > 2f) return; float s = PeepSide, curl = Mathf.Lerp(.12f, .5f, Qx.Smooth(Mathf.Clamp01((PeepBack ? 1f : poseTime) / .8f))) + Mathf.Sin(windClock * 1.1f) * .02f;
+            if (PeepBack && poseTime > 2f * PeepPace) return; float s = PeepSide, curl = Mathf.Lerp(.12f, .5f, Qx.Smooth(Mathf.Clamp01((PeepBack ? 1f : poseTime) / .8f))) + Mathf.Sin(windClock * 1.1f) * .02f;
             rig.Reach(s > 0 ? 0 : 1, At(-.06f * s, PeepLow ? 1.5f : 1.92f, .60f), D(.12f * s, .40f, .90f), D(-.95f * s, .20f, .20f), curl); if (s > 0) l = true; else r = true;
         }
 
@@ -318,13 +319,13 @@ namespace OneWatching.Chars
                 rig.HeadSpeed = runs ? 260f : st == PeekyState.Search ? 150f : tame ? 160f : 95f; rig.Tilt = inspecting ? tells * 11f + Mathf.Sin(poseTime * .5f) * 2f : tame ? Mathf.Sin(windClock * 1.1f) * 5f : 0;
                 if (inspecting) { var to = eye - Eye; float near = tells >= 2 ? .34f : tells == 1 ? .62f : .85f; var goal = Qx.Flat(to).normalized * (Qx.Flat(to).magnitude - near) + Vector3.up * to.y; closer = Vector3.ClampMagnitude(closer + goal * Qx.K(2.2f, dt), .95f); rig.LeanTo = closer; } else rig.LeanTo = closer = Vector3.zero;
             }
-            rig.EyesOn = EyesOn; rig.Attention = brain.Attention.Value; rig.Lit = G.Player != null && G.Player.Flashlight && !tame && dist < 14f && G.Player.FlashlightAt(Eye) > .25f;
+            rig.EyesOn = EyesOn && !Peeps(pose); rig.Attention = brain.Attention.Value; rig.Lit = G.Player != null && G.Player.Flashlight && !tame && dist < 14f && G.Player.FlashlightAt(Eye) > .25f;
             rig.SmileTarget = hugging ? 1f : asleep ? 0 : smile ?? Mathf.Lerp(.30f, 1f, brain.Attention.Value) - (brain.Attention.IgnoredFor > 6f ? .18f : 0); rig.SadTarget = asleep ? 1 : 0; rig.JawTarget = hugging ? .35f : runs ? .3f : 0;
             // His mouth is late. The voice is not his.
             if (mimicking) { float v = G.Audio?.VoiceLevel ?? 0; jawLate = Mathf.Lerp(jawLate, v, Qx.K(3.2f, dt)); rig.JawTarget = Mathf.Clamp01(jawLate * 1.6f); if (actTime > 1f && (G.Audio == null || !G.Audio.Speaking) && jawLate < .03f) mimicking = false; }
             Hands(dt); rig.Tick(dt, velocity, runs ? GaitStyle.Gallop : GaitStyle.Knuckle); Steps(); Lights(dt); fur?.Tick(dist, -rig.BodyLag * .012f - Vector3.ClampMagnitude(velocity, 6f) * .0045f, tame ? .02f : .035f);
             zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .4f; int z = Env.Zone(t.position); foreach (var r in renderers) if (r) Env.SetZone(r, z); }
-            if (!tame && !holder && !hugging && EyesOn && !runs) { breathIn -= dt; if (breathIn <= 0) { breathIn = 4.2f + Mathf.PerlinNoise(windClock, .3f) * 1.6f; if (dist < 3.8f) Env.Sfx(Breath(), Eye, Mathf.InverseLerp(4f, 1.2f, dist) * .7f); } }
+            if (!tame && !holder && !hugging && EyesOn && !Peeps(pose) && !runs) { breathIn -= dt; if (breathIn <= 0) { breathIn = 4.2f + Mathf.PerlinNoise(windClock, .3f) * 1.6f; if (dist < 3.8f) Env.Sfx(Breath(), Eye, Mathf.InverseLerp(4f, 1.2f, dist) * .7f); } }
         }
         void Steps()
         {
@@ -336,7 +337,7 @@ namespace OneWatching.Chars
         }
         void Lights(float dt)
         {
-            float want = !EyesOn || tame ? 0 : Mathf.Lerp(.10f, 1f, brain.Attention.Value); if (hugging) want = 1; if (brain.State == PeekyState.Sleep && !hugging) want = 0; recNow = Mathf.MoveTowards(recNow, want, dt * (want > recNow ? 1.6f : .8f)); float live = recNow > .12f && !Env.NoFlicker ? .86f + .14f * Mathf.Sin(windClock * 5.1f) : 1f, r = recNow * live;
+            float want = !EyesOn || tame || Peeps(pose) ? 0 : Mathf.Lerp(.10f, 1f, brain.Attention.Value); if (hugging) want = 1; if (brain.State == PeekyState.Sleep && !hugging) want = 0; recNow = Mathf.MoveTowards(recNow, want, dt * (want > recNow ? 1.6f : .8f)); float live = recNow > .12f && !Env.NoFlicker ? .86f + .14f * Mathf.Sin(windClock * 5.1f) : 1f, r = recNow * live;
             if (rec) rec.SetColor(Emission, new Color(5.5f, .30f, .16f) * (r * r)); if (lens) lens.SetFloat(Rec, r); if (glow) { glow.enabled = r > .02f && !holder; glow.intensity = r * .55f; }
         }
         static readonly int Emission = Shader.PropertyToID("_EmissionColor"), Rec = Shader.PropertyToID("_Rec");

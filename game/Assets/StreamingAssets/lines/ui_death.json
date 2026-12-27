@@ -11,7 +11,7 @@
   },
   "ui_death_saved": {
     "who": "ui",
-    "text": "Saved to Pictures",
+    "text": "Saved in the game's folder",
     "beat": "sys"
   },
   "ui_death_notsaved": {

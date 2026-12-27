@@ -233,5 +233,395 @@
     "text": "This card proves nothing. A video does.",
     "vo": false,
     "beat": "sys"
+  },
+  "tw_q_dare": {
+    "who": "ui",
+    "text": "What does Danny do next?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_bed": {
+    "who": "ui",
+    "text": "Where does Danny sleep?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_speakers": {
+    "who": "ui",
+    "text": "What comes over the speakers?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_initials": {
+    "who": "ui",
+    "text": "Whose name goes on the high score?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_lift": {
+    "who": "ui",
+    "text": "Leave the elevator music on?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_sofa": {
+    "who": "ui",
+    "text": "The sofas at Bellamy's",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_pit": {
+    "who": "ui",
+    "text": "The ball pit",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_row": {
+    "who": "ui",
+    "text": "The last row of the cinema",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_box": {
+    "who": "ui",
+    "text": "A music box",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_chime": {
+    "who": "ui",
+    "text": "The closing chime",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_toy": {
+    "who": "ui",
+    "text": "A toy",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_dan": {
+    "who": "ui",
+    "text": "DAN",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_mom": {
+    "who": "ui",
+    "text": "MOM",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_aaa": {
+    "who": "ui",
+    "text": "AAA",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_yes": {
+    "who": "ui",
+    "text": "Yes",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_no": {
+    "who": "ui",
+    "text": "No",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_louder": {
+    "who": "ui",
+    "text": "Louder",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_go": {
+    "who": "ui",
+    "text": "Start",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_go_practice": {
+    "who": "ui",
+    "text": "Practice. The clock runs, but the time goes in no table.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal": {
+    "who": "ui",
+    "text": "Goal",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_out": {
+    "who": "ui",
+    "text": "Through the front doors, whichever ending waits there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_number_eight": {
+    "who": "ui",
+    "text": "Thirty seconds on the eighth plinth.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_his_hand": {
+    "who": "ui",
+    "text": "Take it.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_everything": {
+    "who": "ui",
+    "text": "Seven tapes, ten clips of the night, both albums. Then any ending.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_part": {
+    "who": "ui",
+    "text": "One chapter at a time has no goal but its end.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night": {
+    "who": "ui",
+    "text": "Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_level": {
+    "who": "ui",
+    "text": "Difficulty",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part": {
+    "who": "ui",
+    "text": "Chapter",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part_none": {
+    "who": "ui",
+    "text": "Whole night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part_help": {
+    "who": "ui",
+    "text": "Practice one chapter. It keeps its own best time.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_seed": {
+    "who": "ui",
+    "text": "Type a night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_seed_help": {
+    "who": "ui",
+    "text": "The number from somebody's card gives you the same night. Practice only.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rules": {
+    "who": "ui",
+    "text": "Rules",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rules_help": {
+    "who": "ui",
+    "text": "What you can do in any order, and what you can't.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_mine": {
+    "who": "ui",
+    "text": "YOUR TIMES  {level}  {night}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_practice_of": {
+    "who": "ui",
+    "text": "Practice: {chapter}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_red_light": {
+    "who": "ui",
+    "text": "The Red Light",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_morning": {
+    "who": "ui",
+    "text": "Morning",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_viral": {
+    "who": "ui",
+    "text": "Viral",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_number_eight": {
+    "who": "ui",
+    "text": "Number 8",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_his_hand": {
+    "who": "ui",
+    "text": "His Hand",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free": {
+    "who": "ui",
+    "text": "IN ANY ORDER",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_1": {
+    "who": "ui",
+    "text": "Any two of the four dares.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_2": {
+    "who": "ui",
+    "text": "Your bag first or the front doors first.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_3": {
+    "who": "ui",
+    "text": "Every way that is open indoors is open from the first minute in the dark.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_4": {
+    "who": "ui",
+    "text": "The fuel can whenever you like. Drop it and it stands at the generator door a minute and a half later.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_5": {
+    "who": "ui",
+    "text": "The first two tapes stop nobody. The others can be missed, like every clip and every keepsake.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_6": {
+    "who": "ui",
+    "text": "Stairs or elevator, west corridor or rear corridor.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed": {
+    "who": "ui",
+    "text": "IN THIS ORDER",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_1": {
+    "who": "ui",
+    "text": "Circuits A, B and C, one after the other.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_2": {
+    "who": "ui",
+    "text": "The generator wants all three circuits and the fuel.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_3": {
+    "who": "ui",
+    "text": "The way above the ceiling is there once the generator has run.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_4": {
+    "who": "ui",
+    "text": "The front crank turns back at 40 until the last hour.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_5": {
+    "who": "ui",
+    "text": "The handle comes before the front doors.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_6": {
+    "who": "ui",
+    "text": "The message from the roof stays a draft until you stand there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_best": {
+    "who": "ui",
+    "text": "New best",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_ending": {
+    "who": "ui",
+    "text": "Ending: {ending}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_deaths": {
+    "who": "ui",
+    "text": "Deaths {count}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_build": {
+    "who": "ui",
+    "text": "Version {build}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_also": {
+    "who": "ui",
+    "text": "Also counts for: {tables}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_other": {
+    "who": "ui",
+    "text": "A different ending from the one you set out for. It counts there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_on": {
+    "who": "ui",
+    "text": "Done",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_again": {
+    "who": "ui",
+    "text": "Run again",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_save": {
+    "who": "ui",
+    "text": "Save this card",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_saved": {
+    "who": "ui",
+    "text": "Saved in the game's own folder. Streamer Mode in the menu shows where.",
+    "vo": false,
+    "beat": "sys"
   }
 }

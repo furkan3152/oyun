@@ -10,7 +10,7 @@ namespace OneWatching
         /// <param name="cut">seconds before the end at which the scene already goes on: the next line overlaps</param>
         public async Awaitable Say(string id, float cut = 0f, float pause = 0.12f)
         {
-            while (S.Speaking) await Frame();
+            if (Speedrun) { S.SayAside(id); await Frame(); return; } while (S.Speaking) await Frame();
             float len = S.StartLine(id); if (len <= 0f) return; await Hold(Mathf.Max(0.05f, len - cut + (cut > 0f ? 0f : pause)));
         }
         /// <summary>Several lines in a row.</summary>
@@ -21,13 +21,13 @@ namespace OneWatching
         public Awaitable Interrupt(string id) { S.Hush(); return Say(id); }
         public void Hush() => S.Hush();
         /// <summary>Says a line only if nobody is speaking. Never blocks.</summary>
-        public bool TrySay(string id) { if (S.Speaking || !Has(id)) return false; S.StartLine(id); return true; }
+        public bool TrySay(string id) { if (S.Talking || !Has(id)) return false; S.StartLine(id); return true; }
         /// <summary>Once per run (survives death through the flags of the checkpoint).</summary>
         public bool First(string key) { key = "once." + key; if (Get(key, false)) return false; Set(key, true); return true; }
         /// <summary>A random short remark from a pool of ids, at most once per cooldown and never over other lines.</summary>
         public bool Bark(string pool, float cooldown = 25f)
         {
-            if (S.Speaking || G.Lines == null || !S.Barks.Ready(pool, Now)) return false;
+            if (S.Talking || G.Lines == null || !S.Barks.Ready(pool, Now)) return false;
             var id = S.Barks.Pick(pool, G.Lines.Pool(pool).Where(l => l.Who != "chat" && l.Who != "ui").Select(l => l.Id).ToList(), Now, cooldown); if (id == null) return false; S.StartLine(id); return true;
         }
         /// <summary>Sound caption for players who cannot hear it. Shown by the interface only when captions are on.</summary>
@@ -44,7 +44,7 @@ namespace OneWatching
         public void ChatAt(params (float at, string id)[] lines) => Beside(async c => { float t0 = c.Now; foreach (var (at, id) in lines) { while (c.Now - t0 < at) await c.Frame(); c.Chat(id); } });
         public void Feed(string pools, float rate = 1f) => S.UseFeed(pools, rate);
         /// <summary>Waits until her voice may be heard: sixty seconds after her last message. She writes nothing new meanwhile.</summary>
-        public async Awaitable MomMaySpeak() { S.Desk.Voices++; try { while (S.Mom.UntilVoice(Now) > 0f) await Frame(); } finally { S.Desk.Voices = Mathf.Max(0, S.Desk.Voices - 1); } }
+        public async Awaitable MomMaySpeak() { if (Speedrun) return; S.Desk.Voices++; try { while (S.Mom.UntilVoice(Now) > 0f) await Frame(); } finally { S.Desk.Voices = Mathf.Max(0, S.Desk.Voices - 1); } }
 
         // ---- phone
         /// <summary>Rings until answered. The prompt works wherever the player looks. timeout: it stops ringing.</summary>
@@ -57,10 +57,10 @@ namespace OneWatching
         public Vector3 InFront() { var p = G.Player; if (p == null) return Vector3.zero; return p.View == ViewMode.Third && p.Cam ? p.Cam.transform.position + p.Cam.transform.forward * 2.6f : p.EyePos + p.LookDir * 0.9f; }
         /// <summary>Voicemail n (1 to 5) arrives and plays; he can stop it and hear it later. Heard to the end it is worth a little sanity, once.</summary>
         /// <param name="counts">hearing it to the end lets her in (night_answers): c3.01 and c4.01. Broken off it comes back once, when it is quiet, and still counts for this scene</param>
-        /// <returns>true when he has heard it to the end</returns>
+        /// <returns>true when he has heard it to the end. Against the clock it plays while he walks and the scene goes on at once: false</returns>
         public async Awaitable<bool> Voicemail(int n, bool play = true, bool counts = false)
         {
-            string id = "mom_vm" + n; if (counts && Get("vm" + n + "_counts", "") == "") Keep("vm" + n + "_counts", Beats.Short(S.Beat.Id)); G.UI?.AddVoicemail(id); if (G.Player?.Transform) G.Audio?.Sfx("phone_buzz", Me, 0.8f); await Wait(1.1f); if (!play) return false;
+            string id = "mom_vm" + n; if (counts && Get("vm" + n + "_counts", "") == "") Keep("vm" + n + "_counts", Beats.Short(S.Beat.Id)); G.UI?.AddVoicemail(id); if (G.Player?.Transform) G.Audio?.Sfx("phone_buzz", Me, 0.8f); if (Speedrun) { if (play && G.Lines != null) S.PlayAside(id, G.Lines.Pool(id + "_mom_").Select(l => l.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray()); await Frame(); return false; } await Wait(1.1f); if (!play) return false;
             await MomMaySpeak(); if (G.UI != null) return await G.UI.Page("voicemail", new PageArgs { Thread = new[] { id } }, Token) == "heard"; foreach (var l in G.Lines?.Pool(id + "_mom_").Select(l => l.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray() ?? Array.Empty<string>()) await Say(l, 0f, 0.55f); Ev.VoicemailStopped?.Invoke(id, 1f); return true;
         }
     }

@@ -28,7 +28,7 @@ namespace OneWatching
 
             // The main goes in. What he has left on stays on for the rest of the night.
             int stays = 5; for (int i = 0; i < 8; i++) if (n.On[i]) { stays = i; break; } c.Set(LeftOn, stays + 1); n.Screams = false; G.Audio?.StopLoop(n.Loop, .3f); for (int i = 0; i < 8; i++) if (i != stays) Lamp(cabLamps[i], false); var one = G.World?.Lamp(cabLamps[stays]); if (one != null) c.LoopAt("arcade_attract_loop", one.Position, .35f, 16f);
-            ArcadeOpens(c); await c.Wait(2.6f); c.Question("c2_07_chat_01"); using (c.Goal("answer", "c2_07_chat_01")) await c.Until(() => answered || !c.Answering && !Among(c.Room, "arcade") || c.Room != "arcade" && c.Room != "", 24f);
+            ArcadeOpens(c); if (!c.Speedrun) await c.Wait(2.6f); c.Vote("tw_q_initials", new[] { "tw_o_dan", "tw_o_mom", "tw_o_aaa" }, (b, w) => G.UI?.Toast(StoryContext.T("c1_05_cab_table") + "\n8  " + StoryContext.T(new[] { "tw_o_dan", "tw_o_mom", "tw_o_aaa" }[w]), 4f)); c.Question("c2_07_chat_01"); using (c.Goal("answer", "c2_07_chat_01")) await c.Until(() => answered || !c.Answering && !Among(c.Room, "arcade") || c.Room != "arcade" && c.Room != "", 24f);
             using (c.Goal("goto", "arcade_door", StoryContext.Pos("arcade_door"), 1.8f)) await c.Until(() => c.Room != "arcade" && (answered || !c.Answering)); await c.Until(() => !c.Answering || !answered, 12f); await Quiet(c, 8f);
         }
         static void NoiseEnd(StoryContext c)
@@ -97,7 +97,7 @@ namespace OneWatching
                 await b.Wait(1.2f); await b.Until(() => here > 9f || !Rail(), 12f); await Quiet(b); await b.Say("c2_23_danny_03"); await b.Wait(1f); G.UI?.Toast(StoryContext.T("c2_01_ui_noservice"), 2.4f); await b.Wait(3f); await Quiet(b); await b.Say("c2_23_danny_04"); posted = true;
             });
             c.Beside(async b => { await b.Until(() => here > 40f); b.Chat("c2_23_chat_01"); });
-            using var g = c.Goal("goto", "gallery_rail", StoryContext.Pos("gallery_rail"), 2f); while (true) { await c.Frame(); if (watching) continue; if (Rail() || Bench()) here += c.Dt; bool away = !Rail() && !Bench() && !c.Near("gallery_rail", 11f); if (away && (c.Now - t0 > 6f || c.Room != "concourse_f") || here > 25f && (posted && !c.S.Speaking && !Rail() && !Bench() || here > 56f) || c.Now - t0 > 120f) break; if (c.Speedrun && here > 3f) break; } await Quiet(c, 8f);
+            using var g = c.Goal("goto", "gallery_rail", StoryContext.Pos("gallery_rail"), 2f); while (true) { await c.Frame(); if (watching) continue; if (Rail() || Bench()) here += c.Dt; bool away = !Rail() && !Bench() && !c.Near("gallery_rail", 11f); if (away && (c.Now - t0 > 6f || c.Room != "concourse_f") || here > 25f && (posted && !c.S.Speaking && !Rail() && !Bench() || here > 56f) || c.Now - t0 > 120f) break; if (c.Speedrun && here > .2f) break; } await Quiet(c, 8f);
         }
         static void RailEnd(StoryContext c) { G.World?.Despawn("second_phone"); }
 

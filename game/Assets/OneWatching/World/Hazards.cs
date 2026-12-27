@@ -29,11 +29,12 @@ namespace OneWatching.World
         void Remove(int i) { var v = vacs[i]; G.Audio?.StopLoop(v.Loop, .4f); mall.Props.Remove(v.Id); if (v.T) Object.Destroy(v.T.gameObject); vacs.RemoveAt(i); }
 
         // ------------------------------------------------------------------ toys
-        public void Toys(bool on)
+        public void Toys(bool on) => Toys(on, null);
+        public void Toys(bool on, Func<Vector3, bool> where)
         {
             if (on == toysOn) return; toysOn = on; if (!on) { ClearToys(); return; } int room = mall.Rooms.Index("toy_kingdom"); if (room < 0) return; var r = mall.Rooms[room]; var area = Rect.MinMaxRect(r.XZ.xMin + .5f, r.XZ.yMin + .5f, r.XZ.xMax - .5f, r.XZ.yMax - .5f);
             int count = (G.Game?.Difficulty ?? Difficulty.Creator) switch { Difficulty.Viewer => 28, Difficulty.Lost => 54, _ => 40 };
-            foreach (var p in Scatter.Floor(area, r.Y, count, .95f, FreeFloor, 0614)) AddToy(p, false);
+            foreach (var p in Scatter.Floor(area, r.Y, count, .95f, p => FreeFloor(p) && (where == null || where(p)), 0614)) AddToy(p, false);
         }
         bool FreeFloor(Vector3 p)
         {

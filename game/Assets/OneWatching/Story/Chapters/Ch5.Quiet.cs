@@ -21,7 +21,8 @@ namespace OneWatching
         static async Awaitable Quietly(StoryContext c)
         {
             var p = G.Player; if (p == null) return; Vector3 up = c.Me + Vector3.up * 5.4f + Vector3.back * .6f; bool sat = false, took = false, leaning = false; var flameAt = CandleAt + candleUp; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); int ringing = c.Loop("tinnitus_loop", p.Transform, .5f, 5f); c.Mute(.75f, 0f);
-            using (c.Freeze("lying"))
+            if (c.Speedrun) { G.Audio?.StopLoop(ringing, 3f); c.Beside(b => b.Fade(0f, .6f)); await c.Say("c5_04_danny_01"); } // he is on his feet before he knows that he fell
+            else using (c.Freeze("lying"))
             {
                 p.ForceCrouch = true; p.LookAt(up, .01f); c.Beside(b => b.Fade(0f, 3.2f)); await c.Wait(2.2f); c.Sfx("glass_break_small", c.Me + new Vector3(.8f, .4f, .6f), .5f); await c.Wait(1.6f); c.Sfx("danny_breath", p.EyePos, .7f); await c.Wait(1.2f); c.Mute(.3f, 4f); c.Beside(async b => { for (float t = 0f; t < 9f; t += b.Dt) { G.Audio?.LoopParam(ringing, .5f * (1f - t / 9f), 1f); await b.Frame(); } G.Audio?.StopLoop(ringing, .4f); });
                 await c.Say("c5_04_danny_01"); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .6f); p.LookAt(CandleAt, 1.6f); p.ForceCrouch = false; await c.Wait(1.3f);

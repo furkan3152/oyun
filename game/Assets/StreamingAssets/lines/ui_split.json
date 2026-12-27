@@ -213,5 +213,191 @@
     "who": "ui",
     "text": "Wait or run",
     "beat": "sys"
+  },
+  "ui_split_c1_02": {
+    "who": "ui",
+    "text": "Hug",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_21": {
+    "who": "ui",
+    "text": "Ready or not",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_03": {
+    "who": "ui",
+    "text": "Giant burger",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_04": {
+    "who": "ui",
+    "text": "Stand still",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_05": {
+    "who": "ui",
+    "text": "Free play",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_06": {
+    "who": "ui",
+    "text": "Glass floor",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_10": {
+    "who": "ui",
+    "text": "Scooter",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c1_11": {
+    "who": "ui",
+    "text": "Who's filming",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_21": {
+    "who": "ui",
+    "text": "Get your bag",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_02": {
+    "who": "ui",
+    "text": "Front doors",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_22": {
+    "who": "ui",
+    "text": "Lamp",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_23": {
+    "who": "ui",
+    "text": "Look what I did",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_90": {
+    "who": "ui",
+    "text": "Tape: number eight",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_91": {
+    "who": "ui",
+    "text": "Tape: mascot tryout",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c2_95": {
+    "who": "ui",
+    "text": "Occupied",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c3_21": {
+    "who": "ui",
+    "text": "The dock",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c3_04": {
+    "who": "ui",
+    "text": "Hour nine",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c3_06": {
+    "who": "ui",
+    "text": "On the glass",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c3_11": {
+    "who": "ui",
+    "text": "Going up",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_03": {
+    "who": "ui",
+    "text": "Toy alarm",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_05": {
+    "who": "ui",
+    "text": "Four feeds",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_21": {
+    "who": "ui",
+    "text": "Good night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_22": {
+    "who": "ui",
+    "text": "Eight plates",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_23": {
+    "who": "ui",
+    "text": "He lives here",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_24": {
+    "who": "ui",
+    "text": "Level P",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_25": {
+    "who": "ui",
+    "text": "Above",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_90": {
+    "who": "ui",
+    "text": "Tape: inside",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c4_91": {
+    "who": "ui",
+    "text": "Tape: little echo",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c5_21": {
+    "who": "ui",
+    "text": "Last round",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c5_03": {
+    "who": "ui",
+    "text": "The glass",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_split_c5_06": {
+    "who": "ui",
+    "text": "His hand",
+    "vo": false,
+    "beat": "sys"
   }
 }

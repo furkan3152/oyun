@@ -28,6 +28,7 @@ namespace OneWatching
         // ---- c1.09
         static async Awaitable Yours(StoryContext c)
         {
+            if (c.Speedrun) { await YoursBrief(c); return; }
             int used = 0, looked = 0; float busy = 0f; c.Objective("c1_09_ui_01", null, "c1_09_ui_01_hint"); if (!c.Loading) await c.Wait(0.8f); c.ChatAt((1f, "c1_09_chat_01"), (7f, "c1_09_chat_02"), (10f, "c1_09_chat_03"), (31f, "c1_09_chat_06"), (52f, "c1_09_chat_18")); c.Viewers(9, 14f); await c.Say("c1_09_danny_01");
             void Did() { used++; busy = c.Now + 5f; c.Viewers(used switch { 1 => 43, 2 => 188, 3 => 231, _ => 256 }, used == 2 ? 20f : 14f); c.S.Progress(); }
             Vector3 pop = StoryContext.Up("cinema_popcorn", 1.1f) - StoryContext.At("cinema_popcorn").Forward * -0.5f, pit = StoryContext.Up("play_ballpit", 0.8f), desk = StoryContext.Up("info_desk", 1.1f), glass = StoryContext.Up("atrium_glass", 0.6f); bool popped = false, jumped = false, slid = false; int spoke = 0;
@@ -52,7 +53,7 @@ namespace OneWatching
             }
             // then he looks at places differently: which of these is a bed?
             var places = new StorySpot[beds.Length]; for (int i = 0; i < beds.Length; i++) { string which = beds[i]; var at = BedAt(which); places[i] = c.Spot("bed_" + which, at.Pos + Quaternion.Euler(0, at.Yaw, 0) * Vector3.forward * 0.4f + Vector3.up * 0.45f, "c1_09_ui_05", _ => bed ??= which, 0f, 2.7f, true, () => bed == null && G.Player is { Locked: false } && c.Now > busy); }
-            c.Objective("c1_09_ui_01", G.Layout != null && G.Layout.Has("camp_sofa") ? "camp_sofa" : null, "c1_09_ui_01_hint"); float from = c.Now; using (c.Goal("interact", places[0].Id, places[0].Focus, places[0].Range)) await c.Until(() => bed != null || Tired() || c.Now - from > 180f && !c.S.Speaking && G.Player is { Locked: false } && GameInput.IdleSeconds > 25f);
+            c.Objective("c1_09_ui_01", G.Layout != null && G.Layout.Has("camp_sofa") ? "camp_sofa" : null, "c1_09_ui_01_hint"); c.Vote("tw_q_bed", new[] { "tw_o_sofa", "tw_o_pit", "tw_o_row" }, (b, w) => { if (bed == null) b.Objective("c1_09_ui_01", new[] { "camp_sofa", "camp_pit", "camp_row" }[w], "c1_09_ui_01_hint"); }); float from = c.Now; using (c.Goal("interact", places[0].Id, places[0].Focus, places[0].Range)) await c.Until(() => bed != null || Tired() || c.Now - from > 180f && !c.S.Speaking && G.Player is { Locked: false } && GameInput.IdleSeconds > 25f);
             await c.Until(() => !c.S.Speaking && G.Player is { Locked: false }, 12f); await Bed(c, bed ?? "sofa", bed == null); c.Viewers(306, 9f); await c.Until(() => c.S.Count.Shown >= 290 && forty && !c.S.Speaking, 26f);
             c.Chat("c1_09_chat_16"); await c.Wait(3f); c.Anim("look_at_camera"); await c.Say("c1_09_danny_08"); c.Probe("all_of_it", used > 2 || looked > 1); c.Done(); await c.Wait(2f);
         }

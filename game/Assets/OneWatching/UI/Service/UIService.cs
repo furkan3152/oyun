@@ -93,7 +93,7 @@ namespace OneWatching
             if (to is SettingsPage st) { if (Hit(g?.leftShoulder)) st.Turn(-1); if (Hit(g?.rightShoulder)) st.Turn(1); }
             if (g != null) { float s = -g.rightStick.ReadValue().y; if (Mathf.Abs(s) > .25f) { if (to is PhoneView ph) ph.Scroll(s * dt * 1100); else if (to is ChannelPage ch) ch.Scroll(s * dt * 1100); } }
         }
-        bool CanPause => G.Game != null && !G.Game.InMenu && !G.Game.Busy && !(Top is DeathPage or CreditsPage or ViewsPage);
+        bool CanPause => G.Game != null && !G.Game.InMenu && !G.Game.Busy && !(Top is DeathPage or CreditsPage or ViewsPage or SpeedCardPage);
 
         // ---- mouse pointer. The player module frees it for pause, menu, phone, webcam and minigames; pages do it for themselves
         bool pointerMine;

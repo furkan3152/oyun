@@ -33,7 +33,7 @@ namespace OneWatching
         static async Awaitable Office(StoryContext c)
         {
             c.Objective("c4_04_ui_05", "security_desk", "c4_04_ui_05_hint"); var above = StoryContext.Up("security_desk", 4.3f); bool sat = false; int watched = 0;
-            using (c.Goal("goto", "security_desk", StoryContext.Pos("security_desk"), 1.8f)) await c.Until(() => c.Room == "security");
+            using (c.Goal("goto", "security_desk", StoryContext.Pos("security_desk"), 1.8f)) await c.Until(() => c.Room == "security"); if (c.Speedrun) { c.Done(); return; } // the door stood ajar, and the desk is his
             var chair = G.World?.Prop(Chair); c.Beside(async b => { if (!chair) return; float v = 46f; b.Sfx("steps_above", above, .8f); while (v > 0f) { chair.transform.Rotate(0f, v * b.Dt, 0f, Space.World); v -= 17f * b.Dt; await b.Frame(); } b.Sfx("switch_click", chair.transform.position + Vector3.up * .4f, .25f); for (int i = 1; i <= 3; i++) { await b.Wait(1.5f); b.Sfx("steps_above", above + (StoryContext.Pos("gallery_e") - StoryContext.Pos("gallery_w")).normalized * (i * 4f), .8f - i * .2f); } });
             await c.Until(() => c.Near(ChairAt(), 2.3f), 9f); await c.Say("c4_04_danny_09");
 
@@ -89,7 +89,7 @@ namespace OneWatching
 
         static async Awaitable FourFeeds(StoryContext c)
         {
-            c.Objective("c4_05_ui_04", "console_fuse"); using var film = new Filmed(c, 0f, false); c.Beside(EmptyChair); var print = Off("panel_bellamys", .02f, .47f, 1.3f); if (G.World != null && !G.World.Prop("panel_print")) c.Spawn("blood_finger_tips", print, StoryContext.At("panel_bellamys").Yaw + 180f, "panel_print");
+            if (c.Speedrun) c.Clip("N09", () => Monitor(5) + Vector3.up * .4f, 26f, 8f); c.Objective("c4_05_ui_04", "console_fuse"); using var film = new Filmed(c, 0f, false); c.Beside(EmptyChair); var print = Off("panel_bellamys", .02f, .47f, 1.3f); if (G.World != null && !G.World.Prop("panel_print")) c.Spawn("blood_finger_tips", print, StoryContext.At("panel_bellamys").Yaw + 180f, "panel_print");
             c.Beside(async b => { await b.LookAt(Monitor(StoreAt), .7f, 9f); await b.Until(() => !b.S.Speaking); await b.Say("c4_05_danny_06"); });
             bool Gone() => c.Room != "security" && !c.Near("security_desk", 11f); await c.Race(Work, async b => await b.Until(Gone)); // nobody stops him if he leaves it in
             async Awaitable Work(StoryContext b)
