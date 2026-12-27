@@ -14,15 +14,15 @@
 
 ## 1. The eight
 
-### Danny, 22 — the one who performs
+### Danny, 29 — the one who performs
 - **Want:** the person who used to hold the camera. **Fear:** that nobody would notice if he went quiet.
 - **Secret:** he knows that the analytics page goes on below "Views". He never scrolls, because he is afraid of the number. And he told his mother not to come because he hoped she would anyway.
 - **Voice:** two of them. The one for the camera is half a tone higher and always has a next sentence. The one after it is dry, quick and tired. In c5.07 there is only the second one left.
-- **Look:** washed-out red hoodie, headphones round the neck, faint shadows under the eyes, sneakers one could recognize.
+- **Look:** a grown man (00, 15): two days of beard, a worn canvas jacket over a washed-out red hoodie, headphones round the neck, faint shadows under the eyes, sneakers one could recognize.
 - **First / last:** c0.02, from behind, at his desk / the ending; his last word is different in each.
-- **He is not:** a fool who deserves it. He is funny, he is kind to children, and he is twenty-two.
+- **He is not:** a fool who deserves it. He is funny, he is kind to children, and he is tired.
 
-### Mom, 48 — the one viewer (`user_4471829`)
+### Mom, 52 — the one viewer (`user_4471829`)
 - **Want:** to be let in without breaking her promise. **Fear:** driving at night; his closed door.
 - **Secret:** she once signed line 8 of the contest, `De`, and went home for dinner. She recognizes a raised hand. Never confirmed. She learned to use the chat for him; she types with spaces before the periods.
 - **Voice:** low, slightly husky, always doing something else while she talks. Never spooky, never wise.
@@ -38,7 +38,7 @@
 - **First / last:** c1.08, a flashlight that stops at a curtain (or c1.07b, for those who went to supper) / *The Red Light*. In between only his things: the yogurt, the note to Dale, the number under the desk phone.
 - **Why promoted:** he had two lines and the only kindness in Chapter 1. The story is about people who looked and went home. He is the one who comes back.
 
-### Zoe, 24 — the one he went without
+### Zoe, 27 — the one he went without
 - **Want:** somebody to do it with. Her channel has 4,100 subscribers and one person who answers her at night.
 - **Secret:** she told him she had watched his videos. She had not.
 - **Voice:** dry, low, quick, a grin under it. When she is afraid she gets practical.

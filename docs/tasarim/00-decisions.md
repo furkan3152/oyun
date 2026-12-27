@@ -22,3 +22,31 @@
 | 11 | Time on the plinth | 30 s as in 09 | tuned in the simulation |
 | 12 | The night is too long: 175 minutes on paper, about 200 on average in the model, about 245 for somebody new to horror. The owner asked for two to three hours | core 150 to 160 minutes with the cuts of 12 ("Length"); whatever is not needed for an ending or for a later scare is optional and lies beside the way. Menu text: "One night at Merryfield. Two to three hours." | his number wins. A shorter night that people finish is worth more than a longer one they leave |
 | 13 | Who may be kind and still miss a warm ending: 88 of 100 first players deserve one, about 61 get one | `[E] Answer` stays on screen longer (first two questions 14 s instead of the usual time) before any number is touched | nobody should lose an ending because he did not see a prompt |
+
+**Said by the owner on 27 December, after he had seen the state of the game. Binding, above everything else in this folder.**
+| # | His words | What it means here |
+|---|---|---|
+| 14 | "It must be landscape, like Huggy Wuggy and Granny, not a vertical game" | The picture is always wide, first person, the whole screen is the world. Player settings allow landscape only; a window narrower than 16:10 gets bars above and below, never a narrow picture. **The phone is held sideways**: a wide screen low in the picture, at most 46% of its height, with the room visible above and beside it. No tall phone frame anywhere: menu, album, chat, videos, thumbnails and evidence pictures are wide too |
+| 15 | "The character we play must not be a child" | **Danny is 29** and looks, moves, sounds and is written like it. See below. In everything playable the player is an adult: Danny, Zoe (27), Sam (23), Gary. Children exist only as people one meets, and in home videos one watches |
+| 16 | "The lighting of the places must be good. I am not saying make it very bright: quality, and built so that the player feels fear" | See below. Light is judged in pictures from the running game, never from a plan |
+
+**15, Danny at 29.** Born in March 1997; he is seven in the home video of 2004. Mom is 52. In June 1996 she signed line 8 of the contest, began to write `De`, and went home for dinner. Nine months later he was born. Nobody in the game ever says this. Whoever does the sum has found something.
+- He has had jobs: weddings, a shop that sold cameras, a van full of other people's furniture. In April his flat went and he moved back into the room he left at eighteen. The boy's posters are still up because she did not dare touch them and he has not found the strength. It is not a boy's room, it is a man's room in which a boy has been kept. Boxes that he has not unpacked stand along the wall. That is the shame that drives the video: not wanting to be famous, but wanting it to have been worth it.
+- Face: 1.80 m, grown jaw and neck, two days of beard, first lines beside the eyes, short sensible hair that needs a cut. A worn canvas work jacket, open, over the washed-out red hoodie. Camera headphones. Hands that have carried things.
+- Voice: a man's, chest, 105 to 125 Hz, dry. The camera voice is a little higher and always has a next sentence.
+- Nobody calls him kid or boy, not Gary, not the officers, not the chat. Gary, 66, may say "son" once, and it has to land. Lines that only work for a nineteen-year-old are rewritten, not patched. What he does out of childishness becomes what he does out of tiredness, pride or habit.
+- His mother still knocks and still calls him for dinner. With a man of 29 that is funnier and sadder. Keep it.
+
+**16, what the light must do.**
+1. **Darkness has no colour.** No green, blue or navy wash over a room. Unlit surfaces fall to near black with a trace of cold. Colour comes only from a lamp one can see: an exit sign tints two metres around it and no more.
+2. **One key per view, with a hard edge and a visible source.** The eye goes there first. Everything else is a fifth of it or less.
+3. **Pools stand far apart.** Between two islands of light lies a stretch one has to decide to cross.
+4. **Shape before detail.** What frightens is first an outline against something lighter, or a thing the light almost reaches. Never lit from the front at first sight.
+5. **Three depths** in every view: dark frame near, something lit in the middle, a faint far end that says the place goes on.
+6. **Air and floor carry it:** thin haze in the beams, waxed terrazzo that mirrors the one lamp in it, dust, a shadow that moves because a fan or a sign moves.
+7. **The torch is a poor friend:** bright centre, dirty ring, quick fall-off; it blinds on near tiles and makes shadows walk. Shadows from furniture and figures are real.
+8. **Readable without a torch:** the way on, the edges of furniture, one landmark. If a player has to raise the brightness we have failed; if he sees all of the room we have failed too.
+9. **Light tells the story:** it changes because somebody did something. Lamps he puts on are warm; the ones that go out went out behind you.
+10. **By day** it is a real mall in late afternoon: warm coves, halogen pools, one bar of sun moving over the floor, shade under the gallery. Never flat, never even. That warmth is what is taken away later.
+11. **Large surfaces are not toy colours.** Columns, walls and floors are cream, stone, oxblood, bottle green, smoked wood, brass, all of them used for thirty years. Pure red, blue and yellow only on small things that want to be sold.
+

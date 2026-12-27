@@ -42,7 +42,7 @@ namespace OneWatching.World
         // ------------------------------------------------------------------ by hand
         LampSet Lamps(string id) => LampSet.Of(mall.Layout, id, x => lamps.ContainsKey(x));
         // Where a panel stands behind a circuit the panel decides, whenever it was repaired or switched off; the plan knows the rest.
-        bool Live(string circuit) => step == null || (circuit != null && mall.Layout.Circuits.TryGetValue(circuit, out var c) ? G.Run?.Panels.Feeds(c, plan, step, stepAfter) : null) ?? plan.Live(circuit, step, stepAfter);
+        bool Live(string circuit) => step == null || ((circuit != null && mall.Layout.Circuits.TryGetValue(circuit, out var c) ? G.Run?.Panels.Feeds(c, plan, step, stepAfter) : null) ?? plan.Live(circuit, step, stepAfter));
         void OnPanel(string id, bool on, string who) { if (id == NightPanels.ConsoleFuse) { if (on) cctv.Section(null, true); return; } if (step != null) HandLamps(false); }
         void OnSection(string id, bool on, string who) { if (id.StartsWith(NightPanels.Section, System.StringComparison.Ordinal) && (on || G.Run != null && !G.Run.Panels.On(NightPanels.ConsoleFuse))) cctv.Section(id.Substring(NightPanels.Section.Length), on); }
         string CircuitOf(string room) => mall.Layout.Lights.TryGetValue("main_" + room, out var d) ? d.Circuit : mall.Layout.Rooms.TryGetValue(room, out var r) ? r.Circuit : null;

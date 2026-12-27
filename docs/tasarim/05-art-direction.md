@@ -61,8 +61,8 @@ Real 1980s and 1990s display mannequins: fibreglass, realistic faces with painte
 
 ## 4. People
 Believable adults, not dolls, not caricatures. Built on the MakeHuman/MPFB base (CC0 core assets) for true anatomy, then lightly stylised: cleaner planes, slightly larger and very expressive eyes with wet reflection, painted skin with soft colour variation instead of pores, hair in believable grouped strands, layered clothes with folds and seams.
-- **Danny, 22:** ordinary, likeable, short of sleep: faint shadows under the eyes, slight stubble, washed-out red hoodie, backpack, headphones round the neck. Two faces: the one for the camera and the one after it. That difference is the character.
-- **Zoe, 23:** sharp, guarded, dark bob with grown-out teal ends, bomber jacket.
+- **Danny, 29:** a grown man, ordinary, likeable, short of sleep: jaw and neck of an adult, two days of beard, first lines beside the eyes, a worn canvas jacket open over a washed-out red hoodie, backpack, headphones round the neck (00, 15). Two faces: the one for the camera and the one after it. That difference is the character.
+- **Zoe, 27:** sharp, guarded, dark bob with grown-out teal ends, bomber jacket.
 - **Nell, 19, 1996:** pale yellow dress, daffodil brooch, contest sash 7, hair of the time. Looks like a yearbook photograph.
 - **Ricky Valentine, 45:** real local TV host: tan make-up line at the collar, veneers, good suit, eyes that check where the camera is.
 - **Little Echo:** real 1990s vinyl talking doll, scuffed, one eyelid slow.
@@ -90,7 +90,7 @@ Emoji grin; glowing red eyes; big heads; stubby legs; mitten hands; saturated fl
 5. **Peeky:** the brightness of the suit in full light is close to a toy again. In the present day he is never seen in even bright light; dirt, grease and flattened pile stay visible in every state except 1996.
 6. **Peeky at the door:** in the picture almost nothing can be read. The first glance shows a door, the second shows fingers and half a head. Give the edge of the head a thin rim of light.
 7. **Child mannequins are always fully dressed**, in every scene, preview and store picture. Adult mannequins without clothes have the smooth, featureless body of a shop figure and stand only in store rooms and repair scenes.
-8. **Danny's fear is broken** (`v2_humans_danny_phone_fear.png`): the lower teeth stand up like fangs, the brows are angry instead of raised, the mouth snarls. A frightened boy of nineteen: inner ends of the brows up and together, upper lids high with white above the iris, lips pulled back and slightly apart, only the edges of even, ordinary teeth, chin drawn in, breath held. The player must want to help him. Check every mouth shape of all humans for teeth that pass through lips or point the wrong way: open, wide, smile, fear, pain, crying.
+8. **Danny's fear is broken** (`v2_humans_danny_phone_fear.png`): the lower teeth stand up like fangs, the brows are angry instead of raised, the mouth snarls. A frightened man of 29: inner ends of the brows up and together, upper lids high with white above the iris, lips pulled back and slightly apart, only the edges of even, ordinary teeth, chin drawn in, breath held. The player must want to help him. Check every mouth shape of all humans for teeth that pass through lips or point the wrong way: open, wide, smile, fear, pain, crying.
 9. **His camera smile** is right: a little too wide, and the eyes do not take part. Keep it. It has to look wrong only on second sight.
 10. The torn strips on his shoulders in that picture belong to a later state of the clothes. The first tear comes with the first wound (17), not before.
 
