@@ -266,13 +266,15 @@ def merge(I, budget, hard=1., thin=.02):
         x, y = I[best[1]], I[best[2]]; lo_, hi_ = np.minimum(x['lo'], y['lo']), np.maximum(x['hi'], y['hi']); big = x if x['area'] > y['area'] else y
         I = [i for i in I if i is not x and i is not y] + [dict(part=x['part'], lo=lo_, hi=hi_, A=np.eye(3), c=(lo_ + hi_) / 2, h=np.maximum((hi_ - lo_) / 2, .002), vol=x['vol'] + y['vol'], area=x['area'] + y['area'], glow=False, src=None, srcs=x['srcs'] + y['srcs'], mesh=None)]
     return I
+def again(i, err):
+    m = coarse(i['src'], err, i['vol'], i['glow']); return i['mesh'] if m is None and filled(i['h'] * 2, i['vol'], i['area']) > i['area'] * .8 else m
 def far_of(parts, mats, ground, budget):
     err = .022; full = Tri.join([t for n, (t, _) in parts.items()]); look = Look(full[np.array([solid(m) for m in mats])[full.M]], mats); I = items_of(parts, mats, ground, err, True)
     if not I: return None
     while sum(len(i['mesh']) for i in I if i['mesh'] is not None) > budget * .62 and err < .09:
         err *= 1.35
         for i in I:
-            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = coarse(i['src'], err, i['vol'], i['glow'])
+            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = again(i, err)
     I = merge(I, budget * .8); look.who = np.full(len(look.T), -1); key = {tuple(p): k for k, p in enumerate(np.round(look.T.P.mean(1), 5).tolist())}
     for k, i in enumerate(I):
         for q in i['srcs']: look.who[[key.get(tuple(p), 0) for p in np.round(q.P.mean(1), 5).tolist()]] = k
@@ -314,7 +316,7 @@ def shade_of(parts, mats, ground, budget, inset=.008):
     while sum(len(i['mesh']) for i in I if i['mesh'] is not None) > budget * .7 and err < .12:
         err *= 1.35
         for i in I:
-            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = coarse(i['src'], err, i['vol'], i['glow'])
+            if i['mesh'] is not None and len(i['mesh']) > 8: i['mesh'] = again(i, err)
     I = merge(I, budget, 1., .03); out = collections.defaultdict(list); allb = []
     for i in I:
         if i['mesh'] is None:
@@ -412,13 +414,13 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
         if f: al = Tri.join(list(f.values())); res['shade'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); write(f'{out}/{t}_shade.fbx', f, mats + ['mat_far'], piv, True)
     print(f'{t:22}{have:7} ' + '  '.join(f'{k} {v["tris"]:5} {v["err"] * 1000:5.1f}mm {v["outline"]:.2f} m{len(v.get("materials", "-"))}' for k, v in res.items()) + f'  {time.time() - t0:.0f}s', flush=True); return res, extra
 def balls(parts, mats):
-    """the pool: each ball is a disc of five corners whose normals are those of a ball, so it is lit as one. Its points lie where the ball bends away"""
+    """the pool: each ball is a leaf of four corners whose normals are those of a ball, so it is lit as one. Its points lie where the ball bends away"""
     T = parts['ballpit'][0]; out = []
     for i in pieces(T):
         q = T[i]; V = q.P.reshape(-1, 3); lo, hi = V.min(0), V.max(0)
         if (hi - lo)[0] > .5: out.append(q[fnormal(q.P)[0][:, 2] > -.5]); continue
-        top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.sort(np.arctan2(low[:, 1] - c[1], low[:, 0] - c[0])); d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = c + d * r * 1.3 + [0, 0, r * .42]; n = unit(d * .85 + [0, 0, .53]); f = np.array([(0, 1, 2), (0, 2, 3), (0, 3, 4)]); k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = q.C.mean((0, 1)) * .55 + q.C[k] * .45
-        out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (3, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (3, 3, 3)).copy(), M=np.full(3, q.M[0])))
+        top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.arctan2(low[0, 1] - c[1], low[0, 0] - c[0]) + np.arange(4) * np.pi / 2; d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = c + d * r * 1.42 + [0, 0, r * .4]; n = unit(d * .85 + [0, 0, .53]); f = np.array([(0, 1, 2), (0, 2, 3)]); k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = q.C.mean((0, 1)) * .55 + q.C[k] * .45
+        out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (2, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (2, 3, 3)).copy(), M=np.full(2, q.M[0])))
     return dict(ballpit=Tri.join(out))
 SPECIAL = dict(ballpit=balls)
 def main():

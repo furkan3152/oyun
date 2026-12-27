@@ -70,7 +70,9 @@ namespace OneWatching.World
         public List<Bounds> Boxes(Layout.PropDef p, Vector3 size) => p.Parts ?? (PropColliders.TryGetValue(p.Type ?? p.Id, out var l) && l.Count > 0 ? l : new List<Bounds> { new(Vector3.up * size.y / 2, size) });
         /// <summary>The same as the building has it: every solid prop of the plan as boxes that stand still.</summary>
         public void AddProps(Layout l, List<Solid> to) { foreach (var p in l.Props) { if (!p.Solid || p.Dynamic) continue; var size = p.Size.sqrMagnitude > .0001f ? p.Size : PropSizes.TryGetValue(p.Type ?? p.Id, out var s) ? s : l.PropTypes.TryGetValue(p.Type ?? "", out var t) ? t.Size : Vector3.one * .4f; var q = Quaternion.Euler(0, p.Yaw, 0); foreach (var b in Boxes(p, size)) to.Add(new Solid { Id = p.Id, Kind = "furniture", Center = p.Pos + q * b.center, Size = b.size, Rot = q }); } }
-        /// <summary>Art/Props/catalog.json: sizes and colliders, in prop space.</summary>
+        /// <summary>The lighter versions of the props, and which level draws them.</summary>
+        public readonly LightModels Light = new();
+        /// <summary>Art/Props/catalog.json: sizes, colliders in prop space and the lighter versions.</summary>
         public void ReadPropCatalog(string json)
         {
             var j = JObject.Parse(json); if (!(j["types"] is JObject ts)) return;
@@ -78,6 +80,7 @@ namespace OneWatching.World
             {
                 if (v["size"] is JArray s) PropSizes[n] = new Vector3((float)s[0], (float)s[1], (float)s[2]); var l = new List<Bounds>();
                 if (v["colliders"] is JArray cs) foreach (var c in cs) l.Add(new Bounds(new Vector3((float)c[0], (float)c[1], (float)c[2]), new Vector3((float)c[3], (float)c[4], (float)c[5]))); else if (PropSizes.TryGetValue(n, out var z)) l.Add(new Bounds(new Vector3(0, z.y / 2, 0), z)); PropColliders[n] = l;
+                if (v["light"] is JObject lighter) foreach (var (kind, w) in lighter) Light.Add(n, "_" + kind, (int)w["tris"], (float)w["err"]);
             }
         }
         /// <summary>The few looks the building needs when no material list has been delivered.</summary>

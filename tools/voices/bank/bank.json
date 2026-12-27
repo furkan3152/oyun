@@ -373,5 +373,45 @@
 "say": "(quiet, unguarded, conversational, matter of fact, trailing off)Hewer ploomenstyl ruft? Kalel daiten sowdertil shigas roomegem.",
 "seed": 1548567358,
 "len": 4.94
+},
+"danny_camera_2": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it, matter of fact, trailing off)Dola ganyran trainth hulel, bov nowben painth. Nender bitha membad fline?",
+"seed": 403932504,
+"len": 5.42
+},
+"danny_spent_2": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in, matter of fact, trailing off)Wownel konth biverler? Shuken yowter biranan flode mob.",
+"seed": 365339865,
+"len": 3.55
+},
+"danny_real_3": {
+"say": "(quiet, unguarded, conversational, lively)Voto sillil hasternni baisit floonytel, soond lawel... Nona brosen nawonnon.",
+"seed": 726299560,
+"len": 6.52
+},
+"danny_real_4": {
+"say": "(quiet, unguarded, conversational, quiet, thinking)Wastel geenth nib tunan gimi, nownnenven thownd... Wade honth loollenko.",
+"seed": 892265995,
+"len": 5.92
+},
+"danny_real_5": {
+"say": "(quiet, unguarded, conversational, tender)Bribi wev ruser peromyd, putin vallon nustel. Nolawe beenil nelle rutam?",
+"seed": 1110038173,
+"len": 5.54
+},
+"mom_real_2": {
+"say": "(ordinary, tender, a little tired, unhurried, matter of fact, trailing off)Yody branth. Lenth mowmbelki brithistes rethellel weenensen, neesegys naimbo trothen!",
+"seed": 2057397049,
+"len": 7.13
+},
+"mom_real_3": {
+"say": "(ordinary, tender, a little tired, unhurried, lively)Hennyndel dithat taivy? Kolad harit stolythi lotha lidy.",
+"seed": 229004207,
+"len": 4.38
+},
+"mom_real_4": {
+"say": "(ordinary, tender, a little tired, unhurried, quiet, thinking)Bowthad raimam. Boonel steend vaiber devel bolyn, koond wowlla plethod!",
+"seed": 331531788,
+"len": 5.76
 }
 }

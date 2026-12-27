@@ -37,8 +37,12 @@ def main():
                colliders='null = one box (0,size.y/2,0,size). Else list of boxes [cx,cy,cz,sx,sy,sz].', vertexColor='rgb = ambient occlusion (linear, multiply)', uv0='main', uv1='box projection in metres for T_props_detail (R smoothness variation, G dirt mask, B scratches); on parts named screen_* uv1 = 0..1 over the screen (use it for render textures / video)')
     json.dump(dict(_doc=doc, types=types), open(CAT, 'w'), indent=1)
     allm = {m for t in types.values() for m in t['materials']}
+    # The lighter versions (lighter.py) are made from the finished models: those of a rebuilt prop are out of date and leave the catalog, the others stay, with their materials.
+    old = json.load(open(ART + '/materials.json'))['materials'] if os.path.exists(ART + '/materials.json') else {}; kept = {m: old[m] for t in types.values() for v in t.get('light', {}).values() for m in v['materials'] if m not in allm and m in old}
+    stale = [t for t in todo if any(os.path.exists(f'{ART}/Models/{t}_{k}.fbx') for k in ('near', 'far', 'shade'))]
+    if stale: print('NOW RUN lighter.py', *stale)
     from mats import MATS
-    json.dump(dict(_doc=dict(textures='Textures/<file>; *_A sRGB albedo, *_N OpenGL normal (Y+), *_MS linear (rgb metallic, a smoothness); final albedo = baseColor(sRGB hex) x baseMap x vertexColor', tiling='multiply UV0', detail='strength of T_props_detail on UV1', emission='linear HDR colour, multiplied by baseMap when present; scale with zone power', surface='opaque|transparent|cutout'), materials={m: (MATS[m] if m in MATS else lib._poster_mat(m)) for m in sorted(allm)}), open(ART + '/materials.json', 'w'), indent=1)
+    json.dump(dict(_doc=dict(textures='Textures/<file>; *_A sRGB albedo, *_N OpenGL normal (Y+), *_MS linear (rgb metallic, a smoothness); final albedo = baseColor(sRGB hex) x baseMap x vertexColor', tiling='multiply UV0', detail='strength of T_props_detail on UV1', emission='linear HDR colour, multiplied by baseMap when present; scale with zone power', surface='opaque|transparent|cutout'), materials={**{m: (MATS[m] if m in MATS else lib._poster_mat(m)) for m in sorted(allm)}, **kept}), open(ART + '/materials.json', 'w'), indent=1)
     if bad: print('FAILED TYPES', bad)
     print('types', len(types), 'tris', sum(t['tris'] for t in types.values()))
 main()

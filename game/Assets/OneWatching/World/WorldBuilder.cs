@@ -9,7 +9,7 @@ namespace OneWatching.World
     {
         public Transform Root, Static, Moving; internal Merged Merged; public Layout Layout; public WorldManifest Manifest; internal MaterialBank Bank; public RoomPortals Rooms; public LightField Field; public List<Solid> Solids; internal MaterialBank.Zone[] Looks;
         /// <summary>Renderers by zone index, for culling: the rooms, then the bedroom set, then the street in front of the main doors.</summary>
-        public List<Renderer>[] Renderers; public readonly Dictionary<string, WorldDoor> Doors = new(StringComparer.Ordinal); public readonly Dictionary<string, GameObject> Props = new(StringComparer.Ordinal); public readonly List<GlassPane> Panes = new(); public readonly Dictionary<string, ScreenSurface> Screens = new(StringComparer.Ordinal); public readonly List<string> Missing = new(); public GlassPane AtriumGlass; public BoxCollider AtriumCollider;
+        public List<Renderer>[] Renderers; public readonly Dictionary<string, WorldDoor> Doors = new(StringComparer.Ordinal); public readonly Dictionary<string, GameObject> Props = new(StringComparer.Ordinal); /** what kind of thing stands on such a place of the building: its other versions are looked up by it */ public readonly Dictionary<Transform, string> Kinds = new(); public readonly List<GlassPane> Panes = new(); public readonly Dictionary<string, ScreenSurface> Screens = new(StringComparer.Ordinal); public readonly List<string> Missing = new(); public GlassPane AtriumGlass; public BoxCollider AtriumCollider;
         /** degrees the importer turned every room model by */ public float Turn; public readonly List<LooseProp> Loose = new(); public RoomMask Seen = RoomMask.All, Awake = RoomMask.All; /** seen when any of these rooms is */ public readonly List<(Renderer r, RoomMask rooms)> Shared = new(); public RoomMask GlassRooms; /** ladders that nobody can climb: folded up, or a ride with the lift */ public readonly HashSet<string> Folded = new(StringComparer.Ordinal); /** signs of a shop: dark when the shop is */ public readonly List<Renderer> DaySigns = new(); public int BedZone => Rooms.Count; public int StreetZone => Rooms.Count + 1;
         public int Zone(Vector3 p) => p.x > 150 ? BedZone : Rooms.Index(Layout.RoomAt(p));
     }
@@ -68,6 +68,13 @@ namespace OneWatching.World
             }
         }
         static GameObject Model(string id) { if (id == null) return null; var g = AssetCatalog.Get<GameObject>(id); return g; }
+        /// <summary>The same piece of a thing in another version of it, by its name; a model of one piece is the piece. Null: that version does without it.</summary>
+        internal static Mesh Piece(string file, MeshFilter of)
+        {
+            var g = Model(file); if (!g || !of) return null; if (g.TryGetComponent<MeshFilter>(out var one)) return of.transform.parent && of.transform.parent.GetComponent<MeshFilter>() ? null : one.sharedMesh; foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) if (f.name == of.name) return f.sharedMesh; return null;
+        }
+        /// <summary>The model of a prop in the version this machine draws.</summary>
+        static GameObject Thing(MallScene m, string type) { string file = m.Manifest.Light.Beside(type, Tiers.Now); return file == type ? Model(type) : Model(file) ?? Model(type); }
         /// <summary>The model of a room. Rooms have names of their own in the catalog: there is a room "generator" and a thing "generator".</summary>
         static GameObject RoomModel(MallScene m, string room) { string id = ModelId(m, room); return Model(AssetCatalog.RoomPrefix + id) ?? Model(id); }
         static string ModelId(MallScene m, string room) => m.Manifest.Zones.TryGetValue(room, out var z) && z.Mesh != null ? z.Mesh : room;
@@ -111,7 +118,7 @@ namespace OneWatching.World
         /// <summary>The look of a prop without collision or name, for things that a system moves itself.</summary>
         internal static GameObject Figure(MallScene m, string type, Vector3 pos, float yaw)
         {
-            var prefab = Model(type); GameObject g; if (prefab) { g = Object.Instantiate(prefab, m.Moving); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Kill(c); }
+            var prefab = Thing(m, type); GameObject g; if (prefab) { g = Object.Instantiate(prefab, m.Moving); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Kill(c); }
             else { Sh.Once($"no model for '{type}'; a cardboard box stands in"); var size = SizeOf(m, type); if (size == Vector3.zero) size = Vector3.one * .2f; var b = new Shell.Builder(); b.Box("mat_cardboard", Vector3.up * size.y / 2, size); g = b.Build(type, m.Moving, m.Bank.Shared); }
             g.name = type; g.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); int zone = m.Zone(pos + Vector3.up * .2f); m.Bank.Dress(g, zone, default, false); foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Lay.Prop; g.AddComponent<LooseProp>().Init(m, zone); return g;
         }
@@ -172,7 +179,7 @@ namespace OneWatching.World
         // ------------------------------------------------------------------ props
         public static GameObject Prop(MallScene m, Layout.PropDef p, bool spawned = false)
         {
-            string type = p.Type ?? p.Id; var prefab = Model(type); GameObject g; var size = SizeOf(m, type); if (p.Size.sqrMagnitude > .0001f) size = p.Size; if (size.sqrMagnitude < 1e-4f) size = Vector3.one * .4f;
+            string type = p.Type ?? p.Id; var prefab = Thing(m, type); GameObject g; var size = SizeOf(m, type); if (p.Size.sqrMagnitude > .0001f) size = p.Size; if (size.sqrMagnitude < 1e-4f) size = Vector3.one * .4f;
             if (prefab) { g = Object.Instantiate(prefab, m.Moving); foreach (var c in g.GetComponentsInChildren<Collider>(true)) Kill(c); }
             else { Sh.Once($"no model for prop '{type}'; a cardboard box stands in"); var b = new Shell.Builder(); b.Box("mat_cardboard", Vector3.up * size.y / 2, size); g = b.Build(type, m.Moving, m.Bank.Shared); }
             var holder = new GameObject(p.Id ?? type); holder.transform.SetParent(p.Dynamic || spawned || HideThings.Moves(type) ? m.Moving : m.Static, false); g.transform.SetParent(holder.transform, false); holder.transform.SetPositionAndRotation(p.Pos, Quaternion.Euler(0, p.Yaw, 0)); int zone = m.Zone(p.Pos + Vector3.up * .2f); m.Bank.Dress(g, zone, default, false);
@@ -197,7 +204,7 @@ namespace OneWatching.World
                 int cut = t.name.StartsWith("emi_screen_", StringComparison.OrdinalIgnoreCase) ? 11 : t.name.StartsWith("screen_", StringComparison.OrdinalIgnoreCase) ? 7 : 0; if (cut == 0 || !t.TryGetComponent<MeshRenderer>(out var sr)) continue; string n = t.name.Substring(cut), sid = type == "tv_wall" ? "tv_" + n : type == "monitors" ? "monitor_" + n : n == "1" ? holder.name : holder.name + "_" + n;
                 if (!m.Screens.ContainsKey(sid)) m.Screens[sid] = new ScreenSurface(sid, type is "tv_wall" or "monitors" ? type : holder.name, sr, zone, type is "crt_tv" or "atm" or "tv_wall" or "monitors" or "control_desk" or "av_cart" or "tv_camera_1996" or "dance_machine" || type.StartsWith("arcade_", StringComparison.Ordinal) ? ScreenKind.Crt : ScreenKind.Lcd, true);
             }
-            if (p.Id != null) m.Props[p.Id] = holder; return holder;
+            if (prefab && holder.transform.parent == m.Static) m.Kinds[holder.transform] = type; if (p.Id != null) m.Props[p.Id] = holder; return holder;
         }
     }
     /// <summary>A prop that can move: takes the light of the room it is in, hides with it.</summary>

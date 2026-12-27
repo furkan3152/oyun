@@ -29,7 +29,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
   - *The silence of somebody who stands still for long* stayed when a new scene began the count again (`StoryState`).
   - Frame rates: `OnDemandTests.AtSoManyPictures` plays c0.01 to c2.01 with `-speed 1` at exactly 20, 60 and 144 pictures in a second (`Time.captureDeltaTime`).
 - **`OUT OF REACH <id>`** in the log of the bot: a prompt is offered that nobody can get to from anywhere. No stall, because the bot only uses what the story asks for, but a player wants everything. None in chapters 0 and 1 now.
-- **Shader diet** (`Editor/ShaderDiet.cs`): leaves the versions of the post effects out of a build that the game cannot switch on. ACES stays, the night uses it. `ShaderDietTests` reads the sources and complains when somebody starts to use one that is left out.
+- **Shader diet** (`Editor/ShaderDiet.cs`): leaves the versions of the post effects out of a build that the game cannot switch on. The curve (AgX) is worked into the table of colours of each frame as long as every pipeline asset grades in high range; only then are the curves of the picture shaders left out too. `ShaderDietTests` reads the sources and complains when somebody starts to use one that is left out.
 
 ### Requests between the areas of the second wave
 
@@ -289,6 +289,7 @@ Look at these first, because only the real engine can show them:
 - `MachineService` measures once in the first quiet seconds, then moves only the render scale, never while somebody is hunted or in a scene. Bots, batch runs and software renderers are left alone.
 - A phone build (`PlayerBuild.Android`, `AndroidDev`) reads assets one by one (so does `AndroidTest`): `PhoneContent.Pack` writes holders to `Resources/Parts` and the json files of StreamingAssets to `Resources/Shipped`; the end of the build, and the next catalog rebuild, removes them. Read such files through `Shipped`, never with `File`.
 - On a phone `Merged` joins the rooms around the player only, a little in every frame.
+- `World/Merged.cs` draws everything in the building that never moves as one mesh per room, material and part of the room. The things themselves are only switched off. Move, hide, paint (material or property block) one of them and it is drawn by itself again: at once if it was asked for with `WorldService.Prop(id)`, otherwise within about 75 frames. Every light with a shadow must have `renderingLayerMask = 1 | 1 << 7`, or the building throws no shadow in it (`Phys.Shadows`, `Merged.Everything`).
 - Vulkan only, ARM64, Android 10 or later. The scene shaders need more numbers than OpenGL ES 3.1 allows and light layers it does not have.
 - The release needs a key outside the repository: `OW_KEYSTORE`, `OW_KEYSTORE_PASS`, `OW_KEY_ALIAS`, and `OW_KEY_PASS` when it differs. Nothing of it is saved in the project. Whoever loses the key cannot update the installed game.
 - `tools/dev/phone_memory.py` says what each room and chapter needs.
