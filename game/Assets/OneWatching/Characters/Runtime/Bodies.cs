@@ -40,7 +40,7 @@ namespace OneWatching.Chars
             {
                 case "kid": case "waving_kid": case "kid_a": return new[] { "Kid_a", "Kid_b" }; case "kid_b": case "boy": return new[] { "Kid_b", "Kid_a" }; case "girl": return new[] { "Kid_a", "Kid_b" };
                 case "mother": case "mom": return new[] { "Mom", "Crowd_B", "Crowd_F", "Crowd_D" }; case "woman": return new[] { "Crowd_B", "Crowd_D" }; case "man": case "father": return new[] { "Crowd_A", "Crowd_C" }; case "young_woman": return new[] { "Crowd_D", "Crowd_B" }; case "old_man": return new[] { "Crowd_E", "Crowd_A" }; case "old_woman": return new[] { "Crowd_F", "Crowd_B" };
-                case "food_worker": case "worker": case "clerk": return new[] { "Crowd_C", "Crowd_A" }; case "guard": case "security": return new[] { "Guard", "Crowd_A", "Crowd_C" }; case "officer": case "police": case "officer_b": return new[] { "Officer", "Crowd_C", "Crowd_A" };
+                case "food_worker": case "worker": case "clerk": return new[] { "Crowd_C", "Crowd_A" }; case "guard": case "security": return new[] { "Guard", "Crowd_A", "Crowd_C" }; case "officer_b": return new[] { "Officer_b", "Officer", "Crowd_C", "Crowd_A" }; case "officer": case "police": return new[] { "Officer", "Crowd_C", "Crowd_A" };
                 case "detective": return new[] { "Detective" }; case "doctor": return new[] { "Doctor" }; case "nell": return new[] { "Nell" }; case "ricky": return new[] { "Ricky" }; case "zoe": return new[] { "Zoe" }; case "danny": return new[] { "Danny" };
                 default: return new[] { kind, "Crowd_A", "Crowd_B" };
             }

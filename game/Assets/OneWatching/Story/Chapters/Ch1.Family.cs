@@ -9,7 +9,7 @@ namespace OneWatching
         // ---- the two of them. Always the same ids and kinds, so that it is the same boy in all scenes
         const string BoyId = "boy", MotherId = "boys_mother";
         static ICharacter Boy(StoryContext c, Vector3 pos, float yaw, bool keep = false) { var b = c.Person("kid_b", BoyId, pos, yaw, keep); if (CapAt(c) is CapHead or CapHome) Wear(c, b); return b; }
-        static ICharacter Mother(StoryContext c, Vector3 pos, float yaw, bool keep = false) => c.Person("mother", MotherId, pos, yaw, keep);
+        static ICharacter Mother(StoryContext c, Vector3 pos, float yaw, bool keep = false) => c.Person("woman", MotherId, pos, yaw, keep);
         static bool Here(ICharacter p) => p?.Transform != null;
         /// <summary>A bone by its human name, else by the end of its name: a stand-in figure has bones and no avatar.</summary>
         static Transform Bone(Transform root, HumanBodyBones bone)

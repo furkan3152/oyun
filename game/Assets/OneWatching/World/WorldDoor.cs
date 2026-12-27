@@ -70,7 +70,18 @@ namespace OneWatching.World
         internal void MakeRubble()
         {
             rubble = true; foreach (var r in rs) Destroy(r.gameObject); var b = new Shell.Builder(); var rng = new System.Random(1996); float R(float a, float c) => a + (c - a) * (float)rng.NextDouble();
-            for (int i = 0; i < 46; i++) { float y = Mathf.Pow((float)rng.NextDouble(), 1.25f) * h, spread = Mathf.Lerp(.55f, .16f, y / h), s = R(.16f, .46f); b.Box(i % 3 == 0 ? "mat_brick_paint" : "mat_concrete", new Vector3(R(-w / 2, w / 2), Mathf.Max(s * .3f, y), R(-spread, spread)), new Vector3(s, s * R(.4f, .8f), s * R(.5f, 1)), Quaternion.Euler(R(-40, 40), R(0, 360), R(-40, 40))); }
+            // Walled up in a hurry from what lay about: a rough core that no light comes through, stones in courses before it on both sides, none quite straight, and what was left over at its foot.
+            b.Box("mat_concrete_dark", new Vector3(0, h / 2, 0), new Vector3(w + .04f, h + .04f, .14f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float y = 0; for (int row = 0; y < h - .03f; row++)
+                {
+                    float high = Mathf.Min(R(.13f, .21f), h - y); if (h - y - high < .07f) high = h - y; float x = -w / 2 - (row % 2 == 0 ? 0 : R(.08f, .16f));
+                    while (x < w / 2 - .02f) { float to = x + R(.2f, .4f); if (w / 2 - to < .1f) to = w / 2; float a = Mathf.Max(x, -w / 2), c = Mathf.Min(to, w / 2); x = to; if (c - a < .04f) continue; float deep = R(.03f, .075f); b.Box(rng.Next(9) == 0 ? "mat_brick_red" : "mat_wall_stone", new Vector3((a + c) / 2, y + high / 2, side * (.07f + deep / 2 - .01f)), new Vector3(c - a - R(.008f, .02f), high - R(.008f, .02f), deep), Quaternion.Euler(R(-1.5f, 1.5f), R(-1.5f, 1.5f), R(-1.2f, 1.2f))); }
+                    y += high;
+                }
+                for (int i = 0; i < 7; i++) { float s = R(.07f, .17f); b.Box("mat_wall_stone", new Vector3(R(-w / 2, w / 2), s * .28f, side * R(.18f, .4f)), new Vector3(s, s * .6f, s * R(.6f, 1)), Quaternion.Euler(R(-9, 9), R(0, 360), R(-9, 9))); }
+            }
             var g = b.Build("rubble", leaves[0], mall.Bank.Shared); g.transform.localPosition = new Vector3(w / 2, 0, 0); rs = new[] { g.GetComponent<Renderer>() }; MaterialBank.SetZone(rs[0], Mathf.Max(0, roomA)); foreach (var c in solid) ((BoxCollider)c).size += Vector3.forward * .7f; Default();
         }
 

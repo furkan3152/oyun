@@ -99,7 +99,7 @@ def arms(res):
     ends = [(mh.joint(P.v, s + '-hand'), unit(mh.joint(P.v, s + '-elbow') - mh.joint(P.v, s + '-hand'))) for s in ('l', 'r')]; far = np.min([np.where(np.linalg.norm(hood.v - a, axis=1) < .16, (hood.v - a) @ u, 9.) for a, u in ends], 0)
     seen = np.where(hood.f >= 0, far[np.maximum(hood.f, 0)] < .046, True).all(1) & arm(hood); L_ = []      # the hoodie: only what looks out of the jacket's cuff
     for p, k, rc in ((coat, arm(coat), (0, 0, .82, 1)), (hood, seen, (.82, 0, 1, 1))): g = p.g; gm.pack(g, int(round((rc[2] - rc[0]) * res)), res, k); p.uv = ex.rect_uv(g.low['uv'], rc); p.f_ = k; L_.append((g.img, rc))
-    P.pieces = []; P.atl = dict(_cloth=L_)
+    P.cuff = ((.82, 0, 1, 1), True); L_[1] = (ww.cuff_sheet(int(round(.18 * res)), res, cast.DUCK, cast.RED, True), P.cuff[0]); P.pieces = []; P.atl = dict(_cloth=L_)
     def only(p): f, ids = fg.compact(p.f[p.f_], p.v)[:2]; return ex.Piece(p.v[ids], f, p.uv[p.f_], p.n[ids], p.W[ids], p.mat, p.ao[ids], None, 'Arms')
     sl, sl2 = only(coat), only(hood); c4 = cast.cuffs(P, sl, sl2, 48, 'Arms'); d = np.full(len(P.v), 9.)
     for s in ('l', 'r'): a, b = mh.joint(P.v, s + '-hand'), mh.joint(P.v, s + '-elbow'); u = unit(b - a); t = (P.v - a) @ u; r = np.linalg.norm(P.v - a - t[:, None] * u, axis=1); d = np.minimum(d, np.where(r < .14, t, 9))

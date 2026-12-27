@@ -11,7 +11,7 @@ namespace OneWatching
         readonly Transform tr; readonly Light light, spill; Texture2D made; Spring px, py; bool snap = true; float glow; float yaw, pitch, half = Half; public bool On;
         public Torch(Transform parent)
         {
-            tr = new GameObject("Torch").transform; tr.SetParent(parent, false); light = tr.gameObject.AddComponent<Light>(); light.type = LightType.Spot; light.spotAngle = Half * 2f; light.innerSpotAngle = Half * 1.1f; light.range = Range; light.color = new Color(1f, 0.93f, 0.80f); light.shadows = LightShadows.Soft; light.shadowStrength = 1f; light.shadowNearPlane = 0.18f; light.renderMode = LightRenderMode.ForcePixel;
+            tr = new GameObject("Torch").transform; tr.SetParent(parent, false); light = tr.gameObject.AddComponent<Light>(); light.type = LightType.Spot; light.spotAngle = Half * 2f; light.innerSpotAngle = Half * 1.1f; light.range = Range; light.color = new Color(1f, 0.93f, 0.80f); light.shadows = LightShadows.Soft; light.shadowStrength = 1f; light.shadowNearPlane = 0.18f; light.renderingLayerMask = Phys.Shadows; light.renderMode = LightRenderMode.ForcePixel;
             light.cullingMask = ~(1 << Phys.CameraHolder); var d = tr.gameObject.AddComponent<UniversalAdditionalLightData>(); d.usePipelineSettings = true;
             // Light that comes back from walls and sleeves, so the hands and the floor at his feet are never pure black.
             var s = new GameObject("Spill"); s.transform.SetParent(tr, false); s.transform.localPosition = new Vector3(0f, 0.05f, 0.35f); spill = s.AddComponent<Light>(); spill.type = LightType.Point; spill.range = 2.6f; spill.shadows = LightShadows.None; spill.color = new Color(1f, 0.9f, 0.76f);

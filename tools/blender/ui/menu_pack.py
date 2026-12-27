@@ -60,7 +60,8 @@ def main(d, o, only=None):
         for n, f in (('H0', 'hand0'), ('H1', 'hand1'), ('H2', 'hand2'), ('Kb', 'back'), ('Kf', 'front')):
             if not os.path.exists(f'{d}/{n}_base.exr'): continue
             s = S.rest(n); r = cut(S.rest('R'), 'R', EIGHTH); e = np.minimum(edge(px(EIGHTH[2]), 26)[None], edge(px(EIGHTH[3]), 30, True, False)[:, None])[..., None]
-            for k in (0, 7, 8): v = cut(s, n, EIGHTH) + (cut(S.lamp(n, k), n, EIGHTH) if k else 0); q = r + (cut(S.lamp('R', k), 'R', EIGHTH) if k else 0); save(out(q * (1 - e) + v * e), f'{o}/menu_eight_{f}_{k}')
+            t = np.clip((np.arange(px(EIGHTH[3])) / K + EIGHTH[1] - 330) / 300, 0, 1)[:, None, None].astype(np.float32); near = .46 + .54 * t * t * (3 - 2 * t)      # his head is half a metre under the lamp: a lens would close there
+            for k in (0, 7, 8): v = cut(s, n, EIGHTH) + (cut(S.lamp(n, k), n, EIGHTH) * (near if k == 8 else 1) if k else 0); q = r + (cut(S.lamp('R', k), 'R', EIGHTH) if k else 0); save(out(q * (1 - e) + v * e), f'{o}/menu_eight_{f}_{k}')
     if do('way'):
         r = cut(S.rest('L'), 'L', WAY); e = np.minimum(edge(px(WAY[2]), 8)[None], edge(px(WAY[3]), 24)[:, None])[..., None]; save(out(r * (1 - e) + cut(S.rest('L', .04), 'L', WAY) * e), f'{o}/menu_way_0')
         for k in (1, 2, 3):

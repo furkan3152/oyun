@@ -7,7 +7,7 @@ namespace OneWatching.World
     /// <summary>Everything the service needs to know about the built mall.</summary>
     public sealed class MallScene
     {
-        public Transform Root, Static, Moving; public Layout Layout; public WorldManifest Manifest; internal MaterialBank Bank; public RoomPortals Rooms; public LightField Field; public List<Solid> Solids; internal MaterialBank.Zone[] Looks;
+        public Transform Root, Static, Moving; internal Merged Merged; public Layout Layout; public WorldManifest Manifest; internal MaterialBank Bank; public RoomPortals Rooms; public LightField Field; public List<Solid> Solids; internal MaterialBank.Zone[] Looks;
         /// <summary>Renderers by zone index, for culling: the rooms, then the bedroom set, then the street in front of the main doors.</summary>
         public List<Renderer>[] Renderers; public readonly Dictionary<string, WorldDoor> Doors = new(StringComparer.Ordinal); public readonly Dictionary<string, GameObject> Props = new(StringComparer.Ordinal); public readonly List<GlassPane> Panes = new(); public readonly Dictionary<string, ScreenSurface> Screens = new(StringComparer.Ordinal); public readonly List<string> Missing = new(); public GlassPane AtriumGlass; public BoxCollider AtriumCollider;
         /** degrees the importer turned every room model by */ public float Turn; public readonly List<LooseProp> Loose = new(); public RoomMask Seen = RoomMask.All, Awake = RoomMask.All; /** seen when any of these rooms is */ public readonly List<(Renderer r, RoomMask rooms)> Shared = new(); public RoomMask GlassRooms; /** ladders that nobody can climb: folded up, or a ride with the lift */ public readonly HashSet<string> Folded = new(StringComparer.Ordinal); /** signs of a shop: dark when the shop is */ public readonly List<Renderer> DaySigns = new(); public int BedZone => Rooms.Count; public int StreetZone => Rooms.Count + 1;
@@ -198,11 +198,6 @@ namespace OneWatching.World
                 if (!m.Screens.ContainsKey(sid)) m.Screens[sid] = new ScreenSurface(sid, type is "tv_wall" or "monitors" ? type : holder.name, sr, zone, type is "crt_tv" or "atm" or "tv_wall" or "monitors" or "control_desk" or "av_cart" or "tv_camera_1996" or "dance_machine" || type.StartsWith("arcade_", StringComparison.Ordinal) ? ScreenKind.Crt : ScreenKind.Lcd, true);
             }
             if (p.Id != null) m.Props[p.Id] = holder; return holder;
-        }
-        /// <summary>Joins the unmoving meshes of each room. Only possible when the importer left them readable; otherwise the SRP batcher does the work alone.</summary>
-        public static int Batch(MallScene m)
-        {
-            int n = 0; for (int i = 0; i < m.Renderers.Length; i++) { var list = new List<GameObject>(); foreach (var r in m.Renderers[i]) if (r is MeshRenderer && r.transform.IsChildOf(m.Static) && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh && f.sharedMesh.isReadable && f.sharedMesh.vertexCount < 4000) list.Add(r.gameObject); if (list.Count > 3) { StaticBatchingUtility.Combine(list.ToArray(), m.Static.gameObject); n += list.Count; } } return n;
         }
     }
     /// <summary>A prop that can move: takes the light of the room it is in, hides with it.</summary>

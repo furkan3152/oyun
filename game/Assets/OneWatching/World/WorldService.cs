@@ -20,12 +20,12 @@ namespace OneWatching.World
             for (int i = 0; i < n; i++) { kinds[i] = i == mall.BedZone ? LightPresets.Kind.Set : i == mall.StreetZone ? LightPresets.Kind.Street : LightPresets.KindOf(mall.Rooms[i].Id, mall.Rooms[i].Style); if (i >= mall.Rooms.Count) continue; if (i == 0) bounds = mall.Rooms[i].Bounds; else bounds.Encapsulate(mall.Rooms[i].Bounds); }
             rig.Changed += (z, l, v) => { if (z < mall.Rooms.Count) Ev.PowerChanged?.Invoke(mall.Rooms[z].Id, l, v); ambientMoves = true; }; rig.Row += OnRow; rig.WaveDone += OnWaveDone;
             lampRoot = new GameObject("Lights"); lampRoot.transform.SetParent(transform, false); pool = new LightPool(lampRoot.transform); air = new Atmosphere(transform, mall); culler = new Culler(mall); cctv = new Cctv(transform, mall, culler.Push, culler.Pop); ScreenKit.Standard(mall, cctv, mall.Static); hazards = new HazardSystem(mall, transform); bedroom = new BedroomSet(mall, transform); bedroom.Collect(lamps); Named(); BuildLamps(); RefreshLamps(); foreach (var r in mall.Layout.Rooms.Values) { int z = mall.Rooms.Index(r.Id); if (board.Covers(r.Id)) waiting |= RoomMask.Bit(z); if (mall.Layout.Circuits.Count > 0 && r.Circuit != null && (r.Circuit == "none" || mall.Layout.Circuits.TryGetValue(r.Circuit, out var c) && c.FedBy == "dead")) dead |= RoomMask.Bit(z); }
-            foreach (var d in mall.Doors.Values) d.Report = OnDoor; WorldBuilder.Batch(mall); nav = new Nav(mall); nav.Build(); hideThings = new HideThings(mall); dust = new PlinthDust(mall); BuildNight(); Snap(LightPreset.Open); culler.Refresh();
+            foreach (var d in mall.Doors.Values) d.Report = OnDoor; nav = new Nav(mall); nav.Build(); hideThings = new HideThings(mall); dust = new PlinthDust(mall); BuildNight(); Merge(); Snap(LightPreset.Open); culler.Refresh();
             Ev.RunStarted += ResetState; Ev.PanelChanged += OnPanel; Ev.SwitchChanged += OnSection; SceneManager.sceneLoaded += OnScene; if (G.Settings != null) G.Settings.Changed += OnSetting; OnSetting(null); ready = true;
         }
         void OnDestroy()
         {
-            Ev.RunStarted -= ResetState; Ev.PanelChanged -= OnPanel; Ev.SwitchChanged -= OnSection; SceneManager.sceneLoaded -= OnScene; if (G.Settings != null) G.Settings.Changed -= OnSetting; if (ReferenceEquals(G.World, this)) G.World = null; if (!ready) return; EndLamps(); EndNight(); nav.Dispose(); cctv.Dispose(); air.Dispose(); foreach (var l in lampList) l.Destroy(); foreach (var s in mall.Screens.Values) s.Dispose(); mall.Bank.Dispose();
+            Ev.RunStarted -= ResetState; Ev.PanelChanged -= OnPanel; Ev.SwitchChanged -= OnSection; SceneManager.sceneLoaded -= OnScene; if (G.Settings != null) G.Settings.Changed -= OnSetting; if (ReferenceEquals(G.World, this)) G.World = null; if (!ready) return; EndLamps(); EndNight(); nav.Dispose(); cctv.Dispose(); air.Dispose(); foreach (var l in lampList) l.Destroy(); foreach (var s in mall.Screens.Values) s.Dispose(); mall.Merged?.Dispose(); mall.Bank.Dispose();
         }
         void OnScene(Scene s, LoadSceneMode m) { air?.Claim(); }
         void OnSetting(string key) { var s = G.Settings; rig.Reduced = s != null && s.On(Cfg.ReduceFlicker); pool.Max = Mathf.RoundToInt(s?.Get(Cfg.DynamicLights, 4) ?? 4); shadowCheck = 0; }
@@ -39,7 +39,7 @@ namespace OneWatching.World
         void LateUpdate()
         {
             if (!ready) return; float dt = Time.deltaTime; var cam = G.Player?.Cam; if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; var eye = cam ? cam.transform.position : Vector3.zero; bool set = eye.x > 150; var focus = G.Player?.Transform && !set ? G.Player.Transform.position + Vector3.up * 1.4f : eye; int at = mall.Zone(focus); culler.Look(cam, dt, at); int zone = set ? mall.BedZone : mall.Rooms.Index(mall.Layout.RoomAt(eye)); if (zone < 0 && eye.z < -23.5f) zone = mall.StreetZone;
-            Ambient(dt); Upload(); int z = Mathf.Max(0, zone); var look = new LightPresets.ZoneLook { Sky = (Color)sky[z], Ground = (Color)ground[z] }; air.Tick(dt, zone, rig, look, zone >= 0 && kinds[zone] is LightPresets.Kind.Service or LightPresets.Kind.Exit, set);
+            Ambient(dt); Upload(); int z = Mathf.Max(0, zone); var look = new LightPresets.ZoneLook { Sky = (Color)sky[z], Ground = (Color)ground[z] }; air.Taken = pool.Burning; air.Tick(dt, zone, rig, look, zone >= 0 && kinds[zone] is LightPresets.Kind.Service or LightPresets.Kind.Exit, set);
             // The pool serves people, so it follows Danny, not a camera that hangs somewhere else.
             pool.Tick(dt, focus, mall.Field, rig, set ? RoomMask.None : mall.Rooms.Neighbours(at) & mall.Rooms.All); Shadows(eye, dt); cctv.Tick(cam, dt);
         }
@@ -133,7 +133,13 @@ namespace OneWatching.World
         // ------------------------------------------------------------------ places and things
         public string RoomAt(Vector3 p) => p.x > 150 ? bedroom != null && (p - BedroomSet.Origin).sqrMagnitude < 100 ? "bedroom" : null : mall?.Layout.RoomAt(p);
         public IDoor Door(string id) => id != null && mall.Doors.TryGetValue(mall.Layout.Real(id), out var d) ? d : null; public IEnumerable<IDoor> Doors => mall.Doors.Values;
-        public GameObject Prop(string id) { if (id == null || !mall.Props.TryGetValue(id, out var g)) return null; if (g) return g; mall.Props.Remove(id); return null; }
+        public GameObject Prop(string id) { if (id == null || !mall.Props.TryGetValue(id, out var g)) return null; if (g) { mall.Merged?.Ask(g); return g; } mall.Props.Remove(id); return null; }
+        // Last of all, when everybody has hung up what belongs to him. The plinths get dusty and the hands of the clock go round: they stay as they are.
+        void Merge()
+        {
+            var alone = new HashSet<Renderer>(); foreach (var (id, g) in mall.Props) if (g && (id == "street_clock" || g.transform.childCount > 0 && dust.Has(g))) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) alone.Add(r); foreach (var l in lampList) alone.Add(l.Bulb); alone.Remove(null); var watch = System.Diagnostics.Stopwatch.StartNew(); mall.Merged = new Merged(mall, alone);
+            Debug.Log($"World: {mall.Merged.Parts} things that never move are drawn as {mall.Merged.Meshes} meshes ({mall.Merged.Vertices / 1000}k vertices, {mall.Merged.Bytes >> 20} MB, {watch.ElapsedMilliseconds} ms); {mall.Merged.Alone} stay by themselves");
+        }
         public GameObject SpawnProp(string type, Vector3 pos, float yaw, string id = null)
         {
             id ??= type + "_s" + ++serial; Despawn(id); var size = WorldBuilder.SizeOf(mall, type); bool known = size != Vector3.zero; var g = WorldBuilder.Prop(mall, new Layout.PropDef { Id = id, Type = type, Pos = pos, Yaw = yaw, Solid = known && size.y > .45f && Mathf.Max(size.x, size.z) > .3f }, true); spawned.Add(id);
@@ -144,7 +150,7 @@ namespace OneWatching.World
         public bool TryPath(Vector3 from, Vector3 to, List<Vector3> corners) => nav.TryPath(from, to, corners); public bool TryWalk(Vector3 from, Vector3 to, List<Vector3> corners) => nav.TryPath(from, to, corners, false);
         public void ShowSet(string setId) { if (setId != null && setId != "bedroom") { Sh.Once($"no set '{setId}'"); return; } if (Set == setId) return; Set = setId; bedroom.Show(setId == "bedroom"); Ev.SetShown?.Invoke(setId); }
         /// <summary>1996 or now: things that belong to only one of them ("era" in the prop list) come and go.</summary>
-        public void SetEra(Era era) { Era = era; string now = era == Era.Y1996 ? "1996" : "now"; foreach (var list in new[] { mall.Layout.Props, mall.Manifest.Props }) foreach (var p in list) if (p.Id != null && p.Extra != null && p.Extra.TryGetValue("era", out var e) && e != null && mall.Props.TryGetValue(p.Id, out var g) && g) g.SetActive(string.Equals(e.ToString(), now, System.StringComparison.OrdinalIgnoreCase)); }
+        public void SetEra(Era era) { Era = era; string now = era == Era.Y1996 ? "1996" : "now"; foreach (var list in new[] { mall.Layout.Props, mall.Manifest.Props }) foreach (var p in list) if (p.Id != null && p.Extra != null && p.Extra.TryGetValue("era", out var e) && e != null && mall.Props.TryGetValue(p.Id, out var g) && g) g.SetActive(string.Equals(e.ToString(), now, System.StringComparison.OrdinalIgnoreCase)); mall.Merged?.LookAll(false); }
 
         // ------------------------------------------------------------------ screens and cameras
         // An id is one screen or a group ("tv_wall", "monitors").
@@ -175,7 +181,7 @@ namespace OneWatching.World
         {
             ResetNight(); ResetLamps(); foreach (var id in spawned.ToArray()) Despawn(id); spawned.Clear(); hazards.Reset(); foreach (var d in mall.Doors.Values) d.Default(); for (int i = mall.Loose.Count - 1; i >= 0; i--) if (mall.Loose[i]) mall.Loose[i].Home(); foreach (var s in mall.Screens.Values) s.Reset(); cctv.Release(); cctv.Section(null, true);
             foreach (var l in new List<Lamp>(lamps.Values)) if (!l.BuiltIn) RemoveLamp(l.Id); else { l.Blink(0, 1); l.Silent(l.Id.StartsWith("bedroom_") || handOn.ContainsKey(l.Id)); }
-            foreach (var p in mall.Panes) { p.Breath = p.BreathTo = p.Smile = p.SmileTo = 0; p.Material.SetFloat(Sh.BreathAmount, 0); p.Material.SetFloat(Sh.Smile, 0); } ShowSet(null); SetEra(Era.Now); after = null; rig.ClearWave(); Snap(LightPreset.Open); culler.Refresh();
+            foreach (var p in mall.Panes) { p.Breath = p.BreathTo = p.Smile = p.SmileTo = 0; p.Material.SetFloat(Sh.BreathAmount, 0); p.Material.SetFloat(Sh.Smile, 0); } ShowSet(null); SetEra(Era.Now); after = null; rig.ClearWave(); Snap(LightPreset.Open); mall.Merged?.LookAll(true); culler.Refresh();
         }
     }
 }

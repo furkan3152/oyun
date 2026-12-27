@@ -1,5 +1,5 @@
 """Who the people are. Each function returns a Person with everything on."""
-import numpy as np, mh, person as ps, forge as fg, garment as gm, skin, props as pr, hair as hr
+import numpy as np, mh, person as ps, forge as fg, garment as gm, skin, props as pr, hair as hr, workwear as ww
 from forge import lin, smooth
 C = 'sys/clothes/'
 nosock = lambda m, p: len(p) != 144
@@ -10,7 +10,7 @@ def cau(**k): return dict(race=dict(caucasian=1), **k)
 DANNY_BODY = cau(gender=1, age=.56, muscle=.57, weight=.50, proportions=.64, height=.549)      # 29, 1.80 m: over .5 the pattern leaves the boy behind
 def danny(res=2048, quick=False):
     "a tired, likeable man of twenty-nine who carries things for a living"
-    c = dict(lead=True, skin='young_caucasian_male', skin2=('middleage_caucasian_male', .45), tone=(.795, .60, .495), hair=(.255, .175, .118), hair_gloss=.36, lips=(.64, .41, .365), brow='eyebrow012', brow_k=.78, brow_col=(.20, .138, .098), iris=((.15, .14, .10), (.33, .28, .17)), stubble=.85, work=1., beard_col=(.165, .115, .085), blush=.62, shadow=.62, freckles=.10, tired=.5, liner=.22, crease=.0019, oil=1.15, neat=True, hairline=.790, temple=.007, scalp=1.0, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
+    c = dict(lead=True, skin='young_caucasian_male', skin2=('middleage_caucasian_male', .45), tone=(.742, .546, .426), sat=1.0, teeth=(.60, .565, .49), units=dict(smile=SHUT_SMILE), hair=(.255, .175, .118), hair_gloss=.36, lips=(.64, .41, .365), brow='eyebrow012', brow_k=.78, brow_col=(.20, .138, .098), iris=((.15, .14, .10), (.33, .28, .17)), stubble=.85, work=1., beard_col=(.165, .115, .085), blush=.62, shadow=.62, freckles=.10, tired=.5, liner=.22, crease=.0019, oil=1.15, neat=True, hairline=.790, temple=.007, scalp=1.0, moles=[(.046, -.12, .676, .0011), (-.020, -.14, .655, .0008)],
         body=DANNY_BODY,
         face={'eyes/@-eye-scale-incr': .16, 'eyes/@-eye-bag-incr': .40, 'eyes/@-eye-eyefold-down': .22, 'eyes/@-eye-corner2-down': .12, 'eyebrows/eyebrows-trans-up': .10, 'eyebrows/eyebrows-angle-up': .55, 'eyebrows/eyebrows-trans-forward': .08, 'nose/nose-hump-incr': .38, 'nose/nose-point-width-incr': .25, 'nose/nose-volume-incr': .18, 'nose/nose-scale-vert-incr': .12, 'nose/nose-scale-horiz-incr': .12, 'nose/nose-width2-incr': .15, 'mouth/mouth-scale-horiz-incr': .28, 'mouth/mouth-laugh-lines-in': .35, 'mouth/mouth-angles-up': .50, 'head/head-rectangular': .08, 'head/head-oval': .30, 'chin/chin-prominent-incr': .06, 'chin/chin-bones-incr': .02, 'chin/chin-width-incr': .02, 'chin/chin-height-incr': .15, 'cheek/@-cheek-bones-incr': .28, 'cheek/@-cheek-volume-decr': .38, 'ears/@-ear-wing-incr': .34, 'asym/asym-nose-1-l': .22, 'asym/asym-mouth-1-r': .25, 'asym/asym-brown-1-l': .30, 'asym/asym-eye-3-r': .20, 'asym/asym-jaw-1-l': .15, 'neck/neck-scale-horiz-incr': .35, 'neck/neck-scale-depth-incr': .20, 'forehead/forehead-nubian-decr': .10, 'torso/measure-shoulder-dist-incr': .25, 'hands/@-hand-scale-incr': .22, 'hands/@-hand-fingers-diameter-incr': .40},
         sculpt=[((.027, -.150, .7515), (.017, .02, .0065), (0, -1.2, -.4)), ((0, -.074, .596), (.0075, .02, .0105), (0, -5.5, 0)), ((.060, -.072, .655), (.013, .026, .016), (1.0, 0, -.8)), ((.018, -.06, .585), (.010, .03, .03), (1.2, -1.4, 0))],
@@ -20,11 +20,10 @@ def danny(res=2048, quick=False):
     ps.wear(P, C + 'male_casualsuit02', jeans, lower, 2, 1, 2300, rect=(.60, .52, 1, 1), ease=.050, inflate=.005, pins=dict(hem=(1, .05), ankle=(.12, .03)))
     ps.wear(P, C + 'male_casualsuit02', hoodie, upper, 2, 1, 3500, rect=(.60, .22, 1, .52), res=int(.52 * res), ease=.045, inflate=.007, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.55, .05)), post=ps.tidy_cuffs(P, .05, .90)); P.pieces[-1].W = stiff(P, P.pieces[-1].W, .85)
     shoes(P, C + 'shoes06', trainers, (0, .14, .24, .40), pick=nosock)
-    ps.wear(P, C + 'male_casualsuit05', canvas, field, 2, 1, 4600, rect=(0, .40, .60, 1), res=int(1.1 * res), ease=.018, inflate=.007, pins=dict(neck=(1, .05), cuff=(.55, .04), hem=(.12, .02)), pre=broad, post=ps.tidy_cuffs(P, .06, 1.10, .003), nk=1.1, weights=lambda P, v: stiff(P, pr.cloth_weights(P, v, 8, P.pieces[1:2])))      # moves with the hoodie below, so that never comes through
-    ps.repack(P, 1); ps.repack(P, 3, cover=False); under, on = list(P.trees), P.pieces[3:4]
-    ps.wear(P, C + 'male_casualsuit05', cord, lapels, 2, 1, 1300, rect=(.78, 0, .98, .22), ease=None, inflate=.007, hems=True, hide=False, fill=True, weights=lambda P, v: pr.cloth_weights(P, v, 12, on)); over(P, len(P.pieces) - 1, on, .0040); lap = P.pieces[-1:]
-    ps.wear(P, 'suits02/clothes/donitz_monk_robe_hood_off', dict(col=RED, kind='fleece', rough=.92, fade=.42, dirt=.2), None, 1, 0, 1500, rect=(.52, 0, .78, .22), ease=None, inflate=.002, hems=False, hide=False, weights=lambda P, v: pr.cloth_weights(P, v, 24, on + lap), pre=hood_fit); over(P, len(P.pieces) - 1, on + lap, .0045, .045, .034, .003, 5); shown(P, len(P.pieces) - 1, on + lap); under.append(fg.bvh(lap[0].v, fg.tris(lap[0].f)[0])); on = on + lap
-    tr = pr.Trim(P, 'cloth', (.48, .28, .60, .40)); pr.backpack(P, tr, col=(.155, .165, .16), rect=(.24, .16, .48, .40), res=int(.24 * res), under=under, on=on); pr.headphones(P, tr); pr.cords(P, tr); tr.done()
+    ps.wear(P, C + 'male_casualsuit05', canvas, field, 2, 1, 4600, rect=(0, .40, .60, 1), res=int(1.1 * res), ease=.018, inflate=.007, pins=dict(neck=(1, .05), cuff=(.55, .04), hem=(.12, .02)), pre=broad, post=lambda v, g: ww.neat_edges(ps.tidy_cuffs(P, .06, 1.10, .003)(v, g), g), nk=1.1, weights=lambda P, v: stiff(P, pr.cloth_weights(P, v, 8, P.pieces[1:2])))      # moves with the hoodie below, so that never comes through
+    ps.repack(P, 1); ps.repack(P, 3, cover=False); P.cuff = ((.48, .22, .60, .28), False); P.atl['_cloth'].append((ww.cuff_sheet(int(.12 * res), int(.06 * res), DUCK, RED), P.cuff[0]))
+    top = ww.dress(P, 1, 3, RED, DUCK, CORDUROY, res, dict(band_l=(.24, .13, .52, .158), band_r=(.24, .10, .52, .128), flap_l=(0, .10, .12, .14), flap_r=(.12, .10, .24, .14), collar=(0, 0, .52, .10), hood=(.52, 0, 1, .22))); under, on = list(P.trees), P.pieces[3:4] + P.pieces[-1:]
+    tr = pr.Trim(P, 'cloth', (.48, .28, .60, .40)); pr.backpack(P, tr, col=(.155, .165, .16), rect=(.24, .16, .48, .40), res=int(.24 * res), under=under, on=on); pr.headphones(P, tr); H = top['hood']; ww.studs(P, tr, top['band_l']); ww.pull(P, tr, .002, .604); ww.cords(P, tr, [(H[i, 22] + fg.unit(H[i, 22] - H[i, 6]) * .004, H[i, 22] - H[i, 6]) for i in (-6, 5)]); tr.done()
     P.pieces += cuffs(P, P.pieces[3], P.pieces[1]); hr.grown(P); P.atl['hair'] = hr.texture(P, res // 2); return P
 def swatch(p, sel, u, ds, dt, seed=3):
     "a clean rectangle of a garment's own cloth, away from its seams: returns f(across, along) -> uv, in metres, mirrored at its borders"
@@ -50,14 +49,14 @@ def cuffs(P, coat, hood, seg=30, obj='Body'):
         def tube(prof, W, sw, ao):
             v, x = [], np.r_[0, np.cumsum([np.hypot(p1[0] - p0[0], (p1[1] - p0[1]).mean()) for p0, p1 in zip(prof[:-1], prof[1:])])]
             for t, rr, c in prof: v.append(a + t * u + (c[0] + rr * np.cos(th))[:, None] * e1 + (c[1] + rr * np.sin(th))[:, None] * e2)
-            v = np.stack(v); n, m = v.shape[:2]; idx = np.arange(n * m).reshape(n, m); f = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); rad = np.mean([q[1].mean() for q in prof]); uv = np.stack([sw(th * rad + .004 * k, np.full(m, x[k])) for k in range(n)]).reshape(-1, 2); vv = v.reshape(-1, 3)
+            v = np.stack(v); n, m = v.shape[:2]; idx = np.arange(n * m).reshape(n, m); f = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); rad = np.mean([q[1].mean() for q in prof]); uv = np.stack([sw(th / (2 * np.pi), np.full(m, x[k])) for k in range(n)]).reshape(-1, 2); vv = v.reshape(-1, 3)
             if np.cross(vv[f[0, 1]] - vv[f[0, 0]], vv[f[0, 3]] - vv[f[0, 0]]) @ (vv[f[0, 0]] - (a + prof[0][0] * u)) < 0: f = f[:, ::-1]
             nn = fg.normals(vv, f).reshape(n, m, 3); e = fg.unit(nn[:, 0] + nn[:, -1]); nn[:, 0] = nn[:, -1] = e; return ex.Piece(vv, f, uv[f], nn.reshape(-1, 3), np.repeat(W, m, 0), coat.mat, np.repeat(np.asarray(ao, float), m), None, obj)
         wob = .0011 * np.sin(3 * th + 1 + sg) + .0008 * np.sin(5 * th + 2.1); mix = lambda t: (t - cut) / (te - cut); R = lambda t, o: (t, r0 * (1 - mix(t)) + r1 * mix(t) + o + wob * np.clip(mix(t), 0, 1), c0 * (1 - mix(t)) + c1 * mix(t))
         prof = [R(cut - .017, -.0075), R(cut - .0185, .0034), R(cut - .012, .0042), R(cut - .009, .0030), R(cut + .012, .0044), R(te - .016, .0044), R(te - .0115, .0030), R(te - .008, .0042), R(te - .002, .0040), R(te, .0020), R(te - .001, .0000), R(te - .010, -.0012), R(te - .034, -.0014)]
-        far = tc_ < te - .045; out.append(tube(prof, np.repeat(W0[None], len(prof), 0), swatch(coat, mc & (tc_ < te - .07) & (tc_ > te - .20), u, .030, .028), [.55, .8, 1, .8, 1, 1, .8, 1, 1, .8, .5, .35, .2]))
+        far = tc_ < te - .045; out.append(tube(prof, np.repeat(W0[None], len(prof), 0), ww.cuff_uv(*P.cuff, False), [.55, .8, 1, .8, 1, 1, .8, 1, 1, .8, .5, .35, .2]))
         q = lambda t, o: (t, wv[1] + o, wv[0]); prof = [q(te - .026, .0075), q(te - .008, .0082), q((te + tw) / 2, .0088), q(tw - .006, .0080), q(tw - .001, .0062), q(tw, .0044), q(tw - .002, .0028), q(tw - .012, .0016)]; tt = np.array([k[0] for k in prof]); ts, _, _, ms = loc(P.v); ms &= skin_; Ws = np.stack([P.Wb[ms & (np.abs(ts - t) < .014)].mean(0) for t in tt]); Ws /= Ws.sum(1, keepdims=True); Ws = Ws * .5 + W0 * .5
-        out.append(tube(prof, Ws, swatch(hood, mh_ & (th_ > te + .002), u, .009, .005), [.25, .45, .85, 1, 1, .8, .6, .35])); F = lambda f, m: np.where(f >= 0, m[np.maximum(f, 0)], False).any(1); keep_c &= ~F(coat.f, mc & (tc_ > cut))
+        out.append(tube(prof, Ws, ww.cuff_uv(*P.cuff, True), [.25, .45, .85, 1, 1, .8, .6, .35])); F = lambda f, m: np.where(f >= 0, m[np.maximum(f, 0)], False).any(1); keep_c &= ~F(coat.f, mc & (tc_ > cut))
     sh = arm + hood.W[:, [j for j, n in enumerate(P.nm) if n.endswith('Shoulder')]].sum(1); keep_h = ~np.where(hood.f >= 0, ((arm > .5) | ((sh > .30) & (np.abs(hood.v[:, 0]) > .115)))[np.maximum(hood.f, 0)], True).all(1)      # shoulders under a coat are never seen, they only come through when he shrugs
     for p, k in ((coat, keep_c), (hood, keep_h)): f, ids = fg.compact(p.f[k], p.v)[:2] if k.any() else (p.f[:0], np.arange(0)); p.v, p.n, p.W, p.ao, p.f, p.uv = p.v[ids], p.n[ids], p.W[ids], p.ao[ids], f, p.uv[k]
     return out
@@ -114,13 +113,15 @@ def canvas(L):
 def chesty(P, v): return pr.one(P, 'UpperChest', len(v)) * .8 + pr.one(P, 'Neck', len(v)) * .2
 def hood_fit(v, g): c = v.mean(0); q = (v - c) * [.92, .72, .80] + c; return q + [0, -.018, -.035]
 def trainers(L): return gm.cloth_look(L, (.50, .49, .47), 'none', .62, src=1.0, srcsat=.10, seams=False, fade=.10, dirt=.35)
-RED = (.49, .275, .25)
+RED = (.537, .262, .185)      # washed out, but it has to stay red in the blue light of a screen, which has little red to give
+CORDUROY = (.300, .205, .140)
+SHUT_SMILE = [('U:mouth-corner-puller', .95), ('U:mouth-upward-retraction', .30), ('L:eye-@-slit', .16), ('L:eyebrows-@-up', .22)]      # he smiles with his lips together
 def hoodie(L):
     P = L.P; x, y, z = P[..., 0], P[..., 1], P[..., 2]; front = (y < .02)
     def pocket(L, c, h, r):
         # kangaroo pocket: a second layer of cloth stitched on the belly
-        zz = z - .10; e = np.minimum.reduce([.135 - np.abs(x) - .30 * np.clip(zz - .07, 0, 1), zz - .008, .175 - zz]); e = np.where(front, e, -1); open_ = np.where(front, np.abs((.135 - np.abs(x)) - .30 * np.clip(zz - .07, 0, 1)), 1); k = smooth(0, .003, e); h = h + .0016 * k; st = gm.stitch(e, z + x, .006, L.mpp) + gm.stitch(e, z + x, .011, L.mpp); h = h - .0005 * np.clip(st, 0, 1); dk = np.exp(-(e / .002) ** 2); c = c * (1 - .30 * dk - .14 * np.clip(st, 0, 1))[..., None]; return c, h, r
-    return gm.cloth_look(L, RED, 'fleece', .92, rib=('cuff', 'hem', 'neck'), fade=.42, dirt=.20, extra=pocket)
+        zz = z - .10; e = np.minimum.reduce([.135 - np.abs(x) - .30 * np.clip(zz - .07, 0, 1), zz - .008, .175 - zz]); e = np.where(front, e, -1); open_ = np.where(front, np.abs((.135 - np.abs(x)) - .30 * np.clip(zz - .07, 0, 1)), 1); k = smooth(0, .003, e); h = h + .0016 * k; st = gm.stitch(e, z + x, .006, L.mpp) + gm.stitch(e, z + x, .011, L.mpp); h = h - .0005 * np.clip(st, 0, 1); dk = np.exp(-(e / .002) ** 2); c = c * (1 - .30 * dk - .14 * np.clip(st, 0, 1))[..., None]; n = L.nz(.007, 61, 2); c = c * (1 + .05 * np.clip(n, -1, 1.5))[..., None]; return ww.zip_line(L, c, h + .00022 * n, r, .125, .690)
+    return gm.cloth_look(L, RED, 'fleece', .95, rib=('cuff', 'hem', 'neck'), fade=.34, dirt=.24, wk=1.6, extra=pocket)
 
 # ---------------------------------------------------------------- looks
 def zip_front(L, c, h, r, z0, z1, x0=0., w=.0045, col=(.48, .47, .44)):

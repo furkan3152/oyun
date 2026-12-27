@@ -9,7 +9,7 @@ namespace OneWatching.World
         public sealed class Portal { public int A, B; public Vector3 P0, P1, P2, P3; /** null for windows and open borders */ public string Door; /** a ladder or a ride with the lift: a way, never a view */ public string Link; /** nothing can be seen through it now */ public bool Blocked; public bool Walkable; public Vector3 WalkA, WalkB; public float Cost; public Plane Plane; public Vector3 Mid => (P0 + P2) * .5f; public float Reach => (P2 - P0).magnitude * .5f; }
         readonly List<Layout.Room> rooms = new(); readonly Dictionary<string, int> index = new(); public readonly List<Portal> Portals = new(); List<int>[] byRoom;
         public int Count => rooms.Count; public Layout.Room this[int i] => rooms[i]; public int Index(string id) => id != null && index.TryGetValue(id, out int i) ? i : -1; public RoomMask All => RoomMask.First(rooms.Count);
-        readonly Vector4[] clipA = new Vector4[12], clipB = new Vector4[12]; int budget; RoomMask visible; Vector3 eye; Matrix4x4 vp;
+        readonly Vector4[] clipA = new Vector4[12], clipB = new Vector4[12]; int budget; RoomMask visible; Vector3 eye; Matrix4x4 vp; Vector4[] holes; static readonly Vector4 whole = new(-1, -1, 1, 1);
 
         public RoomPortals(Layout l)
         {
@@ -63,9 +63,10 @@ namespace OneWatching.World
         }
 
         /// <summary>The rooms a camera can see. room below 0 or a hopeless case returns everything.</summary>
-        public RoomMask Visible(int room, Vector3 eyePos, Matrix4x4 viewProjection)
+        /// <param name="through">gets for every room the part of the picture it can appear in, around all openings one sees it through: left, bottom, right, top from -1 to 1</param>
+        public RoomMask Visible(int room, Vector3 eyePos, Matrix4x4 viewProjection, Vector4[] through = null)
         {
-            if (room < 0) return All; eye = eyePos; vp = viewProjection; budget = 1500; visible = RoomMask.Bit(room); Walk(room, visible, -1, -1, 1, 1, 0); return budget <= 0 ? All : visible;
+            holes = through; if (holes != null) for (int i = 0; i < holes.Length; i++) holes[i] = room < 0 || i == room || i >= rooms.Count ? whole : new Vector4(9, 9, -9, -9); if (room < 0) return All; eye = eyePos; vp = viewProjection; budget = 1500; visible = RoomMask.Bit(room); Walk(room, visible, -1, -1, 1, 1, 0); if (budget > 0) return visible; if (holes != null) Array.Fill(holes, whole); return All;
         }
         void Walk(int room, RoomMask path, float x0, float y0, float x1, float y1, int depth)
         {
@@ -74,7 +75,7 @@ namespace OneWatching.World
             {
                 if (--budget <= 0) return; var p = Portals[l[i]]; if (p.Blocked || p.Link != null) continue; int to = p.A == room ? p.B : p.A; if (path.Has(to)) continue; float a = x0, b = y0, c = x1, d = y1;
                 bool near = Mathf.Abs(p.Plane.GetDistanceToPoint(eye)) < .6f && (eye - p.Mid).magnitude < p.Reach + .8f; // standing in the doorway
-                if (!near && !Clip(p, ref a, ref b, ref c, ref d)) continue; visible |= RoomMask.Bit(to); Walk(to, path | RoomMask.Bit(to), a, b, c, d, depth + 1);
+                if (!near && !Clip(p, ref a, ref b, ref c, ref d)) continue; visible |= RoomMask.Bit(to); if (holes != null && to < holes.Length) { var h = holes[to]; holes[to] = new Vector4(Mathf.Min(h.x, a), Mathf.Min(h.y, b), Mathf.Max(h.z, c), Mathf.Max(h.w, d)); } Walk(to, path | RoomMask.Bit(to), a, b, c, d, depth + 1);
             }
         }
         bool Clip(Portal p, ref float x0, ref float y0, ref float x1, ref float y1)
@@ -84,6 +85,18 @@ namespace OneWatching.World
             if (n == 0) return false; float mx = 9, my = 9, Mx = -9, My = -9; for (int i = 0; i < n; i++) { float x = clipB[i].x / clipB[i].w, y = clipB[i].y / clipB[i].w; mx = Mathf.Min(mx, x); my = Mathf.Min(my, y); Mx = Mathf.Max(Mx, x); My = Mathf.Max(My, y); }
             x0 = Mathf.Max(x0, mx - .02f); y0 = Mathf.Max(y0, my - .02f); x1 = Mathf.Min(x1, Mx + .02f); y1 = Mathf.Min(y1, My + .02f); return x1 > x0 && y1 > y0;
         }
+        /// <summary>false when a box certainly lies outside a part of the picture. It is taken 30 cm larger: a frame stands out of its wall.</summary>
+        public static bool Overlaps(Bounds b, Vector4 part, in Matrix4x4 vp)
+        {
+            var e = b.extents + Vector3.one * .3f; float x0 = 9, y0 = 9, x1 = -9, y1 = -9; for (int i = 0; i < 8; i++) { var q = vp * new Vector4(b.center.x + ((i & 1) == 0 ? -e.x : e.x), b.center.y + ((i & 2) == 0 ? -e.y : e.y), b.center.z + ((i & 4) == 0 ? -e.z : e.z), 1); if (q.w < .05f) return true; float x = q.x / q.w, y = q.y / q.w; x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); } return x1 >= part.x && x0 <= part.z && y1 >= part.y && y0 <= part.w;
+        }
+        /// <summary>The rooms the light of a lamp can reach: what one would see from where it hangs. angle 0: it shines all round.</summary>
+        public RoomMask Lit(int room, Vector3 at, Vector3 dir, float angle)
+        {
+            if (room < 0) return All; if (angle > 0 && angle < 120) return Visible(room, at, View(at, dir, angle + 2)); var m = RoomMask.None; foreach (var d in around) if (angle <= 0 || Vector3.Angle(d, dir) < angle * .5f + 55) m |= Visible(room, at, View(at, d, 91)); return m;
+        }
+        static readonly Vector3[] around = { Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back };
+        static Matrix4x4 View(Vector3 at, Vector3 dir, float angle) => Matrix4x4.Perspective(angle, 1, .05f, 100) * Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.TRS(at, Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > .95f ? Vector3.forward : Vector3.up), Vector3.one).inverse;
         /// <summary>Rooms next to a room, itself included.</summary>
         public RoomMask Neighbours(int room) { if (room < 0) return All; var m = RoomMask.Bit(room); foreach (int i in byRoom[room]) if (Portals[i].Link == null) m |= RoomMask.Bit(Portals[i].A == room ? Portals[i].B : Portals[i].A); return m; }
 

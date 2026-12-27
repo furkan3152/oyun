@@ -34,6 +34,7 @@ namespace OneWatching.World
     {
         sealed class Plinth { public Renderer R; public Material[] Clean, Dusty; public bool IsClean; }
         readonly List<Plinth> all = new(); readonly Dictionary<Material, Material> dusty = new(); float next; static readonly Color dust = new(.62f, .6f, .56f);
+        public bool Has(GameObject g) { foreach (var p in all) if (p.R && p.R.transform.IsChildOf(g.transform)) return true; return false; }
         public PlinthDust(MallScene m)
         {
             foreach (var p in m.Layout.Props) if (p.Type != null && (p.Type == "plinth_pose" || p.Type.StartsWith("pedestal_", StringComparison.Ordinal)) && p.Id != null && m.Props.TryGetValue(p.Id, out var g) && g) foreach (var r in g.GetComponentsInChildren<Renderer>(true))

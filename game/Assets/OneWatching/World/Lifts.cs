@@ -74,7 +74,7 @@ namespace OneWatching.World
             // One pull from above. From below nobody reaches it.
             if (m.Layout.Ladders.TryGetValue(Id, out bool folds) && folds) pull = new WallPoint(Id + "_pull", Top + Vector3.up * .15f, 1.9f, () => WallPoint.Text("ui_world_ladder_pull"), () => !Down, () => { Pull(); G.Enemies?.MakeNoise(Top, .5f, "player"); }, 1.2f); Show(!(pull != null));
         }
-        void Show(bool down) { Down = down; pending = null; if (body) body.SetActive(down); if (rungs) rungs.SetActive(down); foreach (var g in packed) if (g) g.SetActive(!down); if (down) mall.Folded.Remove(Id); else mall.Folded.Add(Id); nav.Ladder(Id, Foot, Top, Seconds, down); }
+        void Show(bool down) { Down = down; pending = null; if (body) body.SetActive(down); if (rungs) rungs.SetActive(down); foreach (var g in packed) if (g) g.SetActive(!down); if (down) mall.Folded.Remove(Id); else mall.Folded.Add(Id); mall.Merged?.LookAll(false); nav.Ladder(Id, Foot, Top, Seconds, down); }
         public void Pull() { pulled = true; if (Down) return; Show(true); G.Audio?.Sfx("ladder_down", Foot + Vector3.up * 2); Ev.DoorMoved?.Invoke(Id, "open", Foot); }
         /// <summary>As a beat finds it. What he pulled down himself stays down.</summary>
         public void Want(bool down, bool now) { if (pulled && !down || down == Down) { pending = null; return; } if (now) Show(down); else { pending = down; look = 0; } }

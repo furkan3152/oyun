@@ -73,6 +73,22 @@ namespace OneWatching.Tests
         {
             var l = Layout.Load(); var p = new RoomPortals(l); var eye = l.Get("svc_west_mid").Pos + Vector3.up * 1.6f; int room = p.Index("svc_west"); Portal(p, "d_storage", true); Assert.IsFalse(Has(p, p.Visible(room, eye, View(eye, 0)), "mannequin_storage")); Portal(p, "d_storage", false); Assert.IsTrue(Has(p, p.Visible(room, eye, View(eye, 0)), "mannequin_storage"));
         }
+        [Test] public void ARoomOnlyAppearsBehindTheOpeningsOneSeesItThrough()
+        {
+            var l = Layout.Load(); var p = new RoomPortals(l); foreach (var q in p.Portals) q.Blocked = q.Door != null; var eye = new Vector3(-20, 1.6f, 5); int room = p.Index(l.RoomAt(eye)), shop = p.Index("bellamys"); var view = View(eye, 0); var holes = new Vector4[p.Count + 2]; var with = p.Visible(room, eye, view, holes); Assert.IsTrue(with == p.Visible(room, eye, view), "asking for the openings changes nothing");
+            Assert.AreEqual(new Vector4(-1, -1, 1, 1), holes[room]); for (int i = 0; i < p.Count; i++) { var h = holes[i]; Assert.AreEqual(with.Has(i), h.x < h.z && h.y < h.w, p[i].Id); if (with.Has(i)) Assert.IsTrue(h.x >= -1.001f && h.y >= -1.001f && h.z <= 1.001f && h.w <= 1.001f, p[i].Id); }
+            // whatever stands in the middle of a window of the shop has to be left in the picture
+            int looked = 0; foreach (var q in p.Portals) if (!q.Blocked && q.Link == null && (q.A == room && q.B == shop || q.B == room && q.A == shop)) { var at = view * new Vector4(q.Mid.x, q.Mid.y, q.Mid.z, 1); if (at.w < .1f || Mathf.Abs(at.x) > at.w || Mathf.Abs(at.y) > at.w) continue; looked++; Assert.IsTrue(RoomPortals.Overlaps(new Bounds(q.Mid, Vector3.one * .1f), holes[shop], view)); } Assert.Greater(looked, 0);
+        }
+        [Test] public void OnlyWhatLiesOutsideAnOpeningIsLeftOut()
+        {
+            var view = View(Vector3.zero, 0); var middle = new Vector4(-.2f, -.2f, .2f, .2f); Assert.IsTrue(RoomPortals.Overlaps(new Bounds(new Vector3(0, 0, 10), Vector3.one), middle, view)); Assert.IsFalse(RoomPortals.Overlaps(new Bounds(new Vector3(6, 0, 10), Vector3.one), middle, view)); Assert.IsTrue(RoomPortals.Overlaps(new Bounds(new Vector3(6, 0, 10), new Vector3(12, 1, 1)), middle, view), "it reaches in"); Assert.IsTrue(RoomPortals.Overlaps(new Bounds(new Vector3(3, 0, 0), Vector3.one * 6), middle, view), "the eye stands in it");
+        }
+        [Test] public void ALampPaysOnlyForRoomsItsLightReaches()
+        {
+            var l = Layout.Load(); var p = new RoomPortals(l); foreach (var q in p.Portals) q.Blocked = q.Door != null; var at = l.Get("svc_west_mid").Pos + Vector3.up * 2.2f; int room = p.Index("svc_west"); var round = p.Lit(room, at, Vector3.down, 0); Assert.IsTrue(round.Has(room)); Assert.IsFalse(Has(p, round, "mannequin_storage"), Names(p, round)); Portal(p, "d_storage", false); Assert.IsTrue(Has(p, p.Lit(room, at, Vector3.down, 0), "mannequin_storage")); Assert.IsTrue(p.Lit(-1, at, Vector3.down, 60) == p.All);
+            var hall = new Vector3(-20, 3.6f, 5); room = p.Index(l.RoomAt(hall)); var all = p.Lit(room, hall, Vector3.down, 0); foreach (var d in new[] { Vector3.forward, Vector3.back, Vector3.down, Vector3.left }) foreach (float angle in new[] { 40f, 100f, 150f }) { var some = p.Lit(room, hall, d, angle); Assert.IsFalse((some & ~all).Any, "a cone reaches no more than a bulb: " + Names(p, some & ~all)); }
+        }
         static void Portal(RoomPortals p, string door, bool blocked) { foreach (var q in p.Portals) if (q.Door == door) q.Blocked = blocked; }
         [Test] public void TheChapelIsSeenThroughTheGlassFloor() { var l = Layout.Load(); var p = new RoomPortals(l); foreach (var q in p.Portals) q.Blocked = q.Door != null; var eye = new Vector3(0, 1.6f, -4.5f); var m = p.Visible(p.Index("concourse_g"), eye, View(eye, 0, 50)); Assert.IsTrue(Has(p, m, "chapel"), Names(p, m)); eye = new Vector3(0, 1.6f, -8); m = p.Visible(p.Index("concourse_g"), eye, View(eye, 0, -40)); Assert.IsTrue(Has(p, m, "concourse_f"), Names(p, m)); }
         [Test] public void NothingFallsThroughTheFloor()

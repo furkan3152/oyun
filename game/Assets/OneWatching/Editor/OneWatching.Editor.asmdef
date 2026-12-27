@@ -3,7 +3,6 @@
   "rootNamespace": "OneWatching.EditorTools",
   "references": [
     "OneWatching.Core",
-    "OneWatching.World",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ],

@@ -33,7 +33,7 @@ namespace OneWatching
         }
 
         // ---- the people of 1996
-        static readonly string[] rowKinds = { "man", "young_woman", "old_man", "woman", "worker", "mother" }, rowPoses = { "stand", "hand_on_hip", "stand", "stand", "arms_crossed", "stand" };
+        static readonly string[] rowKinds = { "man", "young_woman", "old_man", "woman", "worker", "old_woman" }, rowPoses = { "stand", "hand_on_hip", "stand", "stand", "arms_crossed", "stand" };
         static readonly string[] cast = { "tape_nell", "tape_ricky", "tape_guard", "tape_man", "tape_wife", "tape_girl", "tape_1", "tape_2", "tape_3", "tape_4", "tape_5", "tape_6" };
         /// <summary>The top of a plinth.</summary>
         static Vector3 OnTop(string anchor) { var p = StoryContext.Pos(anchor); return Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var h, 1.8f, ~0, QueryTriggerInteraction.Ignore) && h.point.y < p.y + 1.1f ? h.point : p; }

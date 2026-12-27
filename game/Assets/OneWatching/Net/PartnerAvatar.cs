@@ -13,7 +13,7 @@ namespace OneWatching.Coop
         public PartnerAvatar(string kind)
         {
             root = new GameObject("Partner_" + kind); Kind = kind; hand = new GameObject("Carry").transform; hand.SetParent(root.transform, false); hand.localPosition = new Vector3(0, 1.0f, 0.55f);
-            var l = new GameObject("Flashlight"); l.transform.SetParent(root.transform, false); beam = l.AddComponent<Light>(); beam.type = LightType.Spot; beam.range = LightRange; beam.spotAngle = LightAngle; beam.innerSpotAngle = 18f; beam.intensity = 9f; beam.color = new Color(1f, 0.93f, 0.80f); beam.shadows = LightShadows.Soft; beam.enabled = false;
+            var l = new GameObject("Flashlight"); l.transform.SetParent(root.transform, false); beam = l.AddComponent<Light>(); beam.type = LightType.Spot; beam.range = LightRange; beam.spotAngle = LightAngle; beam.innerSpotAngle = 18f; beam.intensity = 9f; beam.color = new Color(1f, 0.93f, 0.80f); beam.shadows = LightShadows.Soft; beam.renderingLayerMask = 1 | 1 << 7; /* the building throws its shadows on a layer of its own */ beam.enabled = false;
             wantBody = true;
         }
         public string Kind { get; }

@@ -31,7 +31,7 @@ namespace OneWatching
             var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);
             foreach (var r in all)
             {
-                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; var torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
+                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; /* the box a body is left out by was measured standing: sitting before the camera or lying down he would lose his body and his shadow */ var box = s.localBounds; box.Expand(3.2f); s.localBounds = box; var torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
                 else if (Rig.Under(r.transform, "Head")) headParts.Add(r);
             }
             var joints = new Vector3[BodySolver.Count]; rigged = true; Quaternion inv = Quaternion.Inverse(root.rotation);

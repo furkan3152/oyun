@@ -47,7 +47,7 @@ def shape_delta(P, spec, names=None):
 def shapes(P):
     if not (P.c.get('lead') or P.c.get('talks')): return {}
     out = {}
-    for k, spec in SHAPES.items():
+    for k, spec in {**SHAPES, **{k: [u for n, w in q for u in ([(U + n[2:], w)] if n[0] == 'U' else both(n[2:], w))] for k, q in P.c.get('units', {}).items()}}.items():      # units = this person's own way of doing it
         d = shape_delta(P, spec)
         # lids slide on the eyeball instead of cutting through it
         for (_, _, _, ce, R, _), sg in zip(P.eyes, (1, -1)):

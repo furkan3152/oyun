@@ -53,7 +53,7 @@ namespace OneWatching.World
         public void Go(LightPreset p, float seconds) { preset = p; lamps.Go(p); Aim(seconds); }
         // A beat changes the air slowly, and behind the black at once.
         /// <summary>A lamp of lighting.json for a scene to dim or put out; null when the plan has none.</summary>
-        public ILamp Ask(string id) => lamps.Ask(id); public void Tie(Lamp l) => lamps.Tie(l);
+        /** lights that are not in the plan and burn now */ public int Taken { set => lamps.Taken = value; } public ILamp Ask(string id) => lamps.Ask(id); public void Tie(Lamp l) => lamps.Tie(l);
         /// <summary>The light of another beat of the plan, in the middle of a scene.</summary>
         public void As(string id) => OnBeat(id);
         void OnBeat(string id) { float ev = lamps.Beat?.Ev ?? 0; lamps.Free(); if (lamps.Go(id) | !Mathf.Approximately(ev, lamps.Beat?.Ev ?? 0)) Aim(G.Player?.Transform == null || G.Game == null || G.Game.Busy ? 0 : 2.5f); } void OnRun() { lamps.Free(); if (lamps.Go((string)null)) Aim(0); }

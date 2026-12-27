@@ -6,6 +6,7 @@ namespace OneWatching
     static class Phys
     {
         public const int World = 8, Player = 9, Enemy = 10, Interactable = 11, Prop = 12, Trigger = 13, SightBlock = 14, CameraHolder = 15, FirstPerson = 16, /** how he looks to mirrors and to the cameras of the house while the player looks out of his eyes */ OtherEyes = 17;
+        /** What a light with a shadow asks for: everything that moves (bit 0) and the building, whose merged shadow meshes have a layer of their own. */ public const int Shadows = 1 | 1 << 7;
         public const int Solid = 1 << World | 1 << SightBlock | 1 << Prop, Walls = 1 << World | 1 << SightBlock;
         public static bool Sight(Vector3 a, Vector3 b) => G.World != null ? G.World.CanSee(a, b) : !Physics.Linecast(a, b, 1 << SightBlock, QueryTriggerInteraction.Ignore);
         public static void SetLayer(Transform t, int layer) { t.gameObject.layer = layer; for (int i = 0; i < t.childCount; i++) SetLayer(t.GetChild(i), layer); }
