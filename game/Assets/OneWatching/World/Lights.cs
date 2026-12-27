@@ -113,7 +113,7 @@ namespace OneWatching.World
         sealed class Real
         {
             public string Id, Branch; public LightPlan.Fit Fit; public bool Story, Sky, Head, CanShadow; public int Zone, Gang; public Vector3 Pos, Dir; public Color Color; public float Intensity, Range, Angle, Inner, Haze, Want, Shown, Weight, Score, Red, Power; public int Rank; public bool Chosen, Shadow; public Light Light; public UniversalAdditionalLightData Data; public Renderer Glow, Beam; public LightField.Live Live; public Vector3 Hit; public float Pool; public Color Back; public Vector4 Box; public bool Coded;
-            /** the prop it is taped to or lies in; null: it hangs where it hangs */ public string Follow; public Color Own; public Vector3 Home;
+            /** the prop it is taped to or lies in; null: it hangs where it hangs */ public string Follow; public Color Own; public Vector3 Home, Way;
             /** what the scene says; it counts until the next beat */ public bool? On; public float? Share; public float Period, OnFor, Clock; /** the switch of a lamp one can put out by hand */ public Lamp Switch; public Held Held;
             /// <summary>What the plan gives it, or what the scene made of it.</summary>
             public float Wanted(float plan, float dt)
@@ -126,7 +126,7 @@ namespace OneWatching.World
         {
             readonly LightDirector d; readonly Real r; public Held(LightDirector d, Real r) { this.d = d; this.r = r; } public string Id => r.Id;
             public bool On { get => r.On ?? d.Planned(r) > 0; set => r.On = value; } public float Intensity { get => r.Share ?? (d.Planned(r) is > 0 and var k ? k : 1); set => r.Share = Mathf.Max(0, value); }
-            public Color Color { get => r.Color; set { r.Color = value; d.Return(r); } } public Vector3 Position { get => r.Pos; set { r.Pos = value; d.Moved(r); } }
+            public Color Color { get => r.Color; set { r.Color = value; d.Return(r); } } public Vector3 Position { get => r.Pos; set { r.Pos = value; d.Moved(r); } } public void Turn(Vector3 way) { if (way.sqrMagnitude < 1e-6f) return; r.Dir = way.normalized; d.Moved(r); }
             public void Blink(float period, float onSeconds) { r.Period = period <= 0 ? 0 : Mathf.Max(.7f, period); r.OnFor = Mathf.Clamp(onSeconds, .35f, Mathf.Max(.35f, r.Period - .35f)); r.Clock = 0; }
         }
         readonly MallScene mall; readonly Transform root; readonly List<Real> all = new(), near = new(); readonly Dictionary<string, Real> story = new(); LightPlan plan; LightPlan.Beat beat; LightPreset preset; float next; readonly Plane[] frustum = new Plane[6]; readonly Vector4[] lit = new Vector4[MaxLit], litK = new Vector4[MaxLit]; string[] zoneIds; LightPlan.Show[] shows; bool[] planned, over; LightRig rig; Vector3 lastEye;
@@ -138,7 +138,7 @@ namespace OneWatching.World
         /// <summary>A lamp that hangs in the shop and in the plan: the hand on its switch counts, the plan says how it looks.</summary>
         public void Tie(Lamp l) { if (!ties.Contains(l)) ties.Add(l); l.Twin = story.TryGetValue(l.Id, out var r); if (l.Twin) r.Switch = l; } readonly List<Lamp> ties = new();
         /// <summary>What the last scene did with its lamps is over.</summary>
-        public void Free() { foreach (var r in story.Values) { r.On = null; r.Share = null; r.Period = 0; bool moved = r.Follow == null && r.Pos != r.Home; if (!moved && r.Color == r.Own) continue; r.Color = r.Own; if (moved) r.Pos = r.Home; Moved(r); } }
+        public void Free() { foreach (var r in story.Values) { r.On = null; r.Share = null; r.Period = 0; bool moved = r.Follow == null && (r.Pos != r.Home || r.Dir != r.Way); if (!moved && r.Color == r.Own) continue; r.Color = r.Own; if (moved) { r.Pos = r.Home; r.Dir = r.Way; } Moved(r); } }
         void Moved(Real x) { if (x.Live != null) { x.Live.Pos = x.Pos; x.Live.Dir = x.Dir; x.Live.Zone = x.Zone; } if (!x.Light) return; x.Light.transform.SetPositionAndRotation(x.Pos, Quaternion.LookRotation(x.Dir, Mathf.Abs(x.Dir.y) > .95f ? Vector3.forward : Vector3.up)); if (x.Beam) x.Beam.sharedMaterial.SetVector(BeamLight, new Vector4(x.Pos.x, x.Pos.y, x.Pos.z, 1)); Return(x); }
         // Carried by a thing: as long as the thing is there it burns where the thing is. Or in his own hand: a candle, or his phone, which shines on him while it is up or as long as a scene says so.
         float Carried(Real x)
@@ -165,7 +165,7 @@ namespace OneWatching.World
             ReadHeads();
             foreach (var l in plan.Lamps.Values)
             {
-                int z = mall.Rooms.Index(l.Room); bool person = l.Follow is "gary" or "officer_1" or "officer_2" || l.Follow == "player" && l.Fit?.Id is "torch" or "phone_torch"; /* people carry their own torches */ if (person || z < 0 && l.Follow == null) continue; if (z < 0) z = 0; bool sky = l.Fit?.Id is "moon" or "sky_glass" or "sun"; var r = new Real { Id = l.Id, Fit = l.Fit, Story = true, Sky = sky, Zone = z, Gang = -1, Pos = l.Pos, Dir = l.Dir, Color = l.Color, Intensity = l.Intensity, Range = l.Range, Angle = l.Angle, Inner = l.Inner, CanShadow = l.Shadow, Haze = l.Haze, Follow = l.Follow, Own = l.Color, Home = l.Pos }; all.Add(r); story[l.Id] = r;
+                int z = mall.Rooms.Index(l.Room); bool person = l.Follow is "gary" or "officer_1" or "officer_2" || l.Follow == "player" && l.Fit?.Id is "torch" or "phone_torch"; /* people carry their own torches */ if (person || z < 0 && l.Follow == null) continue; if (z < 0) z = 0; bool sky = l.Fit?.Id is "moon" or "sky_glass" or "sun"; var r = new Real { Id = l.Id, Fit = l.Fit, Story = true, Sky = sky, Zone = z, Gang = -1, Pos = l.Pos, Dir = l.Dir, Color = l.Color, Intensity = l.Intensity, Range = l.Range, Angle = l.Angle, Inner = l.Inner, CanShadow = l.Shadow, Haze = l.Haze, Follow = l.Follow, Own = l.Color, Home = l.Pos, Way = l.Dir }; all.Add(r); story[l.Id] = r;
                 if (!sky) { r.Live = new LightField.Live { Pos = r.Pos, Dir = r.Dir, Range = r.Range, Angle = r.Angle, Zone = z }; mall.Field.Lamps.Add(r.Live); }
             }
             foreach (var l in ties.ToArray()) Tie(l);

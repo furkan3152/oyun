@@ -14,7 +14,7 @@ def circuits(s):
 def cost(b):
     L = rig.beat(J, b); return len(L)
 def fitting_rows():
-    for k, f in F.items(): yield code(k), f['what'], f['where'], num(f['kelvin']) + ' K' if f['kelvin'] else f['hex'], f['form'], num(f['intensity']), num(f['range']), f"{num(f['angle'])} / {num(f['inner'])}" if f['angle'] else '-', num(f['lens']), f['strike'], f['use'], 'yes' if f['shadow'] else 'no'
+    for k, f in F.items(): yield code(k), f['what'], f['where'], num(f['kelvin']) + ' K' if f.get('kelvin') else f['hex'], f['form'], num(f['intensity']), num(f['range']), f"{num(f['angle'])} / {num(f.get('inner', 0))}" if f.get('angle') else '-', num(f['lens']), f['strike'], f['use'], 'yes' if f['shadow'] else 'no'
 def state_rows():
     for k, s in S.items(): yield code(k), s['title'], s['when'], circuits(s), f"signs {num(s['battery']['sign'])}, heads {num(s['battery']['heads'])}", f"moon {num(s['sky']['moon'])}, glass {num(s['sky']['glass']['level'])} {s['sky']['glass']['hex']}, sun {num(s['sky']['sun'])}", s['note']
 def post_rows():

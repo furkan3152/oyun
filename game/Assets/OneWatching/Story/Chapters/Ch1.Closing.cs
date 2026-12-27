@@ -73,8 +73,8 @@ namespace OneWatching
         {
             if (c.Speedrun) { await ClosingBrief(c); return; }
             c.Objective("c1_08_ui_01", null, "c1_08_ui_01_hint"); Vector3 booth = StoryContext.Pos("photo_booth"); await c.Wait(1.2f); c.Beside(async b => { await b.Say("c1_08_pa_01"); await b.Wait(0.7f); await b.Say("c1_08_pa_02"); await b.Wait(0.8f); await b.Say("c1_08_danny_01"); });
-            c.ChatAt((3f, "c1_08_chat_01"), (12f, "c1_08_chat_04"), (19f, "c1_08_chat_02"), (26f, "c1_08_chat_03")); c.Beside(FarShops); if (Handle) G.Things.Take("winding_handle");
-            bool refused = await Gary(c, booth); if (!refused) G.Run?.Mind.Note(Habit.OBEY, true, "c1.08.refuse"); c.Done(); await Outside(c); await Flashes(c, booth);
+            var truck = GarysTruck(c); c.ChatAt((3f, "c1_08_chat_01"), (12f, "c1_08_chat_04"), (19f, "c1_08_chat_02"), (26f, "c1_08_chat_03")); c.Beside(FarShops); if (Handle) G.Things.Take("winding_handle");
+            bool refused = await Gary(c, booth); if (!refused) G.Run?.Mind.Note(Habit.OBEY, true, "c1.08.refuse"); c.Done(); await Outside(c, truck); await Flashes(c, booth);
         }
         static bool On(string cfg) => G.Settings != null && G.Settings.On(cfg); static bool Handle => G.Things?.Def("winding_handle") != null;
         /// <summary>What the building is after he has gone, however the scene ended: the handle on its hook, the steel down, the dial at nought.</summary>
@@ -158,22 +158,25 @@ namespace OneWatching
             if (G.Player != null && G.Player.HidingIn != Booth) G.Player.HideIn(Booth); c.Sfx("curtain_close", StoryContext.Up(Booth, 1.2f), 0.5f); guard.LookAt(null); guard.Teleport(StoryContext.Pos("corridor_g_sw"), 90f); await c.Wait(0.8f); await c.Fade(0f, 0.6f);
         }
 
+        /// <summary>It stands at the kerb left of the doors, where it always stands. Through the glass one sees it until the steel is down.</summary>
+        static RoadCar GarysTruck(StoryContext c) { var a = StoryContext.At("main_doors"); return new RoadCar(c, "truck", a.Pos + a.Forward * 9.2f + Vector3.left * 7.2f, Vector3.right); }
         /// <summary>Inside the glass: a thumb on DOWN for twenty-five seconds. Then a car, and it is quiet for as long as it takes to notice.</summary>
-        static async Awaitable Outside(StoryContext c)
+        static async Awaitable Outside(StoryContext c, RoadCar truck)
         {
             Vector3 doors = StoryContext.Up("main_doors", 1.8f); c.Light(LightPreset.ClosedNight, 1f); G.World?.Door("d_main")?.Close(0.6f); c.Sfx("door_lock", doors, 0.8f); await c.Wait(1.4f); c.Sfx("shutter_down", doors, 0.8f); int steel = c.LoopAt("elec_hum_loop", doors, 0.6f, 45f); for (int i = 0; i < 11; i++) { c.Sfx("shutter_rattle", doors + Vector3.down * (i * 0.12f), 0.55f, 0.9f); await c.Wait(2.05f); }
-            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(2.4f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); c.Beside(UnderTheSteel); await c.Wait(4.5f);
+            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(2.4f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); c.Beside(b => UnderTheSteel(b, truck)); await c.Wait(4.5f);
         }
         /// <summary>All one sees of it is under the steel: the light of its lamps goes along the gap, from one side to the other, and is gone.</summary>
-        static async Awaitable UnderTheSteel(StoryContext c)
+        static async Awaitable UnderTheSteel(StoryContext c, RoadCar truck)
         {
-            if (G.World?.Lamp("gap_doors") is not { } l) return; var at = l.Position; var cold = l.Color; c.OnLeave(() => { l.Position = at; l.Color = cold; PlanLamps.Set("gap_doors", 0f); }); l.Color = new Color(1f, .84f, .62f); for (float t = 0f; t < 3.4f; t += c.Dt) { float k = t / 3.4f; l.Position = at + Vector3.right * Mathf.Lerp(-2.4f, 3.2f, k * k); PlanLamps.Set("gap_doors", Mathf.Sin(k * Mathf.PI) * .9f); await c.Frame(); } PlanLamps.Set("gap_doors", 0f);
+            if (G.World?.Lamp("gap_doors") is not { } l) return; var at = l.Position; var cold = l.Color; c.OnLeave(() => { l.Position = at; l.Color = cold; PlanLamps.Set("gap_doors", 0f); }); l.Color = new Color(1f, .84f, .62f); Vector3 stood = truck.At.position; truck.Lit = 1f; c.Beside(async b => { await truck.Drive(b, stood + new Vector3(34f, 0f, -9f), 5.2f, 0f, 1f, new[] { stood + Vector3.right * 9f, stood + new Vector3(20f, 0f, -1f) }, leaves: true); truck.Lit = 0f; });
+            for (float t = 0f; t < 3.4f; t += c.Dt) { float k = t / 3.4f; l.Position = at + Vector3.right * Mathf.Lerp(-2.4f, 3.2f, k * k); PlanLamps.Set("gap_doors", Mathf.Sin(k * Mathf.PI) * .9f); await c.Frame(); } PlanLamps.Set("gap_doors", 0f);
         }
         static async Awaitable Flashes(StoryContext c, Vector3 booth)
         {
             // four times, and nobody has put a coin in. Whoever strikes a pose for it is somebody who strikes poses
             c.Allow(); bool posed = false; for (int i = 0; i < 4; i++) { c.Sfx("booth_flash", booth + Vector3.up * 1.4f); if (On(Cfg.ReduceFlicker)) await c.Fade(0.15f, 0.2f); else if (G.UI != null) await G.UI.Fade(0.8f, 0f, c.Token, Color.white); await c.Fade(0f, 0.45f); if (await c.Until(() => GameInput.Down(GameAction.Pose), 0.75f) && !posed) { posed = true; c.Anim(i == 1 ? "pose_shocked" : "pose_finger_guns"); G.Run?.Mind.Note(Habit.SHOW, true, "c1.08.strip"); } }
-            c.Sfx("booth_print", booth + Vector3.up); await c.Wait(1.6f); c.Chat("c1_08_chat_09"); if (G.Player?.HidingIn != null) G.Player.LeaveHiding(); await c.Say("c1_08_danny_04"); var a = StoryContext.At("photo_booth");
+            if (posed) c.Anim("idle", 0.4f); c.Sfx("booth_print", booth + Vector3.up); await c.Wait(1.6f); c.Chat("c1_08_chat_09"); if (G.Player?.HidingIn != null) G.Player.LeaveHiding(); await c.Say("c1_08_danny_04"); var a = StoryContext.At("photo_booth");
             Vector3 slot = booth + Quaternion.Euler(0, a.Yaw, 0) * new Vector3(0.75f, 0.95f, -0.9f); c.Spawn("photo_strip", slot, a.Yaw, "photo_strip"); using (var strip = c.Spot("photo_strip", slot, "story_ui_strip", null, 0f, 3f)) await c.Use(strip); G.World?.Despawn("photo_strip"); G.Game?.AddItem("photo_strip"); await Strip(c);
         }
         /// <summary>Four pictures side by side, across the whole picture. In the last one he is not looking at the lens.</summary>

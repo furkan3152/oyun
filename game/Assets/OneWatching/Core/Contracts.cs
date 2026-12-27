@@ -136,7 +136,7 @@ namespace OneWatching
         void Set(float turns, bool slipsBack, float limit = ShutterDial.Full);
     }
     /// <summary>One controllable light of the world.</summary>
-    public interface ILamp { string Id { get; } bool On { get; set; } float Intensity { get; set; } Color Color { get; set; } Vector3 Position { get; set; } /** On for onSeconds of every period. 0 = steady. The period is readable, never a strobe. */ void Blink(float period, float onSeconds); }
+    public interface ILamp { string Id { get; } bool On { get; set; } float Intensity { get; set; } Color Color { get; set; } Vector3 Position { get; set; } /** which way a lamp of lighting.json shines, until the next beat; a lamp that hangs keeps its own */ void Turn(Vector3 way) { } /** On for onSeconds of every period. 0 = steady. The period is readable, never a strobe. */ void Blink(float period, float onSeconds); }
     public interface IDoor { string Id { get; } bool IsOpen { get; } bool Locked { get; } Vector3 Position { get; } void Open(float seconds = 1f); void Close(float seconds = 1f); void Slam(); void Lock(); void Unlock();
         /// <summary>0 closed .. 1 open, live.</summary>
         float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); }

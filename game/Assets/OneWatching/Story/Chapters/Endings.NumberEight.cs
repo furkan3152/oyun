@@ -25,8 +25,8 @@ namespace OneWatching
             var head = me?.Transform ? DeathStage.Find(me.Transform, "Head") : null; Vector3 at = (head ? new Vector3(feet.x, head.position.y + 0.09f, feet.z) : feet + Vector3.up * 1.7f) + d.Out * 0.15f; var t = c.Shot(at, d.P(Side - 0.35f, 9f, 1.05f), 0f, 58f, false); var eye = new FixedEye(t, 22f, 12f, 20f); var holes = new EyeHoles(c); InTheGlass(c, d, at); var rack = Kit.Rack(c); var arm = me?.Transform ? rack.Add(me.Transform, true, DeathStage.Asset("Contestant_8"), true) : new Limb(null, true, null, false); arm.Lag = 0.045f; arm.Tremor = 0f;
             var film = Kit.Blinks(c, records: false);
 
-            // two headlights across the lot, low. They stand there
-            var low = Pair(c, d); PlanLamps.Set(FrontDoor.Far, 0.25f); int air = c.LoopAt("amb_outside", d.P(Side, 2.5f, 2f), 0.16f, 24f); c.Beside(async b => { while (true) { await b.Wait(1.7f, 5.2f); b.Sfx("drip", d.P(b.Roll("scene", -3f, 7f), 0.7f, 0.1f), 0.3f); } });
+            // two headlights across the lot, low. They stand there, and whoever sits behind them does not get out
+            Vector3 across = d.P(Side + 9.9f, 52f); var car = new RoadCar(c, "car_mom", across, d.P(Side, -2f) - across, FrontDoor.Far); Vector3 low = across + Vector3.up * 0.62f; if (car.Real && !c.Speedrun) car.Sit(c.Person("mother", "mom", across, d.Yaw(180f))); PlanLamps.Set(FrontDoor.Far, 0.25f); int air = c.LoopAt("amb_outside", d.P(Side, 2.5f, 2f), 0.16f, 24f); c.Beside(async b => { while (true) { await b.Wait(1.7f, 5.2f); b.Sfx("drip", d.P(b.Roll("scene", -3f, 7f), 0.7f, 0.1f), 0.3f); } });
 
             if (c.Speedrun) { arm.At(at + d.Right * 0.235f + Vector3.down * 0.275f + d.Out * 0.37f, Vector3.up, d.In, 0.07f); c.Beside(async b => { while (true) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); await b.Frame(); } }); await c.Fade(0f, 0.3f); await c.Wait(3f); film.Dispose(); await c.Fade(1f, 0f); c.Hush(); Kit.Under("applause_endless_loop", 0.5f); return; }
 
@@ -38,13 +38,13 @@ namespace OneWatching
             await c.Wait(1.4f); await c.Fade(0f, 2.2f); await c.Wait(9.5f);
 
             // ---- she comes, alone, with a roll of tape round her wrist
-            var zoe = c.Person("zoe", "zoe", d.P(-3.4f, 2.6f), d.Yaw(90f)); if (zoe?.Transform) { c.S.Place("zoe", zoe.Transform); c.OnLeave(() => c.S.Place("zoe", null)); } var z = zoe?.Transform; var hers = new Phone(c, d, zoe, rack); var glass = c.S.Point("glass_eye", at, Quaternion.identity); var lot = c.S.Point("lot", low.At, Quaternion.identity); var paper = Sheet(c); if (paper) paper.SetActive(false);
+            var zoe = c.Person("zoe", "zoe", d.P(-3.4f, 2.6f), d.Yaw(90f)); if (zoe?.Transform) { c.S.Place("zoe", zoe.Transform); c.OnLeave(() => c.S.Place("zoe", null)); } var z = zoe?.Transform; var hers = new Phone(c, d, zoe, rack); var glass = c.S.Point("glass_eye", at, Quaternion.identity); var lot = c.S.Point("lot", low, Quaternion.identity); var paper = Sheet(c, out var strips); if (paper) paper.SetActive(false); if (Kit.Bone(z, HumanBodyBones.LeftHand) is { } wrist && wrist) Kit.Hang(Kit.Thing(c, "tape_roll", at, 0f, "zoe_tape"), wrist, Vector3.zero, wrist.rotation);
             var walks = Steps(c, z, 0.5f); await Kit.Walk(c, zoe, d.P(Side - 0.08f, 0.52f), 1.15f); walks.Dispose(); await Kit.Turn(c, z, at, 150f); await c.Wait(0.8f);
             Vector3 front = new(d.P(Side, 0.02f).x, at.y - 0.05f, d.P(Side, 0.02f).z), aside = d.P(Side - 0.62f, 0.02f, 1.52f); if (paper) { paper.SetActive(true); paper.transform.SetPositionAndRotation(front + d.Out * 0.2f + Vector3.down * 0.25f, Quaternion.LookRotation(d.In)); }
             hers.Both = false; Vector3 where = front + d.Out * 0.2f + Vector3.down * 0.25f; float smooth = 0f; var press = c.BesideUntil(async b => { while (true) { float s = Mathf.Sin(smooth) * 0.045f; hers.Left.At(where + d.Right * -0.1f + Vector3.up * (s - 0.06f) + d.Out * 0.02f, Vector3.up + d.Right * 0.2f, d.Out, 0.08f); hers.Right.At(where + d.Right * 0.1f + Vector3.up * (-s - 0.06f) + d.Out * 0.02f, Vector3.up - d.Right * 0.2f, d.Out, 0.08f); if (paper) paper.transform.position = where; await b.Frame(); } });
             async Awaitable Put(Vector3 to, float seconds) { Vector3 a = where; for (float s = 0f; s < seconds; s += c.Dt) { where = Vector3.Lerp(a, to, Mathf.SmoothStep(0f, 1f, s / seconds)); await c.Frame(); } where = to; }
             // for a moment there is only paper, seen from behind, and her hands
-            await Put(front, 0.5f); Kit.Sfx(c, "paper_glass", "paper_slide", front, 0.6f); for (int i = 0; i < 2; i++) { Kit.Sfx(c, "tape_pull", "paper_slide", front, 0.7f, 1.5f); for (float s = 0f; s < 1.5f; s += c.Dt) { smooth += c.Dt * 3.4f; await c.Frame(); } } await c.Wait(0.9f);
+            await Put(front, 0.5f); Kit.Sfx(c, "paper_glass", "paper_slide", front, 0.6f); for (int i = 0; i < 2; i++) { Kit.Sfx(c, "tape_pull", "paper_slide", front, 0.7f, 1.5f); if (strips) strips.SetActive(true); for (float s = 0f; s < 1.5f; s += c.Dt) { smooth += c.Dt * 3.4f; await c.Frame(); } } await c.Wait(0.9f);
             // then she notices that somebody is standing there
             zoe?.LookAt(glass); c.Sfx("zoe_breath", at + d.Out * 0.6f, 0.5f); await c.Wait(0.7f); Kit.Sfx(c, "tape_pull", "paper_slide", front, 0.6f, 1.2f); await Put(front + d.Out * 0.12f, 0.25f); await Put(aside, 0.9f); Kit.Sfx(c, "paper_glass", "paper_slide", aside, 0.5f); await c.Wait(0.7f); press.Dispose(); hers.Left.Let(); hers.Right.Let(); await Kit.Slide(c, z, d.P(Side - 0.2f, 0.62f), null, 0.6f); await Kit.Turn(c, z, at, 150f);
             await c.Wait(1.2f); await c.Say("e3_zoe_01", 0f, 1f); await hers.To(c, Phone.Where.Up, 0.6f); await c.Wait(1.7f); await hers.To(c, Phone.Where.Down, 0.9f); await c.Wait(0.5f); await c.Say("e3_zoe_02", 0f, 0.9f); zoe?.Play("idle_fold_arms", 0.6f); await c.Say("e3_zoe_03", 0f, 1.8f);
@@ -58,22 +58,22 @@ namespace OneWatching
             hers.Video(false); await hers.To(c, Phone.Where.Down, 0.5f); zoe?.Play("idle", 0.7f); zoe?.LookAt(glass); await c.Wait(0.8f); await Kit.Turn(c, z, at, 170f); await c.Wait(hand.Moved ? 2f : 0.6f); walks = Steps(c, z, 0.55f); await Kit.Walk(c, zoe, d.P(Side - 0.26f, 0.6f), 0.85f); walks.Dispose(); await Kit.Turn(c, z, at, 150f); await c.Wait(2.2f);
 
             // second: she follows our look to the headlights
-            zoe?.LookAt(lot); c.Beside(b => Kit.Turn(b, z, low.At, 110f)); await c.Wait(1f); was = hand.Raised; Look(false); float t0 = Time.time; await c.Say(came ? "e3_zoe_08" : "e3_zoe_07", 0f, 0.3f); await c.Until(() => hand.Raised > was, Mathf.Max(0.8f, RaisedHand.Away[1] - (Time.time - t0))); await c.Wait(0.7f); Look(true); zoe?.LookAt(glass); await Kit.Turn(c, z, at, 130f); await c.Wait(0.9f);
+            zoe?.LookAt(lot); c.Beside(b => Kit.Turn(b, z, low, 110f)); await c.Wait(1f); was = hand.Raised; Look(false); float t0 = Time.time; await c.Say(came ? "e3_zoe_08" : "e3_zoe_07", 0f, 0.3f); await c.Until(() => hand.Raised > was, Mathf.Max(0.8f, RaisedHand.Away[1] - (Time.time - t0))); await c.Wait(0.7f); Look(true); zoe?.LookAt(glass); await Kit.Turn(c, z, at, 130f); await c.Wait(0.9f);
             if (hand.Moved) { PlanLamps.Set("zoe_phone", 0.7f); await hers.To(c, Phone.Where.Light, 0.7f); await c.Wait(0.8f); await c.Say("e3_zoe_09", 0f, 1.6f); await hers.To(c, Phone.Where.Down, 0.7f); PlanLamps.Set("zoe_phone", 0f); } else await c.Wait(1.2f);
             await c.Say("e3_zoe_10", 0f, 0.8f);
 
             // third: her sleeve
-            zoe?.LookAt(null); was = hand.Raised; Look(false); c.Sfx("cloth_move", hers.Head, 0.6f); await hers.Sleeve(c, true, 0.4f); c.Sfx("zoe_breath", hers.Head, 0.7f); await c.Until(() => hand.Up, RaisedHand.Away[2]); await hers.Sleeve(c, false, 0.4f); Look(true);
+            zoe?.LookAt(null); was = hand.Raised; Look(false); c.Sfx("cloth_move", hers.Head, 0.6f); await hers.Sleeve(c, true, 0.4f); c.Sfx("zoe_breath", hers.Head, 0.7f); zoe?.Expression("cry"); await c.Until(() => hand.Up, RaisedHand.Away[2]); await hers.Sleeve(c, false, 0.4f); Look(true);
             // the last chance has passed. Whoever waits obediently asks all the same
             zoe?.LookAt(glass); if (!hand.Up) { await c.Wait(RaisedHand.ByItself - 1.6f); zoe?.LookAt(null); await c.Wait(1.6f); while (hand.Finish()) { Lift(); await c.Wait(0.62f); } zoe?.LookAt(glass); }
-            await c.Wait(1.3f); await c.Say("e3_zoe_11", 0f, 0.15f); hers.Red(true); c.Sfx("cam_rec_on", hers.At, 0.6f); PlanLamps.Set("zoe_phone", 1f); await hers.To(c, Phone.Where.Up, 0.28f); await c.Wait(0.3f); await c.Say("e3_zoe_12", 0f, 1.5f);
+            await c.Wait(1.3f); await c.Say("e3_zoe_11", 0f, 0.15f); zoe?.Expression("sad"); hers.Red(true); c.Sfx("cam_rec_on", hers.At, 0.6f); PlanLamps.Set("zoe_phone", 1f); await hers.To(c, Phone.Where.Up, 0.28f); await c.Wait(0.3f); await c.Say("e3_zoe_12", 0f, 1.5f);
 
             // she turns her back to us, so that both of us fit into the picture
             zoe?.LookAt(null); hers.Mirror(at); await hers.To(c, Phone.Where.Down, 0.3f); if (z) c.Beside(b => Kit.Slide(b, z, d.P(Side - 0.34f, 0.5f), d.Yaw(6f), 0.9f)); await c.Wait(0.7f); await hers.To(c, Phone.Where.Both, 0.7f); await c.Wait(0.4f); await c.Say("e3_zoe_13", 0f, 0.2f);
             hers.Wave = true; c.Sfx("cloth_move", hers.Head, 0.4f); await c.Wait(0.8f); film.Dispose(); inside = false; c.Shot(at, hers.At + d.Right * 0.055f + Vector3.up * 0.056f, 3.4f, 10f, false); /* the little screen, and beside it the lights */ c.Beside(b => holes.Wide(b, 3f)); await c.Wait(4.6f);
             // one line under it that she does not read
             hers.Chat(StoryContext.T("e3_chat_03"), G.Lines != null && G.Lines.Has("e3_chat_03") ? G.Lines.Get("e3_chat_03").User : null); c.Sfx("ui_chat", hers.At, 0.35f); c.S.Progress(); await c.Wait(3.1f);
-            c.Beside(b => FrontDoor.Lamps(b, FrontDoor.Far, 0.25f, 1f, 0.7f)); await low.Full(c, 0.7f); await c.Wait(1.3f); var car = new FrontDoor.Engine(c, low.At); car.Run("small_car_idle", 0.05f, 1f); c.Beside(b => car.Drive(b, d.P(5f, 16f), 1.7f, 0.5f, 1.5f)); await low.Come(c, d.P(6f, 19f, 0.62f), 1.55f);
+            await FrontDoor.Lamps(c, FrontDoor.Far, 0.25f, 1f, 0.7f); await c.Wait(1.3f); car.Run("small_car_idle", 0.05f, 1f); await car.Drive(c, d.P(6f, 17.5f), 1.6f, 0.5f, 1.5f, leaves: true);
             await c.Fade(1f, 0f); G.Audio?.StopLoop(air, 0.02f); c.Hush(); Kit.Under("applause_endless_loop", 0.5f);
         }
         static IDisposable Steps(StoryContext c, Transform who, float every) => c.BesideUntil(async b => { while (true) { await b.Wait(every); if (who) b.Sfx("foot_concrete", who.position, 0.32f, 1.12f); } });
@@ -109,21 +109,27 @@ namespace OneWatching
             // as far in front of the glass as it stands behind it, seen on the pane itself
             Vector3 image = d.P(1.55f, 3.7f, 0.95f); float eyeOut = Vector3.Dot(eye - d.P(0f, 0f), d.Out), k = (0.045f - eyeOut) / (3.7f - eyeOut); var g = Kit.Ghost(c, "glass_crate", s.Picture, 1.5f * k, 1f * k, Color.white * 0.17f); if (g) { g.transform.SetPositionAndRotation(Vector3.Lerp(eye, image, k), Quaternion.LookRotation(d.Out)); g.transform.localScale = new Vector3(-1f, 1f, 1f); }
         }
-        /// <summary>MISSING. Printed in a copy shop, with a lamp behind it.</summary>
-        static GameObject Sheet(StoryContext c)
+        /// <summary>MISSING. Printed in a copy shop, with a lamp behind it. Its holder looks into the hall, so the print looks out.</summary>
+        /// <param name="tape">four strips over its corners, which are not there until she pulls the first</param>
+        static GameObject Sheet(StoryContext c, out GameObject tape)
         {
+            tape = null; var real = Kit.Thing(c, "missing_sheet", Vector3.zero, 0f, "missing_real");
+            if (real)
+            {
+                var hold = c.S.Point("missing_sheet", Vector3.zero, Quaternion.identity); real.transform.SetParent(hold, false); real.transform.localPosition = Vector3.zero; real.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); if (Hinge.Part(real.transform, "tape") is { } t && t) { tape = t.gameObject; tape.SetActive(false); }
+                foreach (var x in real.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (tape && x.transform.IsChildOf(tape.transform)) continue; var ms = x.sharedMaterials;
+                    for (int i = 0; i < ms.Length; i++) { var m = ms[i]; if (!m || !m.HasProperty("_EmissionColor")) continue; ms[i] = m = new Material(m) { name = m.name }; c.OnLeave(() => UnityEngine.Object.Destroy(m)); if (m.HasProperty("_EmissionMap") && m.HasProperty("_BaseMap")) m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap")); if (m.HasProperty("_EmissionLayer")) m.SetFloat("_EmissionLayer", 2f); m.SetColor("_EmissionColor", new Color(0.45f, 0.39f, 0.29f)); }
+                    x.sharedMaterials = ms;
+                }
+                return hold.gameObject;
+            }
             var s = new Slate(c, "missing", 720, 1018, new Color(0.93f, 0.92f, 0.88f)); var r = s.Root; Color ink = new(0.07f, 0.07f, 0.075f); var lines = StoryContext.T("e3_note_01").Split('\n'); Slate.Words(r, lines[0], 0, 34, 720, 142, ink, "thumb-tall", TextAnchor.UpperCenter); Slate.Box(r, 170, 214, 380, 400, new Color(0.66f, 0.65f, 0.63f));
             Slate.Drawn(r, 170, 214, 380, 400, (p, w, h) => { p.fillColor = new Color(0.3f, 0.29f, 0.29f); p.BeginPath(); Slate.Oval(p, w * 0.5f, h * 0.4f, 78f, 104f); p.Fill(); p.BeginPath(); p.MoveTo(new Vector2(30f, h)); p.BezierCurveTo(new Vector2(46f, h * 0.7f), new Vector2(130f, h * 0.68f), new Vector2(w * 0.5f, h * 0.68f)); p.BezierCurveTo(new Vector2(w - 130f, h * 0.68f), new Vector2(w - 46f, h * 0.7f), new Vector2(w - 30f, h)); p.ClosePath(); p.Fill(); });
             float y = 640f; for (int i = 1; i < lines.Length; i++) { bool strong = i == 1 || i == lines.Length - 1; Slate.Words(r, lines[i], 40, y, 640, i == 1 ? 58 : 34, ink, strong ? "thumb-time-t" : null, TextAnchor.UpperCenter); y += i == 1 ? 86f : lines[i].Length > 40 ? 88f : 58f; }
             return Kit.Flat(c, "missing_sheet", s.Picture, 0.235f, 0.332f, true, new Color(0.5f, 0.43f, 0.32f));
         }
-
-        /// <summary>Two lights fifty metres away. They are only to be seen; what they light belongs to the plan.</summary>
-        sealed class Lights { public Transform L, R; public Material A, B; public Vector3 At; static readonly Color warm = new(1f, 0.93f, 0.76f);
-            public void Show(float size, float bright) { L.localScale = R.localScale = Vector3.one * size; A?.SetColor("_BaseColor", warm * bright); B?.SetColor("_BaseColor", warm * bright); }
-            public async Awaitable Full(StoryContext c, float seconds) { for (float t = 0f; t < seconds; t += c.Dt) { float k = Mathf.SmoothStep(0f, 1f, t / seconds); Show(Mathf.Lerp(1f, 2.1f, k), Mathf.Lerp(0.8f, 5f, k)); await c.Frame(); } }
-            public async Awaitable Come(StoryContext c, Vector3 to, float seconds) { Vector3 l = L.position, r = R.position, off = (r - l) * 0.5f; for (float t = 0f; t < seconds; t += c.Dt) { float k = t / seconds; k *= k; var m = Vector3.Lerp(At, to, k); L.position = m - off; R.position = m + off; await c.Frame(); } } }
-        static Lights Pair(StoryContext c, FrontDoor d) { var at = d.P(Side + 9.9f, 52f, 0.62f); var a = Kit.Dot(c, "far_light_l", 0.11f, Color.white); var b = Kit.Dot(c, "far_light_r", 0.11f, Color.white); a.at.SetPositionAndRotation(at - d.Right * 0.72f, Quaternion.LookRotation(d.Out)); b.at.SetPositionAndRotation(at + d.Right * 0.72f, Quaternion.LookRotation(d.Out)); var l = new Lights { L = a.at, R = b.at, A = a.look, B = b.look, At = at }; l.Show(1f, 0.8f); return l; }
 
         /// <summary>Her phone, held sideways like everybody's, and the two arms that hold it.</summary>
         sealed class Phone

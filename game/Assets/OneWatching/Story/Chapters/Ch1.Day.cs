@@ -149,7 +149,7 @@ namespace OneWatching
                 G.Player?.Teleport(table.Pos, table.Yaw); c.Anim("sit_eat"); c.Held(table.Pos, table.Yaw, 0.8f, 2.6f); await c.Say("c1_03_danny_03"); c.ChatAt((2f, "c1_03_chat_05"), (6f, "c1_03_chat_01"), (10f, "c1_03_chat_03"), (13f, "c1_03_chat_06"), (24f, "c1_03_chat_08"), (30f, "c1_03_chat_02"));
                 G.UI?.Toast(StoryContext.T("c1_03_ui_02"), 4f); bool half = false; using var eat = c.BesideUntil(async b => { float t = 0; while (!half) { t += b.Dt; if ((G.Minigames?.Progress ?? 0f) >= 0.5f || t > 20f) { half = true; int claps = b.LoopAt("clap_table_loop", table.Pos + Vector3.right * 3f, 0.6f); await b.Say("c1_03_danny_04"); } await b.Frame(); } });
                 var r = await c.PlayOnce(MinigameKind.Rhythm, null, 1, 0, false); ok = r.Ok; if (!half) { half = true; await c.Say("c1_03_danny_04"); }
-                await c.Wait(0.5f); if (ok) c.Sfx("crowd_cheer", table.Pos, 0.6f); await c.Say(ok ? "c1_03_danny_05" : "c1_03_danny_06"); if (ok) c.Chat("c1_03_chat_09"); c.ChatLater("c1_03_chat_07", 4f); c.Anim("idle", 0.6f); c.EndShot(1f);
+                await c.Wait(0.5f); if (ok) c.Sfx("crowd_cheer", table.Pos, 0.6f); if (!ok) c.Anim("pain_on"); await c.Say(ok ? "c1_03_danny_05" : "c1_03_danny_06"); if (ok) c.Chat("c1_03_chat_09"); c.ChatLater("c1_03_chat_07", 4f); c.Anim("idle", 0.6f); c.EndShot(1f);
             }
             c.Set("burger_won", ok); c.Remember("burger", ok ? "won" : "lost"); c.Done(); await PickNext(c, 0);
         }

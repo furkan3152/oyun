@@ -42,15 +42,5 @@ namespace OneWatching
         public const string High = "car_l car_r", Far = "car_far_l car_far_r";
         /// <summary>From one share of the plan to another. "from" keeps two hands on one switch from jumping.</summary>
         public static async Awaitable Lamps(StoryContext b, string ids, float from, float to, float seconds) { for (float t = 0f; t < seconds; t += b.Dt) { PlanLamps.Set(ids, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds))); await b.Frame(); } PlanLamps.Set(ids, to); }
-
-        /// <summary>A car that is only a sound and two lights. It comes too fast or without hurry, stands with its engine on, and goes.</summary>
-        public sealed class Engine
-        {
-            readonly StoryContext c; readonly Transform at; int loop = -1; float volume, pitch; public Transform At => at; public Engine(StoryContext c, Vector3 where) { this.c = c; at = c.S.Point("car", where, Quaternion.identity); }
-            public void Run(string want, float volume, float pitch) { this.volume = volume; this.pitch = pitch; if (loop < 0) loop = c.Loop(Kit.Sound(want, "generator_loop"), at, volume, 46f); G.Audio?.LoopParam(loop, volume, pitch); }
-            /// <summary>Drives to a point while the engine gets nearer.</summary>
-            public async Awaitable Drive(StoryContext b, Vector3 to, float seconds, float loud, float high) { Vector3 from = at.position; float v = volume, p = pitch; for (float t = 0f; t < seconds; t += b.Dt) { float k = t / seconds, e = 1f - (1f - k) * (1f - k); at.position = Vector3.Lerp(from, to, e); G.Audio?.LoopParam(loop, Mathf.Lerp(v, loud, k), Mathf.Lerp(p, high, Mathf.Sin(k * Mathf.PI))); await b.Frame(); } at.position = to; volume = loud; G.Audio?.LoopParam(loop, loud, pitch); }
-            public async Awaitable Off(StoryContext b, float seconds) { for (float t = 0f; t < seconds; t += b.Dt) { float k = 1f - t / seconds; G.Audio?.LoopParam(loop, volume * k, pitch * Mathf.Lerp(0.7f, 1f, k)); await b.Frame(); } G.Audio?.StopLoop(loop, 0.05f); loop = -1; }
-        }
     }
 }

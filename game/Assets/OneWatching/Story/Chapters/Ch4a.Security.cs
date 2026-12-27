@@ -13,9 +13,9 @@ namespace OneWatching
         /// <summary>Things on the desk and the shelf, side by side as he left them.</summary>
         static Vector3 OnDesk(float right, float ahead) => Off("security_desk", right, ahead, .762f);
         static Vector3 PropAt(string id, Vector3 other) { if (G.Layout != null) foreach (var p in G.Layout.Props) if (p.Id == id) return p.Pos; return other; }
-        static Vector3 Card => OnDesk(-.5f, .9f); static Vector3 Bill => OnDesk(-.15f, .55f); static Vector3 Book => OnDesk(.25f, .85f); static Vector3 Cup => OnDesk(.78f, 1f);
+        static Vector3 Card => OnDesk(-.6f, .835f); static Vector3 Bill => OnDesk(-.15f, .445f); static Vector3 Book => OnDesk(.28f, .435f); static Vector3 Cup => OnDesk(.78f, 1f); // the switches take up the middle of it: paper lies in front of them
         /// <summary>LOST & FOUND: the carton on the third board of his shelf, in the shelf's own frame.</summary>
-        static Vector3 OnShelf(float along, float up) { if (G.Layout != null) foreach (var p in G.Layout.Props) if (p.Id == "security_shelf_metal_1") return p.Pos + Quaternion.Euler(0f, p.Yaw, 0f) * new Vector3(along, up, 0f); return Off("security_monitors", -5.4f, 0f, up); }
+        static Vector3 OnShelf(float along, float up, float out_ = 0f) { if (G.Layout != null) foreach (var p in G.Layout.Props) if (p.Id == "security_shelf_metal_1") return p.Pos + Quaternion.Euler(0f, p.Yaw, 0f) * new Vector3(along, up, out_); return Off("security_monitors", -5.4f, 0f, up); }
 
         static void OfficeSetup(StoryContext c)
         {
@@ -24,9 +24,12 @@ namespace OneWatching
         /// <summary>What lies on his desk. Nobody clears it away tonight.</summary>
         internal static void Desk(StoryContext c)
         {
-            float yaw = StoryContext.At("security_desk").Yaw; void Put(string type, string id, Vector3 at, float turn = 0f) { if (G.World != null && !G.World.Prop(id)) c.Spawn(type, at, yaw + turn, id, true); }
-            Put("postit", "gary_card", Card + Vector3.up * .001f, -4f); Put("note_phonebill", "gary_bill", Bill, -12f); Put("security_logbook", "gary_log", Book, 6f); bool eaten = c.Get("yogurt", "") == "eaten"; if (eaten && G.World?.Prop("gary_yogurt")) G.World.Despawn("gary_yogurt"); Put(eaten ? "yogurt_eaten" : "yogurt", eaten ? "gary_yogurt_eaten" : "gary_yogurt", Cup, 22f); // his name is on it, and the spoon is his too
+            float yaw = StoryContext.At("security_desk").Yaw; void Put(string type, string id, Vector3 at, float turn = 0f) { if (G.World != null && !G.World.Prop(id) && AssetCatalog.Has<GameObject>(type)) c.Spawn(type, at, yaw + turn, id, true); }
+            Put("desk_phone", "gary_phone", OnDesk(-.66f, 1.01f), 172f); Put("postit", "gary_card", Card + Vector3.up * .001f, 176f); Put("note_phonebill", "gary_bill", Bill, 168f); Put("security_logbook", "gary_log", Book, 182f); Put("pen", "gary_pen", Book + Vector3.up * .02f, 214f);
+            Put("glasses", "gary_glasses", OnDesk(-.4f, .44f), 12f); Put("kettle", "gary_kettle", OnDesk(1.17f, .49f), 214f); // he has put them down with the lenses away from him, as he would pick them up again
+            bool eaten = c.Get("yogurt", "") == "eaten"; if (eaten && G.World?.Prop("gary_yogurt")) G.World.Despawn("gary_yogurt"); Put(eaten ? "yogurt_eaten" : "yogurt", eaten ? "gary_yogurt_eaten" : "gary_yogurt", Cup, 202f); // his name is on it and looks at the chair, and the spoon is his too
             if (c.Get("rabbit", "") == "box") Put("plush_bunny", "lost_rabbit", OnShelf(.42f, 1.946f), 90f); // somebody has set it upright
+            float shelf = 90f; Put("umbrella", "lost_umbrella", OnShelf(.42f, 1.946f, -.17f), shelf + 90f); Put("glove", "lost_glove", OnShelf(.63f, 1.946f, .05f), shelf - 24f); // years old, both of them, and it sits between them
         }
 
         // ---- c4.04

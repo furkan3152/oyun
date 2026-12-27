@@ -34,7 +34,7 @@ namespace OneWatching
             c.Rec(false); c.Sfx("cam_rec_off"); await c.Stroll(d.P(0.95f, -1.55f), 1.1f); await Kit.Turn(c, p?.Transform, eye.At, 220f); c.Anim("film_with_phone", 0.4f); await c.Wait(0.4f); await c.Say("e5_danny_01"); bool rolling = await c.FilmPress(15f); if (!rolling) await c.Say("e5_take_danny_11", 0f, 0.3f);
             await c.Fade(1f, 0f); Yellow(2, -3.2f, 0.2f + ThirdInThePicture.Behind(2, 9.6f)); eye.Cut(d.P(0.3f, -3.9f, 2.55f), d.P(-0.1f, 0f, 1.25f)); she.Mom?.Teleport(d.P(0.25f, 0.55f), d.Yaw(180f)); p?.Teleport(d.P(1.15f, -1.35f), d.Yaw(-28f)); c.Rec(true); if (rolling) c.Sfx("cam_rec_on"); await c.Wait(0.18f); await c.Fade(0f, 0.05f); await c.Wait(0.9f);
             // she reads it like a sentence from a card
-            await she.Fists(c, "e5_take_mom_04", 4, tired: true); await c.Wait(0.8f); await c.Say("e5_take_danny_07", 0f, 0.5f); await c.Say("e5_take_mom_05", 0f, 1.1f); await c.Say("e5_take_danny_08", 0f, 1.6f); for (int i = 0; i < 4; i++) { Kit.Sfx(c, "fist_glass", "glass_knuckles", d.P(0.3f, 0.04f, 1.5f), 0.95f, 0.62f); await c.Wait(i == 2 ? 0.5f : 0.27f); } await c.Wait(1.1f);
+            await she.Fists(c, "e5_take_mom_04", 4, tired: true); await c.Wait(0.8f); await c.Say("e5_take_danny_07", 0f, 0.5f); she.Mom?.Expression("pain"); await c.Say("e5_take_mom_05", 0f, 1.1f); she.Mom?.Expression("tired"); await c.Say("e5_take_danny_08", 0f, 1.6f); for (int i = 0; i < 4; i++) { Kit.Sfx(c, "fist_glass", "glass_knuckles", d.P(0.3f, 0.04f, 1.5f), 0.95f, 0.62f); await c.Wait(i == 2 ? 0.5f : 0.27f); } await c.Wait(1.1f);
 
             await Three(c, d, she, he, eye);
         }

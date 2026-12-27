@@ -34,6 +34,7 @@ def judge(l, m, runaway):
     if m.get("error") or m.get("short"): return 9.0, {"broken": 9.0}
     whisper = l["register"] == "whisper"; short = n <= 2
     p["words"] = m["wer"] * (.8 if whisper or short else 2.0); lo, hi = c["wps"]; pauses = l["say"].count("...") + l["say"].count("—")
+    if whisper: lo *= .55 # a whisper takes its time
     if not short: p["rate"] = .5 * max(0, m["wps"] / hi - 1) + .5 * max(0, lo / max(.1, m["wps"] * (1 + .15 * pauses)) - 1)
     elif m["speech_seconds"] > 1.2 + .8 * n + .6 * pauses: p["rate"] = .6
     p["gap"] = .4 * max(0, m["gap"] - (.9 + .8 * (pauses > 0))); p["clip"] = .3 * (m["clipped"] > 20); p["click"] = .2 * (m["click"] > 25)

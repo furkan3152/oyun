@@ -1,0 +1,98 @@
+[
+ {
+  "view": "Entrance, by day",
+  "beat": "c1.01",
+  "key": "`sun_doors`",
+  "black": 0,
+  "middle": 93,
+  "bright": 199
+ },
+ {
+  "view": "Ground street, by day",
+  "beat": "c1.02",
+  "key": "`moon_roof`",
+  "black": 0,
+  "middle": 101,
+  "bright": 201
+ },
+ {
+  "view": "Ground street, after closing",
+  "beat": "c1.09",
+  "key": "`moon_roof`",
+  "black": 11,
+  "middle": 24,
+  "bright": 133
+ },
+ {
+  "view": "Ground street, power cut and torch",
+  "beat": "c2.01",
+  "key": "`moon_roof`",
+  "black": 28,
+  "middle": 12,
+  "bright": 121
+ },
+ {
+  "view": "Toy Kingdom, at night",
+  "beat": "c2.04",
+  "key": "`toy_shelf`",
+  "black": 19,
+  "middle": 15,
+  "bright": 129
+ },
+ {
+  "view": "Bellamy's coats, at night",
+  "beat": "c2.05",
+  "key": "`win_bell_r`",
+  "black": 25,
+  "middle": 19,
+  "bright": 154
+ },
+ {
+  "view": "Upper gallery, moon through the glass roof",
+  "beat": "c2.23",
+  "key": "`vend_f`",
+  "black": 36,
+  "middle": 12,
+  "bright": 87
+ },
+ {
+  "view": "Arcade",
+  "beat": "c2.07",
+  "key": "`cab_a`",
+  "black": 45,
+  "middle": 7,
+  "bright": 164
+ },
+ {
+  "view": "Service corridor",
+  "beat": "c3.01",
+  "key": "`bulb`",
+  "black": 40,
+  "middle": 8,
+  "bright": 119
+ },
+ {
+  "view": "Mannequin store",
+  "beat": "c3.02",
+  "key": "`cord_2`",
+  "black": 29,
+  "middle": 11,
+  "bright": 110
+ },
+ {
+  "view": "Chapel",
+  "beat": "c3.05",
+  "key": "`candles_l`",
+  "black": 32,
+  "middle": 15,
+  "bright": 146
+ },
+ {
+  "view": "Generator hall",
+  "beat": "c3.08",
+  "key": "`gen_work_1`",
+  "black": 20,
+  "middle": 17,
+  "bright": 182
+ }
+]

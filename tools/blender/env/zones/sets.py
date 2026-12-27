@@ -124,8 +124,8 @@ def bedroom(z):
     # floor life: sneakers, basket, plate, extension lead, ring light
     for i, (x, q, a) in enumerate(((.62, -3.3, 12), (.74, -3.26, -22))):
         with z.at(T(x, 0, q), RY(a)): z.box(-.045, 0, -.13, .045, .025, .13, 'mat_plastic_white', b=.012, seg=2); z.box(-.042, .022, -.12, .042, .085, .02, 'mat_cloth_red', b=.02, seg=2); z.box(-.04, .022, .0, .04, .058, .12, 'mat_cloth_red', b=.022, seg=2)
-    with z.at(T(1.84, 0, -2.72)): z.lathe([(.13, 0), (.17, .42), (.165, .42), (.125, .01), (.001, .01)][::-1], 'mat_plastic_grey', 28); pillow(z, .3, .1, .3, 'mat_cloth_mustard') if False else None
-    with z.at(T(1.84, .33, -2.72)): pillow(z, .29, .13, .29, 'mat_cloth_mustard')
+    with z.at(T(1.88, 0, -.86)): z.lathe([(.13, 0), (.17, .42), (.165, .42), (.125, .01), (.001, .01)][::-1], 'mat_plastic_grey', 28); pillow(z, .3, .1, .3, 'mat_cloth_mustard') if False else None
+    with z.at(T(1.88, .33, -.86)): pillow(z, .29, .13, .29, 'mat_cloth_mustard')
     with z.at(T(1.05, .001, -1.0)): z.tube([(-.2, .008, .9), (.0, .008, .5), (.2, .008, .3), (.25, .008, -.1)], .006, 'mat_plastic_black', 6); z.box(.2, 0, -.4, .28, .035, -.1, 'mat_plastic_white', b=.008)
     with z.at(T(.98, 0, -.38)):   # ring light, off
         for i in range(3):

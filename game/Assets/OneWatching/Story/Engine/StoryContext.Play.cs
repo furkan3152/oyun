@@ -22,7 +22,7 @@ namespace OneWatching
         public async Awaitable Use(StorySpot s) { int n = s.Uses; using var g = Goal("interact", s.Id, s.Focus, s.Range); await Until(() => s.Uses > n); }
         public async Awaitable Interact(string id, string anchor, string prompt, float hold = 0f, float range = 2.2f) { using var s = Spot(id, anchor, prompt, null, hold, range); await Use(s); }
         /// <summary>A verb without a place: the prompt follows the view.</summary>
-        public StorySpot Verb(string id, string prompt, Action<StorySpot> used, bool once = false, Func<bool> when = null) { var s = new StorySpot(id, InFront, () => T(prompt)) { Range = 60f, Used = used, Once = once, When = when }.Add(); OnLeave(s.Dispose); return s; }
+        public StorySpot Verb(string id, string prompt, Action<StorySpot> used, bool once = false, Func<bool> when = null) { var s = new StorySpot(id, InFront, () => T(prompt)) { Range = 60f, Anywhere = true, Used = used, Once = once, When = when }.Add(); OnLeave(s.Dispose); return s; }
         /// <summary>Pick up a prop: it disappears from the world and lands in the bag.</summary>
         public async Awaitable Pick(string item, string propId, string anchor, string prompt)
         {

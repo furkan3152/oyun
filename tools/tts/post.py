@@ -69,7 +69,7 @@ def unvoice(x, sr, seed=1):
     """Speech -> whisper: keeps the shape of the mouth (smoothed spectrum, frame by frame) and replaces the buzz of the vocal cords with breath."""
     n, h = 2048, 256; f, t, z = ss.stft(x, sr, nperseg=n, noverlap=n - h); m = np.log(np.abs(z) + 1e-7); c = np.fft.irfft(m, axis=0); q = int(sr * .0024); w = np.zeros(c.shape[0]); w[:q] = 1; w[q:2 * q] = np.cos(np.linspace(0, np.pi / 2, q)) ** 2; w[-1:0:-1] = np.maximum(w[-1:0:-1], w[1:]); e = np.exp(np.fft.rfft(c * w[:, None], axis=0).real)
     noise = np.random.default_rng(seed).normal(size=len(x) + 2 * n); e = e[:, :ss.stft(x, sr, nperseg=n, noverlap=n - h)[2].shape[1]]; k = ss.stft(noise, sr, nperseg=n, noverlap=n - h)[2][:, :e.shape[1]]
-    tilt = np.interp(f, [0, 250, 600, 1500, 4000, 24000], [.03, .08, .45, 1, 1.5, 1.3])[:, None]; y = ss.istft(k / np.sqrt((np.abs(k) ** 2).mean()) * e * tilt, sr, nperseg=n, noverlap=n - h)[1][:len(x)]; y = np.pad(y, (0, len(x) - len(y)))
+    tilt = np.interp(f, [0, 250, 600, 1500, 3500, 6000, 24000], [.03, .08, .45, 1, 1.3, .55, .4])[:, None]; y = ss.istft(k / np.sqrt((np.abs(k) ** 2).mean()) * e * tilt, sr, nperseg=n, noverlap=n - h)[1][:len(x)]; y = np.pad(y, (0, len(x) - len(y)))
     return y * level(x) / (level(y) + 1e-9)
 def veil(x, sr, air=.6):
     """Half voice: most of the tone turned down, the same words in breath laid over it. For reference takes only: the model then speaks this way by itself."""

@@ -48,7 +48,7 @@ namespace OneWatching
                 if (photo) l.Add(Print("bedroom_photo", Seen(-0.24f, 0.94f, 0.6f), "c0_02_note_02")); l.Add(Print("bedroom_postit", Seen(0.24f, 1.06f, 0.6f), "c0_02_note_01")); l.Add(Print("bedroom_boxes", At("bedroom_boxes", Seen(1.72f, 0.72f, 3.4f)), "c0_02_note_04"));
                 if (G.World?.Prop("bedroom_shoebox") is { } box && box) l.Add(Print("bedroom_shoebox", box.transform.position, "c0_02_note_03"));
                 // behind the slats one hanger moves, once. Whoever does not look long enough has a closet
-                if (G.World?.Prop("bedroom_closet") is { } closet && closet) l.Add(Rest("bedroom_closet", closet.transform.position + Vector3.up * 1.35f, 4f, () => { if (hanger) return; hanger = true; c.Sfx("hangers_ring", closet.transform.position + Vector3.up * 1.7f, 0.22f); c.Beside(Hanger); }));
+                if (G.World?.Prop("bedroom_closet") is { } closet && closet) l.Add(Rest("bedroom_closet", closet.transform.TransformPoint(new Vector3(0f, 1.35f, -0.38f)), 4f, () => { if (hanger) return; hanger = true; c.Sfx("hangers_ring", closet.transform.position + Vector3.up * 1.7f, 0.22f); c.Beside(Hanger); }));
                 return l;
             }
             async Awaitable Hanger(StoryContext b)

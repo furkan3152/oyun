@@ -15,10 +15,14 @@ namespace OneWatching
         /// <summary>The warm line under the door. It is the kitchen, and Mom.</summary>
         public static void DoorLight(float k) { var l = G.World?.Lamp(Line) ?? G.World?.AddLamp(Line, Door + new Vector3(0f, 0.06f, -0.12f), Vector3.back, new Color(1f, 0.62f, 0.28f), 1f, 2.4f); if (l != null) { l.On = k > 0.01f; l.Intensity = k; } }
 
+        /** as it stands when nobody has touched it, and after his foot */ public const float Ajar = 7f, Pushed = 2.5f;
+        /// <summary>The door of the closet, open by so many degrees. It never quite shuts.</summary>
+        public static void Closet(float open) { var t = Named("bedroom_closet"); if (t) t.localRotation = Quaternion.Euler(0f, open, 0f); }
+
         /// <summary>Danny at his desk. Used by every scene in this room.</summary>
         public static void Enter(StoryContext c, bool sit = true, bool camera = true)
         {
-            var p = G.Player; if (p == null) return; var eye = c.S.Point("webcam", Lens, LensRotation); p.Teleport(Chair, Quaternion.LookRotation(new Vector3(Lens.x - Chair.x, 0f, Lens.z - Chair.z)).eulerAngles.y); p.FlashlightAvailable = false; if (camera) p.SetWebcam(eye); if (sit) p.PlayAnim("sit_desk", 0f);
+            Closet(Ajar); var p = G.Player; if (p == null) return; var eye = c.S.Point("webcam", Lens, LensRotation); p.Teleport(Chair, Quaternion.LookRotation(new Vector3(Lens.x - Chair.x, 0f, Lens.z - Chair.z)).eulerAngles.y); p.FlashlightAvailable = false; if (camera) p.SetWebcam(eye); if (sit) p.PlayAnim("sit_desk", 0f);
             c.S.Place("mom", c.S.Point("mom", Hall + Vector3.up * 1.5f, Quaternion.identity)); c.OnLeave(() => c.S.Place("mom", null)); DoorLight(1f); c.OnLeave(() => G.World?.RemoveLamp(Line));
         }
     }

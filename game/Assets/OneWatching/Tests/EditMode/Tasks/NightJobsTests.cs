@@ -65,6 +65,11 @@ namespace OneWatching.Tests
         }
 
         [Test] public void EachSeesHisOwnPrompt() { Assert.IsTrue(StorySpot.For(null, true, CoopRole.Zoe)); Assert.IsTrue(StorySpot.For(CoopRole.Zoe, true, CoopRole.Zoe)); Assert.IsFalse(StorySpot.For(CoopRole.Zoe, true, CoopRole.Danny)); Assert.IsTrue(StorySpot.For(CoopRole.Zoe, false, CoopRole.Danny), "alone he does both"); }
+        /// <summary>"Tell her" has no place. In third person its point is two and a half metres before the camera, in a cabin that is behind the partition.</summary>
+        [Test] public void NothingStandsBetweenHimAndAWordHeCanSay()
+        {
+            var wall = new GameObject("partition"); try { var c = wall.AddComponent<BoxCollider>(); Assert.IsTrue(new StorySpot("tell", () => Vector3.zero, null) { Anywhere = true }.Owns(c)); Assert.IsFalse(new StorySpot("mug", () => Vector3.zero, null).Owns(c), "a thing behind a wall stays behind it"); } finally { UnityEngine.Object.DestroyImmediate(wall); }
+        }
         [Test] public void HeMayTurnHisHeadButNotWalkOff() { Assert.IsTrue(StorySpot.Reach(new Vector3(0, 1.6f, 0), new Vector3(0, 1.2f, 2.3f), 2.2f)); Assert.IsFalse(StorySpot.Reach(new Vector3(0, 1.6f, 0), new Vector3(0, 1.2f, 3.2f), 2.2f)); }
 
         /// <summary>A line that is missing shows its id on the screen.</summary>

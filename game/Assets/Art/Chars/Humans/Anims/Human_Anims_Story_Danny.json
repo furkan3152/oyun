@@ -1,0 +1,105 @@
+{
+ "fbx": "Anims/Human_Anims_Story_Danny.fbx",
+ "fps": 30,
+ "note": "made on the body of Danny; hands and feet meet exactly when that body plays them",
+ "clips": {
+  "danny_bow": {
+   "loop": false,
+   "length": 1.9,
+   "frames": 58,
+   "note": "a dry little bow to a machine: one hand on the stomach, the other goes out behind him, a beat too long",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "forehead": {
+   "loop": false,
+   "length": 7.0,
+   "frames": 211,
+   "note": "she stands .37 m in front, her right side to him: his forehead goes to her temple and stays; his left hand lies between her shoulders",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "give_left_hand": {
+   "loop": false,
+   "length": 3.0,
+   "frames": 91,
+   "note": "seated; he looks at the bandage, hides it and gives the other hand: up and across to a wrist at (-.64, .06, 1.05). Goes on into pulled_up at .8",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "hand_given": {
+   "loop": false,
+   "length": 4.4,
+   "frames": 133,
+   "note": "the same moment for him: his right hand lies open in hers, she folds the fingers at 1.4",
+   "partner": "take_his_hand",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "lie_side_wall": {
+   "loop": true,
+   "length": 8.2,
+   "frames": 247,
+   "note": "on his right side, face to the wall at his left hand, head in front of the root as in lie_front; knees drawn up, one hand under the cheek. Only the breath, and a foot that cannot sleep",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pick_up": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "note": "something small on the ground .55 m in front: the fingers close at .7-.8, he stands at 1.5 and looks at it",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pick_up_low": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "note": "the same from something .70 m high (a sill, the boot of a car)",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pose_finger_guns": {
+   "loop": true,
+   "length": 5.2,
+   "frames": 157,
+   "note": "for the lens: two finger guns, weight on one leg, the grin of a thumbnail",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pose_shocked": {
+   "loop": true,
+   "length": 4.8,
+   "frames": 145,
+   "note": "for the lens: both hands on the head, shoulders up, leaning back from what is not there",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pose_stand": {
+   "loop": true,
+   "length": 6.4,
+   "frames": 193,
+   "note": "his own face: he does not know what to do with his hands, so one holds the other",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "pulled_up": {
+   "loop": false,
+   "length": 2.2,
+   "frames": 67,
+   "note": "out of the seat with his left hand in the hand of the guard, who stands to his right and behind; the root goes .30 m into the hall in .9 s, the feet stay where they stand. The hands meet at .36 and part at 1.12",
+   "source": "keyed by hand",
+   "body": "Danny"
+  },
+  "walk_back_hand": {
+   "loop": true,
+   "length": 1.5,
+   "frames": 46,
+   "speed": 0.62,
+   "note": "walks backwards, .62 m/s; the left hand lies in the hand of somebody who stands behind him to the left: wrist (.42, .07, 1.30) as in hold_hand_walk",
+   "source": "keyed by hand",
+   "body": "Danny"
+  }
+ }
+}

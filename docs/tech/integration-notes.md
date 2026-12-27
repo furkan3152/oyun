@@ -34,7 +34,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 | 8 | `PlayerController.Uses.cs`: map, chalk (`ChalkMarks`), walkie, doll, toy | in the engine |
 | 9 | twins are read from the layout (`Layout.Twins`), worked out where the file has none (`HideTwins.For`) | |
 | 10 | front shutter: one time round = one turn of the dial. 10/13/16 strokes are only for shop grilles | |
-| 11 | neighbours in `Audio/SoundTable.cs`. **Still to be recorded:** all names of that block, and the tape measure, thread and shears of the deaths | |
+| 11 | every name the code calls has a recording since 27 December; stand-ins are gone from `Audio/SoundTable.cs`. A bare name finds its numbered takes (`name_1`, `name_2` ...) in every scene | measured, not listened to |
 | 12 | habits are noted by the player code, enemies, tasks and side rooms (`c.Extras`, `c.SideRoom`, `c.Probe`, `NightPanels.Early`) | PROBE for the browser tabs of c0.02 is not noted |
 | 13 | `IPlayer.LowerLight(seconds)` | |
 | 14 | `GameInput.HeldRaw`; [E] belongs to an open question first | |
@@ -141,21 +141,27 @@ The catalog has 643 types; every type a scene, a job of the night or `layout_nex
 - `jack_handle` right hand: grip in the fist, 40 cm of iron on the thumb side. `door_handle_torn` left hand: held by one end, 70 cm of brass hang out; on the floor `Euler(90, any, 0)`, 3 cm up. `tape_roll`: a bracelet round hand or forearm, hole 7.7 cm. `bolt_cutter`: origin on the ground, both grips .57 m behind the edge; `arm_l`/`arm_r` turn about y at the bolt.
 - `coat_mom` on UpperChest, rotation of the body: made for hanging arms; with both arms raised to the front the elbows come through.
 
-**His room** (axes and origin of the set; no code places these yet: `SpawnProp(type, BedroomSet.Origin + p, yaw, type)`)
+**His room** (axes and origin of the set). `BedroomSet.Pieces` places them, so every scene of the set has them: c0.02, c0.03, c1.07b, the false home of c4.08 and the closet of *The Red Light*. `Bedroom.Closet(degrees)` turns the leaf: 7 when nobody has touched it (`Bedroom.Enter`), 2.5 after his foot (`Ch0.Pack.cs`, `Foot`, act `foot_push`), 0 only in the false home. The laundry basket of the room model stood where the closet stands: `BedroomSet.Basket` moves it beside the shelf, and `env/zones/sets.py` builds it there from the next bake on
 
 | type | p | yaw | |
 |---|---|---|---|
 | `bedroom_closet` | 1.86, 0, 3.135 | 7 | the leaf alone; origin = hinge, 0 = shut, plus = into the room |
-| `bedroom_closet_frame` | 1.86, 0, 3.135 | 0 | casing, rail, black suit; hide it when the camera stands inside (c0.01 red light) |
+| `bedroom_closet_frame` | 1.86, 0, 3.135 | 0 | casing, rail, black suit; hidden with the leaf and the hanger while the camera stands inside (*The Red Light*, `Closet`) |
 | `bedroom_hanger` | 1.988, 1.735, 2.965 | 64 | origin on the rail, swings about z |
-| `bedroom_boxes` | 1.72, .72, 3.40 | 0 | nine boxes, one object, origin = the writing one reads |
-| `bedroom_shoebox`, `bedroom_cards` | on the shelf | | origin below, writing to the front (+z) and on the lid; the cards lie flat, 19 cm deep |
+| `bedroom_boxes` | 1.72, .72, 3.40 | 0 | nine boxes, one object, origin = the writing one reads. In *The Red Light* `Kit.Cut` leaves four of them, a second copy stands across the room with three, two are `box_open` |
+| `bedroom_shoebox` | 1.84, 1.912, 2.07 | -98 | on top of the shelf (it is too long for the gap on any board); writing to the front (+z) and on the lid |
+| `bedroom_cards` | 1.80, .471, 2.14 | -90 | second board, beside the books; they lie flat, 19 cm deep |
 
 **Cars** (origin on the ground in the middle, front +z; lamps and beacon are dead glass until their part gets the `emi_*` material named in `extra.off_until_on`)
 - `truck` 5.5 m, mirrors 2.4 m wide, 1.92 m high. `door_l` yaw +60, `tailgate` x -90, `wheel_fl/fr/rl/rr` about x (155 degrees per metre), `beacon` about y, `wiper_l/r` +80 about `extra.wiper_axis`. Head lamps at x ±.72, y .82, z 2.66.
-- `car_mom` 3.9 m, 1.6 m (mirrors 1.87), 1.41 m high. `door_l` yaw +62, `boot` x +78, wipers +95. Its wheels do not turn: it stands. Head lamps at x ±.50, y .61, z 1.93; `car_l` and `car_r` of the light plan are 1.44 m apart and belong 1.00 m apart for this car.
+- `car_mom` 3.9 m, 1.6 m (mirrors 1.87), 1.41 m high. `door_l` yaw +62, `boot` x +78, wipers +95. Its wheels do not turn: it stands. Head lamps at x ±.50, y .61, z 1.93; `car_l`/`car_r` and `car_far_l`/`car_far_r` of the light plan stand where these are.
+- `Story/Chapters/Cars.cs`: `RoadCar` drives a car, opens its parts, seats people and keeps lenses and lamps of the plan together; `CarLenses` is the glass alone (the wagon of level P). Used in c1.08, c4.24, *The Red Light* (truck), *Morning*, *Viral*, *Number 8* (car_mom). The truck has no right door part: Danny gets in on the far side.
 
-**Others**: `mirror_stand` has its part `mirror` (flat, upright, .53 x 1.62). `missing_sheet` and `pen`, `gauze`, `wire_coil` lie flat; the sheet has its origin in its centre and four strips of tape as part `tape`. `desk_phone`: `handset`, `emi_led`. `kettle`: `lid`. `glasses`: `temple_l/r`. Not asked for by any scene yet: `bolt_cutter`, `tape_roll`, `missing_sheet`, `kettle`, `glasses`, `umbrella`, `glove`, `desk_phone`, `truck`, `car_mom`.
+**Faces and acts** (`c.Anim(name)` for Danny, `IPerson.Expression(name)` for everybody else)
+- `pain_on` (2.4 s), `cry_on` (12 s) and `face_off` move only the face: they go over any act or recorded movement and end by themselves. `Expression("pain")`, `"cry"` and `"tears"` (weeping and laughing at once) use the shapes `pain` and `cry`; a model without them looks sad.
+- `pose_finger_guns`, `pose_shocked` and `pose_stand` are drawn acts marked `StandIn`: a recorded movement with the same name takes their place without a change in the code.
+
+**Others**: `mirror_stand` has its part `mirror` (flat, upright, .53 x 1.62). `missing_sheet` and `pen`, `gauze`, `wire_coil` lie flat; the sheet has its origin in its centre and four strips of tape as part `tape`. `desk_phone`: `handset`, `emi_led`. `kettle`: `lid`. `glasses`: `temple_l/r`. Where they are: `bolt_cutter` in Gary's hands (`Endings.RedLight.cs`, `Cutter`), `tape_roll` on Zoe's wrist and `missing_sheet` in *Number 8*, `desk_phone`, `kettle`, `glasses`, `pen` on Gary's desk and `umbrella`, `glove` on the shelf of lost things (`Ch4a.Security.cs`), `gauze` in c2.22 and on his lap in c4.09.
 
 Nine plain colours of the second wave (`mat_w2h_dark`, `rubber`, `offblack`, `offwhite`, `white`, `enamel`, `hood`, `firebox`, `garment2`) are cells of the palette now and share the `mat_pal_*` materials; `mat_mirror` became `mat_w2h_mirror`. After `make_prints.py palette` run `w3_merge.py`, or these cells turn grey.
 
@@ -252,11 +258,10 @@ Look at these first, because only the real engine can show them:
 - Nobody has played chapters 2 to 5 in the engine. Everything about timing, distance, sight and light in them is reasoned, not seen.
 - The game still starts in the small mall (35 rooms) until the file is replaced (section 4, step 5). There the work of the night sleeps.
 - Beats for two players. Co-op plays the solo story from c0.01.
-- Models: since noon of 27 December every kind of furniture of the larger mall has one (only the roll of gauze has not). The crowd, the children, the guard, the officers, the doctor and Mom have none and are built from simple shapes; the forecourt has no car and no truck. Sounds of the deaths and the endings are stand-ins. `tools/story/check_refs.py` with `OW_LAYOUT` lists what a scene calls and nobody has made.
+- Models: every kind of furniture, both cars and the roll of gauze have one. The guard, the officers and Mom are still built from simple shapes until theirs are in `Art/Chars/Humans`. Two recorded movements are asked for and missing: `sit_drive` (hands on the wheel; `sit_idle` stands in) and `cut_chain` (the arms are placed by `Cutter`). `tools/story/check_refs.py` with `OW_LAYOUT` lists what a scene calls and nobody has made.
 - Every version of the 14 moments that depend on his habits is written since 27 December (`mind.json` has no `later` left; `SlotsTests` keeps it so). None of the ten new ones has been played. Look at them with `-habits`, for example `-habits "HIDE=.6"` for slots 7, 12 and 13: distances, whether the toys leave a path one can read, and the ring in the engine room (slot 10, `OBEY=.6`).
-- Four lamps are asked for by name and not in `lighting.json` yet: `glass_red` (c0.01), `booth_flash` (c2.10), `stairs_locker` (c3.01), `workshop_lamp` (death 3). Without them the scenes run, a little darker.
 - `Audio/VO`: a line without a file is shown for its reading time. A release build can demand the files with `-needvoice`.
-- `mirror_stand` has no part named `mirror`; the game lays a pane over it. The two mirrors of the salon (c4.23, `IWorld.FacingGlass`) show his back only from behind the first chair: calculated, not seen.
+- The two mirrors of the salon (c4.23, `IWorld.FacingGlass`) show his back only from behind the first chair: calculated, not seen.
 
 **Can only be seen in the Editor**
 - NavMesh is built at run time from the generated walls. The tests cover the graph and the walls, not the baked mesh: narrow doors and the escalators are the likely places.

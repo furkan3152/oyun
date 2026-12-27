@@ -69,7 +69,7 @@ def short_hem(z1, z0=.36):
     return f
 def jacket(P, rect, **k):
     "bomber pattern, waist length"
-    return ps.wear(P, C + 'male_casualsuit02', duty(P, **k), ca.upper, 2, 1, 5200, rect=rect, ease=.045, inflate=.012, hold=.04, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.9, .05)), pre=short_hem(.205), post=ps.tidy_cuffs(P, .05, .92), frames=26)
+    ps.wear(P, C + 'male_casualsuit02', duty(P, **k), ca.upper, 2, 1, 5200, rect=rect, ease=.045, inflate=.012, hold=.04, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.9, .05)), pre=short_hem(.205), post=ps.tidy_cuffs(P, .05, .92), frames=26); return P.pieces[-1]
 def collar(P, coat, a, stand=.034, fall=.052, point=.030, spread=.010, thick=.0022, pile=0.):
     "a turned-down collar, open at the zip, its points on the chest"
     L = coat.g.loops['neck'][0]; p = coat.g.hi[L]; i0 = int(np.argmin(p[:, 1] + 3 * np.abs(p[:, 0]))); p = np.roll(p, -i0, 0); p = np.vstack([p, p[:1]]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; e = .012; t = np.linspace(e, s[-1] - e, 61); q = np.stack([np.interp(t, s, p[:, i]) for i in range(3)], 1)

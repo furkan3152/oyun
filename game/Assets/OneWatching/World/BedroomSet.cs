@@ -8,7 +8,7 @@ namespace OneWatching.World
         public static readonly Vector3 Origin = new(200, 0, 0); readonly MallScene mall; readonly Transform root; readonly List<Lamp> lamps = new(); Material gap; bool baked; public bool Shown { get; private set; }
         public BedroomSet(MallScene m, Transform parent)
         {
-            mall = m; root = new GameObject("Bedroom").transform; root.SetParent(parent, false); root.position = Origin; var prefab = AssetCatalog.Get<GameObject>("bedroom"); if (!prefab) prefab = AssetCatalog.Get<GameObject>("set_bedroom"); if (prefab) Model(prefab); else Bare(); Practicals();
+            mall = m; root = new GameObject("Bedroom").transform; root.SetParent(parent, false); root.position = Origin; var prefab = AssetCatalog.Get<GameObject>("bedroom"); if (!prefab) prefab = AssetCatalog.Get<GameObject>("set_bedroom"); if (prefab) Model(prefab); else Bare(); Pieces(); Practicals();
             foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { MaterialBank.SetZone(r, m.BedZone); m.Renderers[m.BedZone].Add(r); } root.gameObject.SetActive(false);
         }
         void Model(GameObject prefab)
@@ -17,7 +17,24 @@ namespace OneWatching.World
             foreach (var t in g.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = Lay.World; if (t.name.StartsWith("bedroom_")) mall.Props[t.name] = t.gameObject; }
             mall.Manifest.Zones.TryGetValue("bedroom", out var z); var main = AssetCatalog.Get<Texture2D>(z?.Main ?? "bedroom_main"); var emer = AssetCatalog.Get<Texture2D>(z?.Emer ?? "bedroom_emer"); baked = main; mall.Bank.Dress(g, mall.BedZone, new MaterialBank.Zone { Index = mall.BedZone, Decode = z == null ? new Vector4(1, 1, 1, 0) : new Vector4(z.MainScale, z.EmerScale, z.Exponent, z.Rgbm ? 1 : 0), Main = main, Emer = emer }, true);
             foreach (var r in g.GetComponentsInChildren<Renderer>(true)) foreach (var m in r.sharedMaterials) if (m && m.name.Contains("emi_door_gap")) gap = m;
-            Walls(); if (z != null) foreach (var (box, _) in z.Cols) Block(box.center, box.size);
+            Walls(); if (z != null) foreach (var (box, _) in z.Cols) Block(box.center, box.size); Basket(g);
+        }
+        /// <summary>What is no part of the shell, because it moves or because a camera stands in it: the closet that never quite shuts and what hangs in it, nine boxes, and what his mother has kept on the shelf.</summary>
+        void Pieces()
+        {
+            void One(string id, float x, float y, float z, float yaw) { if (mall.Props.TryGetValue(id, out var old) && old || !AssetCatalog.Has<GameObject>(id)) return; Put(id, new Vector3(x, y, z), yaw, id); foreach (var t in mall.Props[id].GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Lay.World; }
+            One("bedroom_closet_frame", 1.86f, 0, 3.135f, 0); One("bedroom_closet", 1.86f, 0, 3.135f, 7); One("bedroom_hanger", 1.988f, 1.735f, 2.965f, 64); One("bedroom_boxes", 1.72f, .72f, 3.40f, 0); One("bedroom_shoebox", 1.84f, 1.912f, 2.07f, -98); One("bedroom_cards", 1.80f, .471f, 2.14f, -90);
+        }
+        /// <summary>The model of the room has the laundry basket where the closet stands. It goes along the wall to the other side of the shelf, out of the picture; a room that was built with it there is left alone.</summary>
+        void Basket(GameObject g)
+        {
+            if (!AssetCatalog.Has<GameObject>("bedroom_closet")) return; const float x = 1.84f, z = 2.72f; var way = new Vector3(.04f, 0, -1.86f);
+            foreach (var f in g.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var m = f.sharedMesh; if (!m || !m.isReadable || f.name.StartsWith("bedroom_")) continue; var to = root.worldToLocalMatrix * f.transform.localToWorldMatrix; var by = to.inverse.MultiplyVector(way); var v = m.vertices; int n = 0;
+                for (int i = 0; i < v.Length; i++) { var p = to.MultiplyPoint3x4(v[i]); float dx = p.x - x, dz = p.z - z, r = dx * dx + dz * dz; if (Mathf.Abs(dx) > .19f || Mathf.Abs(dz) > .19f || p.y > .475f || p.y < .004f && (r < .0156f || r > .0183f)) continue; v[i] += by; n++; } // of what lies on the floor only its foot, a ring of 13 cm
+                if (n == 0) continue; m = Object.Instantiate(m); m.vertices = v; m.RecalculateBounds(); f.sharedMesh = m;
+            }
         }
         GameObject Named(string id, Vector3 local, float yaw = 0) { var g = new GameObject(id); g.transform.SetParent(root, false); g.transform.localPosition = local; g.transform.localRotation = Quaternion.Euler(0, yaw, 0); mall.Props[id] = g; return g; }
         void Put(string type, Vector3 local, float yaw, string id = null, Quaternion? rot = null, float scale = 1)

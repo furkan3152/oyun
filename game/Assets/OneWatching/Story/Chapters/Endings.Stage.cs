@@ -44,9 +44,9 @@ namespace OneWatching
     static class Kit
     {
         public static bool Bot => G.Game?.Cmd != null && G.Game.Cmd.Autoplay; public static bool Reduced => Blood.Reduced;
-        /// <summary>The sound with this name, or the nearest there is as long as it has not been made.</summary>
         /// <summary>There is a recording of that name: one file, or numbered takes of it.</summary>
         public static bool Recorded(string name) => AssetCatalog.Has<AudioClip>(name) || AssetCatalog.Has<AudioClip>(name + "_1") || AssetCatalog.Has<AudioClip>(name + "_01");
+        /// <summary>The sound with this name, or the nearest there is as long as it has not been made.</summary>
         public static string Sound(string want, string standIn) => Recorded(want) ? want : standIn;
         public static void Sfx(StoryContext c, string want, string standIn, Vector3 at, float volume = 1f, float pitch = 1f) { string s = Sound(want, standIn); if (s != null) c.Sfx(s, at, volume, s == want ? pitch : pitch * 1f); }
         /// <summary>A movement with this name, or the nearest there is as long as nobody has made it.</summary>
@@ -95,6 +95,16 @@ namespace OneWatching
             if (!AssetCatalog.Has<GameObject>(type)) type = standIn; if (type == null || !AssetCatalog.Has<GameObject>(type)) return null; var g = c.Spawn(type, at, yaw, id, keep); if (!g) return null;
             foreach (var x in g.GetComponentsInChildren<Collider>(true)) x.enabled = false; if (g.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true; return g;
         }
+        /// <summary>Takes a part out of a model: every face whose middle lies where "gone" says so, in the axes of the thing. It is whole again when the scene is left.</summary>
+        public static void Cut(StoryContext c, GameObject g, Func<Vector3, bool> gone)
+        {
+            if (!g) return; foreach (var f in g.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var was = f.sharedMesh; if (!was || !was.isReadable) continue; var m = UnityEngine.Object.Instantiate(was); var to = g.transform.worldToLocalMatrix * f.transform.localToWorldMatrix; var v = m.vertices; for (int i = 0; i < v.Length; i++) v[i] = to.MultiplyPoint3x4(v[i]);
+                for (int s = 0; s < m.subMeshCount; s++) { var t = m.GetTriangles(s); int n = 0; for (int i = 0; i + 2 < t.Length; i += 3) { if (gone((v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f)) continue; t[n] = t[i]; t[n + 1] = t[i + 1]; t[n + 2] = t[i + 2]; n += 3; } m.SetTriangles(t, 0, n, s); }
+                var filter = f; f.sharedMesh = m; c.OnLeave(() => { if (filter) filter.sharedMesh = was; UnityEngine.Object.Destroy(m); });
+            }
+        }
         /// <summary>Hangs a thing on a bone, where it is now.</summary>
         public static void Hang(GameObject g, Transform bone, Vector3 offset, Quaternion turn) { if (!g || !bone) return; g.transform.SetParent(bone, true); g.transform.SetPositionAndRotation(bone.position + offset, turn); }
         public static Transform Bone(Transform body, HumanBodyBones b) { var a = body ? body.GetComponentInChildren<Animator>() : null; return a && a.isHuman ? a.GetBoneTransform(b) : null; }
@@ -135,6 +145,17 @@ namespace OneWatching
             legs?.Invoke(false);
         }
         public static Awaitable Walk(StoryContext c, ICharacter who, Vector3 to, float speed, string clip = "walk", string then = "idle") => Walk(c, who?.Transform, to, speed, on => { if (on) who.Play(clip, 0.25f); else if (then != null) who.Play(then, 0.3f); });
+        /// <summary>Over several points, without stopping at any of them.</summary>
+        public static async Awaitable Walk(StoryContext c, ICharacter who, float speed, string clip, string then, params Vector3[] way)
+        {
+            var body = who?.Transform; if (!body || way.Length == 0) return; who.Play(clip, 0.25f); var from = body.position; float left = Vector3.Distance(from, way[0]), v = 0f; int next = 0; for (int i = 1; i < way.Length; i++) left += Vector3.Distance(way[i - 1], way[i]);
+            while (body && next < way.Length)
+            {
+                v = Mathf.MoveTowards(v, Mathf.Min(speed, Mathf.Sqrt(2f * 2.4f * left) + 0.12f), c.Dt * 3.2f); float step = v * c.Dt; left = Mathf.Max(0f, left - step); var at = body.position; while (next < way.Length && Vector3.Distance(at, way[next]) <= step) { step -= Vector3.Distance(at, way[next]); at = way[next++]; } if (next < way.Length) at = Vector3.MoveTowards(at, way[next], step);
+                var d = Vector3.ProjectOnPlane((next < way.Length ? way[next] : way[^1]) - at, Vector3.up); body.SetPositionAndRotation(at, d.sqrMagnitude > 1e-3f ? Quaternion.RotateTowards(body.rotation, Quaternion.LookRotation(d), 300f * c.Dt) : body.rotation); await c.Frame();
+            }
+            if (then != null) who.Play(then, 0.3f);
+        }
         public static Awaitable Danny(StoryContext c, Vector3 to, float speed) => Walk(c, G.Player?.Transform, to, speed, on => c.Anim(on ? "walk" : "idle", 0.3f));
         public static async Awaitable Turn(StoryContext c, Transform body, Vector3 at, float speed = 160f, float limit = 2.5f) { if (!body) return; var d = Vector3.ProjectOnPlane(at - body.position, Vector3.up); if (d.sqrMagnitude < 1e-4f) return; var q = Quaternion.LookRotation(d); for (float s = 0f; body && s < limit && Quaternion.Angle(body.rotation, q) > 1f; s += c.Dt) { body.rotation = Quaternion.RotateTowards(body.rotation, q, speed * c.Dt); await c.Frame(); } }
         /// <summary>From here on the story carries his body: nothing pulls it down where no floor is, and no bed pushes it away. The scene gives it back.</summary>

@@ -12,7 +12,7 @@ namespace OneWatching
         static void Home(StoryContext c)
         {
             if (!c.Loading) G.UI?.Fade(1f, 0f, c.Token); else if (G.Game != null) G.Game.HoldBlack = true; c.S.ForgetObjective(); c.Set("mom_called", true); G.Game?.SaveCheckpoint(Doors); // whoever stops here goes on at the doors, behind the call
-            c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Door, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.Allow(false, false, false, false, false, false); Bedroom.Enter(c, sit: false); G.Player?.Teleport(Bedroom.Door, 180f); c.LoopAt("amb_kitchen_far", Bedroom.Hall, 0.7f, 14f); Bedroom.DoorLight(1f); c.OnLeave(() => Bedroom.DoorLight(0f));
+            c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Door, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.Allow(false, false, false, false, false, false); Bedroom.Enter(c, sit: false); Bedroom.Closet(Bedroom.Pushed); G.Player?.Teleport(Bedroom.Door, 180f); c.LoopAt("amb_kitchen_far", Bedroom.Hall, 0.7f, 14f); Bedroom.DoorLight(1f); c.OnLeave(() => Bedroom.DoorLight(0f));
         }
         static async Awaitable Run(StoryContext c)
         {

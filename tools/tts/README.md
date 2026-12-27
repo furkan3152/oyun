@@ -11,13 +11,22 @@ Everything the player hears spoken is made here, on the CPU, from `game/Assets/S
 | `engine.py` | speech model, 2.7x less CPU per second of audio than the stock package |
 | `listen.py` | speech recognition and measurements (runs in `/opt/asr`) |
 | `post.py` | trimming, loudness, effects, mouth envelope |
-| `audition.py`, `pick.py` | casting: make auditions, compare them, keep one |
+| `audition.py`, `pick.py` | casting: make auditions, compare them, keep one with a written reason (`why` in `refs/refs.json`) |
+| `look.py` | a closer listen for casting and proofs: pitch, melody, stops, noise, clicks, clipped starts, breath, length of the throat, and a picture of each take (runs in `/opt/asr`) |
+| `proof.py` | a few lines, several takes each, and whole dialogues with pauses, into a folder; never touches the game |
+| `age.py` | makes a reference younger, older, higher or lower; only as a starting point for a new audition |
 | `state.json` | per line: seed, score, what the recogniser heard. Do not delete: it is how a finished line is recognised |
 
 Full batch, safe to stop and restart at any time:
 
     export VOICE_TEMP=/tmp/claude-0/s/282951432626/scratchpad/voices   # dry masters and takes, a few hundred MB
     nohup sh -c "until nice -n 12 /opt/tts/bin/python tools/tts/record.py; do sleep 60; done" > /tmp/claude-0/s/282951432626/scratchpad/voices/record.log 2>&1 &
+
+Needs about 4 GB of memory and two threads. `VOICE_LIGHT=0` keeps all weights in 16 bits (5.5 GB); there was no difference in words, noise or likeness on the same seeds.
+
+**Danny is five references of one man of 29:** `real` (alone, 114 Hz), `camera` (for his viewers, 119), `whisper` (no vocal cords), `afraid` (running, 137), `spent` (at the end of his strength, 125). Which line uses which stands in `register_rules` and `register_ids`. `check.hold` says how far above his own reference he may rise before a take counts as somebody else. A take is also sent back when its melody is flat (under 1.25 semitones in four words or more) or when it starts in the middle of a sound.
+
+References that only served as a starting point: `guard_first` (old Gary's first, short one), `guard_younger` (Gary moved up, for `guard_young`), `ad_announcer_lower`.
 
 Redo one line with new seeds: `record.py --again '^c1_01_danny_08$'`. Change how a line is acted without touching the script: `act` in `cast.json`. Lines the recorder is unsure about are printed with `CHECK`; the reason is under `why` in `state.json`.
 

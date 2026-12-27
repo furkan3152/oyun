@@ -102,9 +102,15 @@ namespace OneWatching
             await c.Wait(0.5f); await c.Cutscene(async b =>
             {
                 b.Anim("idle", 0.4f); await b.Wait(0.4f); await b.Stroll(set + new Vector3(-0.52f, 0f, 1.75f)); b.Sfx("backpack", b.Me + Vector3.up, 0.8f); if (G.World?.Prop("bedroom_backpack") is { } bag && bag) { bag.SetActive(false); b.OnLeave(() => { if (bag) bag.SetActive(true); }); }
-                await b.Wait(0.7f); if (G.World?.Prop("bedroom_closet") is { } closet && closet) b.Sfx("door_close_wood", closet.transform.position + Vector3.up, 0.3f);
-                b.Beside(x => x.Stroll(new Vector3(Bedroom.Door.x + 0.34f, 0f, Bedroom.Door.z - 0.72f), 1.3f)); await b.Say("c0_03_danny_07"); await b.MomMaySpeak(); await b.Say("c0_03_mom_03"); await b.Say("c0_03_danny_08"); b.Sfx("door_house", Bedroom.Door + Vector3.up, 0.6f); await b.Fade(1f, 0.9f);
+                await b.Wait(0.7f); b.Beside(async x => { if (G.World?.Prop("bedroom_closet") is { } closet && closet) await Foot(x, closet.transform); await x.Stroll(new Vector3(Bedroom.Door.x + 0.34f, 0f, Bedroom.Door.z - 0.72f), 1.3f); }); await b.Say("c0_03_danny_07"); await b.MomMaySpeak(); await b.Say("c0_03_mom_03"); await b.Say("c0_03_danny_08"); b.Sfx("door_house", Bedroom.Door + Vector3.up, 0.6f); await b.Fade(1f, 0.9f);
             }, null, letterbox: false, key: "c0.03_leave"); await c.Fade(1f, 0f);
+        }
+
+        /// <summary>With the sole, without looking. It hits the frame, thinks about it, and comes back by a finger's width.</summary>
+        static async Awaitable Foot(StoryContext c, Transform closet)
+        {
+            Vector3 door = closet.position + new Vector3(0f, 1f, -0.62f); await c.Stroll(new Vector3(door.x - 0.66f, 0f, door.z - 0.04f), 1.3f); await Kit.Turn(c, G.Player?.Transform, door, 280f); c.Anim("foot_push", 0.12f);
+            c.Beside(async b => { await b.Wait(0.3f); for (float s = 0f; s < 0.14f; s += b.Dt) { Bedroom.Closet(Mathf.Lerp(Bedroom.Ajar, 0.4f, s / 0.14f)); await b.Frame(); } b.Sfx("door_close_wood", door, 0.3f); for (float s = 0f; s < 1.5f; s += b.Dt) { Bedroom.Closet(Mathf.Lerp(0.4f, Bedroom.Pushed, Mathf.SmoothStep(0f, 1f, s / 1.5f))); await b.Frame(); } Bedroom.Closet(Bedroom.Pushed); }); await c.Wait(0.75f);
         }
 
         static void Packed(StoryContext c)

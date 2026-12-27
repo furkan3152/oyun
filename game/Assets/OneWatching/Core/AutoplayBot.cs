@@ -87,6 +87,7 @@ namespace OneWatching
             if (Dies(p, dt) || Aside(p, dt) || !has || OnEight(p)) return;
             if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
+            if (p.HidingIn != null && BotRules.LeavesHiding(goal.Kind)) { if (goalAge > .5f) { if (held != null) Release(); Tap("Interact"); } return; } // the story goes on somewhere else, so he comes out, as anybody would
             switch (goal.Kind)
             {
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
@@ -180,7 +181,7 @@ namespace OneWatching
         /// <summary>A closed door on the way: he stops, looks at it, uses the handle and waits until it stands open, like anybody.</summary>
         bool Opens(IPlayer p, Vector3 pos)
         {
-            IDoor door = null; if (G.World?.Doors is { } all) foreach (var d in all) if (!d.IsOpen && !d.Locked && BotRules.InTheWay(pos, path.Next(goal.Target), d.Position)) { door = d; break; }
+            IDoor door = null; if (G.World?.Doors is { } all) foreach (var d in all) if (!d.IsOpen && !d.Locked && !(G.Layout?.Hide.ContainsKey(d.Id) ?? false) /* the curtain of a hiding place: [E] there puts him behind it */ && BotRules.InTheWay(pos, path.Next(goal.Target), d.Position)) { door = d; break; }
             if (door == null) { if (handle != null) { handle = null; Release(); } return false; }
             bool moves = handle == door.Id && door.Openness > gap + .001f; handle = door.Id; gap = door.Openness; p.AimAt(door.Position + Vector3.up * 1.1f); if (!moves && p.InFocus?.Id != door.Id) return false;
             p.BotMove(Vector3.zero, false); if (moves) return true; if (p.InFocus.HoldSeconds > 0f) Hold("Interact"); else Tap("Interact"); return true;

@@ -27,7 +27,7 @@ namespace OneWatching.PlayerLogic
     }
 
     /// <summary>Something Danny does when the story asks. Body acts replace the legs too; the others go over whatever he is doing.</summary>
-    public sealed class DannyAct { public BodyFrame A, B; public float Seconds, Rate, Smile, Fade = 0.3f; public bool Body, HeadOnly, LookAtCamera, Phone, /** a call: along the cheek, not sideways */ Upright, Voice, KeepHead; }
+    public sealed class DannyAct { public BodyFrame A, B; public float Seconds, Rate, Smile, Fade = 0.3f; public bool Body, HeadOnly, LookAtCamera, Phone, /** a call: along the cheek, not sideways */ Upright, Voice, KeepHead, /** only what his face does: over everything, and it goes by itself */ FaceOnly, /** a recorded movement of this name is better */ StandIn; /** of the face: pain, weeping, fear, mouth open */ public Vector4 Face; }
 
     /// <summary>How Danny stands, walks and fidgets. A tired tall kid in a hoodie: shoulders forward, hands that need something to do.</summary>
     public static class DannyActs
@@ -88,6 +88,11 @@ namespace OneWatching.PlayerLogic
             p = q.Mirror(); p.HandR.y += .05f; p.CurlR = .5f; var talk = Add("talk_big", q, p, 9f, .55f, .45f); talk.Voice = talk.KeepHead = true;
             Add("look_at_camera", s, null, 2.4f).LookAtCamera = true; d["look_at_camera"].HeadOnly = true;
             Add("smile_on", s, null, 4.5f, 0f, 1f).HeadOnly = true; Add("smile_soft", s, null, 5f, 0f, .42f).HeadOnly = true;
+            void Face(string n, float seconds, Vector4 f) { var a = Add(n, s, null, seconds); a.FaceOnly = true; a.Face = f; } Face("pain_on", 2.4f, new Vector4(1f, 0f, 0f, .15f)); Face("cry_on", 12f, new Vector4(0f, 1f, 0f, 0f)); Face("face_off", .01f, default);
+            // For the lens, beside the mascot. The fingers of a pose bend together, so the first is a point and not yet a pistol.
+            p = s; R(ref p, V(.185f, 1.20f, .30f), V(.7f, -1f, -.3f), V(-.10f, .12f, 1f), V(.95f, .25f, 0f), .34f); Lf(ref p, V(-.205f, 1.12f, .29f), V(-.7f, -1f, -.3f), V(.10f, .10f, 1f), V(-.95f, .25f, 0f), .34f); p.Spine = V(-3f, -9f, -5f); p.Head = V(-3f, 5f, 8f); q = p; q.HandR.y += .02f; q.HandR.z -= .02f; q.FingersR.y = .3f; var guns = Add("pose_finger_guns", p, q, 0f, .4f, .6f); guns.LookAtCamera = guns.StandIn = true;
+            p = s; R(ref p, V(.135f, 1.44f, .115f), V(.9f, -1f, .1f), V(-.12f, 1f, -.18f), V(.85f, .1f, .5f), .14f); Lf(ref p, V(-.135f, 1.43f, .115f), V(-.9f, -1f, .1f), V(.12f, 1f, -.18f), V(-.85f, .1f, .5f), .14f); p.Spine = V(-4f, 0f, 1f); p.Head = V(-5f, 0f, 2f); var shocked = Add("pose_shocked", p); shocked.LookAtCamera = shocked.StandIn = true; shocked.Face = new Vector4(0f, 0f, .6f, .8f);
+            var own = Add("pose_stand", s); own.LookAtCamera = own.StandIn = true;
             // The phone is held sideways by both ends, low enough that his face stays free. It is where PhoneHold puts it from the right hand.
             p = s; PhoneHold.AtTheEnd(V(0f, 1.185f, .295f), Ease.Rot(42f, 0f, 0f), out var end, out var fi, out var ba); R(ref p, end, V(.6f, -1f, -.1f), fi, ba, .47f); Lf(ref p, V(-end.x, end.y, end.z), V(-.6f, -1f, -.1f), V(-fi.x, fi.y, fi.z), V(-ba.x, ba.y, ba.z), .47f); p.Head = V(22f, 0f, 2f); p.Spine = V(9f, 0f, -2f); q = p; q.HandR.y += .004f; q.HandL.y += .004f; q.CurlR = .41f; Add("check_phone", p, q, 3.2f, 1.7f).Phone = true;
             p = s; R(ref p, V(.075f, 1.17f, .285f), V(.6f, -1f, -.1f), V(-.28f, .85f, .5f), V(.25f, -.35f, .9f), .46f); p.Head = V(24f, 3f, 2f); p.Spine = V(10f, -4f, -2f); Lf(ref p, V(-.09f, 1.15f, .28f), V(-.6f, -1f, -.1f), V(.45f, .8f, .45f), V(-.25f, -.35f, .9f), .40f); Add("look_at_photo", p);
@@ -96,6 +101,9 @@ namespace OneWatching.PlayerLogic
             p = s; R(ref p, V(.10f, 1.47f, .34f), V(.6f, -1f, 0f), V(-.05f, .55f, .85f), V(.1f, .85f, -.5f), .50f); p.Head = V(-10f, 0f, 3f); p.Spine = V(2f, -10f, 0f); q = p; q.HandR.z += .055f; q.HandR.y += .015f; Add("tap_camera", p, q, 1.5f, 2.6f);
             p = s; R(ref p, V(.12f, 1.38f, .33f), V(.6f, -1f, 0f), V(-.1f, .45f, .9f), V(.1f, .9f, -.4f), .80f); p.Head = V(4f, 4f, 4f); q = p; q.HandR.z += .045f; Add("tap_glass", p, q, 1.3f, 3f);
             p = s; p.Hip = V(0f, -.07f, .10f); p.HipRot = V(12f, 0f, 0f); p.Spine = V(14f, 0f, 0f); p.Head = V(-14f, 0f, 0f); R(ref p, V(.16f, 1.10f, .50f), V(.7f, -.7f, 0f), V(-.1f, .95f, .25f), V(0f, .2f, -1f), .10f); Lf(ref p, V(-.17f, 1.08f, .50f), V(-.7f, -.7f, 0f), V(.1f, .95f, .25f), V(0f, .2f, -1f), .10f); p.FootL = V(-.10f, 0f, .24f); p.FootR = V(.11f, 0f, -.26f); p.PitchR = 38f; Add("push_door", p, null, .42f).Body = true; d["push_door"].Fade = .13f;
+
+            // in passing, with the sole: a door that does not shut
+            p = s; q = s; q.Hip = V(-.055f, -.025f, -.035f); q.HipRot = V(-7f, 8f, 5f); q.Spine = V(11f, -8f, -6f); q.Head = V(2f, 4f, 2f); q.FootR = V(.115f, .34f, .47f); q.PitchR = -24f; q.TurnR = 5f; q.KneeR = .18f; q.HandL.x -= .07f; q.HandL.y += .09f; q.HandL.z += .10f; q.HandR.x += .08f; q.HandR.y += .06f; q.HandR.z -= .10f; Add("foot_push", p, q, .8f, 1.25f).Body = true; d["foot_push"].Fade = .1f;
 
             // sitting
             p = s; p.Hip = V(0f, -.42f, -.04f); p.HipRot = V(-6f, 0f, 0f); p.Spine = V(17f, 0f, 0f); p.Head = V(-10f, 0f, 1f); p.FootL = V(-.14f, 0f, .36f); p.FootR = V(.13f, 0f, .27f); p.PitchR = 16f; p.TurnL = -8f; p.TurnR = 10f; p.KneeL = -.10f; p.KneeR = .10f;
@@ -111,7 +119,7 @@ namespace OneWatching.PlayerLogic
             p = s; p.Hip = V(0f, -.13f, -.09f); p.HipRot = V(14f, 14f, 0f); p.Spine = V(18f, -10f, 0f); p.Head = V(-26f, -4f, 0f); R(ref p, V(.19f, 1.00f, .33f), V(.9f, -.4f, -.3f), V(-.15f, -.05f, 1f), V(.1f, 1f, -.1f), .86f); Lf(ref p, V(-.19f, 1.00f, .33f), V(-.9f, -.4f, -.3f), V(.15f, -.05f, 1f), V(-.1f, 1f, -.1f), .86f); p.FootL = V(-.05f, .11f, .10f); p.FootR = V(.07f, .11f, -.20f); p.TurnL = -4f; p.TurnR = 34f; Add("ride_scooter", p, null, 0f, 0f, .7f).Body = true;
             p = s; p.Hip = V(0f, -.17f, -.04f); p.HipRot = V(4f, 52f, 0f); p.Spine = V(10f, -26f, 4f); p.Head = V(-6f, -24f, 0f); R(ref p, V(.38f, 1.24f, -.14f), V(.3f, -1f, -.3f), V(.9f, .2f, -.3f), V(0f, 1f, .1f), .10f); Lf(ref p, V(-.36f, 1.18f, .24f), V(-.3f, -1f, -.3f), V(-.8f, .1f, .6f), V(0f, 1f, 0f), .10f); p.FootL = V(-.09f, 0f, .27f); p.FootR = V(.09f, 0f, -.27f); p.TurnL = 40f; p.TurnR = 58f; q = p; q.HandR.y -= .08f; q.HandL.y += .09f; q.Spine.z = -5f; Add("sock_slide", p, q, 0f, .8f, .9f).Body = true;
             // gone
-            p = s; p.Hip = V(0f, -.78f, 0f); p.HipRot = V(18f, 0f, 84f); p.Spine = V(20f, 0f, 4f); p.Head = V(14f, 0f, 8f); R(ref p, V(.10f, .30f, .34f), V(0f, 1f, .2f), V(-.3f, -.6f, .7f), V(.2f, .8f, .4f), .3f); Lf(ref p, V(-.42f, .05f, .36f), V(0f, -.3f, 1f), V(-.4f, 0f, .9f), V(0f, 1f, 0f), .2f); p.FootL = V(.56f, .02f, -.10f); p.FootR = V(.50f, .14f, -.34f); p.PitchL = 40f; p.PitchR = 50f; Add("down", p).Body = true; d["down"].Fade = .7f;
+            p = s; p.Hip = V(0f, -.78f, 0f); p.HipRot = V(18f, 0f, 84f); p.Spine = V(20f, 0f, 4f); p.Head = V(14f, 0f, 8f); R(ref p, V(.10f, .30f, .34f), V(0f, 1f, .2f), V(-.3f, -.6f, .7f), V(.2f, .8f, .4f), .3f); Lf(ref p, V(-.42f, .05f, .36f), V(0f, -.3f, 1f), V(-.4f, 0f, .9f), V(0f, 1f, 0f), .2f); p.FootL = V(.56f, .02f, -.10f); p.FootR = V(.50f, .14f, -.34f); p.PitchL = 40f; p.PitchR = 50f; Add("down", p).Body = true; d["down"].Face = new Vector4(.35f, 0f, 0f, .2f); d["down"].Fade = .7f;
             return d;
         }
     }
@@ -122,19 +130,21 @@ namespace OneWatching.PlayerLogic
     /// <summary>Blends standing, walking, held things and acts into one frame.</summary>
     public sealed class DannyMotion
     {
-        BodyFrame from, shown, stand = DannyActs.Stand, standFrom, standTo = DannyActs.Stand; float baseT = 1f, baseLen = .3f, shift = 6f, shiftT = 1f, time, actT, actPhase, actW, walkW, crouch, torch, one, two, lookY, lookP, lean, smile, blink = 3f, talk; int seed = 3; bool mirrored; DannyAct body, over; BodyFrame overShown; bool overLeaving;
+        BodyFrame from, shown, stand = DannyActs.Stand, standFrom, standTo = DannyActs.Stand; float baseT = 1f, baseLen = .3f, shift = 6f, shiftT = 1f, time, actT, actPhase, actW, walkW, crouch, torch, one, two, lookY, lookP, lean, smile, blink = 3f, talk; int seed = 3; bool mirrored; DannyAct body, over; BodyFrame overShown; bool overLeaving; DannyAct feels, worn; float feelsT; /** of the face: pain, weeping, fear, mouth open */ public Vector4 Face { get; private set; }
         /// <summary>A body act is on: legs belong to the story.</summary>
-        public bool Scripted => body != null; public bool Phone => (over != null && !overLeaving && over.Phone); public bool Upright => over != null && over.Upright; public float Smile => smile; public float Blink { get; private set; } public bool WantsCamera => over != null && !overLeaving && over.LookAtCamera; public string Act { get; private set; }
+        public bool Scripted => body != null; public bool Phone => (over != null && !overLeaving && over.Phone); public bool Upright => over != null && over.Upright; public float Smile => smile; public float Blink { get; private set; } public bool WantsCamera => over != null && !overLeaving && over.LookAtCamera || worn is { LookAtCamera: true }; public string Act { get; private set; }
 
         public bool Play(string name, float fade)
         {
-            var a = DannyActs.Get(name); if (a == null) return false; Act = name; actPhase = 0f; actT = 0f;
+            var a = DannyActs.Get(name); if (a == null) return false; if (a.FaceOnly) { feels = a; feelsT = a.Seconds; return true; } worn = null; Act = name; actPhase = 0f; actT = 0f;
             if (a.Body) { if (body != a) Base(a, fade > 0f ? Mathf.Max(fade, a.Fade) : 0f); if (over != null) overLeaving = true; bodyT = 0f; } else { over = a; overLeaving = false; if (fade <= 0f) actW = 1f; }
             return true;
         }
         float bodyT;
         void Base(DannyAct a, float fade) { from = shown; baseT = fade <= 0f ? 1f : 0f; baseLen = Mathf.Max(.01f, fade); body = a; }
-        public void Stop(float fade = .25f) { Act = null; if (body != null) Base(null, Mathf.Max(.12f, fade)); overLeaving = true; if (fade <= 0f) { baseT = 1f; over = null; actW = 0f; } }
+        /// <summary>A recorded movement has the body. The face is still ours, and does what the act of that name does with it.</summary>
+        public void Wear(string name) => worn = DannyActs.Get(name);
+        public void Stop(float fade = .25f) { Act = null; worn = null; if (body != null) Base(null, Mathf.Max(.12f, fade)); overLeaving = true; if (fade <= 0f) { baseT = 1f; over = null; actW = 0f; } }
 
         public BodyFrame Tick(in BodyInput i, float dt)
         {
@@ -156,7 +166,7 @@ namespace OneWatching.PlayerLogic
             if (two > .001f) { var h = DannyActs.Get("carry_two").A.HandsBy(by + Vector3.up * (-.014f * bob)); p = BodyFrame.Right(BodyFrame.Left(p, h, two), h, two); p.Spine.x -= 7f * two; }
 
             // acts over the body
-            float wantSmile = body?.Smile ?? 0f; Vector2 look = new(i.LookYaw, i.LookPitch); float lookW = body != null && over == null ? 0f : 1f;
+            float wantSmile = Mathf.Max(body?.Smile ?? 0f, worn?.Smile ?? 0f); Vector2 look = new(i.LookYaw, i.LookPitch); float lookW = body != null && over == null ? 0f : 1f;
             if (over != null)
             {
                 actT += dt; if (over.Seconds > 0f && actT > over.Seconds) overLeaving = true; actW = Mathf.MoveTowards(actW, overLeaving ? 0f : 1f, dt / over.Fade); talk = Ease.To(talk, i.Voice, .09f, dt);
@@ -164,7 +174,8 @@ namespace OneWatching.PlayerLogic
                 if (!over.HeadOnly) { bool seated = body != null && over.A.Hip.y < -.3f; var h = seated ? overShown : overShown.HandsBy(by); float k = Ease.S(actW); var head = p.Head; var u = BodyFrame.Upper(p, h, k); if (!seated) u.Spine += p.Spine * (.5f * k); if (over.KeepHead) u.Head = head + h.Head * (.6f * k); p = u; if (!over.KeepHead && !over.LookAtCamera) lookW *= 1f - k; }
                 if (overLeaving && actW <= 0f) { over = null; if (body == null) Act = null; }
             }
-            smile = Ease.To(smile, wantSmile * (1f - i.Panic), .16f, dt);
+            if (feels != null && (feelsT -= dt) <= 0f) feels = null; Vector4 want = Vector4.Max(Vector4.Max(body?.Face ?? default, worn?.Face ?? default), Vector4.Max(over != null && !overLeaving ? over.Face : default, feels?.Face ?? default)), f = Face; // pain is there at once, tears are not
+            for (int k = 0; k < 4; k++) f[k] = Ease.To(f[k], want[k], k == 1 ? .5f : want[k] > f[k] ? .07f : .3f, dt); Face = f; smile = Ease.To(smile, wantSmile * (1f - i.Panic) * (1f - .8f * Mathf.Max(f.x, f.z)), .16f, dt);
 
             // breath, eyes, attention
             float deep = Mathf.Lerp(.9f, 3.2f, i.Effort); p.Spine.x -= i.Volume * deep * .6f; p.HandL.y += i.Volume * deep * .0025f; p.HandR.y += i.Volume * deep * .0025f; p.Head.x += i.Volume * deep * .35f; p.Spine.x += 5f * i.Panic; p.Head.z += Ease.Drift(time * .5f, 3f) * 1.4f; p.Head.y += Ease.Drift(time * .33f, 5f) * 2.2f;

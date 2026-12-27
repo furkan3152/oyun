@@ -6,6 +6,8 @@ namespace OneWatching
     public sealed class StorySpot : IInteractable, IDisposable
     {
         public string Id { get; } public Func<string> Text; public float HoldSeconds { get; set; } public float Range { get; set; } = 2.2f; public Func<Vector3> Point; public Func<bool> When; public Action<StorySpot> Used; public int Uses { get; private set; } public bool Once = true; /** work for two hands: no prompt while he carries the can */ public bool NeedsHands { get; set; } bool gone, grip;
+        /// <summary>Something he can say or do wherever he stands. Its place is only where he looks, so no wall stands between him and it.</summary>
+        public bool Anywhere;
         /// <summary>Two machines: only this one of the two sees it. Null: both. Alone, and in a co-op run without a partner, he sees everything.</summary>
         public CoopRole? Only;
         public StorySpot(string id, Func<Vector3> point, Func<string> text) { Id = id; Point = point; Text = text; }
@@ -23,6 +25,7 @@ namespace OneWatching
         /// <summary>The scooter whose handlebar this is, the desk the microphone stands on. Other furniture and every wall stand in the way of the hand.</summary>
         public bool Owns(Collider c)
         {
+            if (Anywhere) return true;
             if (c != asked) { asked = c; var t = c.transform; if (t.parent && t.name == "sight") t = t.parent; furniture = G.World?.Prop(t.name) is { } prop && prop == t.gameObject; }
             return furniture && (c.ClosestPoint(Focus) - Focus).sqrMagnitude < .15f * .15f;
         }

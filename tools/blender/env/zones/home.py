@@ -54,7 +54,7 @@ def safety(z, top=None):
             with z.at(*fr(e)): z.box(-.055, -.055, -.01, .055, .055, .035, 'mat_metalpaint_red', b=.006); z.flat(rrect(-.032, -.03, .032, .03, .004), '+z', .0355, 'mat_plastic_cream'); z.flat(sbox(-.03, .038, .03, .046), '+z', .0355, 'mat_plastic_cream')
     for e in S['hose_reels']:
         if not mine(z, e['pos'], e['storey']): continue
-        with z.at(*fr(e), T(0, .15, -.02)), z.lm(.6):      # reel with rubber hose in an open steel frame
+        with z.at(*fr(e), T(0, .15, 0)), z.lm(.6):      # reel with rubber hose in an open steel frame
             z.extrude(rrect(-.36, -.36, .36, .36, .03), 0, .02, 'mat_metalpaint_red', bevel=.004); z.tube([(0, 0, .02), (0, 0, .2)], .035, 'mat_steel', 10)
             with z.at(RX(90)):
                 z.lathe([(.05, .05), (.3, .05), (.31, .06), (.3, .07), (.05, .07)], 'mat_metalpaint_red', 24, crease=30); z.lathe([(.05, .17), (.3, .17), (.31, .18), (.3, .19), (.05, .19)], 'mat_metalpaint_red', 24, crease=30); z.lathe([(.255 + .013 * (i % 2), .072 + i * .0135) for i in range(8)], 'mat_rubber', 24, crease=80)
@@ -230,7 +230,7 @@ def hall(z, tgt, own):
     for ax, c, v, s_ in ends:
         if s_ < 0: continue
         nx = [q for q in ends if q[0] == ax and q[1] == c and q[3] < 0 and .3 < q[2] - v < 1.45]
-        if nx: heads.append((ax, c, v + .016, min(q[2] for q in nx) - .016, 2.1))
+        if nx and not any(h_[0] == ax and h_[1] == c and h_[2] < v + .5 and h_[3] > v for h_ in heads): heads.append((ax, c, v + .016, min(q[2] for q in nx) - .016, 2.1))
     for ax, c, a, b, y0 in heads:
         m = (a + b) / 2; g = sbox(a, c - TT, b, c + TT) if ax == 'x' else sbox(c - TT, a, c + TT, b); cap.append(g); x0, z0, x1, z1 = g.bounds; z.box(x0, zf + y0, z0, x1, zf + H - .036, z1, BONE, b=0, skip='+y'); d = TT + .017
         z.box(*((a - .075, zf + y0 - .012, c - d, b + .075, zf + y0 + .06, c + d) if ax == 'x' else (c - d, zf + y0 - .012, a - .075, c + d, zf + y0 + .06, b + .075)), 'mat_trim', b=.005)
@@ -246,6 +246,11 @@ def hall(z, tgt, own):
             nx = [q for q in ends if q[0] == ax and q[1] == c and q[3] < 0 and q[2] > v]
             if nx: e_ = min(q[2] for q in nx); (z.box(v, zf, c - .02, e_, zf + .005, c + .02, 'mat_brass', b=.002, skip='-y', w=.3) if ax == 'x' else z.box(c - .02, zf, v, c + .02, zf + .005, e_, 'mat_brass', b=.002, skip='-y', w=.3))
     return top
+def rail(z, path, y, h=1.08, k=.1):
+    """balustrade with two posts at every corner, a hand apart, as they are built. One post in another would shade itself black"""
+    for i, (a, b) in enumerate(zip(path[:-1], path[1:])):
+        a, b = A(a, float), A(b, float); q = a + unit(b - a) * (k if i else 0); z.railing([tuple(q), tuple(b)], y, h, glass=z.rail_glass)
+        if i: [z.tube([(a[0], y + u, a[1]), (q[0], y + u, q[1])], r_, 'mat_brass', n, w=.5) for u, r_, n in ((h, .034, 14), (h - .1, .011, 6), (.1, .011, 6))]; z.sphere(a[0], y + h, a[1], .036, 'mat_brass', 14, 8, w=.5)
 def noeyes(z): z.reg = z.reg.difference(unary_union([w[0] for w in setwalls()]).buffer(.05))      # last step: nobody stands inside a set wall, so the test for faces seen from behind must not look from there
 def FLOOR_EXTRA(own):
     """what stood here and is sold: the carpet kept its colour under it. Only straight edges, as furniture leaves them"""
@@ -410,7 +415,7 @@ def home_floor(z):
     with z.at(rw(z, 19, 'e', -28.0)): switch(z, 0, 1.62)
     # the head of the stairs: brass rail round the well, the backs of rooms 7, 14 and 19 behind half a curtain
     x0, z0, x1, z1 = next(h_['rect'] for h_ in L['holes'] if h_['storey'] == 'F' and h_['rect'][0] == -23.4); e_ = .06
-    z.railing([(-23.88, z0 - .02), (x0 - e_, z0 - .02), (x0 - e_, z1 + e_), (x1 + e_, z1 + e_), (x1 + e_, z0 - .02), (-19.1, z0 - .02)], y, glass=z.rail_glass if hasattr(z, 'rail_glass') else None)
+    rail(z, [(-23.88, z0 - .02), (x0 - e_, z0 - .02), (x0 - e_, z1 + e_), (x1 + e_, z1 + e_), (x1 + e_, z0 - .02), (-19.1, z0 - .02)], y)
     for a_, b_, c_, d_ in ((-23.9, z0 - .05, x0, z0 + .02), (x0 - .1, z0, x0, z1 + .1), (x0 - .1, z1, x1 + .1, z1 + .1), (x1, z0, x1 + .1, z1 + .1), (x1, z0 - .05, -19.08, z0 + .02)): z.col(a_, y, b_, c_, y + 1.08, d_)
     for sd, u, c0, c1 in (('w', -30.7, -3.4, -.4), ('e', -30.6, -3.3, .2)):
         with z.at(wfr(sd, -24 + TT if sd == 'w' else -19 - TT, y, u)):
@@ -508,8 +513,8 @@ def home_stairs(z):
         return BONE, [(sbox(zb, 0, -20, 1.02), SMOKED), (slope(-1, 1.02), SMOKED), (sbox(zb, 1.02, -20, 1.08), 'mat_brass'), (slope(1.02, 1.08), 'mat_brass')]
     shell(z, side, 'mat_brass', holes=dict(w=[under], e=[under], n=[sbox(-30, -1, -10, 9)]))
     hole = next(sbox(*h['rect']) for h in L['holes'] if h['storey'] == 'F' and h['rect'][0] == -23.4); z.ceil(BONE, [hole, sbox(-25, -37, -18, za)])
-    a, b, c, d = hole.bounds
-    for pl, k, u0, u1 in (('+x', a, b, d), ('-x', c, b, d)): z.flat(sbox(u0, 4.4, u1, 5.0), pl, k, BONE); z.box(*((k - .03, 4.38, u0, k + .012, 4.46, u1) if pl == '+x' else (k - .012, 4.38, u0, k + .03, 4.46, u1)), 'mat_brass', b=.006)
+    a, b, c, d = hole.bounds; KERB = Polygon([(zb + .05, 0), (zb + .05, .36), (za, 5.36), (za, 4.6), (zb - .65, 0)])
+    for pl, k, u0, u1 in (('+x', a, b, d), ('-x', c, b, d)): z.flat(sbox(u0, 4.4, u1, 5.0).difference(KERB), pl, k, BONE); z.box(*((k - .03, 4.38, u0, k + .012, 4.46, u1) if pl == '+x' else (k - .012, 4.38, u0, k + .03, 4.46, u1)), 'mat_brass', b=.006)
     z.flat(sbox(a, 4.4, c, 5.0), '-z', d, BONE); z.box(a, 4.38, d - .012, c, 4.46, d + .03, 'mat_brass', b=.006)
     for i in range(n):      # treads with rounded nosing, runner over the middle, rod in the corner
         zz = zb - i * run; h = (i + 1) * ri
@@ -520,9 +525,7 @@ def home_stairs(z):
     for s_, xi, xo in ((-1, x0, X0), (1, x1, X1)):      # kerb between the flight and the wall, with a newel at its foot
         lo, hi = sorted((xi, xo)); 
         with z.at(T(lo, 0, 0), RY(90)): pass
-        prof = [(zb + .05, 0), (zb + .05, .34), (zb - .02, .34 + .02), (za, 5 + .34), (za, 5 - .3), (zb - .3, 0)]
-        P = Polygon([(zb + .05, 0), (zb + .05, .36), (za, 5.36), (za, 4.6), (zb - .65, 0)])
-        z.flat(P, '+x' if s_ < 0 else '-x', xi + (.0 if s_ < 0 else -.0), SMOKED); z.quad((lo, .36, zb + .05), (hi, .36, zb + .05), (hi, 5.36, za), (lo, 5.36, za), SMOKED); z.flat(sbox(lo, 0, hi, .36), '+z', zb + .05, SMOKED)
+        z.flat(KERB, '+x' if s_ < 0 else '-x', xi + (.0 if s_ < 0 else -.0), SMOKED); z.quad((lo, .36, zb + .05), (hi, .36, zb + .05), (hi, 5.36, za), (lo, 5.36, za), SMOKED); z.flat(sbox(lo, 0, hi, .36), '+z', zb + .05, SMOKED)
         z.tube([(xi, .365, zb + .05), (xi, 5.365, za)], .016, 'mat_brass', 8, w=.5)
         rail = [(xi - s_ * -.09, .36 + .62, zb - .02), (xi + s_ * .09, 5.0 + .98, za)]; z.tube([(xi + s_ * .09, .36 + .66, zb + .12), (xi + s_ * .09, .36 + .66, zb), (xi + s_ * .09, 5.36 + .66, za)], .026, 'mat_brass', 12)
         for i in range(0, 9): t = (i + .35) / 9; y_ = .36 + 5 * t; z.tube([(xi + s_ * .09, y_, zb - 8 * t), (xi + s_ * .09, y_ + .66, zb - 8 * t)], .012, 'mat_brass', 8, w=.5)

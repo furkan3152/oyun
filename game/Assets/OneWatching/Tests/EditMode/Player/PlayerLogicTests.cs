@@ -153,7 +153,7 @@ namespace OneWatching.Tests.Player
             for (int i = 0; i < BodySolver.Count; i++) { var q = b.Rot[i]; float n = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w; Assert.AreEqual(1f, n, .01f, what + " " + BodySolver.Names[i]); Assert.IsFalse(float.IsNaN(b.Pos[i].x + b.Pos[i].y + b.Pos[i].z), what); }
             foreach (int a in new[] { 7, 11, 14, 18 }) for (int k = 0; k < 2; k++) Assert.AreEqual(Vector3.Distance(b.Rest[a + k], b.Rest[a + k + 1]), Vector3.Distance(b.Pos[a + k], b.Pos[a + k + 1]), .004f, $"{what}: {BodySolver.Names[a + k]} is stretched");
         }
-        [Test] public void EveryActTheStoryAsksForExistsAndIsAnatomicallyPossible([Values("cannonball", "check_phone", "close_laptop", "eat_popcorn", "hugged", "lie_front", "look_at_camera", "look_at_photo", "phone_ear", "ride_scooter", "shrug", "sit_eat", "smile_on", "smile_soft", "sock_slide", "talk_big", "tap_camera", "tap_glass", "desk_reach", "push_door", "sit_desk")] string act)
+        [Test] public void EveryActTheStoryAsksForExistsAndIsAnatomicallyPossible([Values("cannonball", "check_phone", "close_laptop", "eat_popcorn", "hugged", "lie_front", "look_at_camera", "look_at_photo", "phone_ear", "ride_scooter", "shrug", "sit_eat", "smile_on", "smile_soft", "sock_slide", "talk_big", "tap_camera", "tap_glass", "desk_reach", "push_door", "sit_desk", "foot_push", "pose_finger_guns", "pose_shocked", "pose_stand", "pain_on", "cry_on")] string act)
         {
             var m = new DannyMotion(); var b = Solver(); for (int i = 0; i < 30; i++) m.Tick(new BodyInput { Dir = Vector3.forward }, Dt); Assert.IsTrue(m.Play(act, .2f)); for (int i = 0; i < 600; i++) { b.Solve(m.Tick(new BodyInput { Dir = Vector3.forward, Voice = .5f }, Dt)); Whole(b, act); }
         }
@@ -168,6 +168,13 @@ namespace OneWatching.Tests.Player
             Assert.Less(jump, .012f, "the hips jump");
         }
         [Test] public void ATimedActEndsByItself() { var m = new DannyMotion(); m.Play("push_door", .1f); Assert.IsTrue(m.Scripted); for (int i = 0; i < 120; i++) m.Tick(new BodyInput { Dir = Vector3.forward }, Dt); Assert.IsFalse(m.Scripted); m.Play("shrug", .1f); for (int i = 0; i < 200; i++) m.Tick(new BodyInput { Dir = Vector3.forward }, Dt); Assert.IsNull(m.Act); }
+        [Test] public void AGrimaceGoesOverEverythingAndByItself()
+        {
+            var m = new DannyMotion(); void Run(int n) { for (int i = 0; i < n; i++) m.Tick(new BodyInput { Dir = Vector3.forward }, Dt); }
+            m.Play("sit_desk", 0f); m.Play("pain_on", .1f); Run(60); Assert.IsTrue(m.Scripted); Assert.AreEqual("sit_desk", m.Act); Assert.Greater(m.Face.x, .8f); Run(480); Assert.Less(m.Face.x, .05f); Assert.IsTrue(m.Scripted, "he still sits");
+            m.Play("cry_on", .1f); Run(240); Assert.Greater(m.Face.y, .8f); m.Stop(0f); Run(30); Assert.Greater(m.Face.y, .8f, "he weeps on when he gets up"); m.Play("face_off", 0f); Run(480); Assert.Less(m.Face.y, .05f);
+        }
+        [Test] public void ARecordedMovementKeepsTheFaceOfItsAct() { var m = new DannyMotion(); m.Wear("pose_shocked"); for (int i = 0; i < 90; i++) m.Tick(new BodyInput { Dir = Vector3.forward }, Dt); Assert.IsTrue(m.WantsCamera); Assert.Greater(m.Face.w, .5f); m.Wear(null); Assert.IsFalse(m.WantsCamera); }
         [Test] public void AnUnknownActIsRefused() => Assert.IsFalse(new DannyMotion().Play("moonwalk", .2f));
     }
 

@@ -17,6 +17,8 @@ namespace OneWatching
     {
         /// <summary>Is the key down now? It is let go for a moment after every stretch, so that something that wants a new press gets one. The longest hold of the game is eight seconds.</summary>
         public static bool Presses(float age, float stretch = 14f, float pause = .4f) => age >= 0f && age % (stretch + pause) < stretch;
+        /// <summary>What nobody can do from behind a curtain.</summary>
+        public static bool LeavesHiding(string goal) => goal is "goto" or "lead" or "interact" or "hold" or "film" or "pose" or "crouch";
         /// <summary>Does the next stretch of the way lead through this door, and is it close enough for the handle? Half a metre beyond the corner counts too: a corner of the way often lies on the sill.</summary>
         public static bool InTheWay(Vector3 me, Vector3 next, Vector3 door, float reach = 1.7f)
         {

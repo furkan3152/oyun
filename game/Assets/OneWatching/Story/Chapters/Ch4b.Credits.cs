@@ -18,7 +18,7 @@ namespace OneWatching
         static async Awaitable Credits(StoryContext c)
         {
             Vector3 steel = StoryContext.Up("main_doors", 1.35f) - StoryContext.At("main_doors").Forward * .5f; c.Objective("c4_08_ui_01", "shutter_panel");
-            c.Beside(async b => { await b.Until(() => b.Near("main_doors", 3.6f) || b.Near("shutter_panel", 2.4f)); await Quiet(b); b.Timeline((.2f, () => b.Sfx("shutter_rattle", steel, .9f)), (.75f, () => b.Sfx("shutter_rattle", steel, 1f, .92f)), (1.5f, () => b.Sfx("shutter_rattle", steel, .7f, .85f))); await b.Say("c4_08_danny_01"); });
+            c.Beside(async b => { await b.Until(() => b.Near("main_doors", 3.6f) || b.Near("shutter_panel", 2.4f)); await Quiet(b); b.Timeline((.2f, () => b.Sfx("shutter_rattle", steel, .9f)), (.75f, () => b.Sfx("shutter_rattle", steel, 1f, .92f)), (1.5f, () => b.Sfx("shutter_rattle", steel, .7f, .85f))); b.Anim("cry_on"); await b.Say("c4_08_danny_01"); });
             await c.MotorUp(c.Speedrun ? 60f : 104f); c.Done(); c.Hush();
 
             using (c.Freeze("home"))
