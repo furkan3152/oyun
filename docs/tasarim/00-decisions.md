@@ -68,8 +68,11 @@
 
 18. **Glimpses (owner's question of 27 December).** Something watches in secret: half a face and four fingers at a door ajar, round a corner, behind shop glass. Six slots, four to six of them seen in a night (the check cut the places that hardly any player would have seen; fewer and surely seen is better than many), never in a hunt or a scene, never lethal, gone when looked at. The pause of three minutes and the silence during speech count for Peeky only, not for the figure and the plush: these are placed unseen and never move before his eyes. A scene that needs Peeky always takes him from a glimpse at once. Details: `18-glimpses.md`, code `Story/Night/Glimpses*.cs`.
 
+19. **Voices are crackle, not words (the owner, 27 December).** "Plain speech is not universal": nobody in this game speaks understandable words. Every spoken line is a voice that cannot be understood, broken up by crackle as if it came over an old tape, a radio or a bad line; the captions carry the words. It overrides every older sentence about spoken English, clear lines included: there is no exception. Each character keeps an own timbre, speed and melody, and the feeling of the line must be heard without the words. Breath, laughter, weeping and screams are not speech and stay human. Because the words are only read: captions are on from the start and large enough; in a chase a line is at most six words; nothing the player must know is only heard. Credits say how the voices were made.
+
 ### Seen in the running game, to be repaired (whoever owns the file)
 - c1.08: the task says "Stay hidden" and the prompt says "Step out", but the picture is taken from outside the photo booth. From the moment he is hidden the camera must be inside, behind the curtain.
 - White text of the camcorder, the task and the chat cannot be read on light floors (c1.04, c1.08): a soft dark shade behind it, also at 200 percent text size.
 - c1.04: by day Danny is cut in half by the left edge of the picture while he stands at the window. Keep him whole or leave him out.
 - c1.09: far too dark in the built game; the curtain of the booth he may hide behind must be readable.
+- Booth pictures `photo_strip_1..4`: render them again with `p2_booth.py` as soon as Danny's new clothes are exported; the torn collar shows in all four.
