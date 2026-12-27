@@ -35,7 +35,7 @@ namespace OneWatching
         /// <summary>One viewer. Below ground nobody else has ever stayed.</summary>
         static void Below(StoryContext c, string at, MusicState music, LightPreset light = LightPreset.Blackout)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c);
+            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c); Ch2.OccupiedCard(c); Reels.Hanger(c, false);
         }
         /// <summary>A point beside an anchor, in metres of the plan: east, south, up.</summary>
         static Vector3 By(string anchor, float east, float south, float up = 0f) => StoryContext.Pos(anchor) + new Vector3(east, up, -south);
@@ -44,7 +44,7 @@ namespace OneWatching
         /// <summary>Whoever stands there is in his picture and in light. In the dark nothing down here counts as seen.</summary>
         static bool Shown(Vector3 feet) => G.Player != null && G.Player.Sees(feet + Vector3.up * 1.2f, .06f) && (G.World == null || G.World.LightAt(feet + Vector3.up) > .1f);
         static bool InView(Vector3 at) => G.Player != null && G.Player.Sees(at, .04f);
-        static bool Among(string room, string rooms) { if (string.IsNullOrEmpty(room)) return false; foreach (var r in rooms.Split(' ')) if (r == room) return true; return false; }
+        /** asked every frame: makes no garbage */ static bool Among(string room, string rooms) { if (string.IsNullOrEmpty(room)) return false; for (int at = 0; (at = rooms.IndexOf(room, at, StringComparison.Ordinal)) >= 0; at += room.Length) { int end = at + room.Length; if ((at == 0 || rooms[at - 1] == ' ') && (end == rooms.Length || rooms[end] == ' ')) return true; } return false; }
         static ILamp Lamp(string plan, string old = null) => G.World?.Lamp(plan) ?? (old != null ? G.World?.Lamp(old) : null);
         static Vector3 PropAt(string id, Vector3 otherwise) { var p = G.World?.Prop(id); return p ? p.transform.position : otherwise; }
         static IMannequin Figure(string id, Vector3 at, float yaw, string pose, MannequinState state = MannequinState.Prop, int number = 0) { var m = G.Enemies?.Mannequin(id) ?? G.Enemies?.SpawnMannequin(id, at, yaw, pose, number); if (m != null) m.State = state; return m; }
@@ -56,6 +56,12 @@ namespace OneWatching
 
         /// <summary>No input for some seconds. Nothing down here comes for somebody who has put the mouse down.</summary>
         sealed class Rest { Vector3 at, look; public float Seconds { get; private set; } public bool Tick(StoryContext c, float after) { var p = G.Player; if (p == null) return false; if ((p.Transform.position - at).sqrMagnitude > .0009f || (p.LookDir - look).sqrMagnitude > .0004f) { at = p.Transform.position; look = p.LookDir; Seconds = 0f; } else Seconds += c.Dt; return Seconds > after; } }
+
+        /// <summary>For the Setup of every scene of chapter 4 and of the last round: what he has left behind down here is still there, and what he began can still be finished. The engine hums, No. 3 lies or stands, the flower waits, a hand has gone over the candles.</summary>
+        internal static void Keeps(StoryContext c)
+        {
+            Crack(c); Hum(c); Loosened(c); No3(c); Candle(c); Angel(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); Ch2.OccupiedCard(c); LapCones.Lie(c);
+        }
 
         // ---- things that lie where they lie, whichever scene is running
         static readonly (string note, string title, string line)[] papers =

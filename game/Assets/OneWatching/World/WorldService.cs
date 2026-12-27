@@ -108,7 +108,7 @@ namespace OneWatching.World
         public float LightAt(Vector3 p, bool includeFlashlight = true)
         {
             int zone = mall.Zone(p); if (zone == mall.BedZone) return .5f; float e = 0; if (zone >= 0) { e = mall.Field.Sum(zone, p, rig); var s = sky[zone]; e += (s.x + s.y + s.z) * (kinds[zone] == LightPresets.Kind.Public ? .85f : .33f); /* skylights */ } else e = .12f;
-            for (int i = 0; i < lampList.Count; i++) { var l = lampList[i]; if (l.Now < .01f || (l.Position - p).sqrMagnitude > l.Range * l.Range) continue; float k = l.At(p); if (k > .02f && CanSee(l.Position, p)) e += k; }
+            for (int i = 0; i < lampList.Count; i++) { var l = lampList[i]; if (l.Twin || l.Now < .01f || (l.Position - p).sqrMagnitude > l.Range * l.Range) continue; float k = l.At(p); if (k > .02f && CanSee(l.Position, p)) e += k; }
             float a = LightField.Tone(e); if (!includeFlashlight) return a; float dark = 1 - a; if (G.Player != null) dark *= 1 - Mathf.Clamp01(G.Player.FlashlightAt(p)); var coop = G.Coop; if (coop != null) dark *= 1 - Mathf.Clamp01(coop.PartnerLight(p)); return 1 - dark;
         }
 
@@ -118,7 +118,8 @@ namespace OneWatching.World
         {
             RemoveLamp(id); int zone = mall.Zone(pos); var l = LightKit.Make(id, pos, dir.sqrMagnitude < .001f ? Vector3.down : dir, color, intensity, range, angle, lampRoot.transform, mall, zone, body); l.BuiltIn = body; l.Silent(on); lamps[id] = l; RefreshLamps(); return l;
         }
-        public ILamp Lamp(string id) => id != null && lamps.TryGetValue(id, out var l) ? l : null;
+        /// <summary>A lamp the story hung up or one that hangs here from the start, else the lamp of lighting.json with this name.</summary>
+        public ILamp Lamp(string id) => id == null ? null : lamps.TryGetValue(id, out var l) ? l : air?.Ask(id); public void LightAs(string beat) => air?.As(beat);
         public void RemoveLamp(string id) { if (id == null || !lamps.TryGetValue(id, out var l)) return; if (l.Shaft) mall.Shared.RemoveAll(x => x.r == l.Shaft); l.Destroy(); lamps.Remove(id); RefreshLamps(); }
         void RefreshLamps() { lampList.Clear(); lampList.AddRange(lamps.Values); }
         // Lamps with a body that hang in the mall from the start, switched off.

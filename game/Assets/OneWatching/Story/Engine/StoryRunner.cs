@@ -34,13 +34,13 @@ namespace OneWatching
         public void Tick(float dt)
         {
             if (!running) return; state.Tick(dt);
-            TickSkip(dt); if (dt > 0f && state.CutDepth == 0) TickCloset(dt);
+            TickSkip(dt); if (dt > 0f && state.CutDepth == 0 && state.Reel == null) TickCloset(dt);
         }
         /// <summary>He settles down in a hiding place, nothing hunts him: c2.95 plays inside the running scene. Once in a run; whoever leaves before the door opens gets another chance.</summary>
         void TickCloset(float dt)
         {
-            string id = order.Resolve(ClosetClock.Beat), hide = G.Player?.HidingIn; if (id == null || G.Game == null) return; int now = order.IndexOf(state.Beat?.Id), from = order.IndexOf(order.Resolve(ClosetClock.First)), to = order.IndexOf(order.Resolve(ClosetClock.Last));
-            bool open = !G.Game.Get("done." + id, false) && from >= 0 && now >= from && now <= to; if (!open && home == null) { closet = new ClosetClock(); state.ClosetSeconds = 0f; return; }
+            string id = order.Resolve(ClosetClock.Beat), hide = G.Player?.HidingIn; if (id == null || G.Game == null) return;
+            bool open = (hide != null || home != null) && !G.Game.Get("done." + id, false) && ClosetClock.Open(order, state.Beat?.Id, G.Game.Get("no3_up", false)); if (!open && home == null) { if (closet.Seconds > 0f) closet = new ClosetClock(); state.ClosetSeconds = 0f; return; }
             bool full = closet.Tick(hide, open && ClosetClock.Qualifies(G.Player?.HideFamily), G.Enemies != null && G.Enemies.AnyoneHunting, GameInput.IdleSeconds, dt); state.ClosetSeconds = closet.Seconds;
             if (full) { MarkDone(id); G.Game.Keep("done." + id); G.Game.Set("occupied_at", hide); G.Game.Keep("occupied_at"); HidePlaces.Mark(hide); }
             if (home != null && open && closet.Seconds <= 0f) { home.Cancel(); home = null; } else if (home == null && open && closet.Seconds >= ClosetClock.Settles) { var t = CancellationTokenSource.CreateLinkedTokenSource(cts.Token); home = t; Settle(id, t); }
@@ -110,7 +110,8 @@ namespace OneWatching
         /// <summary>At the end of c5.05, c5.06 and c5.07 the night is asked. True: one of the five begins now.</summary>
         bool Decide(string window)
         {
-            if (G.Run is not { } run || state.EndRun || EndingBook.Current.Resolve(window, run.Night.Value) is not { } e) return false; state.Ending = e; G.Game?.Set("ending", e.Id); if (order.Resolve(e.Scene) == null) Debug.LogWarning($"Story: ending '{e.Scene}' has no scene yet"); Ev.EndingDecided?.Invoke(e.Id); return true;
+            if (G.Run is not { } run || state.EndRun || EndingBook.Current.Resolve(window, run.Night.Value) is not { } e) return false; if (order.Resolve(e.Scene) == null) { Debug.LogError($"Story: ending '{e.Scene}' has no scene"); var last = EndingBook.Current.Endings[^1]; if (Beats.Short(last.Window) != Beats.Short(window) || order.Resolve(last.Scene) == null) return false; e = last; } // the last one is always possible
+            state.Ending = e; G.Game?.Set("ending", e.Id); Ev.EndingDecided?.Invoke(e.Id); return true;
         }
         /// <summary>After the last picture: counted and saved, the credits, the two officers, and one more view. Then the menu.</summary>
         async Awaitable NightEnds(EndingBook.Ending e, int gen)

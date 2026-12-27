@@ -6,16 +6,16 @@ using NUnit.Framework;
 using UnityEngine;
 namespace OneWatching.Tests
 {
-    /// <summary>What lies beside the Unity project: docs and tools. The project is often tested as a copy somewhere else; then OW_REPO names the repository, or docs and tools (links are enough) lie beside the copy.</summary>
+    /// <summary>What lies beside the Unity project: docs and tools. The project is often tested as a copy somewhere else; then OW_REPO names the repository, or docs, tools and game (links are enough) lie in a folder above the copy.</summary>
     static class Repo
     {
-        /// <summary>The folder that holds docs and tools, or null.</summary>
+        /// <summary>The folder that holds docs, tools and game, or null.</summary>
         public static string Root
         {
             get
             {
                 var places = new List<string>(); if (Environment.GetEnvironmentVariable("OW_REPO") is { Length: > 0 } named) places.Add(named); for (var d = new DirectoryInfo(Application.dataPath).Parent?.Parent; d != null; d = d.Parent) places.Add(d.FullName);
-                foreach (var p in places) if (File.Exists(Path.Combine(p, "docs", "tech", "story-authoring.md")) && Directory.Exists(Path.Combine(p, "tools"))) return p; return null;
+                foreach (var p in places) if (File.Exists(Path.Combine(p, "docs", "tech", "story-authoring.md")) && Directory.Exists(Path.Combine(p, "tools")) && Directory.Exists(Path.Combine(p, "game", "Assets"))) return p; return null;
             }
         }
         /// <summary>The path of a file of the repository. A project without its repository (only the game was handed on) cannot be held against it.</summary>

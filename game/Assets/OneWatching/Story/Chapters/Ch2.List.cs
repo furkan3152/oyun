@@ -98,7 +98,7 @@ namespace OneWatching
         }
 
         // ---- papers that lie where they lie, and the tape under the counter
-        static void Papers(StoryContext c)
+        internal static void Papers(StoryContext c)
         {
             foreach (var (prop, note, title) in new[] { ("note_2", "note_02", "note_02_title"), ("note_3", "note_03", "note_03_title") })
             {

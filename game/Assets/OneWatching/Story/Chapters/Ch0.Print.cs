@@ -29,7 +29,8 @@ namespace OneWatching
     static class PlanLamps
     {
         /// <param name="k">share of what the plan gives the lamp, 0 to 1</param>
-        public static void Set(string ids, float k) { foreach (var id in ids.Split(' ', StringSplitOptions.RemoveEmptyEntries)) if (G.World?.Lamp(id) is { } l) { l.On = k > 0.01f; l.Intensity = k; } }
+        public static void Set(string ids, float k) { if (ids.IndexOf(' ') < 0) One(ids, k); else foreach (var id in ids.Split(' ', StringSplitOptions.RemoveEmptyEntries)) One(id, k); }
+        static void One(string id, float k) { if (G.World?.Lamp(id) is not { } l) return; l.On = k > 0.01f; l.Intensity = k; }
         public static void Sink(StoryContext c, string id, float from, float to, float seconds) => c.Beside(async b =>
         {
             var l = G.World?.Lamp(id); if (l == null) return; b.OnLeave(() => { l.Intensity = 1f; l.On = true; });

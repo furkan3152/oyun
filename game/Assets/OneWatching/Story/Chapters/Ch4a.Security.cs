@@ -19,18 +19,20 @@ namespace OneWatching
 
         static void OfficeSetup(StoryContext c)
         {
-            Night(c, "gallery_s", 30000); if (c.Me.y > 3f || c.Loading) { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); } Watch(rounds); float yaw = StoryContext.At("security_desk").Yaw;
-            void Put(string type, string id, Vector3 at, float turn = 0f) { if (G.World != null && !G.World.Prop(id)) c.Spawn(type, at, yaw + turn, id, true); }
-            Put("postit", "gary_card", Card + Vector3.up * .001f, -4f); Put("note_phonebill", "gary_bill", Bill, -12f); Put("security_logbook", "gary_log", Book, 6f); Put("coffee_cup", "gary_yogurt", Cup);
-            for (int t = 1; t <= 6; t++) if (!c.Get("tape.T" + t, false) && !c.Get("tape_found.T" + t, false)) Put("vhs_tape_" + t, "lost_tape_" + t, OnShelf(t % 2 == 0 ? .49f : .27f, 1.66f + (t - 1) / 2 * .028f), 90f); if (c.Get("rabbit", "") == "box") Put("plush_bunny", "lost_rabbit", OnShelf(.42f, 1.946f), 90f); // somebody has set it upright
+            Night(c, "gallery_s", 30000); if (c.Me.y > 3f || c.Loading) { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); } Watch(rounds); Desk(c);
+        }
+        /// <summary>What lies on his desk. Nobody clears it away tonight.</summary>
+        internal static void Desk(StoryContext c)
+        {
+            float yaw = StoryContext.At("security_desk").Yaw; void Put(string type, string id, Vector3 at, float turn = 0f) { if (G.World != null && !G.World.Prop(id)) c.Spawn(type, at, yaw + turn, id, true); }
+            Put("postit", "gary_card", Card + Vector3.up * .001f, -4f); Put("note_phonebill", "gary_bill", Bill, -12f); Put("security_logbook", "gary_log", Book, 6f); if (c.Get("yogurt", "") != "eaten") Put("coffee_cup", "gary_yogurt", Cup);
+            if (c.Get("rabbit", "") == "box") Put("plush_bunny", "lost_rabbit", OnShelf(.42f, 1.946f), 90f); // somebody has set it upright
         }
 
         // ---- c4.04
         static async Awaitable Office(StoryContext c)
         {
             c.Objective("c4_04_ui_05", "security_desk", "c4_04_ui_05_hint"); var above = StoryContext.Up("security_desk", 4.3f); bool sat = false; int watched = 0;
-            // far down in the dead shaft behind the food court a doll sings, much too slowly
-            c.Beside(async b => { while (true) { await b.Wait(22f, 34f); if (b.S.Speaking || !In(b, "food_court concourse_f security")) continue; b.Sfx("doll_jingle_full", StoryContext.Pos("food_kitchen") + Vector3.down * 6f, .45f, .55f); } });
             using (c.Goal("goto", "security_desk", StoryContext.Pos("security_desk"), 1.8f)) await c.Until(() => c.Room == "security");
             var chair = G.World?.Prop(Chair); c.Beside(async b => { if (!chair) return; float v = 46f; b.Sfx("steps_above", above, .8f); while (v > 0f) { chair.transform.Rotate(0f, v * b.Dt, 0f, Space.World); v -= 17f * b.Dt; await b.Frame(); } b.Sfx("switch_click", chair.transform.position + Vector3.up * .4f, .25f); for (int i = 1; i <= 3; i++) { await b.Wait(1.5f); b.Sfx("steps_above", above + (StoryContext.Pos("gallery_e") - StoryContext.Pos("gallery_w")).normalized * (i * 4f), .8f - i * .2f); } });
             await c.Until(() => c.Near(ChairAt(), 2.3f), 9f); await c.Say("c4_04_danny_09");
@@ -40,8 +42,7 @@ namespace OneWatching
             var ring = c.Spot("gary_card", Card + Vector3.up * .05f, "ui_player_take", s => Read("c4_04_note_01"), 0f, 1.7f); var due = c.Spot("gary_bill", Bill, "ui_player_take", s => Read("c4_04_note_03"), 0f, 1.7f); var log = c.Spot("gary_log", Book, "ui_player_take", s => Read("c4_04_note_02"), 0f, 1.7f);
             var meal = c.Spot("gary_yogurt", Cup + Vector3.up * .05f, "c4_04_ui_04", s => { c.Keep("yogurt", "eaten"); c.Sfx("eat_crunch", c.InFront(), .3f, .7f); G.World?.Despawn("gary_yogurt"); c.Beside(async b => { await b.Until(() => !b.S.Speaking, 8f); await b.Say("c4_04_danny_08"); }); }, .8f, 1.7f);
             if (c.Get("yogurt", "") == "") c.Beside(async b => { await b.LookAt(Cup, 1f, 9f); if (b.Get("yogurt", "") == "") b.Keep("yogurt", "seen"); });
-            var lost = new List<StorySpot>(); for (int t = 1; t <= 6; t++) { int n = t; var p = G.World?.Prop("lost_tape_" + t); if (!p) continue; lost.Add(c.Spot("lost_tape_" + t, p.transform.position, "ui_player_take", s => { c.Sfx("item_pick", s.Focus, .8f); G.World?.Despawn("lost_tape_" + n); c.Keep("tape_found.T" + n, true); G.Game?.AddItem("vhs_tape_" + n); }, 0f, 1.8f)); }
-            c.Extras("desk", ring, due, log, meal); if (lost.Count > 0) c.Extras("lost", lost.ToArray()); c.Beside(async b => { await b.LookAt(OnShelf(.38f, 1.66f), .5f, 14f); G.UI?.Toast(StoryContext.T("c4_04_ui_02"), 3f); });
+            c.Extras("desk", ring, due, log, meal); c.Beside(async b => { await b.LookAt(OnShelf(.38f, 1.66f), .5f, 14f); G.UI?.Toast(StoryContext.T("c4_04_ui_02"), 3f); });
             void Read(string id) { c.Sfx("paper_slide", c.InFront(), .7f); G.UI?.AddNote(id); G.UI?.ShowNote(id); }
 
             // The recordings of this night. Whoever does nothing gets them all the same.

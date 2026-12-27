@@ -13,7 +13,7 @@ fit('bulkhead', 'oval wall lamp behind a wire guard', 'stairs', 'point', 4000, 2
 fit('dome', 'enamelled dome on a pipe', 'stores, engine, boilers, dock', 'spot', 2850, 34., 9, 96, 60, 12, 'tungsten', shadow=True)
 fit('bay', 'twin tube on a tray, one relay per bay group', 'Level P', 'spot', 4000, 12., 10, 138, 70, 6, 'relay', shadow=True, hex='#eef7ea')
 fit('track', 'small spot on a rail', 'fashion, toys, coffee, Home', 'spot', 3000, 34., 7, 42, 26, 12, 'led', shadow=True)
-fit('window_spot', 'spot on the inside rail of a shop window, on its own timer; stands behind the figures and throws their shapes on the glass', 'shop windows', 'spot', 3200, 17., 8, 56, 26, 12, 'led', shadow=True)
+fit('window_spot', 'spot on the inside rail of a shop window, on its own timer; stands behind the figures and throws their shapes on the glass', 'shop windows', 'spot', 3200, 28., 8, 56, 26, 12, 'led', shadow=True)
 fit('globe', 'opal globe', 'chandelier in Bellamy\'s, playhouse', 'point', 2750, 2.2, 6, lens=4, strike='tungsten')
 fit('pendant', 'old smoked-glass pendant', 'East Wing', 'point', 2700, 3.6, 7.5, lens=4, strike='tungsten')
 fit('mirror_light', 'strip over the mirror', 'toilets, fitting rooms, salon', 'spot', 4000, 2.4, 4.5, 130, 80, 3.5, 'tube')
@@ -29,7 +29,7 @@ fit('candle_group', 'a rack or cluster of flames, one lamp for all of them', 'ch
 fit('exit_sign', 'green running man on a battery', 'every way out', 'point', 0, .13, 3.2, lens=1.5, strike='none', use='baked', hex='#35ff86')
 fit('exit_strip', 'escape line at the foot of the wall, on the same battery', 'concourse, rear corridors', 'line', 5400, 0, 0, lens=.02, strike='none', use='glow')
 fit('twin_head', 'battery lamp with two heads; flat all evening, charged again by the engine', 'walls of public rooms', 'spot', 5600, 5.5, 9, 96, 46, 8, 'led', 'realtime')
-fit('vending', 'the lit front of a drinks machine', 'street, gallery, Level P lobby', 'spot', 5600, 3.4, 6.5, 150, 70, 2.2, 'tube', 'realtime')
+fit('vending', 'the lit front of a drinks machine', 'street, gallery, Level P lobby', 'spot', 5600, 6., 6.5, 150, 70, 2.2, 'tube', 'realtime')
 fit('cabinet', 'an arcade screen and its marquee', 'arcade', 'spot', 0, 8.5, 6.5, 140, 70, 2.6, 'relay', 'realtime', hex='#7fd8ff')
 fit('crt', 'a tube television', 'VoltHouse, carts, stores', 'spot', 8000, 1.8, 5.5, 140, 60, 2.2, 'crt', 'realtime')
 fit('tv_wall', 'twelve screens at once', 'VoltHouse', 'spot', 7500, 9., 11, 150, 80, 1.7, 'crt', 'realtime', True)
@@ -53,7 +53,7 @@ fit('salon_lamp', 'the only tidy lamp of the wing', 'salon table', 'point', 2800
 fit('street_lamp', 'a lamp on the empty lot', 'outside the main doors', 'spot', 2500, 60., 18, 120, 60, 10, 'none', 'realtime')
 fit('moon', 'the moon through the glass roof', 'atrium, glass floor, chapel', 'spot', 0, 320., 34, 62, 44, 0, 'none', 'both', True, '#d2dae5')
 fit('sky_glass', 'open sky through glass: dawn, or a grey first hint', 'atrium, dock gap, main doors', 'spot', 0, 60., 30, 120, 70, 0, 'none', 'realtime', True, '#b9c6d8')
-fit('sun', 'low evening sun through the glass front', 'entrance', 'spot', 2500, 15000., 60, 34, 28, 0, 'none', 'both', True)
+fit('sun', 'low evening sun through the glass front', 'entrance', 'spot', 2500, 22000., 60, 34, 28, 0, 'none', 'both', True)
 STRIKE = dict(tube='two short glows and it stays: 0.00 off, 0.12 at 40%, 0.50 at 20%, 0.90 full. Never more than two before it stays', tungsten='up in 0.18 s, down in 0.45 s and redder while it dies', led='0.08 s, no colour shift', relay='0.05 s after an audible relay', crt='a line, then the picture: 0.7 s', hand='one click, 0.05 s', slow='rises for 1.6 s', none='always on')
 # ------------------------------------------------------------------ districts
 D = {
@@ -80,7 +80,7 @@ def shops(v, w=ALL_SHOPS): return {c: v for c in w}
 S = {}
 def state(n, title, preset, when, circuits, sign, twin, moon, sky, day, fog, amb, post, pools=8, bounce=0., tint=None, vary=0., note=''): S[n] = dict(title=title, preset=preset, when=when, circuits=circuits, exit_sign=sign, twin_head=twin, moon=moon, skylight=sky, sun=day, fog=fog, ambient=amb, post=post, pool_max=pools, bounce=bounce, tint=tint or '#ffffff', unsteady=vary, note=note)
 # main: share of the finished map on full mains, steep: 1 = as made, more = what is lit stays and the rest falls away, pools: how much of the real lamps lies on top
-def maps(n): return dict(main=.50, steep=1.8, pools=.6) if n in ('day', 'day_sunset') else dict(main=1., steep=1.0, pools=.25) if n == 'false_morning' else dict(main=1., steep=1.3, pools=1.)
+def maps(n): return dict(main=.38, steep=1.9, pools=.95) if n in ('day', 'day_sunset') else dict(main=1., steep=1.0, pools=.25) if n == 'false_morning' else dict(main=1., steep=1.3, pools=1.)
 def P(ev, con, sat, temp, tint, bloom, vig, grain, sh, hi, filt='#ffffff', bal=0): return dict(postExposure=ev, contrast=con, saturation=sat, colorFilter=filt, temperature=temp, tint=tint, splitShadows=sh, splitHighlights=hi, splitBalance=bal, bloomIntensity=bloom, vignette=vig, grain=grain)
 NIGHT = {'night': 1, 'vending': 1}
 state('day', 'Open', 'Open', 'c1.01 to c1.07', {'main': 1, 'night': 1, 'vending': 1, **shops(1)}, 1, 0, 0, dict(hex='#ffe6cc', level=2.), 1., ('#9d968a', .0035), dict(sky='#6b6256', ground='#3e372f', level=1.), P(.20, 8, 0, -5, 0, .10, .16, .08, '#7a8085', '#85807a'), 6, note='Warm and busy. Coves carry the room, halogen gives the sparkle, the sun gives one hard edge')

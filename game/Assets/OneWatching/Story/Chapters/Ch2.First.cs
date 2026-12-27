@@ -102,7 +102,7 @@ namespace OneWatching
             {
                 float len = c.S.Speaking ? 0f : c.SayOver("c2_02_danny_02"); await c.Wait(1.3f); G.Player?.LookAt(gap, .5f); c.Anim("reach"); c.Sfx("cloth_move", gap, .6f); await c.Wait(1.5f); c.Sfx("shutter_rattle", gap, .3f, 1.9f); await c.Wait(.55f);
                 door?.MoveTo(0f, .12f); c.Sfx("door_close_exit", gap, .9f); c.Hush();
-                if (c.Get(Hand, "") == "") { c.Set(Hand, "open"); c.Sfx("danny_gasp", null, .9f); G.Player?.Shake(.55f, .3f); await c.Wait(.25f); Print(c, "blood_finger_tips", gap); await c.Wait(.5f); Print(c, "blood_grip", bar); Mark(c, On(Cfg.ReduceSensitive) ? "blood_drop_a" : "blood_drops_c", By("exit_door", .62f, -.5f, .004f), 40f); }
+                if (c.Get(Hand, "") == "") { c.Set(Hand, "open"); c.Sfx("danny_gasp", null, .9f); G.Player?.Shake(.55f, .3f); await c.Wait(.25f); Print(c, "blood_finger_tips", gap); await c.Wait(.5f); Print(c, "blood_grip", bar); Mark(c, Blood.Reduced ? "blood_drop_a" : "blood_drops_c", By("exit_door", .62f, -.5f, .004f), 40f); }
                 await c.Wait(.9f); c.Anim("idle", .4f); _ = len;
             }
             c.Set(BarPushed, true); c.S.Progress();

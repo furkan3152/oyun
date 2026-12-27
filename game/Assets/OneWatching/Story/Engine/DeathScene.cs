@@ -19,6 +19,6 @@ namespace OneWatching
         public DeathShot(string cause, bool brief, Layout.Anchor at) { Cause = cause; Brief = brief; At = at; }
         public bool ByPeeky => DeathLog.IsPeeky(Cause);
         /// <summary>The player wants less of it: same scene, same sounds, cut earlier, dark stains.</summary>
-        public bool Reduced => G.Settings != null && G.Settings.On(Cfg.ReduceSensitive);
+        public bool Reduced => Blood.Reduced;
     }
 }

@@ -14,6 +14,8 @@ namespace OneWatching
             return named ?? open;
         }
         public static bool Learns(Layout l, string beat) => l != null && beat != null && l.NoKill.Count > 0 && l.NoKill.Contains(Beats.Short(beat));
+        /// <summary>The two scenes in which a mistake is put right twice before it kills. After that there is no picture and no joke, only black and one breath.</summary>
+        public static bool Plain(string beat) => Beats.Short(beat) is "c3.09" or "c4.07";
         static bool Has(string[] all, string one) => one != null && Array.IndexOf(all, one) >= 0;
     }
 }

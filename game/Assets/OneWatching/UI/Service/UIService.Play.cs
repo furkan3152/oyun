@@ -20,7 +20,7 @@ namespace OneWatching
             subtitles.Say(speaker, text, seconds, Mathf.RoundToInt(96 / Val(Cfg.SubtitleSize, 1f)));
         }
         public void ClearSubtitles() => subtitles.Clear();
-        public void Caption(string lineId, Vector3? pos, float seconds = 2f) { if (!On(Cfg.Captions) || string.IsNullOrEmpty(lineId)) return; captions.Add(lineId, T.Has(lineId) ? T.S(lineId) : lineId, pos, seconds); }
+        public void Caption(string lineId, Vector3? pos, float seconds = 2f) { if (!On(Cfg.Captions) || string.IsNullOrEmpty(lineId)) return; captions.Add(lineId, (T.Has(lineId) ? T.S(lineId) : lineId).Replace(", {direction}", ""), pos, seconds); } // where it comes from is the arrow beside it
 
         // ---- objectives. TaskList is the truth when the story sends one; Objective alone still makes a list
         IReadOnlyList<(string id, string text, bool done)> tasks; bool fromList; readonly List<(string id, string text, bool done)> own = new(); readonly Dictionary<string, Vector3> targets = new(); string order;

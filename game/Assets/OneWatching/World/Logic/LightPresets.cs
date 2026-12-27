@@ -122,10 +122,10 @@ namespace OneWatching.World
             foreach (var (id, e) in (JObject)o["beats"]) { var n = new Beat { Id = id, State = (string)e["state"], Key = (string)e["key"], Ev = F(e["ev"]) }; if (e["lamps"] is JObject l) foreach (var (lamp, v) in l) n.Lamps[lamp] = F(v, 1); if (e["zones"] is JObject z) foreach (var (zone, v) in z) n.Zones[zone] = ShowOf(v); if (e["shadow"] is JArray sh) n.Shadows = sh.Select(x => (string)x).ToArray(); p.Beats[id] = n; }
             return p;
         }
-        /// <summary>The beat of the plan for a beat of the story: the same id, or the span it lies in ("c1.03-06").</summary>
+        /// <summary>The beat of the plan for a beat of the story: the same id, its short form ("c2.06_under_the_lamp" is "c2.06" there), or the span it lies in ("c1.03-06").</summary>
         public Beat BeatOf(string id)
         {
-            if (string.IsNullOrEmpty(id)) return null; if (Beats.TryGetValue(id, out var b)) return b; int dot = id.IndexOf('.'); if (dot < 0 || !int.TryParse(new string(id.Skip(dot + 1).TakeWhile(char.IsDigit).ToArray()), out int n)) return null; string chapter = id.Substring(0, dot + 1);
+            if (string.IsNullOrEmpty(id)) return null; if (Beats.TryGetValue(id, out var b)) return b; int line = id.IndexOf('_'); if (line > 0) { id = id.Substring(0, line); if (Beats.TryGetValue(id, out b)) return b; } int dot = id.IndexOf('.'); if (dot < 0 || !int.TryParse(new string(id.Skip(dot + 1).TakeWhile(char.IsDigit).ToArray()), out int n)) return null; string chapter = id.Substring(0, dot + 1);
             foreach (var k in Beats.Values) { int dash = k.Id.IndexOf('-'); if (dash < 0 || !k.Id.StartsWith(chapter, StringComparison.Ordinal)) continue; if (int.TryParse(k.Id.Substring(dot + 1, dash - dot - 1), out int a) && int.TryParse(k.Id.Substring(dash + 1), out int z) && n >= a && n <= z) return k; } return null;
         }
         /// <summary>The state the building shows. The preset of the game counts more than the plan: a beat whose state belongs to another preset only lends its lamps.</summary>

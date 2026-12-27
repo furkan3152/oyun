@@ -120,7 +120,7 @@ namespace OneWatching
         static void TapeCard(string label, string osd, string task) => G.UI?.Toast(StoryContext.T(label) + "\n" + StoryContext.T(osd) + "\n\n" + StoryContext.T(task), 5f);
 
         // ---- c2.90 : line eight. A girl went home for dinner, and nothing else happened to her
-        static async Awaitable SignUps(StoryContext c)
+        internal static async Awaitable SignUps(StoryContext c)
         {
             G.Enemies?.CalmAll(); var shutter = G.World?.Shutter(NightWork.FrontDoor); var dial = shutter?.Dial; float turns = dial?.Turns ?? 0f;
             try { shutter?.Set(ShutterDial.Full, false); await c.Tape("T3", "atrium_center", LineEight, "mall_day", true); }
@@ -145,7 +145,7 @@ namespace OneWatching
             c.Beside(async b => { await b.Until(() => signed && (waits || b.Near(line, 2f)), 40f); if (nell?.Transform) { nell.LookAt(G.Player?.Transform); await b.Wait(.8f); await b.Until(() => !b.S.Speaking, 6f); await Speak(b, "t3_nell_01", nell); await b.Wait(2f); nell.LookAt(null); } });
             c.Beside(async b => { await b.Until(() => signed, 60f); await b.Wait(11f); b.Sfx("horn_short", outside + Vector3.up, .6f); await b.Wait(.9f); await b.Until(() => !b.S.Speaking, 8f); b.S.StartLine("t3_crowd_02", b.S.Point("signup_car", By(gate, 3f, 0f, 1.4f), Quaternion.identity)); });
             // The line moves up by one, and by one. Two minutes, and the tape is over whether he goes or stays.
-            c.Beside(async b => { while (true) { await b.Wait(16f); for (int i = 1; i <= 6; i++) if (G.Enemies?.Character("t3_" + i) is { Transform: { } t } p) p.MoveTo(t.position + StoryContext.At(gate).Forward * .5f, .7f); } });
+            c.Beside(async b => { while (true) { await b.Wait(16f); for (int i = 1; i <= 6; i++) if (G.Enemies?.Character("signup_" + i) is { Transform: { } t } p) p.MoveTo(t.position + StoryContext.At(gate).Forward * .5f, .7f); } });
             using (c.Goal("goto", gate, outside, 2f)) left = await c.Until(AtDoors, Mathf.Max(20f, 118f - (c.Now - t0)));
             if (left && signed) { await c.Until(() => !c.S.Speaking, 4f); ricky?.LookAt(G.Player?.Transform); await Speak(c, "t3_ricky_03", ricky); await c.Wait(1f); }
             if (!left) return;

@@ -53,7 +53,7 @@ namespace OneWatching
         float RunTime { get; } bool Paused { get; set; } bool InMenu { get; }
         // ---- added by the core services; default bodies keep other implementations valid.
         // GameState owns the death sequence. On Ev.PlayerDied (raise it from IPlayer.Die, nothing else) it stops the story, books the sanity loss, runs IEnemies.KillCam and IUI.ShowDeath,
-        // rewinds the flags and calls IStory.Start(checkpoint). In chapter 5 the last allowed catch starts "end.3_number_eight" instead; the count is the flag "catches".
+        // rewinds the flags and calls IStory.Start(checkpoint). In chapter 5 the last allowed catch loads nothing: he wakes on plinth 8 in c5.05 ("woke_on_plinth"); the count is the flag "catches".
         // It also owns fades between runs: the picture is black when IStory.Start is called and fades in after the beat's Setup, unless the beat calls IUI.Fade itself or HoldBlack is set.
         // AddSanity: use the SanityReason names (Core/Rules.cs) so that amounts and caps of 0.4 apply; "clip:N03", "voicemail:vm2" and "story:c3.10" count once.
         /// <summary>Beat id of the last checkpoint, or null.</summary>
@@ -98,7 +98,7 @@ namespace OneWatching
         void ShutRows(Vector3 toward, float seconds, float value = 0f, LightPreset? then = null) { }
         /// <summary>A named single light that counts for LightAt (bulb, pull-cord lamp, spot). angle 0 = bulb, else the full cone in degrees. Adding an existing id moves it.</summary>
         ILamp AddLamp(string id, Vector3 pos, Vector3 dir, Color color, float intensity = 1f, float range = 6f, float angle = 0f) => null;
-        ILamp Lamp(string id) => null; void RemoveLamp(string id) { }
+        /** By name: a lamp a scene added, or one of lighting.json. Of those Intensity is the share of what the plan gives them, 0 to 1; the next beat finds them as the plan has them. */ ILamp Lamp(string id) => null; void RemoveLamp(string id) { } /** The lamps and the air of another beat of lighting.json, in the middle of a scene that changes its place. Until the next beat begins. */ void LightAs(string beatId) { }
         /// <summary>Security cameras. All feeds together cost at most one extra camera render per frame.</summary>
         void AddCamera(string id, Vector3 pos, Vector3 lookAt, float fov = 70f) { } /** cameraId null = back to the texture of SetScreen */ void ShowCamera(string screenId, string cameraId) { } Texture CameraFeed(string cameraId) => null;
         /// <summary>Breath on the nearest glass pane, and a smile drawn into it (0..1 = how far it is drawn). breath 0 clears it.</summary>

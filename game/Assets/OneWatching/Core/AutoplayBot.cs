@@ -5,12 +5,13 @@ using UnityEngine;
 namespace OneWatching
 {
     /// <summary>Plays the game unattended (-autoplay). Follows Ev.BotGoal, logs "BEAT id t=seconds" and quits: 0 on an ending, 2 when nothing moves for 180 game seconds, 3 on an exception.
-    /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -until menu when the story has run out and the menu is back, -continue plays on after an ending is reached.</summary>
+    /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -until menu when the story has run out and the menu is back, -continue plays on after an ending is reached.
+    /// -plan morning|redlight|hand|viral|eight behaves for one of the five endings, and any other ending is exit 2. -die, or -die "3,7", gets caught once in every way of the building, or in these; what is still missing at the end is exit 2 too.</summary>
     [ServiceProvider(1000), DefaultExecutionOrder(900)]
     public sealed class AutoplayBot : MonoBehaviour
     {
         const float ReachForUse = 1.35f;
-        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers, trace; float traceAt;
+        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers, trace; float traceAt; BotPlan plan; BotDeaths die;
         readonly Queue<(string name, float at)> pending = new();
 
         void Awake()
@@ -19,7 +20,7 @@ namespace OneWatching
             path = new PathFollower((int)GameState.Args.Num("seed", 1)); shotDir = GameState.Args.Str("shotdir"); if (shotDir != null) Directory.CreateDirectory(shotDir);
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
             Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
-            Listen(true); answers = GameState.Args.Has("answer"); trace = GameState.Args.Has("trace");
+            Listen(true); answers = GameState.Args.Has("answer"); trace = GameState.Args.Has("trace"); plan = BotPlan.Of(GameState.Args.Str("plan")); if (plan != null) { answers |= plan.Answers; Debug.Log($"PLAN {plan.Name}, wanted {plan.Ending}"); }
         }
         // Everything that counts as progress. Named, so that a bot that is gone lets go of the events: its goal and its fingers must not touch the next run.
         void Listen(bool on)
@@ -39,21 +40,32 @@ namespace OneWatching
         }
         void OnBeat(string id)
         {
-            beat = id; Finish(); stall.Progress("beat " + id); Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
+            beat = id; Finish(); inBeat = 0f; owed = null; stall.Progress("beat " + id); Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
         void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked;
-        void OnDeath(string cause) { deaths++; Finish(); Debug.Log($"DEATH {cause} beat={beat} n={deaths} t={t:0.0}"); }
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked; string reached_;
+        /// <summary>The night is over. Was it the one that was asked for?</summary>
+        void Judge()
+        {
+            if (plan != null && Endings.Index(plan.Ending) != Endings.Index(reached_)) { Quit(2, $"plan {plan.Name} led to {reached_}, not to {plan.Ending} ({Night()})"); return; }
+            if (die is { Open: true }) { Quit(2, "deaths nobody has seen: " + string.Join(", ", die.Missing)); return; } Quit(0, "ending " + reached_);
+        }
+        static string Night() => G.Run?.Night is { } n ? $"answers {n.Count(NightCounters.Answers)}, clips {n.Count(NightCounters.Clips)}, refusals {n.Count(NightCounters.Refusals)}, returns {n.Count(NightCounters.Returns)}, doll {G.Game?.Get("doll_in_bag", false)}, text '{G.Game?.Get("night_text", "")}', hand {G.Game?.Get("hand_taken", false)}, plinth {G.Game?.Get("plinth_seconds", 0)}" : "no night";
+        void OnDeath(string cause)
+        {
+            deaths++; string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f;
+            Debug.Log($"DEATH {cause} scene={scene ?? "-"}{(fell ? " (nobody came)" : "")} beat={beat} n={deaths} t={t:0.0}{(die != null ? " missing=" + string.Join(",", die.Missing) : "")}"); fell = false;
+        }
         void OnGoal(BotGoal g)
         {
             if (has && g.Kind == goal.Kind && g.Id == goal.Id) { goal = g; return; }
             Finish(); goal = g; has = true; goalAge = 0; planAt = 0; stall.Progress($"goal {beat} {g.Kind} {g.Id}");
         }
         void Finish() { has = false; path?.Clear(); Release(); }
-        void Release() { if (held != null) { Press(held, false); held = null; } G.Player?.BotMove(Vector3.zero, false); }
+        void Release() { if (held != null) { Press(held, false); held = null; } GameInput.VirtualMove(Vector2.zero); G.Player?.BotMove(Vector3.zero, false); }
         void Hold(string action) { if (held == action) return; Release(); held = action; Press(action, true); }
         static void Press(string action, bool down) { if (G.Player != null) G.Player.BotPress(action, down); else GameInput.VirtualPress(action, down); }
         /// <summary>Short presses, two per second.</summary>
@@ -63,14 +75,16 @@ namespace OneWatching
         {
             if (quitting) return; float dt = Time.deltaTime; t += dt; GameInput.ResetIdle();
             if (pending.Count > 0 && t >= pending.Peek().at) Shot(pending.Dequeue().name);
-            if (endAt > 0 && t >= endAt) { Quit(0, "ending"); return; }
+            if (endAt > 0 && t >= endAt) { Judge(); return; }
             if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
             if (G.Minigames != null && G.Minigames.Active) { Release(); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { if ((asked += dt) % 1.2f < .8f) { if (held == null) Hold("Interact"); } else if (held == "Interact") Release(); return; } asked = 0f;
-            var p = G.Player; if (!has || p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
+            var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
+            if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
+            if (Dies(p, dt) || Aside(p, dt) || !has || OnEight(p)) return;
             if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             switch (goal.Kind)
@@ -89,7 +103,7 @@ namespace OneWatching
                 case "look_away": var away = p.EyePos * 2 - goal.Target; away.y = p.EyePos.y - 0.6f; p.AimAt(away); break;
                 case "breathe": if (goalAge % 4f < 2f) Hold("Breathe"); else Release(); break;
                 case "crouch": Hold("Crouch"); Walk(p, 0.5f, false); break;
-                case "press": Tap(goal.Id); break; // an action by name
+                case "press": if (goal.Id == "HoldBreath" && plan is { StandsStill: true } && Beats.Short(beat) == "c4.90") Release(); else Tap(goal.Id); break; // an action by name
                 case "skip": Hold("Skip"); break;
                 case "minigame": Release(); if (goal.Target != default && (goal.Target - p.Transform.position).magnitude > 2.5f) Walk(p, 1.4f, false); break;
                 default: Release(); if (goal.Target != default) Face(p); break; // wait
@@ -98,7 +112,7 @@ namespace OneWatching
         /// <summary>Everything that can keep the bot, and a player, from going on: written into the reason of a stall, and every two seconds with -trace.</summary>
         string Facts()
         {
-            var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
+            var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (side != null) b.Append(", aside ").Append(side); if (owed != null) b.Append(", careless for death ").Append(owed); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
             if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); }
             if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
             return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
@@ -116,6 +130,52 @@ namespace OneWatching
             if (goal.Target != default && !Walk(p, reach, false) && goalAge < 40f) return; p.BotMove(Vector3.zero, false); Face(p);
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
+        }
+        // ---- what the plan makes him do beside the story
+        string side, owed; float sideAge, sideAt, inBeat, careless; bool fell; readonly Dictionary<string, int> tried = new();
+        /// <summary>Something he wants although nobody asks him to: a cap on the floor, a candle, a picture. The story waits; it always does. Two attempts of half a minute, then he lets it be.</summary>
+        bool Aside(IPlayer p, float dt)
+        {
+            if (plan == null || plan.Takes.Count == 0 && !plan.Films || p.Locked || p.CameraTaken || p.HidingIn != null || p.IsPosing || G.Story is { InCutscene: true }) { Drop(); return false; }
+            if (side == null) { if (t < sideAt) return false; sideAt = t + .3f; side = Near(p); if (side == null) return false; sideAge = 0f; Release(); path.Clear(); planAt = 0; stall.Progress("aside " + side); }
+            IInteractable thing = null; FilmSpot spot = null; if (side.StartsWith("film ")) { foreach (var s in FilmSpots.All) if (s.Alive && side == "film " + s.Id && !Filmed(s.Id)) spot = s; } else foreach (var i in Interactables.All) if (i.Id == side && i.Enabled) { thing = i; break; }
+            if ((sideAge += dt) > 34f) { tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; Debug.Log($"ASIDE {side} given up in {beat}"); Drop(); return false; }
+            if (thing == null && spot == null) { if (p.IsFilming) { Tap("Film"); return true; } Drop(); return false; }
+            if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); var kept = goal; float age = goalAge; try
+            {
+                goalAge = sideAge; if (thing != null) { goal = new BotGoal { Kind = "interact", Id = side, Target = thing.Focus }; Use(p, Mathf.Min(ReachForUse, thing.Range * .8f)); return true; }
+                Vector3 at = spot.Point; goal = new BotGoal { Kind = "film", Id = spot.Id, Target = at }; bool sees = (at - p.EyePos).magnitude < spot.Range * .8f && (G.World == null || G.World.CanSee(p.EyePos, at));
+                if (sees) { if (held != null) Release(); p.BotMove(Vector3.zero, false); Face(p); if (!p.IsFilming) Tap("Film"); } else Walk(p, .8f, false); return true;
+            }
+            finally { goal = kept; goalAge = age; }
+        }
+        void Drop() { if (side == null) return; side = null; Release(); path.Clear(); planAt = 0; sideAt = t + .3f; }
+        static bool Filmed(string id) => G.Game != null && G.Game.Get("film_" + id, false); bool Tired(string id) => tried.TryGetValue(id, out int n) && n >= 2;
+        string Near(IPlayer p)
+        {
+            Vector3 me = p.Transform.position; foreach (var i in Interactables.All) if (plan.Wants(i.Id) && !Tired(i.Id) && i.Enabled && Mathf.Abs(i.Focus.y - me.y) < 2.6f && (i.Focus - me).sqrMagnitude < 14f * 14f) return i.Id;
+            if (plan.Films && p.View == ViewMode.First && !p.RefuseFilm) foreach (var s in FilmSpots.All) if (s.Alive && s.Counts && !Filmed(s.Id) && !Tired("film " + s.Id)) { Vector3 to = s.Point - me; if (Mathf.Abs(to.y) < 4f && to.magnitude < Mathf.Max(18f, s.Range * 1.2f)) return "film " + s.Id; }
+            return null;
+        }
+        /// <summary>The red light is out and he stands on number eight.</summary>
+        bool OnEight(IPlayer p)
+        {
+            if (plan == null || plan.OnEight == "" || goal.Kind != "wait" || goal.Id != "plinth") return false;
+            if (plan.OnEight == "leaves") { GameInput.VirtualMove(goalAge % 3f is > .8f and < 2.4f ? Vector2.up : Vector2.zero); goalAge += Time.deltaTime; return true; }
+            goalAge += Time.deltaTime; if (goalAge % 4f < 1.4f) Hold("HoldBreath"); else if (held == "HoldBreath") Release(); return true; // somebody is in there
+        }
+        /// <summary>He owes a death here: he does not hide, he does not hold his breath, he walks up to whoever is hunting. If nobody has got him after a while, he falls by himself; the log says which it was.</summary>
+        bool Dies(IPlayer p, float dt)
+        {
+            if (die is not { Open: true } || G.Story is { InCutscene: true } || p.CameraTaken) return false; if ((inBeat += dt) < BotDeaths.After) return false;
+            string due = die.Due(G.Layout, G.World?.RoomAt(p.Transform.position), beat); if (due == null) { if (owed != null) { owed = null; Release(); } return false; }
+            if (owed != due) { owed = due; careless = 0f; Release(); stall.Progress("owes " + due); } careless += dt;
+            if (careless > BotDeaths.Patience) { fell = true; careless = 0f; Release(); p.Die(BotDeaths.Cause(due)); return true; }
+            if (p.IsPosing) { if (held != null) Release(); GameInput.VirtualMove(careless % 2f < 1.2f ? Vector2.up : Vector2.zero); return true; } GameInput.VirtualMove(Vector2.zero);
+            if (p.HidingIn != null) { if (held != null && held != "Interact") Release(); Tap("Interact"); return true; }
+            Vector3? danger = null; if (G.Enemies is { } e) { float best = 30f * 30f; void See(IActor a, bool awake) { if (a == null || !awake || !a.Visible || !a.Transform) return; float d = (a.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; danger = a.Transform.position; } } See(e.Peeky, e.Peeky is { Lethal: true, State: not (PeekyState.Dormant or PeekyState.Display or PeekyState.Caring) }); foreach (var m in e.Mannequins) See(m, m.Lethal && m.State != MannequinState.Prop); }
+            if (danger is not { } at) return has && goal.Kind is "hide" or "look_away"; // until somebody comes he goes on with the story, but he does not hide
+            var kept = goal; float age = goalAge; goal = new BotGoal { Kind = "goto", Target = at }; Walk(p, .3f, true); goal = kept; goalAge = age; return true;
         }
         /// <summary>A closed door on the way: he stops, looks at it, uses the handle and waits until it stands open, like anybody.</summary>
         bool Opens(IPlayer p, Vector3 pos)

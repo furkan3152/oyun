@@ -230,7 +230,8 @@ namespace OneWatching
             await FadeBlack(ct);
             // the last catch the difficulty allows reloads nothing: he wakes on the plinth, and nobody laughs about it
             if (last && G.Story != null && EndingBook.Current.Of(Endings.NumberEight)?.Window is { } plinth && Has(G.Story.BeatIds, plinth)) { Set("woke_on_plinth", true); Keep("woke_on_plinth"); await Respawn(plinth, ct); return; }
-            if (G.UI != null) await G.UI.ShowDeath(new DeathInfo { Cause = cause, Room = room, Frame = frame, LookedSeconds = peeky ? looked : 0f, DeathsHere = here }, ct);
+            if ((peeky || mannequin) && DeathPlan.Plain(beat)) { await Awaitable.WaitForSecondsAsync(1.1f, ct); G.Audio?.Sfx("breath_in_close", null, .7f); await Awaitable.WaitForSecondsAsync(1.9f, ct); }
+            else if (G.UI != null) await G.UI.ShowDeath(new DeathInfo { Cause = cause, Room = room, Frame = frame, LookedSeconds = peeky ? looked : 0f, DeathsHere = here }, ct);
             bool dontLook = run.Deaths.SendDontLook(room), transcript = run.Deaths.SendTranscript(cause); if (transcript) run.Deaths.TranscriptSent = true;
             await Respawn(null, ct); dying = Busy = false; await Hints(dontLook, transcript, ct); // the game runs again while the messages wait for their moment
         }

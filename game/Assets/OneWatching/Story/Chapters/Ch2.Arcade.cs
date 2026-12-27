@@ -21,7 +21,7 @@ namespace OneWatching
         sealed class Noise { public readonly bool[] On = { true, true, true, true, true, true, true, true }; public readonly float[] Amps = new float[8]; public bool Screams, Woken; public int Loop = -1; public int Count { get { int n = 0; foreach (var b in On) if (b) n++; return n; } } public float Load { get { float a = 0f; for (int i = 0; i < 8; i++) if (On[i]) a += Amps[i]; return a; } } }
         static async Awaitable GetYourPhoneBack(StoryContext c)
         {
-            if (c.Early) { ArcadeOpens(c); return; } var n = new Noise(); for (int i = 0; i < 8; i++) n.Amps[i] = Ch2.Amps(i); bool answered = false; void Said(string id) { if (id == "c2_07_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);
+            if (c.Early) { ArcadeOpens(c); c.Question("c2_07_chat_01", 3f); return; } var n = new Noise(); for (int i = 0; i < 8; i++) n.Amps[i] = Ch2.Amps(i); bool answered = false; void Said(string id) { if (id == "c2_07_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);
             c.Objective("c2_07_ui_01", NightPanels.B, "c2_07_obj_hint"); c.SideRoom("svc_f_n"); if (c.First("nine_percent")) c.Beside(async b => { await b.Wait(1f); await Quiet(b); await b.Say("c2_07_danny_04"); });
             Tunnels(c); TinAndCard(c); c.Beside(b => Cabinets(b, n)); c.Beside(b => FromTheDark(b, n)); Filmed(c, "N04", "c2_07_n04_", () => StoryContext.Up("arcade_center", 1.4f) + StoryContext.At("arcade_center").Forward * 3f, 30f, 14f);
             await c.Panel(NightPanels.B); c.Done();
@@ -136,7 +136,7 @@ namespace OneWatching
         }
 
         // ---- c2.91 : inside the head. It smells like soup, he cannot see his feet, and she laughs
-        static async Awaitable Tryout(StoryContext c)
+        internal static async Awaitable Tryout(StoryContext c)
         {
             G.Enemies?.CalmAll(); try { await c.Tape("T4", "play_stage", MakeHerLaugh, "none"); } finally { G.Enemies?.Despawn("tryout_nell"); G.Enemies?.Despawn("tryout_boss"); G.World?.Despawn("tryout_chair"); }
         }

@@ -52,7 +52,11 @@ namespace OneWatching.World
         }
         public void Go(LightPreset p, float seconds) { preset = p; lamps.Go(p); Aim(seconds); }
         // A beat changes the air slowly, and behind the black at once.
-        void OnBeat(string id) { if (lamps.Go(id)) Aim(G.Player?.Transform == null || G.Game == null || G.Game.Busy ? 0 : 2.5f); } void OnRun() { if (lamps.Go((string)null)) Aim(0); }
+        /// <summary>A lamp of lighting.json for a scene to dim or put out; null when the plan has none.</summary>
+        public ILamp Ask(string id) => lamps.Ask(id); public void Tie(Lamp l) => lamps.Tie(l);
+        /// <summary>The light of another beat of the plan, in the middle of a scene.</summary>
+        public void As(string id) => OnBeat(id);
+        void OnBeat(string id) { lamps.Free(); if (lamps.Go(id)) Aim(G.Player?.Transform == null || G.Game == null || G.Game.Busy ? 0 : 2.5f); } void OnRun() { lamps.Free(); if (lamps.Go((string)null)) Aim(0); }
         public void Read() { lamps.Read(); lamps.Go(preset); Aim(0); from = to; airFrom = airTo; }
         void Aim(float seconds)
         {
@@ -66,7 +70,7 @@ namespace OneWatching.World
             t += dt; float k = Blend; air = new LightPresets.Air { Fog = Color.Lerp(airFrom.Fog, airTo.Fog, k), Density = Mathf.Lerp(airFrom.Density, airTo.Density, k), Moon = Mathf.Lerp(airFrom.Moon, airTo.Moon, k), Sun = Mathf.Lerp(airFrom.Sun, airTo.Sun, k) };
             float a = dt <= 0 || dur <= 0 && t < .5f ? 1 : 1 - Mathf.Exp(-dt * 3f); sky = Color.Lerp(sky, look.Sky, a); ground = Color.Lerp(ground, look.Ground, a); var cam = G.Player?.Cam; if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; lamps.Tick(dt, rig, cam);
             float want = 1; if (lamps.State != null && zone >= 0 && zone < mall.Rooms.Count && LightPlan.Current != null && LightPlan.Current.Zones.TryGetValue(mall.Rooms[zone].Id, out var z) && z.Kind != null) lamps.State.Kinds.TryGetValue(z.Kind, out want); kind = Mathf.Lerp(kind, want, a); var now = Grade.Lerp(from, to, k); if (inBedroom) kind = 0; rig.Heads = lamps.State == null ? 1 : now.Heads;
-            Shader.SetGlobalVector(FillSky, (Vector4)now.Sky * kind); Shader.SetGlobalVector(FillGround, (Vector4)now.Ground * kind); Shader.SetGlobalVector(Night, new Vector4(now.Heads, now.Steep <= 0 ? 1 : now.Steep, 0, 0)); var up = Most(sky, now.Sky * kind); var low = Most(ground, now.Ground * kind); /* people and things in the hand get the same trace of light as the walls */ RenderSettings.ambientSkyColor = up; RenderSettings.ambientEquatorColor = (up + low) * .5f; RenderSettings.ambientGroundColor = low;
+            Shader.SetGlobalVector(FillSky, (Vector4)now.Sky * kind); Shader.SetGlobalVector(FillGround, (Vector4)now.Ground * kind); Shader.SetGlobalVector(Night, new Vector4(now.Heads, now.Steep <= 0 ? 1 : now.Steep, 0, 0)); var near = cam ? lamps.Around(cam.transform.position) : Color.black; var up = Most(sky, now.Sky * kind) + near * .5f; var low = Most(ground, now.Ground * kind) + near; /* people and things in the hand get the same trace of light as the walls */ RenderSettings.ambientSkyColor = up; RenderSettings.ambientEquatorColor = (up + low) * .5f; RenderSettings.ambientGroundColor = low;
             RenderSettings.fogColor = inBedroom ? C(.02f, .018f, .02f) : air.Fog; RenderSettings.fogDensity = inBedroom ? .002f : air.Density * (service ? 1.5f : 1f); if (zone >= 0) dust.SetFloat(Sh.ZoneId, zone); Apply(dt);
         }
         void Apply(float dt)

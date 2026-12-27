@@ -13,10 +13,15 @@ namespace OneWatching
     /// <summary>Somebody makes himself at home in a hiding place while nothing hunts him, and shows a sign of life now and then. After a while it is his (c2.95_occupied).</summary>
     public sealed class ClosetClock
     {
-        /** the scene begins */ public const float Settles = 20f, /** the door opens */ Needed = 75f, AliveWindow = 30f; public const string Beat = "c2.95_occupied", First = "c2.05", Last = "c4.06";
+        /** the scene begins */ public const float Settles = 20f, /** the door opens */ Needed = 75f, AliveWindow = 30f; public const string Beat = "c2.95_occupied";
         public float Seconds { get; private set; } string spot;
         /// <param name="family">Layout.Anchor.Family: a place with a door, a lid or a curtain</param>
         public static bool Qualifies(string family) => HideKinds.Closed(family);
+        /// <summary>Whether he goes his round in this scene: after the first hiding place of the night and before the engine. From then on he lies on his face in a doorway, and only if somebody has stood him up he goes on, until the house is put to bed. Never on the run through the boxes.</summary>
+        public static bool Open(BeatOrder order, string beat, bool stoodUp)
+        {
+            int now = order.IndexOf(beat); int Nr(string id) => order.IndexOf(order.Resolve(id)); if (now < 0 || Nr("c2.05") < 0 || now == Nr("c2.22")) return false; return now > Nr("c2.05") && now < Nr("c3.07") || stoodUp && now >= Nr("c3.08") && now <= Nr("c4.06");
+        }
         /// <summary>True once, on the frame the time is complete.</summary>
         public bool Tick(string hidingIn, bool qualifies, bool threat, float inputIdle, float dt)
         {
@@ -40,7 +45,7 @@ namespace OneWatching
         public bool IsBefore(string a, string b) { int x = IndexOf(a), y = IndexOf(b); return x >= 0 && y >= 0 && x < y; }
         public static bool MainLine(string id) => !id.StartsWith("end.", StringComparison.Ordinal) && !id.StartsWith("ep.", StringComparison.Ordinal) && !(id.Length > 3 && id.IndexOf('.') is var d && d > 0 && d + 1 < id.Length && id[d + 1] == '9') && !(Beats.Short(id) is { Length: > 5 } s && char.IsDigit(s[s.Length - 2]) && char.IsLetter(s[s.Length - 1]));
         /// <summary>Accepts "c1.07" for "c1.07_dinners_ready".</summary>
-        public string Resolve(string idOrPrefix) { if (string.IsNullOrEmpty(idOrPrefix)) return null; if (Has(idOrPrefix)) return idOrPrefix; foreach (var i in ids) if (i.StartsWith(idOrPrefix + "_", StringComparison.Ordinal)) return i; return null; }
+        public string Resolve(string idOrPrefix) { if (string.IsNullOrEmpty(idOrPrefix)) return null; if (Has(idOrPrefix)) return idOrPrefix; if (found.TryGetValue(idOrPrefix, out var known)) return known; string full = null; foreach (var i in ids) if (i.StartsWith(idOrPrefix + "_", StringComparison.Ordinal)) { full = i; break; } return found[idOrPrefix] = full; } /** asked every frame by some: each question costs once */ readonly Dictionary<string, string> found = new();
     }
 
     /// <summary>A side room, or two things nobody asked for: used, or seen for a while and passed. Only whoever had it in reach has passed it.</summary>

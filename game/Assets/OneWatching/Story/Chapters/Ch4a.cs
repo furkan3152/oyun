@@ -21,7 +21,7 @@ namespace OneWatching
         // ---- what all of them need
         static void Night(StoryContext c, string at, int viewers, MusicState music = MusicState.Unease)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.First, Light = LightPreset.Generator, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow();
+            c.Stage(new Stage { At = at, View = ViewMode.First, Light = LightPreset.Generator, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); Ch3.Keeps(c); if (c.Loading && c.S.Beat.Prefix is "c4.05" or "c4.06" or "c4.21") Desk(c); Reels.Offer(c);
         }
         /// <summary>A point in the space of an anchor: to its right, ahead of it, above its floor.</summary>
         static Vector3 Off(string anchor, float right, float ahead, float up = 0f) { var a = StoryContext.At(anchor); return a.Pos + a.Rot * new Vector3(right, up, ahead); }
@@ -36,7 +36,8 @@ namespace OneWatching
         /// <summary>The nearest loudspeaker of the building, or a place above his head.</summary>
         static Vector3 Speaker(StoryContext c) { Vector3 best = c.Me + Vector3.up * 3.4f; float d = float.MaxValue; if (G.Layout != null) foreach (var s in G.Layout.Speakers) { float q = (s.Pos - c.Me).sqrMagnitude; if (q < d) { d = q; best = s.Pos; } } return best; }
         /// <summary>He has left what this scene is about and is somewhere else already. Nobody calls him back.</summary>
-        static bool In(StoryContext c, string rooms) { string r = c.Room; if (r.Length == 0) return false; foreach (var x in rooms.Split(' ')) if (x == r) return true; return false; }
+        static bool In(StoryContext c, string rooms) => Among(c.Room, rooms);
+        /** asked every frame: makes no garbage */ static bool Among(string room, string rooms) { if (string.IsNullOrEmpty(room)) return false; for (int at = 0; (at = rooms.IndexOf(room, at, StringComparison.Ordinal)) >= 0; at += room.Length) { int end = at + room.Length; if ((at == 0 || rooms[at - 1] == ' ') && (end == rooms.Length || rooms[end] == ' ')) return true; } return false; }
 
         // ---- the four on the stopped escalator
         static readonly string[] riders = { "rider_1", "rider_2", "rider_3", "rider_4" }, riderPose = { "phone_look", "stand", "arms_crossed", "hand_on_hip" };

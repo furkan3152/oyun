@@ -23,7 +23,7 @@ namespace OneWatching
         static void HouseSetup(StoryContext c)
         {
             Night(c, "ew_site", 1); Family(c); G.Enemies?.CalmAll(); if (!Below(c)) GoesUnseen(); float lamp = StoryContext.At("salon_lamp").Yaw; if (G.World == null) return;
-            if (!Has("repair_kit") && !Reduced && !G.World.Prop("old_collar")) c.Spawn("blood_collar", Off("salon_lamp", -.46f, .72f, .765f), lamp + 25f, "old_collar", true); // whoever wore it first
+            if (!Has("repair_kit") && !G.World.Prop("old_collar")) c.Spawn("blood_collar", Off("salon_lamp", -.46f, .72f, .765f), lamp + 25f, "old_collar", true); // whoever wore it first
             if (!G.World.Prop("fourth_picture")) c.Spawn("photo_strip", Off("ew_mirror", -.7f, .86f, 1.55f), StoryContext.At("ew_mirror").Yaw + 180f, "fourth_picture", true);
         }
         /// <summary>All of it is in his bag: the kit, the key with the name on it, and a packet that was meant for the eighth plate.</summary>

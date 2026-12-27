@@ -12,7 +12,7 @@ namespace OneWatching
         const string Sitter = "home_sitter", DeskChair = "home_floor_gaming_chair_1", Bag = "sitter_bag", Dining = "dining";
         static bool Downstairs(StoryContext c) => In(c, "home_stairs bellamys fitting") || c.Me.y < StoryContext.Pos("home_entry").y - 1.6f;
         static Vector3 LampPos(int n) => G.Layout != null && G.Layout.Lights.TryGetValue("lamp_home_" + n, out var l) && l.At.Count > 0 ? l.At[0] : StoryContext.Up("home_cross", 1f);
-        static int LampOf(string id) { int i = id == null ? -1 : id.IndexOf("home_", StringComparison.Ordinal); return i >= 0 && int.TryParse(id.Substring(i + 5), out int n) ? n : 0; }
+        /** asked every frame: makes no garbage */ static int LampOf(string id) { int i = id == null ? -1 : id.IndexOf("home_", StringComparison.Ordinal); if (i < 0) return 0; int n = 0; for (i += 5; i < id.Length; i++) { if (id[i] is < '0' or > '9') return 0; n = n * 10 + id[i] - '0'; } return n; }
         static int RoomOf(Vector3 p) => LampOf(G.Layout?.AreaAt(p + Vector3.up * .3f)?.Id);
 
         static void BedtimeSetup(StoryContext c)

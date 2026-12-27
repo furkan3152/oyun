@@ -155,7 +155,7 @@ namespace OneWatching.UI
         public const int Count = 11;
         public static int Parse(string id)
         {
-            if (string.IsNullOrEmpty(id)) return 0; int i = 0; while (i < id.Length && !char.IsDigit(id[i])) i++;
+            if (string.IsNullOrEmpty(id) || id.Length > 2 && id[0] == 'c' && char.IsDigit(id[1]) && id[2] == '_') return 0; /* "c1_07_note_02" is a paper of a chapter, not number one */ int i = 0; while (i < id.Length && !char.IsDigit(id[i])) i++;
             if (i == id.Length) return id.IndexOf("code", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("security", StringComparison.OrdinalIgnoreCase) >= 0 ? 11 : 0;
             int n = 0; while (i < id.Length && char.IsDigit(id[i]) && n < 1000) n = n * 10 + (id[i++] - '0'); return n >= 1 && n <= Count ? n : 0;
         }

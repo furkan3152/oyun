@@ -55,7 +55,7 @@ namespace OneWatching
             Kit.Sfx(c, "thumb_on_plastic", "glass_tap", eye.At, 0.25f, 1.6f); await c.Wait(0.5f); await c.Say("e8_mom_01", 0f, 0.4f); await c.Say("e8_danny_01", 0f, 0.8f); she.Mom?.Expression("neutral"); she.Mom?.LookAt(null);
             // so she stops acting. The hand that puts her collar straight comes out of the dark, and she thinks it is his
             Vector3 close = hers + d.Right * 0.36f + d.Out * 0.1f; c.Beside(b => Kit.Slide(b, p?.Transform, close, Quaternion.LookRotation(hers - close).eulerAngles.y, 0.9f)); Kit.Act(c, "forehead", "idle_casual", 0.5f); she.Mom?.Expression("tired"); await c.Wait(1f); Vector3 collar = hers + Vector3.up * 1.42f + d.In * 0.08f + d.Right * 0.1f; c.Beside(async b => { await b.Wait(1.1f); if (he != null) { he.Care("curtain", collar, 3.4f); } b.Sfx("cloth_move", collar, 0.45f, 0.9f); await b.Wait(1.5f); b.Sfx("cloth_move", collar, 0.3f, 1.1f); }); await c.Say("e5_take_mom_07", 0f, 1f);
-            var wall = new VideoWall(); if (!dark) c.Beside(b => wall.Record(b, 2f)); Vector3 step = close + d.Out * 0.32f + d.Right * 0.34f; c.Beside(b => Kit.Slide(b, p?.Transform, step, Quaternion.LookRotation(eye.At - step).eulerAngles.y, 0.8f)); await c.Wait(1.15f); c.Anim("look_at_camera", 0.3f); await c.Wait(0.4f); await c.Say("e5_take_danny_10", 0f, 0.55f); kind.Dispose();
+            var wall = new VideoWall(); c.OnLeave(wall.Unused); if (!dark) c.Beside(b => wall.Record(b, 2f)); Vector3 step = close + d.Out * 0.32f + d.Right * 0.34f; c.Beside(b => Kit.Slide(b, p?.Transform, step, Quaternion.LookRotation(eye.At - step).eulerAngles.y, 0.8f)); await c.Wait(1.15f); c.Anim("look_at_camera", 0.3f); await c.Wait(0.4f); await c.Say("e5_take_danny_10", 0f, 0.55f); kind.Dispose();
 
             // applause, warm and huge. The picture stands still on her face
             c.Sfx("applause_big", null, 1f); int roar = c.Loop("applause_loop", G.Player?.Cam ? G.Player.Cam.transform : null, 0.95f, 60f); var face = G.Player?.Cam ? G.Player.Cam.WorldToViewportPoint(she.Head) : new Vector3(0.5f, 0.6f, 1f); RenderTexture still = null; if (!dark) { still = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32) { name = "her face" }; still.Create(); c.OnLeave(() => { still.Release(); UnityEngine.Object.Destroy(still); }); if (!Kit.Grab(still)) still = null; }
@@ -86,11 +86,11 @@ namespace OneWatching
         /// <summary>The credits run over a wall of screens with the same two seconds on it, each a little out of time. It outlives the scene and ends with the menu.</summary>
         sealed class VideoWall
         {
-            const int W = 320, H = 180, Side = 6; const float Every = 0.125f; readonly List<RenderTexture> frames = new(); RenderTexture wall; bool over; public int Count => frames.Count;
+            const int W = 320, H = 180, Side = 6; const float Every = 0.125f; readonly List<RenderTexture> frames = new(); RenderTexture wall; bool over, plays; public int Count => frames.Count; /** nobody has shown it: the scene was left before its end */ public void Unused() { if (!plays) Dispose(); }
             public async Awaitable Record(StoryContext c, float seconds) { for (float t = 0f; t < seconds; t += Every) { var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { name = "wall" }; rt.Create(); if (!Kit.Grab(rt)) { rt.Release(); UnityEngine.Object.Destroy(rt); return; } frames.Add(rt); await c.Wait(Every); } }
             public Texture Play()
             {
-                if ((SystemInfo.copyTextureSupport & UnityEngine.Rendering.CopyTextureSupport.Basic) == 0) { Texture one = frames[^1]; Ev.MenuEntered += Dispose; return one; }
+                plays = true;                 if ((SystemInfo.copyTextureSupport & UnityEngine.Rendering.CopyTextureSupport.Basic) == 0) { Texture one = frames[^1]; Ev.MenuEntered += Dispose; return one; }
                 wall = new RenderTexture(W * Side, H * Side, 0, RenderTextureFormat.ARGB32) { name = "video wall" }; wall.Create(); Ev.MenuEntered += Dispose; Go(); return wall;
             }
             async void Go()

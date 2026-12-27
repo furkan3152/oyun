@@ -12,7 +12,8 @@ namespace OneWatching
     {
         public readonly StoryState S; public readonly CancellationToken Token; readonly StoryRunner runner;
         internal StoryContext(StoryRunner runner, StoryState s, CancellationToken token) { this.runner = runner; S = s; Token = token; }
-        StoryContext Child(CancellationToken t) => new(runner, S, t);
+        StoryContext Child(CancellationToken t) => new(runner, S, t) { reel = reel };
+        /** this part belongs to a tape: what it puts up is taken down when the tape is over */ List<Action> reel;
 
         // ---- facts
         public bool Loading => S.Loading; /** the work of this scene was done before it began (Beat.Already) */ public bool Early { get => S.Early; internal set => S.Early = value; } public Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; public T ByDiff<T>(T viewer, T creator, T lost) => Diff == Difficulty.Viewer ? viewer : Diff == Difficulty.Creator ? creator : lost;
@@ -27,7 +28,7 @@ namespace OneWatching
         public string Next { get => S.Next; set => S.Next = value; }
         /// <summary>Leave the scene now, from anywhere, also from a background part.</summary>
         public void Jump(string beatId) => runner.Redirect(beatId);
-        public void OnLeave(Action a) => S.OnLeave(a);
+        public void OnLeave(Action a) { if (reel != null) reel.Add(a); else S.OnLeave(a); }
 
         // ---- places
         static readonly HashSet<string> warned = new(); [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => warned.Clear();
@@ -40,7 +41,9 @@ namespace OneWatching
         public bool Looking(Vector3 p, float halfAngle) => G.Player != null && G.Player.InGaze(p, halfAngle);
 
         // ---- waiting
-        public Awaitable Frame() => Awaitable.NextFrameAsync(Token);
+        /// <summary>One frame. While he watches a tape, whatever does not belong to it stands still: two scenes never speak at once.</summary>
+        public Awaitable Frame() => S.Reel == null || S.Reel == reel ? Awaitable.NextFrameAsync(Token) : Held();
+        async Awaitable Held() { do await Awaitable.NextFrameAsync(Token); while (S.Reel != null && S.Reel != reel); }
         async Awaitable Hold(float seconds) { for (float t = 0; t < seconds; t += S.Dt) await Frame(); }
         /// <summary>Game seconds. Stands still while paused, follows Time.timeScale.</summary>
         public Awaitable Wait(float seconds) => Hold(seconds);

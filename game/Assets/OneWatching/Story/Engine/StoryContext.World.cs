@@ -87,18 +87,29 @@ namespace OneWatching
         public async Awaitable Fade(float alpha, float seconds) { if (G.UI == null) return; await G.UI.Fade(alpha, seconds, Token); }
 
         // ---- 1996
-        /// <summary>A tape: the studio turns into its own past, seen from a body that is not Danny's. "end" and the way back are guaranteed. A speedrun gets ten seconds of it.</summary>
+        /// <summary>A tape: the building turns into its own past, seen from a body that is not Danny's. The running scene waits meanwhile, nobody of tonight stands about in it, and the way back is guaranteed, however it ends. A speedrun gets ten seconds of it.</summary>
         public async Awaitable Tape(string tapeId, string at, Func<StoryContext, Awaitable> body, string crowd = "audience_1996", bool canWalk = false)
         {
-            var before = current; Vector3 pos = Me; float yaw = G.Player?.Transform ? G.Player.Transform.eulerAngles.y : 0f; bool light = G.Player?.Flashlight ?? false; var a = At(at);
-            G.Audio?.Sfx("vcr_play"); await Fade(1f, 0.6f); S.SetLive(false); S.SetRec(false); G.World?.SetEra(Era.Y1996); G.World?.SetPreset(LightPreset.Flashback1996, 0f); G.Enemies?.SetCrowd(crowd); Music(MusicState.Flashback, 1f);
+            if (S.Reel != null) return; var before = current; Vector3 pos = Me; float yaw = G.Player?.Transform ? G.Player.Transform.eulerAngles.y : 0f; bool light = G.Player?.Flashlight ?? false, over = false; var a = At(at); var mine = new List<Action>(); var tonight = new List<IActor>(); IDisposable held = null;
+            // Also when somebody goes to the menu in the middle of it: the scene is left, and with it the tape.
+            void Over()
+            {
+                if (over) return; over = true; for (int i = mine.Count - 1; i >= 0; i--) { try { mine[i](); } catch (Exception e) { Debug.LogException(e); } } mine.Clear(); held?.Dispose(); if (S.Reel == mine) S.Reel = null; if (S.CameraTaken) EndShot(0f);
+                G.World?.SetEra(Era.Now); foreach (var x in tonight) if (x.Transform) x.Visible = true; if (before != null) { G.World?.SetPreset(before.Light, 0f); G.Enemies?.SetCrowd(before.Crowd); Music(before.Music, 2f); S.SetLive(before.Live); S.SetRec(before.Rec); }
+                if (G.Player != null) { G.Player.Teleport(pos, yaw); G.Player.FlashlightAvailable = before?.Flashlight ?? true; G.Player.Flashlight = light; G.Player.AllowAbilities(); }
+            }
+            S.OnLeave(Over); S.Reel = mine; var tape = Child(Token); tape.reel = mine;
+            try
+            {
+            G.Audio?.Sfx("vcr_play"); await tape.Fade(1f, 0.6f); S.SetLive(false); S.SetRec(false); G.World?.SetEra(Era.Y1996); G.World?.SetPreset(LightPreset.Flashback1996, 0f); if (G.Enemies?.Mannequins is { } figures) foreach (var m in figures) if (m.Visible) tonight.Add(m); foreach (var m in tonight) m.Visible = false; G.Enemies?.SetCrowd(crowd); Music(MusicState.Flashback, 1f);
             if (G.Player != null) { G.Player.Flashlight = false; G.Player.FlashlightAvailable = false; G.Player.Teleport(a.Pos, a.Yaw); G.Player.AllowAbilities(false, false, false, false, false, false); }
-            using var held = canWalk ? null : Cage(a.Pos, 0.7f);
-            bool skipKnown = NG || Get("tape." + tapeId, false); int breaks = S.Breaks; await Fade(0f, 1.1f);
-            await Race(async c => await body(c), async c => await c.Until(() => (skipKnown && c.S.Breaks != breaks), c.Speedrun ? 10f : float.MaxValue));
-            Hush(); await Fade(1f, 0.5f); if (!Get("tape." + tapeId, false)) { Keep("tape." + tapeId, true); Keep("tapes", Get("tapes", 0) + 1); }
-            G.World?.SetEra(Era.Now); if (before != null) { G.World?.SetPreset(before.Light, 0f); G.Enemies?.SetCrowd(before.Crowd); Music(before.Music, 2f); S.SetLive(before.Live); S.SetRec(before.Rec); }
-            if (G.Player != null) { G.Player.Teleport(pos, yaw); G.Player.FlashlightAvailable = before?.Flashlight ?? true; G.Player.Flashlight = light; G.Player.AllowAbilities(); } await Fade(0f, 0.8f);
+            held = canWalk ? null : tape.Cage(a.Pos, 0.7f);
+            bool skipKnown = NG || Get("tape." + tapeId, false); int breaks = S.Breaks; await tape.Fade(0f, 1.1f);
+            await tape.Race(async c => await body(c), async c => await c.Until(() => (skipKnown && c.S.Breaks != breaks), c.Speedrun ? 10f : float.MaxValue));
+            Hush(); await tape.Fade(1f, 0.5f); if (!Get("tape." + tapeId, false)) { Keep("tape." + tapeId, true); Keep("tapes", Get("tapes", 0) + 1); }
+            }
+            finally { Over(); }
+            await Fade(0f, 0.8f);
         }
         /// <summary>Invisible walls around a spot: you can look, shuffle and flinch, but not leave.</summary>
         public IDisposable Cage(Vector3 centre, float half)

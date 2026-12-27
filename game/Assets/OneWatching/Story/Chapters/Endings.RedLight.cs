@@ -85,7 +85,7 @@ namespace OneWatching
         {
             var p = G.Player; var ui = G.UI; await c.Fade(1f, 0f); using var hold = c.Freeze("ending");
             c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Hall + Vector3.back * 0.4f, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.S.SetLive(false); ui?.Hud(false); Bedroom.Enter(c, sit: false, camera: false); p?.Teleport(Bedroom.Hall + Vector3.back * 0.4f, 180f); foreach (var l in new[] { "bedroom_string", "bedroom_lamp" }) if (G.World?.Lamp(l) is { } lamp) { lamp.On = l == "bedroom_lamp"; c.OnLeave(() => lamp.On = true); }
-            Taped(c); Boxes(c); Bandage(c); using var page = Analytics(c); Kit.Loose(c);
+            Taped(c); Boxes(c); using var page = Analytics(c); Kit.Loose(c);
 
             // where we stand: between hangers, behind a louvre door
             var closet = G.World?.Prop("bedroom_closet"); Vector3 at = o + new Vector3(2.03f, 1.46f, 2.98f), clock = o + new Vector3(0f, 0.93f, 0f), bed = o + new Vector3(-1.02f, 0f, 2.3f); var t = c.Shot(at, o + new Vector3(-1.25f, 1.12f, 2.42f), 0f, 62f, false); var eye = new FixedEye(t, 47f, 16f, 20f) { Bot = clock }; var door = new Slats(c, at, clock); if (closet) foreach (var r in closet.GetComponentsInChildren<Renderer>()) { var x = r; x.enabled = false; c.OnLeave(() => { if (x) x.enabled = true; }); }
@@ -161,8 +161,6 @@ namespace OneWatching
             }
             Kit.Thing(c, "mug", o + new Vector3(-0.42f, 0.748f, 0.42f), 30f, "closet_mug");
         }
-        /// <summary>New and white, and done by somebody who knows how.</summary>
-        static void Bandage(StoryContext c) { var hand = Kit.Bone(G.Player?.Transform, HumanBodyBones.RightHand); if (!hand || G.World?.Prop("bandage_clean") is { } old && old) return; var g = Kit.Thing(c, "bandage_hand", hand.position, 0f, "bandage_clean"); if (g) Kit.Hang(g, hand, Vector3.zero, hand.rotation); }
         /// <summary>The analytics page. The clock on it is the time of this very run, still counting.</summary>
         static Slate Analytics(StoryContext c)
         {

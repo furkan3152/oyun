@@ -8,9 +8,8 @@ namespace OneWatching
     /// <summary>What blood is in this game (docs/tasarim/17-blood-and-death.md): twenty-four traces on one sheet, wet or dry, each with a cause. Reduced: every scene, sound and meaning stays, it is cut earlier and the stains stay dark.</summary>
     public static class Blood
     {
-        /// <summary>The setting "Blood: Full / Reduced". Until the menu has it, "Reduce sensitive content" decides alone.</summary>
-        public const string Setting = "blood_reduced";
-        public static bool Reduced => G.Settings != null && (G.Settings.On(Cfg.ReduceSensitive) || Cfg.TryGet(Setting, out _) && G.Settings.On(Setting));
+        /// <summary>The setting "Blood: Full / Reduced". Whoever asks for less of everything gets less of this too. Reduced keeps every scene, sound and meaning: it cuts earlier, and the stains are dark (17, section 1).</summary>
+        public static bool Reduced => G.Settings != null && (G.Settings.On(Cfg.ReduceSensitive) || G.Settings.On(Cfg.BloodReduced));
 
         public readonly struct Trace { /** corner and size on the sheet, 0..1 */ public readonly Rect Uv; /** metres */ public readonly Vector2 Size; public readonly bool Lies; public Trace(float u0, float v0, float u1, float v1, float w, float h, bool lies = false) { Uv = Rect.MinMaxRect(u0, v0, u1, v1); Size = new Vector2(w, h); Lies = lies; } }
         /// <summary>The same rectangles as tools/blender/props/w2_blood_uv.json. Only what has to move or to bend is drawn from here; a stain in a room is the prop "blood_" + name.</summary>

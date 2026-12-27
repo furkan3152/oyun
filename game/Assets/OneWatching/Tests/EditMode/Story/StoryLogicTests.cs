@@ -17,7 +17,7 @@ namespace OneWatching.Tests
         [Test] public void RefusesTheSameIdTwice() => Assert.Throws<ArgumentException>(() => new BeatOrder(new[] { "c0.01_a", "c0.01_a" }));
         [Test] public void EveryChapterHasItsBeatsOnce()
         {
-            var beats = new Chapter[] { new Ch0(), new Ch1() }.OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList(); var o = new BeatOrder(beats.Select(b => b.Id)); Assert.AreEqual(3 + 12, o.Ids.Count(BeatOrder.MainLine)); Assert.AreEqual("c1.01_intro_takes", o.After("c0.03_go_live"));
+            var beats = new Chapter[] { new Ch0(), new Ch1() }.OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList(); var o = new BeatOrder(beats.Select(b => b.Id)); Assert.AreEqual(3 + 13, o.Ids.Count(BeatOrder.MainLine)); Assert.AreEqual("c1.21_ready_or_not", o.After("c1.02_mascot_selfie"), "02-beat-sheet, 18:30"); Assert.AreEqual("c1.03_giant_burger", o.After("c1.21_ready_or_not")); Assert.AreEqual("c1.01_intro_takes", o.After("c0.03_go_live"));
             foreach (var b in beats) Assert.IsNotNull(b.Run, b.Id); Assert.IsTrue(beats.Any(b => b.Id == "c1.07_dinners_ready" && b.Checkpoint)); Assert.IsTrue(o.Has(Beats.Supper)); Assert.AreEqual("c1.08_closing_time", o.After("c1.07_dinners_ready"), "supper lies beside the way");
         }
         [Test] public void HelpFollowsTheDifficulty() { Assert.IsTrue(HelpPolicy.Marker(Difficulty.Viewer)); Assert.IsFalse(HelpPolicy.Marker(Difficulty.Creator)); Assert.IsTrue(HelpPolicy.TaskList(Difficulty.Creator)); Assert.IsFalse(HelpPolicy.TaskList(Difficulty.Lost)); }

@@ -43,7 +43,7 @@ namespace OneWatching
     /// <summary>Small words for the endings.</summary>
     static class Kit
     {
-        public static bool Bot => G.Game?.Cmd != null && G.Game.Cmd.Autoplay; public static bool Reduced => G.Settings != null && G.Settings.On(Cfg.ReduceSensitive);
+        public static bool Bot => G.Game?.Cmd != null && G.Game.Cmd.Autoplay; public static bool Reduced => Blood.Reduced;
         /// <summary>The sound with this name, or the nearest there is as long as it has not been made.</summary>
         public static string Sound(string want, string standIn) => AssetCatalog.Has<AudioClip>(want) || AssetCatalog.Has<AudioClip>(want + "_1") || AssetCatalog.Has<AudioClip>(want + "_01") ? want : standIn;
         public static void Sfx(StoryContext c, string want, string standIn, Vector3 at, float volume = 1f, float pitch = 1f) { string s = Sound(want, standIn); if (s != null) c.Sfx(s, at, volume, s == want ? pitch : pitch * 1f); }

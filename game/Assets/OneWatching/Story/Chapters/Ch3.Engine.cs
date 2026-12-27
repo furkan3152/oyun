@@ -15,7 +15,7 @@ namespace OneWatching
         static void HallFigures() { for (int i = 0; i < Hall; i++) { var at = By("generator_main", hallAt[i].x, hallAt[i].y); Figure(hallIds[i], at, i * 47 % 360, hallPose[i]); } }
         static void ClearHall() { foreach (var id in hallIds) if (G.Enemies?.Mannequin(id) != null) G.Enemies.Despawn(id); }
         /// <summary>For Setup of every scene after the engine: it can be heard through two walls.</summary>
-        static void Hum(StoryContext c) { if (EngineOn) c.LoopAt("generator_loop", PropAt("generator", StoryContext.Pos("generator_main")) + Vector3.up * .8f, .5f, 26f); }
+        public static void Hum(StoryContext c) { if (EngineOn) c.LoopAt("generator_loop", PropAt("generator", StoryContext.Pos("generator_main")) + Vector3.up * .8f, .5f, 26f); }
         static Vector3 Lever { get { var g = G.World?.Prop("generator"); var t = g ? Part(g.transform, "pull") : null; return t ? t.position : StoryContext.Up("generator_main", .95f) + StoryContext.At("generator_main").Forward * .5f; } }
 
         // ---- c3.07
@@ -23,10 +23,10 @@ namespace OneWatching
         {
             Below(c, "generator_door", MusicState.Dread); if (c.Loading) WithCan(c); OpeningWaits(c); NineWaits(c); Candle(c); Angel(c); Crack(c); HallFigures(); Loosened(c);
         }
-        /// <summary>The bar has pulled the gauze off his palm. A print, wet, and the roll under it. With blood reduced only the gauze lies there.</summary>
+        /// <summary>The bar has pulled the gauze off his palm. A print, wet, and the roll under it. With blood reduced it is brown and dry, and it is there all the same.</summary>
         static void Loosened(StoryContext c)
         {
-            if (!c.Get("starter_print", false)) return; var at = Lever; float yaw = StoryContext.At("generator_main").Yaw + 180f; c.Spawn("bandage_roll", new Vector3(at.x + .22f, StoryContext.Pos("generator_main").y + .005f, at.z - .12f), 35f, "gauze_starter", true); if (!On(Cfg.ReduceSensitive)) c.Spawn("blood_grip", at, yaw, "blood_starter", true);
+            if (!c.Get("starter_print", false)) return; var at = Lever; float yaw = StoryContext.At("generator_main").Yaw + 180f; c.Spawn("bandage_roll", new Vector3(at.x + .22f, StoryContext.Pos("generator_main").y + .005f, at.z - .12f), 35f, "gauze_starter", true); c.Spawn("blood_grip", at, yaw, "blood_starter", true);
         }
         static async Awaitable StartIt(StoryContext c)
         {

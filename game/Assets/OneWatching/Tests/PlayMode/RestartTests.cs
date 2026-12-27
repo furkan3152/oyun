@@ -50,10 +50,11 @@ namespace OneWatching.Tests
         [UnityTest, Timeout(1800000)]
         public IEnumerator NothingHoldsOnToAGameThatIsGone()
         {
+            AutoplayTests.Tear(); yield return null; yield return null; var before = Inventory(); // keepers that live as long as the program and belong to no game (StainKeeper, DannyHand)
             for (int round = 0; round < 2; round++)
             {
                 yield return AutoplayTests.Begin(new[] { "-checkpoint", "c1.07", "-until", "c1.08" }); yield return IntoHiding(); // the second time the places of the first game would be offered as well
-                AutoplayTests.Tear(); yield return null; yield return null; var left = Inventory(); foreach (var k in left.Keys.Where(k => k.StartsWith("camera ") || k.StartsWith("ears ")).ToList()) left.Remove(k); Assert.IsEmpty(string.Join("\n", left.Keys), $"left over after game {round + 1}");
+                AutoplayTests.Tear(); yield return null; yield return null; var left = Inventory(); foreach (var k in left.Keys.Where(k => k.StartsWith("camera ") || k.StartsWith("ears ") || before.TryGetValue(k, out int n) && n == left[k]).ToList()) left.Remove(k); Assert.IsEmpty(string.Join("\n", left.Keys), $"left over after game {round + 1}");
             }
         }
     }

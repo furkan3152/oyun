@@ -36,7 +36,7 @@ namespace OneWatching
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y; return (a - b).magnitude; }
         static Vector3 Flatten(Vector3 v) { v.y = 0; return v.sqrMagnitude < 1e-6f ? Vector3.forward : v.normalized; }
         static bool InView(Vector3 at) => G.Player != null && G.Player.Sees(at, .04f); static bool Unseen(Vector3 at, float up = 1.2f) => G.Player == null || !G.Player.Sees(at + Vector3.up * up, .08f);
-        static bool Among(string room, string rooms) { if (string.IsNullOrEmpty(room)) return false; foreach (var r in rooms.Split(' ')) if (r == room) return true; return false; }
+        /** asked every frame: makes no garbage */ static bool Among(string room, string rooms) { if (string.IsNullOrEmpty(room)) return false; for (int at = 0; (at = rooms.IndexOf(room, at, StringComparison.Ordinal)) >= 0; at += room.Length) { int end = at + room.Length; if ((at == 0 || rooms[at - 1] == ' ') && (end == rooms.Length || rooms[end] == ' ')) return true; } return false; }
         /// <summary>The top of whatever stands on an anchor.</summary>
         static Vector3 OnTop(string anchor) { var p = StoryContext.Pos(anchor); return Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var h, 1.8f, ~0, QueryTriggerInteraction.Ignore) && h.point.y < p.y + 1.1f ? h.point : p; }
         static Vector3 PropAt(string id, Vector3 other) { if (G.Layout != null) foreach (var p in G.Layout.Props) if (p.Id == id) return p.Pos; return other; }
@@ -61,7 +61,7 @@ namespace OneWatching
         /// <summary>First person, one viewer or none, and nobody anywhere who belongs to an earlier scene.</summary>
         static void Night(StoryContext c, string at, LightPreset light, MusicState music, int viewers = 1, Vector3? pos = null, float? yaw = null)
         {
-            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.Loading) Ch3.Crack(c); Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
+            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.S.Beat.Prefix == "c5.21") { Ch3.Keeps(c); Reels.Offer(c); } else { Ch2.OccupiedCard(c); if (c.Loading) Ch3.Crack(c); } Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
         }
         /// <summary>Beside the front doors stands something new, from the last round on. Nobody ever says a word about it.</summary>
         static void PlinthAtTheDoors(StoryContext c)

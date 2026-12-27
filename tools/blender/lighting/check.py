@@ -56,7 +56,7 @@ def check(J):
         elif l['source'].startswith('set:'): t(l['room'] == 'bedroom', i, 'set')
         else: s = source(l); t(s is not None, i, 'source does not exist', l['source']); s and t(math.dist(s[0], l['pos']) <= s[1], i, f'{math.dist(s[0], l["pos"]):.1f} m from its source', l['source'])
         if l['room'] in ROOMS and l['fit'] not in ('moon', 'sky_glass', 'sun', 'street_lamp') and not l['source'].startswith('actor:'): r = ROOMS[l['room']]; t(inside(l['pos'], r, 1.5 if l['source'].startswith('door:') else .7) and r['y'] - (1.7 if r['storey'] == 'C' else .2) <= l['pos'][1] <= r['y'] + r['h'] + .4, i, 'outside its room', l['pos'])
-        t(0 < l['intensity'] <= (20000 if i.startswith('sun') else 1500) and 0 < l['range'] <= 120, i, 'intensity or range'); t(l.get('angle', 90) >= l.get('inner', 0), i, 'cone')
+        t(0 < l['intensity'] <= (30000 if i.startswith('sun') else 1500) and 0 < l['range'] <= 120, i, 'intensity or range'); t(l.get('angle', 90) >= l.get('inner', 0), i, 'cone')
         h, s = hue(l['hex']); red = (h < 12 or h > 345) and s > .6; t(not red or l['fit'] == 'rec_led', i, 'is red'); t(not (46 < h < 68 and s > .55), i, 'is yellow')
     # beats
     steps = {s['id'] for s in LAY['steps']}; have = set()

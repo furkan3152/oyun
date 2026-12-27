@@ -58,6 +58,7 @@ namespace OneWatching
         // ---- every frame
         internal void Tick(float dt)
         {
+            if (s.Reel != null) { Prompt(dt); return; } // nobody writes to him in 1996
             if ((quietIn -= dt) <= 0f) { quietIn = .25f; quiet = Quiet(); }
             book.Tick(dt, quiet, shown != null && G.UI?.Answering == shown);
             // his voice, then what she writes back

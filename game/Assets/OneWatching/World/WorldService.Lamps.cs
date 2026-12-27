@@ -10,7 +10,7 @@ namespace OneWatching.World
         {
             var l = mall.Layout; board = new SwitchBoard(l, mall.Rooms); board.Changed += OnSwitch;
             foreach (var s in board.All) if (s.Lamp is { } at) bays[s.Id] = Make(s.Id, at, Vector3.down, s.Color, 1.35f, 9.5f, 115, true, false);
-            foreach (var d in l.Lights.Values) if (!d.Baked && d.At.Count > 0) { Make(d.Id, d.At[0], Vector3.down, LightField.Kelvin(d.Kelvin > 0 && d.Kelvin < 3900 ? d.Kelvin : 2700), 1, 6.5f, 0, true, true); handLamps.Add(d.Id); handOn[d.Id] = true; }
+            foreach (var d in l.Lights.Values) if (!d.Baked && d.At.Count > 0) { Make(d.Id, d.At[0], Vector3.down, LightField.Kelvin(d.Kelvin > 0 && d.Kelvin < 3900 ? d.Kelvin : 2700), 1, 6.5f, 0, true, true); handLamps.Add(d.Id); handOn[d.Id] = true; air.Tie(lamps[d.Id]); }
             foreach (var d in l.Switches.Values) foreach (var a in d.At)
             {
                 var s = board.Get(d.Id); var q = a.Rot; var at = a.Pos + q * Vector3.forward * .02f; WallPoint.Plate(mall, a.Pos, q, "emi_bulb"); string text = d.Kind == "timer" ? "ui_world_light_timer" : "ui_world_light_button";

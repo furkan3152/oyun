@@ -22,7 +22,7 @@ lamp('hoist_hand', 'food_court', 'hand_lamp', 'anchor:food_kitchen', (-29.6, 6.1
 # bedroom set (own small space, table in the bedroom model)
 lamp('desk_lamp', 'bedroom', 'set_lamp', 'set:bedroom', (-.62, 1.12, -.86), i=.85, range=3.6); lamp('desk_monitor', 'bedroom', 'monitor', 'set:bedroom', (0, 1.15, -.72), (0, 1.12, .3), i=.55, range=3.2); lamp('door_line', 'bedroom', 'door_gap', 'set:bedroom', (1.75, .03, -2.9), (.6, 0, -2.4), i=.9, range=3.2); lamp('door_open', 'bedroom', 'door_gap', 'set:bedroom', (1.75, 1.6, -3.), (0, .9, -1.4), i=6., range=6, angle=80, inner=50); lamp('slat_line', 'bedroom', 'door_gap', 'set:bedroom', (0, 1.3, -.4), (0, 1.2, .3), i=.35, range=1.6, hex='#dfe6ff'); lamp('ring_flat', 'bedroom', 'ring_light', 'set:bedroom', (0, 1.5, -.9), (0, 1.3, .2), i=2.4, range=3.5)
 # ground floor
-lamp('toy_shelf', 'toy_kingdom', 'track', 'fx:toy_kingdom', (5., 3.78, -13.87), (6.5, 1.2, -14.7), i=26., angle=38, inner=14, shadow=True)
+lamp('toy_shelf', 'toy_kingdom', 'track', 'fx:toy_kingdom', (5., 3.78, -13.87), (6.5, 1.2, -14.7), i=42., angle=38, inner=14, shadow=True)
 lamp('fit_ring', 'fitting', 'mirror_light', 'fx:fitting', (-27.4, 3., -19.4), (-29.2, .8, -21.6), i=3.2, k=3000)
 lamp('last_lamp', 'concourse_g', 'downlight', 'fx:concourse_g', (22.7, 4.37, -4.6), (22.7, 0, -4.6), i=15., angle=64, inner=30)
 lamp('wc_in', 'wc_g_women', 'downlight', 'fx:wc_g_women', (16.05, 2.9, 15.65), i=9., range=7, k=4000); lamp('wc_stalls', 'wc_g_women', 'downlight', 'fx:wc_g_women', (14.15, 2.9, 15.65), i=9., range=7, k=4000, shadow=False); lamp('wc_lobby', 'restrooms', 'downlight', 'fx:restrooms', (10.75, 2.9, 13.33), i=8., range=7, k=4000, shadow=False)

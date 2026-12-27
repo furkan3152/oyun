@@ -120,7 +120,7 @@ def pack(g, w, h, keep=None, pad=5):
 class Look:
     "what a painter function can ask about the cloth, per texel (row 0 = v 0)"
     def __init__(s, g, res, trees, name=''):
-        s.g = g; s.res = res; f, uv, v = g.sub.f, g.sub.uv, g.hi; s.T = fg.Tex(f, uv, res); n = fg.normals(v, f); s.nv = n; s.P = s.T.at(v); s.N = unit(s.T.at(n)); s.mpp = s.T.scale(v); up = g.sub.last; n1 = up.shape[1]; a = fg.ao(v[:n1], n[:n1], trees + [fg.bvh(v, fg.tris(f)[0])], 24, .14); s.aov = a; s.AO = np.clip(s.T.at(up @ a)[..., 0], 0, 1); s.AO = ndimage.gaussian_filter(s.AO, 1.2)
+        s.g = g; s.res = res; f, uv, v = g.sub.f, g.sub.uv, g.hi; s.T = fg.Tex(f, uv, res, v=v); n = fg.normals(v, f); s.nv = n; s.P = s.T.at(v); s.N = unit(s.T.at(n)); s.mpp = s.T.scale(v); up = g.sub.last; n1 = up.shape[1]; a = fg.ao(v[:n1], n[:n1], trees + [fg.bvh(v, fg.tris(f)[0])], 24, .14); s.aov = a; s.AO = np.clip(s.T.at(up @ a)[..., 0], 0, 1); s.AO = ndimage.gaussian_filter(s.AO, 1.2)
         q = fg.lap(v, f, 3, .5); c = fg.dot(v - q, n); c = fg.lap(c[:, None], f, 1)[:, 0]; s.CV = np.clip(s.T.at(c / (np.std(c) * 2 + 1e-9))[..., 0], -1.5, 1.5); s.seam = s.T.edge(60) * s.mpp; s.g_ = np.random.default_rng(len(name) + 11); s._l = {}
         s.src = fg.load(g.src[0], res)[..., :3] if g.src else None
         z = lambda sz, sd, o=3: s.T.fill(noise(res, res, sz / s.mpp, sd, o)); s.nz = z

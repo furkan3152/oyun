@@ -84,7 +84,7 @@ namespace OneWatching
         // ---- c3.11
         static void LiftSetup(StoryContext c)
         {
-            Below(c, "studio_door", MusicState.None, LightPreset.Generator); if (c.Loading) { HallFigures(); Gather(c); } Loosened(c); Hum(c); No3(c); Crack(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); OpeningWaits(c); Candle(c); Angel(c); if (!InView(StoryContext.Up("lift_b_door", 1.2f))) G.World?.StandLift("B");
+            Below(c, "studio_door", MusicState.None, LightPreset.Generator); if (c.Loading) { HallFigures(); Gather(c); } Loosened(c); Hum(c); No3(c); Crack(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); OpeningWaits(c); Candle(c); Angel(c); Ch2.Papers(c); if (!InView(StoryContext.Up("lift_b_door", 1.2f))) G.World?.StandLift("B");
         }
         const string Call = "d_lift_b" + "_call"; static IInteractable Button(string id) { foreach (var i in Interactables.All) if (i.Id == id) return i; return null; }
         static async Awaitable GoingUp(StoryContext c)

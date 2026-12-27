@@ -6,7 +6,7 @@ namespace OneWatching
     // Chapter 4, second half. Help comes and looks him in the face. The way out opens and is a film of a way out. After that he stops looking for a door and starts looking for whoever closes them, and ends on a roof, with one bar.
     public sealed partial class Ch4b : Chapter
     {
-        public override string Id => "ch4b"; public override int Order => 4;
+        public override string Id => "ch4b"; public override int Order => 5;
         public override IEnumerable<Beat> Beats() => new[]
         {
             new Beat { Id = "c4.07_help_arrives", Checkpoint = true, Setup = HelpSetup, Run = Help, End = HelpEnd, Assume = c => { c.PanelsAre(NightPanels.A); HelpEnd(c); } },
@@ -17,12 +17,15 @@ namespace OneWatching
             new Beat { Id = "c4.25_above", Checkpoint = true, Setup = AboveSetup, Run = Above, End = AboveEnd },
             new Beat { Id = "c4.09_crackers", Checkpoint = true, Setup = RoofSetup, Run = Crackers, End = RoofEnd },
             new Beat { Id = "c4.10_unique_viewers", Checkpoint = true, Setup = SignalSetup, Run = UniqueViewers, End = SignalEnd, Assume = c => { if (c.Get("night_text", "") == "") c.Keep("night_text", RoofText.Fine); } },
+            // beside the way: played from inside whatever scene is running (Reels), and by name from "From where?"
+            new Beat { Id = "c4.90_tape_inside", Setup = c => Night(c, "costume_center", 1), Run = Reels.PeekyCam },
+            new Beat { Id = "c4.91_tape_little_echo", Setup = c => Night(c, "toys_castle", 1), Run = Reels.LittleEcho },
         };
 
         // ---- what all of them need
         static void Night(StoryContext c, string at, int viewers, MusicState music = MusicState.Unease, LightPreset light = LightPreset.Generator)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); c.Viewers(viewers); if (c.Loading) Ch3.Crack(c);
+            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); c.Viewers(viewers); Ch3.Keeps(c); if (c.Loading) Ch4a.Desk(c); Reels.Offer(c);
         }
         /// <summary>A point in the space of an anchor: to its right, ahead of it, above its floor.</summary>
         static Vector3 Off(string anchor, float right, float ahead, float up = 0f) { var a = StoryContext.At(anchor); return a.Pos + a.Rot * new Vector3(right, up, ahead); }
@@ -55,7 +58,7 @@ namespace OneWatching
         {
             bool done = false; void Did(string what) { if (what == "cared") done = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); p.Care(deed, at, seconds); await c.Until(() => done || p.State != PeekyState.Caring && p.State != PeekyState.Display || or != null && or(), seconds + 9f); Ev.PeekyDid -= Did;
         }
-        static bool Reduced => G.Settings != null && G.Settings.On(Cfg.ReduceSensitive); static Vector3 Flatten(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-4f ? Vector3.forward : v.normalized; }
+        static bool Reduced => Blood.Reduced; static Vector3 Flatten(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-4f ? Vector3.forward : v.normalized; }
         /// <summary>The free hiding place that is nearest to him on his storey, out of these.</summary>
         static string Nearest(StoryContext c, string[] places) { string best = null; float d = float.MaxValue; foreach (var id in places) { if (!HidePlaces.IsFree(id) || HidePlaces.Marked(id)) continue; var at = StoryContext.Pos(id); if (Mathf.Abs(at.y - c.Me.y) > 2f) continue; float f = Flat(at, c.Me); if (f < d) { d = f; best = id; } } return best; }
 

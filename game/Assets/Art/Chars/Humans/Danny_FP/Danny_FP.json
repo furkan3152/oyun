@@ -1,0 +1,115 @@
+{
+ "fbx": "Danny_FP/Danny_FP.fbx",
+ "fps": 30,
+ "scale": 1.0,
+ "note": "origin = eye. Parent to the camera with zero position and rotation. Phone in the left hand (as FpArms.cs does), torch or camcorder in the right. Hide object Danny_FP_Phone when no phone is held. Material phone_screen: quad with uv 0..1 for the live picture.",
+ "tris": {
+  "Danny_FP_Arms": 18748,
+  "Danny_FP_Phone": 2318
+ },
+ "meshes": {
+  "Danny_FP_Arms": [
+   "skin",
+   "cloth"
+  ],
+  "Danny_FP_Phone": [
+   "phone",
+   "phone_screen"
+  ]
+ },
+ "materials": {
+  "skin": {
+   "BC": "T_Danny_FP_Hands_BC.png",
+   "N": "T_Danny_FP_Hands_N.png",
+   "MOS": "T_Danny_FP_Hands_MOS.png"
+  },
+  "cloth": {
+   "BC": "T_Danny_FP_Sleeves_BC.png",
+   "N": "T_Danny_FP_Sleeves_N.png",
+   "MOS": "T_Danny_FP_Sleeves_MOS.png"
+  },
+  "phone": {
+   "BC": "T_Danny_FP_Phone_BC.png",
+   "N": "T_Danny_FP_Phone_N.png",
+   "MOS": "T_Danny_FP_Phone_MOS.png"
+  }
+ },
+ "clips": {
+  "fp_idle": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181
+  },
+  "fp_breathe": {
+   "loop": true,
+   "length": 3.0,
+   "frames": 91,
+   "note": "hands held close, shaking"
+  },
+  "fp_run": {
+   "loop": true,
+   "length": 0.6333,
+   "frames": 20,
+   "speed": 4.3
+  },
+  "fp_phone_raise": {
+   "loop": false,
+   "length": 0.7,
+   "frames": 22,
+   "note": "from below the frame to fp_phone_hold frame 0"
+  },
+  "fp_phone_hold": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "phone held sideways in the left hand, wide screen square to the eye, low in the view; the right hand stays free for the torch"
+  },
+  "fp_phone_lower": {
+   "loop": false,
+   "length": 0.5333,
+   "frames": 17
+  },
+  "fp_camcorder_hold": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "camcorder in the right hand (strap side), lens forward; model origin = PropR"
+  },
+  "fp_camcorder_raise": {
+   "loop": false,
+   "length": 0.8,
+   "frames": 25
+  },
+  "fp_interact": {
+   "loop": false,
+   "length": 0.8,
+   "frames": 25,
+   "contact": 0.33,
+   "note": "index finger touches at (-0.06 right, 0.47 forward, -0.09 down) metres from the eye"
+  },
+  "fp_repair": {
+   "loop": true,
+   "length": 3.0,
+   "frames": 91,
+   "note": "left hand steadies, right hand turns a tool; work point 0.42 m ahead, 0.20 m below the eye"
+  },
+  "fp_hold_hand": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "left hand is held at (0.24 left, 0.36 forward, -0.16) metres from the eye"
+  },
+  "fp_cover_eyes": {
+   "loop": false,
+   "length": 1.6,
+   "frames": 49,
+   "note": "ends with the hands over the eyes and small gaps between the fingers; hold the last frame"
+  },
+  "fp_pose": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "shop dummy pose, almost frozen"
+  }
+ }
+}

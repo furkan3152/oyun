@@ -109,10 +109,11 @@ def ao(p, n, trees, rays=28, dist=.16, off=.002):
 
 # ---------------------------------------------------------------- texture space
 def cross2(a, b): return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
-def raster(uv, w, h=None):
-    "uv (T,3,2) -> triangle id and barycentrics per texel; row 0 = v 0"
+def raster(uv, w, h=None, side=None):
+    "uv (T,3,2) -> triangle id and barycentrics per texel; row 0 = v 0. side = x per triangle: where a left and a right piece share one square, the +x piece is the one that counts"
     h = h or w; tid = np.full((h, w), -1, np.int32); bc = np.zeros((h, w, 3), 'f'); P = uv * [w, h] - .5; d = cross2(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); lo = np.floor(P.min(1)).astype(int); hi = np.ceil(P.max(1)).astype(int) + 1; X0 = np.arange(w)[None, :]; Y0 = np.arange(h)[:, None]
-    for i in np.nonzero(d != 0)[0]:
+    for i in (np.arange(len(d)) if side is None else np.argsort(np.asarray(side) > 0, kind='stable')):
+        if d[i] == 0: continue
         x0, y0 = max(lo[i, 0], 0), max(lo[i, 1], 0); x1, y1 = min(hi[i, 0], w), min(hi[i, 1], h)
         if x1 <= x0 or y1 <= y0: continue
         X, Y = X0[:, x0:x1], Y0[y0:y1]; a, b, c = P[i]; w1 = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / d[i]; w2 = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / d[i]; w0 = 1 - w1 - w2; m = (w0 >= -.01) & (w1 >= -.01) & (w2 >= -.01)
@@ -120,8 +121,8 @@ def raster(uv, w, h=None):
     return tid, bc
 class Tex:
     "one square of texture space over a mesh: evaluates per-vertex data per texel"
-    def __init__(s, f, uv, w, h=None):
-        s.w, s.h = w, h or w; s.t, s.p, s.c = tris(f); s.uv = uv[s.p[:, None], s.c]; s.tid, s.bc = raster(s.uv, s.w, s.h); s.mask = s.tid >= 0; s.near = ndimage.distance_transform_edt(~s.mask, return_distances=False, return_indices=True)
+    def __init__(s, f, uv, w, h=None, v=None):
+        s.w, s.h = w, h or w; s.t, s.p, s.c = tris(f); s.uv = uv[s.p[:, None], s.c]; s.tid, s.bc = raster(s.uv, s.w, s.h, None if v is None else v[s.t][:, :, 0].mean(1)); s.mask = s.tid >= 0; s.near = ndimage.distance_transform_edt(~s.mask, return_distances=False, return_indices=True)
     def at(s, a):
         a = np.asarray(a, float); a = a[:, None] if a.ndim == 1 else a; o = np.zeros((s.h, s.w, a.shape[1]), 'f'); m = s.mask; o[m] = np.einsum('ij,ijk->ik', s.bc[m], a[s.t[s.tid[m]]]); return s.fill(o)
     def corner(s, a):
@@ -140,7 +141,7 @@ def tangents(v, f, uv, n):
     T = np.empty(len(t) * 9, 'f'); me.loops.foreach_get('tangent', T); B = np.empty(len(t) * 3, 'f'); me.loops.foreach_get('bitangent_sign', B); bpy.data.meshes.remove(me); return t, u, T.reshape(-1, 3, 3), B.reshape(-1, 3, 1)
 def bake_normal(low, hiN):
     "low = (v, f, uv, n), hiN = image of world normals -> tangent space normal image (xyz)"
-    v, f, uv, n = low; h, w = hiN.shape[:2]; t, u, T, B = tangents(v, f, uv, n); s = Tex.__new__(Tex); s.w, s.h, s.t, s.uv = w, h, t, u; s.tid, s.bc = raster(u, w, h); s.mask = s.tid >= 0; s.near = ndimage.distance_transform_edt(~s.mask, return_distances=False, return_indices=True)
+    v, f, uv, n = low; h, w = hiN.shape[:2]; t, u, T, B = tangents(v, f, uv, n); s = Tex.__new__(Tex); s.w, s.h, s.t, s.uv = w, h, t, u; s.tid, s.bc = raster(u, w, h, v[t][:, :, 0].mean(1)); s.mask = s.tid >= 0; s.near = ndimage.distance_transform_edt(~s.mask, return_distances=False, return_indices=True)
     N = s.at(n); X = s.corner(T); sg = np.sign(s.corner(B)); N = unit(N); X = unit(X - N * dot(X, N)[..., None]); Y = np.cross(N, X) * sg; o = np.stack([dot(hiN, X), dot(hiN, Y), np.maximum(dot(hiN, N), .2)], -1); return unit(o)
 def height_normal(h, mpp, k=1.0):
     "tangent normal of a height image (metres); mpp = metres per texel; row 0 = v 0"

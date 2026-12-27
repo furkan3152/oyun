@@ -9,7 +9,14 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 - A MonoBehaviour must not have its own method named like a Unity message with parameters (`Start(...)`, `Reset(...)`): the Editor refuses the script message. Fixed in the sound code; keep it in mind.
 - **PlayMode, first run (26 December):** five tests, one passed (going home is an ending), one real stall, three stopped by a limit in real time that is too short for a machine without a graphics card (limits raised in `AutoplayTests`, `BootTests`).
   The stall in **c0.03_go_live**: `StoryContext.Desk` took the place where the pointer first shows up as a choice, picked the phone and the bot opened and closed it for ever. The first position is only remembered now.
-  The stall in **c1.01_intro_takes** (`-speed 4` without a graphics card): orders of the bot ran out after half a second of game time, and one frame was longer than that, so every key was let go before anybody read it. An order now lasts until it has been read (`BotOrder`), and one frame moves the game by a limited step (`FrameStep.Most`). A very slow machine plays slower than `-speed` says. **Not yet confirmed by a build.**
+  The stall in **c1.01_intro_takes** (`-speed 4` without a graphics card): orders of the bot ran out after half a second of game time, and one frame was longer than that, so every key was let go before anybody read it. An order now lasts until it has been read (`BotOrder`), and one frame moves the game by a limited step (`FrameStep.Most`). A very slow machine plays slower than `-speed` says.
+- **PlayMode, second run (27 December):** chapters 0 and 1 play themselves from c0.01 to the start of c2.01 in the Editor, in today's mall and in the larger one. The two repairs above are confirmed. What was found on the way:
+  - *The end of a frame never comes in the Editor's batch mode.* `GameState.StartBeat` waited for it: black picture, `Busy` for ever, nobody may move (the later stalls in c0.03 and at the popcorn of c1.09). It waits for frames now. Never wait for `EndOfFrameAsync` or `WaitForEndOfFrame` in anything the game needs to go on.
+  - *Places of a player who is gone.* Hiding places, ladders and hooks of `PlayerController` stayed in `Interactables.All` after it was destroyed. What it offers goes through `Offer`, and leaves with it (`WithdrawSpots`). Toggled keys (run, crouch, breath as a switch) are let go after a death and in the menu (`GameInput.ClearToggles`). `RestartTests` starts, quits to the menu and continues twice and compares an inventory: events, interactables, cameras, ears, services.
+  - *Hand and furniture.* The hand reaches a thing only when no wall stands between (`PlayerController.Between`). The invisible sight box of a prop was as high as its whole picture, sign included: over the information desk nobody could see or reach. It is as high as the measured boxes now (`WorldBuilder.Prop`). And furniture that holds the thing itself does not block it (`IInteractable.Owns`): the handlebar of the scooter, the microphone on the desk.
+  - *The bot opens doors* that stand in its way (`BotRules.InTheWay`). In the larger mall the shortest way leads through the fire stairs, whose doors are shut but not locked by day.
+  - *Key names without a screen:* asking the Input System for them ends the Editor in a crash under `-nographics`; `GameInput.Text` uses the plain names there.
+- **`OUT OF REACH <id>`** in the log of the bot: a prompt is offered that nobody can get to from anywhere. No stall, because the bot only uses what the story asks for, but a player wants everything. None in chapters 0 and 1 now.
 - **Shader diet** (`Editor/ShaderDiet.cs`): leaves the versions of the post effects out of a build that the game cannot switch on. ACES stays, the night uses it. `ShaderDietTests` reads the sources and complains when somebody starts to use one that is left out.
 
 ### Requests between the areas of the second wave
@@ -31,7 +38,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 | 13 | `IPlayer.LowerLight(seconds)` | |
 | 14 | `GameInput.HeldRaw`; [E] belongs to an open question first | |
 | 15 | supper is `c1.07b_supper` and goes back to the checkpoint | never played |
-| 16 | `tools/story/export_nights.py` + `CompareNightsTests`, `OW_NIGHTS=<file>` | 600 nights, no difference |
+| 16 | `tools/story/export_nights.py` + `CompareNightsTests`; without `OW_NIGHTS=<file>` the test writes 300 nights itself | 600 nights, no difference |
 | 17 | best speedrun is read where it is written. **Open:** `NightStills` (pictures of the night for the menu), start and pars of the speedrun after `16-two-player-and-modes.md` (`Modes/Logic/Speedrun.cs` has the old minutes) | |
 | 18 | in `Contracts`, `Ev` and `Editor/ImportRules.cs`; room models have an id space of their own | |
 | 19 | `IDoor.Passable/Headroom`, `IWorld.TryWalk`: a hunter bends under a grille, lifts one he can get his hand under, takes another way round a ladder | in the engine |
@@ -139,6 +146,12 @@ grep -nE "error CS|Shader error|PROJECT SETUP|Catalog:|exists twice|Exception" g
 $U -batchmode -projectPath game -runTests -testPlatform EditMode -testResults Logs/edit.xml -logFile game/Logs/edit.log; echo "exit $?"
 xvfb-run -a $U -batchmode -projectPath game -runTests -testPlatform PlayMode -testResults Logs/play.xml -logFile game/Logs/play.log; echo "exit $?"
 grep -ho '<test-run [^>]*' game/Logs/edit.xml game/Logs/play.xml
+
+#    The build settings must name Boot and Mall: they are written by step 1, and a fresh copy of ProjectSettings has none. Then the play tests say so.
+#    Without a graphics card "-nographics" instead of xvfb-run is several times faster and good enough for the logic.
+#    OW_LAYOUT=<file> plays every play test in that mall. OW_REPO=<folder> tells the tests where docs and tools are when the project is a copy elsewhere.
+#    One scene only, with a diary every two seconds:
+OW_BOT="-checkpoint c1.09 -until c1.11 -trace" $U -batchmode -nographics -projectPath game -runTests -testPlatform PlayMode -testFilter OneWatching.Tests.OnDemandTests -testResults Logs/one.xml -logFile game/Logs/one.log
 
 # 3. A player. Must print "BUILD OK".
 $U -batchmode -projectPath game -executeMethod OneWatching.EditorTools.PlayerBuild.LinuxDev -logFile game/Logs/build.log -quit; grep -E "BUILD (OK|FAILED)" game/Logs/build.log
