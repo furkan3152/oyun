@@ -65,7 +65,7 @@ namespace OneWatching.Tests
         [Test] public void OnePersonOneVote() { var v = new VoteTally(); v.Start("?", o, 20, 0, 0); for (int i = 0; i < 50; i++) v.Vote(1, "1", i * .1); v.Vote(2, "2", 6); v.Vote(3, "2", 7); v.Vote(3, "3", 8); CollectionAssert.AreEqual(new[] { 1, 1, 1 }, v.Counts); Assert.IsFalse(v.Tick(19, out _)); Assert.IsTrue(v.Tick(20, out int w)); Assert.AreEqual(0, w, "first to get there wins a tie"); }
         [Test] public void LateViewersCanVote() { var v = new VoteTally(); v.Start("?", o, 20, 0, 8); Assert.IsTrue(v.Vote(1, "2", 27)); Assert.IsFalse(v.Tick(27.9, out _)); Assert.AreEqual(0, v.SecondsLeft(27)); Assert.IsTrue(v.Tick(28, out int w)); Assert.AreEqual(1, w); Assert.IsFalse(v.Vote(2, "1", 29)); }
         [Test] public void NobodyVoted() { var v = new VoteTally(); v.Start("?", o, 5, 0, 0); Assert.IsTrue(v.Tick(5, out int w)); Assert.AreEqual(-1, w); }
-        [TestCase("c3.05_chapel", false)] [TestCase("c3.10_tape_the_line", false)] [TestCase("c4.09_x", false)] [TestCase("c4.10_unique_viewers", false)] [TestCase("c3.01_light", true)] [TestCase(null, true)] public void Quiet(string beat, bool ok) => Assert.AreEqual(ok, VoteTally.Allowed(beat));
+        [TestCase("c3.05_chapel", false)] [TestCase("c3.10_tape_the_line", false)] [TestCase("c4.09_x", false)] [TestCase("c4.10_unique_viewers", false)] [TestCase("c3.01_light", false)] [TestCase("c4.22_eight_plates", false)] [TestCase("c1.10_scooter_run", true)] [TestCase("c3.11_elevator", true)] [TestCase("co1.03_camp", true)] [TestCase(null, true)] public void Quiet(string beat, bool ok) => Assert.AreEqual(ok, VoteTally.Allowed(beat));
     }
 
     public class SpeedrunTests

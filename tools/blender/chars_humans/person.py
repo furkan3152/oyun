@@ -19,7 +19,7 @@ SHAPES = dict(
 def exists(p): return mh.target(p) is not None
 class Person: pass
 def make(name, c):
-    P = Person(); P.name, P.c = name, c; t = time.time(); P.v = mh.morph(c['body'], c.get('face', {}))
+    P = Person(); P.name, P.c = name, c; t = time.time(); P.v = mh.morph(c['body'], c.get('face', {})); z_ = P.v[mh.group('body')][:, 2]; gm.REF[:] = [z_.min(), np.ptp(z_)]
     # light stylisation: a hair larger eyes and a cleaner lid line, nothing more
     P.B, P.M, P.up = skel.make(P.v, c.get('sole', .016)); P.Wb = skel.base_weights(P.B); P.pieces = []; P.atl = {}; P.trees = []; P.cols = []; P.hide = np.zeros(len(P.v), bool); P.nm = skel.names(P.B); f = mh.base().f[mh.faces('body')]; P.bt = fg.tris(f)[0]; P.bf = f; P.eyes = [skin.eye_mesh(P.v, s, c.get('head_tris', 9999) < 3000) for s in (1, -1)]; T(f'{name} body {P.v[mh.group("body")][:, 2].max() - P.v[mh.group("body")][:, 2].min():.3f} m', t); return P
 def bone(P, n, k): W = np.zeros((k, len(P.nm))); W[:, P.nm.index(n)] = 1; return W
@@ -94,7 +94,7 @@ def skin_pieces(P, res, paint=None):
         if sh:
             for kk, a in (('look_l', 24), ('look_r', -24)): an = np.radians(a); Rz = np.array([[np.cos(an), -np.sin(an), 0], [np.sin(an), np.cos(an), 0], [0, 0, 1]]); q[kk] = loc @ Rz.T - loc
         P.pieces.append(ex.Piece(ev, ef, ex.rect_uv(eu, skin.RECT['eye']), fg.normals(ev, ef), bone(P, side + 'Eye', len(ev)), 'skin', None, q, 'Head'))
-    teeth(P, A, res, sh); tongue(P, A, sh); lash_piece(P, sh); P.atl['skin'] = A; T('skin done', t)
+    teeth(P, A, res, sh); (tongue(P, A, sh) if c.get('lead') else None); lash_piece(P, sh); P.atl['skin'] = A; T('skin done', t)
     if paint: b = f'{paint}/T_{P.name}_Head_'; P.atl['skin'] = dict(BC=fg.load(b + 'BC.png')[..., :3], N=fg.load(b + 'N.png')[..., :3] * 2 - 1, MOS=fg.load(b + 'MOS.png'))
     return P.atl['skin']
 def isl_mask(tx, isl, which): m = np.zeros((tx.h, tx.w), bool); a = np.isin(isl, which); # triangles of the subdivided faces keep the order of their coarse face

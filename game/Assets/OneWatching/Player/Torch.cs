@@ -7,8 +7,8 @@ namespace OneWatching
     /// <summary>The flashlight beam. It hangs from a wrist: late when the head turns, a little past the mark, then steady.</summary>
     sealed class Torch : IDisposable
     {
-        public const float Half = 27f, Range = 17f, Power = 34f, ReservePower = 1.7f;
-        readonly Transform tr; readonly Light light, spill; Texture2D made; Spring px, py; bool snap = true; float glow; float yaw, pitch; public bool On;
+        public const float Half = 27f, Range = 17f, WideHalf = 34f, Power = 34f, ReservePower = 1.7f;
+        readonly Transform tr; readonly Light light, spill; Texture2D made; Spring px, py; bool snap = true; float glow; float yaw, pitch, half = Half; public bool On;
         public Torch(Transform parent)
         {
             tr = new GameObject("Torch").transform; tr.SetParent(parent, false); light = tr.gameObject.AddComponent<Light>(); light.type = LightType.Spot; light.spotAngle = Half * 2f; light.innerSpotAngle = Half * 1.1f; light.range = Range; light.color = new Color(1f, 0.93f, 0.80f); light.shadows = LightShadows.Soft; light.shadowStrength = 1f; light.shadowNearPlane = 0.18f; light.renderMode = LightRenderMode.ForcePixel;
@@ -31,7 +31,7 @@ namespace OneWatching
             }
             t.SetPixels32(px); t.Apply(true, true); return t;
         }
-        public void Tick(Vector3 hand, Vector3 dir, PlayerLogic.Battery battery, float time, float jolt, bool calmFlicker, float dt)
+        public void Tick(Vector3 hand, Vector3 dir, PlayerLogic.Battery battery, float time, float jolt, bool calmFlicker, bool wide, float dt)
         {
             Vector2 to = Ease.YawPitch(dir); if (snap) { snap = false; yaw = to.x; pitch = to.y; px.Set(0f); py.Set(0f); }
             // springs work on the angle still to go, so a full turn never unwinds the wrong way
@@ -39,10 +39,10 @@ namespace OneWatching
             if (float.IsNaN(yaw)) { yaw = to.x; pitch = to.y; px.Set(0f); py.Set(0f); }
             tr.SetPositionAndRotation(hand, Quaternion.Euler(pitch + Ease.Drift(time * 1.1f, 41f) * 0.35f + jolt, yaw + Ease.Drift(time * 0.9f, 42f) * 0.35f, 0f));
             float want = On ? battery.Glow(time, calmFlicker) : 0f; glow = On ? Mathf.MoveTowards(glow, want, dt * 14f) : 0f; bool lit = glow > 0.005f; if (lit) Cookie(); if (light.enabled != lit) light.enabled = spill.enabled = lit; if (!lit) return;
-            bool res = battery.Reserve; light.intensity = res ? ReservePower : Power * glow; light.range = res ? 5f : Range; light.color = res ? new Color(0.72f, 0.82f, 1f) : Color.Lerp(new Color(1f, 0.74f, 0.46f), new Color(1f, 0.93f, 0.80f), Mathf.InverseLerp(0.4f, 0.9f, glow)); light.spotAngle = res ? 84f : Half * 2f; light.innerSpotAngle = res ? 30f : Half * 1.1f; spill.intensity = res ? 0.06f : 0.22f * glow; spill.color = light.color;
+            bool res = battery.Reserve; half = wide && !res ? WideHalf : Half; light.intensity = res ? ReservePower : Power * glow * (wide ? 1.15f : 1f); light.range = res ? 5f : Range; light.color = res ? new Color(0.72f, 0.82f, 1f) : Color.Lerp(new Color(1f, 0.70f, 0.40f), wide ? new Color(1f, 0.84f, 0.60f) : new Color(1f, 0.93f, 0.80f), Mathf.InverseLerp(0.4f, 0.9f, glow)); light.spotAngle = res ? 84f : half * 2f; light.innerSpotAngle = res ? 30f : half * 1.1f; spill.intensity = res ? 0.06f : 0.22f * glow; spill.color = light.color;
         }
         public float Angle(Vector3 p) => GazeMath.Angle(tr.position, tr.forward, p);
-        public float At(Vector3 p, bool reserve) { float v = PlayerLogic.Battery.BeamAt(Vector3.Distance(tr.position, p), Angle(p), Half, Range, reserve); return v > 0f && Phys.Sight(tr.position, p) ? v : 0f; }
+        public float At(Vector3 p, bool reserve) { float v = PlayerLogic.Battery.BeamAt(Vector3.Distance(tr.position, p), Angle(p), half, Range, reserve); return v > 0f && Phys.Sight(tr.position, p) ? v : 0f; }
         public void Dispose() { if (made) UnityEngine.Object.Destroy(made); }
     }
 }

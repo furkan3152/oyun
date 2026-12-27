@@ -9,9 +9,9 @@ namespace OneWatching
         void TickHands(float dt)
         {
             if (view != ViewMode.First) return; bool phone = G.UI != null && G.UI.PhoneOpen;
-            mouth = Ease.To(mouth, HoldingBreath && stance != Stance.Posing ? 1f : 0f, 0.08f, dt); chest = Ease.To(chest, rhythm.Active ? 1f : 0f, 0.14f, dt); peekShow = Ease.To(peekShow, peekHeld > 0f ? 1f : 0f, 0.09f, dt); poseShow = Ease.To(poseShow, stance == Stance.Posing ? 1f : 0f, 0.12f, dt); struggleShow = Ease.To(struggleShow, Grabbed ? 1f : 0f, 0.05f, dt); runShow = Ease.To(runShow, running ? 1f : 0f, 0.1f, dt); phoneShow = Ease.To(phoneShow, phone || (torch.On && battery.Reserve) ? 1f : 0f, 0.09f, dt); filmShow = film.Raised;
+            climbShow = Ease.To(climbShow, stance == Stance.Climbing ? 1f : 0f, 0.08f, dt); mouth = Ease.To(mouth, HoldingBreath && stance != Stance.Posing ? 1f : 0f, 0.08f, dt); chest = Ease.To(chest, rhythm.Active ? 1f : 0f, 0.14f, dt); peekShow = Ease.To(peekShow, peekHeld > 0f || stance == Stance.Hiding && inside.Peek > 0.2f && inside.Style.View != HideView.Ankles ? 1f : 0f, 0.09f, dt); poseShow = Ease.To(poseShow, stance == Stance.Posing ? 1f : 0f, 0.12f, dt); struggleShow = Ease.To(struggleShow, Grabbed ? 1f : 0f, 0.05f, dt); runShow = Ease.To(runShow, running ? 1f : 0f, 0.1f, dt); phoneShow = Ease.To(phoneShow, phone || (torch.On && battery.Reserve) ? 1f : 0f, 0.09f, dt); filmShow = film.Raised;
             var c = cam.transform; float ahead = Physics.SphereCast(c.position, 0.08f, c.forward, out var h, 0.7f, Phys.Walls, QueryTriggerInteraction.Ignore) ? h.distance : 9f; wall = Ease.To(wall, Mathf.Min(ahead, 0.7f), 0.05f, dt);
-            arms.Tick(new HandsInput { Run = runShow, Crouch = crouch01, Film = filmShow, Phone = phoneShow, Peek = peekShow, PeekSide = peekSide, Mouth = mouth, Chest = chest, Reach = reach, ReachAt = reachAt, Pose = poseShow, Struggle = struggleShow, GaitPhase = gait.Phase, GaitAmount = gait.Amount, Breath = breath.Volume, Panic = Panic01, Torch = torch.On && !battery.Reserve, CarryOne = carried != null && !carryTwoHands, CarryTwo = carried != null && carryTwoHands, Dead = Dead, LookRate = dt > 0f ? lastDelta / dt : Vector2.zero, LocalVel = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * vel, WallAhead = wall }, dt);
+            arms.Tick(new HandsInput { Run = runShow, Crouch = crouch01, Film = filmShow, Phone = phoneShow, Peek = peekShow, PeekSide = stance == Stance.Hiding ? 1f : peekSide, Mouth = mouth, Chest = chest, Reach = reach, ReachAt = reachAt, Pose = poseShow, Struggle = struggleShow, GaitPhase = gait.Phase, GaitAmount = gait.Amount, Breath = breath.Volume, Panic = Panic01, Torch = !HandsFull && (torch.On && !battery.Reserve || LampHeld), Lit = torch.On && !battery.Reserve, CarryOne = carried != null && !carryTwoHands, CarryTwo = TwoHands, Low = held != null && heldKind.Grip == Grip.Low ? 1f : 0f, Read = held != null && heldKind.Grip == Grip.Read ? 1f : 0f, Climb = climbShow, ClimbAt = climb.Height / ClimbModel.Rung, Dead = Dead, LookRate = dt > 0f ? lastDelta / dt : Vector2.zero, LocalVel = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * vel, WallAhead = wall }, dt);
             arms.SetPhoneScreen(phoneCam.Picture);
         }
         void TickTorch(float dt)
@@ -22,7 +22,7 @@ namespace OneWatching
             // aim at what the eyes are on, not parallel to them: the beam and the centre of the view meet out there
             if (first && Physics.Raycast(cam.transform.position, dir, out var h, 14f, Phys.Walls | 1 << Phys.Enemy, QueryTriggerInteraction.Ignore) && h.distance > 1.2f) dir = (h.point - at).normalized; else if (first) dir = (cam.transform.position + dir * 14f - at).normalized;
             float jolt = gait.Amount * Mathf.Cos(gait.Phase * 4f * Mathf.PI) * (running ? 2.2f : 0.7f); if (film.Raised > 0.3f && first) jolt *= 0.5f;
-            torch.Tick(at, dir, battery, now, jolt, G.Settings != null && G.Settings.On(Cfg.ReduceFlicker), dt);
+            torch.Tick(at, dir, battery, now, jolt, G.Settings != null && G.Settings.On(Cfg.ReduceFlicker), HasLamp, dt);
         }
     }
 }

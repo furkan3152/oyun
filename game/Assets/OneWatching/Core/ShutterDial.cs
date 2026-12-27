@@ -19,4 +19,30 @@ namespace OneWatching
         public bool Tick(float dt) { if (!back) return false; Turns = Math.Max(0f, Turns - BackPerSecond * dt); if (Turns > 0f) return false; back = false; return true; }
         public void Set(float turns, bool slips, float limit = Full) { Turns = Math.Clamp(turns, 0f, Full); SlipsBack = slips; Limit = Math.Clamp(limit, 0f, Full); back = false; }
     }
+
+    /// <summary>UP and DOWN beside the front doors, on the same shaft as the dial. UP wants the engine and circuit A. As long as the console upstairs has its fuse, somebody there holds DOWN, and he does not get tired.</summary>
+    public sealed class ShutterMotor
+    {
+        public enum Can { Nothing, HeldDown, Up, Gone }
+        public enum Tell { None, /** the button, and nothing after it */ Click, Runs, Stops, /** stopped from above, and down again */ Turned, Shut, Open }
+        /// <summary>Turns a second, and how far it comes while somebody holds DOWN: less than twenty centimetres.</summary>
+        public const float PerSecond = 12f, Never = 46f, Rest = .9f;
+        public float Turns; public int Falls { get; private set; } public bool Falling { get; private set; } public bool Running { get; private set; } bool was; float rest;
+        public static Can Now(NightPanels p) => !p.On(NightPanels.Motor) ? Can.Gone : !p.On(NightPanels.Engine) || !p.On(NightPanels.A) ? Can.Nothing : p.On(NightPanels.ConsoleFuse) ? Can.HeldDown : Can.Up;
+        /// <summary>With current on it the brake of the motor holds the shaft: the handle does not move.</summary>
+        public static bool Brake(NightPanels p) => Now(p) is Can.HeldDown or Can.Up;
+        /// <param name="up">his thumb is on UP</param>
+        public Tell Tick(Can can, bool up, float dt)
+        {
+            bool press = up && !was; was = up;
+            if (can is Can.Nothing or Can.Gone) { Running = Falling = false; return press ? Tell.Click : Tell.None; }
+            if (Falling) { Turns = Math.Max(0f, Turns - PerSecond * dt); if (Turns > 0f) return Tell.None; Falling = false; Falls++; rest = Rest; return Tell.Shut; }
+            rest -= dt; if (!up) { bool ran = Running; Running = false; if (can == Can.HeldDown && Turns > 0f) { Falling = true; return Tell.Turned; } return ran ? Tell.Stops : Tell.None; }
+            if (rest > 0f || Turns >= ShutterDial.Full) return Tell.None;
+            bool began = !Running; Running = true; Turns += PerSecond * dt;
+            if (can == Can.HeldDown && Turns >= Never) { Turns = Never; Running = false; Falling = true; return Tell.Turned; }
+            if (Turns >= ShutterDial.Full) { Turns = ShutterDial.Full; Running = false; return Tell.Open; }
+            return began ? Tell.Runs : Tell.None;
+        }
+    }
 }

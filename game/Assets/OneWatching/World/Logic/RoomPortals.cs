@@ -6,7 +6,7 @@ namespace OneWatching.World
     /// <summary>Rooms and the openings between them. Used for culling (what can this camera see) and as a simple route map.</summary>
     public sealed class RoomPortals
     {
-        public sealed class Portal { public int A, B; public Vector3 P0, P1, P2, P3; /** null for windows and open borders */ public string Door; /** nothing can be seen through it now */ public bool Blocked; public bool Walkable; public Vector3 WalkA, WalkB; public float Cost; public Plane Plane; public Vector3 Mid => (P0 + P2) * .5f; public float Reach => (P2 - P0).magnitude * .5f; }
+        public sealed class Portal { public int A, B; public Vector3 P0, P1, P2, P3; /** null for windows and open borders */ public string Door; /** a ladder or a ride with the lift: a way, never a view */ public string Link; /** nothing can be seen through it now */ public bool Blocked; public bool Walkable; public Vector3 WalkA, WalkB; public float Cost; public Plane Plane; public Vector3 Mid => (P0 + P2) * .5f; public float Reach => (P2 - P0).magnitude * .5f; }
         readonly List<Layout.Room> rooms = new(); readonly Dictionary<string, int> index = new(); public readonly List<Portal> Portals = new(); List<int>[] byRoom;
         public int Count => rooms.Count; public Layout.Room this[int i] => rooms[i]; public int Index(string id) => id != null && index.TryGetValue(id, out int i) ? i : -1; public RoomMask All => RoomMask.First(rooms.Count);
         readonly Vector4[] clipA = new Vector4[12], clipB = new Vector4[12]; int budget; RoomMask visible; Vector3 eye; Matrix4x4 vp;
@@ -26,6 +26,7 @@ namespace OneWatching.World
             }
             for (int i = 0; i < rooms.Count; i++) for (int k = i + 1; k < rooms.Count; k++) if (rooms[i].Storey == rooms[k].Storey && rooms[k].Inside != rooms[i].Id && rooms[i].Inside != rooms[k].Id) Border(l, i, k);
             foreach (var h in l.Holes) Hole(l, h);
+            foreach (var k in l.Links) if (k.Kind is "ladder" or "lift") { int a = Index(l.RoomAt(k.A + Vector3.up * .5f)), b = Index(l.RoomAt(k.B + Vector3.up * .5f)); if (a >= 0 && b >= 0 && a != b) Portals.Add(new Portal { A = a, B = b, Link = k.Id, Walkable = true, WalkA = k.A, WalkB = k.B, Cost = k.Seconds * 2.5f }); }
             Rebuild();
         }
         void Rebuild() { byRoom = new List<int>[rooms.Count]; for (int i = 0; i < rooms.Count; i++) byRoom[i] = new(); for (int i = 0; i < Portals.Count; i++) { byRoom[Portals[i].A].Add(i); byRoom[Portals[i].B].Add(i); } }
@@ -49,9 +50,14 @@ namespace OneWatching.World
             if (float.IsNaN(first) || last - first < .9f) return; float m = (first + last) / 2, w = last - first + .5f; var c = x ? new Vector3(at, y, m) : new Vector3(m, y, at); Wall(i, k, c, !x, w, 0, Mathf.Min(rooms[i].H, rooms[k].H), null, true, c, c);
         }
         static bool Inside(List<Layout.Box> l, Vector3 p, float e) { foreach (var b in l) if (Mathf.Abs(p.x - b.Center.x) <= b.Size.x / 2 + e && Mathf.Abs(p.z - b.Center.z) <= b.Size.z / 2 + e && Mathf.Abs(p.y - b.Center.y) <= b.Size.y / 2 + e) return true; return false; }
+        // One opening for every pair of rooms that meet in the hole: the open ceiling of the furniture shop lies over two rooms.
         void Hole(Layout l, Layout.Box h)
         {
-            float y = Solids.FloorY(h.Id); var r = Solids.RectOf(h); var c = new Vector3(r.center.x, y, r.center.y); int up = Index(l.RoomAt(c + Vector3.up * .5f)), down = Index(l.RoomAt(c + Vector3.down * 1.2f)); if (up < 0 || down < 0) return;
+            string below = l.Below(h.Id)?.Id; for (int u = 0; u < rooms.Count; u++) if (rooms[u].Storey == h.Id && Solids.Common(rooms[u].XZ, Solids.RectOf(h), out var part))
+                for (int d = 0; d < rooms.Count; d++) if (rooms[d].Storey == below && Solids.Common(rooms[d].XZ, part, out var r)) { var c = new Vector3(r.center.x, l.FloorY(h.Id), r.center.y); if (l.RoomAt(c + Vector3.up * .5f) == rooms[u].Id && l.RoomAt(c + Vector3.down * 1.2f) == rooms[d].Id) Hole(l, r, c.y, u, d); }
+        }
+        void Hole(Layout l, Rect r, float y, int up, int down)
+        {
             Vector3 lo = default, hi = default; bool walk = false; foreach (var q in l.Ramps.Values) { var m = new Vector3(q.XZ.center.x, 0, q.XZ.center.y); if (!r.Contains(new Vector2(m.x, m.z)) && !r.Overlaps(q.XZ) || Mathf.Abs(Mathf.Max(q.YMin, q.YMax) - y) > .3f) continue; walk = true; Vector3 End(bool max) => q.AlongX ? new Vector3(max ? q.XZ.xMax + .6f : q.XZ.xMin - .6f, max ? q.YMax : q.YMin, q.XZ.center.y) : new Vector3(q.XZ.center.x, max ? q.YMax : q.YMin, max ? q.XZ.yMax + .6f : q.XZ.yMin - .6f); hi = End(q.YMax > q.YMin); lo = End(q.YMax <= q.YMin); break; }
             Quad(up, down, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMax, y, r.yMin), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMin, y, r.yMax), null, walk, hi, lo, 10);
         }
@@ -66,7 +72,7 @@ namespace OneWatching.World
             if (depth > 9) return; var l = byRoom[room];
             for (int i = 0; i < l.Count; i++)
             {
-                if (--budget <= 0) return; var p = Portals[l[i]]; if (p.Blocked) continue; int to = p.A == room ? p.B : p.A; if (path.Has(to)) continue; float a = x0, b = y0, c = x1, d = y1;
+                if (--budget <= 0) return; var p = Portals[l[i]]; if (p.Blocked || p.Link != null) continue; int to = p.A == room ? p.B : p.A; if (path.Has(to)) continue; float a = x0, b = y0, c = x1, d = y1;
                 bool near = Mathf.Abs(p.Plane.GetDistanceToPoint(eye)) < .6f && (eye - p.Mid).magnitude < p.Reach + .8f; // standing in the doorway
                 if (!near && !Clip(p, ref a, ref b, ref c, ref d)) continue; visible |= RoomMask.Bit(to); Walk(to, path | RoomMask.Bit(to), a, b, c, d, depth + 1);
             }
@@ -79,15 +85,15 @@ namespace OneWatching.World
             x0 = Mathf.Max(x0, mx - .02f); y0 = Mathf.Max(y0, my - .02f); x1 = Mathf.Min(x1, Mx + .02f); y1 = Mathf.Min(y1, My + .02f); return x1 > x0 && y1 > y0;
         }
         /// <summary>Rooms next to a room, itself included.</summary>
-        public RoomMask Neighbours(int room) { if (room < 0) return All; var m = RoomMask.Bit(room); foreach (int i in byRoom[room]) m |= RoomMask.Bit(Portals[i].A == room ? Portals[i].B : Portals[i].A); return m; }
+        public RoomMask Neighbours(int room) { if (room < 0) return All; var m = RoomMask.Bit(room); foreach (int i in byRoom[room]) if (Portals[i].Link == null) m |= RoomMask.Bit(Portals[i].A == room ? Portals[i].B : Portals[i].A); return m; }
 
-        /// <summary>Route through doorways, for the time before the NavMesh exists. canPass gets the door id.</summary>
+        /// <summary>Route through doorways, for the time before the NavMesh exists. canPass gets the id of a door, a ladder or a ride.</summary>
         public bool Route(int from, int to, Vector3 a, Vector3 b, Func<string, bool> canPass, List<Vector3> corners)
         {
             corners.Clear(); corners.Add(a); if (from < 0 || to < 0) return false; if (from == to) { corners.Add(b); return true; }
             int n = Portals.Count * 2; var cost = new float[n]; var prev = new int[n]; var done = new bool[n]; Array.Fill(cost, float.MaxValue); Array.Fill(prev, -1); // node = portal * 2 + (0: stands in A, 1: stands in B)
             Vector3 P(int node) => (node & 1) == 0 ? Portals[node >> 1].WalkA : Portals[node >> 1].WalkB; int Room(int node) => (node & 1) == 0 ? Portals[node >> 1].A : Portals[node >> 1].B;
-            bool Ok(int i) => Portals[i].Walkable && (Portals[i].Door == null || canPass == null || canPass(Portals[i].Door));
+            bool Ok(int i) => Portals[i].Walkable && (canPass == null || (Portals[i].Door ?? Portals[i].Link) is not { } way || canPass(way));
             foreach (int i in byRoom[from]) if (Ok(i)) cost[i * 2 + (Portals[i].A == from ? 0 : 1)] = (P(i * 2 + (Portals[i].A == from ? 0 : 1)) - a).magnitude;
             while (true)
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 using UnityEngine;
 namespace OneWatching
 {
@@ -24,5 +25,23 @@ namespace OneWatching
         }
         /// <summary>It was picked up.</summary>
         public void Touched(string id) => Of(id).Gone = 0f;
+    }
+
+    public enum ThingAt { /** where layout.json has it, or on the anchor that became its hook */ Hook, /** put down somewhere */ Lies, /** in the hand or in the bag */ With, /** used up, or taken away */ Gone }
+    /// <summary>Where every thing of the night is. One entry of the run flags: after a death all of it is where it was at the checkpoint.</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class ThingBook
+    {
+        [JsonObject(MemberSerialization.Fields)] sealed class Rec { public ThingAt At; public float X, Y, Z, Yaw; public string Hook, Need; }
+        [JsonProperty] readonly Dictionary<string, Rec> all = new(StringComparer.Ordinal); Rec Of(string id) => all.TryGetValue(id, out var r) ? r : all[id] = new Rec(); Rec Look(string id) => id != null && all.TryGetValue(id, out var r) ? r : null;
+        /// <summary>Things that take both hands: no light, no phone, no running.</summary>
+        public static bool TwoHands(string type) => type == "fuel_can";
+        public ThingAt At(string id) => Look(id)?.At ?? ThingAt.Hook; public bool Has(string id) => At(id) == ThingAt.With; public string Hook(string id) => Look(id)?.Hook; public string Need(string id) => Look(id)?.Need;
+        public Vector3 Lies(string id) => Look(id) is { } r ? new Vector3(r.X, r.Y, r.Z) : Vector3.zero; public float Yaw(string id) => Look(id)?.Yaw ?? 0f;
+        /// <summary>False when he had it already.</summary>
+        public bool Give(string id) => Move(id, ThingAt.With); public bool Take(string id) => Move(id, ThingAt.Gone); public bool Back(string id) => Move(id, ThingAt.Hook);
+        bool Move(string id, ThingAt to) { if (At(id) == to) return false; Of(id).At = to; return true; }
+        public void Lay(string id, Vector3 p, float yaw) { var r = Of(id); r.At = ThingAt.Lies; (r.X, r.Y, r.Z, r.Yaw) = (p.x, p.y, p.z, yaw); }
+        public void HookAt(string id, string anchor) => Of(id).Hook = anchor; public void NeedAt(string id, string anchor) => Of(id).Need = anchor;
     }
 }

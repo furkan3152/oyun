@@ -7,10 +7,10 @@ namespace OneWatching.Chars
     sealed class MannequinActor : IMannequin
     {
         readonly EnemyService svc; readonly MannequinBrain brain; readonly PoseSentence sentence; readonly GameObject root, model; readonly HumanRig rig; readonly CapsuleCollider body; readonly List<Vector3> path = new(24); readonly Renderer[] renderers; readonly Renderer tag; readonly Material tagMaterial; readonly string homePose; readonly int seed;
-        Vector3 home; float homeYaw, pathIn, wake, doorWait, cracks, zoneIn; bool pathOk, resting; IDoor door; Material[] own; Transform turnTo; string pose; float gaze = 180f; readonly Vector3[] parts = new Vector3[4]; ICollection<string> near;
+        Vector3 home; float homeYaw, pathIn, wake, doorWait, cracks, zoneIn; bool pathOk, resting; LastSight sight; float turnIn; Vector3 turnedTo; public SentAnyway Sent; public bool Meant => Sent.On; IDoor door; Material[] own; Transform turnTo; string pose; float gaze = 180f; readonly Vector3[] parts = new Vector3[4]; ICollection<string> near;
         public string Id { get; } public int Number { get; } public Transform Transform => root ? root.transform : null; public string PoseName => pose; public bool SeenNow => brain.Seen; public HumanRig Rig => rig; public float PathDistance { get; private set; } = 999f; public bool Token; public bool Wants => visible && State == MannequinState.Hunting && !resting; public Vector3 Position => root.transform.position; public MannequinBrain Brain => brain;
         public float Speed { get => brain.Speed; set => brain.Speed = Mathf.Max(.05f, value); } public bool Lethal { get => brain.Lethal; set => brain.Lethal = value; } bool visible = true;
-        public MannequinState State { get => brain.State; set { if (brain.State == value) return; brain.State = value; resting = false; brain.Rest(value == MannequinState.Returned ? .6f : 1.2f); pathIn = 0; PathDistance = 999f; if (value is MannequinState.Stalker or MannequinState.Hunting) sentence.Reset(); } }
+        public MannequinState State { get => brain.State; set { if (brain.State == value) return; brain.State = value; Sent.Sent(svc.Director.Relieving); sight.Forget(); if (value == MannequinState.Seated) Strike("sit"); resting = false; brain.Rest(value == MannequinState.Returned ? .6f : 1.2f); pathIn = 0; PathDistance = 999f; if (value is MannequinState.Stalker or MannequinState.Hunting) sentence.Reset(); } }
         public bool Visible { get => visible; set { if (visible == value) return; visible = value; model.SetActive(value); body.enabled = value; brain.ForgetSight(); } }
         public float Cracks { get => cracks; set { value = Mathf.Clamp01(value); if (Mathf.Approximately(cracks, value)) return; cracks = value; Crack(); } }
 
@@ -18,14 +18,15 @@ namespace OneWatching.Chars
         {
             svc = s; Id = id; Number = number; seed = Hash(id) + number; brain = new MannequinBrain(seed); homePose = string.IsNullOrEmpty(pose) ? "idle" : pose; sentence = new PoseSentence(homePose, seed); if (!Poses.Has(homePose)) Env.Warn($"mannequins have no pose '{homePose}'; 'stand' is used");
             root = new GameObject("Mannequin " + id) { layer = Env.LEnemy }; root.transform.SetParent(s.Root, false); body = root.AddComponent<CapsuleCollider>(); body.radius = .22f; body.height = 1.8f; body.center = new Vector3(0, .92f, 0); model = Bodies.Mannequin(root.transform, seed, number); rig = new HumanRig(model.transform, seed, Env.Ground); if (number > 0) tag = Bodies.HangTag(rig.Map, number, out tagMaterial);
-            renderers = model.GetComponentsInChildren<Renderer>(true); foreach (var r in renderers) { r.gameObject.layer = Env.LEnemy; if (r is SkinnedMeshRenderer k) { var b = k.localBounds; b.Expand(1f); k.localBounds = b; } } home = Env.GroundAt(pos); homeYaw = yaw; Put(home, yaw); Strike(homePose);
+            renderers = model.GetComponentsInChildren<Renderer>(true); foreach (var r in renderers) { r.gameObject.layer = Env.LEnemy; if (r is SkinnedMeshRenderer k) { var b = k.localBounds; b.Expand(1f); k.localBounds = b; } } home = Env.GroundAt(pos); homeYaw = yaw; Put(home, yaw); Strike(homePose); zoneIn = seed % 25 * .01f; // not all of a full shop in the same frame
         }
         public static int Hash(string s) { int h = 17; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; }
         void Put(Vector3 p, float yaw) { root.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); int z = Env.Zone(p); foreach (var r in renderers) if (r) Env.SetZone(r, z); }
         void Strike(string name) { pose = name; rig.Snap(name); }
-        public void SetPose(string name, float blend = 0f) { if (name != null && !Poses.Has(name)) Env.Warn($"mannequins have no pose '{name}'; 'stand' is used"); Strike(name ?? homePose); }
+        /// <summary>"copy": the body Danny shows right now.</summary>
+        public void SetPose(string name, float blend = 0f) { if (name == "copy") name = PoseSentence.Mirror(svc.Context(false)); if (name != null && !Poses.Has(name)) Env.Warn($"mannequins have no pose '{name}'; 'stand' is used"); Strike(name ?? homePose); }
         public void Teleport(Vector3 pos, float yaw) { Put(Env.GroundAt(pos), yaw); rig.Snap(pose); brain.ForgetSight(); pathIn = 0; }
-        public void TurnHeadTo(Vector3 p) => rig.TurnHead(p); public void LookAt(Transform t) { turnTo = t; if (t) rig.TurnHead(t.position); }
+        public void TurnHeadTo(Vector3 p) => rig.TurnHead(p); public void LookAt(Transform t) { turnTo = t; turnedTo = Vector3.one * 9999f; if (t && State != MannequinState.Seated) rig.TurnHead(t.position); }
         public void Wake() => wake = 5f; public void Calm() { if (State is MannequinState.Hunting or MannequinState.Stalker) State = MannequinState.Prop; }
         void Crack()
         {
@@ -46,11 +47,11 @@ namespace OneWatching.Chars
         // ------------------------------------------------------------------ tick
         public void Tick(float dt, float pace, int chapter)
         {
-            if (!visible || !root) return; zoneIn -= dt; if (!brain.Moves) { if (State == MannequinState.Prop) { if (zoneIn <= 0) { zoneIn = .25f; gaze = Look(Position, out _); Senses(.25f, 0, false, chapter, 999f, true); } } return; }
-            wake -= dt; var pos = Position; Vector3 goal; bool partner = false; if (State == MannequinState.Returned) goal = home; else goal = Prey(out partner);
+            if (!visible || !root) return; zoneIn -= dt; if (!brain.Moves) { if (State == MannequinState.Prop) { if (zoneIn <= 0) { float every = svc.PlayerDistance(Position) > 45f ? .75f : .25f; zoneIn += every; gaze = Look(Position, out _); Senses(every, 0, false, chapter, 999f, true); } } else if (State == MannequinState.Seated && (zoneIn <= 0)) { zoneIn += .25f; gaze = Look(Position, out _); Senses(.25f, svc.Light(Position), false, chapter, 999f, true); } return; }
+            wake -= dt; var pos = Position; Vector3 goal; bool partner = false; if (State == MannequinState.Returned) goal = home; else { goal = Prey(out partner); if (!partner && G.Player != null) goal = sight.Goal(G.Player.VisibleFrom(pos + Vector3.up * 1.62f), goal, pos); else sight.Forget(); }
             gaze = Look(pos, out bool screen); pathIn -= dt; if (pathIn <= 0 && !resting) { pathIn = brain.Seen ? 1.2f : .4f; pathOk = Env.Path(pos, goal, path); PathDistance = pathOk ? Env.Length(pos, path) : 999f; }
             if (State == MannequinState.Returned && !resting) { float hd = Qx.FlatDist(pos, home); if (hd < .1f && Mathf.Abs(pos.y - home.y) < .3f) { Settle(); return; } if (!brain.Seen && brain.UnseenFor > 1.2f && svc.PlayerDistance(pos) > 11f && svc.PlayerDistance(home) > 9f && Look(home, out _) > 100f) { Put(home, homeYaw); Strike(homePose); Settle(); return; } }
-            if (resting) return; bool idle = GameInput.IdleSeconds > 12f && !partner; float speed = brain.Speed; brain.Speed = speed * pace * (wake > 0 ? 1.45f : 1f); var cue = Senses(dt, svc.Light(pos), screen, chapter, PathDistance, State == MannequinState.Returned || Token || State == MannequinState.Stalker, idle); brain.Speed = speed;
+            if (resting) return; bool idle = GameInput.IdleSeconds > 12f && !partner; float speed = brain.Speed; brain.Speed = speed * pace * (wake > 0 ? 1.45f : 1f); var cue = Senses(dt, svc.Light(pos), screen, chapter, PathDistance, State == MannequinState.Returned || Token || State == MannequinState.Stalker && (Meant || !svc.Director.Relieving), idle || sight.Hidden && !partner && State == MannequinState.Hunting); brain.Speed = speed;
             if ((cue & MannequinCue.Grab) != 0) { Grab(partner); return; } if ((cue & MannequinCue.Step) != 0) Step(goal, partner, chapter, idle);
         }
         MannequinCue Senses(float dt, float light, bool screen, int chapter, float distance, bool token, bool idle = false)
@@ -74,8 +75,8 @@ namespace OneWatching.Chars
             // Where it will stand must be out of sight as well, or the player would see it appear.
             float land = Look(to, out bool scr); if ((land <= MannequinBrain.Exit || scr) && (chapter < 3 || svc.Light(to) > MannequinBrain.LitOff)) { brain.Rest(.35f); return; } var c = G.Coop; if (c != null && c.PartnerConnected && !c.MayStep(Id)) { brain.Rest(.2f); return; }
             var eye = partner ? c.PartnerInfo.Eye : G.Player?.EyePos ?? goal + Vector3.up * 1.6f; bool home_ = State == MannequinState.Returned; float yaw = home_ ? Qx.FlatDist(to, home) < .15f ? homeYaw : Qx.YawOf(home - to) : Qx.YawOf(goal - to); Put(to, yaw);
-            if (home_) Strike(Qx.FlatDist(to, home) < .15f ? homePose : "stand"); else { near = svc.Neighbours(this); var x = svc.Context(partner); x.Distance = PathDistance - size; x.Lethal = brain.Lethal && !idle; x.WasLit = chapter >= 3; Strike(sentence.Next(x, near)); if (sentence.Beat != PoseSentence.Cover) rig.TurnHead(eye); }
-            pathIn = 0; if (!home_ || svc.PlayerDistance(to) < 14f) Env.Sfx("mannequin_scrape", to, home_ ? .6f : 1f); Ev.MannequinStepped?.Invoke(Id, to);
+            if (home_) Strike(Qx.FlatDist(to, home) < .15f ? homePose : "stand"); else { near = svc.Neighbours(this); var x = svc.Context(partner); x.Distance = PathDistance - size; x.Lethal = brain.Lethal && !idle; x.Hiding |= sight.Hidden && !partner; x.WasLit = chapter >= 3; Strike(sentence.Next(x, near)); if (sentence.Beat != PoseSentence.Cover) rig.TurnHead(eye); }
+            pathIn = 0; if (!home_ || svc.PlayerDistance(to) < 14f) Env.Sfx("mannequin_scrape", to, home_ ? .6f : 1f); Ev.MannequinStepped?.Invoke(Id, to); G.World?.Stir(to, Id);
         }
         Vector3 Along(Vector3 from, float d) { for (int i = 0; i < path.Count; i++) { float s = Vector3.Distance(from, path[i]); if (s >= d) return Vector3.Lerp(from, path[i], d / s); d -= s; from = path[i]; } return from; }
         void Grab(bool partner)
@@ -87,6 +88,9 @@ namespace OneWatching.Chars
         public void Pounce(Vector3 at, Vector3 eye, string name) { Put(Env.GroundAt(at), Qx.YawOf(eye - at)); Strike(name); rig.TurnHead(eye); }
         public Vector3 Face => rig.Map.Has(Bone.Head) ? rig.Map[Bone.Head].position + root.transform.up * .12f + root.transform.forward * .08f : Position + Vector3.up * 1.7f;
         /// <summary>Whoever TurnHeadTo or LookAt pointed at keeps being looked at, but the head only moves unseen.</summary>
-        public void LateTick() { if (turnTo && visible && !brain.Seen && !brain.Moves && brain.UnseenFor > .3f) rig.TurnHead(turnTo.position); }
+        public void LateTick()
+        {
+            if (!turnTo || !visible || brain.Moves) return; if (State == MannequinState.Seated ? !svc.DarkFrame : brain.Seen || brain.UnseenFor <= .3f) return; turnIn -= Time.deltaTime; var at = turnTo.position; if (turnIn > 0 || (at - turnedTo).sqrMagnitude < .01f) return; turnIn = .1f; turnedTo = at; rig.TurnHead(at);
+        }
     }
 }

@@ -9,11 +9,6 @@
     "text": "A night at\nMERRYFIELD MALL",
     "beat": "sys"
   },
-  "ui_credits_03": {
-    "who": "ui",
-    "text": "Filmed by\nTHE CAMERA",
-    "beat": "sys"
-  },
   "ui_credits_04": {
     "who": "ui",
     "text": "In front of it\nDANNY",
@@ -87,6 +82,31 @@
   "ui_credits_watched": {
     "who": "ui",
     "text": "Still watching",
+    "beat": "sys"
+  },
+  "ui_filmed_by_3": {
+    "who": "ui",
+    "text": "Filmed by\nZOE",
+    "beat": "sys"
+  },
+  "ui_filmed_by_4": {
+    "who": "ui",
+    "text": "Filmed by\n ",
+    "beat": "sys"
+  },
+  "ui_filmed_by_5": {
+    "who": "ui",
+    "text": "Filmed by\nDANNY",
+    "beat": "sys"
+  },
+  "ui_filmed_by_6": {
+    "who": "ui",
+    "text": "Filmed by\n ",
+    "beat": "sys"
+  },
+  "ui_filmed_by_7": {
+    "who": "ui",
+    "text": "Filmed by\nSAM",
     "beat": "sys"
   }
 }

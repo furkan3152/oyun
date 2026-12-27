@@ -91,7 +91,8 @@
  },
  "cinema": {
   "main": {
-   "target": 0.2
+   "target": 0.3,
+   "lift": 0.35
   },
   "emer": {
    "target": 0.03
@@ -99,7 +100,8 @@
  },
  "cinema_foyer": {
   "main": {
-   "target": 0.42
+   "target": 0.5,
+   "lift": 0.38
   },
   "emer": {
    "target": 0.04
@@ -234,7 +236,7 @@
    "target": 0.2
   },
   "emer": {
-   "target": 0.05
+   "target": 0.1
   }
  },
  "concourse_g": {
@@ -265,6 +267,17 @@
   "main": {
    "target": 0.5,
    "max": 24
+  }
+ },
+ "entrance": {
+  "emer": {
+   "target": 0.055,
+   "sat": 0.45,
+   "rgb": [
+    0.8,
+    0.92,
+    1.3
+   ]
   }
  }
 }

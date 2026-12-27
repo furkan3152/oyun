@@ -20,6 +20,9 @@ namespace OneWatching.Chars
         public void Set(float v) { v = Mathf.Clamp01(v); if (v > Value + .0001f) { hold = .5f; Fed(); } Value = v; }
         void Fed() { IgnoredFor = 0; backs = 0; performRaised = false; }
 
+        /// <summary>He is busy: a look gives him nothing, and nobody is ignoring him either.</summary>
+        public AttentionEvent Rest(float dt, bool centred) { bool was = Feeding; Feeding = false; Stare = hold = 0; if (centred) LookedSeconds += dt; Value = Mathf.Max(0, Value - FallPerSecond * dt); return was ? AttentionEvent.FocusLost : AttentionEvent.None; }
+
         public AttentionEvent Tick(float dt, bool centred, float dwell)
         {
             var ev = AttentionEvent.None; if (dt <= 0) return ev;

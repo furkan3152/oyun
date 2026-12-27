@@ -107,6 +107,11 @@ namespace OneWatching
             if (!done.TryGetValue(counter, out var l)) done[counter] = l = new List<string>(); if (l.Contains(s)) return false; l.Add(s); Ev.NightCounted?.Invoke(counter, s, l.Count); return true;
         }
         public int Count(string counter) => done.TryGetValue(counter, out var l) ? l.Count : 0; public bool Has(string counter, string beat) => done.TryGetValue(counter, out var l) && l.Contains(Beats.Short(beat));
+        /// <summary>For a start in the middle of the night (-checkpoint c5.05 -night "night_answers=8,doll_in_bag=true"): the first so many chances of a counter are taken, everything else is a run flag. A name endings.json does not know is an error.</summary>
+        public void Give(string night, Action<string, object> flag)
+        {
+            foreach (var part in (night ?? "").Split(',', ' ')) { if (part == "") continue; var p = part.Split('='); if (p.Length != 2 || !Book.Variables.TryGetValue(p[0], out var v)) throw new FormatException($"-night: '{part}'"); if (Book.Counts.TryGetValue(p[0], out var may)) { for (int i = 0; i < int.Parse(p[1]) && i < may.Length; i++) Once(p[0], may[i]); } else flag(p[0], v.Type switch { "bool" => p[1] is "true" or "1", "int" => int.Parse(p[1]), _ => p[1] }); }
+        }
         /// <summary>The names of endings.json: counters from here, everything else from the run flags.</summary>
         public object Value(string name) => Book.Counts.ContainsKey(name) ? Count(name) : G.Game != null && G.Game.HasFlag(name) ? G.Game.Get<object>(name) : null;
     }

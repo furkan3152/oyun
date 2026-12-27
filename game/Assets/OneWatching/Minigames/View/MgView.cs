@@ -11,7 +11,7 @@ namespace OneWatching.Minigames
         /// <summary>Loop names that run while the hardware is open.</summary>
         public virtual string LoopName => null; public virtual void LoopMix(out float vol, out float pitch) { vol = .5f; pitch = 1; }
 
-        public static MgView For(MgLogic l) => l switch { Wires => new WiresView(), Fuses => new FusesView(), Breakers => new BreakersView(), Valve => new ValveView(), Keypad => new KeypadView(), Signal s => s.Phone ? new PhoneView() : new SignalView(), Crank => new CrankView(), Projector => new ProjectorView(), Rhythm r => r.Breath ? new BreathView() : new BurgerView(), _ => null };
+        public static MgView For(MgLogic l) => l switch { Wires => new WiresView(), Fuses => new FusesView(), Breakers => new BreakersView(), Valve => new ValveView(), Keypad => new KeypadView(), Signal s => s.Phone ? new PhoneView() : new SignalView(), Crank c => c.OnChain ? new ChainView() : new CrankView(), Projector => new ProjectorView(), Rhythm r => r.Breath ? new BreathView() : new BurgerView(), _ => null };
         public void Begin(MgLogic l) { L = l; K = new MgKit("Minigame " + l.Kind); Build(); if (!Bare) { tool = Tool(); toolPos = l.Ptr; } }
 
         /// <summary>Black-handled screwdriver, tip at the origin, handle towards the player's right hand.</summary>
@@ -224,20 +224,43 @@ string s = k.Lock > 0 ? k.Lock % .9f > .45f ? Dashes : "" : k.Message > 0 ? "Err
 
     sealed class CrankView : MgView
     {
-        Crank c; Transform arm, wheel, pawl, mark; Renderer push, wait; float ang;
+        Crank c; Transform arm, wheel, pawl, mark; Renderer push, wait; MgKit.Meter dial; Text count; int shown = -1; float ang;
         public override void Build()
         {
             c = (Crank)L; Bare = true; Work = -.2f; Height = 1.16f; Half = new(.22f, .26f); K.Part("gearbox", null, Vector3.zero, K.M.Box(new Vector3(0, 0, -.045f), new Vector3(.3f, .34f, .09f), .012f), K.Paint); K.Part("cover", null, Vector3.zero, K.M.Rod(new Vector3(0, 0, -.095f), .105f, .014f, .004f, 40), K.Dark); var b = K.M; for (int i = 0; i < 6; i++) { float a = (30 + i * 60) * Mathf.Deg2Rad; b.Rod(new Vector3(Mathf.Cos(a) * .09f, Mathf.Sin(a) * .09f, -.104f), .0065f, .006f, .0015f, 6); } K.Part("bolts", null, Vector3.zero, b, K.Steel);
             K.Part("push arc", null, new Vector3(0, 0, -.1035f), K.M.Arc(Vector3.zero, .064f, .078f, 90, 90 - 360 * Crank.Power, 40).Arc(Quaternion.Euler(0, 0, 90 - 360 * Crank.Power) * Vector3.right * .071f + Vector3.back * .0001f, 0, .017f, -360 * Crank.Power, 360 - 360 * Crank.Power, 3), K.Cream, false); // half of the circle is painted: push there, let go outside
             wheel = K.Pivot("ratchet", null, new Vector3(0, .02f, -.092f) + Vector3.right * .118f); var teeth = K.M.Rod(Vector3.zero, .022f, .012f, .001f, 24); for (int i = 0; i < 12; i++) teeth.Box(Quaternion.Euler(0, 0, i * 30) * new Vector3(.0235f, 0, 0), new Vector3(.007f, .007f, .011f), .001f); K.Part("teeth", wheel, Vector3.zero, teeth, K.Steel); pawl = K.Pivot("pawl", null, new Vector3(.118f, .075f, -.093f)); K.Part("finger", pawl, Vector3.zero, K.M.Box(new Vector3(0, -.013f, 0), new Vector3(.008f, .034f, .01f), .002f), K.Steel);
             arm = K.Pivot("arm", null, new Vector3(0, 0, -.112f)); K.Part("bar", arm, Vector3.zero, K.M.Box(new Vector3(0, .062f, 0), new Vector3(.026f, .15f, .012f), .003f).Rod(new Vector3(0, 0, -.004f), .02f, .02f, .004f, 6), K.Steel); K.Part("handle", arm, new Vector3(0, .125f, -.055f), K.M.Lathe(Vector3.zero, 20, 0, 360, new(0, -.05f), new(.013f, -.049f), new(.0165f, -.04f), new(.0175f, 0), new(.015f, .035f), new(.009f, .045f)), K.Rubber);
-            var scale = K.Part("scale", null, new Vector3(-.19f, 0, -.05f), K.M.Box(Vector3.zero, new Vector3(.034f, .34f, .004f), .001f), K.Cream); var tk = K.M; for (int i = 0; i <= 10; i++) tk.Quad(new Vector3(.009f, -.15f + i * .03f, -.0024f), i % 5 == 0 ? .014f : .008f, .0016f); K.Part("ticks", scale, Vector3.zero, tk, K.Ink, false); mark = K.Part("mark", scale, Vector3.zero, K.M.Box(new Vector3(-.004f, 0, -.006f), new Vector3(.03f, .007f, .006f), .0015f), K.Bakelite); K.Plate(new Vector3(0, .205f, -.06f), .38f, .05f, T("mg_crank_title"), T("mg_crank_line"));
-            if (c.Split) mark.gameObject.SetActive(false); push = K.Lamp(null, new Vector3(-.118f, .035f, -.092f), .009f); wait = K.Lamp(null, new Vector3(-.118f, -.035f, -.092f), .009f); K.Label(null, new Vector3(-.118f, .06f, -.0915f), T("mg_crank_push"), .012f, .08f, color: new Color(.75f, .74f, .7f)); K.Label(null, new Vector3(-.118f, -.06f, -.0915f), T("mg_crank_let"), .012f, .08f, color: new Color(.75f, .74f, .7f));
+            if (c.Shaft != null) { dial = new MgKit.Meter(K, null, new Vector3(-.245f, .03f, -.05f), .075f, 14, null, ShutterDial.Full); var window = K.Part("counter", null, new Vector3(-.245f, -.085f, -.05f), K.M.Box(Vector3.zero, new Vector3(.062f, .032f, .012f), .002f), K.Cream); count = K.Label(window, new Vector3(0, 0, -.0066f), "", .022f, .06f, "Anton-Regular"); K.Plate(new Vector3(0, .205f, -.06f), .38f, .05f, T("mg_shutter_title"), T("mg_shutter_line")); }
+            else { var scale = K.Part("scale", null, new Vector3(-.19f, 0, -.05f), K.M.Box(Vector3.zero, new Vector3(.034f, .34f, .004f), .001f), K.Cream); var tk = K.M; for (int i = 0; i <= 10; i++) tk.Quad(new Vector3(.009f, -.15f + i * .03f, -.0024f), i % 5 == 0 ? .014f : .008f, .0016f); K.Part("ticks", scale, Vector3.zero, tk, K.Ink, false); mark = K.Part("mark", scale, Vector3.zero, K.M.Box(new Vector3(-.004f, 0, -.006f), new Vector3(.03f, .007f, .006f), .0015f), K.Bakelite); K.Plate(new Vector3(0, .205f, -.06f), .38f, .05f, T(c.Live ? "mg_grille_title" : "mg_crank_title"), T("mg_crank_line")); }
+            if (c.Split && mark) mark.gameObject.SetActive(false); push = K.Lamp(null, new Vector3(-.118f, .035f, -.092f), .009f); wait = K.Lamp(null, new Vector3(-.118f, -.035f, -.092f), .009f); K.Label(null, new Vector3(-.118f, .06f, -.0915f), T("mg_crank_push"), .012f, .08f, color: new Color(.75f, .74f, .7f)); K.Label(null, new Vector3(-.118f, -.06f, -.0915f), T("mg_crank_let"), .012f, .08f, color: new Color(.75f, .74f, .7f));
         }
         public override void Show(float dt)
         {
             float a = c.Phase * 360 - (c.Slip > 0 ? Mathf.Sin(c.Slip * 40) * c.Slip * 14 : 0); ang = Mathf.LerpAngle(ang, a, 1 - Mathf.Exp(-dt * 40)); arm.localRotation = Quaternion.Euler(0, 0, -ang) * Quaternion.Euler(c.Strain * -1.5f, 0, c.Heavy ? Mathf.Sin(Time.time * 50) * .5f * c.Strain : 0); wheel.localRotation = Quaternion.Euler(0, 0, c.Height * 3600); float tooth = Mathf.Repeat(c.Height * 120, 1); pawl.localRotation = Quaternion.Euler(0, 0, c.Slip > .3f ? 35 : tooth * 11);
-            mark.localPosition = new Vector3(0, -.15f + c.Height * .3f, 0); K.Light(push, c.PushNow && c.Slip <= .35f); K.Light(wait, !c.PushNow);
+            if (mark) mark.localPosition = new Vector3(0, -.15f + c.Height * .3f, 0); if (dial != null && !c.Split) { dial.Set(c.Height, dt, c.RunsBack ? Mathf.Sin(Time.time * 40) * .6f : 0); int n = Mathf.FloorToInt(c.Shaft.Dial.Turns + .01f); if (n != shown) count.text = (shown = n).ToString(); }
+            K.Light(push, c.PushNow && c.Slip <= .35f && !c.RunsBack); K.Light(wait, !c.PushNow && !c.RunsBack);
+        }
+    }
+    /// <summary>The hoist of the big door: an endless chain over a wheel. One strand comes down hand over hand, the other goes up. A link in six is painted, so one sees how far a pull goes.</summary>
+    sealed class ChainView : MgView
+    {
+        Crank c; Transform pull, slack, wheel; float run, last; const float Pitch = .034f; const int Links = 44, Painted = 6;
+        Transform Strand(float x)
+        {
+            var t = K.Pivot("strand", null, new Vector3(x, 0, -.09f)); var flat = K.M; var edge = K.M; var paint = K.M;
+            for (int i = 0; i < Links; i++) { var at = new Vector3(0, .44f - i * Pitch, 0); var m = i % Painted == 0 ? paint : i % 2 == 0 ? flat : edge; for (int s = -1; s <= 1; s += 2) m.Box(at + (i % 2 == 0 ? Vector3.right : Vector3.forward) * s * .009f, new Vector3(.0055f, .042f, .0055f), .0022f); for (int s = -1; s <= 1; s += 2) m.Box(at + Vector3.up * s * .019f, i % 2 == 0 ? new Vector3(.02f, .0055f, .0055f) : new Vector3(.0055f, .0055f, .02f), .0022f); }
+            K.Part("links", t, Vector3.zero, flat, K.Steel); K.Part("links across", t, Vector3.zero, edge, K.Steel); K.Part("painted links", t, Vector3.zero, paint, K.Cream); return t;
+        }
+        public override void Build()
+        {
+            c = (Crank)L; Bare = true; Work = -.12f; Height = 1.5f; Half = new(.2f, .34f); K.Part("housing", null, new Vector3(0, .54f, -.08f), K.M.Box(Vector3.zero, new Vector3(.24f, .26f, .15f), .012f), K.Paint); wheel = K.Pivot("wheel", null, new Vector3(0, .55f, -.164f)); var w = K.M.Ring(Vector3.zero, .062f, .007f, 36, 8); for (int i = 0; i < 6; i++) w.Box(Quaternion.Euler(0, 0, i * 60) * new Vector3(.032f, 0, 0), new Vector3(.012f, .012f, .012f), .002f); K.Part("rim", wheel, Vector3.zero, w, K.Steel);
+            pull = Strand(-.062f); slack = Strand(.062f); K.Plate(new Vector3(0, .635f, -.157f), .22f, .05f, T("mg_chain_title"), T("mg_chain_line")); last = c.Phase;
+        }
+        public override void Show(float dt)
+        {
+            float d = c.Phase - last; if (d < -.5f) d += 1; last = c.Phase; if (c.PushNow || c.Slip > 0) run += d * .62f; // only the pull moves the chain, the hands go up alone
+            float r = Mathf.Repeat(run, Pitch * Painted); pull.localPosition = new Vector3(-.062f, Pitch * Painted - r + Mathf.Sin(c.Slip * 40) * c.Slip * .01f, -.09f); slack.localPosition = new Vector3(.062f, r, -.09f); wheel.localRotation = Quaternion.Euler(0, 0, run / .062f * Mathf.Rad2Deg); float sway = Mathf.Sin(Time.time * 2.1f) * .6f + c.Strain * .8f; pull.localRotation = Quaternion.Euler(0, 0, sway); slack.localRotation = Quaternion.Euler(0, 0, -sway * .7f);
         }
     }
 

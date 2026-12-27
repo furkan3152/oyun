@@ -23,26 +23,36 @@ namespace OneWatching.UI
         // measured in the render: plinth centres in reference pixels from the middle of the picture, and the width of one cut-out column
         public static readonly float[] X = { -688.9f, -506.7f, -302.2f, -111.1f, 93.3f, 282.2f, 488.9f, 684.4f }; public const float ColumnW = 240, PictureW = 2520, CardY = 792; static readonly float[] cardTurn = { -1.2f, .7f, 1.6f, -.6f, .4f, -1.5f, .9f, -.4f };
         public static readonly string[] Ids = { "continue", "new", "coop", "modes", "settings", "wipe", "quit", "eight" };
-        readonly VisualElement stage, ghost, dark; readonly VisualElement[] emptyOn = new VisualElement[8], fullOff = new VisualElement[8], fullOn = new VisualElement[8], cards = new VisualElement[8]; readonly VisualElement back, face; readonly float[] lamp = new float[8], lampAge = new float[8]; readonly bool[] seen = new bool[8]; readonly Action<string> act; public bool Calm; float idle; readonly bool canContinue;
-        public MainMenu(Func<int, bool> endingSeen, bool canContinue, string continueNote, Action<string> act) : base("menu")
+        readonly VisualElement stage, ghost, dark; readonly VisualElement[] emptyOn = new VisualElement[8], figureOff = new VisualElement[8], figureOn = new VisualElement[8], cards = new VisualElement[8]; readonly VisualElement back, face; readonly float[] lamp = new float[8], lampAge = new float[8]; readonly Action<string> act; public bool Calm; float idle; readonly bool canContinue;
+        /// <param name="starts">how often the game has been started since there is tape on the red light</param>
+        public MainMenu(MenuTraces traces, int starts, bool canContinue, string continueNote, Action<string> act) : base("menu")
         {
             this.act = act; this.canContinue = canContinue; Add(stage = El.Div("menu-stage")); stage.Add(El.Div("menu-picture").Pic("menu_window"));
             VisualElement Col(int i, string kind) => El.Div("menu-col").Pic($"menu_col_{i + 1}_{kind}").At(PictureW / 2 + X[i] - ColumnW / 2, 0).Op(0).In(stage);
-            for (int i = 0; i < 8; i++) { seen[i] = endingSeen(i + 1); emptyOn[i] = Col(i, "empty_on"); fullOff[i] = Col(i, "full_off"); fullOn[i] = Col(i, "full_on"); }
+            for (int i = 0; i < 8; i++) { emptyOn[i] = Col(i, "empty_on"); string how = i == 7 ? null : traces.Figure(i + 1) switch { 1 => "stand", 2 => "sit", _ => null }; if (how == null || !AssetCatalog.Has<Texture2D>($"menu_col_{i + 1}_{how}_off")) continue; figureOff[i] = Col(i, how + "_off").Op(1); figureOn[i] = Col(i, how + "_on"); }
             back = Col(7, "danny_back"); face = Col(7, "danny_front"); stage.Add(ghost = El.Div("menu-ghost").Pic("ui_reflection").Op(0));
+            if (traces.Has(MenuTraces.RaisedHand)) { for (int k = 0; AssetCatalog.Has<Texture2D>($"menu_col_8_hand_{k}"); k++) hands.Add(Col(7, "hand_" + k)); if (hands.Count < 2) { hands.Clear(); hands.Add(face); hands.Add(back); } hand = 0; }
+            Add(marks = El.Div("fill")); marks.Add(light = new RecLight(traces.Has(MenuTraces.BlackTape) ? MenuTraces.Peel(starts) : null)); if (traces.Has(MenuTraces.DoorHandle)) { var h = TraceArt.Handle(null); h.style.position = Position.Absolute; h.style.right = 0; h.style.top = 330; marks.Add(h.Size(168, 430)); marks.Add(unsent = new UnsentBox()); }
+            if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(PictureW / 2 + 30 - 195, 90).Size(390, 440)); circle = ring; } // around the face in the reflection
             for (int i = 0; i < 8; i++)
             {
                 int n = i; string id = Ids[i]; bool can = id != "continue" || canContinue; var card = cards[i] = El.Div(id == "eight" ? "card blank" : can ? "card" : "card spent", El.Div("card-face", id == "eight" ? null : El.Txt(T.S(id == "wipe" ? "menu_wipe" : "ui_menu_" + id), "sign card-t"), id == "continue" && can && continueNote != null ? El.Txt(continueNote, "card-s") : null)).At(PictureW / 2 + X[i] - 86, CardY).Turn(cardTurn[i]).In(stage);
                 var it = Button(card, () => Pick(n)); it.Enabled = can; it.Muted = id == "eight"; var hot = El.Div("menu-hot").At(PictureW / 2 + X[i] - 84, 330).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (it.Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && it.Enabled) { Focus(n); Submit(); } });
             }
-            Add(dark = El.Div("fill menu-dark").Op(0)); dark.Show(false); RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0);
+            darkA = (Dark = traces.Has(MenuTraces.DoorHandle)) ? 1 : 0; Add(dark = El.Div("fill menu-dark").Op(Dark ? 1 : 0)); dark.Show(Dark); RegisterCallback<GeometryChangedEvent>(_ => Fit()); RegisterCallback<PointerMoveEvent>(_ => idle = 0);
         }
         void Fit() { float w = contentRect.width, k = Mathf.Min(1, w / 1600f); stage.Zoom(k); stage.At((w - PictureW) / 2, 0); }
         public override void Shown() => Focus(canContinue ? 0 : 1, true);
-        void Pick(int i) { idle = 0; if (wipe >= 0) return; if (Ids[i] == "eight") { lampAge[7] = 0; Sound?.Invoke("menu_clap"); return; } act(Ids[i]); }
+        // ---- what is left of other nights
+        readonly VisualElement marks, circle; readonly RecLight light; readonly UnsentBox unsent; readonly List<VisualElement> hands = new(); int hand = -1; float darkA; /** still too dark to choose anything: the first click only wakes the picture */ bool Asleep => Dark || darkA > .4f;
+        /// <summary>Black until somebody touches something.</summary>
+        public bool Dark { get; private set; } public void Wake() => Dark = false;
+        /// <summary>Nobody is looking: the figure on eight is not quite the same afterwards.</summary>
+        public void LookedAway() { if (hand >= 0 && wipe < 0) hand = MenuTraces.Elsewhere(hand, hands.Count, UnityEngine.Random.Range(0, 1 << 20)); }
+
+        void Pick(int i) { idle = 0; if (wipe >= 0 || Asleep) return; if (Ids[i] == "eight") { lampAge[7] = 0; Sound?.Invoke("menu_clap"); return; } act(Ids[i]); }
         protected override void FocusChanged(Item it, bool pointer) { idle = 0; lampAge[Index] = 0; }
         public override bool Cancel() => false;
-        public void Seen(int ending, bool on) { if (ending >= 1 && ending <= 8) seen[ending - 1] = on; }
 
         // ---- "Wipe My Memory": the lamps go one by one, the objects are gone, and somebody is standing on eight
         float wipe = -1; bool wiped; int said; Action onWipe, onDone; Action<string> say; public bool Wiping => wipe >= 0;
@@ -51,24 +61,25 @@ namespace OneWatching.UI
         void TickWipe(float dt)
         {
             float was = wipe; wipe += dt; for (int i = 0; i < 8; i++) { float at = .5f + i * Row; if (was < at && wipe >= at) Sound?.Invoke("lamp_off"); lamp[i] = wipe < at ? 1 : 0; } float t = wipe - (.5f + 8 * Row);
-            if (t >= .5f && !wiped) { wiped = true; for (int i = 0; i < 8; i++) seen[i] = false; onWipe?.Invoke(); }
+            if (t >= .5f && !wiped) { wiped = true; hand = -1; marks.Show(false); circle?.Show(false); onWipe?.Invoke(); }
             float show = t < 2f ? 0 : 1; bool turned = t > 4.9f, blink = !Calm && (t > 4.55f && t < 4.62f || t > 4.7f && t < 4.9f) || Calm && t > 4.4f && t < 5.2f; if (was - (.5f + 8 * Row) < 2f && t >= 2f) Sound?.Invoke("lamp_on");
             lamp[7] = 0; back.Op(show * (turned || blink ? 0 : 1)); face.Op(show * (turned && !blink && t < 9.4f ? 1 : 0)); if (t > 5.9f && said == 0) { said = 1; say?.Invoke("menu_danny_01"); } if (t > 9.4f && said == 1) { said = 2; Sound?.Invoke("lamp_off"); }
             if (t > 11f) { wipe = -1; face.Op(0); foreach (var c in cards) c.Op(1); var d = onDone; onDone = null; d?.Invoke(); }
         }
         public override void Tick(float dt)
         {
-            idle += dt; if (wipe >= 0) TickWipe(dt);
+            idle += dt; if (wipe >= 0) TickWipe(dt); light.Tick(dt, Calm); unsent?.Tick(dt); if (!Dark && darkA > 0) { darkA = Mathf.MoveTowards(darkA, 0, dt / 1.4f); dark.Op(darkA); if (darkA <= 0) dark.Show(false); }
+            for (int i = 0; i < hands.Count && wipe < 0; i++) hands[i].Op(i == hand ? 1 : 0);
             for (int i = 0; i < 8; i++)
             {
                 if (wipe < 0) { bool on = i == Index; lampAge[i] += dt; float want = on ? 1 : 0; lamp[i] = Mathf.MoveTowards(lamp[i], want, dt * (on ? 9f : 3.2f)); }
-                float a = lamp[i]; if (!Calm && wipe < 0 && i == Index && lampAge[i] is > .07f and < .12f or > .2f and < .23f) a *= .25f; emptyOn[i].Op(seen[i] ? 0 : a); fullOff[i].Op(seen[i] ? 1 : 0); fullOn[i].Op(seen[i] ? a : 0);
+                float a = lamp[i]; if (!Calm && wipe < 0 && i == Index && lampAge[i] is > .07f and < .12f or > .2f and < .23f) a *= .25f; emptyOn[i].Op(figureOn[i] != null ? 0 : a); figureOn[i]?.Op(a);
             }
             // leave the menu alone long enough and somebody tall looks at the window from behind you
             float g = idle < 45 ? 0 : Mathf.Clamp01((idle - 45) / 14f); ghost.Op(wipe >= 0 ? 0 : g * .16f); ghost.Zoom(1 + .05f * g);
         }
-        public override void Nav(Vector2Int d) { idle = 0; if (wipe >= 0) return; int i = Index, s = d.x != 0 ? d.x : d.y; if (s == 0) return; for (int k = 0; k < 8; k++) { i = (i + s + 8) % 8; if (Items[i].Enabled) { Focus(i); return; } } }
-        public override void Submit() { if (wipe < 0) base.Submit(); }
+        public override void Nav(Vector2Int d) { idle = 0; if (wipe >= 0 || Asleep) return; int i = Index, s = d.x != 0 ? d.x : d.y; if (s == 0) return; for (int k = 0; k < 8; k++) { i = (i + s + 8) % 8; if (Items[i].Enabled) { Focus(i); return; } } }
+        public override void Submit() { if (wipe < 0 && !Asleep) base.Submit(); }
     }
 
     /// <summary>The picture itself, 1280 x 720. Drawn into its own texture so that it can be saved.</summary>
@@ -105,24 +116,29 @@ namespace OneWatching.UI
     /// <summary>Rolling credits. Text comes in blocks: first line small, the rest large.</summary>
     public sealed class CreditsRoll : VisualElement
     {
-        readonly VisualElement body; float y; readonly float speed; public bool Loop, Finished; float h = 1080; public CreditsRoll(IEnumerable<string> blocks, float speed, string cls = null) { this.speed = speed; this.Cls("roll"); this.Cls(cls); Add(body = El.Div("roll-body")); Fill(blocks); }
+        readonly VisualElement body; float y; readonly float speed; public bool Loop, Finished; float h = 1080, hold = 2f; VisualElement stands; public CreditsRoll(IEnumerable<string> blocks, float speed, string cls = null) { this.speed = speed; this.Cls("roll"); this.Cls(cls); Add(body = El.Div("roll-body")); Fill(blocks); }
         public void Fill(IEnumerable<string> blocks) { body.Clear(); foreach (var b in blocks) { var l = b.Split('\n'); var e = El.Div("roll-block").In(body); if (l.Length == 1) { e.Add(El.Txt(l[0], "sign roll-head")); continue; } e.Add(El.Txt(l[0], "roll-role")); for (int i = 1; i < l.Length; i++) e.Add(El.Txt(l[i], "sign roll-name")); } }
-        public void Tick(float dt) { h = contentRect.height > 1 ? contentRect.height : h; y += dt * speed; float max = body.layout.height + h; if (y > max && body.layout.height > 1) { if (Loop) y = 0; else Finished = true; } body.Move(0, h - y); }
+        /// <summary>The roll stops for two seconds when this block is in the middle, whether anything stands there or not.</summary>
+        public CreditsRoll StandAt(int block) { stands = block >= 0 && block < body.childCount ? body[block] : null; return this; }
+        public void Tick(float dt) { h = contentRect.height > 1 ? contentRect.height : h; if (stands != null && hold > 0 && stands.layout.height > 1 && h - y + stands.layout.center.y <= h / 2) { hold -= dt; return; } y += dt * speed; float max = body.layout.height + h; if (y > max && body.layout.height > 1) { if (Loop) y = 0; else Finished = true; } body.Move(0, h - y); }
     }
 
-    /// <summary>After an ending: its plinth, its number, and who was in the show.</summary>
-    public sealed class EndingPage : Page
+    /// <summary>After an ending, and from the menu: the names on black, or over the last picture.</summary>
+    public sealed class CreditsPage : Page
     {
-        public override bool Pointer => false; float t; readonly VisualElement off, on, num; readonly CreditsRoll roll; bool done; readonly bool calm; float skip;
-        public EndingPage(int n, IEnumerable<string> credits, bool calm) : base("ending")
-        {
-            this.calm = calm; var s = El.Div("ending-plinth").In(this); s.Add(off = El.Div("menu-col").Pic($"ending_{n}_off").Op(0)); s.Add(on = El.Div("menu-col").Pic($"ending_{n}_on").Op(0)); s.Add(num = El.Txt(n.ToString(), "sign ending-n").Op(0)); Add(roll = new CreditsRoll(credits, 62, "ending-roll")); Add(El.Txt(T.S("ui_ending_skip"), "osd ending-skip"));
-        }
-        public override void Submit() { if (t > 3.2f) End(); } public override bool Cancel() { End(); return true; } void End() { if (done) return; done = true; Close(); }
-        public override void Tick(float dt) { float was = t; t += dt; off.Op(Mathf.Clamp01(t / 1.2f) * .8f); if (was < 1.6f && t >= 1.6f) Sound?.Invoke("lamp_on"); float a = t < 1.6f ? 0 : calm ? Mathf.Clamp01((t - 1.6f) / .8f) : t is > 1.68f and < 1.74f or > 1.86f and < 1.89f ? .2f : 1; on.Op(a); num.Op(Mathf.Clamp01((t - 2.6f) / .6f)); if (t > 4.2f) roll.Tick(dt); if (roll.Finished) End(); }
+        readonly CreditsRoll roll; float t; readonly bool ending; public override bool Pointer => false; public bool OfEnding => ending;
+        public CreditsPage(IEnumerable<string> blocks, int stands = -1, bool ending = false, Texture behind = null) : base("credits") { this.ending = ending; if (behind != null) Add(El.Div("fill").Pic(behind).Op(.4f)); Add(roll = new CreditsRoll(blocks, ending ? 62 : 74).StandAt(stands)); if (ending) Add(El.Txt(T.S("ui_ending_skip"), "osd ending-skip")); }
+        public override void Submit() { if (!ending || t > 2f) Close(); } public override void Nav(Vector2Int d) { if (!ending) roll.Tick(d.y * .5f); } public override void Tick(float dt) { t += dt; roll.Tick(dt); if (roll.Finished) Close(); }
     }
-    /// <summary>The credits of the menu: the same roll on black.</summary>
-    public sealed class CreditsPage : Page { readonly CreditsRoll roll; public CreditsPage(IEnumerable<string> blocks) : base("credits") { Add(roll = new CreditsRoll(blocks, 74)); } public override bool Pointer => false; public override void Submit() => Close(); public override void Nav(Vector2Int d) => roll.Tick(d.y * .5f); public override void Tick(float dt) { roll.Tick(dt); if (roll.Finished) Close(); } }
+
+    /// <summary>The very last thing: black, one click, and the number is one higher. Nothing ends it early.</summary>
+    public sealed class ViewsPage : Page
+    {
+        readonly Label n; readonly int views; float t; int step; public override bool Pointer => false; public override bool Cancel() => true; public override void Submit() { }
+        public ViewsPage(int views) : base("credits") { this.views = views; Add(n = El.Txt("", "ch-an-v").Font(40).Ink(Color.white)); n.style.position = Position.Absolute; n.style.left = n.style.right = 0; n.style.top = Length.Percent(47); n.style.unityTextAlign = TextAnchor.MiddleCenter; }
+        public override void Tick(float dt) { t += dt; if (step == 0 && t > .8f) { step = 1; n.Set(Text(views - 1)); } if (step == 1 && t > 2.2f) { step = 2; Sound?.Invoke("mouse_click"); n.Set(Text(views)); } if (t > 5.2f) Close(); }
+        static string Text(int v) => T.S("c0_02_ui_04").Replace("11", Num.Group(v));
+    }
 
     /// <summary>The false ending. The roll is a television picture; pushing it shows the edge of the glass.</summary>
     public sealed class FakeEnding : VisualElement

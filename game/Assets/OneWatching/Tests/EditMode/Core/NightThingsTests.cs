@@ -27,5 +27,27 @@ namespace OneWatching.Tests
             var p = new NightPanels(); Assert.IsTrue(p.On(NightPanels.ConsoleFuse)); p.Undo(NightPanels.ConsoleFuse, "c2.07", "player"); CollectionAssert.AreEqual(new[] { NightPanels.ConsoleFuse }, p.PutBack()); Assert.IsTrue(p.On(NightPanels.ConsoleFuse)); foreach (var x in p.Order) p.Work(x, "c3.07"); p.Undo(NightPanels.ConsoleFuse, "c4.05", "player"); Assert.IsEmpty(p.PutBack());
         }
         [Test] public void TheOrderOfPanelsComesFromTheFile() { var p = new NightPanels(); p.UseOrder(Layout.Parse(MallPlanTests.Mall)); CollectionAssert.AreEqual(new[] { "panel_one", "panel_two", "engine" }, p.Order); }
+
+        static NightPanels With(params string[] on) { var p = new NightPanels(); foreach (var id in on) p.Assume(id, true); return p; }
+        [Test] public void WhoHoldsTheShutter()
+        {
+            Assert.AreEqual(ShutterMotor.Can.Nothing, ShutterMotor.Now(With())); Assert.AreEqual(ShutterMotor.Can.Nothing, ShutterMotor.Now(With(NightPanels.A)), "a motor wants the engine"); var p = With(NightPanels.A, NightPanels.Engine); Assert.AreEqual(ShutterMotor.Can.HeldDown, ShutterMotor.Now(p)); Assert.IsTrue(ShutterMotor.Brake(p));
+            p.Undo(NightPanels.ConsoleFuse, "c4.05", "player"); Assert.AreEqual(ShutterMotor.Can.Up, ShutterMotor.Now(p)); p.Undo(NightPanels.A, "c4.05", "peeky"); Assert.AreEqual(ShutterMotor.Can.Nothing, ShutterMotor.Now(p)); Assert.IsFalse(ShutterMotor.Brake(p)); p.Work(NightPanels.A, "c4.07"); p.Undo(NightPanels.Motor, "c4.08", "peeky"); Assert.AreEqual(ShutterMotor.Can.Gone, ShutterMotor.Now(p));
+        }
+        [Test] public void DownIsPressedUpstairsAndHeDoesNotGetTired()
+        {
+            var m = new ShutterMotor(); Assert.AreEqual(ShutterMotor.Tell.Click, m.Tick(ShutterMotor.Can.Nothing, true, .1f)); Assert.AreEqual(ShutterMotor.Tell.None, m.Tick(ShutterMotor.Can.Nothing, true, .1f), "one click"); m = new ShutterMotor(); float top = 0; var told = new System.Collections.Generic.List<ShutterMotor.Tell>();
+            for (int i = 0; i < 400 && m.Falls < 2; i++) { var t = m.Tick(ShutterMotor.Can.HeldDown, true, .05f); if (t != ShutterMotor.Tell.None) told.Add(t); top = Mathf.Max(top, m.Turns); } Assert.AreEqual(2, m.Falls); Assert.LessOrEqual(top, ShutterMotor.Never); CollectionAssert.AreEqual(new[] { ShutterMotor.Tell.Runs, ShutterMotor.Tell.Turned, ShutterMotor.Tell.Shut, ShutterMotor.Tell.Runs, ShutterMotor.Tell.Turned, ShutterMotor.Tell.Shut }, told);
+            var d = new ShutterDial(); d.Set(ShutterMotor.Never, false); Assert.Less(d.Height * 3f, .2f, "never more than twenty centimetres"); m = new ShutterMotor(); m.Tick(ShutterMotor.Can.HeldDown, true, 1f); Assert.AreEqual(ShutterMotor.Tell.Turned, m.Tick(ShutterMotor.Can.HeldDown, false, .1f), "let go and it goes down as well");
+        }
+        [Test] public void WithoutTheConsoleItRisesAsLongAsHeHolds()
+        {
+            var m = new ShutterMotor(); m.Tick(ShutterMotor.Can.Up, true, 3f); float at = m.Turns; Assert.AreEqual(ShutterMotor.Tell.Stops, m.Tick(ShutterMotor.Can.Up, false, .1f)); Assert.AreEqual(at, m.Turns); var t = ShutterMotor.Tell.None; for (int i = 0; i < 300 && t != ShutterMotor.Tell.Open; i++) t = m.Tick(ShutterMotor.Can.Up, true, .05f); Assert.AreEqual(ShutterDial.Full, m.Turns); Assert.AreEqual(ShutterMotor.Tell.Open, t);
+        }
+        [Test] public void EveryThingIsSomewhereAndADeathPutsItBack()
+        {
+            var b = new ThingBook(); Assert.AreEqual(ThingAt.Hook, b.At("handle")); Assert.IsTrue(b.Give("handle")); Assert.IsFalse(b.Give("handle")); string checkpoint = SaveJson.Text(b); b.Lay("handle", new Vector3(3, 0, -2), 90f); b.HookAt("handle", "info_hook"); b.NeedAt("can", "generator_door"); Assert.IsFalse(b.Has("handle")); Assert.AreEqual(new Vector3(3, 0, -2), b.Lies("handle"));
+            var later = SaveJson.Parse<ThingBook>(SaveJson.Text(b)); Assert.AreEqual(ThingAt.Lies, later.At("handle")); Assert.AreEqual(90f, later.Yaw("handle")); Assert.AreEqual("info_hook", later.Hook("handle")); Assert.AreEqual("generator_door", later.Need("can")); Assert.IsTrue(later.Back("handle")); Assert.IsTrue(later.Take("handle")); Assert.AreEqual(ThingAt.Gone, later.At("handle")); Assert.IsTrue(SaveJson.Parse<ThingBook>(checkpoint).Has("handle")); Assert.IsTrue(ThingBook.TwoHands("fuel_can")); Assert.IsFalse(ThingBook.TwoHands("winding_handle"));
+        }
     }
 }

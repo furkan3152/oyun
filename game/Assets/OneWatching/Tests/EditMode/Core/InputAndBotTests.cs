@@ -26,6 +26,7 @@ namespace OneWatching.Tests
             while (!f.Empty && n++ < 4000) { var q = p + f.Step(p, .5f, .02f, out bool r) * (2.6f * .02f); asked |= r; if ((new Vector2(q.x - 3, q.z)).magnitude > .8f) p = q; }
             Assert.IsTrue(f.Empty, $"stopped at {p.x:0.0} {p.z:0.0}"); Assert.Greater(f.Unstuck, 0);
         }
+        [Test] public void AHeldKeyIsLetGoNowAndThen() { Assert.IsTrue(BotRules.Presses(0f)); Assert.IsTrue(BotRules.Presses(8.5f), "the starter on the hardest setting"); Assert.IsFalse(BotRules.Presses(14.2f)); Assert.IsTrue(BotRules.Presses(14.5f)); Assert.IsFalse(BotRules.Presses(1.3f, 1.2f, .3f)); Assert.IsFalse(BotRules.Presses(-1f)); }
     }
     public class CommandLineTests
     {

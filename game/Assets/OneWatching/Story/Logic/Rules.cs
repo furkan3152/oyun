@@ -10,13 +10,14 @@ namespace OneWatching
         public static bool Marker(Difficulty d) => d == Difficulty.Viewer;
     }
 
-    /// <summary>Ending 2: four minutes in one closed hiding place, no threat, and a sign of life every minute.</summary>
+    /// <summary>Somebody makes himself at home in a hiding place while nothing hunts him, and shows a sign of life now and then. After a while it is his (c2.95_occupied).</summary>
     public sealed class ClosetClock
     {
-        public const float Needed = 240f, AliveWindow = 60f;
+        /** the scene begins */ public const float Settles = 20f, /** the door opens */ Needed = 75f, AliveWindow = 30f; public const string Beat = "c2.95_occupied", First = "c2.05", Last = "c4.06";
         public float Seconds { get; private set; } string spot;
-        public static bool Qualifies(string hideKind) => hideKind == "wardrobe" || HideKinds.Closed(HideKinds.Family(hideKind));
-        /// <summary>True once, on the frame the four minutes are complete.</summary>
+        /// <param name="family">Layout.Anchor.Family: a place with a door, a lid or a curtain</param>
+        public static bool Qualifies(string family) => HideKinds.Closed(family);
+        /// <summary>True once, on the frame the time is complete.</summary>
         public bool Tick(string hidingIn, bool qualifies, bool threat, float inputIdle, float dt)
         {
             if (hidingIn == null || !qualifies || threat || hidingIn != spot) { spot = hidingIn; Seconds = 0; return false; }
@@ -32,10 +33,12 @@ namespace OneWatching
         public BeatOrder(IEnumerable<string> order) { foreach (var id in order) { if (index.ContainsKey(id)) throw new ArgumentException("beat id used twice: " + id); index[id] = ids.Count; ids.Add(id); } }
         public IReadOnlyList<string> Ids => ids; public int IndexOf(string id) => id != null && index.TryGetValue(id, out var i) ? i : -1;
         public bool Has(string id) => IndexOf(id) >= 0;
-        /// <summary>Next main-line beat. Endings (end.*, ep.*) and optional beats (x.9y) are only reached by name.</summary>
-        public string After(string id) { for (int i = IndexOf(id) + 1; i > 0 && i < ids.Count; i++) if (MainLine(ids[i])) return ids[i]; return null; }
+        /// <summary>Next main-line beat of the same night. Endings (end.*, ep.*) and optional beats (x.9y, and those with a letter behind the number) are only reached by name.</summary>
+        public string After(string id) { for (int i = IndexOf(id) + 1; i > 0 && i < ids.Count; i++) if (MainLine(ids[i]) && SameNight(id, ids[i])) return ids[i]; return null; }
+        /// <summary>The night for one and the night for two know nothing of each other.</summary>
+        public static bool SameNight(string a, string b) => ForTwo(a) == ForTwo(b); static bool ForTwo(string id) => id.StartsWith("co", StringComparison.Ordinal);
         public bool IsBefore(string a, string b) { int x = IndexOf(a), y = IndexOf(b); return x >= 0 && y >= 0 && x < y; }
-        public static bool MainLine(string id) => !id.StartsWith("end.", StringComparison.Ordinal) && !id.StartsWith("ep.", StringComparison.Ordinal) && !(id.Length > 3 && id.IndexOf('.') is var d && d > 0 && d + 1 < id.Length && id[d + 1] == '9');
+        public static bool MainLine(string id) => !id.StartsWith("end.", StringComparison.Ordinal) && !id.StartsWith("ep.", StringComparison.Ordinal) && !(id.Length > 3 && id.IndexOf('.') is var d && d > 0 && d + 1 < id.Length && id[d + 1] == '9') && !(Beats.Short(id) is { Length: > 5 } s && char.IsDigit(s[s.Length - 2]) && char.IsLetter(s[s.Length - 1]));
         /// <summary>Accepts "c1.07" for "c1.07_dinners_ready".</summary>
         public string Resolve(string idOrPrefix) { if (string.IsNullOrEmpty(idOrPrefix)) return null; if (Has(idOrPrefix)) return idOrPrefix; foreach (var i in ids) if (i.StartsWith(idOrPrefix + "_", StringComparison.Ordinal)) return i; return null; }
     }

@@ -32,8 +32,8 @@ namespace OneWatching.Audio
         void OnDevice(bool changed) { if (changed) RestartMusic(); }
         void OnBeat(string id) { ClaimEar(); }
         void OnDied(string cause) { StopVoice(); foreach (var v in voices) if (v.Busy && v.Loop && v.Info.Bus == Bus.Sfx && v.Follow == null && v.Tracked) Free(v); }
-        void OnMenu() { StopAllLoops(.3f); StopVoice(); WorldMute(0, .5f); ResetParams(); notes.Reset(); ResetHouse(); }
-        void OnRun() { StopAllLoops(.2f); StopVoice(); WorldMute(0, .2f); ResetParams(); notes.Reset(); ResetHouse(); }
+        void OnMenu() { StopAllLoops(.3f); StopVoice(); quiet.Clear(); WorldMute(0, .5f); ResetParams(); notes.Reset(); ResetHouse(); }
+        void OnRun() { StopAllLoops(.2f); StopVoice(); quiet.Clear(); WorldMute(0, .2f); ResetParams(); notes.Reset(); ResetHouse(); }
 
         /// <summary>Exactly one listener may exist; cameras made by other modules sometimes bring their own.</summary>
         void ClaimEar() { foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Include)) if (l != listener && l.enabled) l.enabled = false; listener.enabled = true; }
@@ -84,7 +84,8 @@ namespace OneWatching.Audio
         /// <summary>Eight screaming cabinets bury a scrape (c2.07). The caption still comes.</summary>
         float Burial() { int n = 0; foreach (var v in voices) if (v.Busy && v.Loud) n++; return Mathf.Clamp01(n / 5f); }
 
-        public void WorldMute(float amount, float fade = 1f) { worldMuteTo = Mathf.Clamp01(amount); worldMuteRate = fade <= .01f ? 1000f : Mathf.Abs(worldMuteTo - worldMute) / fade; if (worldMuteRate < .001f) worldMuteRate = 1000f; }
+        readonly MuteBook quiet = new(); public void WorldMute(float amount, float fade = 1f) => Mute(MuteBook.Story, amount, fade);
+        public void Mute(string who, float amount, float fade = 1f) { if (!quiet.Set(who, amount) && Mathf.Abs(worldMuteTo - quiet.Amount) < 1e-4f) return; worldMuteTo = quiet.Amount; worldMuteRate = fade <= .01f ? 1000f : Mathf.Abs(worldMuteTo - worldMute) / fade; if (worldMuteRate < .001f) worldMuteRate = 1000f; }
 
         void WarnOnce(string key, string text) { if (warned.Add(key)) Debug.LogWarning(text); }
 

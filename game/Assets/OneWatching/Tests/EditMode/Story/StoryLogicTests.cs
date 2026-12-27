@@ -8,13 +8,17 @@ namespace OneWatching.Tests
     public class StoryOrderTests
     {
         static BeatOrder Order() => new(new[] { "c0.01_a", "c0.02_b", "c1.01_c", "c1.90_extra", "end.1_dinner", "ep.1_after" });
+        [Test] public void TheTwoNightsDoNotMeet()
+        {
+            var o = new BeatOrder(new[] { "c5.07_the_door", "co1.01_in_the_car", "co1.01b_side", "co1.02_x", "end.3_number_eight" }); Assert.IsNull(o.After("c5.07_the_door"), "the night for one does not run on into the night for two"); Assert.AreEqual("co1.02_x", o.After("co1.01_in_the_car"), "a scene with a letter is only reached by name"); Assert.IsFalse(BeatOrder.SameNight("c1.01", "co1.01")); Assert.IsTrue(BeatOrder.SameNight("co3.08", "co1.01")); Assert.IsFalse(BeatOrder.MainLine("c1.07b_supper")); Assert.IsTrue(BeatOrder.MainLine("c1.07_dinners_ready"));
+        }
         [Test] public void FollowsTheMainLineOnly() { var o = Order(); Assert.AreEqual("c1.01_c", o.After("c0.02_b")); Assert.IsNull(o.After("c1.01_c")); Assert.IsNull(o.After("nope")); }
         [Test] public void AcceptsShortIds() { var o = Order(); Assert.AreEqual("c0.02_b", o.Resolve("c0.02")); Assert.AreEqual("end.1_dinner", o.Resolve("end.1")); Assert.IsNull(o.Resolve("c0.0")); Assert.IsNull(o.Resolve(null)); }
         [Test] public void RefusesTheSameIdTwice() => Assert.Throws<ArgumentException>(() => new BeatOrder(new[] { "c0.01_a", "c0.01_a" }));
         [Test] public void EveryChapterHasItsBeatsOnce()
         {
             var beats = new Chapter[] { new Ch0(), new Ch1(), new EndingHome() }.OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList(); var o = new BeatOrder(beats.Select(b => b.Id)); Assert.AreEqual(3 + 12, o.Ids.Count(BeatOrder.MainLine)); Assert.AreEqual("c1.01_intro_takes", o.After("c0.03_go_live"));
-            foreach (var b in beats) Assert.IsNotNull(b.Run, b.Id); Assert.IsTrue(beats.Any(b => b.Id == Endings.BranchCheckpoint(Endings.Dinner) && b.Checkpoint)); Assert.IsTrue(o.Has(Endings.Dinner));
+            foreach (var b in beats) Assert.IsNotNull(b.Run, b.Id); Assert.IsTrue(beats.Any(b => b.Id == "c1.07_dinners_ready" && b.Checkpoint)); Assert.IsTrue(o.Has(Endings.Dinner));
         }
         [Test] public void HelpFollowsTheDifficulty() { Assert.IsTrue(HelpPolicy.Marker(Difficulty.Viewer)); Assert.IsFalse(HelpPolicy.Marker(Difficulty.Creator)); Assert.IsTrue(HelpPolicy.TaskList(Difficulty.Creator)); Assert.IsFalse(HelpPolicy.TaskList(Difficulty.Lost)); }
     }
@@ -23,9 +27,9 @@ namespace OneWatching.Tests
     {
         [Test] public void TheDoorNeedsTwoDeliberatePushes() { var p = new PushTwice(); Assert.AreEqual(1, p.Push(10f)); Assert.AreEqual(0, p.Push(10.5f)); Assert.AreEqual(2, p.Push(12f)); Assert.AreEqual(2, new PushTwice(1).Push(0f)); }
         static bool Run(ClosetClock c, float seconds, string spot = "a", bool threat = false, float idle = 0f) { bool hit = false; for (float t = 0; t < seconds; t += 0.1f) hit |= c.Tick(spot, true, threat, idle, 0.1f); return hit; }
-        [Test] public void FourMinutesInOneCloset() { var c = new ClosetClock(); Assert.IsFalse(Run(c, 230f)); Assert.IsTrue(Run(c, 20f)); }
-        [Test] public void AnotherClosetStartsAgain() { var c = new ClosetClock(); Run(c, 200f); Assert.IsFalse(Run(c, 200f, "b")); }
-        [Test] public void AHunterClearsItAndAnAbsentPlayerPausesIt() { var c = new ClosetClock(); Run(c, 200f); Run(c, 100f, idle: 90f); Assert.AreEqual(200f, c.Seconds, 1f); c.Tick("a", true, true, 0, 0.1f); Assert.AreEqual(0f, c.Seconds); }
+        [Test] public void AfterSeventyFiveSecondsItIsHis() { var c = new ClosetClock(); Assert.IsFalse(Run(c, 70f)); Assert.IsTrue(Run(c, 10f)); Assert.IsFalse(Run(c, 200f), "once"); }
+        [Test] public void AnotherClosetStartsAgain() { var c = new ClosetClock(); Run(c, 60f); Assert.IsFalse(Run(c, 60f, "b")); }
+        [Test] public void AHunterClearsItAndAnAbsentPlayerPausesIt() { var c = new ClosetClock(); Run(c, 60f); Run(c, 100f, idle: 31f); Assert.AreEqual(60f, c.Seconds, 1f); c.Tick("a", true, true, 0, 0.1f); Assert.AreEqual(0f, c.Seconds); }
         [Test] public void OnlyClosedPlacesCount() { Assert.IsTrue(ClosetClock.Qualifies("booth")); Assert.IsFalse(ClosetClock.Qualifies("under_table")); Assert.IsFalse(ClosetClock.Qualifies(null)); }
     }
 

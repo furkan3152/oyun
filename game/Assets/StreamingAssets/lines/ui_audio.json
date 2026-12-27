@@ -143,5 +143,20 @@
     "who": "ui",
     "text": "[someone breathing in, close]",
     "vo": false
+  },
+  "cap_ladder": {
+    "who": "ui",
+    "text": "[metal ladder coming down]",
+    "vo": false
+  },
+  "cap_lift": {
+    "who": "ui",
+    "text": "[elevator bell]",
+    "vo": false
+  },
+  "cap_lamps_off": {
+    "who": "ui",
+    "text": "[lamps going out]",
+    "vo": false
   }
 }

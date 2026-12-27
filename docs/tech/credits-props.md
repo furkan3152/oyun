@@ -22,3 +22,4 @@ Every downloaded asset used by the props. All other prop textures (palette, prin
 | Fabric085 (1K) | https://ambientcg.com/a/Fabric085 | CC0 1.0 | `T_knit_*` |
 | Fabric084 (1K) | https://ambientcg.com/a/Fabric084 | CC0 1.0 | `T_fleece_*` |
 | Fabric023 (1K) | https://ambientcg.com/a/Fabric023 | CC0 1.0 | `T_velvet_*` |
+| MakeHuman base mesh (from the MPFB 2.0.18 add-on data) | https://extensions.blender.org/add-ons/mpfb/ | CC0 1.0 | hand only: `tools/blender/props/w2_tools_hand.json`, `mannequin_hand`, `figure_wrapped`, contact shape of the blood hand prints `T_w2_blood_*`, `T_w2_wallhands_*` |

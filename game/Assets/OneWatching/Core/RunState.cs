@@ -29,12 +29,11 @@ namespace OneWatching
             Night.Write(Flags); var d = new SaveData { Mode = Mode, Difficulty = Difficulty, Beat = beat, RunTime = RunTime, Views = Views, Flags = Flags.ToJson(), Items = new(Items), SavedUtc = DateTime.UtcNow.ToString("o") };
             d.Sanity = SaveJson.Parse<SanityLedger>(SaveJson.Text(Sanity)); d.Deaths = SaveJson.Parse<DeathLog>(SaveJson.Text(Deaths)); return d;
         }
-        /// <summary>False when this difficulty skips the checkpoint.</summary>
-        public bool Save(string beat)
+        /// <summary>False when this difficulty skips the checkpoint. always: the story sends him back to this beat, so it has to be there on every difficulty.</summary>
+        public bool Save(string beat, bool always = false)
         {
-            Beat = beat; bool keep = Checkpoint == null || Beats.KeepsCheckpoint(beat, Difficulty, Mode); if (keep) Checkpoint = Capture(beat);
-            // the way back after an early ending is remembered on every difficulty, also where the checkpoint itself is skipped
-            foreach (var e in new[] { Endings.Dinner, Endings.NumberEight }) { var b = Endings.BranchCheckpoint(e); if (Beats.Short(b) == Beats.Short(beat)) branches[b] = Capture(beat); }
+            Beat = beat; bool keep = always || Checkpoint == null || Beats.KeepsCheckpoint(beat, Difficulty, Mode); if (keep) Checkpoint = Capture(beat);
+            int c = Beats.Chapter(beat); if (c >= 0 && !branches.Keys.Any(b => Beats.Chapter(b) == c)) branches[beat] = Capture(beat); // a chapter begins, and stays as it was then
             Checkpoint.Branches = branches.Count > 0 ? new(branches) : null; return keep;
         }
         public void Load(SaveData d)
@@ -51,15 +50,10 @@ namespace OneWatching
             var items = new Dictionary<string, int>(Checkpoint.Items); foreach (var (k, n) in now.Items) if (Keeps(k)) items[k] = n;
             d.Flags = flags; d.Items = items; Load(d); return d;
         }
-        /// <summary>After an ending: the save that "Continue" opens. Null when nothing was saved yet.</summary>
+        /// <summary>After an ending: the save the menu finds. Marked as ended, so that Continue asks where to go on from. Null when nothing was saved yet.</summary>
         public SaveData AfterEnding(string ending)
         {
-            if (Checkpoint == null) return null; string b = Endings.BranchCheckpoint(ending);
-            if (b == null) return Checkpoint;
-            if (!branches.TryGetValue(b, out var s)) return Checkpoint;
-            var d = SaveJson.Parse<SaveData>(SaveJson.Text(s)); d.Branches = Checkpoint.Branches;
-            if (Endings.Index(ending) == 3) { foreach (var (k, v) in Flags.ToJson()) if (Keeps(k)) d.Flags[k] = v; d.Flags["catches"] = 0; }
-            return d;
+            if (Checkpoint == null) return null; var d = SaveJson.Parse<SaveData>(SaveJson.Text(Checkpoint)); d.Ended = Endings.Index(ending) > 0 ? ending : null; return d;
         }
     }
 }

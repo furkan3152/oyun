@@ -80,7 +80,7 @@ namespace OneWatching.Modes
         public bool Tick(double now, out int winner) { winner = -1; if (!Open || now < to) return false; Open = false; winner = Leader(); return true; }
         int Leader() { int b = -1; for (int i = 0; i < Counts.Length; i++) if (Counts[i] > 0 && (b < 0 || Counts[i] > Counts[b] || (Counts[i] == Counts[b] && reached[i] < reached[b]))) b = i; return b; }
         public float SecondsLeft(double now) => Open ? (float)Math.Max(0, shownEnd - now) : 0; public void Cancel() => Open = false;
-        /// <summary>Quiet and private moments of the story. Chat never decides there.</summary>
-        public static bool Allowed(string beat) { if (string.IsNullOrEmpty(beat)) return true; foreach (var b in new[] { "c3.05", "c3.10", "c4.09", "c4.10" }) if (beat.StartsWith(b, StringComparison.Ordinal)) return false; return true; }
+        /// <summary>The few harmless places where the audience may decide something. Everywhere else the evening belongs to the player.</summary>
+        public static bool Allowed(string beat) { if (string.IsNullOrEmpty(beat)) return true; foreach (var b in places) if (Beats.Short(beat) == b) return true; return false; } static readonly string[] places = { "c1.03", "c1.04", "c1.05", "c1.06", "c1.09", "c1.10", "c2.07", "c3.11", "co1.03", "co1.04" };
     }
 }

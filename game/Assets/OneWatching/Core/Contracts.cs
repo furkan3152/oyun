@@ -105,8 +105,10 @@ namespace OneWatching
         void FogGlass(Vector3 point, float radius, float breath, float smile = 0f) { }
         // ---- second wave
         /// <summary>Doors, grilles and ladders as a beat finds them (Core/NightPlan.cs, from the steps of layout.json), called at the start of every beat. Behind the black everything changes at once, in play only what the player cannot see, the rest as soon as he looks away. after: as the beat leaves them. Null: the day. Does nothing in a mall without steps.</summary>
-        void SetStep(string beatId, bool after = false) { }
+        void SetStep(string beatId, bool after = false) { } /** the beat of the plan the building stands in now, null by day and in a mall without steps */ string Step => null;
         bool LadderDown(string id) => false; /** a folded ladder comes down, with noise; it stays down */ void PullLadder(string id) { }
+        /// <summary>The cabin of the lift stands on this storey from now on ("C": over the top floor, and nobody sent it there).</summary>
+        void StandLift(string storey, string id = "lift") { } /** the next ride takes so many seconds, and the doors open once at a storey nobody chose */ void LiftTrip(float seconds, string stopAt = null, string id = "lift") { }
         /// <summary>The front shutter with its dial, by the id of its door ("d_main"). Null in a mall without it.</summary>
         IShutter Shutter(string doorId) => null;
         /// <summary>A button, timer or movement lamp of layout.json. Null if missing.</summary>
@@ -229,7 +231,7 @@ namespace OneWatching
         /// <summary>A hand reaches for the player: "shoulder","chin" (turns the head; turning back counts as a slip),"hair","hand","none".</summary>
         void Touch(string kind, float seconds = 2f) { } /** suit of 1996, or the friendly daylight face: clean, smile panel closed, REC off */ bool Tame { get => false; set { } }
         // ---- second wave
-        /// <summary>Goes there, does one small kind thing and goes on: "tap","towel","sleeve","tuck","curtain","lamp","cone","button","sit". PeekyDid "cared" when it is done. State is Caring meanwhile.</summary>
+        /// <summary>Goes there, does one small kind thing and goes on: "tap","towel","sleeve","tuck","bed","curtain","lamp","button","cone","plate","tool","put_back","mend","book","sit","stack","pat","show","wind","quiet". PeekyDid "care_<deed>" when it takes hold and "cared" when it is done. State is Caring meanwhile. His seam has poses as well, SetPose: "whole","torn","cover_tear","pinned".</summary>
         void Care(string deed, Vector3 at, float seconds = 3f) { } /** he is in that hiding place or on that chair; State is Occupies */ void Occupy(string placeId) { }
         /// <summary>Led: his hand is out. It can be taken, let go of and taken again as often as the player likes; looking at him lets go. PeekyDid "led_taken","let_go".</summary>
         bool HandOut { get => false; set { } } bool HandHeld => false; void HoldHand(bool on) { }
@@ -243,7 +245,9 @@ namespace OneWatching
         void Music(MusicState s, float fade = 2f); void MusicParam(string name, float value); // "tension","detune","muffle"
         /// <summary>Plays the voice line and returns its length in seconds (estimated from text when no clip exists).</summary>
         float Say(string lineId, Transform from = null); void StopVoice(); bool Speaking { get; } float VoiceLevel { get; }
-        void WorldMute(float amount, float fade = 1f); // "the world goes quiet" as Peeky gets close
+        void WorldMute(float amount, float fade = 1f); // "the world goes quiet": what the story asks for. Everybody else uses Mute
+        /// <summary>The same for everybody who is not the story ("peeky","hiding","idle"): each keeps his own wish, the quietest one is heard, and 0 takes back only his own.</summary>
+        void Mute(string who, float amount, float fade = 1f) => WorldMute(amount, fade);
         void SetVolume(string bus, float v01);
         // ---- added by the audio module; default bodies keep other implementations valid
         /// <summary>The four notes of "Smile at Merryfield" from a toy, chime, box or phone ("toy","chime","box","phone"). In danger the fourth is withheld and resolves when the player is safe. repeats -1 = until StopLoop(handle).</summary>
@@ -262,14 +266,14 @@ namespace OneWatching
         Awaitable<int> Choose(string[] options, float timeout, CancellationToken ct); Awaitable Title(string small, string big, float seconds, CancellationToken ct);
         Awaitable Fade(float toAlpha, float seconds, CancellationToken ct, Color? color = null); void Letterbox(bool on); void Prompt(string text, float hold01 = 0f); void Toast(string text, float seconds = 3f);
         bool PhoneOpen { get; } void OpenPhone(PhonePage page); void ClosePhone(); void AddVoicemail(string id); void AddMessage(string from, string lineId); void AddNote(string id); void UnlockAlbum(string id);
-        void ShowNote(string noteId); void Hud(bool visible); void Fake(string kind, float seconds); // only "ending", used once (c4). Never fake a crash, a lost save or an OS prompt
+        void ShowNote(string noteId); void Hud(bool visible); void Fake(string kind, float seconds); // "ending", used once (c4), and "typing": she writes, and nothing comes. Never fake a crash, a lost save or an OS prompt
         /// <summary>Death screen: the last frame as a clickbait thumbnail. Completes when skipped or finished.</summary>
         Awaitable ShowDeath(DeathInfo info, CancellationToken ct);
         void ShowEnding(string endingId); void ShowMenu(); void ShowPause(bool on); void ContentWarning(Action done);
         // ---- additions, optional for callers
         /// <summary>Sound caption ("[porcelain scrape]") with its direction from the player. Shown when captions are on. id = line id.</summary>
         void Caption(string lineId, Vector3? pos, float seconds = 2f) { }
-        /// <summary>Full-screen page the player uses; completes with a result when he is done. "channel" (c0.02), "evidence" (ep.01, co4.04).</summary>
+        /// <summary>Full-screen page the player uses; completes with a result when he is done. "channel" (c0.02), "evidence" (ep.01), "write" (the text on the roof), "call" (somebody rings: "answered","declined","missed","nosignal"), "voicemail"; after an ending "credits" and "views".</summary>
         Awaitable<string> Page(string id, PageArgs args, CancellationToken ct) => throw new NotSupportedException();
         /// <summary>A UI page as a live texture for IWorld.SetScreen. "credits": the screen Fake("ending") shows, so the TV in VoltHouse can go on playing it.</summary>
         Texture ScreenTexture(string id) => null; /** Fake("ending"): the player has moved the picture enough to see that it is a screen. */ bool FakeNoticed => false;
@@ -323,7 +327,7 @@ namespace OneWatching
         /// <summary>In the hand or in the bag.</summary>
         bool Has(string id); /** picked up, or for Setup: he has it already */ void Give(string id); /** used up, or taken from him: it is gone until Place */ void Take(string id);
         /// <summary>Stands there now. Without a place: on its hook.</summary>
-        void Place(string id, Vector3? pos = null, float yaw = 0f); /** another anchor is its hook from now on */ void Hook(string id, string anchor); /** where it will be used next, or null */ void Need(string id, string anchor);
+        void Place(string id, Vector3? pos = null, float yaw = 0f); /** another anchor is its hook from now on */ void Hook(string id, string anchor); /** where it will be used next, or null */ void Need(string id, string anchor); /** where its hook is now, null without such a thing: "put it back" stands there */ Vector3? HookPos(string id) => Def(id)?.Pos;
     }
 
     public interface IStory { string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
@@ -344,7 +348,7 @@ namespace OneWatching
     public struct VoteInfo { public bool Open; public string Prompt; public string[] Options; public int[] Counts; public float SecondsLeft; }
     public interface ISettings { float Get(string key, float fallback); void Set(string key, float v); bool On(string key, bool fallback = false); event Action<string> Changed; void Save(); void ApplyAll(); }
 
-    /// <summary>What the bot must do next. kind: goto, interact, choose, minigame, film, phone, wait, pose, hide, look_away, lead</summary>
+    /// <summary>What the bot must do next. kind: goto, interact, hold (keep a gripped place), choose, minigame, film, phone, answer, write, wait, pose, hide, look_away, lead</summary>
     public struct BotGoal { public string Kind; public string Id; public Vector3 Target; public float Radius; }
 
     /// <summary>Mark a MonoBehaviour that Bootstrap must create before anything runs; it registers itself in G during Awake.</summary>

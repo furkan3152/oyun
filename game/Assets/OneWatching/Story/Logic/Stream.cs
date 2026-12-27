@@ -34,10 +34,10 @@ namespace OneWatching
     /// <summary>user_4471829 never types within 60 s of Mom's voice, in either direction. Times are game seconds.</summary>
     public sealed class MomClock
     {
-        public const float Gap = 60f; public float LastVoice { get; private set; } = -9999f; public float LastChat { get; private set; } = -9999f;
+        public const float Gap = 60f; public float LastVoice { get; private set; } = -9999f; public float LastChat { get; private set; } = -9999f; /** he knows who it is, since the roof: nothing has to be kept apart any more */ public bool Known;
         public void Voice(float now) => LastVoice = Mathf.Max(LastVoice, now); public void Chat(float now) => LastChat = Mathf.Max(LastChat, now);
-        public float UntilChat(float now) => Mathf.Max(0f, LastVoice + Gap - now); public float UntilVoice(float now) => Mathf.Max(0f, LastChat + Gap - now);
-        public void Reset() { LastVoice = LastChat = -9999f; }
+        public float UntilChat(float now) => Known ? 0f : Mathf.Max(0f, LastVoice + Gap - now); public float UntilVoice(float now) => Known ? 0f : Mathf.Max(0f, LastChat + Gap - now);
+        public void Reset() { LastVoice = LastChat = -9999f; Known = false; }
     }
 
     /// <summary>Ambient chat. Picks from a pool without repeating, keeps one person from talking to themselves, and speaks faster when more people watch.</summary>

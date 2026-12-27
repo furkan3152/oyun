@@ -18,7 +18,7 @@ namespace OneWatching.World
         }
         sealed class Zone
         {
-            public Fade Main = new() { From = 1, To = 1 }, Emer; public Color Tint = Color.white, TintFrom = Color.white, TintTo = Color.white; public float TintT = 1, TintDur;
+            public Fade Main = new() { From = 1, To = 1 }, Emer, /** light somebody asked for with a button or by moving; it comes on top of what the room has */ Lamp, /** 0: the lamps of the room are switched off by hand, whatever its power is */ Gate = new() { From = 1, To = 1 }; public Color Tint = Color.white, TintFrom = Color.white, TintTo = Color.white; public float TintT = 1, TintDur;
             public float FlickT, FlickDur, FlickStrength, FlickEnd, NextDip, DipT = 9, DipLen, DipDepth, Glow = 1, SinceOff = 99; public uint Seed;
             public float Out = 1, OutEmer; public bool Touched;
         }
@@ -39,6 +39,13 @@ namespace OneWatching.World
             else z.Emer.Set(value, fade, delay);
             z.Touched = Dirty = true; Changed?.Invoke(zone, layer, value);
         }
+        /// <summary>The lamps of a room light for somebody (button, clock, movement). Never makes it darker than its power does.</summary>
+        public void Lamp(int zone, float value, float fade = 0) { var z = zones[zone]; if (z.Lamp.To == value) return; z.Lamp.Set(value, fade, 0); z.Touched = Dirty = true; }
+        /// <summary>The switch by the door: off stays off through every preset until somebody switches it on.</summary>
+        public void Gate(int zone, bool on, float fade = 0) { var z = zones[zone]; float to = on ? 1 : 0; if (z.Gate.To == to) return; z.Gate.Set(to, fade, 0); z.Touched = Dirty = true; }
+        public bool GateOpen(int zone) => zones[zone].Gate.To > 0;
+        /// <summary>Do the lamps of a room burn, or are they about to? Asks for what is wanted, not for the picture of this moment.</summary>
+        public bool Burns(int zone) { var z = zones[zone]; return z.Gate.To > 0 && Mathf.Max(z.Main.To, z.Lamp.To) > .1f; }
         /// <summary>Where the layer is going, without flicker.</summary>
         public float Target(int zone, LightLayer layer) => layer == LightLayer.Main ? zones[zone].Main.To : zones[zone].Emer.To;
         /// <summary>What is really shown now, flicker included, rows not included.</summary>
@@ -75,9 +82,9 @@ namespace OneWatching.World
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                var z = zones[i]; bool live = z.Touched || !z.Main.Done || !z.Emer.Done || z.FlickDur > 0 || z.TintT < z.TintDur || z.SinceOff < 1.5f; if (!live) continue; z.Touched = false;
-                z.Main.Tick(dt); z.Emer.Tick(dt); if (z.TintT < z.TintDur) { z.TintT += dt; z.Tint = Color.Lerp(z.TintFrom, z.TintTo, z.TintDur <= 0 ? 1 : z.TintT / z.TintDur); }
-                float m = z.Main.Now; if (z.FlickDur > 0) m = Flickered(z, m, dt);
+                var z = zones[i]; bool live = z.Touched || !z.Main.Done || !z.Emer.Done || !z.Lamp.Done || !z.Gate.Done || z.FlickDur > 0 || z.TintT < z.TintDur || z.SinceOff < 1.5f; if (!live) continue; z.Touched = false;
+                z.Main.Tick(dt); z.Emer.Tick(dt); z.Lamp.Tick(dt); z.Gate.Tick(dt); if (z.TintT < z.TintDur) { z.TintT += dt; z.Tint = Color.Lerp(z.TintFrom, z.TintTo, z.TintDur <= 0 ? 1 : z.TintT / z.TintDur); }
+                float m = Mathf.Max(z.Main.Now, z.Lamp.Now); if (z.FlickDur > 0) m = Flickered(z, m, dt); m *= z.Gate.Now;
                 if (m < .02f && z.Out >= .02f) z.SinceOff = 0; else z.SinceOff += dt;
                 z.Glow = Mathf.Max(m, z.Glow * Mathf.Exp(-dt * 7f)); if (z.Glow < .002f) z.Glow = 0; z.Out = m; z.OutEmer = z.Emer.Now; Dirty = true;
             }
@@ -86,7 +93,7 @@ namespace OneWatching.World
         float Flickered(Zone z, float m, float dt)
         {
             z.FlickT += dt; float left = z.FlickDur - z.FlickT;
-            if (left <= 0) { z.FlickDur = 0; z.Touched = true; if (z.FlickEnd >= 0) { int i = Array.IndexOf(zones, z); float e = z.FlickEnd; z.Main.Set(e, 0, 0); Changed?.Invoke(i, LightLayer.Main, e); return e; } return m; }
+            if (left <= 0) { z.FlickDur = 0; z.Touched = true; if (z.FlickEnd >= 0) { int i = Array.IndexOf(zones, z); float e = z.FlickEnd; z.Main.Set(e, 0, 0); if (z.Lamp.To > e) z.Lamp.Set(0, 0, 0); Changed?.Invoke(i, LightLayer.Main, e); return e; } return m; }
             float k = z.FlickT / z.FlickDur, target = z.FlickEnd >= 0 ? Mathf.Lerp(m, z.FlickEnd, k * k) : m;
             if (Reduced) return target * (1 - .45f * z.FlickStrength * Mathf.Sin(Mathf.PI * k)); // one slow sag instead of flashes
             z.NextDip -= dt; z.DipT += dt;

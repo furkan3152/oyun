@@ -7,7 +7,7 @@ namespace OneWatching
     /// <summary>What all scenes share: the stream, voices, objectives, goals for the bot, things that must be cleaned up. Ticked by the runner once per frame.</summary>
     public sealed class StoryState
     {
-        public readonly LiveCount Count = new(7); public readonly ChatFeed Feed = new(11); public readonly MomClock Mom = new(); public readonly BarkBook Barks = new(5); public readonly Transform Root;
+        public readonly LiveCount Count = new(7); public readonly ChatFeed Feed = new(11); public readonly MomClock Mom = new(); public readonly BarkBook Barks = new(5); public readonly NightDesk Desk; public readonly Transform Root;
         /// <summary>Game seconds since the story module started. Stops while paused.</summary>
         public float Now { get; private set; } public float Dt { get; private set; } public float BeatTime { get; private set; }
         public Beat Beat { get; private set; } public bool Loading { get; internal set; } public bool Early { get; internal set; } public string Next; public int FilmPresses { get; private set; } public int BreathSets { get; private set; } public bool Live { get; private set; } public bool Rec { get; private set; } public int CutDepth, Breaks, Frozen;
@@ -15,9 +15,9 @@ namespace OneWatching
         internal bool CameraTaken;
         /// <summary>The story has the controls and waits for nothing from the player: an answer, a press or a repair in the middle of such a part is play.</summary>
         public bool InCutscene => CutDepth > 0 || Frozen > 0 && (goals.Count == 0 || goals[goals.Count - 1].Kind == "wait");
-        /// <summary>The scene was an ending: the runner stops after it.</summary>
-        public bool EndRun; public float ClosetSeconds;
-        public StoryState(Transform root) { Root = root; }
+        /// <summary>The scene has ended the run itself: the runner stops after it.</summary>
+        public bool EndRun; /** how long he has been at home in a hiding place, see ClosetClock */ public float ClosetSeconds; /** decided, or already playing */ public EndingBook.Ending Ending { get; internal set; } /** what the credits run over */ internal Texture CreditsPicture;
+        public StoryState(Transform root) { Root = root; Desk = new NightDesk(this); }
 
         // ---- text
         static readonly HashSet<string> missing = new();
@@ -34,7 +34,9 @@ namespace OneWatching
         readonly List<Action> scope = new();
         /// <summary>Runs when the current scene is left, however it is left.</summary>
         public void OnLeave(Action a) => scope.Add(a);
-        internal void Enter(Beat b, bool loading) { Beat = b; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; if (loading) { momQueue.Clear(); later.Clear(); } }
+        /// <summary>The beat whose doing it is: the running one, or the one the runner makes up for after a jump.</summary>
+        public string Acting => Assumed ?? Beat?.Id; internal string Assumed;
+        internal void Enter(Beat b, bool loading) { Beat = b; Assumed = null; Loading = loading; BeatTime = 0; Next = null; idleStage = 0; if (loading) { later.Clear(); foreign = null; } }
         internal void Leave()
         {
             for (int i = scope.Count - 1; i >= 0; i--) { try { scope[i](); } catch (Exception e) { Debug.LogException(e); } }
@@ -56,9 +58,9 @@ namespace OneWatching
             if (!Has(id)) { T(id); return 0f; }
             var l = G.Lines.Get(id); FinishLine();
             if (!from && !places.TryGetValue(l.Who ?? "", out from)) from = l.Who == "danny" ? G.Player?.Transform : null;
-            raisedLine = null; float len = G.Audio != null ? G.Audio.Say(id, from) : 0f; if (len <= 0.05f) len = l.ReadSeconds;
+            raisedLine = null; starting = true; float len = G.Audio != null ? G.Audio.Say(id, from) : 0f; if (len <= 0.05f) len = l.ReadSeconds;
             voiceEnd = Now + len; lineNow = id;
-            if (raisedLine != id) { G.UI?.Subtitle(Speaker(l), GameInput.Expand(l.Text), len); Ev.LineStarted?.Invoke(id, len); } // the audio module subtitles and announces its own lines
+            if (raisedLine != id) { G.UI?.Subtitle(Speaker(l), GameInput.Expand(l.Text), len); Ev.LineStarted?.Invoke(id, len); } starting = false; // the audio module subtitles and announces its own lines
             if (l.Who == "mom") Mom.Voice(Now + len);
             talking = G.Enemies?.Character(l.Speaker == null ? l.Who : l.Speaker.ToLowerInvariant().Replace(' ', '_')); talking?.Talk(true);
             return len;
@@ -67,22 +69,25 @@ namespace OneWatching
         void FinishLine() { if (lineNow == null) return; var id = lineNow; lineNow = null; talking?.Talk(false); talking = null; if (finishedLine != id) Ev.LineFinished?.Invoke(id); finishedLine = null; }
         string finishedLine;
         public void Hush() { if (lineNow == null) return; voiceEnd = Now; G.Audio?.StopVoice(); G.UI?.ClearSubtitles(); FinishLine(); }
-        internal void OnLineStarted(string id, float _) => raisedLine = id; internal void OnLineFinished(string id) { if (id == lineNow) finishedLine = id; }
+        /** somebody else speaks: a voicemail on his phone */ string foreign; bool starting;
+        internal void OnLineStarted(string id, float len) { raisedLine = id; if (starting) return; foreign = id; voiceEnd = Mathf.Max(voiceEnd, Now + len); if (Has(id) && G.Lines.Get(id).Who == "mom") Mom.Voice(Now + len); }
+        internal void OnLineFinished(string id) { if (id == lineNow) finishedLine = id; else if (id != null && id == foreign) { foreign = null; if (lineNow == null) voiceEnd = Mathf.Min(voiceEnd, Now); } }
         internal void OnFilm(bool _) => FilmPresses++; internal void OnBreathSet() => BreathSets++;
 
         // ---- stream
-        readonly List<(float at, float until, string id)> momQueue = new(); public const string MomUser = "user_4471829";
+        public const string MomUser = "user_4471829";
         public void SetLive(bool on) { if (Live != on) G.UI?.SetLiveHud(on); Live = on; if (on) G.UI?.SetViewers(Count.Shown); }
         public void SetRec(bool on) { Rec = on; G.UI?.SetRecFrame(on); if (G.Player != null) G.Player.Recording = on; }
-        /// <summary>Posts a chat line. Mom's account waits until her voice is 60 s away; after "patience" seconds of waiting it says nothing instead.</summary>
+        /// <summary>Posts a chat line. Mom's account waits until her voice is 60 s away and no question of hers stands open; after "patience" seconds of waiting it says nothing instead.</summary>
         public void Post(string id, float patience = 12f)
         {
             if (!Has(id)) { T(id); return; }
             var l = G.Lines.Get(id);
-            if (l.User == MomUser) { float w = Mom.UntilChat(Now); if (w > 0f) { if (w <= patience) momQueue.Add((Now + w, Now + patience, id)); return; } Mom.Chat(Now); }
+            if (l.User == MomUser) { if (Mom.UntilChat(Now) > 0f || Desk.Queue.Count > 0 || Desk.Book.Stands != null) { if (Mom.UntilChat(Now) <= patience) Desk.Write(id, MomQueue.Kind.Story, 0f, patience); return; } Mom.Chat(Now); }
             else if (G.Modes != null && G.Modes.LiveChat) return; // real people are typing
             G.UI?.Chat(l.User, l.Text); Ev.ChatMessage?.Invoke(l.User, l.Text);
         }
+        internal void FromHer(string id) { var l = G.Lines.Get(id); Mom.Chat(Now); G.UI?.Chat(l.User ?? MomUser, l.Text); Ev.ChatMessage?.Invoke(l.User ?? MomUser, l.Text); }
         readonly List<(float at, string id)> later = new();
         /// <summary>Posts a line some seconds from now, also when the next scene has begun by then.</summary>
         public void PostLater(string id, float seconds) => later.Add((Now + seconds, id));
@@ -104,7 +109,7 @@ namespace OneWatching
         /// <summary>Small steps under the current objective.</summary>
         public void Tasks(IEnumerable<(string id, string text, bool done)> list) { tasks.RemoveAll(t => t.id != ObjectiveId); foreach (var (id, text, done) in list) tasks.Add((id, T(text), done)); if (HelpPolicy.TaskList(Diff)) G.UI?.TaskList(tasks); }
         public void ObjectiveDone(string id = null) { id ??= ObjectiveId; if (id == null) return; if (HelpPolicy.TaskList(Diff)) G.UI?.ObjectiveDone(id); Ev.ObjectiveDone?.Invoke(id); if (id == ObjectiveId) { ObjectiveId = null; objHint = null; } }
-        public void Progress() => objSince = Now;
+        public void Progress() => objSince = Now; /** when something last went forward */ public float Moved => objSince;
         internal void ForgetObjective() { ObjectiveId = null; objHint = null; tasks.Clear(); }
 
         // ---- every frame
@@ -115,7 +120,7 @@ namespace OneWatching
             if (lineNow != null && Now >= voiceEnd) FinishLine();
             if (Count.Tick(dt) && Live) G.UI?.SetViewers(Count.Shown);
             if (Live && CutDepth == 0) { var m = Feed.Tick(dt, Count.Shown); if (m != null) Post(m, 0f); }
-            for (int i = momQueue.Count - 1; i >= 0; i--) if (Now >= momQueue[i].at) { var q = momQueue[i]; momQueue.RemoveAt(i); if (Mom.UntilChat(Now) <= 0f) Post(q.id, 0f); else if (Now < q.until) momQueue.Add((Now + Mom.UntilChat(Now), q.until, q.id)); }
+            Desk.Tick(dt);
             for (int i = later.Count - 1; i >= 0; i--) if (Now >= later[i].at && CutDepth == 0) { var q = later[i].id; later.RemoveAt(i); if (Live) Post(q, 30f); }
             if (G.Player != null && (G.Player.Locked || G.Player.CameraTaken) && GameInput.Down(GameAction.Film)) FilmPresses++; // the player module only reports [Film] while he has control
             if (ObjectiveId != null && objHint != null && Now - objSince > 240f) { var h = objHint; objHint = null; Show(h); }
@@ -125,8 +130,8 @@ namespace OneWatching
         void Idle()
         {
             if (Beat == null || CutDepth > 0) return; float idle = GameInput.IdleSeconds;
-            if (idle < 2f) { if (idleStage > 0) G.Audio?.WorldMute(0f, 2f); idleStage = 0; return; }
-            if (idleStage == 0 && idle > 60f) { idleStage = 1; G.Audio?.WorldMute(0.35f, 8f); }
+            if (idle < 2f) { if (idleStage > 0) G.Audio?.Mute("idle", 0f, 2f); idleStage = 0; return; }
+            if (idleStage == 0 && idle > 60f) { idleStage = 1; G.Audio?.Mute("idle", 0.35f, 8f); }
             else if (idleStage == 1 && idle > 180f) { idleStage = 2; if (Live) Post("bark_chat_idle_01", 60f); }
         }
         // ---- helpers in the scene

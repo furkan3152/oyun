@@ -70,5 +70,10 @@
     "when": "a part without control; hold the key",
     "vo": false,
     "beat": "sys"
+  },
+  "ui_chat_typing": {
+    "who": "ui",
+    "text": "user_4471829 is typing...",
+    "beat": "sys"
   }
 }

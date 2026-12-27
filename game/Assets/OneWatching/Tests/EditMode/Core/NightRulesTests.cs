@@ -37,6 +37,11 @@ namespace OneWatching.Tests
         {
             var n = new NightCounters(File()); Assert.IsTrue(n.Once(NightCounters.Answers, "c2.01_first_person")); Assert.IsFalse(n.Once(NightCounters.Answers, "c2.01")); Assert.IsFalse(n.Once(NightCounters.Answers, "c2.02"), "no chance in this beat"); Assert.IsFalse(n.Once("nothing", "c2.01")); Assert.IsTrue(n.Once(NightCounters.Refusals, NightCounters.AnyPose)); Assert.IsFalse(n.Once(NightCounters.Refusals, NightCounters.AnyPose)); Assert.AreEqual(1, n.Count(NightCounters.Answers)); Assert.AreEqual(1, n.Value("night_refusals"));
         }
+        [Test] public void ANightCanBeGivenForATest()
+        {
+            var n = new NightCounters(File()); var f = new Dictionary<string, object>(); n.Give("night_answers=8, doll_in_bag=true night_text=come,plinth_seconds=12", (k, v) => f[k] = v); Assert.AreEqual(8, n.Count(NightCounters.Answers)); Assert.AreEqual(true, f["doll_in_bag"]); Assert.AreEqual("come", f["night_text"]); Assert.AreEqual(12, f["plinth_seconds"]); object Night(string k) => f.TryGetValue(k, out var v) ? v : n.Value(k);
+            Assert.AreEqual(Endings.Morning, File().Resolve("c5.07", Night).Id); n.Give("night_returns=99", null); Assert.AreEqual(File().Counts[NightCounters.Returns].Length, n.Count(NightCounters.Returns), "not more than there are"); Assert.Throws<FormatException>(() => n.Give("answers=8", null));
+        }
         [Test] public void CountersAndHabitsSurviveDeathHidingDoesNot()
         {
             var r = new RunState(); r.Night.Panels.Work(NightPanels.A, "c2.05"); r.Save("c2.05"); r.Night.Night.Once(NightCounters.Answers, "c2.07"); r.Night.Mind.Note(Habit.HIDE, true, "c2.07.1"); r.Night.Mind.AddStrain(.5f); r.Night.Hides.Used("box"); r.Night.Hides.Used("box"); r.Night.Panels.Work(NightPanels.B, "c2.07"); r.Night.Mind.AlwaysNeutral = true; r.Rewind();
@@ -51,7 +56,7 @@ namespace OneWatching.Tests
         [Test] public void OneActIsNoHabit()
         {
             var m = new Mind(new MindBook()); m.Note(Habit.LOOK, true, "c1.02.a"); m.ReadAtBeat(); Assert.AreEqual(.25f, m.Lean(Habit.LOOK), 1e-5f); Assert.AreEqual(0, m.On(Habit.LOOK)); m.Note(Habit.LOOK, true, "c1.02.b"); Assert.AreEqual(0, m.On(Habit.LOOK), "read only when a beat begins"); m.ReadAtBeat(); Assert.AreEqual(1, m.On(Habit.LOOK));
-            m.Note(Habit.LOOK, false, "c2.06.a"); m.ReadAtBeat(); Assert.AreEqual(0, m.On(Habit.LOOK), "1/6 is below .25"); for (int i = 0; i < 9; i++) m.Note(Habit.LOOK, false, "c2.08." + i); m.ReadAtBeat(); Assert.AreEqual(-1, m.On(Habit.LOOK)); float l = m.Lean(Habit.LOOK); m.Border(2); Assert.AreEqual(l, m.Lean(Habit.LOOK)); m.Border(3); Assert.Greater(m.Lean(Habit.LOOK), l); l = m.Lean(Habit.LOOK); m.Border(3); Assert.AreEqual(l, m.Lean(Habit.LOOK));
+            m.Note(Habit.LOOK, false, "c2.06.a"); m.ReadAtBeat(); Assert.AreEqual(0, m.On(Habit.LOOK), "1/6 is below .25"); for (int i = 0; i < 9; i++) m.Note(Habit.LOOK, false, "c2.08." + i); m.ReadAtBeat(); Assert.AreEqual(-1, m.On(Habit.LOOK)); double l = m.Lean(Habit.LOOK); m.Border(2); Assert.AreEqual(l, m.Lean(Habit.LOOK)); m.Border(3); Assert.Greater(m.Lean(Habit.LOOK), l); l = m.Lean(Habit.LOOK); m.Border(3); Assert.AreEqual(l, m.Lean(Habit.LOOK));
         }
         [Test] public void NothingShownIsNeutralAndTheAnswerStays() { var m = new Mind(Slots(2, Ver("hide", Habit.HIDE))); Assert.AreEqual(Mind.Neutral, m.Pick("1", 0)); Do(m, Habit.HIDE, 4); Assert.AreEqual(Mind.Neutral, m.Pick("1", 5)); Assert.AreEqual("hide", m.Pick("c2.02", 5)); Assert.AreEqual(Mind.Neutral, m.Pick("c9.99", 5)); m.AlwaysNeutral = true; Assert.AreEqual("hide", m.Pick("2", 9)); }
         [Test] public void AHabitIsBetrayedOnceInTenMinutes()
@@ -75,6 +80,28 @@ namespace OneWatching.Tests
             m = new Mind(b); Do(m, Habit.CARE, 1); Assert.AreEqual(Mind.Neutral, m.Pick("2", 0), "one act is one act");
         }
         [Test] public void TheBotSetsLeans() { var m = new Mind(new MindBook()); m.Force("LOOK=.6, HIDE=-.5"); Assert.AreEqual(1, m.On(Habit.LOOK)); Assert.AreEqual(-1, m.On(Habit.HIDE)); Assert.AreEqual(0f, m.Lean(Habit.TALK)); }
+        [Test] public void TheFileOfTheHabitsFits()
+        {
+            var b = MindBook.Parse(System.IO.File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "mind.json"))); Assert.AreEqual(14, b.Slots.Count); CollectionAssert.AreEqual(Enumerable.Range(1, 14).Select(i => i.ToString()), b.Slots.Select(s => s.Id)); int last = -1;
+            foreach (var s in b.Slots) { Assert.AreSame(s, b.Of(Beats.Short(s.Beat))); int c = Beats.Chapter(s.Beat); Assert.GreaterOrEqual(c, last); last = c; CollectionAssert.AllItemsAreUnique(s.Versions.Select(v => v.Id)); foreach (var v in s.Versions) { Assert.AreEqual(v.Habit.ToString().ToLowerInvariant() + v.End, v.Id); Assert.IsTrue(v.Kind is "gift" or "turn", s.Id + v.Id); Assert.IsTrue(v.End is "+" or "-"); } }
+            foreach (var s in b.Slots.Where(s => s.Told)) Assert.IsFalse(s.Versions.Any(v => v.Later), "people talk about slot " + s.Id + ": all of it is built first"); var r = b.Rules; Assert.Greater(r.On, r.Off); Assert.Less(r.ToldFrom, r.On); Assert.IsTrue(r.Fade > 0 && r.Fade < 1 && r.SecondRun > 0 && r.SecondRun < 1); Assert.AreEqual(1 / (1 + r.Weight), .25, 1e-9, "one act is no habit"); Assert.GreaterOrEqual(2 / (2 + r.Weight), r.On, "two are");
+        }
+        [Test] public void AVersionNobodyHasBuiltIsNotThere()
+        {
+            var b = Slots(2, Ver("show", Habit.SHOW), Ver("hide", Habit.HIDE)); b.Slots[0].Versions = new() { new() { Id = "show", Habit = Habit.SHOW, Later = true }, Ver("hide", Habit.HIDE) }; var m = new Mind(b); Do(m, Habit.SHOW, 9); Do(m, Habit.HIDE, 2); Assert.AreEqual("hide", m.Pick("1", 0)); Assert.AreEqual("show", m.Pick("2", 60));
+            m = new Mind(b) { Seen = new[] { "1:hide", "1:neutral" } }; Do(m, Habit.SHOW, 9); Assert.AreEqual("neutral", m.Pick("1", 0), "nothing new is left, and what is not built is never shown");
+        }
+        [Test] public void WhatTheMenuFileKnowsAboutHabits()
+        {
+            var book = Slots(2, Ver("show", Habit.SHOW), Ver("hide", Habit.HIDE)); var meta = new FlagBag(); var first = new Mind(book); MindMemory.Begin(meta, first, null); Assert.IsNull(first.Seen); Assert.AreEqual(0f, first.Lean(Habit.SHOW)); Do(first, Habit.SHOW, 10); Assert.AreEqual("show", first.Pick("1", 0));
+            MindMemory.Ended(meta, first); Assert.IsNull(MindMemory.Seen(meta), "going on from chapter 2 is the same night"); var second = new Mind(book); MindMemory.Begin(meta, second, null); Assert.AreEqual(3f / 6f, second.Lean(Habit.SHOW), 1e-5f); CollectionAssert.AreEquivalent(new[] { "1:show" }, second.Seen); second.ReadAtBeat(); Assert.AreEqual("neutral", second.Pick("1", 0));
+            var third = new Mind(book); MindMemory.Begin(meta, third, second); CollectionAssert.AreEquivalent(new[] { "1:show", "1:neutral" }, third.Seen, "a run that was given up has been seen too"); var copy = new FlagBag(); copy.Load(meta.ToJson()); Assert.AreEqual(2, MindMemory.Seen(copy).Count);
+        }
+        [Test] public void WhatSaysNothingAboutHimIsNotRead()
+        {
+            Assert.IsFalse(MindGate.Open(7.9f, 999f, false)); Assert.IsFalse(MindGate.Open(99f, 89f, false)); Assert.IsFalse(MindGate.Open(99f, 999f, true)); Assert.IsTrue(MindGate.Open(8f, 90f, false));
+            var m = new Mind(new MindBook()) { Reading = false }; Assert.IsFalse(m.Note(Habit.HIDE, true, "c2.05.a")); m.Reading = true; m.Away = true; Assert.IsFalse(m.Note(Habit.HIDE, true, "c2.05.a")); Assert.IsTrue(m.Note(Habit.OBEY, true, "c3.09.pose"), "standing still is what he was told"); m.Away = false; Assert.IsTrue(m.Note(Habit.HIDE, true, "c2.05.a"), "the chance was not used up");
+        }
         [Test] public void AMindBookReads() { var b = MindBook.Parse(@"{ ""slots"": [ { ""id"": ""3"", ""beat"": ""c2.05"", ""versions"": [ { ""id"": ""hide-"", ""habit"": ""HIDE"", ""end"": ""-"", ""kind"": ""turn"" } ] } ] }"); var v = b.Of("c2.05").Versions[0]; Assert.AreEqual(-1, v.Sign); Assert.IsTrue(v.Turn); Assert.AreEqual(Habit.HIDE, v.Habit); }
         [Test] public void AloneEverybodyIsDanny() { Assert.AreEqual(CoopRole.Danny, Side.Role); Assert.AreEqual("a", Side.Pick("a", "b")); Assert.AreEqual("x", Side.Line("x")); }
     }

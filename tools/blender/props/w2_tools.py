@@ -38,7 +38,7 @@ def _(p):
     with p.part('lens', (0, -.145, z)): p.lathe(0, .150, z, [(0, .2958), (.0301, .2958)], 'mat_plastic_clear', seg=28, axis='y')
     with p.at(0, -.040, z + r):   # switch plate
         plate(p, 0, 0, -.0012, [rrect(.0165, .034, .008, 6)], .0032, H('rubber', '232425'), bev=.0010, seg=2)
-        with p.part('switch', (0, -.040, z + r)): p.lathe(0, .006, .0012, [(.0056, 0), (.0056, .0016), (.0046, .0030), (.0020, .0036), (0, .0037)], H('rubber', '7A1E18', gloss=.35), seg=18); 
+        with p.part('switch', (0, .006, .0012)): p.lathe(0, .006, .0012, [(.0056, 0), (.0056, .0016), (.0046, .0030), (.0020, .0036), (0, .0037)], H('rubber', '7A1E18', gloss=.35), seg=18); 
         for i in range(4): p.box(0, -.0045 - i * .0024, .0017, .0096, .0011, .0011, H('rubber', '232425'), r=.0004, seg=1)
     label(p, lambda u, v: ((r + .0011 + .0006 * (u > .97)) * sin(rad(-24 + 46 * v)), .064 - .074 * u + .002 * v, z + (r + .0011 + .0006 * (u > .97)) * cos(rad(-24 + 46 * v))), 12, 7, 'w2l_nottoy', gloss=.25, wear=.4, grime=.5)
     p.tube(cr([(.006, .150, z), (.012, .163, z - .006), (.0, .170, z - .014), (-.012, .162, z - .010), (-.006, .150, z)], 5), .0012, H('metal', STEEL), seg=6); loose_string(p, [(0, .170, z - .013), (.012, .190, .010), (.034, .196, .0035), (.056, .170, .0022), (.052, .130, .0022), (.030, .112, .0022), (.024, .140, .003), (.018, .172, .010), (.002, .170, z - .012)], .0016, '2B2C30')
@@ -126,8 +126,9 @@ def _(p):
     with p.at(-.112, .092, h - .0001, rz=38): label(p, lambda u, v: (.115 * (u - .5), .029 * (v - .5), .0004 + .0009 * abs(2 * u - 1) ** 6), 8, 2, 'w2l_reel', gloss=.15, wear=.25)
     p.fx = [('rings', (0, 0, 0), 'z', .050, .157, .00020, .0011), ('hand', (-.16, -.09, h), .06, .8), ('hand', (.17, .06, h), .05, .8), ('scuff', 0, .004, .6), ('dust', .22)]
 _hand = json.load(open(os.path.join(HERE, 'w2_tools_hand.json')))
+for _v in [*_hand['v'], *_hand['j'].values()]: _v[0] *= -1     # the cut was taken in a left-handed frame: this makes it the right hand again
 def hand_mesh(tris=None, cut=-.034):
-    """right hand of the CC0 base mesh, once subdivided; x to the thumb side, y to the finger tips, z out of the back of the hand"""
+    """right hand of the CC0 base mesh; thumb towards -x, y to the finger tips, z out of the back of the hand"""
     me = bpy.data.meshes.new('h'); me.from_pydata([tuple(v) for v in _hand['v']], [], _hand['f']); o = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, cut, 0), plane_no=(0, 1, 0), clear_inner=True); bpy.data.objects.remove(o); return bm
 @hprop('mannequin_hand', size=1024, kk=.9)
 def _(p):
@@ -151,7 +152,7 @@ def _(p):
     vs = [body(i / n, j / m) for i in range(1, n) for j in range(m)]; k = len(vs); vs += [(0, -L - .0015, .0128), (0, L, .0165)]; fs = [[(i - 1) * m + j, (i - 1) * m + (j + 1) % m, i * m + (j + 1) % m, i * m + j] for i in range(1, n - 1) for j in range(m)] + [[k, (j + 1) % m, j] for j in range(m)] + [[k + 1, (n - 2) * m + j, (n - 2) * m + (j + 1) % m] for j in range(m)]; p.add(vs, [f[::-1] for f in fs], T)
     p.box(0, .004, .0042, .030, .066, .0040, H('metal', '8C8A84', gloss=.5, rust=.35), r=.001)
     for s in (-1, 1):   # felt ears, eyes, whiskers, folded tin tabs
-        with p.at(s * .0110, -.0215, .0275, rx=-20, ry=s * 26, rz=s * 24):
+        with p.at(s * .0105, -.0195, .0300, rx=-8, ry=s * 20, rz=s * 30, sc=.86):
             E = H('cloth', '8C6A66', scale=.4, fade=.3); p.grid(lambda u, v: ((u - .5) * .0165 * (1 - .15 * v) * (sin(pi * (.15 + .7 * v)) ** .5), -.0030 * (2 * u - 1) ** 2 * -1 - .0006, .0150 * v + .0022 * cos(pi * (u - .5)) * v), 8, 6, E); p.grid(lambda u, v: ((u - .5) * .0165 * (1 - .15 * v) * (sin(pi * (.15 + .7 * v)) ** .5), -.0030 * (2 * u - 1) ** 2 * -1 + .0006, .0150 * v + .0022 * cos(pi * (u - .5)) * v), 8, 6, H('cloth', '6F6A64', scale=.4), flip=True)
         p.ball(s * .0072, -.0345, .0205, .0019, H('plastic', '0D0C0B', gloss=.92, scuff=.1, grime=.1), seg=12, rings=8)
         for q in range(3): p.tube(cr([(s * .0032, -.0445, .0125), (s * .012, -.0475, .0135 + q * .0026 - .002), (s * .0205, -.0460 + q * .002, .0112 + q * .0045)], 4), [.0003] * 8 + [.00015], H('plastic', '1A1816'), seg=4)
@@ -186,9 +187,9 @@ def _(p):
     """gauze bandage, a hand's length unrolled"""
     G = H('cloth', 'E3DCCB', scale=.75, weave=1.2, fade=.15, grime=.3); R = .0265; p.lathe(0, 0, R, [(.0060, -.030), (R * .985, -.0305), (R, -.0290), (R * 1.004, 0), (R, .0290), (R * .985, .0305), (.0060, .030)], G, seg=36, axis='x'); p.lathe(0, 0, R, [(.0060, .030), (.0060, -.030)], H('card', 'B79B73'), seg=16, axis='x')
     path = [(0, R * -1.01 * cos(rad(a)), R + R * 1.01 * sin(rad(a))) for a in range(40, -90, -13)] + [(0, .010, .0009), (.001, .030, .0012), (.002, .045, .0048), (.003, .060, .0012), (.003, .078, .0010), (.004, .092, .0040), (.004, .100, .0012)]; path = [(x, -y, z) for x, y, z in path]; path = [(x, y if i < 10 else -abs(y) - .0, z) for i, (x, y, z) in enumerate(path)]; path = cr([(q[0], q[1], q[2]) for q in path], 3); n = len(path) - 1
-    for sg in (1, -1): p.grid(lambda u, v: (path[min(n, int(round(u * n)))][0] + .0300 * (2 * v - 1), path[min(n, int(round(u * n)))][1], path[min(n, int(round(u * n)))][2] + .0004 * sg + .0008 * sin(v * 9 + u * 14) * u), n, 6, G, flip=sg < 0)
+    ribbon(p, [(q[0], q[1], q[2] + .0004) for q in path], (1, 0, 0), .0605, .0009, G)
     p.fx = [('rings', (0, 0, R), 'x', .006, .027, .0004, .0011), ('stain', (.02, -.095, 0), .02, 'B8A080', .5)]
-@hprop('first_aid_box', size=1024, kk=1.5, print_scale=1.3)
+@hprop('first_aid_box', atlas='back', size=1024, kk=1.5, print_scale=1.3)
 def _(p):
     """wall and carry box: opens to the front, two trays of what is left"""
     G = H('paint', 'D9D3C2', under='8B8D8E', chip=.65, gloss=.55, rust=.45); I = H('paint', 'B9B6AA', chip=.3, gloss=.4); w, d, h = .32, .105, .235; S = H('metal', '8C8E90', gloss=.55, rust=.3)
@@ -297,7 +298,7 @@ def sheet(p, w, h, front, back='w2_paperback', z=lambda x, y: 0, nx=12, ny=12, c
         u0, v0, u1, v1 = PRN[reg][:4]; a, b, d, e = c; vs, uv = [], []
         for j in range(ny + 1):
             for i in range(nx + 1): u, v = i / nx, j / ny; x, y = w * (u - .5), h * (v - .5); vs.append((x, y, z(x, y) + t * s / 2)); q = u if s > 0 else 1 - u; q = a + (d - a) * q; r = b + (e - b) * v; uv.append((u0 + (u1 - u0) * q, v0 + (v1 - v0) * r))
-        fs = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)]; p.add(vs, fs if s > 0 else [f[::-1] for f in fs], PAP, uv=uv)
+        fs = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)]; fs = [t for a_, b_, c_, d_ in fs for t in ((a_, b_, c_), (a_, c_, d_))]; p.add(vs, [list(f) if s > 0 else list(f[::-1]) for f in fs], PAP, uv=uv)
 def folded(w, h, vx=(), hy=(), a=.006, curl=.004, seed=0):
     """height of a sheet that was folded and opened again: ridges and valleys that do not lie down any more, one corner up"""
     r = random.Random(seed); X = [-w / 2] + [w * (q - .5) for q in vx] + [w / 2]; Y = [-h / 2] + [h * (.5 - q) for q in sorted(hy, reverse=True)] + [h / 2]; hx_ = [a * (.25 + r.random()) * (k % 2) for k in range(len(X))]; hy_ = [a * (.25 + r.random()) * ((k + 1) % 2) for k in range(len(Y))]

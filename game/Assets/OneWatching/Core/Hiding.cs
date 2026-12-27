@@ -36,6 +36,18 @@ namespace OneWatching
         public string Favourite(int atLeast = 2) { string best = null; int m = Math.Max(1, atLeast) - 1; foreach (var (k, n) in uses) if (n > m || (n == m && best != null && k == last)) { m = n; best = k; } return best; }
     }
 
+    /// <summary>His favourite hiding place stands in the furniture shop as well, and somebody is in it (c4.21). One place there for every kind. A place the layout does not have is no twin: then nobody sits anywhere.</summary>
+    public static class HideTwins
+    {
+        /// <summary>Never this one: it is a way.</summary>
+        public const string Way = "hide_closet_14";
+        static readonly Dictionary<string, string> at = new() { ["rack"] = "hide_coats_19", ["rail"] = "hide_wardrobe_3", ["curtain"] = "hide_shower", ["under"] = "hide_bed_14", ["box"] = "hide_garden", ["locker"] = "hide_wardrobe_3", ["ballpit"] = "hide_kids_tent", ["booth"] = "hide_home_seats", ["row"] = "hide_home_seats", ["sheet"] = "hide_flatpack", ["deaf"] = "hide_home_hamper", [HideKinds.Cover] = "hide_isle", [HideKinds.Pose] = "pose_home" };
+        /// <summary>The place, or null when he had no favourite (used at least twice with a hunter near). The stall has none: there the bathroom door says OCCUPIED (Favourite == "stall").</summary>
+        public static string Of(HideMemory memory, Layout layout) => At(memory, layout)?.Id;
+        /// <summary>The same with its position. Some twins are cover (behind the seats, behind flat boxes); those are in Layout.Cover, not in Layout.Hide.</summary>
+        public static Layout.Anchor At(HideMemory memory, Layout layout) => memory != null && layout != null && memory.Favourite() is { } f && at.TryGetValue(f, out var id) && id != Way && (layout.TryGet(id, out var a) || layout.Cover.TryGetValue(id, out a)) ? a : null;
+    }
+
     /// <summary>What is in and on the hiding places right now. Not saved: the Setup of a beat puts it there again.</summary>
     public static class HidePlaces
     {

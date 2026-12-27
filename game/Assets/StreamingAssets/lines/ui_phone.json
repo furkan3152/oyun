@@ -178,5 +178,110 @@
     "who": "ui",
     "text": "PAUSE",
     "beat": "sys"
+  },
+  "ui_phone_posted": {
+    "who": "ui",
+    "text": "Posted",
+    "beat": "sys"
+  },
+  "ui_posted_1": {
+    "who": "ui",
+    "text": "golden hour. no filter. just me and the ocean",
+    "beat": "sys"
+  },
+  "ui_posted_1_file": {
+    "who": "ui",
+    "text": "sunset_sea_0412_preview.jpg",
+    "beat": "sys"
+  },
+  "ui_posted_2": {
+    "who": "ui",
+    "text": "she's finally home. hard work pays off",
+    "beat": "sys"
+  },
+  "ui_posted_2_file": {
+    "who": "ui",
+    "text": "red_sports_car_driveway_preview.jpg",
+    "beat": "sys"
+  },
+  "ui_posted_mark": {
+    "who": "ui",
+    "text": "PREVIEW",
+    "beat": "sys"
+  },
+  "ui_phone_none": {
+    "who": "ui",
+    "text": "No service",
+    "beat": "sys"
+  },
+  "ui_phone_wificalling": {
+    "who": "ui",
+    "text": "WiFi calling",
+    "beat": "sys"
+  },
+  "ui_phone_sending": {
+    "who": "ui",
+    "text": "Sending...",
+    "beat": "sys"
+  },
+  "ui_phone_deliveredat": {
+    "who": "ui",
+    "text": "Delivered {time}",
+    "beat": "sys"
+  },
+  "ui_phone_file": {
+    "who": "ui",
+    "text": "sound file",
+    "beat": "sys"
+  },
+  "ui_phone_call": {
+    "who": "ui",
+    "text": "Call",
+    "beat": "sys"
+  },
+  "ui_phone_calling": {
+    "who": "ui",
+    "text": "Calling...",
+    "beat": "sys"
+  },
+  "ui_phone_callfailed": {
+    "who": "ui",
+    "text": "Call failed",
+    "beat": "sys"
+  },
+  "ui_phone_noaddress": {
+    "who": "ui",
+    "text": "WiFi calling is on. Add an emergency address to make calls.",
+    "beat": "sys"
+  },
+  "ui_phone_wificall": {
+    "who": "ui",
+    "text": "WiFi call",
+    "beat": "sys"
+  },
+  "ui_phone_mobile": {
+    "who": "ui",
+    "text": "Mobile",
+    "beat": "sys"
+  },
+  "ui_phone_missed": {
+    "who": "ui",
+    "text": "{who} ({calls}). No message.",
+    "beat": "sys"
+  },
+  "ui_answer": {
+    "who": "ui",
+    "text": "[{Interact}] Answer",
+    "beat": "sys"
+  },
+  "ui_vm_stop": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Stop",
+    "beat": "sys"
+  },
+  "ui_im_fine": {
+    "who": "ui",
+    "text": "im fine",
+    "beat": "sys"
   }
 }

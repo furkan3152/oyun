@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 namespace OneWatching.Audio
 {
@@ -16,6 +17,20 @@ namespace OneWatching.Audio
         public void Reset() { safe = SafeSeconds; Owed = false; Danger = false; }
         public FourNotes() => Reset();
     }
+
+    /// <summary>Who makes the world quieter: the story, he with his gaze, a hiding place, the idle player. Each has his own hand on it; the quietest counts, and whoever lets go takes only his own away.</summary>
+    public sealed class MuteBook
+    {
+        public const string Story = "story"; readonly Dictionary<string, float> by = new(StringComparer.Ordinal);
+        /// <summary>How much of the world is gone now, 0..1.</summary>
+        public float Amount { get; private set; }
+        /// <summary>True when that changes something.</summary>
+        public bool Set(string who, float amount) { amount = Mathf.Clamp01(amount); if (amount > 0f) by[who] = amount; else by.Remove(who); float was = Amount; Amount = 0f; foreach (var v in by.Values) Amount = Mathf.Max(Amount, v); return Mathf.Abs(was - Amount) > 1e-4f; }
+        public void Clear() { by.Clear(); Amount = 0f; }
+    }
+
+    /// <summary>How much of a doorway is there for the ear. A hand's width is a lot already; from half way on there is no door.</summary>
+    public static class DoorSound { public static float Open(IDoor d) => d == null ? 1f : Open(d.Openness); public static float Open(float openness) => openness > .5f ? 1f : Mathf.Sqrt(Mathf.Clamp01(openness * 2f)); }
 
     /// <summary>Peeky does not add a sound; he takes them away. Layers leave one by one, the most alive first.</summary>
     public static class Subtraction

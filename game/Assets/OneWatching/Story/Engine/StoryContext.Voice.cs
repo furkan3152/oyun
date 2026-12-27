@@ -43,7 +43,8 @@ namespace OneWatching
         /// <summary>Scripted chat beside the scene. Times are seconds from now.</summary>
         public void ChatAt(params (float at, string id)[] lines) => Beside(async c => { float t0 = c.Now; foreach (var (at, id) in lines) { while (c.Now - t0 < at) await c.Frame(); c.Chat(id); } });
         public void Feed(string pools, float rate = 1f) => S.UseFeed(pools, rate);
-        public async Awaitable MomMaySpeak() { while (S.Mom.UntilVoice(Now) > 0f) await Frame(); }
+        /// <summary>Waits until her voice may be heard: sixty seconds after her last message. She writes nothing new meanwhile.</summary>
+        public async Awaitable MomMaySpeak() { S.Desk.Voices++; try { while (S.Mom.UntilVoice(Now) > 0f) await Frame(); } finally { S.Desk.Voices = Mathf.Max(0, S.Desk.Voices - 1); } }
 
         // ---- phone
         /// <summary>Rings until answered. The prompt works wherever the player looks. timeout: it stops ringing.</summary>
@@ -54,14 +55,13 @@ namespace OneWatching
             try { return await Until(() => answered, timeout); } finally { G.Audio?.StopLoop(ring, 0.05f); G.UI?.Toast("", 0.01f); }
         }
         public Vector3 InFront() { var p = G.Player; if (p == null) return Vector3.zero; return p.View == ViewMode.Third && p.Cam ? p.Cam.transform.position + p.Cam.transform.forward * 2.6f : p.EyePos + p.LookDir * 0.9f; }
-        /// <summary>Voicemail n (1 to 5) arrives over the Wi-Fi and plays. Heard to the end it is worth a little sanity, once.</summary>
-        public async Awaitable Voicemail(int n, bool play = true)
+        /// <summary>Voicemail n (1 to 5) arrives and plays; he can stop it and hear it later. Heard to the end it is worth a little sanity, once.</summary>
+        /// <param name="counts">hearing it to the end lets her in (night_answers): c3.01 and c4.01. Broken off it comes back once, when it is quiet, and still counts for this scene</param>
+        /// <returns>true when he has heard it to the end</returns>
+        public async Awaitable<bool> Voicemail(int n, bool play = true, bool counts = false)
         {
-            string g = "mom_vm" + n + "_mom_"; G.UI?.AddVoicemail("mom_vm" + n); G.Audio?.Sfx("phone_buzz", G.Player?.Transform ? Me : null, 0.8f); await Wait(1.1f); if (!play) return;
-            await MomMaySpeak(); var lines = G.Lines?.Pool(g).Select(l => l.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray() ?? Array.Empty<string>();
-            bool skippable = Get("vm" + n, false) || (NG && Recall("vm" + n) != ""); int before = S.Breaks;
-            foreach (var l in lines) { if (skippable && S.Breaks != before) { Hush(); break; } await Say(l, 0f, 0.55f); }
-            if (!Get("vm" + n, false)) { Keep("vm" + n, true); Remember("vm" + n, "1"); G.Game?.AddSanity(4f, "voicemail:vm" + n); }
+            string id = "mom_vm" + n; if (counts && Get("vm" + n + "_counts", "") == "") Keep("vm" + n + "_counts", Beats.Short(S.Beat.Id)); G.UI?.AddVoicemail(id); if (G.Player?.Transform) G.Audio?.Sfx("phone_buzz", Me, 0.8f); await Wait(1.1f); if (!play) return false;
+            await MomMaySpeak(); if (G.UI != null) return await G.UI.Page("voicemail", new PageArgs { Thread = new[] { id } }, Token) == "heard"; foreach (var l in G.Lines?.Pool(id + "_mom_").Select(l => l.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray() ?? Array.Empty<string>()) await Say(l, 0f, 0.55f); Ev.VoicemailStopped?.Invoke(id, 1f); return true;
         }
     }
 }

@@ -5,8 +5,19 @@ namespace OneWatching.World
     /// <summary>The security cameras of the mall. Numbers are part of the story: 2 sees the breaker at Bellamy's, 4 sees under the security desk, 6 sees the security office from behind.</summary>
     public static class CameraTable
     {
-        public struct Eye { public string Id; public Vector3 Pos, Look; public float Fov; }
+        public struct Eye { public string Id; public Vector3 Pos, Look; public float Fov; /** the picture is grey, only its clock runs */ public bool Dead; /** somebody has turned it to the wall */ public bool Away; }
+        /// <summary>The cameras the plan of the mall names, or the fourteen of the smaller one. What the story needs to see on a picture stays in the middle of it.</summary>
         public static List<Eye> Build(Layout l)
+        {
+            var known = Known(l); if (l.Cameras.Count == 0) return known; var list = new List<Eye>();
+            foreach (var c in l.Cameras.Values)
+            {
+                string s = c.State ?? ""; var e = new Eye { Id = c.Id, Pos = c.Pos, Look = c.Look, Fov = 74, Dead = s.StartsWith("dead"), Away = s.StartsWith("turned") }; int i = known.FindIndex(x => x.Id == c.Id && (x.Pos - c.Pos).sqrMagnitude < .1f); if (i >= 0) { e.Fov = known[i].Fov; e.Look = known[i].Look; }
+                if (e.Away) { var d = e.Look - e.Pos; d.y = 0; e.Look = e.Pos - d.normalized * .4f + Vector3.down * .1f; } list.Add(e);
+            }
+            return list;
+        }
+        static List<Eye> Known(Layout l)
         {
             var list = new List<Eye>(); void Add(string id, float x, float y, float z, Vector3 look, float fov = 74) => list.Add(new Eye { Id = id, Pos = new Vector3(x, y, z), Look = look, Fov = fov });
             Vector3 At(string a, float up, float ahead = 0) { if (!l.Has(a)) return Vector3.zero; var p = l.Get(a); return p.Pos + Vector3.up * up + p.Forward * ahead; }

@@ -46,10 +46,18 @@ namespace OneWatching.Tests
             var h = new HouseVoice(4); int said = 0; var heard = new int[HouseVoice.Words.Length]; for (float t = 0; t < 3600; t += .1f) { int w = h.Tick(.1f, true); if (w >= 0) { said++; heard[w]++; } } Assert.That(said, Is.InRange(38, 95)); Assert.Greater(heard[0], heard[2]); Assert.Greater(heard[2], 0);
             for (float t = 0; t < 600; t += .1f) Assert.AreEqual(-1, h.Tick(.1f, false)); float wait = 0; while (h.Tick(.1f, true) < 0) wait += .1f; Assert.Greater(wait, 17);
         }
-        [TestCase("door_open_metal", "door_open_exit")] [TestCase("keypad_key_7", "keypad_key")] [TestCase("peeky_breath_2", "peeky_breath")] [TestCase("mg_key_soft", "switch_click")] [TestCase("footstep_tile", "foot_tile")] public void AMissingRecordingHasANeighbour(string name, string other) => Assert.AreEqual(other, SoundTable.Alias(name));
+        [TestCase("door_open_metal", "door_open_exit")] [TestCase("keypad_key_7", "keypad_key")] [TestCase("peeky_breath_2", "peeky_breath")] [TestCase("ladder_down", "shutter_down")] [TestCase("ladder_step", "foot_metal")] [TestCase("mg_key_soft", "switch_click")] [TestCase("footstep_tile", "foot_tile")] public void AMissingRecordingHasANeighbour(string name, string other) => Assert.AreEqual(other, SoundTable.Alias(name));
         [Test] public void TheBuildingIsOnTheAmbienceSlider() { foreach (var n in new[] { "vending_loop", "clock_loop", "drip", "far_creak", "roof_tick", "tv_wall_loop", "elec_hum_loop", "popcorn_loop" }) { var i = SoundTable.Of(n); Assert.AreEqual(Bus.Ambience, i.Bus, n); Assert.IsFalse(i.Critical, n); } }
     }
 
+    public class MuteTests
+    {
+        [Test] public void TheQuietestCountsAndNobodyTakesTheHandOfAnother()
+        {
+            var m = new Audio.MuteBook(); Assert.IsTrue(m.Set(Audio.MuteBook.Story, .4f)); Assert.IsFalse(m.Set("hiding", .2f)); Assert.AreEqual(.4f, m.Amount); Assert.IsTrue(m.Set("peeky", 1f)); Assert.IsFalse(m.Set("hiding", 0f)); Assert.AreEqual(1f, m.Amount, "he still holds it");
+            Assert.IsTrue(m.Set("peeky", 0f)); Assert.AreEqual(.4f, m.Amount); m.Set("nobody", 0f); Assert.IsTrue(m.Set(Audio.MuteBook.Story, 0f)); Assert.AreEqual(0f, m.Amount); m.Set("idle", 3f); Assert.AreEqual(1f, m.Amount); m.Clear(); Assert.AreEqual(0f, m.Amount);
+        }
+    }
     public class RoomGraphTests
     {
         static Layout L => Layout.Parse(File.ReadAllText(TestFiles.Path("StreamingAssets/layout.json")));
@@ -58,6 +66,7 @@ namespace OneWatching.Tests
         {
             var l = L; var g = new RoomGraph(l); var ear = l.Get("bellamys_center"); var src = l.Get("atrium_center"); var p = g.Portals.Find(x => x.Door == "d_bellamys"); Assert.IsNotNull(p); foreach (var q in g.Portals) if (q.Door != null) q.Open = 0; g.Solve(ear.Room, ear.Pos + Vector3.up * 1.6f); var shut = g.Evaluate(g.Room(src.Room), src.Pos); p.Open = 1; g.Solve(ear.Room, ear.Pos + Vector3.up * 1.6f); var open = g.Evaluate(g.Room(src.Room), src.Pos); Assert.Greater(open.Gain, shut.Gain * 2); Assert.Greater(open.Cutoff, shut.Cutoff * 2); Assert.IsFalse(open.SameRoom);
         }
+        [Test] public void ACrackLetsMostOfTheSoundThrough() { Assert.AreEqual(1f, DoorSound.Open(null)); Assert.AreEqual(0f, DoorSound.Open(0f)); Assert.AreEqual(1f, DoorSound.Open(.6f)); Assert.Greater(DoorSound.Open(.37f), .8f, "a grille a metre up"); Assert.Less(DoorSound.Open(.03f), .3f, "a hand above the floor"); }
         [Test] public void InTheSameRoomNothingIsLost() { var l = L; var g = new RoomGraph(l); var a = l.Get("bellamys_center"); g.Solve(a.Room, a.Pos); var p = g.Evaluate(g.Room(a.Room), a.Pos + Vector3.right * 3); Assert.IsTrue(p.SameRoom); Assert.AreEqual(1, p.Gain, 1e-4f); Assert.AreEqual(3, p.Distance, .01f); }
     }
 }

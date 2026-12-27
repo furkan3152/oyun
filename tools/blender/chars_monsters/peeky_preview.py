@@ -301,7 +301,7 @@ def pose(rig_ob, clip, frame):
     return c
 
 
-def fur(ob, count, clean=False, box_=None, width=.00030, length=.042, seed=1, clump=.5, droop=.7):
+def fur(ob, count, clean=False, box_=None, width=.00030, length=.042, seed=1, clump=.5, droop=.7, root=.60):
     """strands on the posed cloth; box_ = (centre, radius) limits them to what the camera sees"""
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
@@ -372,7 +372,7 @@ def fur(ob, count, clean=False, box_=None, width=.00030, length=.042, seed=1, cl
     at.attribute_name = 'col'
     hi = nt.nodes.new('ShaderNodeHairInfo')
     mr = nt.nodes.new('ShaderNodeMapRange')
-    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = .60, 1.14
+    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = root, 1.14
     nt.links.new(hi.outputs['Intercept'], mr.inputs[0])
     s = nt.nodes.new('ShaderNodeVectorMath')
     s.operation = 'SCALE'
@@ -466,7 +466,7 @@ def shopfront(y, x0, x1, name, lit=(1.0, .74, .46), power=60, dark=False):
 
 def atrium():
     """daytime: under a skylight, 1980s mall, terrazzo, shops on the far side"""
-    world((.55, .62, .70), .16)
+    world((.55, .62, .70), .11)
     box((-9, -7, -.10), (9, 6.2, 0), surf_mat('terrazzo', 1.9, (.96, .92, .86), coat=.18))
     ter = surf_mat('terrazzotint', 1.6, (.52, .24, .15), coat=.18)
     teal = surf_mat('terrazzotint', 1.6, (.16, .33, .30), coat=.18, key='teal')
@@ -507,7 +507,7 @@ def atrium():
     for y in np.arange(-6, 3, 1.5):
         box((-6, y - .06, 9.2), (6, y + .06, 9.4), bar)
     box((-9, 2.9, 5.0), (9, 3.1, 9.6), surf_mat('plaster', 2.4, (.86, .82, .72), key='up'))
-    sky = light('AREA', (0, -1.6, 9.0), (0, -1.6, 0), 900, 8.0, (.80, .90, 1.0))
+    sky = light('AREA', (0, -1.6, 9.0), (0, -1.6, 0), 620, 8.0, (.80, .90, 1.0))
     s = light('SUN', (0, 0, 12), (1.9, 4.9, 0), 3.6, .02, (1, .90, .74))
     s.data.angle = math.radians(1.2)
     return sky
@@ -568,11 +568,12 @@ def day(clean=False):
         ob.scale = (.86,) * 3
         pose(ob, 'wave', 40)
     bpy.context.view_layer.update()
-    fur(obs['Peeky_Fur'], CNT(520000), clean, width=.00042)
+    fur(obs['Peeky_Fur'], 1000000 if not DRAFT else 600000, clean, width=.00052, clump=.20, droop=1.0, root=.85)
     atrium()
     person((-1.02, -.35, 0) if not clean else (-1.34, -.28, 0), 180 + 52 if not clean else 62)
     camera((1.15, -5.0, 1.52), (-.30, .2, 1.24), 38, dof=5.3, fstop=4.0)
-    light('AREA', (-3.4, -3.6, 4.2), (0, 0, 1.4), 60, 2.2, (.86, .93, 1))
+    light('AREA', (-4.6, -1.7, 3.9), (0, 0, 1.3), 120, 1.1, (1, .95, .86))
+    light('AREA', (2.6, -4.4, 2.6), (0, 0, 1.3), 14, 1.8, (.80, .90, 1))
     shot('v2_peeky_1996' if clean else 'v2_peeky_day', 56)
 
 

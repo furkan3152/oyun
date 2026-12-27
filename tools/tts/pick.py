@@ -17,7 +17,7 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["keep"]:
         import post; man = os.path.join(HERE, "refs", "refs.json"); R = json.load(open(man)) if os.path.exists(man) else {}
         for k in sys.argv[2:]:
-            v, _, n = k.rpartition("_"); x, sr = sf.read(os.path.join(A, k + ".wav")); x = post.loud(post.trim(post.hp(x, sr, 55), sr, .08, .15), sr, -23, -3); sf.write(os.path.join(HERE, "refs", v + ".wav"), x[:int(sr * 11)], sr, subtype="PCM_16"); i = json.load(open(os.path.join(A, k + ".json"))); s = json.load(open(S)).get(k, {}); R[v] = {"prompt": i["text"], "seed": i["seed"], "take": int(n), **{m: s[m] for m in ("f0", "f0_range_st", "wps", "wer", "noise_db") if m in s}}
+            v, _, n = k.rpartition("_"); x, sr = sf.read(os.path.join(A, k + ".wav")); x = post.loud(post.trim(post.clean(post.hp(x, sr, 55), sr), sr, .08, .15), sr, -23, -3); reg = v.rpartition("_")[2]; r = CAST["voices"][v[:-len(reg) - 1]]["registers"][reg]; x = post.loud(post.unvoice(x, sr), sr, -23, -3) if r.get("unvoice") and json.load(open(S)).get(k, {}).get("hum", 0) > .35 else x; sf.write(os.path.join(HERE, "refs", v + ".wav"), x[:int(sr * 11)], sr, subtype="PCM_16"); i = json.load(open(os.path.join(A, k + ".json"))); s = json.load(open(S)).get(k, {}); R[v] = {"prompt": i["text"], "seed": i["seed"], "take": int(n), **{m: s[m] for m in ("f0", "f0_range_st", "wps", "wer", "noise_db", "hum") if m in s}}
         json.dump(R, open(man, "w"), indent=1, ensure_ascii=False, sort_keys=True); sys.exit()
     import listen; T = json.load(open(S)) if os.path.exists(S) else {}
     for f in sorted(glob.glob(os.path.join(A, "*.wav"))):
@@ -29,5 +29,5 @@ if __name__ == "__main__":
         print("\n" + n)
         for k in sorted(k for k in E if k.rpartition("_")[0] == n):
             r = T[k]; o = sorted(((float(E[k] @ mean[m]), m) for m in names if who(m) != who(n)), reverse=True)[:1] or [(0, "-")]
-            print(f"  {k:22} wer {r['wer']:.2f} f0 {r.get('f0', 0):5.0f} range {r.get('f0_range_st', 0):4.1f} wps {r['wps']:.1f} len {r['seconds']:4.1f} gap {r['gap']:.2f} noise {r['noise_db']:5.1f} voiced {r['voiced']:.2f} click {r['click']:4.1f} clip {r['clipped']} | nearest other {o[0][1]} {o[0][0]:.2f} | {r['heard'][:70]}")
+            print(f"  {k:22} wer {r['wer']:.2f} f0 {r.get('f0', 0):5.0f} range {r.get('f0_range_st', 0):4.1f} wps {r['wps']:.1f} len {r['seconds']:4.1f} gap {r['gap']:.2f} noise {r['noise_db']:5.1f} hum {r.get('hum', -1):.2f} click {r['click']:4.1f} clip {r['clipped']} | nearest other {o[0][1]} {o[0][0]:.2f} | {r['heard'][:70]}")
     sheets(sys.argv[1:] and [n for n in names if any(n.startswith(a) for a in sys.argv[1:])] or [])

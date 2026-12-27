@@ -6,7 +6,7 @@ namespace OneWatching.World
     /// <summary>A bulb or a spot that the story can switch.</summary>
     sealed class Lamp : ILamp
     {
-        public string Id { get; } public Light Light; public Renderer Bulb, Shaft; public Material BulbMat, ShaftMat; public Vector3 Dir; public float Range, Angle; public int Zone; public bool BuiltIn;
+        public string Id { get; } public Light Light; public Renderer Bulb, Shaft; public Material BulbMat, ShaftMat; public Vector3 Dir; public float Range, Angle; public int Zone; public bool BuiltIn; /** in a part of the mall that is asleep */ public bool Away;
         bool on; float intensity = 1, period, onFor, t, shown; Color color; Vector3 pos;
         public Lamp(string id) { Id = id; }
         public bool On { get => on; set { if (on == value) return; on = value; G.Audio?.Sfx(value ? "lamp_on" : "lamp_off", pos, .6f); } } public float Intensity { get => intensity; set => intensity = Mathf.Max(0, value); }
@@ -18,10 +18,10 @@ namespace OneWatching.World
         public void Tick(float dt)
         {
             bool lit = on; if (period > 0 && on) { float old = t; t = Mathf.Repeat(t + dt, period); lit = t < onFor; if (old < onFor != lit) G.Audio?.Sfx(lit ? "lamp_on" : "lamp_off", pos, .4f); }
-            float to = lit ? 1 : 0; if (Mathf.Abs(shown - to) < .001f && Light && Light.enabled == shown > .001f) { if (shown != 0 && Mathf.Abs(Light.intensity - Power) > .01f) Show(); return; } shown = Mathf.MoveTowards(shown, to, dt * (lit ? 9f : 5f)); Show();
+            float to = lit ? 1 : 0; if (Mathf.Abs(shown - to) < .001f && Light && Light.enabled == (shown > .001f && !Away)) { if (shown != 0 && Mathf.Abs(Light.intensity - Power) > .01f) Show(); return; } shown = Mathf.MoveTowards(shown, to, dt * (lit ? 9f : 5f)); Show();
         }
         float Power => Now * (Angle > 0 ? 26f : 7f); static readonly int Emission = Sh.EmissionColor;
-        void Show() { if (!Light) return; Light.intensity = Power; Light.enabled = Now > .001f; if (BulbMat) BulbMat.SetColor(Emission, WorldManifest.Linear(color) * (Now * 9f)); if (ShaftMat) { ShaftMat.SetColor(Sh.Color, WorldManifest.Linear(color)); ShaftMat.SetFloat(Sh.Strength, Now * .28f); } if (Shaft) Shaft.enabled = Now > .01f; }
+        void Show() { if (!Light) return; Light.intensity = Power; Light.enabled = Now > .001f && !Away; if (BulbMat) BulbMat.SetColor(Emission, WorldManifest.Linear(color) * (Now * 9f)); if (ShaftMat) { ShaftMat.SetColor(Sh.Color, WorldManifest.Linear(color)); ShaftMat.SetFloat(Sh.Strength, Now * .28f); } if (Shaft) Shaft.enabled = Now > .01f; }
         /** the shaft is separate from the housing: a spot added by the story has air in it but no body */ public void Destroy() { if (BulbMat) Object.Destroy(BulbMat); if (ShaftMat) Object.Destroy(ShaftMat); if (Light) Object.Destroy(Light.gameObject); }
         public float At(Vector3 p) => Now <= .001f ? 0 : LightField.LampAt(pos, Dir, Now, Range, Angle, p);
     }

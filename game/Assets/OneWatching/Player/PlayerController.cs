@@ -1,4 +1,4 @@
-// Danny under the player's hands. Split by concern: this file holds services, state and the frame; Move, Look, Actions and Stage hold the rest.
+// Danny under the player's hands. Split by concern: this file holds services, state and the frame; Move, Look, Actions, Hide, Climb, Hands and Stage hold the rest.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,7 +10,7 @@ namespace OneWatching
     public sealed partial class PlayerController : MonoBehaviour, IPlayer
     {
         public const float WalkSpeed = 2.6f, RunSpeed = 4.6f, CrouchSpeed = 1.3f, StandHeight = 1.75f, CrouchHeight = 1.0f, StandEye = 1.62f, CrouchEye = 0.85f, BodyRadius = 0.3f;
-        enum Stance { Free, Hiding, Posing }
+        enum Stance { Free, Hiding, Posing, Climbing }
 
         Transform body, rig; Camera cam; CharacterController cc; Stance stance; ViewMode view = ViewMode.First; Transform webcam;
         readonly HashSet<string> locks = new(); readonly Stamina stamina = new(); readonly Gait gait = new(); readonly BreathCycle breath = new(); readonly HeadMotion head = new(); readonly OperatorBrain op = new(); readonly OperatorEyes eyes = new();
@@ -27,19 +27,19 @@ namespace OneWatching
             var cg = new GameObject("Camera") { tag = "MainCamera" }; cg.transform.SetParent(rig, false); cam = cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>();
             cam.nearClipPlane = 0.04f; cam.farClipPlane = 120f; cam.allowHDR = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
             var data = cam.GetUniversalAdditionalCameraData(); data.renderPostProcessing = true; data.renderShadows = true; data.volumeLayerMask = ~0;
-            danny = new DannyBody(body); arms = new FpArms(cam.transform); torch = new Torch(transform); fx = new PanicFx(transform); fog = new BreathFog(transform); phoneCam = new PhoneCamera(cam);
+            danny = new DannyBody(body); arms = new FpArms(cam.transform); torch = new Torch(transform); fx = new PanicFx(transform); fog = new BreathFog(transform); phoneCam = new PhoneCamera(cam); insideView = new InsideView(transform); puddles = new FuelPuddles(transform);
             ApplyView(); battery.Level = 1f; gait.Reset(); head.Reset(); lastSafe = body.position;
         }
         void Start() { if (G.World == null) Debug.LogWarning("Player: no world service; sight uses plain raycasts."); }
-        void OnEnable() { Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.LineStarted += OnLine; Ev.LineFinished += OnLineEnd; }
-        void OnDisable() { Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.LineStarted -= OnLine; Ev.LineFinished -= OnLineEnd; fx?.StopRumble(); SetCursor(false); }
-        void OnDestroy() { danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
+        void OnEnable() { Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.LineStarted += OnLine; Ev.LineFinished += OnLineEnd; Ev.HideTouched += OnHideTouched; Ev.BeatStarted += OnBeat; Ev.ThingChanged += OnThing; }
+        void OnDisable() { Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.LineStarted -= OnLine; Ev.LineFinished -= OnLineEnd; Ev.HideTouched -= OnHideTouched; Ev.BeatStarted -= OnBeat; Ev.ThingChanged -= OnThing; fx?.StopRumble(); SetCursor(false); }
+        void OnDestroy() { danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); insideView?.Dispose(); puddles?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
         void OnRun() { ResetForRun(); }
         void OnMenu() { ResetForRun(); }
         void ResetForRun()
         {
             locks.Clear(); Revive(); battery.Level = 1f; torch.On = false; FlashlightAvailable = false; AllowAbilities(); Recording = false; RefuseFilm = false; BreathCovered = false;
-            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First);
+            film.Reset(BaseLive()); liveShown = -1; EndSoftLook(0.01f); soft.Cancel(); taken = null; takeW = 0f; webcam = null; SetView(ViewMode.First); trail.Clear(); FuelTrail.Clear(); filmChance.Clear(); hideChance.Reset(); hinted.Clear(); chances = 0; mineDirty = true;
         }
 
         // ---- frame
@@ -52,13 +52,13 @@ namespace OneWatching
             float dt = Time.deltaTime; now += dt;
             if (!hidesBuilt && G.Layout != null) BuildSpots();
             danny.TryLoad(); arms.TryLoad(danny);
-            TickLook(dt); TickMove(dt); TickBody(dt); TickActions(dt); TickBreath(dt);
+            TickLook(dt); TickMove(dt); TickBody(dt); TickActions(dt); TickBreath(dt); TickCover(dt); TickChances(dt);
             noise = Mathf.Max(BreathNoise(), Ease.To(noise, 0f, 0.3f, dt));
         }
         void LateUpdate()
         {
             if (Halted) return; float dt = Time.deltaTime;
-            TickView(dt); TickHands(dt); TickTorch(dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
+            TickView(dt); TickHands(dt); TickTorch(dt); insideView.Tick(view == ViewMode.First && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
         }
 
         // ---- plain state
@@ -68,7 +68,7 @@ namespace OneWatching
         public void Lock(string reason) { if (locks.Add(reason ?? "")) { film.Stop(); peekHeld = 0f; hold.Tick(null, 0f, false, false, 0f); ClearPrompt(); } }
         public void Unlock(string reason) => locks.Remove(reason ?? "");
         public bool Locked => locks.Count > 0 || Dead || Grabbed;
-        public bool Flashlight { get => torch.On; set { if (value && !FlashlightAvailable) return; if (torch.On != value) { torch.On = value; G.Audio?.Sfx(!value ? "flash_off" : battery.Level < 0.08f && !battery.Reserve ? "flash_slap" : "flash_on", null, 0.7f); } } }
+        public bool Flashlight { get => torch.On; set { if (value && (!FlashlightAvailable || HandsFull)) return; if (torch.On != value) { torch.On = value; G.Audio?.Sfx(!value ? "flash_off" : battery.Level < 0.08f && !battery.Reserve ? "flash_slap" : "flash_on", null, 0.7f); } } }
         bool torchAllowed; public bool FlashlightAvailable { get => torchAllowed; set { torchAllowed = value; if (!value) torch.On = false; } }
         /// <summary>0..100</summary>
         public float Battery { get => battery.Level * 100f; set => battery.Level = value / 100f; } public bool OnReserve => battery.Reserve;

@@ -36,9 +36,10 @@ def paint_head(P, c, res, geo):
     h, w = P.shape[:2]; k = res / 2048.; src = fg.load(glob.glob(S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], w, h, HEADB)[..., :3]; G = lambda im, s: ndimage.gaussian_filter(im, (s * k, s * k, 0) if im.ndim == 3 else s * k)
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x); B = lambda *a, **q: blob(P, *a, **q)
     soft = G(src, 7); a = lin(soft * .72 + G(src, 1.6) * .28); L = lum(lin(G(src, 14)))
+    g_ = np.random.default_rng(12); xg = np.linspace(-.12, .12, 400); hairs = np.interp(x + .02 * np.sign(x) * np.clip(z - .78, 0, 1), xg, ndimage.gaussian_filter1d(g_.standard_normal(400), .8) * 1.4)      # roots, as fine streaks that run back over the head
     # scalp: where hair grows. the painted stubble of the source tells where the hairline is
     front = smooth(.772, .800, z + .10 * np.clip(ax - .035, 0, 1)); sc = np.maximum(front, 0); hl = c.get('hairline', .783); back = smooth(-.070, -.045, y - .55 * np.clip(z - .74, -.05, .1)); hz = hl - .30 * np.clip(ax - .030, 0, .05) + c.get('temple', 0) * blob(P, (.050, -.12, .79), (.014, .05, .02))
-    top = smooth(-.006, .006, z - hz + .0035 * geo['n1'] + .002 * geo['n2']) * smooth(-.040, -.075, -y - .0 * z) if False else smooth(-.005, .005, z - hz + .0030 * geo['n1'])
+    top = smooth(-.006, .006, z - hz + .0035 * geo['n1'] + .002 * geo['n2']) * smooth(-.040, -.075, -y - .0 * z) if False else smooth(-.0015, .0035, z - hz + .0015 * geo['n1'] + .0022 * hairs)
     side = smooth(-.004, .005, (y + .088) + .25 * np.clip(z - .745, -.1, .05) + .003 * geo['n1']) * smooth(.655, .675, z + .45 * np.clip(y + .03, -.1, .1)); scalp = np.clip(np.maximum(top, side), 0, 1)
     ear = blob(P, (.083, -.028, .712), (.014, .022, .034), e=4); scalp = scalp * (1 - np.clip(ear * 1.6, 0, 1)); scalp = G(scalp.astype('f'), 2)
     face = lin(mean_tone(src)); target = lin(np.array(c['tone'])) * TONE; sk = a * (target / face)
@@ -63,7 +64,7 @@ def paint_head(P, c, res, geo):
     if 'tan' in c: line, tcol = c['tan']; tm = smooth(line - .004, line + .003, z + .0025 * geo['n1'] - .12 * (y + .06)); sk = sk * (tm[..., None] * np.array(tcol) + (1 - tm[..., None]) * np.array([1.05, 1.03, 1.05]))
     # brows and scalp in the hair colour
     ba = np.clip(smooth(.10, .50, geo['brow']) * c.get('brow_k', 1.0), 0, 1)[..., None]; bc = lin(np.array(c.get('brow_col', c['hair']))) * .9 + .004; sk = sk * (1 - .92 * ba) + bc * .92 * ba
-    sh = (np.clip(scalp * 1.25, 0, 1) ** 1.6 * min(1., c.get('scalp', .8) * 1.2) * np.clip(.95 + .05 * geo['stub2'], .85, 1))[..., None]; sk = sk * (1 - sh) + (hair * .30 + target * .01) * sh
+    sh = (np.clip(scalp * 1.25, 0, 1) ** 1.6 * min(1., c.get('scalp', .8) * 1.2) * np.clip(.94 + .06 * hairs, .80, 1))[..., None]; sk = sk * (1 - sh) + (hair * .30 + target * .01) * sh
     sk = sk * (.78 + .22 * geo['ao'][..., None] ** 1.2) * np.stack([np.ones((h, w)), .93 + .07 * geo['ao'], .92 + .08 * geo['ao']], -1)
     # relief: only broad things and creases of the source, no pores
     g1 = lum(G(src, 2.0)) - lum(G(src, 9)); hgt = g1 * c.get('crease', .0011) * (1 - scalp) * (1 - .6 * lp[..., 0]); hgt += geo['n3'] * .00001; hgt += lp[..., 0] * .00011 * np.sin((x + .0012 * geo['n2']) * 5200) * smooth(.028, .010, ax); hgt += ba[..., 0] * .0002 - lid * .0001 - seam * .0004; hgt = ndimage.gaussian_filter(hgt.astype('f'), .8)

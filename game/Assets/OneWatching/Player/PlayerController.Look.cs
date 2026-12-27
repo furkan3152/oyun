@@ -48,8 +48,9 @@ namespace OneWatching
             if (view == ViewMode.First)
             {
                 float up = -82f, down = 80f;
-                if (stance == Stance.Hiding && enterT >= 1f) { yaw = spotYaw + Mathf.Clamp(Mathf.DeltaAngle(spotYaw, yaw), -58f, 58f); up = -28f; down = 32f; }
+                if (stance == Stance.Hiding && inside.State == HideModel.Phase.Inside) { var s = inside.Style; if (s.Yaw < 175f) yaw = spotYaw + Mathf.Clamp(Mathf.DeltaAngle(spotYaw, yaw), -s.Yaw, s.Yaw); up = -s.Up; down = s.Down; }
                 else if (stance == Stance.Posing && enterT >= 1f) { yaw = spotYaw + Mathf.Clamp(Mathf.DeltaAngle(spotYaw, yaw), -62f, 62f); up = -38f; down = 38f; }
+                else if (stance == Stance.Climbing && !lookTween.Active) yaw = ladderYaw + Mathf.Clamp(Mathf.DeltaAngle(ladderYaw, yaw), -115f, 115f);
                 pitch = Mathf.Clamp(pitch, up, down);
             }
             else pitch = Mathf.Clamp(pitch, -52f, 46f);
@@ -123,12 +124,13 @@ namespace OneWatching
         Pose First(float fov)
         {
             Vector3 at = body.position; float eye = eyeHeight;
-            if (stance != Stance.Free) { float k = Ease.S(enterT); at = Vector3.Lerp(enterFrom, spotPos, k); eye = Mathf.Lerp(enterEye, spotEye, k) - Mathf.Sin(k * Mathf.PI) * (stance == Stance.Hiding ? 0.22f : -0.05f); }
+            if (stance is Stance.Hiding or Stance.Posing) { float k = Ease.S(enterT); at = Vector3.Lerp(enterFrom, body.position, k); eye = Mathf.Lerp(enterEye, spotEye, k) - Mathf.Sin(k * Mathf.PI) * (stance == Stance.Posing ? -0.05f : inside.Style.Enter < 0.5f ? 0.04f : 0.22f); }
+            if (stance == Stance.Hiding) { var s = inside.Style; float p = Ease.S(inside.Peek) * enterT; Vector3 lean = HideShapes.Lean(s.View, spotEye) * p; at += Quaternion.Euler(0f, s.View == HideView.Ankles ? yaw : spotYaw, 0f) * new Vector3(lean.x, 0f, lean.z); eye += lean.y + Ease.S(inside.FeetUp) * (s.View == HideView.UnderDoor ? -0.16f : 0.14f) * enterT; }
             float y = yaw + BackTurn(); Quaternion q = Quaternion.Euler(0f, y, 0f); Vector3 off = head.Offset, o = at + Vector3.up * eye, want = Quaternion.Euler(0f, yaw, 0f) * new Vector3(off.x, 0f, off.z);
             // leaning never puts the eye inside a wall
             float d = want.magnitude; if (d > 0.05f && Physics.SphereCast(o, 0.1f, want / d, out var h, d, Phys.Walls, QueryTriggerInteraction.Ignore)) want *= h.distance / d;
             // the neck: looking down moves the eyes forward, looking up moves them back
-            float neck = 0.085f; Vector3 swing = q * new Vector3(0f, (Mathf.Cos(pitch * Mathf.Deg2Rad) - 1f) * neck, Mathf.Sin(pitch * Mathf.Deg2Rad) * neck * 0.8f); if (stance != Stance.Free) swing *= 0.4f;
+            float neck = 0.085f; Vector3 swing = q * new Vector3(0f, (Mathf.Cos(pitch * Mathf.Deg2Rad) - 1f) * neck, Mathf.Sin(pitch * Mathf.Deg2Rad) * neck * 0.8f); if (stance is Stance.Hiding or Stance.Posing) swing *= 0.4f;
             return new Pose { P = o + want + Vector3.up * off.y + swing, R = q * Quaternion.Euler(pitch + head.Tilt.x, head.Tilt.y, head.Tilt.z), Fov = fov };
         }
         Pose Webcam(float shake, float fov) => new() { P = webcam.position, R = webcam.rotation * Quaternion.Euler(0.05f * Ease.Drift(now * 0.4f, 21f) * shake, 0.05f * Ease.Drift(now * 0.3f, 22f) * shake, 0f) * ShakeOnly(), Fov = Mathf.Min(fov, 48f) };
@@ -144,7 +146,7 @@ namespace OneWatching
         public bool Grabbed => grabber != null || grabT > 0f;
         public void Grab(Transform by, float seconds, Action done = null)
         {
-            if (Dead) return; if (stance != Stance.Free) { LeaveStance(false); Blend(0.25f); } film.Stop(); Drop(); grabber = by; grabT = grabLen = Mathf.Max(0.2f, seconds); grabDone = done; struggle = 0.4f; planar = Vector3.zero; soft.Cancel(); lookTween.Active = false; ClearPrompt(); Shake(1f, 0.6f); fx.Rumble(0.9f, 0.4f); G.Game?.AddPanic(45f);
+            if (Dead) return; if (stance != Stance.Free) { LeaveStance(false); Blend(0.25f); } film.Stop(); if (held == null || TwoHands) Drop(); grabber = by; grabT = grabLen = Mathf.Max(0.2f, seconds); grabDone = done; struggle = 0.4f; planar = Vector3.zero; soft.Cancel(); lookTween.Active = false; ClearPrompt(); Shake(1f, 0.6f); fx.Rumble(0.9f, 0.4f); G.Game?.AddPanic(45f);
         }
         public void Release() { if (!Grabbed) return; grabber = null; grabT = 0f; var d = grabDone; grabDone = null; Vector3 e = cam.transform.forward; Vector2 yp = Ease.YawPitch(e); yaw = yp.x; pitch = Mathf.Clamp(yp.y, -60f, 60f); Blend(0.35f); d?.Invoke(); }
         Pose Struggle(Pose p, float shake, float dt)

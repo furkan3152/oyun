@@ -74,7 +74,7 @@ namespace OneWatching.UI
         {
             int old = Value;
             if (crowd > 1) { crowd -= Math.Max(crowd * (1 - Math.Exp(-dt * 0.42)), dt * 1.6); if (crowd < 1) crowd = 1; }
-            Value = stoppedWatching || !focused ? 0 : crowd > 1 ? (int)Math.Ceiling(crowd) : partner ? 2 : 1;
+            Value = !focused ? 0 : crowd > 1 ? (int)Math.Ceiling(crowd) : partner ? 2 : stoppedWatching ? 0 : 1;
             return Value != old;
         }
     }
@@ -107,29 +107,46 @@ namespace OneWatching.UI
         public Dictionary<string, double> Times() { var d = new Dictionary<string, double>(); foreach (var r in rows) d[r.Id] = r.Time; return d; }
     }
 
-    /// <summary>Clock on Danny's phone. It moves with the story, not with the player's patience, and from c4.06 on it says 3:12.</summary>
+    /// <summary>Clock on Danny's phone. It moves with the story, not with the player's patience.</summary>
     public static class PhoneClock
     {
-        // minute of the evening of June 14, counted from noon; the clock runs in real time from each point but never past the next one
-        static readonly (string beat, int minute)[] at =
+        // minute of the evening of June 14, counted from noon. The clock runs in real time from each scene on, but never past the next one. The plan of the night (layout.json, steps) knows better when it has the scene
+        static readonly (string beat, int minute)[] evening =
         {
-            ("c0.01", 372), ("c0.02", 372), ("c0.03", 385), ("c1.01", 451), ("c1.02", 457), ("c1.03", 465), ("c1.07", 509), ("c1.08", 540), ("c1.09", 582), ("c1.10", 611), ("c1.11", 668), ("c1.12", 716),
-            ("c2.01", 724), ("c2.03", 733), ("c2.04", 739), ("c2.05", 746), ("c2.06", 757), ("c2.07", 763), ("c2.08", 772), ("c2.09", 778), ("c2.10", 787), ("c3.01", 793), ("c3.02", 799), ("c3.03", 808), ("c3.05", 822), ("c3.06", 829), ("c3.07", 833), ("c3.09", 845), ("c3.10", 853), ("c3.11", 861),
-            ("c4.01", 869), ("c4.02", 874), ("c4.03", 883), ("c4.04", 888), ("c4.05", 897), ("c4.06", 912), ("c5.07", 1041),
+            ("c0.01", 245), ("c0.02", 250), ("c0.03", 265), ("c1.01", 340), ("c1.02", 360), ("c1.21", 390), ("c1.03", 420), ("c1.07", 505), ("c1.08", 530), ("c1.09", 585), ("c1.10", 640), ("c1.11", 680), ("c1.12", 701),
+            ("c2.01", 702), ("c2.21", 705), ("c2.02", 710), ("c2.03", 715), ("c2.04", 720), ("c2.05", 727), ("c2.06", 735), ("c2.22", 739), ("c2.07", 744), ("c2.23", 749), ("c2.08", 751), ("c2.09", 755), ("c2.10", 764),
+            ("c3.01", 770), ("c3.02", 776), ("c3.03", 784), ("c3.21", 792), ("c3.04", 800), ("c3.05", 808), ("c3.06", 813), ("c3.07", 818), ("c3.08", 827), ("c3.09", 830), ("c3.10", 836), ("c3.11", 842),
+            ("c4.01", 844), ("c4.02", 848), ("c4.03", 854), ("c4.04", 858), ("c4.05", 864), ("c4.06", 869), ("c4.21", 873), ("c4.07", 880), ("c4.08", 890), ("c4.22", 893), ("c4.23", 895), ("c4.24", 902), ("c4.25", 907), ("c4.09", 912), ("c4.10", 912),
+            ("c5.21", 1000), ("c5.01", 1003), ("c5.02", 1005), ("c5.03", 1008), ("c5.04", 1010), ("c5.05", 1016), ("c5.06", 1021), ("c5.07", 1024),
         };
+        static readonly Dictionary<string, int> at = new(); static readonly List<int> all = new(); static int last;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => Use(null); static PhoneClock() => Use(null);
+        /// <summary>Scenes with their time as the plan writes it: "c2.05", "00:07"; "c1.03-06" begins at c1.03. What is no time of this night is left out.</summary>
+        public static void Use(IEnumerable<(string id, string clock)> plan)
+        {
+            at.Clear(); foreach (var (b, m) in evening) at[b] = m; if (plan != null) foreach (var (id, clock) in plan) if (id != null && id.StartsWith("c", StringComparison.Ordinal) && Parse(clock) is { } m) at[id.Split('-')[0]] = m;
+            all.Clear(); all.AddRange(at.Values); all.Sort(); last = at["c0.01"];
+        }
+        static int? Parse(string clock)
+        {
+            var p = clock?.Split(':'); if (p == null || p.Length != 2 || !int.TryParse(p[0], out int h) || !int.TryParse(p[1], out int m) || h is < 0 or > 23 || m is < 0 or > 59) return null; return (h + 12) % 24 * 60 + m;
+        }
+        /// <summary>A scene without a time of its own does not move the clock.</summary>
         public static int Minute(string beat, float secondsInBeat)
         {
-            int i = -1; string s = Beats.Short(beat);
-            for (int k = 0; k < at.Length; k++) if (string.CompareOrdinal(at[k].beat, s) <= 0) i = k;
-            if (i < 0 || !(s.Length > 1 && s[0] == 'c' && char.IsDigit(s[1]))) return 912;
-            if (at[i].minute == 912) return 912;
-            int limit = i + 1 < at.Length ? at[i + 1].minute - 1 : at[i].minute + 20;
-            return Mathf.Min(at[i].minute + (int)(Mathf.Max(0, secondsInBeat) / 60f), Mathf.Max(at[i].minute, limit));
+            string s = Beats.Short(beat); if (!at.TryGetValue(s, out int from)) { string k = Early(s); if (k == null) return last; from = at[k]; }
+            int next = from + 21, same = 0; foreach (int m in all) if (m == from) same++; else if (m > from) { next = Math.Min(next, m); break; } if (same > 1) next = from + 1; // two scenes at one time: it stands
+            return last = Mathf.Min(from + (int)(Mathf.Max(0, secondsInBeat) / 60f), next - 1);
+        }
+        /// <summary>In the day the scenes are numbered as they come: c1.05 goes on from c1.03.</summary>
+        static string Early(string s)
+        {
+            if (string.CompareOrdinal(s, "c0") < 0 || string.CompareOrdinal(s, "c1.2") >= 0) return null; string best = null; foreach (var k in at.Keys) if (string.CompareOrdinal(k, s) <= 0 && (best == null || string.CompareOrdinal(k, best) > 0)) best = k; return best;
         }
         public static string Text(int minute) { int h = (12 + minute / 60) % 24; int h12 = h % 12 == 0 ? 12 : h % 12; return $"{h12}:{minute % 60:00}"; }
         public static bool Morning(int minute) => minute >= 720;
         /// <summary>Camera battery in chapter 1: 97 % at the start, 84 % when it dies. The number is right; the camera dies anyway.</summary>
-        public static int CameraBattery(int minute) => Mathf.RoundToInt(Mathf.Lerp(97, 84, Mathf.InverseLerp(451, 716, minute)));
+        public static int CameraBattery(int minute) => Mathf.RoundToInt(Mathf.Lerp(97, 84, Mathf.InverseLerp(at["c1.01"], at["c1.12"], minute)));
     }
 
     /// <summary>"note_4", "4", "n04", "note_04_stock_count" -> 4. The code note of c4.01 is 11.</summary>

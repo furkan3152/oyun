@@ -15,12 +15,12 @@ namespace OneWatching
         void TickActions(float dt)
         {
             bool control = InControl, phone = G.UI != null && G.UI.PhoneOpen;
-            if (stance != Stance.Free) { enterT = Mathf.Min(1f, enterT + dt / (stance == Stance.Hiding ? 0.75f : 0.5f)); }
-            if (control && GameInput.Down(GameAction.Flashlight) && FlashlightAvailable && !phone) Flashlight = !Flashlight;
+            if (stance == Stance.Posing) enterT = Mathf.Min(1f, enterT + dt / 0.5f);
+            if (control && GameInput.Down(GameAction.Flashlight) && FlashlightAvailable && !phone) { if (HandsFull) FullHands(); else Flashlight = !Flashlight; } TickPower(control && !phone, dt);
             bool wasOut = battery.Reserve; battery.Tick(torch.On, G.Game != null ? Gaze.BatteryDrain(G.Game.Difficulty) : 1f, dt); if (!wasOut && battery.Reserve) G.Audio?.Sfx("flash_die", null, 0.8f);
             if ((control || (view == ViewMode.Webcam && locks.Count == 0)) && canFilm && GameInput.Down(GameAction.Film)) ToggleFilm();
-            if ((control || view == ViewMode.Webcam) && locks.Count == 0 && canPhone && G.UI != null && GameInput.Down(GameAction.Phone) && film.State == FilmModel.Phase.Down && stance != Stance.Posing) { if (phone) G.UI.ClosePhone(); else G.UI.OpenPhone(PhonePage.Home); }
-            TickFilm(dt); TickPose(control, dt); TickHide(control && !phone); TickFocus(control && !phone, dt); TickCarry(control && !phone, dt); TickHomes(dt);
+            if ((control || view == ViewMode.Webcam) && locks.Count == 0 && canPhone && G.UI != null && GameInput.Down(GameAction.Phone) && film.State == FilmModel.Phase.Down && stance is not (Stance.Posing or Stance.Climbing)) { if (HandsFull) FullHands(); else if (phone) G.UI.ClosePhone(); else G.UI.OpenPhone(PhonePage.Home); }
+            TickFilm(dt); TickPose(control, dt); TickHide(dt); TickFocus(control && !phone, dt); TickCarry(control && !phone, dt); TickHomes(dt); TickCoins();
         }
 
         // ---- things to use
@@ -28,7 +28,7 @@ namespace OneWatching
         {
             reachT = Mathf.Max(0f, reachT - dt); reach = Ease.To(reach, reachT > 0f || hold.Progress > 0.01f ? 1f : 0f, 0.07f, dt);
             if (!can || film.State == FilmModel.Phase.Up || (G.Minigames != null && G.Minigames.Active)) { focus = null; hold.Tick(null, 0f, false, false, dt); ClearPrompt(); return; }
-            if (stance == Stance.Hiding) { ShowPrompt(enterT >= 1f ? "ui_player_leave" : null, true, 0f); return; } if (stance == Stance.Posing) { ShowPrompt(pose.Seconds < 6f ? "ui_player_hold_breath" : null, true, 0f); return; }
+            if (stance == Stance.Climbing) { focus = null; ClearPrompt(); return; } if (stance == Stance.Hiding) { focus = null; ShowPrompt(HideHint(), true, 0f); return; } if (stance == Stance.Posing) { ShowPrompt(pose.Seconds < 6f ? "ui_player_hold_breath" : null, true, 0f); return; }
             Vector3 chest = body.position + Vector3.up * Mathf.Lerp(1.25f, 0.7f, crouch01), eye = cam.transform.position, dir = cam.transform.forward; if (back > 0.3f) dir = body.forward;
             IInteractable best = null; float score = float.PositiveInfinity;
             int n = Physics.OverlapSphereNonAlloc(chest, 3.2f, found, 1 << Phys.Interactable | 1 << Phys.Prop, QueryTriggerInteraction.Collide);
@@ -37,13 +37,14 @@ namespace OneWatching
             focus = best;
             bool down = GameInput.Down(GameAction.Interact), held = GameInput.Held(GameAction.Interact); float need = focus?.HoldSeconds ?? 0f;
             if (hold.Tick(focus, need, down, held, dt)) Use(focus); else if (focus != null && need <= 0f && G.Settings != null && G.Settings.On(Cfg.ToggleInteract)) GameInput.ClearToggle(GameAction.Interact);
-            if (focus != null) { reachAt = focus.Focus; ShowPrompt(focus.Prompt, false, hold.Progress); } else if (nearPlinth != null) ShowPrompt("ui_player_pose", true, 0f); else if (FilmOffer(dt)) ShowPrompt("ui_player_film", true, 0f); else ClearPrompt();
+            if (focus != null) { reachAt = focus.Focus; ShowPrompt(focus.Prompt, false, hold.Progress); return; }
+            if (down) UseHeld(); string hint = nearPlinth != null ? "ui_player_pose" : HandHint(dt); if (hint != null) ShowPrompt(hint, true, 0f); else if (FilmOffer(dt)) ShowPrompt("ui_player_film", true, 0f); else ClearPrompt();
         }
         bool offer; float offerT;
         /// <summary>The phone only suggests itself when the light is nearly gone (beat sheet 0.7).</summary>
         bool FilmOffer(float dt)
         {
-            if ((offerT -= dt) > 0f) return offer; offerT = 0.25f; offer = false; if (!canFilm || RefuseFilm || room == "chapel" || view != ViewMode.First || battery.Level >= PlayerLogic.Battery.OfferBelow || (carried != null && carryTwoHands)) return false;
+            if ((offerT -= dt) > 0f) return offer; offerT = 0.25f; offer = false; if (!canFilm || RefuseFilm || room == "chapel" || view != ViewMode.First || battery.Level >= PlayerLogic.Battery.OfferBelow || TwoHands) return false;
             Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count && !offer; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; offer = (p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && Phys.Sight(e, p); } return offer;
         }
         void Consider(IInteractable it, Vector3 chest, Vector3 eye, Vector3 dir, ref IInteractable best, ref float score)
@@ -80,7 +81,7 @@ namespace OneWatching
         {
             if (view != ViewMode.First) { Ev.FilmPressed?.Invoke(!Recording); return; } // the story owns that camera
             if (film.State == FilmModel.Phase.Up) { film.Stop(); G.Audio?.Sfx("phone_record_off", null, 0.7f); Ev.FilmPressed?.Invoke(false); return; }
-            if (film.State != FilmModel.Phase.Down || (carried != null && carryTwoHands) || (G.UI != null && G.UI.PhoneOpen)) return;
+            if (film.State != FilmModel.Phase.Down || TwoHands || stance == Stance.Climbing || (G.UI != null && G.UI.PhoneOpen)) return;
             chapelNo = room == "chapel"; if (RefuseFilm || chapelNo) { film.Refuse(); Ev.FilmRefused?.Invoke(room); return; }
             film.Start(); G.Audio?.Sfx("phone_record_on", null, 0.7f); Ev.FilmPressed?.Invoke(true);
         }
@@ -104,6 +105,7 @@ namespace OneWatching
         {
             battery.Level += FilmModel.Reward; G.Audio?.Sfx("phone_charge", null, 0.5f);
             if (G.Game != null) { G.Game.Set("film_" + s.Id, true); G.Game.AddViews(s.Views); if (s.Counts) G.Game.AddSanity(-3f, SanityReason.Clip + ":" + s.Id); }
+            if (filmChance.Filmed(s.Id, Beats.Short(G.Story?.CurrentBeat)) is { Length: > 0 } offered) G.Run?.Mind.Note(Habit.SHOW, true, offered + ".film_" + s.Id);
             Ev.FilmSpotDone?.Invoke(s.Id);
         }
 
@@ -112,7 +114,7 @@ namespace OneWatching
         void TickBreath(float dt)
         {
             bool chase = G.Enemies?.Peeky != null && G.Enemies.Peeky.State == PeekyState.Chase, control = InControl && stance != Stance.Posing; bool assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist);
-            lungs.Tick(control && !rhythm.Active && GameInput.Held(GameAction.HoldBreath), Panic01, dt); if (lungs.Gasp) { Noise(0.4f); G.Game?.AddPanic(4f); GameInput.ClearToggle(GameAction.HoldBreath); breath.InhaleNow(); }
+            lungs.Tick(control && !rhythm.Active && GameInput.Held(GameAction.HoldBreath), Panic01, dt, stance == Stance.Hiding ? inside.AirRate : 1f); if (lungs.Gasp) { Noise(0.4f); G.Game?.AddPanic(4f); GameInput.ClearToggle(GameAction.HoldBreath); breath.InhaleNow(); }
             if (stance == Stance.Posing && pose.Gasping) breath.InhaleNow();
 
             bool may = control && canBreathe && !chase && !running && !lungs.Holding && film.State == FilmModel.Phase.Down; if (!may) rhythm.Stop();
@@ -129,7 +131,7 @@ namespace OneWatching
             // Ordinary breathing is heard through the audio director; here it only moves the body.
             float effort = Mathf.Clamp01((1f - stamina.Value) * 0.9f + (stamina.Winded ? 0.2f : 0f)); if (!own) breath.Tick(Panic01, effort, HoldingBreath, dt);
         }
-        float BreathNoise() => HoldingBreath ? 0f : Mathf.Lerp(0.03f, 0.3f, Mathf.InverseLerp(0.3f, 1f, breath.Effort));
+        float BreathNoise() => HoldingBreath ? 0f : Mathf.Lerp(0.03f, 0.3f, Mathf.InverseLerp(0.3f, 1f, breath.Effort)) * (stance == Stance.Hiding ? inside.Style.Leak : 1f);
 
         // ---- the end
         public bool Dead { get; private set; } Texture2D deathFrame; public Texture2D DeathFrame => deathFrame;
@@ -137,7 +139,7 @@ namespace OneWatching
         {
             if (Dead) return; if (G.Coop?.TryCatch(cause) == true) { Release(); return; }
             deathFrame = FrameGrab.Take(cam, deathFrame); Dead = true; deathT = 0f; film.Stop(); rhythm.Stop(); soft.Cancel(); lookTween.Active = false; ClearPrompt(); GameInput.ClearToggle(GameAction.Pose); GameInput.ClearToggle(GameAction.Crouch);
-            grabber = null; grabT = 0f; grabDone = null; deathP = lastPose.P; deathR = lastPose.R; planar = Vector3.zero; if (carried != null) Drop(); fx.Rumble(1f, 0.35f); Ev.PlayerDied?.Invoke(cause);
+            grabber = null; grabT = 0f; grabDone = null; deathP = lastPose.P; deathR = lastPose.R; planar = Vector3.zero; if (carried != null && held == null) Drop(); fx.Rumble(1f, 0.35f); Ev.PlayerDied?.Invoke(cause);
         }
         /// <summary>The knees go first. If the kill camera takes over, this is never seen.</summary>
         Pose Fall(Pose p, float dt)
@@ -148,7 +150,7 @@ namespace OneWatching
         public void Revive()
         {
             bool was = Dead; Dead = false; LeaveStance(false); grabber = null; grabT = 0f; grabDone = null; stamina.Reset(); lungs.Reset(); rhythm.Stop(); head.Reset(); film.Reset(BaseLive()); G.UI?.SetRecFrame(false); lookTween.Active = false; soft.Cancel(); blendT = 1f; noise = 0f; ForceCrouch = false; danny.Stop(0f); danny.SetHidden(false);
-            ReturnHomes(); if (was) Ev.PlayerRevived?.Invoke();
+            if (held != null) LetGo(); mineDirty = true; ReturnHomes(); if (was) Ev.PlayerRevived?.Invoke();
         }
         public void PlayAnim(string clip, float fade = 0.2f) => danny.Play(clip, fade);
     }

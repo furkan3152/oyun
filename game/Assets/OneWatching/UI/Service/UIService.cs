@@ -1,4 +1,3 @@
-// OWNER IN THIS WAVE: area "night". The phone (AnswerPrompt, page "write", PhoneList, Signal, voicemails, albums, calls) is written by area "tasks" in UIService.Phone.cs, see docs/tech/architecture.md. Night removes this line when done.
 // The interface of the game: layers, input, and who has the screen. What things look like is in Views and ow_ui.uss.
 using System;
 using System.Collections.Generic;
@@ -44,7 +43,7 @@ namespace OneWatching
         {
             Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; GameInput.GamepadLost -= PadLost;
         }
-        void Start() { if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); }
+        void Start() { if (G.Layout != null) PhoneClock.Use(G.Layout.Steps.ConvertAll(s => (s.Id, s.Clock))); if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); }
         void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Style; if (keyboard != null) keyboard.onTextInput -= Typed; FreeTextures(); if (panel) Destroy(panel); GameInput.Resume("ui"); if (ReferenceEquals(G.UI, this)) G.UI = null; }
 
         /// <summary>Settings that change how the interface looks.</summary>
@@ -81,6 +80,7 @@ namespace OneWatching
             if (GameInput.Rebinding) { typed.Clear(); return; }
             var p = Top; bool onPhone = p == null && phoneUp; Page to = p ?? (onPhone ? phone : null); var k = Keyboard.current; var g = Gamepad.current;
             bool pause = GameInput.PressedRaw(GameAction.Pause), cancel = Hit(g?.buttonEast);
+            if (WriteInput(pause, dt)) return;
             if (to is ChoiceView && pause) { Pause(true); typed.Clear(); return; } // the way out of a choice is the pause menu, which stops its clock
             if (pause || (cancel && to != null)) { if (to != null) { if (to.Cancel()) { typed.Clear(); return; } if (onPhone) { ClosePhone(); return; } if (pause && CanPause && !(to is MainMenu or WarningPage)) Pause(true); } else if (pause && CanPause) Pause(true); typed.Clear(); return; }
             if (onPhone && phone.Settled && GameInput.PressedRaw(GameAction.Phone) && G.Player != null && G.Player.Locked) { ClosePhone(); return; } // while he sits still the player module does not listen to this key
@@ -93,7 +93,7 @@ namespace OneWatching
             if (to is SettingsPage st) { if (Hit(g?.leftShoulder)) st.Turn(-1); if (Hit(g?.rightShoulder)) st.Turn(1); }
             if (g != null) { float s = -g.rightStick.ReadValue().y; if (Mathf.Abs(s) > .25f) { if (to is PhoneView ph) ph.Scroll(s * dt * 1100); else if (to is ChannelPage ch) ch.Scroll(s * dt * 1100); } }
         }
-        bool CanPause => G.Game != null && !G.Game.InMenu && !G.Game.Busy && !(Top is DeathPage or EndingPage);
+        bool CanPause => G.Game != null && !G.Game.InMenu && !G.Game.Busy && !(Top is DeathPage or CreditsPage or ViewsPage);
 
         // ---- mouse pointer. The player module frees it for pause, menu, phone, webcam and minigames; pages do it for themselves
         bool pointerMine;

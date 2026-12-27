@@ -73,6 +73,8 @@ class Dress:
         cuff = smooth(.60, .50, puff)
         off = .010 + (.034 * np.sin(np.pi * np.clip(puff / .60, 0, 1)) ** .8) * smooth(-.02, .12, puff) * cuff
         Q = laplace(V.copy(), E, sel * .8, 10, .5)
+        chest = smooth(wz - .01, wz + .05, V[:, 2]) * smooth(nk[2] - .04, nk[2] - .10, V[:, 2]) * smooth(.13, .02, t) * sel       # flat, like the stuffed cloth body it is
+        Q = laplace(Q, E, chest, 90, .6)
         off = off + .010 * (nz.fbm(V * (1, 1, 1), 34, 2) - .5) * smooth(.02, .2, puff) * 2
         Q = Q + n * off[:, None]
         mp = -np.ones(NV, int)

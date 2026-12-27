@@ -1,4 +1,3 @@
-// OWNER IN THIS WAVE: area "tasks" (docs/tech/architecture.md, "Who owns which file"). Night: please do not write here. Tasks removes this line when done.
 // Danny's phone. Small, scuffed, in a cheap case. It is the warmest thing in the building, so it moves like something with weight and never opens over the middle of the picture.
 using System;
 using System.Collections.Generic;
@@ -9,17 +8,17 @@ namespace OneWatching.UI
     /// <summary>What the phone needs to know about the game. Filled by the service; plain data so the phone can be drawn without one.</summary>
     public sealed class PhoneState
     {
-        public PhoneModel Model = new(); public ChatWindow Chat = new(); public IReadOnlyList<(string id, string text, bool done)> Tasks; public int Viewers = 1, Minute = 372, Views = 11, Unique = 1; public bool Live, Wifi = true, Online = true, Cracked, Full;
+        public PhoneModel Model = new(); public ChatWindow Chat = new(); public IReadOnlyList<(string id, string text, bool done)> Tasks; public int Viewers = 1, Minute = 372, Views = 11, Unique = 1; public bool Live, Cracked, Full, Plain; public PhoneSignal Signal; /** in his own hand; null = the task list */ public IReadOnlyList<ListLine> List; public Answers Answers = new(); /** the line over the clock while the phone looks out of the pocket */ public string Banner;
         /// <summary>Real pictures of tonight's clips, newest first.</summary>
         public readonly List<(Texture picture, int views)> Clips = new();
-        public Action<string> PlayVoicemail, OpenNote, OpenAlbum; public Action StopVoicemail; public Func<string, IReadOnlyList<string>> VoicemailLines; public Action<int> Video;
+        public Action<string> PlayVoicemail, OpenNote, OpenAlbum; public Action StopVoicemail; public Action<string> CallOut; public Func<string, IReadOnlyList<string>> VoicemailLines; public Action<int> Video;
         /// <summary>5 % at 3:12, which is also what the emergency light gives you.</summary>
         public int Battery => Mathf.RoundToInt(Mathf.Lerp(88, 5, Mathf.InverseLerp(372, 912, Minute)));
     }
 
     public sealed class PhoneView : Page
     {
-        public readonly PhoneState S; public PhonePage At { get; private set; } readonly VisualElement body, screen, content, foot, glow; readonly Label clock, net, batt, head; readonly Scroller scroll; readonly Stack<Action> back = new(); string sub; int modelVersion = -1, chatVersion = -1; int minute = -1, viewers = -1; object tasksRef; CodeLock code;
+        public readonly PhoneState S; public PhonePage At { get; private set; } readonly VisualElement body, screen, content, foot, glow; readonly Label clock, net, batt, head; readonly Scroller scroll; readonly Stack<Action> back = new(); string sub; int modelVersion = -1, chatVersion = -1; int minute = -1, viewers = -1, answersVersion = -1; object tasksRef, listRef; CodeLock code;
         public override bool Modal => false; public override bool Wraps => false;
         public PhoneView(PhoneState s) : base("phone-page")
         {
@@ -36,7 +35,7 @@ namespace OneWatching.UI
         public void Peek(float seconds) { peek = Mathf.Max(peek, seconds); }
         public void Carry(float dt, Vector2 look, float walk, float time, bool calm)
         {
-            dt = Mathf.Min(dt, .05f); peek = Mathf.Max(0, peek - dt); Vector2 want = open ? Vector2.zero : new Vector2(26, peek > 0 ? 775 : 1100);
+            dt = Mathf.Min(dt, .05f); peek = Mathf.Max(0, peek - dt); Vector2 want = open ? Vector2.zero : new Vector2(26, call != null ? 380 : peek > 0 ? 775 : 1100);
             if (open && !calm) want += new Vector2(Mathf.Sin(time * .9f) * 2.5f - Mathf.Clamp(look.x, -40, 40) * .5f, Mathf.Sin(time * 1.35f + 1) * 3f + Mathf.Abs(Mathf.Sin(time * 5.2f)) * walk * 9f);
             vel += ((want - pos) * 118f - vel * 17.5f) * dt; pos += vel * dt; float tw = (open ? 1.6f : 7f) + Mathf.Clamp(vel.y * -.004f + vel.x * .01f, -5, 5); tiltVel += ((tw - tilt) * 90f - tiltVel * 14f) * dt; tilt += tiltVel * dt; body.Move(pos.x, pos.y); body.Turn(tilt); glow.Op(Mathf.Clamp01(1 - pos.y / 500f) * .8f);
         }
@@ -44,19 +43,19 @@ namespace OneWatching.UI
         // ---- pages
         public void Go(PhonePage p, bool root = false) { if (root) back.Clear(); else { var was = At; var w = sub; back.Push(() => { At = was; sub = w; Build(); }); } At = p; sub = null; Build(); }
         void Into(string s) { var was = At; var w = sub; back.Push(() => { At = was; sub = w; Build(); }); sub = s; Build(); }
-        public override bool Cancel() { if (playing >= 0) StopVideo(); if (draft != null) return true; if (back.Count > 0) { Sound?.Invoke("ui_back"); back.Pop()(); return true; } if (At != PhonePage.Home) { Sound?.Invoke("ui_back"); At = PhonePage.Home; sub = null; Build(); return true; } return false; }
+        public override bool Cancel() { if (writer != null) return true; if (playing >= 0) StopVideo(); if (draft != null) return true; if (back.Count > 0) { Sound?.Invoke("ui_back"); back.Pop()(); return true; } if (At != PhonePage.Home) { Sound?.Invoke("ui_back"); At = PhonePage.Home; sub = null; Build(); return true; } return false; }
         protected override void FocusChanged(Item it, bool pointer) { if (!pointer) scroll.Reveal(it.El, 70); }
         Item Row(VisualElement e, Action a) { content.Add(e); return Button(e, a); }
 
         public void Build()
         {
-            int keep = Index; ClearItems(); content.Clear(); foot.Clear(); screen.Is("ph-home", At == PhonePage.Home); screen.Is("ph-dark", At == PhonePage.Live || sub == "code" || sub == "normal"); code = null; modelVersion = S.Model.Version; chatVersion = S.Chat.Version; tasksRef = S.Tasks; viewers = S.Viewers; scroll.Reset(); bool end = false; draftBox = null;
+            int keep = Index; ClearItems(); content.Clear(); foot.Clear(); screen.Is("ph-home", At == PhonePage.Home); screen.Is("ph-dark", At == PhonePage.Live && sub == null || sub == "code" || sub == "normal"); code = null; modelVersion = S.Model.Version; chatVersion = S.Chat.Version; tasksRef = S.Tasks; listRef = S.List; answersVersion = S.Answers.Version; viewers = S.Viewers; scroll.Reset(); bool end = false; draftBox = null; holders.Clear(); composer = null;
             string title = At == PhonePage.Home ? null : T.S("ui_phone_" + At.ToString().ToLowerInvariant());
             switch (At)
             {
                 case PhonePage.Home: Home(); break;
                 case PhonePage.Live: end = true; Live(); break;
-                case PhonePage.Messages: if (sub == null) Threads(); else { title = Who(sub); end = true; Thread(sub); } break;
+                case PhonePage.Messages: if (sub == null) Threads(); else if (sub == "write") { title = Who("mom"); end = true; Writing(); } else { title = Who(sub); end = true; Thread(sub); } break;
                 case PhonePage.Voicemail: Voicemail(); break;
                 case PhonePage.Gallery: if (sub == null) Albums(); else title = Album(sub); break;
                 case PhonePage.Tasks: Tasks(); break; case PhonePage.Notes: Notes(); break; case PhonePage.Analytics: Analytics(); break;
@@ -69,7 +68,7 @@ namespace OneWatching.UI
         Label bigClock;
         void Home()
         {
-            content.Add(bigClock = El.Txt(PhoneClock.Text(S.Minute), "ph-bigclock")); content.Add(El.Txt(T.S(PhoneClock.Morning(S.Minute) ? "ui_phone_date2" : "ui_phone_date"), "ph-date")); var grid = El.Div("ph-grid").In(content);
+            content.Add(bigClock = El.Txt(PhoneClock.Text(S.Minute), "ph-bigclock")); content.Add(El.Txt(T.S(PhoneClock.Morning(S.Minute) ? "ui_phone_date2" : "ui_phone_date"), "ph-date")); if (S.Banner != null) content.Insert(0, PhoneParts.Banner(S.Banner)); var (caller, calls) = S.Model.Unseen(); if (caller != null) content.Add(PhoneParts.Missed(T.S("ui_phone_missed", Who(caller), calls))); var grid = El.Div("ph-grid").In(content);
             foreach (var p in apps)
             {
                 int n = p == PhonePage.Messages ? S.Model.UnreadMessages : p == PhonePage.Voicemail ? S.Model.NewVoicemails : 0; var page = p;
@@ -104,17 +103,51 @@ namespace OneWatching.UI
         }
         void Thread(string who)
         {
-            S.Model.UnreadMessages = 0; if (who == "mom" && !S.Full) content.Add(El.Txt(T.S("ui_phone_older"), "ph-time")); int last = -999;
+            S.Model.UnreadMessages = 0; S.Model.SeeCalls(); if (who == "mom" && S.Signal != PhoneSignal.Full) { var ring = El.Div("ph-row", El.Txt(calling ?? T.S("ui_phone_call"), "ph-row-t grow")); ring.style.whiteSpace = WhiteSpace.Normal; Row(ring, () => S.CallOut?.Invoke(who)); }
+            if (who == "mom" && !S.Full) content.Add(El.Txt(T.S("ui_phone_older"), "ph-time")); int last = -999;
             foreach (var m in Of(who))
             {
                 if (m.Minute >= 0 && m.Minute - last > 12) { content.Add(El.Txt(PhoneClock.Text(m.Minute) + (PhoneClock.Morning(m.Minute) ? " AM" : " PM"), "ph-time")); last = m.Minute; }
-                content.Add(El.Div(m.Mine ? "bubble mine" : who == "mom" ? "bubble mom" : "bubble", El.Txt(El.Safe(m.Text), "bubble-t")));
-                if (m.Mine && m.Minute >= 0) content.Add(El.Txt(T.S(Undelivered(m.Minute) ? "ui_phone_failed" : "ui_phone_delivered"), Undelivered(m.Minute) ? "ph-sent failed" : "ph-sent"));
+                var b = El.Div(m.Mine ? "bubble mine" : who == "mom" ? "bubble mom" : "bubble", El.Txt(El.Safe(m.Text), "bubble-t")); content.Add(b);
+                if (S.Answers.Under(m.Line) != null) { var h = El.Div(); h.style.minHeight = 58; content.Add(h); holders[m.Line] = h; Button(b, null).Muted = true; Items[Items.Count - 1].Hint = m.Line; } // resting on it is enough
+                if (m.Mine && m.Minute >= 0) content.Add(State(m));
             }
             if (draft != null) Draft();
         }
-        /// <summary>No cell service in the mall until its router wakes up at c4.04.</summary>
-        static bool Undelivered(int minute) => minute >= 451 && minute < 888;
+        static Label State(PhoneModel.Message m) => El.Txt(PhoneModel.StateOf(m) switch { PhoneModel.Sent.Failed => T.S("ui_phone_failed"), PhoneModel.Sent.Sending => T.S("ui_phone_sending"), _ => m.At >= 0 ? T.S("ui_phone_deliveredat", Clock(m.At)) : T.S("ui_phone_delivered") }, PhoneModel.StateOf(m) == PhoneModel.Sent.Failed ? "ph-sent failed" : "ph-sent");
+        public static string Clock(int minute) => PhoneClock.Text(minute) + (PhoneClock.Morning(minute) ? " AM" : " PM");
+        /// <summary>He rings her himself. The line says how that goes; empty takes it away.</summary>
+        public void Calling(string say) { calling = string.IsNullOrEmpty(say) ? null : say; if (At == PhonePage.Messages && sub != null && writer == null && draft == null) Build(); } string calling;
+
+        // ---- [E] Answer, under the message he rests on, else at the lower edge
+        readonly Dictionary<string, VisualElement> holders = new();
+        /// <summary>The message his eyes are on, when a prompt can stand under it.</summary>
+        public string Resting => At == PhonePage.Messages && sub != null && Current?.Hint != null && holders.ContainsKey(Current.Hint) ? Current.Hint : null;
+        public VisualElement PlaceFor(string message) => message != null && holders.TryGetValue(message, out var h) ? h : foot;
+
+        // ---- a text that writes itself
+        SelfWriting writer; IReadOnlyList<string> above; VisualElement composer; Label typed; bool cursorOn; string shownText; public bool Writes => writer != null;
+        public void Write(SelfWriting w, IReadOnlyList<string> thread) { writer = w; above = thread; back.Clear(); At = PhonePage.Messages; sub = "write"; Build(); }
+        public void WriteDone() { writer = null; above = null; if (sub == "write") { sub = "mom"; Build(); } }
+        void Writing()
+        {
+            if (above != null) foreach (var raw in above)
+                {
+                    if (string.IsNullOrEmpty(raw)) { var gap = El.Div(); gap.style.height = 34; content.Add(gap); continue; } bool mine = raw.StartsWith("me:", StringComparison.Ordinal); string id = mine ? raw.Substring(3) : raw;
+                    content.Add(El.Div(mine ? "bubble mine" : "bubble mom", El.Txt(El.Safe(T.Has(id) ? T.S(id) : id), "bubble-t")));
+                }
+            foreach (var t in writer.Sent) { content.Add(El.Div("bubble mine", El.Txt(El.Safe(t), "bubble-t"))); content.Add(El.Txt(T.S(S.Signal == PhoneSignal.Full ? "ui_phone_delivered" : "ui_phone_sending"), "ph-sent")); }
+            foot.Add(composer = PhoneParts.Composer(out typed)); shownText = null; ShowTyped();
+        }
+        /// <summary>Same text in the box, with the cursor behind it. It does not blink for people who asked for a calm picture.</summary>
+        void ShowTyped() { if (typed == null || writer == null) return; string t = El.Safe(writer.Text) + (cursorOn ? "|" : "<alpha=#00>|"); if (t != shownText) typed.text = shownText = t; }
+        float blink; public bool Calm;
+        /// <summary>A message went out: it stands in the thread now.</summary>
+        public void WriteSent() { if (sub == "write") Build(); }
+
+        // ---- somebody rings. The phone comes half out of the pocket, by itself
+        VisualElement call; Label callTime; int callSecond; Incoming ringing; public VisualElement CallFoot { get; private set; }
+        public void ShowCall(Incoming c, string kind) { call?.RemoveFromHierarchy(); call = null; ringing = c; if (c == null) return; screen.Add(call = PhoneParts.Call(Who(c.From), T.S(kind), out callTime, out var f)); CallFoot = f; callSecond = -1; }
 
         // ---- a choice as text drafts
         string[] draft; Action<int> onDraft; VisualElement draftBox;
@@ -132,7 +165,7 @@ namespace OneWatching.UI
             for (int i = S.Model.Voicemails.Count - 1; i >= 0; i--)
             {
                 var v = S.Model.Voicemails[i]; bool on = vm == v.Id; string[] h = T.Or(v.Id + "_ui_01", T.S("ui_from_mom")).Split('\n'); string id = v.Id; int dot = h.Length > 1 ? h[1].LastIndexOf('\u00b7') : -1;
-                var row = El.Div(on ? "ph-vm on" : v.Heard ? "ph-vm" : "ph-vm new", El.Div("row", El.Txt(h[0], "ph-row-t grow"), El.Txt(dot > 0 ? h[1].Substring(dot + 1).Trim() : "", "ph-vm-len")), El.Txt(PhoneClock.Text(v.Minute) + (PhoneClock.Morning(v.Minute) ? " AM" : " PM"), "ph-row-s"));
+                var row = El.Div(on ? "ph-vm on" : v.Heard ? "ph-vm" : "ph-vm new", El.Div("row", El.Txt(h[0], "ph-row-t grow"), El.Txt(dot > 0 ? h[1].Substring(dot + 1).Trim() : "", "ph-vm-len")), El.Txt(PhoneClock.Text(v.Minute) + (PhoneClock.Morning(v.Minute) ? " AM" : " PM") + (v.File ? "  \u00b7  " + T.S("ui_phone_file") : ""), "ph-row-s"));
                 if (on) { vmLabels.Clear(); var box = El.Div("ph-script").In(row); foreach (var l in S.VoicemailLines?.Invoke(id) ?? Array.Empty<string>()) { var t = El.Txt(El.Safe(l), "ph-script-t"); vmLabels.Add(t); box.Add(t); } MarkLine(); }
                 Row(row, () => { if (vm == id) { vm = null; S.StopVoicemail?.Invoke(); } else { S.StopVoicemail?.Invoke(); vm = id; vmLine = -1; S.PlayVoicemail?.Invoke(id); } Build(); });
             }
@@ -148,7 +181,7 @@ namespace OneWatching.UI
         {
             var g = El.Div("ph-albums").In(content);
             void A(string id, string name, string cover, int n, bool locked) { var t = El.Div("album-pic"); if (!locked) t.Pic(cover); if (id == "clips" && S.Clips.Count > 0) t.Pic(S.Clips[0].picture); if (locked) { t.Is("locked", true); t.Add(Shapes.Lock("album-lock")); } var e = El.Div("album", t, El.Txt(name, "album-t"), El.Txt(locked ? "" : n.ToString(), "ph-row-s")).In(g); Button(e, () => { S.OpenAlbum?.Invoke(id); Into(locked ? "code" : id); }); }
-            A("thumbnails", T.S("c0_03_ui_05"), "ui_gallery_shocked_left", 3, false); A("food", T.S("c0_03_ui_06"), "ui_gallery_soup", 3, false); if (S.Clips.Count > 0) A("clips", T.S("ui_phone_clips"), null, S.Clips.Count, false); A("normal", T.S("c0_03_ui_07"), "ui_gallery_normal_1", 4, !S.Model.Unlocked("normal"));
+            A("thumbnails", T.S("c0_03_ui_05"), "ui_gallery_shocked_left", 3, false); A("posted", T.S("ui_phone_posted"), "ui_gallery_posted_1", PhoneParts.Posted * 2, false); if (AssetCatalog.Get<Texture2D>("ui_gallery_posted_1") == null) g[g.childCount - 1][0].Insert(0, PhoneParts.Photo(1, false)); A("food", T.S("c0_03_ui_06"), "ui_gallery_soup", 3, false); if (S.Clips.Count > 0) A("clips", T.S("ui_phone_clips"), null, S.Clips.Count, false); A("normal", T.S("c0_03_ui_07"), "ui_gallery_normal_1", 4, !S.Model.Unlocked("normal"));
         }
         int playing = -1; float videoT; Label dots;
         string Album(string id)
@@ -157,6 +190,7 @@ namespace OneWatching.UI
             switch (id)
             {
                 case "thumbnails": Picture("ui_gallery_shocked_left", T.S("c0_03_ui_08")); Picture("ui_gallery_shocked_right", T.S("c0_03_ui_09")); Picture("ui_gallery_pointing", T.S("c0_03_ui_10")); return T.S("c0_03_ui_05");
+                case "posted": for (int i = 1; i <= PhoneParts.Posted; i++) { Row(PhoneParts.Pair(i, false, T.S("ui_posted_" + i)), null).Muted = true; Row(PhoneParts.Pair(i, true, T.S("ui_posted_" + i + "_file")), null).Muted = true; } return T.S("ui_phone_posted");
                 case "food": Picture("ui_gallery_soup", T.S("c0_03_ui_11")); Picture("ui_gallery_soup_above", T.S("c0_03_ui_12")); Picture("ui_gallery_lasagna", T.S("c0_03_ui_13")); return T.S("c0_03_ui_06");
                 case "clips": foreach (var (p, v) in S.Clips) Row(El.Div("ph-photo", El.Div("ph-photo-pic").Pic(p), El.Txt(T.S("ui_views", Num.Short(v)), "ph-photo-t")), null).Muted = true; return T.S("ui_phone_clips");
                 case "normal":
@@ -176,7 +210,7 @@ namespace OneWatching.UI
         void Dots(string say) { dots.Set(say ?? new string('\u25cf', code.Entered.Length) + new string('\u25cb', 4 - code.Entered.Length)); dots.Is("nope", say != null); }
         public override void Typed(char c) { if (code != null && c == '\b') { code.Back(); Dots(null); } }
 
-        void Tasks() { int n = 0; if (S.Tasks != null) foreach (var t in S.Tasks) if (!string.IsNullOrEmpty(t.text)) { content.Add(HudView.TaskRow(t.text, t.done)); n++; } if (n == 0) content.Add(El.Txt(T.S("ui_phone_notasks"), "ph-empty")); }
+        void Tasks() { if (S.List != null) { if (S.List.Count > 0) content.Add(PhoneParts.Hand(S.List, S.Plain)); return; } int n = 0; if (S.Tasks != null) foreach (var t in S.Tasks) if (!string.IsNullOrEmpty(t.text)) { content.Add(HudView.TaskRow(t.text, t.done)); n++; } if (n == 0) content.Add(El.Txt(T.S("ui_phone_notasks"), "ph-empty")); }
         void Notes()
         {
             if (S.Model.Notes.Count == 0) content.Add(El.Txt(T.S("ui_phone_nonotes"), "ph-empty"));
@@ -199,9 +233,10 @@ namespace OneWatching.UI
         public override void Tick(float dt)
         {
             if (S.Minute != minute) { minute = S.Minute; clock.Set(PhoneClock.Text(minute)); batt.Set(S.Battery + "%"); batt.Is("low", S.Battery <= 10); if (At == PhonePage.Home) bigClock?.Set(PhoneClock.Text(minute)); }
-            net.Set(T.S(!S.Online ? "ui_phone_noservice" : S.Wifi ? "ui_phone_wifi" : "ui_phone_bar"));
+            net.Set(T.S(PhoneLine.Word(S.Signal))); if (writer != null) { blink = (blink + dt) % 1.06f; cursorOn = Calm || blink < .53f; ShowTyped(); }
+            if (ringing != null && callTime != null && ringing.Talking && (int)ringing.Talks != callSecond) { callSecond = (int)ringing.Talks; callTime.Set($"{callSecond / 60}:{callSecond % 60:00}"); }
             if (At == PhonePage.Live) { if (S.Viewers != viewers) { viewers = S.Viewers; liveCount?.Set(S.Live ? T.S("ui_watching", Num.Group(viewers)) : T.S("ui_phone_offline")); } if (S.Chat.Version != chatVersion && S.Chat.History.Count > 0) { chatVersion = S.Chat.Version; bool end = scroll.AtEnd; var m = S.Chat.History[S.Chat.History.Count - 1]; if (lastChat != m) { lastChat = m; if (content.childCount > 0 && content[0].ClassListContains("ph-empty")) content.Clear(); content.Add(El.Txt(HudView.Line(m), "ph-chat")); if (content.childCount > ChatWindow.MaxHistory) content.RemoveAt(0); if (end) endIn = 2; } } }
-            else if (S.Model.Version != modelVersion || (At == PhonePage.Tasks && !ReferenceEquals(tasksRef, S.Tasks))) Build();
+            else if (S.Model.Version != modelVersion && writer == null || At == PhonePage.Messages && S.Answers.Version != answersVersion && draft == null && writer == null || (At == PhonePage.Tasks && !(ReferenceEquals(tasksRef, S.Tasks) && ReferenceEquals(listRef, S.List)))) Build();
             if (endIn > 0 && --endIn == 0) scroll.ToEnd(); if (shake >= 0) { shake += dt; dots.Move(Mathf.Sin(shake * 50) * 12 * Mathf.Max(0, 1 - shake * 2.6f), 0); if (shake > .75f) { shake = -1; Dots(null); } } scroll.Tick(dt);
         }
         ChatWindow.Row lastChat;

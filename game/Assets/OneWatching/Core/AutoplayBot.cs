@@ -10,7 +10,7 @@ namespace OneWatching
     public sealed class AutoplayBot : MonoBehaviour
     {
         const float ReachForUse = 1.35f;
-        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting;
+        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers;
         readonly Queue<(string name, float at)> pending = new();
 
         void Awake()
@@ -20,6 +20,7 @@ namespace OneWatching
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
             Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
             Ev.LineFinished += id => stall.Progress("line " + id); Ev.Interacted += id => { stall.Progress("use " + id); if (has && goal.Id == id) Finish(); }; Ev.ItemChanged += (id, n) => stall.Progress($"item {id} {n}"); Ev.MinigameFinished += (k, _) => stall.Progress($"minigame {k} {t:0}"); Ev.FilmSpotDone += id => { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }; Ev.ObjectiveDone += id => stall.Progress("done " + id);
+            Ev.PanelChanged += (id, on, _) => stall.Progress($"panel {id} {on}"); Ev.ThingChanged += (id, what) => stall.Progress($"thing {id} {what}"); Ev.SwitchChanged += (id, on, _) => stall.Progress($"switch {id} {on}"); Ev.Answered += id => stall.Progress("answer " + id); Ev.ShutterTurned += (id, turns) => stall.Progress($"turns {(int)turns / 5}"); answers = GameState.Args.Has("answer");
         }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
         void OnDestroy() { Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
@@ -37,7 +38,7 @@ namespace OneWatching
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
         void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1;
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); if (!GameState.Args.Has("continue")) endAt = t + 3f; } float endAt = -1, asked;
         void OnDeath(string cause) { deaths++; Finish(); Debug.Log($"DEATH {cause} beat={beat} n={deaths} t={t:0.0}"); }
         void OnGoal(BotGoal g)
         {
@@ -58,12 +59,18 @@ namespace OneWatching
             if (endAt > 0 && t >= endAt) { Quit(0, "ending"); return; }
             if (stall.Tick(dt)) { Quit(2, $"stalled in {beat}, goal {(has ? goal.Kind + " " + goal.Id : "none")}, player {(G.Player != null ? G.Player.Transform.position.ToString("F1") : "-")} room {(G.Player != null ? G.World?.RoomAt(G.Player.Transform.position) : "-")}"); return; }
             if (G.Minigames != null && G.Minigames.Active) { Release(); G.Minigames.AutoSolve(); return; }
+            // -answer: he answers his mother whenever she asks. Without it he never does
+            if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { if ((asked += dt) % 1.2f < .8f) { if (held == null) Hold("Interact"); } else if (held == "Interact") Release(); return; } asked = 0f;
             var p = G.Player; if (!has || p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             switch (goal.Kind)
             {
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
                 case "interact": Use(p, ReachForUse); break;
+                // a hand that stays where it is: starter, UP, the can over the filler, a call
+                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) Hold("Interact"); else if (held == "Interact") Release(); } break;
+                case "answer": Release(); if (BotRules.Presses(goalAge, 1.2f, .3f)) Hold("Interact"); break;
+                case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); if (p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered) Press("HoldBreath", true); else Press("HoldBreath", false); break;
                 case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;

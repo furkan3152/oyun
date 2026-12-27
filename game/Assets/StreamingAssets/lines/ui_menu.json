@@ -116,7 +116,7 @@
   },
   "ui_wipe_note": {
     "who": "ui",
-    "text": "Every ending goes. Your saved run and your settings stay.",
+    "text": "Everything it remembers about you goes. Your saved run and your settings stay.",
     "beat": "sys"
   },
   "ui_diff_title": {
@@ -136,7 +136,7 @@
   },
   "ui_mode_story_help": {
     "who": "ui",
-    "text": "One night at Merryfield. Two and a half hours, eight ways out.",
+    "text": "One night at Merryfield. Two to three hours.",
     "beat": "sys"
   },
   "ui_mode_coop": {
@@ -404,16 +404,6 @@
     "text": "Enter: skip",
     "beat": "sys"
   },
-  "ui_ending_1": {
-    "who": "ui",
-    "text": "Dinner",
-    "beat": "sys"
-  },
-  "ui_ending_2": {
-    "who": "ui",
-    "text": "The Closet",
-    "beat": "sys"
-  },
   "ui_ending_3": {
     "who": "ui",
     "text": "Number 8",
@@ -439,9 +429,20 @@
     "text": "Take His Hand",
     "beat": "sys"
   },
-  "ui_ending_8": {
+  "ui_menu_unsent": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i am comi",
+    "beat": "sys"
+  },
+  "ui_again_title": {
     "who": "ui",
-    "text": "The Viewer",
+    "text": "From where?",
+    "beat": "sys"
+  },
+  "ui_again_note": {
+    "who": "ui",
+    "text": "As it was then.",
     "beat": "sys"
   }
 }

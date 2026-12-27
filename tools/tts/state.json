@@ -1,0 +1,16 @@
+{
+"c1_01_danny_08": {"dry": "e936969fce9c976c", "seed": 1555596957, "tried": 3, "score": 0.0, "heard": "Hey, it's Danny and I'm here", "wet": "82551b24befbe2a1"},
+"c1_07_mom_01": {"dry": "e83a4c886fcb622c", "seed": 2121981395, "tried": 3, "score": 0.0, "heard": "Hey, it's ready.", "wet": "9838f0bb6ea0ed80"},
+"c1_08_pa_02": {"dry": "7d7ab353ee57320a", "seed": 1640716873, "tried": 1, "score": 0.0, "heard": "Thank you for 34 years.", "wet": "04a97d2af9baff0e"},
+"c1_12_danny_02": {"dry": "c60f0c44585a5215", "seed": 383042914, "tried": 3, "score": 0.0, "heard": "84%, what do you mean 80?", "wet": "d61a04a89b97f3e7"},
+"c2_01_danny_01": {"dry": "7a915bea5ec81468", "seed": 414112435, "tried": 3, "score": 0.023, "heard": "Okay, camera's dead, just the camera.", "same": 0.698, "f0": 137.8, "wps": 2.52, "why": {"taste": 0.023}, "wet": "984be1c1a473f328"},
+"c2_04_doll_01": {"dry": "c71996884f8a801e", "seed": 2048989451, "tried": 3, "score": 0.0, "heard": "Hello. Good luck.", "wet": "442a70e2450df080"},
+"c2_06_danny_04": {"dry": "37f59ed3b87c9a21", "seed": 169382418, "tried": 2, "score": 0.127, "heard": "He's got breath. Why's he got breath?", "same": 0.327, "f0": 400.7, "wps": 4.22, "why": {"taste": 0.127}, "wet": "c5a5486bed0c48d6"},
+"co1_03_zoe_01": {"dry": "75a2233bb17a1b49", "seed": 1673908526, "tried": 1, "score": 0.0, "heard": "Your elbow is in my entire face.", "wet": "7896a8a97723e1cc"},
+"co3_01_zoe_01": {"dry": "58ade0fbb9e6322a", "seed": 2039246738, "tried": 1, "score": 0.0, "heard": "Zoe to Danny, over.", "wet": "873f9ef9dc544b4f"},
+"ep_01_detective_06": {"dry": "4073e3cfd5885d4d", "seed": 367457965, "tried": 3, "score": 0.0, "heard": "Then how tall is whoever's holding this?", "wet": "1f7685a83122fe1b"},
+"mom_vm2_mom_02": {"dry": "8fe1f6901c8c2cf7", "seed": 1285508752, "tried": 3, "score": 0.0, "heard": "And I'd say, don't look at it, honey. It gets bored if you don't look.", "wet": "485f4ba1bbcf1ed8"},
+"t1_doll_01": {"wet": "df99d75dbed2cb34"},
+"t1_ricky_02": {"dry": "f0eca571a80ed988", "seed": 2033832342, "tried": 2, "score": 0.01, "heard": "8 contestants. 24 hours. Last one standing goes on TV.", "same": 0.719, "f0": 190.7, "wps": 2.67, "why": {"taste": 0.01}, "wet": "daccbc0b7ef9e413"},
+"t4_sam_01": {"dry": "6be6979128c66c52", "seed": 378278822, "tried": 3, "score": 0.0, "heard": "It smells like soup in here.", "wet": "ebbd966c5a68756f"}
+}

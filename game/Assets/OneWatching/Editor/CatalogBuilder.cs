@@ -19,10 +19,10 @@ namespace OneWatching.EditorTools
         {
             var entries = new List<AssetCatalog.Entry>(); var seen = new Dictionary<(string, Type), string>(); var problems = new List<string>();
             var roots = new[] { ArtNames.Art.TrimEnd('/'), ArtNames.Audio.TrimEnd('/') }.Where(AssetDatabase.IsValidFolder).ToArray();
-            if (roots.Length > 0) foreach (var path in AssetDatabase.FindAssets("", roots).Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(p => p, StringComparer.Ordinal))
+            if (roots.Length > 0) foreach (var path in AssetDatabase.FindAssets("", roots).Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(IsRoom).ThenBy(p => p, StringComparer.Ordinal))
             {
                 if (AssetDatabase.IsValidFolder(path) || path.Contains("/Licenses/") || path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) continue; string id = Path.GetFileNameWithoutExtension(path); var main = AssetDatabase.LoadMainAssetAtPath(path); if (main == null) continue;
-                if (Wanted(main)) Add(id, main, path, true);
+                bool room = IsRoom(path); if (Wanted(main)) { if (room) Add(AssetCatalog.RoomPrefix + id, main, path, true); Add(id, main, path, !room); }
                 if (main is GameObject) foreach (var c in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal)).OrderBy(c => c.name, StringComparer.Ordinal)) { Add(id + "@" + c.name, c, path, true); Add(c.name, c, path, false); }
             }
             Directory.CreateDirectory(Folder); var cat = AssetDatabase.LoadAssetAtPath<AssetCatalog>(AssetPath); bool made = cat == null; if (made) cat = ScriptableObject.CreateInstance<AssetCatalog>();
@@ -35,6 +35,8 @@ namespace OneWatching.EditorTools
                 seen[key] = path; entries.Add(new AssetCatalog.Entry { Id = name, Asset = a });
             }
         }
+        /// <summary>Models of rooms come last and have a name of their own: a thing may be called like the room it stands in.</summary>
+        public static bool IsRoom(string path) => path.StartsWith(ArtNames.Art + "Env/", StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
         static bool Wanted(Object o) => o is GameObject or Texture or Material or AudioClip or AnimationClip or TextAsset or Shader or ComputeShader or Font or Mesh or UnityEngine.UIElements.StyleSheet or UnityEngine.UIElements.VisualTreeAsset or UnityEngine.UIElements.PanelSettings or UnityEngine.TextCore.Text.FontAsset;
         static bool Same(IReadOnlyList<AssetCatalog.Entry> a, List<AssetCatalog.Entry> b) { if (a.Count != b.Count) return false; for (int i = 0; i < b.Count; i++) if (a[i].Id != b[i].Id || a[i].Asset != b[i].Asset) return false; return true; }
     }

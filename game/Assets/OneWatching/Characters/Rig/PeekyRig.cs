@@ -26,7 +26,7 @@ namespace OneWatching.Chars
     /// </summary>
     public sealed class PeekyRig
     {
-        public readonly RigMap Map; public readonly Gait Gait; readonly Shape smile, jaw, sad, iris; readonly Func<Vector3, Vector3> ground; readonly HandGoal[] goal = new HandGoal[2]; readonly float[] goalW = new float[2]; readonly HandGoal[] goalNow = new HandGoal[2];
+        public readonly RigMap Map; public readonly Gait Gait; readonly Shape smile, jaw, sad, iris, tear; readonly Func<Vector3, Vector3> ground; readonly HandGoal[] goal = new HandGoal[2]; readonly float[] goalW = new float[2]; readonly HandGoal[] goalNow = new HandGoal[2];
         PeekyPosture now = PeekyPosture.Stand; Spring3 body = new(1.15f, .34f), sway = new(.62f, .16f), armL = new(.95f, .2f), armR = new(.88f, .2f), bow = new(2.6f, .15f); Vector3 lastVel; Vector2 eyes; float headYaw, headPitch, tiltNow, clock, stoop, irisNow = .15f, irisPulse, smileNow = .25f, jawNow, sadNow; bool first = true;
 
         // inputs, set by the actor every tick
@@ -39,10 +39,17 @@ namespace OneWatching.Chars
         public PeekyRig(GameObject model, Func<Vector3, Vector3> ground)
         {
             Map = new RigMap(model.transform); this.ground = ground; Gait = new Gait(new Vector3[4]); Homes(); Gait.Snap(model.transform.position, model.transform.eulerAngles.y, ground);
-            smile = new Shape(model, "smile_wide"); jaw = new Shape(model, "jaw_open"); sad = new Shape(model, "sad"); iris = new Shape(model, "lens_iris");
+            smile = new Shape(model, "smile_wide"); jaw = new Shape(model, "jaw_open"); sad = new Shape(model, "sad"); iris = new Shape(model, "lens_iris"); tear = new Shape(model, "head_tear");
         }
         void Homes() { ref var p = ref now; var l = Gait.Limbs; l[0].Home = new(-p.FootX, 0, p.FootZ); l[1].Home = new(p.FootX, 0, p.FootZ); l[2].Home = new(-p.HandX, 0, p.HandZ); l[3].Home = new(p.HandX, 0, p.HandZ * .97f); }
         public void Cut() { first = true; hugLean = Vector3.zero; body.Snap(Vector3.zero); sway.Snap(Vector3.zero); armL.Snap(Vector3.zero); armR.Snap(Vector3.zero); leanNow = LeanTo; now = Posture; goalW[0] = goalW[1] = 0; Homes(); Gait.Snap(Map.Model.position, Map.Model.eulerAngles.y, ground); }
+        /// <summary>The seam of his head, 0 closed to 1 open. False: this model has none.</summary>
+        public bool Tear(float open) { tear.Set(open); return tear.Any; }
+        /// <summary>Where the seam is: on his left in front, a hand above the eyes. at: on the fur, out: away from the head, along: up the seam.</summary>
+        public void SeamAt(out Vector3 at, out Vector3 outward, out Vector3 along)
+        {
+            var f = HeadForward.normalized; var up = Map.Has(Bone.Head) ? Map.Orientation(Bone.Head) * Vector3.up : Vector3.up; var left = Vector3.Cross(f, up).normalized; var c = EyePoint - f * .19f; var side = (f + left).normalized; outward = (side * .82f + up * .57f).normalized; along = (up * .82f - side * .57f).normalized; at = c + outward * .2f;
+        }
         /// <summary>The aperture bites and lets go: he has focused.</summary>
         public void FocusPulse() => irisPulse = 1f;
         public void Reach(int s, Vector3 pos, Vector3 forward, Vector3 back, float curl = .15f) => goal[s] = new HandGoal { Pos = pos, Forward = forward, Back = back, Curl = curl, Weight = 1 };

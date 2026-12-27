@@ -3,23 +3,27 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using OneWatching.UI;
 namespace OneWatching
 {
     public sealed partial class UIService
     {
         MainMenu menu; readonly MenuNumber number = new(); bool pauseOpen, viralNow, focused = true; string wantedStart; CancellationTokenSource net;
-        void OnApplicationFocus(bool f) => focused = f;
-        void OnEnding(string id) { if (Endings.Index(id) == 5) viralNow = true; }
+        void OnApplicationFocus(bool f) { focused = f; if (!f) menu?.LookedAway(); }
+        void OnEnding(string id) { if (id == Endings.Viral) viralNow = true; }
 
         public void ContentWarning(Action done) { Push(new WarningPage(k => On(k), (k, v) => G.Settings?.Set(k, v ? 1 : 0)), () => { G.Settings?.Save(); done?.Invoke(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) Pop(Top); }
 
         public void ShowMenu()
         {
-            CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; menu = Push(new MainMenu(Seen, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct)); menu.Calm = Calm; menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
+            CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; traces = new MenuTraces(Ended, Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); if (!counted && traces.Has(MenuTraces.BlackTape)) G.Game.SetMeta("tape_starts", G.Game.Meta("tape_starts", 0) + 1); counted = true;
+            menu = Push(new MainMenu(traces, G.Game?.Meta("tape_starts", 1) ?? 1, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct)); menu.Calm = Calm; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) menu.Wake(); menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
             if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
         }
-        static bool Seen(int n) => G.Game != null && n >= 1 && n <= 8 && G.Game.EndingSeen(Endings.All[n - 1]);
+        MenuTraces traces = new(); bool counted; static IReadOnlyList<string> Ended => (G.Game as GameState)?.EndingsSeen ?? Array.Empty<string>();
+        /// <summary>A run that has come to an ending has chapters to go back to.</summary>
+        void Again() { var from = G.Game.ChapterStarts; if (from == null || from.Count == 0) { Leave(() => G.Game.Continue()); return; } Push(new AgainPage(from, id => Leave(() => G.Game.ContinueFrom(id)))); }
         /// <summary>"Chapter 2 · 0:48:10"</summary>
         static string SaveNote(GameMode m) { var s = (G.Game as GameState)?.SaveInfo(m); if (s == null) return null; int c = Beats.Chapter(s.Beat); return c >= 0 ? T.S("ui_save_note", c, Num.Timecode(s.RunTime)) : Num.Timecode(s.RunTime); }
         void MenuAct(string id)
@@ -27,7 +31,7 @@ namespace OneWatching
             var g = G.Game; if (g == null) return;
             switch (id)
             {
-                case "continue": Leave(() => g.Continue()); break; case "new": NewGame(GameMode.Story); break; case "coop": Lobby(); break; case "modes": Modes(); break; case "settings": Settings(); break;
+                case "continue": Again(); break; case "new": NewGame(GameMode.Story); break; case "coop": Lobby(); break; case "modes": Modes(); break; case "settings": Settings(); break;
                 case "wipe": Push(new AskPage(T.S("menu_wipe_confirm"), T.S("menu_wipe_yes"), T.S("menu_wipe_no"), () => { var m = menu; if (m == null) return; m.Wipe(() => { G.Game.WipeMeta(); }, line => { float len = G.Audio?.Say(line) ?? 0; if (len <= 0) Subtitle(T.S("who_danny"), T.S(line), 3.2f); }, () => { if (menu == m) ShowMenu(); }); }, T.S("ui_wipe_note"))); break;
                 case "quit": Push(new AskPage(T.S("ui_quit_ask"), T.S("ui_quit_yes"), T.S("ui_quit_no"), Quit)); break;
             }
@@ -53,7 +57,7 @@ namespace OneWatching
         // ---- modes
         void Modes() => Push(new ModesPage(id => { float b = G.Game?.Meta("best_speedrun", 0f) ?? 0; return id == "speedrun" && b > 0 ? Num.Run(b) : null; }, id =>
         {
-            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": NewGame(GameMode.Speedrun); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(new CreditsPage(Credits())); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
+            switch (id) { case "story": NewGame(GameMode.Story); break; case "speedrun": NewGame(GameMode.Speedrun); break; case "coop": Lobby(); break; case "streamer": Streamer(); break; case "credits": Push(Credits(null)); G.Audio?.Music(MusicState.Credits); Top.Closed += () => G.Audio?.Music(MusicState.Menu); break; }
         }));
         void Streamer()
         {
@@ -104,17 +108,25 @@ namespace OneWatching
         void Pause(bool on) { if (G.Game == null) return; G.Game.Paused = on; ShowPause(on); if (!on) Click("cam_rec_on"); }
 
         // ---- endings
-        public void ShowEnding(string endingId)
+        /// <summary>Credits, one more view, the menu. The story does this by itself after an ending, with the two officers in between; this is for everybody else. An id that is no ending goes back to the last save: from dinner to the call.</summary>
+        public async void ShowEnding(string endingId)
         {
-            int n = Mathf.Max(1, Endings.Index(endingId)); CloseAll(); ResetPlay(); fadeA = 1; ++fadeId; fadeLen = 0; fadeColor = Color.black; ShowFade(); bool left = false; var p = Push(new EndingPage(n, Credits(), Calm), () => { if (left) return; left = true; if (G.Game != null && !G.Game.InMenu) G.Game.QuitToMenu(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) p.schedule.Execute(() => { if (p.IsOpen) p.Close(); }).StartingIn(1200);
+            if (Endings.Index(endingId) == 0) { G.Game?.RestartFromCheckpoint(); return; } CloseAll(); ResetPlay(); fadeA = 1; ++fadeId; fadeLen = 0; fadeColor = Color.black; ShowFade(); var ct = destroyCancellationToken;
+            try { await Page("credits", new PageArgs { Thread = new[] { endingId } }, ct); await Page("views", null, ct); } catch (OperationCanceledException) { return; } if (this != null && G.Game != null && !G.Game.InMenu) G.Game.QuitToMenu();
         }
-        static List<string> Credits() { var r = new List<string>(); for (int i = 1; i < 40; i++) { string id = $"ui_credits_{i:00}"; if (!T.Has(id)) break; r.Add(T.S(id)); } return r; }
+        /// <summary>of: an ending, or the id of a "Filmed by" line with the name for its gap; null: the latest ending, without its name.</summary>
+        CreditsPage Credits(IReadOnlyList<string> of, Texture behind = null)
+        {
+            string id = of != null && of.Count > 0 ? of[0] : null; var e = EndingBook.Current.Of(id ?? Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); string filmed = e?.FilmedBy ?? id, title = id != null && e != null ? T.Or(e.Title, null) : null; var all = new List<string>(); for (int i = 1; i < 40; i++) if (T.Has($"ui_credits_{i:00}")) all.Add(T.S($"ui_credits_{i:00}"));
+            return new CreditsPage(CreditText.Blocks(all, title, filmed != null && T.Has(filmed) ? T.S(filmed, of != null && of.Count > 1 ? of[1] : "") : null, out int stands), stands, id != null, behind);
+        }
+        static bool AnyKey { get { var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current; return k != null && k.anyKey.wasPressedThisFrame || m != null && (Hit(m.leftButton) || Hit(m.rightButton)) || g != null && (Hit(g.buttonSouth) || Hit(g.buttonEast) || Hit(g.buttonNorth) || Hit(g.buttonWest) || Hit(g.startButton)); } }
 
         void TickMenu(float udt)
         {
             if (G.Game != null && !G.Game.InMenu) { leaving = false; return; } if (menu == null) return; if (leaving) { leaving = Top != null && G.Game != null && (G.Game.Busy || fadeA > 0 || fadeT < fadeLen || leaveT < 3f); leaveT += udt; } else leaveT = 0;
-            bool stopped = G.Game != null && G.Game.Meta("zero_watching", false); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
+            if (menu.Dark && AnyKey) menu.Wake(); bool under = Top != menu; if (under && !covered) menu.LookedAway(); covered = under; bool stopped = traces.Has(MenuTraces.DoorHandle); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
         }
-        float leaveT;
+        float leaveT; bool covered;
     }
 }

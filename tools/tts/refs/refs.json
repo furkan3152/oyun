@@ -89,6 +89,16 @@
   "wer": 0.0,
   "wps": 3.06
  },
+ "danny_camera": {
+  "f0": 172.6,
+  "f0_range_st": 17.9,
+  "noise_db": -57.1,
+  "prompt": "(bright energetic YouTuber on camera, big smile, playful)Merryfield Mall. It's their last day ever. Tonight they lock the doors, and I'm gonna be on the wrong side of them.",
+  "seed": 38362,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 3.77
+ },
  "danny_real": {
   "f0": 151.4,
   "f0_range_st": 27.4,
@@ -98,6 +108,17 @@
   "take": 1,
   "wer": 0.0,
   "wps": 4.12
+ },
+ "danny_whisper": {
+  "f0": 259.6,
+  "f0_range_st": 28.2,
+  "hum": 0.28,
+  "noise_db": -45.0,
+  "prompt": "(whispering, breathy, unvoiced, scared, very close to the microphone)That's closer. That is so much closer. Nobody's in here. Keep walking. Please keep walking.",
+  "seed": 72435,
+  "take": 3,
+  "wer": 0.0,
+  "wps": 3.21
  },
  "dispatcher_real": {
   "f0": 201.8,
@@ -169,6 +190,17 @@
   "wer": 0.0,
   "wps": 2.59
  },
+ "mom_whisper": {
+  "f0": 186.1,
+  "f0_range_st": 11.4,
+  "hum": 0.73,
+  "noise_db": -52.1,
+  "prompt": "(soft bedtime voice, nearly a whisper)And I'd say, don't look at it, honey. It gets bored if you don't look.",
+  "seed": 5560,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 3.22
+ },
  "nell_real": {
   "f0": 215.8,
   "f0_range_st": 13.0,
@@ -178,6 +210,17 @@
   "take": 4,
   "wer": 0.0,
   "wps": 2.82
+ },
+ "nell_whisper": {
+  "f0": 203.6,
+  "f0_range_st": 17.8,
+  "hum": 0.59,
+  "noise_db": -48.1,
+  "prompt": "(small soft whisper, polite, a little ashamed)I don't feel good. You don't have to see me. I can see you.",
+  "seed": 25468,
+  "take": 0,
+  "wer": 0.0,
+  "wps": 3.72
  },
  "officer_a_real": {
   "f0": 113.5,
@@ -209,6 +252,17 @@
   "wer": 0.0,
   "wps": 2.57
  },
+ "ricky_close": {
+  "f0": 152.4,
+  "f0_range_st": 5.6,
+  "hum": 0.76,
+  "noise_db": -80.6,
+  "prompt": "(warm, close, quiet, smiling, sugary, gentle)Don't move, sweetheart. You're doing great. Look at that. Nobody's going anywhere.",
+  "seed": 73726,
+  "take": 3,
+  "wer": 0.0,
+  "wps": 1.86
+ },
  "ricky_real": {
   "f0": 179.5,
   "f0_range_st": 8.5,
@@ -218,6 +272,17 @@
   "take": 5,
   "wer": 0.0,
   "wps": 2.41
+ },
+ "ricky_whisper": {
+  "f0": 396.3,
+  "f0_range_st": 24.8,
+  "hum": 0.19,
+  "noise_db": -73.2,
+  "prompt": "(whispering, breathy, pleasant, smiling, right at the ear)Don't move, sweetheart. Big smile. Shh. He's working.",
+  "seed": 91991,
+  "take": 1,
+  "wer": 0.125,
+  "wps": 1.45
  },
  "rival_creator_real": {
   "f0": 172.4,
@@ -270,14 +335,15 @@
   "wps": 2.06
  },
  "whisper_whisper": {
-  "f0": 194.8,
-  "f0_range_st": 5.9,
-  "noise_db": -77.9,
-  "prompt": "(A middle-aged woman with a smooth, airy, pleasant voice, whispering, breathy, no voice, pleasant, smiling, very close to the microphone, dry)Don't move, sweetheart. He's so good at this. He blinked. Shh. He's working.",
-  "seed": 67131,
-  "take": 1,
-  "wer": 0.077,
-  "wps": 1.72
+  "f0": 241.3,
+  "f0_range_st": 16.1,
+  "hum": 0.06,
+  "noise_db": -72.5,
+  "prompt": "(A woman whispering, whispering, breathy, unvoiced, no vocal tone, secretive, very close to the microphone)Don't move, sweetheart. He's so good at this. He blinked. Shh. He's working.",
+  "seed": 67132,
+  "take": 2,
+  "wer": 0.0,
+  "wps": 1.8
  },
  "woman_outside_real": {
   "f0": 378.7,
@@ -298,5 +364,16 @@
   "take": 7,
   "wer": 0.0,
   "wps": 3.08
+ },
+ "zoe_whisper": {
+  "f0": 180.6,
+  "f0_range_st": 16.1,
+  "hum": 0.59,
+  "noise_db": -78.8,
+  "prompt": "(whispering, breathy, unvoiced, tense, very close to the microphone)Your elbow is in my entire face. Do not ask me if they're moving. Did you move?",
+  "seed": 64468,
+  "take": 1,
+  "wer": 0.0,
+  "wps": 3.15
  }
 }

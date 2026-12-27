@@ -39,7 +39,7 @@ def signature(l):
     h = hashlib.sha1(open(ref, "rb").read()).hexdigest() if os.path.exists(ref) else ""
     dry = hashlib.sha1(json.dumps([l["say"], l["act"], r["style"], h, g["cfg"], g["steps"], r.get("cfg"), l["cut"], CAST["model"]["id"]]).encode()).hexdigest()[:16]
     return dry, hashlib.sha1(json.dumps([dry, l["chain"], CAST["loudness_lufs"].get(l["register"]), VERSION]).encode()).hexdigest()[:16]
-VERSION = 1 # raise when post.py changes the sound
+VERSION = 2 # raise when post.py changes the sound
 if __name__ == "__main__":
     import collections
     for l in all_lines(): print(f"{l['id']:24}{l['voice']+'/'+l['register']:18}{'*' if l['important'] else ' '}{'CUT ' if l['cut'] else ''}{'+'.join(l['chain']):20} ({l['act']}) {l['say']}")

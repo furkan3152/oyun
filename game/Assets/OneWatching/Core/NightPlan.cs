@@ -29,6 +29,7 @@ namespace OneWatching
         /// <summary>Place of a beat in the story, -1 when the plan does not have it. Long ids and short ids both work; every "end." is the last step.</summary>
         public int Index(string beat) { if (beat == null) return -1; if (at.TryGetValue(Beats.Short(beat), out int i)) return i; return beat.StartsWith("end.", StringComparison.Ordinal) && at.TryGetValue("ending", out i) ? i : -1; }
         public Layout.Step Step(string beat) { int i = Index(beat); return i < 0 ? null : l.Steps[i]; }
+        public Layout.Step At(int i) => i >= 0 && i < l.Steps.Count ? l.Steps[i] : null;
         public bool IsNight(string beat) { int i = Index(beat); return i >= 0 && i >= night; }
         /// <summary>Metres a door stands open when the beat begins (after = when it ends: what the beat opens is open then). Null: nothing special, it stands as by day.</summary>
         public float? Gap(string door, string beat, bool after = false)
@@ -40,6 +41,12 @@ namespace OneWatching
         }
         /// <summary>A grille somebody has let down again: he gets it up with his hands, it needs neither key nor power.</summary>
         public bool Lowered(string door, string beat) { int i = Index(beat); return i >= 0 && low[i].Contains(l.Real(door)); }
+        /// <summary>Is there current on a circuit? By day on all of them. At night on those with a supply of their own, on the others from the beat that brings them back.</summary>
+        public bool Live(string circuit, string beat, bool after = false)
+        {
+            if (!IsNight(beat) || circuit == null || !l.Circuits.TryGetValue(circuit, out var c)) return true; if (c.FedBy == "dead") return false; if (c.Back == null) return true;
+            int back = Index(c.Back), i = Index(beat); return back >= 0 && (i > back || after && i == back);
+        }
         /// <summary>True while a ladder is still folded up under the ceiling.</summary>
         public bool Folded(string ladder, string beat, bool after = false) { int i = Index(beat); return i >= 0 ? folded[i].Contains(ladder) || (!after && opens[i].Contains(ladder)) : l.Ladders.TryGetValue(ladder, out bool f) && f; }
     }

@@ -122,10 +122,10 @@ def base():
     done('base_tag', (-.55, -1.15, .55), (0, .02, .20), 42)
 
 
-def _shelf(kind='warm'):
+def _shelf(toys=False):
     """a shelf of the toy shop, real sizes"""
     wood = env_mat('wood_light', 1.) if os.path.exists(os.path.join(REPO, 'game/Assets/Art/Props')) and False else principled('shelfwood', rough=.42, color=(.34, .20, .12))
-    back = env_mat('wallpaint', .5, tint=(.55, .42, .36))
+    back = env_mat('wallpaint', .5, tint=(.80, .68, .54))
     box('shelf', (-.9, -.20, -.022), (.9, .22, 0), wood, .003)
     box('shelf2', (-.9, -.20, .68), (.9, .22, .702), wood, .003)
     box('back', (-.9, .22, -.5), (.9, .24, 1.2), back)
@@ -135,21 +135,34 @@ def _shelf(kind='warm'):
     box('floor', (-4, -6, -1.1), (4, .2, -1.05), env_mat('terrazzo', 1., rough=.2))
     world((.02, .018, .016))
     rng = np.random.default_rng(3)
-    x = .17
+    if toys:
+        obs, _, _ = assemble.load(os.path.join(E, 'PeekyPlush.fbx'))
+        for x, y, a in ((.21, -.02, -14), (.47, .03, 9)):
+            G = mathutils.Matrix.Translation((x, y, 0)) @ mathutils.Matrix.Rotation(np.radians(a), 4, 'Z')
+            for o in obs:
+                c = o if x < .3 else o.copy()
+                if c is not o:
+                    bpy.context.scene.collection.objects.link(c)
+                    c.matrix_world = G @ m0
+                else:
+                    m0 = o.matrix_world.copy()
+                    o.matrix_world = G @ m0
+    x = -.86 if toys else .27
     for i, (w, h, c) in enumerate(((.15, .20, (.30, .16, .13)), (.12, .29, (.20, .24, .27)), (.16, .17, (.36, .30, .20)))):
-        box('carton', (x, -.02 + rng.uniform(-.02, .02), 0), (x + w, .17, h), principled('carton%d' % i, rough=.7, color=c), .002)
+        box('carton', (x, .02 + rng.uniform(-.02, .02), 0), (x + w, .19, h), principled('carton%d' % i, rough=.7, color=c), .002)
+        box('label', (x + w * .14, .0, h * .30), (x + w * .86, .19, h * .72), principled('label%d' % i, rough=.5, color=(.62, .54, .40)), .001)
         x += w + .012
-    light('AREA', (-.55, -.95, 1.15), (0, 0, .2), 9.5, .28, (1., .84, .66))
+    light('AREA', (-.55, -.95, 1.15), (0, 0, .2), 13., .28, (1., .86, .70))
     light('SPOT', (.9, -1.0, 1.0), (0, 0, .25), 9, .05, (.78, .88, 1.), 40, .8)
     light('AREA', (0, -.05, .675), (0, 0, 0), 1.6, .5, (1., .86, .70))
 
 
 def echo():
     reset()
-    _shelf()
+    _shelf(True)
     obs, arm, _ = assemble.load(os.path.join(E, 'LittleEcho.fbx'))
     pose_bones(arm, {'EyelidL': ('x', 24), 'Head': ('z', 5)}, (-.08, -.03, 0), -8)
-    done('little_echo', (.10, -1.05, .36), (.06, 0, .235), 47, dof=(-.08, -.06, .36), fstop=5.6)
+    done('little_echo', (.10, -1.10, .36), (.06, 0, .222), 43, dof=(-.08, -.06, .36), fstop=5.6)
 
 
 def echo_face():

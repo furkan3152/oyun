@@ -10,7 +10,7 @@
 
 A line is redone when its words, direction, casting, reference voice, effects or loudness change. State: tools/tts/state.json (seed, score, what
 the recogniser heard). Dry masters stay in $VOICE_TEMP/dry; if they are lost, the stored seed brings the same take back."""
-import argparse, collections, fcntl, json, os, re, subprocess, sys, time, zlib
+import argparse, collections, fcntl, json, os, re, shutil, subprocess, sys, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, soundfile as sf
 import post
@@ -19,8 +19,9 @@ RATE = 48000; GEN = CAST["generation"]; STATE = os.path.join(HERE, "state.json")
 
 def read(p): return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 def write(p, d):
-    with open(p + ".tmp", "w", encoding="utf-8") as f: f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(d.items())) + "\n}\n")
-    os.replace(p + ".tmp", p)
+    t = os.path.join(TEMP, os.path.basename(p) + ".tmp") # never leave half-written files where the Unity importer can see them
+    with open(t, "w", encoding="utf-8") as f: f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(d.items())) + "\n}\n")
+    shutil.move(t, p)
 
 class Ears:
     def __init__(s): s.p = subprocess.Popen(["/opt/asr/bin/python", os.path.join(HERE, "listen.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1); assert json.loads(s.p.stdout.readline())["ready"]
@@ -38,7 +39,9 @@ def judge(l, m, runaway):
     p["noise"] = .02 * max(0, m["noise_db"] + (18 if whisper else 28)); p["runaway"] = 1.0 * runaway
     if "same" in m: p["identity"] = 1.2 * max(0, (.30 if whisper or short else .42) - m["same"])
     if c["f0"] and not whisper and m.get("f0") and m["voiced"] > .25: p["pitch"] = .8 * max(0, m["f0"] / (c["f0"][1] * 1.25) - 1, c["f0"][0] * .85 / m["f0"] - 1)
-    if whisper: p["voiced"] = .5 * max(0, m["voiced"] - .55)
+    if whisper and not CAST["voices"][l["voice"]]["registers"]["whisper"].get("soft"): p["not_whispered"] = .5 * max(0, m["hum"] - .35)
+    # Taste: decides between takes that are all correct. Closer to the reference, natural pace, not flat.
+    t = .25 * max(0, .75 - m.get("same", .75)) + (0 if short else .06 * abs(np.log(max(.3, m["wps"]) / (lo * hi) ** .5))) + (.05 if m.get("f0_range_st", 9) < 3 and not whisper else 0); p["taste"] = min(.3, t)
     return round(sum(p.values()), 3), {k: round(v, 3) for k, v in p.items() if v > .001}
 
 def finish(l, state, dur):
@@ -46,8 +49,8 @@ def finish(l, state, dur):
     x, sr = sf.read(os.path.join(DRY, dry_of(l) + ".wav")); assert sr == RATE; y = post.wet(x, sr, l["chain"], l["id"])
     if len(y) > len(x): # a room or speaker tail: keep it only while it can be heard
         e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same")); on = np.flatnonzero(e > e.max() * 10 ** (-42 / 20)); y = y[:max(len(x), min(len(y), on[-1] + 480))]; n = min(2400, len(y) // 4); y[-n:] *= np.linspace(1, 0, n)
-    y = post.loud(y, sr, CAST["loudness_lufs"].get(l["register"], -20.5)); path = os.path.join(OUT, l["id"] + ".ogg")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "5", path + ".tmp.ogg"], input=y.astype(np.float32).tobytes(), check=True); os.replace(path + ".tmp.ogg", path)
+    y = post.loud(y, sr, CAST["loudness_lufs"].get(l["register"], -20.5)); path = os.path.join(OUT, l["id"] + ".ogg"); t = os.path.join(TEMP, "encode.ogg")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "5", t], input=y.astype(np.float32).tobytes(), check=True); shutil.move(t, path)
     dur[l["id"]] = {"len": round(len(y) / sr, 3), "env": post.mouth(x, sr)}; state[l["id"]]["wet"] = signature(l)[1]; write(DUR, dur); write(STATE, state)
 
 class Queue:
@@ -102,13 +105,15 @@ def main():
     ears = Ears(); t0 = time.time(); m = engine.load(threads=a.threads); print(f"model ready in {time.time() - t0:.0f} s", flush=True); t0 = time.time(); audio = 0; n = 0
     while q.q:
         for j, x, info in engine.speak_many(m, q, a.slots):
-            l = by[j["id"]]; x = post.trim(x.astype(np.float64), RATE, cut=l["cut"]); audio += len(x) / RATE; p = os.path.join(TAKES, f"{l['id']}_{j['k']}.wav"); sf.write(p, x, RATE, subtype="PCM_24")
-            r = ears(wav=p, text=l["say"], ref=j["ref"]); s, why = judge(l, r, info["runaway"]); takes[l["id"]].append((s, j, p, r, why)); due[l["id"]] -= 1
+            l = by[j["id"]]; x = post.trim(post.clean(post.hp(x.astype(np.float64), RATE, 45), RATE), RATE, cut=l["cut"]); audio += len(x) / RATE; p = os.path.join(TAKES, f"{l['id']}_{j['k']}.wav"); sf.write(p, x, RATE, subtype="PCM_24")
+            r = ears(wav=p, text=l["say"], ref=j["ref"])
+            if CAST["voices"][l["voice"]]["registers"][l["register"]].get("unvoice") and r.get("hum", 0) > .35: sf.write(p, post.unvoice(x, RATE), RATE, subtype="PCM_24"); r = ears(wav=p, text=l["say"], ref=j["ref"]) # she kept her voice: take it away
+            s, why = judge(l, r, info["runaway"]); takes[l["id"]].append((s, j, p, r, why)); due[l["id"]] -= 1
             if due[l["id"]]: continue
             best = min(takes[l["id"]], key=lambda t: t[0]); tried = len(takes[l["id"]])
             if best[0] > GEN["retake_above"] and tried < nt(l) + GEN["max_retakes"]: ask(l, max(t[1]["k"] for t in takes[l["id"]]) + 1); q.q.rotate(1); continue
             s, j, p, r, why = best; os.replace(p, os.path.join(DRY, l["id"] + ".wav")); [os.remove(t[2]) for t in takes[l["id"]] if os.path.exists(t[2])]
-            state[l["id"]] = {"dry": signature(l)[0], "seed": j["seed"], "tried": max(t[1]["k"] for t in takes.pop(l["id"])) + 1, "score": s, "heard": r.get("heard", ""), **({"why": why} if why else {})}; release(l["id"]) if l["id"] in waiting else write(STATE, state); n += 1
+            state[l["id"]] = {"dry": signature(l)[0], "seed": j["seed"], "tried": max(t[1]["k"] for t in takes.pop(l["id"])) + 1, "score": s, "heard": r.get("heard", ""), **{k: r[k] for k in ("same", "f0", "wps") if k in r}, **({"why": why} if why else {})}; release(l["id"]) if l["id"] in waiting else write(STATE, state); n += 1
             print(f"{n}/{len(speak)} {l['id']} {len(sf.read(os.path.join(DRY, l['id'] + '.wav'))[0]) / RATE:.1f}s takes {tried} score {s} {'CHECK ' + str(why) if s > GEN['retake_above'] else ''} | {r.get('heard', '')} | {(time.time() - t0) / n:.0f} s/line, {(time.time() - t0) / max(audio, .1):.1f}x real time", flush=True)
     bad = [i for i in speak if state.get(i, {}).get("score", 0) > GEN["retake_above"]]; print("finished", len(speak), "lines in", round((time.time() - t0) / 60), "min; listen to:", " ".join(bad) or "none", flush=True)
 if __name__ == "__main__": main()

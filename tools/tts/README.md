@@ -16,7 +16,8 @@ Everything the player hears spoken is made here, on the CPU, from `game/Assets/S
 
 Full batch, safe to stop and restart at any time:
 
-    nohup nice -n 12 /opt/tts/bin/python /home/user/oyun/tools/tts/record.py > /tmp/record.log 2>&1 &
+    export VOICE_TEMP=/tmp/claude-0/s/282951432626/scratchpad/voices   # dry masters and takes, a few hundred MB
+    nohup sh -c "until nice -n 12 /opt/tts/bin/python tools/tts/record.py; do sleep 60; done" > /tmp/claude-0/s/282951432626/scratchpad/voices/record.log 2>&1 &
 
 Redo one line with new seeds: `record.py --again '^c1_01_danny_08$'`. Change how a line is acted without touching the script: `act` in `cast.json`. Lines the recorder is unsure about are printed with `CHECK`; the reason is under `why` in `state.json`.
 

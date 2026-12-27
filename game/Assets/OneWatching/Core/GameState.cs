@@ -16,16 +16,18 @@ namespace OneWatching
         public static CommandLine Args => cmd ??= new CommandLine(Environment.GetCommandLineArgs());
         /// <summary>Where saves and settings live. The bot and "-profile name" use their own folder, so they never touch the player's saves.</summary>
         public static string DataRoot => root ??= Args.Str("profile") is string p ? Path.Combine(Application.persistentDataPath, "profile_" + p) : Args.Autoplay ? Path.Combine(Application.persistentDataPath, "bot") : Application.persistentDataPath;
+        /// <summary>Pictures the night takes of itself. Beside the saves; "Wipe My Memory" deletes it.</summary>
+        public static string NightFolder => Path.Combine(DataRoot, "night");
         /// <summary>PlayMode tests start the game with their own arguments. Call it before Bootstrap.Run.</summary>
         public static void UseArgs(params string[] args) { cmd = new CommandLine(args); root = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cmd = null; root = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cmd = null; root = null; restedOnce = false; }
 
         RunState run = new(); FlagBag meta = new(); SaveSystem disk; readonly StareMeter stare = new(); CancellationTokenSource seq; bool booted;
         float panic, envLight = 1f, envAt, idleShown; bool paused, inMenu = true, dying, leaving; float baseScale = 1f, forward = 1f; bool audioWasPaused;
         public GameMode Mode => run.Mode; public Difficulty Difficulty => run.Difficulty; public CommandLine Cmd => Args;
         public float Sanity => run.Sanity.Value; public float Panic => panic; public int Views => run.Views; public float RunTime => run.RunTime; public bool InMenu => inMenu;
         public string LastCheckpoint => run.Checkpoint?.Beat; public int DeathsHere => run.Deaths.At(LastCheckpoint); public float EnemyEase => run.Deaths.Ease(LastCheckpoint, Difficulty, Mode);
-        public int FinishedRuns => meta.Get("playthroughs", 0); public bool NewGamePlus => FinishedRuns > 0; public bool Busy { get; private set; } public bool HoldBlack { get; set; }
+        public int FinishedRuns => meta.Get("playthroughs", 0); /** of this run, not of this player: who goes on after an ending is still in the same night */ public bool NewGamePlus => inMenu ? FinishedRuns > 0 : run.Flags.Get("playthrough", FinishedRuns + 1) > 1; public bool Busy { get; private set; } public bool HoldBlack { get; set; }
         /// <summary>Speed of game time while playing; the bot raises it. Pausing goes back to this value.</summary>
         public float BaseTimeScale { get => baseScale; set { baseScale = Mathf.Clamp(value, 0.1f, 8f); ApplyTime(); } }
         public float FastForward { get => forward; set { value = Mathf.Clamp(value, 1f, 8f); if (forward == value) return; forward = value; ApplyTime(); } }
@@ -33,7 +35,7 @@ namespace OneWatching
 
         void Awake()
         {
-            G.Game = this; disk = new SaveSystem(DataRoot); if (Args.Has("wipe")) { disk.Delete(GameMode.Story); disk.Delete(GameMode.Coop); } else meta = disk.ReadMeta();
+            G.Game = this; disk = new SaveSystem(DataRoot); if (Args.Has("wipe")) { disk.Delete(GameMode.Story); disk.Delete(GameMode.Coop); } else meta = disk.ReadMeta(); EndingLog.Upgrade(meta);
             Ev.PlayerDied += OnPlayerDied; Application.quitting += OnQuit;
             if (Args.Autoplay || Args.Has("speed")) baseScale = Mathf.Clamp(Args.Num("speed", 1f), 0.1f, 8f);
             ApplyTime();
@@ -44,7 +46,7 @@ namespace OneWatching
         /// <summary>Called by Bootstrap when every service exists: straight into a beat from the command line, or the menu.</summary>
         public void Boot()
         {
-            if (booted) return; booted = true;
+            if (booted) return; booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
             string at = Args.Str("checkpoint"); bool go = Args.Autoplay || at != null || Args.Has("mode");
             if (go)
             {
@@ -66,12 +68,12 @@ namespace OneWatching
         // ---- flags and items
         public T Get<T>(string key, T fallback = default) => run.Flags.Get(key, fallback); public void Set<T>(string key, T value) => run.Flags.Set(key, value); public bool HasFlag(string key) => run.Flags.Has(key); public void Keep(string key) => run.Keep(key);
         public T Meta<T>(string key, T fallback = default) => meta.Get(key, fallback); public void SetMeta<T>(string key, T value) { meta.Set(key, value); metaDirty = true; } bool metaDirty;
-        /// <summary>Forgets every playthrough, ending and saved run. Settings stay.</summary>
-        public void WipeMeta() { int n = meta.Get("wipes", 0); meta.Clear(); meta.Set("wipes", n + 1); metaDirty = true; disk.Delete(GameMode.Story); disk.Delete(GameMode.Coop); saves.Clear(); saves[GameMode.Story] = saves[GameMode.Coop] = null; }
+        /// <summary>Endings, traces, habits, numbers and pictures go. The saved run and the settings stay.</summary>
+        public void WipeMeta() { int n = meta.Get("wipes", 0); meta.Clear(); meta.Set("wipes", n + 1); metaDirty = true; try { if (Directory.Exists(NightFolder)) Directory.Delete(NightFolder, true); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Debug.LogWarning("GameState: " + x.Message); } }
         public int ItemCount(string id) => run.Items.TryGetValue(id, out var n) ? n : 0;
         public void AddItem(string id, int n = 1) { if (n == 0) return; int c = Mathf.Max(0, ItemCount(id) + n); if (c == 0) run.Items.Remove(id); else run.Items[id] = c; Ev.ItemChanged?.Invoke(id, c); }
         public bool UseItem(string id, int n = 1) { if (n <= 0 || ItemCount(id) < n) return false; AddItem(id, -n); return true; }
-        public bool EndingSeen(string id) { int i = Endings.Index(id); return i > 0 && meta.Get("endings", new List<int>()).Contains(i); }
+        public bool EndingSeen(string id) => EndingLog.Has(meta, id); /** in the order they were first seen: what the menu shows adds up */ public IReadOnlyList<string> EndingsSeen => EndingLog.Seen(meta);
 
         // ---- saves
         readonly Dictionary<GameMode, SaveData> saves = new();
@@ -82,7 +84,8 @@ namespace OneWatching
         public void SaveCheckpoint(string beatId)
         {
             if (string.IsNullOrEmpty(beatId)) return;
-            if (!run.Save(beatId)) return; stare.Reset(); Commit(run.Checkpoint); Ev.Checkpoint?.Invoke(beatId);
+            // a scene that saves another place than its own sends him back there
+            if (!run.Save(beatId, G.Story?.CurrentBeat is { } now && now != beatId)) return; checkpointAt = Time.unscaledTime; stare.Reset(); Commit(run.Checkpoint); Ev.Checkpoint?.Invoke(beatId);
         }
         void Commit(SaveData d) { if (d == null || d.Mode == GameMode.Speedrun) return; saves[d.Mode] = d; disk.Write(d); }
 
@@ -91,31 +94,55 @@ namespace OneWatching
         void ForceHabits() { if (Args.Has("habits")) run.Night.Mind.Force(Args.Str("habits")); }
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
-            run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
-            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); ForceHabits(); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false);
-            string beat = startBeat ?? (mode == GameMode.Coop ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
+            var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
+            run.Flags.Set("seed", seed); run.Flags.Set("playthrough", FinishedRuns + 1); run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false); takenUpAt = -999f;
+            if (mode == GameMode.Story) { Mind old = null; if (last != null) { var o = new RunState(); o.Load(last); old = o.Night.Mind; } MindMemory.Begin(meta, run.Night.Mind, old); }
+            SetUpMind(); if (Args.Has("night")) run.Night.Night.Give(Args.Str("night"), (k, v) => { run.Flags.Set(k, v); run.Keep(k); }); string beat = startBeat ?? (mode == GameMode.Coop && G.Story?.BeatIds is { } ids && Has(ids, Beats.CoopStart) ? Beats.CoopStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
         }
+        static bool Has(IReadOnlyList<string> ids, string beat) { foreach (var i in ids) if (Beats.Short(i) == Beats.Short(beat)) return true; return false; }
+        /// <summary>What the habits need to know beyond the save: earlier nights, and whether this night is the same for everybody (speedrun, two players).</summary>
+        void SetUpMind()
+        {
+            var m = run.Night.Mind; m.AlwaysNeutral = run.Mode != GameMode.Story; m.Seen = run.Mode == GameMode.Story ? MindMemory.Seen(meta) : null; ForceHabits();
+        }
         public void Continue() => Continue(GameMode.Story);
+        /// <summary>A run that has come to an ending goes on at the start of its last chapter; the menu asks for another one with ChapterStarts and ContinueFrom.</summary>
         public void Continue(GameMode mode)
         {
             var d = Saved(mode); if (d == null) { Debug.LogWarning("GameState: nothing to continue"); return; }
-            run = new RunState(); run.Load(d); ForceHabits(); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+            if (d.Ended != null && d.ChapterStarts() is { Count: > 0 } l) d = d.From(l[^1]); GoOn(d);
         }
+        public IReadOnlyList<string> ChapterStarts => Saved(GameMode.Story) is { Ended: not null } d ? d.ChapterStarts() : Array.Empty<string>();
+        public void ContinueFrom(string beatId) { var d = Saved(GameMode.Story)?.From(beatId); if (d == null) { Debug.LogWarning("GameState: this run has not been in " + beatId); return; } GoOn(d); }
+        void GoOn(SaveData d)
+        {
+            d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+        }
+        static bool restedOnce; float checkpointAt = -999f, takenUpAt = -999f;
         public void RestartFromCheckpoint() { if (run.Checkpoint == null || inMenu) return; Begin(ct => Respawn(null, ct)); }
         public void QuitToMenu() => Begin(ToMenu);
+        /// <summary>The night is over. An id that is no ending of endings.json (going home for dinner) counts nothing.</summary>
         public void FinishEnding(string endingId)
         {
-            int i = Endings.Index(endingId); string id = i > 0 ? Endings.All[i - 1] : endingId;
-            if (i > 0)
+            if (EndingLog.Add(meta, endingId, RunTime, Mode, NightNote()))
             {
-                var seen = new List<int>(meta.Get("endings", new List<int>())); if (!seen.Contains(i)) seen.Add(i); SetMeta("endings", seen);
-                SetMeta("ending_last", i); SetMeta("ending_count_" + i, meta.Get("ending_count_" + i, 0) + 1); SetMeta("playthroughs", FinishedRuns + 1); SetMeta("zero_watching", i == 8);
-                SetMeta("run_last_seconds", RunTime); string best = "best_" + Mode.ToString().ToLowerInvariant(); if (i > 2 && (meta.Get(best, 0f) <= 0 || RunTime < meta.Get(best, 0f))) SetMeta(best, RunTime);
+                metaDirty = true; if (Mode == GameMode.Story) MindMemory.Ended(meta, run.Night.Mind);
                 // what the player did, for "Did we already do the burger?"
                 foreach (var k in new List<string>(run.Flags.Keys)) if (k.StartsWith("did_", StringComparison.Ordinal)) SetMeta("last_" + k, run.Flags.Get<object>(k)?.ToString());
             }
-            Commit(run.AfterEnding(id)); FlushMeta(); Ev.EndingReached?.Invoke(id);
+            Commit(run.AfterEnding(endingId)); FlushMeta(); Ev.EndingReached?.Invoke(endingId);
+        }
+        /// <summary>The night in one line, for the log and the menu file. The player never sees it.</summary>
+        public string NightNote()
+        {
+            var b = new System.Text.StringBuilder(); foreach (var (name, v) in EndingBook.Current.Variables) { if (b.Length > 0) b.Append(' '); b.Append(name).Append('=').Append(EndingBook.Current.Value(name, run.Night.Night.Value)); }
+            return b.Append($" deaths={run.Deaths.Total} difficulty={Difficulty} mode={Mode} run={Get("playthrough", 1)} seconds={(int)RunTime}").ToString();
+        }
+        void LogNight(string beat)
+        {
+            if (Args.Autoplay) Debug.Log($"NIGHT {beat} {NightNote()} | {run.Night.Mind}"); if (!Debug.isDebugBuild || !Args.Has("mindlog")) return;
+            try { File.AppendAllText(Path.Combine(DataRoot, "mind.log"), $"{RunTime:0} {beat} {run.Night.Mind} | {string.Join(" ", run.Night.Mind.ShownVersions())}\n"); } catch (IOException x) { Debug.LogWarning("GameState: " + x.Message); }
         }
 
         /// <summary>Runs one scene change or death at a time. A new one replaces the old one.</summary>
@@ -136,11 +163,12 @@ namespace OneWatching
             if (loadScene) await LoadScene(MallScene, ct);
             inMenu = false; panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); Ev.RunStarted?.Invoke(); await StartBeat(beat, 0.9f, ct);
         }
-        async Awaitable Respawn(string ending, CancellationToken ct)
+        /// <param name="wake">he comes to somewhere else than at the checkpoint, and that place is the checkpoint from now on</param>
+        async Awaitable Respawn(string wake, CancellationToken ct)
         {
             Halt(); await FadeBlack(ct); StopEverything(); await Awaitable.NextFrameAsync(ct); // what waited on the old scene ends now, before the new one begins
-            var d = run.Rewind(); Commit(d); panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); if (G.Player != null && G.Player.Dead) G.Player.Revive(); else Ev.PlayerRevived?.Invoke(); // Revive raises the event itself
-            await StartBeat(ending ?? d.Beat, 0.45f, ct);
+            var d = run.Rewind(); if (wake != null) { run.Save(wake, true); d = run.Checkpoint; } Commit(d); checkpointAt = Time.unscaledTime; panic = 0; stare.Reset(); GameInput.ResetIdle(); RaiseAll(); if (G.Player != null && G.Player.Dead) G.Player.Revive(); else Ev.PlayerRevived?.Invoke(); // Revive raises the event itself
+            await StartBeat(d.Beat, 0.45f, ct);
         }
         async Awaitable StartBeat(string beat, float fadeIn, CancellationToken ct)
         {
@@ -185,8 +213,8 @@ namespace OneWatching
             bool peeky = DeathLog.IsPeeky(cause), mannequin = DeathLog.IsMannequin(cause); float looked = stare.Total; Halt(); G.Minigames?.Cancel(); G.UI?.ClosePhone();
             run.Deaths.Add(cause, LastCheckpoint, room); int here = run.Deaths.At(LastCheckpoint);
             bool last = false;
-            if (chapter == 5 && (peeky || mannequin)) { AddSanity(-3, SanityReason.Catch); int c = Get("catches", 0) + 1; Set("catches", c); last = c >= Gaze.FinalCatches(Difficulty); }
-            else if (peeky) AddSanity(-2, SanityReason.KilledByPeeky); else if (mannequin) AddSanity(-1, SanityReason.KilledByMannequin);
+            if (chapter == 5 && (peeky || mannequin)) { AddSanity(-3, SanityReason.Catch); int c = Get("catches", 0) + 1; Set("catches", c); last = c == Gaze.FinalCatches(Difficulty); run.Night.Mind.AddStrain(Mind.By.Catch); }
+            else if (peeky) AddSanity(-2, SanityReason.KilledByPeeky); else if (mannequin) AddSanity(-1, SanityReason.KilledByMannequin); if (chapter != 5) run.Night.Mind.AddStrain(Mind.By.Death);
 
             var frame = p?.DeathFrame;
             float len = DeathLog.KillSeconds(peeky ? run.Deaths.ByPeeky : mannequin ? run.Deaths.ByMannequin : 3);
@@ -196,12 +224,12 @@ namespace OneWatching
                 float limit = len > 0 ? len : 9f; for (float t = 0; t < limit && !done; t += Time.unscaledDeltaTime * Mathf.Max(1f, Time.timeScale)) await Awaitable.NextFrameAsync(ct);
             }
             await FadeBlack(ct);
-            if (last) { FinishCatch(); await Respawn(Endings.NumberEight, ct); return; } // the story goes on somewhere else: no joke thumbnail here
+            // the last catch the difficulty allows reloads nothing: he wakes on the plinth, and nobody laughs about it
+            if (last && G.Story != null && EndingBook.Current.Of(Endings.NumberEight)?.Window is { } plinth && Has(G.Story.BeatIds, plinth)) { Set("woke_on_plinth", true); Keep("woke_on_plinth"); await Respawn(plinth, ct); return; }
             if (G.UI != null) await G.UI.ShowDeath(new DeathInfo { Cause = cause, Room = room, Frame = frame, LookedSeconds = peeky ? looked : 0f, DeathsHere = here }, ct);
             bool dontLook = run.Deaths.SendDontLook(room), transcript = run.Deaths.SendTranscript(cause); if (transcript) run.Deaths.TranscriptSent = true;
             await Respawn(null, ct); dying = Busy = false; await Hints(dontLook, transcript, ct); // the game runs again while the messages wait for their moment
         }
-        void FinishCatch() => Set("ended_by_catches", true);
         float momVoiceAt = -999f;
         async Awaitable Hints(bool dontLook, bool transcript, CancellationToken ct)
         {
@@ -224,8 +252,8 @@ namespace OneWatching
             Paused = true; G.UI?.ShowPause(true);
         }
 
-        void OnEnable() { Ev.LineStarted += OnLine; }
-        void OnDisable() { Ev.LineStarted -= OnLine; }
+        void OnEnable() { Ev.LineStarted += OnLine; Ev.BeatStarted += LogNight; }
+        void OnDisable() { Ev.LineStarted -= OnLine; Ev.BeatStarted -= LogNight; }
         void OnLine(string id, float seconds) { if (G.Lines != null && G.Lines.Has(id) && G.Lines.Get(id).Who == "mom") momVoiceAt = Time.time + seconds; }
 
         void Update()
@@ -233,7 +261,8 @@ namespace OneWatching
             GameInput.Tick();
             FlushMeta();
             var err = disk.TakeError(); if (err != null) { Debug.LogWarning("GameState: save failed: " + err); Say("core_save_failed", 6f); }
-            if (inMenu || Busy || Time.timeScale <= 0) return;
+            bool still = inMenu || Busy || Time.timeScale <= 0; var mind = run.Night.Mind; mind.Reading = Args.Autoplay || MindGate.Open(Time.unscaledTime - checkpointAt, Time.unscaledTime - takenUpAt, still || !Application.isFocused); mind.Away = !Args.Autoplay && GameInput.IdleSeconds >= MindGate.NoInput;
+            if (still) return;
             float dt = Time.deltaTime; run.RunTime += dt; var p = G.Player; if (p == null) return;
             if (Time.time >= envAt) { envAt = Time.time + 0.25f; envLight = G.World != null ? G.World.LightAt(p.EyePos) : 1f; }
             bool hunted = G.Enemies != null && G.Enemies.AnyoneHunting; panic = Mathf.Max(0, panic - GameRules.PanicDecay(envLight, G.Enemies?.Threat ?? 0f, hunted) * dt);

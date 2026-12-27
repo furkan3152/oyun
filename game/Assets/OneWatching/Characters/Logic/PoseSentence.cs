@@ -37,6 +37,8 @@ namespace OneWatching.Chars
                 default: if (attempt == 0) return c.Lethal ? "reach" : Mirror(c); if (attempt == 1 && (c.Crouching || c.Working)) return "reach_low"; return attempt < reach.Length + 1 ? reach[attempt % reach.Length] : null;
             }
         }
+        /// <summary>How somebody is in a hiding place. Most kinds leave no choice; a box or a sheet goes by the height of the eyes.</summary>
+        public static string Inside(string family, float eye) => family switch { "locker" or "rail" or "rack" => "stand", "booth" => "sit", "under" => "lie_front", "row" or "ballpit" or HideKinds.Cover => "copy_crouch", HideKinds.Pose => "copy_pose", "curtain" or "stall" when eye <= 0 => "stand", _ => eye > 1.35f ? "stand" : eye > 1f ? "sit" : "copy_crouch" };
         /// <summary>The body Danny showed it last.</summary>
         public static string Mirror(in PoseContext c) => c.Hiding ? "knock" : c.Working || c.Crouching ? "copy_crouch" : c.Filming ? "copy_film" : c.Posing ? "copy_pose" : c.Running ? "copy_run" : c.Flashlight ? "copy_flashlight" : "copy_stand";
     }

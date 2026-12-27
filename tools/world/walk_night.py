@@ -485,10 +485,17 @@ def tables(w, text, sh, H, T, E):
         ids = [s['id'] for s in w.steps if s['id'].startswith(f'c{c}.')]; quiet = {who: max((E[who][i][0] for i in ids if i in E[who]), default=0) for who in ('careful', 'lost')}
         rows.append((f'{c} {names[c]}', num(sum(w.by[i]['minutes'] for i in ids)), *(f'{tot(who, ids):.0f}' for who in ('careful', 'reckless', 'lost')), f"{quiet['careful']:.0f} / {quiet['lost']:.0f}"))
     ids = [s['id'] for s in w.steps]; rows.append(('**All, with the morning**', f"**{num(sum(s['minutes'] for s in w.steps))}**", *(f'**{tot(who, ids):.0f}**' for who in ('careful', 'reckless', 'lost')), '')); out[MAP, 'minutes'] = grid(('Chapter', 'Planned', 'Careful', 'Reckless', 'Lost', 'Longest stretch without event, seconds, careful / lost'), rows)
+    out[MAP, 'deaths'] = out[BEATS, 'deaths'] = grid(('Scene', 'Caught where', 'Beats', 'Played at'), [(f"{n} {v['name']}", v['where'], ', '.join(v['beats']), f"`{v['at']}`" if v['at'] else 'on the spot') for n, v in d['deaths'].items()])
+    out[MAP, 'blood'] = grid(('Minute', 'Beat', 'Room', 'Storey x, z', 'What is seen', 'Whose', 'Age'), [(half(w.by[i]['minute']), i, f"`{b['room']}`", spot(b), b['what'], b['whose'], b['age']) for i, b in d['blood'].items()])
     return out
 def met(s, line):
     """events of a beat that lie on this way"""
     return [o['what'] for o in s.get('on_the_way', ()) if any(p[0] == o['storey'] and math.hypot(p[1] - o['pos'][0], p[2] - o['pos'][2]) < 5 for p in line)]
+def facts(w, s):
+    """what 17-blood-and-death.md does in this beat, as both cards say it: which scene follows a catch, what blood is seen"""
+    n = next((k for k, v in w.d['deaths'].items() if s['id'] in v['beats']), None); b = w.d['blood'].get(s['id'])
+    return ([('Caught', f"scene {n} of `17-blood-and-death.md`, *{w.d['deaths'][n]['name']}*")] if n else []) + ([('Blood', f"{b['what'][0].upper()}{b['what'][1:]}. ({b['whose']}; {b['age']})")] if b else [])
+def fact_line(p, k, v): return f'- **{k}.** {v}' if p == MAP else f'- **{k}:** {v}'
 def last_place(w, s, frm):
     """name of the place a walk began at"""
     if isinstance(frm, str): return f'`{frm}`'
@@ -518,6 +525,11 @@ def agree(w, O, sh, H, T, E, write=False):
             for i, c in cards(text[p], p).items():
                 s = w.by.get(i)
                 if s and s['hide']: text[p] = text[p].replace(c, re.sub(re.escape(lead[p]) + run, lambda m: lead[p] + near_line(w, s), c))
+        for p in (MAP, BEATS):                                              # the lines Caught and Blood stand under the hiding places
+            for i, c in cards(text[p], p).items():
+                if i not in w.by: continue
+                l = [x for x in c.split('\n') if not re.match(r'- \*\*(Caught|Blood)[.:]\*\*', x)]; at = next((k for k, x in enumerate(l) if x.startswith(lead[p].rstrip())), next((k for k, x in enumerate(l) if re.match(r'- \*\*(Threat|Item)', x)), 1) - 1)
+                text[p] = text[p].replace(c, '\n'.join(l[:at + 1] + [fact_line(p, k, v) for k, v in facts(w, w.by[i])] + l[at + 1:]))
         for p in text: text[p] = coords(d, text[p])[0]; open(DOC(p), 'w', encoding='utf-8').write(text[p])
     say = lambda p, t: wrong.append(f'{os.path.basename(p)}: {t}')
     for (p, name), lines in out.items():
@@ -551,12 +563,17 @@ def agree(w, O, sh, H, T, E, write=False):
         if i != 'c1.03-06' and b:
             m = re.search(r'\*\*Min:\*\* ([\d.]+).*?\*\*Tension:\*\* (\d+)', b)
             if not m or (float(m[1]), int(m[2])) != (s['minutes'], s['tension']): say(BEATS, f"{i}: {m and m[0]} instead of {s['minutes']}, {s['tension']}")
+            m = re.search(r'\*\*Hunted:\*\* ([\d.]+)', b); can = any(i in v['beats'] for v in d['deaths'].values())
+            if (float(m[1]) > 0 if m else False) != can: say(BEATS, f"{i}: hunted {m and m[1]}, but the plan has {'a' if can else 'no'} death scene for it")
+            if ('cannot kill' in b) != (i in d['no_kill']): say(BEATS, f"{i}: 'cannot kill' {'is missing' if i in d['no_kill'] else 'and the plan says it can'}")
             g = re.search(r'\*\*Goal\.\*\*(.*)', a); o = re.search(r'\*\*Objective:\*\*(.*)', b); g, o = (x[1] if x else '' for x in (g, o))
             if 'in his head' not in g.lower() and 'as in 02' not in g and quoted(g) != quoted(o): say(MAP, f'{i}: goal {sorted(quoted(g))} against {sorted(quoted(o))} of 02')
         for p, c in ((MAP, a), (BEATS, b)):
             if not c or i == 'c1.03-06': continue
             l = re.search(re.escape(lead[p]) + r'(.*)', c); l = l[1] if l else ''
             if s['hide'] and not l.startswith(near_line(w, s)): say(p, f'{i}: hiding places "{l[:90]}" instead of "{near_line(w, s)}"')
+            want, have = [fact_line(p, k, v) for k, v in facts(w, s)], [x for x in c.split('\n') if re.match(r'- \*\*(Caught|Blood)[.:]\*\*', x)]
+            if want != have: say(p, f'{i}: caught and blood {have} instead of {want}')
             if not s['hide'] and l.startswith('`hide_'): say(p, f'{i}: names hiding places, the plan has none')
         if b and i != 'c1.03-06':                                       # the way: the same places in the same order; what lies beside it is named as well
             l = re.search(r'\*\*Where:\*\*(.*)', b); l = l[1] if l else ''; stops = [r['at'] for r in s['route']]; at = 0
@@ -574,7 +591,7 @@ def agree(w, O, sh, H, T, E, write=False):
             if miss: say(BEATS, f'{i}: Where does not name the side places {miss}')
     # --- ids, numbers
     old = json.load(open(os.path.join(ROOT, 'game', 'Assets', 'StreamingAssets', 'layout.json'), encoding='utf-8')); K = {x['id'] for k in ('props', 'switches', 'moved') for x in d[k]} | set(d)
-    for k in ('rooms', 'doors', 'windows', 'blocks', 'ramps', 'anchors', 'hide', 'pose', 'alias', 'groups', 'areas', 'links', 'lifts', 'ladders', 'fronts', 'sealed_exits', 'circuits', 'items', 'cameras', 'new_types', 'camps', 'landmarks'): K |= set(d[k])
+    for k in ('rooms', 'doors', 'windows', 'blocks', 'ramps', 'anchors', 'hide', 'pose', 'alias', 'groups', 'areas', 'links', 'lifts', 'ladders', 'fronts', 'sealed_exits', 'circuits', 'items', 'cameras', 'new_types', 'camps', 'landmarks', 'blood'): K |= set(d[k])
     for p, t in text.items():
         for q in sorted({q for q in re.findall(r'`([a-z][a-z0-9]*_[a-z0-9_]+)`', t) if q not in K and q.startswith(tuple(IDS)) and not re.match(r'co?\d', q) and q not in NOT_PLAN}): say(p, f'`{q}` is not in the plan')
         for a, b in coords(d, t)[1]: say(p, f'{a} instead of {b}')
@@ -641,7 +658,7 @@ def main():
     O.say(all(q['any'] >= .7 for r, (n, q) in L.items() if r != 'food_court'), 'from most public places the glass roof, the clock or the lit sign is in view', ', '.join(f"{r} {q['any']:.0%}" for r, (n, q) in L.items()))
 
     O.head('promises of 13-progression.md'); night = [s for s in steps if s['minute'] >= shut and s['pos']]
-    O.say(150 <= plan <= 180 and 150 <= mean <= 185, 'the core run takes 150 to 180 minutes', f"planned {plan:.0f}; careful {sums['careful']:.0f}, reckless {sums['reckless']:.0f}, lost {sums['lost']:.0f}, mean {mean:.0f}")
+    O.say(150 <= plan <= 180 and 150 <= mean <= 180, 'the core run takes 150 to 180 minutes', f"planned {plan:.0f}; careful {sums['careful']:.0f}, reckless {sums['reckless']:.0f}, lost {sums['lost']:.0f}, mean {mean:.0f}")
     off = [(s['id'], s['minutes'], *(round(T[k][s['id']]['sum'] / 60, 1) for k in T)) for s in steps if s['pos'] and not min(T[k][s['id']]['sum'] for k in T) / 60 * .75 - .3 <= s['minutes'] <= max(T[k][s['id']]['sum'] for k in T) / 60 * 1.25 + .3]; O.say(not off, 'each beat lasts what the plan says, within a quarter of the three players', str(off) if off else 'all')
     q = max((E['careful'][i][0], i) for i in E['careful']); O.say(q[0] <= LIMIT, 'no walk without event, view or thought longer than 25 s', f'longest {q[0]:.0f} s in {q[1]}; lost player {max(v[0] for v in E["lost"].values()):.0f} s in {max((v[0], i) for i, v in E["lost"].items())[1]}')
     bad = [s['id'] for s in night if s['tension'] >= 5 and s['id'] not in ('c1.12', 'c4.10', 'c5.03', 'c5.05', 'c5.06', 'c5.07', 'c4.08', 'c4.25') and len(s['hide']) < 2]; O.say(not bad, 'every beat that can frighten names a near and a good place', ', '.join(bad) or 'all')
@@ -668,7 +685,19 @@ def main():
         k += 1
     print('       after a peak (tension 8 and more), minutes until a rest: ' + ', '.join(f'{b} {a}' + (f' ({c})' if c else '') for a, b, c in late)); O.say(max(late)[0] <= 10, 'a breath after each peak', f'the longest wait is {max(late)[0]} min after {max(late)[1]}')
     ch = {c: [s['id'] for s in steps if s['id'][1:2] == c and s['id'][0] == 'c' and s['choice']] for c in '12345'}; O.say(all(ch.values()), 'at least one decision in each chapter', ', '.join(f'chapter {c}: {len(v)}' for c, v in ch.items()))
-    tools = d['items']; O.say(12 <= len({v.get('item', k) for k, v in tools.items()}), 'twelve to sixteen things in the hand', f'{len(tools)} placed')
+    used = [k for k in d['items'] if k not in ('stock_list', 'consignment_note', 'appointment_book', 'crackers', 'fuse_down', 'gauze')]; O.say(12 <= len(used) + 1 <= 16, 'twelve to sixteen tools in the hand', f"{len(used) + 1} with the phone, which he brings; {len(d['items']) - len(used)} more things are only read, eaten, pulled or put on")
+    # 13, 7: 17-blood-and-death.md is binding
+    B, D = d['blood'], d['deaths']; when = [(at[i], i) for i in B]; q = min((b[0] - a[0], b[1]) for a, b in zip(when, when[1:])); per_ = collections.Counter(i[1] for i in B)
+    O.say(when == sorted(when) and 34 <= when[0][0] <= 38 and q[0] >= 8 and per_['3'] == max(per_.values()), 'blood: none by day, first at about minute 36, eight minutes apart, most in chapter 3', f"{len(B)} places, first at {when[0][0]:.0f}, closest {q[0]:.0f} min ({q[1]}); by chapter {', '.join(f'{c}: {v}' for c, v in sorted(per_.items()))}")
+    lost = []
+    for i, b in B.items():
+        s = w.by[i]; line = [p for _, g_, _ in T['careful'][i].get('legs', ()) for p in g_[2]] + [(r['storey'], r['pos'][0], r['pos'][2]) for r in s['route']]; x, z = b['pos'][0], b['pos'][2]; sees = w.sight(b['storey'], s['closed'])
+        if b['room'] not in {r['room'] for r in s['route']} and any('monitor' in r['at'] for r in s['route']): ok_ = any(c['room'] == b['room'] and c['state'] == 'live' for c in d['cameras'].values())
+        else: ok_ = any(p[0] == b['storey'] and (math.hypot(p[1] - x, p[2] - z) < 1.2 or math.hypot(p[1] - x, p[2] - z) < 4 and w.sees(sees, p[1], p[2], x + (p[1] - x) * .15, z + (p[2] - z) * .15)) for p in line)
+        if not ok_: lost.append(i)
+    O.say(not lost, 'every trace of blood lies in view of the way of its beat, four metres at most, or on a live camera', ', '.join(lost) or 'all')
+    named = {r: n for n, v in D.items() for r in v['rooms']}; can = [i for v in D.values() for i in v['beats']]; odd = [i for i in can if i != 'c5.02' and next(n for n, v in D.items() if i in v['beats']) != named.get(w.by[i]['room'], '1')]
+    miss = [s['id'] for s in steps if (s['hunt'] or s['chase']) and s['id'] not in can + d['no_kill']]; O.say(len(D) == 8 and all(v['beats'] for v in D.values()) and len(can) == len(set(can)) and not odd and not miss and min(at[i] for i in can) > 32, 'eight death scenes, each at its place; every hunt has one', f'{len(can)} beats can bring one' if not odd + miss else f'wrong room {odd}, no scene {miss}')
     if docs: agree(w, O, sh, H, T, E, '--write' in sys.argv)
     print(f"\n{len(O.rows)} promises, {len(O.bad)} broken" + (': ' + '; '.join(O.bad) if O.bad else '')); sys.exit(1 if O.bad else 0)
 if __name__ == '__main__': main()

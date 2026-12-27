@@ -25,6 +25,8 @@ namespace OneWatching.Chars
             corners.Clear(); if (G.World != null) return G.World.TryPath(a, b, corners) && corners.Count > 0; corners.Add(b); return Clear(a, b, .2f);
         }
         public static float Length(Vector3 from, List<Vector3> c) { float d = 0; for (int i = 0; i < c.Count; i++) { d += Vector3.Distance(from, c[i]); from = c[i]; } return d; }
+        /// <summary>What kind of hiding a place is; plinths have no kind in the layout. Null: a chair, a door, anything else.</summary>
+        public static string Family(string id) => G.Layout != null && G.Layout.TryGet(id, out var a) ? a.Family ?? (G.Layout.Pose.ContainsKey(id) ? HideKinds.Pose : null) : null;
         public static string Room(Vector3 p) => G.Layout?.RoomAt(p + Vector3.up * .3f);
         /// <summary>Light zone of a point: the rooms in the order of the layout, as the world module numbers them.</summary>
         public static int Zone(Vector3 p)
@@ -34,6 +36,8 @@ namespace OneWatching.Chars
         }
         public static void SetZone(Renderer r, int zone) { if (r is SkinnedMeshRenderer s) s.SetShaderUserValue((uint)zone); else if (r is MeshRenderer m) m.SetShaderUserValue((uint)zone); }
         public static int Chapter { get { var s = G.Story; return s == null ? 0 : s.CurrentBeat != null ? Beats.Chapter(s.CurrentBeat) : 0; } }
+        /// <summary>From the big loop on hiding is staying, and he waits outside.</summary>
+        public static bool Waits => Chapter == 5 && string.CompareOrdinal(Beats.Short(G.Story.CurrentBeat), "c5.02") >= 0;
         public static Difficulty Difficulty => G.Game?.Difficulty ?? OneWatching.Difficulty.Creator;
         public static bool Calm => G.Settings != null && G.Settings.On(Cfg.ReduceSensitive); public static bool NoFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         public static int Quality { get { int q = G.Settings != null ? Mathf.RoundToInt(G.Settings.Get(Cfg.GfxPreset, 1)) : 1; return q < 0 ? 1 : Mathf.Clamp(q, 0, 2); } }

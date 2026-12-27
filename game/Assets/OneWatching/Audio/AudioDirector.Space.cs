@@ -4,7 +4,7 @@ namespace OneWatching.Audio
 {
     public sealed partial class AudioDirector
     {
-        RoomGraph graph; IDoor[] doors; AudioReverbZone reverb; RoomSound now, target; readonly BodyClock body = new(); readonly List<Vector3> speakers = new(); readonly List<int> speakerRooms = new();
+        RoomGraph graph; IDoor[] doors, fronts; AudioReverbZone reverb; RoomSound now, target; readonly BodyClock body = new(); readonly List<Vector3> speakers = new(); readonly List<int> speakerRooms = new();
 
         /// <summary>One acoustic per kind of room. Decibel values are millibels as FMOD wants them.</summary>
         struct RoomSound
@@ -19,7 +19,13 @@ namespace OneWatching.Audio
             "fashion" or "fitting" => new(-1400, -2200, .7f, .5f, -900, .008f, -900, .014f),            // clothes eat everything: the scrape is dry and close
             "toys" or "electronics" or "arcade" or "playhouse" => new(-1200, -1400, 1.0f, .55f, -900, .012f, -700, .02f),
             "coffee" or "food" => new(-1050, -900, 1.7f, .65f, -900, .018f, -500, .026f), "closed" => new(-1000, -900, 1.4f, .7f, -500, .012f, -400, .02f),
-            "restroom" => new(-900, -250, 1.9f, .9f, 100, .006f, 100, .011f, 70, 60), "stairs" => new(-900, -400, 3.0f, .8f, -300, .012f, 0, .02f, 80, 80),
+            "home" => new(-1150, -1500, 1.5f, .5f, -1300, .024f, -700, .034f), "pets" or "salon" => new(-1000, -700, 1.3f, .7f, -500, .01f, -400, .018f), "portrait" or "travel" => new(-1300, -1700, .7f, .5f, -700, .007f, -900, .012f),
+            // the closed wing: a hundred metres of glass fronts and nobody between them. The level below: wet concrete
+            "concourse_old" => new(-900, -600, 5.2f, .6f, -1700, .05f, -100, .07f), "carpark" => new(-850, -600, 6.0f, .68f, -1500, .045f, 0, .06f),
+            // over the ceilings sheet metal and dust; under the sky nothing answers
+            "attic" => new(-1000, -1500, 2.4f, .5f, -1100, .02f, -400, .03f, 60, 70), "plant" => new(-900, -500, 2.2f, .75f, -300, .012f, -100, .018f), "roof" => new(-2800, -1200, .4f, .5f, -2400, .03f, -3000, .05f), "costume" => new(-1450, -2500, .6f, .5f, -900, .007f, -1000, .012f),
+            "office" or "staff" or "trailer" or "firstaid" => new(-1350, -1300, .6f, .6f, -500, .006f, -800, .01f), "stock" or "workshop" => new(-1050, -1200, 1.5f, .6f, -700, .013f, -450, .021f), "lobby" => new(-950, -600, 1.9f, .75f, -400, .012f, -200, .02f),
+            "restroom" => new(-900, -250, 1.9f, .9f, 100, .006f, 100, .011f, 70, 60), "stairs" or "home_stairs" => new(-900, -400, 3.0f, .8f, -300, .012f, 0, .02f, 80, 80),
             "cinema" => new(-1200, -1700, 1.0f, .5f, -1100, .014f, -800, .02f), "cinema_hall" => new(-1100, -2600, 1.2f, .38f, -1600, .028f, -900, .04f),
             "security" => new(-1400, -1300, .5f, .6f, -500, .005f, -900, .009f), "service" => new(-900, -700, 2.3f, .7f, -200, .009f, -100, .016f, 70, 80),
             "chapel" => new(-900, -650, 4.4f, .72f, -1700, .026f, -100, .06f), "storage" => new(-1050, -1500, 1.6f, .55f, -900, .016f, -500, .024f), "archive" => new(-1300, -2300, .8f, .5f, -900, .01f, -900, .016f),
@@ -41,7 +47,8 @@ namespace OneWatching.Audio
         }
         void BindLayout()
         {
-            if (graph != null || G.Layout == null || G.Layout.Rooms.Count == 0) return; graph = new RoomGraph(G.Layout); doors = new IDoor[graph.Portals.Count]; speakers.Clear(); speakerRooms.Clear();
+            if (graph != null || G.Layout == null || G.Layout.Rooms.Count == 0) return; graph = new RoomGraph(G.Layout); doors = new IDoor[graph.Portals.Count]; fronts = new IDoor[doors.Length]; speakers.Clear(); speakerRooms.Clear();
+            foreach (var s in G.Layout.Speakers) { int at = graph.Room(G.Layout.RoomAt(s.Pos) ?? s.Room); if (at >= 0) { speakers.Add(s.Pos); speakerRooms.Add(at); } } if (speakers.Count > 0) return; // a mall without a plan of them: one every ten metres
             foreach (var r in G.Layout.Rooms.Values)
             {
                 if (r.Style is not ("concourse" or "fashion" or "toys" or "electronics" or "coffee" or "entrance" or "restroom" or "cinema" or "food" or "arcade" or "playhouse")) continue;
@@ -66,17 +73,17 @@ namespace OneWatching.Audio
         void RefreshDoors()
         {
             var w = G.World; if (w == null) return;
-            for (int i = 0; i < doors.Length; i++) { var p = graph.Portals[i]; if (p.Door == null) continue; if (p.Door == "atrium_glass") { p.Open = glassGone ? 1 : 0; continue; } doors[i] ??= w.Door(p.Door); p.Open = doors[i] == null || doors[i].IsOpen ? 1 : 0; }
+            for (int i = 0; i < doors.Length; i++) { var p = graph.Portals[i]; if (p.Ladder != null) p.Open = w.LadderDown(p.Ladder) ? 1 : 0; if (p.Door == null) continue; if (p.Door == "atrium_glass") { p.Open = glassGone ? 1 : 0; continue; } if (doors[i] == null && (doors[i] = w.Door(p.Door)) != null) fronts[i] = w.Door(p.Door + "_shutter"); p.Open = Mathf.Min(DoorSound.Open(doors[i]), DoorSound.Open(fronts[i])); }
         }
         bool glassGone;
 
         void TickAmbience()
         {
             foreach (var l in ambience) l.Target = 0; string style = earPos.x > 150 ? "bedroom" : graph != null ? graph[graph.Room(earRoom)]?.Style : null; var w = G.World;
-            float power = w == null || earRoom == null ? 0 : w.GetPower(earRoom, LightLayer.Main); bool basement = earPos.y < -1.5f, outside = earRoom == "entrance";
+            float power = w == null || earRoom == null ? 0 : w.GetPower(earRoom, LightLayer.Main); bool basement = earPos.y < -1.5f, outside = earRoom == "entrance", sky = graph != null && graph[graph.Room(earRoom)] is { Outdoor: true };
             if (style != null)
             {
-                Want(Bed(style), 1f, 2); Want("amb_tone", .5f, 4); if (style != "bedroom") Want(basement ? "amb_air_basement" : "amb_air", basement ? .7f : .55f, 3); if (power > .04f && style != "bedroom" && style != "chapel") Want("amb_hum", .3f * Mathf.Clamp01(power), 1);
+                Want(sky ? "amb_outside" : Bed(style), 1f, 2); if (!sky) Want("amb_tone", .5f, 4); if (style != "bedroom" && !sky) Want(basement ? "amb_air_basement" : "amb_air", basement ? .7f : .55f, 3); if (power > .04f && style != "bedroom" && style != "chapel" && !sky) Want("amb_hum", .3f * Mathf.Clamp01(power), 1);
                 if (outside) Want("amb_outside", .5f, 1); if (G.Player?.HidingIn != null && Clip("amb_wardrobe", false)) Want("amb_wardrobe", .8f, 4); // his own small box of air
             }
             float crowd = music == MusicState.MallDay ? 1 : music == MusicState.MallClosing ? .4f : 0; if (crowd > 0 && !basement && style != "bedroom") Want(style == "concourse" && Clip("amb_mall_day", false) ? "amb_mall_day" : "amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
@@ -87,7 +94,7 @@ namespace OneWatching.Audio
                 if (l.Gain <= 0 && l.S.isPlaying) l.S.Stop(); else if (l.Gain > 0 && !l.S.isPlaying) { l.S.timeSamples = Random.Range(0, Mathf.Max(1, l.S.clip.samples - 1)); l.S.Play(); }
             }
         }
-        readonly Dictionary<string, string> beds = new(); static readonly Dictionary<string, string> alike = new() { ["entrance"] = "concourse", ["fitting"] = "fashion", ["cinema_hall"] = "cinema", ["closed"] = "service", ["loading"] = "service", ["stairs"] = "service", ["storage"] = "service", ["archive"] = "service", ["boiler"] = "generator", ["food"] = "concourse", ["coffee"] = "concourse", ["toys"] = "fashion", ["electronics"] = "fashion", ["playhouse"] = "arcade", ["kiosk"] = "concourse", ["escalator"] = "concourse", ["lift"] = "service" };
+        readonly Dictionary<string, string> beds = new(); static readonly Dictionary<string, string> alike = new() { ["entrance"] = "concourse", ["fitting"] = "fashion", ["cinema_hall"] = "cinema", ["closed"] = "service", ["loading"] = "service", ["stairs"] = "service", ["storage"] = "service", ["archive"] = "service", ["boiler"] = "generator", ["food"] = "concourse", ["coffee"] = "concourse", ["toys"] = "fashion", ["electronics"] = "fashion", ["playhouse"] = "arcade", ["kiosk"] = "concourse", ["escalator"] = "concourse", ["lift"] = "service", ["home"] = "fashion", ["home_stairs"] = "service", ["concourse_old"] = "service", ["carpark"] = "loading", ["salon"] = "fashion", ["portrait"] = "fashion", ["pets"] = "service", ["travel"] = "security", ["firstaid"] = "security", ["office"] = "security", ["staff"] = "security", ["trailer"] = "security", ["lobby"] = "service", ["stock"] = "storage", ["workshop"] = "storage", ["costume"] = "storage", ["plant"] = "electric_room", ["attic"] = "storage" };
         /// <summary>The recorded bed of a room, its nearest relative, or null (tone and air still play).</summary>
         string Bed(string style) { if (beds.TryGetValue(style, out var id)) return id; foreach (var s in new[] { style, alike.TryGetValue(style, out var a) ? a : null }) if (s != null) foreach (var pre in new[] { "amb_", "room_", "roomtone_" }) if (id == null && Clip(pre + s, false)) id = pre + s; if (id == null) WarnOnce("bed:" + style, $"Audio: no room bed for '{style}' (amb_{style})"); return beds[style] = id; }
         void Want(string id, float gain, int order)

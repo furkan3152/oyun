@@ -24,9 +24,11 @@ def loops(v, f, big=.12):
         if ln < big: continue
         out.setdefault('all', []).append(L); out.setdefault('_', []).append((c, ln, L))
     return out
+REF = [-.8185, 1.7587]      # floor and height of the person being dressed; the limits below are for an adult of 1.76 m
 def classify(items, v):
     top = max((c[2] for c, _, _ in items), default=0); names = {}
     for c, ln, L in items:
+        k = 1.7587 / REF[1]; c = np.array([c[0] * k, c[1] * k, (c[2] - REF[0]) * k - .8185])
         if abs(c[0]) > .26 and c[2] > -.05: n = 'cuff'
         elif abs(c[0]) > .05 and c[2] < 0: n = 'ankle'
         elif c[2] > .42: n = 'neck'

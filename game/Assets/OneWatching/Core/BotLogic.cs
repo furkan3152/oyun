@@ -13,6 +13,12 @@ namespace OneWatching
         public bool Tick(float dt) { Quiet += dt; return Quiet > Limit; }
     }
 
+    public static class BotRules
+    {
+        /// <summary>Is the key down now? It is let go for a moment after every stretch, so that something that wants a new press gets one. The longest hold of the game is eight seconds.</summary>
+        public static bool Presses(float age, float stretch = 14f, float pause = .4f) => age >= 0f && age % (stretch + pause) < stretch;
+    }
+
     public sealed class PathFollower
     {
         readonly List<Vector3> corners = new(); int at; float stuck, side, slip, best = float.MaxValue; readonly System.Random rng; public int Unstuck { get; private set; } public bool Empty => at >= corners.Count;

@@ -733,5 +733,10 @@
     "who": "ui",
     "text": "Throw",
     "beat": "sys"
+  },
+  "ui_set_local_note": {
+    "who": "ui",
+    "text": "What the game remembers about how you play stays on this computer.",
+    "beat": "sys"
   }
 }

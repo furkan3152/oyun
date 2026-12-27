@@ -6,7 +6,7 @@ using OneWatching.PlayerLogic;
 namespace OneWatching
 {
     /// <summary>What the hands are asked to do this frame.</summary>
-    struct HandsInput { public float Run, Crouch, Film, Peek, PeekSide, Mouth, Chest, Reach, Pose, Struggle, GaitPhase, GaitAmount, Breath, Panic, Phone; public bool Torch, CarryOne, CarryTwo, Dead; public Vector3 ReachAt; public Vector2 LookRate; public Vector3 LocalVel; public float WallAhead; }
+    struct HandsInput { public float Run, Crouch, Film, Peek, PeekSide, Mouth, Chest, Reach, Pose, Struggle, GaitPhase, GaitAmount, Breath, Panic, Phone, Low, Read, Climb, ClimbAt; public bool Torch, Lit, CarryOne, CarryTwo, Dead; public Vector3 ReachAt; public Vector2 LookRate; public Vector3 LocalVel; public float WallAhead; }
 
     /// <summary>Danny's own arms, reached into view. They lag the head, swing with his steps, and are never not there.</summary>
     sealed class FpArms : IDisposable
@@ -67,10 +67,11 @@ namespace OneWatching
             float swing = Mathf.Sin(i.GaitPhase * 2f * Mathf.PI); HandPose r = HandPose.Rest, l = HandPose.Rest;
             r = Blend(r, HandPose.Crouch, i.Crouch); l = Blend(l, HandPose.Crouch, i.Crouch);
             r = Blend(r, HandPose.Mix(HandPose.RunFront, HandPose.RunBack, 0.5f + 0.5f * swing), i.Run); l = Blend(l, HandPose.Mix(HandPose.RunFront, HandPose.RunBack, 0.5f - 0.5f * swing), i.Run);
-            if (i.Torch) r = Blend(r, HandPose.Torch, 1f - 0.45f * i.Run); if (i.CarryOne) r = HandPose.CarryOne; if (i.CarryTwo) { r = HandPose.CarryTwo; l = HandPose.CarryTwo; }
+            if (i.Torch) r = Blend(r, HandPose.Torch, 1f - 0.45f * i.Run); if (i.CarryOne) r = HandPose.CarryOne; if (i.CarryTwo) { r = HandPose.CarryTwo; l = HandPose.CarryTwo; } if (i.Low > 0f) { r = HandPose.CarryLow; l = HandPose.CarryLow; } else if (i.Read > 0f && i.CarryOne) r = HandPose.Read;
             r = Blend(r, HandPose.Window, i.Pose); l = Blend(l, HandPose.Window, i.Pose * 0.9f); l = Blend(l, HandPose.Chest, i.Chest);
             if (i.Peek > 0f) { if (i.PeekSide > 0f && !i.Torch) r = Blend(r, HandPose.Corner, i.Peek); else if (i.PeekSide < 0f) l = Blend(l, HandPose.Corner, i.Peek); }
             l = Blend(l, HandPose.PhoneLow, Mathf.Clamp01(Mathf.Max(i.Film, i.Phone) * 2f)); l = Blend(l, HandPose.PhoneUp, i.Film * 2f - 1f); if (i.Film < 0.05f) l = Blend(l, HandPose.Mouth, i.Mouth);
+            if (i.Climb > 0f) { float at = Mathf.Repeat(i.ClimbAt * .5f, 1f); r = Blend(r, HandPose.Rung(at), i.Climb); l = Blend(l, HandPose.Rung(at + .5f), i.Climb); }
             if (i.Reach > 0f)
             {
                 Vector3 at = cam.InverseTransformPoint(i.ReachAt); at = Vector3.ClampMagnitude(at, 0.52f); bool leftReach = i.Torch || i.CarryOne || at.x < -0.12f; if (i.Film > 0.05f) leftReach = false; var g = HandPose.Reach; if (leftReach) at.x = -at.x; g.Pos = new Vector3(Mathf.Clamp(at.x, -0.08f, 0.26f), Mathf.Clamp(at.y, -0.26f, 0.05f), Mathf.Clamp(at.z - 0.09f, 0.3f, 0.45f)); if (leftReach) l = Blend(l, g, i.Reach); else r = Blend(r, g, i.Reach);
@@ -83,7 +84,7 @@ namespace OneWatching
             float step = Mathf.Cos(i.GaitPhase * 4f * Mathf.PI) * i.GaitAmount, half = swing * i.GaitAmount; Vector3 off = new(sx + half * 0.007f, sy - step * 0.008f + i.Breath * 0.0035f, -Mathf.Max(0f, 0.55f - i.WallAhead) * 0.42f);
             float shiver = i.Panic * i.Panic * 0.0045f; Place(right, r, off + new Vector3(Ease.Drift(t * 23f, 7f), Ease.Drift(t * 26f, 8f), 0f) * shiver, roll, dt); Place(left, l, off + new Vector3(Ease.Drift(t * 24f, 9f), Ease.Drift(t * 22f, 10f), 0f) * shiver, roll, dt);
 
-            if (flash) { bool on = i.Torch && !i.CarryOne && !i.CarryTwo; if (flash.activeSelf != on) flash.SetActive(on); if (on) { Vector3 fw = right.Hand.rotation * right.HandFwd; var q = Quaternion.LookRotation(Vector3.Slerp(fw, cam.forward, 0.85f), cam.up); flash.transform.SetPositionAndRotation(right.Prop.position, q); TorchTip.position = right.Prop.position + q * Vector3.forward * 0.14f; } }
+            if (flash) { bool on = i.Torch && !i.CarryOne && !i.CarryTwo && i.Climb < .5f; if (flash.activeSelf != on) flash.SetActive(on); if (on) { Vector3 fw = right.Hand.rotation * right.HandFwd; var q = Quaternion.LookRotation(Vector3.Slerp(fw, cam.forward, 0.85f), cam.up); flash.transform.SetPositionAndRotation(right.Prop.position, q); TorchTip.position = right.Prop.position + q * Vector3.forward * 0.14f; } }
             else TorchTip.position = right.Prop.position;
             if (phone) { bool on = i.Film > 0.02f || i.Phone > 0.02f; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Vector3 fingers = left.Hand.rotation * left.HandFwd, back = left.Hand.rotation * left.HandUp; Vector3 face = Vector3.Slerp(-back, (cam.position - left.Prop.position).normalized, 0.75f); phone.transform.SetPositionAndRotation(left.Prop.position + cam.up * -0.01f, Quaternion.LookRotation(face, Vector3.Slerp(fingers, cam.up, 0.8f))); } }
         }

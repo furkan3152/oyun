@@ -58,7 +58,7 @@ namespace OneWatching.Minigames
         {
             MinigameKind.Wires => new Wires(a.Level, d, seed), MinigameKind.Fuses => new Fuses(a.Level, d, seed), MinigameKind.Breakers => new Breakers(a.Level, d, seed), MinigameKind.Valve => new Valve(a.Level, d, seed),
             MinigameKind.Keypad => new Keypad(a.Level, d, seed, a.Code), MinigameKind.Signal => new Signal(a.Level, d, seed, a.Code == "phone" || (a.Anchor ?? "").StartsWith("coffee", StringComparison.Ordinal)),
-            MinigameKind.Crank => new Crank(a.Level, d, seed, a.From, a.To), MinigameKind.Projector => new Projector(a.Level, d, seed), _ => new Rhythm(a.Level, d, seed, a.Code == "breathe" || string.IsNullOrEmpty(a.Anchor))
+            MinigameKind.Crank => new Crank(a.Level, d, seed, a.From, a.To, string.IsNullOrEmpty(a.Shutter) ? null : G.World?.Shutter(a.Shutter), a.Code), MinigameKind.Projector => new Projector(a.Level, d, seed), _ => new Rhythm(a.Level, d, seed, a.Code == "breathe" || string.IsNullOrEmpty(a.Anchor))
         };
     }
 
@@ -266,28 +266,51 @@ namespace OneWatching.Minigames
     /// <summary>Push down, let it come up, push down. Hurry and it screams; push at the wrong moment and it slips.</summary>
     public sealed class Crank : MgLogic
     {
-        public override MinigameKind Kind => MinigameKind.Crank; public float Phase, Speed, Height, Slip, Strain; public readonly float From, To; public int Streak; public const float Power = .55f; readonly float turns; bool wasHeld, noisy; float grind; public bool Heavy; int turn;
-        public Crank(int level, Difficulty d, int seed, float from, float to) : base(level, d, seed) { From = Height = Mathf.Clamp01(from); To = to <= From ? 1 : Mathf.Clamp01(to); turns = Pick(10, 13, 16) + (Level - 1) * 2; }
-        public override float Progress => Height; public bool PushNow => Phase < Power; public float Load01 => Mathf.Clamp01(Speed / 1.5f);
+        /// <summary>Args.Code: the grille of a shop, or a chain instead of a handle. Both show a real door while it moves, so nothing of them is kept when he lets go.</summary>
+        public const string Grille = "grille", Chain = "chain";
+        public override MinigameKind Kind => MinigameKind.Crank; public float Phase, Speed, Height, Slip, Strain; public readonly float From, To; public int Streak; public const float Power = .55f; readonly float turns, perStroke; bool wasHeld, noisy, back; float grind, still, lastTurns; public bool Heavy; int turn;
+        /// <summary>The front shutter: the dial knows where it stands, where the winding ends and whether the shaft comes back.</summary>
+        public readonly IShutter Shaft; public readonly bool Down, OnChain, Live; /** the shaft turns by itself, against him */ public bool RunsBack => back;
+        public Crank(int level, Difficulty d, int seed, float from, float to, IShutter shaft = null, string look = null) : base(level, d, seed)
+        {
+            From = Height = Mathf.Clamp01(from); Down = to < From; To = Down ? Mathf.Clamp01(to) : to <= From ? 1 : Mathf.Clamp01(to); OnChain = look == Chain; Shaft = shaft; Live = shaft != null || look is Chain or Grille; perStroke = Pick(1.5f, 1, 1); // one time round with the arm is one turn on the dial
+            if (shaft != null) { From = Height = shaft.Dial.Percent; To = shaft.Dial.Limit / ShutterDial.Full; Down = false; turns = Mathf.Max(1, (shaft.Dial.Limit - shaft.Dial.Turns) / perStroke); lastTurns = shaft.Dial.Turns; } else turns = (Pick(10, 13, 16) + (Level - 1) * 2) * (Down ? .7f : 1);
+        }
+        public override float Progress => Height; public bool PushNow => Phase < Power; public float Load01 => Mathf.Clamp01(Speed / 1.5f); bool There => Shaft != null ? Shaft.Dial.Done : Down ? Height <= To + 1e-5f : Height >= To - 1e-5f;
         protected override void Step(float dt, in MgInput i)
         {
+            if (Shaft != null && Back(dt)) return;
             bool held = i.Held && !i.Away; Slip = Mathf.Max(0, Slip - dt * 1.6f); Strain = Mathf.MoveTowards(Strain, held && PushNow ? 1 : 0, dt * 5); float rate = (Heavy ? .5f : 1f) * (1f + Mathf.Min(Streak, 6) * .07f);
             if (Slip > .35f) { Speed = 0; wasHeld = held; return; }
             if (PushNow)
             {
-                Speed = Mathf.MoveTowards(Speed, held ? rate * .85f : -.22f, dt * (held ? 4.5f : 2.2f)); if (Phase <= 0 && Speed < 0) Speed = 0; float p = Phase + Speed * dt; if (p < 0) p = 0; if (p < Power) Phase = p; else { Phase = p; grind = 0; noisy = false; Sound("mg_crank_turn", 1, .9f + Speed * .12f); } if (Speed > 0) { float h = Speed * dt / Power / turns; Height = Mathf.Min(To, Height + h); }
-                if (Height >= To - 1e-5f) { StepDone(++turn, Mathf.CeilToInt(turns)); Sound("mg_ratchet"); Finish(); return; }
+                Speed = Mathf.MoveTowards(Speed, held ? rate * .85f : -.22f, dt * (held ? 4.5f : 2.2f)); if (Phase <= 0 && Speed < 0) Speed = 0; float p = Phase + Speed * dt; if (p < 0) p = 0; if (p < Power) Phase = p; else { Phase = p; grind = 0; noisy = false; Sound("mg_crank_turn", 1, .9f + Speed * .12f); } if (Speed > 0) Move(Speed * dt / Power);
+                if (There) { StepDone(++turn, Mathf.CeilToInt(turns)); Sound("mg_ratchet"); Finish(); return; }
             }
             else
             {
                 Speed = Mathf.MoveTowards(Speed, Mathf.Max(.75f, rate), dt * 4); if (held && Assist) held = false; grind = held ? grind + dt : 0; if (held && Phase > .72f && Phase < .93f && !noisy) noisy = true;
-                if (grind > Pick(.3f, .22f, .16f)) { Slip = 1; Streak = 0; Height = Mathf.Max(From, Height - .012f); Phase = 0; Speed = 0; grind = 0; Heavy = false; Mistake("mg_crank_slip", .95f); return; } // the pawl misses its tooth
+                if (grind > Pick(.3f, .22f, .16f)) { Slip = 1; Streak = 0; if (Shaft == null) Height = Down ? Mathf.Min(From, Height + .012f) : Mathf.Max(From, Height - .012f); Phase = 0; Speed = 0; grind = 0; Heavy = false; Mistake("mg_crank_slip", .95f); return; } // the pawl misses its tooth
                 Phase += Speed * dt; if (Phase >= 1) { Phase -= 1; Streak++; turn++; Sound("mg_ratchet", .7f + Load01 * .3f, .95f + Streak * .01f); Noise(.3f + .35f * Load01); StepDone(turn, Mathf.CeilToInt(turns)); Heavy = Level == 3 && Rng.Next(3) == 0; }
             }
             wasHeld = held;
         }
+        /// <param name="stroke">part of one stroke</param>
+        void Move(float stroke)
+        {
+            if (Shaft == null) { Height = Down ? Mathf.Max(To, Height - stroke / turns) : Mathf.Min(To, Height + stroke / turns); return; }
+            Shaft.Wind(stroke * perStroke); Height = Shaft.Dial.Percent; lastTurns = Shaft.Dial.Turns;
+        }
+        /// <summary>At the end of the slack the shaft comes back round. His hands go with it, then he stands there with a dial at 0. Not his mistake.</summary>
+        bool Back(float dt)
+        {
+            var d = Shaft.Dial;
+            if (d.RunningBack && !back) { back = true; still = 0; Streak = 0; Slip = 0; Strain = 0; Heavy = false; Sound("mg_crank_slip", .7f, .8f); Noise(.5f); }
+            if (!back) return false; Height = d.Percent; Speed = Mathf.Abs(d.Turns - lastTurns) / dt; Phase = Mathf.Repeat(Phase - (lastTurns - d.Turns), 1); if ((int)d.Turns != (int)lastTurns) Sound("mg_ratchet", .45f, .8f); still = Mathf.Abs(d.Turns - lastTurns) < 1e-4f ? still + dt : 0; lastTurns = d.Turns;
+            if (!d.RunningBack || still > 4) Finish(false); return true;
+        }
         protected override void Auto(ref MgInput o) { o.Held = Phase < Power - .015f; }
-        public override string Clue => Mathf.RoundToInt((Height - From) / (To - From) * 100).ToString();
+        public override string Clue => Mathf.RoundToInt(Shaft != null ? Height * 100 : (Height - From) / (To - From) * 100).ToString();
     }
 
     /// <summary>The film path, engraved on the side plate: over, under, over. The leader has to pass every roller on the right side.</summary>

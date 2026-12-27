@@ -12,7 +12,7 @@ namespace OneWatching.Chars
     {
         readonly EnemyService svc; readonly string kind; readonly GameObject root, model; readonly HumanRig rig; readonly Animator animator; readonly ClipPlayer clips; readonly Walker walk = new(); readonly Renderer[] renderers; readonly CapsuleCollider body; readonly Transform[] bones; readonly Quaternion[] saved; Vector3 savedHip; readonly int seed;
         readonly Shape mouth, wide, blink, smile, sad, fear, up, down; readonly List<Material> own = new(); Light torch; Transform torchAt; Rng rng;
-        Transform look; string action, pose, face = "neutral"; float actionLeft, seam = 1f, zoneIn, blinkIn = 2f, blinkT = 1f, talkNow, lookW, stride, speed, fSmile, fSad, fFear, pauseLeft, faceYaw, torchClock; bool visible = true, moving, talking, clipMode, external, turning; Vector3 goal, last, velocity, lookNow; Vector2 headNow; List<Vector3> route; int leg; float routeSpeed, routePause;
+        Transform look; string action, pose, face = "neutral"; float actionLeft, seam = 1f, zoneIn, blinkIn = 2f, blinkT = 1f, talkNow, lookW, stride, speed, fSmile, fSad, fFear, pauseLeft, faceYaw, torchClock, stirIn; bool visible = true, moving, talking, clipMode, external, turning; Vector3 goal, last, velocity, lookNow; Vector2 headNow; List<Vector3> route; int leg; float routeSpeed, routePause;
         public string Id { get; } public Transform Transform => root ? root.transform : null; public string PoseName => pose ?? action; public bool Moving => moving; public bool Guarding { get; }
         public bool Visible { get => visible; set { if (visible == value) return; visible = value; model.SetActive(value); body.enabled = value; if (torch) torch.enabled = value; } }
 
@@ -45,7 +45,7 @@ namespace OneWatching.Chars
         {
             get
             {
-                var p = G.Player; if (p == null || !visible || p.Dead || p.HidingIn != null || p.IsPosing) return false; var eye = root.transform.position + Vector3.up * 1.62f; var from = torchAt ? torchAt.position : eye; var f = torchAt ? torchAt.forward : root.transform.forward;
+                var p = G.Player; if (p == null || !visible || p.Dead || p.IsPosing) return false; var eye = root.transform.position + Vector3.up * 1.62f; if (!p.VisibleFrom(eye)) return false; var from = torchAt ? torchAt.position : eye; var f = torchAt ? torchAt.forward : root.transform.forward;
                 var to = p.EyePos - from; float d = to.magnitude; bool beam = d < 13f && Vector3.Angle(f, to) < 21f, near = d < 2.4f && Vector3.Angle(Qx.Flat(root.transform.forward), Qx.Flat(to)) < 70f; if (!Guarding) beam = d < 18f && Vector3.Angle(Qx.Flat(root.transform.forward), Qx.Flat(to)) < 55f; if (p.IsCrouching && d > 8f) beam = false; return (beam || near) && Env.Sight(eye, p.EyePos);
             }
         }
@@ -92,7 +92,7 @@ namespace OneWatching.Chars
             if (!visible) return; var t = root.transform; if ((t.position - last).sqrMagnitude > .0001f && !moving) { external = true; walk.Place(t.position, t.eulerAngles.y); }
             if (moving)
             {
-                walk.Run.Accel = 2.6f; walk.Run.TurnRate = 220f; bool there = walk.Tick(dt, goal, speed, .05f, svc.Doors) || Qx.FlatDist(walk.Run.Pos, goal) < .1f; if (walk.Unreachable) { Env.Warn($"'{Id}' cannot reach {goal}"); there = true; } var p = walk.Run.Pos; var g = Env.GroundAt(p); if (Mathf.Abs(g.y - p.y) < .5f) p.y = Mathf.Lerp(t.position.y, g.y, Qx.K(18f, dt)); t.SetPositionAndRotation(p, Quaternion.Euler(0, walk.Run.Yaw, 0)); faceYaw = walk.Run.Yaw; if (there) { Stop(); pauseLeft = routePause; Loco(.3f); }
+                walk.Run.Accel = 2.6f; walk.Run.TurnRate = 220f; bool there = walk.Tick(dt, goal, speed, .05f, svc.Doors) || Qx.FlatDist(walk.Run.Pos, goal) < .1f; if (walk.Unreachable) { Env.Warn($"'{Id}' cannot reach {goal}"); there = true; } var p = walk.Run.Pos; var g = Env.GroundAt(p); if (Mathf.Abs(g.y - p.y) < .5f) p.y = Mathf.Lerp(t.position.y, g.y, Qx.K(18f, dt)); t.SetPositionAndRotation(p, Quaternion.Euler(0, walk.Run.Yaw, 0)); faceYaw = walk.Run.Yaw; if ((stirIn -= dt) <= 0) { stirIn = .6f; G.World?.Stir(p, Id); } if (there) { Stop(); pauseLeft = routePause; Loco(.3f); }
             }
             else if (route != null) { pauseLeft -= dt; if (pauseLeft <= 0) { leg = (leg + 1) % route.Count; Go(route[leg], routeSpeed); } }
             else if (look && !external && pose == null) { float y = Qx.YawOf(look.position - t.position), d = Mathf.Abs(Qx.Delta(t.eulerAngles.y, y)); if (d > 50f || turning) { turning = d > 6f; faceYaw = Qx.Turn(t.eulerAngles.y, y, 110f * dt); t.rotation = Quaternion.Euler(0, faceYaw, 0); walk.Run.Yaw = faceYaw; } }

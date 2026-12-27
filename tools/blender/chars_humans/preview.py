@@ -79,7 +79,19 @@ def fp(spp, w, clip='fp_phone_hold', t=1.0, tag='fp_phone'):
         elif k == 'phone_screen': screen(m, eye, tgt)
     if clip != 'fp_phone_hold':
         for o in new: o.hide_render = o.hide_render or 'Phone' in o.name
+    if 'camcorder' in clip: camcorder(arm, dv, eye, tgt)
     q = view.light('SPOT', eye + Vector((.12, 0, -.12)), tgt + Vector((0, 0, -.5)), 260, .02, (1, .95, .84), spot=46, blend=.7); view.light('AREA', eye + dv * .10 + Vector((0, 0, .30)), eye + dv * .4 + Vector((0, 0, -.2)), .55, .35, (.6, .75, 1)); shoot(tag, eye, tgt, 24.5, spp, w, w * 9 // 16)
+def camcorder(arm, dv, eye, tgt):
+    "the props team's camcorder, base centre 65 mm under PropR, lens along the view: exactly what the game has to do in frame 0 of fp_camcorder_hold before it parents it to PropR"
+    bpy.context.view_layer.update(); before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=REPO + '/game/Assets/Art/Props/Models/camcorder.fbx'); new = [o for o in bpy.data.objects if o not in before]; f = dv; r = f.cross(Vector((0, 0, 1))).normalized(); u = r.cross(f); R = Matrix((-r, -f, u)).transposed().to_4x4(); p = (arm.matrix_world @ arm.pose.bones['PropR'].matrix).translation - u * .065 + f * .010
+    COL = dict(mat_pal_plastic=(.045, .046, .05, .42, 0), mat_pal_metal=(.55, .55, .56, .35, 1), mat_pal_gloss=(.008, .008, .01, .08, 0), mat_leather_black=(.022, .020, .019, .55, 0), mat_pal_matte=(.03, .03, .032, .8, 0), emi_red=(.8, .02, .01, .4, 0))
+    for o in new:
+        if o.parent not in new: o.matrix_world = Matrix.Translation(p) @ R @ o.matrix_world
+        for sl in o.material_slots:
+            m = sl.material; k = m.name.split('.')[0]
+            if k == 'emi_screen': screen(m, eye, tgt); continue
+            m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; c = COL.get(k, (.05, .05, .05, .5, 0)); b.inputs['Base Color'].default_value = (*c[:3], 1); b.inputs['Roughness'].default_value = c[3]; b.inputs['Metallic'].default_value = c[4]
+            if k == 'emi_red': b.inputs['Emission Color'].default_value = (1, .03, .01, 1); b.inputs['Emission Strength'].default_value = 3
 def screen(m, eye, tgt):
     "the live picture on the phone: a small render of the same view would be ideal; a still from the earlier concourse picture does here"
     m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; p = '/tmp/claude-0/s/282951432626/scratchpad/humans_v2/screen.png'

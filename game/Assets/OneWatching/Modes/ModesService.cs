@@ -15,12 +15,12 @@ namespace OneWatching.Modes
         void Awake()
         {
             G.Modes = this; client = new TwitchClient(Environment.TickCount); client.Session.OnChat = Chat; client.Session.OnCleared = Cleared; client.Session.OnDeleted = Deleted; filter.Reserve(new[] { Mom, "Peeky", "Danny", "MallTok", "1WATCHING" });
-            Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDied; Ev.PlayerRevived += OnRevived; Ev.LineStarted += OnLine; Ev.ObjectiveChanged += OnObjective; Ev.MinigameStep += OnStep;
+            Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.EndingDecided += OnEnding; Ev.PlayerDied += OnDied; Ev.PlayerRevived += OnRevived; Ev.LineStarted += OnLine; Ev.ObjectiveChanged += OnObjective; Ev.MinigameStep += OnStep;
         }
         void Start() { net = G.Net; if (net != null) net.Message += OnNet; if (G.Lines != null) filter.Reserve(G.Lines.All.Where(l => !string.IsNullOrEmpty(l.User)).Select(l => l.User).Distinct()); LoadOwnWords(); }
         void OnDestroy()
         {
-            Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDied; Ev.PlayerRevived -= OnRevived; Ev.LineStarted -= OnLine; Ev.ObjectiveChanged -= OnObjective; Ev.MinigameStep -= OnStep;
+            Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.EndingDecided -= OnEnding; Ev.PlayerDied -= OnDied; Ev.PlayerRevived -= OnRevived; Ev.LineStarted -= OnLine; Ev.ObjectiveChanged -= OnObjective; Ev.MinigameStep -= OnStep;
             if (net != null) net.Message -= OnNet; client.Dispose(); if (ReferenceEquals(G.Modes, this)) G.Modes = null;
         }
         INet net; static double Now => Time.realtimeSinceStartupAsDouble; static float Set(string key, float fallback) => G.Settings?.Get(key, fallback) ?? fallback; static bool On(string key, bool fallback) => G.Settings?.On(key, fallback) ?? fallback;
@@ -48,7 +48,7 @@ namespace OneWatching.Modes
         static string ChapterName(int ch) => T("sr_chapter_" + ch) ?? ""; static void RankToast(SpeedrunClock.Chapter c) => Toast(T("sr_rank", ("chapter", ChapterName(c.Number)), ("rank", c.Rank.ToString()), ("time", SpeedrunClock.Format(c.Seconds))), 5f);
         void OnEnding(string id)
         {
-            if (!clock.Running) return; if (Endings.Index(id) <= 2) clock.Practice(); // the two early endings are not a run
+            if (!clock.Running || Endings.Index(id) == 0) return; // the clock stops when the night is decided; nothing after it is a scene one has to sit through
             if (clock.Enter(99, out var done)) RankToast(done); bool best = clock.Finish(out var last); Ev.SplitDone?.Invoke(last); Toast(T(best ? "sr_best" : "sr_final", ("time", SpeedrunClock.Format(last.Time))), 8f); if (!clock.Counts) return;
             G.Game.SetMeta("sr_gold_" + clock.Category, clock.GoldTimes()); if (best) { G.Game.SetMeta("sr_best_" + clock.Category, clock.BestTimes()); G.Game.SetMeta("sr_time_" + clock.Category, last.Time); G.Game.SetMeta("sr_seed_" + clock.Category, Seed); }
         }

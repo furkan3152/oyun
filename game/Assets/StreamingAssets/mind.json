@@ -66,7 +66,7 @@
       { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "turn", "later": true },
       { "id": "look+", "habit": "LOOK", "end": "+", "kind": "turn", "later": true },
       { "id": "look-", "habit": "LOOK", "end": "-", "kind": "turn", "later": true } ] },
-    { "id": "14", "beat": "c5.02_the_loop", "versions": [
+    { "id": "14", "beat": "c5.02_the_loop", "told": true, "versions": [
       { "id": "care+", "habit": "CARE", "end": "+", "kind": "gift" },
       { "id": "hide-", "habit": "HIDE", "end": "-", "kind": "gift" },
       { "id": "hide+", "habit": "HIDE", "end": "+", "kind": "gift" },

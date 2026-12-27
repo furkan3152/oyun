@@ -226,7 +226,7 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     bald, bel, pat = f['bald'], f['belly'], f['patch']
     # ---- base colour
     if clean:
-        c = mix(hx('#c1964e'), hx('#cda55c'), .5 + .6 * f['big'])
+        c = mix(hx('#cda257'), hx('#dab469'), .5 + .6 * f['big'])
         c = mix(c, hx('#e2d4b6'), bel)
     else:
         c = mix(hx('#a68a52'), hx('#c0a566'), np.clip(.5 + .75 * f['big'] + .25 * f['mid'], 0, 1))
@@ -234,13 +234,13 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
         c = mix(c, mix(hx('#d2c8ac'), hx('#b9ab86'), np.clip(.40 + .9 * f['big'] + .4 * m, 0, 1)), bel)
         for i, p in enumerate(PATCHES):
             c = mix(c, hx(p[5]), pat * (f['patch_i'] == i) * .92)
-        c = mix(c, c * hx('#ccb493') * 1.02, np.clip(m * .58, 0, 1) * (1 - .45 * bel))                                   # grease of thirty years of hugs
-        c = mix(c, hx('#705b3b'), np.clip(m - .80, 0, 1) * 1.1 * (1 - .5 * bel))
+        c = mix(c, c * hx('#ccb493') * 1.02, np.clip(m * .42, 0, 1) * (1 - .45 * bel))                                   # grease of thirty years of hugs
+        c = mix(c, hx('#705b3b'), np.clip(m - .85, 0, 1) * .8 * (1 - .5 * bel))
     # strands
-    v = 1 + st * (.20 if clean else .24)
-    v *= 1 + (lock - .45) * .34 * m
-    v *= 1 - .24 * (1 - gap) * m * np.clip(.6 + 1.4 * f['mid'], .1, 1.3)
-    v *= 1 + (ci - .5) * .16 * m
+    v = 1 + st * .20
+    v *= 1 + (lock - .45) * .17 * m                              # quiet on purpose: strong clumps read as bark from five metres away
+    v *= 1 - .09 * (1 - gap) * m * np.clip(.6 + 1.4 * f['mid'], .1, 1.3)
+    v *= 1 + (ci - .5) * .09 * m
     c = c * v[:, None]
     # ---- worn to the knit
     wv = np.sin(q[:, 0] * 2900 + 3 * NA(P0, 60)) * np.sin(q[:, 2] * 2900 + q[:, 1] * 2100)
@@ -248,8 +248,8 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     c = mix(c, knit, bald)
     # ---- eyes and mouth: handled, breathed on, never cleaned
     if clean:
-        c = c * (1 - .45 * f['eye'] ** 1.5)[:, None]
-        c = c * (1 - .30 * f['smile'])[:, None]
+        c = c * (1 - .20 * f['eye'] ** 1.5)[:, None]
+        c = c * (1 - .20 * f['smile'])[:, None]
     else:
         ey = f['eye'] ** 1.2
         c = mix(c, hx('#2e251b'), np.clip(ey * (.95 + .5 * f['mid']), 0, .93))

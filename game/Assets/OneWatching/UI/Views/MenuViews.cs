@@ -36,6 +36,12 @@ namespace OneWatching.UI
         public AskPage(string question, string yes, string no, Action onYes, string note = null) : base(question, "ask") { if (note != null) Note(note); Line(no, () => Close()); Line(yes, () => { Close(); onYes(); }); }
     }
 
+    /// <summary>Continue, after an ending: the chapters of this run by name, and nothing about what waits there.</summary>
+    public sealed class AgainPage : ListPage
+    {
+        public AgainPage(IReadOnlyList<string> beats, Action<string> go) : base(T.S("ui_again_title"), "ask") { Note(T.S("ui_again_note")); foreach (var b in beats) { string id = b; int n = Beats.Chapter(b); Line(T.Or("story_ui_ch" + n, T.Or("sr_chapter_" + n, "")), () => go(id)); } Focus(Items.Count - 1, true); }
+    }
+
     public sealed class DifficultyPage : ListPage
     {
         public DifficultyPage(bool overwrites, Difficulty last, Action<Difficulty> go) : base(T.S("ui_diff_title"), "diff")
@@ -64,7 +70,7 @@ namespace OneWatching.UI
             if (g == "access" && canPreview) { preview = El.Div("cam-preview").In(list.Body); Preview(); }
             foreach (var d in SettingText.Rows(g)) Row(d);
             if (g == "controls") { Note(T.S("ui_set_toggles"), "osd cam-sub"); foreach (var d in Cfg.All) if (SettingText.IsToggle(d.Key)) Row(d); }
-            Line(T.S("ui_set_reset"), () => { reset(g); Open(g); }, T.S("ui_set_reset_help"), null, "cam-reset");
+            if (g == "access") Note(T.S("ui_set_local_note")); Line(T.S("ui_set_reset"), () => { reset(g); Open(g); }, T.S("ui_set_reset_help"), null, "cam-reset");
         }
         void Row(Cfg.Def d)
         {

@@ -353,5 +353,35 @@
     "who": "ui",
     "text": "FOOD COURT",
     "vo": false
+  },
+  "mg_shutter_title": {
+    "who": "ui",
+    "text": "FRONT SHUTTER",
+    "vo": false
+  },
+  "mg_shutter_line": {
+    "who": "ui",
+    "text": "HAND WINDING 140 TURNS.",
+    "vo": false
+  },
+  "mg_grille_title": {
+    "who": "ui",
+    "text": "SHOP GRILLE",
+    "vo": false
+  },
+  "mg_chain_title": {
+    "who": "ui",
+    "text": "CHAIN HOIST",
+    "vo": false
+  },
+  "mg_chain_line": {
+    "who": "ui",
+    "text": "KEEP CLEAR OF THE LOAD.",
+    "vo": false
+  },
+  "mg_hint_chain": {
+    "who": "ui",
+    "text": "Hold [{Interact}] to pull, let go to reach up again",
+    "vo": false
   }
 }

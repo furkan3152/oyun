@@ -45,10 +45,11 @@ namespace OneWatching.PlayerLogic
     public sealed class Lungs
     {
         public float Air { get; private set; } = 1f; public bool Holding { get; private set; } public bool Gasp { get; private set; } bool spent;
-        public void Tick(bool hold, float panic01, float dt)
+        /// <param name="rate">how fast the air goes, 1 = standing in the open</param>
+        public void Tick(bool hold, float panic01, float dt, float rate = 1f)
         {
             Gasp = false; if (!hold) spent = false; bool was = Holding; Holding = hold && !spent && Air > 0f;
-            if (Holding) { Air = Mathf.Max(0f, Air - dt / Mathf.Lerp(12f, 7f, panic01)); if (Air <= 0f) { Holding = false; spent = true; Gasp = true; } }
+            if (Holding) { Air = Mathf.Max(0f, Air - dt * rate / Mathf.Lerp(12f, 7f, panic01)); if (Air <= 0f) { Holding = false; spent = true; Gasp = true; } }
             else Air = Mathf.Min(1f, Air + dt / 3.5f);
             if (was && !Holding && Air < 0.35f) Gasp = true;
         }

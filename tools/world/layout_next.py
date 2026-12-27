@@ -697,7 +697,7 @@ ITEMS = {
  'backpack': ('G', -20.1, 17.6, 0, 'backpack', 'c2.21', 'at the camp (sofa of the coffee corner; other camps: see `camps`)'), 'winding_handle': ('G', 4.95, 9.05, 1.1, 'winding_handle', 'c2.04', 'hook at the back of the information desk'), 'gary_torch': ('G', 6.95, 9.05, .8, 'flashlight', 'c2.04', 'charging cradle, circuit A'), 'walkie': ('G', 6.45, 9.05, .8, 'walkie', 'c2.04', 'on, in its cradle'), 'walt_map': ('G', 5.6, 9.05, .8, 'walt_map', 'c2.04', 'under the glass of the desk'),
  'little_echo': ('G', 6.85, -15, 1.0, 'echo_doll', 'c2.04', 'the one doll on bare shelves'), 'windup_mouse': ('G', -6.95, -15.7, .96, 'windup_mouse', 'c4.03', 'counter of Toy Kingdom'), 'fuse_card': ('F', 30.62, -21.9, 1.5, 'fuse_card', 'c2.07', 'inside the panel door'), 'coin_tin': ('F', 30.6, -14.0, 1.5, 'coin_tin', 'c2.07', 'on the change machine'), 'chalk': ('B', -12.4, -6.9, .9, 'chalk', 'c3.02', 'on a string at the store bench'), 'stock_list': ('B', -12.4, -6.1, .9, 'note_4', 'c3.02', 'bench'),
  'fuel_can': ('B', 4.1, 23.3, 0, 'fuel_can', 'c3.21', 'beside the chain hoist'), 'mannequin_hand': ('B', -8.3, 20.1, .2, 'porcelain_hand', 'c3.21', 'in the straw'), 'consignment_note': ('B', 1.95, 24.9, 1.5, 'clipboard', 'c3.21', 'on the first crate'), 'repair_kit': ('G', 36.75, -10.75, .75, 'repair_kit', 'c4.23', 'mending basket'), 'car_key': ('G', 37.45, -10.6, .75, 'car_key', 'c4.23', 'under the lamp, tag SAYER'), 'appointment_book': ('G', 38.7, -6.6, .98, 'appointment_book', 'c4.23', 'reception'), 'crackers': ('G', 50.05, 10.35, .75, 'crackers', 'c4.23', 'the eighth plate'),
- 'fuse_down': ('F', 2.5, 19.3, .6, 'fuse', 'c4.05', 'under the console: their DOWN button'),
+ 'fuse_down': ('F', 2.5, 19.3, .6, 'fuse', 'c4.05', 'under the console: their DOWN button'), 'gauze': ('G', 16.1, 15.35, .85, 'gauze', 'c2.22', 'beside his bag, from the first aid box'),
 }
 CAMPS = {'sofa': ('camp_sofa', -18.7, 16.6, 'the default'), 'ballpit': ('camp_pit', 3.4, -16.4, 'edge of the pit'), 'cinema': ('camp_row', -26.8, -20.0, 'front row')}      # anchor beside it, middle of the sleeping place
 # doors shut at the start of the night; each beat says what it changes. Shutters with a gap are open for somebody who crouches
@@ -711,7 +711,7 @@ STEPS = [
  ('c1.09', 'mall_is_yours', '21:45', 4.0, ('F', 3, -16.6), 1, 'play', ['hide_ballpit', 'hide_slide'], [], dict(close=SHUT_AT_NIGHT)), ('c1.10', 'scooter_run', '22:40', 2.0, ('F', -3, -8.8), 1, 'fast', [], [], {}), ('c1.11', 'whos_filming', '23:20', 2.5, ('G', -26.5, -11), 4, 'look', ['hide_rack_2', 'hide_photo_booth'], [], {}), ('c1.12', 'eighty_four_percent', '23:41', 1.5, ('G', 0, 4.5), 7, 'still', [], [], {}),
  ('c2.01', 'first_person', '23:42', 2.0, ('G', 0, 4.5), 6, 'breathe', ['hide_info', 'hide_cart_g'], [], {}), ('c2.21', 'get_your_bag', '23:45', 2.0, ('G', -20.5, 16.4), 5, 'walk', ['hide_coffee_sofa', 'hide_photo_booth'], ['backpack'], {}), ('c2.02', 'exit_wont_open', '23:50', 2.5, ('F', 32.8, 17), 6, 'fast', ['hide_locker_sec', 'hide_wc_f'], [], {}), ('c2.03', 'the_closet_voicemail', '23:55', 2.0, ('F', 18, 13.2), 3, 'listen', ['hide_locker_sec', 'hide_wc_f'], [], {}),
  ('c2.04', 'good_luck_doll', '00:00', 4.0, ('G', 5.6, -15), 4, 'search', ['hide_train_table', 'hide_toy_tent'], ['winding_handle', 'gary_torch', 'walkie', 'walt_map', 'little_echo'], dict(open=['d_toys'])),
- ('c2.05', 'bellamys_three_wires', '00:07', 5.0, ('G', -30.2, -21), 7, 'hands', ['hide_rack_2', 'hide_fitting_1'], [], dict(hunt=['bellamys', 'fitting'])), ('c2.06', 'under_the_lamp', '00:15', 2.5, ('G', 9, 0), 8, 'look', ['hide_cart_g', 'hide_info'], [], {}), ('c2.22', 'the_light_comes_on', '00:19', 2.5, ('G', 15.4, 17.3), 6, 'hide', ['hide_wc_dryer', 'hide_stall_w'], [], {}),
+ ('c2.05', 'bellamys_three_wires', '00:07', 5.0, ('G', -30.2, -21), 7, 'hands', ['hide_rack_2', 'hide_fitting_1'], [], dict(hunt=['bellamys', 'fitting'])), ('c2.06', 'under_the_lamp', '00:15', 2.5, ('G', 9, 0), 8, 'look', ['hide_cart_g', 'hide_info'], [], {}), ('c2.22', 'the_light_comes_on', '00:19', 2.5, ('G', 15.4, 17.3), 6, 'hide', ['hide_wc_dryer', 'hide_stall_w'], ['gauze'], {}),
  ('c2.07', 'arcade_noise', '00:24', 4.5, ('F', 30.0, -22.5), 8, 'hands', ['hide_air_hockey', 'hide_sim'], ['fuse_card', 'coin_tin'], dict(open=['d_arcade'], hunt=['arcade', 'playhouse'], chase=[('F', 29.8, -21.4), ('F', 21, -17), ('F', 21, -10.5), ('F', 13, 0)])), ('c2.23', 'look_what_i_did', '00:29', 1.5, ('F', 13, 0), 2, 'talk', ['hide_ball_wall', 'hide_race_pods'], [], {}),
  ('c2.08', 'corner_of_your_eye', '00:31', 2.0, ('F', 1, -10.5), 7, 'walk', ['hide_ball_wall', 'hide_slide'], [], {}), ('c2.09', 'nothing_happens', '00:35', 4.5, ('F', -10.6, -20.4), 6, 'still', ['hide_row_mid', 'hide_row_back'], [], {}),
  ('c2.10', 'music_is_on', '00:44', 3.0, ('G', -29.8, -5), 8, 'walk', ['hide_rack_2', 'hide_photo_booth'], [], dict(chase=[('F', -13.8, -20), ('F', -14, -14), ('F', -20, -10), ('F', -28, 0), ('F', -29.8, 8.5), ('F', -32.3, 8.4)])), ('c3.01', 'light_is_looking', '00:50', 3.0, ('B', -20, 0), 6, 'look', ['hide_store_wrap', 'hide_archive'], [], {}),
@@ -840,6 +840,33 @@ EVENTS = {
  'c5.21': [('C', 18, 1, 'grey light in the glass roof'), ('G', 4, 8, 'the first tidy room')],
  'c5.07': [('G', 16, 0, 'in the lift: LOAD: 1'), ('G', 8, 8, 'steps, half a beat late')],
 }
+
+# 17-blood-and-death.md on this plan. DEATHS: scene: (name, rooms in which he has to be caught ([] = everywhere else), the same in words, beats that can bring it, where it is played (None = on the spot))
+SERVICE = ['stairs_b', 'svc_west', 'svc_n', 'svc_s', 'svc_w', 'svc_e', 'svc_lift', 'archive', 'generator', 'boiler', 'loading', 'svc_b_n', 'workshop', 'costume_store', 'trailer', 'svc_b_e']
+DEATHS = {
+ 1: ('the hug', [], 'in the open: streets, shops, playhouse and arcade, East Wing, Level P, at the front shutter', ['c2.07', 'c2.08', 'c2.10', 'c4.02', 'c4.03', 'c4.23', 'c4.24', 'c5.01'], None),
+ 2: ('the tape measure', ['bellamys', 'fitting', 'home_stairs'], "Bellamy's and its fitting rooms", ['c4.07'], 'fitting_1'),
+ 3: ('the smile', SERVICE, 'the service level; the picture cuts to his workshop', ['c3.01', 'c3.21', 'c3.07'], 'workshop_center'),
+ 4: ('the arm', ['mannequin_storage'], 'the mannequin store', ['c3.02'], None),
+ 5: ('the stand', ['studio_1996'], 'the studio', ['c3.09', 'c5.05'], 'studio_plinth_8'),
+ 6: ('the ankles', ['home_floor', 'home_beds', 'home_stock'], "Bellamy's Home", ['c4.21'], 'hide_bed_14'),
+ 7: ('the front row', ['cinema', 'cinema_foyer'], 'the cinema', ['c4.06'], 'cinema_seat'),
+ 8: ('the shears', [], 'the last run, wherever it ends', ['c5.02'], None),
+}
+NO_KILL = ['c2.05', 'c2.06', 'c2.22']      # somebody is there, and this visit cannot end the run
+# beat: (storey, x, height, z, what is seen, whose, age). Nothing before c2.02, at least eight minutes from one to the next (17, 3); tools/world/walk_night.py checks minute, gap and view
+BLOOD = {
+ 'c2.02': ('F', 32.95, 1.1, 17.0, 'the chain on the outside opens his palm. From here on the hand leaves marks: on the handle, on the glass of the phone, on a switch', 'Danny, right hand', 'fresh'),
+ 'c2.22': ('G', 16.1, .85, 15.2, 'beside his bag a plaster and a roll of gauze, opened for him. Tap, latch and basin are clean where his hand had been', 'Danny', 'wiped'),
+ 'c3.02': ('B', -12.4, .95, -6.5, "on Walt's bench a figure waiting to be mended, chipped at the temple. What has run out and dried on her cheek is not varnish", 'one of the seven', 'old, brown'),
+ 'c3.21': ('B', 11.05, .75, -8.3, 'behind the drums, under new white paint, brown hands at the height of people who sit. Eight marks of tape on the floor in front', 'those who waited there in 1996', 'old, painted over'),
+ 'c3.07': ('B', 21.0, 1.1, -12.4, 'the starter pulls the gauze loose: a red print on the lever', 'Danny', 'fresh'),
+ 'c4.05': ('G', -30.7, 1.4, -21.0, "on the monitor: before the white hand pats the panel, it wipes Danny's print off the switch", 'Danny', 'wiped while he watches'),
+ 'c4.23': ('G', 36.75, .75, -10.75, 'in the mending basket an old collar of the costume. The inside is dark and stiff', 'whoever wore it first', 'old, brown'),
+ 'c5.01': ('G', -3.8, 1.1, 23.3, 'the handle turns in a wet hand, and this time nobody wipes it. The seam tears, and nothing runs out: he is the only one here who cannot bleed', 'Danny', 'fresh'),
+ 'c5.07': ('G', 0, 1.2, 23.9, 'a red hand on the inside of the glass, with morning behind it', 'Danny', 'fresh'),
+}
+TAPE = [(11.75, round(-10.1 + i * .52, 2)) for i in range(8)]      # the eight marks in front of the painted wall
 
 
 # ==================================================================== BUILD
@@ -1053,6 +1080,8 @@ def build(out=OUT):
         x, _, z = a['pos']; a['room'] = next((r for r in list(ROOMS)[::-1] if ROOMS[r][0] == a['storey'] and ROOMS[r][1] <= x <= ROOMS[r][3] and ROOMS[r][2] <= z <= ROOMS[r][4] and not ROOMS[r][6].get('inside')), None); a['zone'] = data_room(a['storey'], x, z)
         assert a['room'], f'anchor {n} is outside every room'
     data['items'] = {n: dict(storey=i[0], pos=[i[1], round(Y[i[0]] + i[3], 3), i[2]], type=i[4], beat=i[5], where=i[6]) for n, i in ITEMS.items()}; data['steps'] = make_steps(); data['lights'] = make_lights(data)
+    data['deaths'] = {str(n): dict(name=v[0], rooms=v[1], where=v[2], beats=v[3], at=v[4]) for n, v in DEATHS.items()}; data['no_kill'] = NO_KILL
+    data['blood'] = {i: dict(storey=v[0], pos=[v[1], round(Y[v[0]] + v[2], 2), v[3]], room=data_room(v[0], v[1], v[3]), what=v[4], whose=v[5], age=v[6], **({'tape': [[x, z] for x, z in TAPE]} if i == 'c3.21' else {})) for i, v in BLOOD.items()}
     look = lambda t: [data['anchors'][t]['pos'][0], data['anchors'][t]['pos'][1] + 1.2, data['anchors'][t]['pos'][2]] if t in data['anchors'] else [9.0, -4.2, 0.]
     data['cameras'] = {n: dict(storey=c[0], pos=[c[1], round(Y[c[0]] + c[2], 2), c[3]], look=look(c[4]), console=c[5], state=c[6], room=data_room(c[0], c[1], c[3])) for n, c in CAMERAS.items()}
     data['speakers'] = []

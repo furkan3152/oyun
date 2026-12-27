@@ -1,0 +1,377 @@
+{
+"drop_a": {
+"uv": [
+0.49609375,
+0.0234375,
+0.546875,
+0.125
+],
+"size": [
+0.026,
+0.026
+],
+"on": "floor",
+"cause": "one drop, he stood still",
+"cover": 0.328
+},
+"drop_b": {
+"uv": [
+0.638671875,
+0.90625,
+0.697265625,
+1.0
+],
+"size": [
+0.03,
+0.024
+],
+"on": "floor",
+"cause": "one drop from a walking man, the tail points where he went",
+"cover": 0.321
+},
+"drops_c": {
+"uv": [
+0.90234375,
+0.49609375,
+0.9775390625,
+0.6328125
+],
+"size": [
+0.044,
+0.04
+],
+"on": "floor",
+"cause": "a second and a third drop on the same spot: he waited here",
+"cover": 0.202
+},
+"drip_trail": {
+"uv": [
+0.322265625,
+0.90576171875,
+0.63671875,
+1.0
+],
+"size": [
+0.56,
+0.084
+],
+"on": "floor",
+"cause": "a hand hanging while he walks from left to right, one drop at every other step",
+"cover": 0.018
+},
+"basin_run": {
+"uv": [
+0.15234375,
+0.052734375,
+0.21728515625,
+0.45703125
+],
+"size": [
+0.074,
+0.23
+],
+"on": "basin",
+"cause": "a drop in a wet basin, pulled thin towards the drain",
+"cover": 0.079
+},
+"palm": {
+"uv": [
+0.0,
+0.0283203125,
+0.150390625,
+0.44921875
+],
+"size": [
+0.14,
+0.196
+],
+"on": "wall",
+"cause": "right hand put flat against something, the cut gives most under the ball of the thumb",
+"cover": 0.241
+},
+"palm_slide": {
+"uv": [
+0.0,
+0.453125,
+0.095703125,
+1.0
+],
+"size": [
+0.14,
+0.4
+],
+"on": "wall",
+"cause": "the same hand, and then the knees gave way",
+"cover": 0.488
+},
+"hand_on_glass": {
+"uv": [
+0.263671875,
+0.0087890625,
+0.37353515625,
+0.4921875
+],
+"size": [
+0.15,
+0.33
+],
+"on": "glass",
+"cause": "wet hand on the inside of the glass, runs start at the cut",
+"cover": 0.156
+},
+"finger_tips": {
+"uv": [
+0.767578125,
+0.0908203125,
+0.915283203125,
+0.296875
+],
+"size": [
+0.126,
+0.088
+],
+"on": "wall",
+"cause": "four finger tips: latch, switch, edge of a door",
+"cover": 0.05
+},
+"thumb_glass": {
+"uv": [
+0.7109375,
+0.7421875,
+0.7890625,
+1.0
+],
+"size": [
+0.04,
+0.066
+],
+"on": "glass",
+"cause": "the thumb on the glass of the phone: a tap and a swipe",
+"cover": 0.212
+},
+"grip": {
+"uv": [
+0.7109375,
+0.5166015625,
+0.848388671875,
+0.73828125
+],
+"size": [
+0.134,
+0.108
+],
+"on": "handle",
+"cause": "fingers closed round a bar and slipped a little; wraps round a 34 mm grip",
+"cover": 0.391
+},
+"glove_stroke": {
+"uv": [
+0.322265625,
+0.57177734375,
+0.446533203125,
+0.8984375
+],
+"size": [
+0.134,
+0.176
+],
+"on": "cloth",
+"cause": "a white cloth glove stroked the back of a head and leaves what it had",
+"cover": 0.1
+},
+"runs": {
+"uv": [
+0.263671875,
+0.4990234375,
+0.319091796875,
+1.0
+],
+"size": [
+0.084,
+0.38
+],
+"on": "wall",
+"cause": "three runs from one edge; the longest had the most",
+"cover": 0.084
+},
+"temple_run": {
+"uv": [
+0.376953125,
+0.10546875,
+0.43310546875,
+0.41796875
+],
+"size": [
+0.046,
+0.128
+],
+"on": "skin",
+"cause": "from a chip at the temple round the cheekbone to the jaw",
+"cover": 0.085
+},
+"stitches": {
+"uv": [
+0.58203125,
+0.0234375,
+0.69775390625,
+0.1484375
+],
+"size": [
+0.074,
+0.04
+],
+"on": "skin",
+"cause": "five holes of a needle in a row that bends upwards, each with its own little run",
+"cover": 0.035
+},
+"sticker_run": {
+"uv": [
+0.435546875,
+0.1298828125,
+0.57958984375,
+0.41796875
+],
+"size": [
+0.118,
+0.118
+],
+"on": "floor",
+"cause": "comes down the rod, runs along the edge of the round sticker first and then over the number",
+"cover": 0.052
+},
+"pool": {
+"uv": [
+0.767578125,
+0.30419921875,
+0.8994140625,
+0.51171875
+],
+"size": [
+0.15,
+0.118
+],
+"on": "floor",
+"cause": "what comes together under something that stood there for minutes",
+"cover": 0.402
+},
+"wiped": {
+"uv": [
+0.58203125,
+0.154296875,
+0.76513671875,
+0.41796875
+],
+"size": [
+0.25,
+0.18
+],
+"on": "wall",
+"cause": "somebody wiped twice with a cloth: rims that were dry already, thin arcs",
+"cover": 0.009
+},
+"wiped_print": {
+"uv": [
+0.568359375,
+0.6318359375,
+0.707763671875,
+0.8984375
+],
+"size": [
+0.136,
+0.13
+],
+"on": "wall",
+"cause": "his print on the switch after the white hand was there",
+"cover": 0.012
+},
+"soak_1": {
+"uv": [
+0.435546875,
+0.015625,
+0.494140625,
+0.125
+],
+"size": [
+0.03,
+0.028
+],
+"on": "cloth",
+"cause": "through a plaster or two layers of gauze, first minutes",
+"cover": 0.154
+},
+"soak_2": {
+"uv": [
+0.8515625,
+0.638671875,
+0.9453125,
+0.796875
+],
+"size": [
+0.064,
+0.054
+],
+"on": "cloth",
+"cause": "an hour",
+"cover": 0.314
+},
+"soak_3": {
+"uv": [
+0.791015625,
+0.80224609375,
+0.9091796875,
+1.0
+],
+"size": [
+0.11,
+0.092
+],
+"on": "cloth",
+"cause": "he has turned a handle with it: it opened again beside the first place",
+"cover": 0.328
+},
+"sleeve_wipe": {
+"uv": [
+0.44921875,
+0.6171875,
+0.56640625,
+0.8984375
+],
+"size": [
+0.2,
+0.24
+],
+"on": "fur",
+"cause": "wiped on a sleeve, more than once, over years: only the tips of the pile took it",
+"cover": 0.206
+},
+"collar": {
+"uv": [
+0.376953125,
+0.42431640625,
+0.63671875,
+0.56640625
+],
+"size": [
+0.38,
+0.104
+],
+"on": "cloth",
+"cause": "inside of the collar: a neck, a whole evening, thirty years ago",
+"cover": 0.555
+},
+"ten_nails": {
+"uv": [
+0.09765625,
+0.46240234375,
+0.26025390625,
+1.0
+],
+"size": [
+0.52,
+0.86
+],
+"on": "carpet",
+"cause": "two hands, pulled backwards: ten lines, broken by the pile, thicker towards the end",
+"cover": 0.072
+}
+}

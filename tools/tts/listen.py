@@ -63,6 +63,7 @@ def measure(q):
     d = np.abs(np.diff(x)); r["click"] = round(float(d.max() / (np.percentile(d, 99.5) + 1e-6)), 1)
     f0 = parselmouth.Sound(x16.astype(np.float64), 16000).to_pitch_ac(time_step=.01, pitch_floor=65, pitch_ceiling=700, voicing_threshold=.5).selected_array["frequency"]; v = f0[f0 > 0]
     act = max(1, int(loud.sum() * 2)); r["voiced"] = round(min(1, len(v) / act), 2)
+    p2 = parselmouth.Sound(x16.astype(np.float64), 16000).to_pitch_ac(time_step=.01, pitch_floor=70, pitch_ceiling=420, voicing_threshold=.62).selected_array["frequency"]; r["hum"] = round(min(1, float((p2 > 0).sum()) / act), 2) # near 0 in a true whisper
     if len(v) > 8: r["f0"] = round(float(np.median(v)), 1); r["f0_range_st"] = round(float(12 * np.log2(np.percentile(v, 90) / np.percentile(v, 10))), 1)
     if q.get("embed") or q.get("ref"):
         e = embed(x16)

@@ -1,0 +1,157 @@
+{
+  "th_waiting": {
+    "who": "ui",
+    "text": "WAITING FOR {panel}",
+    "vo": false
+  },
+  "th_panel_open": {
+    "who": "ui",
+    "text": "Open the panel",
+    "vo": false
+  },
+  "th_panel_film": {
+    "who": "ui",
+    "text": "Start the reel",
+    "vo": false
+  },
+  "th_panel_switch": {
+    "who": "ui",
+    "text": "Switch it back on",
+    "vo": false
+  },
+  "th_console_fuse": {
+    "who": "ui",
+    "text": "Hold: pull the console fuse",
+    "vo": false
+  },
+  "th_fuse_pull": {
+    "who": "ui",
+    "text": "Hold: pull the fuse",
+    "vo": false
+  },
+  "th_engine_empty": {
+    "who": "ui",
+    "text": "GAUGE READS E",
+    "vo": false
+  },
+  "th_engine_pour": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Pour the diesel",
+    "vo": false
+  },
+  "th_engine_dry": {
+    "who": "ui",
+    "text": "NO FUEL IN THE LINE",
+    "vo": false
+  },
+  "th_engine_valve": {
+    "who": "ui",
+    "text": "Open the feed valve",
+    "vo": false
+  },
+  "th_engine_nofuel": {
+    "who": "ui",
+    "text": "NO FUEL",
+    "vo": false
+  },
+  "th_engine_nopressure": {
+    "who": "ui",
+    "text": "NO PRESSURE",
+    "vo": false
+  },
+  "th_engine_starter": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Starter",
+    "vo": false
+  },
+  "th_engine_wedge": {
+    "who": "ui",
+    "text": "Wedge the starter",
+    "vo": false
+  },
+  "th_engine_wedged": {
+    "who": "ui",
+    "text": "It holds.",
+    "vo": false
+  },
+  "th_motor_up": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: UP",
+    "vo": false
+  },
+  "th_motor_security": {
+    "who": "ui",
+    "text": "DOWN: SECURITY",
+    "vo": false
+  },
+  "th_wind": {
+    "who": "ui",
+    "text": "Wind the shutter",
+    "vo": false
+  },
+  "th_wind_handle": {
+    "who": "ui",
+    "text": "HAND WINDING. HANDLE AT INFO DESK",
+    "vo": false
+  },
+  "th_wind_brake": {
+    "who": "ui",
+    "text": "MOTOR BRAKE ON",
+    "vo": false
+  },
+  "th_wind_up": {
+    "who": "ui",
+    "text": "Wind it up",
+    "vo": false
+  },
+  "th_wind_down": {
+    "who": "ui",
+    "text": "Wind it down",
+    "vo": false
+  },
+  "th_chain": {
+    "who": "ui",
+    "text": "Pull the chain",
+    "vo": false
+  },
+  "th_section_on": {
+    "who": "ui",
+    "text": "{section}: on",
+    "vo": false
+  },
+  "th_section_off": {
+    "who": "ui",
+    "text": "{section}: off",
+    "vo": false
+  },
+  "th_section_dead": {
+    "who": "ui",
+    "text": "{section}: NO FUSE. SWITCH AT ARCADE",
+    "vo": false
+  },
+  "th_section_two": {
+    "who": "ui",
+    "text": "TWO SECTIONS ONLY",
+    "vo": false
+  },
+  "th_section_back": {
+    "who": "ui",
+    "text": "{section}: back on",
+    "vo": false
+  },
+  "th_sections": {
+    "who": "ui",
+    "text": "SECTIONS: STARTING {percent}%",
+    "vo": false
+  },
+  "th_cart_dead": {
+    "who": "ui",
+    "text": "The fuse is blown",
+    "vo": false
+  },
+  "th_cart_fuse": {
+    "who": "ui",
+    "text": "Put a fuse in",
+    "vo": false
+  }
+}

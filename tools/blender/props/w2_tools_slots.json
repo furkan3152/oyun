@@ -1,14 +1,104 @@
 {
+"air_handler": [
+"store",
+0,
+2048,
+1024
+],
+"appointment_book": [
+"tools",
+3072,
+2560,
+512
+],
+"baby_change": [
+"wash",
+0,
+2048,
+1024
+],
 "bandage_roll": [
 "tools",
 3584,
 1024,
 512
 ],
+"basin_row": [
+"wash",
+0,
+1024,
+1024
+],
+"basin_small": [
+"wash",
+1024,
+1024,
+512
+],
+"battery_rack": [
+"back",
+0,
+3072,
+1024
+],
+"broom_dustpan": [
+"wash",
+3072,
+3072,
+512
+],
+"cage_trolley": [
+"back",
+1024,
+0,
+1024
+],
+"cap_boy": [
+"tools",
+3072,
+2048,
+512
+],
 "car_key": [
 "tools",
 3584,
 1536,
+512
+],
+"cargo_strap": [
+"store",
+2048,
+512,
+512
+],
+"chain_hoist": [
+"store",
+2560,
+512,
+512
+],
+"chalk": [
+"tools",
+2304,
+512,
+256
+],
+"cleaning_cart": [
+"wash",
+3072,
+2048,
+1024
+],
+"cleaning_plan": [
+"wash",
+0,
+3072,
+512
+],
+"clipboard_consign": [
+"tools",
+0,
+3072,
 512
 ],
 "coin": [
@@ -23,9 +113,105 @@
 1024,
 1024
 ],
+"control_cabinet": [
+"store",
+2048,
+2048,
+1024
+],
+"cubicle_front": [
+"wash",
+2048,
+0,
+1024
+],
+"cubicle_panel": [
+"wash",
+1024,
+0,
+1024
+],
+"daffodil_dry": [
+"tools",
+3584,
+2048,
+512
+],
 "diesel_can": [
 "tools",
 0,
+1024,
+1024
+],
+"display_stand8": [
+"back",
+1024,
+3072,
+1024
+],
+"drinking_fountain": [
+"wash",
+2048,
+2048,
+1024
+],
+"duct_mouth": [
+"back",
+3072,
+2048,
+1024
+],
+"engine_starter": [
+"house",
+2048,
+0,
+2048
+],
+"figure_wrapped": [
+"back",
+1024,
+2048,
+1024
+],
+"first_aid_box": [
+"back",
+2048,
+0,
+1024
+],
+"first_aid_cabinet": [
+"back",
+512,
+0,
+512
+],
+"floor_drain": [
+"wash",
+1536,
+3072,
+256
+],
+"floor_grate": [
+"back",
+2048,
+2048,
+1024
+],
+"floor_polisher": [
+"wash",
+2048,
+3072,
+1024
+],
+"folding_chair": [
+"store",
+1024,
+1024,
+1024
+],
+"fridge_staff": [
+"back",
+1024,
 1024,
 1024
 ],
@@ -34,6 +220,12 @@
 3072,
 1536,
 512
+],
+"garment_rail_long": [
+"store",
+1024,
+0,
+1024
 ],
 "gary_torch": [
 "tools",
@@ -47,11 +239,95 @@
 0,
 512
 ],
+"grab_rail": [
+"wash",
+1280,
+1536,
+256
+],
+"hand_dryer": [
+"wash",
+3072,
+1024,
+1024
+],
+"hand_mirror": [
+"tools",
+3072,
+3072,
+512
+],
+"hatch_house": [
+"store",
+2048,
+1536,
+512
+],
+"industrial_washer": [
+"back",
+2048,
+1024,
+1024
+],
+"ladder_fixed": [
+"store",
+3584,
+1024,
+512
+],
+"ladder_fold": [
+"store",
+3072,
+1024,
+512
+],
+"laundry_hamper": [
+"back",
+3072,
+1024,
+1024
+],
+"lift_machine": [
+"store",
+1024,
+2048,
+1024
+],
 "mannequin_hand": [
 "tools",
 2048,
 1024,
 1024
+],
+"mirror_long": [
+"wash",
+2048,
+1024,
+1024
+],
+"mop_sink": [
+"wash",
+1024,
+2048,
+1024
+],
+"needle_thread": [
+"tools",
+2560,
+3072,
+256
+],
+"paper_holder": [
+"wash",
+1536,
+1536,
+512
+],
+"pincushion": [
+"tools",
+3584,
+3072,
+512
 ],
 "plaster": [
 "tools",
@@ -65,6 +341,30 @@
 1024,
 512
 ],
+"popcorn_cup": [
+"store",
+2048,
+1024,
+512
+],
+"popcorn_cups_old": [
+"store",
+2560,
+1024,
+512
+],
+"privacy_screen": [
+"back",
+0,
+512,
+512
+],
+"rail_suits": [
+"store",
+0,
+0,
+1024
+],
 "reel_last": [
 "tools",
 0,
@@ -77,11 +377,245 @@
 2048,
 1024
 ],
+"rolled_carpet": [
+"back",
+3072,
+0,
+1024
+],
+"roof_condenser": [
+"store",
+3072,
+2048,
+1024
+],
+"rota_paper": [
+"tools",
+1280,
+3072,
+256
+],
+"sanitary_bin": [
+"wash",
+1280,
+3072,
+256
+],
 "section_console": [
 "house",
 0,
+2048,
+2048
+],
+"security_logbook": [
+"tools",
+3584,
+2560,
+512
+],
+"sensor_lamp": [
+"wash",
+512,
+3072,
+512
+],
+"sewing_table": [
+"house",
+3072,
+3072,
+1024
+],
+"shutter_stand": [
+"house",
+0,
+0,
+2048
+],
+"sign_dock_note": [
+"tools",
+2048,
+768,
+256
+],
+"sign_firestair": [
+"tools",
+512,
+3072,
+256
+],
+"sign_noforce": [
+"tools",
+768,
+3072,
+256
+],
+"sign_sensor": [
+"tools",
+2304,
+768,
+256
+],
+"sign_starter": [
+"tools",
+1024,
+3072,
+256
+],
+"sign_wc_access": [
+"wash",
+1024,
+3072,
+256
+],
+"sign_wc_men": [
+"wash",
+1024,
+1792,
+256
+],
+"sign_wc_women": [
+"wash",
+1280,
+1792,
+256
+],
+"sign_winding": [
+"tools",
+1536,
+3072,
+512
+],
+"soap_dispenser": [
+"wash",
+1024,
+1536,
+256
+],
+"staff_table": [
+"back",
+0,
+1024,
+1024
+],
+"steam_press": [
+"back",
+0,
+2048,
+1024
+],
+"stock_cage": [
+"back",
+2048,
+3072,
+1024
+],
+"tailor_shears": [
+"back",
+3072,
+3072,
+1024
+],
+"tape_measure": [
+"tools",
+2048,
+3072,
+512
+],
+"thread_rack": [
+"store",
+2048,
+0,
+512
+],
+"time_clock": [
+"house",
+2048,
+3072,
+1024
+],
+"timer_light": [
+"back",
+0,
+0,
+256
+],
+"towel_dispenser": [
+"wash",
+1536,
+1024,
+512
+],
+"trailer_crate_1": [
+"store",
+2560,
+0,
+512
+],
+"trailer_crate_2": [
+"store",
+3072,
+1536,
+512
+],
+"trailer_crate_3": [
+"store",
+3584,
+1536,
+512
+],
+"trailer_crate_4": [
+"store",
+0,
+3072,
+512
+],
+"trailer_crate_5": [
+"store",
+512,
+3072,
+512
+],
+"trailer_crate_6": [
+"store",
+1024,
+3072,
+512
+],
+"trailer_crate_7": [
+"store",
+3072,
 0,
 1024
+],
+"trailer_crate_8": [
+"store",
+0,
+1024,
+1024
+],
+"tv_cart_a": [
+"house",
+2048,
+2048,
+1024
+],
+"tv_cart_b": [
+"house",
+3072,
+2048,
+1024
+],
+"urinal": [
+"wash",
+3072,
+0,
+1024
+],
+"vent_cowl": [
+"store",
+2560,
+1536,
+512
 ],
 "walkie": [
 "tools",
@@ -94,6 +628,12 @@
 2560,
 0,
 512
+],
+"wc_pan": [
+"wash",
+0,
+0,
+1024
 ],
 "winding_handle": [
 "tools",

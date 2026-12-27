@@ -51,12 +51,26 @@ namespace OneWatching
     /// <summary>One saved run. Version changes only when old files need conversion in Migrate.</summary>
     public sealed class SaveData
     {
-        public const int Current = 1;
+        public const int Current = 2;
         public int Version = Current, Views; public GameMode Mode; public Difficulty Difficulty; public string Beat; public float RunTime; public string SavedUtc;
         public JObject Flags = new(); public Dictionary<string, int> Items = new(); public SanityLedger Sanity = new(); public DeathLog Deaths = new();
-        /// <summary>Snapshots at the beats that endings go back to.</summary>
+        /// <summary>The run as it was at the first checkpoint of every chapter it has reached.</summary>
         public Dictionary<string, SaveData> Branches;
-        static SaveData Migrate(SaveData d) => d; // version 1 is the first format
+        /// <summary>The ending this run has come to. Null while it is still open.</summary>
+        public string Ended;
+        /// <summary>The first checkpoint of every chapter this run has reached, in order.</summary>
+        public List<string> ChapterStarts() { var l = Branches != null ? new List<string>(Branches.Keys) : new(); l.Sort((a, b) => Beats.Chapter(a).CompareTo(Beats.Chapter(b))); return l; }
+        /// <summary>The run as it was at the start of a chapter: nothing of what came later is left, and the chapters after it begin anew. Null when it was never there.</summary>
+        public SaveData From(string beat)
+        {
+            int c = Beats.Chapter(beat); string at = c < 0 ? null : ChapterStarts().Find(b => Beats.Chapter(b) == c); if (at == null) return null;
+            var d = SaveJson.Parse<SaveData>(SaveJson.Text(Branches[at])); d.Branches = new(); foreach (var (k, v) in Branches) if (Beats.Chapter(k) <= c) d.Branches[k] = v; return d;
+        }
+        /// <summary>Version 1 knew two places to go back to, for endings that are gone. The one that begins no chapter is dropped.</summary>
+        static SaveData Migrate(SaveData d, int from)
+        {
+            if (from < 2 && d.Branches != null) { d.Branches.Remove("c1.07_dinners_ready"); if (d.Branches.Count == 0) d.Branches = null; } d.Version = Current; return d;
+        }
 
         // header line: magic, version, checksum of the body; a half-written or edited-by-accident file is refused as a whole
         const string Magic = "ONEWATCHING-SAVE";
@@ -70,7 +84,7 @@ namespace OneWatching
         public static SaveData FromText(string file)
         {
             var body = Unpack(file, out int v); if (body == null || v > Current) return null;
-            var d = SaveJson.Parse<SaveData>(body); return d == null || string.IsNullOrEmpty(d.Beat) || d.Sanity == null || d.Deaths == null ? null : Migrate(d);
+            var d = SaveJson.Parse<SaveData>(body); return d == null || string.IsNullOrEmpty(d.Beat) || d.Sanity == null || d.Deaths == null ? null : Migrate(d, v);
         }
         static uint[] table;
         public static uint Crc32(string s)

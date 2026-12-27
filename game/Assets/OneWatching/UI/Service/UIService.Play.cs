@@ -68,51 +68,6 @@ namespace OneWatching
         }
         int botPage;
 
-        // ---- phone
-        PhoneView phone; readonly PhoneState phoneState = new(); bool phoneUp; public bool PhoneOpen => phoneUp; string phoneSaved; int phoneVersion;
-        public void OpenPhone(PhonePage page) { if (!phoneUp) { phoneUp = true; Refresh(); if (Cracked != phoneState.Cracked) { phoneState.Cracked = Cracked; phone.RemoveFromHierarchy(); phone = new PhoneView(phoneState) { Sound = Click }; layPhone.Add(phone); Style(Cfg.UiScale); } phone.Show(true); phone.Go(PhonePage.Home, true); phone.Raise(true); Click("phone_unlock"); Click("ui_open"); } if (page != PhonePage.Home) phone.Go(page); }
-        public void ClosePhone() { if (!phoneUp) return; phoneUp = false; StopVoicemail(); phone.Raise(false); Click("phone_lock"); }
-        bool Cracked => Beats.Chapter(beat) >= 3 || (G.World?.Hazards != null && G.World.Hazards.GlassBroken);
-        int Minute => PhoneClock.Minute(beat, beatTime);
-        void Notify(string sound) { SavePhone(); if (phoneUp) return; Refresh(); phone.Show(true); phone.Go(PhonePage.Home, true); phone.Peek(3.2f); Click(sound); }
-        public void AddVoicemail(string id) { if (phoneState.Model.AddVoicemail(id, Minute)) Notify("phone_notify"); }
-        public void AddMessage(string from, string lineId) { string who = string.Equals(from, T.Or("who_mom", "Mom"), StringComparison.OrdinalIgnoreCase) || string.Equals(from, "mom", StringComparison.OrdinalIgnoreCase) ? "mom" : from; bool mine = PhoneModel.IsMine(from) || string.Equals(from, T.Or("who_danny", "Danny"), StringComparison.OrdinalIgnoreCase); if (phoneState.Model.AddMessage(mine ? "danny" : who, lineId, T.Has(lineId) ? T.S(lineId) : lineId, Minute)) { if (mine) { SavePhone(); Click("phone_message_out"); } else Notify("phone_message_in"); } }
-        public void AddNote(string id) { if (phoneState.Model.AddNote(id)) SavePhone(); }
-        public void UnlockAlbum(string id) { if (phoneState.Model.Unlock((id ?? "").Replace("album_", ""))) SavePhone(); }
-        public void ShowNote(string noteId) { AddNote(noteId); if (Top is NotesView) return; Click("ui_note"); Push(new NotesView(noteId)); }
-        void SavePhone() { if (G.Game == null || G.Game.InMenu) return; var s = phoneState.Model.ToJson(); if (s == phoneSaved) return; phoneSaved = s; G.Game.Set("phone_seen", s); G.Game.Keep("phone_seen"); }
-        void LoadPhone() { phoneSaved = G.Game?.Get("phone_seen", ""); phoneState.Model = PhoneModel.FromJson(phoneSaved); }
-        void Refresh()
-        {
-            var s = phoneState; s.Minute = Minute; s.Live = live; s.Viewers = viewers; int ch = Beats.Chapter(beat); int runs = G.Game?.FinishedRuns ?? 0; s.Views = NgPlus.PageViews(runs); s.Unique = NgPlus.UniqueViewers(runs); s.Full = Later("c4.10"); s.Online = s.Minute < 451 || Later("c4.04"); s.Wifi = !(beat != null && beat.StartsWith("c4.10", StringComparison.Ordinal));
-            s.Chat = chat; s.VoicemailLines ??= Lines; s.PlayVoicemail ??= PlayVoicemail; s.StopVoicemail ??= StopVoicemail; s.OpenNote ??= ShowNote; s.OpenAlbum ??= Album; s.Video ??= Video;
-        }
-        bool Later(string at) => beat != null && beat.Length > 4 && beat[0] == 'c' && char.IsDigit(beat[1]) && string.CompareOrdinal(Beats.Short(beat), at) >= 0;
-        static void Album(string id) { Ev.Interacted?.Invoke(id == "normal_open" ? "album_normal_open" : "album_" + id); }
-
-        readonly Dictionary<string, (List<string> ids, List<string> text)> pools = new();
-        /// <summary>Lines of a voicemail in order: mom_vm2 -> mom_vm2_mom_01, _02 ...</summary>
-        (List<string> ids, List<string> text) Pool(string id) { if (pools.TryGetValue(id, out var p)) return p; p = (new(), new()); for (int i = 1; i < 20; i++) { string l = $"{id}_mom_{i:00}"; if (!T.Has(l)) break; p.ids.Add(l); p.text.Add(T.S(l)); } pools[id] = p; return p; }
-        IReadOnlyList<string> Lines(string id) => Pool(id).text;
-        int playId;
-        async void PlayVoicemail(string id)
-        {
-            int me = ++playId; var p = Pool(id); try
-            {
-                for (int i = 0; i < p.ids.Count; i++) { phone.VoicemailLine(id, i); float len = G.Audio?.Say(p.ids[i]) ?? 1.5f + p.text[i].Length * .06f; for (float t = 0; t < len + .35f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } }
-                phoneState.Model.Heard(id); SavePhone(); phone.VoicemailLine(id, -1); Ev.Interacted?.Invoke("voicemail_" + id);
-            }
-            catch (OperationCanceledException) { }
-        }
-        void StopVoicemail() { if (phone.PlayingVoicemail == null) return; playId++; G.Audio?.StopVoice(); phone.VoicemailLine(phone.PlayingVoicemail, -1); }
-        static readonly string[][] videos = { new[] { "c4_92_crowd_01", "c4_92_danny_01", "c4_92_crowd_02" }, new[] { "c4_92_danny_02", "c4_92_crowd_03" }, new[] { "c4_92_danny_03", "c4_92_crowd_04" }, new[] { "c4_92_danny_04" } };
-        /// <summary>Home videos in the locked album. The picture stands still; the voices are the film.</summary>
-        async void Video(int n)
-        {
-            int me = ++playId; if (n < 1 || n > videos.Length) { G.Audio?.StopVoice(); ClearSubtitles(); return; } Ev.Interacted?.Invoke("video_normal_" + n);
-            try { foreach (var id in videos[n - 1]) { if (!T.Has(id)) continue; float len = G.Audio?.Say(id) ?? 0; if (len <= 0) { var l = G.Lines.Get(id); len = 1.4f + l.Text.Length * .06f; Subtitle(T.Or("who_" + l.Who, ""), l.Text, len); } for (float t = 0; t < len + .3f; t += Time.deltaTime) { await Awaitable.NextFrameAsync(); if (this == null || me != playId) return; } } Click("phone_record_off"); }
-            catch (OperationCanceledException) { }
-        }
         // a real picture of every clip he films tonight
         void OnClip(string id) => StartCoroutine(Snap()); System.Collections.IEnumerator Snap()
         {
@@ -128,8 +83,10 @@ namespace OneWatching
         ChannelFlow channel; EvidenceFlow evidence;
         public async Awaitable<string> Page(string id, PageArgs args, CancellationToken ct)
         {
-            args ??= new PageArgs(); Page p; Func<bool> done;
+            args ??= new PageArgs(); if (id is "write" or "call" or "voicemail") return await OnPhone(id, args, ct); Page p; Func<bool> done;
             if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
+            else if (id == "credits") { p = Credits(args.Thread ?? Array.Empty<string>(), args.Frame); done = () => false; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) { var c = p; p.schedule.Execute(() => { if (c.IsOpen) c.Close(); }).StartingIn(1200); } }
+            else if (id == "views") { p = new ViewsPage(NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
             else if (id == "evidence") { var f = evidence = new EvidenceFlow(args.Seconds, args.RulerAt); p = new EvidencePage(args, f); done = () => f.Done; } else { Debug.LogWarning($"UI: no page '{id}'"); return null; }
             Push(p); try { while (p.IsOpen && !done()) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { Pop(p); channel = null; evidence = null; } } return "done";
         }
@@ -139,7 +96,14 @@ namespace OneWatching
         public bool FakeNoticed => nudge != null && nudge.Noticed;
         public void Fake(string kind, float seconds)
         {
-            if (kind != "ending") { Debug.LogWarning($"UI: Fake('{kind}') does not exist"); return; } EndFake(); if (seconds <= 0) return; var pic = ScreenTexture("credits"); creditsRoll = null; BuildCredits(); layHud.Add(fake = new FakeEnding(pic)); nudge = new ScreenNudge(); fakeLeft = Mathf.Min(seconds, 90f);
+            if (kind == "typing") { typing = seconds; return; } if (kind != "ending") { Debug.LogWarning($"UI: Fake('{kind}') does not exist"); return; } EndFake(); if (seconds <= 0) return; var pic = ScreenTexture("credits"); creditsRoll = null; BuildCredits(); layHud.Add(fake = new FakeEnding(pic)); nudge = new ScreenNudge(); fakeLeft = Mathf.Min(seconds, 90f);
+        }
+        /// <summary>"user_4471829 is typing..." under the chat, or at the foot of her messages.</summary>
+        float typing; Label typingRow;
+        void TickTyping(float dt)
+        {
+            if (typing <= 0 && typingRow?.parent == null) return; typing -= dt; var at = typing <= 0 || !Playing ? null : phoneUp ? phone.At == PhonePage.Messages ? phone.PlaceFor(null) : null : live && hudOn ? hud.Q(null, "chat") : null; if (at == null) { typingRow?.RemoveFromHierarchy(); return; }
+            typingRow ??= El.Txt(T.S("ui_chat_typing"), "chat-text").Op(.6f); if (typingRow.parent != at) at.Add(typingRow); else if (at[at.childCount - 1] is not (Label or HoldPrompt)) typingRow.BringToFront();
         }
         void EndFake() { if (fake == null) return; fake.RemoveFromHierarchy(); fake = null; }
         public Texture ScreenTexture(string id)
@@ -150,7 +114,7 @@ namespace OneWatching
         /// <summary>The credits of a show that thanks you for staying.</summary>
         List<string> FakeCredits()
         {
-            var r = new List<string>(); for (int i = 2; i <= 10; i++) { string id = $"c4_08_ui_{i:00}"; if (!T.Has(id)) continue; string s = T.S(id); if (s.Contains("{endings_seen}")) { if (G.Game == null || G.Game.FinishedRuns == 0) continue; var names = new List<string>(); for (int e = 1; e <= 8; e++) if (G.Game.EndingSeen(Endings.All[e - 1])) names.Add(T.S("ui_ending_" + e)); if (names.Count == 0) continue; s = s.Replace("{endings_seen}", string.Join("\n", names)); } r.Add(s); }
+            var r = new List<string>(); for (int i = 2; i <= 10; i++) { string id = $"c4_08_ui_{i:00}"; if (!T.Has(id)) continue; string s = T.S(id); if (s.Contains("{endings_seen}")) { if (G.Game == null || G.Game.FinishedRuns == 0) continue; var names = new List<string>(); foreach (var e in Ended) if (EndingBook.Current.Of(e)?.Title is { } title) names.Add(T.S(title)); if (names.Count == 0) continue; s = s.Replace("{endings_seen}", string.Join("\n", names)); } r.Add(s); }
             for (int i = 0; i < chat.History.Count && i < 9; i += 3) { var b = "" + T.S("ui_credits_watched"); for (int k = i; k < Mathf.Min(i + 3, chat.History.Count); k++) if (!string.IsNullOrEmpty(chat.History[k].User)) b += "\n" + chat.History[k].User; r.Add(b); } return r;
         }
 
@@ -191,10 +155,10 @@ namespace OneWatching
         // ---- game events
         void OnRun()
         {
-            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); own.Clear(); tasks = null; LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
+            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); own.Clear(); tasks = null; ResetPhone(); LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
         }
-        void ResetPlay() { hud.ResetPlay(); subtitles.Clear(); captions.Clear(); targets.Clear(); own.Clear(); fromList = false; order = null; phoneState.Tasks = null; EndFake(); CloseMinigame(); if (phoneUp) ClosePhone(); }
-        void OnBeat(string id) { beat = id; beatTime = 0; if (!Beats.Short(id).StartsWith("c4.08", StringComparison.Ordinal)) EndFake(); if (Top is EndingPage) CloseAll(); }
+        void ResetPlay() { hud.ResetPlay(); subtitles.Clear(); captions.Clear(); targets.Clear(); own.Clear(); fromList = false; order = null; phoneState.Tasks = null; typing = 0; EndFake(); CloseMinigame(); EndCall(); EndWriting(); AnswerPrompt(null); ClosePhone(); }
+        void OnBeat(string id) { beat = id; beatTime = 0; PhoneBeat(id); if (!Beats.Short(id).StartsWith("c4.08", StringComparison.Ordinal)) EndFake(); if (Top is CreditsPage or ViewsPage) CloseAll(); }
         void OnDied(string cause) { ResetPlay(); if (choice != null) Pop(choice); }
         void OnCheckpoint(string id) { SavePhone(); }
 
@@ -202,14 +166,14 @@ namespace OneWatching
         void TickPlay(float dt, float udt)
         {
             bool play = Playing, frozen = dt <= 0; beatTime += dt; subtitles.Tick(dt); captions.Tick(dt); chat.Tick(dt); hud.Letters(dt); if (doneAt > 0 && (doneAt -= dt) <= 0) { if (own.RemoveAll(t => t.done) > 0 && !fromList) Show(new List<(string, string, bool)>(own)); }
-            bool show = play && hudOn && !(Top is EndingPage or DeathPage) && fake == null; hud.Show(play); hud.Parts(show); hud.RecOn(show && rec); if (show && rec) { int m = Minute; float bright = G.Game?.Get("rec_stare", false) == true ? 1 : 0; hud.Rec.Tick(dt, G.Game.RunTime, m, PhoneClock.CameraBattery(m), G.Audio?.VoiceLevel ?? 0, bright, Calm); hud.TickNoise(Time.time, .05f * Val(Cfg.Grain, 1f), Calm || frozen); }
+            bool show = play && hudOn && !(Top is CreditsPage or ViewsPage or DeathPage) && fake == null; hud.Show(play); hud.Parts(show); hud.RecOn(show && rec); if (show && rec) { int m = Minute; float bright = G.Game?.Get("rec_stare", false) == true ? 1 : 0; hud.Rec.Tick(dt, G.Game.RunTime, m, PhoneClock.CameraBattery(m), G.Audio?.VoiceLevel ?? 0, bright, Calm); hud.TickNoise(Time.time, .05f * Val(Cfg.Grain, 1f), Calm || frozen); }
             hud.ChatAt(rec, hud.BarsOn); if (show && live && !phoneUp) hud.Chat(chat); hud.Tick(dt, show && live && !phoneUp); hud.Subtitles(subtitles, On(Cfg.SubtitleSpeakers, true), On(Cfg.Subtitles, true) ? Val(Cfg.SubtitleSize, 1f) : 0, Val(Cfg.SubtitleBack, .6f));
             var cam = G.Player?.Cam; var size = new Vector2(root.layout.width, root.layout.height); if (float.IsNaN(size.x) || size.x < 1) size = new Vector2(1920, 1080); if (cam != null) hud.Captions(captions, cam.transform.position, cam.transform.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size); else hud.Captions(captions, Vector3.zero, Vector3.forward, Val(Cfg.SubtitleSize, 1f), Val(Cfg.SubtitleBack, .6f), size);
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
             bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
-            counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage)) || Top is EndingPage);
-            if (phone != null && (phoneUp || !phone.Gone)) { Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt); if (phone.Gone) phone.Show(false); if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); } }
-            if (fake != null) { nudge.Tick(GameInput.MousePixels + GameInput.LookStick * udt * 900f, dt); fake.Move(nudge.Offset); if ((fakeLeft -= dt) <= 0) EndFake(); } if (creditsRoll != null && creditsWanted) creditsRoll.Tick(dt);
+            counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage or CreditsPage or ViewsPage)));
+            if (phone != null && (phoneUp || !phone.Gone)) { Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt); if (phone.Gone) { phone.Show(false); phoneState.Banner = null; } if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); } }
+            TickPhone(dt); TickTyping(dt); if (fake != null) { nudge.Tick(GameInput.MousePixels + GameInput.LookStick * udt * 900f, dt); fake.Move(nudge.Offset); if ((fakeLeft -= dt) <= 0) EndFake(); } if (creditsRoll != null && creditsWanted) creditsRoll.Tick(dt);
         }
         bool wasCut; float cutFor;
         /// <summary>The first two times he loses the controls he is told how to run it forward; later only when he presses something.</summary>

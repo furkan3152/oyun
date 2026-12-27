@@ -29,7 +29,7 @@ namespace OneWatching.Minigames
         public async Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs args, CancellationToken ct)
         {
             args ??= new MinigameArgs(); ct.ThrowIfCancellationRequested(); while (run != null) { run.Stop = true; await Awaitable.NextFrameAsync(ct); }
-            string key = $"{kind}|{args.Anchor}|{args.Level}|{args.Seed}|{args.Code}|{args.From:0.00}|{args.To:0.00}"; var diff = G.Game?.Difficulty ?? Difficulty.Creator; if (!saved.TryGetValue(key, out var logic) || logic.Diff != diff) logic = MgLogic.Create(kind, args, diff, args.Seed); saved.Remove(key);
+            string key = $"{kind}|{args.Anchor}|{args.Level}|{args.Seed}|{args.Code}|{args.From:0.00}|{args.To:0.00}|{args.Shutter}"; var diff = G.Game?.Difficulty ?? Difficulty.Creator; if (!saved.TryGetValue(key, out var logic) || logic.Diff != diff) logic = MgLogic.Create(kind, args, diff, args.Seed); saved.Remove(key);
             var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); r.Split = logic.Split = args.NeedsPartner && G.Net != null && G.Net.Active && G.Net.PartnerConnected; run = r; bool dead = false;
             try
             {
@@ -37,7 +37,7 @@ namespace OneWatching.Minigames
                 if (logic.Done) { r.End = logic.Ok ? .85f : .5f; while (r.End > 0 && !r.Stop) await Awaitable.NextFrameAsync(ct); } // a moment to see that it holds
             }
             catch (OperationCanceledException) { dead = true; throw; }
-            finally { if (!dead && !logic.Done) saved[key] = logic; if (dead) saved.Clear(); TearDown(r); if (run == r) run = null; }
+            finally { if (!dead && !logic.Done && logic is not Crank { Live: true }) saved[key] = logic; if (dead) saved.Clear(); TearDown(r); if (run == r) run = null; }
             var result = new MinigameResult { Ok = logic.Done && logic.Ok, Mistakes = logic.Mistakes, Seconds = logic.Seconds }; if (logic.Done) Ev.MinigameFinished?.Invoke(kind, result); return result;
         }
 
@@ -114,7 +114,7 @@ namespace OneWatching.Minigames
         /// <summary>The control line leaves when it is no longer needed and comes back after a mistake.</summary>
         void Hint(Run r, float dt)
         {
-            var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
+            var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : g is Crank { RunsBack: true } ? null : g is Crank { OnChain: true } ? "mg_hint_chain" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow && !c.RunsBack ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
         }
         readonly Dictionary<string, string> lines = new(); bool padLines;
         string Line(string id) { if (padLines != GameInput.UsingGamepad) { padLines = GameInput.UsingGamepad; lines.Clear(); } if (!lines.TryGetValue(id, out var s)) lines[id] = s = Text(id); return s; }

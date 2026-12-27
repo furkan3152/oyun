@@ -25,6 +25,28 @@ namespace OneWatching
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => all.Clear();
     }
 
+    /// <summary>What [Interact] does with the thing in the hand while nothing else is in focus: chalk marks, the map unfolds. One use for every type or id of layout.json; the last one set counts. Stays until Remove.</summary>
+    public static class HandUses
+    {
+        public sealed class Use { public string Key; /** a line id, shown while the use is possible; null: he finds out */ public string Prompt; public Func<bool> When; public Action Do; public bool Possible => When == null || When(); }
+        static readonly Dictionary<string, Use> all = new(StringComparer.Ordinal);
+        /// <param name="typeOrId">"chalk", or "gary_torch" for this one thing only</param><param name="when">null: always</param>
+        public static void Set(string typeOrId, Action use, Func<bool> when = null, string prompt = null) => all[typeOrId] = new Use { Key = typeOrId, Do = use, When = when, Prompt = prompt }; public static void Remove(string typeOrId) => all.Remove(typeOrId); public static bool Has(string typeOrId) => all.ContainsKey(typeOrId);
+        /// <summary>The use of a thing right now, or null.</summary>
+        public static Use Of(string id, string type) => id != null && all.TryGetValue(id, out var u) && u.Possible || type != null && all.TryGetValue(type, out u) && u.Possible ? u : null;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() => all.Clear();
+    }
+
+    /// <summary>Drops of diesel on the floor, in the order in which they fell. Written by the player while he carries the can; gone with a new run.</summary>
+    public static class FuelTrail
+    {
+        static readonly List<Vector3> drops = new(); public static IReadOnlyList<Vector3> Drops => drops; public static Action Changed;
+        public static void Show(IReadOnlyList<Vector3> all) { drops.Clear(); drops.AddRange(all); Changed?.Invoke(); } public static void Clear() { if (drops.Count == 0) return; drops.Clear(); Changed?.Invoke(); }
+        /// <summary>The drop nearest to a point within so many metres, or null: what he follows, and what a beam finds.</summary>
+        public static Vector3? Near(Vector3 p, float within) { Vector3? best = null; float d = within * within; foreach (var x in drops) if ((x - p).sqrMagnitude < d) { d = (x - p).sqrMagnitude; best = x; } return best; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { drops.Clear(); Changed = null; }
+    }
+
     /// <summary>Optional, on a prop that can be carried. Without it any prop can be carried and returns to where it was picked up when lost.</summary>
     public interface ICarryable { bool TwoHands { get; } bool Throwable { get; } /** loudness 0..1 when it lands */ float ImpactNoise { get; } void OnCarried(bool carried); }
 }

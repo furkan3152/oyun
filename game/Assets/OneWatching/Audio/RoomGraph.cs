@@ -5,7 +5,7 @@ namespace OneWatching.Audio
     /// <summary>How a sound reaches the ear: through doorways, around corners, or as a dull thump through a wall. Pure geometry from layout.json; no physics.</summary>
     public sealed class RoomGraph
     {
-        public sealed class Portal { public int A, B; public Vector3 Pos; public string Door; public float ClosedLoss, ClosedCut, Open = 1f; }
+        public sealed class Portal { public int A, B; public Vector3 Pos; public string Door, /** a hatch: open while its ladder hangs down */ Ladder; public float ClosedLoss, ClosedCut, Open = 1f; }
         public struct Path { /** Gain on top of distance roll-off. */ public float Gain; /** Low-pass in Hz. */ public float Cutoff; /** Where the sound seems to come from, at the travelled distance. */ public Vector3 Apparent; public float Distance; public bool SameRoom; }
 
         public readonly List<Portal> Portals = new(); readonly List<Layout.Room> rooms = new(); readonly Dictionary<string, int> index = new(); readonly List<int>[] byRoom;
@@ -23,6 +23,7 @@ namespace OneWatching.Audio
                 Portals.Add(new Portal { A = a, B = b, Pos = d.Pos + Vector3.up * Mathf.Min(1.6f, d.H * .6f), Door = d.Kind == "open" ? null : d.Id, ClosedLoss = loss, ClosedCut = cut });
             }
             for (int i = 0; i < rooms.Count; i++) for (int k = i + 1; k < rooms.Count; k++) { OpenBorder(l, i, k); Vertical(l, i, k); }
+            foreach (var k in l.Links) if (k.Kind == "ladder") { var top = k.A.y > k.B.y ? k.A : k.B; var foot = k.A.y > k.B.y ? k.B : k.A; int a = Room(l.RoomAt(foot + Vector3.up * .5f)), b = Room(l.RoomAt(top + Vector3.up * .5f)); if (a >= 0 && b >= 0 && a != b) Portals.Add(new Portal { A = a, B = b, Pos = top + Vector3.down * .3f, Ladder = k.Id, ClosedLoss = 18f, ClosedCut = 700f, Open = l.Ladders.TryGetValue(k.Id, out bool up) && up ? 0f : 1f }); }
             byRoom = new List<int>[rooms.Count]; for (int i = 0; i < byRoom.Length; i++) byRoom[i] = new List<int>();
             for (int i = 0; i < Portals.Count; i++) { byRoom[Portals[i].A].Add(i); byRoom[Portals[i].B].Add(i); }
             int c = Portals.Count; cost = new float[c]; dist = new float[c]; loss = new float[c]; cut = new float[c]; first = new int[c]; done = new bool[c];
@@ -51,7 +52,7 @@ namespace OneWatching.Audio
             if (n < 2) return; float m = sum / n;
             Portals.Add(new Portal { A = i, B = k, Pos = x ? new Vector3(at, a.Y + 1.5f, m) : new Vector3(m, a.Y + 1.5f, at) });
         }
-        // Stairs, escalators and the atrium opening.
+        // Stairs, escalators, the atrium opening, a shop without a ceiling, the pane of the roof.
         void Vertical(Layout l, int i, int k)
         {
             var lo = rooms[i]; var hi = rooms[k]; if (lo.Y > hi.Y) (lo, hi) = (hi, lo); if (hi.Y - lo.Y < 3f || hi.Y - lo.Y > 6f || !lo.XZ.Overlaps(hi.XZ)) return;
@@ -59,8 +60,9 @@ namespace OneWatching.Audio
             if (stairs) { at = new Vector3(lo.XZ.center.x, hi.Y + .4f, lo.XZ.center.y); open = true; }
             foreach (var h in l.Holes)
             {
-                var p = new Vector2(h.Center.x, h.Center.z); if (Mathf.Abs(h.Center.y - hi.Y) > .5f || !lo.XZ.Contains(p) || !hi.XZ.Contains(p)) continue;
-                bool g = h.Kind != null && h.Kind.Contains("glass"); if (open && g) continue; at = h.Center; open = true; glass = g;
+                if (Mathf.Abs(h.Center.y - hi.Y) > .5f) continue; var r = new Rect(h.Center.x - h.Size.x / 2, h.Center.z - h.Size.z / 2, h.Size.x, h.Size.z); float x0 = Mathf.Max(r.xMin, lo.XZ.xMin, hi.XZ.xMin), x1 = Mathf.Min(r.xMax, lo.XZ.xMax, hi.XZ.xMax), z0 = Mathf.Max(r.yMin, lo.XZ.yMin, hi.XZ.yMin), z1 = Mathf.Min(r.yMax, lo.XZ.yMax, hi.XZ.yMax); if (x1 - x0 < .5f || z1 - z0 < .5f) continue; var c = new Vector3((x0 + x1) / 2, h.Center.y, (z0 + z1) / 2);
+                if (l.RoomAt(c + Vector3.up * .5f) != hi.Id || l.RoomAt(c + Vector3.down * 1.2f) != lo.Id) continue; if (h.Kind == "skylight" && l.OnWalkways(lo.Storey)) { Portals.Add(new Portal { A = i, B = k, Pos = c, ClosedLoss = 14f, ClosedCut = 1200f, Open = 0f }); continue; }
+                bool g = h.Kind != null && h.Kind.Contains("glass"); if (open && g) continue; at = c; open = true; glass = g;
             }
             if (open) Portals.Add(new Portal { A = i, B = k, Pos = at, Door = glass ? "atrium_glass" : null, ClosedLoss = 12f, ClosedCut = 1300f, Open = glass ? 0f : 1f });
         }
@@ -82,7 +84,7 @@ namespace OneWatching.Audio
         void Through(int i, float d, float l, float c, int f)
         {
             var p = Portals[i]; float shut = 1f - Mathf.Clamp01(p.Open); shut *= shut; // a gap lets most of the sound out
-            l += 1.5f + p.ClosedLoss * shut; c = Mathf.Min(c, p.Door == null ? c * .72f : Mathf.Lerp(c * .72f, p.ClosedCut, Mathf.Sqrt(shut)));
+            l += 1.5f + p.ClosedLoss * shut; c = Mathf.Min(c, shut <= 0 ? c * .72f : Mathf.Lerp(c * .72f, p.ClosedCut, Mathf.Sqrt(shut)));
             float k = d + l * LossToMetres; if (k >= cost[i]) return; cost[i] = k; dist[i] = d; loss[i] = l; cut[i] = c; first[i] = f;
         }
 

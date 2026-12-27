@@ -3,13 +3,13 @@ A builder uses surface names 'H|kind|colour|key=value...' instead of materials; 
 and swaps the names for the two materials of the atlas: mat_<atlas> (paint, plastic, wood, cloth) and mat_<atlas>_metal (bare metal, metallic 1).
 The paint of each prop is a tile in the cache folder; `python w2_tools_kit.py` puts all tiles into the atlases of game/Assets/Art/Props/Textures.
 Kinds: paint metal plastic rubber wood cloth leather paper print porcelain card foam bone. Causes: p.fx.append((kind, ...)), see fx()."""
-import os, sys, json, math, hashlib, zlib
+import os, sys, json, math, hashlib, zlib, random
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 SLOTS = os.path.join(HERE, 'w2_tools_slots.json'); TILES = os.environ.get('OW_W2_TILES', os.path.expanduser('~/.cache/ow_props_w2/tiles')); TEXDIR = os.path.join(HERE, '..', '..', '..', 'game/Assets/Art/Props/Textures')
-ATLAS = dict(tools='T_w2_tools', house='T_w2_house', back='T_w2_back', wash='T_w2_wash'); AS = 4096
+ATLAS = dict(tools='T_w2_tools', house='T_w2_house', back='T_w2_back', store='T_w2_store', wash='T_w2_wash'); AS = 4096
 def hexc(h): return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
 def slot(name, atlas, size):
     """place of a prop in its atlas, first come first served, kept in w2_tools_slots.json"""
@@ -60,7 +60,10 @@ def _material(name):
     for k in ('baseMap', 'normalMap', 'metallicSmoothnessMap'):
         if not os.path.exists(f'{TEXDIR}/{MATS[name][k]}'): Image.new('RGBA' if k[0] == 'm' else 'RGB', (8, 8), (128, 128, 255, 100) if k[0] == 'm' else (128, 128, 255)).save(f'{TEXDIR}/{MATS[name][k]}')
     m = _old_material(name); nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-    ms = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith(MATS[name]['metallicSmoothnessMap'][:-4])); x = nt.nodes.new('ShaderNodeMath'); x.operation = 'SUBTRACT'; x.inputs[0].default_value = 1; nt.links.new(ms.outputs['Alpha'], x.inputs[1]); nt.links.new(x.outputs[0], b.inputs['Roughness']); return m
+    ms = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith(MATS[name]['metallicSmoothnessMap'][:-4])); x = nt.nodes.new('ShaderNodeMath'); x.operation = 'SUBTRACT'; x.inputs[0].default_value = 1; nt.links.new(ms.outputs['Alpha'], x.inputs[1]); nt.links.new(x.outputs[0], b.inputs['Roughness'])
+    if MATS[name]['surface'] == 'cutout':
+        a = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith(MATS[name]['baseMap'][:-4])); g = nt.nodes.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .5; nt.links.new(a.outputs['Alpha'], g.inputs[0]); nt.links.new(g.outputs[0], b.inputs['Alpha'])
+    return m
 lib.material = _material
 # ------------------------------------------------------------------ noise in space
 _vol = np.random.default_rng(11).random((48, 48, 48)).astype(np.float32)
@@ -82,8 +85,8 @@ class C: pass
 def tone(c, col, k=1.):
     """broad painter's variation: a little warmer and lighter above, cooler below, slow cloud of value"""
     t = c.zrel; v = 1 + k * (.10 * (c.n_big - .5) + .07 * (t - .5) + c.crnd * .05); a = col[None, :] * v[:, None]; a = a * (1 + k * np.stack([.020 * (t - .5), 0 * t, -.030 * (t - .5)], 1)); return a
-def dirt(c, a, s, amt, col='2B241B', lo=.42):
-    d = np.clip(sst(lo, 1.0, 1 - c.ao + .55 * (c.n_mid - .5)) * amt, 0, .92); return mixc(a, hexc(col)[None], d), s * (1 - .55 * d), d
+def dirt(c, a, s, amt, col='2B241B', lo=.42, nz=.55):
+    d = np.clip(sst(lo, 1.0, 1 - c.ao + nz * (c.n_mid - .5)) * amt, 0, .92); return mixc(a, hexc(col)[None], d), s * (1 - .55 * d), d
 def k_paint(c, col, under='8B8E90', chip=.5, gloss=.55, rust=.0, grime=.5, peel=1.):
     P = c.P; a = tone(c, hexc(col)); s = np.full(len(P), gloss, np.float32) * (1 - .16 * (c.n_mid - .5)); wn = fbm(P, 150 / c.kk ** .5, 3, 3) * .65 + fbm(P, 38 / c.kk ** .5, 2, 33) * .35; reach = (.0110 * chip * np.clip(wn - .40, 0, 1) ** 1.35 * (1 + 1.8 * c.hand + 1.4 * c.scuff)) * c.kk + 1e-6; w = 1 - sst(reach * .75, reach * 1.05 + .00006 * c.kk, c.ed); rub = fbm(P, 60 / c.kk ** .6, 4, 63); w = np.maximum(w, sst(.70, .735, rub * .62 + .36 * c.hand + .12 * chip * c.hand) * (c.hand > .02))
     spots = sst(.80 - .10 * chip, .83 - .10 * chip, fbm(P, 60, 3, 9)) * (.25 + c.scuff * 2.2 + c.hand * .5); sc = scratches(c, P, 260 / c.kk ** .5, 2) * np.clip(.35 * chip + c.scuff + c.hand * .4, 0, 1); w = np.clip(w + spots * chip, 0, 1)
@@ -108,9 +111,9 @@ def k_wood(c, col, dark='4A2E1A', axis=0, gloss=.42, ring=70., wear=.5, grime=.5
     if paint: k = sst(.0, .0035 * wear * c.kk + 1e-5, c.ed + .003 * (c.n_mid - .5) * c.kk) * (1 - sst(.70, .74, fbm(P, 55, 3, 17)) * wear); a = mixc(a, tone(c, hexc(paint)) * (1 - .10 * fine)[:, None], k); s = s * (1 - k) + .45 * k; h = h + k * .00010
     a, s, d = dirt(c, a, s, grime); return a, s, h
 def k_cloth(c, col, col2=None, scale=1., weave=1., gloss=.10, fade=.35, grime=.5, stripe=0.):
-    P = c.P; f = 1500 / scale / c.kk ** .5; u = np.abs(np.sin(P @ np.array([.87, .5, .02]) * f)) ; v = np.abs(np.sin(P @ np.array([-.3, .52, .80]) * f)); th = (u * v) * weave; a = tone(c, hexc(col), 1.3); a = mixc(a, a * .62, (1 - th) * .5 * min(1, weave)); fd = np.clip(fade * (fbm(P, 9, 4, 23) * .7 + .5 * (1 - sst(0, .004 * c.kk, c.ed))), 0, 1); g = a @ np.array([.3, .6, .1], np.float32); a = mixc(a, (g[:, None] * .6 + .32) * np.array([1.0, .97, .90], np.float32), fd * .55)
+    P = c.P; f = 1500 / scale / c.kk ** .5; w0 = weave; weave = weave * np.clip((pi / f / c.mpt - 1.8) / 3, 0, 1); u = np.abs(np.sin(P @ np.array([.87, .5, .02]) * f)) ; v = np.abs(np.sin(P @ np.array([-.3, .52, .80]) * f)); th = (u * v) * weave; a = tone(c, hexc(col), 1.3); a = mixc(a, a * .62, (1 - th) * .5 * np.minimum(1, weave) + .30 * np.maximum(0, min(1, w0) - weave)); fd = np.clip(fade * (fbm(P, 9, 4, 23) * .7 + .5 * (1 - sst(0, .004 * c.kk, c.ed))), 0, 1); g = a @ np.array([.3, .6, .1], np.float32); a = mixc(a, (g[:, None] * .6 + .32) * np.array([1.0, .97, .90], np.float32), fd * .55)
     if col2: a = mixc(a, hexc(col2)[None], sst(.55, .62, fbm(P, stripe or 18, 2, 40)))
-    a, s, d = dirt(c, a, np.full(len(P), gloss, np.float32), grime, '3A2F22', .35); a = a * (1 - .20 * c.hand)[:, None]; return a, s, .00010 * th * c.kk
+    a, s, d = dirt(c, a, np.full(len(P), gloss, np.float32), grime * .62, '4A3D2C', .30, .16); a = a * (1 - .20 * c.hand)[:, None]; return a, s, .00010 * th * c.kk
 def k_leather(c, col, gloss=.42, grime=.45): P = c.P; n = np.abs(noise(P, 260, 3) - .5) * 2; m = np.abs(noise(P, 520, 5) - .5) * 2; a = tone(c, hexc(col), 1.4); e = 1 - sst(.0004, .0035 * c.kk, c.ed + .001 * c.n_mid); a = mixc(a, a * 1.25 + .05, e * .7); a = a * (.86 + .22 * n)[:, None]; a, s, d = dirt(c, a, gloss * (.8 + .4 * n) + .12 * c.hand, grime); return a, s, .00012 * n + .00005 * m
 def k_paper(c, col, gloss=.10, grime=.35): P = c.P; a = tone(c, hexc(col), .8) * (1 + .035 * (noise(P, 800, 2) - .5))[:, None]; e = 1 - sst(.0002, .004 * c.kk, c.ed + .003 * (c.n_mid - .5)); a = mixc(a, a * np.array([.86, .78, .62], np.float32), e * .5); a, s, d = dirt(c, a, np.full(len(P), gloss, np.float32), grime, '5A4A34', .35); return a, s, .000010 * noise(P, 600, 2)
 def k_card(c, col, gloss=.12, grime=.45, flute=1.):
@@ -123,7 +126,7 @@ def k_bone(c, col, gloss=.62, chip=.5, under='B9AC93', grime=.5):
     P = c.P; a = tone(c, hexc(col), 1.0); y = fbm(P, 11, 4, 5); a = mixc(a, a * np.array([.95, .84, .62], np.float32), sst(.4, .8, y) * .6); cr = np.abs(fbm(P, 42, 2, 3) - .5); k = (1 - sst(0, .006, cr)) * sst(.48, .62, fbm(P, 10, 3, 12)); a = mixc(a, hexc('4A3826')[None], k * .65); ch = sst(.795 - .13 * chip, .802 - .13 * chip, fbm(P, 62, 3, 19) + .10 * c.chip); e = np.clip(sst(.765 - .13 * chip, .80 - .13 * chip, fbm(P, 62, 3, 19) + .10 * c.chip) - ch, 0, 1); a = mixc(a, a * .6, e * .7); a = mixc(a, hexc(under)[None] * (.85 + .25 * noise(P, 300, 3))[:, None], ch); s = gloss * (1 - .5 * k) * (1 - .75 * ch) + .10 * c.hand; a, s, d = dirt(c, a, s, grime, '33291C', .38); return a, s, -ch * .00022 - k * .00004
 def k_fur(c, col, grime=.6, mat_=.5, bald=.2, scale=1.):
     """short pile, thirty years old: strands hang down, clumps where hands were, base cloth where it is worn through"""
-    P = c.P; q = P * [1., 1., .16] * (1 / scale); st = noise(q, 420, 3) * .6 + noise(q, 190, 5) * .4; cl = fbm(P * [1, 1, .5], 34 / scale, 3, 7); a = tone(c, hexc(col), 1.6); a = a * (.62 + .62 * st * (.6 + .6 * cl))[:, None]; m = sst(.50, .75, cl) * mat_; a = mixc(a, a * np.array([.66, .60, .52], np.float32), m); b = sst(.66 - .10 * bald, .74 - .10 * bald, fbm(P, 16 / scale, 4, 11) + .25 * c.hand + .1 * c.scuff) * min(1, bald * 3); a = mixc(a, hexc('8E7A56')[None] * (.8 + .3 * c.n_mid)[:, None], b * .8); a, s, d = dirt(c, a, np.full(len(P), .06, np.float32), grime, '2E2416', .35); return a, s, (.0010 * st * (.5 + cl)) * (1 - b) * scale
+    P = c.P; q = P * [1., 1., .16] * (1 / scale); st = noise(q, 420, 3) * .6 + noise(q, 190, 5) * .4; cl = fbm(P * [1, 1, .5], 34 / scale, 3, 7); a = tone(c, hexc(col), 1.6); a = a * (.62 + .62 * st * (.6 + .6 * cl))[:, None]; m = sst(.50, .75, cl) * mat_; a = mixc(a, a * np.array([.66, .60, .52], np.float32), m); b = sst(.66 - .10 * bald, .74 - .10 * bald, fbm(P, 16 / scale, 4, 11) + .25 * c.hand + .1 * c.scuff) * min(1, bald * 3); a = mixc(a, hexc('8E7A56')[None] * (.8 + .3 * c.n_mid)[:, None], b * .7); a, s, d = dirt(c, a, np.full(len(P), .06, np.float32), grime * .70, '4A3718', .30, .18); return a, s, (.0010 * st * (.5 + cl)) * (1 - b) * scale
 KITV = b'4'   # raise when the paint rules change: repaints everything
 KIND = dict(paint=k_paint, metal=k_metal, plastic=k_plastic, rubber=k_rubber, wood=k_wood, cloth=k_cloth, leather=k_leather, paper=k_paper, card=k_card, porcelain=k_porcelain, foam=k_foam, bone=k_bone, fur=k_fur)
 IMGS = {}   # name -> PIL image for 'H|print|name'
@@ -181,6 +184,9 @@ def bake(p, atlas, size, kk=1., seed=0, print_scale=1.7, angle=66, ao_dist=None)
                 g.append(used[v])
             F_.append(g); KEY.append(m); UV.append(q['uv'][i]); ref.append((name, i))
     if not F_: return
+    if os.environ.get('W2_NOBAKE'):   # quick look at the shapes only
+        for (n, i), k in zip(ref, KEY): p.parts[n]['m'][i] = f'mat_w2_{atlas}' + ('_metal' if k.startswith('H|metal') else '')
+        return
     os.makedirs(TILES, exist_ok=True); x, y, s0 = slot(p.name, atlas, size)[1:]; me = bpy.data.meshes.new('hero'); me.from_pydata([tuple(v) for v in V_], [], F_); assert len(me.polygons) == len(F_), 'bad faces'; o = bpy.data.objects.new('hero', me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
     me.uv_layers.new(name='u'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=rad(angle), island_margin=.002, area_weight=0., correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bm = bmesh.from_edit_mesh(me); bm.faces.ensure_lookup_table(); l = bm.loops.layers.uv.active
     # islands that nobody sees (undersides, insides) get fewer texels, print gets more
@@ -229,7 +235,7 @@ def bake(p, atlas, size, kk=1., seed=0, print_scale=1.7, angle=66, ao_dist=None)
         g = e.calc_face_angle_signed(0)   # an edge wears when it is tight: radius = width of its faces / angle, so facets of a tube do not count
         if g > .15 and (min(q.calc_area() for q in e.link_faces) / max(1e-6, e.calc_length()) / g < .0030 * kk ** .5 or g > .9):
             a, b = e.verts[0].co, e.verts[1].co; n = max(1, min(400, int((a - b).length / (.00045 * kk)))); pts += [tuple(a.lerp(b, (i + .5) / n)) for i in range(n)]
-    bm.free(); c = C(); c.P, c.N, c.uv = P.astype(np.float32), N[ti].astype(np.float32), UVo; c.kk = kk; c.ed = cKDTree(np.array(pts, np.float32)).query(P, workers=2, distance_upper_bound=.025 * kk)[0].astype(np.float32) if pts else np.full(len(P), 1, np.float32); c.ed = np.where(np.isfinite(c.ed), c.ed, 1)
+    bm.free(); c = C(); c.P, c.N, c.uv = P.astype(np.float32), N[ti].astype(np.float32), UVo; c.mpt = mpt[ti].astype(np.float32); c.kk = kk; c.ed = cKDTree(np.array(pts, np.float32)).query(P, workers=2, distance_upper_bound=.025 * kk)[0].astype(np.float32) if pts else np.full(len(P), 1, np.float32); c.ed = np.where(np.isfinite(c.ed), c.ed, 1)
     vb = [tuple(v) for v in allv]; bvh = BVHTree.FromPolygons(vb + [(-9, -9, min(v[2] for v in vb) - .002), (9, -9, min(v[2] for v in vb) - .002), (9, 9, min(v[2] for v in vb) - .002), (-9, 9, min(v[2] for v in vb) - .002)], allf + [[len(vb) + i for i in range(4)]]); D = ao_dist or .022 * kk; ns = min(len(P), 9000); r = np.random.default_rng(1); sel = r.choice(len(P), ns, replace=False); dirs = lib._hemi(14); ao = np.empty(ns, np.float32)
     for i, k in enumerate(sel):
         n = Vector(c.N[k]); Q = Vector((0, 0, 1)).rotation_difference(n); po = Vector(P[k]) + n * .0004 * kk; oc = 0
@@ -253,10 +259,61 @@ def bake(p, atlas, size, kk=1., seed=0, print_scale=1.7, angle=66, ao_dist=None)
         im = np.zeros((size, size) + ((ch,) if ch else ()), np.float32); im[M_] = v; return im[ii[0], ii[1]]
     ii = distance_transform_edt(~M_, return_distances=False, return_indices=True); a = full(np.clip(A, .012, .97), 3); s = full(np.clip(S, .02, .97)); h = full(H_); mp = full(mpt[ti].astype(np.float32)); isl = full(cc[T[ti, 0]].astype(np.float32)); gx = np.zeros_like(h); gy = np.zeros_like(h); gx[:, 1:-1] = (h[:, 2:] - h[:, :-2]) / 2; gy[1:-1] = (h[2:] - h[:-2]) / 2; dx = np.clip(gx / np.maximum(mp, 1e-7), -1.2, 1.2); dy = np.clip(gy / np.maximum(mp, 1e-7), -1.2, 1.2); br = ~M_ | (gaussian_filter((~M_).astype(np.float32), .8) > .02); dx[br] *= .0; dy[br] *= .0
     n = np.stack([-dx, dy, np.ones_like(dx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); Image.fromarray((a * 255 + .5).astype(np.uint8)).save(ft + '_a.png', compress_level=3); Image.fromarray((n * 127.5 + 128).clip(0, 255).astype(np.uint8)).save(ft + '_n.png', compress_level=3); Image.fromarray((s * 255).astype(np.uint8)).save(ft + '_s.png', compress_level=3); open(ft + '.md5', 'w').write(hsh); bpy.data.objects.remove(o); p.cover = float(M_.mean()); print(f'   painted {p.name} {size}px, {1 / np.median(mpt[ti]) / 1000:.1f} px/mm, covered {M_.mean():.2f}, faces {len(F_)}', flush=True)
+def fixfaces(p):
+    """turn round every loose piece whose outside is its back: from sample faces rays leave on both sides, the open side has to be the front"""
+    for q in p.parts.values():   # bent quads: one fixed diagonal, the same on both skins of a sheet
+        C = np.array([np.mean([tuple(q['v'][k]) for k in f], 0) for f in q['f']] or [[0, 0, 0]]); near = cKDTree(C).query_pairs(.003, output_type='ndarray') if len(C) > 1 else np.zeros((0, 2), int); fn_ = lambda i: (lambda f, v: (v[f[1]] - v[f[0]]).cross(v[f[-1]] - v[f[0]]).normalized())(q['f'][i], q['v']); thin = set()
+        for i, j in (near if len(near) < 60000 else near[:60000]):
+            if len(q['f'][i]) == 4 and len(q['f'][j]) == 4 and fn_(i).dot(fn_(j)) < -.8: thin.update((int(i), int(j)))
+        nf, nm, nu, ns = [], [], [], []
+        for fi, (f, m, u, sm) in enumerate(zip(q['f'], q['m'], q['uv'], q['s'])):
+            A = [q['v'][k] for k in f]
+            if fi in thin and m[:2] == 'H|':
+                n = (A[1] - A[0]).cross(A[3] - A[0]); l = n.length
+                if l > 1e-12 and abs((A[2] - A[0]).dot(n) / l) > 2e-5:
+                    one = min(range(4), key=lambda k: f[k]) in (0, 2)
+                    for t in (((0, 1, 2), (0, 2, 3)) if one else ((0, 1, 3), (1, 2, 3))): nf.append([f[k] for k in t]); nu.append([u[k] for k in t]); nm.append(m); ns.append(sm)
+                    continue
+            nf.append(f); nm.append(m); nu.append(u); ns.append(sm)
+        q['f'], q['m'], q['uv'], q['s'] = nf, nm, nu, ns
+    V, F, own = [], [], []
+    for name, q in p.parts.items():
+        b = len(V); V += q['v']
+        for i, (f, m) in enumerate(zip(q['f'], q['m'])):
+            if MATS.get(m, {}).get('alpha', 1) >= 1: F.append([b + k for k in f]); own.append((name, i))
+    if not F: return
+    par = list(range(len(V)))
+    def fnd(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for f in F:
+        r = fnd(f[0])
+        for k in f[1:]: par[fnd(k)] = r
+    G = {}
+    for i, f in enumerate(F): G.setdefault(fnd(f[0]), []).append(i)
+    lo = [min(v[i] for v in V) for i in range(3)]; hi = [max(v[i] for v in V) for i in range(3)]; far = 3 * max(hi[i] - lo[i] for i in range(3)); wall = REG[p.name][1].get('wall'); g = [] if wall else [[len(V) + i for i in range(4)]]; z = lo[2] - .001; W_ = [(-20, .0015, -20), (20, .0015, -20), (20, .0015, 20), (-20, .0015, 20)]
+    bv = BVHTree.FromPolygons([tuple(v) for v in V] + [(-20, -20, z), (20, -20, z), (20, 20, z), (-20, 20, z)] + W_, F + g + ([[len(V) + 4 + i for i in range(4)]] if wall else [])); D = [Vector(d).normalized() for d in np.random.default_rng(4).normal(0, 1, (22, 3))]; rnd = random.Random(1); turned, open_ = [], []
+    for I in G.values():
+        smp = I if len(I) <= 24 else rnd.sample(I, 24); a = b = 0.; n_ = 0
+        for i in smp:
+            P = [Vector(V[k]) for k in F[i]]; n = Vector((0, 0, 0))
+            for k in range(len(P)): n += P[k].cross(P[(k + 1) % len(P)])
+            if n.length < 1e-12: continue
+            n.normalize(); c = sum(P, Vector((0, 0, 0))) / len(P); n_ += len(D)
+            for d in D:
+                e = d if d.dot(n) > 0 else -d
+                a += bv.ray_cast(c + n * 3e-5, e, far)[0] is None; b += bv.ray_cast(c - n * 3e-5, -e, far)[0] is None
+        if not n_: continue
+        a /= n_; b /= n_
+        if b > .04 and b > 1.6 * a:
+            turned.append(I)
+            for i in I: name, k = own[i]; q = p.parts[name]; q['f'][k] = q['f'][k][::-1]; q['uv'][k] = q['uv'][k][::-1]
+        elif min(a, b) > .12: open_.append((round(a, 2), round(b, 2), len(I), [round(v, 3) for v in V[F[I[0]][0]]], p.parts[own[I[0]][0]]['m'][own[I[0]][1]][:26]))
+    if os.environ.get('W2_NOBAKE') and (turned or open_): print('   faces', p.name, 'turned', [(len(I), [round(v, 3) for v in V[F[I[0]][0]]]) for I in turned][:8], 'one skin seen from both sides', open_[:8])
 def hprop(name, atlas='tools', size=512, kk=1., seed=0, print_scale=1.7, angle=66, **o):
     """like @prop, then unwrap and paint"""
     def d(fn):
-        def build(p): p.fx = []; fn(p); bake(p, atlas, size, kk, seed, print_scale, angle)
+        def build(p): p.fx = []; fn(p); fixfaces(p); bake(p, atlas, size, kk, seed, print_scale, angle)
         REG[name] = (build, o); return fn
     return d
 # ------------------------------------------------------------------ shapes that the first kit does not have
@@ -275,6 +332,12 @@ def plate(p, x, y, z, loops, depth, mat, bev=.0006, axis='z', col=None, seg=1):
         for q, (u, v) in zip(sp.points, L): q.co = (u, v, 0, 1)
     o = bpy.data.objects.new('pl', cu); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bpy.data.curves.remove(cu); bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     R = {'z': Matrix.Translation((0, 0, depth / 2)), 'y': rot(90, 0, 0), 'x': rot(0, 0, 90) @ rot(90, 0, 0)}[axis]; old = p.M; p.M = p.M @ Matrix.Translation((x, y, z)) @ R; p.bm(bm, mat, col); p.M = old
+def ribbon(p, pts, W, w, t, mat):
+    """webbing, gauze, tape: a closed strip of width w and thickness t along pts; W = width direction, one or one per point"""
+    P = [Vector(q) for q in pts]; n = len(P); W = [Vector(q).normalized() for q in (W if len(W) == n and n != 3 else [W] * n)]; vs = []
+    for i, c in enumerate(P):
+        T = (P[min(n - 1, i + 1)] - P[max(0, i - 1)]).normalized(); wd = (W[i] - T * W[i].dot(T)).normalized(); N_ = T.cross(wd); vs += [c - wd * w / 2 - N_ * t / 2, c + wd * w / 2 - N_ * t / 2, c + wd * w / 2 + N_ * t / 2, c - wd * w / 2 + N_ * t / 2]
+    p.add(vs, [[4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k] for i in range(n - 1) for k in range(4)] + [[3, 2, 1, 0], [4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1]], mat)
 def label(p, fn, nu, nv, art, gloss=.35, wear=.3, big=None, **k):
     """printed or written sticker that follows a surface: fn(u,v) -> xyz, v = 1 at the top"""
     vs = [fn(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]; uv = [(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]

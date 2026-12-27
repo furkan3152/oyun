@@ -44,7 +44,7 @@ def doll_worn(x, sr, r): return warp(doll(x, sr, r), sr, .016, .003, rng=r)
 def tiny(x, sr, r): y = hp(lp(x, sr, 7200, 4), sr, 420, 3); return sat(peak(y, sr, 2300, 1.5, 4), 1.8)
 def laptop(x, sr, r): return tiny(comp(x, sr, -16, 3), sr, r)
 def television(x, sr, r): y = hp(lp(x, sr, 8500, 3), sr, 190, 2); return room(sat(peak(y, sr, 900, 1, 2.5), 1.3), sr, .35, .14, r, 5000)
-def bodycam(x, sr, r): y = hp(lp(room(x, sr, .4, .22, r, 3500, .006), sr, 6500, 4), sr, 170, 2); y = sat(comp(y, sr, -20, 5, .003, .25), 1.4); return crush(y, sr, 16000, 11) + hiss(len(y), sr, -50, r, 150, 5000)
+def bodycam(x, sr, r): y = hp(lp(room(x, sr, .4, .22, r, 3500, .006), sr, 6500, 4), sr, 170, 2); y = sat(comp(y, sr, -20, 5, .003, .25), 1.4); return lp(crush(y, sr, 16000, 11), sr, 7400, 6) + hiss(len(y), sr, -54, r, 150, 5000)
 def camcorder(x, sr, r): y = hp(lp(room(x, sr, .3, .18, r, 4500), sr, 7800, 4), sr, 140, 2); return comp(peak(y, sr, 3000, 1, 3), sr, -20, 4, .003, .3) + hiss(len(x) + int(.3 * sr), sr, -50, r, 200, 8000)
 def foam(x, sr, r): y = peak(peak(lp(x, sr, 1500, 2), sr, 210, 1.4, 6), sr, 520, 2.5, 5) + .10 * hp(lp(x, sr, 5000), sr, 1800); return room(y, sr, .06, .5, r, 1800, .001)
 def through_foam(x, sr, r): return lp(room(x, sr, .9, .3, r, 1500, .02), sr, 900, 2) + .05 * hp(x_pad(x, int(.9 * sr)), sr, 1500)
@@ -59,6 +59,18 @@ def film(x, sr, r): y = warp(x, sr, .008, .002, rng=r); y = sat(comp(hp(lp(y, sr
 def ear(x, sr, r): return comp(peak(peak(hp(x, sr, 70), sr, 180, .9, 3), sr, 6500, .8, 2.5), sr, -12, 2.5)
 CHAINS = {k: v for k, v in list(globals().items()) if callable(v) and k in "phone voicemail badline vhs handmic pa doll doll_worn tiny laptop television bodycam camcorder foam through_foam door lid glass plush walkie film ear".split()}
 
+def clean(x, sr, depth=14.0):
+    """Turns down steady room tone and whistles between and under the words. The noise print is each band's quiet floor, so clean takes pass through unchanged."""
+    if len(x) < sr // 2: return x
+    f, t, z = ss.stft(x, sr, nperseg=2048, noverlap=1536); p = np.abs(z); n = np.percentile(p, 12, axis=1, keepdims=True) * 1.6
+    from scipy.ndimage import uniform_filter
+    g = np.clip((uniform_filter(p, (3, 3)) / (n * 2 + 1e-9) - .5) / 1.5, 0, 1); lo = 10 ** (-depth / 20); y = ss.istft(z * (lo + (1 - lo) * uniform_filter(g, (3, 3))), sr, nperseg=2048, noverlap=1536)[1]; return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
+def unvoice(x, sr, seed=1):
+    """Speech -> whisper: keeps the shape of the mouth (smoothed spectrum, frame by frame) and replaces the buzz of the vocal cords with breath."""
+    n, h = 2048, 256; f, t, z = ss.stft(x, sr, nperseg=n, noverlap=n - h); m = np.log(np.abs(z) + 1e-7); c = np.fft.irfft(m, axis=0); q = int(sr * .0024); w = np.zeros(c.shape[0]); w[:q] = 1; w[q:2 * q] = np.cos(np.linspace(0, np.pi / 2, q)) ** 2; w[-1:0:-1] = np.maximum(w[-1:0:-1], w[1:]); e = np.exp(np.fft.rfft(c * w[:, None], axis=0).real)
+    noise = np.random.default_rng(seed).normal(size=len(x) + 2 * n); e = e[:, :ss.stft(x, sr, nperseg=n, noverlap=n - h)[2].shape[1]]; k = ss.stft(noise, sr, nperseg=n, noverlap=n - h)[2][:, :e.shape[1]]
+    tilt = np.interp(f, [0, 250, 600, 1500, 4000, 24000], [.03, .08, .45, 1, 1.5, 1.3])[:, None]; y = ss.istft(k / np.sqrt((np.abs(k) ** 2).mean()) * e * tilt, sr, nperseg=n, noverlap=n - h)[1][:len(x)]; y = np.pad(y, (0, len(x) - len(y)))
+    return y * level(x) / (level(y) + 1e-9)
 def trim(x, sr, lead=.03, tail=.09, floor=-38, cut=False):
     n = int(.01 * sr); f = x[:len(x) // n * n].reshape(-1, n); db = 10 * np.log10((hp(f.ravel(), sr, 90).reshape(-1, n) ** 2).mean(1) + 1e-12); on = np.flatnonzero(db > np.percentile(db, 97) + floor)
     if not len(on): return x
@@ -81,7 +93,7 @@ def loud(x, sr, target, ceiling=-1.5):
         n = int(.004 * sr); need = np.minimum(1, c / (np.abs(y) + 1e-9)); from scipy.ndimage import minimum_filter1d, uniform_filter1d; y = y * uniform_filter1d(minimum_filter1d(need, 2 * n + 1), n); y = np.clip(y, -c, c)
     return y
 def wet(x, sr, chain, key):
-    r = np.random.default_rng(zlib.crc32(key.encode())); y = np.asarray(x, dtype=np.float64)
+    r = np.random.default_rng(zlib.crc32(key.encode())); y = np.asarray(x, dtype=np.float64); y = y * .1 / (level(y) + 1e-9) if chain else y # same drive and hiss whatever the take's level
     for c in chain: y = CHAINS[c](y, sr, r)
     return y
 def mouth(x, sr, fps=30):

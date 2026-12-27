@@ -15,6 +15,8 @@ namespace OneWatching.World
 
         /// <summary>Smooth window that reaches zero at the range, close to inverse square before.</summary>
         public static float Falloff(float dist, float range) { if (range <= 0 || dist >= range) return 0; float k = dist / range, w = 1 - k * k * k * k; return w * w / (1 + dist * dist * .16f); }
+        /// <summary>Colour of a white lamp. 4000 and more is the plain white of the mall, 2200 a candle.</summary>
+        public static Color Kelvin(float k) { float w = Mathf.InverseLerp(4000, 2200, k <= 0 ? 4000 : k); return new Color(1, Mathf.Lerp(1, .72f, w), Mathf.Lerp(1, .38f, w)); }
         /// <summary>Light sum to the 0..1 of IWorld.LightAt. 0.4 and more reads as "in the light".</summary>
         public static float Tone(float e) => 1 - Mathf.Exp(-Mathf.Max(0, e));
         public float Sum(int zone, Vector3 p, LightRig rig)

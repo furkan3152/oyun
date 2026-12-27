@@ -5,12 +5,14 @@ namespace OneWatching
 {
     /// <summary>One scene of the story. Setup puts the world into the state the scene starts from; when a save is loaded straight into it, c.Loading is true and Setup must rebuild everything.
     /// Run plays the scene. End is always applied when the scene is left on purpose (finished, skipped, jumped over by a speedrun), so later scenes can rely on it.
-    /// Assume fills in the flags an earlier, never played scene would have left (jumping to a chapter).</summary>
+    /// Assume fills in the flags an earlier, never played scene would have left (jumping to a chapter). The panels need nothing there: whatever the plan has brought back by then works.</summary>
     public sealed class Beat
     {
         public string Id; public bool Checkpoint; public Action<StoryContext> Setup, End, Assume; public Func<StoryContext, Awaitable> Run; public Func<StoryContext, bool> When;
         /// <summary>The player has done the work of this scene before it began (G.Run.Panels, G.Things). The scene is played all the same; c.Early tells it to leave the work out. Asked once, before Setup.</summary>
         public Func<StoryContext, bool> Already;
+        /// <summary>The beat of the plan (steps of layout.json) the building stands in while this scene is played. Null: the scene has a step of its own. The night for two names one: Step = "c3.08".</summary>
+        public string Step;
         /// <summary>Filled by the runner.</summary>
         public Chapter Chapter { get; internal set; } public int CheckpointIndex { get; internal set; } = -1;
         public string Prefix { get { int u = Id.IndexOf('_'); return u < 0 ? Id : Id.Substring(0, u); } }
@@ -20,8 +22,6 @@ namespace OneWatching
     public abstract class Chapter
     {
         public abstract string Id { get; } public abstract int Order { get; }
-        /// <summary>Hiding for four minutes ends the story here (ending 2). Only chapters 2 to 4.</summary>
-        public virtual bool ClosetOpen => false;
         public abstract IEnumerable<Beat> Beats();
     }
 

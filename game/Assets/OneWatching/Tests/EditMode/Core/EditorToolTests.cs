@@ -23,6 +23,10 @@ namespace OneWatching.Tests
             Assert.AreEqual("d/T_Body_BC.png", CharacterSetup.Textures("Body", null, files).color); Assert.IsNull(CharacterSetup.Textures("glass", null, files).color); var j = Newtonsoft.Json.Linq.JObject.Parse("{\"materials\":{\"skin\":{\"BC\":\"a.png\",\"MOS\":\"c.png\"}}}"); Assert.AreEqual(("a.png", (string)null, "c.png"), CharacterSetup.Textures("skin", j, files));
         }
     }
+    public class CatalogTests
+    {
+        [TestCase("Assets/Art/Env/generator.fbx", true)] [TestCase("Assets/Art/Env/atrium.FBX", true)] [TestCase("Assets/Art/Props/generator.fbx", false)] [TestCase("Assets/Art/Env/atrium_main.png", false)] public void ARoomIsNoThing(string path, bool room) => Assert.AreEqual(room, CatalogBuilder.IsRoom(path));
+    }
     public class SetupTests
     {
         [Test] public void CollisionMatrix() { bool T(int a, int b) { Assert.AreEqual(ProjectSetup.Touch(a, b), ProjectSetup.Touch(b, a)); return ProjectSetup.Touch(a, b); } Assert.IsTrue(T(8, 9) && T(9, 13) && T(12, 12) && T(0, 9)); for (int i = 0; i < 17; i++) { Assert.IsFalse(T(14, i), "SightBlock"); Assert.IsFalse(T(16, i), "FirstPerson"); } Assert.IsFalse(T(8, 8) || T(10, 10) || T(13, 13)); }

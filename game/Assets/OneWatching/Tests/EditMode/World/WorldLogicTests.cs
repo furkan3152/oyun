@@ -45,8 +45,8 @@ namespace OneWatching.Tests
         [Test] public void PoolTakesTheStrongestAndPrefersTheOldOnes()
         {
             var f = new LightField(2); var rig = new LightRig(2); f.Add(new LightField.Fixture { Pos = new Vector3(1, 3, 0), Intensity = 1, Range = 7, Zone = 0 }); f.Add(new LightField.Fixture { Pos = new Vector3(-1.05f, 3, 0), Intensity = 1, Range = 7, Zone = 0 }); f.Add(new LightField.Fixture { Pos = new Vector3(0, 3, 9), Intensity = 1, Range = 7, Zone = 1 });
-            var r = new LightField.Fixture[4]; Assert.AreEqual(3, f.Nearest(Vector3.zero, rig, 3, r, 4, r, 0)); Assert.AreEqual(1, r[0].Pos.x); Assert.AreEqual(2, f.Nearest(Vector3.zero, rig, 1, r, 4, r, 0));
-            var old = new[] { new LightField.Fixture { Pos = new Vector3(-1.05f, 3, 0) } }; Assert.AreEqual(1, f.Nearest(Vector3.zero, rig, 1, r, 1, old, 1)); Assert.AreEqual(-1.05f, r[0].Pos.x);
+            var r = new LightField.Fixture[4]; Assert.AreEqual(3, f.Nearest(Vector3.zero, rig, RoomMask.First(2), r, 4, r, 0)); Assert.AreEqual(1, r[0].Pos.x); Assert.AreEqual(2, f.Nearest(Vector3.zero, rig, RoomMask.Bit(0), r, 4, r, 0));
+            var old = new[] { new LightField.Fixture { Pos = new Vector3(-1.05f, 3, 0) } }; Assert.AreEqual(1, f.Nearest(Vector3.zero, rig, RoomMask.Bit(0), r, 1, old, 1)); Assert.AreEqual(-1.05f, r[0].Pos.x);
         }
         [Test] public void DarkerPresetsStartFarAwayAndPowerReturnsNearby() { Assert.Greater(LightPresets.Delay(0, 40, 4, true), LightPresets.Delay(40, 40, 4, true)); Assert.Less(LightPresets.Delay(0, 40, 4, false), LightPresets.Delay(40, 40, 4, false)); }
     }
@@ -54,8 +54,8 @@ namespace OneWatching.Tests
     public class BuildingTests
     {
         static Matrix4x4 View(Vector3 eye, float yaw, float pitch = 0, float fov = 75) => Matrix4x4.Perspective(fov, 16f / 9, .05f, 200) * (Matrix4x4.TRS(eye, Quaternion.Euler(pitch, yaw, 0), new Vector3(1, 1, -1)).inverse);
-        static bool Has(RoomPortals p, ulong m, string id) => (m & (1ul << p.Index(id))) != 0;
-        static string Names(RoomPortals p, ulong m) => string.Join(" ", Enumerable.Range(0, p.Count).Where(i => (m & (1ul << i)) != 0).Select(i => p[i].Id));
+        static bool Has(RoomPortals p, RoomMask m, string id) => m.Has(p.Index(id));
+        static string Names(RoomPortals p, RoomMask m) => string.Join(" ", Enumerable.Range(0, p.Count).Where(i => m.Has(i)).Select(i => p[i].Id));
 
         [Test] public void EveryRoomHasAWayInAndAllAnchorsAreReachable()
         {

@@ -10,7 +10,7 @@ namespace OneWatching
     {
         [Serializable] public struct Entry { public string Id; public Object Asset; }
         [SerializeField] List<Entry> entries = new();
-        public const string ResourceName = "AssetCatalog";
+        public const string ResourceName = "AssetCatalog", /** models of rooms are listed as "room:<id>" as well */ RoomPrefix = "room:";
 
         static AssetCatalog instance; static bool loaded;
         static readonly Dictionary<string, List<Object>> map = new(StringComparer.OrdinalIgnoreCase);

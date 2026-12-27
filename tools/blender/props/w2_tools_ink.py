@@ -236,7 +236,7 @@ def _():
     H = [('Curtis', Hand(1, 19, .02, 1.1, .05, 0, 3.4, tool='ball')), ('Yolanda', Hand(2, 17, .24, 1.05, .05, .9, 2.4, tool='ball')), ('Greg', Hand(3, 21, -.08, 1.15, .10, 0, 3.2)), ('Missy', Hand(4, 17, .0, 1.25, .04, .3, 2.6)), ('Arnie', Hand(5, 15, .30, .9, .09, .6, 2.2)), ('Dawn', Hand(6, 19, .12, 1.0, .06, .2, 2.8)), ('Nell', Hand(7, 17, .10, 1.05, .04, .5, 2.3))]
     im = write(im, [lambda L: [hh.line(L, 100, 208 + i * 60 - 9, n, 1.22) for i, (n, hh) in enumerate(H)], lambda L: Hand(8, 18, .12, 1.05, .05, .4, 2.6).line(L, 100, 208 + 7 * 60 - 9, 'De', 1.3)], BLUE, 'ball', 4)
     a = np.asarray(im, np.float32).copy(); return used(Image.fromarray(a.astype(np.uint8)), .6, 55, (('h', .5),), thumb=[(.93, .90, .06, .8)])
-note('w2_note_rowa', 512, 520, 'F2EEE0', lambda L: (lambda a: (a.line(L, 40, 70, 'STUDIO AUDIENCE, ROW A.', 1.05), L.cross(38, 82, 440, 80, 2.4, a), a.text(L, 62, 146, 'R. Kowalski\nDeb (from Shoes!)\nTina M.\nBig Walt\nMarcy G.\nCoach Phil', 58, 1.2), [L.cross(34, 136 + i * 58, 48, 124 + i * 58, 2.2, a) for i in range(6)]))(Hand(61, 17, .08, 1.12, .05, .15, 2.5)), rule=58, head=92, amt=.5, seed=61)
+note('w2_note_rowa', 512, 520, 'F2EEE0', lambda L: (lambda a: (a.line(L, 34, 70, 'STUDIO AUDIENCE, ROW A.', .90), L.cross(34, 82, 424, 80, 2.4, a), a.text(L, 62, 146, 'R. Kowalski\nDeb (from Shoes!)\nTina M.\nBig Walt\nMarcy G.\nCoach Phil', 58, 1.2), [L.cross(34, 136 + i * 58, 48, 124 + i * 58, 2.2, a) for i in range(6)]))(Hand(61, 17, .08, 1.12, .05, .15, 2.5)), rule=58, head=92, amt=.5, seed=61)
 note('w2_note_lens', 512, 420, 'E8E2CF', lambda L: (lambda a: (a.para(L, 40, 84, "Performer says the lenses fog up after twenty minutes and he can't see out.", 430, 48), a.para(L, 40, 254, "Told him it's a smile, not a window.", 430, 48)))(Hand(71, 16, .32, 1.05, .07, .85, 2.1)), amt=.6, seed=71, folds=(('v', .5),), stain=[(.12, .86, .12, .5)])
 @art('w2_note_staff')
 def _():
@@ -412,7 +412,12 @@ def _ct():
     im = paper(400, 150, 'E6D9AC', 8); im = typed(im, [(200, 30, 'TIME CARD', 26, 'black', 'mm'), (26, 76, 'NAME', 15, 'med', 'lm'), (26, 126, '06/14    OUT  21:04', 20, 'type', 'lm')], '3A2F4A'); return im
 REGS['w2l_cardtop'] = _ct
 REGS['w2l_milk'] = lambda: used(write(paper(420, 294, 'F0E9A8', 9), [lambda L: (gary(21, 8).line(L, 30, 92, 'Whoever finishes', 1.0), gary(21, 9).line(L, 30, 156, 'the milk buys', 1.0), gary(21, 10).line(L, 30, 220, 'the milk.  G.', 1.0))], BLUE, 'ball', 3), .4, 12)
-handlabel('w2l_laundry', 640, 188, 'A79A78', walt(40, 3, tool='marker', w=8.5, loose=.05), [(30, 132, 'DISPLAY LAUNDRY', .98)], '2A2620')
+handlabel('w2l_laundry', 640, 188, 'A79A78', walt(40, 3, tool='marker', w=8.5, loose=.05), [(30, 132, 'DISPLAY LAUNDRY', .74)], '2A2620')
+def _pop():
+    c = Cv(512, 160, 'EDE3CB', 2); [c.poly([(i * 64 + 6, 0), (i * 64 + 32, 0), (i * 64 + 32, 160), (i * 64 + 6, 160)], '8E2A2E') for i in range(8)]; [(c.ell(x, 80, 74, 46, 'EDE3CB'), c.ell(x, 80, 68, 41, None, '8E2A2E', 4), c.txt(x, 70, 'POPCORN', 22, '8E2A2E', 'black'), c.txt(x, 97, 'fresh', 18, '3A2A22', 'serifit')) for x in (128, 384)]; return age(c.done(), .3, 4, False)
+for _i, (_n, _t, _x) in enumerate((('glass', 'GLASS', 40), ('tile', 'TILE', 92), ('bleach', 'BLEACH', 20), ('floor', 'FLOOR', 44))): handlabel('w2l_bot_' + _n, 340, 150, 'D8CBA0', walt(60 + _i, 3, tool='marker', w=8.5, loose=.05), [(_x, 106, _t, .62)], '1E1C1A')   # decanted: masking tape and marker
+REGS['w2l_popcorn'] = _pop
+for _i, _n in enumerate(('Curtis', 'Yolanda', 'Greg', 'Missy', 'Arnie', 'Dawn', 'Nell')): handlabel(f'w2l_tag{_i + 1}', 256, 256, 'E9DFC4', neat(30, 21, w=4.4), [(34, 128, str(_i + 1), 1.55), (24, 212, _n, .98 if len(_n) < 7 else .84)], '2B2B4A', 'ball')
 # ================================================================== atlas of the loose papers
 def atlas(cache=None):
     from make_prints import pack, OUT
