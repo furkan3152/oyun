@@ -3780,6 +3780,52 @@
    "angle": 150,
    "inner": 80
   },
+  "glass_red": {
+   "room": "studio_1996",
+   "fit": "rec_led",
+   "source": "anchor:studio_window",
+   "pos": [0.0, -3.05, -21.9],
+   "hex": "#ff2314",
+   "intensity": 0.05,
+   "range": 1.4,
+   "shadow": false
+  },
+  "booth_flash": {
+   "room": "concourse_g",
+   "fit": "ring_light",
+   "source": "prop:photo_booth",
+   "pos": [-22.0, 1.5, 1.3],
+   "aim": [-22.0, 0.3, 4.6],
+   "hex": "#ffffff",
+   "intensity": 60.0,
+   "range": 8.0,
+   "shadow": false,
+   "angle": 120,
+   "inner": 70
+  },
+  "stairs_locker": {
+   "room": "svc_west",
+   "fit": "cage_lamp",
+   "source": "anchor:stairs_b_door",
+   "pos": [-30.0, -3.12, -1.42],
+   "hex": "#ffc584",
+   "intensity": 0.8,
+   "range": 2.8,
+   "shadow": false
+  },
+  "workshop_lamp": {
+   "room": "workshop",
+   "fit": "panel_lamp",
+   "source": "prop:workshop_staff_table_1",
+   "pos": [-11.3, -2.7, -31.4],
+   "aim": [-13.0, -5.0, -31.0],
+   "hex": "#ffc584",
+   "intensity": 11.0,
+   "range": 6,
+   "shadow": true,
+   "angle": 118,
+   "inner": 70
+  },
   "cab_a": {
    "room": "arcade",
    "fit": "cabinet",
@@ -5733,6 +5779,20 @@
    "ev": 0.0,
    "glow": ["bellamys", "food_court", "playhouse", "toy_kingdom"]
   },
+  "c2.95": {
+   "state": "circuit_abc",
+   "see": ["concourse_g", "concourse_f", "bellamys"],
+   "key": "vend_g",
+   "lamps": {"vend_g": 1.0, "vend_f": 1.0, "moon_roof": 1.0, "win_bell_r": 1.0},
+   "silhouette": "whoever stands outside the gap, black against the street",
+   "eye": "the lit line of the gap",
+   "walk": "nowhere: he sits",
+   "hide": "the inside is the darkest thing far and near",
+   "change": "the line of light is covered once, from the left, and is free again",
+   "shadow": [],
+   "ev": 0.0,
+   "glow": []
+  },
   "c3.01": {
    "state": "below",
    "see": ["svc_west", "svc_w"],
@@ -6121,6 +6181,34 @@
    "ev": 0.0,
    "glow": []
   },
+  "c4.90": {
+   "state": "studio_1996",
+   "see": ["studio_1996"],
+   "key": "st_front_l",
+   "lamps": {"st_front_l": 1.0, "st_front_r": 1.0, "st_top": 1.0, "st_side_l": 1.0, "st_side_r": 1.0, "st_house": 1.0, "applause": 1.0},
+   "silhouette": "rows of heads that love him, seen through two holes",
+   "eye": "seven, on the plinth beside him",
+   "walk": "nowhere: he dances",
+   "hide": "none",
+   "change": "the longer he stands still the thinner the picture gets. The lamps do not change: it is he who does",
+   "shadow": ["st_front_l", "st_top"],
+   "ev": 0.0,
+   "glow": []
+  },
+  "c4.91": {
+   "state": "studio_1996",
+   "see": ["toy_kingdom"],
+   "key": "aisle_2",
+   "lamps": {"aisle_1": 1.0, "aisle_2": 1.0, "aisle_3": 1.0, "toy_shelf": 1.0},
+   "silhouette": "a tall lady against a full shelf",
+   "eye": "the doll on the counter",
+   "walk": "nowhere: a queue",
+   "hide": "none",
+   "change": "nothing. It is noon, and everything is new",
+   "shadow": ["toy_shelf"],
+   "ev": 0.0,
+   "glow": []
+  },
   "c5.21": {
    "state": "last_round",
    "see": ["concourse_g", "concourse_f", "coffee", "entrance"],
@@ -6260,6 +6348,20 @@
    "shadow": ["gap_doors_2", "dawn_roof"],
    "ev": 0.0,
    "glow": ["concourse_f"]
+  },
+  "ep.01": {
+   "state": "day",
+   "see": ["concourse_g", "concourse_f", "entrance"],
+   "key": "moon_roof",
+   "lamps": {"moon_roof": 1.0, "vend_g": 1.0},
+   "silhouette": "one small figure in a big bright hall",
+   "eye": "the place where he will have stood",
+   "walk": "none: a recording",
+   "hide": "none",
+   "change": "nothing moves but what was recorded",
+   "shadow": [],
+   "ev": 0.0,
+   "glow": []
   },
   "end.4_home": {
    "state": "bedroom",
