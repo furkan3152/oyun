@@ -117,7 +117,7 @@ namespace OneWatching
         /// <summary>Physically held, ignoring the toggle option.</summary>
         public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
         /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>
-        public static void ClearToggle(GameAction a) => E(a).Latch.ClearToggle();
+        public static void ClearToggle(GameAction a) => E(a).Latch.ClearToggle(); /** every one of them: a new run, a death and the menu begin with open hands */ public static void ClearToggles() { Init(); foreach (var e in entries) e.Latch.ClearToggle(); }
         public static Vector2 Move { get { Tick(); return vMove != default ? vMove : suspended.Count > 0 ? Vector2.zero : Vector2.ClampMagnitude(DeadZone(E(GameAction.Move).Action.ReadValue<Vector2>()), 1f); } }
 
         /// <summary>Raw mouse movement this frame in pixels. For the pose dead zone.</summary>
@@ -167,7 +167,9 @@ namespace OneWatching
             foreach (var s in e.Slots) if (s.Pad == pad) { var t = Text(e, s); if (t.Length > 0) return cache = t; }
             return cache = "?";
         }
-        static string Text(Entry e, Slot s) => string.IsNullOrEmpty(e.Action.bindings[s.Index].effectivePath) ? "" : e.Action.GetBindingDisplayString(s.Index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+        static string Text(Entry e, Slot s) => e.Action.bindings[s.Index].effectivePath is not { Length: > 0 } path ? "" : NoScreen ? InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice) : e.Action.GetBindingDisplayString(s.Index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+        /// <summary>Started with -nographics. The names of the keys on the player's keyboard come from the window system, and without one that question ends the program.</summary>
+        static bool NoScreen => SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
         /// <summary>Replaces {Interact}, {Film} ... in a line with the current key names.</summary>
         public static string Expand(string text)
         {

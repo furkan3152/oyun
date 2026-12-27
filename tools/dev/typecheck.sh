@@ -43,7 +43,8 @@ case " $* " in *" Tests "*)
   NU="$ED/Resources/PackageManager/BuiltInPackages/com.unity.ext.nunit/net472/unity-custom/nunit.framework.dll"
   # each folder of EditMode/<Area> with the runtime assemblies that compile on their own
   FE=(); [ -f "$EO/OneWatching.Editor.dll" ] && FE+=("-r:$EO/OneWatching.Editor.dll"); for a in World Player Characters Minigames UI Audio Story Net Modes; do [ -f "$OUT/OneWatching.$a.dll" ] && FE+=("-r:$OUT/OneWatching.$a.dll"); done
-  for d in "$SRC"/Tests/EditMode/*/; do [ -d "$d" ] || continue; mapfile -t F < <(src "$d"); compile "Tests.$(basename "$d")" "$C" "-r:$NU" "${FE[@]}" -- "${F[@]}"; done
+  # Shared holds the helpers of several areas: in the Editor all of EditMode is one assembly, here every area gets its own copy
+  for d in "$SRC"/Tests/EditMode/*/; do [ -d "$d" ] && [ "$(basename "$d")" != Shared ] || continue; mapfile -t F < <(src "$d"; src "$SRC/Tests/EditMode/Shared"); compile "Tests.$(basename "$d")" "$C" "-r:$NU" "${FE[@]}" -- "${F[@]}"; done
   [ -f "$EO/tests/dll/UnityEngine.TestRunner.dll" ] || { mkdir -p "$EO/tests"; [ -e "$EO/tests/pkgs" ] || ln -s "$OUT/packages/pkgs" "$EO/tests/pkgs"; PACK_EDITOR=1 python3 "$ROOT/tools/dev/packrefs.py" "$EO/tests" UnityEngine.TestRunner | grep -A4 FAIL; }
   mapfile -t F < <(src "$SRC/Tests/PlayMode"); compile Tests.PlayMode "$C" "-r:$NU" "-r:$EO/tests/dll/UnityEngine.TestRunner.dll" -- "${F[@]}"
   ;; esac

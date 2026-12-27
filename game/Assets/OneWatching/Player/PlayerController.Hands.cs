@@ -52,7 +52,7 @@ namespace OneWatching
         void BuildThings()
         {
             BuildUses();
-            foreach (var i in G.Layout.Items.Values) { Interactables.Add(new ThingSpot(i, this)); Interactables.Add(new HookSpot(i, this)); }
+            foreach (var i in G.Layout.Items.Values) { Offer(new ThingSpot(i, this)); Offer(new HookSpot(i, this)); }
         }
         static ThingKind KindOf(string id) => ThingKind.Of(G.Things?.Def(id)?.Type ?? (G.Layout != null && G.Layout.Items.TryGetValue(id, out var d) ? d.Type : null));
         /// <summary>Takes it from where it is into the hand. What was in the hand goes into the bag.</summary>

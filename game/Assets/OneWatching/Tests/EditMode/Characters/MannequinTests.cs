@@ -37,6 +37,8 @@ namespace OneWatching.Tests.Characters
                 Assert.AreEqual(PoseSentence.Reach, beat);
             }
         }
+        /// <summary>A phone between these hands lies on its side: one hand at each end, level, nearly as far apart as it is long.</summary>
+        [Test] public void WhoeverHoldsAPhoneHoldsItSideways([Values("copy_film", "phone_look")] string pose) { var p = Poses.Get(pose); Assert.Less(Mathf.Abs(p.HandL.y - p.HandR.y), .02f); Assert.That(p.HandR.x - p.HandL.x, Is.InRange(.14f, .28f)); Assert.Less(Mathf.Abs(p.HandL.z - p.HandR.z), .02f); Assert.AreEqual(-p.FingersL.x, p.FingersR.x, .01f); }
         [Test] public void CopiesWhatDannyDoes() { Assert.AreEqual("copy_crouch", PoseSentence.Mirror(new PoseContext { Working = true })); Assert.AreEqual("copy_film", PoseSentence.Mirror(new PoseContext { Filming = true })); Assert.AreEqual("knock", PoseSentence.Mirror(new PoseContext { Hiding = true })); }
         [Test] public void NeighboursDoNotRepeatEachOther() { var s = new PoseSentence("idle", 3); var near = new HashSet<string> { "wave", "wave_low" }; for (int i = 0; i < 20; i++) { s.Reset(); s.Next(new PoseContext { Distance = 12 }); Assert.IsFalse(near.Contains(s.Next(new PoseContext { Distance = 8 }, near))); } }
     }

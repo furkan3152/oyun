@@ -9,8 +9,8 @@ namespace OneWatching
         readonly ClimbModel climb = new(); readonly DuckModel duck = new(); LadderSpot ladder; float ladderYaw, climbShow; bool ladderDown;
         void BuildWays()
         {
-            foreach (var l in G.Layout.Links) if (l.Kind == "ladder") { Interactables.Add(new LadderSpot(l, true, this)); Interactables.Add(new LadderSpot(l, false, this)); }
-            Interactables.Add(new HandSpot(this));
+            foreach (var l in G.Layout.Links) if (l.Kind == "ladder") { Offer(new LadderSpot(l, true, this)); Offer(new LadderSpot(l, false, this)); }
+            Offer(new HandSpot(this));
         }
         internal bool OnFoot => stance == Stance.Free && !Dead && !Grabbed; internal bool MayClimb => OnFoot && !TwoHands;
 

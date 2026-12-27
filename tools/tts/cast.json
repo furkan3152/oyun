@@ -36,7 +36,9 @@
   "real": -20.5,
   "close": -21,
   "whisper": -27,
-  "note": "Integrated, before the game's own distance and room model. Shouts keep their peaks through a limiter at -1.5 dBFS."
+  "note": "Integrated, before the game's own distance and room model. Shouts keep their peaks through a limiter at -1.5 dBFS.",
+  "afraid": -19.5,
+  "spent": -21.5
  },
  "voices": {
   "danny": {
@@ -45,20 +47,41 @@
    "registers": {
     "real": {
      "style": "quiet, unguarded, conversational",
-     "describe": "quick casual mumbled delivery, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer",
-     "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now."
+     "describe": "quick, casual, throws his lines away, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer",
+     "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan."
     },
     "camera": {
-     "style": "on camera, big smile, playful, louder than he feels",
+     "style": "talking to his viewers, brighter and quicker, smiling, a grown man selling it",
      "describe": "a grown man putting on his bright camera voice, big smile, quick and playful, close microphone, dry room, natural, not an announcer",
      "audition": "Merryfield Mall. It's their last day ever. Tonight they lock the doors, and I'm gonna be on the wrong side of them.",
-     "seed_from": "real"
+     "seed_from": "real",
+     "style_alt": "on camera, big smile, playful, louder than he feels",
+     "auditions": 4
     },
     "whisper": {
      "style": "whispering, breathy, unvoiced, scared, very close to the microphone",
      "describe": "whispering, breathy, no voice, scared, very close to the microphone",
      "audition": "That's closer. That is so much closer. Nobody's in here. Keep walking. Please keep walking.",
-     "seed_from": "real"
+     "seed_from": "real",
+     "style_alt": "a man whispering under his breath, only air, no voice, tense",
+     "auditions": 4,
+     "unvoice": true
+    },
+    "afraid": {
+     "style": "frightened, out of breath, running, voice tight, words between breaths",
+     "style_alt": "scared grown man, breathing hard, urgent, half shouting, voice cracking",
+     "describe": "frightened, out of breath",
+     "audition": "Come on. Come on! No, no, don't touch that. Don't look back. That's mine! Stop it! That's mine!",
+     "seed_from": "real",
+     "auditions": 4
+    },
+    "spent": {
+     "style": "at the end of his strength, hoarse, quiet, close to tears, holding it in",
+     "style_alt": "exhausted, voice thick and unsteady, slow, almost crying, very quiet",
+     "describe": "exhausted, close to tears",
+     "audition": "I thought I was home. You're in your slippers. I wish I'd never done this. Can you come get me?",
+     "seed_from": "real",
+     "auditions": 4
     }
    },
    "check": {
@@ -72,7 +95,7 @@
     ]
    },
    "person_alt": "An American man of 29, low relaxed speaking voice, slightly rough at the edges, dry humor, no youthful brightness",
-   "auditions": 8
+   "auditions": 10
   },
   "mom": {
    "role": "Danny's mother, 52, American. Tired, tender, ordinary. Talks while doing something else. Never theatrical, never spooky, never a commercial.",
@@ -80,15 +103,17 @@
    "registers": {
     "real": {
      "style": "ordinary, tender, a little tired, unhurried",
-     "describe": "ordinary and tender, a little tired, unhurried, talking to her grown son at home, understated, close microphone, dry room, natural, not an announcer",
-     "audition": "I was thinking about your old closet. You used to be so scared of that closet. Anyway. It's in the oven."
+     "describe": "ordinary and tender, a little tired, unhurried, talking to her grown son at home while she folds laundry, understated, close microphone, dry room, natural, not an announcer",
+     "audition": "Do you want ham or turkey? I'll do both. I was thinking about your old closet. You used to be so scared of that closet. Anyway. It's in the oven."
     },
     "whisper": {
      "style": "soft bedtime voice, nearly a whisper",
      "describe": "soft bedtime voice, nearly a whisper, close microphone, dry room, natural, not an announcer",
      "audition": "And I'd say, don't look at it, honey. It gets bored if you don't look.",
      "seed_from": "real",
-     "soft": true
+     "soft": true,
+     "auditions": 4,
+     "style_alt": "very quiet, breathy, close to the phone, tender, almost no voice"
     }
    },
    "check": {
@@ -102,7 +127,7 @@
     ]
    },
    "person_alt": "An American woman of 52, gentle, worn-out, soft-spoken, plain Midwestern accent",
-   "auditions": 8
+   "auditions": 4
   },
   "zoe": {
    "role": "Co-op lead, 27, night-explorer channel. Dry, low, quick, deadpan with a grin under it. Bossy because she is good at this.",
@@ -111,14 +136,23 @@
     "real": {
      "style": "dry, deadpan, quick",
      "describe": "dry deadpan delivery, quick, sarcastic, confident, close microphone, dry room, natural, not an announcer",
-     "audition": "My name's first. It's alphabetical. And that's why I have four thousand subscribers. Describe yours, like you're talking to a cop."
+     "audition": "My name's first. It's alphabetical. And that's why I have four thousand subscribers. Two rules. We stay together, and nobody talks about the ladder."
     },
     "whisper": {
      "style": "whispering, breathy, unvoiced, tense, very close to the microphone",
      "describe": "whispering, breathy, unvoiced, tense, very close to the microphone",
      "audition": "Your elbow is in my entire face. Do not ask me if they're moving. Did you move?",
      "seed_from": "real",
-     "unvoice": true
+     "unvoice": true,
+     "auditions": 4,
+     "style_alt": "a woman whispering under her breath, only air, no voice, dry"
+    },
+    "camera": {
+     "style": "her channel voice, smooth, practiced, low, a grin under it",
+     "describe": "her channel voice",
+     "audition": "What's up, night owls. I'm Zoe After Dark, so this one people will actually see. Do not go without me.",
+     "seed_from": "real",
+     "auditions": 3
     }
    },
    "check": {
@@ -132,7 +166,7 @@
     ]
    },
    "person_alt": "A young American woman, 27, cool low voice, slight vocal fry, unimpressed",
-   "auditions": 8
+   "auditions": 4
   },
   "ricky": {
    "role": "Ricky Valentine, invented 1996 mall-show host, 50s. Bright velvet baritone, stretched vowels, always smiling. Horrible because he is so pleased.",
@@ -152,8 +186,11 @@
     "whisper": {
      "style": "whispering, breathy, pleasant, smiling, right at the ear",
      "describe": "whispering, breathy, pleasant, smiling, right at the ear",
-     "audition": "Don't move, sweetheart. Big smile. Shh. He's working.",
-     "seed_from": "real"
+     "audition": "Don't move, sweetheart. Big smile. Look at that. Nobody's going anywhere. He's working.",
+     "seed_from": "real",
+     "auditions": 4,
+     "unvoice": true,
+     "style_alt": "a man whispering right at the ear, only air, no voice, smiling"
     }
    },
    "check": {
@@ -183,7 +220,9 @@
      "describe": "small soft whisper, polite, a little ashamed, close to the microphone",
      "audition": "I don't feel good. You don't have to see me. I can see you.",
      "seed_from": "real",
-     "soft": true
+     "soft": true,
+     "auditions": 4,
+     "style_alt": "very quiet, breathy, almost no voice, polite"
     }
    },
    "check": {
@@ -201,11 +240,11 @@
   },
   "sam": {
    "role": "Sam, 23, Nell's brother inside the mascot suit. Big-brother warmth, breathless.",
-   "person": "A 23-year-old American man with a deep, husky, gentle, easygoing voice",
+   "person": "A 23-year-old American man with a warm, easygoing, medium-low voice",
    "registers": {
     "real": {
-     "style": "warm, playful big brother, a little out of breath",
-     "describe": "warm, playful big brother, unhurried, a little out of breath, close microphone, dry room, natural, not an announcer",
+     "style": "warm, playful big brother",
+     "describe": "warm, playful, unhurried, talking to his little sister, clean studio recording, no background noise, close microphone, natural, not an announcer",
      "audition": "It smells like soup in here. Are you laughing? I can't tell if you're laughing. Five more hours, okay? Then pancakes."
     }
    },
@@ -219,7 +258,8 @@
      5.0
     ]
    },
-   "auditions": 6
+   "auditions": 4,
+   "person_alt": "An American man of 23, gentle low voice, big-brother warmth, small-town, a smile in it"
   },
   "officer_a": {
    "role": "Officer 1, 50s, patient, end of shift. Decent, sure of himself, wrong.",
@@ -245,12 +285,12 @@
   },
   "officer_b": {
    "role": "Officer 2, 30s, bored, chewing something.",
-   "person": "A 33-year-old American policeman with a mid-range, nasal, blue-collar East Coast accent",
+   "person": "A 33-year-old American policeman with a mid-range, slightly nasal, blue-collar East Coast voice",
    "registers": {
     "real": {
      "style": "bored, lazy, offhand",
-     "describe": "bored, lazy, offhand, chewing gum, close microphone, dry room, natural, not an announcer",
-     "audition": "Sign says closed. Looks closed. Lady's called six times. Says her son's in here."
+     "describe": "bored, lazy, offhand, clean studio recording, no background noise, close microphone, natural, not an announcer",
+     "audition": "Sign says closed. Looks closed. Lady's called six times. Says her son's in here. There's shelves. Count the shelves."
     }
    },
    "check": {
@@ -263,7 +303,8 @@
      5.0
     ]
    },
-   "auditions": 6
+   "auditions": 4,
+   "person_alt": "An American cop in his thirties, ordinary low-medium male voice, Philadelphia accent, half asleep"
   },
   "creator_tori": {
    "role": "Tori, 26, night-explorer vlogger. Likeable, bubbly, fast.",
@@ -311,12 +352,12 @@
   },
   "danny_age_7": {
    "role": "Danny at seven, home video. Enormous confidence, missing teeth.",
-   "person": "A seven-year-old American boy with a high, small, excited child voice",
+   "person": "A seven-year-old American boy with an ordinary, clear, slightly husky boy's voice",
    "registers": {
     "real": {
-     "style": "excited little boy showing off",
-     "describe": "excited little boy showing off, slightly lisping, home video",
-     "audition": "Hey! It's Danny, and I'm here! Is this your card? Okay, now close your eyes."
+     "style": "proud little boy showing his dad a trick",
+     "describe": "proud, showing his dad a trick in the living room, indoor voice, not shrill, natural, clean recording",
+     "audition": "Hey! It's Danny, and I'm here! Is this your card? Okay, now close your eyes. The camera too!"
     }
    },
    "check": {
@@ -329,16 +370,17 @@
      4.8
     ]
    },
-   "auditions": 3
+   "auditions": 4,
+   "person_alt": "A little American boy, seven, warm medium-pitched child voice, a little lisp from missing front teeth"
   },
   "kid": {
    "role": "The boy with the missing tooth, 8. Blunt, serious, sure of himself.",
-   "person": "An eight-year-old American boy with a small, flat, blunt child voice",
+   "person": "An eight-year-old American boy with a plain, clear, slightly husky boy's voice",
    "registers": {
     "real": {
      "style": "blunt, curious",
-     "describe": "blunt, genuinely curious, plain, close microphone",
-     "audition": "Are you famous? What are we looking at? Okay."
+     "describe": "matter of fact, blunt, talking to a grown-up at normal volume, unhurried, close microphone, dry room, natural, not acting",
+     "audition": "You hide. I count. I'm really good at counting. You can have this. I have two. How old are you?"
     }
    },
    "check": {
@@ -351,7 +393,8 @@
      4.8
     ]
    },
-   "auditions": 3
+   "auditions": 4,
+   "person_alt": "A serious little American boy, eight years old, low for his age, flat and blunt"
   },
   "whisper": {
    "role": "The voice at your ear when you are losing it. Nobody in particular, pleasant.",
@@ -441,7 +484,7 @@
   },
   "crowd_man": {
    "role": "1996 shopper, 40s.",
-   "person": "A 45-year-old American man with a friendly, ordinary, Midwestern voice",
+   "person": "A 45-year-old American man with a low, friendly, ordinary Midwestern voice",
    "registers": {
     "real": {
      "style": "friendly, ordinary, neighborly",
@@ -512,7 +555,7 @@
     "real": {
      "style": "soft, tired, kind",
      "describe": "soft, tired, kind, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "audition": "I asked one of them once. If she was all right. I saw your shoes, and I fixed your curtain, and I went home. I had a whole dinner. 'Night, everybody."
     }
    },
    "check": {
@@ -525,16 +568,20 @@
      4.0
     ]
    },
-   "auditions": 3
+   "auditions": 4,
+   "person_alt": "An old American night watchman, 66, low warm bass-baritone, slow Tennessee accent, worn smooth"
   },
   "guard_young": {
    "role": "Gary thirty years earlier, 36, shy, new on the job. Two lines on tape two.",
    "person": "A 36-year-old American man with a soft, light, shy Southern voice",
    "registers": {
     "real": {
-     "style": "soft, shy, kind",
+     "style": "a younger man of 36, lighter voice, soft, shy, Southern",
      "describe": "soft, shy, kind, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "audition": "You all right, miss? Okay. I asked one of them once. If she was all right. 'Night, everybody.",
+     "style_alt": "thirty-six years old, clear, soft, shy, kind Southern voice",
+     "seed_from": "guard/real",
+     "auditions": 4
     }
    },
    "check": {
@@ -551,7 +598,7 @@
   },
   "ad_announcer": {
    "role": "Regional TV ad voice, 1996.",
-   "person": "A 40-year-old American male radio commercial announcer with a bright, punchy, cheerful voice",
+   "person": "A 40-year-old American man with a deep, bright, punchy, cheerful radio commercial voice, baritone",
    "registers": {
     "real": {
      "style": "punchy, cheerful, cheesy local television commercial",
@@ -639,12 +686,12 @@
   },
   "scooter": {
    "role": "A mall scooter's built-in chip voice.",
-   "person": "A cheerful, chirpy, robotic female toy voice, very high pitched",
+   "person": "A cheerful American woman's recorded product voice, medium pitch, clear and synthetic, like a talking appliance",
    "registers": {
     "real": {
-     "style": "chirpy, robotic, cheerful product voice",
-     "describe": "chirpy, robotic, cheerful product voice, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "style": "cheerful recorded product voice",
+     "describe": "bright, even, every word the same, clean recording",
+     "audition": "Low battery. Just like you! Please return to the front desk. Have a great day!"
     }
    },
    "check": {
@@ -849,7 +896,63 @@
   "c1_04_danny_04": "real",
   "c1_03_danny_03": "real",
   "c1_02_danny_06": "real",
-  "c2_01_danny_06": "real"
+  "c2_01_danny_06": "real",
+  "c2_02_danny_01": "afraid",
+  "c2_05_danny_05": "afraid",
+  "c2_07_danny_01": "afraid",
+  "c2_10_danny_04": "afraid",
+  "c3_01_danny_02": "afraid",
+  "c3_07_danny_03": "afraid",
+  "c4_01_danny_09": "afraid",
+  "c4_03_danny_03": "afraid",
+  "c4_05_danny_03": "afraid",
+  "c4_07_danny_03": "afraid",
+  "c4_08_danny_01": "afraid",
+  "c5_02_danny_01": "afraid",
+  "c5_02_danny_02": "afraid",
+  "c5_02_danny_03": "afraid",
+  "c5_03_danny_01": "afraid",
+  "c5_03_danny_02": "afraid",
+  "co1_06_danny_06": "afraid",
+  "co1_06_danny_07": "afraid",
+  "co2_01_danny_01": "afraid",
+  "co4_01_danny_01": "afraid",
+  "co2_07_danny_01": "afraid",
+  "co3_06_danny_03": "afraid",
+  "bark_ran_01": "afraid",
+  "c3_05_danny_01": "spent",
+  "c3_09_danny_02": "spent",
+  "c4_04_danny_06": "spent",
+  "c4_08_danny_03": "spent",
+  "c4_08_reply_01": "spent",
+  "c4_10_danny_04": "spent",
+  "c4_10_danny_05": "spent",
+  "c4_21_danny_04": "spent",
+  "c4_22_danny_01": "spent",
+  "c4_22_danny_02": "spent",
+  "c4_25_danny_01": "spent",
+  "c5_04_danny_01": "spent",
+  "c5_04_danny_02": "spent",
+  "c5_04_danny_03": "spent",
+  "c5_05_danny_02": "spent",
+  "c5_07_danny_02": "spent",
+  "c5_07_danny_03": "spent",
+  "c5_21_danny_02": "spent",
+  "e4_danny_08": "spent",
+  "e4_danny_10": "spent",
+  "e4_danny_11": "spent",
+  "e4_danny_14": "spent",
+  "e4_danny_18": "spent",
+  "e4_danny_19": "spent",
+  "e5_take_danny_01": "spent",
+  "e6_danny_01": "spent",
+  "e6_danny_03": "spent",
+  "e6_danny_04": "spent",
+  "e7_danny_07": "spent",
+  "e7_danny_13": "spent",
+  "co4_03_danny_01": "spent",
+  "co1_01_zoe_01": "camera",
+  "e3_zoe_13": "camera"
  },
  "treatment_rules": [
   {

@@ -1,12 +1,19 @@
 """Architecture vocabulary on top of Geo: room shells with openings from layout.json, fronts, signs, lamps, railings, pipes."""
-import json, os, math, random
+import json, os, math, random, sys
 import numpy as np, shapely
 from shapely.geometry import Polygon, box as sbox, LineString, Point
 from .geo import *
 from . import font
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
-L = json.load(open(ROOT + '/game/Assets/StreamingAssets/layout.json')); WT = L['wall_thickness'] / 2
-OPEN = [('svc_n', 'svc_w'), ('svc_n', 'svc_e'), ('svc_s', 'svc_w'), ('svc_s', 'svc_e'), ('svc_west', 'svc_w'), ('svc_e', 'svc_lift')]
+def layout_path():
+    """the plan to build: --layout FILE on the command line, else ENV_LAYOUT, else the plan the game loads today"""
+    for i, a in enumerate(sys.argv):
+        if a == '--layout' and i + 1 < len(sys.argv): return os.path.abspath(sys.argv[i + 1])
+        if a.startswith('--layout='): return os.path.abspath(a[9:])
+    return os.environ.get('ENV_LAYOUT') or ROOT + '/game/Assets/StreamingAssets/layout.json'
+LAYOUT = layout_path(); L = json.load(open(LAYOUT)); WT = L['wall_thickness'] / 2; BIG = L.get('version', 1) > 1; OTHER = os.path.realpath(LAYOUT) != os.path.realpath(ROOT + '/game/Assets/StreamingAssets/layout.json')
+CACHE = os.environ.get('ENV_CACHE') or '/tmp/claude-0/s/282951432626/scratchpad/env' + ('_' + os.path.splitext(os.path.basename(LAYOUT))[0] if OTHER else '')
+OPEN = [tuple(p) for p in L['open']] if L.get('open') else [('svc_n', 'svc_w'), ('svc_n', 'svc_e'), ('svc_s', 'svc_w'), ('svc_s', 'svc_e'), ('svc_west', 'svc_w'), ('svc_e', 'svc_lift')]
 ORDER = list(L['rooms'])
 ANCH = {**L['anchors'], **L['hide'], **L['pose']}
 class Zone(Geo):
@@ -26,6 +33,7 @@ class Zone(Geo):
             for c in {x0, x1} & {q[0], q[2]}:
                 lo, hi = max(z0, q[1]), min(z1, q[3])
                 if hi > lo: reg = reg.union(sbox(c - WT - .001, lo + WT, c + WT + .001, hi - WT).intersection(sbox(*s.rect))); s.openedges.append(('z', c))
+        if reg.geom_type != 'Polygon': reg = max(reg.geoms, key=lambda g: g.area)      # what lies cut off behind the inner rooms is a duct
         s.reg = shapely.geometry.polygon.orient(reg.simplify(1e-4), 1.)
         # openings on my borders
         s.ops = []
@@ -81,11 +89,23 @@ class Zone(Geo):
     def wallframe(s, e):
         n = {'n': (0, 0, 1), 's': (0, 0, -1), 'w': (1, 0, 0), 'e': (-1, 0, 0)}[e['side']]; u = np.cross((0, 1, 0), n); o = A([0, s.y, e['k']]) if e['ax'] == 'x' else A([e['k'], s.y, 0]); return frame(o, u, (0, 1, 0))
     def wu(s, e, v): return {'n': v, 's': -v, 'w': -v, 'e': v}[e['side']]
+    def free(s, side, a, b, y0=0., y1=2.2):
+        """True where nothing on this wall between a and b (layout coordinates) opens: ask before you hang something"""
+        return not any(o['a'] - .1 < b and o['b'] + .1 > a and o['y0'] - s.y < y1 and o['y1'] - s.y > y0 for e in s.edge(side) for o in e['ops'])
     def on(s, side, v, idx=0):
         """frame on a wall at layout coordinate v along it"""
         e = [q for q in s.edges if q['side'] == side and q['lo'] - .01 <= v <= q['hi'] + .01][idx]; return s.wallframe(e) @ T(s.wu(e, v), 0, 0)
     def floor(s, mat, shapes=(), minus=None, w=1.):
         r = s.reg if minus is None else s.reg.difference(minus); s.partition(r, list(shapes), mat, '+y', s.y, w)
+    def worn(s, ways, hi=1.05, lo=2.7, cell=1.2, mat='mat_terrazzo_cream'):
+        """shapes for floor(): stone panels polished by feet along the ways (lists of x z points), dull and yellowed far from them. Whole panels, as a machine and thirty years leave them"""
+        g = unary_union([LineString(w) for w in ways]); x0, z0, x1, z1 = s.reg.bounds; r = random.Random(s.rid); H, D = [], []
+        for i in range(math.floor(x0 / cell), math.ceil(x1 / cell)):
+            for j in range(math.floor(z0 / cell), math.ceil(z1 / cell)):
+                d = g.distance(Point((i + .5) * cell, (j + .5) * cell)) + r.uniform(-.35, .35)
+                if d < hi: H.append(sbox(i * cell, j * cell, (i + 1) * cell, (j + 1) * cell))
+                elif d > lo: D.append(sbox(i * cell, j * cell, (i + 1) * cell, (j + 1) * cell))
+        return [(unary_union(q), mat + k) for q, k in ((H, '_hi'), (D, '_lo')) if q]
     def ceil(s, mat, holes=(), y=None, shapes=(), w=1., reg=None):
         r = s.reg if reg is None else reg
         for h in holes: r = r.difference(h)
@@ -114,7 +134,7 @@ class Zone(Geo):
             cl = math.dist(r[0], r[-1]) < 1e-3; a = size; prof = [(0, -a), (.02, -a), (.03, -a * .86)] + [(.03 + (a - .05) * (1 - math.cos(t * math.pi / 10)), -a * .86 + (a * .72) * math.sin(t * math.pi / 10)) for t in range(1, 6)] + [(a, -a * .1), (a, 0)]
             s.sweep(r[:-1] if cl else r, s.top, prof, mat, closed=cl)
     # ---- light trough: cove recess in ceiling at height y (opening rect), glow strips hidden on ledges
-    def cove(s, x0, z0, x1, z1, y, power, depth=.36, ledge=.22, lip=.07, mat='mat_ceil_white', lipmat='mat_plastic_cream', color='#ffcf94', r=.35, top=None, layer='main', fixture=True):
+    def cove(s, x0, z0, x1, z1, y, power, depth=.36, ledge=.22, lip=.07, mat='mat_ceil_white', lipmat='mat_ceil_white', color='#ffcf94', r=.35, top=None, layer='main', fixture=True):
         o = rrect(x0, z0, x1, z1, r, 5); i = rrect(x0 - ledge, z0 - ledge, x1 + ledge, z1 + ledge, r + ledge, 5)
         s.partition(i, [(p, m) for p, m in (top or [])], mat, '-y', y + depth)
         ring = lambda p: np.asarray(shapely.geometry.polygon.orient(p, 1.).exterior.coords)[:-1].tolist()
@@ -168,7 +188,7 @@ class Zone(Geo):
             if stem: s.tube([(0, r, 0), (0, r + stem, 0)], .008, 'mat_darkmetal', 6, w=.4)
         if lit: s.light('spot', (x, y - .06, z), color, power * 4, layer, (r * .3,), angle=angle, blend=.5, fixture=True, fi=power)
     # ---- emergency
-    def exit_sign(s, x, y, z, yaw=0, hang=.0, arrow=None, power=3, both=True):
+    def exit_sign(s, x, y, z, yaw=0, hang=.0, arrow=None, power=1.3, both=True):
         with s.at(T(x, y, z), RY(yaw)):
             s.extrude(rrect(-.26, -.11, .26, .11, .03), -.03, .03, 'mat_plastic_white', bevel=.008, back=True)
             t, w = font.outline('EXIT', .115, 'sans', .03); fr = [1] + ([-1] if both else [])
@@ -180,16 +200,76 @@ class Zone(Geo):
                     s.light('area', (0, 0, .07), '#35ff86', power, 'emer', (.42, .16), (0, -.35, 1), fixture=sd == 1)
             if hang: s.tube([(0, .11, 0), (0, .11 + hang, 0)], .01, 'mat_chrome', 6, w=.4)
     def emer_lamp(s, side, v, y=2.75, power=22, spread=100):
-        """twin-head battery light, cold white"""
+        """twin-head battery light, cold white. Its beams are layer 'head': never baked, the game switches them"""
         with s.at(s.on(side, v), T(0, y, 0)):
             s.box(-.15, -.08, 0, .15, .08, .09, 'mat_plastic_cream', b=.015)
             for q in (-1, 1):
                 with s.at(T(q * .11, .12, .09), RX(38), RY(q * 28)): s.lathe([(.03, -.03), (.055, .0), (.06, .05), (.052, .055)], 'mat_plastic_cream', 16); s.flat(circle(0, 0, .053, 16), '+y', .053, 'emi_em_lamp', w=.1)
-                s.light('spot', (q * .11, .10, .16), '#b9d0ff', power * 2.2, 'emer', (.05,), (q * .55, -.75, .8), angle=spread, blend=.8, fixture=q == 1, fi=power * .5)
-            s.flat(circle(.1, -.04, .012, 10), '+z', .0915, 'emi_em_exit', w=.1)
-    def strip(s, path, mat='emi_em_strip', y=.05, w=.02, power=0):
-        """photoluminescent / LED escape strip along a floor path [(x,z)...]"""
-        ln = LineString(path).buffer(w, cap_style=2, join_style=2); s.flat(ln, '+y', s.y + .004, mat, w=.2)
+                s.light('spot', (q * .11, .10, .16), '#b9d0ff', power * 2.2, 'head', (.05,), (q * .55, -.75, .8), angle=spread, blend=.8, fixture=q == 1, fi=power * .5)
+            s.flat(circle(.1, -.04, .006, 8), '+z', .0915, 'emi_em_exit', w=.1)
+    def strip(s, path, mat='emi_em_strip', y=.05, w=.011, power=0, dash=.30, gap=.95):
+        """photoluminescent escape marking as it really is: short stickers, 22 mm wide, dull yellow-grey, a few of them gone"""
+        r = random.Random(repr(path)); ln = LineString(path); n = int(ln.length / (dash + gap))
+        for i in range(n):
+            if r.random() < .14: continue
+            a = (i + .5) * ln.length / n; p, q = ln.interpolate(a - dash / 2), ln.interpolate(a + dash / 2); s.flat(LineString([(p.x, p.y), (q.x, q.y)]).buffer(w, cap_style=2), '+y', s.y + .0022, mat, w=.2)
+    # ---- what hangs in every public ceiling
+    def sprinkler(s, x, z, y=None):
+        y = s.top if y is None else y
+        with s.at(T(x, y, z)), s.lm(.35):
+            s.lathe([(.008, -.062), (.013, -.058), (.013, -.012), (.034, -.006), (.036, 0)], 'mat_chrome', 12, crease=30)
+            for k in (-1, 1): s.tube([(k * .011, -.03, 0), (k * .015, -.05, 0), (k * .004, -.066, 0)], .0028, 'mat_brass', 5, w=.4)
+            s.lathe([(.004, -.074), (.019, -.071), (.019, -.068), (.004, -.066)], 'mat_brass', 12, w=.4)
+    def detector(s, x, z, y=None):
+        y = s.top if y is None else y
+        with s.at(T(x, y, z)), s.lm(.35): s.lathe([(.006, -.05), (.032, -.047), (.038, -.036), (.036, -.03), (.044, -.024), (.055, -.014), (.056, 0)], 'mat_enamel_stone', 18, crease=35)
+    def speaker(s, x, z, y=None, r=.115):
+        y = s.top if y is None else y
+        with s.at(T(x, y, z)), s.lm(.35):
+            s.lathe([(r * .86, -.004), (r * .97, -.009), (r * 1.04, -.006), (r * 1.06, 0)], 'mat_enamel_stone', 24, crease=50); s.flat(circle(0, 0, r * .88, 24), '-y', -.003, 'mat_plastic_black')
+            for k in range(1, 6): s.lathe([(r * .14 * k + .004, -.0045), (r * .14 * k + .010, -.0045)], 'mat_enamel_stone', 20, w=.4)
+    def diffuser(s, x, z, y=None, a=.6, mat='mat_enamel_stone', yaw=0):
+        """four-way air outlet, three nested cones over a black hole"""
+        y = s.top if y is None else y; h = a / 2
+        with s.at(T(x, y, z), RY(yaw)), s.lm(.5):
+            s.flat(sbox(-h * .84, -h * .84, h * .84, h * .84), '-y', -.001, 'mat_plastic_black')
+            for r0, r1, d in ((1.0, .84, .012), (.74, .56, .02), (.47, .30, .026), (.2, .0, .026)):
+                p, q = h * r0, h * r1; o = [(-p, -p), (p, -p), (p, p), (-p, p)]; i_ = [(-q, -q), (q, -q), (q, q), (-q, q)]
+                for k in range(4): j = (k + 1) % 4; s.quad((o[k][0], -.003, o[k][1]), (o[j][0], -.003, o[j][1]), (i_[j][0], -d, i_[j][1]), (i_[k][0], -d, i_[k][1]), mat)
+    def slot(s, x0, z0, x1, z1, y=None):
+        """linear air slot"""
+        y = s.top if y is None else y
+        with s.lm(.45):
+            s.flat(sbox(x0, z0, x1, z1), '-y', y - .002, 'mat_plastic_black'); ax = x1 - x0 > z1 - z0; m = (z0 + z1) / 2 if ax else (x0 + x1) / 2
+            for q in (-1, 0, 1):
+                w = (z1 - z0 if ax else x1 - x0) / 2; c = m + q * w; e = .012
+                s.box(*((x0, y - .012, c - e, x1, y, c + e) if ax else (c - e, y - .012, z0, c + e, y, z1)), 'mat_enamel_stone', b=.003, skip='+y')
+    def stains(s, n=3, seed=0, reg=None):
+        """shapes for ceil('mat_ceil_tile', shapes=...): old water rings on n places of the room, not on a pattern"""
+        reg = s.reg if reg is None else reg; x0, z0, x1, z1 = reg.bounds; r = random.Random(f'{s.rid}{seed}'); P = [(i * 4.8 + a * .6, -(j * 4.8 + b * .6), q * .6 + .16) for i in range(int(x0 // 4.8) - 1, int(x1 // 4.8) + 2) for j in range(int(-z1 // 4.8) - 1, int(-z0 // 4.8) + 2) for a, b, q in ((2.75, 2.42, .95), (.55, 6.4, .55), (4.9, 4.5, .35))]
+        P = [p for p in P if reg.contains(Point(p[0], p[1]))]; r.shuffle(P); return [(circle(x, z, q, 20), 'mat_ceil_stain') for x, z, q in P[:n]]
+    def hatch(s, x, z, y=None, a=.6):
+        y = s.top if y is None else y; h = a / 2
+        with s.at(T(x, y, z)), s.lm(.4), s.at(RX(90)): s.extrude(sbox(-h - .02, -h - .02, h + .02, h + .02).difference(sbox(-h, -h, h, h)), -.002, .006, 'mat_enamel_stone', bevel=.002); s.extrude(sbox(-h + .004, -h + .004, h - .004, h - .004), -.002, .003, 'mat_enamel_stone', bevel=.002); s.extrude(circle(h - .06, 0, .012, 10), .003, .005, 'mat_steel')
+    def guard(s, x, z, ax, az, h=1.22, w=.05, y=None, mat='mat_steel'):
+        """corner guard on an outside corner; ax, az = +-1 point out of the wall"""
+        y = s.y + .2 if y is None else y
+        with s.lm(.5): s.box(x + ax * .003, y, z - az * w, x - ax * .002, y + h, z + az * .003, mat, b=.002); s.box(x - ax * w, y, z + az * .003, x + ax * .003, y + h, z - az * .002, mat, b=.002)
+    def trunking(s, path, w=.05, h=.032, mat='mat_enamel_stone'):
+        """surface cable trunking along 3d points (straight runs), lid seam towards the room"""
+        for a, b in zip(path[:-1], path[1:]):
+            a, b = A(a, float), A(b, float); lo, hi = np.minimum(a, b), np.maximum(a, b); e = np.where(np.abs(b - a) > .01, 0, A([w, w, w]) / 2); s.box(*(lo - e), *(hi + e), mat, b=.003, w=.5)
+    def services(s, y=None, avoid=(), step=3.6, air=7.2, talk=10.8, smoke=9., reg=None, off=(0, 0), air_a=.6):
+        """sprinklers, detectors, speakers and air outlets on the raster a fitter would use, clear of everything in avoid (polygons, x z)"""
+        y = s.top if y is None else y; r = (s.reg if reg is None else reg).buffer(-.35); no = unary_union([p.buffer(.22) for p in avoid]) if avoid else None; x0, z0, x1, z1 = r.bounds; used = []
+        def put(st, f, clear, dx, dz):
+            nx, nz = max(1, round((x1 - x0) / st)), max(1, round((z1 - z0) / st))
+            for i in range(nx):
+                for j in range(nz):
+                    p = Point(x0 + (x1 - x0) * (i + .5) / nx + dx + off[0], z0 + (z1 - z0) * (j + .5) / nz + dz + off[1])
+                    if not r.contains(p) or no is not None and no.intersects(p.buffer(clear)) or any(math.dist(p.coords[0], q) < clear + c for q, c in used): continue
+                    used.append((p.coords[0], clear)); f(p.x, p.y)
+        put(air, lambda a, b: s.diffuser(a, b, y, air_a), air_a * .75, .9, .4); put(step, lambda a, b: s.sprinkler(a, b, y), .08, 0, 0); put(talk, lambda a, b: s.speaker(a, b, y), .16, -.9, -.5); put(smoke, lambda a, b: s.detector(a, b, y), .1, .5, -.8)
     def cctv(s, x, z, y=None, sign=None):
         y = s.top if y is None else y
         with s.at(T(x, y, z)), s.lm(.6): s.lathe([(.01, -.17), (.05, -.165), (.085, -.14), (.105, -.1), (.11, -.06)], 'mat_plastic_black', 20, crease=60); s.lathe([(.11, -.06), (.125, -.055), (.13, -.02), (.12, 0)], 'mat_plastic_white', 20)
@@ -218,12 +298,15 @@ class Zone(Geo):
         if eyes: g += [ellipse(-.3 * R, .3 * R, R * .1, R * .17, 24), ellipse(.3 * R, .3 * R, R * .1, R * .17, 24)]
         s.extrude(unary_union(g), z, z + d, mat, side, bevel=.012, wside=.5, wface=.4)
     # ---- objects
-    def column(s, x, z, r=.45, y0=None, y1=None, tile_='mat_mosaic_teal', upper='mat_wall_cream', th=2.4, base='mat_travertine', cap='mat_plastic_cream', ring='mat_brass', glow=True, seg=36):
-        y0 = s.y if y0 is None else y0; y1 = s.top if y1 is None else y1; h = y1 - y0
+    def column(s, x, z, r=.45, y0=None, y1=None, tile_='mat_glaze_oxblood', upper='mat_wall_stone', th=2.4, base='mat_terrazzo_charcoal', cap='mat_ceil_white', ring='mat_brass', glow=True, seg=36, field='mat_glaze_cream', dado=1.0, line='mat_glaze_bottle'):
+        """glazed tile in 10 cm courses: dado, one course of another glaze, field; whole tiles all the way round"""
+        y0 = s.y if y0 is None else y0; y1 = s.top if y1 is None else y1; h = y1 - y0; k = round(2 * math.pi * r * 10) / 10 / (2 * math.pi * r)
         with s.at(T(x, y0, z)):
-            s.lathe([(r + .13, 0), (r + .13, .16), (r + .11, .19), (r + .02, .21), (r + .02, .24)], base, seg, crease=30)
-            n = max(1, round(2 * math.pi * r)); s.lathe([(r, .24), (r, th)], tile_, seg, uvs=n / (2 * math.pi * r))
-            s.lathe([(r, th), (r + .03, th + .01), (r + .035, th + .04), (r + .03, th + .07), (r - .02, th + .08)], ring, seg, crease=60); s.lathe([(r - .03, th + .08), (r - .03, h - .62)], upper, seg)
+            s.lathe([(r + .07, 0), (r + .07, .15), (r + .055, .185), (r + .012, .2), (r - .01, .202)], base, seg, crease=30)
+            s.lathe([(r, .2), (r, .2 + dado)], tile_, seg, uvs=k); d = .2 + dado
+            s.lathe([(r, d), (r + .012, d + .003), (r + .012, d + .017), (r, d + .02)], ring, seg, crease=60, w=.6); s.lathe([(r, d + .02), (r, d + .12)], line, seg, uvs=k); s.lathe([(r, d + .12), (r + .008, d + .123), (r + .008, d + .131), (r, d + .134)], ring, seg, crease=60, w=.6)
+            s.lathe([(r, d + .134), (r, th)], field, seg, uvs=k)
+            s.lathe([(r, th), (r + .02, th + .008), (r + .024, th + .03), (r + .02, th + .052), (r - .02, th + .06)], ring, seg, crease=60); s.lathe([(r - .03, th + .06), (r - .03, h - .62)], upper, seg)
             if glow:
                 s.lathe([(r - .03, h - .62), (r + .0, h - .6), (r + .02, h - .56), (r + .16, h - .46), (r + .2, h - .42), (r + .2, h - .38), (r + .17, h - .37)], cap, seg, crease=40); s.lathe([(r + .17, h - .37), (r - .02, h - .37)], cap, seg, w=.4); s.lathe([(r - .02, h - .37), (r - .02, h)], upper, seg)
                 s.flat(circle(0, 0, r + .14, seg).difference(circle(0, 0, r + .05, seg)), '+y', h - .355, 'emi_cove', w=.1)
@@ -252,7 +335,7 @@ class Zone(Geo):
             s.leaf((x + math.cos(a) * rr, y + R.uniform(0, .06), z + math.sin(a) * rr), d, l, r * (.34 if kind == 0 else .13), mats[(i * 5 + seed) % 3], droop=1.5 if kind == 0 else .9)
     def planter(s, x, z, r=.75, h=.5, mat='mat_mosaic_coral', seed=0, kind=0, pl=1.0):
         with s.at(T(x, s.y, z)):
-            s.lathe([(r - .06, 0), (r - .06, .07), (r, .09), (r, h - .07)], mat, 32, crease=30); s.lathe([(r, h - .07), (r + .035, h - .06), (r + .05, h - .03), (r + .035, h), (r - .06, h + .005), (r - .1, h - .01), (r - .1, h - .1)], 'mat_travertine', 32, crease=50); s.flat(circle(0, 0, r - .1, 24), '+y', h - .09, 'mat_soil')
+            s.lathe([(r - .06, 0), (r - .06, .07), (r, .09), (r, h - .07)], mat, 32, crease=30, uvs=round(2 * math.pi * r * 10) / 10 / (2 * math.pi * r)); s.lathe([(r, h - .07), (r + .035, h - .06), (r + .05, h - .03), (r + .035, h), (r - .06, h + .005), (r - .1, h - .01), (r - .1, h - .1)], 'mat_travertine', 32, crease=50); s.flat(circle(0, 0, r - .1, 24), '+y', h - .09, 'mat_soil')
             s.plant(0, h - .1, 0, .95 * pl, 30, kind, seed); s.plant(.3 * r, h - .1, .25 * r, .55 * pl, 14, 0, seed + 5); s.plant(-.35 * r, h - .1, .1 * r, .5 * pl, 14, 0, seed + 9)
         s.col(x - r, s.y, z - r, x + r, s.y + h, z + r, 'cyl')
     def pipe(s, path, r, mat, clamps=0, elbow=True, **k):

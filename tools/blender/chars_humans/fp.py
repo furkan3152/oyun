@@ -1,4 +1,4 @@
-"""python fp.py [res] [outbase] -> Danny_FP/Danny_FP.fbx: Danny's hoodie sleeves, hands and phone at first person quality on the shared skeleton, origin = the eye,
+"""python fp.py [res] [outbase] -> Danny_FP/Danny_FP.fbx: Danny's work jacket sleeves, hands and phone at first person quality on the shared skeleton, origin = the eye,
 facing +Z, with all fp_ clips. python fp.py sheet out.png clip[:frames] ... draws contact sheets from the eye without a renderer."""
 import sys, os, json, time, numpy as np
 import anim, mh, forge as fg
@@ -18,15 +18,18 @@ def pose(l, r, el=None, er=None, **k):
     for s, h, e in (('l', l, el), ('r', r, er)):
         sg = 1 if s == 'l' else -1; d[s + 'h'] = tuple(EYE + h[:3]); d[s + 'hr'] = (tuple(unit(h[3:6])), tuple(unit(h[6:9]))); d[s + 'c'] = tuple(h[9:13]); d[s + 'sp'] = float(h[13]); d[s + 'el'] = e or (sg * .75, .35, -.8)
     return d
-# the phone lies across the fingers and the ball of the thumb. in the left hand's rest axes (fingers +x, palm -z, thumb side -y):
-PH_AT = np.array([.086, -.012, -.0235]); PH_UPAX = unit(np.array([.26, -1, 0.])); PH_NRM = np.array([0, 0, -1.])
-PH_CURL = (.62, .50, .52, .56)
-def phone_axes(): u = unit(PH_UPAX - PH_NRM * (PH_UPAX @ PH_NRM)); return np.stack([np.cross(u, PH_NRM), u, PH_NRM], 1)
+# the phone is held sideways, like everybody films with one: its bottom end in the crook of the left thumb, the fingers flat behind it, the thumb on the
+# rim, the lenses at the far, free end. in the left hand's rest axes (fingers +x, palm -z, thumb side -y); UPAX = what is up in the picture
+PH_UPAX = unit(np.array([.05, -1, 0.])); PH_NRM = np.array([0, 0, -1.])
+PH_CURL = (.46, .0, .0, .015)
+def phone_view(): u = unit(PH_UPAX - PH_NRM * (PH_UPAX @ PH_NRM)); return np.stack([np.cross(u, PH_NRM), u, PH_NRM], 1)      # picture's right, up, towards the eye
+def phone_axes(): v = phone_view(); return np.stack([-v[:, 1], v[:, 0], v[:, 2]], 1)      # the model stands upright: its top becomes the picture's right
+PH_AT = phone_view() @ np.array([.135, .027, .0262])
 def grip(at):
     "phone centre and tilt in view -> left hand target: at = (left, forward, up, roll deg, pitch deg, yaw deg)"
-    c = np.array([at[0], -at[1], at[2]]); n = unit(-c); n = rz(at[5]) @ rx(at[4]) @ n; u = unit(np.array([0, 0, 1.]) - n * n[2]); u = axis_rot(n, np.radians(at[3])) @ u; W = np.stack([np.cross(u, n), u, n], 1); R = W @ phone_axes().T; w = c - R @ PH_AT; return np.r_[w, R @ [1, 0, 0], R @ [0, 0, -1], PH_CURL, .22]
-PH_UP = (.085, .335, -.090, 5, 0, 0); PH_NEAR = (.115, .270, -.230, 14, 18, 0)
-CAM = H(-.150, .300, -.150, (.10, 1, .16), (1, -.10, -.05), (.40, .42, .46, .50), .12)
+    c = np.array([at[0], -at[1], at[2]]); n = unit(-c); n = rz(at[5]) @ rx(at[4]) @ n; u = unit(np.array([0, 0, 1.]) - n * n[2]); u = axis_rot(n, np.radians(at[3])) @ u; W = np.stack([np.cross(u, n), u, n], 1); R = W @ phone_view().T; w = c - R @ PH_AT; return np.r_[w, R @ [1, 0, 0], R @ [0, 0, -1], PH_CURL, .16]
+PH_UP = (.010, .300, -.078, 2, 0, 0); PH_NEAR = (.050, .270, -.230, 12, 18, 0)
+CAM = H(-.150, .305, -.128, (.10, 1, .16), (1, -.10, -.05), (.40, .42, .46, .50), .12)
 def shake(t, T, a, seed, hs=(5, 7, 9)): return np.r_[[a * wob(t, T, seed + i, hs) for i in range(3)], np.zeros(11)]
 LOW = H(.170, .300, -.275, (-.22, 1, .12), (-.92, .1, -.42), (.18, .26, .32, .38), .25); LOWR = mir(LOW)
 OFF = H(.185, .180, -.42, (-.05, 1, -.35), (-1, 0, -.2), (.2, .3, .36, .42), .2); OFFR = mir(OFF)
@@ -48,7 +51,7 @@ def right_low(t, T): return LOWR + np.r_[-.03, -.03, -.05, np.zeros(11)] + breat
 @clip('fp_phone_raise', .70, False, note='from below the frame to fp_phone_hold frame 0')
 def f(t, T=.70): return pose(phone_seq(t / T), right_low(0, 4))
 def hold(t, T, base): return base + np.r_[.0022 * (wob(t, T, 3) - wob(0, T, 3)), .0015 * (wob(t, T, 4) - wob(0, T, 4)), .0032 * S(t, T / 2) + .0014 * (wob(t, T, 5) - wob(0, T, 5)), np.zeros(11)]
-@clip('fp_phone_hold', 4.0, note='phone in the left hand, screen square to the eye; the right hand stays free for the torch')
+@clip('fp_phone_hold', 4.0, note='phone held sideways in the left hand, wide screen square to the eye, low in the view; the right hand stays free for the torch')
 def f(t, T=4.0): h = hold(t, T, grip(PH_UP)); h[9] += .10 * pulse(t, 1.6, 1.8, 1.9, 2.2); return pose(h, right_low(t, T))
 @clip('fp_phone_lower', .55, False)
 def f(t, T=.55): return pose(phone_seq(1 - t / T), right_low(0, 4))
@@ -79,24 +82,30 @@ def f(t, T=4.0):
 
 # ---------------------------------------------------------------- geometry
 def arms(res):
-    "sleeves from the simulated hoodie pattern, hands and forearms from the base mesh, one step finer than on the body model"
+    "sleeves from the simulated jacket with the hoodie's cuff looking out of it, hands and forearms from the base mesh, one step finer than on the body model"
     import person as ps, cast, skin, export as ex, garment as gm
     class Stop(Exception): pass
     wear, box = ps.wear, {}
     def hook(P, src, look, pick=None, levels=2, low=1, tris=None, **k):
         box['P'] = P; box['n'] = box.get('n', 0) + 1
-        if box['n'] == 1: return wear(P, src, look, pick, levels, low, tris, **k)
+        if box['n'] != 4: return wear(P, src, look, pick, levels, low, None if box['n'] == 2 else tris, **k)
         k['rect'] = (0, 0, 1, 1); k['res'] = res; g = wear(P, src, look, pick, levels, low, None, **k); raise Stop
     ps.wear = hook
     try: cast.danny(res)
     except Stop: pass
-    ps.wear = wear; P = box['P']; nm = P.nm; ai = {s: [i for i, n in enumerate(nm) if n.startswith(s) and any(b in n for b in ('UpperArm', 'LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))] for s in ('Left', 'Right')}; hood = P.pieces[-1]; P.pieces = []; P.atl = dict(_cloth=[P.atl['_cloth'][-1]])
+    ps.wear = wear; P = box['P']; nm = P.nm; ai = {s: [i for i, n in enumerate(nm) if n.startswith(s) and any(b in n for b in ('UpperArm', 'LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))] for s in ('Left', 'Right')}; coat, hood = P.pieces[-1], P.pieces[1]
     def cut(p, f=None): w = np.maximum(p.W[:, ai['Left']].sum(1), p.W[:, ai['Right']].sum(1)); q = p.f; k = (w[np.maximum(q, 0)] > .55).all(1); fi, ids = fg.compact(q[k], p.v)[:2]; return ex.Piece(p.v[ids], fi, p.uv[k], p.n[ids], p.W[ids], p.mat, p.ao[ids], None, 'Arms')
-    sl = cut(hood); d = np.full(len(P.v), 9.)
+    def arm(p): w = np.maximum(p.W[:, ai['Left']].sum(1), p.W[:, ai['Right']].sum(1)); return np.where(p.f >= 0, w[np.maximum(p.f, 0)] > .55, True).all(1)
+    ends = [(mh.joint(P.v, s + '-hand'), unit(mh.joint(P.v, s + '-elbow') - mh.joint(P.v, s + '-hand'))) for s in ('l', 'r')]; far = np.min([np.where(np.linalg.norm(hood.v - a, axis=1) < .16, (hood.v - a) @ u, 9.) for a, u in ends], 0)
+    seen = np.where(hood.f >= 0, far[np.maximum(hood.f, 0)] < .046, True).all(1) & arm(hood); L_ = []      # the hoodie: only what looks out of the jacket's cuff
+    for p, k, rc in ((coat, arm(coat), (0, 0, .82, 1)), (hood, seen, (.82, 0, 1, 1))): g = p.g; gm.pack(g, int(round((rc[2] - rc[0]) * res)), res, k); p.uv = ex.rect_uv(g.low['uv'], rc); p.f_ = k; L_.append((g.img, rc))
+    P.pieces = []; P.atl = dict(_cloth=L_)
+    def only(p): f, ids = fg.compact(p.f[p.f_], p.v)[:2]; return ex.Piece(p.v[ids], f, p.uv[p.f_], p.n[ids], p.W[ids], p.mat, p.ao[ids], None, 'Arms')
+    sl, sl2 = only(coat), only(hood); c4 = cast.cuffs(P, sl, sl2, 48, 'Arms'); d = np.full(len(P.v), 9.)
     for s in ('l', 'r'): a, b = mh.joint(P.v, s + '-hand'), mh.joint(P.v, s + '-elbow'); u = unit(b - a); t = (P.v - a) @ u; r = np.linalg.norm(P.v - a - t[:, None] * u, axis=1); d = np.minimum(d, np.where(r < .14, t, 9))
-    P.hide = d > .095; keep = dict(skin.RECT); skin.RECT.update(hands=(0, .5, 1, 1), body=(0, 0, .1, .1), head=(.2, 0, .3, .1)); P.c['hand_tris'] = 10 ** 6; P.trees = [fg.bvh(hood.v, fg.tris(hood.f)[0])]; ps.skin_pieces(P, res); skin.RECT.update(keep); sk = [cut(p) for p in P.pieces if p.obj == 'Body' and p.mat == 'skin']; sk = max(sk, key=lambda p: len(p.f))
+    P.hide = d > .095; keep = dict(skin.RECT); skin.RECT.update(hands=(0, .5, 1, 1), body=(0, 0, .1, .1), head=(.2, 0, .3, .1)); P.c['hand_tris'] = 10 ** 6; P.trees = [fg.bvh(p.v, fg.tris(p.f)[0]) for p in (hood, coat)]; ps.skin_pieces(P, res); skin.RECT.update(keep); sk = [cut(p) for p in P.pieces if p.obj == 'Body' and p.mat == 'skin']; sk = max(sk, key=lambda p: len(p.f))
     sb = fg.subdivide(sk.f, len(sk.v), sk.uv, 1); v = sb.S @ sk.v; W = sb.S @ sk.W; e = np.zeros(len(v)); v2, f2, u2, W2 = gm.decimate(v, sb.f, sb.uv, W, 11000, None); from scipy.spatial import cKDTree
-    n = fg.normals(v, sb.f); i = cKDTree(v).query(v2)[1]; hand = ex.Piece(v2, f2, u2 * [1, 2] - [0, 1], n[i], W2, 'skin', (sb.S @ sk.ao)[i], None, 'Arms'); A = {k: a[a.shape[0] // 2:] for k, a in P.atl['skin'].items()}; ps.cloth_atlas(P, 'cloth', res); return P, [hand, sl], dict(skin=A, cloth=P.atl['cloth'])
+    n = fg.normals(v, sb.f); i = cKDTree(v).query(v2)[1]; hand = ex.Piece(v2, f2, u2 * [1, 2] - [0, 1], n[i], W2, 'skin', (sb.S @ sk.ao)[i], None, 'Arms'); A = {k: a[a.shape[0] // 2:] for k, a in P.atl['skin'].items()}; ps.cloth_atlas(P, 'cloth', res); return P, [hand, sl] + c4, dict(skin=A, cloth=P.atl['cloth'])
 def phone(P):
     "a phone from the year of the story: glass front with a thin bezel, metal frame, two lenses on the back, a case scuffed at the corners"
     import props as pr, export as ex; S_ = type('S', (), {})(); S_.atl = {}; tr = pr.Trim(S_, 'phone', (0, 0, 1, 1), 4, 512); glass, frame, back, lens, ring_, blk = tr.patch((.020, .021, .024), .93, 0, None, 0, .02), tr.patch((.33, .34, .36), .62, .92, 'brush'), tr.patch((.085, .10, .125), .46), tr.patch((.015, .016, .03), .95, 0, None, 0, .02), tr.patch((.20, .20, .21), .60, .9, 'brush'), tr.patch((.03, .03, .032), .35); out = []
@@ -107,7 +116,8 @@ def phone(P):
     w, h = .0745, .1530; add(*slab(w, h, -.0052, .0036, .0105, .0016), back); add(*slab(w - .0022, h - .0022, -.0010, .0040, .0098, .0006), frame); add(*slab(w - .0050, h - .0050, .0030, .0043, .0086, .0004), glass); v, f, uv = slab(.031, .033, -.0072, -.0050, .008, .0008); add(v + [.0165, .0545, 0], f, uv, back)
     for x, y in ((.0240, .0620), (.0095, .0475)): v, f, uv = pr.lathe([(0, .0030), (.0046, .0030), (.0050, .0026)], (x, y, -.0052), (0, 0, -1), 16); add(v, f, uv, lens); v, f, uv = pr.lathe([(.0050, .0026), (.0056, .0031), (.0062, .0030), (.0064, .0010)], (x, y, -.0052), (0, 0, -1), 16); add(v, f, uv, ring_)
     for y, l in ((.030, .011), (.006, .020)): v, f, uv = pr.rbox((.0016, l, .0026), 1, .5); add(v + [w / 2, y, -.0006], f, uv, frame)
-    v, f, uv = pr.rbox((.013, .0008, .0004), 0, .4); add(v + [0, .0722, .0043], f, uv, blk); q = np.array([[-.0338, -.0705, .00445], [.0338, -.0705, .00445], [.0338, .0705, .00445], [-.0338, .0705, .00445]]); scr = ex.Piece(q, np.array([[0, 1, 2, 3]]), np.array([[[0, 0], [1, 0], [1, 1], [0, 1.]]]), np.tile([0, 0, 1.], (4, 1)), np.repeat(np.eye(len(P.nm))[[P.nm.index('LeftHand')]], 4, 0), 'phone_screen', np.ones(4), None, 'Phone')
+    v, f, uv = pr.rbox((.013, .0008, .0004), 0, .4); add(v + [0, .0722, .0043], f, uv, blk); q = np.array([[-.0338, -.0705, .00445], [.0338, -.0705, .00445], [.0338, .0705, .00445], [-.0338, .0705, .00445]]); scr = ex.Piece(q, np.array([[0, 1, 2, 3]]), np.array([[[0, 1], [0, 0], [1, 0], [1, 1.]]]),      # wide picture: u runs along the phone
+        np.tile([0, 0, 1.], (4, 1)), np.repeat(np.eye(len(P.nm))[[P.nm.index('LeftHand')]], 4, 0), 'phone_screen', np.ones(4), None, 'Phone')
     out.append(scr); Q = phone_axes(); hp = HEAD['LeftHand']
     for p in out: p.v = p.v @ Q.T + PH_AT + hp; p.n = p.n @ Q.T
     return out, tr.A

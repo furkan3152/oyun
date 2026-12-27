@@ -206,14 +206,14 @@ string s = k.Lock > 0 ? k.Lock % .9f > .45f ? Dashes : "" : k.Message > 0 ? "Err
         public override string LoopName => "mg_hiss"; public override void LoopMix(out float v, out float p) { v = .04f + (1 - s.Quality) * .32f; p = 1.25f; }
     }
 
-    /// <summary>The phone at the end of your arm. The place where the bar appears is somewhere in front of you.</summary>
+    /// <summary>The phone at the end of your arm, held sideways. The place where the bar appears is somewhere in front of you.</summary>
     sealed class PhoneView : MgView
     {
         Signal s; Transform phone; Renderer[] bar; Text line; Vector2 pos; string shown;
         public override void Build()
         {
-            s = (Signal)L; Bare = InHand = true; Wall = false; phone = K.Pivot("phone", null, Vector3.zero); K.Part("body", phone, Vector3.zero, K.M.Box(Vector3.zero, new Vector3(.074f, .152f, .0085f), .0032f), K.Dark); K.Part("glass", phone, new Vector3(0, 0, -.0046f), K.M.Quad(Vector3.zero, .068f, .146f), K.Glow(new Color(.012f, .014f, .019f)), false); bar = new Renderer[4]; for (int i = 0; i < 4; i++) { float h = .008f + i * .008f; bar[i] = K.Part("bar", phone, new Vector3((i - 1.5f) * .0115f, .014f + h / 2, -.005f), K.M.Quad(Vector3.zero, .008f, h), K.SegOff, false).GetComponent<Renderer>(); }
-            line = K.Label(phone, new Vector3(0, -.012f, -.0051f), "", .0085f, .064f, "Onest-Regular", color: new Color(.78f, .86f, .92f));
+            s = (Signal)L; Bare = InHand = true; Wall = false; phone = K.Pivot("phone", null, Vector3.zero); K.Part("body", phone, Vector3.zero, K.M.Box(Vector3.zero, new Vector3(.152f, .074f, .0085f), .0032f), K.Dark); K.Part("glass", phone, new Vector3(0, 0, -.0046f), K.M.Quad(Vector3.zero, .146f, .068f), K.Glow(new Color(.012f, .014f, .019f)), false); bar = new Renderer[4]; for (int i = 0; i < 4; i++) { float h = .009f + i * .007f; bar[i] = K.Part("bar", phone, new Vector3((i - 1.5f) * .0155f, -.004f + h / 2, -.005f), K.M.Quad(Vector3.zero, .011f, h), K.SegOff, false).GetComponent<Renderer>(); }
+            line = K.Label(phone, new Vector3(0, -.019f, -.0051f), "", .0105f, .130f, "Onest-Regular", color: new Color(.78f, .86f, .92f));
         }
         public override void Show(float dt)
         {

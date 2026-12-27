@@ -12,31 +12,33 @@ namespace OneWatching
         public override IEnumerable<Beat> Beats()
         {
             yield return new Beat { Id = "c1.01_intro_takes", Checkpoint = true, Setup = c => Day(c, "spawn_main"), Run = Intro };
-            yield return new Beat { Id = "c1.02_mascot_selfie", Setup = c => Day(c, "peeky_selfie"), Run = Selfie, End = c => c.Next ??= FirstOpenBit(c) };
+            yield return new Beat { Id = "c1.02_mascot_selfie", Setup = c => Day(c, "peeky_selfie"), Run = Selfie, End = c => c.Set("peeky_star", true), Assume = c => c.Set("peeky_star", true) };
+            yield return new Beat { Id = "c1.21_ready_or_not", Setup = ReadySetup, Run = Ready, End = c => { FamilyGone(); c.Next ??= FirstOpenBit(c); } };
             yield return new Beat { Id = "c1.03_giant_burger", Setup = c => Day(c, "food_counter"), Run = Burger, End = c => BitDone(c, 0) };
             yield return new Beat { Id = "c1.04_mannequin_contest", Setup = c => Day(c, "bellamys_door"), Run = Contest, End = c => BitDone(c, 1) };
             yield return new Beat { Id = "c1.05_free_play", Setup = c => Day(c, "arcade_center"), Run = FreePlay, End = c => BitDone(c, 2) };
             yield return new Beat { Id = "c1.06_glass_floor", Setup = c => Day(c, "atrium_center"), Run = GlassFloor, End = c => BitDone(c, 3) };
-            yield return new Beat { Id = "c1.07_dinners_ready", Checkpoint = true, Setup = DinnerSetup, Run = Dinner }; yield return SupperScene.Beat;
-            yield return new Beat { Id = "c1.08_closing_time", Checkpoint = true, Setup = ClosingSetup, Run = Closing, End = c => { G.Enemies?.SetCrowd("none"); G.Enemies?.Despawn("guard"); } };
-            yield return new Beat { Id = "c1.09_mall_is_yours", Checkpoint = true, Setup = c => Night(c, "photo_booth", 3), Run = Yours };
+            yield return new Beat { Id = "c1.07_dinners_ready", Checkpoint = true, Setup = DinnerSetup, Run = Dinner, End = c => c.Set("mom_called", true), Assume = c => c.Set("mom_called", true) }; yield return SupperScene.Beat;
+            yield return new Beat { Id = "c1.08_closing_time", Checkpoint = true, Setup = ClosingSetup, Run = Closing, End = c => { G.Enemies?.SetCrowd("none"); G.Enemies?.Despawn("guard"); Shut(c); }, Assume = c => { if (G.Game != null && G.Game.ItemCount("photo_strip") == 0) G.Game.AddItem("photo_strip"); } };
+            yield return new Beat { Id = "c1.09_mall_is_yours", Checkpoint = true, Setup = c => Night(c, "photo_booth", 3), Run = Yours, End = c => { if (c.Get(Camp, "") == "") MakeCamp(c, "sofa"); }, Assume = c => { if (c.Get(Camp, "") == "") c.Set(Camp, "sofa"); } };
             yield return new Beat { Id = "c1.10_scooter_run", Setup = c => Night(c, "scooter_start", 300), Run = Scooter, End = c => c.Viewers(912) };
             yield return new Beat { Id = "c1.11_whos_filming", Setup = c => Night(c, "gallery_s", 912), Run = WhosFilming };
-            yield return new Beat { Id = "c1.12_eighty_four_percent", Setup = c => Night(c, "atrium_center", 940), Run = EightyFour, End = AfterTheLights };
+            yield return new Beat { Id = "c1.12_eighty_four_percent", Setup = c => Night(c, "atrium_center", 940), Run = EightyFour, End = c => { AfterTheLights(c); G.UI?.Hud(true); } };
         }
 
         // ---- the open mall
         static void Day(StoryContext c, string at, string crowd = "mall_day", MusicState music = MusicState.MallDay)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.Third, Light = LightPreset.Open, Music = music, Crowd = crowd, Doors = DoorPlan.Day, Rec = true, Flashlight = false, Viewers = 3 }); c.Allow(hide: c.S.Beat.Prefix == "c1.07");
-            Mascot(true); SupperScene.MainDoors(c); if (c.NG) SecondSteps(c);
-            if (!c.Get("opened", false)) { c.Set("opened", true); c.Set("closes_at", (G.Game?.RunTime ?? 0f) + OpenFor); }
+            c.Stage(new Stage { At = at, View = ViewMode.Third, Light = LightPreset.Open, Music = music, Crowd = crowd, Doors = DoorPlan.Day, Rec = true, Flashlight = false, Viewers = 3 }); string beat = c.S.Beat.Prefix; c.Allow(hide: beat is "c1.07" or "c1.21");
+            TurnStatue(false); BagOnHisBack(c); LapCones.Lie(c); if (beat != "c1.07") { G.World?.Despawn("door_chain"); G.World?.Despawn("chain_tag"); }
+            Mascot(true); Window(c); PeekysStar(c); DannysStar(c); TheCap(c); LostAndFound(c); if (beat is not ("c1.01" or "c1.02" or "c1.07")) { Waddle(c); TapeSquare(c, SquareAt, 0f); } if (beat is not ("c1.01" or "c1.02")) { Passing(c); if (beat != "c1.21") Upstairs(c); }
+            SupperScene.MainDoors(c); if (c.NG) SecondSteps(c); if (!c.Get("opened", false)) { c.Set("opened", true); c.Set("closes_at", (G.Game?.RunTime ?? 0f) + OpenFor); }
         }
         /// <summary>He spends the day next to his own statue.</summary>
         static void Mascot(bool day)
         {
-            var p = G.Enemies?.Peeky; if (p == null) return; if (!day) { if (p.Visible) p.Vanish(); return; }
-            if (p.Visible) return; var a = StoryContext.At("peeky_statue"); var q = Quaternion.Euler(0, a.Yaw, 0); p.Appear(a.Pos + q * new Vector3(2.6f, 0f, 0.7f), a.Yaw, PeekyState.Perform); p.EyesOn = false; p.Smile = 0.2f; // jaw closed, light off
+            var p = G.Enemies?.Peeky; if (p == null) return; if (!day) { G.World?.Despawn("star_peeky"); if (p.Visible) p.Vanish(); return; }
+            if (p.Visible) return; p.Appear(PeekysPost, StoryContext.At("peeky_statue").Yaw, PeekyState.Perform); p.Tame = true; p.EyesOn = false; p.Smile = 0.2f; // jaw closed, light off
         }
 
         /// <summary>Second playthrough: somebody walks half a step behind him, all day.</summary>
@@ -69,10 +71,11 @@ namespace OneWatching
         static Vector3 Point(int i) { var a = StoryContext.At(bits[i].anchor); return i == 1 ? a.Pos + a.Forward * 1.9f + Vector3.up * 1.2f : i == 3 ? a.Pos + a.Forward * 0.2f + Vector3.up * 0.7f : a.Pos + Vector3.up * 1.05f + a.Forward * -0.35f; }
 
         /// <summary>Waits for [Film]. He stage-whispers once, and in the end he does it himself.</summary>
-        static async Awaitable Press(StoryContext c, float cueAfter = 11f, float giveUp = 26f)
+        /// <returns>whether the player started it without being told</returns>
+        static async Awaitable<bool> Press(StoryContext c, float cueAfter = 11f, float giveUp = 26f)
         {
             G.UI?.Prompt("[" + GameInput.Label(GameAction.Film) + "] " + StoryContext.T("c1_01_ui_03"));
-            try { if (await c.FilmPress(cueAfter)) return; if (!c.S.Speaking) c.SayOver("c1_01_danny_15"); await c.FilmPress(giveUp); }
+            try { if (await c.FilmPress(cueAfter)) return true; if (!c.S.Speaking) c.SayOver("c1_01_danny_15"); await c.FilmPress(giveUp); return false; }
             finally { G.UI?.Prompt(null); }
         }
 
@@ -80,70 +83,62 @@ namespace OneWatching
         static async Awaitable Intro(StoryContext c)
         {
             if (!c.Loading) { await c.Fade(1f, 0f); if (G.UI != null) await G.UI.Title("", StoryContext.T("story_ui_ch1"), 3f, c.Token); await c.Fade(0f, 1.4f); }
-            c.Record("c1.01"); c.Objective("c1_01_ui_01", "atrium_center", "c1_01_ui_02"); c.ChatAt((3f, "c1_01_chat_01"), (8.5f, "c1_01_chat_02")); c.Glance(StoryContext.Up("peeky_statue", 2f), 0.25f, 2.2f);
+            c.Record("c1.01"); c.Objective("c1_01_ui_01", "atrium_center", "c1_01_ui_02"); c.ChatAt((3f, "c1_01_chat_01"), (8.5f, "c1_01_chat_02")); c.Glance(StoryContext.Up("peeky_statue", 2f), 0.25f, 2.2f); Signs(c);
             await c.Go("atrium_center", 2f); c.Chat("c1_01_chat_03"); await c.Wait(0.6f);
-            var mark = StoryContext.At("atrium_center"); float yaw = mark.Yaw + 180f; Vector3 lens = mark.Pos + Quaternion.Euler(0, yaw, 0) * new Vector3(0.35f, 0f, 1.7f);
-            using var hold = c.Freeze("intro"); await c.Stroll(mark.Pos); G.Player?.Teleport(mark.Pos, yaw); c.Held(mark.Pos, yaw, 1.1f); c.Rec(false); await c.Wait(1.2f);
+            var mark = StoryContext.At("atrium_center"); float yaw = mark.Yaw + 180f; Quaternion facing = Quaternion.Euler(0, yaw, 0); Vector3 lens = mark.Pos + facing * new Vector3(0.35f, 0f, 1.7f); bool eager = true;
+            using (c.Freeze("intro"))
+            {
+                await c.Stroll(mark.Pos); G.Player?.Teleport(mark.Pos, yaw); c.Held(mark.Pos, yaw, 1.1f); c.Rec(false); await c.Wait(1.2f);
 
-            // take one: the audience
-            await Press(c); Take(c, "c1_01_ui_04"); await c.Wait(0.5f); var kid = c.Person("kid", "kid", lens + Quaternion.Euler(0, yaw, 0) * new Vector3(-6.5f, 0, 0.4f), yaw + 90f); c.Beside(b => b.Walk(kid, lens, 1.9f));
-            await c.Say("c1_01_danny_01", 0.25f); kid?.LookAt(G.Player?.Cam ? G.Player.Cam.transform : null); await c.Say("c1_01_crowd_01"); c.Anim("shrug"); await c.Say("c1_01_danny_02"); await c.Say("c1_01_crowd_02", 0.2f);
-            c.Beside(b => b.Walk(kid, lens + Quaternion.Euler(0, yaw, 0) * new Vector3(7f, 0, 0.6f), 1.5f)); c.ChatLater("c1_01_chat_06", 2f); await c.Say("c1_01_danny_03"); c.Rec(false);
+                // take one: the audience. It looks him up and down, and goes
+                eager &= await Press(c); Take(c, "c1_01_ui_04"); await c.Wait(0.5f); var boy = Boy(c, lens + facing * new Vector3(-6.5f, 0, 0.4f), yaw + 90f); c.Beside(b => b.Walk(boy, lens, 1.9f));
+                await c.Say("c1_01_danny_01", 0.25f); boy?.LookAt(G.Player?.Transform); await c.Say("c1_01_crowd_01"); c.Anim("shrug"); await c.Say("c1_01_danny_02"); await c.Wait(0.9f); await c.Say("c1_01_crowd_03"); await c.Wait(0.5f); c.Anim("smile_soft", 0.5f); await c.Say("c1_01_danny_19"); await c.Wait(0.7f); await c.Say("c1_01_crowd_02", 0.2f); boy?.LookAt(null);
+                c.Beside(b => b.Walk(boy, lens + facing * new Vector3(7f, 0, 0.6f), 1.5f)); c.ChatLater("c1_01_chat_06", 2f); await c.Say("c1_01_danny_03"); c.Rec(false); await Burp(c, mark.Pos);
 
-            // take two: the word
-            await Press(c); Take(c, "c1_01_ui_05"); await c.Wait(0.4f);
-            if (c.NG) { await c.Say("c1_01_danny_16"); await c.Wait(0.7f); c.Anim("look_at_camera"); await c.Say("c1_01_danny_07"); await c.Wait(1.1f); }
-            else { await c.Say("c1_01_danny_04", 0.1f); c.Timeline((2.1f, () => c.Chat("c1_01_chat_04"))); await c.Say("c1_01_danny_05"); await c.Say("c1_01_danny_06"); c.ChatLater("c1_01_chat_07", 1.4f); }
-            c.Rec(false); await c.Wait(0.5f);
+                // take two: the word
+                eager &= await Press(c); Take(c, "c1_01_ui_05"); await c.Wait(0.4f);
+                if (c.NG) { await c.Say("c1_01_danny_16"); await c.Wait(0.7f); c.Anim("look_at_camera"); await c.Say("c1_01_danny_07"); await c.Wait(1.1f); }
+                else { await c.Say("c1_01_danny_04", 0.1f); c.Timeline((2.1f, () => c.Chat("c1_01_chat_04"))); await c.Say("c1_01_danny_05"); await c.Say("c1_01_danny_06"); c.ChatLater("c1_01_chat_07", 1.4f); }
+                c.Rec(false); await c.Wait(0.5f);
 
-            // take three: the one we remember
-            await Press(c); Take(c, "c1_01_ui_06"); await c.Wait(0.5f); c.Anim("talk_big"); await c.Say("c1_01_danny_08"); await c.Say("c1_01_danny_09"); await c.Say("c1_01_danny_10"); c.ChatLater("c1_01_chat_08", 0.8f); await c.Wait(0.4f); await c.Say("c1_01_danny_11");
-            await Press(c); // this is what [Film] does: it stops the picture
-            c.Sfx("cam_rec_off"); c.Rec(false); G.UI?.Hud(false); await c.Fade(1f, 0f); await c.Wait(1.1f); await c.Say("c1_01_danny_12"); await c.Until(() => c.S.Speaking == false); await c.Wait(0.9f);
-            c.Sfx("cam_rec_on"); c.Rec(true); G.UI?.Hud(true); c.Anim("smile_on"); await c.Fade(0f, 0f); c.ChatAt((3.4f, "c1_01_chat_09"), (5f, "c1_01_chat_05")); await c.Say("c1_01_danny_13");
-            await c.Wait(2.6f); c.Anim("check_phone"); await c.Say("c1_01_danny_14"); c.Done(); c.EndShot(1.2f); await c.Wait(0.4f);
+                // take three: the one we remember
+                await c.Say("c1_01_danny_17"); eager &= await Press(c); Take(c, "c1_01_ui_06"); await c.Wait(0.5f); c.Anim("talk_big"); await c.Say("c1_01_danny_08"); await c.Say("c1_01_danny_09"); await c.Say("c1_01_danny_10"); c.ChatLater("c1_01_chat_08", 0.8f); await c.Wait(0.4f); await c.Say("c1_01_danny_11");
+                await Press(c); // this is what [Film] does: it stops the picture
+                c.Sfx("cam_rec_off"); c.Rec(false); G.UI?.Hud(false); c.OnLeave(() => G.UI?.Hud(true)); await c.Fade(1f, 0f); await c.Wait(1.1f); await c.Say("c1_01_danny_12"); await c.Until(() => c.S.Speaking == false); await c.Wait(0.9f);
+                c.Sfx("cam_rec_on"); c.Rec(true); G.UI?.Hud(true); c.Anim("smile_on"); await c.Fade(0f, 0f); c.ChatAt((3.4f, "c1_01_chat_09"), (5f, "c1_01_chat_05")); await c.Say("c1_01_danny_13");
+                await c.Wait(2.6f); c.Anim("check_phone"); await c.Say("c1_01_danny_14"); c.Done(); c.EndShot(1.2f); await c.Wait(0.4f);
+            }
+            G.Run?.Mind.Note(Habit.SHOW, eager, "c1.01.takes"); await OneMore(c, mark.Pos, yaw);
+        }
+        /// <summary>The weekly test of an engine in the basement: five seconds, as if a truck stood under the floor. Tonight he will need it.</summary>
+        static async Awaitable Burp(StoryContext c, Vector3 here)
+        {
+            Vector3 below = here + Vector3.down * 4.5f; c.Sfx("generator_start", below, 0.3f, 0.7f); int hum = c.LoopAt("generator_loop", below, 0.55f, 40f); await c.Wait(1.2f); G.Player?.Shake(0.05f, 3.4f); await c.Wait(1.4f); c.Anim("look_around", 0.4f); await c.Wait(2.4f);
+            G.Audio?.StopLoop(hum, 0.5f); c.Sfx("generator_stop", below, 0.3f, 0.7f); await c.Wait(0.8f); await c.Say("c1_01_danny_18"); await c.Wait(0.4f);
+        }
+        /// <summary>He has what he needs, and the lens is still there. Whoever asks for a fourth take gets one; it has no words left in it.</summary>
+        static async Awaitable OneMore(StoryContext c, Vector3 mark, float yaw)
+        {
+            G.UI?.Prompt("[" + GameInput.Label(GameAction.Film) + "] " + StoryContext.T("c1_01_ui_03")); bool more = false; int before = c.S.FilmPresses; float t = 0f;
+            try { while (t < 9f && c.Near(mark, 4.5f) && !more) { await c.Frame(); t += c.Dt; more = c.S.FilmPresses > before; } } finally { G.UI?.Prompt(null); }
+            if (more || GameInput.IdleSeconds < 8f) G.Run?.Mind.Note(Habit.SHOW, more, "c1.01.fourth"); if (!more) return;
+            using (c.Freeze("fourth")) { G.Player?.Teleport(c.Me, yaw); c.Held(c.Me, yaw, 0.7f); c.Sfx("cam_rec_on"); c.Rec(true); await c.Wait(0.7f); c.Anim("pose_finger_guns"); await c.Wait(1.9f); c.Anim("smile_soft", 0.6f); await c.Wait(1.2f); c.Sfx("cam_beep"); c.Anim("idle", 0.4f); c.EndShot(0.9f); }
+        }
+        /// <summary>What stands about at the entrance and wants to be read by nobody.</summary>
+        static void Signs(StoryContext c)
+        {
+            var l = new List<(string, Vector3, float)> { ("c1_01_note_01", (G.World?.Prop("banner_3") is { } b && b ? b.transform.position : StoryContext.Up("spawn_main", 2.4f) + StoryContext.At("spawn_main").Forward * 6f) + Vector3.up * 0.3f, 9f) }; if (G.World?.Prop("ticket_machine") is { } m && m) l.Add(("c1_01_note_02", m.transform.position + Vector3.up * 1.3f, 3f));
+            if (G.Layout != null && G.Layout.Has("ew_site")) l.Add(("c1_01_note_03", StoryContext.Up("corridor_g_e", 1.8f) + Vector3.right * 2.9f, 12f)); Prints.Put(c, l.ToArray());
         }
         static void Take(StoryContext c, string id) { c.Sfx("cam_rec_on"); c.Rec(true); G.UI?.Toast(StoryContext.T(id), 1.8f); }
-
-        // ---- c1.02 : he only comes over if you look at him
-        static async Awaitable Selfie(StoryContext c)
-        {
-            var peeky = G.Enemies?.Peeky; var spot = StoryContext.At("peeky_selfie"); Vector3 toward = (StoryContext.Pos("peeky_statue") - spot.Pos).normalized, side = Vector3.Cross(Vector3.up, toward);
-            c.Objective("c1_02_ui_01", "peeky_selfie", "c1_02_ui_02"); await c.Go("peeky_selfie", 2.4f); c.ChatAt((1.5f, "c1_02_chat_01"), (6f, "c1_02_chat_02"), (14f, "c1_02_chat_03"));
-            if (peeky != null)
-            {
-                Vector3 home = peeky.Transform ? peeky.Transform.position : spot.Pos + toward * 5f; Vector3 dir = home - c.Me; dir.y = 0; float far = Mathf.Clamp(dir.magnitude, 4.5f, 7f); dir = dir.normalized;
-                var brain = new MascotBrain(far, 1.5f, far); float shown = far, tries = 0f; bool scolded = false; peeky.State = PeekyState.Perform; peeky.LookAt(G.Player?.Transform); c.Beside(b => b.Say("c1_02_danny_01"));
-                using (c.Goal("look", "peeky", c.Me + dir * 3f + Vector3.up * 1.9f))
-                    while (!brain.Arrived && tries < 150f)
-                    {
-                        tries += c.Dt; Vector3 chest = peeky.Transform ? peeky.Transform.position + Vector3.up * 1.9f : home + Vector3.up * 1.9f; bool seen = G.Player != null && G.Player.GazeAngle(chest) < (G.Player.View == ViewMode.Third ? 17f : Gaze.PeekyHalfAngle); brain.Tick(seen, c.Dt);
-                        if (Mathf.Abs(brain.Distance - shown) > 0.3f) { shown = brain.Distance; Vector3 d = chest - c.Me; d.y = 0; peeky.LeadTo(c.Me + (d.sqrMagnitude > 0.1f ? d.normalized : dir) * shown); }
-                        if (brain.Sulking) { peeky.Smile = 0f; if (!scolded) { scolded = true; c.ChatAt((2.4f, "c1_02_chat_04"), (5f, "c1_02_chat_05")); c.Beside(b => b.Say("c1_02_danny_02")); } } else peeky.Smile = 0.2f;
-                        await c.Frame();
-                    }
-                if (!scolded && !c.Speedrun) await c.Say("c1_02_danny_02"); // the rule is said once, whether he sulked or not
-            }
-            string[] poses = { "pose_finger_guns", "pose_shocked", "pose_stand" }; int pose = await c.Choose(new[] { "c1_02_ui_03", "c1_02_ui_04", "c1_02_ui_05" }); c.Set("selfie_pose", pose); c.Remember("selfie", pose.ToString());
-            using var hold = c.Freeze("selfie"); G.Player?.Teleport(spot.Pos, spot.Yaw); float face = Quaternion.LookRotation(side).eulerAngles.y; if (G.Player?.Transform) G.Player.Transform.rotation = Quaternion.Euler(0, face, 0);
-            Vector3 beside = spot.Pos + toward * 1.15f; peeky?.Teleport(beside, face); if (peeky != null) peeky.State = PeekyState.Perform; var cam = c.Held(spot.Pos + toward * 0.6f, face, 0.7f, 3.4f); c.Anim(poses[pose]); await c.Say("c1_02_danny_03");
-            using (var shoot = c.Verb("take_photo", "c1_02_ui_06", null, true)) { using var g = c.Goal("press", "Interact", c.Me); G.UI?.Prompt("[" + GameInput.Label(GameAction.Interact) + "] " + StoryContext.T("c1_02_ui_06")); await c.Until(() => shoot.Uses > 0 || GameInput.Down(GameAction.Interact), 30f); G.UI?.Prompt(null); }
-            c.Sfx("phone_photo"); await c.Fade(0.85f, 0f); await c.Fade(0f, 0.35f); c.ChatLater("c1_02_chat_06", 1.6f); await c.Wait(1.5f); G.UI?.UnlockAlbum("selfie_peeky");
-
-            // the hug. It is a good hug. It goes on
-            peeky?.SetPose("hug", 0.7f); c.Anim("hugged", 0.5f); await c.Wait(0.8f); await c.Say("c1_02_danny_04"); c.Chat("c1_02_chat_08"); var mom = c.Person("woman", "woman", spot.Pos + side * 5.4f - toward * 7f, 0); var child = c.Person("kid", "waving_kid", spot.Pos + side * 5f - toward * 7.7f, 0);
-            Vector3 exit = spot.Pos + side * 6f + toward * 9f; c.Beside(b => b.Walk(mom, exit, 1.15f)); c.Beside(async b => { b.Beside(x => x.Walk(child, exit - toward * 1f, 1.15f)); await b.Wait(3.4f); child?.LookAt(b.S.Point("nobody", cam.position + cam.right * 0.9f - cam.forward * 0.5f, Quaternion.identity)); child?.Play("wave"); });
-            await c.Wait(3.2f); c.Chat("c1_02_chat_09"); if (c.NG) await c.Wait(1.6f); await c.Say("c1_02_danny_05"); await c.Wait(1.3f); peeky?.SetPose("idle", 0.9f); c.Anim("idle", 0.6f); c.ChatLater("c1_02_chat_07", 20f); await c.Say("c1_02_crowd_01");
-            if (peeky != null) { peeky.State = PeekyState.Perform; var a = StoryContext.At("peeky_statue"); peeky.LeadTo(a.Pos + Quaternion.Euler(0, a.Yaw, 0) * new Vector3(2.6f, 0f, 0.7f)); }
-            await c.Say("c1_02_danny_06"); c.Done(); c.EndShot(1f); hold.Dispose(); await PickNext(c);
-        }
 
         // ---- c1.03 : sign the card, eat the burger
         static async Awaitable Burger(StoryContext c)
         {
-            c.Objective("c1_03_ui_01", "food_counter", "c1_03_ui_01_hint"); var till = StoryContext.At("food_counter"); var guy = c.Person("food_worker", "counter_guy", till.Pos - till.Forward * 1.1f, till.Yaw); guy?.LookAt(G.Player?.Transform);
+            c.Objective("c1_03_ui_01", "food_counter", "c1_03_ui_01_hint"); var till = StoryContext.At("food_counter"); var guy = c.Person("food_worker", "counter_guy", till.Pos + till.Forward * 1.3f, till.Yaw + 180f); guy?.LookAt(G.Player?.Transform); // the anchor stands where the customers stand
+            Vector3 card = till.Pos + till.Forward * 0.62f + Vector3.up * 1.06f + Right(till) * -0.35f; c.Spawn("card_linda", card, till.Yaw + 180f, "card_linda"); Prints.Put(c, ("c1_03_note_01", till.Pos + till.Forward * 1.9f + Vector3.up * 2.5f, 5f), ("c1_03_note_02", card + Vector3.up * 0.1f, 2.4f));
             await c.Go("food_counter", 2.4f); if (c.NG && c.Recall("burger") != "") { await c.Say("c1_03_danny_07"); await c.Wait(0.6f); }
-            c.Spawn("card_linda", till.Pos + Vector3.up * 1.06f - till.Forward * 0.4f, till.Yaw, "card_linda"); await c.Say("c1_03_crowd_01"); await c.Say("c1_03_danny_01"); await c.Say("c1_03_crowd_02"); await c.Say("c1_03_danny_02"); await c.Say("c1_03_crowd_03"); c.Chat("c1_03_chat_04");
+            guy?.Talk(true); await c.Say("c1_03_crowd_01"); guy?.Talk(false); await c.Say("c1_03_danny_01"); await c.Say("c1_03_crowd_02"); await c.Say("c1_03_danny_02"); await c.Say("c1_03_crowd_03"); c.Chat("c1_03_chat_04");
             await c.Interact("sign_card", "food_counter", "story_ui_sign", 0.9f, 2.8f); c.Sfx("pen_write"); G.UI?.Toast(StoryContext.T("c1_03_note_03"), 5f); c.Set("signed_linda", true); await c.Wait(1.4f);
 
             var table = StoryContext.At("food_table"); c.Spawn("merryfield_monster", table.Pos + Vector3.up * 0.76f + table.Forward * 0.55f, table.Yaw, "burger"); c.Sfx("tray_down", table.Pos); await c.Interact("sit_burger", "food_table", "story_ui_sit", 0f, 2.6f);
@@ -160,7 +155,8 @@ namespace OneWatching
         // ---- c1.04 : fifteen seconds against a professional
         static async Awaitable Contest(StoryContext c)
         {
-            var win = StoryContext.At("bellamys_window_r"); string how = c.NG ? G.Game?.Meta("last_death", "reach") ?? "reach" : "hand_on_hip"; var man = G.Enemies?.Mannequin("contest") ?? G.Enemies?.SpawnMannequin("contest", win.Pos, win.Yaw, how, 7); if (man != null) man.State = MannequinState.Prop; c.OnLeave(() => G.Enemies?.Despawn("contest"));
+            var win = StoryContext.At("bellamys_window_r"); if (c.NG && Seven is { } man) { man.SetPose(G.Game?.Meta("last_death", "reach") ?? "reach"); c.OnLeave(() => Seven?.SetPose("hand_on_hip")); } // it stands the way he died last
+            Tags(c);
             Vector3 stand = win.Pos + win.Forward * 2.7f, eyes = win.Pos + Vector3.up * 1.72f; c.Objective("c1_04_ui_01", "bellamys_window_r", "c1_04_ui_01_hint"); await c.Go(stand, 1.1f); await c.LookAt(eyes, 0.3f, 24f, 8f); await c.Say("c1_04_danny_01"); c.Chat("c1_04_chat_01"); c.ChatLater("c1_04_chat_02", 2.4f);
             bool won = false; for (int attempt = 0; attempt < 2 && !won; attempt++)
             {
@@ -173,7 +169,13 @@ namespace OneWatching
                 G.Audio?.WorldMute(0f, 1.2f); if (!moved) { won = true; if (cue >= 4) { await c.Until(() => !c.S.Speaking); c.Chat("c1_04_chat_05"); await c.Wait(1.5f); await c.Say("c1_04_danny_04"); } await c.Say("c1_04_danny_06"); c.ChatLater("c1_04_chat_08", 1f); }
                 else if (attempt == 0) { c.Chat("c1_04_chat_09"); await c.Say("c1_04_danny_05"); await c.Wait(0.8f); } else await c.Say("c1_04_danny_08");
             }
-            c.Remember("contest", won ? "won" : "lost"); c.ChatLater("c1_04_chat_07", 5f); var eight = StoryContext.Up("pedestal_8", 0.6f); c.Glance(eight, 0.3f, 1.8f); await c.LookAt(eight, 0.5f, 22f, 7f); await c.Say("c1_04_danny_07"); c.Done(); await PickNext(c, 1);
+            if (won) c.Glance(win.Pos + Vector3.up * 0.3f, 0.3f, 1.6f); c.Remember("contest", won ? "won" : "lost"); c.ChatLater("c1_04_chat_07", 5f); var eight = StoryContext.Up("pedestal_8", 0.6f); c.Glance(eight, 0.3f, 1.8f); await c.LookAt(eight, 0.5f, 22f, 7f); await c.Say("c1_04_danny_07"); c.Done(); await PickNext(c, 1);
+        }
+
+        /// <summary>A tag at every foot, one to seven. The eighth plinth has a tag as well, and nobody on it.</summary>
+        static void Tags(StoryContext c)
+        {
+            for (int n = 1; n <= 8; n++) { Vector3 at; if (n == 7) at = StoryContext.Pos("bellamys_window_r"); else if (G.World?.Prop("pedestal_" + n) is { } p && p) at = p.transform.position + Vector3.up * Top(p); else continue; var a = StoryContext.At("bellamys_window_r"); string tag = n is 7 or 8 ? "name_tag_" + n : "tag_foot"; if (n > 6 && !AssetCatalog.Has<GameObject>(tag)) tag = "tag_foot"; if (c.Spawn(tag, at + a.Forward * 0.24f + Right(a) * 0.12f, a.Yaw, "contest_tag_" + n) is { } go && go) Sit(go); }
         }
 
         // ---- c1.05 : it can't run everything at once
@@ -195,13 +197,15 @@ namespace OneWatching
         // ---- c1.06 : there is a church under the mall
         static async Awaitable GlassFloor(StoryContext c)
         {
-            c.Objective("c1_06_ui_01", "atrium_glass", "c1_06_ui_01_hint"); Vector3 candle = StoryContext.Up("chapel_candles", 1f), pane = StoryContext.Pos("chapel_glass_above"); bool lit = !c.NG;
-            if (lit) { G.World?.AddLamp("one_candle", candle, Vector3.down, new Color(1f, 0.64f, 0.3f), 0.9f, 4.5f); c.OnLeave(() => G.World?.RemoveLamp("one_candle")); }
+            c.Objective("c1_06_ui_01", "atrium_glass", "c1_06_ui_01_hint"); var edge = StoryContext.At("atrium_glass"); Vector3 candle = StoryContext.Up("chapel_candles", 1f), pane = StoryContext.Pos("chapel_glass_above"), plaque = edge.Pos + Vector3.up * 0.02f + Right(edge) * 1.1f; bool lit = !c.NG; if (!lit) PlanLamps.Set("candle_n candles_l candles_r candles_altar candles_wall", 0f); // second playthrough: nobody has lit one
+            Prints.Put(c, ("c1_06_note_01", plaque, 3.4f), ("c1_06_note_02", plaque + Right(edge) * 0.35f, 2.2f));
             await c.Go("atrium_glass", 1.6f); G.UI?.Toast(StoryContext.T("c1_06_ui_02"), 4f); c.ChatAt((1f, "c1_06_chat_01"), (4f, "c1_06_chat_02"), (16f, "c1_06_chat_07")); bool Lying() => G.Player != null && G.Player.IsCrouching && c.Near(pane, 4.8f);
-            c.Beside(async b => { await b.Until(() => !Lying() && GameInput.IdleSeconds > 14f || Lying() && b.S.BeatTime > 40f); var kid = b.Person("kid", "kid", b.Me + new Vector3(-5f, 0, 1f), 90f); await b.Walk(kid, b.Me + new Vector3(-1f, 0, 0.1f), 1.4f); kid?.Play("lie_front"); await b.Wait(1.2f); await b.Say("c1_06_crowd_01"); await b.Say("c1_06_danny_05"); });
-            using (c.Goal("crouch", "glass", StoryContext.Pos("atrium_glass"))) await c.Until(Lying);
-            c.Anim("lie_front", 0.5f); c.Mute(0.55f, 2f); Vector3 at = c.Me; var top = c.Shot(at + new Vector3(0.7f, 2.9f, -1.6f), Vector3.Lerp(at, candle, 0.35f), 1.4f, 52f); c.ChatAt((2f, "c1_06_chat_03"), (6f, "c1_06_chat_04"), (7.4f, "c1_06_chat_05"), (8.3f, "c1_06_chat_06")); c.Beside(async b => { await b.Say("c1_06_danny_01"); await b.Say("c1_06_danny_02"); });
-            using (c.Goal("crouch", "glass_frame", at)) await c.Sustain(() => G.Player == null || G.Player.IsCrouching || GameInput.Held(GameAction.Crouch), 4f); await c.Until(() => !c.S.Speaking); if (lit) { await c.Say("c1_06_danny_03"); c.ChatLater("c1_06_chat_08", 1f); } await c.Say("c1_06_danny_04"); c.Done(); c.Anim("idle", 0.6f); c.EndShot(1f); G.Audio?.WorldMute(0f, 1.5f); await PickNext(c, 3);
+            c.Beside(async b => { await b.Until(() => !Lying() && GameInput.IdleSeconds > 14f || Lying() && b.S.BeatTime > 40f); var kid = b.Person("girl", "glass_kid", b.Me + new Vector3(-5f, 0, 1f), 90f); await b.Walk(kid, b.Me + new Vector3(-1f, 0, 0.1f), 1.4f); kid?.Play("lie_front"); await b.Wait(1.2f); await b.Say("c1_06_crowd_01"); await b.Say("c1_06_danny_05"); });
+            using (c.Goal("crouch", "glass", edge.Pos)) await c.Until(Lying);
+            c.Anim("lie_front", 0.5f); c.Mute(0.55f, 2f); Vector3 at = c.Me; c.Shot(at + new Vector3(0.7f, 2.9f, -1.6f), Vector3.Lerp(at, candle, 0.35f), 1.4f, 52f); c.ChatAt((2f, "c1_06_chat_03"), (6f, "c1_06_chat_04"), (7.4f, "c1_06_chat_05"), (8.3f, "c1_06_chat_06")); c.Beside(async b => { await b.Say("c1_06_danny_01"); Coin(b, at); await b.Say("c1_06_danny_02"); });
+            using (c.Goal("crouch", "glass_frame", at)) await c.Sustain(() => G.Player == null || G.Player.IsCrouching || GameInput.Held(GameAction.Crouch), 4f); await c.Until(() => !c.S.Speaking); if (lit) { await c.Say("c1_06_danny_03"); c.ChatLater("c1_06_chat_08", 1f); } await c.Say("c1_06_danny_04"); Coin(c, at); c.Done(); c.Anim("idle", 0.6f); c.EndShot(1f); G.Audio?.WorldMute(0f, 1.5f); await PickNext(c, 3);
         }
+        /// <summary>One falls out of his own shirt pocket while he lies there. It is on the glass when the glass breaks.</summary>
+        static void Coin(StoryContext c, Vector3 at) { if (c.Get("coin_on_glass", false)) return; c.Set("coin_on_glass", true); Vector3 p = at + new Vector3(0.42f, 0.01f, 0.5f); var coin = c.Spawn("coin", p, 0f, "danny_coin", keep: true); if (coin) Sit(coin); c.Sfx("coin_land", p, 0.6f); }
     }
 }

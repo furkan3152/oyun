@@ -100,14 +100,17 @@
   "wps": 3.77
  },
  "danny_real": {
-  "f0": 151.4,
-  "f0_range_st": 27.4,
-  "noise_db": -73.4,
-  "prompt": "(A young American guy, 22, friendly and boyish, slightly nasal tenor, relaxed suburban accent, quick casual mumbled delivery, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now.",
-  "seed": 87527,
-  "take": 1,
+  "f0": 113.9,
+  "hum": 0.73,
+  "noise_db": -65.3,
+  "prompt": "(A 29-year-old American man with a warm, dry baritone chest voice, a little tired, plain and grown-up, quick, casual, throws his lines away, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
+  "seed": 87528,
+  "spread_st": 2.41,
+  "take": 2,
+  "throat_cm": 17.5,
   "wer": 0.0,
-  "wps": 4.12
+  "why": "Of ten: a grown man's chest voice at 114 Hz, plain and dry, even pace with two real stops, the quietest background of all (-65 dB). In the callback he stayed the same man in four scenes, 113 to 120 Hz in calm lines, 162 when he shouts; numbers 1 and 5 lost him in the shout, 6 kept him but slid down to 86 Hz and creaked.",
+  "wps": 3.84
  },
  "danny_whisper": {
   "f0": 259.6,

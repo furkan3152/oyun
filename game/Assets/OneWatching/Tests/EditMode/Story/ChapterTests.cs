@@ -43,7 +43,7 @@ namespace OneWatching.Tests
         }
 
         // ---- the guide
-        static string Guide { get { string p = Path.GetFullPath(Path.Combine(Application.dataPath, "../../docs/tech/story-authoring.md")); if (!File.Exists(p)) Assert.Ignore("no documents beside the project"); return File.ReadAllText(p).Replace("\r", ""); } }
+        static string Guide => File.ReadAllText(Repo.Need("docs/tech/story-authoring.md")).Replace("\r", "");
         [TestCase("ExampleChapter.cs")] [TestCase("ExampleDeath.cs")] public void TheGuideShowsTheCodeThatCompiles(string file) => StringAssert.Contains(File.ReadAllText(Malls.Asset("OneWatching/Tests/EditMode/Story/" + file)).Replace("\r", "").Trim(), Guide);
         [Test] public void EveryWordOfTheGuideExists()
         {

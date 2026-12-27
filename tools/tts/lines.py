@@ -39,6 +39,9 @@ def signature(l):
     h = hashlib.sha1(open(ref, "rb").read()).hexdigest() if os.path.exists(ref) else ""
     dry = hashlib.sha1(json.dumps([l["say"], l["act"], r["style"], h, g["cfg"], g["steps"], r.get("cfg"), l["cut"], CAST["model"]["id"]]).encode()).hexdigest()[:16]
     return dry, hashlib.sha1(json.dumps([dry, l["chain"], CAST["loudness_lufs"].get(l["register"]), VERSION]).encode()).hexdigest()[:16]
+def prompt(l):
+    """What the voice model is told: how this register sounds, how this line is played, and the words."""
+    v = CAST["voices"][l["voice"]]["registers"][l["register"]]; act = l["act"][:1].lower() + l["act"][1:]; return f"({', '.join(x for x in (v['style'], act) if x)}){l['say']}"
 VERSION = 2 # raise when post.py changes the sound
 if __name__ == "__main__":
     import collections

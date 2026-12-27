@@ -4,15 +4,16 @@ namespace OneWatching.PlayerLogic
     /// <summary>Where one hand rests, in camera space, for a right hand. The left hand mirrors x.</summary>
     public struct HandPose
     {
-        public Vector3 Pos, Fingers, Back; public float Curl, Thumb;
-        public HandPose(Vector3 pos, Vector3 fingers, Vector3 back, float curl, float thumb) { Pos = pos; Fingers = fingers.normalized; Back = back.normalized; Curl = curl; Thumb = thumb; }
-        public static HandPose Mix(in HandPose a, in HandPose b, float k) => new() { Pos = Vector3.Lerp(a.Pos, b.Pos, k), Fingers = Vector3.Slerp(a.Fingers, b.Fingers, k), Back = Vector3.Slerp(a.Back, b.Back, k), Curl = Mathf.Lerp(a.Curl, b.Curl, k), Thumb = Mathf.Lerp(a.Thumb, b.Thumb, k) };
+        public Vector3 Pos, Fingers, Back; public float Curl, Thumb; /** 1: the fingers lie as Grasp says, not as Curl and Thumb do */ public float Hold;
+        public HandPose(Vector3 pos, Vector3 fingers, Vector3 back, float curl, float thumb) { Pos = pos; Fingers = fingers.normalized; Back = back.normalized; Curl = curl; Thumb = thumb; Hold = 0f; }
+        public static HandPose Mix(in HandPose a, in HandPose b, float k) => new() { Pos = Vector3.Lerp(a.Pos, b.Pos, k), Fingers = Vector3.Slerp(a.Fingers, b.Fingers, k), Back = Vector3.Slerp(a.Back, b.Back, k), Curl = Mathf.Lerp(a.Curl, b.Curl, k), Thumb = Mathf.Lerp(a.Thumb, b.Thumb, k), Hold = Mathf.Lerp(a.Hold, b.Hold, k) };
         public HandPose Mirror() { Pos.x = -Pos.x; Fingers.x = -Fingers.x; Back.x = -Back.x; return this; }
 
         static HandPose P(float x, float y, float z, float fx, float fy, float fz, float bx, float by, float bz, float curl, float thumb) => new(new Vector3(x, y, z), new Vector3(fx, fy, fz), new Vector3(bx, by, bz), curl, thumb);
+        static HandPose Held(HandPose p) { p.Hold = 1f; return p; }
         // Low and loose, thumbs up, fingertips just inside the picture.
         public static readonly HandPose Rest = P(.21f, -.20f, .37f, -.30f, .22f, .93f, .75f, .62f, .1f, 38, 18), RunFront = P(.17f, -.17f, .39f, -.15f, .60f, .75f, .95f, .1f, .2f, 72, 45), RunBack = P(.25f, -.31f, .24f, -.1f, .1f, 1f, .95f, .3f, .1f, 72, 45);
-        public static readonly HandPose Torch = P(.195f, -.165f, .37f, -.10f, .04f, 1f, .93f, .36f, 0f, 78, 40), PhoneLow = P(.17f, -.215f, .33f, -.25f, .75f, .60f, .35f, -.35f, .85f, 46, 34), PhoneUp = P(.09f, -.14f, .345f, -.12f, .97f, .18f, .1f, -.1f, 1f, 42, 26);
+        /** palm up under the barrel, the thumb along it */ public static readonly HandPose Torch = Held(P(.205f, -.186f, .345f, -.60f, .10f, .79f, .20f, -.95f, .25f, 78, 40));
         public static readonly HandPose Crouch = P(.235f, -.20f, .36f, -.35f, .05f, .93f, .45f, .88f, .1f, 24, 14), Corner = P(.21f, -.03f, .39f, .12f, .97f, .18f, -.15f, .05f, -1f, 16, 10), Mouth = P(.045f, -.108f, .175f, -.95f, .25f, .05f, .1f, -.1f, 1f, 22, 18), Chest = P(.07f, -.255f, .235f, -.92f, .30f, .12f, .1f, .15f, 1f, 20, 16);
         public static readonly HandPose Reach = P(.10f, -.10f, .44f, -.05f, .20f, 1f, .35f, .92f, .1f, 20, 12), CarryOne = P(.19f, -.185f, .38f, -.25f, .25f, .93f, .75f, -.62f, .1f, 52, 30), CarryTwo = P(.17f, -.18f, .37f, -.55f, -.05f, .83f, .82f, -.50f, .3f, 34, 20);
         /// <summary>A can hangs from both hands, low in the picture. Paper is held up to be read.</summary>
@@ -20,6 +21,61 @@ namespace OneWatching.PlayerLogic
         /// <summary>One hand on a ladder: up fast to the next rung, down slowly with the body. phase 0..1 over two rungs.</summary>
         public static HandPose Rung(float phase) { phase = Mathf.Repeat(phase, 1f); float y = phase < .3f ? Mathf.Lerp(-.22f, .16f, Ease.S(phase / .3f)) : Mathf.Lerp(.16f, -.22f, (phase - .3f) / .7f); return P(.15f, y, .36f - (phase < .3f ? .05f * Mathf.Sin(phase / .3f * Mathf.PI) : 0f), -.1f, .75f, .65f, .05f, .55f, -.8f, phase < .3f ? 40f : 80f, 40); }
         public static readonly HandPose Window = P(.27f, -.13f, .38f, .25f, .85f, .45f, .55f, .25f, -.75f, 14, 8), Push = P(.13f, -.045f, .36f, .10f, .93f, .35f, .05f, .25f, -1f, 26, 14), Down = P(.24f, -.42f, .22f, 0f, -.6f, .8f, .95f, .2f, 0f, 30, 15);
+    }
+
+    /// <summary>Fingers round a thing. Each hand has one: the left holds the phone, the right the torch.</summary>
+    public sealed class Grasp
+    {
+        /// <summary>Degrees at the three joints of index, middle and ring finger.</summary>
+        public Vector3[] Bend; /** how far each finger leans to the thumb */ public float[] Fan;
+        /// <summary>Where the three bones of the thumb point: x along the palm to the fingers, y out of the back of the hand, z to the thumb's side.</summary>
+        public Vector3[] Thumb;
+        public static readonly Grasp Phone = new() { Bend = new Vector3[] { new(3f, 17f, 58f), new(5f, 33f, 58f), new(2f, 14f, 50f) }, Fan = new[] { 5f, 0f, -2f }, Thumb = new Vector3[] { new(.45f, -.88f, .15f), new(.88f, -.47f, -.12f), new(.97f, .12f, -.25f) } };
+        public static readonly Grasp Torch = new() { Bend = new Vector3[] { new(48f, 66f, 40f), new(54f, 72f, 42f), new(58f, 76f, 44f) }, Fan = new[] { 4f, 0f, -3f }, Thumb = new Vector3[] { new(.62f, -.62f, .46f), new(.86f, -.22f, .46f), new(.90f, .10f, .42f) } };
+        public static Grasp Of(float side) => side < 0f ? Phone : Torch;
+    }
+
+    /// <summary>
+    /// The phone held sideways in his left hand, from below: the lower edge lies in the palm, the fingers go up behind it and their tips come over the upper edge, the thumb rests on the front.
+    /// Everything is measured from the phone, so the hand is always where the phone is. Its axes: x along it to the right, y to the upper edge, z away from the eye; the glass is z = 0, the middle is the origin.
+    /// Places in the picture are in reference pixels from its middle (the picture is 1080 high), like the interface.
+    /// </summary>
+    public static class PhoneHold
+    {
+        static readonly Vector3 wrist = new(-.036f, -.142f, .036f), fingers = new(.07f, 1f, 0f), back = new(-.03f, 0f, 1f);
+        /// <summary>Filming: low, a little left of the middle, a third of the picture wide, all of it above the lower edge. He looks at the thing itself over the phone, not at the phone.</summary>
+        public static readonly Vector2 Film = new(-120f, -322f); /** his only light: lower, out of the way */ public static readonly Vector2 Lamp = new(-385f, -455f); /** below the picture */ public static readonly Vector2 Pocket = new(-330f, -800f);
+        /// <summary>Width of the case in the picture when he holds it out.</summary>
+        public const float Wide = 620f;
+
+        static float Metre(float verticalFov, float depth) => 2f * depth * Mathf.Tan(verticalFov * .5f * Mathf.Deg2Rad) / ScreenShape.Reference;
+        /// <summary>Held out at arm's length: as wide in the picture at every field of view, and turned most of the way to the eye.</summary>
+        public static void Out(Vector2 at, float roll, float verticalFov, out Vector3 centre, out Quaternion turn)
+        {
+            float d = Mathf.Clamp(PhoneFrame.Metres * ScreenShape.Reference / (Wide * 2f * Mathf.Tan(verticalFov * .5f * Mathf.Deg2Rad)), .16f, .39f), k = Metre(verticalFov, d); centre = new Vector3(at.x * k, at.y * k, d);
+            turn = Q.Look(Vector3.Lerp(Vector3.forward, centre.normalized, .75f), Vector3.up) * Q.Axis(Vector3.forward, roll);
+        }
+        /// <summary>Behind the drawn phone, exactly as large and as flat. down: how far the interface has moved it down, in pixels.</summary>
+        public static void Read(float verticalFov, float aspect, float down, out Vector3 centre, out Quaternion turn)
+        {
+            float d = PhoneFrame.Depth(verticalFov); centre = PhoneFrame.InCamera(verticalFov, aspect, d, .5f, .5f); centre.y -= down * Metre(verticalFov, d); turn = Q.Axis(Vector3.forward, -PhoneFrame.Tilt);
+        }
+        /// <summary>The hand for a phone at this place, written for a right hand like every other pose.</summary>
+        public static HandPose Hand(Vector3 centre, Quaternion turn) => new HandPose { Pos = centre + turn * wrist, Fingers = turn * fingers.normalized, Back = turn * back.normalized, Curl = 40f, Thumb = 24f, Hold = 1f }.Mirror();
+        static readonly Quaternion hand = Q.Look(fingers, back);
+        // seen from outside he holds it by both ends: the right hand, and the left as its mirror
+        static readonly Vector3 endWrist = new(.106f, -.118f, .034f); static readonly Quaternion endHand = Q.Look(new Vector3(-.48f, .88f, .04f), new Vector3(.25f, .09f, 1f));
+        /// <summary>The right hand at the right end of a phone at this place.</summary>
+        public static void AtTheEnd(Vector3 centre, Quaternion turn, out Vector3 wristAt, out Vector3 fingersTo, out Vector3 backTo) { wristAt = centre + turn * endWrist; fingersTo = turn * endHand * Vector3.forward; backTo = turn * endHand * Vector3.up; }
+        // from behind the end of the phone, around it, and flat on the glass
+        static readonly Vector3[] endThumb = { new Vector3(-.20f, .60f, -.75f).normalized, new Vector3(-.60f, .70f, -.35f).normalized, new Vector3(-.92f, .38f, .05f).normalized };
+        /// <summary>Where a bone of the thumb points (0 the one at the hand, 2 the tip) when he holds a phone turned like this by both ends.</summary>
+        public static Vector3 ThumbAtTheEnd(int bone, bool left, Quaternion turn) { var d = endThumb[bone]; if (left) d.x = -d.x; return turn * d; }
+        public static void PhoneAtTheEnd(Vector3 at, Quaternion handTurn, out Vector3 centre, out Quaternion turn) { turn = handTurn * Q.Inv(endHand); centre = at - turn * endWrist; }
+        /// <summary>The other way round: where the phone is when the wrist is here and the hand (z the fingers, y its back) is turned like this.</summary>
+        public static void Phone(Vector3 at, Quaternion handTurn, out Vector3 centre, out Quaternion turn) { turn = handTurn * Q.Inv(hand); centre = at - turn * wrist; }
+        /// <summary>The model stands upright and looks along its z: laid down with its top to the left, like the one the interface draws.</summary>
+        public static readonly Quaternion Lying = Q.Look(Vector3.back, Vector3.left);
     }
 
     /// <summary>Two-bone reach: where the elbow goes for a wrist target, with the arm never fully straight.</summary>

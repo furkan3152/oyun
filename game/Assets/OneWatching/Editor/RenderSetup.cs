@@ -40,7 +40,7 @@ namespace OneWatching.EditorTools
         static UniversalRenderPipelineAsset Pipeline(string name, int q, ScriptableRendererData renderer)
         {
             string path = $"{Folder}/URP_{name}.asset"; var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path); if (a == null) { a = UniversalRenderPipelineAsset.Create(renderer); AssetDatabase.CreateAsset(a, path); }
-            a.supportsHDR = true; a.supportsCameraDepthTexture = true; a.supportsCameraOpaqueTexture = false; a.msaaSampleCount = 1; a.renderScale = 1f; a.shadowDistance = new[] { 14f, 24f, 36f }[q]; a.shadowCascadeCount = 1; a.shadowDepthBias = .6f; a.shadowNormalBias = .5f; a.maxAdditionalLightsCount = 8; a.additionalLightsShadowmapResolution = new[] { 1024, 2048, 4096 }[q]; a.useSRPBatcher = true; a.colorGradingLutSize = 32;
+            a.supportsHDR = true; a.supportsCameraDepthTexture = true; a.supportsCameraOpaqueTexture = false; a.msaaSampleCount = 1; a.renderScale = 1f; a.shadowDistance = new[] { 14f, 24f, 36f }[q]; a.shadowCascadeCount = 1; a.shadowDepthBias = .6f; a.shadowNormalBias = .5f; a.maxAdditionalLightsCount = 8; a.additionalLightsShadowmapResolution = new[] { 1024, 2048, 4096 }[q]; a.useSRPBatcher = true; a.colorGradingMode = ColorGradingMode.HighDynamicRange; a.colorGradingLutSize = 48; // the low range table holds 1/255 in linear light: dark rooms fall into coloured patches
             // settings without a public setter
             var s = new SerializedObject(a);
             Set("m_MainLightRenderingMode", (int)LightRenderingMode.Disabled); // no sun in a closed mall

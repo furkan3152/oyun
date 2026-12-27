@@ -1,5 +1,5 @@
 """Compares auditions: words, pitch, rate, noise, identity across takes and distance to every other voice. Usage: pick.py [invent|registers]
-Writes $VOICE_TEMP/aud/scores.json, a ranking on screen and a spectrogram sheet per voice. `pick.py keep danny_real_3 ...` stores the choice."""
+Writes $VOICE_TEMP/aud/scores.json, a ranking on screen and a spectrogram sheet per voice. `pick.py keep "danny_real_3=the reason" ...` stores the choice."""
 import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TEMP = os.environ.get("VOICE_TEMP", "/tmp/claude-0/s/282951432626/scratchpad/voices"); A = os.path.join(TEMP, "aud"); S = os.path.join(A, "scores.json")
 import numpy as np, soundfile as sf
@@ -16,8 +16,8 @@ def sheets(names):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["keep"]:
         import post; man = os.path.join(HERE, "refs", "refs.json"); R = json.load(open(man)) if os.path.exists(man) else {}
-        for k in sys.argv[2:]:
-            v, _, n = k.rpartition("_"); x, sr = sf.read(os.path.join(A, k + ".wav")); x = post.loud(post.trim(post.clean(post.hp(x, sr, 55), sr), sr, .08, .15), sr, -23, -3); reg = v.rpartition("_")[2]; r = CAST["voices"][v[:-len(reg) - 1]]["registers"][reg]; x = post.loud(post.unvoice(x, sr), sr, -23, -3) if r.get("unvoice") and json.load(open(S)).get(k, {}).get("hum", 0) > .35 else x; sf.write(os.path.join(HERE, "refs", v + ".wav"), x[:int(sr * 11)], sr, subtype="PCM_16"); i = json.load(open(os.path.join(A, k + ".json"))); s = json.load(open(S)).get(k, {}); R[v] = {"prompt": i["text"], "seed": i["seed"], "take": int(n), **{m: s[m] for m in ("f0", "f0_range_st", "wps", "wer", "noise_db", "hum") if m in s}}
+        for k in sys.argv[2:]: # name_register_take=why this one
+            k, _, why = k.partition("="); v, _, n = k.rpartition("_"); x, sr = sf.read(os.path.join(A, k + ".wav")); x = post.loud(post.trim(post.clean(post.hp(x, sr, 55), sr), sr, .08, .15), sr, -23, -3); reg = v.rpartition("_")[2]; r = CAST["voices"][v[:-len(reg) - 1]]["registers"][reg]; x = post.loud(post.unvoice(x, sr), sr, -23, -3) if r.get("unvoice") and json.load(open(S)).get(k, {}).get("hum", 0) > .35 else x; sf.write(os.path.join(HERE, "refs", v + ".wav"), x[:int(sr * 11)], sr, subtype="PCM_16"); i = json.load(open(os.path.join(A, k + ".json"))); s = json.load(open(S)).get(k, {}); R[v] = {"prompt": i["text"], "seed": i["seed"], "take": int(n), **{m: s[m] for m in ("f0", "f0_range_st", "spread_st", "wps", "wer", "noise_db", "hum", "throat_cm") if m in s}, **({"why": why} if why else {})}
         json.dump(R, open(man, "w"), indent=1, ensure_ascii=False, sort_keys=True); sys.exit()
     import listen; T = json.load(open(S)) if os.path.exists(S) else {}
     for f in sorted(glob.glob(os.path.join(A, "*.wav"))):

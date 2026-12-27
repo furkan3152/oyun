@@ -182,7 +182,11 @@ namespace OneWatching.World
                 var boxes = m.Manifest.Boxes(p, size); foreach (var b in boxes) { var c = holder.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; if (!p.Dynamic && !spawned) m.Solids.Add(new Solid { Id = p.Id, Kind = "furniture", Center = holder.transform.TransformPoint(b.center), Size = b.size, Rot = holder.transform.rotation, Opaque = false }); }
                 // One can stand in it: it hides from the sides that are there.
                 if (p.Parts != null && !p.Dynamic) foreach (var b in p.Parts) { if (b.max.y < 1.2f) continue; var s = new GameObject("sight") { layer = Lay.Sight }; s.transform.SetParent(holder.transform, false); var c = s.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; }
-                else if (!p.Dynamic && size.y > 1.7f && size.x > .5f) { var s = new GameObject("sight") { layer = Lay.Sight }; s.transform.SetParent(holder.transform, false); var c = s.AddComponent<BoxCollider>(); c.center = Vector3.up * size.y / 2; c.size = size; }
+                else if (!p.Dynamic && size.x > .5f)
+                {
+                    // As high as the body that was measured, not as high as the sign on two posts above it: over a counter one looks, and reaches.
+                    float high = 0; foreach (var b in boxes) high = Mathf.Max(high, b.max.y); if (high > 1.68f) { var s = new GameObject("sight") { layer = Lay.Sight }; s.transform.SetParent(holder.transform, false); var c = s.AddComponent<BoxCollider>(); c.center = Vector3.up * high / 2; c.size = new Vector3(size.x, high, size.z); }
+                }
             }
             if (p.Dynamic) { var body = holder.AddComponent<Rigidbody>(); body.mass = Mathf.Clamp(size.x * size.y * size.z * 120, .2f, 40); body.isKinematic = true; body.interpolation = RigidbodyInterpolation.Interpolate; holder.AddComponent<LooseProp>().Init(m, zone); }
             else if (spawned) holder.AddComponent<LooseProp>().Init(m, zone); // may be carried off

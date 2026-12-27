@@ -69,9 +69,14 @@ namespace OneWatching
         int botPage;
 
         // a real picture of every clip he films tonight
+        /// <summary>The 16:9 middle of the picture inside the window, 0..1. Bars and the ends of a very wide picture stay out of his clips.</summary>
+        public static Rect ClipPart(Rect picture, int width, int height)
+        {
+            float wide = picture.width * width, high = picture.height * height; if (wide < 1f || high < 1f) return picture; float w = picture.width * Mathf.Min(1f, high * 16f / 9f / wide), h = picture.height * Mathf.Min(1f, wide * 9f / 16f / high); return new Rect(picture.center.x - w / 2f, picture.center.y - h / 2f, w, h);
+        }
         void OnClip(string id) => StartCoroutine(Snap()); System.Collections.IEnumerator Snap()
         {
-            yield return new WaitForEndOfFrame(); var big = RenderTexture.GetTemporary(Screen.width, Screen.height, 0); ScreenCapture.CaptureScreenshotIntoRenderTexture(big); var rt = new RenderTexture(480, 270, 0) { name = "Clip" }; bool flip = SystemInfo.graphicsUVStartsAtTop; Graphics.Blit(big, rt, flip ? new Vector2(1, -1) : Vector2.one, flip ? new Vector2(0, 1) : Vector2.zero); RenderTexture.ReleaseTemporary(big);
+            yield return new WaitForEndOfFrame(); var big = RenderTexture.GetTemporary(Screen.width, Screen.height, 0); ScreenCapture.CaptureScreenshotIntoRenderTexture(big); var rt = new RenderTexture(480, 270, 0) { name = "Clip" }; bool flip = SystemInfo.graphicsUVStartsAtTop; var part = ClipPart(ScreenShape.Now, Screen.width, Screen.height); Graphics.Blit(big, rt, new Vector2(part.width, flip ? -part.height : part.height), new Vector2(part.x, flip ? 1f - part.y : part.y)); RenderTexture.ReleaseTemporary(big);
             phoneState.Clips.Insert(0, (rt, viewers)); if (phoneState.Clips.Count > 12) { var o = phoneState.Clips[12]; phoneState.Clips.RemoveAt(12); if (o.picture is RenderTexture r) { r.Release(); Destroy(r); } }
         }
 

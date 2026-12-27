@@ -133,6 +133,16 @@ namespace OneWatching.Tests
         [Test] public void DarkFramesBecomeLoud() { var p = new Color32[64 * 36]; for (int i = 0; i < p.Length; i++) p[i] = new Color32((byte)(i % 40), (byte)(i % 30), (byte)(i % 20), 255); float before = (float)p.Average(c => c.r + c.g + c.b); CheapFilter.Apply(p, 64, 36); Assert.Greater((float)p.Average(c => c.r + c.g + c.b), before * 2); var black = new Color32[64 * 36]; CheapFilter.Apply(black, 64, 36); Assert.AreEqual(0, black[0].r); }
     }
 
+    /// <summary>The pictures of his clips are 16:9 in every window, cut from the middle, never squeezed, and without the bars.</summary>
+    public class ClipPictureTests
+    {
+        [TestCase(1920, 1080)] [TestCase(3440, 1440)] [TestCase(1920, 1200)] [TestCase(1280, 1024)] [TestCase(1080, 1920)] public void IsTheMiddle(int w, int h)
+        {
+            var see = ScreenShape.View(w, h); var r = UIService.ClipPart(see, w, h); Assert.AreEqual(16f / 9f, r.width * w / (r.height * h), .003f); Assert.GreaterOrEqual(r.xMin, see.xMin - .0001f); Assert.LessOrEqual(r.xMax, see.xMax + .0001f); Assert.GreaterOrEqual(r.yMin, see.yMin - .0001f); Assert.LessOrEqual(r.yMax, see.yMax + .0001f);
+            Assert.AreEqual(see.center.x, r.center.x, .0001f); Assert.AreEqual(see.center.y, r.center.y, .0001f); Assert.IsTrue(Mathf.Abs(r.width - see.width) < .001f || Mathf.Abs(r.height - see.height) < .001f, "smaller than it has to be");
+        }
+    }
+
     public class UISettingTests
     {
         static string Dir => Path.Combine(Application.dataPath, "StreamingAssets/lines");

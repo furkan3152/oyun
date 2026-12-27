@@ -190,6 +190,10 @@ namespace OneWatching
         // ---- second wave: things in the hand
         /// <summary>Id of the thing in the right hand (IThings), or null. Hold shows it, null puts it into the bag. Things for two hands: no light, no phone, no running.</summary>
         string Held => null; void Hold(string thingId) { }
+        /// <summary>What [Interact] would use now, or null.</summary>
+        IInteractable InFocus => null;
+        /// <summary>False when nobody who walks up to it, from no side, could put a hand on it: it lies in a wall, or furniture is in the way. The bot asks this for everything a scene offers.</summary>
+        bool InReach(IInteractable it) => true;
     }
     public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract();
         /// <summary>Work for two hands. While he carries something in both, there is no prompt here, only the reminder that he can put it down; nothing is refused.</summary>

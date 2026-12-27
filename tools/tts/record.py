@@ -14,7 +14,7 @@ import argparse, collections, fcntl, json, os, re, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, soundfile as sf
 import post
-from lines import CAST, OUT, REFS, TEMP, all_lines, dry_of, signature
+from lines import CAST, OUT, REFS, TEMP, all_lines, dry_of, prompt, signature
 RATE = 48000; GEN = CAST["generation"]; STATE = os.path.join(HERE, "state.json"); DUR = os.path.join(OUT, "durations.json"); DRY = os.path.join(TEMP, "dry"); TAKES = os.path.join(TEMP, "takes")
 
 def read(p): return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
@@ -40,8 +40,10 @@ def judge(l, m, runaway):
     if "same" in m: p["identity"] = 1.2 * max(0, (.30 if whisper or short else .42) - m["same"])
     if c["f0"] and not whisper and m.get("f0") and m["voiced"] > .25: p["pitch"] = .8 * max(0, m["f0"] / (c["f0"][1] * 1.25) - 1, c["f0"][0] * .85 / m["f0"] - 1)
     if whisper and not CAST["voices"][l["voice"]]["registers"]["whisper"].get("soft"): p["not_whispered"] = .5 * max(0, m["hum"] - .35)
+    if not whisper and n >= 4 and m.get("spread", 9) < 1.25: p["flat"] = .25 # read out, not said
+    if m.get("opens", -90) > -16: p["clipped_start"] = .22 # the voice was already sounding in the first hundredth of a second
     # Taste: decides between takes that are all correct. Closer to the reference, natural pace, not flat.
-    t = .25 * max(0, .75 - m.get("same", .75)) + (0 if short else .06 * abs(np.log(max(.3, m["wps"]) / (lo * hi) ** .5))) + (.05 if m.get("f0_range_st", 9) < 3 and not whisper else 0); p["taste"] = min(.3, t)
+    t = .25 * max(0, .75 - m.get("same", .75)) + (0 if short else .06 * abs(np.log(max(.3, m["wps"]) / (lo * hi) ** .5))) + (0 if whisper or short else .06 * max(0, 2.2 - m.get("spread", 2.2))); p["taste"] = min(.3, t)
     return round(sum(p.values()), 3), {k: round(v, 3) for k, v in p.items() if v > .001}
 
 def finish(l, state, dur):
@@ -96,8 +98,8 @@ def main():
     import engine
     q = Queue(); takes = collections.defaultdict(list); due = {}
     def ask(l, k, seed=None):
-        v = CAST["voices"][l["voice"]]["registers"][l["register"]]; n = len(l["say"].split()); act = ", ".join(x for x in (v["style"], l["act"][:1].lower() + l["act"][1:]) if x)
-        q.q.append({"id": l["id"], "seed": seed if seed is not None else (zlib.crc32(l["id"].encode()) + 7919 * k) % 2 ** 31, "k": k, "text": f"({act}){l['say']}", "ref": os.path.join(REFS, f"{l['voice']}_{l['register']}.wav"), "cfg": v.get("cfg", GEN["cfg"]), "steps": GEN["steps"], "max_seconds": 3 + n * .85}); due[l["id"]] = due.get(l["id"], 0) + 1
+        v = CAST["voices"][l["voice"]]["registers"][l["register"]]; n = len(l["say"].split())
+        q.q.append({"id": l["id"], "seed": seed if seed is not None else (zlib.crc32(l["id"].encode()) + 7919 * k) % 2 ** 31, "k": k, "text": prompt(l), "ref": os.path.join(REFS, f"{l['voice']}_{l['register']}.wav"), "cfg": v.get("cfg", GEN["cfg"]), "steps": GEN["steps"], "max_seconds": 3 + n * .85}); due[l["id"]] = due.get(l["id"], 0) + 1
     for id, l in speak.items():
         old = state.get(id, {}); start = old.get("tried", 0) if a.again else 0
         if not a.again and old.get("dry") == signature(l)[0]: ask(l, 0, old["seed"]) # same line, dry master lost: say it again exactly
@@ -105,10 +107,10 @@ def main():
     ears = Ears(); t0 = time.time(); m = engine.load(threads=a.threads); print(f"model ready in {time.time() - t0:.0f} s", flush=True); t0 = time.time(); audio = 0; n = 0
     while q.q:
         for j, x, info in engine.speak_many(m, q, a.slots):
-            l = by[j["id"]]; x = post.trim(post.clean(post.hp(x.astype(np.float64), RATE, 45), RATE), RATE, cut=l["cut"]); audio += len(x) / RATE; p = os.path.join(TAKES, f"{l['id']}_{j['k']}.wav"); sf.write(p, x, RATE, subtype="PCM_24")
+            l = by[j["id"]]; opens = post.edge(x, RATE); x = post.trim(post.clean(post.hp(x.astype(np.float64), RATE, 45), RATE), RATE, cut=l["cut"]); audio += len(x) / RATE; p = os.path.join(TAKES, f"{l['id']}_{j['k']}.wav"); sf.write(p, x, RATE, subtype="PCM_24")
             r = ears(wav=p, text=l["say"], ref=j["ref"])
             if CAST["voices"][l["voice"]]["registers"][l["register"]].get("unvoice") and r.get("hum", 0) > .35: sf.write(p, post.unvoice(x, RATE), RATE, subtype="PCM_24"); r = ears(wav=p, text=l["say"], ref=j["ref"]) # she kept her voice: take it away
-            s, why = judge(l, r, info["runaway"]); takes[l["id"]].append((s, j, p, r, why)); due[l["id"]] -= 1
+            r["opens"] = opens; s, why = judge(l, r, info["runaway"]); takes[l["id"]].append((s, j, p, r, why)); due[l["id"]] -= 1
             if due[l["id"]]: continue
             best = min(takes[l["id"]], key=lambda t: t[0]); tried = len(takes[l["id"]])
             if best[0] > GEN["retake_above"] and tried < nt(l) + GEN["max_retakes"]: ask(l, max(t[1]["k"] for t in takes[l["id"]]) + 1); q.q.rotate(1); continue

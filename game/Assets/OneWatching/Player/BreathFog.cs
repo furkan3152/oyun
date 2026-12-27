@@ -25,18 +25,19 @@ namespace OneWatching
         public void Dispose() => Clear();
     }
 
-    /// <summary>The small live picture on the phone. Renders every third frame, without shadows or effects.</summary>
+    /// <summary>The small live picture on the phone, as wide as its glass. Renders every third frame, without shadows or effects.</summary>
     sealed class PhoneCamera : IDisposable
     {
+        const int W = 576, H = 264; /** degrees up and down; a little longer than his own eyes */ const float Fov = 34f;
         readonly Camera main, cam; RenderTexture rt; bool on; int frame; public Texture Picture => on ? rt : null;
         public PhoneCamera(Camera main)
         {
-            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f; cam.fieldOfView = 42f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player);
+            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f; cam.fieldOfView = Fov; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player);
             var d = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam); d.renderShadows = false; d.renderPostProcessing = false; d.requiresColorOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off; d.requiresDepthOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off;
         }
         public void Tick(bool want, float dt)
         {
-            if (want != on) { on = want; if (on && rt == null) { rt = new RenderTexture(216, 384, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = 9f / 16f; } if (!on) cam.enabled = false; }
+            if (want != on) { on = want; if (on && rt == null) { rt = new RenderTexture(W, H, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = (float)W / H; } if (!on) cam.enabled = false; }
             if (on) cam.enabled = frame++ % 3 == 0;
         }
         public void Dispose() { if (cam) cam.targetTexture = null; if (rt) { rt.Release(); UnityEngine.Object.Destroy(rt); } }
@@ -49,14 +50,15 @@ namespace OneWatching
         public static Texture2D Take(Camera cam, Texture2D reuse)
         {
             if (Application.isBatchMode && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return reuse;
-            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var old = RenderTexture.active; float aspect = cam.aspect;
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var old = RenderTexture.active; var part = cam.rect;
             try
             {
                 var req = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt }; if (!UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(cam, req)) { Debug.LogWarning("Player: this pipeline cannot render the death frame."); return reuse; }
-                cam.aspect = (float)W / H; UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam, req);
+                cam.rect = new Rect(0f, 0f, 1f, 1f); cam.aspect = (float)W / H; // a narrow window has bars; the picture has none
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam, req);
                 if (reuse == null) reuse = new Texture2D(W, H, TextureFormat.RGB24, false) { name = "DeathFrame" }; RenderTexture.active = rt; reuse.ReadPixels(new Rect(0, 0, W, H), 0, 0); reuse.Apply(false); return reuse;
             }
-            finally { cam.ResetAspect(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); }
+            finally { cam.rect = part; cam.ResetAspect(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(rt); }
         }
     }
 }

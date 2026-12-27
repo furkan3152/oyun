@@ -176,7 +176,7 @@ namespace OneWatching
         {
             HoldBlack = false; if (G.Story == null) { Debug.LogWarning("GameState: no story service, cannot start " + beat); await Fade(0, fadeIn, ct); return; }
             G.Story.Start(beat);
-            await Awaitable.NextFrameAsync(ct); await Awaitable.NextFrameAsync(ct); await Awaitable.EndOfFrameAsync(ct); // the first lit frame compiles shaders behind the black
+            for (int i = 0; i < 3; i++) await Awaitable.NextFrameAsync(ct); // the first lit frame compiles shaders behind the black. Not the end of a frame: where nothing is shown on a screen that never comes, and the game stays black and Busy
             if (!HoldBlack) await Fade(0, fadeIn, ct);
         }
         async Awaitable ToMenu(CancellationToken ct)
@@ -194,7 +194,7 @@ namespace OneWatching
             Try(() => G.Minigames?.Cancel()); Try(() => G.Audio?.StopVoice()); Try(() => G.Audio?.WorldMute(0, 0.3f)); Try(() => G.Enemies?.DespawnAll()); Try(() => G.Enemies?.SetCrowd("none"));
             Try(() => { if (G.UI == null) return; G.UI.ClosePhone(); G.UI.ClearSubtitles(); G.UI.Letterbox(false); G.UI.Prompt(null); });
             Try(() => { if (G.Player == null) return; G.Player.LeaveHiding(); G.Player.LeavePose(); G.Player.Release(); G.Player.EndSoftLook(0); G.Player.ReleaseCamera(0); if (G.Player.Carried) G.Player.Drop(); });
-            Try(() => { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); }); Try(FilmSpots.Clear); Try(HidePlaces.Clear);
+            Try(() => { G.World?.Hazards?.Vacuums(false); G.World?.Hazards?.Toys(false); }); Try(FilmSpots.Clear); Try(HidePlaces.Clear); Try(GameInput.ClearToggles);
         }
         void RaiseAll() { Ev.SanityChanged?.Invoke(Sanity); Ev.ViewsChanged?.Invoke(Views, 0); }
 

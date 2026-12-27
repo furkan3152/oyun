@@ -86,6 +86,37 @@ def decimate(v, f, uv, W, target, keep=None):
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; e.calc_loop_triangles(); V = np.empty(len(e.vertices) * 3, 'f'); e.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float); T = np.empty(len(e.loop_triangles) * 3, 'i'); e.loop_triangles.foreach_get('vertices', T); L = np.empty(len(e.loop_triangles) * 3, 'i'); e.loop_triangles.foreach_get('loops', L); UU = np.empty(len(e.loops) * 2, 'f'); e.uv_layers[0].uv.foreach_get('vector', UU); UU = UU.reshape(-1, 2)[L].reshape(-1, 3, 2).astype(float); bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     d, i = cKDTree(v).query(V, k=4); w = 1 / (d + 1e-5) ** 2; w /= w.sum(1, keepdims=True); W2 = np.einsum('ij,ijk->ik', w, W[i]); T = T.reshape(-1, 3); return V, np.c_[T, -np.ones(len(T), int)], np.concatenate([UU, np.zeros((len(T), 1, 2))], 1), W2
 
+def pack(g, w, h, keep=None, pad=5):
+    "lay the pattern pieces of a finished garment closer together (no turning, so the relief stays right): w, h = texels to fill. keep = faces of the light mesh that matter"
+    uv, f = g.low['uv'], g.low['f']; ok = np.ones(len(f), bool) if keep is None else keep; q = (uv[ok] * 4096).round().astype(int); k = f[ok] >= 0; idx = np.nonzero(k); pt = q[idx]; _, inv = np.unique(pt[:, 0] * 10007 + pt[:, 1], return_inverse=True); n = inv.max() + 1; ids = np.full(k.shape, -1); ids[idx] = inv; a = ids[:, [0]].repeat(3, 1).ravel(); b = ids[:, 1:].ravel(); m = b >= 0; lab = connected_components(sparse.coo_matrix((np.ones(m.sum()), (a[m], b[m])), (n, n)), directed=False)[1]; fl = lab[ids[:, 0]]; R = g.img['BC'].shape[0]; box = []
+    for i in range(fl.max() + 1): u = uv[ok][fl == i][k[fl == i]]; box.append([*u.min(0), *u.max(0)])
+    # pieces that lie inside each other (folded hems, pocket linings) stay together
+    box = np.array(box); grp = np.arange(len(box)); ch = True
+    while ch:
+        ch = False
+        for i in range(len(box)):
+            for j in range(i):
+                if grp[i] == grp[j]: continue
+                A, B = box[grp == grp[i]], box[grp == grp[j]]; A, B = np.r_[A[:, :2].min(0), A[:, 2:].max(0)], np.r_[B[:, :2].min(0), B[:, 2:].max(0)]; ov = np.minimum(A[2:], B[2:]) - np.maximum(A[:2], B[:2])
+                if (ov > .002).all(): grp[grp == grp[i]] = grp[j]; ch = True
+    G_ = np.unique(grp); bb = np.array([[*box[grp == i][:, :2].min(0), *box[grp == i][:, 2:].max(0)] for i in G_]); wh = bb[:, 2:] - bb[:, :2]; od = np.argsort(-wh[:, 1]); best = None
+    for sc in np.linspace(3.0, .2, 141):      # largest scale at which the shelves fit; sc = target texels per source texel
+        x = y = 0; row = 0; pos = {}; good = True
+        for i in od:
+            a_, b_ = wh[i] * R * sc + 2 * pad
+            if a_ > w: good = False; break
+            if x + a_ > w: x = 0; y += row; row = 0
+            pos[i] = (x, y); x += a_; row = max(row, b_)
+            if y + b_ > h: good = False; break
+        if good: best = (sc, pos); break
+    sc, pos = best; out = {k_: np.zeros((h, w, a_.shape[2]), 'f') for k_, a_ in g.img.items()}; un = np.zeros_like(uv); gi = np.searchsorted(G_, grp)[fl]; un_ = np.zeros_like(uv[ok])
+    for i, (x, y) in pos.items():
+        x0, y0 = int(x), int(y); b = bb[i]; pw, ph = int(wh[i, 0] * R * sc) + 2 * pad, int(wh[i, 1] * R * sc) + 2 * pad; pw, ph = min(pw, w - x0), min(ph, h - y0); yy, xx = np.mgrid[0:ph, 0:pw]; sy, sx = b[1] * R + (yy + .5 - pad) / sc - .5, b[0] * R + (xx + .5 - pad) / sc - .5
+        for k_, a_ in g.img.items():
+            src = ndimage.gaussian_filter(a_, (.35 / sc, .35 / sc, 0)) if sc < .8 else a_
+            for c_ in range(a_.shape[2]): out[k_][y0:y0 + ph, x0:x0 + pw, c_] = ndimage.map_coordinates(src[..., c_], [sy, sx], order=1, mode='nearest')
+        m = gi == i; un_[m] = ((uv[ok][m] - b[:2]) * R * sc + pad + [x0, y0]) / [w, h]
+    un[ok] = un_; g.low['uv'] = np.clip(un, .0005, .9995); g.img = out; print('  packed, scale %.2f' % sc); return g
 class Look:
     "what a painter function can ask about the cloth, per texel (row 0 = v 0)"
     def __init__(s, g, res, trees, name=''):

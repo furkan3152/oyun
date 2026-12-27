@@ -1,12 +1,12 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using Newtonsoft.Json.Linq; using NUnit.Framework;
 namespace OneWatching.Tests
 {
-    /// <summary>The rules of a night exist twice: in tools/story/simulate.py, with which they were balanced, and here. Nights written by tools/story/export_nights.py have to come out the same. Runs when the variable OW_NIGHTS names such a file.</summary>
+    /// <summary>The rules of a night exist twice: in tools/story/simulate.py, with which they were balanced, and here. Nights written by tools/story/export_nights.py have to come out the same. The test has 300 of them written; with OW_NIGHTS=file it takes those of the file (2,000 and more for a change of the rules).</summary>
     public class CompareNightsTests
     {
         [Test] public void TheSameNightEndsTheSameWay()
         {
-            string file = Environment.GetEnvironmentVariable("OW_NIGHTS"); if (string.IsNullOrEmpty(file) || !File.Exists(file)) Assert.Ignore("no nights to compare with; see tools/story/export_nights.py"); var nights = JArray.Parse(File.ReadAllText(file)); string data = UnityEngine.Application.streamingAssetsPath + "/";
+            string file = Environment.GetEnvironmentVariable("OW_NIGHTS"); bool own = string.IsNullOrEmpty(file); if (own) { file = Path.Combine(UnityEngine.Application.temporaryCachePath, "nights.json"); Repo.Python("tools/story/export_nights.py", "--n", "300", "--out", file); } var nights = JArray.Parse(File.ReadAllText(file)); if (own) File.Delete(file); string data = UnityEngine.Application.streamingAssetsPath + "/";
             var book = EndingBook.Parse(File.ReadAllText(data + "endings.json")); var mb = MindBook.Parse(File.ReadAllText(data + "mind.json")); int later = 0; foreach (var s in mb.Slots) foreach (var v in s.Versions) { if (v.Later) later++; v.Later = false; }
             int slots = 0, badSlots = 0, badEnd = 0, badText = 0, badLean = 0, badCount = 0, badOn = 0, notes = 0; var bent = 0; var ends = new Dictionary<string, int>(); int n = 0;
             foreach (JObject night in nights)

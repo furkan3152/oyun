@@ -81,6 +81,9 @@ def trim(x, sr, lead=.03, tail=.09, floor=-38, cut=False):
         else: break
     a, b = max(0, on[0] * n - int(lead * sr)), min(len(x), (on[-1] + 1) * n + (0 if cut else int(tail * sr))); y = x[a:b].copy()
     i, o = min(len(y) // 4, int(.008 * sr)), min(len(y) // 4, int((.012 if cut else .06) * sr)); y[:i] *= np.linspace(0, 1, i); y[-o:] *= np.linspace(1, 0, o) ** 1.5; return y
+def edge(x, sr):
+    """How loud a raw take is in its very first moment, in dB under its loud parts. Near 0: the model came in too late and the word has lost its head."""
+    n = int(.01 * sr); f = x[:len(x) // n * n].reshape(-1, n); db = 10 * np.log10((f ** 2).mean(1) + 1e-12); return round(float(db[0] - np.percentile(db, 95)), 1)
 def lufs(x, sr):
     """BS.1770 gated loudness; for clips under 0.4 s the whole clip is one block."""
     y = ss.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x); y = ss.lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], y); n, h = int(.4 * sr), int(.1 * sr)

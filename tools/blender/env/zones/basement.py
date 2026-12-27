@@ -5,8 +5,9 @@ from .upper import service_walls
 Z = {}
 def zone(f): Z[f.__name__] = f; return f
 COOL = '#e2f0dc'
-def corridor(z, lamps, floor='mat_epoxy_red', casing='mat_metalpaint_grey', stripes=()):
-    z.floor('mat_concrete_floor', list(stripes)); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_wall_servlow'), (1.2, 1.25, 'mat_metalpaint_yellow')], casing=casing); z.skirting('mat_concrete_dark', .1, .012); z.ceil('mat_ceil_concrete')
+def corridor(z, lamps, dado='mat_block_stone', casing='mat_metalpaint_grey', stripes=()):
+    """each corridor has the colour of its side of the house, as the plan on the wall says"""
+    z.floor('mat_concrete_floor', list(stripes)); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, dado), (1.2, 1.24, 'mat_metalpaint_yellow')], casing=casing); z.skirting('mat_concrete_dark', .1, .012); z.ceil('mat_ceil_concrete')
     for l in lamps: z.tube_lamp(l[0], l[1], 1.3, z.y + 3.3, l[3] if len(l) > 3 else 58, l[2], drop=.45, broken=len(l) > 4, color=COOL)
 def pipes(z, a, b, ax, wall, y=3.55):
     """bundle along a corridor; wall = coordinate of the bundle axis, sg = direction into the room"""
@@ -17,22 +18,22 @@ def pipes(z, a, b, ax, wall, y=3.55):
         t = a + (b - a) * (i + .5) / n; p, q = A(P(t, 0)), A(P(t, .48)); z.box(*(np.minimum(p, q) - (.02, .11, .02)), *(np.maximum(p, q) + (.02, -.07, .02)), 'mat_darkmetal', b=.004, w=.5)
 @zone
 def svc_west(z):
-    corridor(z, [(-28, 0, 'x'), (-22, 0, 'x', 58, 1), (-16, 0, 'x')], stripes=[(sbox(-31, -.06, -11, .06), 'mat_metalpaint_blue')]); pipes(z, -30.9, -11, 'x', (-1.88, 1)); z.duct(-30.8, 1.3, -11, 1.3, z.y + 3.45, .7, .5)
-    with z.at(z.on('n', -16)): t, w = font.text('STORAGE', .34, .2); z.flat(affinity.translate(t, 0, 1.65), '+z', .004, 'mat_plastic_navy')
-    with z.at(z.on('s', -16.5)): t, w = font.text('RECORDS', .34, .2); z.flat(affinity.translate(t, 0, 1.65), '+z', .004, 'mat_plastic_navy')
+    corridor(z, [(-28, 0, 'x'), (-22, 0, 'x', 58, 1), (-16, 0, 'x')], 'mat_block_slate', stripes=[(sbox(-31, -.06, -11, .06), 'mat_metalpaint_blue')]); pipes(z, -30.9, -11, 'x', (-1.88, 1)); z.duct(-30.8, 1.3, -11, 1.3, z.y + 3.45, .7, .5)
+    with z.at(z.on('n', -16)): t, w = font.text('STORAGE', .34, .2); z.flat(affinity.translate(t, 0, 1.65), '+z', .004, 'mat_metalpaint_black')
+    with z.at(z.on('s', -16.5)): t, w = font.text('RECORDS', .34, .2); z.flat(affinity.translate(t, 0, 1.65), '+z', .004, 'mat_metalpaint_black')
     z.emer_lamp('s', -24, 2.6, 16); z.exit_sign(-30.7, z.y + 2.7, 0, 90, both=False); z.vent('s', -27, .3)
 @zone
 def svc_n(z):
-    corridor(z, [(-6, -9, 'x'), (4.5, -9, 'x')], stripes=[(sbox(-9, -9.06, 9, -8.94), 'mat_metalpaint_yellow')]); pipes(z, -10.9, 10.9, 'x', (-7.12, -1)); z.duct(-10.8, -10.3, 10.8, -10.3, z.y + 3.45, .7, .5)
+    corridor(z, [(-6, -9, 'x'), (4.5, -9, 'x')], 'mat_block_oxblood', stripes=[(sbox(-9, -9.06, 9, -8.94), 'mat_metalpaint_yellow')]); pipes(z, -10.9, 10.9, 'x', (-7.12, -1)); z.duct(-10.8, -10.3, 10.8, -10.3, z.y + 3.45, .7, .5)
     with z.at(z.on('n', 0)):
         z.extrude(rrect(-1.5, 2.95, 1.5, 3.4, .06), 0, .08, 'mat_plastic_black', bevel=.012)
         with z.at(T(0, 3.05, .08)): z.letters('ON AIR', .26, 'emi_sign_red', 'mat_plastic_black', .02, weight=.22)
-    with z.at(z.on('n', -5.5)): t, w = font.text('STUDIO B', .4, .2); z.flat(affinity.translate(t, 0, 1.6), '+z', .004, 'mat_plastic_red')
+    with z.at(z.on('n', -5.5)): t, w = font.text('STUDIO B', .4, .2); z.flat(affinity.translate(t, 0, 1.6), '+z', .004, 'mat_metalpaint_oxblood')
     z.emer_lamp('n', 5.5, 2.7, 16); z.emer_lamp('s', -5, 2.6, 16)
 @zone
 def svc_s(z):
-    corridor(z, [(-6, 9, 'x', 58), (5.5, 9, 'x', 58)], stripes=[(sbox(-9, 8.94, 9, 9.06), 'mat_metalpaint_yellow'), (sbox(-1.7, 10.2, 1.7, 11), 'mat_metalpaint_yellow')]); pipes(z, -10.9, 10.9, 'x', (10.88, -1), 3.5)
-    with z.at(z.on('s', -5)): t, w = font.text('LOADING', .4, .2); z.flat(affinity.translate(t, 0, 1.6), '+z', .004, 'mat_plastic_navy')
+    corridor(z, [(-6, 9, 'x', 58), (5.5, 9, 'x', 58)], 'mat_block_bottle', stripes=[(sbox(-9, 8.94, 9, 9.06), 'mat_metalpaint_yellow'), (sbox(-1.7, 10.2, 1.7, 11), 'mat_metalpaint_yellow')]); pipes(z, -10.9, 10.9, 'x', (10.88, -1), 3.5)
+    with z.at(z.on('s', -5)): t, w = font.text('LOADING', .4, .2); z.flat(affinity.translate(t, 0, 1.6), '+z', .004, 'mat_metalpaint_black')
     with z.at(z.on('n', 3)): z.extrude(rrect(-1.05, 1.35, 1.05, 2.05, .03), 0, .03, 'mat_wood_walnut', bevel=.008); t, w = font.outline('SITE OF THE ORIGINAL', .1, 'sansb'); t2, w = font.outline('Merryfield Mission, 1871', .14, 'serif'); z.flat(affinity.translate(t, 0, 1.8), '+z', .0305, 'mat_plastic_cream'); z.flat(affinity.translate(t2, 0, 1.54), '+z', .0305, 'mat_plastic_yellow')
     z.emer_lamp('n', -3.5, 2.7, 16); z.emer_lamp('s', 8, 2.6, 16); z.vent('s', 6, .3)
 @zone
@@ -41,20 +42,30 @@ def svc_w(z): corridor(z, [(-9, -3.6, 'z'), (-9, 3.6, 'z', 58, 1)], stripes=[(sb
 def svc_e(z): corridor(z, [(9, -4, 'z', 58, 1), (9, 3.6, 'z')], stripes=[(sbox(8.94, -9, 9.06, 9), 'mat_metalpaint_yellow')]); pipes(z, -6.9, 6.9, 'z', (7.12, 1)); z.emer_lamp('w', 0, 2.6, 16); z.vent('e', -4.5, .3)
 @zone
 def svc_lift(z):
-    corridor(z, [(14, 0, 'x')], stripes=[(sbox(14.8, -1.6, 17, 1.6), 'mat_metalpaint_yellow'), (sbox(14.95, -1.45, 17, 1.45), 'mat_concrete_floor')]); lift_block(z, 'b'); 
+    corridor(z, [(14, 0, 'x')], 'mat_block_ochre', stripes=[(sbox(14.8, -1.6, 17, 1.6), 'mat_metalpaint_yellow'), (sbox(14.95, -1.45, 17, 1.45), 'mat_concrete_floor')]); lift_block(z, 'b'); 
     for sd, tx in (('n', 'POWER'), ('s', 'BOILER')):
-        with z.at(z.on(sd, 12.1)): t, w = font.text(tx, .26, .2); z.flat(affinity.translate(t, 0, 1.7), '+z', .004, 'mat_plastic_navy')
+        with z.at(z.on(sd, 12.1)): t, w = font.text(tx, .26, .2); z.flat(affinity.translate(t, 0, 1.7), '+z', .004, 'mat_metalpaint_black')
     z.emer_lamp('n', 16.2, 2.7, 16)
-def concrete_columns(z, pts, r=.28, mat='mat_concrete'):
-    for x, zz in pts: z.box(x - r, z.y, zz - r, x + r, z.top, zz + r, mat, b=.03); z.box(x - r - .008, z.y, zz - r - .008, x + r + .008, z.y + 1.2, zz + r + .008, 'mat_metalpaint_yellow', b=.03, skip='+y'); z.box(x - r - .25, z.top - .25, zz - r - .25, x + r + .25, z.top, zz + r + .25, mat, b=.02, skip='+y'); z.col(x - r, z.y, zz - r, x + r, z.top, zz + r)
+def concrete_columns(z, pts, r=.28, mat='mat_concrete', foot='mat_metalpaint_yellow', fh=1.2):
+    """foot: the paint round the foot; every room of the basement has its own"""
+    for x, zz in pts: z.box(x - r, z.y, zz - r, x + r, z.top, zz + r, mat, b=.03); (z.box(x - r - .008, z.y, zz - r - .008, x + r + .008, z.y + fh, zz + r + .008, foot, b=.03, skip='+y') if foot else None); z.box(x - r - .25, z.top - .25, zz - r - .25, x + r + .25, z.top, zz + r + .25, mat, b=.02, skip='+y'); z.col(x - r, z.y, zz - r, x + r, z.top, zz + r)
 def beams(z, xs, mat='mat_ceil_concrete', d=.35, w=.3):
     for x in xs: z.box(x - w / 2, z.top - d, z.i[1], x + w / 2, z.top, z.i[3], mat, b=.015, skip='+y')
+def conveyor(z):
+    """overhead rail with hooks: an oval through the whole store. The hooks still hang, some with a strap"""
+    x0, z0, x1, z1 = -26.9, -20.6, -13.7, -3.9; p = rrect(x0, z0, x1, z1, 1.5, 8); Y = z.y + 3.02; c = np.asarray(p.exterior.coords)[:-1]; z.sweep([tuple(q) for q in c], Y, [(-.03, 0), (.03, 0), (.03, .012), (.006, .012), (.006, .09), (.03, .09), (.03, .1), (-.03, .1), (-.03, .09), (-.006, .09), (-.006, .012), (-.03, .012), (-.03, 0)], 'mat_metalpaint_ochre', closed=True, w=.5)
+    ln = p.exterior; n = int(ln.length / .62); r = random.Random(60)
+    for i in range(n):
+        q = ln.interpolate(i * ln.length / n); d = r.uniform(.2, .26); z.tube([(q.x, Y, q.y), (q.x, Y - d, q.y)], .005, 'mat_steel', 5, w=.3)
+        with z.at(T(q.x, Y - d - .045, q.y), RY(r.uniform(-60, 60))): z.tube([(.045 * math.cos(a), .045 * math.sin(a), 0) for a in np.linspace(math.pi / 2, -math.pi * .95, 9)], .006, 'mat_steel', 5, w=.3)
+        if r.random() < .16: z.box(q.x - .012, Y - d - .55, q.y - .003, q.x + .012, Y - d - .08, q.y + .003, 'mat_vinyl_black', b=0, w=.4)
+        if i % 6 == 0: z.tube([(q.x, Y + .1, q.y), (q.x, z.top, q.y)], .012, 'mat_darkmetal', 6, w=.4)
 @zone
 def mannequin_storage(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(-21.4, -23, -18.6, -2), 'mat_epoxy_red')]); z.walls([(0, 4.2, 'mat_brick_dark'), (0, 1.2, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (-27, -23, -19, -15)); concrete_columns(z, [(-24, -16), (-16.6, -16), (-24, -7), (-16.6, -7)])
+    y = z.y; z.floor('mat_concrete_floor', [(sbox(-21.4, -23, -18.6, -2), 'mat_epoxy_red')]); z.walls([(0, 4.2, 'mat_brick_dark'), (0, 1.2, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_planks_old'); [z.box(x - .05, z.top - .22, z.i[1], x + .05, z.top, z.i[3], 'mat_wood_smoked', b=.006, skip='+y') for x in np.arange(-30.4, -11.2, .8)]; beams(z, (-27, -23, -19, -15), 'mat_wood_smoked', .42, .24); concrete_columns(z, [(-24, -16), (-16.6, -16), (-24, -7), (-16.6, -7)], foot='mat_metalpaint_oxblood', fh=.35); conveyor(z)
     # numbered pigeonholes for the mannequins, west + north: numbers run 1..; one painted out
     num = 1; W = 'mat_osb'; F = 'mat_wood_oak'
-    for sd, a, b in (('w', -22.9, -4.0), ('n', -29.9, -11.4)):
+    for sd, a, b in (('w', -22.9, -4.0),) + ((('n', -29.9, -28.0), ('n', -26.0, -11.4)) if BIG else (('n', -29.9, -11.4),)):      # the larger plan has a door behind the pigeonholes
         n = round((b - a) / 1.05); st = (b - a) / n
         with z.at(z.on(sd, (a + b) / 2)):
             w = (b - a) / 2; z.box(-w - .03, 2.45, 0, w + .03, 2.52, .85, F, b=.01); z.box(-w - .03, 0, 0, w + .03, .1, .85, F, b=.01); z.flat(sbox(-w, .1, w, 2.45), '+z', .02, W)
@@ -70,11 +81,14 @@ def mannequin_storage(z):
     z.emer_lamp('s', -17, 2.7, 20); z.emer_lamp('e', -21.5, 2.6, 18); z.exit_sign(-20, y + 3.02, -2.3, 180, both=False); z.exit_sign(-11.3, y + 2.66, -18, -90, both=False)
 @zone
 def archive(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(-21, 2, -19, 24), 'mat_epoxy_green'), (sbox(-17.4, 18.2, -11, 24), 'mat_carpet_taupe')]); z.walls([(0, 4.2, 'mat_wall_service'), (0, 1.2, 'mat_wall_servlow'), (1.2, 1.25, 'mat_metalpaint_yellow')], casing='mat_metalpaint_grey'); z.skirting('mat_concrete_dark', .1, .012); z.ceil('mat_ceil_concrete'); beams(z, (-27, -23, -19, -15)); concrete_columns(z, [(-25, 9), (-16.6, 9), (-25, 16), (-16.6, 16)])
+    y = z.y; z.floor('mat_vct_stone', [(sbox(-21, 2, -19, 24), 'mat_vct_olive'), (sbox(-17.4, 18.2, -11, 24), 'mat_carpet_taupe')]); z.walls([(0, 4.2, 'mat_block_stone'), (0, 1.2, 'mat_block_olive'), (1.2, 1.24, 'mat_wood_smoked')], casing='mat_metalpaint_grey'); z.skirting('mat_rubber', .1, .012); z.ceil('mat_ceil_concrete'); beams(z, (-27, -23, -19, -15)); concrete_columns(z, [(-25, 9), (-16.6, 9), (-25, 16), (-16.6, 16)], mat='mat_wall_stone', foot='mat_metalpaint_bottle')
     for i, (x, zz) in enumerate(((-28, 5.5), (-20.6, 5.5), (-13.6, 5.5), (-28, 12.5), (-20.6, 12.5), (-13.6, 12.5), (-28, 20), (-20.6, 20))): z.tube_lamp(x, zz, 1.3, y + 3.45, 62, 'z', drop=.6, broken=i in (2, 3), color=COOL)
+    for i, (x, zz) in enumerate(((-25, 5.5), (-25, 12.5), (-17, 5.5), (-17, 12.5))):      # letters over the aisles, on chains
+        for q in (-.32, .32): z.tube([(x + q, y + 3.0, zz), (x + q, z.top, zz)], .004, 'mat_steel', 4, w=.3)
+        z.box(x - .42, y + 2.5, zz - .012, x + .42, y + 3.0, zz + .012, 'mat_enamel_cream', b=.004); t, w = font.text('ABCD'[i], .36, .24); [z.flat(affinity.translate(t, x if sg > 0 else -x, y + 2.57) if sg > 0 else affinity.scale(affinity.translate(t, x, y + 2.57), -1, 1, origin=(x, 0)), '+z' if sg > 0 else '-z', zz + sg * .0125, 'mat_metalpaint_oxblood') for sg in (1, -1)]
     z.dome_lamp(-14, y + 2.4, 21, .3, 70, 'mat_metalpaint_green', 1.5); pipes(z, 2.2, 23.8, 'z', (-30.88, 1), 3.2); z.duct(-12.2, 2.3, -12.2, 17, y + 3.3, .7, .5)
     for sd, v, tx, c in (('w', 12, '1991 - 1997', 'navy'), ('s', -24.5, 'LOST & FOUND', 'teal'), ('n', -26, 'ONE COPY ONLY', 'red')):
-        with z.at(z.on(sd, v)): t, w = font.text(tx, .42, .2); z.flat(affinity.translate(t, 0, 1.75), '+z', .004, 'mat_plastic_' + c)
+        with z.at(z.on(sd, v)): t, w = font.text(tx, .42, .2); z.flat(affinity.translate(t, 0, 1.75), '+z', .004, 'mat_metalpaint_' + dict(navy='black', teal='bottle', red='oxblood')[c])
     z.emer_lamp('n', -17, 2.7, 20); z.emer_lamp('e', 12.5, 2.6, 18); z.exit_sign(-20, y + 2.62, 2.18, 0, both=False); z.exit_sign(-11.18, y + 2.66, 18, -90, both=False); z.vent('w', 20, .3)
 @zone
 def studio_1996(z):
@@ -87,7 +101,7 @@ def studio_1996(z):
     # --- the shop-window set
     with z.at(T(0, y, zs)):
         out = sbox(-6.6, 0, 6.6, 3.7); win = rrect(-3.6, .42, 3.6, 2.95, .12)
-        z.extrude(out.difference(win), -.12, 0, 'mat_wall_mustard', 'mat_osb', bevel=.01, back=True); z.extrude(win.buffer(.12, join_style=2).difference(win), 0, .09, 'mat_wood_white', bevel=.02); z.box(-3.85, .3, 0, 3.85, .42, .26, 'mat_wood_white', b=.02)
+        z.extrude(out.difference(win), -.12, 0, 'mat_wall_setmustard', 'mat_osb', bevel=.01, back=True); z.extrude(win.buffer(.12, join_style=2).difference(win), 0, .09, 'mat_wood_white', bevel=.02); z.box(-3.85, .3, 0, 3.85, .42, .26, 'mat_wood_white', b=.02)
         z.extrude(sbox(-6.6, 0, 6.6, .3), 0, .03, 'mat_brick_red'); 
         for x in (-6.35, 6.35): z.box(x - .22, 0, 0, x + .22, 3.7, .16, 'mat_wood_white', b=.02); z.sphere(x, 3.82, .08, .14, 'mat_brass', 16, 8)
         for x in (-5.0, 5.0): z.extrude(rrect(x - .75, .62, x + .75, 2.85, .06), 0, .05, 'mat_wood_teal', bevel=.015); z.extrude(rrect(x - .55, .82, x + .55, 2.65, .04), .05, .075, 'mat_wood_white', bevel=.012); z.smile(.0001, 'mat_brass') if False else None
@@ -102,7 +116,7 @@ def studio_1996(z):
         with z.at(T(0, 3.42, .14)): z.letters('THE LIVING WINDOW', .42, 'emi_sign_yellow', 'mat_plastic_white', .07, weight=.23)
         for i in range(29): [z.sphere(-3.86 + i * 7.72 / 28, yy, .15, .024, 'emi_bulb', 8, 5, w=.15) for yy in (3.28, 3.97)]
         # inside: wallpaper box, valance curtains
-        z.flat(sbox(-fx, 0, fx, 3.7), '+z', -2.45, 'mat_wall_coral'); z.quad((-fx, 0, -.12), (-fx, 0, -2.45), (-fx, 3.7, -2.45), (-fx, 3.7, -.12), 'mat_wall_coral'); z.quad((fx, 0, -2.45), (fx, 0, -.12), (fx, 3.7, -.12), (fx, 3.7, -2.45), 'mat_wall_coral')
+        z.flat(sbox(-fx, 0, fx, 3.7), '+z', -2.45, 'mat_wall_setcoral'); z.quad((-fx, 0, -.12), (-fx, 0, -2.45), (-fx, 3.7, -2.45), (-fx, 3.7, -.12), 'mat_wall_setcoral'); z.quad((fx, 0, -2.45), (fx, 0, -.12), (fx, 3.7, -.12), (fx, 3.7, -2.45), 'mat_wall_setcoral')
         for i in range(9): z.flat(sbox(-fx + i * 1.03, 0, -fx + i * 1.03 + .5, 3.7), '+z', -2.445, 'mat_wall_peach')
         z.extrude(circle(0, 1.9, 1.15, 48), -2.44, -2.38, 'mat_plastic_yellow', bevel=.02); [z.extrude(Polygon([(1.28 * math.cos(a - .07), 1.9 + 1.28 * math.sin(a - .07)), (1.62 * math.cos(a), 1.9 + 1.62 * math.sin(a)), (1.28 * math.cos(a + .07), 1.9 + 1.28 * math.sin(a + .07))]), -2.44, -2.4, 'mat_plastic_yellow') for a in [i * math.pi / 9 for i in range(18)]]
         z.curtain(-3.62, -2.6, .1, 3.0, 'mat_velvet_gold', 6, .06, -.32, two=True); z.curtain(2.6, 3.62, .1, 3.0, 'mat_velvet_gold', 6, .06, -.32, two=True)
@@ -141,7 +155,12 @@ def studio_1996(z):
 @zone
 def generator(z):
     y = z.y; hz = lambda a, b, c, d: [(sbox(a, b, c, d), 'mat_metalpaint_yellow'), (sbox(a + .1, b + .1, c - .1, d - .1), 'mat_concrete_floor')]
-    z.floor('mat_concrete_floor', hz(17.6, -16.4, 24.4, -9.6) + hz(28.6, -15, 31, -11) + [(sbox(13.2, -8.4, 14.8, -2), 'mat_epoxy_green'), (sbox(13.2, -8.4, 28.5, -7), 'mat_epoxy_green')]); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_metalpaint_blue')], casing='mat_metalpaint_grey', sides={}); z.ceil('mat_ceil_concrete'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16, -18.4), (26.4, -18.4), (16, -6.2), (26.4, -5.4)])
+    trench = sbox(21.95, -6.36, 23.05, -5.64) if BIG else None      # under the grate of the plan: a cable trench one arm deep
+    if trench:
+        a, b, c, d = trench.bounds; z.flat(trench, '+y', y - .75, 'mat_concrete_dark'); z.flat(sbox(a, y - .75, c, y), '+z', b, 'mat_concrete'); z.flat(sbox(a, y - .75, c, y), '-z', d, 'mat_concrete'); z.flat(sbox(b, y - .75, d, y), '+x', a, 'mat_concrete'); z.flat(sbox(b, y - .75, d, y), '-x', c, 'mat_concrete')
+        for i in range(4): z.tube([(a, y - .68, b + .12 + i * .13), (c, y - .68, b + .1 + i * .15)], .028, 'mat_rubber', 6, w=.5)
+        z.box(29.95, y + 1.18, -16.62, 30.8, z.top, -15.78, 'mat_duct', b=.01, skip='+y-y'); [z.box(29.91, y + h_, -16.66, 30.84, y + h_ + .05, -15.74, 'mat_duct', b=.004, w=.5) for h_ in (1.18, 2.5, 3.6)]      # the duct over the mouth on the east wall
+    z.floor('mat_concrete_floor', hz(17.6, -16.4, 24.4, -9.6) + hz(28.6, -15, 31, -11) + [(sbox(13.2, -8.4, 14.8, -2), 'mat_epoxy_green'), (sbox(13.2, -8.4, 28.5, -7), 'mat_epoxy_green'), (sbox(22.1, -9.6, 22.9, -2.12), 'mat_diamond')], minus=trench); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_slate'), (2.6, 4.2, 'mat_wool')], casing='mat_metalpaint_grey', sides={}); z.ceil('mat_wool'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16, -18.4), (26.4, -18.4), (16, -6.2), (26.4, -5.4)], foot='mat_metalpaint_yellow', fh=.9)
     # exhaust + ducts
     z.duct(11.7, -22.9, 30.6, -22.9, y + 3.1, .9, .6); z.duct(29.4, -22.4, 29.4, -3, y + 3.2, .7, .5); z.pipe([(21, y + 2.6, -13), (21, y + 3.55, -13), (21, y + 3.55, -23.8)], .19, 'mat_rust', 1.6, sides=14); z.pipe([(12, y, -8), (12, y + 3.5, -8), (12, y + 3.5, -23.6)], .08, 'mat_metalpaint_red', 1.8); z.pipe([(12.3, y, -8), (12.3, y + 3.2, -8), (12.3, y + 3.2, -23.6)], .05, 'mat_metalpaint_yellow', 1.8)
     # cable tray to the panel
@@ -157,7 +176,7 @@ def generator(z):
     z.emer_lamp('s', 18, 2.7, 22); z.emer_lamp('w', -20.6, 2.7, 20); z.emer_lamp('e', -8, 2.7, 18); z.exit_sign(14, y + 2.62, -2.18, 180, both=False); z.exit_sign(11.18, y + 2.66, -18, 90, both=False)
 @zone
 def boiler(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(13, 2, 15, 13.7), 'mat_epoxy_red'), (sbox(11, 12.3, 29, 13.7), 'mat_epoxy_red')]); z.walls([(0, 4.2, 'mat_brick_red'), (0, 1.0, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16.4, 9), (26, 9), (16.4, 17.2), (26, 17.2)], mat='mat_brick_dark')
+    y = z.y; z.floor('mat_concrete_wet', [(sbox(13, 2, 15, 13.7), 'mat_epoxy_red'), (sbox(11, 12.3, 29, 13.7), 'mat_epoxy_red'), (sbox(17.4, 8.6, 25.2, 12.2), 'mat_diamond'), (sbox(17.4, 13.8, 25.2, 18.0), 'mat_diamond')]); z.walls([(0, 4.2, 'mat_brick_boiler'), (0, 1.0, 'mat_wall_grime')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (15, 19, 23, 27)); concrete_columns(z, [(16.4, 9), (26, 9), (16.4, 17.2), (26, 17.2)], mat='mat_brick_dark', foot=None)
     # two horizontal boilers on brick cradles
     for zz, zt in ((7.0, 0), (19.6, 1)):
         x0, x1, r = 18.2, 24.2, 1.05; c = y + 1.55
@@ -175,16 +194,26 @@ def boiler(z):
     with z.at(z.on('n', 21.5)): t, w = font.text('KEEP IT WARM', .5, .2); z.flat(affinity.translate(t, 0, 1.8), '+z', .004, 'mat_wall_white')
     for i, (x, zz) in enumerate(((14, 5), (21, 10.4), (28, 6), (14, 13), (28.4, 13), (14, 20), (21, 16), (28, 20.5))): z.dome_lamp(x, y + 2.95, zz, .3, 85, 'mat_metalpaint_grey', .95, color='#ffcf96', lit=i not in (4, 5))
     z.emer_lamp('n', 17, 2.7, 22); z.emer_lamp('w', 9, 2.7, 18); z.emer_lamp('s', 22, 2.7, 18); z.exit_sign(14, y + 2.62, 2.18, 0, both=False); z.exit_sign(11.18, y + 2.66, 18, 90, both=False)
+def crane(z):
+    """I-beam along the bay with a chain hoist, the hook at head height"""
+    y = z.y + 3.28; x = -2.4
+    for a, b, c, d in ((-.1, .1, 0, .02), (-.1, .1, .2, .22), (-.012, .012, .02, .2)): z.box(x + a, y + c, 11.5, x + b, y + d, 23.4, 'mat_metalpaint_yellow', b=.002)
+    for zz in (12.2, 17.4, 22.6): z.box(x - .03, y + .22, zz - .03, x + .03, z.top - .3, zz + .03, 'mat_metalpaint_grey', b=.004)
+    z.box(x - .16, y - .3, 16.0, x + .16, y - .02, 16.5, 'mat_metalpaint_oxblood', b=.03); z.tube([(x, y - .3, 16.25), (x, y - 1.05, 16.25)], .012, 'mat_steel', 6)
+    with z.at(T(x, y - 1.14, 16.25)): z.tube([(.07 * math.cos(a), .07 * math.sin(a), 0) for a in np.linspace(math.pi / 2, -math.pi * .95, 12)], .016, 'mat_steel', 8)
+    z.tube([(x + .13, y - .25, 16.35), (x + .15, y - 1.6, 16.37), (x + .17, y - 1.7, 16.37), (x + .19, y - 1.6, 16.37), (x + .15, y - .25, 16.4)], .006, 'mat_steel', 5)
 @zone
 def loading(z):
-    y = z.y; z.floor('mat_concrete_floor', [(sbox(-4.4, 20.4, 4.4, 24), 'mat_metalpaint_yellow')] + [(affinity.skew(sbox(-4.6 + i * .8, 20.5, -4.2 + i * .8, 21.0), 45, 0, origin=(0, 20.5)).intersection(sbox(-4.4, 20.4, 4.4, 21.1)), 'mat_plastic_black') for i in range(13)] + [(sbox(-4.4, 21.1, 4.4, 24), 'mat_concrete_floor')]); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_wall_policelow')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (-7, -2.4, 2.4, 7))
+    y = z.y; z.floor('mat_concrete_floor', [(sbox(-4.4, 20.4, 4.4, 24), 'mat_metalpaint_yellow')] + [(affinity.skew(sbox(-4.6 + i * .8, 20.5, -4.2 + i * .8, 21.0), 45, 0, origin=(0, 20.5)).intersection(sbox(-4.4, 20.4, 4.4, 21.1)), 'mat_plastic_black') for i in range(13)] + [(sbox(-4.4, 21.1, 4.4, 24), 'mat_concrete_floor')]); z.walls([(0, 4.2, 'mat_brick_paint'), (0, 1.2, 'mat_block_ochre'), (1.2, 1.24, 'mat_metalpaint_black')], casing='mat_metalpaint_grey'); z.ceil('mat_ceil_concrete'); beams(z, (-7, -2.4, 2.4, 7)); crane(z)
     with z.at(z.on('s', 0)):   # sealed dock doors
-        for q in (-2.3, 2.3):
+        for q in (-2.3, 2.3) if not BIG else (2.3,):      # seen from inside x runs the other way: this one is the welded door, the other is a real one in the larger plan
             for s in (-1, 1): z.box(q + s * 1.65 - .1, 0, 0, q + s * 1.65 + .1, 3.2, .16, 'mat_metalpaint_yellow', b=.02)
             z.box(q - 1.75, 3.1, 0, q + 1.75, 3.5, .3, 'mat_metalpaint_grey', b=.03)
             for i in range(26): z.box(q - 1.56, i * .12, 0, q + 1.56, i * .12 + .112, .05, 'mat_corrugated' if False else 'mat_metalpaint_cream', b=.02, skip='-z+x-x', w=.7)
             t, w = font.text('1' if q > 0 else '2', .7, .22); z.flat(affinity.translate(t, q, 1.6), '+z', .056, 'mat_plastic_navy', w=.6); z.box(q - 1.2, .2, .05, q + 1.2, .6, .22, 'mat_rubber', b=.05, seg=2)
-    concrete_columns(z, [(-6.4, 16), (6.4, 16)])
+    if 'front_hoist_b' in L.get('fronts', {}):
+        from .upper import hoist; hoist(z, L['fronts']['front_hoist_b'], False, 'mat_metalpaint_grey')
+    concrete_columns(z, [(-6.4, 16), (6.4, 16)], foot='mat_metalpaint_black'); [z.box(x - .292, z.y + h, 16 - .292, x + .292, z.y + h + .2, 16.292, 'mat_metalpaint_yellow', b=.03, skip='-y+y') for x in (-6.4, 6.4) for h in (.2, .6, 1.0)]
     for i, (x, zz) in enumerate(((-6.6, 13.4), (0, 14.5), (6.6, 13.4), (-6.6, 19.5), (0, 19.2), (6.6, 19.5))): z.dome_lamp(x, y + 3.0, zz, .32, 92, 'mat_metalpaint_yellow', .9, lit=i != 3)
     z.duct(-10.4, 11.4, -10.4, 23.7, y + 3.3, .7, .5); pipes(z, 11.4, 23.6, 'z', (10.88, -1), 3.4); z.emer_lamp('n', 5, 2.7, 20); z.emer_lamp('w', 21, 2.6, 16); z.exit_sign(0, y + 3.05, 11.2, 0, both=False)
     with z.at(z.on('e', 14)): t, w = font.text('ALL SALES FINAL', .34, .2); z.flat(affinity.translate(t, 0, 1.75), '+z', .004, 'mat_wall_white')
@@ -224,4 +253,6 @@ def chapel(z):
     for x, zz, d in ((-4.9, -5.4, (-.3, 1, -.6)), (4.9, -5.4, (.3, 1, -.6)), (-6.2, 1.3, (-.5, 1, -.1)), (6.2, 1.3, (.5, 1, -.1)), (-5.0, 5.6, (-.2, 1, .6)), (5.0, 5.6, (.2, 1, .6))):
         z.cyl(x, y, zz, .09, .1, 'mat_metalpaint_black', 16); z.flat(circle(x, zz, .07, 14), '+y', y + .102, 'emi_bulb', w=.1); z.light('spot', (x, y + .13, zz), '#ffbe78', 95, 'main', (.07,), d, angle=100, blend=.8, fixture=True)
     z.light('area', (0, y + 4.4, -4.6), '#ffd09a', 40, 'main', (3, .1), (0, -1, -.2), fixture=True)
+    # the candles that burn there: their glow on vault and stone, small pools; the flames themselves are lamps of the game
+    for cx, cy, cz, w in ((-2.4, -4.02, -5.35, 3.4), (0, -3.5, -3.7, 2.4), (3.4, -4.05, -6.2, 2.2), (-4.0, -4.05, -6.25, 2.0), (6.3, -4.2, -5.5, 1.2)): z.light('point', (cx, cy + .06, cz), '#ff9a3c', w, 'emer', (.03,))
     z.emer_lamp('s', 3.2, 3.1, 7, 90) if False else None

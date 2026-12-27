@@ -15,10 +15,10 @@ The night takes light away in one order and gives it back in another. The player
 | Cut (1.12 to 2.04) | in his hand | his own lamp blinds him to everything outside its cone, and shows where he is | keeps to walls, switches off to see |
 | Breakers (2.05 to 2.09) | something he earns, a district at a time | a lit place has edges; whoever stands in it is seen | plans: light the way, then leave the light |
 | Under the ground (3.x) | one lamp per room, always beyond the danger | the way out leads past what the lamp shows | crosses, counts, waits for the bulb |
-| Engine (3.08 to 4.x) | a third of everything, greenish, breathing | light is no longer on his side: cameras and Peeky use it too | chooses which half goes black, unplugs, unscrews |
+| Engine (3.08 to 4.x) | a third of everything, tired warm lamps, breathing | light is no longer on his side: cameras and Peeky use it too | chooses which half goes black, unplugs, unscrews |
 | Home (4.21) | one warm lamp per room, going out behind him | warmth is the bait | hides where the lamp does not reach, listens for the click |
 | Level P (4.24) | his own movement | standing still is darkness, and darkness is safe | moves in steps, reads the lamps he did not cause |
-| Lap and dawn (5.01 to 5.07) | cold cones ahead, black behind, then blue from outside | the way out is the one that gets lighter | runs towards blue |
+| Lap and dawn (5.01 to 5.07) | cold cones ahead, black behind, then grey from outside | the way out is the one that gets lighter | runs towards the grey |
 
 **The light that notices you.** One motif, seven times, always with the same grammar: a lamp does something, a breath passes, and then he knows who it was for. Gary's torch passes the booth, stops, goes on (1.08). The toilet lamp is on a sensor, goes off while he sits still, comes back, and it was not he who moved (2.22). A bulb on a wedged timer: whoever stands under it stands nearer each time it comes on (3.01). Both hands are full and the only light is the moon in the glass floor, with somebody standing in it (3.06). A film gives light and takes it away, and he crosses the hall in the dark parts (4.06). On Level P his own lamp walks with him, and then a second one walks (4.24). At the end a lamp outside, on an empty lot, that goes out by itself when the shutter is up (5.07). Never use the motif for a false alarm.
 
@@ -27,7 +27,7 @@ The night takes light away in one order and gives it back in another. The player
 1. **Point at it.** Every lamp in the file names its source: a prop, a fitting of the plan, a door, a window, a hole in the building, or a hand. `check.py` refuses a lamp that is further from its source than the thing is large.
 2. **Pool, gap, pool.** Every hunting ground has one place lit that he wants to reach and one dark step before it. At night the floor of a street is about two thirds dark, a fifth pool.
 3. **Light from behind or from the side.** No lamp stands on the side of the player when a figure is to be read. The torch is the one exception and it is the player's own decision: it shows the face and costs the hiding place.
-4. **One hue and one accent.** Night is blue, engine is grey green, under the ground it is brown black, home is orange. Red exists only while something records. Yellow belongs to Peeky, his spotlights and his window. Green is a way out and nothing else.
+4. **One hue and one accent.** Darkness has no colour: what no lamp reaches is close to black with a trace of cold, in every state and in every district, and nothing is washed in green or navy. Colour comes from lamps: tungsten and halogen are warm, tubes are dead white, moon and first light are pale grey. Red exists only while something records. Yellow belongs to Peeky, his spotlights and his window. Green is a way out and nothing else, and it tints two metres round its sign.
 5. **Warm means home, and after closing it is a lie.** Only candles, table lamps, the salon and Mom's voice are warmer than 3000 K. Follow warmth and you reach him.
 6. **Going out is worse than being out.** Lamps go with a sound first (relay, hand, timer) and in a direction. The direction is information: it says where he should not go.
 7. **Never murky.** Default brightness: the way on is readable in every frame. Black (below 2 percent grey) stays under a third of the picture; the exceptions are named in chapter 11. No constant flicker. No two hard changes of the whole picture within 0.36 s.
@@ -40,7 +40,7 @@ The night takes light away in one order and gives it back in another. The player
 - **pools**: at night every burning ceiling lamp is a realtime lamp without shadow, chosen from the file by **gang**. Gang 0 is the night circuit, one lamp in six. Gangs 0 and 1 are the engine or a breaker at a third. All gangs are the mains, and then the bake does the work.
 - **branches** name a few street lamps that belong to a breaker although the rest of the street does not.
 - **story lamps**: chapter 9. They have shadows where the beat says so.
-- **ambient**: the trilight term. It is the eye getting used to the dark, not a light: its highest night value is 1.6 percent. Rooms below ground or behind a shop front get less (`ambient.kinds`).
+- **ambient**: the trilight term. It is the eye getting used to the dark, not a light, and it has no colour. Rooms below ground or behind a shop front get less (`ambient.kinds`).
 
 {{branches}}
 
@@ -52,7 +52,7 @@ The night takes light away in one order and gives it back in another. The player
 
 ### Exact values for the picture
 
-Tone mapping is Neutral in all states, bloom threshold 1.1 and scatter 0.62, vignette smoothness 0.4 and colour #030304, grain Medium1 with response 0.8, no chromatic aberration outside a camera view. "Preset now" is the `LightPreset` the engine has today; a state is a finer step of it.
+Tone mapping is AgX in all states, graded in high range (48 cube): the low range table turns dark rooms into coloured patches. What is almost black loses its colour in the picture, as it does for the eye, bloom threshold 1.1 and scatter 0.62, vignette smoothness 0.4 and colour #030304, grain Medium1 with response 0.8, no chromatic aberration outside a camera view. "Preset now" is the `LightPreset` the engine has today; a state is a finer step of it.
 
 {{post}}
 
@@ -109,23 +109,23 @@ Files: `scratchpad/previews/v2_light_*.png`.
 ## 12. For the environment team
 
 - Bake targets are the last column of the zone table (mean of the finished map on a white surface). Main is close to today's `gain.json`. **Emer changes**: about a third of today's value, without the twin heads, signs and floor line only, because the pools do the work at night and a strong battery layer makes every room evenly green.
-- The lens of every ceiling lamp needs its gang in vertex colour red (gang / 5, coves 6 / 5 clamped to blue 1) so that dead lamps look dead. This is the difference between a mall at night and a mall with a blue filter.
+- The lens of every ceiling lamp needs its gang in vertex colour red (gang / 5, coves 6 / 5 clamped to blue 1) so that dead lamps look dead. This is the difference between a mall at night and a mall with a filter over the lens.
 - Fittings of new rooms follow `zones[].lamps`: position and gang are in the file. The lamp model hangs where the pool burns.
 - Papered windows of the salon need a translucent sheet (two sided, transmission 0.45, no gloss). It is the canvas of c4.23.
-- The glass roof needs a night sky behind it that can go from slate to blue (sequence `first_light`).
+- The glass roof needs a night sky behind it that can go from black to slate (sequence `first_light`).
 
-## 13. For the code
+## 13. How the engine does it
 
-1. Load `lighting.json` once (Newtonsoft). `states`, `resolved`, `beats` and `sequences` are enough at run time; `zones[].lamps` feeds the pool.
-2. `WorldService.SetLight(state, seconds)` next to today's `LightPreset`. `engine_preset` says which preset a state refines, so old calls keep working.
-3. `LightPresets.Look` reads main, emer and tint per zone from `resolved`; `Atmosphere.Of` and `AirOf` read `post`, `fog` and `ambient`.
-4. A pool of 24 lamps sorted by distance and visibility, rendering layer per room so nothing shines through a wall, range window 2 m before a lamp is swapped so no pool pops in view.
-5. Shader: `_GangMask` per zone for the lenses; `emer` without heads.
-6. Story lamps by beat: on, off, level, `shadow` from the beat, `follow` for hands. The torch weakens near a wall (`near` in the lamp).
-7. A small player for `sequences`: time, target, level, words for the sound team.
-8. Light shafts as cone meshes with depth fade for the lamps with `shaft`.
-9. Level P: a bay wakes when something faster than 0.3 m/s is in it. Same rule for the player and for Peeky, no cheating: that is the whole scene.
-10. Bedtime (c4.21): the order of lamps comes from the sequence; the lamp he stands beside is skipped until he has left the room.
+1. `LightPlan` (World/Logic/LightPresets.cs) reads `lighting.json` once. `LightDirector` (World/Lights.cs) turns it into lamps: every ceiling lamp of the plan, every story lamp, the heads on the walls. The preset of the game chooses the state, the running beat refines it (`engine_preset`), and a beat that takes a room over (`beats[].zones`) switches its ceiling off until somebody works the switch.
+2. Budget: 24 lamps at once, 4 of them with a shadow; at the low setting 10 and 1. Lamps are scored by strength, distance and whether the camera sees their light; the beat's own `shadow` list goes first. The torch in the hand takes one of the four. Lamps slide in and out over a third of a second.
+3. The finished maps are never the light of the night. Below full mains `main` returns at a few percent, made steeper so that the shape of the room stays, and without its colour. By day the maps give the room and the halogen lamps burn on top as real pools (`maps`: strength, steepness, pools).
+4. A beam that meets a floor lights the room a second time (`_OwBack`, 14 spots). That is why one lamp makes a room and not a disc. Lamps without a shadow end at the walls of their own room.
+5. Under everything lies a trace of light (`ambient`, sky and ground, near black, neutral). It is stronger in lamp-less states: the eye gets used to the dark. It follows the shape of the room and never makes a picture by itself.
+6. Lenses glow only on lamps that burn (`_OwLit`, 48). The waxed floor mirrors them twice: as long streaks from the lamps and as the picture of the room (screen reflections, half size, off at the low setting).
+7. Beams are cones with their own shadow map and the pattern of the lens; the haze is `shaft` of the lamp times `fog.haze`. The moon has the pattern of thirty-year-old glass: every pane lets another part through.
+8. Lenses: halogen, rail spot, dome, stage, torch, roof, sun. They are drawn by code (`Cookies`), there are no pictures to load.
+9. A green sign tints two metres and nothing else.
+10. `Editor/LookShots.cs` takes the pictures by which all of this was judged. Every change of a number goes through it.
 
 ## 14. Rooms and their ceilings
 

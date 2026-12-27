@@ -33,7 +33,7 @@ namespace OneWatching
         void Start() { if (G.World == null) Debug.LogWarning("Player: no world service; sight uses plain raycasts."); }
         void OnEnable() { Ev.RunStarted += OnRun; Ev.MenuEntered += OnMenu; Ev.LineStarted += OnLine; Ev.LineFinished += OnLineEnd; Ev.HideTouched += OnHideTouched; Ev.BeatStarted += OnBeat; Ev.ThingChanged += OnThing; }
         void OnDisable() { Ev.RunStarted -= OnRun; Ev.MenuEntered -= OnMenu; Ev.LineStarted -= OnLine; Ev.LineFinished -= OnLineEnd; Ev.HideTouched -= OnHideTouched; Ev.BeatStarted -= OnBeat; Ev.ThingChanged -= OnThing; fx?.StopRumble(); SetCursor(false); }
-        void OnDestroy() { danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); insideView?.Dispose(); puddles?.Dispose(); chalkDust?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
+        void OnDestroy() { WithdrawSpots(); danny?.Dispose(); arms?.Dispose(); torch?.Dispose(); fx?.Dispose(); fog?.Dispose(); phoneCam?.Dispose(); insideView?.Dispose(); puddles?.Dispose(); chalkDust?.Dispose(); if (deathFrame) Destroy(deathFrame); if (ReferenceEquals(G.Player, this)) G.Player = null; }
         void OnRun() { ResetForRun(); }
         void OnMenu() { ResetForRun(); }
         void ResetForRun()

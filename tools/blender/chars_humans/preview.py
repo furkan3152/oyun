@@ -83,8 +83,8 @@ def fp(spp, w, clip='fp_phone_hold', t=1.0, tag='fp_phone'):
     q = view.light('SPOT', eye + Vector((.12, 0, -.12)), tgt + Vector((0, 0, -.5)), 260, .02, (1, .95, .84), spot=46, blend=.7); view.light('AREA', eye + dv * .10 + Vector((0, 0, .30)), eye + dv * .4 + Vector((0, 0, -.2)), .55, .35, (.6, .75, 1)); shoot(tag, eye, tgt, 24.5, spp, w, w * 9 // 16)
 def camcorder(arm, dv, eye, tgt):
     "the props team's camcorder, base centre 65 mm under PropR, lens along the view: exactly what the game has to do in frame 0 of fp_camcorder_hold before it parents it to PropR"
-    bpy.context.view_layer.update(); before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=REPO + '/game/Assets/Art/Props/Models/camcorder.fbx'); new = [o for o in bpy.data.objects if o not in before]; f = dv; r = f.cross(Vector((0, 0, 1))).normalized(); u = r.cross(f); R = Matrix((-r, -f, u)).transposed().to_4x4(); p = (arm.matrix_world @ arm.pose.bones['PropR'].matrix).translation - u * .065 + f * .010
-    COL = dict(mat_pal_plastic=(.045, .046, .05, .42, 0), mat_pal_metal=(.55, .55, .56, .35, 1), mat_pal_gloss=(.008, .008, .01, .08, 0), mat_leather_black=(.022, .020, .019, .55, 0), mat_pal_matte=(.03, .03, .032, .8, 0), emi_red=(.8, .02, .01, .4, 0))
+    bpy.context.view_layer.update(); before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=REPO + '/game/Assets/Art/Props/Models/camcorder.fbx'); new = [o for o in bpy.data.objects if o not in before]; f = dv; r = f.cross(Vector((0, 0, 1))).normalized(); u = r.cross(f); R = Matrix((-r, -f, u)).transposed().to_4x4(); p = (arm.matrix_world @ arm.pose.bones['PropR'].matrix).translation - u * .058 + f * .010 - r * .040
+    COL = dict(mat_pal_plastic=(.060, .060, .063, .50, 0), mat_pal_metal=(.30, .30, .31, .45, 1), mat_pal_gloss=(.012, .012, .014, .22, 0), mat_leather_black=(.030, .027, .025, .60, 0), mat_pal_matte=(.045, .045, .047, .75, 0), emi_red=(.8, .02, .01, .4, 0))
     for o in new:
         if o.parent not in new: o.matrix_world = Matrix.Translation(p) @ R @ o.matrix_world
         for sl in o.material_slots:

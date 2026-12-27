@@ -1,6 +1,8 @@
-"""anchors, hiding places and door approaches must not lie inside the solid things I added"""
-import json, os
-L = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../../../game/Assets/StreamingAssets/layout.json')); M = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../../../game/Assets/Art/Env/manifest.json'))['zones']
+"""anchors, hiding places and door approaches must not lie inside the solid things of the rooms.  python check.py [--layout FILE]   (after manifest.py with the same plan)"""
+import json, os, sys
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
+from lib.arch import L, CACHE, OTHER
+M = json.load(open(CACHE + '/manifest.json' if OTHER else H + '/../../../game/Assets/Art/Env/manifest.json'))['zones']
 P = [(k, v['pos']) for s in ('anchors', 'hide', 'pose') for k, v in L[s].items() if 'pos' in v]
 for d, v in L['doors'].items():
     for t in (-.9, .9):

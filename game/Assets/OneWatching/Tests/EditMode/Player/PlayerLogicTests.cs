@@ -89,10 +89,49 @@ namespace OneWatching.Tests.Player
         static bool InPicture(HandPose h, float fov) { Vector3 s = new(0.165f, -0.245f, -0.045f), w = h.Pos; ArmIk.Solve(s, ref w, 0.235f, 0.215f, Vector3.down, out _); Vector3 tip = w + h.Fingers * Mathf.Lerp(0.18f, 0.09f, h.Curl / 80f); float v = Mathf.Tan(GazeMath.VerticalFov(fov) * 0.5f * Mathf.Deg2Rad); return tip.z > 0.05f && Mathf.Abs(tip.y) < tip.z * v && Mathf.Abs(tip.x) < tip.z * v * 16f / 9f; }
         [Test] public void HandsAreAlwaysPresent([Values(75f, 90f, 105f)] float fov)
         {
-            var all = new Dictionary<string, HandPose> { ["rest"] = HandPose.Rest, ["torch"] = HandPose.Torch, ["phone"] = HandPose.PhoneUp, ["phone low"] = HandPose.PhoneLow, ["crouch"] = HandPose.Crouch, ["run"] = HandPose.RunFront, ["corner"] = HandPose.Corner, ["mouth"] = HandPose.Mouth, ["reach"] = HandPose.Reach, ["carry"] = HandPose.CarryOne, ["carry two"] = HandPose.CarryTwo, ["window"] = HandPose.Window, ["push"] = HandPose.Push };
+            var all = new Dictionary<string, HandPose> { ["rest"] = HandPose.Rest, ["torch"] = HandPose.Torch, ["phone"] = Filming(fov), ["phone low"] = Reading(fov), ["crouch"] = HandPose.Crouch, ["run"] = HandPose.RunFront, ["corner"] = HandPose.Corner, ["mouth"] = HandPose.Mouth, ["reach"] = HandPose.Reach, ["carry"] = HandPose.CarryOne, ["carry two"] = HandPose.CarryTwo, ["window"] = HandPose.Window, ["push"] = HandPose.Push };
             string bad = ""; foreach (var p in all) if (!InPicture(p.Value, fov)) bad += p.Key + " "; Assert.AreEqual("", bad);
         }
-        [Test] public void ThePhoneDoesNotCoverTheMiddle() { var h = HandPose.PhoneUp.Mirror(); Assert.Less(h.Pos.x, -0.05f); }
+        static HandPose Filming(float fov) { PhoneHold.Out(PhoneHold.Film, 0f, GazeMath.VerticalFov(fov), out var c, out var t); return PhoneHold.Hand(c, t); }
+        static HandPose Reading(float fov) { PhoneHold.Read(GazeMath.VerticalFov(fov), 16f / 9f, 0f, out var c, out var t); return PhoneHold.Hand(c, t); }
+    }
+
+    /// <summary>The phone is held sideways, low, and where the interface draws it.</summary>
+    public class PhoneHoldTests
+    {
+        /// <summary>A point in front of the camera in reference pixels: x from the left edge of the picture, y from its lower edge.</summary>
+        static Vector2 Pixel(Vector3 p, float vertical, float aspect) { float k = ScreenShape.Reference / (2f * Mathf.Tan(vertical * .5f * Mathf.Deg2Rad)); return new Vector2(p.x / p.z * k + ScreenShape.Reference * aspect / 2f, p.y / p.z * k + ScreenShape.Reference / 2f); }
+        static Vector3 Corner(Vector3 centre, Quaternion turn, int i) => centre + turn * new Vector3(((i & 1) - .5f) * PhoneFrame.Metres, ((i >> 1) - .5f) * PhoneFrame.Metres * PhoneFrame.CaseH / PhoneFrame.CaseW, 0f);
+        [Test] public void TheHeldPhoneIsWhereTheDrawnOneIs([Values(75f, 90f, 105f)] float fov, [Values(1.6f, 16f / 9f, 21f / 9f)] float aspect, [Values(0f, 150f, 560f)] float down)
+        {
+            float v = GazeMath.VerticalFov(fov), a = -PhoneFrame.Tilt * Mathf.Deg2Rad; PhoneHold.Read(v, aspect, down, out var c, out var t); var mid = new Vector2(PhoneFrame.Left(ScreenShape.Reference * aspect) + PhoneFrame.CaseW / 2f, PhoneFrame.CaseH / 2f - PhoneFrame.Under - down);
+            for (int i = 0; i < 4; i++) { Vector2 d = new(((i & 1) - .5f) * PhoneFrame.CaseW, ((i >> 1) - .5f) * PhoneFrame.CaseH), drawn = mid + new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a)); Assert.Less(Vector2.Distance(drawn, Pixel(Corner(c, t, i), v, aspect)), 1f, "corner " + i); }
+        }
+        [Test] public void HeldOutItLiesSidewaysLowAndInThePicture([Values(75f, 90f, 105f)] float fov, [Values(0f, 7f)] float zoom, [Values(1.6f, 16f / 9f, 21f / 9f)] float aspect)
+        {
+            float v = GazeMath.VerticalFov(fov) - zoom; foreach (var at in new[] { PhoneHold.Film, PhoneHold.Lamp })
+            {
+                PhoneHold.Out(at, 0f, v, out var c, out var t); Assert.Less(Mathf.Abs((t * Vector3.right).y), .05f, "it does not lie"); Vector2 lo = Vector2.one * 9999f, hi = -lo; for (int i = 0; i < 4; i++) { var p = Pixel(Corner(c, t, i), v, aspect); lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
+                /* what one sees of it: the light hangs half below the picture */ Assert.Greater(hi.x - lo.x, (hi.y - Mathf.Max(0f, lo.y)) * 1.7f, "it is not wide"); Assert.Less(hi.y, ScreenShape.Reference * PhoneFrame.MaxShare, "it covers what he films"); Assert.Greater(lo.x, 0f); Assert.Less(hi.x, ScreenShape.Reference * aspect); if (at == PhoneHold.Film) Assert.Greater(lo.y, 0f, "the live picture is cut off");
+            }
+        }
+        [Test] public void TheArmReachesIt([Values(75f, 90f, 105f)] float fov)
+        {
+            float v = GazeMath.VerticalFov(fov); void Check(string what, Vector3 c, Quaternion t) { var h = PhoneHold.Hand(c, t); Vector3 w = h.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .235f, .215f, Vector3.down, out _); Assert.Less(Vector3.Distance(w, h.Pos), .005f, what); }
+            PhoneHold.Read(v, 16f / 9f, 0f, out var a, out var b); Check("reading", a, b); PhoneHold.Out(PhoneHold.Film, 0f, v, out a, out b); Check("filming", a, b); PhoneHold.Out(PhoneHold.Lamp, 0f, v, out a, out b); Check("light", a, b);
+        }
+        [Test] public void BelowThePictureNothingOfItShows([Values(75f, 90f, 105f)] float fov) { float v = GazeMath.VerticalFov(fov); PhoneHold.Out(PhoneHold.Pocket, 0f, v, out var c, out var t); for (int i = 0; i < 4; i++) Assert.Less(Pixel(Corner(c, t, i), v, 16f / 9f).y, 0f); }
+        [Test] public void HandAndPhoneAgreeBothWays()
+        {
+            PhoneHold.Out(PhoneHold.Film, 4f, 46.7f, out var c, out var t); var h = PhoneHold.Hand(c, t).Mirror(); PhoneHold.Phone(h.Pos, Q.Look(h.Fingers, h.Back), out var c2, out var t2); Assert.Less(Vector3.Distance(c, c2), .001f); Assert.Less(Vector3.Distance(t * Vector3.right, t2 * Vector3.right), .01f);
+            PhoneHold.AtTheEnd(c, t, out var w, out var f, out var b); PhoneHold.PhoneAtTheEnd(w, Q.Look(f, b), out c2, out t2); Assert.Less(Vector3.Distance(c, c2), .001f); Assert.Less(Vector3.Distance(t * Vector3.up, t2 * Vector3.up), .01f);
+        }
+        [Test] public void OthersSeeItSidewaysToo()
+        {
+            var m = new DannyMotion(); m.Play("check_phone", 0f); BodyFrame f = default; for (int i = 0; i < 90; i++) f = m.Tick(new BodyInput { Dir = Vector3.forward }, 1f / 60f); Assert.IsTrue(m.Phone); Assert.IsFalse(m.Upright);
+            PhoneHold.PhoneAtTheEnd(f.HandR, Q.Look(f.FingersR, f.BackR), out var c, out var t); Assert.Less(Mathf.Abs((t * Vector3.right).y), .1f, "it does not lie"); Assert.Less(Mathf.Abs(c.x), .03f, "it is not between his hands"); Assert.Less(Mathf.Abs(f.HandL.y - f.HandR.y), .02f); Assert.Greater((t * Vector3.back).y, .3f, "the glass does not look up at him");
+            m = new DannyMotion(); m.Play("phone_ear", 0f); m.Tick(new BodyInput { Dir = Vector3.forward }, 1f / 60f); Assert.IsTrue(m.Phone); Assert.IsTrue(m.Upright);
+        }
     }
 
     public class DannyBodyTests

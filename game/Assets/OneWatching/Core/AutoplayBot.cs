@@ -10,7 +10,7 @@ namespace OneWatching
     public sealed class AutoplayBot : MonoBehaviour
     {
         const float ReachForUse = 1.35f;
-        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers;
+        readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers, trace; float traceAt;
         readonly Queue<(string name, float at)> pending = new();
 
         void Awake()
@@ -19,11 +19,18 @@ namespace OneWatching
             path = new PathFollower((int)GameState.Args.Num("seed", 1)); shotDir = GameState.Args.Str("shotdir"); if (shotDir != null) Directory.CreateDirectory(shotDir);
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
             Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
-            Ev.LineFinished += id => stall.Progress("line " + id); Ev.Interacted += id => { stall.Progress("use " + id); if (has && goal.Id == id) Finish(); }; Ev.ItemChanged += (id, n) => stall.Progress($"item {id} {n}"); Ev.MinigameFinished += (k, _) => stall.Progress($"minigame {k} {t:0}"); Ev.FilmSpotDone += id => { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }; Ev.ObjectiveDone += id => stall.Progress("done " + id);
-            Ev.PanelChanged += (id, on, _) => stall.Progress($"panel {id} {on}"); Ev.ThingChanged += (id, what) => stall.Progress($"thing {id} {what}"); Ev.SwitchChanged += (id, on, _) => stall.Progress($"switch {id} {on}"); Ev.Answered += id => stall.Progress("answer " + id); Ev.ShutterTurned += (id, turns) => stall.Progress($"turns {(int)turns / 5}"); answers = GameState.Args.Has("answer");
+            Listen(true); answers = GameState.Args.Has("answer"); trace = GameState.Args.Has("trace");
         }
+        // Everything that counts as progress. Named, so that a bot that is gone lets go of the events: its goal and its fingers must not touch the next run.
+        void Listen(bool on)
+        {
+            if (on) { Ev.LineFinished += OnLine; Ev.Interacted += OnUse; Ev.ItemChanged += OnItem; Ev.MinigameFinished += OnGame; Ev.FilmSpotDone += OnFilm; Ev.ObjectiveDone += OnDone; Ev.PanelChanged += OnPanel; Ev.ThingChanged += OnThing; Ev.SwitchChanged += OnSwitch; Ev.Answered += OnAnswer; Ev.ShutterTurned += OnTurn; }
+            else { Ev.LineFinished -= OnLine; Ev.Interacted -= OnUse; Ev.ItemChanged -= OnItem; Ev.MinigameFinished -= OnGame; Ev.FilmSpotDone -= OnFilm; Ev.ObjectiveDone -= OnDone; Ev.PanelChanged -= OnPanel; Ev.ThingChanged -= OnThing; Ev.SwitchChanged -= OnSwitch; Ev.Answered -= OnAnswer; Ev.ShutterTurned -= OnTurn; }
+        }
+        void OnLine(string id) => stall.Progress("line " + id); void OnItem(string id, int n) => stall.Progress($"item {id} {n}"); void OnGame(MinigameKind k, MinigameResult r) => stall.Progress($"minigame {k} {t:0}"); void OnDone(string id) => stall.Progress("done " + id); void OnPanel(string id, bool on, string by) => stall.Progress($"panel {id} {on}"); void OnThing(string id, string what) => stall.Progress($"thing {id} {what}");
+        void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { stall.Progress("use " + id); if (has && goal.Id == id) Finish(); } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
-        void OnDestroy() { Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
+        void OnDestroy() { if (path == null) return; GameInput.VirtualReset(); Listen(false); Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
 
         void OnLog(string text, string stack, LogType type)
         {
@@ -57,11 +64,14 @@ namespace OneWatching
             if (quitting) return; float dt = Time.deltaTime; t += dt; GameInput.ResetIdle();
             if (pending.Count > 0 && t >= pending.Peek().at) Shot(pending.Dequeue().name);
             if (endAt > 0 && t >= endAt) { Quit(0, "ending"); return; }
-            if (stall.Tick(dt)) { Quit(2, $"stalled in {beat}, goal {(has ? goal.Kind + " " + goal.Id : "none")}, player {(G.Player != null ? G.Player.Transform.position.ToString("F1") : "-")} room {(G.Player != null ? G.World?.RoomAt(G.Player.Transform.position) : "-")}"); return; }
+            if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
+            if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
+            if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
             if (G.Minigames != null && G.Minigames.Active) { Release(); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { if ((asked += dt) % 1.2f < .8f) { if (held == null) Hold("Interact"); } else if (held == "Interact") Release(); return; } asked = 0f;
             var p = G.Player; if (!has || p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
+            if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             switch (goal.Kind)
             {
@@ -85,10 +95,25 @@ namespace OneWatching
                 default: Release(); if (goal.Target != default) Face(p); break; // wait
             }
         }
+        /// <summary>Everything that can keep the bot, and a player, from going on: written into the reason of a stall, and every two seconds with -trace.</summary>
+        string Facts()
+        {
+            var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
+            if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); }
+            if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
+            return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
+        }
+        /// <summary>A prompt nobody can get to is a line in the log, not a stall: the bot uses only what the story asks of it, a player wants everything.</summary>
+        void CheckReach()
+        {
+            if (G.Player == null || !G.Player.Transform || G.Player.View == ViewMode.Webcam || G.Game is { Busy: true }) return; Vector3 me = G.Player.Transform.position;
+            for (int i = 0; i < Interactables.All.Count; i++) { var it = Interactables.All[i]; if (it is Component || it.Range > 20f || !it.Enabled || (it.Focus - me).sqrMagnitude > 3600f || !reached.Add(it)) continue; if (!G.Player.InReach(it)) Debug.LogWarning($"OUT OF REACH {it.Id} at {it.Focus:F1} range {it.Range:0.0} room {G.World?.RoomAt(it.Focus)} in {beat}"); }
+        }
+        readonly HashSet<IInteractable> reached = new(); float lookAt;
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
         void Use(IPlayer p, float reach)
         {
-            if (!Walk(p, reach, false) && goalAge < 40f) return; p.BotMove(Vector3.zero, false); Face(p);
+            if (goal.Target != default && !Walk(p, reach, false) && goalAge < 40f) return; p.BotMove(Vector3.zero, false); Face(p);
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
         }
@@ -113,7 +138,7 @@ namespace OneWatching
             if (quitting) return; quitting = true; Debug.Log($"BOT EXIT {code} {why} t={t:0.0} errors={errors} deaths={deaths}");
 #if UNITY_EDITOR
             // tests read this instead of losing the Editor
-            LastExit = code; LastReason = why; UnityEditor.EditorApplication.isPaused = false;
+            LastExit = code; LastReason = why; if (UnityEditor.EditorApplication.isPaused) UnityEditor.EditorApplication.isPaused = false; // only then: the setter opens the game view, and without graphics that is an error
             if (Application.isBatchMode && !RunningInTests) UnityEditor.EditorApplication.Exit(code);
 #else
             Application.Quit(code);

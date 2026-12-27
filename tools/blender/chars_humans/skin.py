@@ -31,17 +31,70 @@ def head_faces():
 def place(u, box, rect): return (u - box[:2]) / (np.array(box[2:]) - box[:2]) * (np.array(rect[2:]) - rect[:2]) + rect[:2]
 def mean_tone(im): return np.median(im[int(im.shape[0] * .42):int(im.shape[0] * .58), int(im.shape[1] * .52):int(im.shape[1] * .58)].reshape(-1, 3), 0)
 
+def source(c, w, h, box):
+    "the painted CC0 skin a person starts from; skin2 = (another age of the same kind, share) puts first lines into a young face"
+    r = lambda n: fg.load(glob.glob(S + 'skins/' + n + '/*diffuse*.png')[0], w, h, box)[..., :3]; a = r(c['skin'])
+    if c.get('skin2'): n, k = c['skin2']; b = r(n); m = lambda im: np.maximum(np.median(im.reshape(-1, 3), 0), .02); a = np.clip(a * (1 - k) + b * (m(a) / m(b)) * k, 0, 1)
+    return a
+def trim(c): return c.get('neat') or c.get('trim')      # the barber's outline round the ears
+def neat(x, y, z, hairs=0.):
+    "a barber's outline: short sideburns to the middle of the ear, free ears, a rounded nape. x = distance from the middle; > 0 where hair grows (metres to the edge)"
+    t = smooth(.722, .752, z); edge = -.0655 - .0135 * t - .004 * smooth(.752, .785, z); f = y - edge; low = np.where(y < -.040, .711, .650 + 7.0 * np.clip(x - .030, 0, .05) ** 1.5 + .60 * np.clip(-.004 - y, 0, .05)); return np.minimum(f, (z - low) * .9) + .0016 * hairs
+def strokes(P, lines, k=1.):
+    "creases: lines = [(points on the neutral head, width m, depth 0..1)], seen from the front for the face. returns 0..1 (dark line) and its soft neighbourhood"
+    a, b = np.zeros(P.shape[:2], 'f'), np.zeros(P.shape[:2], 'f'); x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]
+    for pts, w, d in lines:
+        q = np.array(pts, float); t = np.linspace(0, 1, 40); s = np.linspace(0, 1, len(q)); q = np.stack([np.interp(t, s, q[:, i]) for i in range(3)], 1); lo, hi = q.min(0) - w * 6, q.max(0) + w * 6; m = (x > lo[0]) & (x < hi[0]) & (z > lo[2]) & (z < hi[2]) & (np.abs(y - q[:, 1].mean()) < .05)
+        if not m.any(): continue
+        dd, i = cKDTree(q[:, [0, 2]]).query(np.stack([x[m], z[m]], 1)); e = np.sin(np.pi * (i + .5) / 40) ** .6 * d; a[m] = np.maximum(a[m], e * np.exp(-(dd / w) ** 2)); b[m] = np.maximum(b[m], e * np.exp(-(dd / (w * 3.2)) ** 2))
+    return a, b
+def bristles(P, mask, dens, n=8000, length=(.0014, .0026), seed=3, up=2, way=None):
+    "single short hairs on the skin, each drawn along the way it grows; dens = where (0..1). returns 0..1"
+    h, w = dens.shape; g = np.random.default_rng(seed); p = np.where(mask, dens, 0).ravel(); ok = p > .02; i = g.choice(np.nonzero(ok)[0], n, p=p[ok] / p[ok].sum()); r, c = np.unravel_index(i, dens.shape); r, c = np.clip(r, 2, h - 3), np.clip(c, 2, w - 3); Ju = (P[r, c + 2] - P[r, c - 2]) / 4; Jv = (P[r + 2, c] - P[r - 2, c]) / 4; X = P[r, c]; sg = np.sign(X[:, 0]); ax = np.abs(X[:, 0]); neck = smooth(.622, .612, X[:, 2]); lip = np.exp(-(((ax - .012) / .012) ** 2 + ((X[:, 2] - .680) / .006) ** 2)); d = np.stack([sg * (.9 * lip - .25 * smooth(.03, .06, ax)), .55 * smooth(.035, .06, ax) - .5 * neck, -1. + .5 * neck], 1) + g.normal(0, .28, (n, 3))
+    if way: d = way(X, sg, ax) + g.normal(0, .16, (n, 3))
+    a, b, e = (Ju * Ju).sum(1), (Ju * Jv).sum(1), (Jv * Jv).sum(1); D = np.maximum(a * e - b * b, 1e-16); q, s = (Ju * d).sum(1), (Jv * d).sum(1); du, dv = (e * q - b * s) / D, (a * s - b * q) / D; l3 = np.linalg.norm(Ju * du[:, None] + Jv * dv[:, None], axis=1) + 1e-9; L = g.uniform(*length, n) / l3; im = np.zeros((h * up, w * up), 'f'); far = np.hypot(du, dv) * L; good = far < 26; k = g.uniform(.55, 1, n); fr, fc = g.random(n), g.random(n)
+    for t in np.linspace(0, 1, 26 * up): y = ((r + fr + dv * L * t) * up).astype(int); x = ((c + fc + du * L * t) * up).astype(int); m = good & (y >= 0) & (y < h * up) & (x >= 0) & (x < w * up); np.maximum.at(im, (y[m], x[m]), (k * (1 - .55 * t))[m])
+    im = ndimage.gaussian_filter(im, .55 * up / 2 + .1) * 1.5; return im.reshape(h, up, w, up).mean((1, 3)) * 1.35
+
+def work_hands(P, N, mask, k, seed, res):
+    """hands that have carried things: knuckles, veins and sinews on the back, short hair on the forearm, dirt in the nail folds, a few old scratches.
+    P, N = neutral position and normal per texel. returns colour factor, height (m), hair 0..1, dry skin 0..1"""
+    v = neutral(); J = lambda n: mh.joint(v, 'l-' + n); X = P * np.where(P[..., :1] < 0, np.array([-1, 1, 1.]), 1.); M = N * np.where(P[..., :1] < 0, np.array([-1, 1, 1.]), 1.); wr, el = J('hand'), J('elbow'); F = {i: [J(f'finger-{i}-{j}') for j in (1, 2, 3, 4)] for i in range(1, 6)}; fw = unit(F[3][0] - wr); pn = unit(np.cross(F[5][0] - F[2][0], fw)); pn = pn * np.sign(pn @ (F[3][3] - F[3][0])); back = smooth(.05, .55, -(M @ pn)); red = np.zeros(P.shape[:2]); h = red.copy(); ven = red.copy(); g = np.random.default_rng(seed)
+    d = lambda c, r: np.exp(-(((X - c) ** 2).sum(-1)) / r ** 2)
+    def line(p, w):
+        "distance to a bent line -> 0..1"
+        p = np.asarray(p); out = np.zeros(P.shape[:2])
+        for a, b in zip(p[:-1], p[1:]): u = b - a; t = np.clip(((X - a) @ u) / (u @ u), 0, 1); q = X - a - t[..., None] * u; out = np.maximum(out, np.exp(-((q - (q @ pn)[..., None] * pn) ** 2).sum(-1) / w ** 2) * ((q ** 2).sum(-1) < .025 ** 2))
+        return out
+    for i in (2, 3, 4, 5):
+        k1, k2, k3 = F[i][:3]; red += .9 * d(k1 - pn * .008, .010) + 1.0 * d(k2 - pn * .006, .0075) + .55 * d(k3 - pn * .005, .006); h += .0007 * line([k1, k1 + (wr - k1) * .72], .0026) * back      # sinew
+        for q, r in ((k2, .0075), (k3, .0055)):      # folds over the middle joints
+            ax = unit(F[i][3] - k1); t = (X - q) @ ax; h -= .00045 * d(q - pn * .006, r * 1.2) * (.5 + .5 * np.cos(t * 2 * np.pi / .0021)) * back
+    red += .8 * d(F[1][1], .010) + .5 * d(F[1][2], .008); K = {i: F[i][0] for i in (2, 3, 4, 5)}; m = lambda a, b, t=.5: a * (1 - t) + b * t; arm = unit(el - wr)
+    for p in ([m(K[2], K[3]), m(m(K[2], K[3]), wr, .45) + .003 * fw, m(m(K[3], K[4]), wr, .75), wr + arm * .03, wr + arm * .09 - .010 * np.cross(arm, pn), wr + arm * .15], [m(K[3], K[4]), m(m(K[3], K[4]), wr, .40), m(m(K[3], K[4]), wr, .75)], [m(K[4], K[5]), m(m(K[4], K[5]), wr, .5) , wr + .010 * np.cross(fw, pn) + arm * .02, wr + arm * .10 + .008 * np.cross(arm, pn)]): ven = np.maximum(ven, line(p, .0021))
+    ven *= back; h += .0009 * ndimage.gaussian_filter(ven, 1.5 * k); tip = np.zeros_like(red)
+    for i in range(1, 6): tip += d(F[i][3], .011)
+    n = fg.noise(*P.shape[:2], 26 * k, seed + 1); dirt = np.clip(tip * .8 + red * .25, 0, 1) * smooth(-.4, 1., n); scr = np.zeros_like(red)
+    for _ in range(7): c0 = m(K[int(g.integers(2, 6))], wr, g.uniform(.05, .8)) - pn * .008; a = unit(np.cross(pn, g.normal(size=3))); scr = np.maximum(scr, line([c0, c0 + a * g.uniform(.006, .013)], .0006))
+    scr *= back; t = np.clip(((X - wr) @ arm) / np.linalg.norm(el - wr), -1, 2); dens = back * smooth(-.10, .22, t) * .9 + .5 * back * sum(d(F[i][0] * .45 + F[i][1] * .55 - pn * .007, .007) for i in (2, 3, 4, 5)); side = np.cross(arm, pn)
+    hair = bristles(P, mask, np.clip(dens, 0, 1), 520, (.0045, .0085), seed + 2, way=lambda q, sg, ax: np.stack([sg, sg * 0 + 1, sg * 0 + 1], 1) * unit(side * .9 - arm * .55)); red = np.clip(red, 0, 1.2)[..., None]
+    col = (1 - red * np.array([.03, .17, .17])) * (1 - ven[..., None] * np.array([.13, .06, .03])) * (1 - dirt[..., None] * np.array([.20, .26, .32])) * (1 + scr[..., None] * np.array([.10, -.16, -.14])); return col, h, hair, np.clip(red[..., 0] * .5 + scr, 0, 1)
+
 def paint_head(P, c, res, geo):
     """P = neutral position per texel, c = character settings, geo = dict(N, ao, brow alpha image). returns linear colour, height (m), smoothness"""
-    h, w = P.shape[:2]; k = res / 2048.; src = fg.load(glob.glob(S + 'skins/' + c['skin'] + '/*diffuse*.png')[0], w, h, HEADB)[..., :3]; G = lambda im, s: ndimage.gaussian_filter(im, (s * k, s * k, 0) if im.ndim == 3 else s * k)
+    h, w = P.shape[:2]; k = res / 2048.; src = source(c, w, h, HEADB); G = lambda im, s: ndimage.gaussian_filter(im, (s * k, s * k, 0) if im.ndim == 3 else s * k)
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x); B = lambda *a, **q: blob(P, *a, **q)
     soft = G(src, 7); a = lin(soft * .72 + G(src, 1.6) * .28); L = lum(lin(G(src, 14)))
     g_ = np.random.default_rng(12); xg = np.linspace(-.12, .12, 400); hairs = np.interp(x + .02 * np.sign(x) * np.clip(z - .78, 0, 1), xg, ndimage.gaussian_filter1d(g_.standard_normal(400), .8) * 1.4)      # roots, as fine streaks that run back over the head
     # scalp: where hair grows. the painted stubble of the source tells where the hairline is
     front = smooth(.772, .800, z + .10 * np.clip(ax - .035, 0, 1)); sc = np.maximum(front, 0); hl = c.get('hairline', .783); back = smooth(-.070, -.045, y - .55 * np.clip(z - .74, -.05, .1)); hz = hl - .30 * np.clip(ax - .030, 0, .05) + c.get('temple', 0) * blob(P, (.050, -.12, .79), (.014, .05, .02))
     top = smooth(-.006, .006, z - hz + .0035 * geo['n1'] + .002 * geo['n2']) * smooth(-.040, -.075, -y - .0 * z) if False else smooth(-.0015, .0035, z - hz + .0015 * geo['n1'] + .0022 * hairs)
-    side = smooth(-.004, .005, (y + .088) + .25 * np.clip(z - .745, -.1, .05) + .003 * geo['n1']) * smooth(.655, .675, z + .45 * np.clip(y + .03, -.1, .1)); scalp = np.clip(np.maximum(top, side), 0, 1)
-    ear = blob(P, (.083, -.028, .712), (.014, .022, .034), e=4); scalp = scalp * (1 - np.clip(ear * 1.6, 0, 1)); scalp = G(scalp.astype('f'), 2)
+    side = smooth(-.004, .005, (y + .088) + .25 * np.clip(z - .745, -.1, .05) + .003 * geo['n1']) * smooth(.655, .675, z + .45 * np.clip(y + .03, -.1, .1)); side = smooth(-.0012, .0040, neat(ax, y, z, hairs + .5 * geo['n1'])) if trim(c) else side; scalp = np.clip(np.maximum(top, side), 0, 1)
+    if trim(c): scalp = np.where(y < -.055, np.maximum(top * smooth(.776, .782, z + .45 * np.clip(ax - .048, 0, .05)), side), scalp)
+    if trim(c): ear = smooth(.7430, .7395, z) * smooth(.671, .676, z) * smooth(-.0655, -.0625, y) * smooth(-.029, -.034, y) * np.where(y < -.047, smooth(.0700, .0712, ax), smooth(.0740, .0752, ax))
+    else: ear = np.clip(blob(P, (.083, -.028, .712), (.014, .022, .034), e=4) * 1.6, 0, 1)
+    scalp = scalp * (1 - ear)      # nothing grows on the ear and its root
+    scalp = G(scalp.astype('f'), 2)
     face = lin(mean_tone(src)); target = lin(np.array(c['tone'])) * TONE; sk = a * (target / face)
     # flat skin under the source's hair stubble
     sc0 = smooth(.0, .5, np.clip(1 - L / lum(face), 0, 1)) * np.maximum(smooth(.785, .815, z), smooth(-.075, -.05, y) * smooth(.66, .69, z)); sk = sk * (1 - .9 * sc0[..., None]) + target * .97 * .9 * sc0[..., None]
@@ -53,22 +106,33 @@ def paint_head(P, c, res, geo):
     # sockets: the thin skin round the eyes is a little darker and cooler; short sleep shows under them
     sk = mul(sk, (.86, .80, .82), .55 * B((.031, -.142, .738), (.017, .02, .006))); us = c.get('shadow', .35); under = blob(P, (.030, -.146, .7135), (.0135, .02, .0045), e=2.4) + .6 * blob(P, (.0185, -.145, .7175), (.0055, .02, .0055)); sk = mul(sk, (.74, .66, .76), us * under)
     lid = np.clip(1 - geo['lid'] / .0022, 0, 1); sk = mul(sk, (.92, .62, .60), .55 * lid); sk = mul(sk, (.36, .28, .28), c.get('liner', .35) * np.clip(1 - np.abs(geo['lid'] - .0006) / .0011, 0, 1) * smooth(.7280, .7310, z))
+    cr = strokes(P, c['lines']) if c.get('lines') else None
+    if cr: sk = mul(sk, (.62, .50, .47), .75 * cr[0]); sk = mul(sk, (.90, .84, .82), .6 * cr[1])
     # lips: keep the source's shape, own colour
     lp = np.clip(geo['lip'], 0, 1)[..., None]; lc = lin(np.array(c['lips'])); lt = lum(sk)[..., None] / max(lum(target), 1e-4); sk = sk * (1 - .8 * lp) + lc * np.clip(lt, .55, 1.2) * .8 * lp; seam = np.exp(-(np.abs(geo['mouth']) / .0011) ** 2) * smooth(.0275, .020, ax) * (y < -.135); sk = mul(sk, (.42, .30, .32), .8 * seam)
     # beard shadow (skin tone cooled and darkened, with short soft strokes), freckles, moles
     be = c.get('beard', 0); bz = smooth(.6925, .682, z - .10 * np.clip(ax - .035, -.02, .1)) * smooth(-.045, -.060, y - .25 * (z - .67)) * smooth(.600, .620, z) * (1 - np.clip(lp[..., 0] * 1.4, 0, 1)) * (1 - .75 * B((.040, -.13, .682), (.012, .03, .010))) * (1 - .6 * blob(P, (.0, -.15, .651), (.006, .02, .003))); bz = np.clip(bz + .8 * B((0, -.155, .6795), (.021, .03, .0045)) * (z < .6845) * (1 - lp[..., 0]), 0, 1) * (1 - .9 * B((.0265, -.14, .6675), (.0065, .03, .0065))); hair = lin(np.array(c['hair']))
     if be: sk = mul(sk, (.80, .84, .90), be * bz); st = np.clip(geo['stub'] * 1.8, 0, 1) * bz * min(1, be * 1.1); sk = sk * (1 - .55 * st[..., None]) + (hair * .8 + .01) * .55 * st[..., None]
+    st2 = None
+    if c.get('stubble'):
+        q = c['stubble']; ck = smooth(.030, .058, ax); bz2 = smooth(.699, .667, z - .24 * np.clip(ax - .044, -.004, .02)) * smooth(-.050, -.062, y - .25 * (z - .67)) * smooth(.592, .610, z); bz2 = np.maximum(bz2, smooth(-.064, -.069, -y * 0 + y + .004) * 0 + smooth(.0585, .0635, ax) * smooth(.722, .714, z) * smooth(-.048, -.054, y) * smooth(-.092, -.080, y)); mo = smooth(.0265, .021, ax) * smooth(.6735, .6755, z) * smooth(.6885, .6850, z + .10 * ax) * (y < -.12) * (.80 + .20 * smooth(.002, .006, ax)); bz2 = np.maximum(bz2 * (1 - .92 * B((.0265, -.14, .6665), (.0050, .03, .0060))) * (1 - .45 * B((.040, -.13, .684), (.012, .03, .008))) * (1 - .7 * B((.0095, -.15, .6545), (.0055, .02, .0032))), mo) * (1 - np.clip(lp[..., 0] * 1.6, 0, 1)); bz2 = np.clip(bz2, 0, 1)
+        sk = mul(sk, (.70, .755, .83), q * .78 * G(bz2.astype('f'), 4) * (.9 + .1 * geo['n2'])); st2 = bristles(P, geo['mask'], bz2 * (.45 + .55 * smooth(-.6, .5, geo['n2'])) * (.62 + .38 * smooth(.668, .640, z)), int(15000 * q)); bh = lin(np.array(c.get('beard_col', c['hair']))); st2 = np.clip(st2, 0, 1); sk = sk * (1 - .66 * st2[..., None]) + bh * .66 * st2[..., None]
     fr = c.get('freckles', 0)
     if fr: g = np.random.default_rng(7); q = np.zeros((h, w), 'f'); n = int(420 * fr); X = P[geo['mask']]; ids = np.nonzero(geo['mask'].ravel())[0]; pr = np.exp(-((np.abs(X[:, 0]) - .028) / .024) ** 2 - ((X[:, 2] - .700) / .016) ** 2) * (X[:, 1] < -.10); ii = g.choice(ids, n, p=pr / pr.sum()); q.ravel()[ii] = g.uniform(.4, 1, n); q = ndimage.gaussian_filter(q, 2.0 * k) * (2.0 * k) ** 2 * 5; sk = mul(sk, (.80, .62, .52), np.clip(q, 0, 1) * .7)
     for mx, my, mz, r in c.get('moles', ()): d = np.sqrt((x - mx) ** 2 + (z - mz) ** 2 + (.4 * (y - my)) ** 2); sk = mul(sk, (.42, .30, .26), .85 * smooth(r * 1.35, r * .6, d))
     if 'tan' in c: line, tcol = c['tan']; tm = smooth(line - .004, line + .003, z + .0025 * geo['n1'] - .12 * (y + .06)); sk = sk * (tm[..., None] * np.array(tcol) + (1 - tm[..., None]) * np.array([1.05, 1.03, 1.05]))
     # brows and scalp in the hair colour
-    ba = np.clip(smooth(.10, .50, geo['brow']) * c.get('brow_k', 1.0), 0, 1)[..., None]; bc = lin(np.array(c.get('brow_col', c['hair']))) * .9 + .004; sk = sk * (1 - .92 * ba) + bc * .92 * ba
+    ba = np.clip(smooth(.16, .54, geo['brow']) * c.get('brow_k', 1.0), 0, 1)[..., None]
+    if c.get('neat'): bd = np.clip(G(ba[..., 0].astype('f'), 1.5), 0, 1); ba = np.clip(.30 * bd ** 1.5 + .80 * bristles(P, geo['mask'], bd ** 1.8 * (.55 + .45 * smooth(-.5, .4, geo['n3'])), 620, (.0040, .0075), 21, way=lambda X, sg, ax: np.stack([sg * 1., .45 * smooth(.03, .05, ax), .75 * smooth(.026, .008, ax) - .30 * smooth(.034, .052, ax)], 1)), 0, 1)[..., None] * c.get('brow_k', 1.0)
+    if True: bc = lin(np.array(c.get('brow_col', c['hair']))) * .9 + .004; sk = sk * (1 - .92 * ba) + bc * .92 * ba
+    if c.get('neat'):      # clippered sides and nape: dense single hairs on a dark shadow, so no skin shines between the locks
+        sd = np.clip(scalp, 0, 1) * smooth(.805, .775, z); nb = bristles(P, geo['mask'], sd, 26000, (.0035, .0065), 9); bh = hair * .55; sk = sk * (1 - .55 * sd[..., None]) + (bh * .5 + target * .06) * .55 * sd[..., None]; sk = sk * (1 - .85 * nb[..., None]) + bh * .85 * nb[..., None]
     sh = (np.clip(scalp * 1.25, 0, 1) ** 1.6 * min(1., c.get('scalp', .8) * 1.2) * np.clip(.94 + .06 * hairs, .80, 1))[..., None]; sk = sk * (1 - sh) + (hair * .30 + target * .01) * sh
+    if 'partline' in c: pl = smooth(.0017, .0006, np.abs(x - c['partline'] * smooth(.03, -.08, y) + .0006 * np.sin(y * 420))) * smooth(.788, .796, z) * smooth(.035, .0, y) * .55; sk = sk * (1 - pl[..., None]) + target * .55 * pl[..., None]      # the pale line of a parting, as thin as a real one
     sk = sk * (.78 + .22 * geo['ao'][..., None] ** 1.2) * np.stack([np.ones((h, w)), .93 + .07 * geo['ao'], .92 + .08 * geo['ao']], -1)
     # relief: only broad things and creases of the source, no pores
-    g1 = lum(G(src, 2.0)) - lum(G(src, 9)); hgt = g1 * c.get('crease', .0011) * (1 - scalp) * (1 - .6 * lp[..., 0]); hgt += geo['n3'] * .00001; hgt += lp[..., 0] * .00011 * np.sin((x + .0012 * geo['n2']) * 5200) * smooth(.028, .010, ax); hgt += ba[..., 0] * .0002 - lid * .0001 - seam * .0004; hgt = ndimage.gaussian_filter(hgt.astype('f'), .8)
-    oil = B((0, -.15, .775), (.030, .03, .014)) + B((0, -.168, .700), (.008, .03, .016)) + .6 * B((.044, -.13, .706), (.010, .03, .006)); smo = .36 + .11 * oil * c.get('oil', 1) + .035 * geo['n2'] + .20 * lp[..., 0] + .42 * lid - .06 * bz * be; smo = smo * (1 - scalp) + .30 * scalp; return np.clip(sk, 0, 1), hgt, np.clip(smo, .15, .85)
+    g1 = lum(G(src, 2.0)) - lum(G(src, 9)); hgt = g1 * c.get('crease', .0011) * (1 - scalp) * (1 - .6 * lp[..., 0]); hgt += geo['n3'] * .00001; hgt += lp[..., 0] * .00011 * np.sin((x + .0012 * geo['n2']) * 5200) * smooth(.028, .010, ax); hgt += ba[..., 0] * .0002 - lid * .0001 - seam * .0004; hgt = hgt - (cr[0] * .00042 - cr[1] * .00010) if cr else hgt; hgt = ndimage.gaussian_filter(hgt.astype('f'), .8); hgt = hgt + st2 * .00010 if st2 is not None else hgt
+    oil = B((0, -.15, .775), (.030, .03, .014)) + B((0, -.168, .700), (.008, .03, .016)) + .6 * B((.044, -.13, .706), (.010, .03, .006)); smo = .36 + .11 * oil * c.get('oil', 1) + .035 * geo['n2'] + .20 * lp[..., 0] + .42 * lid - .06 * bz * be; smo = smo - .10 * bz2 * c['stubble'] - .10 * st2 if st2 is not None else smo; smo = smo * (1 - scalp) + .30 * scalp; return np.clip(sk, 0, 1), hgt, np.clip(smo, .15, .85)
 
 class Skin: pass
 def eye_mesh(v, side, lite=False):

@@ -20,6 +20,13 @@ namespace OneWatching
         public static bool Reach(Vector3 eye, Vector3 at, float range) => (eye - at).sqrMagnitude < (range + .6f) * (range + .6f);
         /// <summary>It is taken off him: the work is done.</summary>
         public void LetGo() { if (!grip) return; grip = false; GameInput.ClearToggle(GameAction.Interact); }
+        /// <summary>The scooter whose handlebar this is, the desk the microphone stands on. Other furniture and every wall stand in the way of the hand.</summary>
+        public bool Owns(Collider c)
+        {
+            if (c != asked) { asked = c; var t = c.transform; if (t.parent && t.name == "sight") t = t.parent; furniture = G.World?.Prop(t.name) is { } prop && prop == t.gameObject; }
+            return furniture && (c.ClosestPoint(Focus) - Focus).sqrMagnitude < .15f * .15f;
+        }
+        Collider asked; bool furniture;
         public StorySpot Add() { Interactables.Add(this); return this; }
         public void Dispose() { if (gone) return; gone = true; grip = false; Interactables.Remove(this); }
     }

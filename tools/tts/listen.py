@@ -65,6 +65,9 @@ def measure(q):
     act = max(1, int(loud.sum() * 2)); r["voiced"] = round(min(1, len(v) / act), 2)
     p2 = parselmouth.Sound(x16.astype(np.float64), 16000).to_pitch_ac(time_step=.01, pitch_floor=70, pitch_ceiling=420, voicing_threshold=.62).selected_array["frequency"]; r["hum"] = round(min(1, float((p2 > 0).sum()) / act), 2) # near 0 in a true whisper
     if len(v) > 8: r["f0"] = round(float(np.median(v)), 1); r["f0_range_st"] = round(float(12 * np.log2(np.percentile(v, 90) / np.percentile(v, 10))), 1)
+    if len(v) > 8: # spread of the melody, second pass around this voice's own middle so that creaks and doubled octaves do not count
+        a, b = np.percentile(v, [35, 65]); w = parselmouth.Sound(x16.astype(np.float64), 16000).to_pitch_ac(time_step=.01, pitch_floor=max(50, a * .62), pitch_ceiling=min(900, b * 2.1), voicing_threshold=.5, octave_jump_cost=.6).selected_array["frequency"]; w = w[w > 0]
+        if len(w) > 8: r["f0"] = round(float(np.median(w)), 1); r["spread"] = round(float((12 * np.log2(w / np.median(w))).std()), 2)
     if q.get("embed") or q.get("ref"):
         e = embed(x16)
         if q.get("ref"): r["same"] = round(float(e @ ref_embed(q["ref"])), 3)

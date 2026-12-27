@@ -1,7 +1,7 @@
 """Speech model wrapper: low-memory loading, packed weights and batched generation with one seed per take.
 
 The stock package loads at a 14 GB peak, keeps an 8192-slot attention cache it scans in full at every step, and speaks one line at a time.
-This wrapper runs the same network and the same sampler, but builds it in bfloat16 (about 6 GB), attends only to filled slots, stores the
+This wrapper runs the same network and the same sampler, but builds it in bfloat16 (about 5.5 GB; 3.7 GB with VOICE_LIGHT=1, the default, which keeps the two language parts in 8 bits), attends only to filled slots, stores the
 weights in the layout the CPU wants, and lets several lines share every pass over the weights. A take depends only on its text, reference,
 settings and seed (up to rounding), not on what else is in the batch.
 """
@@ -17,7 +17,13 @@ class Packed(torch.nn.Module):
         super().__init__(); self.w = torch.ops.mkldnn._reorder_linear_weight(lin.weight.data, rows); self.b = None if lin.bias is None else lin.bias.data
     def forward(self, x): return torch.ops.mkldnn._linear_pointwise(x.contiguous(), self.w, self.b, "none", [], "")
 
-def load(repo="openbmb/VoxCPM2", threads=2, rows=4):
+class Light(torch.nn.Module):
+    """The same layer in 8-bit weights, one scale per output (activations stay as they are): half the memory. Used for the two language parts only."""
+    def __init__(self, w, b):
+        super().__init__(); w = w.float(); s = w.abs().amax(1).clamp_min(1e-8) / 127; self.q = torch.round(w / s[:, None]).clamp(-127, 127).to(torch.int8); self.s = s.to(BF); self.b = b
+    def forward(self, x): y = torch._weight_int8pack_mm(x.reshape(-1, x.shape[-1]).contiguous(), self.q, self.s).reshape(*x.shape[:-1], -1); return y if self.b is None else y + self.b
+
+def load(repo="openbmb/VoxCPM2", threads=2, rows=4, light=os.environ.get("VOICE_LIGHT", "1") == "1"):
     torch.set_num_threads(threads)
     from huggingface_hub import snapshot_download
     from safetensors import safe_open
@@ -31,12 +37,16 @@ def load(repo="openbmb/VoxCPM2", threads=2, rows=4):
     try:
         with contextlib.redirect_stderr(io.StringIO()): m = v2.VoxCPM2Model(config, v2.LlamaTokenizerFast.from_pretrained(path), vae, None, device="cpu")
     finally: torch.set_default_dtype(torch.float32); torch.nn.Linear.reset_parameters, torch.nn.Embedding.reset_parameters = keep
-    own = {**dict(m.named_parameters()), **dict(m.named_buffers())}; done = set()
+    own = {**dict(m.named_parameters()), **dict(m.named_buffers())}; done = set(); mods = dict(m.named_modules())
     with torch.no_grad(), safe_open(os.path.join(path, "model.safetensors"), "pt") as f:
         for k in f.keys():
-            if k in own: own[k].copy_(f.get_tensor(k)); done.add(k)
+            at, _, leaf = k.rpartition(".")
+            if light and leaf == "weight" and at.startswith(("base_lm.layers.", "residual_lm.layers.")) and type(mods.get(at)) is torch.nn.Linear: # never holds the full weights of these parts
+                b = at + ".bias"; up, _, name = at.rpartition("."); setattr(mods[up], name, Light(f.get_tensor(k), f.get_tensor(b).to(BF) if b in own else None)); done.update((k, b)); own.pop(k, 0); own.pop(b, 0); mods.pop(at)
+            elif k in own: own[k].copy_(f.get_tensor(k)); done.add(k)
     miss += [k for k, _ in m.named_parameters() if k not in done and not k.startswith("audio_vae.")]
     if miss: raise RuntimeError(f"weights missing: {miss[:5]}")
+    del own, sd, mods # nothing else may hold the plain weights, or they stay beside the packed ones and loading peaks at twice the size
     for r in m.modules(): # rotary tables are computed in float32 and then rounded, as the stock loader does
         if hasattr(r, "_set_cos_sin_cache"):
             r.inv_freq = 1.0 / (r.base ** (torch.arange(0, r.dim, 2).float() / r.dim)); r._set_cos_sin_cache(seq_len=r.max_position_embeddings, device="cpu", dtype=torch.float32)
@@ -46,7 +56,10 @@ def load(repo="openbmb/VoxCPM2", threads=2, rows=4):
         for p in part.modules():
             for name, c in list(p.named_children()):
                 if type(c) is torch.nn.Linear and c.weight.dtype == BF: setattr(p, name, Packed(c, n)); c.weight = None
-    return m
+    tidy(); return m
+def tidy():
+    """Gives freed memory back to the machine; the allocator would keep a gigabyte or two for itself."""
+    import ctypes, gc; gc.collect(); ctypes.CDLL("libc.so.6").malloc_trim(0)
 
 def _attend(att, h, rope, pos, K, V):
     """One new token per row; rows may be at different positions."""
@@ -114,5 +127,5 @@ def speak_many(m, jobs, slots=4, clock=None):
             lm_h[i] = h; re_h[i] = r; pos[i] += 1
         refill() if ended else None
         for L, ran in ended:
-            w = m.audio_vae.decode(torch.cat(L["out"]).T[None].float()).squeeze().numpy(); yield L["job"], w, {"runaway": ran, "wall": round(time.time() - L["t"], 1)}
+            w = m.audio_vae.decode(torch.cat(L["out"]).T[None].float()).squeeze().numpy(); tidy(); yield L["job"], w, {"runaway": ran, "wall": round(time.time() - L["t"], 1)}
 RATE = 48000

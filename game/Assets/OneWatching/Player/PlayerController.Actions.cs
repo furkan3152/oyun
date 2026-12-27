@@ -61,6 +61,19 @@ namespace OneWatching
         {
             for (int i = 0; i < 6 && left > 0f; i++) { if (!Physics.Raycast(from, dir, out var h, left, Phys.Walls, QueryTriggerInteraction.Ignore)) return false; if (!(it is Component k && h.collider.transform.IsChildOf(k.transform)) && !it.Owns(h.collider)) return true; from = h.point + dir * .005f; left -= h.distance + .005f; } return false;
         }
+        public IInteractable InFocus => focus;
+        /// <summary>Could somebody who walks up to it put a hand on it, from any side, standing or crouched? For the bot, which tells on things nobody can ever use.</summary>
+        public bool InReach(IInteractable it)
+        {
+            Vector3 p = it.Focus; float range = it.Range > 0f ? it.Range : 2f;
+            for (float r = .4f; r <= Mathf.Min(range, 2.8f); r += .35f) for (int i = 0; i < 20; i++)
+            {
+                Vector3 at = p + Quaternion.Euler(0f, i * 18f, 0f) * Vector3.forward * r; if (!Physics.Raycast(at + Vector3.up * .5f, Vector3.down, out var floor, 3f, Phys.Solid, QueryTriggerInteraction.Ignore)) continue; at.y = floor.point.y;
+                foreach (float chest in chests) { if (Physics.CheckCapsule(at + Vector3.up * (BodyRadius + .1f), at + Vector3.up * (chest > 1f ? StandHeight - BodyRadius : CrouchHeight - BodyRadius), BodyRadius - .02f, Phys.Solid, QueryTriggerInteraction.Ignore)) continue; Vector3 from = at + Vector3.up * chest; float d = Vector3.Distance(from, p); if (d <= range && (d <= .35f || !Between(it, from, (p - from) / d, d - .3f))) return true; }
+            }
+            return false;
+        }
+        static readonly float[] chests = { 1.25f, .7f };
         void Use(IInteractable it)
         {
             reachT = 0.32f; reachAt = it.Focus; GameInput.ClearToggle(GameAction.Interact); fx.Rumble(0.12f, 0.06f); string id = it.Id;

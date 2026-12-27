@@ -147,15 +147,15 @@ namespace OneWatching.UI
         public void Move(Vector2 o) { tube.Move(o.x, o.y); tube.Turn(o.x * .006f); }
     }
 
-    /// <summary>Danny's channel, refreshed for the eleventh view. One card is cut off at the bottom; he never scrolls there.</summary>
+    /// <summary>Danny's channel, refreshed for the eleventh view. The upload on the left, what people did with it on the right. One card is cut off at the bottom; he never scrolls there.</summary>
     public sealed class ChannelPage : Page
     {
         readonly ChannelFlow flow; readonly VisualElement bar, comments; readonly Label count; readonly Scroller scroll; float load; readonly Line comment; VisualElement landed; public override bool Pointer => true;
         public ChannelPage(ChannelFlow flow, int views) : base("channel")
         {
-            this.flow = flow; comment = T.Has("c0_02_chat_01") ? G.Lines.Get("c0_02_chat_01") : null; var w = El.Div("ch-window").In(this); w.pickingMode = PickingMode.Position; w.Add(El.Div("ch-top", El.Div("ch-tab", El.Txt(T.S("c0_02_ui_01"), "ch-tab-t")), El.Div("grow"))); w.Add(bar = El.Div("ch-load")); w.Add(scroll = new Scroller("ch-scroll")); var b = scroll.Body; Label subs;
-            var refresh = El.Div("ch-refresh", El.Txt(T.S("c0_02_ui_07"), "ch-refresh-t")); b.Add(El.Div("ch-head", El.Div("ch-face", El.Txt("D", "ch-face-n")), El.Div("grow", El.Txt(T.S("c0_02_ui_01"), "ch-name"), subs = El.Txt(T.S("c0_02_ui_02"), "ch-subs")), refresh)); subs.pickingMode = PickingMode.Position; subs.RegisterCallback<PointerEnterEvent>(_ => flow.Subs()); Button(refresh, () => { if (flow.Refresh()) load = 0; }).Muted = true;
-            b.Add(El.Div("ch-video").Pic("ui_gallery_soup_above")); b.Add(El.Txt(T.S("c0_02_ui_03"), "ch-title")); b.Add(count = El.Txt("", "ch-count")); b.Add(comments = El.Div("ch-comments")); b.Add(El.Div("ch-an", El.Txt(T.S("ui_an_title"), "ch-an-h"), El.Txt(T.S("c0_02_ui_04").Replace("11", Num.Group(views)), "ch-an-v"), El.Div("ch-cut", El.Txt(T.S("ui_an_unique"), "ch-an-v")))); Draw();
+            this.flow = flow; comment = T.Has("c0_02_chat_01") ? G.Lines.Get("c0_02_chat_01") : null; var w = El.Div("ch-window").In(this); w.pickingMode = PickingMode.Position; w.Add(El.Div("ch-top", El.Div("ch-tab", El.Txt(T.S("c0_02_ui_01"), "ch-tab-t")), El.Div("grow"))); w.Add(bar = El.Div("ch-load")); Label subs;
+            var refresh = El.Div("ch-refresh", El.Txt(T.S("c0_02_ui_07"), "ch-refresh-t")); w.Add(El.Div("ch-head", El.Div("ch-face", El.Txt("D", "ch-face-n")), El.Div("grow", El.Txt(T.S("c0_02_ui_01"), "ch-name"), subs = El.Txt(T.S("c0_02_ui_02"), "ch-subs")), refresh)); subs.pickingMode = PickingMode.Position; subs.RegisterCallback<PointerEnterEvent>(_ => flow.Subs()); Button(refresh, () => { if (flow.Refresh()) load = 0; }).Muted = true;
+            w.Add(El.Div("ch-body", El.Div("ch-left", El.Div("ch-video").Pic("ui_gallery_soup_above"), El.Txt(T.S("c0_02_ui_03"), "ch-title")), scroll = new Scroller("ch-right"))); var b = scroll.Body; b.Add(count = El.Txt("", "ch-count")); b.Add(comments = El.Div("ch-comments")); b.Add(El.Div("ch-an", El.Txt(T.S("ui_an_title"), "ch-an-h"), El.Txt(T.S("c0_02_ui_04").Replace("11", Num.Group(views)), "ch-an-v"), El.Div("ch-cut", El.Txt(T.S("ui_an_unique"), "ch-an-v")))); Draw();
         }
         void Draw() { count.Set(T.S(flow.Landed ? "ui_ch_comment1" : "ui_ch_comment0")); if (!flow.Landed || landed != null || comment == null) return; landed = El.Div("ch-comment", El.Div("ch-cface"), El.Div("grow", El.Txt(comment.User, "ch-cname"), El.Txt(El.Safe(comment.Text), "ch-ctext"))).In(comments); var it = Button(landed, () => { landed.Is("open", true); flow.Open(); }); }
         public override void Nav(Vector2Int d) { flow.Touch(); base.Nav(d); if (Current != null) scroll.Reveal(Current.El, 90); } public override bool Cancel() => false; public void Scroll(float d) { flow.Touch(); scroll.By(d); }

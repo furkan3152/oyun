@@ -50,3 +50,17 @@
 10. **By day** it is a real mall in late afternoon: warm coves, halogen pools, one bar of sun moving over the floor, shade under the gallery. Never flat, never even. That warmth is what is taken away later.
 11. **Large surfaces are not toy colours.** Columns, walls and floors are cream, stone, oxblood, bottle green, smoked wood, brass, all of them used for thirty years. Pure red, blue and yellow only on small things that want to be sold.
 
+
+17. **Questions of the chapter authors, settled 27 December.** For everyone who integrates, lights or reviews.
+    - The angel lowers her hands in c3.05 and nowhere else. In c5.04 her hands are only seen as he left them.
+    - The dock, c3.21, is Danny alone. Zoe is there only in the night for two.
+    - The third mistake in c3.09 and c4.07 is a death of document 17. `[E] Answer` stays 20 s for every question.
+    - Every beat behind the crack sets it again (`Ch3.Crack`), because a reload forgets it.
+    - The film spot in the chapel moves to the door outside it: nobody films in there.
+    - The game's plan becomes the larger mall. Chapters 2 to 5 need it.
+    - Light of a beat is found by its short id: the story says `c2.06_under_the_lamp`, the plan says `c2.06` (`LightPresets.BeatOf`).
+    - A story lamp the player has switched off is dark, whatever the plan says. The projector's beam and screen go nearly dark in dark reels (c4.06).
+    - c4.21 lists every lamp of the home he can switch. c4.04 needs the lamp `taped_beam`, which follows the taped torch.
+    - Lamps in the toilets of the larger mall hang below their ceiling: `wc_in`, `wc_stalls`, `wc_lobby` at 2.9 m, `wc_up` at 7.9 m. `bulb` in `svc_west` hangs in its glass.
+    - Hands and things he carries get the same light as the wall beside them. No green hands.
+    - Note ids that begin with a chapter (`c4_01_note_02`) are no numbered notes.

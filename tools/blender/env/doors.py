@@ -1,9 +1,10 @@
 """Door leaves, one FBX per size: game/Assets/Art/Env/door_<look>_<w>x<h>.fbx (cm).
-Pivot = bottom centre of the leaf, hinge edge at -x, free edge (handle) at +x, handles on both faces. python doors.py"""
+Pivot = bottom centre of the leaf, hinge edge at -x, free edge (handle) at +x, handles on both faces. python doors.py [--layout FILE]
+With another plan than the game's the leaves go to <cache>/fbx and the list to <cache>/doors.json"""
 import sys, os, json; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from lib.arch import *; from lib import blend, mats
+from lib.arch import *; from lib.arch import CACHE, OTHER; from lib import blend, mats
 import bpy
-OUT = {}
+OUT = {}; FBX = CACHE + '/fbx' if OTHER else blend.ART + '/Env'; os.makedirs(FBX, exist_ok=True)
 def leaf(g, w, h, mat, t=.05, b=.006): g.box(-w / 2 + .004, .01, -t / 2, w / 2 - .004, h - .006, t / 2, mat, b=b, seg=2)
 def lever(g, w, mat='mat_steel', t=.05, y=1.03):
     for s in (0, 180):
@@ -43,6 +44,12 @@ def studio(g, w, h):
         q = -s * .02; g.extrude(rrect(q - .2, 1.42, q + .2, 1.98, .02).difference(rrect(q - .17, 1.45, q + .17, 1.95, .012)), .03, .044, 'mat_metalpaint_black', bevel=.004); g.flat(rrect(q - .17, 1.45, q + .17, 1.95, .012), '+z', .0315, 'mat_plastic_black')
         t, _ = font.outline('THE LIVING WINDOW', .05, 'sans'); g.flat(affinity.translate(t, 0, 2.24), '+z', .0308, 'mat_wall_mustard'); t, _ = font.outline('AUDIENCE THIS WAY', .03, 'sansb'); g.flat(affinity.translate(t, 0, 2.17), '+z', .0308, 'mat_plastic_cream')
     both(g, f)
+def office(g, w, h):
+    leaf(g, w, h, 'mat_wood_walnut', .045, .004); lever(g, w, 'mat_brass', .045); hinges(g, w, h, .045)
+    def f(s):
+        g.extrude(rrect(-w / 2 + .03, .03, w / 2 - .03, .26, .006), .0225, .025, 'mat_brass', bevel=.001)
+        for i in (-1, 1): g.extrude(circle(i * (w / 2 - .05), .06, .005, 8), .025, .0262, 'mat_steel'); g.extrude(circle(i * (w / 2 - .05), .23, .005, 8), .025, .0262, 'mat_steel')
+    both(g, f)
 def chapel(g, w, h):
     n = 4; p = (w - .01) / n
     g.box(-w / 2 + .012, .02, -.018, w / 2 - .012, h - .02, .018, 'mat_plastic_black', b=0)
@@ -74,7 +81,9 @@ def glassd(g, w, h):
     g.box(-w / 2 + .07, .01, -t / 2, w / 2 - .07, .26, t / 2, 'mat_brass', b=.006, skip='-x+x'); g.box(-w / 2 + .07, h - .1, -t / 2, w / 2 - .07, h - .006, t / 2, 'mat_brass', b=.006, skip='-x+x'); g.box(-w / 2 + .07, .26, -.005, w / 2 - .07, h - .1, .005, 'mat_glass', b=0)
     def f(s):
         x = s * (w / 2 - .035); g.tube([(x, .75, t / 2), (x, .78, .09), (x, 1.5, .09), (x, 1.53, t / 2)], .017, 'mat_brass', 14); 
-        with g.at(T(0, 1.52, .0055)): g.extrude(circle(0, 0, .2, 48).difference(circle(0, 0, .185, 48)), 0, .001, 'mat_plastic_yellow'); g.smile(.17, 'mat_plastic_yellow', 'mat_plastic_yellow', .001)
+        n = int((w - .2) / .07)      # etched band at eye height, a few squares picked off
+        for i in range(n):
+            if (i * 7 + round(w * 100)) % 11: g.flat(sbox(-n * .035 + i * .07 + .012, 1.46, -n * .035 + i * .07 + .058, 1.506), '+z', .0056, 'mat_enamel_cream', w=.3)
     both(g, f)
 KIND = dict(metal=metal, exit=exit_, lift=lift, glass=glassd)
 def main():
@@ -82,9 +91,9 @@ def main():
     for d, v in L['doors'].items():
         k = v['kind']
         if k not in ('metal', 'wood', 'exit', 'lift', 'glass'): continue
-        n = 2 if k in ('glass', 'lift') or v['w'] > 1.5 else 1; w = v['w'] / n; look = {'d_studio': 'studio', 'd_chapel': 'chapel'}.get(d, 'cinema') if k == 'wood' else k; nm = f'door_{look}_{round(w * 100)}x{round(v["h"] * 100)}'; doors[d] = nm
+        n = 2 if k in ('glass', 'lift') or v['w'] > 1.5 else 1; w = v['w'] / n; look = {'d_studio': 'studio', 'd_chapel': 'chapel'}.get(d, 'cinema' if 'cinema' in d else 'office') if k == 'wood' else k; nm = f'door_{look}_{round(w * 100)}x{round(v["h"] * 100)}'; doors[d] = nm
         if nm in OUT: continue
-        blend.reset(); g = Zone('door'); {'studio': studio, 'chapel': chapel, 'cinema': cinema}.get(look, KIND.get(k))(g, w, v['h']); a = g.pack(g.arrays(mats.tile), 512, 2); o = blend.to_objects(a, nm, g.mats); blend.export_fbx(o, f'{blend.ART}/Env/{nm}.fbx'); OUT[nm] = dict(w=w, h=v['h'], tris=g.tris(), mats=g.mats); print('DOOR', nm, g.tris(), flush=True)
-        bpy.ops.wm.save_as_mainfile(filepath=f'/tmp/claude-0/s/282951432626/scratchpad/env/{nm}.blend')
-    json.dump(dict(doors=doors, models=OUT), open(HERE + '/doors.json', 'w'), indent=1)
+        blend.reset(); g = Zone('door'); {'studio': studio, 'chapel': chapel, 'cinema': cinema, 'office': office}.get(look, KIND.get(k))(g, w, v['h']); a = g.pack(g.arrays(mats.tile), 512, 2); o = blend.to_objects(a, nm, g.mats); blend.export_fbx(o, f'{FBX}/{nm}.fbx'); OUT[nm] = dict(w=w, h=v['h'], tris=g.tris(), mats=g.mats); print('DOOR', nm, g.tris(), flush=True)
+        bpy.ops.wm.save_as_mainfile(filepath=f'{CACHE}/{nm}.blend')
+    json.dump(dict(doors=doors, models=OUT), open(CACHE + '/doors.json' if OTHER else HERE + '/doors.json', 'w'), indent=1)
 if __name__ == '__main__': main()

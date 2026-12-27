@@ -12,8 +12,10 @@ namespace OneWatching
         {
             hidesBuilt = true; foreach (var a in G.Layout.Hide.Values) hides.Add(new HideSpot(a, this)); plinths.AddRange(G.Layout.Pose.Values);
             foreach (var a in G.Layout.Anchors.Values) if (a.Id.IndexOf("plinth", StringComparison.Ordinal) >= 0 || a.Id.IndexOf("pedestal", StringComparison.Ordinal) >= 0) plinths.Add(a);
-            foreach (var h in hides) Interactables.Add(h); BuildWays(); BuildThings();
+            foreach (var h in hides) Offer(h); BuildWays(); BuildThings();
         }
+        /// <summary>His own places, ladders and hooks. They hold on to him, so they leave with him.</summary>
+        void Offer(IInteractable spot) { spots.Add(spot); Interactables.Add(spot); } readonly List<IInteractable> spots = new(); void WithdrawSpots() { foreach (var s in spots) Interactables.Remove(s); spots.Clear(); }
         public string HideFamily => stance == Stance.Hiding ? hideAt?.Family ?? HideKinds.Family(hideAt?.Kind) : stance == Stance.Posing && !poseHeld ? HideKinds.Pose : Cover != null ? HideKinds.Cover : null;
         public float HideSeconds => stance == Stance.Hiding ? now - hideSince : Cover != null ? now - coverSince : 0f;
         /// <summary>Hiding is offered to somebody on foot with free hands who may hide.</summary>

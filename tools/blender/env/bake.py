@@ -5,9 +5,9 @@ import sys, os, json, time, argparse, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, bpy
 from lib import blend, mats, exr
-from lib.arch import L, OPEN
+from lib.arch import L, OPEN, OTHER
 import preview as PV
-LM = blend.ART + '/Lightmaps'; CACHE = PV.CACHE; os.makedirs(LM, exist_ok=True)
+CACHE = PV.CACHE; LM = CACHE + '/lightmaps' if OTHER else blend.ART + '/Lightmaps'; os.makedirs(LM, exist_ok=True)
 G_ = [n for n, r in L['rooms'].items() if r['storey'] == 'G']; BUILT = lambda n: os.path.exists(f'{CACHE}/{n}.blend')
 def neighbours(z):
     N = set()
@@ -55,6 +55,15 @@ def seal(loaded):
     v, f = [], []
     for n, r in L['rooms'].items():
         if n in loaded or r.get('inside') in loaded: continue
+        kids = [L['rooms'][k]['rect'] for k in loaded if L['rooms'].get(k, {}).get('inside') == n]
+        if kids:      # a room around a loaded one: its box would lie in our floor and ceiling, so only the doors between the two are shut
+            for o in L['doors'].values():
+                ax = o['axis'] == 'x'; px, py, pz = o['pos']; w = o['w'] / 2 + .15
+                for q in kids:
+                    e = next((k for k in ((q[1], q[3]) if ax else (q[0], q[2])) if abs((pz if ax else px) - k) < .05), None)
+                    if e is None or abs(py - r['y']) > .1 or not ((q[0] if ax else q[1]) < (px if ax else pz) < (q[2] if ax else q[3])): continue
+                    c = e + (.125 if e in (q[3], q[2]) and e == (q[3] if ax else q[2]) else -.125); b = len(v); v += [(px - w, -c, py), (px + w, -c, py), (px + w, -c, py + o['h'] + .15), (px - w, -c, py + o['h'] + .15)] if ax else [(c, -(pz - w), py), (c, -(pz + w), py), (c, -(pz + w), py + o['h'] + .15), (c, -(pz - w), py + o['h'] + .15)]; f.append((b, b + 1, b + 2, b + 3))
+            continue
         x0, z0, x1, z1 = r['rect']; y0, y1 = r['y'], r['y'] + r['h']; b = len(v); v += [(x, -z, y) for y in (y0, y1) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
         f += [(b, b + 1, b + 2, b + 3), (b + 4, b + 5, b + 6, b + 7)]
         for i, (p, q, c, a0, a1) in enumerate((((x0, z0), (x1, z0), z0, x0, x1), ((x1, z0), (x1, z1), x1, z0, z1), ((x1, z1), (x0, z1), z1, x0, x1), ((x0, z1), (x0, z0), x0, z0, z1))):
@@ -102,7 +111,7 @@ def bake(z, layers, a):
     nrm = None
     for ly in layers:
         t1 = time.time(); PV.setlayer(ly)
-        if z not in SKY: 
+        if z not in SKY or ly == 'emer' and z != 'exterior':        # the moon is a real lamp of the game: baked indoors it only paints everything navy
             S.world.node_tree.nodes['Background'].inputs[1].default_value = 0
             if bpy.data.objects.get('SUN'): bpy.data.objects.remove(bpy.data.objects['SUN'])
         for m in [m for m in bpy.data.materials if m.name.startswith('BK_')]: bpy.data.materials.remove(m)
@@ -122,17 +131,23 @@ def grade(x, g):
     x = x * g.get('gain', 1); y = lum(x)[..., None]; x = np.maximum(y + (x - y) * g.get('sat', 1), 0) * np.array(g.get('rgb', (1, 1, 1)), np.float32); l = np.maximum(x @ np.array([.2126, .7152, .0722], np.float32), 1e-6); m = l.copy(); pv, li, k, top = g.get('pivot', .5), g.get('lift', 0), g.get('knee', 2.), g.get('top', 5.)
     if li: m = np.where(m < pv, m * ((m + pv * .004) / pv) ** -li, m)
     m = np.where(m > k, k + (m - k) / (1 + (m - k) / (top - k)), m); return x * (m / l)[..., None]
+PLAN = {}
+def plan(z):
+    """mean of the finished map as the lighting plan wants it"""
+    if not PLAN: PLAN.update({k: v['bake']['main'] for k, v in json.load(open(blend.ART + '/../StreamingAssets/lighting.json'))['zones'].items()})
+    return PLAN.get(z) or .3
 def finish(z, ly):
     """raw bake * artistic grade (gain.json) -> EXR. python bake.py --finish re-applies gain.json without baking"""
     G = json.load(open(HERE + '/gain.json')); d = G.get('*', {}).get(ly, 1); e = G.get(z, {}).get(ly)
     if isinstance(d, dict): d = {**d, **(e if isinstance(e, dict) else {'gain': e} if e else {})}
     else: d = e if e is not None else d
+    if ly == 'main' and isinstance(d, dict) and not {'target', 'gain'} & set(d): d['target'] = plan(z)
     x = np.load(f'{CACHE}/raw/{z}_{ly}.npy').astype(np.float32); f = f'{CACHE}/raw/{z}_{ly}.clean.npy'
     if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(f'{CACHE}/raw/{z}_{ly}.npy'): import smooth; x, n = smooth.clean(x, z, G.get(z, {}).get('wide', 7)); np.save(f, x.astype(np.float16)); print('CLEAN', z, ly, n, 'narrow islands', flush=True)
     else: x = np.load(f).astype(np.float32)
     exr.write(f'{LM}/{z}_{ly}.exr', grade(x, d).astype(np.float32))
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--zones'); ap.add_argument('--layers', default='main,emer'); ap.add_argument('--samples', type=int, default=24); ap.add_argument('--size', type=int, default=0); ap.add_argument('--div', type=int, default=1); ap.add_argument('--props', type=int, default=0); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--bounces', type=int, default=4); ap.add_argument('--raw', action='store_true'); ap.add_argument('--alone', action='store_true'); ap.add_argument('--skip-existing', action='store_true'); ap.add_argument('--finish', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--zones'); ap.add_argument('--layout'); ap.add_argument('--layers', default='main,emer'); ap.add_argument('--samples', type=int, default=24); ap.add_argument('--size', type=int, default=0); ap.add_argument('--div', type=int, default=1); ap.add_argument('--props', type=int, default=0); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--bounces', type=int, default=4); ap.add_argument('--raw', action='store_true'); ap.add_argument('--alone', action='store_true'); ap.add_argument('--skip-existing', action='store_true'); ap.add_argument('--finish', action='store_true'); a = ap.parse_args()
     if a.finish: [finish(*f[:-4].rsplit('_', 1)) for f in sorted(os.listdir(CACHE + '/raw')) if f.count('.') == 1 and (not a.zones or f[:-4].rsplit('_', 1)[0] in a.zones.split(','))]; return
     zs = a.zones.split(',') if a.zones else sorted(f[:-6] for f in os.listdir(CACHE) if f.endswith('.blend'))
     for z in zs:

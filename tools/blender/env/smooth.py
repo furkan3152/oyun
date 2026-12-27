@@ -2,7 +2,8 @@
 inside their own outline. Island ids are rasterised from UV2 of the cached zone. Used by bake.finish()."""
 import os, numpy as np, bpy
 from PIL import Image, ImageDraw
-CACHE = '/tmp/claude-0/s/282951432626/scratchpad/env/zones'
+from lib.arch import CACHE as _C
+CACHE = _C + '/zones'
 def labels(z, size):
     f = f'{CACHE}/raw/{z}_{size}.lab.npy'; b = f'{CACHE}/{z}.blend'
     if os.path.exists(f) and os.path.getmtime(f) > os.path.getmtime(b): return np.load(f)

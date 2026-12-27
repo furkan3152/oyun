@@ -34,7 +34,7 @@ namespace OneWatching.EditorTools
             new() { name = "service", room = "svc_west", x = -29.6f, z = .35f, tx = -17, tz = -.05f, preset = "Blackout", beat = "c3.01" },
             new() { name = "store", room = "mannequin_storage", x = -19.6f, z = -4.1f, tx = -18.6f, tz = -13.5f, th = 1.25f, preset = "Blackout", beat = "c3.02" },
             new() { name = "chapel", room = "chapel", x = 1.3f, z = 6.1f, tx = -.7f, tz = -6, preset = "Blackout", beat = "c3.05" },
-            new() { name = "generator", room = "generator", x = 12.7f, z = -3.1f, tx = 24.5f, tz = -14.5f, preset = "Generator", beat = "c3.08" }
+            new() { name = "generator", room = "generator", x = 17.9f, z = -3.6f, tx = 21.4f, tz = -14, preset = "Generator", beat = "c3.08" }
         };
 
         const string Busy = "OneWatching.LookShots", ArgKey = "OneWatching.LookShots.Args", Again = "OneWatching.LookShots.Again", Asked = "OneWatching.LookShots.Asked";
@@ -63,7 +63,7 @@ namespace OneWatching.EditorTools
         {
             if (!SessionState.GetBool(Again, false) || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return; string dir = args["watch"], ask = Path.Combine(dir, "job.json"); work = null; lastFrame = -1;
             if (!SessionState.GetBool(Asked, false)) { SessionState.SetBool(Asked, true); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); return; }
-            if (!EditorUtility.scriptCompilationFailed) { SessionState.SetBool(Again, false); CatalogBuilder.Rebuild(false); Bootstrap.Manual = true; EditorApplication.EnterPlaymode(); return; }
+            if (!EditorUtility.scriptCompilationFailed) { SessionState.SetBool(Again, false); RenderSetup.Run(); CatalogBuilder.Rebuild(false); Bootstrap.Manual = true; EditorApplication.EnterPlaymode(); return; }
             if (!File.Exists(ask)) { if (!File.Exists(Path.Combine(dir, "done.txt"))) File.WriteAllText(Path.Combine(dir, "done.txt"), "scripts do not compile, see the log"); System.Threading.Thread.Sleep(200); return; } string text = File.ReadAllText(ask).Trim(); File.Delete(ask); if (text == "quit") { SessionState.SetBool(Again, false); SessionState.SetBool(Busy, false); EditorApplication.Exit(1); } else SessionState.SetBool(Asked, false);
         }
         static void End(int code)
@@ -101,7 +101,7 @@ namespace OneWatching.EditorTools
                 var preset = (LightPreset)Enum.Parse(typeof(LightPreset), v.preset, true); if (v.preset != lastPreset || v.beat != lastBeat) { G.World.SetPreset(preset, 0); if (v.beat != null) { G.World.SetStep(v.beat); Ev.BeatStarted?.Invoke(v.beat); } lastPreset = v.preset; lastBeat = v.beat; }
                 foreach (var id in v.off ?? Array.Empty<string>()) G.World.SetLamps(id, false); foreach (var id in v.on ?? Array.Empty<string>()) G.World.SetLamps(id, true);
                 if (!string.IsNullOrEmpty(v.prop)) figure = G.World.SpawnProp(v.prop, new Vector3(v.propX, y, -v.propZ), v.propYaw, "look_figure");
-                p.LookAt(to, 0); int wait = Mathf.Max(4, Mathf.RoundToInt(v.seconds * 30)); for (int i = 0; i < wait; i++) { if (i == 3) p.LookAt(to, 0); yield return null; }
+                p.LookAt(to, 0); Time.captureDeltaTime = .1f; /* time runs in long steps until the picture is taken */ int wait = Mathf.Max(5, Mathf.RoundToInt(v.seconds * 10)); for (int i = 0; i < wait; i++) { if (i == 3) p.LookAt(to, 0); yield return null; } Time.captureDeltaTime = 1 / 30f;
                 if (v.fov > 0) cam.fieldOfView = v.fov; cam.targetTexture = big;
                 for (int i = 0; i < job.frames; i++) { int before = drawn; yield return null; if (drawn == before) cam.Render(); }
                 var was = RenderTexture.active; RenderTexture.active = big; copy.ReadPixels(new Rect(0, 0, job.width, job.height), 0, 0); copy.Apply(); RenderTexture.active = was; string file = Path.Combine(dir, v.name + ".png"); File.WriteAllBytes(file, copy.EncodeToPNG()); cam.targetTexture = small;

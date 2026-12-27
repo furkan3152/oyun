@@ -27,7 +27,7 @@ namespace OneWatching.PlayerLogic
     }
 
     /// <summary>Something Danny does when the story asks. Body acts replace the legs too; the others go over whatever he is doing.</summary>
-    public sealed class DannyAct { public BodyFrame A, B; public float Seconds, Rate, Smile, Fade = 0.3f; public bool Body, HeadOnly, LookAtCamera, Phone, Voice, KeepHead; }
+    public sealed class DannyAct { public BodyFrame A, B; public float Seconds, Rate, Smile, Fade = 0.3f; public bool Body, HeadOnly, LookAtCamera, Phone, /** a call: along the cheek, not sideways */ Upright, Voice, KeepHead; }
 
     /// <summary>How Danny stands, walks and fidgets. A tired tall kid in a hoodie: shoulders forward, hands that need something to do.</summary>
     public static class DannyActs
@@ -88,9 +88,10 @@ namespace OneWatching.PlayerLogic
             p = q.Mirror(); p.HandR.y += .05f; p.CurlR = .5f; var talk = Add("talk_big", q, p, 9f, .55f, .45f); talk.Voice = talk.KeepHead = true;
             Add("look_at_camera", s, null, 2.4f).LookAtCamera = true; d["look_at_camera"].HeadOnly = true;
             Add("smile_on", s, null, 4.5f, 0f, 1f).HeadOnly = true; Add("smile_soft", s, null, 5f, 0f, .42f).HeadOnly = true;
-            p = s; R(ref p, V(.075f, 1.17f, .285f), V(.6f, -1f, -.1f), V(-.28f, .85f, .5f), V(.25f, -.35f, .9f), .46f); p.Head = V(24f, 3f, 2f); p.Spine = V(10f, -4f, -2f); q = p; q.HandR.y += .006f; q.CurlR = .38f; Add("check_phone", p, q, 3.2f, 1.7f).Phone = true;
-            Lf(ref p, V(-.09f, 1.15f, .28f), V(-.6f, -1f, -.1f), V(.45f, .8f, .45f), V(-.25f, -.35f, .9f), .40f); Add("look_at_photo", p);
-            p = s; R(ref p, V(.128f, 1.435f, .060f), V(.55f, -1f, .35f), V(-.16f, .97f, -.16f), V(.95f, .15f, .25f), .50f); Lf(ref p, V(-.05f, 1.10f, .20f), V(-.7f, -.9f, 0f), V(.9f, .2f, .1f), V(-.15f, .1f, 1f), .3f); p.Head = V(8f, -8f, -8f); Add("phone_ear", p).Phone = true;
+            // The phone is held sideways by both ends, low enough that his face stays free. It is where PhoneHold puts it from the right hand.
+            p = s; PhoneHold.AtTheEnd(V(0f, 1.185f, .295f), Ease.Rot(42f, 0f, 0f), out var end, out var fi, out var ba); R(ref p, end, V(.6f, -1f, -.1f), fi, ba, .47f); Lf(ref p, V(-end.x, end.y, end.z), V(-.6f, -1f, -.1f), V(-fi.x, fi.y, fi.z), V(-ba.x, ba.y, ba.z), .47f); p.Head = V(22f, 0f, 2f); p.Spine = V(9f, 0f, -2f); q = p; q.HandR.y += .004f; q.HandL.y += .004f; q.CurlR = .41f; Add("check_phone", p, q, 3.2f, 1.7f).Phone = true;
+            p = s; R(ref p, V(.075f, 1.17f, .285f), V(.6f, -1f, -.1f), V(-.28f, .85f, .5f), V(.25f, -.35f, .9f), .46f); p.Head = V(24f, 3f, 2f); p.Spine = V(10f, -4f, -2f); Lf(ref p, V(-.09f, 1.15f, .28f), V(-.6f, -1f, -.1f), V(.45f, .8f, .45f), V(-.25f, -.35f, .9f), .40f); Add("look_at_photo", p);
+            p = s; R(ref p, V(.128f, 1.435f, .060f), V(.55f, -1f, .35f), V(-.16f, .97f, -.16f), V(.95f, .15f, .25f), .50f); Lf(ref p, V(-.05f, 1.10f, .20f), V(-.7f, -.9f, 0f), V(.9f, .2f, .1f), V(-.15f, .1f, 1f), .3f); p.Head = V(8f, -8f, -8f); Add("phone_ear", p).Phone = true; d["phone_ear"].Upright = true;
             p = s; R(ref p, V(.16f, 1.05f, .24f), V(.6f, -1f, -.1f), V(-.6f, .3f, .7f), V(.4f, .8f, .1f), .62f); Lf(ref p, V(-.10f, 1.03f, .24f), V(-.6f, -1f, -.3f), V(.7f, .1f, .7f), V(-.5f, -.8f, .2f), .3f); q = p; R(ref q, V(.075f, 1.455f, .175f), V(.7f, -1f, .1f), V(-.55f, .75f, -.35f), V(.4f, .4f, .8f), .60f); q.Head = V(6f, 0f, -3f); Add("eat_popcorn", p, q, 2.6f, .75f, .25f);
             p = s; R(ref p, V(.10f, 1.47f, .34f), V(.6f, -1f, 0f), V(-.05f, .55f, .85f), V(.1f, .85f, -.5f), .50f); p.Head = V(-10f, 0f, 3f); p.Spine = V(2f, -10f, 0f); q = p; q.HandR.z += .055f; q.HandR.y += .015f; Add("tap_camera", p, q, 1.5f, 2.6f);
             p = s; R(ref p, V(.12f, 1.38f, .33f), V(.6f, -1f, 0f), V(-.1f, .45f, .9f), V(.1f, .9f, -.4f), .80f); p.Head = V(4f, 4f, 4f); q = p; q.HandR.z += .045f; Add("tap_glass", p, q, 1.3f, 3f);
@@ -123,7 +124,7 @@ namespace OneWatching.PlayerLogic
     {
         BodyFrame from, shown, stand = DannyActs.Stand, standFrom, standTo = DannyActs.Stand; float baseT = 1f, baseLen = .3f, shift = 6f, shiftT = 1f, time, actT, actPhase, actW, walkW, crouch, torch, one, two, lookY, lookP, lean, smile, blink = 3f, talk; int seed = 3; bool mirrored; DannyAct body, over; BodyFrame overShown; bool overLeaving;
         /// <summary>A body act is on: legs belong to the story.</summary>
-        public bool Scripted => body != null; public bool Phone => (over != null && !overLeaving && over.Phone); public float Smile => smile; public float Blink { get; private set; } public bool WantsCamera => over != null && !overLeaving && over.LookAtCamera; public string Act { get; private set; }
+        public bool Scripted => body != null; public bool Phone => (over != null && !overLeaving && over.Phone); public bool Upright => over != null && over.Upright; public float Smile => smile; public float Blink { get; private set; } public bool WantsCamera => over != null && !overLeaving && over.LookAtCamera; public string Act { get; private set; }
 
         public bool Play(string name, float fade)
         {

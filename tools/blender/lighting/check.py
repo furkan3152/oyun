@@ -41,7 +41,7 @@ def check(J):
     C = set(J['circuits'])
     for k, s in S.items():
         for c, v in s['circuits'].items(): t(c in C or c.split('/')[0] in C and c.split('/')[1] in J['circuits'][c.split('/')[0]].get('branches', {}), k, 'unknown circuit', c); t(0 <= v <= 1, k, c, 'level')
-        p = s['post']; t(-.5 <= p['postExposure'] <= 1.2, k, 'exposure'); t(p['bloomIntensity'] <= .3, k, 'bloom'); t(p['vignette'] <= .32, k, 'vignette'); t(p['grain'] <= .32, k, 'grain'); t(abs(p['contrast']) <= 20 and abs(p['saturation']) <= 20, k, 'contrast or saturation'); t(p['tonemapping'] == 'Neutral', k, 'tonemapping'); t(s['fog']['density'] <= .025, k, 'fog'); t(s['engine_preset'] in ('Open', 'ClosedNight', 'Blackout', 'Generator', 'Flashback1996', 'FakeMorning'), k, 'preset')
+        p = s['post']; t(-.5 <= p['postExposure'] <= 1.2, k, 'exposure'); t(p['bloomIntensity'] <= .3, k, 'bloom'); t(p['vignette'] <= .32, k, 'vignette'); t(p['grain'] <= .32, k, 'grain'); t(abs(p['contrast']) <= 20 and abs(p['saturation']) <= 20, k, 'contrast or saturation'); t(p['tonemapping'] == 'AgX', k, 'tonemapping'); t(s['fog']['density'] <= .025, k, 'fog'); t(s['engine_preset'] in ('Open', 'ClosedNight', 'Blackout', 'Generator', 'Flashback1996', 'FakeMorning'), k, 'preset')
         a = lin(s['ambient']['sky']) @ [.2126, .7152, .0722]; t(a <= (.0165 if NIGHT(s) else .3) + (.03 if 'dawn' in k or k == 'roof_night' else 0), k, f'ambient {a:.3f} is a hidden fill'); t(s['unsteady'] <= .04, k, 'unsteady')
         for z, q in Z.items(): t(J['resolved'][k].get(z) == make.resolve(s, q, z), k, z, 'resolved table does not follow the rule')
         if NIGHT(s): t(all(J['resolved'][k][z]['main'] <= .2 for z, q in Z.items() if q['kind'] in ('public', 'shop', 'home', 'wing')), k, 'public rooms evenly lit at night')
@@ -56,7 +56,7 @@ def check(J):
         elif l['source'].startswith('set:'): t(l['room'] == 'bedroom', i, 'set')
         else: s = source(l); t(s is not None, i, 'source does not exist', l['source']); s and t(math.dist(s[0], l['pos']) <= s[1], i, f'{math.dist(s[0], l["pos"]):.1f} m from its source', l['source'])
         if l['room'] in ROOMS and l['fit'] not in ('moon', 'sky_glass', 'sun', 'street_lamp') and not l['source'].startswith('actor:'): r = ROOMS[l['room']]; t(inside(l['pos'], r, 1.5 if l['source'].startswith('door:') else .7) and r['y'] - (1.7 if r['storey'] == 'C' else .2) <= l['pos'][1] <= r['y'] + r['h'] + .4, i, 'outside its room', l['pos'])
-        t(0 < l['intensity'] <= 1500 and 0 < l['range'] <= 120, i, 'intensity or range'); t(l.get('angle', 90) >= l.get('inner', 0), i, 'cone')
+        t(0 < l['intensity'] <= (20000 if i.startswith('sun') else 1500) and 0 < l['range'] <= 120, i, 'intensity or range'); t(l.get('angle', 90) >= l.get('inner', 0), i, 'cone')
         h, s = hue(l['hex']); red = (h < 12 or h > 345) and s > .6; t(not red or l['fit'] == 'rec_led', i, 'is red'); t(not (46 < h < 68 and s > .55), i, 'is yellow')
     # beats
     steps = {s['id'] for s in LAY['steps']}; have = set()
