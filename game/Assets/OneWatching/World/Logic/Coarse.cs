@@ -4,20 +4,20 @@ using UnityEngine;
 namespace OneWatching.World
 {
     /// <summary>Fewer triangles over the same points, for what is far away and for shadows. Of everything in one small cube only the outermost corner stays; each side, colour and piece of the picture keeps its own point there, so edges stay closed and nothing gets a foreign colour.
-    /// Every connected piece is looked at by itself: a rail or a cable that would fall together takes a finer step, or stays as it is. So nothing gets lost.</summary>
+    /// Every connected piece is looked at by itself: a rail or a cable that would fall together takes a finer step, or stays as it is. So nothing gets lost but what is smaller than the step in every direction: a screw, a button.</summary>
     public static class Coarse
     {
-        /** a piece may lose no more of its surface than this */ const float Keep = .88f;
+        /** a piece may lose no more of its surface than this */ const float Keep = .8f;
         static int[] up = new int[0]; static readonly Dictionary<Vector3, int> same = new(); static readonly Dictionary<Vector3Int, int> corner = new(); static readonly Dictionary<(Vector3Int, (int, int, int, int)), int> near = new(); static readonly HashSet<(int, int, int)> once = new(); static readonly List<int> left = new();
         /// <param name="look">does the point also carry picture and colour? For shadows it does not.</param>
         /// <returns>numbers of the same points; the given list itself if nothing can be saved</returns>
         public static int[] Less(Vector3[] p, Vector3[] n, Vector2[] uv, Color32[] tint, int[] tris, float step, bool look)
         {
-            if (!(step > 0) || tris.Length < 12) return tris; if (up.Length < p.Length) up = new int[p.Length * 2]; for (int i = 0; i < p.Length; i++) up[i] = i; same.Clear(); foreach (int i in tris) if (same.TryGetValue(p[i], out int o)) Join(i, o); else same[p[i]] = i; for (int i = 0; i < tris.Length; i += 3) { Join(tris[i], tris[i + 1]); Join(tris[i], tris[i + 2]); }
+            if (!(step > 0) || tris.Length == 0) return tris; if (up.Length < p.Length) up = new int[p.Length * 2]; for (int i = 0; i < p.Length; i++) up[i] = i; same.Clear(); foreach (int i in tris) if (same.TryGetValue(p[i], out int o)) Join(i, o); else same[p[i]] = i; for (int i = 0; i < tris.Length; i += 3) { Join(tris[i], tris[i + 1]); Join(tris[i], tris[i + 2]); }
             var pieces = new Dictionary<int, List<int>>(); for (int i = 0; i < tris.Length; i += 3) { int r = Root(tris[i]); if (!pieces.TryGetValue(r, out var l)) pieces[r] = l = new(); l.Add(tris[i]); l.Add(tris[i + 1]); l.Add(tris[i + 2]); }
             var all = new List<int>(tris.Length); foreach (var piece in pieces.Values)
             {
-                bool done = false; if (piece.Count >= 12) { float whole = Area(p, piece) * Keep; for (float s = step; s > step * .2f && !done; s /= 2) { Join(p, n, uv, tint, piece, s, look); done = left.Count < piece.Count && Area(p, left) >= whole; } }
+                bool done = false; Vector3 lo = p[piece[0]], hi = lo; foreach (int i in piece) { lo = Vector3.Min(lo, p[i]); hi = Vector3.Max(hi, p[i]); } if ((hi - lo).magnitude < step) continue; if (piece.Count >= 12) { float whole = Area(p, piece) * Keep; for (float s = step; s > step * .2f && !done; s /= 2) { Join(p, n, uv, tint, piece, s, look); done = left.Count < piece.Count && Area(p, left) >= whole; } }
                 all.AddRange(done ? left : piece);
             }
             return all.Count < tris.Length ? all.ToArray() : tris;

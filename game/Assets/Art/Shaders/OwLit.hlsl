@@ -86,6 +86,13 @@ Varyings ForwardVertex(Attributes i)
 }
 
 #define OW_WAX 0.12
+// _OW_LEAN is on for the weakest phones only (SettingsService) and is left out of the computer versions (Editor/ShaderDiet). It drops what nobody misses on 576 lines and
+// never light: the finer half of the wear, the detail map of small things, and in the floor all but the first lenses. Without the word every line is as it was.
+#if defined(_OW_LEAN)
+#define OW_WAX_LENSES 6
+#else
+#define OW_WAX_LENSES OW_MAX_LIT
+#endif
 half3 OwDecode(half4 c, float scale)
 {
     float3 v = pow(max(c.rgb, 0), _LmDecode.z);
@@ -128,7 +135,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
     s.occlusion = lerp(1, mask.g, _OcclusionStrength);
     half3 nGeo = normalize(i.normalWS) * IS_FRONT_VFACE(face, 1, -1); // cloth and paper are seen from both sides
     s.albedo *= lerp(half3(1, 1, 1), i.color.rgb, _VertexAO);
-#if !defined(_OW_LIGHTMAPS)
+#if !defined(_OW_LIGHTMAPS) && !defined(_OW_LEAN)
     UNITY_BRANCH if (_Detail > 0)
     {
         half3 dt = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv.zw).rgb;
@@ -138,7 +145,11 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
 
     // Large soft wear, projected on the dominant axis, so big tiled surfaces never look stamped.
     float3 an = abs(nGeo); float2 mp = an.y > 0.6 ? i.positionWS.xz : an.x > an.z ? i.positionWS.zy : i.positionWS.xy;
+#if defined(_OW_LEAN)
+    half wear = OwNoise(mp * 0.37) * 0.65 + 0.175; // the finer half at its mean
+#else
     half wear = OwNoise(mp * 0.37) * 0.65 + OwNoise(mp * 1.9 + 7.3) * 0.35;
+#endif
     s.albedo *= 1 + (wear - 0.5) * _Macro; s.smoothness = saturate(s.smoothness * (1 - (wear - 0.35) * _Macro * 1.2));
 
     InputData d = (InputData)0;
@@ -212,7 +223,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
     // Every burning lens stands in the waxed floor a second time, drawn long towards the eye.
     UNITY_BRANCH if (nGeo.y > 0.8 && s.smoothness > 0.35 && _OwLitCount > 0.5)
     {
-        float a = max(brdf.roughness, 0.02), a2 = a * a; float3 wax = 0; int n = (int)min(_OwLitCount, OW_MAX_LIT);
+        float a = max(brdf.roughness, 0.02), a2 = a * a; float3 wax = 0; int n = (int)min(_OwLitCount, OW_WAX_LENSES);
         [loop] for (int k = 0; k < n; k++)
         {
             float3 l = _OwLit[k].xyz - i.positionWS; float q = dot(l, l); l *= rsqrt(q); uint z = (uint)_OwLitColor[k].w; float2 y = _OwBoxY[z].xy; float near = OwInside(_OwBox[z], i.positionWS.xz, 3.0); if (i.positionWS.y < y.x - 0.4 || near <= 0) continue;
@@ -222,6 +233,10 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
         color += min(wax * OW_WAX, 3) * (1 - ssr.a * 0.6) * ao.indirectAmbientOcclusion;
     }
 
+#if defined(_OW_LEAN)
+    UNITY_BRANCH if (dot(_EmissionColor.rgb, 1) > 0) // most things do not glow: then neither the picture nor the lamps are asked
+#endif
+    {
     half3 emi = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv.xy).rgb * _EmissionColor.rgb;
     float ek = _EmissionLayer < 0.5 ? pw.emiMain : _EmissionLayer < 1.5 ? pw.emiEmer : 1;
     // A tube that was just cut keeps a faint green-white glow for a moment.
@@ -229,6 +244,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
     UNITY_BRANCH if (_EmissionLayer < 0.5 && ek < 0.9 && dot(emi, 1) > 0.01) ek = max(ek, OwLit(i.positionWS));
     if (_EmissionLayer > 0.5 && _EmissionLayer < 1.5 && dot(emi, 1) < 0.1) ek = OwLit(i.positionWS) * 400; // the glass of a lamp head on its battery
     color += emi * (ek * (_EmissionLayer < 0.5 ? pw.tint : 1) + glow);
+    }
 
     color = BlendDistanceFog(color, i.positionCS);
     return half4(ClampExposed(d.preExposureMultiplier * color), 1);

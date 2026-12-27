@@ -7,7 +7,7 @@ from forge import lin, smooth, unit
 def fall(room=.006, pleats=17, deep=(.0010, .0060, .0120)):
     """runs after the drape. The torso is read as a distance from an upright axis for every direction and height; going down, the distance may grow but hardly shrink, and hollows between two high places are bridged: that is what loose cloth does"""
     def post(r, g):
-        f = fg.subdivide(g.f, len(g.v), g.uv, 1).f; r = fg.lap(r, f, 30, .5 * smooth(.30, .05, r[:, 2])); z = r[:, 2]; y0 = -.012; X, Y = r[:, 0], r[:, 1] - y0; th = np.arctan2(X, -Y); R = np.hypot(X, Y); nt, nz = 96, 150; z1, z0 = z.max(), z.min(); ti = ((th + np.pi) / (2 * np.pi) * nt).astype(int) % nt; zi = np.clip(((z1 - z) / (z1 - z0) * (nz - 1)).round().astype(int), 0, nz - 1); M = np.zeros((nz, nt)); np.maximum.at(M, (zi, ti), R)
+        g.close = r.copy(); f = fg.subdivide(g.f, len(g.v), g.uv, 1).f; r = fg.lap(r, f, 30, .5 * smooth(.30, .05, r[:, 2])); z = r[:, 2]; y0 = -.012; X, Y = r[:, 0], r[:, 1] - y0; th = np.arctan2(X, -Y); R = np.hypot(X, Y); nt, nz = 96, 150; z1, z0 = z.max(), z.min(); ti = ((th + np.pi) / (2 * np.pi) * nt).astype(int) % nt; zi = np.clip(((z1 - z) / (z1 - z0) * (nz - 1)).round().astype(int), 0, nz - 1); M = np.zeros((nz, nt)); np.maximum.at(M, (zi, ti), R)
         hole = M <= 0; idx = ndimage.distance_transform_edt(np.hstack([hole] * 3), return_distances=False, return_indices=True); M = np.hstack([M] * 3)[tuple(idx)][:, nt:2 * nt]; zg = np.linspace(z1, z0, nz); dz = zg[0] - zg[1]; wrap = lambda A, s: ndimage.gaussian_filter(A, s, mode=('nearest', 'wrap')); chest = smooth(.585, .490, zg)[:, None]; tc = np.abs(np.degrees((np.arange(nt) + .5) / nt * 2 * np.pi - np.pi)); free = np.maximum(np.maximum(smooth(84, 56, tc), .8 * smooth(112, 140, tc))[None], smooth(.16, .02, zg)[:, None]); chest = chest * free      # at the sides, where the arms hang, it stays as close as the pattern
         Q = np.maximum(M, wrap(ndimage.maximum_filter(M, (3, 11), mode=('nearest', 'wrap')), (1.5, 4.)) * chest); Q = Q + room * chest
         for k in range(1, nz): Q[k] = np.maximum(Q[k], (Q[k - 1] - .14 * dz) * chest[k] + Q[k] * (1 - chest[k]))
@@ -61,17 +61,17 @@ def room_for(P, coat, night, gap=.0060):
         d = v - c; r = np.linalg.norm(d, axis=1); return c, d / np.maximum(r, 1e-6)[:, None], r
     pull, give, D = np.zeros(len(q)), np.zeros(len(q)), np.zeros_like(q)
     for k in range(3):
-        i = np.nonzero((on == k) & (q[:, 2] > .16))[0]
+        i = np.nonzero((on == k) & (q[:, 2] > -.20))[0]
         if not len(i): continue
-        c, d, r = frame(q[i], k); D[i] = d
+        c, d, r = frame(q[i], k); D[i] = d; dp = .034 if k else .062
         for j, m in enumerate(i):
-            h = T.ray_cast(Vector(c[j] + d[j] * max(r[j] - .034, .02)), Vector(d[j]), .034 + gap)
+            h = T.ray_cast(Vector(c[j] + d[j] * max(r[j] - dp, .02)), Vector(d[j]), dp + gap)
             if h[0] is None: continue
-            rc = max(r[j] - .034, .02) + h[3]; need = max(0, r[j] - rc + gap); b = B.ray_cast(Vector(q[m]), Vector(-d[j]), .05); room = max(0, b[3] - .0028) if b[0] is not None else (.05 if k == 0 else 0); pull[m] = min(need, room); give[m] = need - pull[m]
+            rc = max(r[j] - dp, .02) + h[3]; need = max(0, r[j] - rc + gap); b = B.ray_cast(Vector(q[m]), Vector(-d[j]), .07); room = max(0, b[3] - .0028) if b[0] is not None else (.05 if k == 0 else 0); pull[m] = min(need, room); give[m] = need - pull[m]
     def spread(v, f, s, kind):
         e, j = cKDTree(q[kind]).query(v, k=32); w = np.exp(-(e / s) ** 2); g = f[kind][j]; x = np.maximum((w * g).max(1), (w * g).sum(1) / (w.sum(1) + 1e-9)); return x, j, e
     out = q.copy(); cv = coat.v.copy(); arms = coat.W[:, [i for i, n in enumerate(P.nm) if any(k in n for k in ('UpperArm', 'LowerArm'))]].sum(1)
     for k in range(3):
-        kind = np.nonzero(on == k)[0]; x, _, _ = spread(q[kind], pull, .012, kind); out[kind] -= D[kind] * x[:, None]
+        kind = np.nonzero(on == k)[0]; x, _, _ = spread(q[kind], pull, .012 if k else .020, kind); out[kind] -= D[kind] * x[:, None]
         if k: m = np.nonzero((np.sign(coat.v[:, 0]) == (1 if k == 1 else -1)) & (arms > .30))[0]; x, j, e = spread(coat.v[m], give, .035, kind); _, d, _ = frame(coat.v[m], k); w = cKDTree(coat.v[m]).query(coat.v[m], k=24); g = np.exp(-(w[0] / .022) ** 2); x = np.minimum((g * x[w[1]]).sum(1) / g.sum(1) * 1.15, .012) * smooth(.30, .55, arms[m]); cv[m] += d * x[:, None]
     print('  coat and gown: cotton sinks %.1f mm at most (%d points), wool gives %.1f mm' % (pull.max() * 1000, (pull > .001).sum(), np.linalg.norm(cv - coat.v, axis=1).max() * 1000), flush=True); night.v = out; coat.v = cv; coat.n = fg.normals(coat.v, coat.f)

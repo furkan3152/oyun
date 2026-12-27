@@ -13,7 +13,7 @@ namespace OneWatching.World
     {
         /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 10; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
         /// <summary>From far away the same vertices are joined by fewer triangles: whatever is closer together than this (in metres) becomes one point. A level is taken where that is about two lines of a picture of 1080 lines: a point moves by half of it.</summary>
-        static readonly float[] Steps = { 0, .006f, .012f, .026f, .05f }; /** the same for the shadow meshes: finer than what a lamp can draw in its map */ const float ShadowStep = .03f;
+        static readonly float[] Steps = { 0, .012f, .04f }; /** the same for the shadow meshes: finer than what a lamp can draw in its map */ const float ShadowStep = .03f;
         /// <summary>Layers of the shadow meshes: from FirstSlot one for every lamp that knows which rooms it reaches, and bit 7 for all other lights. Bit 0 belongs to everything that is not merged. A light with a shadow has to ask for both, or the building throws none in its light.</summary>
         public const int Slots = 6, FirstSlot = 8; public const uint Everything = 1u | 1u << 7; public static uint Slot(int i) => 1u | 1u << (FirstSlot + i);
 
@@ -27,7 +27,7 @@ namespace OneWatching.World
         sealed class Thing { public readonly List<Part> Parts = new(); }
         sealed class Source { public Vector3[] P, N; public Vector4[] T; public Color32[] C; public Vector2[] U, V; public int[][] I; public readonly Dictionary<(int sub, float step, bool dark), int[]> Less = new(); }
         readonly MallScene mall; readonly Transform root; readonly List<Chunk> chunks = new(); readonly Dictionary<Transform, Thing> things = new(); readonly List<Thing> all = new(), asked = new(); readonly HashSet<Thing> isAsked = new(); readonly List<Material> seenLooks = new(); readonly Dictionary<Mesh, Source> sources = new(); readonly Dictionary<int, Material> dark = new(); readonly uint[] lit = new uint[RoomMask.Size]; int round;
-        public int Parts { get; private set; } public int Meshes => chunks.Count; public long Vertices { get; private set; } public long Bytes { get; private set; } /** thousands of triangles of the picture by level, and those of the shadows before and after */ public string Triangles => string.Join(" / ", Array.ConvertAll(sum, n => $"{n / 3000}k")); readonly long[] sum = new long[7]; /** still by itself: glass, screens, what somebody paints */ public int Alone { get; private set; } /** taken out by the story */ public int Released { get; private set; }
+        public int Parts { get; private set; } public int Meshes => chunks.Count; public long Vertices { get; private set; } public long Bytes { get; private set; } /** thousands of triangles of the picture by level, and those of the shadows before and after */ public string Triangles => string.Join(" / ", Array.ConvertAll(sum, n => $"{n / 3000}k")); readonly long[] sum = new long[5]; /** still by itself: glass, screens, what somebody paints */ public int Alone { get; private set; } /** taken out by the story */ public int Released { get; private set; }
 
         /// <param name="alone">what somebody paints or lights: it is never merged</param>
         public Merged(MallScene m, HashSet<Renderer> alone)
@@ -45,7 +45,7 @@ namespace OneWatching.World
                 m.Renderers[zone].Clear(); m.Renderers[zone].AddRange(rest); Alone += rest.Count;
             }
             if (Tiers.Now.Lean) { Later(groups); return; }
-            foreach (var (k, l) in groups) foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { }
+            int room = -1; foreach (var (k, l) in groups) { /* room by room: never more than the meshes of one are held twice */ if (k.zone != room) { sources.Clear(); room = k.zone; } foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { } }
             sources.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;
         }
         /// <summary>Makes the meshes of one group, one with every step.</summary>
@@ -80,7 +80,7 @@ namespace OneWatching.World
         static void Indices(int[] tris, int at, bool turned, NativeArray<uint> to, int start) { for (int i = 0; i < tris.Length; i += 3) { to[start + i] = (uint)(at + rank[tris[i]]); to[start + i + 1] = (uint)(at + rank[tris[turned ? i + 2 : i + 1]]); to[start + i + 2] = (uint)(at + rank[tris[turned ? i + 1 : i + 2]]); } }
         void Fill(List<(Part p, int sub)> l, int from, int to, int vertices, int zone, Material look, int kind)
         {
-            bool shadow = kind >= 4; int levels = shadow ? 1 : Steps.Length, indices = 0; var starts = new int[levels]; var counts = new int[levels]; for (int g = 0; g < levels; g++) { starts[g] = indices; for (int q = from; q < to; q++) { var (p, sub) = l[q]; counts[g] += Tris(p, Of(p.Mesh), sub, g, shadow).Length; if (shadow) sum[5] += Of(p.Mesh).I[sub].Length; } indices += counts[g]; sum[shadow ? 6 : g] += counts[g]; } if (indices == 0) return; var next = (int[])starts.Clone();
+            bool shadow = kind >= 4; int levels = shadow ? 1 : Steps.Length, indices = 0; var starts = new int[levels]; var counts = new int[levels]; for (int g = 0; g < levels; g++) { starts[g] = indices; for (int q = from; q < to; q++) { var (p, sub) = l[q]; counts[g] += Tris(p, Of(p.Mesh), sub, g, shadow).Length; if (shadow) sum[3] += Of(p.Mesh).I[sub].Length; } indices += counts[g]; sum[shadow ? 4 : g] += counts[g]; } if (indices == 0) return; var next = (int[])starts.Clone();
             var c = new Chunk { Zone = zone, Shadow = shadow }; var mesh = c.M = new Mesh { name = (shadow ? "shadows " : "") + look.name }; mesh.indexBufferTarget |= GraphicsBuffer.Target.CopyDestination; mesh.SetVertexBufferParams(vertices, shadow ? darkLayout : vertLayout); mesh.SetIndexBufferParams(indices, IndexFormat.UInt32);
             var vs = new NativeArray<Vert>(shadow ? 0 : vertices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ds = new NativeArray<Dark>(shadow ? vertices : 0, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ix = new NativeArray<uint>(indices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); int v = 0; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
             for (int q = from; q < to; q++)

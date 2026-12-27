@@ -5,6 +5,28 @@ namespace OneWatching
 {
     public enum Tier { PhoneLow, PhoneHigh, PcLow, PcMiddle, PcHigh }
 
+    /// <summary>What one frame may hold on the weakest phone of a level. A place above it needs a lighter version of its things; tools/dev/phone_budget.py counts every place against these numbers.</summary>
+    public sealed class FrameLimits
+    {
+        /** points the world is drawn with */ public int Pixels; /** how often each of them is painted: once by the wall behind everything, the rest by what overlaps, glass, haze and glow */ public float Layers;
+        /** draws of the picture, without those of the shadows */ public int Draws; /** triangles sent for the picture, those that turn their back included */ public int Triangles; /** the same for the shadow maps of one frame */ public int ShadowTriangles;
+        /** pictures of everything that is in view, in the size this level loads them */ public int TextureMB; public int Lamps, ShadowLamps;
+    }
+    /// <summary>The graphics unit the level "phone low" is made for: Mali-G52 MC2 in a Helio G88 (mediatek.com/products/smartphones-2/mediatek-helio-g88). Two cores, each two fragments, two texels and 32 or 48 operations in a cycle (Arm, Mali GPU datasheet 102849).
+    /// The clock is in no paper of the maker; others write 950 to 1000 MHz. The lower one counts here, and of that only what is left of it when the phone is warm.</summary>
+    public static class WeakestGpu
+    {
+        public const int Cores = 2; public const float Mhz = 950f; /** left after half an hour in a warm hand: assumed, only the phone can say it */ public const float Warm = .7f; /** no frame keeps the cores busy all the time (Arm, GPU Best Practices 101897, "fragment budget") */ public const float Busy = .8f;
+        /** cycles of all cores in one frame */ public static float Frame(int fps) => Cores * Mhz * 1e6f * Warm * Busy / fps;
+        // What is paid before the first wall is painted, in cycles for a point: assumed from the number of samples each pass takes.
+        const float Grade = 3f, Smooth = 4f, Enlarge = 1.5f, Shine = .6f; /** a corner of a triangle: placed, sorted into tiles, lit */ const float Corner = 6f;
+        public static float Fixed(FrameLimits l, int screenPixels) => l.Pixels * (Grade + Smooth + Shine) + screenPixels * Enlarge + (l.Triangles + l.ShadowTriangles) * .7f * Corner;
+        /// <summary>Cycles that are left for each time a point is painted.</summary>
+        public static float PerFragment(FrameLimits l, int fps, int screenPixels) => (Frame(fps) - Fixed(l, screenPixels)) / (l.Pixels * l.Layers);
+        /// <summary>Triangles for a picture of so many points: ten points or more for each that is seen, and half of all turn their back (Arm, 101897 and the counter guide of the G52).</summary>
+        public static int TrianglesFor(int pixels, float opaque = 1.3f) => (int)(pixels * opaque / 10f * 2f);
+    }
+
     /// <summary>One quality level. The three of the computer are the presets Low, Medium and High as they always were; a phone or tablet has the first two names with numbers of its own.</summary>
     public sealed class TierSpec
     {
@@ -15,10 +37,10 @@ namespace OneWatching
         /** lamps of the plan that are real lights at once */ public int Lamps = 999; /** of these, with a shadow. The torch in the hand comes on top */ public int ShadowLamps = 999; /** 0: as the shadow setting says */ public int ShadowMap; public float ShadowDistance;
         /** glowing glass and light thrown back that one point of a wall counts */ public int Lit = 48, Back = 14;
         // things
-        /** how far small props are drawn: 1 = until they are 32 lines high in a picture of 1080 */ public float Sight = 1f; /** crowd, fur and the shadows of the crowd: 0 to 2 */ public int Crowd; /** the building is joined room by room around him, and characters and sound are read when they are needed */ public bool Lean;
+        /** how far small props are drawn: 1 = until they are 32 lines high in a picture of 1080 */ public float Sight = 1f; /** crowd, fur and the shadows of the crowd: 0 to 2 */ public int Crowd; /** the building is joined room by room around him, and characters and sound are read when they are needed */ public bool Lean; /** the plain version of the shaders of the building: see OwLit.hlsl */ public bool Plain;
         /** longest side of a texture on the disk of this machine, and what the settings halve from it */ public int TextureMax = 4096;
         // budgets
-        public int Fps = 60; /** what the whole game may use, in MB; the machine has more */ public int Memory;
+        /** what one frame may hold; null on a computer */ public FrameLimits Most; public int Fps = 60; /** what the whole game may use, in MB; the machine has more */ public int Memory;
         /** the values of Tiers.Keys */ public float[] Values;
         public float Value(string key) { int i = Array.IndexOf(Tiers.Keys, key); return i < 0 ? throw new ArgumentException(key) : Values[i]; }
     }
@@ -33,7 +55,7 @@ namespace OneWatching
         public static readonly TierSpec[] All =
         {
             //                                                                                                                                                                                                                                             scale shadow ao  dust  aa bloom tex refl moving
-            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .8f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, TextureMax = 1024, Fps = 30, Memory = 1500, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
+            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .8f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, Plain = true, TextureMax = 1024, Fps = 30, Memory = 1500, Most = new FrameLimits { Pixels = 756000, Layers = 1.6f, Draws = 450, Triangles = 200000, ShadowTriangles = 60000, TextureMB = 120, Lamps = 10, ShadowLamps = 1 }, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
             new() { Tier = Tier.PhoneHigh, Preset = 1, Phone = true, Urp = "Low", Lines = 756, LeastScale = .75f, Lamps = 14, ShadowLamps = 2, ShadowMap = 2048, ShadowDistance = 18, Lit = 24, Back = 10, Sight = .75f, Crowd = 0, Lean = true, TextureMax = 1024, Fps = 30, Memory = 2400, Values = new[] { 1f, 1, 0, .5f, 1, 1, 2, 0, 3 } },
             new() { Tier = Tier.PcLow, Preset = 0, Urp = "Low", Crowd = 0, Memory = 4000, Values = new[] { .75f, 0, 0, .25f, 1, 1, 1, 0, 3 } },
             new() { Tier = Tier.PcMiddle, Preset = 1, Urp = "Medium", Crowd = 1, Memory = 6000, Values = new[] { 1f, 1, 1, .6f, 1, 1, 2, 1, 4 } },

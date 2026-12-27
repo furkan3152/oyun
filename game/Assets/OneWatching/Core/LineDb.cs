@@ -27,6 +27,9 @@ namespace OneWatching
             return db;
         }
         public Line Get(string id) => lines.TryGetValue(id, out var l) ? l : throw new KeyNotFoundException($"line '{id}' does not exist in StreamingAssets/lines");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || OW_TEST
+        /** words that only a package for tests has */ public void Add(Line l) => lines[l.Id] = l;
+#endif
         public bool Has(string id) => lines.ContainsKey(id);
         public List<Line> Pool(string prefix) => lines.Values.Where(l => l.Id.StartsWith(prefix, System.StringComparison.Ordinal)).ToList();
         public List<Line> OfBeat(string beat) => lines.Values.Where(l => l.Beat == beat).ToList();

@@ -21,6 +21,13 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
   - *Key names without a screen:* asking the Input System for them ends the Editor in a crash under `-nographics`; `GameInput.Text` uses the plain names there.
 - **The built game (Linux, 27 December)** plays from c0.01 to the start of c2.01 as well (`-batchmode -nographics`, t=1143.8, no error, no death). A build needs about 2.5 GB of disk for itself, half a gigabyte for Burst and about 5 GB of memory while Burst works; with a full disk it ends with "Burst compiler failed". Without a graphics card one picture of 1280x720 takes 10 to 20 seconds.
 - **Seen on pictures of that build, not repaired:** the escalator going down (`esc_down`, z -4.0 to -2.6) reaches 0.4 m over the glass floor (from z -3), and `concourse_g_escalator_sign_2` stands on the glass; both malls. In the photo booth the curtain is a fixed part of the model: Danny is taken out of the picture and the booth looks empty and half open. White camera text is hard to read on the bright floor by day.
+- **Leaving, coming back and the gamepad (27 December, evening).** Found by trying to break the repairs above; each has a test in `LeavingTests`:
+  - *One press, two deeds.* The key that puts a note or the pause menu away was a new press in the room one frame later ([E] or A took the note again, a toggled key went over). A press made while the keys are suspended is used up until it is let go (`GameInput`, `ButtonLatch.Tick(kept)`), and `GameInput.Spend` is for the interface when it has used a press itself.
+  - *The phone with the gamepad.* Up on the d-pad opens the phone, and closed it again as well, so nobody could go up a line. In the open phone the d-pad only moves; B puts it away and he does not crouch for it.
+  - *Voices of the home videos* went on after the phone was gone, after a death and in the menu (`UIService.EndVideo`).
+  - *Another window in front while the picture was black* (loading, a death): the game went on behind it. It rests as soon as he could play (`GameState.InFront`, `Rest`).
+  - *The silence of somebody who stands still for long* stayed when a new scene began the count again (`StoryState`).
+  - Frame rates: `OnDemandTests.AtSoManyPictures` plays c0.01 to c2.01 with `-speed 1` at exactly 20, 60 and 144 pictures in a second (`Time.captureDeltaTime`).
 - **`OUT OF REACH <id>`** in the log of the bot: a prompt is offered that nobody can get to from anywhere. No stall, because the bot only uses what the story asks for, but a player wants everything. None in chapters 0 and 1 now.
 - **Shader diet** (`Editor/ShaderDiet.cs`): leaves the versions of the post effects out of a build that the game cannot switch on. ACES stays, the night uses it. `ShaderDietTests` reads the sources and complains when somebody starts to use one that is left out.
 
@@ -280,11 +287,16 @@ Look at these first, because only the real engine can show them:
 | PC high | 100 % | 24 / 4 | full | 7000 MB | 60 |
 
 - `MachineService` measures once in the first quiet seconds, then moves only the render scale, never while somebody is hunted or in a scene. Bots, batch runs and software renderers are left alone.
-- A phone build (`PlayerBuild.Android`, `AndroidDev`) reads assets one by one: `PhoneContent.Pack` writes holders to `Resources/Parts` and the json files of StreamingAssets to `Resources/Shipped`; the end of the build, and the next catalog rebuild, removes them. Read such files through `Shipped`, never with `File`.
+- A phone build (`PlayerBuild.Android`, `AndroidDev`) reads assets one by one (so does `AndroidTest`): `PhoneContent.Pack` writes holders to `Resources/Parts` and the json files of StreamingAssets to `Resources/Shipped`; the end of the build, and the next catalog rebuild, removes them. Read such files through `Shipped`, never with `File`.
 - On a phone `Merged` joins the rooms around the player only, a little in every frame.
 - Vulkan only, ARM64, Android 10 or later. The scene shaders need more numbers than OpenGL ES 3.1 allows and light layers it does not have.
 - The release needs a key outside the repository: `OW_KEYSTORE`, `OW_KEYSTORE_PASS`, `OW_KEY_ALIAS`, and `OW_KEY_PASS` when it differs. Nothing of it is saved in the project. Whoever loses the key cannot update the installed game.
 - `tools/dev/phone_memory.py` says what each room and chapter needs.
+- **Which phones may start it.** `PhoneRules.PlayerValues` writes `Assets/Settings/Phones.vulkandevicefilter` (Mali-G52 allowed by name, nothing denied) and gives it to the player settings; it runs in every Android build and in the project setup. `PhoneGate` writes `android.hardware.vulkan.version` as required into the manifest, which only a store obeys, and puts a small page in front of the game: without Vulkan it says so in words, and when the last start never reached a picture it says that instead of showing black again. `MachineService.Reached` wipes the note. By the lists of the maker of the engine the Redmi 12 is not held back: they ask an Arm unit for Vulkan 1.0.61, and this phone reports 1.1.177 on Android 13.
+- **The test package** is `PlayerBuild.AndroidTest`: optimised like a release, signed with the test key, with the word `OW_TEST`. Only it, the development build and the Editor have `Core/PhoneCounter.cs`: a short tap with three fingers, or Settings, Graphics, first of the two lines at the end. The second line writes the same numbers every ten seconds; when it is switched off or the game goes to the back, the file lies in Downloads as `1watching_counter_0001.csv`.
+- **What one frame may hold** on phone low stands in `Tiers.PhoneLow.Most`; `WeakestGpu` is the sum behind it, `TierTests` holds both together. `tools/dev/phone_budget.py` counts every place of the larger mall against it and lists the models that need a lighter version. The clock, the share left when warm and the cycles of the passes after the picture are assumptions until the phone has been measured.
+- `_OW_LEAN` is the plain version of the two shaders of the building, on for phone low only (`TierSpec.Plain`), left out of computer builds by `ShaderDiet`.
+- Memory is cleaned through `Sweep`: while the picture is black, or after quiet seconds, ahead of time when the device gets short; never in a chase, not even when the system asks. Nobody else calls `AssetCatalog.Trim` on a phone.
 
 ## 4c. Two thumbs
 
@@ -295,7 +307,7 @@ Look at these first, because only the real engine can show them:
 | move, run | stick where the left thumb comes down; full at 8 mm, running from 11 mm |
 | look | drag on the right half; slow aims, fast turns round; a resting thumb has 0.35 mm of slack; tilting the device is an option, off |
 | use | the large button, or a short tap beside the buttons; not while he hides, poses or has the phone up |
-| hold breath, film, pose | hold and slide: the same thumb looks. Crouch and pose stay until the next press |
+| hold breath, film, pose | hold and slide: the same thumb looks. Crouch and pose stay until the next press. Where he moves while he hides (seats, balls, box, sheet) a tap keeps the breath held until the next tap or until the air is gone, so stick, gap and breath need two thumbs |
 | lean, door gap | hold and slide: left or right; in a hiding place up and down opens and closes the gap. Where walking moves him nowhere (locker, stall) the breath then lies in the other lower corner: one thing for each thumb |
 | look back, throw, light, phone, breathe | a button while it means something |
 | two players | hold Sign and slide: up look, right don't look, left wait, down here |
@@ -305,6 +317,7 @@ Look at these first, because only the real engine can show them:
 | writing a message | any tap is a letter |
 | cut scene | any touch shows Forward, holding it runs |
 
+- While he walks there are never more than five buttons beside each other, the place of the large one counted and the small pause at the top not (`TouchRules.Few`: what the prompt names, the partner, the running camera, then what keeps him alive).
 - A new module offers its buttons through `TouchOffers.Player`, `.Panel` or `Ev.BotGoal`. What a prompt or a short message names with `[{Action}]` has a button by itself. What a scene listens to without saying so is lent with `using var b = TouchOffers.Also(GameAction.Film)`.
 - The device used last decides about signs in prompts: `GameInput.Device` (0 keys, 1 gamepad, 2 fingers). Never keep a text with a key in it without that number.
 - The wide reach (`touch_aim`) works on things he can use. It must never touch what he has to look at.

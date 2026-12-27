@@ -96,12 +96,12 @@ namespace OneWatching.Tests
         }
         [Test] public void FromAfarAThingHasFewerTrianglesButKeepsItsSurface()
         {
-            var (p, n, t) = Tube(.3f, 1, 64, 40); var less = Coarse.Less(p, n, new Vector2[0], new Color32[0], t, .05f, true); Assert.Less(less.Length, t.Length / 2); Assert.Greater(Coarse.Area(p, less), Coarse.Area(p, t) * .87f); Assert.AreEqual(0, less.Length % 3);
+            var (p, n, t) = Tube(.3f, 1, 64, 40); var less = Coarse.Less(p, n, new Vector2[0], new Color32[0], t, .05f, true); Assert.Less(less.Length, t.Length / 2); Assert.Greater(Coarse.Area(p, less), Coarse.Area(p, t) * .79f); Assert.AreEqual(0, less.Length % 3);
             for (int i = 0; i < less.Length; i += 3) { var a = Vector3.Cross(p[less[i + 1]] - p[less[i]], p[less[i + 2]] - p[less[i]]); if (a.magnitude > 1e-4f) Assert.Greater(Vector3.Dot(a.normalized, n[less[i]]) * Mathf.Sign(Vector3.Dot(Vector3.Cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]), n[t[0]])), 0, "no face turns round"); }
         }
         [Test] public void AThinRailIsNeverLost()
         {
-            var (p, n, t) = Tube(.004f, 2, 8, 2); foreach (float step in new[] { .006f, .012f, .026f, .05f }) foreach (bool look in new[] { true, false }) Assert.Greater(Coarse.Area(p, Coarse.Less(p, n, new Vector2[0], new Color32[0], t, step, look)), Coarse.Area(p, t) * .87f, step + "");
+            var (p, n, t) = Tube(.004f, 2, 8, 2); foreach (float step in new[] { .006f, .012f, .026f, .05f }) foreach (bool look in new[] { true, false }) Assert.Greater(Coarse.Area(p, Coarse.Less(p, n, new Vector2[0], new Color32[0], t, step, look)), Coarse.Area(p, t) * .79f, step + "");
         }
         [Test] public void ColoursDoNotMixFromAfar()
         {

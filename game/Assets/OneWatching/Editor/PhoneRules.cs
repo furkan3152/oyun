@@ -22,7 +22,18 @@ namespace OneWatching.EditorTools
             // Vulkan alone. The lamps of a room are more numbers than OpenGL ES lets a shader have, and it has no light layers, which keep a lamp inside its room.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
             PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.optimizedFramePacing = true; PlayerSettings.Android.forceInternetPermission = false; PlayerSettings.Android.forceSDCardPermission = false; PlayerSettings.Android.splitApplicationBinary = false; PlayerSettings.Android.requestedVisibleInsets = AndroidWindowInsetsType.None; PlayerSettings.Android.predictiveBackSupport = false; PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity; // the older entry needs nothing from the net
-            PlayerSettings.SetNormalMapEncoding(a, NormalMapEncoding.XYZ); PlayerSettings.enableFrameTimingStats = true;
+            PlayerSettings.SetNormalMapEncoding(a, NormalMapEncoding.XYZ); PlayerSettings.enableFrameTimingStats = true; VulkanFilter();
+        }
+
+        public const string FilterPath = "Assets/Settings/Phones.vulkandevicefilter";
+        /// <summary>The engine keeps some phones away from Vulkan by lists of its own, and this game has no other way to draw: such a phone would not start it at all. This list lets every phone with Vulkan in, first of all the weakest that must carry the game. Which driver is too old for it the first start finds out, and PhoneGate says it in words.</summary>
+        public static VulkanDeviceFilterData[] Allowed() => new[] { new VulkanDeviceFilterData { vendorName = "ARM", deviceName = "Mali-G52.*" }, new VulkanDeviceFilterData { vendorName = ".*" }, new VulkanDeviceFilterData { deviceName = ".*" } };
+        public static void VulkanFilter()
+        {
+            var list = AssetDatabase.LoadAssetAtPath<VulkanDeviceFilterLists>(FilterPath); if (list == null) { Directory.CreateDirectory(Path.GetDirectoryName(FilterPath)); AssetDatabase.Refresh(); list = new VulkanDeviceFilterLists(Path.GetFileNameWithoutExtension(FilterPath)); AssetDatabase.CreateAsset(list, FilterPath); }
+            // a new list begins with the engine's own refusals
+            list.vulkanDeviceDenyFilters = Array.Empty<VulkanDeviceFilterData>(); list.vulkanDeviceAllowFilters = Allowed(); list.EnsureValidOrThrow(); EditorUtility.SetDirty(list); AssetDatabase.SaveAssets(); PlayerSettings.Android.androidVulkanDeviceFilterListAsset = list;
+            if (PlayerSettings.Android.androidVulkanDeviceFilterListAsset == null) throw new BuildFailedException("the list of phones with Vulkan was not taken by the player settings");
         }
 
         /// <summary>Longest side on a phone. Pictures of the interface stay sharp; light maps are soft anyway and cost half a byte more than others per side they keep.</summary>

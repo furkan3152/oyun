@@ -77,6 +77,34 @@ namespace OneWatching.Tests
             Assert.IsTrue(TouchOffers.Has(TouchRules.Buttons(new TouchScene { Play = true, Phone = true }), GameAction.Phone), "the phone can be put away"); Assert.IsFalse(TouchOffers.Has(TouchRules.Buttons(new TouchScene { Play = true, Panel = true, Player = M(GameAction.Crouch) }), GameAction.Crouch)); Assert.IsTrue(TouchOffers.Has(TouchRules.Buttons(new TouchScene { Play = true, Coop = true }), GameAction.Talk));
         }
         [Test] public void NothingHeldIsGivenAwayByATap() { int all = -1; Assert.IsFalse(TouchRules.Taps(new TouchScene { Play = true, Hiding = true }, all)); Assert.IsFalse(TouchRules.Taps(new TouchScene { Play = true, Posing = true }, all)); Assert.IsTrue(TouchRules.Taps(new TouchScene { Play = true }, all)); Assert.IsFalse(TouchRules.Taps(new TouchScene { Play = true }, 0)); }
+        [Test] public void NoMoreThanFiveWhileHeWalks()
+        {
+            var all = new[] { GameAction.Interact, GameAction.Crouch, GameAction.Flashlight, GameAction.Pose, GameAction.HoldBreath, GameAction.Film, GameAction.Phone, GameAction.Peek, GameAction.LookBack, GameAction.Throw, GameAction.Breathe }; int Count(int m) { int n = 0; m &= ~TouchOffers.Bit(GameAction.Pause); while (m != 0) { n += m & 1; m >>= 1; } return n; }
+            for (int k = 0; k < 1 << all.Length; k++) foreach (bool two in new[] { false, true })
+            {
+                int m = 0; for (int i = 0; i < all.Length; i++) if ((k >> i & 1) != 0) m |= TouchOffers.Bit(all[i]); var s = new TouchScene { Play = true, Player = m, Coop = two }; int b = TouchRules.Buttons(s); Assert.LessOrEqual(Count(b), TouchRules.Most); if (two) Assert.IsTrue(TouchOffers.Has(b, GameAction.Talk));
+                // what saves him never gives way to what is only nice to have
+                foreach (var a in new[] { GameAction.Interact, GameAction.Crouch, GameAction.HoldBreath }) if (TouchOffers.Has(m, a)) Assert.IsTrue(TouchOffers.Has(b, a), a.ToString()); foreach (var a in all) { if (TouchOffers.Has(m, GameAction.Pose) && (a == GameAction.Film || a == GameAction.Throw)) continue; /* one place: posing comes first there */ s.Named = TouchOffers.Bit(a); Assert.IsTrue(TouchOffers.Has(TouchRules.Buttons(s), a), "what the prompt names is there: " + a); }
+            }
+            Assert.IsTrue(TouchOffers.Has(TouchRules.Buttons(new TouchScene { Play = true, Player = ~M(GameAction.Pose), Filming = true }), GameAction.Film), "a camera that runs can be switched off");
+        }
+        [Test] public void ATapHoldsTheBreathWhileBothThumbsAreBusy()
+        {
+            float t = 0; bool Go(bool pressed, bool held, bool creeps = true) => TouchRules.LetsGo(ref t, pressed, held, creeps, .1f);
+            Assert.IsFalse(Go(true, true)); Assert.IsFalse(Go(false, true)); for (int i = 0; i < 50; i++) Assert.IsFalse(Go(false, false), "a tap: it stays held without the finger"); Assert.IsTrue(Go(false, false, false), "he is out of it: nothing stays held");
+            Go(true, true); for (int i = 0; i < 6; i++) Assert.IsFalse(Go(false, true, i < 3), "never while the finger is there"); Assert.IsTrue(Go(false, false), "a long touch ends with the finger");
+        }
+        /// <summary>Moving, the gap and the breath at once: the stick for one thumb, the gap for the other, and the breath with a tap of the second.</summary>
+        [Test] public void OnHisKneesTwoThumbsAreEnough()
+        {
+            foreach (var sc in screens) { var g = Glass(sc); var l = TouchLayout.Of(g, TouchTaste.Plain, TouchRules.Buttons(new TouchScene { Play = true, Hiding = true, Player = M(GameAction.HoldBreath, GameAction.Peek, GameAction.Interact) })); var p = new TouchPlan(); l.Fill(p, g, true); Vector2 At(GameAction a) => p.Spots.Find(s => s.Action == a).At; var stick = new Vector2(sc.w * .15f, sc.h * .3f); Vector2 breath = At(GameAction.HoldBreath), gap = At(GameAction.Peek);
+                Finger W(float up) => F(1, stick.x, stick.y + up * g.PixelsPerMm); var h = new TouchHands(); T(h, p, W(0)); T(h, p, W(8), F(2, breath.x, breath.y)); Assert.IsTrue(h.Pressed(GameAction.HoldBreath), sc.name); T(h, p, W(8), F(2, breath.x, breath.y, true)); T(h, p, W(8), F(3, gap.x, gap.y)); T(h, p, W(8), F(3, gap.x, gap.y)); Assert.IsTrue(h.Held(GameAction.Peek), sc.name); Assert.Greater(h.Move.y, .5f, sc.name); Assert.IsFalse(h.Held(GameAction.HoldBreath)); }
+        }
+        [Test] public void TheWordsOnTheButtonsCanBeRead()
+        {
+            Assert.AreEqual("Hold\nbreath", TouchText.OnButton("Hold breath", 100).text); Assert.AreEqual("Use", TouchText.OnButton("Use", 100).text);
+            foreach (var sc in screens) { var g = Glass(sc); var l = TouchLayout.Of(g, TouchTaste.Plain, M(GameAction.HoldBreath)); var (text, font) = TouchText.OnButton("Hold breath", l.Spots[0].Draw); Assert.GreaterOrEqual(font / g.UnitsPerMm, sc.name.StartsWith("4:3") && sc.inch > 9 ? 1.8f : 1.5f, sc.name + ": letters in mm"); Assert.LessOrEqual(6 * .58f * font, l.Spots[0].Draw * .8f, "and the longer word stays on its disc"); }
+        }
         [Test] public void FourSignsWithOneThumb() { Assert.IsNull(TouchRules.Sign(new Vector2(.1f, .2f))); Assert.AreEqual(0, TouchRules.Sign(Vector2.up)); Assert.AreEqual(1, TouchRules.Sign(Vector2.right)); Assert.AreEqual(2, TouchRules.Sign(Vector2.left)); Assert.AreEqual(3, TouchRules.Sign(Vector2.down)); }
 
         // ---- where they stand

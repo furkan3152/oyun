@@ -81,6 +81,7 @@ namespace OneWatching
                 if (liveSource is UniversalRenderPipelineAsset src) { live = Instantiate(src); live.name = src.name + " (live)"; live.hideFlags = HideFlags.DontSave; QualitySettings.renderPipeline = live; }
                 else Debug.LogWarning("Settings: quality level has no URP asset; run OneWatching/Set Up Project.");
             }
+            if (tier.Plain) Shader.EnableKeyword("_OW_LEAN"); else Shader.DisableKeyword("_OW_LEAN");
             QualitySettings.globalTextureMipmapLimit = 2 - Mathf.RoundToInt(store.Get(Cfg.Textures, 2));
             if (live)
             {

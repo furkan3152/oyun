@@ -37,6 +37,9 @@ namespace OneWatching
             new(VSync, "display", 1), new(FpsCap, "display", 0, 0, 240, 10), new(Fullscreen, "display", 1), new(ResWidth, "display", 0, 0, 16384, 1), new(ResHeight, "display", 0, 0, 16384, 1), new(Brightness, "display", 1f, .6f, 1.6f, .05f),
             new(StreamDelay, "stream", 0, 0, 60, 1), new(StreamFeed, "stream", .5f, 0, 1, .1f), new(StreamFilter, "stream", 1), new(StreamVotes, "stream", 0), new(StreamShow, "stream", 0), new(StreamNames, "stream", 0), new(StreamViewers, "stream", 0, 0, 100000, 10), new(StreamSafe, "stream", 1), new(SpeedrunTimer, "stream", 1), new(SpeedrunSplits, "stream", 0),
             new(WarningSeen, "hidden", 0), new(GfxMeasured, "hidden", 0, 0, 2), new(PushToTalk, "hidden", 1), // shown again when voice chat exists; until then partners use pings
+#if DEVELOPMENT_BUILD || OW_TEST
+            new("test_counter", "graphics", 0), new("test_file", "graphics", 0), // PhoneCounter.cs. Not in a release
+#endif
         };
         static Dictionary<string, Def> index;
         public static bool TryGet(string key, out Def d) { if (index == null) { var m = new Dictionary<string, Def>(); foreach (var x in All) m[x.Key] = x; index = m; } return index.TryGetValue(key, out d); }

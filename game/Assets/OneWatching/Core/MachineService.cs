@@ -11,7 +11,7 @@ namespace OneWatching
     {
         /// <summary>Models that must be in the memory before anybody is frightened by them: they are read ahead, one after the other.</summary>
         public static readonly string[] Ready = { "Peeky", "LittleEcho", "Mannequin_F_A", "Mannequin_M_A", "Mannequin_F_B", "Mannequin_M_B", "DamagedMannequin", "Mannequin_Child", "Danny_FP", "Danny" };
-        readonly Governor governor = new(); Trial trial; readonly FrameTiming[] timing = new FrameTiming[1]; int guessed, status, heat; float ask, low = -999f, ease = 1f, step; bool software, bot; string chapter; Coroutine reading;
+        readonly Governor governor = new(); readonly Sweep sweep = new(); Trial trial; readonly FrameTiming[] timing = new FrameTiming[1]; int guessed, status, heat; float ask, ease = 1f, step; int free; bool software, bot; string chapter; Coroutine reading;
 
         /// <summary>"-phone" plays the levels of a phone on a computer, to look at them.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -29,9 +29,12 @@ namespace OneWatching
 
         /// <summary>Nobody is hunted, frightened, dying or watching a scene.</summary>
         static bool Calm() => !(G.Enemies?.AnyoneHunting ?? false) && (G.Enemies?.Threat ?? 0f) < .35f && !(G.Story?.InCutscene ?? false) && !(G.Player?.Dead ?? false);
+        /// <summary>How warm the device says it is: 0 not at all to 6.</summary>
+        public static int Warmth { get; private set; } /** how often the memory was cleaned */ public static int Sweeps { get; private set; }
         void Update()
         {
-            if (Tiers.Phone && Time.unscaledTime >= ask) { ask = Time.unscaledTime + 5f; status = Thermal(); heat = Governor.Heat(status, SystemInfo.batteryLevel, SystemInfo.batteryStatus is BatteryStatus.Charging or BatteryStatus.Full or BatteryStatus.NotCharging); }
+            if (!drawn && Time.frameCount > 3) { drawn = true; Reached(); } Clean();
+            if (Tiers.Phone && Time.unscaledTime >= ask) { ask = Time.unscaledTime + 5f; free = MemoryFacts.Free; Warmth = status = Thermal(); heat = Governor.Heat(status, SystemInfo.batteryLevel, SystemInfo.batteryStatus is BatteryStatus.Charging or BatteryStatus.Full or BatteryStatus.NotCharging); }
             // Pictures and tests must not depend on how fast the machine is that makes them.
             if (software || bot || Application.isBatchMode || Application.isEditor) return;
             float dt = Time.unscaledDeltaTime, cap = Application.targetFrameRate, target = 1f / (cap >= 30 ? Mathf.Min(cap, Tiers.Now.Fps) : Tiers.Now.Fps), work = 0; bool calm = Calm(); FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0) work = (float)Math.Max(timing[0].gpuFrameTime, Math.Max(timing[0].cpuMainThreadFrameTime, timing[0].cpuRenderThreadFrameTime)) / 1000f;
@@ -47,10 +50,27 @@ namespace OneWatching
         }
 
         // ---- memory
-        void OnLowMemory() { if (!Tiers.Now.Lean || Time.unscaledTime - low < 30f) return; low = Time.unscaledTime; Debug.LogWarning("Machine: the device is short of memory"); AssetCatalog.Trim(); }
-        void OnBeat(string beat) { int dot = beat?.IndexOf('.') ?? -1; string c = dot > 0 ? beat.Substring(0, dot) : beat; if (c == chapter) return; bool first = chapter == null; chapter = c; if (first || !Tiers.Now.Lean) return; if (reading != null) StopCoroutine(reading); reading = StartCoroutine(Between()); }
-        IEnumerator Between() { yield return AssetCatalog.Trim(); yield return ReadAhead(); }
+        // Cleaning stops the game for a moment. Nothing here does it at once: Sweep finds the moment, and never in a chase.
+        void OnLowMemory() { if (!Tiers.Now.Lean) return; Debug.LogWarning("Machine: the device is short of memory"); sweep.Ask(true); if (reading != null) { StopCoroutine(reading); reading = null; } /* and nothing more is read ahead until then */ }
+        void OnBeat(string beat) { int dot = beat?.IndexOf('.') ?? -1; string c = dot > 0 ? beat.Substring(0, dot) : beat; if (c == chapter) return; bool first = chapter == null; chapter = c; if (!first && Tiers.Now.Lean) sweep.Ask(); }
+        void Clean()
+        {
+            if (!Tiers.Now.Lean) return; var g = G.Game; bool hidden = g != null && (g.Busy || g.Paused || g.InMenu); if (hidden != fast) { fast = hidden; Application.backgroundLoadingPriority = hidden ? ThreadPriority.Normal : ThreadPriority.Low; } // in the open game what is read ahead may take two milliseconds of a frame
+            if (!sweep.Tick(Mathf.Min(Time.unscaledDeltaTime, .25f), Calm(), hidden, free)) return; Sweeps++; if (reading != null) StopCoroutine(reading); reading = StartCoroutine(Between());
+        }
+        bool fast; IEnumerator Between() { yield return AssetCatalog.Trim(); free = MemoryFacts.Free; if (free <= 0 || free > Sweep.Short / 2) yield return ReadAhead(); reading = null; }
         static IEnumerator ReadAhead() { foreach (var id in Ready) if (AssetCatalog.Ahead(id) is { } r) yield return r; }
+
+        // ---- the page in front of the game
+        bool drawn;
+        /// <summary>The first picture is there: the page in front of the game (Editor/PhoneGate) need not say at the next start that it was not reached.</summary>
+        static void Reached()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try { using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"); using var activity = player.GetStatic<AndroidJavaObject>("currentActivity"); using var notes = activity.Call<AndroidJavaObject>("getSharedPreferences", "gate", 0); using var pen = notes.Call<AndroidJavaObject>("edit"); using var same = pen.Call<AndroidJavaObject>("putBoolean", "waiting", false); pen.Call("apply"); }
+            catch (Exception x) { Debug.LogWarning("Machine: the note of the start stays: " + x.Message); }
+#endif
+        }
 
         // ---- heat
         /// <summary>0 none, 1 light, 2 moderate, 3 severe, 4 to 6 worse. Needs no permission. Android 10 and later.</summary>

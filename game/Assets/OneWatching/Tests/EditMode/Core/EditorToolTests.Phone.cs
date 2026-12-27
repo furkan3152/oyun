@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OneWatching.EditorTools;
 using UnityEditor;
@@ -7,6 +8,19 @@ namespace OneWatching.Tests
     public class PhoneBuildTests
     {
         [Test] public void Paths() { Assert.AreEqual(Path.Combine("Builds", "Android", "1watching.apk"), PlayerBuild.PathFor(BuildTarget.Android, false, "Builds")); Assert.AreEqual(Path.Combine("o", "AndroidDev", "1watching.apk"), PlayerBuild.PathFor(BuildTarget.Android, true, "o")); Assert.AreEqual(Path.Combine("Builds", "Linux", "1watching.x86_64"), PlayerBuild.PathFor(BuildTarget.StandaloneLinux64, false, "Builds")); }
+        [Test] public void ATestPackageHasAFolderOfItsOwn() { Assert.AreEqual(Path.Combine("o", "AndroidTest", "1watching.apk"), PlayerBuild.PathFor(BuildTarget.Android, false, "o", true)); }
+        /// <summary>Every Android package goes through Build, and Build asks for the values of a phone before the player is made.</summary>
+        [Test] public void EveryAndroidBuildGetsThePhoneValues()
+        {
+            string s = Regex.Replace(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "OneWatching", "Editor", "PlayerBuild.cs")), @"//[^\n]*", ""); int entry = 0; foreach (Match m in Regex.Matches(s, @"static void (Android\w*)\(\)\s*(=>|\{)\s*([^;]*);")) { entry++; StringAssert.StartsWith("Build(BuildTarget.Android,", m.Groups[3].Value, m.Groups[1].Value); } Assert.AreEqual(3, entry);
+            int values = s.IndexOf("PhoneRules.PlayerValues()", System.StringComparison.Ordinal), make = s.IndexOf("BuildPipeline.BuildPlayer(", System.StringComparison.Ordinal); Assert.Greater(values, 0); Assert.Greater(make, values); StringAssert.Contains("VulkanFilter()", File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "OneWatching", "Editor", "PhoneRules.cs")));
+        }
+        const string Made = "<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><uses-feature android:name=\"android.hardware.vulkan.version\" android:required=\"false\" /><application android:extractNativeLibs=\"true\"><activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\" android:exported=\"true\"><intent-filter><category android:name=\"android.intent.category.LAUNCHER\" /><action android:name=\"android.intent.action.MAIN\" /></intent-filter><meta-data android:name=\"unityplayer.UnityActivity\" android:value=\"true\" /></activity></application></manifest>";
+        [Test] public void ThePageInFrontOfTheGameStandsInTheManifest()
+        {
+            string one = GateText.Manifest(Made); Assert.AreEqual(one, GateText.Manifest(one), "again changes nothing"); Assert.AreEqual("com.unity3d.player.UnityPlayerGameActivity", GateText.Game(one)); Assert.AreEqual(1, Regex.Matches(one, "android.hardware.vulkan.version").Count); StringAssert.Contains("android:version=\"" + GateText.Vulkan + "\" android:required=\"true\"", one); Assert.AreEqual(1, Regex.Matches(one, "category.LAUNCHER").Count); Assert.Greater(one.IndexOf("category.LAUNCHER", System.StringComparison.Ordinal), one.IndexOf(GateText.Package + "." + GateText.Name, System.StringComparison.Ordinal), "and the way in is the page");
+            Assert.Throws<UnityEditor.Build.BuildFailedException>(() => GateText.Manifest(Made.Replace("LAUNCHER", "INFO"))); StringAssert.Contains("package " + GateText.Package, GateText.Java);
+        }
         [TestCase(TextureKind.Color, 4096, 2048)] [TestCase(TextureKind.Color, 2048, 1024)] [TestCase(TextureKind.Normal, 1024, 1024)] [TestCase(TextureKind.Lightmap, 2048, 1024)] [TestCase(TextureKind.Lightmap, 1024, 512)] [TestCase(TextureKind.Lightmap, 512, 256)] [TestCase(TextureKind.UI, 3360, 2048)] public void Sizes(TextureKind k, int side, int most) => Assert.AreEqual(most, PhoneRules.TextureSize(k, side));
         [Test] public void TheDarkKeepsItsRange() { Assert.AreEqual(TextureImporterFormat.RGB9E5, PhoneRules.Format(TextureKind.Lightmap, "Assets/Art/Lightmaps/arcade_main.exr")); Assert.AreEqual(TextureImporterFormat.ASTC_6x6, PhoneRules.Format(TextureKind.Color, "a.png")); }
         [Test] public void AReleaseNeedsAKeyFromOutside()

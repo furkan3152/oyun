@@ -17,6 +17,12 @@ namespace OneWatching.Tests
             var hits = Directory.GetFiles(Path.Combine(Application.dataPath, "OneWatching"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("Tests") && !f.EndsWith("ShaderDiet.cs")).Where(f => Regex.IsMatch(File.ReadAllText(f), pattern)).Select(Path.GetFileName).ToArray();
             CollectionAssert.IsEmpty(hits, "take the matching word out of ShaderDiet.Never");
         }
+        /// <summary>The plain version of the building's shaders exists for the weakest phone only.</summary>
+        [Test] public void OnlyThePhoneIsPlain()
+        {
+            string art = Path.Combine(Application.dataPath, "Art", "Shaders"); foreach (var f in new[] { "OneWatchingWorld.shader", "OneWatchingTerrazzo.shader" }) StringAssert.Contains("multi_compile_fragment _ " + OneWatching.EditorTools.ShaderDiet.Lean, File.ReadAllText(Path.Combine(art, f))); StringAssert.Contains(OneWatching.EditorTools.ShaderDiet.Lean, File.ReadAllText(Path.Combine(Application.dataPath, "OneWatching", "Core", "SettingsService.cs")));
+            foreach (var t in Tiers.All) Assert.AreEqual(t.Tier == Tier.PhoneLow, t.Plain);
+        }
         /// <summary>The curve of a state stands in lighting.json, where no search through the code finds it. It may only be missing from the picture shaders where the table of colours holds it.</summary>
         [Test] public void NoCurveOfTheLightPlanIsLeftOutForGood()
         {

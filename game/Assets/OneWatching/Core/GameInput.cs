@@ -36,7 +36,7 @@ namespace OneWatching
     {
         public const float MouseDegreesPerPixel = 0.075f, StickDegreesPerSecond = 170f, StickDeadZone = 0.12f;
         sealed class Slot { public string Id; public int Index; public bool Pad; public string Default; }
-        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public bool Spent, /** pressed with a finger: it stays until the next press, because the thumb is needed elsewhere */ Sticky; public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad, LabelTouch; }
+        sealed class Entry { public GameAction Id; public InputAction Action; public readonly ButtonLatch Latch = new(); public bool Spent, /** pressed with a finger: it stays until the next press, because the thumb is needed elsewhere */ Sticky; public float Since; public readonly List<Slot> Slots = new(); public string ToggleKey; public string LabelKbm, LabelPad, LabelTouch; }
 
         static InputActionMap map; static Entry[] entries; static InputActionRebindingExtensions.RebindingOperation op;
         static readonly HashSet<string> suspended = new(); static bool closed; static int tickFrame = -1; static Vector2 vMove, vLook, vLookNow; static float idle; static bool pad;
@@ -103,7 +103,9 @@ namespace OneWatching
             {
                 var e = entries[i]; if (e.Id <= GameAction.Look) continue;
                 bool open = suspended.Count == 0 || e.Id == GameAction.Pause || e.Id == GameAction.Skip;
-                bool ghost = ghosts && e.Action.activeControl?.device is Mouse, real = !ghost && e.Action.WasPressedThisFrame(), now = real || hands.Pressed(e.Id), down = !ghost && e.Action.IsPressed() || hands.Held(e.Id), pressed = open && now; if (pressed && hands.Pressed(e.Id) && (e.Id == GameAction.Crouch || e.Id == GameAction.Pose)) e.Sticky = true;
+                bool ghost = ghosts && e.Action.activeControl?.device is Mouse, real = !ghost && e.Action.WasPressedThisFrame(), now = real || hands.Pressed(e.Id), down = !ghost && e.Action.IsPressed() || hands.Held(e.Id), pressed = open && now; if (pressed && hands.Pressed(e.Id) && (e.Id == GameAction.Crouch || e.Id == GameAction.Pose || e.Id == GameAction.HoldBreath && TouchOffers.Creeps)) e.Sticky = true;
+                // the breath stays held after a tap, and only as long as the finger is there after a long touch
+                if (e.Id == GameAction.HoldBreath && e.Sticky && TouchRules.LetsGo(ref e.Since, hands.Pressed(e.Id), hands.Held(e.Id), TouchOffers.Creeps, Time.unscaledDeltaTime)) e.Latch.ClearToggle();
                 // the press that chose something in a menu or put a note away is used up: it does nothing in the room until the key has been let go
                 if (now) e.Spent = !open && e.Id != GameAction.Run; /* nobody chooses with it, and who holds it wants to run on */ else if (!down) e.Spent = false;
                 e.Latch.Tick(open && !e.Spent && down, pressed, Toggles(e), closed); if (e.Sticky && !e.Latch.Held && !e.Latch.Raw) e.Sticky = false;
@@ -142,6 +144,8 @@ namespace OneWatching
         public static bool Up(GameAction a) { Tick(); return E(a).Latch.Up; }
         /// <summary>Really pressed this frame, even while Suspended. For the phone key that must also close the phone.</summary>
         public static bool PressedRaw(GameAction a) => E(a).Action.WasPressedThisFrame() || hands.Pressed(a); /** the same for a key that stays down */ public static bool HeldRaw(GameAction a) => E(a).Action.IsPressed() || hands.Held(a);
+        /// <summary>A finger has pressed it and gone, and it still counts: the button on the glass shows it.</summary>
+        public static bool Stays(GameAction a) { var e = E(a); return e.Sticky && e.Latch.Held; }
         /// <summary>Physically held, ignoring the toggle option.</summary>
         public static bool RawHeld(GameAction a) { Tick(); return E(a).Latch.Raw; }
         /// <summary>Ends a toggled hold. Call when the action was used up (a tap interaction, a finished hold, getting caught).</summary>

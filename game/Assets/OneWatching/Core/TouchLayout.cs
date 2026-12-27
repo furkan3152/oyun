@@ -7,8 +7,8 @@ namespace OneWatching
     /// <summary>What the modules have to offer right now, one bit for each GameAction. The player, the panel he works at and the story write it; only the interface reads it.</summary>
     public static class TouchOffers
     {
-        /** he has his hands free, and these mean something */ public static int Player; /** the panel he works at */ public static int Panel; /** the scene listens to these without a goal: see Also */ public static int Scene; /** the panel or the desk is worked with the finger itself */ public static bool PanelPoints, DeskPoints; /** he hides where walking moves him nowhere: his left thumb is free */ public static bool StaysPut; /** 0..1, how far the gap is open that he holds */ public static float Gap => GameInput.UsingTouch ? TouchRules.Gap(GameInput.Hands.SlideOf(GameAction.Peek).y) : 1f;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { Player = Panel = Scene = 0; PanelPoints = DeskPoints = StaysPut = false; }
+        /** he has his hands free, and these mean something */ public static int Player; /** the panel he works at */ public static int Panel; /** the scene listens to these without a goal: see Also */ public static int Scene; /** the panel or the desk is worked with the finger itself */ public static bool PanelPoints, DeskPoints; /** he hides where walking moves him nowhere: his left thumb is free */ public static bool StaysPut; /** he hides where walking moves him, on his knees or with the box: both thumbs are busy, and the breath has to stay held without one */ public static bool Creeps; /** 0..1, how far the gap is open that he holds */ public static float Gap => GameInput.UsingTouch ? TouchRules.Gap(GameInput.Hands.SlideOf(GameAction.Peek).y) : 1f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Clear() { Player = Panel = Scene = 0; PanelPoints = DeskPoints = StaysPut = Creeps = false; }
         /// <summary>The scene listens to this button without asking for it: it is there until the loan is given back. Nothing but the glass knows of it.</summary>
         public static Loan Also(GameAction a) { Scene |= Bit(a); return new Loan(Bit(a)); }
         public readonly struct Loan : IDisposable { readonly int bit; public Loan(int bit) => this.bit = bit; public void Dispose() => Scene &= ~bit; }
@@ -29,13 +29,26 @@ namespace OneWatching
             if (s.Cutscene) m &= s.Scene | s.Named | TouchOffers.Bit(GameAction.Talk); m &= ~TouchOffers.Bit(GameAction.Skip); if (s.Skip && !TouchOffers.Has(m, GameAction.Interact)) m |= TouchOffers.Bit(GameAction.Skip);
             // one place, one button: what the prompt names comes first, then what he cannot do otherwise
             int asked = s.Named | s.Scene; bool Named(GameAction a) => TouchOffers.Has(asked, a); One(ref m, GameAction.Pose, Named(GameAction.Film) || s.Filming ? GameAction.Film : GameAction.Throw, GameAction.Throw, GameAction.Film); One(ref m, s.Hiding || Named(GameAction.Peek) ? GameAction.Peek : GameAction.LookBack, GameAction.LookBack, GameAction.Peek);
+            if (!s.Panel && !s.Phone && !s.Hiding && !s.Posing && !s.Cutscene) m = Few(m, asked, s.Filming);
             return m | pause;
+        }
+        /// <summary>No more than these beside each other while he walks. The place of the large one is always counted, so that nothing comes and goes when he looks at a thing.</summary>
+        public const int Most = 5;
+        // What he cannot be without comes first: what is asked for, the partner, the camera that runs, then what keeps him alive.
+        static readonly GameAction[] first = { GameAction.Crouch, GameAction.Pose, GameAction.HoldBreath, GameAction.Flashlight, GameAction.Throw, GameAction.LookBack, GameAction.Peek, GameAction.Breathe, GameAction.Film, GameAction.Phone };
+        static int Few(int m, int asked, bool filming)
+        {
+            int large = TouchOffers.Bit(GameAction.Interact) | TouchOffers.Bit(GameAction.Skip), keep = m & large, left = Most - 1; void Take(int b) { b &= m & ~keep; if (b != 0 && left > 0) { keep |= b; left--; } }
+            for (int i = 0; i < first.Length; i++) Take(TouchOffers.Bit(first[i]) & asked); Take(TouchOffers.Bit(GameAction.Talk)); if (filming) Take(TouchOffers.Bit(GameAction.Film)); for (int i = 0; i < first.Length; i++) Take(TouchOffers.Bit(first[i])); return keep;
         }
         static void One(ref int m, params GameAction[] order) { bool taken = false; for (int i = 0; i < order.Length; i++) { int b = 1 << (int)order[i]; if ((m & b) == 0) continue; bool again = false; for (int k = 0; k < i; k++) again |= order[k] == order[i]; if (again) continue; if (taken) m &= ~b; taken = true; } }
         /// <summary>A tap beside the buttons is a use, except where using means giving up his place.</summary>
         public static bool Taps(in TouchScene s, int buttons) => s.Play && !s.Hiding && !s.Posing && !s.Phone && (s.Cutscene || TouchOffers.Has(buttons, GameAction.Interact));
         /// <summary>The finger lies on the button: half a gap. Up opens it, down leaves a slit.</summary>
         public static float Gap(float slide) => Mathf.Clamp(.55f + slide * .6f, .2f, 1f);
+        /** seconds: a touch of the breath that is shorter than this keeps it held without the finger */ public const float TapHolds = .35f;
+        /// <summary>The breath that was taken with a finger while both thumbs are needed: does it end now? since: how long the finger has been there.</summary>
+        public static bool LetsGo(ref float since, bool pressed, bool held, bool creeps, float dt) { if (pressed) { since = 0f; return false; } if (held) { since += dt; return false; } bool was = since > TapHolds; if (was) since = 0f; return was || !creeps; }
         public static TouchSlide Slide(GameAction a, bool hiding) => a == GameAction.Talk ? TouchSlide.Own : a == GameAction.Peek ? hiding ? TouchSlide.Gap : TouchSlide.Own : TouchSlide.Look;
         /// <summary>Holding Talk and sliding: up look, right don't look, left wait, down here. Null: only a tap, and he says what matters most.</summary>
         public static int? Sign(Vector2 slide) => slide.magnitude < .45f ? null : Mathf.Abs(slide.y) >= Mathf.Abs(slide.x) ? slide.y > 0f ? 0 : 3 : slide.x > 0f ? 1 : 2;
@@ -61,7 +74,7 @@ namespace OneWatching
     public sealed class TouchLayout
     {
         /// <summary>No target is smaller than this.</summary>
-        public const float LeastMm = 9f; const float PlainMm = 9.4f, LeastUnits = 84f;
+        public const float LeastMm = 9f; const float PlainMm = 9.4f, LeastUnits = 84f; /** a tablet lies further away than a phone: from a glass this high on, in mm, the buttons grow with it, by a fifth at most */ const float PhoneHigh = 85f, TabletHigh = 140f, Grows = .2f;
         public struct Spot { public GameAction Action; public Vector2 At; /** diameter of the drawn disc and of the target */ public float Draw, Hit; }
         public readonly List<Spot> Spots = new(); public float Width { get; private set; } /** one target */ public float Unit { get; private set; } /** so much beside the picture's middle belongs to the thumbs, on both sides: text stays out of it */ public float Side { get; private set; } public Rect Stick { get; private set; } public Vector4 Insets { get; private set; } /** how far the outermost column of the arc reaches from its edge, and how high the whole arc is: what stands in the corners keeps clear of it, whether a button is there or not */ public float Column { get; private set; } public float Full { get; private set; } /** the way back out of a page */ public Spot Back { get; private set; } /** highest edge of the arc */ public float Top { get; private set; }
         // from the lower corner, in targets: across and up. The large one is what he does with things; everything he may need together with it lies around it
@@ -74,7 +87,7 @@ namespace OneWatching
 
         public static TouchLayout Of(in TouchGlass g, in TouchTaste t, int buttons, bool still = false)
         {
-            var l = new TouchLayout(); float w = l.Width = ScreenShape.WidthInReference(g.W, g.H), h = ScreenShape.Reference, mm = g.UnitsPerMm; var ins = l.Insets = g.Insets; float unit = Mathf.Max(LeastUnits, PlainMm * mm) * Mathf.Clamp(t.Size, 1f, 1.6f), edge = Mathf.Max(26f, 3f * mm);
+            var l = new TouchLayout(); float w = l.Width = ScreenShape.WidthInReference(g.W, g.H), h = ScreenShape.Reference, mm = g.UnitsPerMm; var ins = l.Insets = g.Insets; float unit = Mathf.Max(LeastUnits, PlainMm * mm) * Mathf.Max(1f + Grows * Mathf.InverseLerp(PhoneHigh, TabletHigh, g.H / g.PixelsPerMm), Mathf.Clamp(t.Size, 1f, 1.6f)), edge = Mathf.Max(26f, 3f * mm);
             float corner = t.Left ? ins.x : ins.z; unit = Mathf.Min(unit, Mathf.Max(LeastMm * mm, (h - ins.y - ins.w - 2f * edge) / Tall)); l.Unit = unit; float x0 = corner + edge + Mathf.Clamp01(t.In) * Mathf.Max(0f, Mathf.Min((w * .46f - corner - edge - 3.38f * unit) * .8f, w * .5f - 170f - corner - edge - 3.5f * unit)), y0 = ins.w + edge + Mathf.Clamp01(t.Up) * Mathf.Max(0f, h - ins.w - ins.y - 2f * edge - Tall * unit);
             bool left = t.Left; float X(float across) => left ? across : w - across; float side = x0 + 2.04f * unit; l.Top = h;
             foreach (var (a, x, y, size) in arc)
@@ -100,6 +113,8 @@ namespace OneWatching
     /// <summary>Letters that can be read on a small screen held in the hand.</summary>
     public static class TouchText
     {
+        /// <summary>The word on a button: two words stand in two lines, and the longer one decides how large the letters are. draw: diameter of the disc.</summary>
+        public static (string text, float font) OnButton(string word, float draw) { word ??= ""; int gap = word.IndexOf(' '), longest = gap < 0 ? word.Length : Mathf.Max(gap, word.Length - gap - 1); return (gap < 0 ? word : word.Substring(0, gap) + "\n" + word.Substring(gap + 1), Mathf.Min(draw * .2f, draw * 1.2f / Mathf.Max(5, longest))); }
         /// <summary>First start: how much larger the interface and the captions are than on a desk. The chat has 23 units, a caption 31.</summary>
         public static (float ui, float captions) Sizes(float unitsPerMm) => (Round(Mathf.Clamp(2f * unitsPerMm / 23f, 1f, 1.6f)), Mathf.Round(Mathf.Clamp(2.3f * unitsPerMm / 31f, 1f, 1.5f) * 10f) / 10f);
         static float Round(float v) => Mathf.Round(v * 20f) / 20f;

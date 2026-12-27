@@ -50,6 +50,15 @@ def matte(name, layer, target):
         e = N.new('ShaderNodeEmission'); col = np.array(blend.lin(d['emi'])) * (avg(d) if d.get('etex') else 1); e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = d['estr']; ad = N.new('ShaderNodeAddShader'); K.new(out, ad.inputs[0]); K.new(e.outputs[0], ad.inputs[1]); out = ad.outputs[0]; m.cycles.emission_sampling = 'FRONT'
     else: m.cycles.emission_sampling = 'NONE'
     K.new(out, o.inputs[0]); return m
+def untwin(o, d=.0008):
+    """a sheet with two faces in one plane shades itself: both sides would be baked black. For the bake each face moves off the other by less than a millimetre"""
+    me = o.data; n = len(me.polygons)
+    if not n or len(me.loops) != 3 * n: return 0
+    co = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vi = np.zeros(3 * n, np.int32); me.loops.foreach_get('vertex_index', vi); v3 = vi.reshape(-1, 3)
+    key = np.sort((np.round(co[v3].astype(float), 4) @ np.array([1., 173.3, 29929.7])).round(2), axis=1); _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True); f = np.nonzero(cnt[inv.ravel()] > 1)[0]
+    if not len(f): return 0
+    nr = np.zeros(3 * n, np.float32); me.polygons.foreach_get('normal', nr); nr = nr.reshape(-1, 3); cn = np.zeros(9 * n, np.float32); me.corner_normals.foreach_get('vector', cn); base = len(me.vertices); me.vertices.add(3 * len(f))
+    allc = np.concatenate([co, (co[v3[f]] + nr[f][:, None] * d).reshape(-1, 3)]); me.vertices.foreach_set('co', allc.ravel()); v3[f] = base + np.arange(3 * len(f)).reshape(-1, 3); me.loops.foreach_set('vertex_index', v3.ravel()); me.update(calc_edges=True); me.normals_split_custom_set(cn.reshape(-1, 3)); return len(f)
 def seal(loaded):
     """closed dark boxes in place of rooms that are not loaded, so no sky leaks through their doors"""
     v, f = [], []
@@ -94,6 +103,8 @@ def bake(z, layers, a):
     t0 = time.time(); J = json.load(open(f'{CACHE}/{z}.json')); size = (a.size or J['size']) // a.div; nb = neighbours(z) if not a.alone else []
     cols = PV.load([z] + nb); S = bpy.context.scene; S.collection.children  # noqa
     objs = [o for o in cols[z].objects if o.type == 'MESH']; bpy.context.view_layer.update()
+    tw = sum(untwin(o) for c_ in cols.values() for o in c_.objects if o.type == 'MESH' and o.data.users == 1)
+    if tw: print('UNTWIN', z, tw, flush=True)
     for o in bpy.data.objects: o.select_set(False)
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]

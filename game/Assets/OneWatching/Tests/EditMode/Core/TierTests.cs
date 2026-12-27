@@ -34,6 +34,14 @@ namespace OneWatching.Tests
             foreach (var (id, b) in (Newtonsoft.Json.Linq.JObject)j["beats"]) { n++; Assert.IsFalse(string.IsNullOrEmpty((string)b["key"]), id); if (b["lamps"] is Newtonsoft.Json.Linq.JObject l && l.Count > low.Lamps) more++; } Assert.Greater(n, 20); Assert.LessOrEqual(more, 3);
         }
 
+        /// <summary>The numbers of the weakest phone follow from its graphics unit: whoever changes one has to find the time for it.</summary>
+        [Test] public void AFrameOfTheWeakestPhoneFitsItsGraphicsUnit()
+        {
+            var t = Tiers.Of(Tier.PhoneLow); var l = t.Most; int wide = Mathf.RoundToInt(t.Lines * 2460f / 1080f); Assert.AreEqual(wide * t.Lines, l.Pixels, l.Pixels * .01f, "the points are those of the render scale"); float left = WeakestGpu.PerFragment(l, t.Fps, 2460 * 1080); Assert.Greater(left, 14f, "cycles for each time a point is painted: seven samples and two lamps need about so many"); Assert.LessOrEqual(l.Triangles, WeakestGpu.TrianglesFor(l.Pixels) * 1.05f); Assert.Less(l.Draws, 1000);
+            Assert.AreEqual(t.Lamps, l.Lamps); Assert.AreEqual(t.ShadowLamps, l.ShadowLamps); Assert.Less(l.TextureMB, t.Memory / 8); foreach (var x in Every) if (!x.Phone) { Assert.IsNull(x.Most); Assert.IsFalse(x.Plain); }
+            var more = new FrameLimits { Pixels = Mathf.RoundToInt(702 * 702 * 2460f / 1080f), Layers = l.Layers, Triangles = l.Triangles, ShadowTriangles = l.ShadowTriangles }; Assert.Less(WeakestGpu.PerFragment(more, 30, 2460 * 1080), 14f, "65 percent of the lines would not fit");
+        }
+
         // ---- which machine gets what
         [TestCase("Adreno (TM) 610", 3700, 8, 0)] [TestCase("Adreno (TM) 740", 7400, 8, 1)] [TestCase("Adreno (TM) 740", 3700, 8, 0)] [TestCase("Adreno (TM) 710", 7400, 8, 0)] [TestCase("Adreno (TM) 830", 11300, 8, 1)] [TestCase("Mali-G57 MC2", 5600, 8, 0)] [TestCase("Mali-G78", 7500, 8, 1)] [TestCase("Mali-G610 MC6", 7500, 8, 1)] [TestCase("Mali-G310", 5600, 8, 0)] [TestCase("Immortalis-G720", 11500, 8, 1)] [TestCase("Samsung Xclipse 940", 7500, 10, 1)] [TestCase("Samsung Xclipse 530", 7500, 8, 0)] [TestCase("PowerVR B-Series", 5600, 8, 0)] [TestCase(null, 0, 0, 0)]
         public void Phones(string gpu, int ram, int cores, int preset) => Assert.AreEqual(preset, Tiers.Guess(true, gpu, ram / 2, ram, cores));
@@ -60,6 +68,19 @@ namespace OneWatching.Tests
 
         static int? Measure(float dt, float work, bool calm = true) { var m = new Trial(); for (int i = 0; i < 3000; i++) if (m.Tick(dt, T, work, calm) is { } v) return v; return null; }
         [Test] public void TheFirstMeasurement() { Assert.AreEqual(-1, Measure(T * 1.5f, 0)); Assert.AreEqual(0, Measure(T, 0)); Assert.AreEqual(0, Measure(T, T * .8f)); Assert.AreEqual(1, Measure(T, T * .3f)); Assert.IsNull(Measure(T, T * .3f, false)); }
+    }
+
+    public class SweepTests
+    {
+        const float Dt = .1f; static float When(Sweep s, bool calm, bool hidden, int free, float most = 300f) { for (float t = 0; t < most; t += Dt) if (s.Tick(Dt, calm, hidden, free)) return t; return -1; }
+        [Test] public void NeverInAChase() { var s = new Sweep(); s.Ask(true); Assert.AreEqual(-1, When(s, false, false, 100)); Assert.IsTrue(s.Waiting); Assert.That(When(s, true, false, 100), Is.InRange(Sweep.Quiet - .2f, Sweep.Quiet + .2f), "and it is not forgotten"); }
+        [Test] public void ABlackPictureIsTheBestMoment() { var s = new Sweep(); s.Ask(); Assert.Less(When(s, false, true, 0), .3f); Assert.AreEqual(-1, When(s, true, true, 2000), "once is enough"); }
+        [Test] public void ANewChapterWaitsAWhileForIt() { var s = new Sweep(); s.Ask(); Assert.That(When(s, true, false, 2000), Is.InRange(Sweep.Hope - .3f, Sweep.Hope + .3f)); }
+        [Test] public void ShortOfMemoryItIsDoneBefore() { var s = new Sweep(); Assert.That(When(s, true, false, Sweep.Short - 1), Is.InRange(0f, Sweep.Quiet + .3f)); Assert.Greater(When(s, true, false, Sweep.Short - 1), Sweep.Pause - 1f, "and then not again and again"); Assert.AreEqual(-1, When(new Sweep(), true, false, Sweep.Short + 1)); }
+        [Test] public void WhatTheSystemSays()
+        {
+            var b = System.Text.Encoding.ASCII.GetBytes("MemTotal:        3870000 kB\nMemFree:          100000 kB\nMemAvailable:    1048576 kB\n"); Assert.AreEqual(1024, MemoryFacts.Of(b, b.Length, "MemAvailable")); Assert.AreEqual(0, MemoryFacts.Of(b, b.Length, "Available")); Assert.AreEqual(0, MemoryFacts.Of(b, b.Length, "VmRSS"));
+        }
     }
 
     public class CatalogPartTests
