@@ -43,8 +43,8 @@ def _(p):
 @prop('chair_audience')
 def _(p):
     """folding chair, red velour; the back legs are chained with a tag"""
-    p.box(0, -.02, .43, .42, .40, .055, 'mat_drape_red', r=.025, seg=3)
-    with p.at(0, .19, .50, rx=-11): p.box(0, 0, .06, .42, .045, .34, 'mat_drape_red', r=.02, seg=3)
+    p.box(0, -.02, .43, .42, .40, .055, 'mat_velvet_seat', r=.025, seg=3)
+    with p.at(0, .19, .50, rx=-11): p.box(0, 0, .06, .42, .045, .34, 'mat_velvet_seat', r=.02, seg=3)
     for s in (-1, 1): p.tube([(s * .225, -.26, .01), (s * .225, .06, .46), (s * .215, .20, .60), (s * .205, .27, .93)], .012, STEEL, 'gunmetal', 8); p.tube([(s * .235, .28, .01), (s * .235, -.10, .44)], .012, STEEL, 'gunmetal', 8)
     p.bar((-.225, -.20, .10), (.225, -.20, .10), .009, STEEL, 'gunmetal'); p.bar((-.235, .22, .08), (.235, .22, .08), .009, STEEL, 'gunmetal')
 @prop('chairs_audience_row')

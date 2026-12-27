@@ -213,7 +213,7 @@ def _(p): p.lathe(0, 0, 0, [(0, 0), (.16, 0), (.165, .012), (.13, .03), (.03, .0
 def _(p):
     for x in (-.75, .75):
         with p.at(x): REG['stanchion'][0](p)
-    p.tube([(-.73 + 1.46 * i / 14, 0, .88 - .22 * (1 - (2 * i / 14 - 1) ** 2)) for i in range(15)], .019, 'mat_drape_red', seg=10); [p.cyl(sx * .70 - .02, 0, .86, .024, .04, 'mat_pal_metal', 'brass', seg=12, axis='x') for sx in (-1, 1)]
+    p.tube([(-.73 + 1.46 * i / 14, 0, .88 - .22 * (1 - (2 * i / 14 - 1) ** 2)) for i in range(15)], .019, 'mat_velvet_seat', seg=10); [p.cyl(sx * .70 - .02, 0, .86, .024, .04, 'mat_pal_metal', 'brass', seg=12, axis='x') for sx in (-1, 1)]
 @prop('atm')
 def _(p):
     p.box(0, .05, 0, .56, .5, 1.45, 'mat_pal_plastic', 'gunmetal', r=.03, seg=3); p.box(0, -.21, .86, .5, .16, .05, 'mat_pal_plastic', 'charcoal', r=.012); p.quad(0, -.2095, .912, .16, .1, 'keypad', face='z')

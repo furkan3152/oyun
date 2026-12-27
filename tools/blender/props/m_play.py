@@ -185,17 +185,17 @@ def _(p): p.box(0, 0, 0, 2.4, 2.4, .012, 'mat_pal_matte', 'blue', r=.005); p.qua
 # ---------------------------------------------------------------- cinema
 def cseat(p, x, up=True):
     with p.at(x, 0, 0):
-        with p.at(0, .10, .34, rx=-14): p.box(0, 0, 0, .50, .12, .66, 'mat_drape_red', r=.05, seg=3); p.box(0, .055, -.02, .50, .03, .66, 'mat_pal_plastic', 'black', r=.02); p.box(0, -.062, .10, .30, .012, .4, 'mat_drape_red', r=.005)
+        with p.at(0, .10, .34, rx=-14): p.box(0, 0, 0, .50, .12, .66, 'mat_velvet_seat', r=.05, seg=3); p.box(0, .055, -.02, .50, .03, .66, 'mat_pal_plastic', 'black', r=.02); p.box(0, -.062, .10, .30, .012, .4, 'mat_velvet_seat', r=.005)
         with p.part(f'seat_{p._n}', (x, .08, .42)): p._n += 1
-        with p.at(0, .06, .42, rx=-76 if up else 0): p.box(0, -.24, -.05, .47, .46, .13, 'mat_drape_red', r=.05, seg=3); p.box(0, -.24, -.065, .44, .42, .03, 'mat_pal_plastic', 'black', r=.01)
+        with p.at(0, .06, .42, rx=-76 if up else 0): p.box(0, -.24, -.05, .47, .46, .13, 'mat_velvet_seat', r=.05, seg=3); p.box(0, -.24, -.065, .44, .42, .03, 'mat_pal_plastic', 'black', r=.01)
 def cseats(p, n, down=()):
     p._n = 1; w = .60; X = [(-(n - 1) / 2 + i) * w for i in range(n)]
     for i, x in enumerate(X): cseat_(p, x, i + 1, i not in down)
     for i in range(n + 1): x = X[0] - w / 2 + i * w; p.box(x, -.02, 0, .05, .36, .03, 'mat_pal_metal', 'gunmetal', r=.006); p.box(x, .02, .03, .045, .12, .50, 'mat_pal_plastic', 'black', r=.01); p.box(x, -.08, .53, .09, .46, .05, 'mat_wood_dark', r=.018, seg=3); p.torus(x, -.27, .575, .035, .008, 'mat_pal_plastic', 'black', 16, 6)
 def cseat_(p, x, k, up):
-    with p.at(x, .10, .34, rx=-14): p.box(0, 0, 0, .52, .11, .68, 'mat_drape_red', r=.05, seg=3); p.box(0, .055, -.02, .50, .03, .66, 'mat_pal_plastic', 'black', r=.02); p.box(0, -.058, .10, .32, .02, .42, 'mat_drape_red', r=.009)
+    with p.at(x, .10, .34, rx=-14): p.box(0, 0, 0, .52, .11, .68, 'mat_velvet_seat', r=.05, seg=3); p.box(0, .055, -.02, .50, .03, .66, 'mat_pal_plastic', 'black', r=.02); p.box(0, -.058, .10, .32, .02, .42, 'mat_velvet_seat', r=.009)
     with p.part(f'seat_{k}', (x, .06, .42)):
-        with p.at(x, .06, .42, rx=-74 if up else 0): p.box(0, -.23, -.05, .49, .46, .12, 'mat_drape_red', r=.05, seg=3); p.box(0, -.23, -.062, .44, .40, .03, 'mat_pal_plastic', 'black', r=.01)
+        with p.at(x, .06, .42, rx=-74 if up else 0): p.box(0, -.23, -.05, .49, .46, .12, 'mat_velvet_seat', r=.05, seg=3); p.box(0, -.23, -.062, .44, .40, .03, 'mat_pal_plastic', 'black', r=.01)
     p.box(x, .20, .86, .05, .012, .03, 'mat_pal_metal', 'brass', r=.003)
 @prop('cinema_seats')
 def _(p): cseats(p, 4)

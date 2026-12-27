@@ -35,7 +35,7 @@ def check(J):
         r = ROOMS.get(z)
         if not r: continue
         t(q['circuit'] == r['circuit'], z, 'circuit', q['circuit'], 'layout says', r['circuit']); t(q['fit'] in F, z, 'unknown fitting'); t(str(r['district']) in J['districts'], z, 'district'); t(0 <= q['bake']['main'] <= .7 and q['bake']['emer'] <= .06, z, 'bake target'); t(bool(q['lamps']) or q['ceiling'] in ('shut', 'none'), z, 'has no lamp and does not say why')
-        for l in q['lamps']: t(inside(l['p'], r, .35) and r['y'] + 1.4 < l['p'][1] <= r['y'] + r['h'] + .35, z, 'lamp outside its room', l['p']); t(l['g'] in range(6), z, 'gang'); t('b' not in l or 'main/' + l['b'] in {c for s in S.values() for c in s['circuits']}, z, 'branch nobody feeds', l.get('b'))
+        for l in q['lamps']: t(inside(l['p'], r, .35) and r['y'] + (1.2 if r['style'] == 'attic' else 1.4) < l['p'][1] <= r['y'] + r['h'] + .35, z, 'lamp outside its room', l['p']); t(l['g'] in range(6), z, 'gang'); t('b' not in l or 'main/' + l['b'] in {c for s in S.values() for c in s['circuits']}, z, 'branch nobody feeds', l.get('b'))
         if q['ceiling'] == 'circuit' and q['switch'] == 'always' and len(q['lamps']) >= 6: g = sum(l['g'] == 0 for l in q['lamps']) / len(q['lamps']); t(.08 <= g <= .28, z, f'night share {g:.2f}, one in six wanted')
     # states
     C = set(J['circuits'])

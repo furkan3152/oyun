@@ -150,3 +150,10 @@ def _(p):
         with p.at(x, y, z, rz=a, rx=tilt):
             f = lambda u, v: ((u - .5) * .063, (v - .5) * .088, .0010 * (2 * u - 1) ** 2 + .0003); p.grid(f, 4, 2, TG, region=n); p.grid(lambda u, v: V(*f(1 - u, v)) - V(0, 0, .0003), 4, 2, TG, region='w3_card_back')
 MATS.update({'mat_w3_cardbox': M('6E1D2C', smooth=.55, detail=.5), 'mat_w3_cardedge': M('E6DFCB', smooth=.15, normal='T_w2_cord_N.jpg', ns=.4, tile=30.0, detail=.2)})
+# ================================================================== a lamp over a table
+@prop('lamp_pendant', ao_dist=.12)
+def _(p):
+    """the table lamps of Bellamy's Home, hung up: the same shade with a brass cap. The flex up to the pipes belongs to the room and starts at the top of the nipple"""
+    p.lathe(0, 0, 0, [(.170, 0), (.166, .035), (.140, .12), (.095, .20), (.052, .235), (.050, .235), (.092, .196), (.136, .116), (.162, .033), (.166, 0)], 'mat_fabric_cream', seg=28)
+    p.torus(0, 0, .002, .168, .0045, STEEL, 'brass', 28, 6); p.lathe(0, 0, .228, [(0, .16), (.012, .16), (.014, .06), (.030, .045), (.056, .012), (.056, 0), (0, 0)], STEEL, 'brass', 22); p.cyl(0, 0, .37, .006, .07, 'mat_pal_matte', 'black', seg=8); p.cyl(0, 0, .15, .020, .08, STEEL, 'brass', seg=14)
+    with p.part('emi_lamp'): p.ball(0, 0, .115, .040, 'emi_warm', seg=14)

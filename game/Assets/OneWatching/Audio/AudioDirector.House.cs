@@ -18,7 +18,7 @@ namespace OneWatching.Audio
         {
             if (ReferenceEquals(machinesOf, G.Layout) || G.Layout == null) return; ForgetMachines(); foreach (var m in machines) if (m.T) Destroy(m.T.gameObject); machines.Clear(); farSpots.Clear(); machinesOf = G.Layout;
             void Add(string clip, Vector3 at, float volume, float range, Runs runs) { if (!Clip(clip, false)) return; var t = new GameObject("Machine " + clip).transform; t.SetParent(transform, false); t.position = at; machines.Add(new Machine { Clip = clip, T = t, Volume = volume, Range = range, Runs = runs, Drips = clip == "drip" }); }
-            foreach (var p in G.Layout.Props) if (MachineOf(p.Type) is { } d) Add(d.clip, p.Pos + Vector3.up * (d.clip == "vending_loop" ? 1 : 0), d.volume, d.range, d.runs);
+            foreach (var p in G.Layout.Props) if (MachineOf(p.Type) is { } d && !p.Id.EndsWith("_stopped")) Add(d.clip, p.Pos + Vector3.up * (d.clip == "vending_loop" ? 1 : 0), d.volume, d.range, d.runs);
             if (G.Layout.Has("arcade_center")) Add("arcade_attract_loop", G.Layout.Get("arcade_center").Pos + Vector3.up * 1.4f, .7f, 24, Runs.InDaylight);
             foreach (var r in G.Layout.Rooms.Values) farSpots.Add(r.Bounds.center + Vector3.up * (r.H * .4f));
         }

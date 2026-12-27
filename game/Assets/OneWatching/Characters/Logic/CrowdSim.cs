@@ -45,7 +45,7 @@ namespace OneWatching.Chars
 
     public struct CrowdBody
     {
-        public Vector3 Pos, Want; public float Yaw, Speed, Pace, Dwell, HeadYaw, HeadPitch, Clock, PrevClock, Blend, Seed, Hold, Late; public int Model, Goal; public CrowdAct Act, Prev, Next, Home; public bool Seated, Leaving, Gone, Still, Stares; public Vector3 LookAt; public float LookFor;
+        public Vector3 Pos, Want; public float Yaw, Speed, Pace, Dwell, HeadYaw, HeadPitch, Clock, PrevClock, Blend, Seed, Hold, Late; public int Model, Goal; public CrowdAct Act, Prev, Next, Home; public bool Seated, Leaving, Gone, Still, Stares; public Vector3 LookAt; public float LookFor; /** who he came with: 1 + his place in the list, 0 = nobody */ public int Mate;
     }
 
     /// <summary>
@@ -66,6 +66,23 @@ namespace OneWatching.Chars
                 b.Goal = leaving && Exit >= 0 ? Exit : (int)(rng.Value * floor.Goals.Count) % floor.Goals.Count; if (!leaving && rng.Value < .35f) { b.Dwell = rng.Range(1f, 14f); b.Act = b.Home = Idle(); } else b.Act = CrowdAct.Walk; Bodies[i] = b;
             }
         }
+        /// <summary>The last years of a mall: a few people who are in no hurry, half of them in twos, no child without a grown-up, and some who only sit. The seats come after the walkers.</summary>
+        /// <param name="rest">places on benches: the feet, and where he faces</param><param name="sitting">how many of them are taken</param>
+        public void Regulars(int n, int models, int kids, bool leaving, IReadOnlyList<(Vector3 pos, float yaw)> rest = null, int sitting = 0)
+        {
+            Shoppers(n, models, kids, leaving); Slow = leaving ? 1f : 1.7f; if (Count > 0 && Bodies[0].Model >= models) Bodies[0].Model %= models; int lead = 0;
+            for (int i = 0; i < Count; i++)
+            {
+                ref var b = ref Bodies[i]; bool kid = b.Model >= models; b.Pace *= kid ? .85f : .78f; if (i == 0 || !kid && rng.Value > .4f) { if (!kid) lead = i; continue; } ref var m = ref Bodies[lead]; if (!kid && b.Model == m.Model) b.Model = (b.Model + 1) % models;
+                float turn = rng.Range(0, 6.28f); var near = m.Pos + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * .95f; b.Mate = lead + 1; b.Goal = m.Goal; b.Pace = m.Pace; b.Dwell = m.Dwell; b.Act = m.Act == CrowdAct.Walk ? CrowdAct.Walk : b.Home = CrowdAct.Stand; b.Pos = floor.Free(near) ? near : m.Pos; b.Yaw = m.Yaw;
+            }
+            for (int k = 0, left = rest?.Count ?? 0; k < sitting && left > 0 && Count < Bodies.Length; k++)
+            {
+                int at = -1; for (int t = 0; t < 12 && at < 0; t++) { int j = (int)(rng.Value * left) % left; bool taken = false; for (int i = n; i < Count; i++) taken |= Qx.FlatDist(Bodies[i].Pos, rest[j].pos) < .3f; if (!taken) at = j; } if (at < 0) break;
+                Bodies[Count++] = new CrowdBody { Model = (int)(rng.Value * models) % models, Pos = rest[at].pos, Yaw = rest[at].yaw + rng.Range(-6f, 6f), Seated = true, Act = CrowdAct.Sit, Home = CrowdAct.Sit, Seed = rng.Value, Clock = rng.Range(0, 20f), Blend = 1 };
+            }
+        }
+        /** how long they stand about, 1 = as in a busy mall */ public float Slow = 1f;
         public void Audience(IReadOnlyList<Vector3> seats, int models, float yaw, float full = .94f)
         {
             Count = 0; for (int i = 0; i < seats.Count && Count < Bodies.Length; i++) if (rng.Value < full) Bodies[Count++] = new CrowdBody { Model = (int)(rng.Value * models) % models, Pos = seats[i], Yaw = yaw + rng.Range(-4f, 4f), Seated = true, Act = CrowdAct.Sit, Home = CrowdAct.Sit, Seed = rng.Value, Clock = rng.Range(0, 20f), Blend = 1 };
@@ -114,6 +131,10 @@ namespace OneWatching.Chars
         {
             Vector3 push = default; for (int k = 0; k < Count; k++) { if (k == self || Bodies[k].Gone) continue; var d = b.Pos - Bodies[k].Pos; d.y = 0; float m = d.sqrMagnitude; if (m > 1.1f || m < 1e-6f) continue; m = Mathf.Sqrt(m); push += d / m * (1.05f - m); }
             if (hasPlayer) { var d = b.Pos - player; d.y = 0; float m = d.magnitude; if (m < 1.5f && m > 1e-4f && Mathf.Abs(player.y - b.Pos.y) < 2f) { push += d / m * (1.5f - m) * 2.2f + new Vector3(d.z, 0, -d.x) / m * (b.Seed < .5f ? .5f : -.5f); if (m < 1.1f && b.LookFor <= 0) { b.LookAt = player + Vector3.up * 1.6f; b.LookFor = 1.6f; } } }
+            if (b.Mate > 0)
+            {
+                ref var m = ref Bodies[b.Mate - 1]; var d = m.Pos - b.Pos; d.y = 0; float far = d.magnitude; if (m.Gone) b.Mate = 0; else { b.Goal = m.Goal; if (m.Dwell > 0) { if (b.Dwell <= 0 && far < 1.7f) { b.Dwell = m.Dwell; b.Home = CrowdAct.Stand; Set(ref b, b.Home); } } else if (b.Dwell > 0 && far > 2.2f) b.Dwell = Mathf.Min(b.Dwell, .01f); if (far > 1.4f && b.Dwell <= 0) push += d / far * Mathf.Min(.8f, (far - 1.4f) * .6f); }
+            }
             Vector3 want = default; if (b.Dwell > 0) { b.Dwell -= dt; if (b.Dwell <= 0) { b.Goal = Other(b.Goal); Set(ref b, CrowdAct.Walk); } want = push.magnitude > .35f ? push * .5f : default; }
             else if (!busy) { want = floor.Flow(b.Pos, b.Goal) * b.Pace + push * 1.1f; if (Qx.FlatDist(b.Pos, floor.Goals[b.Goal]) < 1.1f + b.Seed * 1.3f) Arrive(ref b); }
             want = Vector3.ClampMagnitude(want, 1.6f); b.Want = Vector3.Lerp(b.Want, want, Qx.K(4f, dt)); var to = b.Pos + b.Want * dt; if (!floor.Free(to)) { var x = new Vector3(to.x, to.y, b.Pos.z); var z = new Vector3(b.Pos.x, to.y, to.z); to = floor.Free(x) ? x : floor.Free(z) ? z : floor.Free(b.Pos) ? b.Pos : b.Pos + floor.Flow(b.Pos, b.Goal) * (.8f * dt); }
@@ -123,7 +144,7 @@ namespace OneWatching.Chars
         int Other(int g) { if (floor.Goals.Count < 2) return g; int n; do n = (int)(rng.Value * floor.Goals.Count) % floor.Goals.Count; while (n == g || n == Exit && floor.Goals.Count > 2); return n; }
         void Arrive(ref CrowdBody b)
         {
-            if (b.Leaving) { if (Hidden == null || Hidden(b.Pos)) b.Gone = true; else { b.Dwell = 1.5f; b.Home = CrowdAct.Phone; Set(ref b, b.Home); b.Goal = Exit; } return; } b.Dwell = rng.Range(3f, 16f); b.Home = Idle(); Set(ref b, b.Home);
+            if (b.Leaving) { if (Hidden == null || Hidden(b.Pos)) b.Gone = true; else { b.Dwell = 1.5f; b.Home = CrowdAct.Phone; Set(ref b, b.Home); b.Goal = Exit; } return; } b.Dwell = rng.Range(3f, 16f) * Slow; b.Home = Idle(); Set(ref b, b.Home);
         }
         void Head(ref CrowdBody b, float dt, Vector3 player, bool hasPlayer)
         {

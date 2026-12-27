@@ -115,6 +115,23 @@ namespace OneWatching.World
             }
             return best;
         }
+        /** a leaf up to this wide leaves less than a metre between the frames */ public const float Narrow = 1.15f;
+        /// <summary>The same boxes for the walkable surface: beside a narrow door the frame stands back a little. Between its real frames the surface would come out in two pieces, and nobody who looks for a way would ever go through a toilet door.</summary>
+        public static List<Solid> ForFeet(Layout l, List<Solid> all)
+        {
+            var list = new List<Solid>(all); foreach (var d in l.Doors.Values)
+            {
+                if (d.W > Narrow || d.W < .7f) continue; Vector3 along = d.AlongX ? Vector3.right : Vector3.forward, through = d.AlongX ? Vector3.forward : Vector3.right; float open = d.W / 2 + .04f;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var s = list[i]; if (s.Walkable || s.Rot != Quaternion.identity) continue; var at = s.Center - d.Pos; float a = Vector3.Dot(at, along), half = Mathf.Abs(Vector3.Dot(s.Size, along)) / 2;
+                    if (at.y + s.Size.y / 2 < .1f || at.y - s.Size.y / 2 > 1.8f || Mathf.Abs(Vector3.Dot(at, through)) - Mathf.Abs(Vector3.Dot(s.Size, through)) / 2 > .25f) continue; float low = a - half, high = a + half;
+                    if (low >= open || high <= -open || low < 0 && high > 0) continue; if (low >= 0) low = open; else high = -open; if (high - low < .02f) { s.Size = Vector3.zero; list[i] = s; continue; }
+                    s.Center += along * ((low + high) / 2 - a); s.Size += along * (high - low - 2 * half); list[i] = s;
+                }
+            }
+            list.RemoveAll(s => s.Size == Vector3.zero); return list;
+        }
         /// <summary>Where somebody has both feet on the floor who comes off a ladder there: the point itself, or the nearest one beside whatever is built over it (the little house over the hatch of the roof).</summary>
         public static Vector3 Clear(List<Solid> all, Vector3 p)
         {

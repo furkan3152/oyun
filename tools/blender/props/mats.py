@@ -1,14 +1,15 @@
 """Prop material table + palette. Pure python: used by the PIL texture scripts, the Blender generator and materials.json."""
 import colorsys
 # ---- palette: 16x16 cells in T_props_palette.png, each cell is a vertical gradient (v up = lighter) ----
+# What was bought in 1992 to 1996 and stood under these lamps ever since: no colour is clean any more. Red has gone towards brick; a clean red belongs to blood, to the curtain and to the light he hates
 PAL = dict(
  white='F3EEE4', cream='EAD9B4', bone='D9CBB0', black='17171B', charcoal='303138', grey='85868C', lightgrey='C2C4C8', steel='9AA3AD',
- red='D5322A', darkred='861B1F', orange='EE7A24', amber='F4A321', yellow='F6C62A', mustard='DB9E1B', gold='C8963C', brass='B88A3E',
- green='3BA24E', darkgreen='1D5637', leaf='4A8B3A', olive='7C8433', lime='A6CE39', mint='8AD2B4', teal='1B9C97', darkteal='125B5E',
- sky='5DBBE6', blue='2963C5', navy='1C2B57', denim='46648F', purple='6F43AF', lilac='B498DD', pink='F088AF', magenta='D63680',
- brown='6A4025', tan='B78858', peach='F2B48C', terracotta='BC5B3A', burgundy='5E1A2B', sand='CFB88C', stone='8F8A80', soil='3A2A20',
- skin='E3AC84', bread='CF8B3F', cheese='F8BC3A', patty='4F2C1B', lettuce='76B63E', tomato='CC3322', copper='B5683C', gunmetal='474C55',
- seagreen='2F7F6B', coral='F2695C', plum='4A2454', ivory='FBF3DA', rust='8A4522', concrete='9B988F', blanket='7FA6C9', wine='7C2338',
+ red='A5483C', darkred='6B2E2B', orange='BC7848', amber='C9994F', yellow='D6B65A', mustard='AE8D4B', gold='C8963C', brass='B88A3E',
+ green='5E8262', darkgreen='2C4E3B', leaf='55794A', olive='7C8433', lime='9CAC66', mint='8FB5A2', teal='4B8580', darkteal='2B5553',
+ sky='86ADBE', blue='486B8C', navy='242F4D', denim='53698A', purple='675689', lilac='A89DBC', pink='C7949F', magenta='A15B77',
+ brown='6A4025', tan='B78858', peach='D9AF92', terracotta='A5664E', burgundy='542330', sand='CFB88C', stone='8F8A80', soil='3A2A20',
+ skin='E3AC84', bread='CF8B3F', cheese='F8BC3A', patty='4F2C1B', lettuce='7D9959', tomato='A8443A', copper='B5683C', gunmetal='474C55',
+ seagreen='45776A', coral='C2796A', plum='4A2454', ivory='FBF3DA', rust='8A4522', concrete='9B988F', blanket='8AA3B6', wine='6B3140',
 )
 PAL_N = 16
 def pal_uv(col, t):
@@ -36,12 +37,13 @@ MATS = dict(
  mat_rust_metal=T('rust', smooth=.3, tile=.7, metallic=.35), mat_paint_worn=T('paintworn', 'FFFFFF', smooth=.4, tile=.6), mat_paint_worn_green=T('paintworn', '7FA08A', smooth=.4, tile=.6), mat_paint_worn_blue=T('paintworn', '7E9AB8', smooth=.4, tile=.6),
  mat_carton=T('cardboard', smooth=.12, tile=1.2), mat_marble=T('marble', smooth=.8, tile=.6), mat_concrete_block=T('concrete', 'CFCAC0', smooth=.2, tile=.5), mat_rock=T('rock', 'D8D0C4', smooth=.15, tile=.7),
  mat_angel_stone=T('concrete', 'E7DECB', smooth=.3, tile=.8), mat_porcelain=M('F4EEE6', smooth=.88, detail=.4),
- mat_leather_red=T('leather', 'C23B34', smooth=.55, tile=2.0), mat_leather_black=T('leather', '3A3A40', smooth=.5, tile=2.0), mat_leather_tan=T('leather', 'A8693D', smooth=.5, tile=2.0), mat_leather_teal=T('leather', '2F9A93', smooth=.55, tile=2.0),
+ mat_leather_red=T('leather', '8A443B', smooth=.55, tile=2.0), mat_leather_black=T('leather', '3A3A40', smooth=.5, tile=2.0), mat_leather_tan=T('leather', 'A8693D', smooth=.5, tile=2.0), mat_leather_teal=T('leather', '5A7F79', smooth=.55, tile=2.0),
  mat_denim=T('denim', smooth=.1, tile=2.5), mat_plaid=T('plaid', smooth=.1, tile=2.0),
- **{f'mat_fabric_{n}': T('weave', c, smooth=.1, tile=3.0) for n, c in dict(red='C8362F', navy='2B3C6B', cream='EADCC0', grey='8D9098', mustard='D79E2B', teal='2A938E', pink='E88FAF', black='26262C', green='4C8A55', white='F4F1EA', lilac='A994CF', orange='E0793A').items()},
- **{f'mat_knit_{n}': T('knit', c, smooth=.08, tile=2.5) for n, c in dict(orange='DB6F33', cream='EFE3CB', blue='4A78B0', green='5C8F63').items()},
- **{f'mat_plush_{n}': T('fleece', c, smooth=.04, tile=2.5, ns=1.4) for n, c in dict(yellow='E9AC1F', cream='F3E3C0', brown='7A4E30', blue='4F93D0', pink='EE8FB5', white='F5F1EA', green='6DB866', purple='8A63BF', grey='9A9DA6').items()},
+ **{f'mat_fabric_{n}': T('weave', c, smooth=.1, tile=3.0) for n, c in dict(red='8C4A41', navy='343E5A', cream='EADCC0', grey='8D9098', mustard='A68A50', teal='5B7E78', pink='C09BA0', black='26262C', green='62775F', white='F4F1EA', lilac='A49BB0', orange='AE7D58').items()},
+ **{f'mat_knit_{n}': T('knit', c, smooth=.08, tile=2.5) for n, c in dict(orange='A67252', cream='EFE3CB', blue='5E748D', green='6B7D68').items()},
+ **{f'mat_plush_{n}': T('fleece', c, smooth=.04, tile=2.5, ns=1.4) for n, c in dict(yellow='E9AC1F', cream='F3E3C0', brown='74543D', blue='6C90A8', pink='CCA0AB', white='F5F1EA', green='85A07B', purple='7E7095', grey='9A9DA6').items()},
  **{f'mat_drape_{n}': T('velvet', c, smooth=.18, tile=1.2, two=True) for n, c in dict(red='A81E24', blue='24407E', purple='5A2F7A', black='232328').items()},
+ mat_velvet_seat=T('velvet', '6A3230', smooth=.12, tile=1.2, two=True),      # seats that thirty years have sat on; the curtain keeps its red
  mat_foil_strip=M('D9A628', 1.0, .8),
  mat_pane=M('DCEBEF', smooth=.95, alpha=.18, detail=.3), mat_glass_tint=M('2A3B42', smooth=.95, alpha=.45, detail=.3), mat_plastic_clear=M('F2F6F8', smooth=.85, alpha=.28, detail=.5), mat_liquid=M('5A2E16', smooth=.95, alpha=.9),
  mat_prints=M(tex='T_props_prints.png', smooth=.42, detail=.5), mat_prints_gloss=M(tex='T_props_prints.png', smooth=.8, detail=.35), mat_print_paper=M(tex='T_props_prints.png', smooth=.08, two=True, detail=0),

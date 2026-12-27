@@ -33,18 +33,33 @@ def material(name):
         if d.get('etex'): L.new(tx(f"{TEX}/{d['etex']}_a.jpg", False).outputs[0], b.inputs['Emission Color'])
     return m
 B = lambda p: np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1)   # layout -> blender
+CELL, FRAME, REACH = 13., 9999999, 2.4   # metres of one part of a large room, as World/Merged.cs counts them; what runs along a whole wall; how far a part may stick out
+def cells_of(t, rect):
+    """which part of a large room a triangle belongs to: the room in equal fields of about CELL metres, column * 1000 + row. Skirtings, coves and long walls that reach far beyond their field share the part FRAME, which the game always draws, so no triangle is cut and no light map moves"""
+    x0, z0, x1, z1 = rect; nx, nz = max(1, round((x1 - x0) / CELL)), max(1, round((z1 - z0) / CELL)); c = t.mean(1)
+    def field(v, a, b, n): i = np.floor((v - a) / (b - a) * n); return np.where((v > a - 3) & (v < b + 3), np.clip(i, 0, n - 1), np.where(v < a, i - 1, i + 1)).astype(int)
+    i, k = field(c[:, 0], x0, x1, nx), field(c[:, 2], z0, z1, nz); out = np.zeros(len(t), bool); inside = (i >= 0) & (i < nx) & (k >= 0) & (k < nz)
+    for v, a, w, j in ((t[..., 0], x0, (x1 - x0) / nx, i), (t[..., 2], z0, (z1 - z0) / nz, k)): out |= (v.min(1) < a + j * w - REACH) | (v.max(1) > a + (j + 1) * w + REACH)
+    return np.where(out & inside, FRAME, np.where(inside, (i + 1) * 1000 + k + 1, 500000 + np.sign(i - nx // 2) * 1000 + np.sign(k)))
+def parts_of(objs):
+    """box of every part in layout space and its triangles, for the manifest"""
+    r = {}
+    for o in objs:
+        if o.type != 'MESH': continue
+        v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); v = np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1); r[o.name] = dict(min=[round(float(x), 2) for x in v.min(0)], max=[round(float(x), 2) for x in v.max(0)], tris=len(o.data.polygons), always=o.name.endswith('_frame'))
+    return r
 def to_objects(a, name, mats, chunk=None, named={}):
-    """a = packed arrays. chunk = cell size in metres -> several objects sharing one lightmap"""
-    t = a['t']; cen = t.mean(1); cells = np.zeros(len(t), int) if not chunk else (np.floor(cen[:, 0] / chunk).astype(int) * 1000 + np.floor(cen[:, 2] / chunk).astype(int))
+    """a = packed arrays. chunk = the rect of a large room -> several objects sharing one lightmap"""
+    t = a['t']; cells = np.zeros(len(t), int) if not chunk else cells_of(t, chunk)
     objs = []; nm_ = {v[0]: (k, v[1], v[2]) for k, v in named.items()}; cells = np.where(a['o'] > 0, 10 ** 8 + a['o'], cells)
     for i, c in enumerate(np.unique(cells)):
         f = np.where(cells == c)[0]; own = nm_.get(c - 10 ** 8) if c > 10 ** 7 else None; T = B(t[f]).astype(np.float32); NR = B(a['n'][f])
         if own:
             R = np.array([[math.cos(math.radians(own[2])), -math.sin(math.radians(own[2])), 0], [math.sin(math.radians(own[2])), math.cos(math.radians(own[2])), 0], [0, 0, 1]]); T = ((T - B(np.array(own[1]))) @ R).astype(np.float32); NR = NR @ R
-        k = np.concatenate([np.round(T.reshape(-1, 3) * 5000).astype(np.int64), np.repeat(a['p'][f], 3)[:, None]], 1)
+        k = np.concatenate([np.round(T.reshape(-1, 3) * 5000).astype(np.int64), (np.repeat(a['p'][f], 3) if a['p'].ndim == 1 else a['p'][f].reshape(-1))[:, None]], 1)
         _, ix, inv = np.unique(k, axis=0, return_index=True, return_inverse=True); V = T.reshape(-1, 3)[ix]; inv = inv.reshape(-1, 3)
         ok = (inv[:, 0] != inv[:, 1]) & (inv[:, 1] != inv[:, 2]) & (inv[:, 0] != inv[:, 2]); f = f[ok]; inv = inv[ok]; NR = NR[ok]
-        me = bpy.data.meshes.new(own[0] if own else name if not chunk else f'{name}_{i}'); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); nf = len(f)
+        me = bpy.data.meshes.new(own[0] if own else name if not chunk else f'{name}_frame' if c == FRAME else f'{name}_{i}'); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); nf = len(f)
         me.loops.add(nf * 3); me.loops.foreach_set('vertex_index', inv.ravel().astype(np.int32)); me.polygons.add(nf); me.polygons.foreach_set('loop_start', np.arange(0, nf * 3, 3, dtype=np.int32))
         used = np.unique(a['m'][f]); remap = np.zeros(len(mats), np.int32); remap[used] = np.arange(len(used))
         for u in used: me.materials.append(material(ALIAS.get(mats[u], mats[u])))

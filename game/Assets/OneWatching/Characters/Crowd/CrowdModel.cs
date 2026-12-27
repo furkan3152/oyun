@@ -11,6 +11,8 @@ namespace OneWatching.Chars
     sealed class CrowdModel
     {
         public Mesh Near, Far; public Material[] Materials; public Texture2D Bones; public readonly CrowdClip[] Clips = new CrowdClip[(int)CrowdAct.Count];
+        /// <summary>A material that lies in the project and has instancing switched on. Without one the build leaves the instanced version of the shader out, and nobody walks through the mall although everything asks for them.</summary>
+        public const string PeopleId = "OneWatchingCrowdPeople"; static Material People { get { var m = AssetCatalog.Has<Material>(PeopleId) ? AssetCatalog.Get<Material>(PeopleId) : null; if (m && m.shader && m.shader.isSupported) return m; Env.Warn($"material '{PeopleId}' is missing; a built game shows no crowd"); return new Material(Dress.Find("Crowd")) { hideFlags = HideFlags.DontSave }; } }
         static readonly int BoneTex = Shader.PropertyToID("_BoneTex"), BoneTexSize = Shader.PropertyToID("_BoneTexSize"), HeadPivot = Shader.PropertyToID("_HeadPivot");
         public void Destroy() { Object.Destroy(Near); Object.Destroy(Far); Object.Destroy(Bones); foreach (var m in Materials) Object.Destroy(m); }
 
@@ -58,7 +60,7 @@ namespace OneWatching.Chars
                 m.SetVertices(Take(v)); m.SetNormals(Take(n)); m.SetTangents(Take(tan)); m.SetUVs(0, Take(uv)); m.SetColors(Take(col)); m.SetUVs(2, Take(bi)); m.SetUVs(3, Take(bw)); m.subMeshCount = t.Count; for (int k = 0; k < t.Count; k++) m.SetTriangles(t[k], k); m.RecalculateBounds(); m.UploadMeshData(true); return m;
             }
             var all = new List<int>(v.Count); for (int i = 0; i < v.Count; i++) all.Add(i); Near = Build("crowd", all, tris); var far = new List<int>(); var ft = new List<List<int>>(); foreach (var t in tris.GetRange(0, parts)) { var ov = new List<int>(); var ot = new List<int>(); Decimate.Cluster(v, uv, main, t, .028f, ov, ot); int o = far.Count; far.AddRange(ov); for (int i = 0; i < ot.Count; i++) ot[i] += o; ft.Add(ot); } Far = Build("crowd_far", far, ft);
-            Materials = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) { var d = Dress.Get(mats[i], skin, seed); var c = new Material(Dress.Find("Crowd")) { name = "crowd_" + d.name, hideFlags = HideFlags.DontSave, enableInstancing = true }; foreach (var t in new[] { "_BaseMap", "_BumpMap", "_MaskMap" }) if (d.HasProperty(t) && c.HasProperty(t) && d.GetTexture(t)) c.SetTexture(t, d.GetTexture(t)); foreach (var t in new[] { "_BaseColor", "_SheenColor", "_WrapColor" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetColor(t, d.GetColor(t)); foreach (var t in new[] { "_Smoothness", "_Metallic", "_VertexAO", "_Cull" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetFloat(t, d.GetFloat(t)); Dress.Clip(d, c); Materials[i] = c; }
+            Materials = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) { var d = Dress.Get(mats[i], skin, seed); var c = new Material(People) { name = "crowd_" + d.name, hideFlags = HideFlags.DontSave, enableInstancing = true }; foreach (var t in new[] { "_BaseMap", "_BumpMap", "_MaskMap" }) if (d.HasProperty(t) && c.HasProperty(t) && d.GetTexture(t)) c.SetTexture(t, d.GetTexture(t)); foreach (var t in new[] { "_BaseColor", "_SheenColor", "_WrapColor" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetColor(t, d.GetColor(t)); foreach (var t in new[] { "_Smoothness", "_Metallic", "_VertexAO", "_Cull" }) if (d.HasProperty(t) && c.HasProperty(t)) c.SetFloat(t, d.GetFloat(t)); Dress.Clip(d, c); Materials[i] = c; }
         }
 
         void Record(GameObject g, List<Transform> bones, List<Matrix4x4> binds, int seed, bool still, Transform phone)
@@ -96,8 +98,8 @@ namespace OneWatching.Chars
             name = string.IsNullOrEmpty(name) ? "none" : name; if (name == preset && sim != null) return; preset = name; sim = null; if (name == "none") return; if (G.Layout == null) { Env.Warn("no layout; there is no crowd"); return; } Models(); int seed = MannequinActor.Hash(name), q = Env.Quality;
             switch (name)
             {
-                case "mall_day": { var f = Floor(); if (f == null) return; sim = new CrowdSim(96, f, seed) { Exit = exit, Hidden = Hidden }; sim.Shoppers(q == 0 ? 42 : q == 1 ? 64 : 84, 6, 2, false); break; }
-                case "mall_closing": { var f = Floor(); if (f == null) return; sim = new CrowdSim(32, f, seed) { Exit = exit, Hidden = Hidden }; sim.Shoppers(18, 6, 2, true); break; }
+                case "mall_day": { var f = Floor(); if (f == null) return; sim = new CrowdSim(96, f, seed) { Exit = exit, Hidden = Hidden }; if (G.World != null && G.World.Era == Era.Y1996) sim.Shoppers(q == 0 ? 42 : q == 1 ? 64 : 84, 6, 2, false); else sim.Regulars(q == 0 ? 16 : q == 1 ? 22 : 26, 6, 2, false, Benches(G.Layout), q == 0 ? 3 : 5); break; }
+                case "mall_closing": { var f = Floor(); if (f == null) return; sim = new CrowdSim(32, f, seed) { Exit = exit, Hidden = Hidden }; sim.Regulars(9, 6, 2, true); break; }
                 case "audience_1996": sim = new CrowdSim(128, null, seed); sim.Audience(Seats.Studio(G.Layout.Rooms.TryGetValue("studio_1996", out var r) ? r.Y : -5f), 6, 0f); sim.Applause = 1f; break;
                 default: Env.Warn($"unknown crowd preset '{name}'"); preset = "none"; return;
             }
@@ -114,6 +116,11 @@ namespace OneWatching.Chars
             foreach (var x in l.Blocks) if (Mathf.Abs(x.Center.y - x.Size.y * .5f - hall.Y) < 1f) f.Block(Flat(x.Center, x.Size), .45f); foreach (var h in l.Holes) if (h.Id == "G") f.Block(Flat(h.Center, h.Size), .5f); foreach (var r in l.Ramps.Values) if (Mathf.Min(r.YMin, r.YMax) < hall.Y + 1f && Mathf.Max(r.YMin, r.YMax) > hall.Y - .5f) f.Block(r.XZ, .5f); foreach (var p in l.Columns) if (Mathf.Abs(p.y - hall.Y) < 1f) f.Block(p, .95f);
             foreach (var p in l.Props) if (p.Solid && Mathf.Abs(p.Pos.y - hall.Y) < 1f && p.Size.sqrMagnitude > .01f) f.Block(p.Pos, Mathf.Max(p.Size.x, p.Size.z) * .5f + .4f); foreach (var id in new[] { "peeky_statue", "info_desk", "bench_w", "bench_e" }) if (l.Has(id)) f.Block(l.Get(id).Pos, id == "peeky_statue" ? 2f : 1.3f);
             foreach (var x in l.Anchors.Values) if (x.Room == "concourse_g" && (x.Id.EndsWith("_door") || x.Id.StartsWith("corridor") || x.Id is "info_desk" or "peeky_selfie" or "photo_booth" or "bench_w" or "bench_e")) f.AddGoal(x.Pos); exit = -1; if (l.Has("spawn_main") && f.AddGoal(l.Has("main_doors") ? l.Get("main_doors").Pos : l.Get("spawn_main").Pos)) exit = f.Goals.Count - 1; if (f.Goals.Count < 2) { Env.Warn("the concourse has no places to go; there is no crowd"); return null; } floor = f; floorOf = l; return f;
+        }
+        /// <summary>Two places on every bench of the street, but not on the two in the middle: those belong to the story.</summary>
+        static List<(Vector3, float)> Benches(Layout l)
+        {
+            var r = new List<(Vector3, float)>(); foreach (var p in l.Props) { if (p.Type != "bench" || l.RoomAt(p.Pos + Vector3.up * .5f) != "concourse_g" || Story("bench_w") || Story("bench_e")) continue; var turn = Quaternion.Euler(0, p.Yaw, 0); foreach (float side in new[] { -.42f, .42f }) r.Add((p.Pos + turn * new Vector3(side, 0, .08f), p.Yaw)); bool Story(string id) => l.Has(id) && Qx.FlatDist(l.Get(id).Pos, p.Pos) < 1f; } return r;
         }
         static Rect Flat(Vector3 c, Vector3 s) => new(c.x - s.x * .5f, c.z - s.z * .5f, s.x, s.z);
         public void React(string kind, Vector3? at, float strength) { if (sim == null) return; var p = kind == "stare_one" && at == null && G.Player != null ? G.Player.Transform.position : at; if (kind == "look" && at == null && G.Player != null) p = G.Player.Transform.position; sim.React(kind, p, strength); }

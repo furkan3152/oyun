@@ -7542,9 +7542,9 @@
   "esc_up": {
    "rect": [
     1,
-    -5.6,
+    -5.84,
     10,
-    -4.2
+    -4.64
    ],
    "axis": "x",
    "y0": 0.0,
@@ -7554,9 +7554,9 @@
   "esc_down": {
    "rect": [
     1,
-    -4.0,
+    -4.46,
     10,
-    -2.6
+    -3.26
    ],
    "axis": "x",
    "y0": 0.0,
@@ -12167,7 +12167,7 @@
   "hide_kennel": {
    "storey": "G",
    "pos": [
-    63.7,
+    64.25,
     0.0,
     -14.6
    ],
@@ -13698,9 +13698,9 @@
    "id": "concourse_g_escalator_sign_1",
    "type": "escalator_sign",
    "pos": [
-    0.55,
+    -0.45,
     0.0,
-    -5.95
+    -5.74
    ],
    "yaw": 90,
    "size": [
@@ -13710,15 +13710,20 @@
    ],
    "dynamic": false,
    "solid": true,
-   "extra": {}
+   "extra": {},
+   "moved_from": [
+    0.55,
+    -5.95,
+    90
+   ]
   },
   {
    "id": "concourse_g_escalator_sign_2",
    "type": "escalator_sign",
    "pos": [
-    0.55,
+    -0.45,
     0.0,
-    -2.2
+    -3.4
    ],
    "yaw": 90,
    "size": [
@@ -13728,7 +13733,12 @@
    ],
    "dynamic": false,
    "solid": true,
-   "extra": {}
+   "extra": {},
+   "moved_from": [
+    0.55,
+    -2.2,
+    90
+   ]
   },
   {
    "id": "concourse_g_planter_palm_1",
@@ -14238,11 +14248,11 @@
    "id": "concourse_g_flyers_scatter_4",
    "type": "flyers_scatter",
    "pos": [
-    6.8442,
+    7.0225,
     0.0,
-    -1.4331
+    -2.4355
    ],
-   "yaw": -177.18,
+   "yaw": 40.39,
    "size": [
     1.274,
     0.022,
@@ -14256,11 +14266,11 @@
    "id": "concourse_g_cup_soda_2",
    "type": "cup_soda",
    "pos": [
-    26.2187,
+    -3.8009,
     0.0,
-    10.6661
+    -11.3198
    ],
-   "yaw": -165.91,
+   "yaw": 154.73,
    "size": [
     0.084,
     0.2,
@@ -14274,11 +14284,11 @@
    "id": "concourse_g_coffee_cup_spilled_2",
    "type": "coffee_cup_spilled",
    "pos": [
-    6.0935,
+    28.2885,
     0.0,
-    2.6474
+    -10.5998
    ],
-   "yaw": -167.15,
+   "yaw": 35.96,
    "size": [
     0.378,
     0.081,
@@ -14292,11 +14302,11 @@
    "id": "concourse_g_flyers_scatter_5",
    "type": "flyers_scatter",
    "pos": [
-    28.3131,
+    7.0215,
     0.0,
-    1.5817
+    -10.6788
    ],
-   "yaw": 31.13,
+   "yaw": 167.09,
    "size": [
     1.274,
     0.022,
@@ -14310,11 +14320,11 @@
    "id": "concourse_g_papers_scatter_3",
    "type": "papers_scatter",
    "pos": [
-    -15.8296,
+    4.195,
     0.0,
-    -6.0922
+    1.9891
    ],
-   "yaw": 22.0,
+   "yaw": -93.42,
    "size": [
     0.775,
     0.019,
@@ -14782,7 +14792,7 @@
    "yaw": 90.0,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -15070,7 +15080,7 @@
    "yaw": 172,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -15232,7 +15242,7 @@
    "yaw": -180,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -15668,7 +15678,7 @@
    "yaw": -90.0,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -19848,7 +19858,7 @@
    "yaw": 20,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -20748,7 +20758,7 @@
    "yaw": 20,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -22331,7 +22341,7 @@
    "pos": [
     10.45,
     5.0,
-    -2.3
+    -2.86
    ],
    "yaw": -90,
    "size": [
@@ -22341,7 +22351,12 @@
    ],
    "dynamic": false,
    "solid": true,
-   "extra": {}
+   "extra": {},
+   "moved_from": [
+    10.45,
+    -2.3,
+    -90
+   ]
   },
   {
    "id": "concourse_f_balloons_1",
@@ -41037,6 +41052,652 @@
    "new": true
   },
   {
+   "id": "concourse_f_bench_sheeted_1",
+   "type": "bench_sheeted",
+   "pos": [
+    -25.5,
+    5.0,
+    -4.6
+   ],
+   "yaw": 90,
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_tall_sheeted_1",
+   "type": "tall_sheeted",
+   "pos": [
+    -25.6,
+    5.0,
+    -2.75
+   ],
+   "yaw": 90,
+   "size": [
+    1.0,
+    1.95,
+    1.0
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_stanchion_rope_1",
+   "type": "stanchion_rope",
+   "pos": [
+    -24.2,
+    5.0,
+    -3.9
+   ],
+   "yaw": 90,
+   "size": [
+    1.83,
+    0.995,
+    0.33
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_bench_sheeted_2",
+   "type": "bench_sheeted",
+   "pos": [
+    25.6,
+    5.0,
+    -5.4
+   ],
+   "yaw": 0,
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_tall_sheeted_2",
+   "type": "tall_sheeted",
+   "pos": [
+    27.5,
+    5.0,
+    -5.5
+   ],
+   "yaw": -180,
+   "size": [
+    1.0,
+    1.95,
+    1.0
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_chair_sheeted_1",
+   "type": "chair_sheeted",
+   "pos": [
+    23.7,
+    5.0,
+    -5.5
+   ],
+   "yaw": -20,
+   "size": [
+    1.076,
+    1.025,
+    1.048
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_sign_sale_a_1",
+   "type": "sign_sale_a",
+   "pos": [
+    25.4,
+    5.0,
+    -4.3
+   ],
+   "yaw": 8,
+   "size": [
+    0.62,
+    1.45,
+    0.35
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_1",
+   "type": "food_chair",
+   "pos": [
+    -3.3,
+    5.0,
+    11.35
+   ],
+   "yaw": -180,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_2",
+   "type": "food_chair",
+   "pos": [
+    -3.3,
+    5.075,
+    11.362
+   ],
+   "yaw": -180,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_3",
+   "type": "food_chair",
+   "pos": [
+    -3.3,
+    5.15,
+    11.374
+   ],
+   "yaw": -180,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_4",
+   "type": "food_chair",
+   "pos": [
+    -3.3,
+    5.225,
+    11.386
+   ],
+   "yaw": -180,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_5",
+   "type": "food_chair",
+   "pos": [
+    -3.3,
+    5.3,
+    11.398
+   ],
+   "yaw": -180,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_6",
+   "type": "food_chair",
+   "pos": [
+    -3.95,
+    5.0,
+    11.35
+   ],
+   "yaw": 176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_7",
+   "type": "food_chair",
+   "pos": [
+    -3.95,
+    5.075,
+    11.362
+   ],
+   "yaw": 176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_8",
+   "type": "food_chair",
+   "pos": [
+    -3.95,
+    5.15,
+    11.374
+   ],
+   "yaw": 176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_9",
+   "type": "food_chair",
+   "pos": [
+    -3.95,
+    5.225,
+    11.386
+   ],
+   "yaw": 176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_10",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.0,
+    11.35
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_11",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.075,
+    11.362
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_12",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.15,
+    11.374
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_13",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.225,
+    11.386
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_14",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.3,
+    11.398
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_food_chair_15",
+   "type": "food_chair",
+   "pos": [
+    -4.6,
+    5.375,
+    11.41
+   ],
+   "yaw": -176,
+   "size": [
+    0.437,
+    0.875,
+    0.483
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_pallet_boxes_1",
+   "type": "pallet_boxes",
+   "pos": [
+    9.9,
+    5.0,
+    -11.3
+   ],
+   "yaw": -180,
+   "size": [
+    1.2,
+    1.165,
+    0.9
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_hand_truck_1",
+   "type": "hand_truck",
+   "pos": [
+    8.75,
+    5.0,
+    -11.4
+   ],
+   "yaw": -180,
+   "size": [
+    0.53,
+    1.296,
+    0.489
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_boxes_stack_1",
+   "type": "boxes_stack",
+   "pos": [
+    11.5,
+    5.0,
+    -11.5
+   ],
+   "yaw": -180,
+   "size": [
+    1.005,
+    0.941,
+    0.492
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_rolled_carpet_1",
+   "type": "rolled_carpet",
+   "pos": [
+    -10.6,
+    5.0,
+    -11.55
+   ],
+   "yaw": 0,
+   "size": [
+    3.0,
+    0.34,
+    0.34
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_rolled_carpet_2",
+   "type": "rolled_carpet",
+   "pos": [
+    -10.4,
+    5.0,
+    -11.15
+   ],
+   "yaw": 2,
+   "size": [
+    3.0,
+    0.34,
+    0.34
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_ladder_1",
+   "type": "ladder",
+   "pos": [
+    -24.8,
+    5.0,
+    5.2
+   ],
+   "yaw": 70,
+   "size": [
+    0.524,
+    1.934,
+    0.837
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_box_carton_1",
+   "type": "box_carton",
+   "pos": [
+    -24.1,
+    5.0,
+    5.0
+   ],
+   "yaw": 25,
+   "size": [
+    0.5,
+    0.341,
+    0.381
+   ],
+   "dynamic": true,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_clock_stopped",
+   "type": "clock_wall",
+   "pos": [
+    5.2,
+    7.55,
+    11.86
+   ],
+   "yaw": 0,
+   "size": [
+    0.34,
+    0.34,
+    0.059
+   ],
+   "dynamic": false,
+   "solid": false,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_poster_closing_1",
+   "type": "poster_closing",
+   "pos": [
+    -7.6,
+    6.2,
+    -11.86
+   ],
+   "yaw": -180,
+   "size": [
+    0.61,
+    0.915,
+    0.037
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_poster_closing_2",
+   "type": "poster_closing",
+   "pos": [
+    13.4,
+    6.2,
+    -11.86
+   ],
+   "yaw": -180,
+   "size": [
+    0.61,
+    0.915,
+    0.037
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_poster_closing_3",
+   "type": "poster_closing",
+   "pos": [
+    30.85,
+    6.2,
+    5.4
+   ],
+   "yaw": 90,
+   "size": [
+    0.61,
+    0.915,
+    0.037
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
+   "id": "concourse_f_poster_closing_4",
+   "type": "poster_closing",
+   "pos": [
+    -30.85,
+    6.2,
+    0.6
+   ],
+   "yaw": -90,
+   "size": [
+    0.61,
+    0.915,
+    0.037
+   ],
+   "dynamic": false,
+   "solid": true,
+   "extra": {},
+   "new": true
+  },
+  {
    "id": "arcade_sim_cabinet_1",
    "type": "sim_cabinet",
    "pos": [
@@ -42257,11 +42918,11 @@
    "pos": [
     14.21,
     0.0,
-    19.11
+    19.07
    ],
    "yaw": 90,
    "size": [
-    1.5,
+    1.42,
     2.0,
     0.04
    ],
@@ -42276,11 +42937,11 @@
    "pos": [
     15.1,
     0.0,
-    19.11
+    19.07
    ],
    "yaw": 90,
    "size": [
-    1.5,
+    1.42,
     2.0,
     0.04
    ],
@@ -42295,11 +42956,11 @@
    "pos": [
     15.99,
     0.0,
-    19.11
+    19.07
    ],
    "yaw": 90,
    "size": [
-    1.5,
+    1.42,
     2.0,
     0.04
    ],
@@ -42631,7 +43292,7 @@
    "id": "svc_g_n_pallet_boxes_1",
    "type": "pallet_boxes",
    "pos": [
-    -8.4,
+    -10.6,
     0.0,
     -26.4
    ],
@@ -44746,7 +45407,7 @@
    "yaw": 160,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -44904,7 +45565,7 @@
    "yaw": -135,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -45271,7 +45932,7 @@
   },
   {
    "id": "home_floor_lamp_table_4",
-   "type": "lamp_table",
+   "type": "lamp_pendant",
    "pos": [
     -28.1,
     6.9,
@@ -45279,9 +45940,9 @@
    ],
    "yaw": 0,
    "size": [
-    0.3,
-    0.44,
-    0.3
+    0.344,
+    0.442,
+    0.344
    ],
    "dynamic": false,
    "solid": false,
@@ -45566,7 +46227,7 @@
   },
   {
    "id": "home_floor_lamp_table_7",
-   "type": "lamp_table",
+   "type": "lamp_pendant",
    "pos": [
     -27.5,
     6.7,
@@ -45574,9 +46235,9 @@
    ],
    "yaw": 0,
    "size": [
-    0.3,
-    0.44,
-    0.3
+    0.344,
+    0.442,
+    0.344
    ],
    "dynamic": false,
    "solid": false,
@@ -46438,7 +47099,7 @@
    "yaw": -90,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -48410,7 +49071,7 @@
    "yaw": 135,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -49371,7 +50032,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_2",
@@ -49390,7 +50061,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_3",
@@ -49409,7 +50090,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_4",
@@ -49428,7 +50119,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_5",
@@ -49447,7 +50148,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_6",
@@ -49466,7 +50177,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_rim_7",
@@ -49485,7 +50206,17 @@
    "dynamic": false,
    "solid": true,
    "extra": {},
-   "new": true
+   "new": true,
+   "parts": [
+    [
+     0.0,
+     0.23,
+     0,
+     1.66,
+     0.46,
+     0.35
+    ]
+   ]
   },
   {
    "id": "ew_court_fountain_bowl_1",
@@ -50381,7 +51112,7 @@
    "yaw": 90,
    "size": [
     0.72,
-    1.771,
+    1.78,
     0.4
    ],
    "dynamic": false,
@@ -50956,7 +51687,7 @@
    "pos": [
     80.55,
     0.0,
-    3.2
+    0.2
    ],
    "yaw": 90,
    "size": [
@@ -52280,7 +53011,7 @@
     "pos": [
      0.3,
      0.0,
-     -4.9
+     -5.24
     ]
    },
    "b": {
@@ -52288,7 +53019,7 @@
     "pos": [
      10.6,
      5.0,
-     -4.9
+     -5.24
     ]
    },
    "seconds": 7
@@ -52300,7 +53031,7 @@
     "pos": [
      0.3,
      0.0,
-     -3.3
+     -3.86
     ]
    },
    "b": {
@@ -52308,7 +53039,7 @@
     "pos": [
      10.6,
      5.0,
-     -3.3
+     -3.86
     ]
    },
    "seconds": 7
@@ -54757,14 +55488,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -54797,14 +55545,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -54835,14 +55600,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -54877,14 +55659,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -54951,14 +55750,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -55011,14 +55827,31 @@
    ],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -55093,14 +55926,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -55221,14 +56071,31 @@
    "hide": [],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -55301,14 +56168,31 @@
    ],
    "items": [],
    "closed": [
+    "d_arc_rear",
+    "d_bell_rear",
+    "d_bell_toys",
     "d_chapel_n",
+    "d_cin_rear",
+    "d_cinema_play",
     "d_dock",
     "d_ew_site",
     "d_exit",
+    "d_home_f",
+    "d_home_rear",
+    "d_home_stock2",
+    "d_homestock_f",
     "d_lift_b_e",
     "d_lift_m",
     "d_link_a",
-    "d_link_b"
+    "d_link_b",
+    "d_play_arcade",
+    "d_play_rear",
+    "d_security",
+    "d_stairs_b",
+    "d_toys_rear",
+    "d_toys_volt",
+    "d_volt_rear",
+    "d_wc_a"
    ],
    "folded": [
     "ladder_exit",
@@ -59382,7 +60266,7 @@
      "pos": [
       -0.6,
       0.0,
-      -4.9
+      -5.2
      ]
     },
     "esc_up",
@@ -59391,7 +60275,7 @@
      "pos": [
       12.6,
       5.0,
-      -4.9
+      -5.2
      ]
     },
     {
@@ -62299,7 +63183,7 @@
    "fittings": [
     [
      -28.1,
-     7.25,
+     6.95,
      -44.0
     ]
    ]
@@ -62350,7 +63234,7 @@
    "fittings": [
     [
      -27.5,
-     7.05,
+     6.75,
      -36.0
     ]
    ]
@@ -64459,6 +65343,125 @@
  ],
  "moved": [
   {
+   "id": "concourse_g_escalator_sign_1",
+   "kind": "prop",
+   "old": [
+    0.55,
+    0.0,
+    -5.95,
+    90
+   ],
+   "new": [
+    -0.45,
+    0.0,
+    -5.74,
+    90
+   ],
+   "why": "placed"
+  },
+  {
+   "id": "concourse_g_escalator_sign_2",
+   "kind": "prop",
+   "old": [
+    0.55,
+    0.0,
+    -2.2,
+    90
+   ],
+   "new": [
+    -0.45,
+    0.0,
+    -3.4,
+    90
+   ],
+   "why": "placed"
+  },
+  {
+   "id": "concourse_g_flyers_scatter_4",
+   "kind": "prop",
+   "old": [
+    6.8442,
+    0.0,
+    -1.4331,
+    -177.18
+   ],
+   "new": [
+    7.0225,
+    0.0,
+    -2.4355,
+    40.39
+   ],
+   "why": "litter, kept out of a new doorway"
+  },
+  {
+   "id": "concourse_g_cup_soda_2",
+   "kind": "prop",
+   "old": [
+    26.2187,
+    0.0,
+    10.6661,
+    -165.91
+   ],
+   "new": [
+    -3.8009,
+    0.0,
+    -11.3198,
+    154.73
+   ],
+   "why": "litter, kept out of a new doorway"
+  },
+  {
+   "id": "concourse_g_coffee_cup_spilled_2",
+   "kind": "prop",
+   "old": [
+    6.0935,
+    0.0,
+    2.6474,
+    -167.15
+   ],
+   "new": [
+    28.2885,
+    0.0,
+    -10.5998,
+    35.96
+   ],
+   "why": "litter, kept out of a new doorway"
+  },
+  {
+   "id": "concourse_g_flyers_scatter_5",
+   "kind": "prop",
+   "old": [
+    28.3131,
+    0.0,
+    1.5817,
+    31.13
+   ],
+   "new": [
+    7.0215,
+    0.0,
+    -10.6788,
+    167.09
+   ],
+   "why": "litter, kept out of a new doorway"
+  },
+  {
+   "id": "concourse_g_papers_scatter_3",
+   "kind": "prop",
+   "old": [
+    -15.8296,
+    0.0,
+    -6.0922,
+    22.0
+   ],
+   "new": [
+    4.195,
+    0.0,
+    1.9891,
+    -93.42
+   ],
+   "why": "litter, kept out of a new doorway"
+  },
+  {
    "id": "bellamys_shelf_clothes_1",
    "kind": "prop",
    "old": [
@@ -64786,6 +65789,23 @@
    ],
    "new": null,
    "why": "rebuilt room"
+  },
+  {
+   "id": "concourse_f_escalator_sign_2",
+   "kind": "prop",
+   "old": [
+    10.45,
+    5.0,
+    -2.3,
+    -90
+   ],
+   "new": [
+    10.45,
+    5.0,
+    -2.86,
+    -90
+   ],
+   "why": "placed"
   },
   {
    "id": "cinema_papers_scatter_1",

@@ -270,8 +270,17 @@ def emis():
     E('photos_sign', 384, 112, 'D5322A', lambda c: (c.rect(6, 6, 372, 100, None, 16, 'FFE9C2', 4), c.txt(192, 54, 'PHOTOS', 84, 'FFF6E0', 'black', sp=6, fit=330)))
     E('booth_screen', 256, 192, '10243E', lambda c: (c.txt(128, 60, 'LOOK HERE', 40, 'FFFFFF'), c.ell(128, 128, 30, 30, None, RED, 6), c.ell(128, 128, 12, 12, RED)))
     E('exit', 256, 112, '0C5A2C', lambda c: c.txt(128, 56, 'EXIT', 88, 'EFFFF2', 'black', sp=5))
-    E('vend_front', 256, 512, '10151E', lambda c: (c.grad('EAF4FF', 'BFD6EA'), [[c.rect(12 + i * 48, 18 + j * 80, 40, 56, [RED, '2963C5', '3BA24E', YEL, 'EE7A24', 'D63680', '6F43AF'][(i * 3 + j * 2) % 7], 8) for i in range(5)] for j in range(6)], [c.rect(0, 78 + j * 80, 256, 7, '85868C') for j in range(6)]))
-    E('soda_front', 256, 512, '123A7A', lambda c: (c.grad('5DBBE6', '123A7A'), [c.ell(random.Random(i).random() * 256, random.Random(i + 7).random() * 512, 4 + i % 9, 4 + i % 9, None, 'DFF4FF', 2) for i in range(50)], c.txt(128, 250, 'FIZZLE', 150, 'FFFFFF', 'blackit', ow=6, oc=RED, rot=90, fit=440)))
+    def vend(c):   # filled up for the last time in autumn: packets of thirty years ago behind a yellowed tube, every third spiral empty
+        r = random.Random(1996); c.grad('CFC9AE', '8F8B78'); PACK = ('9A5A4C', '5F7486', '6B7F62', 'BFA468', 'A9784F', 'D8CDB2', '71616F')
+        for j in range(6):
+            y = 18 + j * 80; c.rect(0, y - 16, 256, 14, '4A4A48')
+            for i in range(5):
+                x = 12 + i * 48; [c.line([(x + 4, y + 58 - k * 7), (x + 36, y + 54 - k * 7)], '77766F', 1.5) for k in range(3)]
+                if (i * 3 + j * 5) % 7 in (1, 4) or r.random() < .12: continue
+                h = r.choice((46, 52, 56)); p = PACK[(i * 3 + j * 2) % 7]; c.rect(x + 2, y + 58 - h, 36, h, p, 3); c.rect(x + 2, y + 58 - h, 36, 5, 'C9C4B4'); c.rect(x + 7, y + 74 - h, 26, 13, 'E4DCC4' if p != 'D8CDB2' else '7C4A40', 2)
+            c.rect(0, y + 60, 256, 6, '6C6B66'); [c.rect(18 + i * 48, y + 60, 22, 6, 'DAD6C6') for i in range(5)]
+    E('vend_front', 256, 512, '10151E', vend)
+    E('soda_front', 256, 512, '123A7A', lambda c: (c.grad('7FA9B8', '2C4867'), [c.ell(random.Random(i).random() * 256, random.Random(i + 7).random() * 512, 4 + i % 9, 4 + i % 9, None, 'DFF4FF', 2) for i in range(50)], c.txt(128, 250, 'FIZZLE', 150, 'EFE9DA', 'blackit', ow=6, oc='A5483C', rot=90, fit=440)))
     E('laptop', 512, 320, 'F9F9FA', lambda c: (c.rect(0, 0, 512, 34, 'FFFFFF'), c.ell(27, 17, 10, 10, 'EE7A24'), c.txt(48, 17, 'vidshare', 18, '17171B', 'black', 'lm'), photo(c, 'ui_gallery_shocked_left', (110, 0, 1280, 655), 14, 46, 300, 168, sat=.8), c.txt(14, 232, 'I tried being a mime for 24 HOURS (gone quiet)', 14, '17171B', 'bold', 'lm', fit=300), c.txt(14, 254, '11 views', 20, '17171B', 'black', 'lm'), c.txt(14, 280, 'DannyIsHere · 312 subscribers', 13, '606066', 'med', 'lm'), [(c.rect(330, 46 + i * 62, 80, 50, ['7A2C28', '2F4A3E', 'B08A3A', '3A3B42'][i], 4), c.rect(418, 50 + i * 62, 80, 7, 'C2C4C8', 3), c.rect(418, 64 + i * 62, 52, 6, 'DCDCE0', 3)) for i in range(4)]))
     E('phone', 176, 352, '101218', lambda c: (c.grad('1C2B57', '4A2454'), c.txt(88, 70, '6:12', 60, 'FFFFFF', 'med'), c.rect(12, 130, 152, 56, 'FFFFFF', 12), c.txt(24, 146, 'Mom', 16, '17171B', 'bold', 'lm'), c.txt(24, 168, 'did you eat', 16, '303138', 'med', 'lm'), c.rect(12, 194, 152, 40, 'E9E4F2', 12), c.txt(24, 214, 'Mom (4)', 15, '303138', 'med', 'lm')))
     E('register', 192, 64, '041A10', lambda c: c.txt(180, 32, '0.00', 46, '58FFB0', 'mono', 'rm'))

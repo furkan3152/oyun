@@ -270,7 +270,7 @@ def concourse_f(z):
     for x, zz in [(a, b) for a in (-13.4, 13.4) for b in (-11.1, 11.1)] + [(x, -11.2) for x in (-26, -20, -14.5, -3, 5, 17, 25)] + [(x, 11.1) for x in (2, 9, 13, 18, 24, 29)] + [(a, b) for a in (-20.4, 20.8) for b in (-4.4, 4.4)] + [(a, b) for a in (-11.8, 11.8) for b in (-3, 3)]: z.down(x, zz, power=58, angle=82)
     z.services(top, [sbox(*t) for t in tr] + [sbox(-10, -6, 10, 6), sbox(16.6, -2.6, 20.6, 2.6), sbox(-31, -12, 31, -11.4), sbox(-31, 11.4, 31, 12)] + [circle(c['pos'][0], c['pos'][2], .8) for c in L['columns'] if c['storey'] == 'F'], step=3.9, air=8.6)
     # railings (gap at the escalators)
-    z.railing([(10.12, -2.45), (10.12, 6.12), (-10.12, 6.12), (-10.12, -6.12), (10.12, -6.12), (10.12, -5.75)], y, glass=z.rail_glass)
+    z.railing([(10.12, -2.98), (10.12, 6.12), (-10.12, 6.12), (-10.12, -6.12), (10.12, -6.12), (10.12, -5.96)], y, glass=z.rail_glass)
     z.sweep([(-10.2, -6.2), (-10.2, 6.2), (10.2, 6.2), (10.2, -6.2)], y, [(.2, 0), (.2, .03), (.0, .03), (0, 0)][::-1], 'mat_travertine', closed=True) if False else None
     # fronts
     front(z, 'n', -31 + .12, -9, 'mat_enamel_oxblood', bulk='mat_marble_black', pil='mat_glaze_oxblood', dots='emi_bulb'); front(z, 'n', -9, 11, 'mat_enamel_bottle', trim='mat_enamel_ochre', bulk='mat_glaze_bottle', pil='mat_glaze_honey', dots='emi_bulb'); front(z, 'n', 11, 31 - .12, 'mat_metalpaint_black', trim='mat_enamel_slate', bulk='mat_glaze_black', pil='mat_glaze_slate')

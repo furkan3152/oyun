@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using OneWatching.Chars;
+using UnityEditor;
 using UnityEngine;
 namespace OneWatching.Tests.Characters
 {
@@ -55,6 +56,20 @@ namespace OneWatching.Tests.Characters
         [Test] public void ClipRowsStayInsideTheirClip()
         {
             foreach (bool pp in new[] { true, false }) { var c = new CrowdClip { Start = 40, Count = 12, Length = 1.7f, PingPong = pp }; float lastRow = -1; for (float t = 0; t < 20; t += .01f) { c.At(t, out int a, out int b, out float k); Assert.That(a, Is.InRange(40, 51)); Assert.That(b, Is.InRange(40, 51)); Assert.That(k, Is.InRange(0f, 1f)); if (pp) { float row = Mathf.Lerp(a, b, k); if (lastRow >= 0) Assert.Less(Mathf.Abs(row - lastRow), .2f); lastRow = row; } } }
+        }
+        [Test] public void AFewPeopleAreStillAlive()
+        {
+            var rest = new List<(Vector3, float)> { (new Vector3(-12, 0, 6.6f), 180), (new Vector3(-11.2f, 0, 6.6f), 180), (new Vector3(12, 0, 7), 180), (new Vector3(20, 0, 8), 180), (new Vector3(27, 0, -8), 0) };
+            var s = new CrowdSim(96, Hall(), 5) { Exit = 5 }; s.Regulars(22, 6, 2, false, rest, 4); Assert.AreEqual(26, s.Count); Assert.AreEqual(4, s.Bodies.Take(26).Count(b => b.Seated)); Assert.AreEqual(4, s.Bodies.Take(26).Where(b => b.Seated).Select(b => b.Pos).Distinct().Count());
+            for (int i = 0; i < 22; i++) { if (s.Bodies[i].Model >= 6) Assert.Greater(s.Bodies[i].Mate, 0, "a child on its own"); if (s.Bodies[i].Mate > 0) { ref var m = ref s.Bodies[s.Bodies[i].Mate - 1]; Assert.Less(m.Model, 6); Assert.AreEqual(0, m.Mate); } }
+            Assert.Greater(s.Bodies.Take(22).Count(b => b.Mate > 0), 4); var start = s.Bodies.Take(26).Select(b => b.Pos).ToArray(); var far = new float[26]; int apart = 0, pairs = 0; float quick = 0;
+            for (int t = 0; t < 5400; t++) { s.Tick(1 / 30f, new Vector3(8, 0, 6), true); for (int i = 0; i < 26; i++) { ref var b = ref s.Bodies[i]; far[i] = Mathf.Max(far[i], (b.Pos - start[i]).magnitude); Assert.IsTrue(b.Seated || !Hole.Contains(new Vector2(b.Pos.x, b.Pos.z))); if (b.Mate > 0) { pairs++; if (Qx.FlatDist(b.Pos, s.Bodies[b.Mate - 1].Pos) > 3.5f) apart++; } if (!b.Seated) quick = Mathf.Max(quick, b.Speed); } }
+            Assert.Greater(far.Take(22).Count(d => d > 6), 19, "somebody is stuck"); Assert.IsTrue(far.Skip(22).All(d => d == 0), "whoever sits stays where he is"); Assert.Less(apart, pairs * .06f, "they lose each other"); Assert.Less(quick, 1.65f);
+        }
+        [Test] public void TheCrowdCanBeDrawnInABuiltGame()
+        {
+            // The build leaves out the instanced version of a shader when no material of the project has instancing switched on.
+            var m = AssetDatabase.FindAssets("OneWatchingCrowdPeople t:Material").Select(g => AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(); Assert.IsTrue(m, "the material of the crowd is gone"); Assert.IsTrue(m.enableInstancing); Assert.AreEqual("OneWatching/Crowd", m.shader.name);
         }
         [Test] public void FarMeshIsMuchLighterAndStillWhole()
         {

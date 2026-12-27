@@ -356,8 +356,8 @@ HOLES = [
 ]
 # ramps: id: (x0,z0,x1,z1, axis, y_at_min, y_at_max, style) axis = direction of slope
 RAMPS = {
- 'esc_up':   (1, -5.6, 10, -4.2, 'x', 0.0, 5.0, 'escalator'),
- 'esc_down': (1, -4.0, 10, -2.6, 'x', 0.0, 5.0, 'escalator'),
+ 'esc_up':   (1, -5.84, 10, -4.64, 'x', 0.0, 5.0, 'escalator'),       # close together at the north edge of the void: both stand clear of the glass floor (z -3)
+ 'esc_down': (1, -4.46, 10, -3.26, 'x', 0.0, 5.0, 'escalator'),
  'stair_bg': (-36, -2, -33.5, 7, 'z', 0.0, -5.0, 'stairs'),
  'stair_gf': (-33.5, -2, -31.12, 7, 'z', 0.0, 5.0, 'stairs'),
  'stair_home': (-23.4, -34.2, -19.6, -26.2, 'z', 5.0, 0.0, 'stairs'),
@@ -368,7 +368,7 @@ COLUMNS = [(s, x, z) for s in ('G', 'F') for x in (-14, 14) for z in (-9, 9)] + 
 # ways between storeys: id: (kind, (storey,x,z), (storey,x,z), seconds, from beat)
 LINKS = {
  'stairs_gf': ('stairs', ('G', -32.3, -2.6), ('F', -32.3, 7.6), 8, None), 'stairs_bg': ('stairs', ('G', -34.7, -2.6), ('B', -34.7, 7.6), 8, None),
- 'esc_up': ('escalator', ('G', .3, -4.9), ('F', 10.6, -4.9), 7, None), 'esc_down': ('escalator', ('G', .3, -3.3), ('F', 10.6, -3.3), 7, None),
+ 'esc_up': ('escalator', ('G', .3, -5.24), ('F', 10.6, -5.24), 7, None), 'esc_down': ('escalator', ('G', .3, -3.86), ('F', 10.6, -3.86), 7, None),
  'stairs_home': ('stairs', ('G', -21.5, -25.5), ('F', -21.5, -34.8), 8, None), 'stairs_ew': ('stairs', ('G', 78.2, -1.8), ('B', 78.2, -11.6), 8, None),
  'ladder_exit': ('ladder', ('C', 12, 13.5), ('F', 12, 13.5), 12, 'c4.25'), 'ladder_home': ('ladder', ('C', -7, -29), ('F', -7, -29), 12, 'c4.25'), 'ladder_roof': ('ladder', ('C', 24, 5), ('R', 24, 5), 10, None),
  'lift_gf': ('lift', ('G', 16.4, 0), ('F', 16.4, 0), 14, 'c3.08'), 'lift_gb': ('lift', ('G', 16.4, 0), ('B', 16.4, 0), 14, 'c3.08'), 'lift_fm': ('lift', ('F', 16.4, 0), ('C', 16.4, 0), 14, 'c3.08'), 'lift_be': ('lift', ('B', 16.4, 0), ('B', 20.6, 0), 4, 'c3.08'), 'lift_bf': ('lift', ('B', 16.4, 0), ('F', 16.4, 0), 18, 'c3.08'), 'lift_gm': ('lift', ('G', 16.4, 0), ('C', 16.4, 0), 18, 'c3.08'), 'lift_bm': ('lift', ('B', 16.4, 0), ('C', 16.4, 0), 22, 'c3.08'), 'lift_em': ('lift', ('B', 20.6, 0), ('C', 16.4, 0), 22, 'c3.08'),
@@ -461,7 +461,7 @@ HIDE = {
  'hide_costume': ('B', 7.5, -34.6, 180, 'rail', 'rail', 'g', 2, 1.5), 'hide_risers': ('B', -6.6, -12.4, -90, 'under', 'under', 'g', 1, .4), 'hide_audience': ('B', 2.3, -14.07, 90, 'row', 'row', 'p', 1, .5),
  # East Wing
  'hide_sheet_1': ('G', 42, 1.8, 0, 'sheet', 'sheet', 'p', 1, 1.1), 'hide_sheet_2': ('G', 51.6, -2.0, 180, 'sheet', 'sheet', 'p', 1, 1.4), 'hide_sheet_3': ('G', 60, 1.8, 0, 'sheet', 'sheet', 'g', 1, 1.1), 'hide_sheet_4': ('G', 67, -1.7, 180, 'sheet', 'sheet', 'p', 2, 1.4),
- 'hide_salon_dryer': ('G', 34, -8, 90, 'sheet', 'sheet', 'p', 1, 1.1), 'hide_salon_back': ('G', 41.9, -14.7, 180, 'curtain', 'curtain', 'g', 1, 1.5), 'hide_backdrop': ('G', 50.6, -14.7, 180, 'curtain', 'curtain', 'g', 1, 1.5), 'hide_kennel': ('G', 63.7, -14.6, 90, 'box', 'box', 'g', 2, .7),
+ 'hide_salon_dryer': ('G', 34, -8, 90, 'sheet', 'sheet', 'p', 1, 1.1), 'hide_salon_back': ('G', 41.9, -14.7, 180, 'curtain', 'curtain', 'g', 1, 1.5), 'hide_backdrop': ('G', 50.6, -14.7, 180, 'curtain', 'curtain', 'g', 1, 1.5), 'hide_kennel': ('G', 64.25, -14.6, 90, 'box', 'box', 'g', 2, .7),
  'hide_table_8': ('G', 49.7, 10.2, 0, 'under', 'under', 'p', 2, .35), 'hide_sheet_5': ('G', 76.0, 9.2, -90, 'sheet', 'sheet', 'p', 2, 1.1),
  # Level P
  'hide_boot': ('B', 61.75, 7.75, -58, 'deaf', 'deaf', 'g', 1, .6), 'hide_under_car': ('B', 59.9, 9.45, 180, 'under', 'under', 'p', 1, .2), 'hide_booth_p': ('B', 40.4, 15.5, -90, 'booth', 'booth', 'g', 2, 1.1), 'hide_tarp': ('B', 57.1, -3.2, -90, 'sheet', 'sheet', 'g', 1, .8),
@@ -529,7 +529,8 @@ NEW_TYPES = {
  'folding_chair': (.45, .85, .5, 0, 1), 'air_handler': (3.2, 2.0, 1.6, 0, 1), 'lift_machine': (1.4, 1.3, 1.1, 0, 1), 'control_cabinet': (1.0, 2.05, .66, 0, 1), 'ladder_fixed': (.5, 3.0, .15, 1, 0), 'ladder_fold': (.55, .3, 1.2, 1, 0), 'hatch_house': (1.4, 1.0, 1.4, 0, 1), 'vent_cowl': (.8, 1.1, .8, 0, 1), 'roof_condenser': (2.6, 1.6, 1.2, 0, 1),
 }
 # parts of a new type that stop a person, where it is not the full box: [cx, cy, cz, w, h, d]
-NEW_COLLIDERS = {'cubicle_front': [[-.41, 1.0, 0, .18, 2.0, .04], [.41, 1.0, 0, .18, 2.0, .04]], 'shower': [[-.455, 1.05, 0, .04, 2.1, .95], [.455, 1.05, 0, .04, 2.1, .95], [0, .06, 0, .95, .12, .95]], 'play_tent': [[0, .7, -.6, 1.3, 1.4, .1], [-.6, .7, 0, .1, 1.4, 1.3], [.6, .7, 0, .1, 1.4, 1.3]],
+NEW_COLLIDERS = {'fountain_rim': [[0, .23, 0, 1.66, .46, .35]],       # seven arcs of one ring: a straight box as long as the arc would reach into the next one
+ 'cubicle_front': [[-.41, 1.0, 0, .18, 2.0, .04], [.41, 1.0, 0, .18, 2.0, .04]], 'shower': [[-.455, 1.05, 0, .04, 2.1, .95], [.455, 1.05, 0, .04, 2.1, .95], [0, .06, 0, .95, .12, .95]], 'play_tent': [[0, .7, -.6, 1.3, 1.4, .1], [-.6, .7, 0, .1, 1.4, 1.3], [.6, .7, 0, .1, 1.4, 1.3]],
                  'closet_home': [[-.53, 1.1, 0, .04, 2.2, .95], [.53, 1.1, 0, .04, 2.2, .95]], 'loft_bed': [[-.5, 1, -.97, .1, 2, .1], [.5, 1, -.97, .1, 2, .1], [-.5, 1, .97, .1, 2, .1], [.5, 1, .97, .1, 2, .1], [0, 1.65, 0, 1.1, .3, 2.05]], 'garden_shed': [[0, 1.07, -.67, 1.8, 2.15, .06], [-.87, 1.07, 0, .06, 2.15, 1.4], [.87, 1.07, 0, .06, 2.15, 1.4], [-.62, 1.07, .67, .5, 2.15, .06], [.62, 1.07, .67, .5, 2.15, .06]],
                  'ladder_fixed': [[0, 1.5, 0, .5, 3.0, .15]]}
 # room: [(type, x, z, yaw, options)]   h = height above the floor, hide = the hiding place it is
@@ -546,7 +547,12 @@ FURN = {
  'bellamys': [('wardrobe', -9.56, -18.2, 90, dict(hide='hide_bell_cupboard'))],
  'toy_kingdom': [('train_table', 2.7, -17.0, 180, dict(hide='hide_train_table')), ('toy_train', 2.7, -17.0, 90, HI(.62)), ('play_tent', 8.9, -19.6, 180, dict(hide='hide_toy_tent'))],
  'volthouse': [('tv_carton', 14.6, -21.2, 180, dict(hide='hide_volt_carton')), ('vac_island', 19.2, -16.9, 0, dict(cover='hide_volt_island'))],
- 'concourse_g': [('cleaning_cart', 9.15, 3.0, 90, dict(cover='hide_cart_g')), ('street_clock', -6.5, 0, 0, dict(h=4.3, id='street_clock', hangs=True))], 'entrance': [('shutter_stand', -3.4, 23.62, 0, {})], 'concourse_f': [('bench', 16.4, -11.45, 180, {}), ('charge_post', 17.6, -11.6, 0, {}), ('cleaning_cart', -16.3, -11.2, 90, dict(cover='hide_cart_f'))],
+ 'concourse_g': [('cleaning_cart', 9.15, 3.0, 90, dict(cover='hide_cart_g')), ('street_clock', -6.5, 0, 0, dict(h=4.3, id='street_clock', hangs=True))], 'entrance': [('shutter_stand', -3.4, 23.62, 0, {})], 'concourse_f': [('bench', 16.4, -11.45, 180, {}), ('charge_post', 17.6, -11.6, 0, {}), ('cleaning_cart', -16.3, -11.2, 90, dict(cover='hide_cart_f'))]
+    # a gallery that is being given up: kiosks under dust sheets, the chairs of the food court on top of each other, what leaves on Monday, a clock nobody winds any more
+    + [('bench_sheeted', -25.5, -4.6, 90, {}), ('tall_sheeted', -25.6, -2.75, 90, {}), ('stanchion_rope', -24.2, -3.9, 90, {}), ('bench_sheeted', 25.6, -5.4, 0, {}), ('tall_sheeted', 27.5, -5.5, 180, {}), ('chair_sheeted', 23.7, -5.5, -20, {}), ('sign_sale_a', 25.4, -4.3, 8, {})]
+    + [('food_chair', x, 11.35 + .012 * k, q, HI(.075 * k)) for x, q, n in ((-3.3, 180, 5), (-3.95, 176, 4), (-4.6, 184, 6)) for k in range(n)]
+    + [('pallet_boxes', 9.9, -11.3, 180, {}), ('hand_truck', 8.75, -11.4, 180, {}), ('boxes_stack', 11.5, -11.5, 180, {}), ('rolled_carpet', -10.6, -11.55, 0, {}), ('rolled_carpet', -10.4, -11.15, 2, {}), ('ladder', -24.8, 5.2, 70, {}), ('box_carton', -24.1, 5.0, 25, {})]
+    + [('clock_wall', 5.2, 11.86, 0, dict(h=2.55, id='concourse_f_clock_stopped')), ('poster_closing', -7.6, -11.86, 180, HI(1.2)), ('poster_closing', 13.4, -11.86, 180, HI(1.2)), ('poster_closing', 30.85, 5.4, 90, HI(1.2)), ('poster_closing', -30.85, .6, -90, HI(1.2))],
  'arcade': [('sim_cabinet', 25.65, -19.6, 90, dict(hide='hide_sim')), ('counter_shop', 13.9, -21.95, 180, dict(cover='hide_prize'))],
  'mannequin_storage': [('garment_rail_long', -14.2, -9.4, 90, dict(hide='hide_store_rail')), ('crate_open', -28.9, -7.4, 180, dict(hide='hide_store_crate')), ('stock_cage', -13.3, -16.7, 90, dict(hide='hide_store_cage')), ('figure_wrapped', -20.3, -11.6, 0, dict(cover='hide_store_aisle')), ('figure_wrapped', -18.9, -11.6, 12, dict(cover='hide_store_aisle')),
                        ('figure_wrapped', -17.55, -5.6, 90, dict(hide='hide_store_wrap')), ('figure_wrapped', -17.6, -4.8, 70, dict(hide='hide_store_wrap'))],
@@ -557,9 +563,9 @@ FURN = {
     + stalls(None, 7.12, 8.82, (15.98, 17.0, 18.02, 19.86), -1) + rep('urinal', (10.7,), (16.9, 17.7, 18.5), 90, h=.5) + [('peeky_doll', 8.35, 19.6, -60, dict(id='doll_03', alias='peekydoll_3')), ('coffee_cup', 7.4, 15.6, 0, HI(.9))],
  'wc_g_access': [('wc_pan', 11.75, 16.5, 0, {}), ('grab_rail', 11.17, 16.4, -90, HI(.75)), ('grab_rail', 12.35, 16.93, 0, HI(.75)), ('basin_small', 12.83, 15.9, 90, {}), ('mirror_long', 13.06, 15.9, 90, HI(1.0)), ('baby_change', 13.01, 14.95, 90, HI(.9)), ('towel_dispenser', 11.19, 15.0, -90, HI(1.2))],
  'wc_g_women': [('basin_row', 16.59, 15.05, 90, {}), ('basin_row', 16.59, 16.45, 90, {}), ('mirror_long', 16.86, 15.05, 90, HI(1.05)), ('mirror_long', 16.86, 16.45, 90, HI(1.05)), ('hand_dryer', 13.42, 15.6, -90, HI(1.15)), ('towel_dispenser', 13.39, 16.4, -90, HI(1.25)), ('trash_bin', 13.62, 17.2, -90, {})]
-    + [('cubicle_panel', x, 19.11, 90, dict(w=1.5)) for x in (14.21, 15.1, 15.99)] + [('cubicle_front', x, 18.36, 0, dict(w=.89)) for x in (13.77, 14.655, 15.545, 16.435)] + [('wc_pan', x, 19.5, 0, {}) for x in (13.77, 14.655, 15.545, 16.435)],
+    + [('cubicle_panel', x, 19.07, 90, dict(w=1.42)) for x in (14.21, 15.1, 15.99)] + [('cubicle_front', x, 18.36, 0, dict(w=.89)) for x in (13.77, 14.655, 15.545, 16.435)] + [('wc_pan', x, 19.5, 0, {}) for x in (13.77, 14.655, 15.545, 16.435)],
  'janitor_g': [('mop_sink', 16.56, 13.6, 90, {}), ('shelf_cleaning', 16.2, 12.37, 180, {}), ('mop_bucket', 15.76, 13.85, 90, {})],
- 'svc_g_n': [('cage_trolley', -16.0, -26.5, 180, {}), ('cage_trolley', -15.1, -26.5, 180, {}), ('pallet_boxes', -8.4, -26.4, 180, {}), ('rack_rail', -5.6, -26.5, 180, {}), ('trash_bin', 11.0, -26.55, 180, {}), ('hand_truck', 11.8, -26.5, 180, {}), ('cage_trolley', 20.4, -26.5, 180, {}), ('pallet_boxes', 22.0, -26.4, 180, {}), ('box_carton', 22.9, -26.6, 170, {})],
+ 'svc_g_n': [('cage_trolley', -16.0, -26.5, 180, {}), ('cage_trolley', -15.1, -26.5, 180, {}), ('pallet_boxes', -10.6, -26.4, 180, {}), ('rack_rail', -5.6, -26.5, 180, {}), ('trash_bin', 11.0, -26.55, 180, {}), ('hand_truck', 11.8, -26.5, 180, {}), ('cage_trolley', 20.4, -26.5, 180, {}), ('pallet_boxes', 22.0, -26.4, 180, {}), ('box_carton', 22.9, -26.6, 170, {})],
  'toys_stock': rep('shelf_metal', (-.1, 1.5, 6.5, 8.1), (-32.6,), 180) + [('shelf_metal', -.62, -30.0, -90, {}), ('shelf_metal', -.62, -28.4, -90, {}), ('shelf_metal', 8.62, -30.8, 90, {}), ('pallet_boxes', 6.9, -28.3, 90, {}), ('ball_bin', 1.2, -29.9, 20, {}), ('hand_truck', 8.5, -29.4, 90, {}), ('box_carton', 3.0, -31.8, 30, {}), ('box_carton', 3.02, -27.6, 0, dict(door='d_toysstock'))],
  'staff_room': [('lockers_row', 17.6, -32.6, 180, dict(hide='hide_staff_locker')), ('lockers_row', 15.9, -32.6, 180, {}), ('kitchen_counter', 9.5, -31.4, -90, {}), ('fridge_home', 9.5, -29.9, -90, {}), ('staff_table', 11.9, -30.6, 90, {}), ('sofa', 12.4, -32.42, 180, {}), ('corkboard', 18.86, -28.2, 90, HI(1.2)), ('clock_wall', 9.16, -28.4, -90, HI(2.1)), ('desk_office', 18.45, -30.3, 90, {}), ('office_chair', 17.7, -30.3, -90, {})]
     + [('cafe_chair', x, z, q, {}) for x, z, q in ((11.2, -31.0, -90), (11.2, -30.1, -90), (12.6, -31.0, 90), (12.6, -30.1, 90))],
@@ -575,10 +581,10 @@ FURN = {
     ('bed_double', -17.3, -45.33, 180, dict(hide='hide_bed_2')), ('nightstand', -18.45, -46.15, 180, {}), ('lamp_table', -18.45, -46.15, 180, HI(.52, lamp=2)), ('wardrobe', -19.2, -42.9, -90, {}), ('bench', -17.3, -43.7, 0, {}),
     ('wardrobe_slat', -5.41, -45.3, 90, dict(hide='hide_wardrobe_3')), ('wardrobe_slat', -5.41, -43.2, 90, {}), ('mirror_stand', -11.3, -46.0, -135, {}), ('ottoman', -9.6, -43.9, 0, {}), ('shoe_shelf', -10.0, -46.26, 180, {}), ('dresser', -11.6, -41.95, -90, {}), ('lamp_table', -11.6, -41.95, -90, HI(.93, lamp=3)),
     ('bathtub', -9.2, -51.5, 180, {}), ('shower', -6.3, -51.4, 180, dict(hide='hide_shower')), ('wc_pan', -11.2, -51.5, 180, {}), ('basin_home', -10.6, -46.82, 0, {}), ('basin_home', -9.8, -46.82, 0, {}), ('mirror_wall_home', -10.2, -46.58, 0, HI(1.1, lamp=4)),
-    ('kitchen_island', -28.1, -44.0, 0, dict(cover='hide_isle')), ('kitchen_counter', -30.58, -44.6, -90, {}), ('kitchen_counter', -30.58, -42.7, -90, {}), ('stove', -30.55, -46.05, -90, {}), ('fridge_home', -26.4, -46.05, 180, {}), ('stool', -28.6, -43.2, 0, {}), ('stool', -27.6, -43.2, 0, {}), ('lamp_table', -28.1, -44.0, 0, HI(1.9, lamp=5)),
+    ('kitchen_island', -28.1, -44.0, 0, dict(cover='hide_isle')), ('kitchen_counter', -30.58, -44.6, -90, {}), ('kitchen_counter', -30.58, -42.7, -90, {}), ('stove', -30.55, -46.05, -90, {}), ('fridge_home', -26.4, -46.05, 180, {}), ('stool', -28.6, -43.2, 0, {}), ('stool', -27.6, -43.2, 0, {}), ('lamp_table', -28.1, -44.0, 0, HI(1.9, lamp=5, look='lamp_pendant')),
     ('bunk_bed', -23.9, -50.9, 180, {}), ('bunk_bed', -21.1, -50.9, 180, {}), ('nightstand', -22.5, -51.65, 180, {}), ('lamp_table', -22.5, -51.65, 180, HI(.52, lamp=6)), ('rug_play', -22.5, -48.2, 0, {}), ('dresser', -20.6, -46.84, 0, {}),
     ('sofa_corner', -28.4, -30.15, 0, dict(cover='hide_sofa')), ('armchair', -30.3, -31.2, -90, {}), ('tv_bench', -29.7, -32.7, 180, {}), ('crt_tv', -29.7, -32.7, 180, HI(.45)), ('bookcase', -25.0, -27.32, 0, {}), ('bookcase', -26.0, -27.32, 0, {}), ('lamp_table', -30.5, -29.9, 0, HI(.0, lamp=7)),
-    ('dining_table', -27.5, -36.0, 0, dict(hide='hide_dining')), ('lamp_table', -27.5, -36.0, 0, HI(1.7, lamp=8)), ('dresser', -30.6, -36.0, -90, {}), ('bookcase', -24.32, -36.6, 90, {}),
+    ('dining_table', -27.5, -36.0, 0, dict(hide='hide_dining')), ('lamp_table', -27.5, -36.0, 0, HI(1.7, lamp=8, look='lamp_pendant')), ('dresser', -30.6, -36.0, -90, {}), ('bookcase', -24.32, -36.6, 90, {}),
     ('desk_home', -20.23, -44.7, 90, {}), ('office_chair', -20.95, -44.7, -90, {}), ('bookcase', -24.4, -46.24, 180, {}), ('bookcase', -20.6, -46.24, 180, {}), ('lamp_table', -20.2, -45.2, 90, HI(.76, lamp=9)), ('armchair', -24.6, -41.9, -60, {}),
     ('armchair', -7.1, -37.45, 180, dict(cover='hide_parlour')), ('sofa', -9.8, -33.62, 0, {}), ('dresser', -5.38, -35.6, 90, {}), ('crt_tv', -5.4, -35.6, 90, HI(.93)), ('rug_persian', -8.4, -35.4, 90, {}), ('nightstand', -8.35, -33.45, 0, {}), ('lamp_table', -8.35, -33.45, 0, HI(.52, lamp=10)), ('bookcase', -11.76, -34.6, -90, {}),
     ('garden_shed', -29.8, -51.0, 180, dict(hide='hide_garden')), ('garden_table', -27.2, -47.9, 0, {}), ('cafe_chair', -28.1, -47.9, -90, {}), ('cafe_chair', -26.3, -47.9, 90, {}), ('planter_snake', -26.0, -51.5, 180, {}), ('planter_box', -27.4, -51.45, 180, {}), ('lamp_table', -27.2, -47.9, 0, HI(.74, lamp=13)),
@@ -613,7 +619,7 @@ FURN = {
  'ew_portrait': [('counter_shop', 45.3, -6.4, -90, dict(cover='hide_portrait_desk')), ('portrait_frames', 43.15, -10.6, -90, HI(.9)), ('photo_backdrop', 49.4, -13.9, 180, dict(hide='hide_backdrop')), ('portrait_camera', 49.4, -9.2, 0, {}), ('studio_light', 47.0, -10.9, -150, {}), ('studio_light', 51.9, -10.9, 150, {}), ('stool', 46.7, -12.9, 0, {}), ('sofa', 51.9, -5.0, 0, {}), ('shelf_metal', 52.6, -13.0, 90, {}), ('mirror_stand', 52.4, -8.0, 90, {})],
  'ew_pets': [('fish_tank', 53.45, -10.2, -90, {}), ('counter_shop', 55.75, -7.4, -90, dict(cover='hide_pets_till')), ('kennel_row', 64.3, -14.6, 90, dict(hide='hide_kennel')), ('kennel_row', 64.3, -13.4, 90, {}), ('kennel_row', 64.3, -12.2, 90, {}), ('gondola_toys', 57.2, -12.2, 90, {}), ('gondola_toys', 57.2, -14.0, 90, {}), ('pet_pen', 62.2, -7.0, 0, dict(cover='hide_pets_pen')), ('pet_pen', 62.2, -9.6, 0, {}), ('shelf_metal', 53.5, -13.6, -90, {}), ('shelf_metal', 53.5, -15.1, -90, {})],
  'ew_travel': [('desk_office', 67.4, -9.4, 0, {}), ('desk_office', 70.0, -9.4, 0, dict(cover='hide_travel')), ('desk_office', 72.6, -9.4, 0, {}), ('office_chair', 67.4, -10.2, 180, {}), ('office_chair', 72.6, -10.2, 180, {}), ('cafe_chair', 67.4, -8.5, 0, {}), ('cafe_chair', 70.0, -8.5, 0, {}), ('cafe_chair', 72.6, -8.5, 0, {}), ('brochure_rack', 65.35, -7.0, -90, {}), ('brochure_rack', 65.35, -9.0, -90, {}), ('brochure_rack', 74.65, -8.0, 90, {}), ('filing_cabinet', 66.0, -15.4, 180, {}), ('filing_cabinet', 66.6, -15.4, 180, {}), ('sofa', 74.4, -12.6, 90, {})],
- 'ew_end': [('planter_palm', 79.6, 9.6, 0, {}), ('bench_sheeted', 76.0, 9.2, -90, dict(hide='hide_sheet_5')), ('trash_bin', 80.5, 1.6, 90, {}), ('escalator_sign', 80.4, -1.6, 0, {}), ('mall_map', 80.55, 3.2, 90, {})],
+ 'ew_end': [('planter_palm', 79.6, 9.6, 0, {}), ('bench_sheeted', 76.0, 9.2, -90, dict(hide='hide_sheet_5')), ('trash_bin', 80.5, 1.6, 90, {}), ('escalator_sign', 80.4, -1.6, 0, {}), ('mall_map', 80.55, .2, 90, {})],
  'ew_rear': [('pallet_boxes', 36.0, -18.4, 180, {}), ('cage_trolley', 42.0, -18.5, 180, {}), ('trash_bin', 50.6, -18.55, 180, {}), ('shelf_metal', 63.4, -18.6, 180, {}), ('boxes_stack', 66.0, -18.6, 180, {})],
  'ew_link': [('pallet_wrapped', 33.4, -24.0, 90, {}), ('hand_truck', 33.6, -22.6, 90, {})],
  'cat_ring': [('folding_chair', 6.4, 8.05, 0, dict(watch='fountain')), ('folding_chair', 12.15, -6.65, 90, dict(watch='camp')), ('folding_chair', 13.3, 11.0, -90, dict(watch='toilets')), ('popcorn_bucket', 6.85, 8.1, 0, {}), ('popcorn_bucket', 12.2, -6.2, 0, {}), ('popcorn_bucket', 13.35, 11.5, 0, {})],
@@ -623,6 +629,7 @@ FURN = {
 }
 # things of today's rooms that stood where a door opens now, or on the wrong side of a hiding place: id: (x, z, yaw) or None (taken away). Filled by hand after check_layout.py names them
 PROP_MOVES = {
+ 'concourse_g_escalator_sign_1': (-.45, -5.74, 90), 'concourse_g_escalator_sign_2': (-.45, -3.4, 90), 'concourse_f_escalator_sign_2': (10.45, -2.86, -90),      # beside the post of the escalator, off the glass floor
  'loading_extinguisher_1': (-4.2, 23.779, 0),                       # its old place is now the edge of the sealed side door
  'bellamys_shelf_clothes_1': None,                                  # makes room for the alteration cupboard (hide_bell_cupboard)
  'coffee_sofa_1': (-18.72, 16.6, 90), 'coffee_ottoman_1': (-20.25, 16.5, 0),      # room to crouch between the sofa and the wall (hide_coffee_sofa)
@@ -702,7 +709,9 @@ ITEMS = {
 CAMPS = {'sofa': ('camp_sofa', -18.7, 16.6, 'the default'), 'ballpit': ('camp_pit', 3.4, -16.4, 'edge of the pit'), 'cinema': ('camp_row', -26.8, -20.0, 'front row')}      # anchor beside it, middle of the sleeping place
 # doors shut at the start of the night; each beat says what it changes. Shutters with a gap are open for somebody who crouches
 SHUT_AT_NIGHT = ['d_main', 'd_exit', 'd_toys', 'd_volt', 'd_arcade', 'd_dock', 'd_cin_rear', 'd_chapel_n', 'd_lift_g', 'd_lift_f', 'd_lift_b', 'd_lift_b_e', 'd_lift_m']
-SHUT_BY_DAY = ['d_exit', 'd_dock', 'd_chapel_n', 'd_lift_b_e', 'd_lift_m', 'd_ew_site', 'd_link_a', 'd_link_b']
+SHUT_BY_DAY = ['d_exit', 'd_dock', 'd_chapel_n', 'd_lift_b_e', 'd_lift_m', 'd_ew_site', 'd_link_a', 'd_link_b',
+ # staff doors: while there is staff nobody gets through one, and none of them invites him to try (no handle, no prompt). The last one out leaves them on the latch: SHUT_AT_NIGHT takes the place of this list at closing time
+ 'd_bell_rear', 'd_toys_rear', 'd_volt_rear', 'd_bell_toys', 'd_toys_volt', 'd_home_rear', 'd_wc_a', 'd_stairs_b', 'd_security', 'd_play_arcade', 'd_cinema_play', 'd_cin_rear', 'd_play_rear', 'd_arc_rear', 'd_home_f', 'd_homestock_f', 'd_home_stock2']
 # beats: (id, title, clock, minutes, place (storey, x, z) or None, tension, kind, [near hide, good hide], [items], {open, close, hunt: rooms, chase: way points})
 STEPS = [
  ('c0.01', 'cold_open', '14 Jun 1996', 1.0, None, 5, 'still', [], [], {}), ('c0.02', 'refresh', '16:10', 2.0, None, 1, 'look', [], [], {}), ('c0.03', 'go_live', '16:25', 2.5, None, 2, 'hands', [], [], {}),
@@ -726,7 +735,7 @@ STEPS = [
  ('c4.23', 'he_lives_here', '02:55', 4.5, ('G', 37, -9.8), 7, 'hide', ['hide_salon_dryer', 'hide_salon_back'], ['repair_kit', 'car_key', 'appointment_book', 'crackers'], dict(hunt=['ew_street', 'ew_court', 'ew_salon', 'ew_portrait', 'ew_pets', 'ew_travel'])),
  ('c4.24', 'level_p', '03:02', 3.0, ('B', 62, 10.6), 8, 'walk', ['hide_under_car', 'hide_boot'], [], dict(hunt=['car_park'], chase=[('B', 62, 10.6), ('B', 41, 10.6), ('B', 40.6, 0), ('B', 34, 0), ('B', 21.4, 0)])), ('c4.25', 'above', '03:07', 2.5, ('C', 0, -10), 4, 'look', [], [], dict(open=['ladder_exit', 'ladder_home'])),
  ('c4.09', 'crackers', '03:12', 3.5, ('R', 10.6, 6), 1, 'breathe', [], [], {}), ('c4.10', 'unique_viewers', '03:12', 4.0, ('R', 14, 8), 5, 'listen', [], [], {}), ('c5.21', 'last_round', '04:40', 1.5, ('G', 0, 4.5), 6, 'walk', ['hide_info', 'hide_photo_booth'], ['winding_handle'], dict(lower=['d_toys', 'd_volt', 'd_arcade'])), ('c5.01', 'the_crank', '04:43', 1.5, ('G', 0, 22.6), 8, 'hands', ['hide_info', 'hide_photo_booth'], [], {}),
- ('c5.02', 'the_loop', '04:45', 3.0, ('F', 0, 8.5), 10, 'fast', ['hide_locker_sec', 'hide_photo_booth'], [], dict(hunt=['concourse_g', 'concourse_f'], chase=[('G', 0, 22.6), ('G', 0, 14), ('G', -.6, 6), ('G', -.6, -4.9), 'esc_up', ('F', 12.6, -4.9), ('F', 13, 0), ('F', 12.6, 8.4), ('F', 0, 8.5), ('F', -8.3, 12.6), ('F', -8.3, 16.6), ('F', -17, 16.7), ('F', -25, 16.6), ('F', -25, 12.6), ('F', -29.8, 8.5), ('F', -32.3, 8.4), 'stairs_gf', ('G', -32.3, -5), ('G', -29.6, -5), ('G', -20, -9.4), ('G', -12, -1), ('G', -6, 4.4), ('G', 0, 3.4)])),
+ ('c5.02', 'the_loop', '04:45', 3.0, ('F', 0, 8.5), 10, 'fast', ['hide_locker_sec', 'hide_photo_booth'], [], dict(hunt=['concourse_g', 'concourse_f'], chase=[('G', 0, 22.6), ('G', 0, 14), ('G', -.6, 6), ('G', -.6, -5.2), 'esc_up', ('F', 12.6, -5.2), ('F', 13, 0), ('F', 12.6, 8.4), ('F', 0, 8.5), ('F', -8.3, 12.6), ('F', -8.3, 16.6), ('F', -17, 16.7), ('F', -25, 16.6), ('F', -25, 12.6), ('F', -29.8, 8.5), ('F', -32.3, 8.4), 'stairs_gf', ('G', -32.3, -5), ('G', -29.6, -5), ('G', -20, -9.4), ('G', -12, -1), ('G', -6, 4.4), ('G', 0, 3.4)])),
  ('c5.03', 'the_glass', '04:48', 1.0, ('G', 0, 3.4), 9, 'fall', [], [], {}), ('c5.04', 'quiet', '04:50', 2.0, ('B', 0, 1), 2, 'breathe', [], [], dict(open=['d_chapel_n'])), ('c5.05', 'eight_plinths', '04:56', 3.5, ('B', 3.6, -20.4), 9, 'still', ['hide_studio_flat', 'hide_risers'], [], {}), ('c5.06', 'his_hand', '05:01', .5, ('B', 0, -20), 7, 'choose', [], [], {}), ('c5.07', 'the_door', '05:04', 2.0, ('G', 0, 22.6), 6, 'hands', [], ['winding_handle'], dict(open=['d_main'])),
  ('ending', '(09) and epilogue', 'dawn', 5.0, None, 3, 'look', [], [], {}),
 ]
@@ -943,10 +952,11 @@ def make_props(data):
     for room, things in FURN.items():
         m.enter(room)
         for t, x, z, yaw, o in things:
-            o = dict(o); h = o.pop('h', 0.); w = o.pop('w', None); pid = o.pop('id', None); rot = o.pop('rot', None); wall = m.cat[t]['wall']; solid = None if not m.cat[t].get('new') else bool(NEW_TYPES[t][4])
+            o = dict(o); h = o.pop('h', 0.); w = o.pop('w', None); pid = o.pop('id', None); rot = o.pop('rot', None); look = o.pop('look', None); wall = m.cat[t]['wall']; solid = None if not m.cat[t].get('new') else bool(NEW_TYPES[t][4])
             if t in ('lamp_table',): solid = False
             p = m.put(t, x, z, yaw if rot is None else rot, h, id=pid, solid=solid, extra=o)
             p['new'] = True
+            if look: p['type'] = look; p['size'] = list(m.cat[look]['size'])      # another model under the same name: the ids of all the others stay
             if w: p['size'] = [w, *p['size'][1:]]
             if m.cat[t].get('new'):
                 k = p['size'][0] / m.cat[t]['size'][0]; c = NEW_COLLIDERS.get(t)
@@ -985,7 +995,7 @@ def make_lights(data):
         out['main_' + n] = dict(room=n, circuit=c, layer='main', baked=True, fitting=name, kelvin=k, switched_by=by, fittings=[[p[0], round(y, 2), p[1]] for p in f if p not in night or c == 'night'])
         if c != 'night': out['night_' + n] = dict(room=n, circuit='night', layer='emer', baked=True, fitting=name, kelvin=k, switched_by='always' if 'motion' not in by else by, fittings=[[p[0], round(y, 2), p[1]] for p in night])
     for p in data['props']:      # one lamp in every furnished room: he puts them out one after the other (c4.21)
-        if 'lamp' in p['extra']: out[f"lamp_home_{p['extra']['lamp']}"] = dict(room=p['room_'], area=f"home_{p['extra']['lamp']}", circuit='shop_home', layer='main', baked=False, fitting='set lamp', kelvin=2700, switched_by='hand', fittings=[[p['pos'][0], round(p['pos'][1] + .35, 2), p['pos'][2]]])
+        if 'lamp' in p['extra']: out[f"lamp_home_{p['extra']['lamp']}"] = dict(room=p['room_'], area=f"home_{p['extra']['lamp']}", circuit='shop_home', layer='main', baked=False, fitting='set lamp', kelvin=2700, switched_by='hand', fittings=[[p['pos'][0], round(p['pos'][1] + (.05 if p['type'] == 'lamp_pendant' else .35), 2), p['pos'][2]]])
     return out
 _old = None
 def old_layout():

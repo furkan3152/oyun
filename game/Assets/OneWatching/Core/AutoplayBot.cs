@@ -48,7 +48,7 @@ namespace OneWatching
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
         void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } bool noWay; float endAt = -1, asked, reading, grip; string reached_, begun; int again;
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } bool noWay; float lightAt, endAt = -1, asked, reading, grip; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
         {
@@ -84,10 +84,10 @@ namespace OneWatching
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
             if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
-            if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { if ((asked += dt) % 1.2f < .8f) { if (held == null) Hold("Interact"); } else if (held == "Interact") Release(); return; } asked = 0f;
+            if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { Asked(G.Player, dt); return; } asked = 0f;
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
-            if (Dies(p, dt) || Aside(p, dt) || !has || OnEight(p)) return;
+            Lights(p); if (Dies(p, dt) || Aside(p, dt) || !has || OnEight(p)) return;
             if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             // a paper he holds before his eyes: he reads it, then he puts it away
@@ -99,7 +99,7 @@ namespace OneWatching
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
                 case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
-                case "answer": if (Hunter(p) is { } comes) p.AimAt(comes); else if (p.InFocus is { } thing) p.AimAt(p.EyePos * 2f - thing.Focus); /* an answer is only taken while nothing else is before him */ if (held != null && held != "Interact") Release(); if (BotRules.Presses(goalAge, 1.2f, .3f)) Hold("Interact"); else if (held == "Interact") Release(); break;
+                case "answer": Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); if (p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered) Press("HoldBreath", true); else Press("HoldBreath", false); break;
@@ -126,7 +126,12 @@ namespace OneWatching
         /// <summary>There is no way for his feet: where the floor ends that he can get to.</summary>
         static string Gap(Vector3 from, Vector3 to)
         {
-            bool a = UnityEngine.AI.NavMesh.SamplePosition(from, out var f, 1.4f, -1), b = UnityEngine.AI.NavMesh.SamplePosition(to, out var g, 1.4f, -1); if (!a || !b) return ", no way:" + (a ? "" : " he stands on no floor") + (b ? "" : " no floor there"); var way = new UnityEngine.AI.NavMeshPath(); UnityEngine.AI.NavMesh.CalculatePath(f.position, g.position, -1, way); var c = way.corners; return $", no way: {way.status}, {(c.Length > 0 ? "ends at " + c[^1].ToString("F1") : "nothing")}, there {g.position:F1}";
+            bool a = UnityEngine.AI.NavMesh.SamplePosition(from, out var f, 1.4f, -1), b = UnityEngine.AI.NavMesh.SamplePosition(to, out var g, 1.4f, -1); if (!a || !b) return ", no way:" + (a ? "" : " he stands on no floor") + (b ? "" : " no floor there"); var way = new UnityEngine.AI.NavMeshPath(); UnityEngine.AI.NavMesh.CalculatePath(f.position, g.position, -1, way); var c = way.corners; string shut = ""; if (G.World?.Doors is { } doors) foreach (var d in doors) { if ((d.Position - from).magnitude > 40f || Mathf.Abs(d.Position.y - from.y) > 2f || G.Layout == null || !G.Layout.Doors.TryGetValue(d.Id, out var def)) continue; bool through = Through(d.Position, def.AlongX ? Vector3.forward : Vector3.right, out string there); if (!d.Passable || !through) shut += $" {d.Id} {d.Openness:0.00}{(d.Locked ? " locked" : "")}{(d.Passable ? " BLOCKED by" + there : "")}"; } return $", shut:{shut}, no way: {way.status}, {(c.Length > 0 ? "ends at " + c[^1].ToString("F1") : "nothing")}, there {g.position:F1}";
+        }
+        static bool Through(Vector3 at, Vector3 n, out string there)
+        {
+            there = ""; var way = new UnityEngine.AI.NavMeshPath(); bool ok = UnityEngine.AI.NavMesh.SamplePosition(at - n * .8f, out var a, .5f, -1) && UnityEngine.AI.NavMesh.SamplePosition(at + n * .8f, out var b, .5f, -1) && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, -1, way) && way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && way.corners.Length < 5;
+            if (!ok) foreach (var c in Physics.OverlapBox(at + Vector3.up, new Vector3(.8f, .7f, .8f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) there += $" {c.name}/{(c.transform.parent ? c.transform.parent.name : "-")}{c.bounds.min:F1}{c.bounds.max:F1}"; return ok;
         }
         /// <summary>What stands in the way, at the height of a knee, a hip and a head.</summary>
         static string Bumps(Vector3 me, Vector3 to)
@@ -145,10 +150,21 @@ namespace OneWatching
         {
             Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } return at;
         }
+        /// <summary>She asks: a longer press, again and again. It is only taken while nothing else is before him, so he looks away from whatever has a prompt; whoever is after him comes first.</summary>
+        void Asked(IPlayer p, float dt)
+        {
+            if (held != null && held != "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); else if (p.InFocus is { } thing) { p.AimAt(p.EyePos * 2f - thing.Focus); if (held == "Interact") Release(); asked = 0f; return; }
+            if ((asked += dt) % 1.5f < 1.2f) Hold("Interact"); else if (held == "Interact") Release();
+        }
+        /// <summary>It is dark where he stands: he switches his light on, like anybody. Where it is bright he switches it off again.</summary>
+        void Lights(IPlayer p)
+        {
+            if (t < lightAt || G.World == null || !p.FlashlightAvailable || p.HidingIn != null || p.Held == "fuel_can" || G.UI is { PhoneOpen: true } || GameInput.Suspended) return; lightAt = t + 1.5f; float here = G.World.LightAt(p.Transform.position + Vector3.up * 1.2f, false); if (p.Flashlight ? here > .6f : here < .3f) { Press("Flashlight", true); Press("Flashlight", false); }
+        }
         /// <summary>His hands are in a panel and somebody comes up behind him: a look over the shoulder now and then, as anybody does who hears steps.</summary>
         void LooksBack(float dt)
         {
-            grip += dt; bool comes = G.Player is { Dead: false } p && p.Transform && Hunter(p) != null; if (comes && grip % 2.2f < 1f) Hold("LookBack"); else Release();
+            grip += dt; var p = G.Player; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : 2.4f; if (at != null && grip % round < .8f) Hold("LookBack"); else Release();
         }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
         void Use(IPlayer p, float reach)

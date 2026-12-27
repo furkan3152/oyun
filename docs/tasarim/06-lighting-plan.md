@@ -1,7 +1,7 @@
 # 06 Lighting plan
 
 Binding for whoever places, bakes, switches or grades light. Law: `05-art-direction.md` 1c and `08-mall-logic.md` 4. Places and times: `14-night-map.md`, `02-beat-sheet.md`.
-The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 160 story lamps, 465 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
+The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 160 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
 
 ## 1. What light does to the player
 
@@ -884,11 +884,11 @@ Lamps are counted per gang. `Bake` is the target for main and emer.
 | `janitor_g` | 1 | service | main | EAST | circuit | batten | 1 (1/0/0/0/0/0) | 0.28 / 0.01 |
 | `closed_shop_b` | 1 | shop | main | EAST | shut | batten | 0 | 0.48 / 0.01 |
 | `stairs_g` | 1 | service | night | WEST | circuit | bulkhead | 3 (1/0/1/1/0/0) | 0.28 / 0.01 |
-| `svc_g_n` | 3 | service | main | EAST | circuit | batten | 9 (2/1/2/1/1/2) | 0.28 / 0.01 |
+| `svc_g_n` | 3 | service | main | EAST | circuit | batten | 7 (1/2/3/1/0/0) | 0.28 / 0.01 |
 | `toys_stock` | 3 | service | shop_toy_kingdom | EAST | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
 | `staff_room` | 3 | service | main | EAST | circuit | panel | 6 (1/1/1/1/1/1) | 0.28 / 0.01 |
 | `meter_room` | 3 | service | main | EAST | shut | batten | 0 | 0.28 / 0.01 |
-| `home_stairs` | 5 | home | shop_bellamys | UPPER | hours | downlight | 8 (2/1/1/1/1/2) | 0.4 / 0.006 |
+| `home_stairs` | 5 | home | shop_bellamys | UPPER | landing | globe | 4 (1/0/0/0/0/3) | 0.4 / 0.006 |
 | `concourse_f` | 4 | public | main | UPPER | circuit | downlight | 24 (5/5/4/4/3/3) | 0.55 / 0.02 |
 | `cinema_foyer` | 4 | public | shop_cinema | UPPER | circuit | downlight | 7 (1/1/2/1/1/1) | 0.55 / 0.02 |
 | `cinema` | 4 | hall | shop_cinema | UPPER | circuit | track | 6 (1/1/1/1/1/1) | 0.26 / 0.01 |
@@ -899,7 +899,7 @@ Lamps are counted per gang. `Bake` is the target for main and emer.
 | `exit_corridor` | 4 | service | night | UPPER | circuit | batten | 4 (1/1/1/1/0/0) | 0.28 / 0.01 |
 | `exit_lobby` | 4 | service | night | UPPER | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
 | `stairs_f` | 4 | service | night | UPPER | circuit | bulkhead | 3 (1/0/1/1/0/0) | 0.28 / 0.01 |
-| `svc_f_n` | 3 | service | main | EAST | circuit | batten | 10 (2/1/2/1/1/3) | 0.28 / 0.01 |
+| `svc_f_n` | 3 | service | main | EAST | circuit | batten | 8 (1/2/2/1/1/1) | 0.28 / 0.01 |
 | `wc_f` | 4 | service | night | UPPER | circuit | downlight | 2 (0/1/1/0/0/0) | 0.28 / 0.01 |
 | `wc_f_men` | 4 | service | night | UPPER | circuit | downlight | 6 (0/2/1/1/1/1) | 0.28 / 0.01 |
 | `wc_f_women` | 4 | service | night | UPPER | circuit | downlight | 6 (0/2/1/1/1/1) | 0.28 / 0.01 |
@@ -908,7 +908,7 @@ Lamps are counted per gang. `Bake` is the target for main and emer.
 | `first_aid` | 4 | service | night | UPPER | circuit | panel | 6 (0/2/1/1/1/1) | 0.28 / 0.01 |
 | `home_floor` | 5 | home | shop_home | UPPER | hours | track | 16 (3/2/3/2/2/4) | 0.4 / 0.006 |
 | `home_beds` | 5 | home | shop_home | UPPER | hours | track | 6 (1/1/1/1/1/1) | 0.4 / 0.006 |
-| `home_stock` | 5 | service | main | UPPER | circuit | batten | 6 (1/1/1/1/1/1) | 0.28 / 0.01 |
+| `home_stock` | 5 | service | main | UPPER | circuit | batten | 5 (1/0/1/1/1/1) | 0.28 / 0.01 |
 | `stairs_b` | 6 | service | night | BELOW | circuit | bulkhead | 3 (1/0/1/1/0/0) | 0.28 / 0.01 |
 | `svc_west` | 6 | service | main | BELOW | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
 | `svc_n` | 6 | service | main | BELOW | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
@@ -923,28 +923,28 @@ Lamps are counted per gang. `Bake` is the target for main and emer.
 | `generator` | 6 | store | main | BELOW | circuit | dome | 7 (1/1/2/1/1/1) | 0.26 / 0.007 |
 | `boiler` | 6 | store | main | BELOW | circuit | dome | 6 (1/1/1/1/1/1) | 0.26 / 0.007 |
 | `loading` | 6 | store | main | BELOW | circuit | dome | 5 (1/1/1/1/1/0) | 0.26 / 0.007 |
-| `svc_b_n` | 6 | service | main | BELOW | circuit | batten | 8 (2/1/1/1/1/2) | 0.28 / 0.01 |
+| `svc_b_n` | 6 | service | main | BELOW | circuit | batten | 7 (1/1/2/1/1/1) | 0.28 / 0.01 |
 | `workshop` | 6 | store | main | BELOW | circuit | batten | 8 (2/1/1/1/1/2) | 0.26 / 0.007 |
-| `costume_store` | 6 | store | main | BELOW | circuit | dome | 6 (1/1/1/1/1/1) | 0.26 / 0.007 |
+| `costume_store` | 6 | store | main | BELOW | circuit | dome | 8 (1/1/2/1/1/2) | 0.26 / 0.007 |
 | `trailer` | 6 | store | none | BELOW | circuit | batten | 3 (1/0/1/0/0/1) | 0.26 / 0.007 |
 | `svc_b_e` | 10 | service | main | BELOW | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
 | `park_lobby` | 10 | service | vending | BELOW | circuit | panel | 6 (1/1/1/1/1/1) | 0.28 / 0.01 |
-| `car_park` | 10 | park | main | BELOW | motion | bay | 30 (5/4/5/4/4/8) | 0.24 / 0.006 |
-| `ew_street` | 9 | wing | main | EAST | dead | pendant | 7 (2/1/1/1/1/1) | 0.3 / 0.016 |
+| `car_park` | 10 | park | main | BELOW | motion | bay | 31 (5/4/6/4/4/8) | 0.24 / 0.006 |
+| `ew_street` | 9 | wing | main | EAST | dead | pendant | 7 (1/2/1/1/1/1) | 0.3 / 0.016 |
 | `ew_salon` | 9 | wing | shop_ew_salon | EAST | dead | downlight | 9 (2/1/2/1/1/2) | 0.3 / 0.016 |
 | `ew_portrait` | 9 | wing | shop_ew_portrait | EAST | dead | track | 6 (1/1/1/1/1/1) | 0.3 / 0.016 |
-| `ew_pets` | 9 | wing | shop_ew_pets | EAST | dead | batten | 9 (2/1/2/1/1/2) | 0.3 / 0.016 |
+| `ew_pets` | 9 | wing | shop_ew_pets | EAST | dead | batten | 8 (1/1/2/1/1/2) | 0.3 / 0.016 |
 | `ew_travel` | 9 | wing | shop_ew_travel | EAST | dead | panel | 6 (1/1/1/1/1/1) | 0.3 / 0.016 |
 | `ew_vacant` | 9 | shop | main | EAST | shut | batten | 0 | 0.48 / 0.01 |
 | `ew_keys` | 9 | shop | main | EAST | shut | batten | 0 | 0.48 / 0.01 |
 | `ew_court` | 9 | wing | main | EAST | dead | pendant | 4 (1/0/1/1/0/1) | 0.3 / 0.016 |
 | `ew_bank` | 9 | shop | main | EAST | shut | batten | 0 | 0.48 / 0.01 |
 | `ew_end` | 9 | wing | main | EAST | dead | pendant | 5 (1/1/1/1/0/1) | 0.3 / 0.016 |
-| `ew_rear` | 9 | service | main | EAST | dead | batten | 9 (2/1/2/1/1/2) | 0.28 / 0.01 |
+| `ew_rear` | 9 | service | main | EAST | dead | batten | 6 (1/1/2/1/1/0) | 0.28 / 0.01 |
 | `ew_link` | 3 | service | main | EAST | dead | batten | 1 (1/0/0/0/0/0) | 0.28 / 0.01 |
 | `cat_ring` | 11 | attic | night | UPPER | hand | cage_lamp | 9 (0/2/2/2/2/1) | 0.16 / 0.006 |
 | `cat_home` | 11 | attic | night | UPPER | hand | cage_lamp | 4 (0/1/1/1/1/0) | 0.16 / 0.006 |
-| `plant` | 11 | service | night | UPPER | circuit | batten | 9 (0/2/2/2/2/1) | 0.28 / 0.01 |
+| `plant` | 11 | service | night | UPPER | circuit | batten | 10 (0/2/3/2/2/1) | 0.28 / 0.01 |
 | `roof` | 11 | roof | none | UPPER | none | moon | 0 | 0 / 0.05 |
 
 ## 15. Story lamps
