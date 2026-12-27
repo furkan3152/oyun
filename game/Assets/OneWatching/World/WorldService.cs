@@ -139,7 +139,7 @@ namespace OneWatching.World
         void Merge()
         {
             var alone = new HashSet<Renderer>(); foreach (var (id, g) in mall.Props) if (g && (id == "street_clock" || g.transform.childCount > 0 && dust.Has(g))) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) alone.Add(r); foreach (var l in lampList) alone.Add(l.Bulb); alone.Remove(null); var watch = System.Diagnostics.Stopwatch.StartNew(); mall.Merged = new Merged(mall, alone);
-            Debug.Log($"World: {mall.Merged.Parts} things that never move are drawn as {mall.Merged.Meshes} meshes ({mall.Merged.Vertices / 1000}k vertices, {mall.Merged.Bytes >> 20} MB, triangles by level and of the shadows before and after {mall.Merged.Triangles}, {watch.ElapsedMilliseconds} ms); {mall.Merged.Alone} stay by themselves");
+            Debug.Log($"World: {mall.Merged.Parts} things that never move are drawn as {mall.Merged.Meshes} meshes ({mall.Merged.Vertices / 1000}k vertices, {mall.Merged.Bytes >> 20} MB, triangles of the picture, of the shadows before and after {mall.Merged.Triangles}, {watch.ElapsedMilliseconds} ms); {mall.Merged.Alone} stay by themselves");
         }
         public GameObject SpawnProp(string type, Vector3 pos, float yaw, string id = null)
         {

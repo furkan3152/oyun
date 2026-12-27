@@ -94,18 +94,20 @@ namespace OneWatching.Tests
         {
             var p = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>(); for (int r = 0; r <= rings; r++) for (int i = 0; i <= round; i++) { float a = i % round * Mathf.PI * 2 / round; var d = new Vector3(0, Mathf.Cos(a), Mathf.Sin(a)); p.Add(d * radius + Vector3.right * length * r / rings); n.Add(d); } int w = round + 1; for (int r = 0; r < rings; r++) for (int i = 0; i < round; i++) { int a = r * w + i; t.AddRange(new[] { a, a + 1, a + w, a + 1, a + w + 1, a + w }); } return (p.ToArray(), n.ToArray(), t.ToArray());
         }
-        [Test] public void FromAfarAThingHasFewerTrianglesButKeepsItsSurface()
+        [Test] public void AShadowHasFewerTrianglesButTheSameShape()
         {
-            var (p, n, t) = Tube(.3f, 1, 64, 40); var less = Coarse.Less(p, n, new Vector2[0], new Color32[0], t, .05f, true); Assert.Less(less.Length, t.Length / 2); Assert.Greater(Coarse.Area(p, less), Coarse.Area(p, t) * .79f); Assert.AreEqual(0, less.Length % 3);
+            var (p, n, t) = Tube(.3f, 1, 64, 40); var less = Coarse.Less(p, n, t, .05f); Assert.Less(less.Length, t.Length / 2); Assert.Greater(Coarse.Area(p, less), Coarse.Area(p, t) * .79f); Assert.AreEqual(0, less.Length % 3);
             for (int i = 0; i < less.Length; i += 3) { var a = Vector3.Cross(p[less[i + 1]] - p[less[i]], p[less[i + 2]] - p[less[i]]); if (a.magnitude > 1e-4f) Assert.Greater(Vector3.Dot(a.normalized, n[less[i]]) * Mathf.Sign(Vector3.Dot(Vector3.Cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]), n[t[0]])), 0, "no face turns round"); }
         }
         [Test] public void AThinRailIsNeverLost()
         {
-            var (p, n, t) = Tube(.004f, 2, 8, 2); foreach (float step in new[] { .006f, .012f, .026f, .05f }) foreach (bool look in new[] { true, false }) Assert.Greater(Coarse.Area(p, Coarse.Less(p, n, new Vector2[0], new Color32[0], t, step, look)), Coarse.Area(p, t) * .79f, step + "");
+            var (p, n, t) = Tube(.004f, 2, 8, 2); foreach (float step in new[] { .006f, .012f, .026f, .05f }) Assert.Greater(Coarse.Area(p, Coarse.Less(p, n, t, step)), Coarse.Area(p, t) * .79f, step + "");
         }
-        [Test] public void ColoursDoNotMixFromAfar()
+        [Test] public void ALargeFaceStaysInItsPlane()
         {
-            var (p, n, t) = Tube(.3f, 1, 64, 40); var c = p.Select(q => q.x > .5f ? new Color32(255, 0, 0, 255) : new Color32(0, 0, 255, 255)).ToArray(); var less = Coarse.Less(p, n, new Vector2[0], c, t, .05f, true); int mixed = 0, was = 0; for (int i = 0; i < t.Length; i += 3) if (c[t[i]].r != c[t[i + 1]].r || c[t[i]].r != c[t[i + 2]].r) was++; for (int i = 0; i < less.Length; i += 3) if (c[less[i]].r != c[less[i + 1]].r || c[less[i]].r != c[less[i + 2]].r) mixed++; Assert.LessOrEqual(mixed, was);
+            // a board with a small step round its front: the outermost corner of each cube lies in front of the board
+            var p = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>(); void Ring(float half, float z) { p.Add(new Vector3(-half, -half, z)); p.Add(new Vector3(half, -half, z)); p.Add(new Vector3(half, half, z)); p.Add(new Vector3(-half, half, z)); for (int i = 0; i < 4; i++) n.Add(Vector3.back); } Ring(.5f, 0); Ring(.505f, 0); Ring(.51f, -.012f); Ring(.515f, -.012f); Ring(.52f, 0); t.AddRange(new[] { 0, 2, 1, 0, 3, 2 }); for (int r = 0; r < 4; r++) for (int i = 0; i < 4; i++) { int a = r * 4 + i, b = r * 4 + (i + 1) % 4; t.AddRange(new[] { a, b, a + 4, b, b + 4, a + 4 }); }
+            var less = Coarse.Less(p.ToArray(), n.ToArray(), t.ToArray(), .03f); for (int i = 0; i < less.Length; i += 3) { float size = Vector3.Cross(p[less[i + 1]] - p[less[i]], p[less[i + 2]] - p[less[i]]).magnitude; if (size > .5f) foreach (int k in new[] { 0, 1, 2 }) Assert.AreEqual(0, p[less[i + k]].z, .0031f); }
         }
         static void Portal(RoomPortals p, string door, bool blocked) { foreach (var q in p.Portals) if (q.Door == door) q.Blocked = blocked; }
         [Test] public void TheChapelIsSeenThroughTheGlassFloor() { var l = Layout.Load(); var p = new RoomPortals(l); foreach (var q in p.Portals) q.Blocked = q.Door != null; var eye = new Vector3(0, 1.6f, -4.5f); var m = p.Visible(p.Index("concourse_g"), eye, View(eye, 0, 50)); Assert.IsTrue(Has(p, m, "chapel"), Names(p, m)); eye = new Vector3(0, 1.6f, -8); m = p.Visible(p.Index("concourse_g"), eye, View(eye, 0, -40)); Assert.IsTrue(Has(p, m, "concourse_f"), Names(p, m)); }
