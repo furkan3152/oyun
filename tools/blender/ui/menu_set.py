@@ -11,6 +11,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--w', t
 if __name__ == '__main__': A_ = ap.parse_args(); os.makedirs(A_.out, exist_ok=True)
 D, H, F, PX, HY = 6.2, 1.5, 180., 1075., 470.        # distance to the glass, eye, pixels of P per metre at the glass, the point straight ahead
 XS = [1.06, 1.63, 2.25, 2.80, 3.42, 3.97, 4.60, 5.22]; HS = [.19, .31, .15, .25, .18, .33, .22, .26]; ZS = [-.62, -.80, -.58, -.86, -.64, -.82, -.60, -.70]; SILL = .35      # nobody measured this
+SIGN = "Bellamy's"                                                                      # key_set.py has other letters there
 def seats(): HS[:6] = [.43, .46, .42, .45, .43, .47]                                    # who sits needs a box to sit on
 def plan():
     q = dict(version=1, wall_thickness=.24, storeys={'G': 0}, blocks=[], holes=[], ramps=[], columns=[], anchors={}, hide={}, pose={}, props=[], open=[('x', 'x')],
@@ -32,7 +33,8 @@ def build():
     z.floor('mat_terrazzo_cream', z.worn([[(-9, 4), (12, 4)], [(-.7, 4), (-.7, 0)]]) + band); z.walls([(0, 4.4, 'mat_wall_stone'), (0, 1.2, 'mat_glaze_oxblood'), (1.2, 1.3, 'mat_glaze_bottle')], casing='mat_wood_smoked', reveal='mat_travertine', skip='swe'); z.skirting('mat_travertine', .16, .025)
     tr = [(-6.5, 1.5, 10.5, 3.7)]; [z.cove(*t, 4.4, 0) for t in tr]; z.ceil('mat_ceil_white', [rrect(*t, .35, 5) for t in tr], shapes=[(rrect(*t, .35, 5).buffer(.3), 'mat_wall_smoke') for t in tr])
     front(z, 'n', .48, 6.1, 'mat_wood_black', bulk='mat_marble_black', pil='mat_travertine', lamps=False)
-    with z.at(T(3.2, 3.5, .29)): z.letters("Bellamy's", .5, 'mat_enamel_cream', 'mat_brass', .1, font_='serif', bevel=.01)
+    if SIGN:
+        with z.at(T(3.2, 3.5, .29)): z.letters(SIGN, .5, 'mat_enamel_cream', 'mat_brass', .1, font_='serif', bevel=.01)
     with z.at(T(8.7, 0, -.05)):
         for i in range(32): z.box(-2.2, i * .1, 0, 2.2, i * .1 + .088, .03, 'mat_metalpaint_grey', b=.012)
         z.box(-2.2, 0, 0, 2.2, .06, .06, 'mat_darkmetal', b=.01)

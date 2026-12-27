@@ -103,7 +103,7 @@ def main():
         wet.append(l)
         if a.again or not (dry_ok(l) and have(l)): speak[dry_of(l)] = by[dry_of(l)]
     if a.limit: wet = wet[:a.limit]; speak = {dry_of(l): speak[dry_of(l)] for l in wet if dry_of(l) in speak}
-    nt = lambda l: GEN["takes_important"] if l["important"] else GEN["takes"]
+    nt = lambda l: max(CAST["voices"][l["voice"]]["registers"][l["register"]].get("takes", 0), GEN["takes_important"] if l["important"] else GEN["takes"])
     print(f"{len(keep)} lines, {len(keep) - len(wet)} finished, {len(speak)} to speak ({sum(nt(l) for l in speak.values())} takes, about {sum(nt(l) * (.6 + len(l['say'].split()) / 2.7) for l in speak.values()) / 60:.0f} min of audio), {len(wet) - len(speak)} effects only", flush=True)
     missing = sorted({f"{l['voice']}_{l['register']}" for l in speak.values() if not os.path.exists(os.path.join(REFS, f"{l['voice']}_{l['register']}.wav"))})
     if missing: raise SystemExit("no reference take for: " + ", ".join(missing))

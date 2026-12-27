@@ -26,7 +26,7 @@ namespace OneWatching.UI
     {
         // measured in the render: pixels of a picture of 2520 x 1080, of which a screen of 16:9 shows 300 .. 2220
         public static readonly float[] X = { 1248, 1335, 1445, 1518, 1633, 1706, 1830, 1919 }; public const float PictureW = 2520, PictureH = 1080, Margin = 36;
-        public static readonly Rect Board = new(344, 188, 579, 834), Window = new(1161, 0, 1068, 1080), Seats = new(1182, 150, 957, 930), Eighth = new(1845, 150, 255, 930), Way = new(924, 120, 222, 660); public const float HeadW = 120;
+        public static readonly Rect Board = new(344, 188, 579, 834), Window = new(1161, 0, 1068, 1080), Seats = new(1182, 150, 957, 930), Eighth = new(1845, 150, 255, 930), Way = new(924, 120, 222, 660), Glass = new(1240, 170, 830, 515); public const float HeadW = 120;
         public static readonly string[] Ids = { "continue", "new", "coop", "modes", "settings", "wipe", "quit", "eight" };
         /// <summary>In which order they turn their heads.</summary>
         static readonly int[] order = { 3, 6, 1, 5, 2, 7, 4 }; public static bool Turned(int figure, int count) { for (int i = 0; i < count && i < order.Length; i++) if (order[i] == figure) return true; return false; }
@@ -43,7 +43,7 @@ namespace OneWatching.UI
             VisualElement[] Eight(string kind) => new[] { Part($"menu_eight_{kind}_0", Eighth), Part($"menu_eight_{kind}_7", Eighth), Part($"menu_eight_{kind}_8", Eighth) };
             if (traces.Has(MenuTraces.RaisedHand)) { for (int k = 0; AssetCatalog.Has<Texture2D>($"menu_eight_hand{k}_0"); k++) eighth.Add(Eight("hand" + k)); if (eighth.Count > 0) hand = 0; } back = Eight("back"); face = Eight("front");
             for (int k = 1; k < 4; k++) far[k] = Part($"menu_way_{k}", Way); wayDark = Part("menu_way_0", Way);
-            for (int k = 0; k < haze.Length; k++) haze[k] = El.Div("menu-part").Pic($"menu_haze_{k}").Size(420, 820).Op(0).In(stage); cone = El.Div("menu-part").In(stage); for (int i = 0; i < dust.Length; i++) { motes[i] = new Vector4(Roll, Roll, Roll, Roll); dust[i] = El.Div("menu-mote").In(cone); }
+            var pane = El.Div("menu-part").At(Glass.x, Glass.y).Size(Glass.width, Glass.height).In(stage); pane.style.overflow = Overflow.Hidden; /* the air of the window ends at its frame */ for (int k = 0; k < haze.Length; k++) haze[k] = El.Div("menu-part").Pic($"menu_haze_{k}").Size(420, 820).Op(0).In(pane); cone = El.Div("menu-part").In(pane); for (int i = 0; i < dust.Length; i++) { motes[i] = new Vector4(Roll, Roll, Roll, Roll); dust[i] = El.Div("menu-mote").In(cone); }
             if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(X[7] - 120, 262).Size(250, 270)); circle = ring; } // somebody has marked the place where your head would be
             for (int i = 0; i < 8; i++) { int n = i; var hot = El.Div("menu-hot").At(X[i] - 45, 230).Size(90, 500).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (n < Items.Count && Items[n].Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && Items[n].Enabled) { Focus(n); Submit(); } }); }
 
@@ -128,8 +128,8 @@ namespace OneWatching.UI
         /// <summary>What hangs in the light: three clouds that fade into each other, and dust that sinks.</summary>
         void Air()
         {
-            int i = 0; for (int k = 1; k < 8; k++) if (lit[k] > lit[i]) i = k; float a = lit[i], x = X[i]; for (int k = 0; k < haze.Length; k++) haze[k].At(x - 210 + Drift(clock * 1.3f, k * 2.1f) * 16, 30).Op(a * Mathf.Clamp01(.42f + .58f * Drift(clock * 2.3f, k * 2.09f + 1)));
-            for (int k = 0; k < dust.Length; k++) { var m = motes[k]; float t = clock * (.010f + .014f * m.z) + m.x, y = t - Mathf.Floor(t), w = 26 + 62 * y; float px = x + (m.y * 2 - 1) * w + Drift(clock * 2 + k * 13, m.w * 6) * 14; dust[k].At(px, 200 + y * 400).Op(a * (.16f + .5f * m.w) * Mathf.Sin(y * Mathf.PI)); }
+            int i = 0; for (int k = 1; k < 8; k++) if (lit[k] > lit[i]) i = k; float a = lit[i], x = X[i] - Glass.x; for (int k = 0; k < haze.Length; k++) haze[k].At(x - 210 + Drift(clock * 1.3f, k * 2.1f) * 16, 0).Op(a * Mathf.Clamp01(.42f + .58f * Drift(clock * 2.3f, k * 2.09f + 1)));
+            for (int k = 0; k < dust.Length; k++) { var m = motes[k]; float t = clock * (.010f + .014f * m.z) + m.x, y = t - Mathf.Floor(t), w = 26 + 62 * y; float px = x + (m.y * 2 - 1) * w + Drift(clock * 2 + k * 13, m.w * 6) * 14; dust[k].At(px, 50 + y * 400).Op(a * (.16f + .5f * m.w) * Mathf.Sin(y * Mathf.PI)); }
         }
         public override void Nav(Vector2Int d) { idle = 0; if (wipe >= 0 || Asleep) return; int i = Index, s = d.x != 0 ? d.x : d.y; if (s == 0) return; for (int k = 0; k < 8; k++) { i = (i + s + 8) % 8; if (Items[i].Enabled) { Focus(i); return; } } }
         public override void Submit() { if (wipe < 0 && !Asleep) base.Submit(); }

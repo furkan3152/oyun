@@ -55,11 +55,14 @@ namespace OneWatching.PlayerLogic
             float d = Mathf.Clamp(PhoneFrame.Metres * ScreenShape.Reference / (Wide * 2f * Mathf.Tan(verticalFov * .5f * Mathf.Deg2Rad)), .16f, .39f), k = Metre(verticalFov, d); centre = new Vector3(at.x * k, at.y * k, d);
             turn = Q.Look(Vector3.Lerp(Vector3.forward, centre.normalized, .75f), Vector3.up) * Q.Axis(Vector3.forward, roll);
         }
-        /// <summary>Behind the drawn phone, exactly as large and as flat. down: how far the interface has moved it down, in pixels.</summary>
-        public static void Read(float verticalFov, float aspect, float down, out Vector3 centre, out Quaternion turn)
+        /// <summary>Behind the drawn phone, exactly as large and as flat. moved: how far the interface has moved it from its place, to the right and down, in pixels; turned: clockwise, about the point ow_ui.uss names (45 % along the lower edge).</summary>
+        public static void Read(float verticalFov, float aspect, Vector2 moved, float turned, out Vector3 centre, out Quaternion turn)
         {
-            float d = PhoneFrame.Depth(verticalFov); centre = PhoneFrame.InCamera(verticalFov, aspect, d, .5f, .5f); centre.y -= down * Metre(verticalFov, d); turn = Q.Axis(Vector3.forward, -PhoneFrame.Tilt);
+            float d = PhoneFrame.Depth(verticalFov), k = Metre(verticalFov, d), a = turned * Mathf.Deg2Rad, x = .05f * PhoneFrame.CaseW, y = .5f * PhoneFrame.CaseH; centre = PhoneFrame.InCamera(verticalFov, aspect, d, .45f, 0f);
+            centre.x += (x * Mathf.Cos(a) + y * Mathf.Sin(a) + moved.x) * k; centre.y += (y * Mathf.Cos(a) - x * Mathf.Sin(a) - moved.y) * k; turn = Q.Axis(Vector3.forward, -turned);
         }
+        /// <summary>How much the hand belongs to the drawn phone: all of it as long as anything of the two can be seen. His fingers stand higher than the phone, so it stays with it until it is well below the picture.</summary>
+        public static float Belongs(bool drawn, float down) => drawn ? Ease.S(Mathf.InverseLerp(PhoneFrame.Away - 2f, PhoneFrame.Away - 30f, down)) : 0f;
         /// <summary>The hand for a phone at this place, written for a right hand like every other pose.</summary>
         public static HandPose Hand(Vector3 centre, Quaternion turn) => new HandPose { Pos = centre + turn * wrist, Fingers = turn * fingers.normalized, Back = turn * back.normalized, Curl = 40f, Thumb = 24f, Hold = 1f }.Mirror();
         static readonly Quaternion hand = Q.Look(fingers, back);

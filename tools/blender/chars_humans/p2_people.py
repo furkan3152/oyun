@@ -20,10 +20,9 @@ def mom(res=2048):
     if QUICK: return finish_mom(P, res)
     with mended(edge_cut): ps.wear(P, 'dress01/clothes/toigo_shift_dress', gown, None, 1, 0, 4200, rect=(.60, .30, 1, 1), ease=.03, inflate=.004, pins=dict(neck=(1, .04), cuff=(1, .04), hem=(0, .01)), pre=longer(P), frames=34)
     night = P.pieces[-1]
-    slippers(P, res)
-    trees, cols = list(P.trees), list(P.cols)
-    with mended(pocket_off): ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=over_gown(P, night), relax=2, post=taut(P), hide=False, obj='Coat')
-    P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); P.skin_trees = trees; return finish_mom(P, res)
+    trees = list(P.trees)      # the slippers come last: the coat has to feel the gown, and only the last two layers push
+    with mended(sewn): ps.wear(P, 'suits01/clothes/toigo_female_suit_2', wool, lambda m, p: abs(m[0]) < .02 and m[2] > 0 and np.ptp(p[:, 0]) > .6, 1, 0, 6800, rect=(0, .34, .60, 1), ease=.02, inflate=.013, hold=.07, pins=dict(neck=(1, .10), cuff=(.8, .05), hem=(0, .02)), hems=True, pre=over_gown(P, night), relax=2, post=taut(P), hide=False, obj='Coat')
+    P.coat_at = len(P.pieces) - 1; tr = pr.Trim(P, 'cloth', (.36, .22, .48, .34)); buttons(P, tr); tr.done(); m = (smooth(.39, .45, night.v[:, 2]) * smooth(.060, .035, cKDTree(P.pieces[P.coat_at].v).query(night.v)[0]))[:, None]; night.W = night.W * (1 - m) + like(night.v, P.pieces[P.coat_at]) * m; k = len(P.trees); slippers(P, res); P.skin_trees = trees + P.trees[k:]; return finish_mom(P, res)
 def finish_mom(P, res):
     hr.long(P, length=.225, part=-.030, wave=(.0125, .100), n=(160, 270, 200), width=.0132, lift=.42, vol=.015, taper=.45, mess=.095, seg=10, grav=.60, stiff=.50, face=.058); temples(P); P.atl['hair'] = hr.texture(P, res // 2); return P
 def temples(P):
@@ -56,7 +55,7 @@ def hang(P, q, W):
 def over_gown(P, gown_):
     def pre(v, g):
         "the coat moves with what is under it, only its sleeves are its own"
-        q = coat(v, g); t = like(q, gown_); m = (smooth(.070, .030, cKDTree(gown_.v).query(q)[0]) * smooth(.52, .48, q[:, 2]))[:, None]; g.W = hang(P, q, g.W * (1 - m) + t * m); return q
+        q = coat(v, g); t = like(q, gown_); m = (smooth(.070, .030, cKDTree(gown_.v).query(q)[0]) * smooth(.46, .40, q[:, 2]))[:, None]; g.W = hang(P, q, g.W * (1 - m) + t * m); return q
     return pre
 def longer_(v, P):
     "short close dress without sleeves -> a wide cotton nightgown that ends on the calf"
@@ -73,6 +72,15 @@ def edge_cut(g, n=4):
     for _ in range(n - 1): d = np.maximum(d, A @ d > 0)
     k = ~np.where(g.f >= 0, d[np.maximum(g.f, 0)] > 0, False).any(1); renew(g, g.f[k], g.uv[k])
 def renew(g, f, uv): g.f, u, g.v = fg.compact(f, g.v); g.W, g.uv = g.W[u], uv
+def sewn(g):
+    "short slits along the front of the pattern are sewn shut"
+    m = np.arange(len(g.v))
+    for l in fg.boundary(g.f):
+        p = g.v[l]
+        if not 2 < len(l) < 9 or np.abs(p[:, 0]).max() > .04: continue
+        l = np.roll(l, -int(p[:, 2].argmax()))
+        for k in range(1, (len(l) + 1) // 2): a, b = l[k], l[len(l) - k]; g.v[a] = (g.v[a] + g.v[b]) / 2; m[b] = a
+    f = np.where(g.f >= 0, m[np.maximum(g.f, 0)], -1); s_ = np.sort(f, 1); ok = ~((s_[:, 1:] == s_[:, :-1]) & (s_[:, 1:] >= 0)).any(1); renew(g, f[ok], g.uv[ok]); pocket_off(g)
 def pocket_off(g):
     "cuts the suit's breast pocket and its handkerchief out of the pattern and lets a plain piece of the same cloth in"
     v, x, z = g.v, g.v[:, 0], g.v[:, 2]; m = (x > .033) & (x < .128) & (z > .372 - .17 * (x - .035) - .006) & (z < .4035) & (v[:, 1] < -.02); hit = np.where(g.f >= 0, m[np.maximum(g.f, 0)], False).any(1)
@@ -99,18 +107,28 @@ class mended:
         gm.load = load
     def __exit__(s, *a): gm.load = s.old
 def taut(P):
-    "heavy wool does not follow a bust, it hangs from it: between its high points the front is pulled straight, the front edges run clean"
+    "heavy wool does not follow a bust, it hangs over it: every point of the front keeps its direction, its distance is that of a skin drawn over what lies below"
     def post(r, g):
-        f = fg.subdivide(g.f, len(g.v), g.uv, 1).f; B = [np.array(l) for l in fg.boundary(f) if len(l) > 20]; edge = np.zeros(len(r), bool); [edge.__setitem__(l, True) for l in B]; x, z = np.abs(r[:, 0]), r[:, 2]; w = smooth(.215, .165, x) * smooth(.185, .235, z) * smooth(.475, .425, z) * smooth(.0, -.03, r[:, 1]); T = fg.bvh(*P.cols[-1]); r = r.copy()
-        def clear(r, gap):
-            "out of the gown again, and the cloth around goes along: a dome, no dent"
-            for _ in range(4): d = fg.outside(r, T, gap, .12) - r; e = fg.lap(d, f, 10, .5) * 1.8; e[edge] = d[edge]; r = r + np.where(np.linalg.norm(d, axis=1, keepdims=True) > np.linalg.norm(e, axis=1, keepdims=True), d, e)
-            return fg.outside(r, T, gap, .12)
-        for k in range(12):
-            q = fg.lap(r, f, 5, .5); q[edge] = r[edge]
+        from mathutils import Vector
+        f = fg.subdivide(g.f, len(g.v), g.uv, 1).f; B = [np.array(l) for l in fg.boundary(f) if len(l) > 20]; edge = np.zeros(len(r), bool); [edge.__setitem__(l, True) for l in B]; T = fg.bvh(*P.cols[-1]); r = r.copy()
+        x, z = np.abs(r[:, 0]), r[:, 2]; w = smooth(.215, .175, x) * smooth(.175, .225, z) * smooth(.485, .435, z) * smooth(.005, -.03, r[:, 1])
+        for _ in range(9):
+            q = fg.lap(r, f, 2, .5); q[edge] = r[edge]
             for l in B: p = r[l]; q[l] = p + (sum(np.roll(p, k, 0) for k in (-2, -1, 1, 2)) / 4 - p) * .7
-            n = fg.normals(r, f); m = q - r; i = np.minimum(fg.dot(m, n), 0); m = m - n * (i * (.75 if k < 8 else .3))[:, None]; r = clear(r + m * w[:, None], .006)
-        return r
+            r = r + (q - r) * w[:, None]
+        w = w * smooth(.018, .045, cKDTree(r[edge]).query(r)[0]); i = np.nonzero(w > 0)[0]; ax = np.array([0, -.02, 0]); d = r - ax; d[:, 2] = 0; R = np.linalg.norm(d, axis=1); d /= R[:, None]; need = np.zeros(len(r))
+        for j in i:
+            o = ax + [0, 0, r[j, 2]] + d[j] * .5; h = T.ray_cast(Vector(o), Vector(-d[j]), .5)[0]
+            if h is not None: need[j] = np.linalg.norm(np.array(h)[:2] - ax[:2]) + .0075
+        q = np.maximum(R, need)
+        for _ in range(160): q = q + (fg.lap(q[:, None], f, 1, .5)[:, 0] - q) * np.minimum(w * 3, 1); q = np.where(w > 0, np.maximum(q, need * (w > .3)), q)
+        r = r + d * (q - R)[:, None]; x, z = np.abs(r[:, 0]), r[:, 2]; k = smooth(.385, .425, z) * smooth(.105, .135, x) * smooth(.285, .250, x); k[edge] = 0; k = k[:, None]      # the cap of the sleeve: the open armhole of the gown must not leave a dent in it
+        for _ in range(26): r = r + (fg.lap(r, f, 1, .5) - r) * k
+        r = r + (fg.outside(r, fg.bvh(P.v, P.bt), .010, .03) - r) * (k > .02); n = fg.normals(r, f); up = np.zeros(len(r))
+        for j in np.nonzero(k[:, 0] > .02)[0]:
+            h = T.ray_cast(Vector(r[j] + n[j] * .03), Vector(-n[j]), .05)
+            if h[0] is not None: up[j] = max(0, .030 - h[3] + .0075)
+        e = fg.lap(up[:, None], f, 6, .5)[:, 0] * 1.5; return r + n * np.maximum(up, e)[:, None]
     return post
 def buttons(P, tr):
     "three big horn buttons, one of them sewn on again with the wrong thread"
@@ -147,13 +165,18 @@ def dress(P, res, c, trouser, stripe=None, boots=(.075, .070, .070), look=.42):
     ca.shoes(P, 'shoes01/clothes/toigo_ankle_boots_male', lambda L: ca.leather(L, boots, look), (.62, .20, .84, .42))
 def guard(res=2048):
     "sixty-six, thirty-two winters of the same round: a short nylon jacket with a pile collar, keys, a whistle on the zip"
-    c = dict(cloth_res=res, res=2048, hand_tris=2000, trim=True, talks=True, sole=.018, skin='old_african_male', tone=(.455, .305, .225), hair=(.27, .26, .255), grey=.42, lips=(.40, .245, .225), brow='eyebrow011', brow_col=(.52, .50, .48), iris=((.075, .05, .035), (.20, .125, .075)), beard=.30, beard_col=(.42, .41, .40), blush=.18, shadow=.34, tired=.55, crease=.0030, hairline=.800, temple=.014, scalp=.95, lip_t=(.02, .12), hair_gloss=.16, seed=21, moles=[(.050, -.12, .706, .0012), (.057, -.11, .697, .0009), (-.052, -.12, .702, .0010)],
+    c = dict(cloth_res=res, res=2048, hand_tris=2000, trim=True, talks=True, sole=.018, skin='old_african_male', tone=(.455, .305, .225), hair=(.335, .325, .320), grey=.06, lips=(.40, .245, .225), brow='eyebrow011', brow_col=(.52, .50, .48), iris=((.075, .05, .035), (.20, .125, .075)), beard=.30, beard_col=(.42, .41, .40), blush=.18, shadow=.34, tired=.55, crease=.0030, hairline=.800, temple=.014, scalp=.95, lip_t=(.02, .12), hair_gloss=.06, seed=21, moles=[(.050, -.12, .706, .0012), (.057, -.11, .697, .0009), (-.052, -.12, .702, .0010)],
         body=dict(race=dict(african=1), gender=1, age=.93, muscle=.36, weight=.590, proportions=.42, height=.508), lines=WRINKLES + CROWS, face={'head/head-age-incr': .45, 'stomach/stomach-pregnant-incr': .16, 'eyes/@-eye-bag-incr': .75, 'eyes/@-eye-corner2-down': .25, 'eyes/@-eye-height2-decr': .35, 'eyes/@-eye-height3-decr': .45, 'eyebrows/eyebrows-angle-up': .30, 'mouth/mouth-laugh-lines-in': .4, 'mouth/mouth-angles-up': .18, 'cheek/@-cheek-bones-incr': .25, 'head/head-oval': .15, 'ears/@-ear-scale-incr': .20})
-    P = ps.make('Guard', c); dress(P, res, c, (.155, .155, .165), boots=(.085, .078, .074), look=.55); J = un.jacket(P, (0, .34, .62, 1), col=(.135, .130, .140), rough=.66, back=('SECURITY', (206, 168, 72, 255)), patch=un.patch_guard, rib=(.075, .072, .076), flaps=False); P.coat_t = len(P.trees) - 1
+    P = ps.make('Guard', c)
+    if QUICK: return cropped(P)
+    dress(P, res, c, (.155, .155, .165), boots=(.085, .078, .074), look=.55); J = un.jacket(P, (0, .34, .62, 1), col=(.135, .130, .140), rough=.66, back=('SECURITY', (206, 168, 72, 255)), patch=un.patch_guard, rib=(.075, .072, .076), flaps=False); P.coat_t = len(P.trees) - 1
     tr = pr.Trim(P, 'cloth', (.84, .20, 1, .36), 4, 256); T = tr.patch; lea, nk, pile, cordc, gold, dark, brass = T((.065, .058, .055), .50, 0, None, 1, .3), T((.70, .71, .73), .72, .95, 'brush'), T((.205, .165, .130), .06, 0, None, 3, 1.1), T((.06, .06, .065), .20, 0, 'web'), T((.72, .57, .28), .66, .9), T((.05, .05, .055), .40), T((.62, .50, .27), .60, .85, 'brush')
     un.collar(P, J, pile, stand=.040, fall=.058, point=.022, spread=.012, thick=.003, pile=.0052); b = un.Belt(P, .176, lea, .046, .0030); b.put(0, *un.box(.052, .050, .005, 1, .3), gold); un.keys(b, 72, nk, brass, dark); un.radio(b, 285, dark, dark, lea); b.put(108, *un.box(.050, .070, .026, 2, .6), lea, dz=-.012)
     un.badge(P, J, .098, .455, nk, dark, .046, .056); un.tag(P, J, -.098, .455, gold, .056, .013); un.whistle(P, J, cordc, nk); tr.done()
-    hr.short(P, top=.0085, side=.006, n=(430, 560, 60), sweep=.1, mess=.45, width=.0050, lift=.26, vol=.003, back=.007, fringe=.1); P.atl['hair'] = hr.texture(P, 1024); return P
+    return cropped(P)
+def cropped(P):
+    "grey wool, cut to the skin at the sides: it lies flat and close, one even tone, no tufts"
+    hr.short(P, top=.0070, side=.0045, n=(900, 900, 1), sweep=.1, mess=.55, width=.0034, lift=.05, vol=.0022, back=.0050, fringe=.1); P.atl['hair'] = hr.texture(P, 1024); return P
 def police(P, res, side=1):
     "what an officer of a small town carries in winter; side = where the pistol is not"
     J = un.jacket(P, (0, .34, .62, 1), col=NAVY, rough=.60, back=('POLICE',), patch=un.patch_police, rib=(.075, .085, .125)); P.coat_t = len(P.trees) - 1; tr = pr.Trim(P, 'cloth', (.84, .20, 1, .36), 4, 256); T = tr.patch

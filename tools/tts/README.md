@@ -24,7 +24,9 @@ Full batch, safe to stop and restart at any time:
 
 Needs about 4 GB of memory and two threads. `VOICE_LIGHT=0` keeps all weights in 16 bits (5.5 GB); there was no difference in words, noise or likeness on the same seeds.
 
-**Danny is five references of one man of 29:** `real` (alone, 114 Hz), `camera` (for his viewers, 119), `whisper` (no vocal cords), `afraid` (running, 137), `spent` (at the end of his strength, 125). Which line uses which stands in `register_rules` and `register_ids`. `check.hold` says how far above his own reference he may rise before a take counts as somebody else. A take is also sent back when its melody is flat (under 1.25 semitones in four words or more) or when it starts in the middle of a sound.
+**Danny is one man of 29 in six registers:** `real` (alone, 114 Hz), `camera` (for his viewers, 119), `whisper` (no vocal cords), `afraid` (120, breath between the words; two readings in the calm voice joined, because every take that was frightened from the start turned into another man in the real lines), `shout` (the calm reference again, only the direction shouts, for the same reason), `spent` (at the end of his strength, 125). Which line uses which stands in `register_rules` and `register_ids`. `check.hold` says how far above his own reference he may rise before a take counts as somebody else; `takes` in a register asks for more tries. A take is also sent back when its melody is flat (under 1.25 semitones in four words or more) or when it starts in the middle of a sound.
+
+`record.py` waits until the machine has room for it and steps aside when memory runs out; the loop above starts it again. In that case only the takes of the lines in hand are lost.
 
 References that only served as a starting point: `guard_first` (old Gary's first, short one), `guard_younger` (Gary moved up, for `guard_young`), `ad_announcer_lower`.
 

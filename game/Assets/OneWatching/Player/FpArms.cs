@@ -15,8 +15,8 @@ namespace OneWatching
         {
             public Transform Upper, Lower, Hand, Prop; public readonly Transform[] F = new Transform[9]; public Quaternion UpperRest, LowerRest, HandRest; public readonly Quaternion[] FRest = new Quaternion[9]; public readonly Transform[] T = new Transform[3]; public readonly Quaternion[] TRest = new Quaternion[3]; public Vector3 HandFwd, HandUp, ThumbTip; public float L1, L2; public float Side; public Spring3 Pos; public HandPose Now; public bool Ok; public Vector3 ShoulderCam;
         }
-        readonly Transform cam; readonly Camera eye; GameObject model; readonly Arm left = new() { Side = -1f }, right = new() { Side = 1f }; readonly List<Mesh> made = new(); readonly List<SkinnedMeshRenderer> skins = new(); GameObject phone, flash; bool tried, visible; Spring swayX, swayY, tilt; float t; HeldPhone held; MaterialPropertyBlock mpb; float down = PhoneFrame.Away, downV; bool phoneOut, wasOpen;
-        public bool Visible { get => visible; set { visible = value; if (model) model.SetActive(value); } }
+        readonly Transform cam; readonly Camera eye; GameObject model; readonly Arm left = new() { Side = -1f }, right = new() { Side = 1f }; readonly List<Mesh> made = new(); readonly List<SkinnedMeshRenderer> skins = new(); GameObject phone, flash; bool tried, visible; Spring swayX, swayY, tilt; float t; HeldPhone held; MaterialPropertyBlock mpb; bool phoneOut; float reads;
+        public bool Visible { get => visible; set { visible = value; if (model) model.SetActive(value); if (!value) OnePhone.Held = false; } }
         public Transform PropR => right.Prop; public Transform PropL => left.Prop; public bool Ready => right.Ok && left.Ok; public Transform TorchTip { get; private set; }
         /// <summary>Both hands meet here when something large is carried.</summary>
         public Transform Between { get; private set; }
@@ -69,7 +69,7 @@ namespace OneWatching
             if (i.Torch) r = Blend(r, HandPose.Torch, 1f - 0.45f * i.Run); if (i.CarryOne) r = HandPose.CarryOne; if (i.CarryTwo) { r = HandPose.CarryTwo; l = HandPose.CarryTwo; } if (i.Low > 0f) { r = HandPose.CarryLow; l = HandPose.CarryLow; } else if (i.Read > 0f && i.CarryOne) r = HandPose.Read;
             r = Blend(r, HandPose.Window, i.Pose); l = Blend(l, HandPose.Window, i.Pose * 0.9f); l = Blend(l, HandPose.Chest, i.Chest);
             if (i.Peek > 0f) { if (i.PeekSide > 0f && !i.Torch) r = Blend(r, HandPose.Corner, i.Peek); else if (i.PeekSide < 0f) l = Blend(l, HandPose.Corner, i.Peek); }
-            float reading = Phone(i, ref l, dt); bool holds = i.Film > .05f || reading > .05f; if (!holds) l = Blend(l, HandPose.Mouth, i.Mouth);
+            float reading = Phone(i, ref l, dt); bool holds = phoneOut || i.Film > .05f || reading > .05f; if (!holds) l = Blend(l, HandPose.Mouth, i.Mouth);
             if (i.Climb > 0f) { float at = Mathf.Repeat(i.ClimbAt * .5f, 1f); r = Blend(r, HandPose.Rung(at), i.Climb); l = Blend(l, HandPose.Rung(at + .5f), i.Climb); }
             if (i.Reach > 0f)
             {
@@ -87,25 +87,24 @@ namespace OneWatching
             else TorchTip.position = right.Prop.position;
             if (phone)
             {
-                bool on = phoneOut && !(G.UI != null && G.UI.PhoneOpen); if (phone.activeSelf != on) phone.SetActive(on);
+                bool on = phoneOut && reads < .05f; if (phone.activeSelf != on) phone.SetActive(on);
                 if (on) { PhoneHold.Phone(left.Hand.position, left.Hand.rotation * Quaternion.LookRotation(left.HandFwd, left.HandUp), out var c, out var q); held.Lay(c, q); }
             }
         }
-        /// <summary>The left hand and the phone. The interface draws the phone while he reads it: then the hand is behind that one and nothing else is drawn. Held out, it is the thing itself.</summary>
+        /// <summary>The left hand and the phone. While the interface draws the phone (he reads, it rings, it looks out of the pocket) the hand is behind that one and nothing else is drawn. Held out, it is the thing itself.</summary>
         /// <returns>how much the hand belongs to the drawn phone</returns>
         float Phone(in HandsInput i, ref HandPose l, float dt)
         {
-            bool open = G.UI != null && G.UI.PhoneOpen; float fov = eye != null ? eye.fieldOfView : 47f, aspect = eye != null ? eye.aspect : 16f / 9f, h = Mathf.Min(dt, .05f);
-            // the same spring as PhoneView.Carry
-            if (open && !wasOpen) downV -= 300f; wasOpen = open; downV += ((open ? 0f : PhoneFrame.Away) - down) * 118f * h - downV * 17.5f * h; down += downV * h; if (down < -PhoneFrame.Lift) { down = -PhoneFrame.Lift; downV = Mathf.Max(0f, downV); } float reading = Ease.S(Mathf.InverseLerp(PhoneFrame.Away - 20f, PhoneFrame.Away - 240f, down));
-            float lamp = open ? 0f : i.Phone * (1f - reading), film = i.Film, up = Ease.S(Mathf.InverseLerp(.3f, 1f, film)), hold = Mathf.Max(Mathf.Clamp01(film / .3f), lamp > .02f ? 1f : 0f);
+            float fov = eye != null ? eye.fieldOfView : 47f, aspect = eye != null ? eye.aspect : 16f / 9f, reading = reads = PhoneHold.Belongs(OnePhone.Drawn, OnePhone.Moved.y); bool open = G.UI != null && G.UI.PhoneOpen, calls = OnePhone.Calls, climbs = i.Struggle > .3f || i.Climb > .3f; // on a ladder or in somebody's grip this hand has other work: the phone would wave across the picture
+            float lamp = open || calls || climbs ? 0f : i.Phone * (1f - reading), film = calls || climbs ? 0f : i.Film, up = Ease.S(Mathf.InverseLerp(.3f, 1f, film)), hold = Mathf.Max(Mathf.Clamp01(film / .3f), lamp > .02f ? 1f : 0f);
             // it comes out of the pocket below the picture and goes back there; until it is gone the hand stays with it
-            bool below = PhoneTop() < -ScreenShape.Reference * .5f; if (open) phoneOut = false; else if (film > .3f || lamp > .02f) phoneOut |= below || film > .6f || lamp > .6f; else if (below || i.Struggle > .3f || i.Climb > .3f) phoneOut = false; if (phoneOut) hold = 1f;
+            bool below = PhoneTop() < -ScreenShape.Reference * .5f; if (open || reading > .5f) phoneOut = false; else if (film > .3f || lamp > .02f) phoneOut |= below || film > .6f || lamp > .6f; else if (below || climbs) phoneOut = false; if (phoneOut) hold = 1f;
+            OnePhone.Held = phoneOut || film > .05f || i.CarryTwo || i.Dead || Mathf.Max(Mathf.Max(i.Climb, i.Struggle), Mathf.Max(i.Mouth, i.Chest)) > .3f; // a message waits until this hand is free
             if (hold > 0f)
             {
                 Vector2 at = Vector2.Lerp(Vector2.Lerp(PhoneHold.Pocket, PhoneHold.Lamp, Ease.S(lamp)), PhoneHold.Film, up); PhoneHold.Out(at, Mathf.Lerp(-6f, -1.5f, up), fov, out var c, out var q); l = Blend(l, PhoneHold.Hand(c, q), hold);
             }
-            if (reading > 0f) { PhoneHold.Read(fov, aspect, down, out var c, out var q); l = HandPose.Mix(l, PhoneHold.Hand(c, q), reading); } return reading;
+            if (reading > 0f) { PhoneHold.Read(fov, aspect, OnePhone.Moved, OnePhone.Turned, out var c, out var q); l = HandPose.Mix(l, PhoneHold.Hand(c, q), reading); } return reading;
             // the highest corner of the held phone, in pixels from the middle of the picture
             float PhoneTop()
             {
@@ -116,7 +115,7 @@ namespace OneWatching
         /// <param name="fixedTo">1: no delay and no sway, the hand is bound to something the interface draws</param>
         void Place(Arm a, HandPose want, float fixedTo, Vector3 off, float roll, float dt)
         {
-            if (a.Side < 0f) want = want.Mirror(); float k = Mathf.Lerp(Ease.K(0.055f, dt), 1f, fixedTo); off *= 1f - fixedTo; roll *= 1f - fixedTo; Vector3 p = Vector3.Lerp(a.Pos.Step(want.Pos + off, 3.4f, 0.78f, dt), want.Pos, fixedTo); a.Now = HandPose.Mix(a.Now, want, k);
+            if (a.Side < 0f) want = want.Mirror(); float k = Mathf.Lerp(Ease.K(0.055f, dt), 1f, fixedTo); off *= 1f - fixedTo; roll *= 1f - fixedTo; Vector3 p = Vector3.Lerp(a.Pos.Step(want.Pos + off, 3.4f, 0.78f, dt), want.Pos, fixedTo); if (fixedTo > .99f) a.Pos.Set(want.Pos); a.Now = HandPose.Mix(a.Now, want, k); // let go, it moves on from where it is
             a.Upper.localRotation = a.UpperRest; a.Lower.localRotation = a.LowerRest; a.Hand.localRotation = a.HandRest;
             Vector3 S = cam.TransformPoint(a.ShoulderCam), W = cam.TransformPoint(p); a.Upper.position = S; ArmIk.Solve(S, ref W, a.L1, a.L2, cam.TransformDirection(new Vector3(a.Side * 0.55f, -1f, -0.25f)), out Vector3 E);
             a.Upper.rotation = Quaternion.FromToRotation(a.Lower.position - S, E - S) * a.Upper.rotation; a.Lower.rotation = Quaternion.FromToRotation(a.Hand.position - a.Lower.position, W - a.Lower.position) * a.Lower.rotation;
@@ -135,7 +134,7 @@ namespace OneWatching
                 if (held > 0f && a.T[1] != null && a.T[2] != null) { var t = grasp.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; loose = Quaternion.Slerp(loose, Quaternion.FromToRotation(along, fw * t.x + up * t.y + side * t.z) * b.rotation, held); } b.rotation = loose;
             }
         }
-        public void Dispose() { foreach (var m in made) if (m) UnityEngine.Object.Destroy(m); held?.Dispose(); }
+        public void Dispose() { OnePhone.Held = false; foreach (var m in made) if (m) UnityEngine.Object.Destroy(m); held?.Dispose(); }
     }
 
     /// <summary>The model of his phone, measured, with a glass for a wide picture: the one of the model is laid out for an upright one.</summary>

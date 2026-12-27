@@ -152,7 +152,18 @@ namespace OneWatching.World
             if (at != x.Pos || way != x.Dir) { x.Pos = at; x.Dir = way; int z = mall.Zone(at); if (z >= 0) x.Zone = Mathf.Min(z, mall.Rooms.Count - 1); Moved(x); } return 1;
         }
 
-        public LightDirector(Transform parent, MallScene m) { mall = m; root = new GameObject("Lamps of the plan").transform; root.SetParent(parent, false); Read(); }
+        public LightDirector(Transform parent, MallScene m) { mall = m; root = new GameObject("Lamps of the plan").transform; root.SetParent(parent, false); Small(m); Read(); }
+        /// <summary>A lamp pays as much for a small thing as for a large one. Under a hand's width nothing throws a shadow, and what would be only a few pixels high is left out of the picture and of every shadow map.</summary>
+        static void Small(MallScene m)
+        {
+            var things = new Dictionary<Transform, List<Renderer>>(); void Take(Renderer r) { if (!r) return; var t = r.transform; while (t.parent && t.parent != m.Static && t.parent != m.Moving) t = t.parent; if (!t.parent) return; if (!things.TryGetValue(t, out var l)) things[t] = l = new List<Renderer>(); if (!l.Contains(r)) l.Add(r); }
+            foreach (var l in m.Renderers) foreach (var r in l) Take(r); foreach (var o in m.Loose) if (o) foreach (var r in o.GetComponentsInChildren<Renderer>(true)) Take(r);
+            foreach (var (t, l) in things)
+            {
+                var b = l[0].bounds; foreach (var r in l) { b.Encapsulate(r.bounds); var s = r.bounds.size; if (Mathf.Max(s.x, s.y, s.z) < .2f) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                if (Mathf.Max(b.size.x, b.size.y, b.size.z) > 1.2f || t.TryGetComponent<LODGroup>(out _)) continue; var far = t.gameObject.AddComponent<LODGroup>(); far.SetLODs(new[] { new LOD(.03f, l.ToArray()) }); far.RecalculateBounds();
+            }
+        }
         public void Read()
         {
             Boxed();
@@ -220,7 +231,7 @@ namespace OneWatching.World
             Shader.SetGlobalVectorArray(Lit, lit); Shader.SetGlobalVectorArray(LitK, litK); Shader.SetGlobalFloat(LitCount, c); near.RemoveAll(x => !x.Chosen && x.Weight <= 0 && Off(x));
         }
         // The torch in his hand gets the lens of the plan: a bright middle, a dirty ring, a quick end.
-        Light hand; void Hand() { if (hand) return; var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) hand.cookie = Cookies.Get("torch"); }
+        Light hand; void Hand() { if (hand) return; var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) { hand.cookie = Cookies.Get("torch"); var back = hand.transform.Find("Spill"); if (back) back.localPosition = new Vector3(-.8f, .6f, -.35f); /* what the walls give back falls on the side of the hand that he sees */ } }
         /// <summary>What the burning lamps throw back from floors to a point: for the hands in front of the eye, which have an ordinary material.</summary>
         public Color Around(Vector3 p)
         {

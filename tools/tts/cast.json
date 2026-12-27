@@ -69,12 +69,13 @@
      "unvoice": true
     },
     "afraid": {
-     "style": "frightened, out of breath, running, voice tight, words between breaths",
+     "style": "frightened, out of breath, voice tight, words between breaths",
      "style_alt": "scared grown man, breathing hard, urgent, half shouting, voice cracking",
      "describe": "frightened, out of breath",
      "audition": "Come on. Come on! No, no, don't touch that. Don't look back. That's mine! Stop it! That's mine!",
      "seed_from": "real",
-     "auditions": 4
+     "auditions": 4,
+     "takes": 3
     },
     "spent": {
      "style": "at the end of his strength, hoarse, quiet, close to tears, holding it in",
@@ -88,7 +89,8 @@
      "style": "yelling, chest voice, hoarse, out of breath",
      "describe": "yelling from the chest, hoarse, out of breath, natural",
      "audition": "I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
-     "note": "Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55)."
+     "note": "Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55).",
+     "takes": 3
     }
    },
    "check": {
@@ -105,7 +107,7 @@
      "real": 1.45,
      "camera": 1.7,
      "spent": 1.45,
-     "afraid": 2.2,
+     "afraid": 1.6,
      "shout": 1.9
     }
    },

@@ -96,7 +96,7 @@ def build(L):
     J['sequences'] = B.Q; J['hides'] = hides(L)
     J['laws'] = dict(red='only rec_led, and only while something records', yellow='only on Peeky, on the spotlights and on windows', warm_after_closing='only lamps with fit candle, candle_group, set_lamp, salon_lamp, globe or a story lamp; Mom and home', flicker='nothing flickers for effect. Every change has a relay, a hand, a timer or an engine', flashes='no two hard changes of a whole picture nearer than 0.36 s', motive='every lamp names what one can point at')
     return J
-SHAFT = dict(moon_roof=.0014, moon_chapel=.0025, sun_doors=.00005, beam=.010, dawn_roof=.0040, dawn_chapel=.004, st_front_l=.004, st_window=.006, st_one=.006, st_back=.006, gary_torch=.003, last_lamp=.004)
+SHAFT = dict(moon_roof=.0009, moon_chapel=.0025, sun_doors=.00005, beam=.010, dawn_roof=.0040, dawn_chapel=.004, st_front_l=.004, st_window=.006, st_one=.006, st_back=.006, gary_torch=.003, last_lamp=.004)
 def mix(a, b):
     A, C = lin(a), lin(b); return hexof((A + C) / 2)
 def off(p, r, y):

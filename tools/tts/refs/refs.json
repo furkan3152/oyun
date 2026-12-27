@@ -86,17 +86,17 @@
   "wps": 2.51
  },
  "danny_afraid": {
-  "f0": 137.2,
-  "hum": 0.63,
-  "noise_db": -53.1,
-  "prompt": "(frightened, out of breath, running, voice tight, words between breaths)Come on. Come on! No, no, don't touch that. Don't look back. That's mine! Stop it! That's mine!",
-  "seed": 11428,
-  "spread_st": 3.48,
-  "take": 2,
-  "throat_cm": 17.8,
+  "f0": 120.2,
+  "hum": 0.54,
+  "noise_db": -75.7,
+  "prompt": "(frightened, out of breath, voice tight, words between breaths)Emergency exit. It's an emergency. I'm exiting. Don't look back. Don't look back. Don't look back.",
+  "seed": 0,
+  "spread_st": 2.46,
+  "take": 7,
+  "throat_cm": 18.1,
   "wer": 0.0,
-  "why": "Of four: tight, breathy and quick, hardly a stop between the calls, 137 Hz. 0 and 1 jump to 190 and 200 Hz and turn into a younger man shouting on a stage; 3 is good but stops for a second between calls, nobody runs like that. Likeness 0.73.",
-  "wps": 4.37
+  "why": "Chosen on real lines, not on the audition. Four auditions and the first choice (take 2) sounded frightened but left him: in running lines they slid to 170 to 330 Hz and the likeness to his calm voice fell to 0.1 to 0.5. This one is two fear readings spoken in his calm voice, joined: 121 Hz, breathier than calm (2.6 against 5.2), likeness 0.79; its lines stay at 110 to 120 Hz with likeness 0.40 to 0.64.",
+  "wps": 2.34
  },
  "danny_age_7_real": {
   "f0": 274.1,
@@ -135,6 +135,19 @@
   "throat_cm": 17.5,
   "wer": 0.0,
   "why": "Of ten: a grown man's chest voice at 114 Hz, plain and dry, even pace with two real stops, the quietest background of all (-65 dB). In the callback he stayed the same man in four scenes, 113 to 120 Hz in calm lines, 162 when he shouts; numbers 1 and 5 lost him in the shout, 6 kept him but slid down to 86 Hz and creaked.",
+  "wps": 3.84
+ },
+ "danny_shout": {
+  "f0": 113.9,
+  "hum": 0.73,
+  "noise_db": -65.3,
+  "prompt": "(A 29-year-old American man with a warm, dry baritone chest voice, a little tired, plain and grown-up, quick, casual, throws his lines away, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
+  "seed": 87528,
+  "spread_st": 2.41,
+  "take": 2,
+  "throat_cm": 17.5,
+  "wer": 0.0,
+  "why": "The calm reference again, not a new take: Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55).",
   "wps": 3.84
  },
  "danny_spent": {
@@ -473,18 +486,5 @@
   "wer": 0.0,
   "why": "Of four, all of which kept some voice: the airiest (likeness 0.62). Its tone is replaced by breath after the choice, so the reference is a true whisper (hum 0.00) and every word is still understood.",
   "wps": 3.49
- },
- "danny_shout": {
-  "f0": 113.9,
-  "hum": 0.73,
-  "noise_db": -65.3,
-  "prompt": "(A 29-year-old American man with a warm, dry baritone chest voice, a little tired, plain and grown-up, quick, casual, throws his lines away, tired, dry humor, speaking softly to himself, close microphone, dry room, natural, not an announcer)I watched one video about this. One. If I sit down, I'm not getting up. I could be eating pot roast right now. That's the whole plan. It's not a great plan.",
-  "seed": 87528,
-  "spread_st": 2.41,
-  "take": 2,
-  "throat_cm": 17.5,
-  "wer": 0.0,
-  "why": "The calm reference again, not a new take: Speaks from the calm reference on purpose: from the frightened one he slid up to 200 to 600 Hz and became somebody else (likeness 0.35 instead of 0.55).",
-  "wps": 3.84
  }
 }

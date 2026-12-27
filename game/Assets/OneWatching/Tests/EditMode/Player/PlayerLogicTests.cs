@@ -98,7 +98,7 @@ namespace OneWatching.Tests.Player
             float v = Mathf.Tan(GazeMath.VerticalFov(fov) * .5f * Mathf.Deg2Rad); foreach (var h in new[] { HandPose.Rest, HandPose.Crouch }) { Vector3 w = h.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .235f, .215f, Vector3.down, out _); for (int i = 0; i <= 6; i++) { var p = w + h.Fingers * (.19f * i / 6f) + Vector3.up * .05f; Assert.Less(p.y + .025f, -p.z * v, $"{i}/6 of the hand at {fov}"); } }
         }
         static HandPose Filming(float fov) { PhoneHold.Out(PhoneHold.Film, 0f, GazeMath.VerticalFov(fov), out var c, out var t); return PhoneHold.Hand(c, t); }
-        static HandPose Reading(float fov) { PhoneHold.Read(GazeMath.VerticalFov(fov), 16f / 9f, 0f, out var c, out var t); return PhoneHold.Hand(c, t); }
+        static HandPose Reading(float fov) { PhoneHold.Read(GazeMath.VerticalFov(fov), 16f / 9f, Vector2.zero, PhoneFrame.Tilt, out var c, out var t); return PhoneHold.Hand(c, t); }
     }
 
     /// <summary>The phone is held sideways, low, and where the interface draws it.</summary>
@@ -107,10 +107,20 @@ namespace OneWatching.Tests.Player
         /// <summary>A point in front of the camera in reference pixels: x from the left edge of the picture, y from its lower edge.</summary>
         static Vector2 Pixel(Vector3 p, float vertical, float aspect) { float k = ScreenShape.Reference / (2f * Mathf.Tan(vertical * .5f * Mathf.Deg2Rad)); return new Vector2(p.x / p.z * k + ScreenShape.Reference * aspect / 2f, p.y / p.z * k + ScreenShape.Reference / 2f); }
         static Vector3 Corner(Vector3 centre, Quaternion turn, int i) => centre + turn * new Vector3(((i & 1) - .5f) * PhoneFrame.Metres, ((i >> 1) - .5f) * PhoneFrame.Metres * PhoneFrame.CaseH / PhoneFrame.CaseW, 0f);
-        [Test] public void TheHeldPhoneIsWhereTheDrawnOneIs([Values(75f, 90f, 105f)] float fov, [Values(1.6f, 16f / 9f, 21f / 9f)] float aspect, [Values(0f, 150f, 560f)] float down)
+        [Test] public void TheHeldPhoneIsWhereTheDrawnOneIs([Values(75f, 90f, 105f)] float fov, [Values(1.6f, 16f / 9f, 21f / 9f)] float aspect, [Values(0f, 150f, 560f)] float down, [Values(0f, -20f)] float side, [Values(.5f, 2.2f, -2f)] float turned)
         {
-            float v = GazeMath.VerticalFov(fov), a = -PhoneFrame.Tilt * Mathf.Deg2Rad; PhoneHold.Read(v, aspect, down, out var c, out var t); var mid = new Vector2(PhoneFrame.Left(ScreenShape.Reference * aspect) + PhoneFrame.CaseW / 2f, PhoneFrame.CaseH / 2f - PhoneFrame.Under - down);
-            for (int i = 0; i < 4; i++) { Vector2 d = new(((i & 1) - .5f) * PhoneFrame.CaseW, ((i >> 1) - .5f) * PhoneFrame.CaseH), drawn = mid + new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a)); Assert.Less(Vector2.Distance(drawn, Pixel(Corner(c, t, i), v, aspect)), 1f, "corner " + i); }
+            // the interface turns it about a point 45 % along its lower edge (ow_ui.uss), then moves it
+            float v = GazeMath.VerticalFov(fov), a = -turned * Mathf.Deg2Rad; PhoneHold.Read(v, aspect, new Vector2(side, down), turned, out var c, out var t); var pin = new Vector2(PhoneFrame.Left(ScreenShape.Reference * aspect) + PhoneFrame.CaseW * .45f, -PhoneFrame.Under);
+            for (int i = 0; i < 4; i++) { Vector2 d = new(((i & 1) - .45f) * PhoneFrame.CaseW, (i >> 1) * PhoneFrame.CaseH), drawn = pin + new Vector2(side, -down) + new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a)); Assert.Less(Vector2.Distance(drawn, Pixel(Corner(c, t, i), v, aspect)), 1f, "corner " + i); }
+        }
+        [Test] public void OneHandForThePhoneThatShows()
+        {
+            Assert.AreEqual(0f, PhoneHold.Belongs(false, 0f)); Assert.AreEqual(0f, PhoneHold.Belongs(true, PhoneFrame.Away)); 
+            foreach (float down in new[] { 0f, PhoneFrame.Ringing, PhoneFrame.Peeking, PhoneFrame.CaseH + 25f }) Assert.AreEqual(1f, PhoneHold.Belongs(true, down), "a phone without a hand");
+        }
+        [Test] public void AMessageWaitsForTheHandAndACallDoesNot()
+        {
+            bool was = OnePhone.Held; try { OnePhone.Held = true; Assert.IsFalse(OnePhone.Wanted(false, false, 3f), "two phones"); Assert.IsTrue(OnePhone.Wanted(false, true, 0f)); Assert.IsTrue(OnePhone.Wanted(true, false, 0f)); OnePhone.Held = false; Assert.IsTrue(OnePhone.Wanted(false, false, 3f)); Assert.IsFalse(OnePhone.Wanted(false, false, 0f)); } finally { OnePhone.Held = was; }
         }
         [Test] public void HeldOutItLiesSidewaysLowAndInThePicture([Values(75f, 90f, 105f)] float fov, [Values(0f, 7f)] float zoom, [Values(1.6f, 16f / 9f, 21f / 9f)] float aspect)
         {
@@ -123,7 +133,7 @@ namespace OneWatching.Tests.Player
         [Test] public void TheArmReachesIt([Values(75f, 90f, 105f)] float fov)
         {
             float v = GazeMath.VerticalFov(fov); void Check(string what, Vector3 c, Quaternion t) { var h = PhoneHold.Hand(c, t); Vector3 w = h.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .235f, .215f, Vector3.down, out _); Assert.Less(Vector3.Distance(w, h.Pos), .005f, what); }
-            PhoneHold.Read(v, 16f / 9f, 0f, out var a, out var b); Check("reading", a, b); PhoneHold.Out(PhoneHold.Film, 0f, v, out a, out b); Check("filming", a, b); PhoneHold.Out(PhoneHold.Lamp, 0f, v, out a, out b); Check("light", a, b);
+            PhoneHold.Read(v, 16f / 9f, Vector2.zero, PhoneFrame.Tilt, out var a, out var b); Check("reading", a, b); PhoneHold.Out(PhoneHold.Film, 0f, v, out a, out b); Check("filming", a, b); PhoneHold.Out(PhoneHold.Lamp, 0f, v, out a, out b); Check("light", a, b);
         }
         [Test] public void BelowThePictureNothingOfItShows([Values(75f, 90f, 105f)] float fov) { float v = GazeMath.VerticalFov(fov); PhoneHold.Out(PhoneHold.Pocket, 0f, v, out var c, out var t); for (int i = 0; i < 4; i++) Assert.Less(Pixel(Corner(c, t, i), v, 16f / 9f).y, 0f); }
         [Test] public void HandAndPhoneAgreeBothWays()

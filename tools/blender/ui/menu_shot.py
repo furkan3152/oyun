@@ -16,7 +16,8 @@ def shot(w=1920, h=1080, lamp=1, size=1., turned=0, eight=None, way=0, sit=False
         for i in ORDER[:turned]: r = (X[i - 1] - 60, 285, 120, 135); pic(f'menu_head_{i}_0', r); abs(lamp - i) < 2 and lamp and pic(f'menu_head_{i}_{lamp}', r)
     if eight: pic(f'menu_eight_{eight}_0', E8); lamp in (7, 8) and pic(f'menu_eight_{eight}_{lamp}', E8)
     if way: pic(f'menu_way_{way}', (924, 120, 222, 660))
-    if lamp: [pic(f'menu_haze_{q}', (X[lamp - 1] - 210, 30, 420, 820), a) for q, a in ((0, .75), (1, .4))]
+    if lamp:
+        g = (1240, 170, 830, 515); q = [round(v * k) for v in (left + g[0], g[1], left + g[0] + g[2], g[1] + g[3])]; before = im.copy(); [pic(f'menu_haze_{n}', (X[lamp - 1] - 210, 170, 420, 820), a) for n, a in ((0, .75), (1, .4))]; pane = im.crop(q); im.paste(before); im.paste(pane, q[:2])
     if bare: return im
     B = (344, 188, 579, 834); pic('menu_board', B); d = ImageDraw.Draw(im); F = lambda n, s: ImageFont.truetype(f'{UI}/Fonts/{n}.ttf', max(6, round(s * k))); P = lambda x, y: ((left + B[0] + x) * k, (B[1] + y) * k); free = 834 - 78 - 26; nh = 26 * size if note else 0; rh = min(49 * size, (free - nh) / 8); num = 44 * size if size < 1.5 else 0
     for i in range(8):

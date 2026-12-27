@@ -181,8 +181,19 @@ namespace OneWatching
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
             bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
             counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage or CreditsPage or ViewsPage)));
-            if (phone != null && (phoneUp || !phone.Gone)) { Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt); if (phone.Gone) { phone.Show(false); phoneState.Banner = null; } if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); } }
+            DrawPhone(udt);
             TickPhone(dt); TickTyping(dt); if (fake != null) { nudge.Tick(GameInput.MousePixels + GameInput.LookStick * udt * 900f, dt); fake.Move(nudge.Offset); if ((fakeLeft -= dt) <= 0) EndFake(); } if (creditsRoll != null && creditsWanted) creditsRoll.Tick(dt);
+        }
+        // The drawn phone. It moves while it is open, rings, or looks out of the pocket with a message, and until it is back down. While his hand holds the thing itself out (he films, it is his light) a message waits: there is one phone, not two.
+        VisualElement drawn; string banner; float looksOut, drawnA = 1f;
+        void DrawPhone(float udt)
+        {
+            if (phone == null) return; bool calls = ring != null; if (phoneState.Banner != banner) { banner = phoneState.Banner; looksOut = banner == null ? 0f : 3.2f; } if (phoneUp) looksOut = 0f;
+            bool wanted = OnePhone.Wanted(phoneUp, calls, looksOut), held = OnePhone.Held && !phoneUp && !calls; float a = Mathf.MoveTowards(drawnA, held ? 0f : 1f, udt * 7f); if (a != drawnA) phone.Op(drawnA = a);
+            if (!wanted && (phone.Gone || held && a <= 0f)) { if (OnePhone.Drawn) { OnePhone.Away(); phone.Show(false); } if (looksOut <= 0f) phoneState.Banner = banner = null; return; } if (!OnePhone.Drawn) phone.Show(true); if (!held) looksOut -= udt;
+            Refresh(); look = Vector2.Lerp(look, GameInput.MousePixels, 1 - Mathf.Exp(-udt * 9)); float walk = G.Player != null && phoneUp ? Mathf.Clamp01(GameInput.Move.magnitude) : 0; phone.Carry(udt, look, walk, Time.unscaledTime, Calm); phone.Tick(udt);
+            if (drawn == null || drawn.parent != phone) drawn = phone.Q(null, "phone"); var at = drawn.style.translate.value; OnePhone.Draw(new Vector2(at.x.value, at.y.value), drawn.style.rotate.value.angle.value, calls);
+            if (phoneState.Model.Version != phoneVersion) { phoneVersion = phoneState.Model.Version; SavePhone(); }
         }
         bool wasCut; float cutFor;
         /// <summary>The first two times he loses the controls he is told how to run it forward; later only when he presses something.</summary>
