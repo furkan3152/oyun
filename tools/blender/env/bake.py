@@ -21,7 +21,7 @@ def neighbours(z):
             p = (x, zz + d) if ax == 'x' else (x + d, zz); h = [n for n, r in L['rooms'].items() if r['storey'] == o['storey'] and r['rect'][0] < p[0] < r['rect'][2] and r['rect'][1] < p[1] < r['rect'][3]]; h.sort(key=lambda n: not L['rooms'][n].get('inside')); s.append(h[0] if h else 'exterior')
         if z in s: N |= set(s)
     for a, b in OPEN: N |= {a, b} if z in (a, b) else set()
-    V = [('concourse_g', 'concourse_f'), ('stairs_g', 'stairs_f'), ('stairs_g', 'stairs_b')]
+    V = [('concourse_g', 'concourse_f'), ('stairs_g', 'stairs_f'), ('stairs_g', 'stairs_b'), ('home_floor', 'home_stairs')]
     for a, b in V: N |= {a, b} if z in (a, b) else set()
     if z == 'chapel': N |= {'concourse_g', 'concourse_f'}
     if z in ('bellamys', 'toy_kingdom', 'volthouse', 'coffee', 'entrance'): N.add('concourse_f')

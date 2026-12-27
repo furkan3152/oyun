@@ -9,7 +9,7 @@ from lib import mats, blend, arch
 from lib.heal import heal
 from lib.arch import Zone, L
 CACHE = arch.CACHE + '/zones'; os.makedirs(CACHE, exist_ok=True)
-SIZE = dict(concourse_g=2048, concourse_f=2048, food_court=1024)
+SIZE = dict(concourse_g=2048, concourse_f=2048, food_court=1024, home_floor=2048, car_park=2048, cat_ring=2048, cat_home=2048, ew_street=2048, mgmt=512)
 SMALL = ('fitting', 'wc_f', 'restrooms', 'svc_west', 'svc_n', 'svc_s', 'svc_w', 'svc_e', 'svc_lift', 'exit_corridor', 'exit_lobby', 'cinema_foyer', 'closed_shop_a', 'closed_shop_b', 'stairs_g', 'stairs_f', 'stairs_b')
 EYES = dict(concourse_g=[(x, 6.6, z) for x in (-9, 0, 9) for z in (-7, 7)] + [(x, 6.6, 0) for x in (-11, 11)], concourse_f=[(x, 1.65, z) for x in (-8, 0, 8) for z in (-7, 0, 7)], exterior=[(x, 1.65, z) for x in (-8, 0, 8) for z in (26, 32, 40)])      # rooms one looks into from another storey
 def registry():

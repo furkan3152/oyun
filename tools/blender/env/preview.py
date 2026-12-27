@@ -108,7 +108,7 @@ def night(zones, gangs=(0,), moon=1.):
     for z in zones:
         q = J['zones'].get(z)
         for l in q['lamps'] if q else ():
-            if l['g'] in gangs: spot(l['p'], (l['p'][0], 0, l['p'][2] + 1e-3), J['fittings'][q['fit']])
+            if l['g'] in gangs: spot(l['p'], (l['p'][0], l['p'][1] - 3, l['p'][2] + 1e-3), J['fittings'][q['fit']])
     m = J['lamps']['moon_roof']
     if moon and 'concourse_f' in zones: spot(m['pos'], m['aim'], m, moon)
     S.world.node_tree.nodes['Background'].inputs[0].default_value = (*h('#24365c'), 1); S.world.node_tree.nodes['Background'].inputs[1].default_value = .012
