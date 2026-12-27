@@ -8,7 +8,7 @@ namespace OneWatching
     /// <summary>What the hands are asked to do this frame.</summary>
     struct HandsInput { public float Run, Crouch, Film, Peek, PeekSide, Mouth, Chest, Reach, Pose, Struggle, GaitPhase, GaitAmount, Breath, Panic, Phone, Low, Read, Climb, ClimbAt; public bool Torch, Lit, CarryOne, CarryTwo, Dead; public Vector3 ReachAt; public Vector2 LookRate; public Vector3 LocalVel; public float WallAhead; }
 
-    /// <summary>Danny's own arms, reached into view. They lag the head, swing with his steps, and are never not there.</summary>
+    /// <summary>Danny's own arms, reached into view. They lag the head and swing with his steps. Empty, they hang below the picture.</summary>
     sealed class FpArms : IDisposable
     {
         sealed class Arm

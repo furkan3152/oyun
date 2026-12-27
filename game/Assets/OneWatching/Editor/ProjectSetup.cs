@@ -12,7 +12,7 @@ namespace OneWatching.EditorTools
     {
         public const string Company = "OneWatching", Product = "1 WATCHING", AppId = "com.OneWatching.Game";
         /// <summary>User layers from 8 up, see docs/tech/architecture.md.</summary>
-        public static readonly string[] Layers = { "World", "Player", "Enemy", "Interactable", "Prop", "Trigger", "SightBlock", "CameraHolder", "FirstPerson" };
+        public static readonly string[] Layers = { "World", "Player", "Enemy", "Interactable", "Prop", "Trigger", "SightBlock", "CameraHolder", "FirstPerson", "OtherEyes" };
         const int World = 8, Player = 9, Enemy = 10, Interactable = 11, Prop = 12, Trigger = 13;
         static readonly (int, int)[] collide = { (World, Player), (World, Enemy), (World, Interactable), (World, Prop), (Interactable, Interactable), (Player, Enemy), (Player, Interactable), (Player, Prop), (Player, Trigger), (Enemy, Interactable), (Enemy, Prop), (Enemy, Trigger), (Interactable, Prop), (Prop, Prop), (Prop, Trigger) };
         /// <summary>Do two of our layers touch? Unity's own layers keep their defaults, except that nothing of theirs touches the sight, camera and first-person layers.</summary>

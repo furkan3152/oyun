@@ -12,8 +12,8 @@ namespace OneWatching
         /// <summary>From the road to the glass. 6 s.</summary>
         public async Awaitable Arrive(StoryContext b)
         {
-            Car = new FrontDoor.Engine(c, d.P(26f, 46f)); Car.Run("small_car_idle", 0.04f, 0.95f); b.Beside(x => Car.Drive(x, d.Car, 3.6f, 0.42f, 1.5f)); await b.Wait(1.1f); b.Beside(x => FrontDoor.Lamps(x, FrontDoor.High, 0f, 1f, 2.1f)); await b.Wait(1.9f); Kit.Sfx(b, "tires_stop", null, d.Car, 0.8f); await b.Wait(0.7f);
-            if (AssetCatalog.Has<AudioClip>("wipers_loop")) wipers = c.LoopAt("wipers_loop", d.Car + Vector3.up, 0.5f, 26f); Kit.Sfx(b, "car_door_open", "door_open_metal", d.Car + Vector3.up, 0.6f, 1.2f); // and it is not closed
+            Car = new FrontDoor.Engine(c, d.P(26f, 46f)); Car.Run("small_car_idle", 0.04f, 0.95f); b.Caption("cap_car_fast", d.Car, 3.5f); b.Beside(x => Car.Drive(x, d.Car, 3.6f, 0.42f, 1.5f)); await b.Wait(1.1f); b.Beside(x => FrontDoor.Lamps(x, FrontDoor.High, 0f, 1f, 2.1f)); await b.Wait(1.9f); Kit.Sfx(b, "tires_stop", null, d.Car, 0.8f); await b.Wait(0.7f);
+            if (AssetCatalog.Has<AudioClip>("wipers_loop")) { wipers = c.LoopAt("wipers_loop", d.Car + Vector3.up, 0.5f, 26f); b.Caption("cap_wipers", d.Car, 3.5f); } Kit.Sfx(b, "car_door_open", "door_open_metal", d.Car + Vector3.up, 0.6f, 1.2f); // and it is not closed
             Mom = c.Person("mother", "mom", d.P(-0.75f, 7.4f), d.Yaw(180f)); if (Mom?.Transform) { c.S.Place("mom", Mom.Transform); c.OnLeave(() => c.S.Place("mom", null)); } await b.Wait(0.35f); using (Steps(b, 0.3f, 0.7f)) await Kit.Walk(b, Mom, d.P(0.3f, 0.52f), 3.4f, "run_panic", null);
         }
         IDisposable Steps(StoryContext b, float every, float loud) => b.BesideUntil(async x => { while (true) { Kit.Sfx(x, "slippers_asphalt", "foot_shuffle", Hers, loud, 1.15f); await x.Wait(every); } });
@@ -30,7 +30,7 @@ namespace OneWatching
             var hand = Kit.Bone(Mom?.Transform, HumanBodyBones.RightHand); if (hand) { jack = Kit.Thing(c, "jack_handle", hand.position, 0f, "jack_handle"); Kit.Hang(jack, hand, Vector3.zero, hand.rotation); }
             if (Mom?.Transform) await Kit.Turn(b, Mom.Transform, d.Handle, 320f); using (Steps(b, 0.28f, 0.6f)) await Kit.Walk(b, Mom, d.P(0.16f, 0.72f), 3.1f, "run_panic", null); Mom?.Play("idle", 0.2f); await b.Wait(0.45f);
             for (int i = 1; i <= 3; i++) { Kit.Act(Mom, "swing_down", "push_door_locked", 0.12f); await b.Wait(0.36f); Kit.Sfx(b, "jack_blow_" + i, i == 3 ? "door_slam_metal" : "locker_bump", d.Handle, 1f, i == 3 ? 0.9f : 0.78f + i * 0.05f); b.Sfx("door_locked_glass", d.Handle, 0.8f); G.Player?.Shake(0.05f + 0.02f * i, 0.2f); if (i < 3) await b.Wait(i == 1 ? 0.75f : 1.15f); }
-            Off(true); b.Beside(x => d.ChainFalls(x)); if (jack) { b.Beside(x => Kit.Falls(x, jack, d.P(0f, 0f).y, "prop_drop", 0.7f)); } Mom?.Play("idle", 0.3f); await b.Wait(1f);
+            Off(true); b.Caption("cap_handle", d.Handle, 3f); b.Beside(x => d.ChainFalls(x)); if (jack) { b.Beside(x => Kit.Falls(x, jack, d.P(0f, 0f).y, "prop_drop", 0.7f)); } Mom?.Play("idle", 0.3f); await b.Wait(1f);
         }
         /// <summary>The handle is off the door. In her hand first, later on the ground.</summary>
         public void Off(bool inHand)

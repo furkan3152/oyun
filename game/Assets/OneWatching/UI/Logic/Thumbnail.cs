@@ -10,7 +10,7 @@ namespace OneWatching.UI
         public struct Case { public string Cause, Room; public float Looked, Battery; public int Total, Here, Chapter; public bool Speedrun; }
         public const int Count = 24;
         static bool Has(string s, params string[] any) { if (s == null) return false; foreach (var a in any) if (s.IndexOf(a, StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
-        static readonly string[] basement = { "svc_", "chapel", "mannequin_storage", "archive", "studio", "generator", "boiler", "loading", "stairs_b" };
+        static readonly string[] basement = { "svc_", "chapel", "mannequin_storage", "archive", "studio", "generator", "boiler", "loading", "stairs_b", "workshop", "costume_store", "trailer", "park", "cat_", "plant" };
         /// <summary>0 = does not fit, higher = made for this.</summary>
         public static int Weight(int title, in Case c)
         {

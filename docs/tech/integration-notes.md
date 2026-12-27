@@ -53,8 +53,21 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 - **Unfair:** nobody is caught through a wall; a place nobody can walk to is given up after 4 s; nobody can kill him in the beats of "no_kill" (`DeathPlan.Learns`).
 - **Hiding places with their open side to a wall** (photo booth, alcoves) are turned by the code (`Layout.Alcoves`). Better corrected in the data.
 
+### Chapters 2 to 5, endings and deaths put together (27 December)
+Read, compiled and tested as plain logic; none of it has been played in the engine yet. What was wrong between the parts, so that nobody builds it again:
+- **Light that nobody asked for.** The story lamps of `lighting.json` were built but no beat lit them, and every actor wore the light of the first room of the plan. Beats light their lamps now, and whoever moves says in which room he is (`Core/RoomLight.cs`; the bedroom and the street have numbers of their own). This was the green of Danny's hands.
+- **Empty hands** hang below the picture. They come up only for something they do.
+- **Mirrors and the cameras of the house** saw a man without head and arms while the player looks out of his eyes. He has a second skin on layer 17 (`OtherEyes`) that only they see. Every prop with a part named `mirror` is a real mirror; one is drawn at a time, the nearest in sight within 12 m.
+- **One bag.** The model of Danny has a backpack. It is on his back only when it stands nowhere else.
+- **A run after a run:** thrown and pinned things, the closet clock, film spots, overrides of lamps and the picture of the wall are emptied at `Ev.RunStarted` or when their beat ends.
+- **Endings** are decided once (`StoryRunner.Decide`, at the end of c5.05, c5.06 and c5.07). An ending without a scene falls back to the last one of the list and says so in the log.
+- **`c4.90`** (the small room behind the screen) leads back to c5.21, not to the next beat of the list.
+
+### Glimpses
+`Story/Night/Glimpses.cs`, `GlimpsesShow.cs`, rules in `docs/tasarim/18-glimpses.md`. They run beside the scenes from the story runner. In the engine watch one thing: a scene that calls Peeky while he stands at a door frame must have him in the same frame, without a jump in the picture.
+
 ### Deaths
-`layout.json`, "deaths", names the room of each of the eight; `DeathPlan.Of` picks one, `StoryRunner.Death` plays it, `GameState.Die` counts it (`told_death_<n>`, kept). **None of the eight is written.** Until then `KillCam` shows the hug or the grab. Number 8 belongs to the last run "wherever it ends": its entry needs `"anywhere": true`, otherwise the room or number 1 wins there.
+`layout.json`, "deaths", names the room of each of the eight; `DeathPlan.Of` picks one, `StoryRunner.Death` plays it, `GameState.Die` counts it (`told_death_<n>`, kept). All eight are written (`Story/Deaths/Death1.cs` to `Death8.cs`; hands, thread and blood in `DeathHands.cs`, `Blood.cs`, `Stains.cs`). `KillCam` shows the hug or the grab only when a scene throws. The small mall has no table of deaths: there it is always number 1. Number 8 belongs to the last run "wherever it ends": its entry needs `"anywhere": true`, otherwise the room or number 1 wins there.
 
 How chapters, endings and deaths are written: `story-authoring.md`.
 
@@ -125,6 +138,8 @@ Other words after the underscore are not layers (`Mom_vm1_03` is a voice line). 
 cd /home/user/oyun
 export TYPECHECK_OUT=/tmp/ow-typecheck
 tools/dev/typecheck.sh Core World Player Characters Minigames UI Audio Story Net Modes Editor Tests   # about 2 minutes, every line must end in "ok"
+python3 tools/story/check_lines.py; OW_LAYOUT=tools/world/layout_next.json python3 tools/story/check_refs.py; python3 tools/story/simulate.py --check
+cd tools/blender/lighting && OW_LAYOUT=$PWD/../../world/layout_next.json python3 make.py $PWD/../../world/layout_next.json /tmp/lighting.json && python3 check.py /tmp/lighting.json   # the light of every beat
 ```
 
 Tests that need both malls take them from `Tests/EditMode/Shared/Malls.cs`; set `OW_LAYOUT_NEXT=<file>` and every rule is also held against that second `layout.json`.
@@ -158,13 +173,30 @@ $U -batchmode -projectPath game -executeMethod OneWatching.EditorTools.PlayerBui
 G=$(find game/Builds -name '*.x86_64' | head -1)
 
 # 4. The bot plays. Exit 0 = got there, 2 = stuck for 180 game seconds or thrown back to the menu, 3 = exception.
-#    "-until menu" = play until the story has run out (after c1.12 today); "-until <beat>" = stop when that beat starts.
+#    "-until menu" = play until an ending is reached (three seconds more, then it quits); "-until <beat>" = stop when that beat starts.
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -until menu -shotdir /tmp/ow-shots -logFile /tmp/ow-bot.log; echo "exit $?"
 grep -E "^BEAT|^BOT|Warning|Exception" /tmp/ow-bot.log
 for cp in c1.01 c1.07 c1.09; do xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint $cp -until menu -logFile /tmp/ow-$cp.log; echo "$cp $?"; done
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint c1.07b -until menu -logFile /tmp/ow-supper.log; echo "supper $?"
 
-# 5. Two players on one machine. The host starts the run by itself when the partner is there (no -mode here).
+# 5. The whole night. It needs the larger mall: either "-layout" as here, or once and for all
+#      cp tools/world/layout_next.json game/Assets/StreamingAssets/layout.json     (then step 1 again: catalog and scenes)
+#    -plan says how he behaves: morning, redlight, hand, viral, eight. No counter is set; the night draws its own conclusion.
+#    Another ending than the one of the plan is exit 2, and the log says what was counted.
+N=$PWD/tools/world/layout_next.json
+for plan in morning redlight hand viral eight; do xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_$plan -layout $N -plan $plan -until menu -shotdir /tmp/ow-$plan -logFile /tmp/ow-$plan.log; echo "$plan $?"; done
+grep -hE "^BOT|ENDING|OUT OF REACH|Exception|Story:" /tmp/ow-{morning,redlight,hand,viral,eight}.log
+#    -die: he is caught once in each of the eight ways, in the scenes the table of the mall names, and then gets home. Ways that are missing at the end are exit 2. -die "3,7" only these.
+xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_die -layout $N -checkpoint c1.12 -plan morning -die -until menu -shotdir /tmp/ow-die -logFile /tmp/ow-die.log; echo "die $?"
+#    Blood reduced, a second night, the three difficulties: by hand from the menu, or with a prepared profile and -continue.
+
+#    The same in the Editor, without a player build (hours: they are left out of a normal test run):
+OW_LAYOUT=$N $U -batchmode -nographics -projectPath game -runTests -testPlatform PlayMode -testFilter OneWatching.Tests.WholeNightTests -testResults Logs/night.xml -logFile game/Logs/night.log
+OW_LAYOUT=$N $U -batchmode -nographics -projectPath game -runTests -testPlatform PlayMode -testFilter 'OneWatching.Tests.WholeNightTests.APlanEndsAsItMust("hand")' -testResults Logs/hand.xml -logFile game/Logs/hand.log
+#    Both malls in the EditMode tests:
+OW_LAYOUT_NEXT=$N $U -batchmode -nographics -projectPath game -runTests -testPlatform EditMode -testResults Logs/edit2.xml -logFile game/Logs/edit2.log
+
+# 6. Two players on one machine. The host starts the run by itself when the partner is there (no -mode here).
 xvfb-run -a "$G" -coophost -coopport 7777 -profile host -logFile /tmp/ow-host.log &
 HOST=$!
 xvfb-run -a "$G" -coopjoin 127.0.0.1 -coopport 7777 -profile guest -logFile /tmp/ow-guest.log &
@@ -181,18 +213,22 @@ Look at these first, because only the real engine can show them:
 4. The opening: jingle, then the loop without a gap at 6.67 s.
 5. The end of c1.12: every vending machine stops with its row.
 6. Frame time in the food court during the day, with the crowd.
-7. Import settings of the audio clips (short ones decompressed, the rest compressed in memory) and the memory they take.
+7. Danny's hands beside a wall in the arcade, the store and at a lit door: the same light on both, no green.
+8. The mirror of the women's room (c2.22): a man with a head, his arms and, later in the night, the bandage. The same on the monitors of c4.04.
+9. The larger mall: the light of a room falls on everybody in it, also in the bedroom and in front of the doors.
+10. One death of each kind with Blood full and reduced: nothing red without a cause in the picture.
+11. Import settings of the audio clips (short ones decompressed, the rest compressed in memory) and the memory they take.
 
 ## 5. Open risks
 
-**Not written yet**
-- Chapters 2 to 5 and the later endings. After c1.12 the game logs that nothing comes after and returns to the menu.
+**Not there yet**
+- Nobody has played chapters 2 to 5 in the engine. Everything about timing, distance, sight and light in them is reasoned, not seen.
+- The game still starts in the small mall (35 rooms) until the file is replaced (section 4, step 5). There the work of the night sleeps.
 - Beats for two players. Co-op plays the solo story from c0.01.
-- The eight deaths and the scenes of the endings. An ending without a scene goes straight to the credits. Which one it is, the counters and the texts come from `endings.json`, the menu windows too.
-- The mall of the game (`layout.json`, 35 rooms) has no steps, things or circuits: the work of the night sleeps there. It needs the large one.
-- Models without a file: winding_handle, walkie, walt_map, windup_mouse, fuse_card, coin_tin, chalk, repair_kit, car_key, tv_cart, appointment_book.
-- `Audio/VO` is empty. A release build can demand the files with `-needvoice`.
-- Made for later chapters and called by nobody so far: `IGame.UseItem`; security cameras and `FogGlass`; most of `IHazards`; `IPlayer.EnterPose`, `ForceCrouch`, `GlassFog`; `IEnemies.PeekyScreen`, `TryJumpscare`; `IUI.Fake`, `ShowNote`; `ICoop.Meet`, `Secret`, `Clues`. They compile and their logic is tested where it is plain, but no scene has used them.
+- Models: since noon of 27 December every kind of furniture of the larger mall has one (only the roll of gauze has not). The crowd, the children, the guard, the officers, the doctor and Mom have none and are built from simple shapes; the forecourt has no car and no truck. Sounds of the deaths and the endings are stand-ins. `tools/story/check_refs.py` with `OW_LAYOUT` lists what a scene calls and nobody has made.
+- Ten versions of moments that depend on his habits are marked `later` in `mind.json`; they take the neutral version.
+- `Audio/VO`: a line without a file is shown for its reading time. A release build can demand the files with `-needvoice`.
+- `mirror_stand` has no part named `mirror`, so it reflects nothing.
 
 **Can only be seen in the Editor**
 - NavMesh is built at run time from the generated walls. The tests cover the graph and the walls, not the baked mesh: narrow doors and the escalators are the likely places.

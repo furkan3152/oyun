@@ -59,6 +59,12 @@ namespace OneWatching
 
         // ---- c4.10
         static void SignalSetup(StoryContext c) { Night(c, "roof_seat", 1, MusicState.None); c.Allow(film: false); c.Signal = PhoneSignal.None; He?.Vanish(); }
+        /// <summary>The phone lights his face: cold, and warm as long as it is she.</summary>
+        static async Awaitable HisFace(StoryContext c, Func<bool> she)
+        {
+            if (G.World?.Lamp("phone_mom") is not { } l) return; Color cold = new(.65f, .79f, 1f), warm = l.Color; float k = 0f, was = -1f;
+            while (true) { k = Mathf.MoveTowards(k, she() ? 1f : 0f, c.Dt / 1.5f); if (k != was) l.Color = Color.Lerp(cold, warm, was = k); await c.Frame(); }
+        }
         static void SignalEnd(StoryContext c) { G.UI?.ClosePhone(); if (G.Player != null) G.Player.ForceCrouch = false; c.Signal = PhoneSignal.WifiCalling; if (c.Diff != Difficulty.Lost) c.HandList("c4_10_ui_19"); }
 
         static async Awaitable UniqueViewers(StoryContext c)
@@ -71,11 +77,11 @@ namespace OneWatching
             }
             c.Signal = PhoneSignal.OneBar; c.Done(); c.S.Progress(); await Quiet(c); await c.Say("c4_10_danny_01"); await c.Wait(.8f); c.Sfx("phone_message_in", null, .7f); G.UI?.AddMessage(StoryContext.T("who_zoe"), "c4_10_zoe_01"); G.UI?.Toast(StoryContext.T("c4_10_zoe_01"), 4f); await c.Wait(c.Speedrun ? .6f : 3.4f);
 
-            G.UI?.Toast(StoryContext.T("c4_10_ui_02"), 3f); if (c.Speedrun) await c.Voicemail(5, play: false); else { await c.Voicemail(5); await c.Wait(2f); }
+            bool she = !c.Speedrun; c.Beside(b => HisFace(b, () => she)); G.UI?.Toast(StoryContext.T("c4_10_ui_02"), 3f); if (c.Speedrun) await c.Voicemail(5, play: false); else { await c.Voicemail(5); she = false; await c.Wait(2f); }
             // The page he has refreshed since April. Eleven, and one
             G.UI?.OpenPhone(PhonePage.Analytics); float t0 = c.Now; using (c.Goal("wait", "numbers")) await c.Until(() => G.UI == null || !G.UI.PhoneOpen || c.Now - t0 > (c.Speedrun ? 3f : 16f) && GameInput.IdleSeconds > 5f || c.Now - t0 > 60f); G.UI?.ClosePhone(); await c.Wait(c.Speedrun ? .2f : 2.4f); c.S.Progress();
 
-            if (c.Speedrun) await c.LateWhileWalking(); await c.NightText("c4_10_mom_01", "me:c4_10_danny_02", "c4_10_mom_02", "me:c4_10_danny_03", "c4_10_mom_03", "c4_10_mom_04"); G.UI?.ClosePhone();
+            if (c.Speedrun) await c.LateWhileWalking(); she = true; await c.NightText("c4_10_mom_01", "me:c4_10_danny_02", "c4_10_mom_02", "me:c4_10_danny_03", "c4_10_mom_03", "c4_10_mom_04"); she = false; G.UI?.ClosePhone();
             // It stands there. The bar goes, and in its place there is a small handset
             await c.Wait(c.Speedrun ? .3f : 3f); c.Signal = PhoneSignal.WifiCalling; c.Sfx("phone_line_noise", null, .25f); G.UI?.Toast(StoryContext.T("c4_10_ui_18"), 5f); await c.Wait(c.Speedrun ? .3f : 5f); if (!c.Speedrun && !c.Counted(NightCounters.Answers, "c4.09")) { await Quiet(c); await c.Say("c4_10_danny_04"); }
             if (c.Diff != Difficulty.Lost) c.HandList("c4_10_ui_19"); if (c.Speedrun) return;

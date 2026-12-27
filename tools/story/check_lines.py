@@ -93,7 +93,7 @@ def shape(lines, home, c, voices, actions):
 
 LITERAL = re.compile(r'"((?:c\d_|co\d?_|e\d_|ep_|t\d_|note_|mom_|bark_|core_|mind_|death_|who_|sr_|content_|cap_)[a-z0-9_]*)"')
 SPOKEN_OF = re.compile(r'\bT\.S\("([a-z0-9_]+)"[,)]|StoryContext\.T\("([a-z0-9_]+)"\)')
-NOT_LINES = {'mind_book', 'mind_last', 'mind_seen', 'mind_seen_new', 'mom_called', 'mom_vm', 'death_mannequin', 'death_peeky', 'note_4', 'note_99', 'co4_04_chat_01', 'note_11', 'content_warning_seen', 'sr_best_', 'sr_gold_', 'sr_time_', 'sr_seed_'}  # counters, sounds, save fields, and ids a test makes up; note_11 is the number of c4_01_note_01
+NOT_LINES = {'cap_boy', 'note_dale', 'note_phonebill', 'note_9', 'note_1', 'note_2', 'note_3', 'note_contestants', 'mind_book', 'mind_last', 'mind_seen', 'mind_seen_new', 'mom_called', 'mom_vm', 'death_mannequin', 'death_peeky', 'note_4', 'note_99', 'co4_04_chat_01', 'note_11', 'content_warning_seen', 'sr_best_', 'sr_gold_', 'sr_time_', 'sr_seed_'}  # counters, sounds, save fields, ids a test makes up, and props (a cap, the papers that lie about); note_11 is the number of c4_01_note_01
 
 
 def used(lines, c):

@@ -24,7 +24,7 @@ namespace OneWatching
             var phone = c.Spawn("smartphone", bench, 24f, "phone_on_floor"); var glow = phone ? phone.transform : c.S.Point("phone_on_floor", bench, Quaternion.identity); int buzz = c.Loop("phone_buzz_loop", glow, .8f, 22f); c.Beside(async b => { await b.Say("c2_01_danny_01"); await b.Wait(.5f); await b.Say("c2_01_danny_02"); });
             c.Beside(async b => { await b.Wait(6f); if (!found) b.ObjectiveAt("c2_01_obj", glow.position, "c2_01_obj_hint"); });
             c.Beside(async b => { await b.Until(() => b.Now - start > 60f); if (found || !phone) return; var from = phone.transform.position; var to = from + phone.transform.right * .34f; for (float t = 0f; t < .55f && phone; t += b.Dt) { phone.transform.position = Vector3.Lerp(from, to, t / .55f); phone.transform.Rotate(0f, 160f * b.Dt, 0f, Space.World); await b.Frame(); } b.Sfx("prop_drop", to, .8f); b.S.Progress(); });
-            DeadCameraLies(c);
+            DeadCameraLies(c); if (G.World?.Lamp("vend_g") is { } drinks) c.LoopAt("vending_loop", drinks.Position, .32f, 15f); // the one machine that has something of its own to live on
             using (var pick = new StorySpot("phone_on_floor", () => glow.position + Vector3.up * .05f, () => StoryContext.T("ui_player_take")) { Range = 2.1f, Used = _ => found = true }.Add()) { c.OnLeave(pick.Dispose); await c.Use(pick); }
             G.Audio?.StopLoop(buzz, .05f); c.Sfx("pick_up", glow.position); G.World?.Despawn("phone_on_floor"); c.Done(); c.Allow(); var p = G.Player; if (p != null) { p.FlashlightAvailable = true; p.Battery = Mathf.Min(p.Battery, 62f); }
 
@@ -35,7 +35,7 @@ namespace OneWatching
             c.Beside(async b =>
             {
                 await b.Until(() => b.S.Live && b.S.Count.Shown <= 1, 14f); await b.Wait(1.4f); await Quiet(b); await b.Say("c2_01_danny_05"); await b.Wait(1.2f);
-                if (b.NG) { b.Typing(3.4f); await b.Wait(6f); if (G.Game != null && G.Game.EndingSeen(Endings.Morning)) { b.Typing(5.2f); await b.Wait(7f); } } // she has begun something, and takes it back. After a morning she begins it twice
+                if (b.NG) { b.Typing(3.4f); await b.Wait(6f); if (G.Game != null && G.Game.EndingSeen(Endings.Morning)) { b.Typing(6.4f, "c2_01_ngp_chat_01"); await b.Wait(8f); } } // she has begun something, and takes it back. After a morning she begins it twice
                 b.Question("c2_01_chat_01"); asked = true;
                 if (!await b.Until(() => answered, 23f)) { await Quiet(b); if (!answered) await b.Say("c2_01_danny_06"); await b.Wait(6f); } await b.Until(() => !b.Answering, 14f); b.Chat("c2_01_chat_02");
             });

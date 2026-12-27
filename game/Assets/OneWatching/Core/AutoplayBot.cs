@@ -144,7 +144,7 @@ namespace OneWatching
             if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); var kept = goal; float age = goalAge; try
             {
                 goalAge = sideAge; if (thing != null) { goal = new BotGoal { Kind = "interact", Id = side, Target = thing.Focus }; Use(p, Mathf.Min(ReachForUse, thing.Range * .8f)); return true; }
-                Vector3 at = spot.Point; goal = new BotGoal { Kind = "film", Id = spot.Id, Target = at }; bool sees = (at - p.EyePos).magnitude < spot.Range * .8f && (G.World == null || G.World.CanSee(p.EyePos, at));
+                Vector3 at = spot.Point; bool there = spot.From is not { } stand || Vector3.ProjectOnPlane(stand - p.Transform.position, Vector3.up).magnitude < 1.1f; goal = new BotGoal { Kind = "film", Id = spot.Id, Target = there ? at : spot.From.Value }; bool sees = there && (at - p.EyePos).magnitude < spot.Range * .8f && (G.World == null || G.World.CanSee(p.EyePos, at));
                 if (sees) { if (held != null) Release(); p.BotMove(Vector3.zero, false); Face(p); if (!p.IsFilming) Tap("Film"); } else Walk(p, .8f, false); return true;
             }
             finally { goal = kept; goalAge = age; }
@@ -154,7 +154,7 @@ namespace OneWatching
         string Near(IPlayer p)
         {
             Vector3 me = p.Transform.position; foreach (var i in Interactables.All) if (plan.Wants(i.Id) && !Tired(i.Id) && i.Enabled && Mathf.Abs(i.Focus.y - me.y) < 2.6f && (i.Focus - me).sqrMagnitude < 14f * 14f) return i.Id;
-            if (plan.Films && p.View == ViewMode.First && !p.RefuseFilm) foreach (var s in FilmSpots.All) if (s.Alive && s.Counts && !Filmed(s.Id) && !Tired("film " + s.Id)) { Vector3 to = s.Point - me; if (Mathf.Abs(to.y) < 4f && to.magnitude < Mathf.Max(18f, s.Range * 1.2f)) return "film " + s.Id; }
+            if (plan.Films && p.View == ViewMode.First && !p.RefuseFilm) foreach (var s in FilmSpots.All) if (s.Alive && s.Counts && !Filmed(s.Id) && !Tired("film " + s.Id)) { Vector3 to = (s.From ?? s.Point) - me; if (Mathf.Abs(to.y) < 4f && to.magnitude < Mathf.Max(18f, s.Range * 1.2f)) return "film " + s.Id; }
             return null;
         }
         /// <summary>The red light is out and he stands on number eight.</summary>

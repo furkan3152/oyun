@@ -24,6 +24,7 @@ namespace OneWatching
             else { if (AssetCatalog.Has<GameObject>(ChainId)) c.Spawn(ChainId, d.Handle, d.Yaw(0f), ChainId, keep: true); if (AssetCatalog.Has<GameObject>("tag_hold")) c.Spawn("tag_hold", d.Handle + Vector3.down * 0.22f, d.Yaw(180f), TagId, keep: true); }
             if (!c.Loading) return d;
             // loaded straight into the ending: the marks of the last hour have to be here as well
+            Ch1.Stars(c);
             if (plinth) { bool named = G.Layout != null && G.Layout.Has(Pose); Vector3 at = named ? StoryContext.Pos(Pose) : d.P(3.1f, -0.75f), front = named ? StoryContext.At(Pose).Forward : d.In; float yaw = Quaternion.LookRotation(front).eulerAngles.y; Kit.Thing(c, "plinth_pose", at, yaw, "plinth_doors", "pedestal_8"); Kit.Thing(c, "name_tag_8", at + front * 0.56f + Vector3.up * 0.3f, yaw, "door_tag_8"); }
             if (!broken) Kit.Thing(c, "blood_hand_on_glass", d.P(0.5f, -0.03f, 1.3f), d.Yaw(180f), "door_red_hand");
             return d;
@@ -33,7 +34,7 @@ namespace OneWatching
         /// <summary>The chain runs through the handles and lies on the ground.</summary>
         public async Awaitable ChainFalls(StoryContext b)
         {
-            if (down) return; down = true; b.Sfx(Kit.Sound("chain_run", "keys_jingle"), Handle, 0.9f, 0.62f); await b.Wait(0.35f); ChainDown(); b.Sfx(Kit.Sound("chain_ground", "prop_drop"), P(0.2f, 0.35f), 0.9f, 0.7f);
+            if (down) return; down = true; b.Sfx(Kit.Sound("chain_run", "keys_jingle"), Handle, 0.9f, 0.62f); await b.Wait(0.35f); ChainDown(); b.Sfx(Kit.Sound("chain_ground", "prop_drop"), P(0.2f, 0.35f), 0.9f, 0.7f); b.Caption("cap_bolt", P(0.2f, 0.35f), 3f);
         }
         /// <summary>At once, for whoever has skipped it.</summary>
         public void ChainDown() { down = true; Lay(ChainId, P(0.25f, 0.38f, 0.02f), new Vector3(90f, 34f, 0f)); Lay(TagId, P(0.62f, 0.5f, 0.01f), new Vector3(90f, 118f, 0f)); static void Lay(string id, Vector3 at, Vector3 turn) { var g = G.World?.Prop(id); if (g) g.transform.SetPositionAndRotation(at, Quaternion.Euler(turn)); } }

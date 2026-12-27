@@ -8,7 +8,7 @@ namespace OneWatching.World
     /// <summary>One surface that shows a picture. A screen that belongs to a prop keeps the prop's own look until the story uses it.</summary>
     public sealed class ScreenSurface
     {
-        public readonly string Id, Group; public readonly Renderer Renderer; public readonly int Zone; public readonly ScreenKind Kind; public Material Material { get; private set; } public Texture Picture, Fixed; public string Camera; readonly Material[] own; readonly bool borrowed; float on, onTo; bool used;
+        public readonly string Id, Group; public readonly Renderer Renderer; public readonly int Zone; public readonly ScreenKind Kind; public Material Material { get; private set; } public Texture Picture, Fixed; public string Camera; /** a mirror: the middle of its glass and where it looks */ public Vector3 Glass, Normal; readonly Material[] own; Material[] mine; readonly bool borrowed; float on, onTo; bool used;
         public ScreenSurface(string id, string group, Renderer r, int zone, ScreenKind kind, bool borrowed = false) { Id = id; Group = group; Renderer = r; Zone = zone; Kind = kind; this.borrowed = borrowed; own = r.sharedMaterials; if (!borrowed) Use(); }
         void Use()
         {
@@ -17,7 +17,7 @@ namespace OneWatching.World
                 Material = new Material(Sh.Get("OneWatching/Screen", "OneWatchingScreen")) { name = "screen " + Id }; Material.SetFloat(Sh.Kind, (int)Kind); Material.SetFloat(Sh.On, 0); Material.SetFloat(Sh.ZoneId, Zone); Material.SetFloat(Sh.Uv1, borrowed ? 1 : 0); Material.SetTexture(Sh.MainTex, Texture2D.blackTexture);
                 if (Kind == ScreenKind.Projection) Material.SetColor(Sh.Gain, new Color(1.1f, 1.05f, .98f)); else if (Kind == ScreenKind.Mirror) Material.SetColor(Sh.Gain, Color.white); else if (Kind == ScreenKind.Lcd) Material.SetColor(Sh.Gain, new Color(1.25f, 1.25f, 1.3f));
             }
-            if (borrowed) { var ms = new Material[own.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Material; Renderer.sharedMaterials = ms; } else Renderer.sharedMaterial = Material;
+            if (borrowed) { if (mine == null) { mine = new Material[own.Length]; for (int i = 0; i < mine.Length; i++) mine[i] = Material; } Renderer.sharedMaterials = mine; } else Renderer.sharedMaterial = Material;
         }
         public bool Lit => onTo > .5f;
         public void Show(Texture t, string cam)
@@ -28,14 +28,16 @@ namespace OneWatching.World
         public void Tick(float dt) { if (on == onTo) return; on = Mathf.MoveTowards(on, onTo, dt * (onTo > on ? 2.2f : 3.4f)); Material.SetFloat(Sh.On, on); }
         /// <summary>As if nobody had touched it.</summary>
         public void Reset() { on = onTo = 0; Picture = Fixed = null; Camera = null; if (!used) return; Material.SetFloat(Sh.On, 0); if (borrowed && Renderer) { Renderer.sharedMaterials = own; used = false; } }
+        /// <summary>A mirror too far away to draw: the dull sheen its model has.</summary>
+        public void Blind() { if (Picture == null) return; if (borrowed) Reset(); else Show(null, null); }
         public void Dispose() { if (Material) Object.Destroy(Material); }
     }
 
-    /// <summary>Security cameras and the mirror. All of it together is never more than one extra camera render in a frame.</summary>
+    /// <summary>Security cameras and the mirrors. All of it together is never more than one extra camera render in a frame.</summary>
     sealed class Cctv
     {
         sealed class Feed { public string Id; public Vector3 Pos; public Quaternion Rot; public float Fov; public RenderTexture Rt; public int Index; public bool Dead, Dark, Want; public string Console; }
-        readonly Dictionary<string, Feed> feeds = new(); readonly List<Feed> list = new(); readonly FeedSchedule plan = new(); readonly Camera cam; readonly MallScene mall; readonly System.Action<Camera, int> cull; readonly System.Action restore; RenderTexture mirrorRt; ScreenSurface mirror; readonly Plane[] planes = new Plane[6]; readonly UniversalRenderPipeline.SingleCameraRequest request = new(); bool supported = true; public int RenderedThisFrame { get; private set; } int frame = -1;
+        readonly Dictionary<string, Feed> feeds = new(); readonly List<Feed> list = new(); readonly FeedSchedule plan = new(); readonly Camera cam; readonly MallScene mall; readonly System.Action<Camera, int> cull; readonly System.Action restore; RenderTexture mirrorRt; ScreenSurface mirror; readonly List<ScreenSurface> mirrors = new(); readonly Plane[] planes = new Plane[6]; readonly UniversalRenderPipeline.SingleCameraRequest request = new(); bool supported = true; public int RenderedThisFrame { get; private set; } int frame = -1;
         public Cctv(Transform root, MallScene m, System.Action<Camera, int> cull, System.Action restore) { mall = m; this.cull = cull; this.restore = restore; var g = new GameObject("Second camera"); g.transform.SetParent(root, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = .08f; cam.farClipPlane = 70; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.allowHDR = false; cam.allowMSAA = false; var d = cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = false; d.renderShadows = false; d.requiresDepthTexture = false; d.requiresColorTexture = false; d.antialiasing = AntialiasingMode.None; }
         public void Add(string id, Vector3 pos, Vector3 look, float fov, bool dead = false, string console = null) { if (!feeds.TryGetValue(id, out var f)) { f = new Feed { Id = id, Index = plan.Add() }; feeds[id] = f; list.Add(f); } f.Console = console; f.Dead = dead; f.Pos = pos; f.Fov = Mathf.Clamp(fov, 20, 110); var d = look - pos; f.Rot = d.sqrMagnitude < 1e-4f ? Quaternion.identity : Quaternion.LookRotation(d); }
         public bool Has(string id) => id != null && feeds.ContainsKey(id);
@@ -43,11 +45,14 @@ namespace OneWatching.World
         /// <summary>A section of the console and its cameras. Without current the picture is black; only the clock of the monitor goes on. Null: all of them.</summary>
         public void Section(string console, bool on) { foreach (var f in list) if ((console == null || f.Console == console) && f.Dark == on) { f.Dark = !on; if (on) plan.Fresh(f.Index); else if (f.Rt) Black(f); } }
         static void Black(Feed f) => Graphics.Blit(Texture2D.blackTexture, f.Rt);
-        public void SetMirror(ScreenSurface s) => mirror = s;
+        public void AddMirror(ScreenSurface s) => mirrors.Add(s);
+        /** two glasses over one row of basins show one picture */ static bool OnePlane(ScreenSurface a, ScreenSurface b) => Vector3.Dot(a.Normal, b.Normal) > .9995f && Mathf.Abs(Vector3.Dot(a.Glass - b.Glass, a.Normal)) < .02f;
+        /** from how far away a mirror is drawn */ const float MirrorRange = 12f;
         public void Tick(Camera main, float dt)
         {
             RenderedThisFrame = 0; if (!main || Time.frameCount == frame) return; frame = Time.frameCount; GeometryUtility.CalculateFrustumPlanes(main, planes); var eye = main.transform.position; bool Seen(ScreenSurface s, float range) => s.Renderer && !s.Renderer.forceRenderingOff && s.Renderer.gameObject.activeInHierarchy && (s.Renderer.bounds.center - eye).sqrMagnitude < range * range && GeometryUtility.TestPlanesAABB(planes, s.Renderer.bounds);
-            int quality = Mathf.RoundToInt(G.Settings?.Get(Cfg.Reflections, 1) ?? 1); bool look = mirror != null && Seen(mirror, 14) && Vector3.Dot(eye - mirror.Renderer.bounds.center, mirror.Renderer.transform.forward) > .05f;
+            int quality = Mathf.RoundToInt(G.Settings?.Get(Cfg.Reflections, 1) ?? 1); ScreenSurface best = null; float near = MirrorRange * MirrorRange; foreach (var s in mirrors) { var to = eye - s.Glass; float d = to.sqrMagnitude; if (d < near && Vector3.Dot(to, s.Normal) > .05f && Seen(s, MirrorRange)) { near = d; best = s; } }
+            foreach (var s in mirrors) if (s.Picture != null && (best != null ? !OnePlane(s, best) : (eye - s.Glass).sqrMagnitude > MirrorRange * MirrorRange)) s.Blind(); mirror = best; bool look = best != null;
             foreach (var f in list) f.Want = f.Rt && held.Count > 0 && Watched(f); foreach (var s in mall.Screens.Values) if (s.Camera != null && s.Lit && feeds.TryGetValue(s.Camera, out var f) && !f.Want && Seen(s, 26)) f.Want = true; foreach (var f in list) plan.Want(f.Index, f.Want && !f.Dead && !f.Dark);
             int next = plan.Next(dt, look, quality == 0 ? 6 : 12, quality == 0 ? 3 : 1); if (look) { Mirror(main, quality); return; } if (next < 0) return; Feed feed = null; foreach (var f in list) if (f.Index == next) feed = f; if (feed == null) return; Texture(feed.Id); cam.transform.SetPositionAndRotation(feed.Pos, feed.Rot); cam.ResetProjectionMatrix(); cam.aspect = 4f / 3; cam.fieldOfView = feed.Fov; cam.cullingMask = ~(1 << Lay.CameraHolder | 1 << Lay.FirstPerson | 1 << 5); Render(feed.Rt, -1);
         }
@@ -57,8 +62,8 @@ namespace OneWatching.World
         {
             int h = quality == 0 ? 270 : quality == 1 ? 432 : 720, w = Mathf.RoundToInt(h * main.aspect); if (!mirrorRt || mirrorRt.height != h || Mathf.Abs(mirrorRt.width - w) > 2) { if (mirrorRt) mirrorRt.Release(); mirrorRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "mirror" }; }
             // The reflected eye looks along the reflected direction; the picture comes out the right way round for a camera and is flipped by the shader.
-            var t = mirror.Renderer.transform; var n = t.forward; var p = t.position; Vector3 R(Vector3 v) => v - 2 * Vector3.Dot(v, n) * n; var e = main.transform.position; cam.transform.SetPositionAndRotation(p + R(e - p), Quaternion.LookRotation(R(main.transform.forward), R(main.transform.up))); cam.aspect = main.aspect; cam.fieldOfView = main.fieldOfView; cam.ResetProjectionMatrix();
-            var view = cam.worldToCameraMatrix; var cp = view.MultiplyPoint(p + n * .01f); var cn = view.MultiplyVector(n).normalized; cam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(cn.x, cn.y, cn.z, -Vector3.Dot(cp, cn))); cam.cullingMask = ~(1 << Lay.FirstPerson | 1 << 5); Render(mirrorRt, mirror.Zone); cam.ResetProjectionMatrix(); if (mirror.Picture != mirrorRt) { mirror.Show(mirrorRt, null); }
+            var n = mirror.Normal; var p = mirror.Glass; Vector3 R(Vector3 v) => v - 2 * Vector3.Dot(v, n) * n; var e = main.transform.position; cam.transform.SetPositionAndRotation(p + R(e - p), Quaternion.LookRotation(R(main.transform.forward), R(main.transform.up))); cam.aspect = main.aspect; cam.fieldOfView = main.fieldOfView; cam.ResetProjectionMatrix();
+            var view = cam.worldToCameraMatrix; var cp = view.MultiplyPoint(p + n * .01f); var cn = view.MultiplyVector(n).normalized; cam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(cn.x, cn.y, cn.z, -Vector3.Dot(cp, cn))); cam.cullingMask = ~(1 << Lay.FirstPerson | 1 << 5); Render(mirrorRt, mirror.Zone); cam.ResetProjectionMatrix(); foreach (var s in mirrors) if (s.Picture != mirrorRt && s.Renderer && OnePlane(s, mirror)) s.Show(mirrorRt, null);
         }
         void Render(RenderTexture rt, int room)
         {
@@ -89,10 +94,12 @@ namespace OneWatching.World
             for (int i = 0; i < 12; i++) Set("tv_" + (i + 1), "tv_wall", "volt_tvwall", (i % 4 - 1.5f) * 1.585f, 2.47f - i / 4 * .845f, -.42f, 1.0f, .74f, ScreenKind.Crt, true);
             for (int i = 0; i < 8; i++) Set("monitor_" + (i + 1), "monitors", "security_monitors", (i % 4 - 1.5f) * 1.24f, 2.2f - i / 4 * .88f, -.42f, 1.0f, .75f, ScreenKind.Crt, true);
             Set("cinema_screen", "cinema_screen", "cinema_screen", 0, 2.3f, -.065f, 6.06f, 2.66f, ScreenKind.Projection, false); Set("studio_tv", "studio_tv", "studio_control", 0, 1.12f, .85f, .56f, .42f, ScreenKind.Crt, true); Set("archive_tv", "archive_tv", "archive_vcr", 0, 1.12f, .85f, .56f, .42f, ScreenKind.Crt, true); Set("arcade_cabinet", "arcade_cabinet", "arcade_cabinet", 0, 1.34f, .72f, .52f, .4f, ScreenKind.Crt, true);
-            if (l.Has("restroom_mirror"))
+            // Glass that hangs there as a thing of its own (a prop with a part "mirror") shows the room; only where there is none one is hung up.
+            bool hangs = false; foreach (var s in m.Screens.Values) if (s.Kind == ScreenKind.Mirror) { cctv.AddMirror(s); hangs |= l.Has("restroom_mirror") && (s.Glass - l.Get("restroom_mirror").Pos).sqrMagnitude < 9f; }
+            if (!hangs && l.Has("restroom_mirror"))
             {
                 var a = l.Get("restroom_mirror"); int zone = m.Rooms.Index(l.RoomAt(a.Pos + Vector3.up) ?? a.Room); Vector3 at, n; float w = 4.06f, h = 1.11f; if (m.Manifest.Zones.TryGetValue(a.Room, out var z) && z.Mirror is { } q) { at = q.at + q.normal * .006f; n = q.normal; w = q.w; h = q.h; } else { n = -a.Forward; at = a.Pos + Vector3.up * 1.725f + a.Forward * (Wall(m, a.Pos + Vector3.up * 1.7f, a.Forward) - .02f); }
-                var r = Quad("restroom_mirror", root, at, Quaternion.LookRotation(n), w, h); var s = m.Screens["restroom_mirror"] = new ScreenSurface("restroom_mirror", "restroom_mirror", r, zone, ScreenKind.Mirror); m.Renderers[zone].Add(r); cctv.SetMirror(s);
+                var r = Quad("restroom_mirror", root, at, Quaternion.LookRotation(n), w, h); var s = m.Screens["restroom_mirror"] = new ScreenSurface("restroom_mirror", "restroom_mirror", r, zone, ScreenKind.Mirror) { Glass = at, Normal = n.normalized }; m.Renderers[zone].Add(r); cctv.AddMirror(s);
             }
             foreach (var e in CameraTable.Build(l)) cctv.Add(e.Id, e.Pos, e.Look, e.Fov, e.Dead, l.Cameras.TryGetValue(e.Id, out var c) ? c.Console : null);
         }

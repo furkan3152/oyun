@@ -37,6 +37,12 @@ namespace OneWatching.Tests
         [UnityTearDown] public IEnumerator Clean() { Tear(); yield return null; }
         [UnityTest, Timeout(3600000)] public IEnumerator ChapterZeroAndOnePlayThemselves() => Play("c0.01", "c2.01", null);
         [UnityTest, Timeout(1800000)] public IEnumerator EveryEveningCheckpointStartsOnItsOwn([Values("c1.07", "c1.09")] string from) => Play(from, from == "c1.07" ? "c1.09" : "c1.11", null);
+        /// <summary>By day the way out belongs to the story (push twice, and he goes home). It must not be a door he opens and walks through into the street.</summary>
+        [UnityTest, Timeout(1800000)] public IEnumerator TheWayOutIsNoOrdinaryDoorByDay()
+        {
+            yield return Begin(new[] { "-checkpoint", "c1.01" }); while (AutoplayBot.LastExit < 0 && (G.Story?.CurrentBeat == null || G.Game.Busy)) yield return null; Assert.AreEqual(-1, AutoplayBot.LastExit, AutoplayBot.LastReason); yield return null;
+            var door = G.World.Door("d_main"); Assert.IsNotNull(door); Assert.IsTrue(door.Locked, "he can walk out of the mall in " + G.Story.CurrentBeat); Assert.IsFalse(Interactables.All.Any(i => i.Id == "d_main" && i.Enabled), "it asks to be opened"); Tear();
+        }
         [UnityTest, Timeout(1800000)] public IEnumerator SupperLeadsBackToTheDoors() => Play("c1.07b_supper", "c1.08", null);
     }
 }

@@ -4,7 +4,7 @@
  "tris": {
   "Nell_Head": 10647,
   "Nell_Body": 14093,
-  "Nell_Hair": 11296
+  "Nell_Hair": 12224
  },
  "meshes": {
   "Nell_Head": [
@@ -48,6 +48,8 @@
   "fear",
   "brow_up",
   "brow_down",
+  "pain",
+  "cry",
   "look_l",
   "look_r"
  ]

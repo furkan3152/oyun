@@ -13,7 +13,7 @@ namespace OneWatching
         }
         static void GlassEnd(StoryContext c)
         {
-            if (G.Player != null) G.Player.ForceCrouch = false; if (G.World?.Hazards is { GlassBroken: false } h) h.ShatterGlassFloor(); c.Set(GlassGone, true); G.Enemies?.Peeky?.Vanish(); ChairsDown(); if (c.Me.y > StoryContext.Pos("chapel_center").y + 2f) G.Player?.Teleport(StoryContext.Pos("chapel_center"), 0f); c.Mute(0f, 3f); c.Done();
+            if (G.Player != null) G.Player.ForceCrouch = false; if (G.World?.Hazards is { GlassBroken: false } h) { if (c.Loading) h.GlassIsGone(); else h.ShatterGlassFloor(); } c.Set(GlassGone, true); G.Enemies?.Peeky?.Vanish(); ChairsDown(); if (c.Me.y > StoryContext.Pos("chapel_center").y + 2f) G.Player?.Teleport(StoryContext.Pos("chapel_center"), 0f); c.Mute(0f, 3f); c.Done();
         }
 
         static async Awaitable TheGlass(StoryContext c)

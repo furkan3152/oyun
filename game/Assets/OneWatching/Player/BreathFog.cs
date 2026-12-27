@@ -32,7 +32,7 @@ namespace OneWatching
         readonly Camera main, cam; RenderTexture rt; bool on; int frame; public Texture Picture => on ? rt : null;
         public PhoneCamera(Camera main)
         {
-            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f; cam.fieldOfView = Fov; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player);
+            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f; cam.fieldOfView = Fov; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player | 1 << Phys.OtherEyes);
             var d = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam); d.renderShadows = false; d.renderPostProcessing = false; d.requiresColorOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off; d.requiresDepthOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off;
         }
         public void Tick(bool want, float dt)

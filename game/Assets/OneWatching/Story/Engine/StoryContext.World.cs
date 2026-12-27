@@ -16,7 +16,13 @@ namespace OneWatching
         /// <summary>A room that hesitates. Skipped, but with the same result, when flicker is reduced.</summary>
         public void Flicker(string zone, float seconds, float strength = 1f, float end = -1f) { if (On(Cfg.ReduceFlicker)) { if (end >= 0f) G.World?.SetPower(zone, LightLayer.Main, end, seconds); } else G.World?.Flicker(zone, seconds, strength, end); }
         /// <summary>Only for a mall whose layout.json has no steps. Where it has, the doors of every beat stand there (IWorld.SetStep) and this does nothing.</summary>
-        public void Doors(DoorPlan p) { if (G.World?.Doors == null || G.World.Step != null) return; foreach (var d in G.World.Doors) { if (p.Locked.Contains(d.Id)) { if (d.IsOpen) d.Close(0f); d.Lock(); } else { d.Unlock(); if (p.Open.Contains(d.Id)) { if (!d.IsOpen) d.Open(0f); } else if (d.IsOpen) d.Close(0f); } } }
+        public void Doors(DoorPlan p)
+        {
+            if (G.World?.Doors == null) return;
+            // a mall with steps knows its doors itself. By day it only knows "shut", and the way out would be a door like any other: it belongs to the story there too
+            if (G.World.Step is { } step) { if (p.Locked.Contains(NightWork.FrontDoor) && !new NightPlan(G.Layout).IsNight(step) && G.World.Door(NightWork.FrontDoor) is { Locked: false } way) { if (way.IsOpen) way.Close(0f); way.Lock(); } return; }
+            foreach (var d in G.World.Doors) { if (p.Locked.Contains(d.Id)) { if (d.IsOpen) d.Close(0f); d.Lock(); } else { d.Unlock(); if (p.Open.Contains(d.Id)) { if (!d.IsOpen) d.Open(0f); } else if (d.IsOpen) d.Close(0f); } }
+        }
 
         /// <summary>A prop that belongs to this scene. keep = it stays for the scenes after it.</summary>
         public GameObject Spawn(string type, Vector3 pos, float yaw, string id = null, bool keep = false)

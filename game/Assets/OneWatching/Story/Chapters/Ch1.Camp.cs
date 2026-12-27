@@ -28,7 +28,7 @@ namespace OneWatching
         // ---- c1.09
         static async Awaitable Yours(StoryContext c)
         {
-            int used = 0, looked = 0; float busy = 0f; c.Objective("c1_09_ui_01", null, "c1_09_ui_01_hint"); if (!c.Loading) await c.Wait(0.8f); c.ChatAt((1f, "c1_09_chat_01"), (7f, "c1_09_chat_02"), (10f, "c1_09_chat_03"), (52f, "c1_09_chat_18")); c.Viewers(9, 14f); await c.Say("c1_09_danny_01");
+            int used = 0, looked = 0; float busy = 0f; c.Objective("c1_09_ui_01", null, "c1_09_ui_01_hint"); if (!c.Loading) await c.Wait(0.8f); c.ChatAt((1f, "c1_09_chat_01"), (7f, "c1_09_chat_02"), (10f, "c1_09_chat_03"), (31f, "c1_09_chat_06"), (52f, "c1_09_chat_18")); c.Viewers(9, 14f); await c.Say("c1_09_danny_01");
             void Did() { used++; busy = c.Now + 5f; c.Viewers(used switch { 1 => 43, 2 => 188, 3 => 231, _ => 256 }, used == 2 ? 20f : 14f); c.S.Progress(); }
             Vector3 pop = StoryContext.Up("cinema_popcorn", 1.1f) - StoryContext.At("cinema_popcorn").Forward * -0.5f, pit = StoryContext.Up("play_ballpit", 0.8f), desk = StoryContext.Up("info_desk", 1.1f), glass = StoryContext.Up("atrium_glass", 0.6f); bool popped = false, jumped = false, slid = false; int spoke = 0;
             var toys = new List<StorySpot>

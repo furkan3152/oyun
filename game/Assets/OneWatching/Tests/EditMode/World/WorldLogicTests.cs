@@ -117,6 +117,11 @@ namespace OneWatching.Tests
             var c = new ToyChain(); for (int i = 0; i < 40; i++) c.Add(new Vector3(i % 8, 0, i / 8)); int started = 0, alarms = 0; c.Started += _ => started++; c.Alarm += _ => alarms++; c.StepOn(new Vector3(5, 0, 5), 2); Assert.AreEqual(0, started); c.StepOn(new Vector3(3.1f, 0, 2), 2); Assert.AreEqual(1, started);
             int most = 0; for (int i = 0; i < 60 * 9; i++) { c.Tick(1 / 60f); most = Mathf.Max(most, c.Running); } Assert.AreEqual(40, started); Assert.AreEqual(1, alarms); Assert.AreEqual(40, most); Assert.AreEqual(0, c.Running);
         }
+        [Test] public void AToyWithAnEmptyBatteryIsNoDanger()
+        {
+            var c = new ToyChain(); c.Add(Vector3.zero); c.Add(new Vector3(3, 0, 0)); int n = 0; c.Alarm += _ => n++; Assert.AreEqual(0, c.Nearest(new Vector3(1, 0, 0))); c.Kill(0); Assert.AreEqual(1, c.Awake); Assert.AreEqual(1, c.Nearest(new Vector3(1, 0, 0))); Assert.AreEqual(2f, c.Next(new Vector3(1, 0, 0)), 1e-4f);
+            c.StepOn(Vector3.zero, 1); Assert.AreEqual(0, n); c.Kill(1); Assert.AreEqual(-1, c.Nearest(Vector3.zero)); Assert.AreEqual(float.MaxValue, c.Next(Vector3.zero)); c.StepOn(new Vector3(3, 0, 0), 1); Assert.AreEqual(0, n);
+        }
         [Test] public void CarefulFeetPassCloser() { var c = new ToyChain(); c.Add(Vector3.zero); int n = 0; c.Alarm += _ => n++; c.StepOn(new Vector3(.25f, 0, 0), 1, .55f); Assert.AreEqual(0, n); c.StepOn(new Vector3(.25f, 0, 0), 0); Assert.AreEqual(0, n); c.StepOn(new Vector3(.25f, 0, 0), 1); Assert.AreEqual(1, n); }
         [Test] public void OneCameraPerFrameAndNoneWhileAMirrorIsUsed()
         {
@@ -130,7 +135,8 @@ namespace OneWatching.Tests
         [Test] public void FeetOnTheGlassAreNotInTheChapel() { var l = Layout.Load(); var a = l.Get("atrium_center").Pos; Assert.AreEqual("concourse_g", l.RoomAt(a)); Assert.AreEqual("concourse_g", l.RoomAt(a + Vector3.up * .02f)); Assert.AreEqual("chapel", l.RoomAt(a + Vector3.down * .3f)); foreach (var k in l.Anchors.Values) if (k.Room is "concourse_g" or "chapel") Assert.AreEqual(k.Room, l.RoomAt(k.Pos), k.Id); }
         [Test] public void EveryCameraHangsInARoomAndSeesItsMark()
         {
-            var l = Layout.Load(); var s = Solids.Build(l); var bad = new List<string>(); var ids = new HashSet<string>(); foreach (var e in CameraTable.Build(l)) { Assert.IsTrue(ids.Add(e.Id)); if (l.RoomAt(e.Pos) == null || l.RoomAt(e.Pos) != l.RoomAt(e.Look) || !CameraTable.Clear(s, e.Pos, e.Look)) bad.Add(e.Id + " " + l.RoomAt(e.Pos) + ">" + l.RoomAt(e.Look)); } Assert.IsEmpty(bad, string.Join(", ", bad));
+            // where two rooms are one open floor (Bellamy's Home) it may look from one into the other. A wall between them is the mistake
+            foreach (var (name, l) in Malls.All) { var s = Solids.Build(l); var bad = new List<string>(); var ids = new HashSet<string>(); foreach (var e in CameraTable.Build(l)) { Assert.IsTrue(ids.Add(e.Id)); if (l.RoomAt(e.Pos) == null || l.RoomAt(e.Look) == null || !CameraTable.Clear(s, e.Pos, e.Look)) bad.Add(e.Id + " " + l.RoomAt(e.Pos) + ">" + l.RoomAt(e.Look)); } Assert.IsEmpty(bad, name + ": " + string.Join(", ", bad)); }
         }
         [Test] public void CamerasShowTheRoomsOfTheStory() { var l = Layout.Load(); var c = CameraTable.Build(l).ToDictionary(e => e.Id, e => l.RoomAt(e.Pos)); Assert.AreEqual("security", c["cam_4"]); Assert.AreEqual("volthouse", c["cam_5"]); Assert.AreEqual("security", c["cam_6"]); Assert.AreEqual(l.RoomAt(l.Get("panel_bellamys").Pos + Vector3.up), c["cam_2"]); }
         [Test] public void ToysLeaveRoomForAFoot() { var p = Scatter.Floor(new Rect(-8.5f, 12.5f, 19, 11), 0, 40, .95f, q => q.x < 8, 614); Assert.AreEqual(40, p.Count); for (int i = 0; i < p.Count; i++) { Assert.Less(p[i].x, 8); for (int k = 0; k < i; k++) Assert.Greater((p[i] - p[k]).magnitude, .949f); } Assert.AreEqual(p[7], Scatter.Floor(new Rect(-8.5f, 12.5f, 19, 11), 0, 40, .95f, q => q.x < 8, 614)[7]); }

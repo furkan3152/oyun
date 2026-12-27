@@ -7,12 +7,12 @@ namespace OneWatching
 {
     /// <summary>
     /// Danny's visible body. His stance, steps and acts are computed (DannyMotion) and put on the shared skeleton; an animation clip of the same name,
-    /// when the catalog has one, is played instead. In first person only what he could see of himself is left.
+    /// when the catalog has one, is played instead. In first person only what he could see of himself is left; the whole of him is there for the mirrors and for the cameras of the house (Phys.OtherEyes).
     /// </summary>
     sealed class DannyBody : IDisposable
     {
         readonly Transform owner; GameObject model; ClipPlayer clips; bool first, hidden, tried, drawn = true, clipOn; float voice;
-        struct Skin { public SkinnedMeshRenderer R; public Mesh Full, Torso; } readonly List<Skin> skins = new(); readonly List<Renderer> headParts = new(); Renderer[] all = Array.Empty<Renderer>();
+        struct Skin { public SkinnedMeshRenderer R, /** all of him, for everybody else's eyes */ Whole; public Mesh Full, Torso; } readonly List<Skin> skins = new(); readonly List<Renderer> headParts = new(); Renderer[] all = Array.Empty<Renderer>();
         readonly DannyMotion motion = new(); readonly BodySolver solver = new(); readonly Transform[] bones = new Transform[BodySolver.Count]; readonly Quaternion[] rest = new Quaternion[BodySolver.Count]; bool rigged;
         struct Finger { public Transform T; public Quaternion Rest; public float Bend; public Vector3 Along; } readonly Finger[][] fingers = { Array.Empty<Finger>(), Array.Empty<Finger>() }, thumbs = { Array.Empty<Finger>(), Array.Empty<Finger>() }; float thumbW;
         struct Shape { public SkinnedMeshRenderer R; public int I; } readonly List<Shape>[] face = { new(), new(), new(), new() }; readonly float[] faceNow = { -1f, -1f, -1f, -1f }; static readonly string[] faceNames = { "blink", "smile", "mouth_open", "fear" };
@@ -31,13 +31,19 @@ namespace OneWatching
             var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);
             foreach (var r in all)
             {
-                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; skins.Add(new Skin { R = s, Full = s.sharedMesh, Torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso") }); Face(s); }
+                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; var torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
                 else if (Rig.Under(r.transform, "Head")) headParts.Add(r);
             }
             var joints = new Vector3[BodySolver.Count]; rigged = true; Quaternion inv = Quaternion.Inverse(root.rotation);
             for (int b = 0; b < bones.Length; b++) { var t = bones[b] = Rig.Find(root, BodySolver.Names[b]); if (t == null) { rigged = false; Debug.LogWarning($"Player: Danny has no bone '{BodySolver.Names[b]}'; his body will not move."); break; } joints[b] = root.InverseTransformPoint(t.position); rest[b] = inv * t.rotation; }
             if (rigged) { solver.SetRest(joints); fingers[0] = Fingers("Left", bones[BodySolver.HandL]); fingers[1] = Fingers("Right", bones[BodySolver.HandR]); thumbs[0] = Thumbs("Left", bones[BodySolver.HandL]); thumbs[1] = Thumbs("Right", bones[BodySolver.HandR]); }
             Apply();
+        }
+        /// <summary>Same name, same bones, all of the mesh. It hangs on the first one: whoever takes the bag off him takes both.</summary>
+        static SkinnedMeshRenderer Twin(SkinnedMeshRenderer s)
+        {
+            var g = new GameObject(s.name) { layer = Phys.OtherEyes }; var t = g.transform; t.SetParent(s.transform, false);
+            var r = g.AddComponent<SkinnedMeshRenderer>(); r.bones = s.bones; r.rootBone = s.rootBone; r.localBounds = s.localBounds; r.sharedMesh = s.sharedMesh; r.sharedMaterials = s.sharedMaterials; r.quality = s.quality; r.updateWhenOffscreen = false; r.shadowCastingMode = ShadowCastingMode.Off; r.enabled = false; return r;
         }
         void Face(SkinnedMeshRenderer s)
         {
@@ -57,12 +63,13 @@ namespace OneWatching
         }
 
         public void SetFirstPerson(bool on) { first = on; Apply(); }
+        GameObject pack; bool packKnown; /** the bag of the model */ public void Pack(bool on) { if (model == null) return; if (!packKnown) { packKnown = true; foreach (var s in skins) if (s.R.name.IndexOf("backpack", StringComparison.OrdinalIgnoreCase) >= 0) pack = s.R.gameObject; } if (pack && pack.activeSelf != on) pack.SetActive(on); }
         public void SetHidden(bool on) { if (hidden == on) return; hidden = on; Apply(); }
         void Apply()
         {
             if (model == null) return; bool show = !hidden; if (show != drawn) { drawn = show; foreach (var r in all) if (r) r.enabled = show; }
-            foreach (var s in skins) { var m = first && s.Torso != null ? s.Torso : s.Full; if (s.R.sharedMesh != m) s.R.sharedMesh = m; s.R.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; s.R.enabled = show && !(first && s.Torso == null); }
-            foreach (var r in headParts) if (r) r.enabled = show && !first; for (int i = 0; i < faceNow.Length; i++) faceNow[i] = -1f;
+            foreach (var s in skins) { var m = first && s.Torso != null ? s.Torso : s.Full; if (s.R.sharedMesh != m) s.R.sharedMesh = m; s.R.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; s.R.enabled = show; s.R.gameObject.layer = !first ? Phys.Player : s.Torso ? Phys.FirstPerson : Phys.OtherEyes; if (s.Whole) s.Whole.enabled = show && first; }
+            foreach (var r in headParts) if (r) { r.enabled = show; r.gameObject.layer = first ? Phys.OtherEyes : Phys.Player; r.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; } for (int i = 0; i < faceNow.Length; i++) faceNow[i] = -1f;
             // In first person the body stands a little behind the eyes, or looking down would show the inside of a collar.
             model.transform.localPosition = first ? new Vector3(0f, 0f, -0.16f) : Vector3.zero;
         }
@@ -87,7 +94,7 @@ namespace OneWatching
             solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);
             for (int b = 0; b < bones.Length; b++) bones[b].rotation = q * solver.Rot[b] * rest[b];
             Curl(0, bones[BodySolver.HandL].rotation * Quaternion.Inverse(rest[BodySolver.HandL]), f.CurlL); Curl(1, bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]), f.CurlR); Thumbs(dt);
-            if (!first) { Set(0, motion.Blink); Set(1, motion.Smile); Set(2, voice * 0.8f); Set(3, Mathf.InverseLerp(0.45f, 0.95f, i.Panic)); }
+            Set(0, motion.Blink); Set(1, motion.Smile); Set(2, voice * 0.8f); Set(3, Mathf.InverseLerp(0.45f, 0.95f, i.Panic));
             if (motion.Phone && !phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (src != null) { phone = UnityEngine.Object.Instantiate(src, HandR, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); Phys.SetLayer(phone.transform, Phys.Player); held = new HeldPhone(phone); } }
             if (phone) { bool on = motion.Phone && drawn && !first; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Quaternion h = bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]); if (motion.Upright) phone.transform.SetPositionAndRotation(HandR.position, Quaternion.LookRotation(h * Vector3.down, h * Vector3.right)); else { PhoneHold.PhoneAtTheEnd(bones[BodySolver.HandR].position, h * Quaternion.LookRotation(Vector3.right, Vector3.up), out var c, out var t); held.Lay(c, t); } } }
         }

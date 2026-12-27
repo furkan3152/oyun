@@ -65,6 +65,7 @@ namespace OneWatching
         }
 
         // ---- on somebody
+        /** Player/Phys.cs */ const int OtherEyes = 17;
         sealed class Worn
         {
             readonly SkinnedMeshRenderer src; readonly Mesh whole; readonly Shapes s; readonly SkinnedMeshRenderer cloth, palm; readonly Tail tail; readonly bool copy; public bool Alive => src; public Worn(SkinnedMeshRenderer src, Mesh whole, Shapes s, bool copy)
@@ -111,18 +112,19 @@ namespace OneWatching
 
         /// <summary>A copy of him that a scene has made: for a mirror, for his own shoes.</summary>
         public static void Dress(Transform danny) { if (!me || !danny) return; me.On(danny, "Danny", true); me.dressed = false; me.next = 0f; }
-        void On(Transform root, string model, bool copy)
+        /// <param name="others">the one that mirrors and the cameras of the house see</param>
+        void On(Transform root, string model, bool copy, bool others = false)
         {
             var asset = AssetCatalog.Get<GameObject>(model); if (!asset) return; foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (r.name.StartsWith("hand_", StringComparison.Ordinal) || Array.FindIndex(r.bones, b => b && b.name == "RightHand") < 0) continue; Mesh whole = null; foreach (var a in asset.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (a.name == r.name) whole = a.sharedMesh; if (!whole) continue; var s = Of(r, whole); if (s != null) { worn.Add(new Worn(r, whole, s, copy)); return; }
+                if (r.name.StartsWith("hand_", StringComparison.Ordinal) || r.gameObject.layer == OtherEyes != others || Array.FindIndex(r.bones, b => b && b.name == "RightHand") < 0) continue; Mesh whole = null; foreach (var a in asset.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (a.name == r.name) whole = a.sharedMesh; if (!whole) continue; var s = Of(r, whole); if (s != null) { worn.Add(new Worn(r, whole, s, copy)); return; }
             }
         }
         void Update()
         {
             foreach (var c in cloths) if (!c.Ready) { c.Work(12); if (c.Ready) dressed = false; break; }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + .3f; var p = G.Player; if (p == null || !p.Transform || G.Game == null) return;
-            var a = p.Cam ? p.Cam.transform.Find("Arms") : null; var b = p.Transform.Find("Body"); if (a != arms || b != body || !a && arms != null) { for (int i = worn.Count - 1; i >= 0; i--) { worn[i].Drop(); worn.RemoveAt(i); } arms = a; body = b; if (a) On(a, AssetCatalog.Has<GameObject>("Danny_FP") ? "Danny_FP" : "Danny", !AssetCatalog.Has<GameObject>("Danny_FP")); if (b) On(b, "Danny", false); dressed = false; } for (int i = worn.Count - 1; i >= 0; i--) if (!worn[i].Alive) { worn[i].Drop(); worn.RemoveAt(i); }
+            var a = p.Cam ? p.Cam.transform.Find("Arms") : null; var b = p.Transform.Find("Body"); if (a != arms || b != body || !a && arms != null) { for (int i = worn.Count - 1; i >= 0; i--) { worn[i].Drop(); worn.RemoveAt(i); } arms = a; body = b; if (a) On(a, AssetCatalog.Has<GameObject>("Danny_FP") ? "Danny_FP" : "Danny", !AssetCatalog.Has<GameObject>("Danny_FP")); if (b) { On(b, "Danny", false); On(b, "Danny", false, true); } dressed = false; } for (int i = worn.Count - 1; i >= 0; i--) if (!worn[i].Alive) { worn[i].Drop(); worn.RemoveAt(i); }
             string beat = G.Story?.CurrentBeat, flag = G.Game.InMenu ? "" : G.Game.Get(Flag, ""); if (G.World is { Era: Era.Y1996 }) flag = ""; // on a tape he is somebody else
             var st = Of(beat, flag, G.Game.Get(Rinsed, false), G.Game.Get(Pulled, false), G.World != null && G.World.Prop("blood_on_handle") || G.Game.Get("done.c5.01_the_crank", false), out float dirt, out float soak); if (told is { } said) { st = said; if (said == State.White) (dirt, soak) = (0f, 0f); } bool dark = Blood.Reduced;
             var cloth = new Look { Gauze = true, Dirt = dirt, Soak = soak, Wet = st == State.Wet, Dark = dark }; var bare = new Look { Soak = st switch { State.Washed => .35f, State.Loose => .55f, _ => 1f }, Dark = dark }; if (!cloth.Equals(gauzeLook) || !bare.Equals(palmLook) || st != now) dressed = false; gauzeLook = cloth; palmLook = bare; now = Now = st;

@@ -30,10 +30,11 @@ namespace OneWatching
         /// <summary>What he was doing when it ended. On the second playthrough a mannequin at the mall stands like that.</summary>
         static string LastPose(IPlayer p) => p == null ? "reach" : p.HidingIn != null ? "cover_eyes" : p.IsFilming ? "copy_film" : p.IsRunning ? "copy_run" : p.IsCrouching ? "copy_crouch" : p.Flashlight ? "copy_flashlight" : "reach";
 
+        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new();
         void Update() => Tick(Time.deltaTime);
         public void Tick(float dt)
         {
-            if (!running) return; state.Tick(dt);
+            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt);
             TickSkip(dt); if (dt > 0f && state.CutDepth == 0 && state.Reel == null) TickCloset(dt);
         }
         /// <summary>He settles down in a hiding place, nothing hunts him: c2.95 plays inside the running scene. Once in a run; whoever leaves before the door opens gets another chance.</summary>

@@ -39,7 +39,8 @@ namespace OneWatching
         /// <summary>He is answering, or she is about to write back. For a scene that should not end in the middle of it.</summary>
         public bool Answering => S.Desk.Busy;
         /// <summary>"user_4471829 is typing..." stands there for a while, and nothing comes.</summary>
-        public void Typing(float seconds) => G.UI?.Fake("typing", seconds);
+        /// <param name="line">what she writes and deletes again, letter by letter. Null: only that she is typing</param>
+        public void Typing(float seconds, string line = null) => G.UI?.Fake(line == null ? "typing" : "typing:" + line, seconds);
 
         // ---- c4.10
         /// <summary>The text on the roof. Above it the thread, below that what he left unanswered tonight, each with the prompt under it; what is written is decided with the first letter. Speedrun: the thumbs begin at once.</summary>

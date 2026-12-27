@@ -304,6 +304,16 @@
     "text": "Lamps fade instead of flickering. Screens stop flashing.",
     "beat": "sys"
   },
+  "ui_set_blood_reduced": {
+    "who": "ui",
+    "text": "Reduced blood",
+    "beat": "sys"
+  },
+  "ui_set_blood_reduced_help": {
+    "who": "ui",
+    "text": "Every scene stays. It cuts away earlier, and the stains are dark.",
+    "beat": "sys"
+  },
   "ui_set_reduce_sensitive": {
     "who": "ui",
     "text": "Reduce sensitive content",

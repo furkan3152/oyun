@@ -41,6 +41,7 @@ namespace OneWatching.Tests
 
         // ---- breakers
         [Test] public void ThereIsAlwaysASolutionAndNeverAFreeOne([Values(1, 2, 3)] int level) { for (int s = 0; s < 200; s++) { var b = (Breakers)Make(MinigameKind.Breakers, level, seed: s); Assert.IsFalse(b.Balanced, $"seed {s} starts solved"); for (int i = 0; i < b.N; i++) b.Leg[i] = b.Solution[i]; Assert.IsTrue(b.Balanced, $"seed {s}"); } }
+        [Test] public void TheCabinetsOfTheArcadeDrawWhatStandsOnTheirPlates() { var db = LineDb.Load(); for (int i = 0; i < Breakers.Cabinets.Length; i++) StringAssert.EndsWith(" " + Breakers.Cabinets[i], System.Text.RegularExpressions.Regex.Replace(db.Get($"c2_07_cab_{i + 1:00}").Text, @"[^A-Z0-9]*A?$", ""), "cabinet " + (i + 1)); }
         [Test] public void MainTripsOnOverload() { var b = (Breakers)Make(MinigameKind.Breakers, 2); Hand(b, b.MainPos, false, .5f); b.Out.Clear(); Hand(b, b.MainPos, true, .7f, true); Assert.AreEqual(1, b.Mistakes); Assert.IsFalse(b.Done); Assert.AreEqual(1f, Loudest(b)); }
         [Test] public void IdleCabinetsTimeOutOneByOne() { var b = (Breakers)Make(MinigameKind.Breakers, 2); int on = b.Leg.Count(x => x != 0); Wait(b, Breakers.IdleOff + 1); Assert.AreEqual(on - 1, b.Leg.Count(x => x != 0)); Assert.IsTrue(b.Out.Any(e => e.Kind == MgOut.Switch && e.N == 0)); }
 

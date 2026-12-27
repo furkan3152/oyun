@@ -24,7 +24,7 @@ namespace OneWatching
                 await c.Fade(1f, 0f); c.Sfx("bus_door"); await c.Wait(2.2f); c.Sfx("door_house"); await c.Fade(0f, 1.5f); await c.Wait(0.5f); await c.Say("e1_danny_01"); await c.MomMaySpeak(); await c.Say("e1_mom_01"); await Walk(c, Bedroom.Door, desk, 2.4f); c.Anim("look_at_camera");
                 using var goal = c.Goal("wait", "supper"); var asks = c.BesideUntil(async b => { for (float held = 0f; held < 0.7f; held = GameInput.Move.sqrMagnitude > 0.1f ? held + b.Dt : 0f) await b.Frame(); goes = true; }); await Talk("e1_danny_02");
                 // one hears her lay the table. He does not take the bag off
-                await Plate(0.1f); await Talk("e1_mom_03"); await Talk("e1_danny_03"); await Plate(0.6f); await Talk("e1_mom_04"); await Talk("e1_danny_04"); await Plate(0.5f); await Talk("e1_mom_05");
+                if (!goes) c.Caption("cap_plates", table, 4f); await Plate(0.1f); await Talk("e1_mom_03"); await Talk("e1_danny_03"); await Plate(0.6f); await Talk("e1_mom_04"); await Talk("e1_danny_04"); await Plate(0.5f); await Talk("e1_mom_05");
                 if (c.NG) { await Plate(0.9f); await Talk("e1_danny_07"); await Talk("e1_mom_07"); }
                 await c.Until(() => goes, 2f); asks.Dispose(); await c.Say("e1_danny_06"); await c.Say("e1_mom_06"); c.Beside(b => Walk(b, desk, Bedroom.Hall, 3.2f)); await c.Wait(1.4f); await If("c1_07_danny_10"); await c.Wait(1.4f); G.Player?.Teleport(Bedroom.Hall + Vector3.forward * 3f, 0f); c.Sfx("door_house");
                 // the picture stays on the empty room. One plate is taken up, and put down again

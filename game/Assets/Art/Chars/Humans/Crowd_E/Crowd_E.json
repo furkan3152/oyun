@@ -1,0 +1,48 @@
+{
+ "fbx": "Crowd_E/Crowd_E.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Crowd_E_Head": 4078,
+  "Crowd_E_Body": 5221,
+  "Crowd_E_Hair": 2380
+ },
+ "meshes": {
+  "Crowd_E_Head": [
+   "cloth_a",
+   "skin"
+  ],
+  "Crowd_E_Body": [
+   "cloth_b",
+   "cloth_a",
+   "skin"
+  ],
+  "Crowd_E_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth_a": {
+   "BC": "T_Crowd_E_ClothA_BC.png",
+   "N": "T_Crowd_E_ClothA_N.png",
+   "MOS": "T_Crowd_E_ClothA_MOS.png"
+  },
+  "cloth_b": {
+   "BC": "T_Crowd_E_ClothB_BC.png",
+   "N": "T_Crowd_E_ClothB_N.png",
+   "MOS": "T_Crowd_E_ClothB_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Crowd_E_Hair_BC.png",
+   "N": "T_Crowd_E_Hair_N.png",
+   "MOS": "T_Crowd_E_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Crowd_E_Head_BC.png",
+   "N": "T_Crowd_E_Head_N.png",
+   "MOS": "T_Crowd_E_Head_MOS.png"
+  }
+ },
+ "blendshapes": []
+}

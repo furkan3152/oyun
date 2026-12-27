@@ -194,7 +194,7 @@ def hall(z, tgt, own):
             F = FIN.get(ar, AISLE); a, b = (lo, hi) if sd in 'ne' else (-hi, -lo); cuts = [((o['a'], o['b']) if sd in 'ne' else (-o['b'], -o['a'])) + (o['y1'] - zf,) for o in e['ops'] if o['b'] > lo and o['a'] < hi]
             with z.at(wfr(sd, k, zf, 0)):
                 if ar is None: z.flat(sbox(a, 0, b, z.h), '+z', 0, BLACK, w=.5)
-                else: wallface(z, F, sd, a, b, z.h, cuts, seed=hash((str(ar), sd)) % 7)
+                else: wallface(z, F, sd, a, b, z.h, cuts, seed=sum(map(ord, str(ar) + sd)) % 7)
         for o in e['ops']:
             if z.own(o): z.reveal(o, 'mat_metalpaint_cream')
             z.casing(e, o, 'mat_metalpaint_cream')
@@ -213,7 +213,7 @@ def hall(z, tgt, own):
                     u, v = (a, b) if sd in 'ne' else (-b, -a)
                     with z.at(wfr(sd, f, zf, 0)):
                         if ar is None: rawback(z, u, v)
-                        else: wallface(z, FIN[ar], sd, u, v, H, (), seed=hash((str(ar), sd)) % 7)
+                        else: wallface(z, FIN[ar], sd, u, v, H, (), seed=sum(map(ord, str(ar) + sd)) % 7)
         for v, s_ in ((a0, -1), (b0, 1)):
             q = Point(v, c) if ax == 'x' else Point(c, v)
             if HALL.buffer(-.02).contains(q) and rest.distance(q) > .08: ends.append((ax, c, v, s_))
@@ -315,7 +315,7 @@ def pegs(z, a, b, y=1.62, n=6, mat='mat_wall_bottle'):
     for i in range(n): x = a + (b - a) * (i + .5) / n; z.tube([(x, y, .02), (x, y + .012, .1)], .011, OAK, 8, w=.4); z.sphere(x, y + .013, .1, .018, OAK, 10, 6, w=.4)
 def shelf(z, a, b, y, d=.22, mat=OAK, br=True):
     z.box(a, y, 0, b, y + .025, d, mat, b=.004)
-    if br: [z.extrude(Polygon([(0, 0), (d * .8, 0), (0, -d * .8)]), -.01, .01, mat) if False else z.box(x - .012, y - .14, 0, x + .012, y, .02, 'mat_darkmetal', b=0, w=.4) for x in (a + .15, b - .15)]; [z.tube([(x, y - .13, .015), (x, y - .005, d * .85)], .008, 'mat_darkmetal', 5, w=.3) for x in (a + .15, b - .15)]
+    if br: [z.box(x - .012, y - .14, 0, x + .012, y, .02, 'mat_darkmetal', b=0, w=.4) for x in (a + .15, b - .15)]; [z.tube([(x, y - .13, .015), (x, y - .005, d * .85)], .008, 'mat_darkmetal', 5, w=.3) for x in (a + .15, b - .15)]
 def cabinet(z, a, b, y0, y1, d=.33, n=2, mat='mat_trim', knob='mat_brass'):
     """hung kitchen cupboards"""
     z.box(a, y0, 0, b, y1, d, mat, b=.004); w = (b - a) / n
@@ -357,7 +357,7 @@ def home_floor(z):
     z.flat(circle(-8.8, -48.8, .07, 16), '+y', y + .002, 'mat_steel', w=.3); [z.flat(sbox(-8.85, -48.84 + k * .02, -8.75, -48.832 + k * .02), '+y', y + .003, 'mat_plastic_black', w=.2) for k in range(5)]
     # 5 kitchen: hung cupboards, a hood, one door of a cupboard gone
     with z.at(rw(z, 5, 'w', -43.65)): cabinet(z, -1.85, -.05, 1.52, 2.2, .33, 3); cabinet(z, .55, 1.8, 1.52, 2.2, .33, 2); shelf(z, -.05, .55, 1.52, .3, 'mat_trim', False); shelf(z, -.05, .55, 1.86, .3, 'mat_trim', False)
-    with z.at(rw(z, 5, 'w', -46.05)): z.extrude_x([(0, 0), (.48, 0), (.48, .1), (.2, .34), (0, .34)], -.3, .3, 'mat_enamel_cream') if False else z.box(-.3, 1.62, 0, .3, 1.74, .48, 'mat_enamel_cream', b=.012); z.box(-.15, 1.74, 0, .15, 2.36, .26, 'mat_enamel_cream', b=.01); z.flat(sbox(-.26, .04, .26, .44), '-y', 1.619, 'mat_darkmetal', w=.4)
+    with z.at(rw(z, 5, 'w', -46.05)): z.box(-.3, 1.62, 0, .3, 1.74, .48, 'mat_enamel_cream', b=.012); z.box(-.15, 1.74, 0, .15, 2.36, .26, 'mat_enamel_cream', b=.01); z.flat(sbox(-.26, .04, .26, .44), '-y', 1.619, 'mat_darkmetal', w=.4)
     with z.at(rw(z, 5, 'e', -44.6)): window(z, 1.1, .95, 1.05, 'mat_cloth_mustard', 14); switch(z, -1.1)
     # 6
     with z.at(rw(z, 6, 'n', -22.5)): picture(z, .42, .42, 1.45, 3, 'mat_trim'); [z.flat(star(q, 1.55 + .22 * math.sin(q * 5), .05, 5, .45), '+z', .0014, BONE, w=.4) for q in np.arange(-2.4, 2.5, .37) if abs(q) > .4]
@@ -396,7 +396,6 @@ def home_floor(z):
     # 18 utility: a sink, a row of hooks, the ladder folds over your head
     with z.at(rw(z, 18, 's', -7.2)): z.box(-.45, .55, 0, .45, .86, .5, 'mat_enamel_cream', b=.03); z.flat(sbox(-.38, .06, .38, .44), '+y', .862, 'mat_darkmetal', w=.4); z.tube([(0, 1.12, 0), (0, 1.12, .2), (0, 1.05, .22)], .012, 'mat_chrome', 8); [z.box(q - .03, 0, .03, q + .03, .56, .09, 'mat_metalpaint_grey', b=.005) for q in (-.38, .38)]; z.tube([(0, .55, .22), (0, .3, .22), (0, .3, 0)], .02, 'mat_plastic_cream', 8)
     z.col(-7.65, y, -27.62, -6.75, y + .88, -27.1)
-    with z.at(rw(z, 18, 'w', -29.0 - .9)): z.box(-.02, 0, 0, .02, 0, 0, OAK) if False else None
     with z.at(rw(z, 18, 'e', -29.4)): pegs(z, -.6, .6, 1.6, 5, 'mat_trim'); outlet(z, -.95, 1.35)
     with z.at(rw(z, 18, 'n', -9.6)): [z.pipe([(q, 0, .05), (q, 1.9, .05), (q + .5, 1.9, .05)], .012, 'mat_metalpaint_cream', .6) for q in (-.4, -.34)]
     # 19 a hall with a front door that opens onto the wall
@@ -411,10 +410,10 @@ def home_floor(z):
     for sd, u, c0, c1 in (('w', -30.7, -3.4, -.4), ('e', -30.6, -3.3, .2)):
         with z.at(wfr(sd, -24 + TT if sd == 'w' else -19 - TT, y, u)):
             z.tube([(-3.45, 2.3, .13), (3.45, 2.3, .13)], .016, 'mat_metalpaint_black', 8, w=.5); [z.tube([(q, 2.3, .0), (q, 2.3, .13)], .01, 'mat_metalpaint_black', 6, w=.4) for q in (-3.4, -1.1, 1.2, 3.4)]
-            z.curtain(c0, c1, .05, 2.31, 'mat_cloth_red' if False else 'mat_velvet_plum' if False else 'mat_hessian', 13, .035, .13)
+            z.curtain(c0, c1, .05, 2.31, 'mat_hessian', 13, .035, .13)
             [z.tube([(3.2 - k * .11, 2.3 + .02 * math.cos(t), .13 + .02 * math.sin(t)) for t in np.linspace(0, 6, 8)], .003, 'mat_brass', 4, w=.2) for k in range(6)]
             for q, t_ in ((1.75, '7' if sd == 'w' else '19'), (2.6, 'BACK')): t, w = font.text(t_, .2, .22); z.flat(affinity.translate(t, q, 1.45), '+z', .002, 'mat_metalpaint_black', w=.4)
-    with z.at(wfr('s', -27 - WT, y, -21.5)): z.letters('GROUND FLOOR', .2, 'mat_enamel_cream', 'mat_enamel_cream', .03, font_='serif') if False else None; line(z, 'GROUND FLOOR', .22, 1.75, BONE, 0, 'serif'); paint(z, Polygon([(-.16, 1.5), (.16, 1.5), (0, 1.26)]), BONE); line(z, 'COATS  SUITS  THE WAY OUT', .06, 1.1, BONE)
+    with z.at(wfr('s', -27 - WT, y, -21.5)): line(z, 'GROUND FLOOR', .22, 1.75, BONE, 0, 'serif'); paint(z, Polygon([(-.16, 1.5), (.16, 1.5), (0, 1.26)]), BONE); line(z, 'COATS  SUITS  THE WAY OUT', .06, 1.1, BONE)
     # the closet that goes somewhere: on this side it is only a plain staff door in the wall
     for d_, sd in (('d_closet_14', 'e'),):
         q = L['doors'][d_]['pos'][2]
@@ -428,7 +427,7 @@ def home_floor(z):
     sign_house(z, -13.0, y + 2.78, -40.0)
     # over the dining table and the island the shades hang on flex from the grid
     for p in L['props']:
-        if p['type'] == 'lamp_table' and p['pos'][1] - y > 1.5 and mine(z, p['pos'], 'F'): x, yy, zz = p['pos']; z.tube([(x, yy + p['size'][1] - .02, zz), (x, y + 4.2, zz)], .005, 'mat_plastic_black', 5, w=.2); z.lathe([(0, 0)], 'mat_brass') if False else z.cyl(x, y + 4.17, zz, .05, .04, 'mat_brass', 12, b=.005)
+        if p['type'] == 'lamp_table' and p['pos'][1] - y > 1.5 and mine(z, p['pos'], 'F'): x, yy, zz = p['pos']; z.tube([(x, yy + p['size'][1] - .02, zz), (x, y + 4.2, zz)], .005, 'mat_plastic_black', 5, w=.2); z.cyl(x, y + 4.17, zz, .05, .04, 'mat_brass', 12, b=.005)
     z.duct(-30.6, -51.3, -30.6, -27.3, y + 3.55, .5, .4, 'mat_darkmetal'); safety(z, y + 4.32)
     for x, zz in ((-28, -40), (-20.6, -40), (-13, -50), (-13, -35), (-9, -40)): z.detector(x, zz, y + 4.15); z.tube([(x, y + 4.15, zz), (x, z.top, zz)], .006, 'mat_darkmetal', 5, w=.3)
 def sign_house(z, x, y, zz, w=2.5, e=.62, r=1.55):
@@ -480,7 +479,7 @@ def home_beds(z):
             with z.at(rw(z, 17, sd, u)): z.extrude(sbox(-.6, .45, .6, 2.05).difference(sbox(-.55, .5, .55, 2.0)), 0, .03, 'mat_wood_black', bevel=.006, wside=.5); z.extrude(sbox(-.55, .5, .55, 2.0), .0, .02, 'mat_velvet_plum', bevel=.015)
     with z.at(rw(z, 17, 'n', 5.1)): 
         z.extrude(sbox(-2.2, 0, 2.2, 2.38).difference(sbox(-1.32, -1, 1.32, 1.95)), .0, .06, 'mat_wood_black', bevel=.01); [z.curtain(min(s_ * 1.3, s_ * 1.02), max(s_ * 1.3, s_ * 1.02), .05, 1.95, 'mat_velvet_red', 4, .03, .06) for s_ in (-1, 1)]; z.curtain(-1.32, 1.32, 1.72, 1.97, 'mat_velvet_red', 14, .025, .07); line(z, 'EVERYBODY IN BED? THEN PRESS PLAY.', .062, 2.12, 'mat_brass', 0, 'serif', .0605)
-        for s_ in (-1, 1): z.lathe([(0, 0)], 'mat_brass') if False else z.extrude(Polygon([(s_ * 1.76 - .09, 1.35), (s_ * 1.76 + .09, 1.35), (s_ * 1.76 + .14, 1.68), (s_ * 1.76 - .14, 1.68)]), .06, .15, 'mat_enamel_cream', bevel=.02)
+        for s_ in (-1, 1): z.extrude(Polygon([(s_ * 1.76 - .09, 1.35), (s_ * 1.76 + .09, 1.35), (s_ * 1.76 + .14, 1.68), (s_ * 1.76 - .14, 1.68)]), .06, .15, 'mat_enamel_cream', bevel=.02)
     # 20 the empty floor: a bare wall, primer, marks of the room that was here before
     with z.at(rw(z, 20, 's', -1.4)):
         z.flat(sbox(-3.2, 0, 2.9, .13), '+z', .0014, 'mat_wall_grime', w=.4); z.flat(sbox(-3.2, .13, -3.1, H - .06), '+z', .0014, BONE, w=.3); z.flat(sbox(2.9, .13, 3.0, H - .06), '+z', .0014, BONE, w=.3)
@@ -503,7 +502,7 @@ def home_stairs(z):
     shell(z, side, 'mat_brass', holes=dict(w=[under], e=[under], n=[sbox(-30, -1, -10, 9)]))
     hole = next(sbox(*h['rect']) for h in L['holes'] if h['storey'] == 'F' and h['rect'][0] == -23.4); z.ceil(BONE, [hole, sbox(-25, -37, -18, za)])
     a, b, c, d = hole.bounds
-    for pl, k, u0, u1 in (('+x', a, b, d), ('-x', c, b, d)): z.flat(sbox(u0, 4.4, u1, 5.0).difference(Polygon([(za, 5), (za, 4.4), (za + .97, 4.4)])) if False else sbox(u0, 4.4, u1, 5.0), pl, k, BONE); z.box(*((k - .03, 4.38, u0, k + .012, 4.46, u1) if pl == '+x' else (k - .012, 4.38, u0, k + .03, 4.46, u1)), 'mat_brass', b=.006)
+    for pl, k, u0, u1 in (('+x', a, b, d), ('-x', c, b, d)): z.flat(sbox(u0, 4.4, u1, 5.0), pl, k, BONE); z.box(*((k - .03, 4.38, u0, k + .012, 4.46, u1) if pl == '+x' else (k - .012, 4.38, u0, k + .03, 4.46, u1)), 'mat_brass', b=.006)
     z.flat(sbox(a, 4.4, c, 5.0), '-z', d, BONE); z.box(a, 4.38, d - .012, c, 4.46, d + .03, 'mat_brass', b=.006)
     for i in range(n):      # treads with rounded nosing, runner over the middle, rod in the corner
         zz = zb - i * run; h = (i + 1) * ri; z.box(x0, h - .04, zz - run - .004, x1, h, zz + .028, 'mat_wood_fume', b=.012, skip='-y'); z.flat(sbox(x0, h - ri, x1, h - .03), '+z', zz, 'mat_wood_fume', w=.8)
@@ -518,21 +517,18 @@ def home_stairs(z):
         z.tube([(xi, .365, zb + .05), (xi, 5.365, za)], .016, 'mat_brass', 8, w=.5)
         rail = [(xi - s_ * -.09, .36 + .62, zb - .02), (xi + s_ * .09, 5.0 + .98, za)]; z.tube([(xi + s_ * .09, .36 + .66, zb + .12), (xi + s_ * .09, .36 + .66, zb), (xi + s_ * .09, 5.36 + .66, za)], .026, 'mat_brass', 12)
         for i in range(0, 9): t = (i + .35) / 9; y_ = .36 + 5 * t; z.tube([(xi + s_ * .09, y_, zb - 8 * t), (xi + s_ * .09, y_ + .66, zb - 8 * t)], .012, 'mat_brass', 8, w=.5)
-        z.box(lo + .02 if s_ < 0 else xi, 0, zb + .02, xi + .04 if s_ < 0 else hi - .02, 1.12, zb + .28, SMOKED, b=.02) if False else z.box(xi + (s_ * .0) - .06, 0, zb + .0, xi + .1 if s_ > 0 else xi + .06, 1.16, zb + .16, SMOKED, b=.015); z.sphere(xi + (.02 if s_ > 0 else 0), 1.23, zb + .08, .08, 'mat_brass', 18, 10, w=.5)
+        z.box(xi + (s_ * .0) - .06, 0, zb + .0, xi + .1 if s_ > 0 else xi + .06, 1.16, zb + .16, SMOKED, b=.015); z.sphere(xi + (.02 if s_ > 0 else 0), 1.23, zb + .08, .08, 'mat_brass', 18, 10, w=.5)
         z.col(lo, 0, zb - 1.0, hi, 4.4, zb + .16)
     for i in range(32): q = zb - i * .25; z.col(X0, 0, q - .25, X1, max(.04, hy(q) - .02), q)      # the flight is solid below the ramp of the plan
     z.col(X0, 0, Z0, X1, 4.38, za)
-    z.flat(sbox(X0, 4.4 - .02, x0, 4.4), '-z', za, BONE) if False else None
     # what the pictures along the stairs left when they were sold: seven frames went, three are still there
     for sd, xw in (('w', -24 + WT), ('e', -19 - WT)):
         for i, zz in enumerate((-27.6, -28.75, -29.9, -31.05)):
             v = zz; y_ = hy(zz) + 1.5
             if y_ > 3.75: continue
             with z.at(wfr(sd, xw, 0, v)): (picture(z, .5, .62, y_, i + (2 if sd == 'e' else 0), 'mat_brass') if (i + (sd == 'e')) % 3 == 0 else ghost(z, .5, .62, y_, 0, 'mat_wall_stone'))
-    with z.at(wfr('n', za - 1.9, 5.0, -21.5)): pass
-    with z.at(z.on('e', -25.0)): line(z, "Bellamy's Home", .19, 2.35, 'mat_wall_oxblood', -.0, 'serif'); line(z, 'TWENTY ROOMS UPSTAIRS', .058, 2.2, 'mat_wall_oxblood', 0) if False else None
+    with z.at(z.on('e', -25.0)): line(z, "Bellamy's Home", .19, 2.35, 'mat_wall_oxblood', 0, 'serif')
     with z.at(z.on('w', -25.1)): line(z, 'COME UP.', .26, 2.3, 'mat_wall_oxblood', 0, 'serif'); line(z, 'YOU LIVE HERE.', .1, 2.1, 'mat_wall_oxblood', 0, 'serif')
-    z.crown(BONE, .12) if False else None; z.skirting(SMOKED, .16, .02) if False else None
     for x, y_, zz in fittings('home_stairs'):
         if zz > zb - 1: z.down(x, zz, 4.4, 150, WARM, .1, 'mat_brass', 96)
         elif zz > d: z.down(x, zz, 4.4, 90, WARM, .1, 'mat_brass', 96)
@@ -567,14 +563,14 @@ def home_stock(z):
                 if i == 5: z.flat(sbox(-.5, .95, .5, 1.75), '+z', .002, 'mat_wall_rust'); line(z, 'ROOM 6, 1998', .07, .3, BONE, .4, d=.002)
                 if i == 6: line(z, 'ROOM 11', .06, 1.72, 'mat_metalpaint_black', .2, d=.003)
                 if i in (1, 3): z.extrude(sbox(-w / 2 + .3, 1.05, -w / 2 + 1.0, 1.9).difference(sbox(-w / 2 + .36, 1.11, -w / 2 + .94, 1.84)), 0, .03, 'mat_trim', bevel=.005)
-        z.col(-1.3, 0, 0, 1.3, 2.3, .85) if False else None
+        None
     b = z.xp((7.55, 0, 0)); z.col(6.25, y, -28.05, 8.85, y + 2.3, -27.12)
     with z.at(z.on('n', 5.0)): plate(z, 'TO THE HOUSES', y=2.3)
-    stencil(z, 'e', -31.4, 'RETURNS', .34); stencil(z, 'w', -30.7, 'BEDS', .34, 2.0) if False else None
+    stencil(z, 'e', -31.4, 'RETURNS', .34)
     with z.at(z.on('n', 7.95)): z.extrude(sbox(-.5, 1.1, .5, 1.95), 0, .02, 'mat_osb', bevel=.004); [z.flat(affinity.rotate(sbox(-.42 + (i % 4) * .215, 1.2 + (i // 4) * .35, -.42 + (i % 4) * .215 + .16, 1.2 + (i // 4) * .35 + .24), (i * 37 % 7) - 3), '+z', .0205, 'mat_paper' if i % 3 else 'mat_paper_yellow', w=.4) for i in range(8)]
     # hatch of the goods slide down to the toys
     x, zz = 4.3, -32.0; z.box(x - .86, y, zz - .86, x + .86, y + .006, zz + .86, 'mat_metalpaint_yellow', b=.002, skip='-y'); z.box(x - .76, y + .004, zz - .76, x + .76, y + .012, zz + .76, 'mat_diamond', b=.003, skip='-y'); z.box(x - .004, y + .012, zz - .75, x + .004, y + .0125, zz + .75, 'mat_plastic_black', b=0, skip='-y', w=.3); [z.tube([(x + q, y + .012, zz - .1), (x + q, y + .03, zz - .08), (x + q, y + .03, zz + .08), (x + q, y + .012, zz + .1)], .007, 'mat_steel', 6, w=.3) for q in (-.1, .1)]
-    z.guard(5.88 - .0, -27.12, -1, 1) if False else None; safety(z)
+    safety(z)
 @zone
 def toys_stock(z):
     """the slide: cartons came down it from the first floor for thirty years. It still ends in the dark up there"""
@@ -591,10 +587,10 @@ def toys_stock(z):
     with z.at(frame((c[0], y + .72, c[2]), n, (0, 1, 0))): z.box(-.36, 0, -.55, .36, .03, .55, 'mat_steel', b=.006)
     for k in range(7): q = A([c[0], y + .765, c[2]]) + d * (-.48 + k * .16); z.tube([tuple(q - n * .33), tuple(q + n * .33)], .02, 'mat_steel', 9, w=.4)
     z.box(cx - .95, z.top - .12, cz - .95, cx + .95, z.top, cz + .95, 'mat_metalpaint_bottle', b=.01, skip='+y'); z.flat(circle(cx, cz, .8, 28), '-y', z.top - .121, 'mat_plastic_black', w=.4); z.col(cx - .82, y, cz - .82, cx + .82, z.top, cz + .82)
-    with z.at(z.on('n', 5.3 - 2.6)): line(z, 'KEEP HANDS CLEAR', .085, 1.98, 'mat_metalpaint_oxblood', .1); line(z, 'WAIT FOR THE BELL', .05, 1.86, 'mat_metalpaint_oxblood', .1); z.lathe([(0, 0)], 'mat_brass') if False else None
-    with z.at(z.on('n', 5.45), T(0, 2.55, 0)): z.box(-.09, -.09, 0, .09, .09, .05, 'mat_metalpaint_grey', b=.01); (lambda: None)(); [z.lathe([(.0, .0)], 'mat_brass') for _ in ()]
+    with z.at(z.on('n', 5.3 - 2.6)): line(z, 'KEEP HANDS CLEAR', .085, 1.98, 'mat_metalpaint_oxblood', .1); line(z, 'WAIT FOR THE BELL', .05, 1.86, 'mat_metalpaint_oxblood', .1)
+    with z.at(z.on('n', 5.45), T(0, 2.55, 0)): z.box(-.09, -.09, 0, .09, .09, .05, 'mat_metalpaint_grey', b=.01)
     with z.at(z.on('n', 5.45), T(0, 2.55, .05), RX(90)): z.lathe([(.0, .075), (.04, .07), (.075, .045), (.09, .01), (.088, 0)], 'mat_metalpaint_red', 20)
-    sprinkpipe(z, -29.2, -.8, 8.8, 3.85, 3); z.pipe([(-.7, 0, -32.7), (-.7, 4.4, -32.7)], .055, 'mat_metalpaint_grey', 1.4); stencil(z, 's', 7.2, 'TOYS', .42, 1.7, 'mat_metalpaint_oxblood'); stencil(z, 'w', -31.3, 'NO', .2) if False else None
+    sprinkpipe(z, -29.2, -.8, 8.8, 3.85, 3); z.pipe([(-.7, 0, -32.7), (-.7, 4.4, -32.7)], .055, 'mat_metalpaint_grey', 1.4); stencil(z, 's', 7.2, 'TOYS', .42, 1.7, 'mat_metalpaint_oxblood')
     z.vent('e', -28.6, 2.9, .7, .4); z.vent('w', -29.2, 2.9, .7, .4); safety(z)
 @zone
 def staff_room(z):
@@ -616,9 +612,9 @@ def staff_room(z):
         for ln, w_, an in ((.05, .006, -100), (.078, .004, 0)): z.flat(affinity.rotate(sbox(-w_, 1.46 - .01, w_, 1.46 + ln), an, origin=(0, 1.46)), '+z', .2135, 'mat_plastic_black', w=.2)
         z.box(-.09, 1.17, .2, .09, 1.26, .23, 'mat_steel', b=.006); z.flat(sbox(-.07, 1.21, .07, 1.217), '+z', .2305, 'mat_plastic_black', w=.2); z.trunking([(0, 1.62, .02), (0, hc, .02)], .03)
     with z.at(z.on('n', 13.4)): line(z, 'LAST ONE OUT', .22, 2.12, 'mat_wall_oxblood', .2, 'serif'); line(z, 'TURNS OFF THE LIGHT', .1, 1.93, 'mat_wall_oxblood', .2, 'serif')
-    with z.at(z.on('w', -30.6)): z.extrude(sbox(-1.5, 1.2, 1.5, 1.62), 0, .006, 'mat_glaze_cream') if False else z.flat(sbox(-1.35, 1.2, 1.35, 1.7), '+z', .003, 'mat_glaze_cream'); cabinet(z, -1.3, .1, 1.72, 2.32, .32, 3, 'mat_enamel_stone', 'mat_steel')
+    with z.at(z.on('w', -30.6)): z.flat(sbox(-1.35, 1.2, 1.35, 1.7), '+z', .003, 'mat_glaze_cream'); cabinet(z, -1.3, .1, 1.72, 2.32, .32, 3, 'mat_enamel_stone', 'mat_steel')
     with z.at(z.on('e', -29.0)): [z.extrude(affinity.rotate(sbox(-.13, 1.3 + k * .0, .13, 1.62), -2), 0, .004, 'mat_paper') for k in (0,)]; line(z, 'SMILE', .05, 1.5, 'mat_wall_oxblood', 0, d=.0045); line(z, 'IT IS THE LAST DAY', .018, 1.44, 'mat_plastic_black', 0, d=.0045)
-    with z.at(z.on('n', 10.4)): z.extrude(rrect(-.42, 1.25, .42, 1.95, .01).difference(rrect(-.38, 1.29, .38, 1.91, .01)), 0, .02, 'mat_metalpaint_grey', bevel=.004); z.flat(sbox(-.38, 1.29, .38, 1.91), '+z', .004, 'mat_cloth_black' if False else 'mat_hessian'); [z.flat(affinity.rotate(sbox(-.33 + (i % 4) * .17, 1.35 + (i // 4) * .27, -.33 + (i % 4) * .17 + .13, 1.35 + (i // 4) * .27 + .19), (i * 53 % 9) - 4), '+z', .0055 + i * .0002, 'mat_paper', w=.4) for i in range(7)]
+    with z.at(z.on('n', 10.4)): z.extrude(rrect(-.42, 1.25, .42, 1.95, .01).difference(rrect(-.38, 1.29, .38, 1.91, .01)), 0, .02, 'mat_metalpaint_grey', bevel=.004); z.flat(sbox(-.38, 1.29, .38, 1.91), '+z', .004, 'mat_hessian'); [z.flat(affinity.rotate(sbox(-.33 + (i % 4) * .17, 1.35 + (i // 4) * .27, -.33 + (i % 4) * .17 + .13, 1.35 + (i // 4) * .27 + .19), (i * 53 % 9) - 4), '+z', .0055 + i * .0002, 'mat_paper', w=.4) for i in range(7)]
     z.vent('e', -32.0, 2.35, .7, .35); outl = [(12.9, 's'), (18.2, 's')]; [(z.stack.append(z.stack[-1] @ z.on(sd, x)), outlet(z, 0), z.stack.pop()) for x, sd in outl]
     with z.at(z.on('s', 13.3 - .15)): switch(z, .0, 1.35)
     safety(z, y + hc)
@@ -751,7 +747,7 @@ def workshop(z):
             if m2: [z.flat(sbox(-.4, q, .4, q + .06).intersection(g.buffer(-.012)), '+z', .0095, m2, w=.4) for q in (.2, .42, .62)]
         for q in (-.09, .09): z.tube([(x + q, Y - d - .08, -29.5), (x + q * .3, Y, -29.5)], .002, 'mat_steel', 4, w=.2)
     # laundry: steam pipe, vents of the machines, a sink, the line with nothing on it
-    z.pipe([(-22.6, y + 1.36, -33.0), (-22.6, y + 2.75, -33.0), (-22.6, y + 2.75, -27.3)], .06, 'mat_wrap' if False else 'mat_enamel_stone', 1.2); z.pipe([(-22.75, y + 3.3, -34.8), (-22.75, y + 3.3, -27.2)], .045, 'mat_rust', 1.5); 
+    z.pipe([(-22.6, y + 1.36, -33.0), (-22.6, y + 2.75, -33.0), (-22.6, y + 2.75, -27.3)], .06, 'mat_enamel_stone', 1.2); z.pipe([(-22.75, y + 3.3, -34.8), (-22.75, y + 3.3, -27.2)], .045, 'mat_rust', 1.5); 
     for zz in (-30.2, -31.3, -32.4): z.pipe([(-22.62, y + 1.35, zz), (-22.62, y + 2.4, zz), (-22.62, y + 2.75, zz)], .035, 'mat_metalpaint_grey', .7); z.valve((-22.62, y + 1.75, zz), 'x', .06); z.tube([(-22.72, y + .5, zz + .42), (-22.72, y + .1, zz + .42), (-21.9, y + .03, zz + .3)], .028, 'mat_rubber', 8, w=.5)
     z.duct(-22.55, -34.6, -17.9, -34.6, y + 3.3, .5, .4); z.duct(-18.6, -34.6, -18.6, -27.4, y + 3.3, .45, .38)
     with z.at(z.on('n', -20.6)): z.box(-.48, .5, 0, .48, .88, .52, 'mat_enamel_stone', b=.03); z.flat(sbox(-.4, .06, .4, .46), '+y', .8805, 'mat_darkmetal', w=.4); [z.tube([(q, 1.15, 0), (q, 1.15, .18), (q, 1.09, .2)], .011, 'mat_brass', 8, w=.5) for q in (-.12, .12)]; [z.box(q - .03, 0, .06, q + .03, .52, .12, 'mat_metalpaint_grey', b=.005) for q in (-.4, .4)]; z.tube([(0, .52, .25), (0, .3, .25), (0, .3, 0)], .024, 'mat_steel', 8, w=.5); line(z, 'COLD WATER FIRST', .07, 1.45, 'mat_metalpaint_oxblood', 0)
@@ -790,16 +786,15 @@ def costume_store(z):
         for k in range(3 if i not in (4, 5) else 2):      # below only hangers are left
             x = cx + (k - 1) * .24 + r.uniform(-.06, .06)
             with z.at(T(x, Yb - .016, zz), RY(90 + r.uniform(-25, 25))): bag(z, full=False)
-    z.col(a - .03, y, n_, 6.0, y + 3.9, n_ + d) if False else None
     for i in range(BY + 1): z.col(a + i * w - .03, y, n_, a + i * w + .03, y + 3.9, n_ + d)
     lx = 3.7; f = lambda t: (y + .05 + 2.75 * t, n_ + d + .62 - .54 * t)      # ladder on the brass rail
-    for q in (-.21, .21): z.tube([(lx + q, f(0)[0], f(0)[1]), (lx + q, f(1)[0], f(1)[1])], .02, OAK, 8); z.lathe([(0, 0)], 'mat_rubber') if False else z.sphere(lx + q, y + .045, f(0)[1], .043, 'mat_rubber', 10, 6, w=.3); z.tube([(lx + q, y + 2.62, n_ + d + .06), (lx + q, y + 2.7, n_ + d + .1)], .014, 'mat_brass', 6, w=.4)
+    for q in (-.21, .21): z.tube([(lx + q, f(0)[0], f(0)[1]), (lx + q, f(1)[0], f(1)[1])], .02, OAK, 8); z.sphere(lx + q, y + .045, f(0)[1], .043, 'mat_rubber', 10, 6, w=.3); z.tube([(lx + q, y + 2.62, n_ + d + .06), (lx + q, y + 2.7, n_ + d + .1)], .014, 'mat_brass', 6, w=.4)
     for k in range(1, 9): h_, zq = f(k / 9.); z.box(lx - .21, h_ - .012, zq - .045, lx + .21, h_ + .012, zq + .045, OAK, b=.004, w=.6)
     for x in (a + 1.5 * w, a + 4.5 * w, a + 6.5 * w): z.tube([(x, y + 3.915, n_ + d), (x, y + 3.915, n_ + d + .3), (x, y + 3.86, n_ + d + .33)], .008, 'mat_darkmetal', 6, w=.4); z.dome_lamp(x, y + 3.74, n_ + d + .33, .1, 15, 'mat_metalpaint_bottle', 0, '#ffd9a2', angle=150)
     z.col(lx - .24, y, n_ + d, lx + .24, y + 2.7, n_ + d + .66)
     with z.at(z.on('s', 5.7)): line(z, 'EVERYTHING COMES BACK CLEAN', .16, 1.75, 'mat_metalpaint_black', 0, 'serif')
     with z.at(z.on('e', -33.6)):      # a dressing mirror frame without glass, bulbs round it, two of them left
         z.extrude(sbox(-.62, .95, .62, 2.0).difference(sbox(-.5, 1.07, .5, 1.88)), 0, .05, 'mat_enamel_cream', bevel=.008); z.flat(sbox(-.5, 1.07, .5, 1.88), '+z', .004, 'mat_osb')
-        for i, (p, q) in enumerate([(s2 * .56, 1.13 + k * .14) for s2 in (-1, 1) for k in range(6)] + [(-.4 + k * .16, 1.94) for k in range(6)]): z.cyl(0, 0, 0, .0, .0, 'mat_brass', 3) if False else z.sphere(p, q, .075 if i in (3, 14) else .056, .03 if i in (3, 14) else .016, 'mat_plastic_cream' if i in (3, 14) else 'mat_brass', 12, 7, w=.3)
+        for i, (p, q) in enumerate([(s2 * .56, 1.13 + k * .14) for s2 in (-1, 1) for k in range(6)] + [(-.4 + k * .16, 1.94) for k in range(6)]): z.sphere(p, q, .075 if i in (3, 14) else .056, .03 if i in (3, 14) else .016, 'mat_plastic_cream' if i in (3, 14) else 'mat_brass', 12, 7, w=.3)
         shelf(z, -.62, .62, .84, .3)
     z.duct(-.4, -29.6, 10.7, -29.6, y + 3.45, .5, .36); sprinkpipe(z, -31.8, -.8, 10.8, y + 3.72, 4); z.vent('e', -29.0, 2.9, .7, .4); z.pipe([(10.7, y, -36.7), (10.7, y + 4.2, -36.7)], .055, 'mat_metalpaint_grey', 1.4); safety(z)

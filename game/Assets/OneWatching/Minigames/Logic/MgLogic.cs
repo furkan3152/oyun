@@ -163,7 +163,7 @@ namespace OneWatching.Minigames
         {
             N = Level == 1 ? 3 : 8; Amps = new int[N]; Leg = new int[N]; Keep = new bool[N]; Solution = new int[N]; Pos = new Vector2[N];
             if (Level == 1) { Limit = 25; Target = Rng.Next(3); for (int i = 0; i < N; i++) { Amps[i] = i == Target ? 20 : 10; Leg[i] = i == Target ? 0 : 1; Solution[i] = i == Target ? 1 : 0; } Keep[Target] = true; }
-            else if (Level == 2) { Limit = 40; for (int i = 0; i < N; i++) { Amps[i] = 5 * Rng.Next(2, 5); Leg[i] = 1; } int sum = 0; var o = new List<int>(); for (int i = 0; i < N; i++) o.Add(i); Shuffle(o); foreach (int i in o) if (sum + Amps[i] <= Limit) { sum += Amps[i]; Solution[i] = 1; } }
+            else if (Level == 2) { Limit = 40; for (int i = 0; i < N; i++) { Amps[i] = Cabinets[i]; Leg[i] = 1; } int sum = 0; var o = new List<int>(); for (int i = 0; i < N; i++) o.Add(i); Shuffle(o); foreach (int i in o) if (sum + Amps[i] <= Limit) { sum += Amps[i]; Solution[i] = 1; } }
             else
             {
                 Limit = 40; int[] sum = { 0, 0, 0 }; for (int i = 0; i < N; i++) { int leg = i < 5 ? 1 + i % 2 : 0; Amps[i] = 5 * Rng.Next(2, i < 5 ? 4 : 5); if (leg > 0 && sum[leg] + Amps[i] > Limit) Amps[i] = 10; Solution[i] = leg; Keep[i] = leg > 0; sum[leg] += Amps[i]; Leg[i] = 1; }
@@ -171,6 +171,8 @@ namespace OneWatching.Minigames
             }
             for (int i = 0; i < N; i++) Pos[i] = N == 3 ? new Vector2(-.05f, .1f - i * .085f) : new Vector2(i % 2 == 0 ? -.125f : .015f, .125f - i / 2 * .082f); Ptr = new Vector2(0, -.02f);
         }
+        /// <summary>What stands on the eight machines of the arcade (c2_07_cab_01 to _08). The board cannot say anything else.</summary>
+        public static readonly int[] Cabinets = { 14, 9, 12, 8, 11, 7, 13, 10 };
         public float Load(int leg) { float s = 0; for (int i = 0; i < N; i++) if (Leg[i] == leg) s += Amps[i]; return s; }
         public bool Balanced { get { if (Load(1) > Limit || (Legs && Load(2) > Limit)) return false; for (int i = 0; i < N; i++) if (Keep[i] && Leg[i] == 0) return false; return true; } }
         public override float Progress { get { float over = Mathf.Max(0, Load(1) - Limit) + Mathf.Max(0, Load(2) - Limit), keep = 0; for (int i = 0; i < N; i++) if (Keep[i] && Leg[i] == 0) keep++; return Done ? 1 : .9f * Mathf.Clamp01(1 - over / 60f - keep * .2f); } }

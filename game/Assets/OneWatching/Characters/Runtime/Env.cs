@@ -7,8 +7,8 @@ namespace OneWatching.Chars
     static class Env
     {
         public const int LWorld = 8, LEnemy = 10, LSight = 14, LHolder = 15, Floor = 1 << LWorld | 1 << LSight | 1 << 12, Walls = 1 << LWorld | 1 << LSight;
-        static readonly HashSet<string> warned = new(); static readonly Dictionary<string, int> zones = new(); static Layout zonesOf;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { warned.Clear(); zones.Clear(); zonesOf = null; }
+        static readonly HashSet<string> warned = new();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => warned.Clear();
         public static void Warn(string text) { if (warned.Add(text)) Debug.LogWarning("Characters: " + text); }
 
         public static readonly Func<Vector3, Vector3> Ground = GroundAt;
@@ -28,13 +28,9 @@ namespace OneWatching.Chars
         /// <summary>What kind of hiding a place is; plinths have no kind in the layout. Null: a chair, a door, anything else.</summary>
         public static string Family(string id) => G.Layout != null && G.Layout.TryGet(id, out var a) ? a.Family ?? (G.Layout.Pose.ContainsKey(id) ? HideKinds.Pose : null) : null;
         public static string Room(Vector3 p) => G.Layout?.RoomAt(p + Vector3.up * .3f);
-        /// <summary>Light zone of a point: the rooms in the order of the layout, as the world module numbers them.</summary>
-        public static int Zone(Vector3 p)
-        {
-            var l = G.Layout; if (l == null) return 0; if (zonesOf != l) { zonesOf = l; zones.Clear(); foreach (var r in l.Rooms.Values) zones[r.Id] = Mathf.Min(RoomMask.Size - 1, zones.Count); }
-            var id = Room(p); return id != null && zones.TryGetValue(id, out int z) ? z : 0;
-        }
-        public static void SetZone(Renderer r, int zone) { if (r is SkinnedMeshRenderer s) s.SetShaderUserValue((uint)zone); else if (r is MeshRenderer m) m.SetShaderUserValue((uint)zone); }
+        /// <summary>Light zone of a point. -1: nowhere, and whoever stands there keeps the light he had.</summary>
+        public static int Zone(Vector3 p) => RoomLight.At(p);
+        public static void SetZone(Renderer r, int zone) => RoomLight.Set(r, zone);
         public static int Chapter { get { var s = G.Story; return s == null ? 0 : s.CurrentBeat != null ? Beats.Chapter(s.CurrentBeat) : 0; } }
         /// <summary>From the big loop on hiding is staying, and he waits outside.</summary>
         public static bool Waits => Chapter == 5 && string.CompareOrdinal(Beats.Short(G.Story.CurrentBeat), "c5.02") >= 0;

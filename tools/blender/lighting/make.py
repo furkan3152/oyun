@@ -81,7 +81,7 @@ def build(L):
         elif f['form'] == 'spot': q['aim'] = r2([l['pos'][0], l['pos'][1] - 2, l['pos'][2]])
         k = l.get('k', f['k']); q.update(hex=l.get('hex') or f['hex'] or hexof(kelvin(k)), intensity=l.get('i', f['i']), range=l.get('range', f['range']), shadow=l.get('shadow', f['shadow']))
         if f['form'] == 'spot' or l.get('angle'): q.update(angle=l.get('angle', f['angle']), inner=l.get('inner', f['inner']))
-        if l['src'].startswith('actor:'): q['follow'] = l['src'][6:]
+        if l['src'].startswith(('actor:', 'carry:')): q['follow'] = l['src'][6:]
         if i in ('torch', 'phone_torch'): q['near'] = dict(full=4., floor=.3, ease=.25, rule='intensity x clamp(distance of what the beam hits / full, floor, 1): a hand lamp must not burn out the wall in front of him')
         if i in SHAFT: q['shaft'] = SHAFT[i]
         A[i] = q

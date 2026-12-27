@@ -77,7 +77,7 @@ namespace OneWatching.World
         public sealed class Lamp { public string Id, Room, Source, Follow; public Fit Fit; public Vector3 Pos, Dir; public Color Color; public float Intensity, Range, Angle, Inner, Haze; public bool Shadow; }
         public struct Bay { public Vector3 Pos; public int Gang; public string Branch; }
         public sealed class Zone { public string Id, Kind, Ceiling; public Fit Fit; public List<Bay> Bays = new(); }
-        public sealed class Show { public float Main; public int[] Gangs = Array.Empty<int>(); }
+        public sealed class Show { public float Main; public int[] Gangs = Array.Empty<int>(); /** single lamps that hang on a breaker of their own */ public string[] Branches = Array.Empty<string>(); }
         public sealed class State
         {
             public string Id; public LightPreset Preset; public Dictionary<string, Show> Zones = new(); public Color Fog, Sky, Ground, Tint, Glass; public float Density, Service, Level, Moon, Sun, GlassLevel, Signs, Heads, Unsteady, Haze; public Dictionary<string, float> Kinds = new();
@@ -97,9 +97,9 @@ namespace OneWatching.World
         public static void Forget() { current = null; looked = false; }
 
         static Vector3 V(JToken t) => t is JArray { Count: 3 } a ? new Vector3((float)a[0], (float)a[1], -(float)a[2]) : Vector3.zero;
-        static Color Hex(JToken t, Color d) => t != null && ColorUtility.TryParseHtmlString((string)t, out var c) ? c : d;
+        /** "#rrggbb" */ static Color Hex(JToken t, Color d) { string s = t != null ? (string)t : null; if (s == null || s.Length != 7 || s[0] != '#' || !int.TryParse(s.Substring(1), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out int v)) return d; return new Color((v >> 16 & 255) / 255f, (v >> 8 & 255) / 255f, (v & 255) / 255f, 1f); }
         static float F(JToken t, float d = 0) => t == null || t.Type == JTokenType.Null ? d : (float)t;
-        static Show ShowOf(JToken t) => new() { Main = F(t["main"]), Gangs = t["gangs"] is JArray g ? g.Select(x => (int)x).ToArray() : Array.Empty<int>() };
+        static Show ShowOf(JToken t) => new() { Main = F(t["main"]), Gangs = t["gangs"] is JArray g ? g.Select(x => (int)x).ToArray() : Array.Empty<int>(), Branches = t["branches"] is JArray h ? h.Select(x => (string)x).ToArray() : Array.Empty<string>() };
         public static LightPlan Parse(string json)
         {
             var o = JObject.Parse(json); var p = new LightPlan(); if (o["budget"] is JObject b) { p.Visible = (int)F(b["realtime_visible"], 24); p.Shadowed = (int)F(b["realtime_shadow"], 4); p.VisibleLow = (int)F(b["realtime_low"], 10); p.ShadowedLow = (int)F(b["shadow_low"], 1); }

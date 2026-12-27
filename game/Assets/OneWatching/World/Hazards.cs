@@ -42,6 +42,12 @@ namespace OneWatching.World
         }
         Toy AddToy(Vector3 p, bool extra) { int i = toys.Count; float yaw = i * 137.5f % 360; var g = WorldBuilder.Figure(mall, i % 3 == 1 ? "windup_duck" : "windup_robot", p, yaw); Transform key = null; foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("key", StringComparison.Ordinal)) key = t; var toy = new Toy { T = g.transform, Key = key, Home = p, Yaw = yaw, Phase = i * .7f, Extra = extra }; toys.Add(toy); chain.Add(p); return toy; }
         void ClearToys() { foreach (var t in toys) { if (t.Loop != 0) G.Audio?.StopLoop(t.Loop, .3f); if (t.T && t.Own == null) Object.Destroy(t.T.gameObject); } toys.Clear(); chain.Clear(); winding.Clear(); loops = 0; }
+        public float NextToy(Vector3 feet) => chain.Next(feet);
+        /// <summary>The batteries run down: the row nearest to him first, or the one furthest off, it does not matter to him. What still runs stays.</summary>
+        public int TireToys(Vector3 at, int row = 8)
+        {
+            Vector3 last = at; int n = 0; for (; n < row; n++) { int i = chain.Nearest(at); if (i < 0) break; chain.Kill(i); last = chain[i].Pos; } if (n > 0) G.Audio?.Sfx("toy_rundown", last, .45f, .8f); return chain.Awake;
+        }
         void Take(Toy t) { if (t.Loop != 0) { G.Audio?.StopLoop(t.Loop, .1f); t.Loop = 0; loops--; } t.T = null; t.Was = false; }
         public void WindToy(Vector3 pos, GameObject what)
         {
@@ -49,7 +55,7 @@ namespace OneWatching.World
         }
 
         // ------------------------------------------------------------------ glass
-        public void CrackGlassFloor(float amount, Vector3? from = null) => glass.Crack(amount, from); public void ShatterGlassFloor() => glass.Shatter(); public float GlassCrack => glass.Amount; public bool GlassBroken => glass.Broken;
+        public void CrackGlassFloor(float amount, Vector3? from = null) => glass.Crack(amount, from); public void ShatterGlassFloor() => glass.Shatter(); public void GlassIsGone() => glass.Shatter(true); public float GlassCrack => glass.Amount; public bool GlassBroken => glass.Broken;
 
         public void Tick(float dt)
         {

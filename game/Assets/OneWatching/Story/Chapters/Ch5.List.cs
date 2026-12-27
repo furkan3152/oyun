@@ -61,7 +61,7 @@ namespace OneWatching
         /// <summary>First person, one viewer or none, and nobody anywhere who belongs to an earlier scene.</summary>
         static void Night(StoryContext c, string at, LightPreset light, MusicState music, int viewers = 1, Vector3? pos = null, float? yaw = null)
         {
-            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.S.Beat.Prefix == "c5.21") { Ch3.Keeps(c); Reels.Offer(c); } else { Ch2.OccupiedCard(c); if (c.Loading) Ch3.Crack(c); } Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
+            c.Stage(new Stage { At = at, Pos = pos, Yaw = yaw, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = viewers }); c.Allow(); if (c.S.Beat.Prefix == "c5.21") { Ch3.Keeps(c); Reels.Offer(c); } else { Ch1.Stars(c); Ch2.OccupiedCard(c); if (c.Loading) Ch3.Crack(c); } Away("rider_1", "rider_2", "rider_3", "rider_4"); PlinthAtTheDoors(c);
         }
         /// <summary>Beside the front doors stands something new, from the last round on. Nobody ever says a word about it.</summary>
         static void PlinthAtTheDoors(StoryContext c)
@@ -76,7 +76,7 @@ namespace OneWatching
         /// <summary>The hole in the fountain hall. It was loud once; a scene that is loaded later finds it there in silence.</summary>
         static void Hole(StoryContext c)
         {
-            c.Set(GlassGone, true); var h = G.World?.Hazards; if (h == null || h.GlassBroken) return; c.OnLeave(() => G.Audio?.Mute("glass", 0f)); G.Audio?.Mute("glass", 1f, 0f); h.ShatterGlassFloor(); c.Beside(async b => { await b.Wait(2.6f); G.Audio?.Mute("glass", 0f, 1.5f); });
+            c.Set(GlassGone, true); var h = G.World?.Hazards; if (h is { GlassBroken: false }) h.GlassIsGone();
         }
 
         // ---- after he has been caught: 09, section 3.6

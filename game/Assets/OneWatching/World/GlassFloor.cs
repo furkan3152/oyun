@@ -30,13 +30,18 @@ namespace OneWatching.World
         {
             if (Broken || mall.AtriumGlass == null) return; if (from is { } f && target < .02f) { origin = new Vector3(Mathf.Clamp(f.x, rect.xMin + .3f, rect.xMax - .3f), y, Mathf.Clamp(f.z, rect.yMin + .3f, rect.yMax - .3f)); Fracture(); } target = Mathf.Max(target, Mathf.Clamp01(amount));
         }
-        public void Shatter()
+        /// <param name="silent">it has been gone for a while: the pieces already lie below, and nobody hears anything</param>
+        public void Shatter(bool silent = false)
         {
             if (Broken || mall.AtriumGlass == null) return; Broken = true; falling = true; shown = target = 1; landed = 0; mall.AtriumGlass.Renderer.enabled = false; if (mall.AtriumCollider) mall.AtriumCollider.enabled = false; if (gap) gap.enabled = true; root.gameObject.SetActive(true); var rng = new System.Random(7); float R(float a, float b) => a + (b - a) * (float)rng.NextDouble();
             for (int i = 0; i < pieces.Count; i++)
             {
                 var c = centres[i]; float d = (c - new Vector2(origin.x, origin.z)).magnitude; var away = new Vector3(c.x - origin.x, 0, c.y - origin.z) / Mathf.Max(.3f, d);
                 fall[i] = new Falling { Pos = new Vector3(c.x, y, c.y), Rot = Quaternion.identity, Delay = d * .06f + R(0, .05f), Vel = away * R(-.5f, .25f) + Vector3.down * R(.2f, 1f), Spin = new Vector3(R(-3, 3), R(-1, 1), R(-3, 3)) * (1 / Mathf.Max(.5f, d * .4f)), Floor = ground + .02f + R(0, .02f) }; pieces[i].SetPositionAndRotation(fall[i].Pos, Quaternion.identity);
+            }
+            if (silent)
+            {
+                for (int i = 0; i < fall.Length; i++) { for (int n = 0; n < 400 && !fall[i].Rest; n++) fall[i].Tick(.05f); pieces[i].SetPositionAndRotation(fall[i].Pos, fall[i].Rot); MaterialBank.SetZone(pieces[i].GetComponent<Renderer>(), mall.Zone(new Vector3(fall[i].Pos.x, ground + .5f, fall[i].Pos.z))); } falling = false; landed = fall.Length; return;
             }
             G.Audio?.Sfx("glass_shatter", origin, 1); G.Enemies?.MakeNoise(origin, 1, "glass"); G.Player?.Shake(.35f, .6f); Ev.GlassShattered?.Invoke();
         }

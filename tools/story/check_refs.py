@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Checks every id the story code uses against the layout and the line files. Exit 1 when something does not exist.
-usage: python3 tools/story/check_refs.py [--list]   (--list prints the props, sounds, animations and characters the scenes expect)"""
+usage: python3 tools/story/check_refs.py [--list]   (--list prints the props, sounds, animations and characters the scenes expect)
+OW_LAYOUT=<file>: against another plan of the building."""
 import glob, json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); G = os.path.join(ROOT, 'game', 'Assets')
-layout = json.load(open(os.path.join(G, 'StreamingAssets', 'layout.json')))
+layout = json.load(open(os.environ.get('OW_LAYOUT') or os.path.join(G, 'StreamingAssets', 'layout.json')))
 places = {**layout['anchors'], **layout['hide'], **layout['pose']}; doors = set(layout['doors']); rooms = set(layout['rooms']); lines = {}
 for f in glob.glob(os.path.join(G, 'StreamingAssets', 'lines', '*.json')) + glob.glob(os.path.join(ROOT, 'game', 'story', 'lines', '*.json')): lines.update(json.load(open(f, encoding='utf-8')))
 bad = []; used = set(); expect = {k: set() for k in ('prop', 'sfx', 'loop', 'anim', 'person', 'texture')}; beats = set(); saved = set()
@@ -38,7 +39,7 @@ for f in sorted(glob.glob(os.path.join(G, 'OneWatching', 'Story', '**', '*.cs'),
     for m in re.finditer(r'\b(?:Anim|Play|PlayAnim|SetPose)\(' + S, src): expect['anim'].add(m.group(1))
     for m in re.finditer(r'\bPerson\(' + S, src): expect['person'].add(m.group(1))
     for m in re.finditer(r'Texture2D>\(([^)]*)\)', src): expect['texture'] |= set(lit(m.group(1)))
-sheet = open(os.path.join(ROOT, 'docs', 'tasarim', '02-beat-sheet.md'), encoding='utf-8').read(); planned = set(re.findall(r'^### ((?:c\d|end)\.\w+)', sheet, re.M)); done = {b.split('.')[0] for b in beats if b.startswith('c')}
+sheet = open(os.path.join(ROOT, 'docs', 'tasarim', '02-beat-sheet.md'), encoding='utf-8').read(); planned = set(re.findall(r'^### ((?:c\d|end)\.\w+)', sheet, re.M)) | set(re.findall(r'^### .*\(`(\w+\.\w+)`\)', sheet, re.M)); done = {b.split('.')[0] for b in beats if b.startswith('c')}
 for b in sorted(beats - planned): bad.append(f'beat "{b}" is not in the beat sheet')
 for b in sorted(p for p in planned if p.split('.')[0] in done and p not in beats): bad.append(f'beat "{b}" is planned but not written')
 for i, l in sorted(lines.items()):

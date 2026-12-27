@@ -375,7 +375,7 @@
   },
   "kid": {
    "role": "The boy with the missing tooth, 8. Blunt, serious, sure of himself.",
-   "person": "An eight-year-old American boy with a plain, clear, slightly husky boy's voice",
+   "person": "A little American boy, eight years old, clear plain child voice, a bit husky, flat and serious",
    "registers": {
     "real": {
      "style": "blunt, curious",
@@ -393,8 +393,8 @@
      4.8
     ]
    },
-   "auditions": 4,
-   "person_alt": "A serious little American boy, eight years old, low for his age, flat and blunt"
+   "auditions": 7,
+   "person_alt": "A little American boy, eight years old, clear plain child voice, a bit husky, flat and serious"
   },
   "whisper": {
    "role": "The voice at your ear when you are losing it. Nobody in particular, pleasant.",
@@ -553,9 +553,12 @@
    "person": "A 66-year-old American man with a deep, soft, tired Southern voice",
    "registers": {
     "real": {
-     "style": "soft, tired, kind",
+     "style": "deep, soft, slow, tired, kind, Southern",
      "describe": "soft, tired, kind, close microphone, dry room, natural, not an announcer",
-     "audition": "I asked one of them once. If she was all right. I saw your shoes, and I fixed your curtain, and I went home. I had a whole dinner. 'Night, everybody."
+     "audition": "I asked one of them once. If she was all right. I saw your shoes, and I fixed your curtain, and I went home. I had a whole dinner. 'Night, everybody.",
+     "seed_from": "guard/first",
+     "style_alt": "an old man, low and warm, unhurried, Tennessee accent",
+     "auditions": 7
     }
    },
    "check": {
@@ -576,12 +579,12 @@
    "person": "A 36-year-old American man with a soft, light, shy Southern voice",
    "registers": {
     "real": {
-     "style": "a younger man of 36, lighter voice, soft, shy, Southern",
+     "style": "a man of 36, clear, soft, shy, kind Southern voice",
      "describe": "soft, shy, kind, close microphone, dry room, natural, not an announcer",
      "audition": "You all right, miss? Okay. I asked one of them once. If she was all right. 'Night, everybody.",
-     "style_alt": "thirty-six years old, clear, soft, shy, kind Southern voice",
-     "seed_from": "guard/real",
-     "auditions": 4
+     "style_alt": "young night guard on his first job, soft, shy, Southern",
+     "seed_from": "guard/younger",
+     "auditions": 8
     }
    },
    "check": {
@@ -598,12 +601,14 @@
   },
   "ad_announcer": {
    "role": "Regional TV ad voice, 1996.",
-   "person": "A 40-year-old American man with a deep, bright, punchy, cheerful radio commercial voice, baritone",
+   "person": "A 50-year-old American man with a deep bass-baritone chest voice, a used-car dealer",
    "registers": {
     "real": {
-     "style": "punchy, cheerful, cheesy local television commercial",
-     "describe": "punchy, cheerful, cheesy local television commercial, close microphone, dry room, natural, not an announcer",
-     "audition": null
+     "style": "deep-voiced man, jovial, cheesy, local cinema advert, enjoying every word",
+     "describe": "jovial, enjoying every word, talking to a customer, clean recording",
+     "audition": "Two floors of fun, free parking, and a friendly face in every window! Smile! You're at Merryfield!",
+     "seed_from": "ad_announcer/lower",
+     "auditions": 3
     }
    },
    "check": {
@@ -616,7 +621,8 @@
      5.5
     ]
    },
-   "auditions": 3
+   "auditions": 9,
+   "person_alt": "A middle-aged American man, deep, gravelly, jovial voice"
   },
   "crowd_woman": {
    "role": "Sweet lady in the audience, 60s.",

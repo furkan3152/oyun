@@ -33,6 +33,10 @@ namespace OneWatching
             c.Beside(async b => { await b.Until(() => In(b, "toy_kingdom")); inside = true; b.Aside("mind_mom_21"); await Wound(b); });
             c.Beside(async b => { await b.Until(() => inside && b.Room == "concourse_g"); await b.Until(() => { for (int i = 0; i < 4; i++) if (!Unseen(Pane(i))) return false; return true; }, 20f); if (!Unseen(Pane(1)) || !Unseen(Pane(2))) return; Window(); await b.Wait(.5f); b.Sfx("mannequin_scrape", Pane(1), .8f); });
 
+            // whoever does not dare simply waits: these are old batteries. And the second time she is in the bag and has seen this floor before
+            c.Beside(async b => { var h = G.World?.Hazards; if (h == null) return; await b.Until(() => inside); float quiet = 0f; Vector3 stood = b.Me; while (true) { await b.Wait(.5f); quiet = Flat(b.Me, stood) < 1.2f ? quiet + .5f : 0f; if (quiet == 0f) stood = b.Me; if (quiet < b.ByDiff(18f, 24f, 32f)) continue; if (h.TireToys(b.Me) == 0) return; b.S.Progress(); await b.Wait(4.5f, 7f); } });
+            if (c.NG && c.SheIsWithHim) c.Beside(async b => { var h = G.World?.Hazards; while (h != null) { await b.Wait(.12f); if (!In(b, "toy_kingdom") || h.NextToy(b.Me) > .34f + .75f) continue; var bag = b.Me - Vector3.ProjectOnPlane(G.Player?.LookDir ?? Vector3.forward, Vector3.up).normalized * .35f + Vector3.up * 1.1f; b.Sfx("doll_whisper", bag, .5f); b.Caption("cap_toy_whisper", bag, 2f); await b.Wait(2.2f); } });
+
             foreach (var stop in new[] { "toys_center", "toys_door", "esc_bottom" }) { if (Through()) break; using var g = c.Goal("goto", stop, StoryContext.Pos(stop), 1.8f); string s = stop; await c.Until(() => Through() || c.Near(s, 2.4f) || s != "esc_bottom" && c.Room == "concourse_g"); }
             c.Done(); if (rang) await c.Say("c4_03_danny_03"); await c.Wait(.8f);
         }

@@ -35,7 +35,7 @@ namespace OneWatching
         /// <summary>One viewer. Below ground nobody else has ever stayed.</summary>
         static void Below(StoryContext c, string at, MusicState music, LightPreset light = LightPreset.Blackout)
         {
-            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c); Ch2.OccupiedCard(c); Reels.Hanger(c, false);
+            c.Stage(new Stage { At = at, View = ViewMode.First, Light = light, Music = music, Crowd = "none", Rec = true, Viewers = 1 }); c.Allow(); Settled(c); Ch1.Stars(c); Ch2.OccupiedCard(c); Reels.Hanger(c, false);
         }
         /// <summary>A point beside an anchor, in metres of the plan: east, south, up.</summary>
         static Vector3 By(string anchor, float east, float south, float up = 0f) => StoryContext.Pos(anchor) + new Vector3(east, up, -south);
@@ -60,7 +60,7 @@ namespace OneWatching
         /// <summary>For the Setup of every scene of chapter 4 and of the last round: what he has left behind down here is still there, and what he began can still be finished. The engine hums, No. 3 lies or stands, the flower waits, a hand has gone over the candles.</summary>
         internal static void Keeps(StoryContext c)
         {
-            Crack(c); Hum(c); Loosened(c); No3(c); Candle(c); Angel(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); Ch2.OccupiedCard(c); LapCones.Lie(c);
+            Ch1.Stars(c); Crack(c); Hum(c); Loosened(c); No3(c); Candle(c); Angel(c); OnTheirPlinths(); if (Seen(c, "T6")) DryDaffodil(c); Ch2.OccupiedCard(c); LapCones.Lie(c);
         }
 
         // ---- things that lie where they lie, whichever scene is running

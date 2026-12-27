@@ -15,7 +15,7 @@ namespace OneWatching
     /// <summary>Something worth filming at night (beat sheet 9.5). The player module times the clip and pays the reward, once per run.</summary>
     public class FilmSpot
     {
-        public string Id; public Func<Vector3> Position; public Transform Target; public int PeakLive = 1000, Views = 40000; public float Range = 14f, HalfAngle = 20f, Seconds = 5f; public bool Counts = true;
+        public string Id; public Func<Vector3> Position; public Transform Target; public int PeakLive = 1000, Views = 40000; public float Range = 14f, HalfAngle = 20f, Seconds = 5f; public bool Counts = true; /** where one has to stand for it, if it is not simply near by */ public Vector3? From;
         public Vector3 Point => Target ? Target.position : Position != null ? Position() : Vector3.zero; public bool Alive => Target || Position != null;
     }
     public static class FilmSpots

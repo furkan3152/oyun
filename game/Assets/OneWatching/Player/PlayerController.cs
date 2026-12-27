@@ -58,7 +58,18 @@ namespace OneWatching
         void LateUpdate()
         {
             if (Halted) return; float dt = Time.deltaTime;
-            TickView(dt); TickHands(dt); TickTorch(dt); insideView.Tick(view == ViewMode.First && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
+            TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(view == ViewMode.First && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
+        }
+
+        readonly System.Collections.Generic.List<Renderer> worn = new(64); float litIn;
+        /// <summary>The light of the room falls on him as on the wall beside him: his arms, his clothes, what he carries. Things come and go in his hands, so all of them are asked again.</summary>
+        void TickRoomLight(float dt) { litIn -= dt; if (litIn > 0f) return; litIn = .25f; danny.Pack(BagOnBack()); int z = RoomLight.At(body.position); if (z < 0) return; transform.GetComponentsInChildren(true, worn); foreach (var r in worn) RoomLight.Set(r, z); }
+
+        /// <summary>One bag: it is on his back or it stands somewhere, never both. At home it only goes on when he leaves.</summary>
+        bool BagOnBack()
+        {
+            bool Stands(string id) => G.World?.Prop(id) is { } p && p && p.activeInHierarchy; if (body.position.x > RoomLight.BedroomFrom) return G.World?.Prop("bedroom_backpack") is { } home && home && !home.activeInHierarchy;
+            if (Stands("his_bag") || Stands("bag_at_basin")) return false; return G.Things?.Def("backpack") == null || G.Things.Where("backpack") is not (ThingAt.Hook or ThingAt.Lies or ThingAt.Other);
         }
 
         // ---- plain state
@@ -82,7 +93,7 @@ namespace OneWatching
         void ApplyView()
         {
             bool first = view == ViewMode.First; danny.SetFirstPerson(first); arms.Visible = first; torch.Snap();
-            cam.cullingMask = first ? ~(1 << Phys.CameraHolder) : ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson);
+            cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.OtherEyes | (first ? 0 : 1 << Phys.FirstPerson));
         }
 
         // ---- cursor

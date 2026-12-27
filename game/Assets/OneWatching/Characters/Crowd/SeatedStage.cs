@@ -15,7 +15,7 @@ namespace OneWatching.Chars
         public void Set(string id, IReadOnlyList<Layout.Anchor> seats)
         {
             id ??= "house"; groups.RemoveAll(g => g.Id == id); if (seats == null) return; var l = new List<(Vector3, float)>(); foreach (var s in seats) if (s != null) l.Add((s.Pos, s.Yaw)); if (l.Count == 0) l = SeatedLogic.SeatsOf(G.Layout, id); if (l.Count == 0) { Env.Warn($"no seats for '{id}'"); return; }
-            Models(); var x = new Group { Id = id, Logic = new SeatedLogic(l, MannequinActor.Hash(id)) }; x.Zones = new int[x.Logic.Count]; for (int i = 0; i < x.Zones.Length; i++) { ref var s = ref x.Logic.All[i]; s.Pos = Env.GroundAt(s.Pos); x.Zones[i] = Env.Zone(s.Pos); x.Centre += s.Pos / x.Zones.Length; } groups.Add(x);
+            Models(); var x = new Group { Id = id, Logic = new SeatedLogic(l, MannequinActor.Hash(id)) }; x.Zones = new int[x.Logic.Count]; for (int i = 0; i < x.Zones.Length; i++) { ref var s = ref x.Logic.All[i]; s.Pos = Env.GroundAt(s.Pos); x.Zones[i] = Mathf.Max(0, Env.Zone(s.Pos)); x.Centre += s.Pos / x.Zones.Length; } groups.Add(x);
         }
         public void Watch(string id, Transform t) { id ??= "house"; foreach (var g in groups) if (g.Id == id) g.Target = t; }
         void Models()

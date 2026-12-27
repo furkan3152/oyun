@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace OneWatching.World
 {
-    static class Lay { public const int World = 8, Player = 9, Enemy = 10, Interactable = 11, Prop = 12, Trigger = 13, Sight = 14, CameraHolder = 15, FirstPerson = 16; public const int SightMask = 1 << Sight; }
+    static class Lay { public const int World = 8, Player = 9, Enemy = 10, Interactable = 11, Prop = 12, Trigger = 13, Sight = 14, CameraHolder = 15, FirstPerson = 16, OtherEyes = 17; public const int SightMask = 1 << Sight; }
     static class Sh
     {
         /// <summary>Lights with exactly this range belong to the pool for moving things; the lightmapped shader skips them because its maps already hold that light.</summary>

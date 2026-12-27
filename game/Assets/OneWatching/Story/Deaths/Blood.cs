@@ -47,13 +47,8 @@ namespace OneWatching
             foreach (var r in prop.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterial; if (!ms || ms.name.IndexOf("wallhands", StringComparison.Ordinal) >= 0) { if (Reduced && ms) { r.GetPropertyBlock(block); block.SetColor(BaseColor, Dark); r.SetPropertyBlock(block); } continue; } r.sharedMaterial = m; }
         }
 
-        static Layout zonesOf; static readonly Dictionary<string, uint> zones = new();
-        /// <summary>The number of a room for the light of the building: the rooms in the order of the plan.</summary>
-        public static void Room(Renderer r, Vector3 at)
-        {
-            var l = G.Layout; if (l == null || r == null) return; if (zonesOf != l) { zonesOf = l; zones.Clear(); foreach (var x in l.Rooms.Values) zones[x.Id] = (uint)Mathf.Min(RoomMask.Size - 1, zones.Count); }
-            var id = l.RoomAt(at + Vector3.up * .3f); uint z = id != null && zones.TryGetValue(id, out uint v) ? v : 0u; if (r is MeshRenderer m) m.SetShaderUserValue(z); else if (r is SkinnedMeshRenderer s) s.SetShaderUserValue(z);
-        }
+        /// <summary>It lies in the light of the room it is in.</summary>
+        public static void Room(Renderer r, Vector3 at) { if (r) RoomLight.Set(r, RoomLight.At(at)); }
     }
 
     /// <summary>One trace that runs: on a hand, a sleeve, a face, a number eight. It faces along its z, y is up. It can be bent round something and let down from its upper edge, the way it comes.</summary>

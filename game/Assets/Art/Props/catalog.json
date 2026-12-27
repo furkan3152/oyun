@@ -15461,6 +15461,4855 @@
     "mat_w2_wash_metal"
    ],
    "colliders": null
+  },
+  "bed_double": {
+   "size": [
+    2.02,
+    0.948,
+    2.162
+   ],
+   "tris": 8158,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bed_double": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_white",
+    "mat_w2h_oak",
+    "mat_w2h_pine",
+    "mat_w2h_prints",
+    "mat_w2h_quilt_blue",
+    "mat_w2h_quilt_cream",
+    "mat_w2h_throw",
+    "mat_w2h_tweed"
+   ],
+   "colliders": [
+    [
+     -0.028,
+     0.53,
+     -0.017,
+     1.62,
+     0.26,
+     2.0
+    ],
+    [
+     -0.028,
+     0.475,
+     -1.047,
+     1.68,
+     0.95,
+     0.06
+    ],
+    [
+     0.772,
+     0.17,
+     0.953,
+     0.07,
+     0.34,
+     0.07
+    ],
+    [
+     -0.828,
+     0.17,
+     0.953,
+     0.07,
+     0.34,
+     0.07
+    ]
+   ]
+  },
+  "armchair": {
+   "size": [
+    0.807,
+    0.943,
+    0.851
+   ],
+   "tris": 5074,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "armchair": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_floral",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     0.006,
+     0.23,
+     0.035,
+     0.78,
+     0.46,
+     0.74
+    ],
+    [
+     0.006,
+     0.705,
+     -0.265,
+     0.72,
+     0.49,
+     0.22
+    ]
+   ]
+  },
+  "bed_iron": {
+   "size": [
+    1.548,
+    1.208,
+    2.103
+   ],
+   "tris": 8662,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bed_iron": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_linen_rose",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints",
+    "mat_w2h_quilt_cream"
+   ],
+   "colliders": [
+    [
+     0.002,
+     0.59,
+     -0.019,
+     1.36,
+     0.3,
+     2.06
+    ],
+    [
+     0.002,
+     0.575,
+     -1.029,
+     1.36,
+     1.15,
+     0.05
+    ],
+    [
+     0.002,
+     0.41,
+     0.991,
+     1.36,
+     0.82,
+     0.05
+    ]
+   ]
+  },
+  "bunk_bed": {
+   "size": [
+    1.079,
+    1.74,
+    2.034
+   ],
+   "tris": 4590,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bunk_bed": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_gingham",
+    "mat_w2h_linen_blue",
+    "mat_w2h_linen_white",
+    "mat_w2h_pine",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     0.508,
+     0.87,
+     0.977,
+     0.07,
+     1.74,
+     0.07
+    ],
+    [
+     0.508,
+     0.87,
+     -0.985,
+     0.07,
+     1.74,
+     0.07
+    ],
+    [
+     -0.444,
+     0.87,
+     0.977,
+     0.07,
+     1.74,
+     0.07
+    ],
+    [
+     -0.444,
+     0.87,
+     -0.985,
+     0.07,
+     1.74,
+     0.07
+    ],
+    [
+     0.032,
+     0.46,
+     -0.004,
+     1.02,
+     0.24,
+     2.03
+    ],
+    [
+     0.032,
+     1.26,
+     -0.004,
+     1.02,
+     0.26,
+     2.03
+    ],
+    [
+     -0.158,
+     0.55,
+     0.977,
+     0.42,
+     1.1,
+     0.05
+    ]
+   ]
+  },
+  "loft_bed": {
+   "size": [
+    1.073,
+    2.0,
+    2.026
+   ],
+   "tris": 3126,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "loft_bed": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_linen_mustard",
+    "mat_w2h_linen_white",
+    "mat_w2h_pine",
+    "mat_w2h_prints",
+    "mat_w2h_quilt_sage"
+   ],
+   "colliders": [
+    [
+     0.502,
+     1.0,
+     0.978,
+     0.1,
+     2.0,
+     0.1
+    ],
+    [
+     0.502,
+     1.0,
+     -0.978,
+     0.1,
+     2.0,
+     0.1
+    ],
+    [
+     -0.494,
+     1.0,
+     0.978,
+     0.1,
+     2.0,
+     0.1
+    ],
+    [
+     -0.494,
+     1.0,
+     -0.978,
+     0.1,
+     2.0,
+     0.1
+    ],
+    [
+     0.004,
+     1.635,
+     -0.0,
+     1.07,
+     0.27,
+     2.03
+    ]
+   ]
+  },
+  "cot": {
+   "size": [
+    0.721,
+    1.352,
+    1.328
+   ],
+   "tris": 3664,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "cot": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "mobile": [
+     0.001,
+     1.297,
+     -0.42
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_lacq_cream",
+    "mat_w2h_linen_white",
+    "mat_w2h_pine",
+    "mat_w2h_prints",
+    "mat_w2h_quilt_pink"
+   ],
+   "colliders": [
+    [
+     0.001,
+     0.457,
+     -0.0,
+     0.72,
+     0.92,
+     1.32
+    ]
+   ],
+   "extra": {
+    "spin": "mobile"
+   }
+  },
+  "wardrobe_slat": {
+   "size": [
+    2.01,
+    2.13,
+    0.643
+   ],
+   "tris": 6330,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "wardrobe_slat": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door_1": [
+     0.966,
+     0.085,
+     0.282
+    ],
+    "door_2": [
+     0.002,
+     0.085,
+     0.282
+    ],
+    "door_3": [
+     -0.002,
+     0.085,
+     0.282
+    ],
+    "door_4": [
+     -0.966,
+     0.085,
+     0.282
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_carton",
+    "mat_w2h_lacq_cream",
+    "mat_w2h_linen_grey",
+    "mat_w2h_linen_navy",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_rose",
+    "mat_w2h_linen_white",
+    "mat_w2h_linen_wine",
+    "mat_w2h_prints",
+    "mat_w2h_tweed",
+    "mat_wood_mid"
+   ],
+   "colliders": [
+    [
+     0.978,
+     1.065,
+     -0.007,
+     0.03,
+     2.13,
+     0.6
+    ],
+    [
+     -0.978,
+     1.065,
+     -0.007,
+     0.03,
+     2.13,
+     0.6
+    ],
+    [
+     -0.0,
+     1.065,
+     -0.295,
+     1.98,
+     2.13,
+     0.03
+    ],
+    [
+     -0.0,
+     2.1,
+     -0.007,
+     1.98,
+     0.06,
+     0.6
+    ]
+   ]
+  },
+  "closet_home": {
+   "size": [
+    1.1,
+    2.2,
+    0.976
+   ],
+   "tris": 2754,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "closet_home": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door_1": [
+     0.458,
+     0.012,
+     0.46
+    ],
+    "door_2": [
+     -0.458,
+     0.012,
+     0.46
+    ],
+    "hanger": [
+     0.12,
+     1.768,
+     -0.06
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_lacq_cream",
+    "mat_w2h_offwhite",
+    "mat_w2h_paper",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     0.53,
+     1.1,
+     -0.0,
+     0.04,
+     2.2,
+     0.95
+    ],
+    [
+     -0.53,
+     1.1,
+     -0.0,
+     0.04,
+     2.2,
+     0.95
+    ],
+    [
+     -0.0,
+     2.175,
+     -0.0,
+     1.1,
+     0.05,
+     0.95
+    ]
+   ],
+   "extra": {
+    "hanger": "hanger"
+   }
+  },
+  "bookcase": {
+   "size": [
+    0.917,
+    1.94,
+    0.312
+   ],
+   "tris": 8866,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bookcase": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_linen_wine",
+    "mat_w2h_prints",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     0.011,
+     0.97,
+     -0.006,
+     0.88,
+     1.94,
+     0.3
+    ]
+   ]
+  },
+  "tv_bench": {
+   "size": [
+    1.6,
+    0.45,
+    0.434
+   ],
+   "tris": 1870,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "tv_bench": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "flap": [
+     0.78,
+     0.142,
+     0.174
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_prints",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.225,
+     -0.017,
+     1.6,
+     0.45,
+     0.4
+    ]
+   ]
+  },
+  "sofa_corner": {
+   "size": [
+    2.597,
+    0.863,
+    0.952
+   ],
+   "tris": 6862,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "sofa_corner": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_cord_rust",
+    "mat_w2h_linen_mustard",
+    "mat_w2h_prints",
+    "mat_w2h_tweed",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     0.0,
+     0.22,
+     -0.009,
+     2.58,
+     0.44,
+     0.93
+    ],
+    [
+     0.0,
+     0.63,
+     -0.369,
+     2.58,
+     0.38,
+     0.2
+    ],
+    [
+     1.18,
+     0.63,
+     -0.009,
+     0.2,
+     0.38,
+     0.93
+    ],
+    [
+     -1.21,
+     0.53,
+     -0.009,
+     0.15,
+     0.18,
+     0.93
+    ]
+   ]
+  },
+  "dining_table": {
+   "size": [
+    2.658,
+    1.107,
+    1.344
+   ],
+   "tris": 11898,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "dining_table": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pane",
+    "mat_w2h_linen_white",
+    "mat_w2h_linen_wine",
+    "mat_w2h_prints",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.008,
+     0.71,
+     0.0,
+     2.36,
+     0.07,
+     1.02
+    ],
+    [
+     1.072,
+     0.367,
+     0.41,
+     0.08,
+     0.735,
+     0.08
+    ],
+    [
+     1.072,
+     0.367,
+     -0.41,
+     0.08,
+     0.735,
+     0.08
+    ],
+    [
+     -1.088,
+     0.367,
+     0.41,
+     0.08,
+     0.735,
+     0.08
+    ],
+    [
+     -1.088,
+     0.367,
+     -0.41,
+     0.08,
+     0.735,
+     0.08
+    ]
+   ]
+  },
+  "garden_table": {
+   "size": [
+    1.18,
+    0.94,
+    0.772
+   ],
+   "tris": 1484,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "garden_table": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_prints",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.73,
+     -0.006,
+     1.18,
+     0.06,
+     0.78
+    ],
+    [
+     0.42,
+     0.357,
+     -0.006,
+     0.08,
+     0.685,
+     0.7
+    ],
+    [
+     -0.42,
+     0.357,
+     -0.006,
+     0.08,
+     0.685,
+     0.7
+    ]
+   ]
+  },
+  "garden_chair": {
+   "size": [
+    0.454,
+    0.906,
+    0.505
+   ],
+   "tris": 572,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "garden_chair": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.241,
+     -0.001,
+     0.46,
+     0.46,
+     0.46
+    ],
+    [
+     -0.0,
+     0.681,
+     -0.171,
+     0.46,
+     0.42,
+     0.08
+    ]
+   ]
+  },
+  "kitchen_island": {
+   "size": [
+    1.995,
+    1.197,
+    0.86
+   ],
+   "tris": 5404,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "kitchen_island": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_crust",
+    "mat_w2h_gingham",
+    "mat_w2h_lacq_sage",
+    "mat_w2h_oak",
+    "mat_w2h_prints",
+    "mat_w2h_walnut",
+    "mat_wood_dark"
+   ],
+   "colliders": [
+    [
+     0.017,
+     0.45,
+     -0.0,
+     1.96,
+     0.9,
+     0.86
+    ]
+   ]
+  },
+  "bathtub": {
+   "size": [
+    1.68,
+    0.713,
+    0.733
+   ],
+   "tris": 4334,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bathtub": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_enamel",
+    "mat_w2h_linen_sage",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.08,
+     -0.005,
+     1.66,
+     0.16,
+     0.7
+    ],
+    [
+     -0.0,
+     0.34,
+     0.33,
+     1.62,
+     0.48,
+     0.05
+    ],
+    [
+     -0.0,
+     0.34,
+     -0.34,
+     1.62,
+     0.48,
+     0.05
+    ],
+    [
+     0.8,
+     0.34,
+     -0.005,
+     0.06,
+     0.48,
+     0.64
+    ],
+    [
+     -0.8,
+     0.34,
+     -0.005,
+     0.06,
+     0.48,
+     0.64
+    ]
+   ]
+  },
+  "bathtub_curtain": {
+   "size": [
+    1.835,
+    2.007,
+    0.92
+   ],
+   "tris": 8458,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "bathtub_curtain": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "curtain": [
+     0.819,
+     1.98,
+     -0.279
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_enamel",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_sage",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.08,
+     -0.0,
+     1.66,
+     0.16,
+     0.7
+    ],
+    [
+     -0.0,
+     0.34,
+     0.335,
+     1.62,
+     0.48,
+     0.05
+    ],
+    [
+     -0.0,
+     0.34,
+     -0.335,
+     1.62,
+     0.48,
+     0.05
+    ],
+    [
+     0.8,
+     0.34,
+     -0.0,
+     0.06,
+     0.48,
+     0.64
+    ],
+    [
+     -0.8,
+     0.34,
+     -0.0,
+     0.06,
+     0.48,
+     0.64
+    ]
+   ],
+   "extra": {
+    "curtain_open": "scale `curtain` along x to .25 at its pivot"
+   }
+  },
+  "shower": {
+   "size": [
+    0.965,
+    2.093,
+    0.958
+   ],
+   "tris": 5222,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "shower": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "curtain": [
+     0.43,
+     2.02,
+     0.44
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_enamel",
+    "mat_w2h_linen_sage",
+    "mat_w2h_prints",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.06,
+     -0.0,
+     0.95,
+     0.12,
+     0.95
+    ],
+    [
+     0.455,
+     1.05,
+     -0.0,
+     0.04,
+     2.1,
+     0.95
+    ],
+    [
+     -0.455,
+     1.05,
+     -0.0,
+     0.04,
+     2.1,
+     0.95
+    ],
+    [
+     -0.0,
+     1.05,
+     -0.463,
+     0.95,
+     2.1,
+     0.03
+    ]
+   ]
+  },
+  "basin_home": {
+   "size": [
+    0.8,
+    1.031,
+    0.472
+   ],
+   "tris": 3088,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "basin_home": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_w2h_enamel",
+    "mat_w2h_lacq_blue"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.43,
+     -0.001,
+     0.8,
+     0.86,
+     0.47
+    ]
+   ]
+  },
+  "washer": {
+   "size": [
+    0.6,
+    0.855,
+    0.613
+   ],
+   "tris": 2928,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "washer": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.21,
+     0.43,
+     0.275
+    ]
+   },
+   "materials": [
+    "mat_fabric_red",
+    "mat_glass_tint",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.427,
+     -0.016,
+     0.6,
+     0.855,
+     0.57
+    ]
+   ]
+  },
+  "freezer_chest": {
+   "size": [
+    1.38,
+    0.886,
+    0.688
+   ],
+   "tris": 3472,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "freezer_chest": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.0,
+     0.824,
+     -0.332
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     0.662,
+     0.41,
+     -0.014,
+     0.055,
+     0.82,
+     0.66
+    ],
+    [
+     -0.662,
+     0.41,
+     -0.014,
+     0.055,
+     0.82,
+     0.66
+    ],
+    [
+     -0.0,
+     0.41,
+     0.289,
+     1.38,
+     0.82,
+     0.055
+    ],
+    [
+     -0.0,
+     0.41,
+     -0.316,
+     1.38,
+     0.82,
+     0.055
+    ],
+    [
+     -0.0,
+     0.085,
+     -0.014,
+     1.38,
+     0.17,
+     0.66
+    ],
+    [
+     -0.0,
+     0.85,
+     -0.014,
+     1.38,
+     0.06,
+     0.66
+    ]
+   ]
+  },
+  "fridge_home": {
+   "size": [
+    0.68,
+    1.79,
+    0.678
+   ],
+   "tris": 5370,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "fridge_home": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door_1": [
+     -0.332,
+     0.055,
+     0.24
+    ],
+    "door_2": [
+     -0.332,
+     1.224,
+     0.24
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_plastic_clear",
+    "mat_w2h_paper",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     0.318,
+     0.895,
+     -0.019,
+     0.045,
+     1.79,
+     0.64
+    ],
+    [
+     -0.318,
+     0.895,
+     -0.019,
+     0.045,
+     1.79,
+     0.64
+    ],
+    [
+     -0.0,
+     0.895,
+     -0.309,
+     0.68,
+     1.79,
+     0.05
+    ],
+    [
+     -0.0,
+     1.765,
+     -0.019,
+     0.68,
+     0.05,
+     0.64
+    ],
+    [
+     -0.0,
+     0.05,
+     -0.019,
+     0.68,
+     0.1,
+     0.64
+    ]
+   ]
+  },
+  "play_tent": {
+   "size": [
+    1.284,
+    1.445,
+    1.296
+   ],
+   "tris": 3108,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "play_tent": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_gingham",
+    "mat_w2h_linen_mustard",
+    "mat_w2h_linen_wine",
+    "mat_w2h_pine",
+    "mat_w2h_quilt_sage"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.675,
+     -0.606,
+     1.24,
+     1.35,
+     0.06
+    ],
+    [
+     0.6,
+     0.5,
+     -0.006,
+     0.06,
+     1.0,
+     1.24
+    ],
+    [
+     -0.6,
+     0.5,
+     -0.006,
+     0.06,
+     1.0,
+     1.24
+    ]
+   ]
+  },
+  "garden_shed": {
+   "size": [
+    1.755,
+    2.14,
+    1.44
+   ],
+   "tris": 5324,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "garden_shed": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.506,
+     0.04,
+     0.63
+    ]
+   },
+   "materials": [
+    "mat_pal_leaf",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_w2h_beech",
+    "mat_w2h_lacq_green",
+    "mat_w2h_offwhite",
+    "mat_w2h_prints",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.0,
+     -0.67,
+     1.8,
+     2.0,
+     0.04
+    ],
+    [
+     0.82,
+     1.0,
+     -0.0,
+     0.05,
+     2.0,
+     1.28
+    ],
+    [
+     -0.82,
+     1.0,
+     -0.0,
+     0.05,
+     2.0,
+     1.28
+    ],
+    [
+     -0.538,
+     1.0,
+     0.62,
+     0.55,
+     2.0,
+     0.05
+    ],
+    [
+     0.675,
+     1.0,
+     0.62,
+     0.3,
+     2.0,
+     0.05
+    ],
+    [
+     -0.0,
+     0.018,
+     -0.0,
+     1.62,
+     0.035,
+     1.24
+    ],
+    [
+     -0.0,
+     2.01,
+     -0.0,
+     1.62,
+     0.12,
+     1.24
+    ]
+   ]
+  },
+  "set_sign": {
+   "size": [
+    0.424,
+    1.289,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_1": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_1": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_2": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_2": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_3": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_3": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_4": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_4": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_5": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_5": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_6": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_6": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_7": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_7": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_8": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_8": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_9": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_9": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_10": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_10": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_11": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_11": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_12": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_12": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_13": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_13": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_14": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_14": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_15": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_15": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_16": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_16": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_17": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_17": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_18": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_18": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_19": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_19": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "set_sign_20": {
+   "size": [
+    0.299,
+    1.301,
+    0.28
+   ],
+   "tris": 498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "set_sign_20": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.625,
+     -0.0,
+     0.26,
+     1.25,
+     0.26
+    ]
+   ]
+  },
+  "tape_outline": {
+   "size": [
+    3.209,
+    0.016,
+    2.207
+   ],
+   "tris": 434,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "tape_outline": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_prints"
+   ],
+   "colliders": null
+  },
+  "mirror_wall_home": {
+   "size": [
+    0.8,
+    1.6,
+    0.036
+   ],
+   "tris": 494,
+   "cat": "_home",
+   "wall": true,
+   "parts": {
+    "mirror_wall_home": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "mirror": [
+     -0.0,
+     0.8,
+     -0.002
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_mirror",
+    "mat_w2h_oak"
+   ],
+   "colliders": null,
+   "extra": {
+    "mirror": "mirror"
+   }
+  },
+  "tv_dead": {
+   "size": [
+    0.74,
+    0.608,
+    0.535
+   ],
+   "tris": 1498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "tv_dead": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     -0.0,
+     0.316,
+     0.249
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_deadscreen",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.3,
+     -0.011,
+     0.74,
+     0.6,
+     0.52
+    ]
+   ],
+   "extra": {
+    "screens": [
+     "screen_1"
+    ]
+   }
+  },
+  "tv_dead_small": {
+   "size": [
+    0.46,
+    0.408,
+    0.414
+   ],
+   "tris": 1498,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "tv_dead_small": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     -0.0,
+     0.221,
+     0.189
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_deadscreen",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.2,
+     -0.011,
+     0.46,
+     0.4,
+     0.4
+    ]
+   ],
+   "extra": {
+    "screens": [
+     "screen_1"
+    ]
+   }
+  },
+  "tv_dummy": {
+   "size": [
+    0.92,
+    0.626,
+    0.178
+   ],
+   "tris": 258,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "tv_dummy": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_carton",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss"
+   ],
+   "colliders": null
+  },
+  "sofa_sheeted": {
+   "size": [
+    2.307,
+    0.858,
+    1.068
+   ],
+   "tris": 3393,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "sofa_sheeted": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_cord_sand",
+    "mat_w2h_sheet",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.01,
+     0.25,
+     0.032,
+     1.85,
+     0.5,
+     0.85
+    ],
+    [
+     -0.01,
+     0.675,
+     -0.288,
+     1.75,
+     0.35,
+     0.22
+    ]
+   ]
+  },
+  "chair_sheeted": {
+   "size": [
+    1.076,
+    1.025,
+    1.048
+   ],
+   "tris": 2759,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "chair_sheeted": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_cord_sand",
+    "mat_w2h_sheet",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     0.021,
+     0.3,
+     0.009,
+     0.8,
+     0.6,
+     0.78
+    ],
+    [
+     0.021,
+     0.81,
+     -0.261,
+     0.66,
+     0.42,
+     0.22
+    ]
+   ]
+  },
+  "pallet_rack": {
+   "size": [
+    2.74,
+    3.0,
+    0.98
+   ],
+   "tris": 7806,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "pallet_rack": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn_blue",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_prints",
+    "mat_steel_dark",
+    "mat_w2h_beam",
+    "mat_w2h_carton",
+    "mat_w2h_film",
+    "mat_w2h_linen_sage",
+    "mat_w2h_linen_wine",
+    "mat_w2h_prints",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.5,
+     -0.0,
+     2.7,
+     3.0,
+     0.96
+    ]
+   ]
+  },
+  "mattress_stack": {
+   "size": [
+    2.045,
+    1.328,
+    1.54
+   ],
+   "tris": 5352,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "mattress_stack": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_film",
+    "mat_w2h_filmsheet",
+    "mat_w2h_linen_grey",
+    "mat_w2h_linen_oat",
+    "mat_w2h_prints",
+    "mat_w2h_quilt_blue",
+    "mat_w2h_quilt_cream",
+    "mat_w2h_quilt_sage"
+   ],
+   "colliders": [
+    [
+     0.72,
+     0.29,
+     -0.0,
+     0.54,
+     0.58,
+     1.44
+    ],
+    [
+     -0.72,
+     0.29,
+     -0.0,
+     0.54,
+     0.58,
+     1.44
+    ],
+    [
+     -0.0,
+     0.92,
+     -0.0,
+     2.0,
+     0.72,
+     1.48
+    ],
+    [
+     -0.0,
+     0.28,
+     -0.72,
+     1.0,
+     0.56,
+     0.04
+    ]
+   ]
+  },
+  "box_furniture": {
+   "size": [
+    1.084,
+    1.243,
+    1.512
+   ],
+   "tris": 1228,
+   "cat": "_home",
+   "wall": false,
+   "parts": {
+    "box_furniture": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "flap": [
+     -0.0,
+     1.096,
+     0.46
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_carton",
+    "mat_w2h_linen_grey",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     0.53,
+     0.55,
+     -0.0,
+     0.02,
+     1.1,
+     0.92
+    ],
+    [
+     -0.53,
+     0.55,
+     -0.0,
+     0.02,
+     1.1,
+     0.92
+    ],
+    [
+     -0.0,
+     0.55,
+     -0.45,
+     1.08,
+     1.1,
+     0.02
+    ],
+    [
+     -0.0,
+     1.165,
+     -0.0,
+     1.08,
+     0.15,
+     0.92
+    ],
+    [
+     -0.0,
+     0.006,
+     -0.0,
+     1.08,
+     0.012,
+     0.92
+    ]
+   ]
+  },
+  "tv_carton": {
+   "size": [
+    1.506,
+    1.308,
+    0.856
+   ],
+   "tris": 1640,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "tv_carton": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "flap_front": [
+     -0.0,
+     1.23,
+     0.425
+    ],
+    "flap_back": [
+     -0.0,
+     1.23,
+     -0.425
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_carton",
+    "mat_w2h_foam",
+    "mat_w2h_things"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.615,
+     0.415,
+     1.5,
+     1.23,
+     0.02
+    ],
+    [
+     -0.0,
+     0.615,
+     -0.415,
+     1.5,
+     1.23,
+     0.02
+    ],
+    [
+     0.74,
+     0.615,
+     -0.0,
+     0.02,
+     1.23,
+     0.85
+    ],
+    [
+     -0.74,
+     0.615,
+     -0.0,
+     0.02,
+     1.23,
+     0.85
+    ],
+    [
+     -0.0,
+     1.23,
+     -0.0,
+     1.5,
+     0.02,
+     0.85
+    ]
+   ],
+   "extra": {
+    "opens": "flap_front, flap_back about x",
+    "eye_holes": "hand holes 125 x 46 mm at .80 m in all four sides",
+    "open_bottom": true
+   }
+  },
+  "vac_island": {
+   "size": [
+    1.96,
+    0.943,
+    1.06
+   ],
+   "tris": 5330,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "vac_island": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss",
+    "mat_w2h_vacbox",
+    "mat_w2h_walnut"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.26,
+     -0.0,
+     1.96,
+     0.52,
+     1.06
+    ],
+    [
+     -0.0,
+     0.73,
+     -0.13,
+     1.82,
+     0.42,
+     0.56
+    ]
+   ]
+  },
+  "train_table": {
+   "size": [
+    1.8,
+    0.757,
+    1.181
+   ],
+   "tris": 9214,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "train_table": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_led": [
+     -0.652,
+     0.546,
+     0.587
+    ]
+   },
+   "materials": [
+    "emi_warm",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_beech",
+    "mat_w2h_fir",
+    "mat_w2h_gravel",
+    "mat_w2h_moss",
+    "mat_w2h_oak",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss",
+    "mat_wood_dark"
+   ],
+   "colliders": [
+    [
+     0.85,
+     0.25,
+     0.525,
+     0.08,
+     0.5,
+     0.08
+    ],
+    [
+     0.85,
+     0.25,
+     -0.525,
+     0.08,
+     0.5,
+     0.08
+    ],
+    [
+     -0.85,
+     0.25,
+     0.525,
+     0.08,
+     0.5,
+     0.08
+    ],
+    [
+     -0.85,
+     0.25,
+     -0.525,
+     0.08,
+     0.5,
+     0.08
+    ],
+    [
+     -0.0,
+     0.557,
+     -0.0,
+     1.8,
+     0.125,
+     1.15
+    ]
+   ],
+   "extra": {
+    "rail_top": 0.62,
+    "gauge": 0.066,
+    "track": {
+     "outer": [
+      0.76,
+      0.44,
+      0.22
+     ],
+     "middle_y": 0.0,
+     "note": "rounded rectangle half sizes x, y and corner radius in metres; the middle straight runs along x from -.54 to .54 and swings into the front loop at the left, into the back loop at the right"
+    },
+    "clear_below": 0.49
+   }
+  },
+  "sim_cabinet": {
+   "size": [
+    1.05,
+    1.957,
+    1.803
+   ],
+   "tris": 13004,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "sim_cabinet": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_marquee": [
+     -0.0,
+     1.825,
+     0.852
+    ],
+    "screen_1": [
+     -0.0,
+     1.174,
+     -0.68
+    ],
+    "emi_coin": [
+     -0.3,
+     0.47,
+     -0.419
+    ],
+    "curtain": [
+     0.485,
+     1.7,
+     0.735
+    ]
+   },
+   "materials": [
+    "emi_w2h",
+    "emi_warm",
+    "mat_leather_black",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_blackout",
+    "mat_w2h_cabinet",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss",
+    "mat_w2h_vinyl"
+   ],
+   "colliders": [
+    [
+     0.511,
+     0.975,
+     -0.0,
+     0.028,
+     1.95,
+     1.73
+    ],
+    [
+     -0.511,
+     0.975,
+     -0.0,
+     0.028,
+     1.95,
+     1.73
+    ],
+    [
+     -0.0,
+     0.975,
+     -0.6,
+     1.05,
+     1.95,
+     0.52
+    ],
+    [
+     -0.0,
+     1.93,
+     -0.0,
+     1.05,
+     0.04,
+     1.75
+    ],
+    [
+     -0.0,
+     0.2,
+     0.2,
+     0.5,
+     0.4,
+     0.56
+    ],
+    [
+     -0.0,
+     0.55,
+     0.46,
+     0.5,
+     0.5,
+     0.12
+    ],
+    [
+     -0.0,
+     0.23,
+     0.835,
+     1.05,
+     0.46,
+     0.03
+    ]
+   ],
+   "extra": {
+    "screens": [
+     "screen_1"
+    ],
+    "curtain_open": "scale `curtain` along x to .22 at its pivot",
+    "slits": "gap of 14 cm at the right of the curtain; windows .30 x .11 m at 1.17 m in both sides"
+   }
+  },
+  "charge_post": {
+   "size": [
+    0.24,
+    1.15,
+    0.251
+   ],
+   "tris": 2622,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "charge_post": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_led": [
+     -0.056,
+     1.112,
+     0.043
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_steel_dark",
+    "mat_w2h_castgreen",
+    "mat_w2h_things_gloss"
+   ],
+   "colliders": null
+  },
+  "street_clock": {
+   "size": [
+    0.957,
+    1.0,
+    0.957
+   ],
+   "tris": 5780,
+   "cat": "_home_shops",
+   "wall": false,
+   "parts": {
+    "street_clock": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_dial_1": [
+     -0.0,
+     0.5,
+     0.364
+    ],
+    "hand_hour_1": [
+     -0.0,
+     0.5,
+     0.371
+    ],
+    "hand_minute_1": [
+     -0.0,
+     0.5,
+     0.377
+    ],
+    "emi_dial_2": [
+     -0.364,
+     0.5,
+     -0.0
+    ],
+    "hand_hour_2": [
+     -0.371,
+     0.5,
+     -0.0
+    ],
+    "hand_minute_2": [
+     -0.377,
+     0.5,
+     -0.0
+    ],
+    "emi_dial_3": [
+     0.0,
+     0.5,
+     -0.364
+    ],
+    "hand_hour_3": [
+     0.0,
+     0.5,
+     -0.371
+    ],
+    "hand_minute_3": [
+     0.0,
+     0.5,
+     -0.377
+    ],
+    "emi_dial_4": [
+     0.364,
+     0.5,
+     0.0
+    ],
+    "hand_hour_4": [
+     0.371,
+     0.5,
+     0.0
+    ],
+    "hand_minute_4": [
+     0.377,
+     0.5,
+     0.0
+    ],
+    "rod": [
+     -0.0,
+     0.985,
+     -0.0
+    ]
+   },
+   "materials": [
+    "emi_w2h_dial",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_steel_dark",
+    "mat_w2h_castgreen"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.5,
+     -0.0,
+     0.95,
+     1.0,
+     0.95
+    ]
+   ],
+   "extra": {
+    "hangs": true,
+    "rod_top": 8.44,
+    "rod": "part `rod` ends at the ridge beam of the glass roof (y = 12.72 for a clock standing at y = 4.3); switch it off where something else carries the clock",
+    "hands": "hand_hour_N / hand_minute_N at 12:00, turn about their local front axis"
+   }
+  },
+  "sleeping_bag": {
+   "size": [
+    0.753,
+    0.137,
+    2.008
+   ],
+   "tris": 11688,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "sleeping_bag": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_flannel",
+    "mat_w2h_garment2",
+    "mat_w2h_nylon"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.045,
+     -0.0,
+     0.74,
+     0.09,
+     2.0
+    ]
+   ],
+   "extra": {
+    "head_end": "front (-y in the model, +z in the game)"
+   }
+  },
+  "sleeping_bag_rolled": {
+   "size": [
+    0.639,
+    0.253,
+    0.279
+   ],
+   "tris": 2504,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "sleeping_bag_rolled": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_plastic",
+    "mat_w2h_flannel",
+    "mat_w2h_garment2",
+    "mat_w2h_nylon"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.126,
+     -0.0,
+     0.6,
+     0.251,
+     0.27
+    ]
+   ]
+  },
+  "water_bottle": {
+   "size": [
+    0.064,
+    0.209,
+    0.065
+   ],
+   "tris": 1314,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "water_bottle": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_things_gloss",
+    "mat_w2h_water"
+   ],
+   "colliders": null
+  },
+  "tape_square": {
+   "size": [
+    1.104,
+    0.018,
+    1.103
+   ],
+   "tris": 1296,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "tape_square": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_floortape"
+   ],
+   "colliders": null,
+   "extra": {
+    "flat": true
+   }
+  },
+  "door_chain": {
+   "size": [
+    0.096,
+    0.643,
+    0.092
+   ],
+   "tris": 4414,
+   "cat": "_home_small",
+   "wall": true,
+   "parts": {
+    "door_chain": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_chain"
+   ],
+   "colliders": null,
+   "extra": {
+    "pivot": "middle of the handle; hangs .64 m down"
+   }
+  },
+  "door_chain_shut": {
+   "size": [
+    0.319,
+    0.231,
+    0.11
+   ],
+   "tris": 5314,
+   "cat": "_home_small",
+   "wall": true,
+   "parts": {
+    "door_chain_shut": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_chain"
+   ],
+   "colliders": null,
+   "extra": {
+    "pivot": "middle between the handles"
+   }
+  },
+  "desk_bell": {
+   "size": [
+    0.262,
+    0.101,
+    0.1
+   ],
+   "tris": 1420,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "desk_bell": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "button": [
+     -0.0,
+     0.054,
+     -0.0
+    ],
+    "card": [
+     0.13,
+     0.0,
+     -0.01
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_things"
+   ],
+   "colliders": null,
+   "extra": {
+    "button": "moves down .004"
+   }
+  },
+  "card_occupied": {
+   "size": [
+    0.18,
+    0.213,
+    0.009
+   ],
+   "tris": 502,
+   "cat": "_home_small",
+   "wall": true,
+   "parts": {
+    "card_occupied": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_things"
+   ],
+   "colliders": null
+  },
+  "towel_folded": {
+   "size": [
+    0.24,
+    0.016,
+    0.119
+   ],
+   "tris": 1596,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "towel_folded": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_pulp"
+   ],
+   "colliders": null
+  },
+  "pull_station_bagged": {
+   "size": [
+    0.157,
+    0.239,
+    0.099
+   ],
+   "tris": 2010,
+   "cat": "_home_small",
+   "wall": true,
+   "parts": {
+    "pull_station_bagged": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_bag",
+    "mat_w2h_firebox",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss"
+   ],
+   "colliders": null
+  },
+  "sticker_star": {
+   "size": [
+    0.065,
+    0.002,
+    0.062
+   ],
+   "tris": 40,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "sticker_star": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_foil"
+   ],
+   "colliders": null
+  },
+  "safety_pin": {
+   "size": [
+    0.073,
+    0.016,
+    0.004
+   ],
+   "tris": 920,
+   "cat": "_home_small",
+   "wall": true,
+   "parts": {
+    "safety_pin": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal"
+   ],
+   "colliders": null
+  },
+  "yogurt": {
+   "size": [
+    0.094,
+    0.096,
+    0.104
+   ],
+   "tris": 1300,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "yogurt": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lid": [
+     -0.0,
+     0.094,
+     -0.051
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss"
+   ],
+   "colliders": null
+  },
+  "yogurt_eaten": {
+   "size": [
+    0.095,
+    0.141,
+    0.092
+   ],
+   "tris": 1288,
+   "cat": "_home_small",
+   "wall": false,
+   "parts": {
+    "yogurt_eaten": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "spoon": [
+     -0.028,
+     0.095,
+     -0.008
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_things",
+    "mat_w2h_things_gloss"
+   ],
+   "colliders": null
+  },
+  "bench_sheeted": {
+   "size": [
+    2.532,
+    0.904,
+    1.14
+   ],
+   "tris": 3037,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "bench_sheeted": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_sheet"
+   ],
+   "colliders": [
+    [
+     -0.014,
+     0.241,
+     -0.03,
+     1.75,
+     0.5,
+     0.62
+    ],
+    [
+     -0.014,
+     0.701,
+     -0.33,
+     1.75,
+     0.42,
+     0.14
+    ]
+   ]
+  },
+  "tall_sheeted": {
+   "size": [
+    1.228,
+    1.887,
+    1.065
+   ],
+   "tris": 4784,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "tall_sheeted": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "sheet": [
+     0.042,
+     1.86,
+     0.033
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_sheet"
+   ],
+   "colliders": [
+    [
+     0.042,
+     0.9,
+     0.033,
+     0.3,
+     1.8,
+     0.3
+    ]
+   ]
+  },
+  "table_long": {
+   "size": [
+    3.407,
+    1.139,
+    1.267
+   ],
+   "tris": 8097,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "table_long": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_leaf",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pane",
+    "mat_w2h_linen_grey",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_white",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     0.004,
+     0.71,
+     -0.004,
+     3.16,
+     0.07,
+     0.96
+    ],
+    [
+     1.424,
+     0.338,
+     0.356,
+     0.08,
+     0.675,
+     0.08
+    ],
+    [
+     1.424,
+     0.338,
+     -0.364,
+     0.08,
+     0.675,
+     0.08
+    ],
+    [
+     -1.416,
+     0.338,
+     0.356,
+     0.08,
+     0.675,
+     0.08
+    ],
+    [
+     -1.416,
+     0.338,
+     -0.364,
+     0.08,
+     0.675,
+     0.08
+    ]
+   ]
+  },
+  "fountain_rim": {
+   "size": [
+    1.968,
+    0.462,
+    0.35
+   ],
+   "tris": 180,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "fountain_rim": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_angel_stone",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_mosaic"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.23,
+     -0.0,
+     1.798,
+     0.46,
+     0.35
+    ]
+   ],
+   "extra": {
+    "true_width_outer_inner": [
+     1.968,
+     1.678
+    ]
+   }
+  },
+  "fountain_floor": {
+   "size": [
+    4.1,
+    0.058,
+    4.1
+   ],
+   "tris": 1976,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "fountain_floor": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_leaf",
+    "mat_pal_metal",
+    "mat_w2h_mosaic"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.025,
+     -0.0,
+     3.7,
+     0.05,
+     3.7
+    ]
+   ]
+  },
+  "fountain_bowl": {
+   "size": [
+    0.92,
+    1.5,
+    0.931
+   ],
+   "tris": 3432,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "fountain_bowl": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_angel_stone",
+    "mat_pal_matte",
+    "mat_pal_metal"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.275,
+     0.0,
+     0.62,
+     0.55,
+     0.62
+    ],
+    [
+     -0.0,
+     0.65,
+     0.0,
+     0.9,
+     0.2,
+     0.9
+    ],
+    [
+     -0.0,
+     1.1,
+     0.0,
+     0.5,
+     0.7,
+     0.5
+    ]
+   ]
+  },
+  "salon_chair": {
+   "size": [
+    0.655,
+    1.025,
+    0.85
+   ],
+   "tris": 4022,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "salon_chair": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_cape",
+    "mat_w2h_vinyl"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.24,
+     0.02,
+     0.6,
+     0.48,
+     0.62
+    ],
+    [
+     -0.0,
+     0.76,
+     -0.27,
+     0.52,
+     0.56,
+     0.14
+    ]
+   ]
+  },
+  "dryer_chair": {
+   "size": [
+    0.67,
+    1.422,
+    0.682
+   ],
+   "tris": 4492,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "dryer_chair": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "hood": [
+     -0.0,
+     1.13,
+     -0.345
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_hood",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_vinyl"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.25,
+     -0.0,
+     0.66,
+     0.5,
+     0.62
+    ],
+    [
+     -0.0,
+     0.975,
+     -0.3,
+     0.6,
+     0.95,
+     0.16
+    ]
+   ]
+  },
+  "dryer_chair_caped": {
+   "size": [
+    0.819,
+    1.422,
+    1.058
+   ],
+   "tris": 6676,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "dryer_chair_caped": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "hood": [
+     -0.0,
+     1.13,
+     -0.345
+    ],
+    "cape": [
+     -0.0,
+     1.02,
+     -0.16
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_cape",
+    "mat_w2h_hood",
+    "mat_w2h_vinyl"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.25,
+     -0.0,
+     0.66,
+     0.5,
+     0.62
+    ],
+    [
+     -0.0,
+     0.975,
+     -0.3,
+     0.6,
+     0.95,
+     0.16
+    ]
+   ]
+  },
+  "backwash": {
+   "size": [
+    0.655,
+    1.024,
+    1.202
+   ],
+   "tris": 4910,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "backwash": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_enamel",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints",
+    "mat_w2h_vinyl",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.25,
+     0.28,
+     0.64,
+     0.5,
+     0.62
+    ],
+    [
+     -0.0,
+     0.43,
+     -0.36,
+     0.6,
+     0.86,
+     0.5
+    ]
+   ]
+  },
+  "salon_station": {
+   "size": [
+    0.98,
+    1.657,
+    0.33
+   ],
+   "tris": 4516,
+   "cat": "_eastwing",
+   "wall": true,
+   "parts": {
+    "salon_station": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "mirror": [
+     -0.0,
+     1.3,
+     -0.135
+    ],
+    "emi_lamp": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "emi_warm",
+    "mat_marble",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_prints",
+    "mat_w2h_mirror",
+    "mat_w2h_offwhite",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.675,
+     -0.0,
+     0.98,
+     0.25,
+     0.33
+    ]
+   ]
+  },
+  "photo_backdrop": {
+   "size": [
+    2.94,
+    2.599,
+    0.88
+   ],
+   "tris": 3928,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "photo_backdrop": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_backdrop",
+    "mat_w2h_beech",
+    "mat_w2h_muslin"
+   ],
+   "colliders": [
+    [
+     1.42,
+     1.3,
+     -0.0,
+     0.06,
+     2.6,
+     0.06
+    ],
+    [
+     -1.42,
+     1.3,
+     -0.0,
+     0.06,
+     2.6,
+     0.06
+    ]
+   ],
+   "extra": {
+    "picture": "autumn"
+   }
+  },
+  "portrait_camera": {
+   "size": [
+    0.516,
+    1.49,
+    0.504
+   ],
+   "tris": 3574,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "portrait_camera": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "squeaker": [
+     -0.0,
+     1.387,
+     0.104
+    ]
+   },
+   "materials": [
+    "mat_leather_black",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_deadscreen"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.15,
+     0.054,
+     0.45,
+     0.3,
+     0.45
+    ],
+    [
+     -0.0,
+     0.875,
+     0.054,
+     0.2,
+     1.15,
+     0.34
+    ]
+   ]
+  },
+  "portrait_frames": {
+   "size": [
+    4.061,
+    1.272,
+    0.024
+   ],
+   "tris": 5536,
+   "cat": "_eastwing",
+   "wall": true,
+   "parts": {
+    "portrait_frames": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_linen_wine",
+    "mat_w2h_oak",
+    "mat_w2h_offwhite",
+    "mat_w2h_portraits",
+    "mat_w2h_walnut",
+    "mat_wood_dark"
+   ],
+   "colliders": null,
+   "extra": {
+    "prints": 30,
+    "empty_frame": "bottom row, last on the right as seen from the room (Unity local -x)"
+   }
+  },
+  "fish_tank": {
+   "size": [
+    1.78,
+    1.535,
+    0.587
+   ],
+   "tris": 6803,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "fish_tank": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "emi_lamp": [
+     -0.0,
+     1.36,
+     -0.013
+    ],
+    "bubbles": [
+     0.8,
+     0.86,
+     -0.113
+    ],
+    "fish": [
+     0.12,
+     1.06,
+     0.037
+    ]
+   },
+   "materials": [
+    "emi_w2h",
+    "emi_white",
+    "mat_angel_stone",
+    "mat_concrete_block",
+    "mat_pal_gloss",
+    "mat_pal_leaf",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_plastic_clear",
+    "mat_rock",
+    "mat_w2h_fin",
+    "mat_w2h_fish",
+    "mat_w2h_linen_white",
+    "mat_w2h_prints",
+    "mat_w2h_walnut",
+    "mat_w2h_water"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.73,
+     -0.013,
+     1.78,
+     1.46,
+     0.56
+    ]
+   ],
+   "extra": {
+    "swim": "fish"
+   }
+  },
+  "kennel_row": {
+   "size": [
+    1.08,
+    1.6,
+    1.015
+   ],
+   "tris": 2886,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "kennel_row": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door_1": [
+     0.51,
+     0.075,
+     0.502
+    ],
+    "door_2": [
+     0.507,
+     1.11,
+     0.502
+    ],
+    "door_3": [
+     -0.017,
+     1.11,
+     0.502
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_linen_grey",
+    "mat_w2h_linen_rose",
+    "mat_w2h_linen_sage",
+    "mat_w2h_paper",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     0.53,
+     0.8,
+     -0.0,
+     0.03,
+     1.6,
+     0.98
+    ],
+    [
+     -0.53,
+     0.8,
+     -0.0,
+     0.03,
+     1.6,
+     0.98
+    ],
+    [
+     -0.0,
+     0.8,
+     -0.48,
+     1.08,
+     1.6,
+     0.03
+    ],
+    [
+     -0.0,
+     1.337,
+     -0.0,
+     1.08,
+     0.525,
+     0.98
+    ],
+    [
+     -0.0,
+     0.03,
+     -0.0,
+     1.08,
+     0.06,
+     0.98
+    ]
+   ]
+  },
+  "pet_pen": {
+   "size": [
+    1.571,
+    0.596,
+    1.187
+   ],
+   "tris": 3360,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "pet_pen": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_plastic_clear",
+    "mat_w2h_lacq_wine",
+    "mat_w2h_paper",
+    "mat_w2h_pine",
+    "mat_w2h_water2"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.3,
+     -0.008,
+     1.58,
+     0.6,
+     1.18
+    ]
+   ]
+  },
+  "pet_food_pile": {
+   "size": [
+    0.98,
+    0.435,
+    0.66
+   ],
+   "tris": 1764,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "pet_food_pile": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_plastic",
+    "mat_w2h_prints_gloss",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.2,
+     -0.0,
+     0.98,
+     0.4,
+     0.66
+    ]
+   ]
+  },
+  "brochure_rack": {
+   "size": [
+    1.178,
+    1.8,
+    0.33
+   ],
+   "tris": 1302,
+   "cat": "_eastwing",
+   "wall": false,
+   "parts": {
+    "brochure_rack": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_plastic_clear",
+    "mat_w2h_lacq_blue",
+    "mat_w2h_prints",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_walnut",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.9,
+     -0.0,
+     1.18,
+     1.8,
+     0.33
+    ]
+   ]
+  },
+  "hoarding_poster": {
+   "size": [
+    2.401,
+    1.584,
+    0.056
+   ],
+   "tris": 1376,
+   "cat": "_eastwing",
+   "wall": true,
+   "parts": {
+    "hoarding_poster": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_prints"
+   ],
+   "colliders": null
+  },
+  "wagon": {
+   "size": [
+    1.9,
+    1.45,
+    4.844
+   ],
+   "tris": 12760,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "wagon": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp_head": [
+     -0.0,
+     0.628,
+     2.3
+    ],
+    "lamp_tail": [
+     -0.0,
+     0.628,
+     -2.3
+    ],
+    "boot": [
+     -0.0,
+     1.376,
+     -1.975
+    ]
+   },
+   "materials": [
+    "mat_denim",
+    "mat_leather_tan",
+    "mat_pal_gloss",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_belt",
+    "mat_w2h_carglass",
+    "mat_w2h_carpaint",
+    "mat_w2h_carpet",
+    "mat_w2h_carwood",
+    "mat_w2h_chrome",
+    "mat_w2h_dark",
+    "mat_w2h_exhaust",
+    "mat_w2h_garment",
+    "mat_w2h_headglass",
+    "mat_w2h_lens_amber",
+    "mat_w2h_lens_clear",
+    "mat_w2h_lens_red",
+    "mat_w2h_linen_mustard",
+    "mat_w2h_mirror",
+    "mat_w2h_offblack",
+    "mat_w2h_offwhite",
+    "mat_w2h_paper",
+    "mat_w2h_prints_gloss",
+    "mat_w2h_reflector",
+    "mat_w2h_rubber",
+    "mat_w2h_tweed",
+    "mat_w2h_velour_brown"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.58,
+     1.7,
+     1.66,
+     0.72,
+     1.3
+    ],
+    [
+     -0.0,
+     0.37,
+     0.05,
+     1.7,
+     0.3,
+     2.0
+    ],
+    [
+     0.77,
+     0.58,
+     -0.6,
+     0.14,
+     0.72,
+     3.3
+    ],
+    [
+     -0.77,
+     0.58,
+     -0.6,
+     0.14,
+     0.72,
+     3.3
+    ],
+    [
+     -0.0,
+     1.41,
+     -0.72,
+     1.3,
+     0.08,
+     2.5
+    ],
+    [
+     -0.0,
+     0.64,
+     -0.85,
+     1.4,
+     0.68,
+     0.16
+    ],
+    [
+     -0.0,
+     0.355,
+     -1.6,
+     1.4,
+     0.27,
+     1.4
+    ],
+    [
+     0.74,
+     0.25,
+     1.42,
+     0.2,
+     0.5,
+     0.56
+    ],
+    [
+     0.74,
+     0.25,
+     -1.34,
+     0.2,
+     0.5,
+     0.56
+    ],
+    [
+     -0.74,
+     0.25,
+     1.42,
+     0.2,
+     0.5,
+     0.56
+    ],
+    [
+     -0.74,
+     0.25,
+     -1.34,
+     0.2,
+     0.5,
+     0.56
+    ],
+    [
+     -0.0,
+     0.725,
+     0.62,
+     1.5,
+     0.45,
+     0.5
+    ],
+    [
+     0.7,
+     1.15,
+     -1.6,
+     0.12,
+     0.46,
+     1.3
+    ],
+    [
+     -0.7,
+     1.15,
+     -1.6,
+     0.12,
+     0.46,
+     1.3
+    ]
+   ],
+   "extra": {
+    "boot_opens": "rotate `boot` about its local x by about 85 degrees, away from the car",
+    "off_until_key": {
+     "lamp_head": "emi_white",
+     "lamp_tail": "emi_red"
+    }
+   }
+  },
+  "pay_machine": {
+   "size": [
+    0.81,
+    1.72,
+    0.575
+   ],
+   "tris": 1890,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "pay_machine": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     -0.0,
+     1.272,
+     0.266
+    ],
+    "emi_led": [
+     0.18,
+     1.097,
+     0.259
+    ]
+   },
+   "materials": [
+    "emi_green",
+    "emi_w2h",
+    "mat_paint_worn_blue",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_steel",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.86,
+     -0.002,
+     0.78,
+     1.72,
+     0.54
+    ]
+   ],
+   "extra": {
+    "screens": [
+     "screen_1"
+    ]
+   }
+  },
+  "barrier_post": {
+   "size": [
+    3.06,
+    1.09,
+    0.405
+   ],
+   "tris": 1936,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "barrier_post": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "boom": [
+     -0.0,
+     0.86,
+     0.19
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_steel",
+    "mat_steel_dark",
+    "mat_w2h_beamY",
+    "mat_w2h_lens_amber",
+    "mat_w2h_rubber"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.5,
+     -0.0,
+     0.34,
+     1.0,
+     0.34
+    ]
+   ],
+   "extra": {
+    "boom_length": 2.85
+   }
+  },
+  "wheel_stop": {
+   "size": [
+    1.8,
+    0.106,
+    0.152
+   ],
+   "tris": 228,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "wheel_stop": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_rust_metal",
+    "mat_w2h_concrete"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.05,
+     -0.0,
+     1.8,
+     0.1,
+     0.15
+    ]
+   ]
+  },
+  "bollard": {
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "tris": 768,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "bollard": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_steel_dark",
+    "mat_w2h_beamY",
+    "mat_w2h_carpaint",
+    "mat_w2h_offblack"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.5,
+     -0.0,
+     0.16,
+     1.0,
+     0.16
+    ]
+   ]
+  },
+  "cones_tarp": {
+   "size": [
+    1.859,
+    1.221,
+    2.775
+   ],
+   "tris": 9191,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "cones_tarp": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_plastic",
+    "mat_w2h_brick",
+    "mat_w2h_linen_oat",
+    "mat_w2h_rubber",
+    "mat_w2h_tarp",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.036,
+     0.942,
+     0.049,
+     1.2,
+     0.12,
+     1.3
+    ],
+    [
+     -0.036,
+     0.552,
+     1.049,
+     1.2,
+     1.1,
+     0.42
+    ],
+    [
+     -0.036,
+     0.552,
+     -0.951,
+     1.2,
+     1.1,
+     0.42
+    ],
+    [
+     0.484,
+     0.442,
+     0.049,
+     0.12,
+     0.88,
+     1.3
+    ],
+    [
+     -0.556,
+     0.442,
+     0.049,
+     0.12,
+     0.88,
+     1.3
+    ]
+   ],
+   "extra": {
+    "cones": "two loose ones belong beside it: traffic_cone"
+   }
+  },
+  "park_booth": {
+   "size": [
+    3.03,
+    2.6,
+    2.82
+   ],
+   "tris": 8314,
+   "cat": "_edges",
+   "wall": false,
+   "parts": {
+    "park_booth": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "screen_1": [
+     1.147,
+     1.091,
+     0.481
+    ],
+    "emi_lamp": [
+     -0.0,
+     2.43,
+     -0.0
+    ]
+   },
+   "materials": [
+    "emi_w2h",
+    "emi_warm",
+    "mat_pal_gloss",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_pane",
+    "mat_steel_dark",
+    "mat_w2h_beamY",
+    "mat_w2h_boothpaint",
+    "mat_w2h_boothwall",
+    "mat_w2h_oak",
+    "mat_w2h_offblack",
+    "mat_w2h_offwhite",
+    "mat_w2h_paper",
+    "mat_w2h_prints",
+    "mat_w2h_white"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.3,
+     1.3,
+     2.82,
+     2.6,
+     0.12
+    ],
+    [
+     -0.0,
+     1.3,
+     -1.3,
+     2.82,
+     2.6,
+     0.12
+    ],
+    [
+     1.35,
+     1.3,
+     -0.0,
+     0.12,
+     2.6,
+     2.72
+    ],
+    [
+     -1.35,
+     1.3,
+     0.705,
+     0.12,
+     2.6,
+     1.31
+    ],
+    [
+     -1.35,
+     1.3,
+     -1.205,
+     0.12,
+     2.6,
+     0.31
+    ],
+    [
+     -1.35,
+     2.34,
+     -0.5,
+     0.12,
+     0.52,
+     1.1
+    ],
+    [
+     -0.0,
+     2.55,
+     -0.0,
+     2.82,
+     0.1,
+     2.72
+    ]
+   ],
+   "extra": {
+    "place": "(40.35, -5, 15.6) yaw 0",
+    "doorway": "Unity x +1.41 side is east; doorway in the west wall, Unity z -1.05..+.05, 1.1 m wide",
+    "screens": [
+     "screen_1"
+    ]
+   }
+  },
+  "ramp_wall": {
+   "size": [
+    6.21,
+    3.2,
+    0.76
+   ],
+   "tris": 2793,
+   "cat": "_edges",
+   "wall": true,
+   "parts": {
+    "ramp_wall": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_rust_metal",
+    "mat_steel_dark",
+    "mat_w2h_beamY",
+    "mat_w2h_blocks",
+    "mat_w2h_blocks_old",
+    "mat_w2h_concrete",
+    "mat_w2h_offblack",
+    "mat_w2h_prints"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.6,
+     -0.05,
+     6.2,
+     3.2,
+     0.3
+    ]
+   ],
+   "extra": {
+    "place": "(45.5, -5, 20) yaw 0 or 180, front towards the hall"
+   }
   }
  }
 }

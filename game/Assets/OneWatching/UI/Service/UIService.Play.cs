@@ -74,10 +74,10 @@ namespace OneWatching
         {
             float wide = picture.width * width, high = picture.height * height; if (wide < 1f || high < 1f) return picture; float w = picture.width * Mathf.Min(1f, high * 16f / 9f / wide), h = picture.height * Mathf.Min(1f, wide * 9f / 16f / high); return new Rect(picture.center.x - w / 2f, picture.center.y - h / 2f, w, h);
         }
-        void OnClip(string id) => StartCoroutine(Snap()); System.Collections.IEnumerator Snap()
+        void OnClip(string id) => StartCoroutine(Snap(false)); System.Collections.IEnumerator Snap(bool lights)
         {
             yield return new WaitForEndOfFrame(); var big = RenderTexture.GetTemporary(Screen.width, Screen.height, 0); ScreenCapture.CaptureScreenshotIntoRenderTexture(big); var rt = new RenderTexture(480, 270, 0) { name = "Clip" }; bool flip = SystemInfo.graphicsUVStartsAtTop; var part = ClipPart(ScreenShape.Now, Screen.width, Screen.height); Graphics.Blit(big, rt, new Vector2(part.width, flip ? -part.height : part.height), new Vector2(part.x, flip ? 1f - part.y : part.y)); RenderTexture.ReleaseTemporary(big);
-            phoneState.Clips.Insert(0, (rt, viewers)); if (phoneState.Clips.Count > 12) { var o = phoneState.Clips[12]; phoneState.Clips.RemoveAt(12); if (o.picture is RenderTexture r) { r.Release(); Destroy(r); } }
+            if (lights) { Free(ref phoneState.Lights); phoneState.Lights = rt; yield break; } phoneState.Clips.Insert(0, (rt, viewers)); if (phoneState.Clips.Count > 12) { var o = phoneState.Clips[12]; phoneState.Clips.RemoveAt(12); if (o.picture is RenderTexture r) { r.Release(); Destroy(r); } }
         }
 
         // ---- minigames draw into a frame made of tape and paper, the title above, one line of help below
@@ -101,15 +101,18 @@ namespace OneWatching
         public bool FakeNoticed => nudge != null && nudge.Noticed;
         public void Fake(string kind, float seconds)
         {
-            if (kind == "typing") { typing = seconds; return; } if (kind != "ending") { Debug.LogWarning($"UI: Fake('{kind}') does not exist"); return; } EndFake(); if (seconds <= 0) return; var pic = ScreenTexture("credits"); creditsRoll = null; BuildCredits(); layHud.Add(fake = new FakeEnding(pic)); nudge = new ScreenNudge(); fakeLeft = Mathf.Min(seconds, 90f);
+            if (kind == "typing" || kind.StartsWith("typing:", StringComparison.Ordinal)) { typing = drafting = seconds; draft = kind.Length > 7 && T.Has(kind.Substring(7)) ? G.Lines.Get(kind.Substring(7)) : null; return; } if (kind != "ending") { Debug.LogWarning($"UI: Fake('{kind}') does not exist"); return; } EndFake(); if (seconds <= 0) return; var pic = ScreenTexture("credits"); creditsRoll = null; BuildCredits(); layHud.Add(fake = new FakeEnding(pic)); nudge = new ScreenNudge(); fakeLeft = Mathf.Min(seconds, 90f);
         }
         /// <summary>"user_4471829 is typing..." under the chat, or at the foot of her messages.</summary>
-        float typing; Label typingRow;
+        float typing; Label typingRow; /** what she has begun and takes back, letter by letter */ Line draft; float drafting; int letters = -1;
         void TickTyping(float dt)
         {
             if (typing <= 0 && typingRow?.parent == null) return; typing -= dt; var at = typing <= 0 || !Playing ? null : phoneUp ? phone.At == PhonePage.Messages ? phone.PlaceFor(null) : null : live && hudOn ? hud.Q(null, "chat") : null; if (at == null) { typingRow?.RemoveFromHierarchy(); return; }
-            typingRow ??= El.Txt(T.S("ui_chat_typing"), "chat-text").Op(.6f); if (typingRow.parent != at) at.Add(typingRow); else if (at[at.childCount - 1] is not (Label or HoldPrompt)) typingRow.BringToFront();
+            typingRow ??= El.Txt("", "chat-text").Op(.6f); int n = draft == null ? 0 : Letters(1f - typing / drafting, draft.Text.Length); if (n != letters || typingRow.parent == null) { letters = n; typingRow.Set(n == 0 ? T.S("ui_chat_typing") : draft.User + ": " + draft.Text.Substring(0, n)); }
+            if (typingRow.parent != at) at.Add(typingRow); else if (at[at.childCount - 1] is not (Label or HoldPrompt)) typingRow.BringToFront();
         }
+        /// <summary>Written in the first third, looked at, and taken back in the last.</summary>
+        public static int Letters(float share, int all) => share < .12f || share >= .98f ? 0 : share < .42f ? Mathf.CeilToInt(all * (share - .12f) / .3f) : share < .66f ? all : Mathf.Max(0, Mathf.CeilToInt(all * (1f - (share - .66f) / .3f)));
         void EndFake() { if (fake == null) return; fake.RemoveFromHierarchy(); fake = null; }
         public Texture ScreenTexture(string id)
         {
@@ -155,12 +158,15 @@ namespace OneWatching
             }
             catch (Exception x) { Debug.LogWarning("UI: could not save the thumbnail: " + x.Message); return false; }
         }
-        void FreeTextures() { if (thumbRt) { thumbRt.Release(); Destroy(thumbRt); } if (creditsRt) { creditsRt.Release(); Destroy(creditsRt); } if (thumbPanel) Destroy(thumbPanel); if (creditsPanel) Destroy(creditsPanel); foreach (var (p, _) in phoneState.Clips) if (p is RenderTexture r) { r.Release(); Destroy(r); } phoneState.Clips.Clear(); }
+        void FreeTextures() { if (thumbRt) { thumbRt.Release(); Destroy(thumbRt); } if (creditsRt) { creditsRt.Release(); Destroy(creditsRt); } if (thumbPanel) Destroy(thumbPanel); if (creditsPanel) Destroy(creditsPanel); FreeClips(); }
+        /// <summary>What he has filmed belongs to one night.</summary>
+        void FreeClips() { foreach (var (p, _) in phoneState.Clips) { var t = p; Free(ref t); } phoneState.Clips.Clear(); Free(ref phoneState.Lights); }
+        static void Free(ref Texture t) { if (t is RenderTexture r && r) { r.Release(); Destroy(r); } t = null; }
 
         // ---- game events
         void OnRun()
         {
-            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); own.Clear(); tasks = null; ResetPhone(); LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
+            CloseAll(); ResetPlay(); usedTitles.Clear(); deaths = 0; chat.Forget(); own.Clear(); tasks = null; FreeClips(); ResetPhone(); LoadPhone(); book = null; counter.Big(false, false); hudOn = true; layPages.Op(1);
         }
         void ResetPlay() { hud.ResetPlay(); subtitles.Clear(); captions.Clear(); targets.Clear(); own.Clear(); fromList = false; order = null; phoneState.Tasks = null; typing = 0; EndFake(); CloseMinigame(); EndCall(); EndWriting(); AnswerPrompt(null); ClosePhone(); }
         void OnBeat(string id) { beat = id; beatTime = 0; PhoneBeat(id); if (!Beats.Short(id).StartsWith("c4.08", StringComparison.Ordinal)) EndFake(); if (Top is CreditsPage or ViewsPage) CloseAll(); }

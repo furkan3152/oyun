@@ -2,9 +2,9 @@
  "fbx": "Ricky/Ricky.fbx",
  "scale": 1.0,
  "tris": {
-  "Ricky_Head": 10594,
+  "Ricky_Head": 10592,
   "Ricky_Body": 15569,
-  "Ricky_Hair": 8610
+  "Ricky_Hair": 8246
  },
  "meshes": {
   "Ricky_Head": [
@@ -48,6 +48,8 @@
   "fear",
   "brow_up",
   "brow_down",
+  "pain",
+  "cry",
   "look_l",
   "look_r"
  ]

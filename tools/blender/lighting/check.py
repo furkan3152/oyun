@@ -12,7 +12,7 @@ def source(l):
     """the place of the thing one can point at, or None. (point, allowed distance)"""
     k, _, n = l['source'].partition(':')
     if k == 'prop': p = PROPS.get(n); return p and (p['pos'], 3.2)
-    if k == 'door': d = LAY['doors'].get(n); return d and (d['pos'], 12 if l['fit'] != 'sun' else 60)
+    if k == 'door': d = LAY['doors'].get(n); return d and (d['pos'], 60 if l['fit'] in ('sun', 'headlight') else 12)
     if k == 'window':
         w = LAY['windows'].get(n); return w and ([(w['rect'][0] + w['rect'][2]) / 2, (w['y0'] + w['y1']) / 2 + {'B': -5, 'G': 0, 'F': 5}.get(w['storey'], 0) * (w['y0'] < 5 and w['storey'] == 'F' or w['storey'] == 'B' and w['y0'] > 0), (w['rect'][1] + w['rect'][3]) / 2], 5)
     if k == 'anchor': a = LAY['anchors'].get(n); return a and (a['pos'], 60 if n == 'roof_edge' else 14 if n == 'ew_mid' else 6.5)
@@ -49,19 +49,20 @@ def check(J):
     for i, l in A.items():
         t(l['fit'] in F, i, 'unknown fitting', l['fit']); t(l['room'] in ROOMS or l['room'] in ('*', 'bedroom'), i, 'room', l['room'])
         if l['source'].startswith('actor:'): t(l['source'][6:] in ('player', 'gary', 'officer_1', 'officer_2'), i, 'actor'); t(l.get('follow'), i, 'does not follow')
+        elif l['source'].startswith('carry:'): t(l.get('follow') == l['source'][6:] and l['room'] == '*', i, 'is not where the thing is')
         elif l['source'].startswith('fx:'):
             z = l['source'][3:]; t(z in Z and z == l['room'], i, 'fixture room', z)
             if z in Z:
                 P = [q['p'] for q in Z[z]['lamps']] + [r[2:5] for r in make.OLD.get(z, []) if r[1] == 'm']; t(any(math.hypot(p[0] - l['pos'][0], p[2] - l['pos'][2]) < 2.6 for p in P), i, 'no fitting of the plan near', l['pos'])
         elif l['source'].startswith('set:'): t(l['room'] == 'bedroom', i, 'set')
         else: s = source(l); t(s is not None, i, 'source does not exist', l['source']); s and t(math.dist(s[0], l['pos']) <= s[1], i, f'{math.dist(s[0], l["pos"]):.1f} m from its source', l['source'])
-        if l['room'] in ROOMS and l['fit'] not in ('moon', 'sky_glass', 'sun', 'street_lamp') and not l['source'].startswith('actor:'): r = ROOMS[l['room']]; t(inside(l['pos'], r, 1.5 if l['source'].startswith('door:') else .7) and r['y'] - (1.7 if r['storey'] == 'C' else .2) <= l['pos'][1] <= r['y'] + r['h'] + .4, i, 'outside its room', l['pos'])
+        if l['room'] in ROOMS and l['fit'] not in ('moon', 'sky_glass', 'sun', 'street_lamp', 'headlight') and not l['source'].startswith('actor:'): r = ROOMS[l['room']]; t(inside(l['pos'], r, 1.5 if l['source'].startswith('door:') else .7) and r['y'] - (1.7 if r['storey'] == 'C' else .2) <= l['pos'][1] <= r['y'] + r['h'] + .4, i, 'outside its room', l['pos'])
         t(0 < l['intensity'] <= (30000 if i.startswith('sun') else 1500) and 0 < l['range'] <= 120, i, 'intensity or range'); t(l.get('angle', 90) >= l.get('inner', 0), i, 'cone')
         h, s = hue(l['hex']); red = (h < 12 or h > 345) and s > .6; t(not red or l['fit'] == 'rec_led', i, 'is red'); t(not (46 < h < 68 and s > .55), i, 'is yellow')
     # beats
     steps = {s['id'] for s in LAY['steps']}; have = set()
     for b in J['beats']: have |= {f'{b[:2]}.{i:02d}' for i in range(int(b[3:5]), int(b[6:]) + 1)} if '-' in b else {b}
-    t(steps - {x for x in steps if x.startswith('end')} <= have | {'ending'} | {b for b in J['beats']}, 'beats without light:', sorted(steps - have - {'ending'} - set(J['beats']))); t(sum(b.startswith('end.') for b in J['beats']) == 8, 'eight endings')
+    t(steps - {x for x in steps if x.startswith('end')} <= have | {'ending'} | {b for b in J['beats']}, 'beats without light:', sorted(steps - have - {'ending'} - set(J['beats']))); t({'end.3', 'end.4', 'end.5', 'end.6', 'end.7'} <= set(J['beats']), 'five endings')
     for b, e in J['beats'].items():
         t(e['state'] in S, b, 'state'); s = S[e['state']]; t(all(z in ROOMS or z == 'bedroom' for z in e['see']), b, 'rooms'); t(e['key'] in e['lamps'], b, 'key lamp is off', e['key'])
         for i in e['lamps']: t(i in A, b, 'unknown lamp', i); i in A and t(A[i]['room'] in e['see'] + e['glow'] or A[i]['room'] == '*', b, i, 'burns in a room nobody sees', A[i]['room'])

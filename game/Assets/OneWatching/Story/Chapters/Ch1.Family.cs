@@ -94,7 +94,9 @@ namespace OneWatching
         /// <summary>"You can have this. I have two." One on the mascot's chest, one on Danny's jacket.</summary>
         static GameObject Star(StoryContext c, string id, Transform on, Vector3 at, Vector3 outward)
         {
-            if (!on || G.World?.Prop(id)) return null; bool made = AssetCatalog.Has<GameObject>("sticker_star"); var go = c.Spawn(made ? "sticker_star" : "postit", at, 0f, id, keep: true); if (!go) return null; if (!made) Cut(go); Pin(go, on, at, Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, outward).normalized, outward)); return go;
+            if (!on || G.World?.Prop(id) is { } old && old && old.transform.IsChildOf(on)) return null; bool made = AssetCatalog.Has<GameObject>("sticker_star"); var go = c.Spawn(made ? "sticker_star" : "postit", at, 0f, id, keep: true); if (!go) return null; if (!made) Cut(go); Pin(go, on, at, Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, outward).normalized, outward));
+            // where on the cloth it sticks is remembered from the afternoon: at night he may lie, run or stoop when it is put on him again
+            var t = go.transform; string key = id + "_at", was = c.Get(key, ""); var ci = System.Globalization.CultureInfo.InvariantCulture; var n = was.Split(' '); if (n.Length == 7) { float N(int i) => float.TryParse(n[i], System.Globalization.NumberStyles.Float, ci, out float v) ? v : 0f; t.localPosition = new Vector3(N(0), N(1), N(2)); t.localRotation = new Quaternion(N(3), N(4), N(5), N(6)).normalized; } else if (c.S.Beat.Prefix.StartsWith("c1", StringComparison.Ordinal)) c.Set(key, string.Format(ci, "{0:0.####} {1:0.####} {2:0.####} {3:0.####} {4:0.####} {5:0.####} {6:0.####}", t.localPosition.x, t.localPosition.y, t.localPosition.z, t.localRotation.x, t.localRotation.y, t.localRotation.z, t.localRotation.w)); return go;
         }
         static Mesh star, tape;
         /// <summary>Stand-ins until these two are modelled: the yellow note of the office, cut to another shape.</summary>
@@ -120,6 +122,8 @@ namespace OneWatching
             var scale = f.transform.lossyScale; f.sharedMesh = shape; f.transform.rotation = go.transform.rotation; f.transform.localScale = new Vector3(f.transform.localScale.x / Mathf.Max(0.01f, scale.x), f.transform.localScale.y / Mathf.Max(0.01f, scale.y), f.transform.localScale.z / Mathf.Max(0.01f, scale.z));
             if (f.TryGetComponent<Renderer>(out var r)) { var tint = new MaterialPropertyBlock(); tint.SetColor("_BaseColor", colour); r.SetPropertyBlock(tint); }
         }
+        /// <summary>For the Setup of every scene of the night: the two stars are still where a boy has put them.</summary>
+        internal static void Stars(StoryContext c) { PeekysStar(c); DannysStar(c); }
         static void DannysStar(StoryContext c) { if (!c.Get("gold_star", false)) { G.World?.Despawn("star_danny"); return; } var p = G.Player?.Transform; if (!p) return; var chest = Bone(p, HumanBodyBones.UpperChest) ?? Bone(p, HumanBodyBones.Chest); if (chest) Star(c, "star_danny", chest, chest.position + p.forward * 0.13f + p.right * -0.07f + Vector3.up * 0.05f, p.forward); }
         static void PeekysStar(StoryContext c) { if (!c.Get("peeky_star", false)) { G.World?.Despawn("star_peeky"); return; } var p = G.Enemies?.Peeky; if (p?.Transform == null) return; var chest = Bone(p.Transform, HumanBodyBones.UpperChest) ?? Bone(p.Transform, HumanBodyBones.Chest) ?? p.Transform; Star(c, "star_peeky", chest, p.Transform.position + Vector3.up * 1.32f + p.Transform.forward * 0.42f + p.Transform.right * -0.12f, p.Transform.forward); }
     }

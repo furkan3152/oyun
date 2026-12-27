@@ -17,7 +17,7 @@ def number(n):
     if n < 1000000: return number(n // 1000) + " thousand" + ("" if n % 1000 == 0 else " " + number(n % 1000))
     return str(n)
 SAME = {"gonna": "going to", "gotta": "got to", "wanna": "want to", "ok": "okay", "til": "till", "until": "till", "cmon": "come on", "ya": "you", "alright": "all right", "aww": "aw", "ooo": "ooh",
-        "hon": "hun", "mmhm": "mm hm", "mhm": "mm hm", "hmm": "huh", "favor": "favour", "whos": "who is", "couldve": "could have", "shouldve": "should have", "nite": "night", "percent": "%", "sammy": "sammy", "sami": "sammy", "nel": "nell",
+        "hon": "hun", "mmhm": "mm hm", "mhm": "mm hm", "hmm": "huh", "favor": "favour", "whos": "who is", "couldve": "could have", "shouldve": "should have", "nite": "night", "nobodyd": "nobody would", "ladys": "ladies", "ladies": "ladies", "percent": "%", "sammy": "sammy", "sami": "sammy", "nel": "nell",
         "cause": "because", "yay": "yeah", "merrifield": "merryfield", "mariefield": "merryfield", "maryfield": "merryfield", "peaky": "peeky", "peekie": "peeky", "picky": "peeky", "zoey": "zoe", "tory": "tori", "marrying": "marrying"}
 def words(s):
     s = s.lower().replace("’", "'").replace("%", " percent ").replace("911", " nine one one "); s = re.sub(r"\$(\d+)", r"\1 dollars", s); s = re.sub(r"(\d),(\d)", r"\1\2", s); s = re.sub(r"(\d)\.(\d)", r"\1 point \2", s); s = re.sub(r"(\d+):(\d+)", r"\1 \2", s)

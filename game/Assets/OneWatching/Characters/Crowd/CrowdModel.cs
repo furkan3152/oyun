@@ -105,7 +105,7 @@ namespace OneWatching.Chars
 
         public void Tick(float dt)
         {
-            if (sim == null) return; var me = G.Player; bool has = me != null && me.Transform; sim.Tick(dt, has ? me.Transform.position : default, has); zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .7f; for (int i = 0; i < sim.Count; i++) zones[i] = Env.Zone(sim.Bodies[i].Pos); }
+            if (sim == null) return; var me = G.Player; bool has = me != null && me.Transform; sim.Tick(dt, has ? me.Transform.position : default, has); zoneIn -= dt; if (zoneIn <= 0) { zoneIn = .7f; for (int i = 0; i < sim.Count; i++) { int z = Env.Zone(sim.Bodies[i].Pos); if (z >= 0) zones[i] = z; } }
             // Steps of the few who are close. The rest is the murmur the audio module plays.
             voiceIn -= dt; if (voiceIn <= 0 && has && preset != "audience_1996") { voiceIn = .47f; int best = -1; float bd = 5.5f; for (int i = 0; i < sim.Count; i++) { ref var x = ref sim.Bodies[i]; if (x.Gone || x.Speed < .5f) continue; float d = Qx.FlatDist(x.Pos, me.Transform.position); if (d < bd) { bd = d; best = i; } } if (best >= 0) Env.Sfx(Env.Step(sim.Bodies[best].Pos), sim.Bodies[best].Pos, .22f, .92f + sim.Bodies[best].Seed * .16f); }
         }

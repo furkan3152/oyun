@@ -1,0 +1,68 @@
+{
+ "fbx": "Detective/Detective.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Detective_Head": 10526,
+  "Detective_Body": 15347,
+  "Detective_Hair": 8494
+ },
+ "meshes": {
+  "Detective_Head": [
+   "skin",
+   "hair"
+  ],
+  "Detective_Body": [
+   "cloth_b",
+   "cloth_a",
+   "cloth",
+   "skin"
+  ],
+  "Detective_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Detective_Body_BC.png",
+   "N": "T_Detective_Body_N.png",
+   "MOS": "T_Detective_Body_MOS.png"
+  },
+  "cloth_a": {
+   "BC": "T_Detective_ClothA_BC.png",
+   "N": "T_Detective_ClothA_N.png",
+   "MOS": "T_Detective_ClothA_MOS.png"
+  },
+  "cloth_b": {
+   "BC": "T_Detective_ClothB_BC.png",
+   "N": "T_Detective_ClothB_N.png",
+   "MOS": "T_Detective_ClothB_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Detective_Hair_BC.png",
+   "N": "T_Detective_Hair_N.png",
+   "MOS": "T_Detective_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Detective_Head_BC.png",
+   "N": "T_Detective_Head_N.png",
+   "MOS": "T_Detective_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

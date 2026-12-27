@@ -85,12 +85,13 @@ namespace OneWatching
         static void GlassEnd(StoryContext c) { c.Mute(0f, 2f); G.Enemies?.Peeky?.Vanish(); c.Set(Cracked, true); Crack(c); }
         static async Awaitable OnTheGlass(StoryContext c)
         {
-            if (c.Early) return; string version = c.Version("9"); c.Objective("c3_06_obj", "generator_door", "c3_06_obj_hint"); c.Clip("N06", () => (G.Enemies?.Peeky?.Transform ? G.Enemies.Peeky.Transform.position : StoryContext.Pos("chapel_glass_above")) + Vector3.up * .2f, 26f, 9f);
+            if (c.Early) return; string version = c.Version("9"); c.Objective("c3_06_obj", "generator_door", "c3_06_obj_hint"); // nobody films in there. From the door outside, up through it, one sees the soles on the glass where he has stopped
+            Vector3 door = G.World?.Door("d_chapel")?.Position ?? StoryContext.Pos("chapel_door"); c.Clip("N06", () => (G.Enemies?.Peeky?.Transform ? G.Enemies.Peeky.Transform.position : StoryContext.Pos("chapel_glass_above")) + Vector3.down * .2f, 26f, 11f, door + Flatten(door - StoryContext.Pos("chapel_center")) * 1.4f);
             WhenFilmed(c, "N06", (.3f, "c3_06_n06_01"), (1.8f, "c3_06_n06_02"), (3f, "c3_06_n06_03"), (4.4f, "c3_06_n06_04"), (5.6f, "c3_06_n06_05"), (7.4f, "c3_06_n06_06"), (9.6f, "c3_06_n06_07"), (11.2f, "c3_06_n06_08"), (13.4f, "c3_06_n06_09"), (15.6f, "c3_06_n06_10"));
-            var above = G.Enemies?.Peeky; if (above != null) c.Beside(b => Above(b, above, version)); using var g = c.Goal("goto", "generator_door", StoryContext.Pos("generator_door"), 1.8f); await c.Until(() => Among(c.Room, "generator") || c.Near("generator_door", 2f) || c.Me.y > -2f); c.Done();
+            var above = G.Enemies?.Peeky; if (above != null) c.Beside(b => Above(b, above, version, door)); using var g = c.Goal("goto", "generator_door", StoryContext.Pos("generator_door"), 1.8f); await c.Until(() => Among(c.Room, "generator") || c.Near("generator_door", 2f) || c.Me.y > -2f); c.Done();
         }
         /// <summary>He walks where Danny walks, a storey higher, and stands when the can knocks. Looking up is free. Staring makes him kneel.</summary>
-        static async Awaitable Above(StoryContext c, IPeeky he, string version)
+        static async Awaitable Above(StoryContext c, IPeeky he, string version, Vector3 door)
         {
             bool Under() => Among(c.Room, "chapel"); await c.Until(Under); await c.Wait(1.2f); Vector3 ahead = Vector3.zero; void Stand(Vector3 at) { he.Appear(at, YawTo(at, c.Me)); he.Lethal = false; he.SpeedScale = .95f; }
             Vector3 first = version switch { "look+" => OnGlass(StoryContext.Pos("chapel_glass_above") + new Vector3(GlassE, 0f, 0f)), "look-" => OnGlass(c.Me + Flatten(StoryContext.Pos("chapel_door") - c.Me) * 1.6f), _ => OnGlass(c.Me + Vector3.right * 1.5f) };
@@ -100,10 +101,12 @@ namespace OneWatching
             {
                 await c.Frame(); if (he.State == PeekyState.Dormant) { if (!Under()) continue; Stand(OnGlass(c.Me)); down = listed = false; low = 0f; }
                 var me = c.Me; float step = Flat(me, was); was = me; bool carries = G.Player?.Held == NightWork.Can, moves = step > .003f; if (moves) { walked += step; idle = 0f; } else idle += c.Dt; Vector3 at = he.Transform.position; bool sees = Under() && InView(at + Vector3.up * .1f) && c.Looking(at + Vector3.up * .15f, 17f);
+                // Seen from outside, through the door, by a phone that records: he stands still for it. Whoever has filmed too much tonight is looked at in return.
+                bool filmed = !Under() && (G.Player?.IsFilming ?? false) && c.Near(door, 4f) && c.Looking(at, 26f);
                 // On the ring there is no glass above him, only a ceiling, and it walks too.
-                if (!Under()) { his = Vector3.MoveTowards(his, new Vector3(me.x, his.y, me.z), c.Dt * 1.3f); if (moves && walked > next) { next = walked + 1.5f; c.Sfx("steps_above", his, .3f); } if (down) Up(); continue; }
+                if (!Under() && !(filmed && version == "show+")) { his = Vector3.MoveTowards(his, new Vector3(me.x, his.y, me.z), c.Dt * 1.3f); if (moves && walked > next) { next = walked + 1.5f; c.Sfx("steps_above", his, .3f); } if (down) Up(); continue; }
                 his = at; if (sees && !glanced) { glanced = true; if (c.First("c3_06_danny_01")) c.Beside(async b => { await b.Wait(.5f); await b.Say("c3_06_danny_01"); }); }
-                bool counts = sees && !(version == "look+" && Mathf.Abs(at.x - StoryContext.Pos("chapel_glass_above").x) > GlassE - .6f) || Under() && version == "show+" && (G.Player?.IsFilming ?? false); stare = counts ? stare + c.Dt : Mathf.Max(0f, stare - c.Dt * 1.5f); wait -= c.Dt;
+                bool counts = sees && !(version == "look+" && Mathf.Abs(at.x - StoryContext.Pos("chapel_glass_above").x) > GlassE - .6f) || filmed; stare = counts ? stare + c.Dt : Mathf.Max(0f, stare - c.Dt * 1.5f); wait -= c.Dt;
                 if (carries && moves && walked > next && !down) { bumps++; next = walked + UnityEngine.Random.Range(4.2f, 6.6f); wait = UnityEngine.Random.Range(1.2f, 2f); c.Sfx("fuel_can_down", me + Vector3.up * .5f, .28f, 1.15f); he.LeadTo(at); }
                 if (listed) { if (moves) { listed = false; Up(); } continue; }
                 if (rest.Tick(c, 20f) && !listed) { listed = true; he.SetPose("prone", 1.4f); c.Sfx("glass_stress", at, .4f); continue; }           // as Danny lay there this afternoon

@@ -1,6 +1,6 @@
 # Writing a chapter
 
-For whoever writes scenes of chapters 2 to 5, an ending or a death. Everything named here exists; a test compares this page with the code (`Tests/EditMode/Story/ChapterTests.cs`). What a scene must do is in `docs/tasarim`; when two documents differ: `00-decisions.md`, then `17`, `14`, `16`, then the older ones.
+For whoever writes or changes a scene, an ending or a death. All chapters, the five endings and the eight deaths are written (state: `integration-notes.md`). Everything named here exists; a test compares this page with the code (`Tests/EditMode/Story/ChapterTests.cs`). What a scene must do is in `docs/tasarim`; when two documents differ: `00-decisions.md`, then `17`, `14`, `16`, then the older ones.
 
 ## 1. Your files
 
@@ -38,6 +38,9 @@ For whoever writes scenes of chapters 2 to 5, an ending or a death. Everything n
 - a panel, fuse, engine, shutter or thing with a prompt of your own. It is there already; ask for the fact.
 - a sentence or a sound at a door that is not part of the scene. A locked door has no prompt.
 - `HidingIn != null` as "nobody sees him": ask `G.Player.VisibleFrom(eye)`.
+- a lamp, a colour or fog of your own. The light of every beat stands in `lighting.json` (below, "Light").
+- a second trick of the same kind. `02-beat-sheet.md` has one table for hands on glass, faces, phones, lamps, hiding places: look there first.
+- two scenes that wait for the same voice. `c.TrySay` only speaks into silence, `c.Say` waits its turn.
 - a kept part of `G.Run` (`var p = G.Run.Panels`): after a load it is another one.
 
 ## 3. One complete scene
@@ -140,6 +143,17 @@ What it shows: a goal with a hint, a side room that tells something about him, w
 
 **Picture and sound.** `c.Stage`, `c.Light(preset)`, `c.Power(zones, value)`, `c.Flicker(zone, s)`, `c.Sfx(name, at)`, `c.LoopAt(...)`, `c.Music(state)`, `c.Mute(amount)`, `c.Fade`, `c.Shot(from, to)`, `c.EndShot()`, `c.Glance(at)`, `c.Cutscene(body, end)`. Night is first person: `ViewMode.First` is the default of `Stage`. A part without control is short, can be skipped, and leaves the same state (`end`). `c.Freeze(reason, play: true)` when he still plays while the story holds his body.
 
+**Light.** `lighting.json` says for every beat which lamps burn, how strong, in what colour, and how the air is. It is made by `tools/blender/lighting/make.py` and checked by `check.py`; never edit it by hand. When a beat starts, its light starts with it. A scene may only move what is there:
+
+```csharp
+if (G.World.Lamp("portrait_key") is { } l) l.Intensity = .4f; // share of what the plan gives it, 0 to 1. null: no such lamp in this beat
+G.World.LightAs("c4.08");                    // the light of another beat, for a scene that has two halves
+PlanLamps.Set("sc_1 sc_2", 0f);              // several by name
+PlanLamps.Sink(c, "studio_key", 1f, .2f, 6f); // slowly, beside the scene
+```
+
+What `Setup` changes is gone with the next beat: every beat finds its lamps as the plan has them. So change them in `Setup` (it also runs after a load), never in `Assume`. A lamp with `follow` goes with something: `carry:<prop>` or `actor:player`. A lamp that somebody has switched off at the wall stays off. `Cfg.BloodReduced` is the setting for blood; `Blood` reads it by itself.
+
 **Things** (`items` in `layout.json`). Each hangs on its hook, lies somewhere, or is with him. What he leaves lying is back on its hook after 90 seconds, or at the place where it is needed.
 
 ```csharp
@@ -198,9 +212,19 @@ if (c.Count(NightCounters.Answers) >= 3) c.TrySay("c4_10_danny_05");
 switch (c.Version("8")) { case "look+": break; default: break; } // slot of mind.json; "neutral" must be a full scene
 ```
 
-Film spots (`c.Clip`), her questions and voicemails with `counts: true`, hiding, poses and looks note themselves.
+`c.Clip(id, where, half, range, from)`: with `from` he has to stand there and not only look there (the chapel door of N06). Film spots (`c.Clip`), her questions and voicemails with `counts: true`, hiding, poses and looks note themselves.
 
-**His phone.** `c.Question("c2_07_chat_01")` can be answered; what follows runs by itself, also in the next scene. Its lines: `c2_07_reply_01` (his), `c2_07_reply_chat_01` (hers). `c.FromHer(id)` is never lost, `c.Aside(id)` is dropped when the story is near. Before any line of her voice: `await c.MomMaySpeak()`. `await c.Voicemail(3, counts: true)`. `c.Answering`: do not end the scene now. `c.Signal`, `c.Call(...)`, `c.EndCall()`, `c.Write(...)`, `c.Delivered(4, 41)`, `c.Typing(3f)`. `G.Player.LowerLight(2f)` while his thumb writes.
+**His phone.** `c.Question("c2_07_chat_01")` can be answered; what follows runs by itself, also in the next scene. Its lines: `c2_07_reply_01` (his), `c2_07_reply_chat_01` (hers). `c.FromHer(id)` is never lost, `c.Aside(id)` is dropped when the story is near. Before any line of her voice: `await c.MomMaySpeak()`. `await c.Voicemail(3, counts: true)`. `c.Answering`: do not end the scene now. `c.Signal`, `c.Call(...)`, `c.EndCall()`, `c.Write(...)`, `c.Delivered(4, 41)`, `c.Typing(3f)`, or `c.Typing(3f, id)` when she writes a line and takes it back. `G.Player.LowerLight(2f)` while his thumb writes.
+
+**What goes through the whole night** and is built by one call in every `Setup`, so that a load finds it:
+
+| call | what | where |
+|---|---|---|
+| `Ch1.Stars(c)` | the two gold stars of the afternoon, wherever he put them | every night beat |
+| `Reels.Offer(c)` | the tapes he may watch later, and the machine for them | c4.01 to c5.21 |
+| `Ch3.Keeps` | what he has moved below: candle, angel, ticks of chalk | chapters 3 and 5 |
+| `ClosetClock.Open(...)` | when Number Three goes his round. The clock only runs while he is on his feet; a tape stops it (`StoryState.Reel`) | asked by the runner |
+| `Glimpses` | something that watches in secret, `18-glimpses.md` | runs beside the scenes. A scene that needs him says `Appear` and has him |
 
 **The last hour.** `await c.NightText(...)` in c4.10 returns "stage", "come" or "fine"; `await c.LateWhileWalking()` for speedruns; `await c.Plinth(cue)` in c5.05 returns "stays", "down", "gone", or "come", "doll", "no" when it is not offered; `c.TakeHand()` in c5.06. The ending is chosen by the runner when c5.05, c5.06 and c5.07 are over: never jump to one yourself.
 
@@ -238,11 +262,11 @@ namespace OneWatching.Tests
 }
 ```
 
-He is dead, the scene has stopped, everybody else stands still (`G.Enemies.Still`), the camera is yours. Full once per run, then a second and a half (`d.Brief`). It is cut at `Seconds`; [Skip] works after two. The last picture stands until it is black, so do not clean up. A mannequin only holds him until the other one comes. Change nothing of the night. `d.Reduced`: same scene, cut earlier, dark stains.
+He is dead, the scene has stopped, everybody else stands still (`G.Enemies.Still`), the camera is yours. Full once per run, then a second and a half (`d.Brief`). It is cut at `Seconds`; [Skip] works after two. The last picture stands until it is black, so do not clean up. The page after it shows a small picture, except in c3.09, in c4.07 and after the last run (`DeathPlan.Plain`). A mannequin only holds him until the other one comes. Change nothing of the night. `d.Reduced`: same scene, cut earlier, dark stains.
 
 ## 6. Both malls
 
-The mall of the game has 35 rooms and no plan of the night; the large one (77 rooms, steps, things, circuits) replaces it. Chapters 2 to 5 are written for the large one: start with `-layout <file>`. `StoryContext.Pos("...")` warns once and gives the origin when a place is missing. Ids that moved have an alias in the file. Ask with `G.Layout.Has(id)` only where a scene must also run in the small one (chapters 0 and 1).
+As long as `StreamingAssets/layout.json` has 35 rooms and no "steps", the mall of the game is the small one without a plan of the night; the large one (`tools/world/layout_next.json`, 77 rooms, steps, things, circuits, deaths) replaces it. Chapters 2 to 5 are written for the large one: start with `-layout <file>`, or `OW_LAYOUT=<file>` for the play tests. `StoryContext.Pos("...")` warns once and gives the origin when a place is missing. Ids that moved have an alias in the file. Ask with `G.Layout.Has(id)` only where a scene must also run in the small one (chapters 0 and 1).
 
 ## 7. Before you hand it over
 
@@ -251,7 +275,8 @@ export TYPECHECK_OUT=/tmp/ow-typecheck
 tools/dev/typecheck.sh Core World Player Characters Minigames UI Audio Story Net Modes Editor Tests   # the first time; every line ends in "ok"
 tools/dev/typecheck.sh Story Tests               # after that
 python3 tools/story/check_lines.py               # must end in "0 wrong"
-python3 tools/story/check_refs.py                # places, props, sounds. It knows only the layout.json of the game: a place of the large mall is reported until that one replaces it
+OW_LAYOUT=tools/world/layout_next.json python3 tools/story/check_refs.py   # places, props, sounds, lines nobody uses. Without OW_LAYOUT it takes the layout.json of the game
+python3 tools/story/simulate.py --check           # every state of the counters has exactly one ending
 ```
 
 Tests that watch you: every line id you use exists, every beat is in the order of the plan, checkpoints are those of the list, no night beat sets doors, endings have their scene id. In a build:

@@ -87,6 +87,11 @@ namespace OneWatching.Tests
             PhoneClock.Use(null); int m = PhoneClock.Minute("c2.21_get_your_bag", 0); Assert.Less(PhoneClock.Minute("c2.01_first_person", 6000), m); Assert.Greater(PhoneClock.Minute("c2.02_exit_wont_open", 0), m); int now = PhoneClock.Minute("c2.05_x", 120); Assert.AreEqual(now, PhoneClock.Minute("c2.95_occupied", 600), "a scene without a time keeps it"); Assert.AreEqual(PhoneClock.Minute("c1.03_x", 60), PhoneClock.Minute("c1.05_x", 60)); Assert.Greater(PhoneClock.Minute("c5.21_last_round", 0), PhoneClock.Minute("c4.10_unique_viewers", 6000));
             PhoneClock.Use(new[] { ("c1.03-06", "19:05"), ("c2.05", "00:09"), ("c0.01", "14 Jun 1996"), ("c5.07", "dawn"), ("e6", "05:20") }); Assert.AreEqual("7:05", PhoneClock.Text(PhoneClock.Minute("c1.03_x", 0))); Assert.AreEqual("12:09", PhoneClock.Text(PhoneClock.Minute("c2.05_x", 0))); Assert.AreEqual("5:04", PhoneClock.Text(PhoneClock.Minute("c5.07_the_door", 0))); Assert.AreEqual(97, PhoneClock.CameraBattery(PhoneClock.Minute("c1.01_x", 0))); PhoneClock.Use(null);
         }
+        [Test] public void APaperOfAChapterIsNoNumberedNote() { foreach (var id in new[] { "c1_07_note_02", "c4_01_note_02", "c4_05_note_09" }) Assert.AreEqual(0, NoteIds.Parse(id), id); }
+        [Test] public void HerDraftComesAndIsTakenBack()
+        {
+            const int all = 40; int most = 0; Assert.AreEqual(0, UIService.Letters(0f, all)); Assert.AreEqual(all, UIService.Letters(.5f, all)); Assert.AreEqual(0, UIService.Letters(1f, all)); for (int i = 0, was = 0; i <= 100; i++) { int n = UIService.Letters(i / 100f, all); Assert.That(n, Is.InRange(0, all)); if (i <= 50) Assert.GreaterOrEqual(n, was); else Assert.LessOrEqual(n, was); was = n; most = Mathf.Max(most, n); } Assert.AreEqual(all, most);
+        }
         [Test] public void NoteNames() { Assert.AreEqual(4, NoteIds.Parse("note_04_stock_count")); Assert.AreEqual(4, NoteIds.Parse("4")); Assert.AreEqual(11, NoteIds.Parse("security_code")); Assert.AreEqual(0, NoteIds.Parse("note_99")); Assert.AreEqual(0, NoteIds.Parse(null)); }
         [Test] public void Arrows()
         {

@@ -13,7 +13,7 @@ namespace OneWatching.UI
         /// <summary>What goes out right now, small. Null when nothing does.</summary>
         public Texture Stream;
         /// <summary>Real pictures of tonight's clips, newest first.</summary>
-        public readonly List<(Texture picture, int views)> Clips = new();
+        public readonly List<(Texture picture, int views)> Clips = new(); /** over the rail, into two lit pieces of a dark mall (c2.23). The only one in "Posted" that is his */ public Texture Lights;
         public Action<string> PlayVoicemail, OpenNote, OpenAlbum; public Action StopVoicemail; public Action<string> CallOut; public Func<string, IReadOnlyList<string>> VoicemailLines; public Action<int> Video;
         /// <summary>5 % at 3:12, which is also what the emergency light gives you.</summary>
         public int Battery => Mathf.RoundToInt(Mathf.Lerp(88, 5, Mathf.InverseLerp(372, 912, Minute)));
@@ -222,7 +222,7 @@ namespace OneWatching.UI
         {
             Lay(null, false); var g = El.Div("ph-albums").In(show);
             void A(string id, string name, string cover, int n, bool locked) { var t = El.Div("album-pic"); if (!locked) t.Pic(cover); if (id == "clips" && S.Clips.Count > 0) t.Pic(S.Clips[0].picture); if (locked) { t.Is("locked", true); t.Add(Shapes.Lock("album-lock")); } var e = El.Div("album", t, El.Txt(name, "album-t"), El.Txt(locked ? "" : n.ToString(), "album-n")).In(g); Button(e, () => { S.OpenAlbum?.Invoke(id); Into(locked ? "code" : id); }); }
-            A("thumbnails", T.S("c0_03_ui_05"), "ui_gallery_shocked_left", 3, false); A("posted", T.S("ui_phone_posted"), "ui_gallery_posted_1", PhoneParts.Posted * 2, false); if (AssetCatalog.Get<Texture2D>("ui_gallery_posted_1") == null) g[g.childCount - 1][0].Insert(0, PhoneParts.Photo(1, false)); A("food", T.S("c0_03_ui_06"), "ui_gallery_soup", 3, false); if (S.Clips.Count > 0) A("clips", T.S("ui_phone_clips"), null, S.Clips.Count, false); A("normal", T.S("c0_03_ui_07"), "ui_gallery_normal_1", 4, !S.Model.Unlocked("normal"));
+            A("thumbnails", T.S("c0_03_ui_05"), "ui_gallery_shocked_left", 3, false); A("posted", T.S("ui_phone_posted"), "ui_gallery_posted_1", PhoneParts.Posted * 2 + (S.Lights ? 1 : 0), false); if (AssetCatalog.Get<Texture2D>("ui_gallery_posted_1") == null) g[g.childCount - 1][0].Insert(0, PhoneParts.Photo(1, false)); A("food", T.S("c0_03_ui_06"), "ui_gallery_soup", 3, false); if (S.Clips.Count > 0) A("clips", T.S("ui_phone_clips"), null, S.Clips.Count, false); A("normal", T.S("c0_03_ui_07"), "ui_gallery_normal_1", 4, !S.Model.Unlocked("normal"));
         }
         int playing = -1; float videoT; Label dots; VisualElement big;
         /// <summary>One picture of an album: small in the strip on the left, and large while he rests on it.</summary>
@@ -237,7 +237,7 @@ namespace OneWatching.UI
             {
                 case "thumbnails": Picture("ui_gallery_shocked_left", T.S("c0_03_ui_08")); Picture("ui_gallery_shocked_right", T.S("c0_03_ui_09")); Picture("ui_gallery_pointing", T.S("c0_03_ui_10")); return T.S("c0_03_ui_05");
                 // his, and beside it the one it really is
-                case "posted": for (int i = 1; i <= PhoneParts.Posted; i++) { int n = i; Shot(PhoneParts.Posting(n, false, true), () => PhoneParts.Pair(n, false), null); Shot(PhoneParts.Posting(n, true, true), () => PhoneParts.Pair(n, true), null); } return T.S("ui_phone_posted");
+                case "posted": for (int i = 1; i <= PhoneParts.Posted; i++) { int n = i; Shot(PhoneParts.Posting(n, false, true), () => PhoneParts.Pair(n, false), null); Shot(PhoneParts.Posting(n, true, true), () => PhoneParts.Pair(n, true), null); } if (S.Lights is { } mine && mine) Shot(El.Div().Pic(mine), () => El.Div("ph-big-pic").Pic(mine), null); return T.S("ui_phone_posted");
                 case "food": Picture("ui_gallery_soup", T.S("c0_03_ui_11")); Picture("ui_gallery_soup_above", T.S("c0_03_ui_12")); Picture("ui_gallery_lasagna", T.S("c0_03_ui_13")); return T.S("c0_03_ui_06");
                 case "clips": foreach (var (p, v) in S.Clips) { var clip = p; Shot(El.Div().Pic(clip), () => El.Div("ph-big-pic").Pic(clip), T.S("ui_views", Num.Short(v))); } return T.S("ui_phone_clips");
                 case "normal":
@@ -252,7 +252,7 @@ namespace OneWatching.UI
         float shake = -1;
         void Press(int d)
         {
-            if (code == null || shake >= 0) return; Sound?.Invoke("phone_key"); int r = code.Press(d); Dots(null); if (r > 0) { S.Model.Unlock("normal"); S.OpenAlbum?.Invoke("normal_open"); Sound?.Invoke("phone_unlock"); sub = "normal"; Build(); } else if (r < 0) { Dots(T.S("c0_03_ui_15")); Sound?.Invoke("phone_nope"); shake = 0; }
+            if (code == null || shake >= 0) return; Sound?.Invoke("phone_key"); int r = code.Press(d); Dots(null); if (r > 0) { S.Model.Unlock("normal"); S.OpenAlbum?.Invoke("normal_open"); Sound?.Invoke("phone_unlock"); sub = "normal"; Build(); } else if (r < 0) { S.OpenAlbum?.Invoke("normal_wrong"); Dots(T.S("c0_03_ui_15")); Sound?.Invoke("phone_nope"); shake = 0; }
         }
         void Dots(string say) { dots.Set(say ?? new string('\u25cf', code.Entered.Length) + new string('\u25cb', 4 - code.Entered.Length)); dots.Is("nope", say != null); }
         public override void Typed(char c) { if (code != null && c == '\b') { code.Back(); Dots(null); } }

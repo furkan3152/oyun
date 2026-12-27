@@ -34,17 +34,23 @@ namespace OneWatching
             if (!phoneState.Model.AddMessage(mine ? "danny" : who, lineId, text, Minute, Signal)) return; if (mine) { SavePhone(); Click("phone_message_out"); } else Notify("phone_message_in", PhoneView.Who(who) + ": " + text);
         }
         public void AddNote(string id) { if (phoneState.Model.AddNote(id)) SavePhone(); }
-        public void UnlockAlbum(string id) { if (phoneState.Model.Unlock((id ?? "").Replace("album_", ""))) SavePhone(); }
+        public void UnlockAlbum(string id) { if (id == "posted_lights") StartCoroutine(Snap(true)); if (phoneState.Model.Unlock((id ?? "").Replace("album_", ""))) SavePhone(); }
         public void ShowNote(string noteId) { AddNote(noteId); if (Top is NotesView) return; Click("ui_note"); Push(new NotesView(noteId)); }
         void SavePhone() { if (G.Game == null || G.Game.InMenu) return; var s = phoneState.Model.ToJson(); if (s == phoneSaved) return; phoneSaved = s; G.Game.Set("phone_seen", s); G.Game.Keep("phone_seen"); }
         void LoadPhone() { phoneSaved = G.Game?.Get("phone_seen", ""); phoneState.Model = PhoneModel.FromJson(phoneSaved); }
-        void ResetPhone() { pools.Clear(); answers.Ask(null, 0, null); EndCall(); EndWriting(); StopVoicemail(); signal.Load(null); phoneState.List = null; listSaved = ""; phoneState.Banner = null; delivered = 0; }
+        void ResetPhone() { otherLock = false; pools.Clear(); answers.Ask(null, 0, null); EndCall(); EndWriting(); StopVoicemail(); signal.Load(null); phoneState.List = null; listSaved = ""; phoneState.Banner = null; delivered = 0; }
         void Refresh()
         {
             var s = phoneState; s.Minute = Minute; s.Live = live; s.Viewers = viewers; int runs = G.Game?.FinishedRuns ?? 0; s.Views = NgPlus.PageViews(runs); s.Unique = NgPlus.UniqueViewers(runs); s.Signal = Signal; s.Full = PhoneLine.Loads(Signal) || PhoneLine.At(beat) is { } e && PhoneLine.Loads(e); s.Plain = On(Cfg.PlainFont); phone.Calm = Calm; phone.Text(Val(Cfg.UiScale, 1f)); s.Stream = feed != null && feed.Picture != null ? feed.Picture : s.Live && s.Clips.Count > 0 ? s.Clips[0].picture : null;
             s.Chat = chat; s.Answers = answers; s.VoicemailLines ??= Lines; s.PlayVoicemail ??= id => PlayVoicemail(id, true); s.StopVoicemail ??= StopVoicemail; s.OpenNote ??= ShowNote; s.OpenAlbum ??= Album; s.Video ??= Video; s.CallOut ??= CallOut;
         }
-        static void Album(string id) { Ev.Interacted?.Invoke(id == "normal_open" ? "album_normal_open" : "album_" + id); }
+        bool otherLock;
+        void Album(string id)
+        {
+            // his thumb has typed four numbers by itself
+            if (id == "normal_wrong") { if (!otherLock && Playing && Beats.Chapter(beat) >= 2 && G.Audio is { Speaking: false } && T.Has("c4_01_danny_03")) { otherLock = true; G.Audio.Say("c4_01_danny_03"); } return; }
+            Ev.Interacted?.Invoke(id == "normal_open" ? "album_normal_open" : "album_" + id);
+        }
 
         // ---- signal and list: both belong to the checkpoint, not to the phone. What was on it stays, what he knows goes back
         readonly SignalKeeper signal = new(); string listSaved = ""; int delivered;

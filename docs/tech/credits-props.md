@@ -23,3 +23,17 @@ Every downloaded asset used by the props. All other prop textures (palette, prin
 | Fabric084 (1K) | https://ambientcg.com/a/Fabric084 | CC0 1.0 | `T_fleece_*` |
 | Fabric023 (1K) | https://ambientcg.com/a/Fabric023 | CC0 1.0 | `T_velvet_*` |
 | MakeHuman base mesh (from the MPFB 2.0.18 add-on data) | https://extensions.blender.org/add-ons/mpfb/ | CC0 1.0 | hand only: `tools/blender/props/w2_tools_hand.json`, `mannequin_hand`, `figure_wrapped`, contact shape of the blood hand prints `T_w2_blood_*`, `T_w2_wallhands_*` |
+
+<!-- w2_home begin -->
+## Second wave: Bellamy's Home, East Wing, Level P
+
+| Asset | URL | Licence | Used for |
+|---|---|---|---|
+| ribbed_corduroy (1K, Poly Haven) | https://polyhaven.com/a/ribbed_corduroy | CC0 1.0 | `T_w2_cord_*` (sofas and armchairs) |
+| wool_boucle (1K, Poly Haven) | https://polyhaven.com/a/wool_boucle | CC0 1.0 | `T_w2_tweed_*` (tweed armchair, throws) |
+| rough_linen (1K, Poly Haven) | https://polyhaven.com/a/rough_linen | CC0 1.0 | `T_w2_linen_*` (bed linen, curtains, tablecloths) |
+| gingham_check (1K, Poly Haven) | https://polyhaven.com/a/gingham_check | CC0 1.0 | `T_w2_gingham_*` (bunk beds, tent) |
+| velour_velvet (1K, Poly Haven) | https://polyhaven.com/a/velour_velvet | CC0 1.0 | `T_w2_velour_*` (car seats, valances) |
+
+Drawn by `tools/blender/props/w2_home_tex.py`, no source: `T_w2_sheet_*`, `T_w2_tarp_*`, `T_w2_quilt_*`, `T_w2_floral_A`, `T_w2_blocks_*`, `T_w2_mosaic_*`, `T_w2_backdrop_A`, `T_w2_prints`, `T_w2_emi`; by `w2_home_small_tex.py`: `T_w2_things`, `T_w2_board_A` (the cardboard of the first wave, see `T_cardboard_*`, with its colour taken back). `T_w2_portraits` is a picture taken with Blender of the contestants of `tools/blender/chars_mannequins` (their own sources: `credits-mannequins.md`).
+<!-- w2_home end -->

@@ -69,7 +69,7 @@ namespace OneWatching
             int roar = c.LoopAt("applause_loop", House, 0f, 40f), low = c.LoopAt("applause_loop", House + Vector3.up * 2f, .1f, 40f); float t = 0f, period = c.ByDiff(10f, 9f, 8f), quiet = c.ByDiff(3.2f, 3.8f, 4.4f);
             while (!s.Over || s.Hand == -1) { t += c.Dt; float at = t % period, k = s.Dark ? 0f : s.Over ? .8f : Mathf.Clamp01(at / .9f) * Mathf.Clamp01((period - quiet - at) / .7f); s.K = Mathf.MoveTowards(s.K, k, c.Dt * 1.6f); G.Audio?.LoopParam(roar, s.K * .75f, 1f); G.Audio?.LoopParam(low, s.Dark ? 0f : .1f, .8f); if (s.Hand >= 0) break; await c.Frame(); }
             // One pair of hands goes on. Then not even that.
-            float v = s.K * .75f; for (float f = 0f; f < 2.2f; f += c.Dt) { G.Audio?.LoopParam(roar, v * (1f - f / 2.2f), 1f); await c.Frame(); } G.Audio?.StopLoop(roar, .1f); G.Audio?.StopLoop(low, .4f); Vector3 one = House + new Vector3(1.4f, 0f, .5f); while (s.Hand == 0) { c.Sfx("clap_one", one, .55f, UnityEngine.Random.Range(.94f, 1.05f)); await c.Wait(.62f, .8f); }
+            float v = s.K * .75f; for (float f = 0f; f < 2.2f; f += c.Dt) { G.Audio?.LoopParam(roar, v * (1f - f / 2.2f), 1f); await c.Frame(); } G.Audio?.StopLoop(roar, .1f); G.Audio?.StopLoop(low, .4f); Vector3 one = House + new Vector3(1.4f, 0f, .5f); if (s.Hand == 0) c.Caption("cap_hands_one_pair", one, 4f); while (s.Hand == 0) { c.Sfx("clap_one", one, .55f, UnityEngine.Random.Range(.94f, 1.05f)); await c.Wait(.62f, .8f); }
         }
         /// <summary>While they clap he belongs to them. When it is quiet he looks down the row, and whoever walks then is the one who walks.</summary>
         static void Watches(StoryContext c, IPeeky he, Show s)
@@ -82,7 +82,7 @@ namespace OneWatching
         }
         static bool looks; static Vector3 stood; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { looks = looksBack = false; stood = default; putAway.Clear(); }
         /// <summary>From the far side of the room, small and clear. He turns round at once; he would know it anywhere.</summary>
-        static async Awaitable SheCalls(StoryContext c, IPeeky he, Show s) { var far = c.S.Point("bag", StoryContext.Up("studio_dressing", 1f), Quaternion.identity); c.S.Place("nell", far); await c.Say("c5_05_doll_01"); he.SetPose("stand", .3f); he.LookAt(far); for (float t = 0f; t < 5.5f; t += c.Dt) { s.Danger = 0f; await c.Frame(); } he.LookAt(null); looks = false; }
+        static async Awaitable SheCalls(StoryContext c, IPeeky he, Show s) { var far = c.S.Point("bag", StoryContext.Up("studio_dressing", 1f), Quaternion.identity); c.S.Place("nell", far); c.Caption("cap_toy_whisper", far.position, 2f); await c.Say("c5_05_doll_01"); he.SetPose("stand", .3f); he.LookAt(far); for (float t = 0f; t < 5.5f; t += c.Dt) { s.Danger = 0f; await c.Frame(); } he.LookAt(null); looks = false; }
 
         // ---- the inspection
         /// <summary>He leans in, one last time. In the middle of it her name lights up in Danny's hand. True: it is over and he has not moved, or not when it mattered.</summary>
@@ -121,7 +121,7 @@ namespace OneWatching
                 case 0: c.SayOver("e3_danny_03"); break;
                 case 1: if (Wrote(c) == RoofText.Stage) c.Beside(async b => { int ring = b.Loop("phone_ringtone_loop", p.Transform, .55f, 8f); await b.Wait(6.5f); G.Audio?.StopLoop(ring, .05f); }); else c.Chat("e3_chat_02", 8f); G.UI?.Toast(StoryContext.T("c5_05_ui_03"), 5f); break;
                 case 2: s.Hand = 0; break;
-                case 3: s.Hand = 1; G.World?.ShutRows(StoryContext.Pos(Eight), 2.4f); c.Beside(async b => { foreach (var id in new[] { "st_house", "st_front_l", "st_front_r", "st_one", "st_plinth_8" }) { PlanLamps.Set(id, 0f); b.Sfx("light_row_off", House, .7f); await b.Wait(.45f); } b.Sfx("mannequin_scrape", b.Me - Flatten(p.LookDir) * .7f + Vector3.up * .2f, .9f); }); break;
+                case 3: s.Hand = 1; G.World?.ShutRows(StoryContext.Pos(Eight), 2.4f); c.Beside(async b => { foreach (var id in new[] { "st_house", "st_front_l", "st_front_r", "st_one", "st_plinth_8" }) { PlanLamps.Set(id, 0f); b.Sfx("light_row_off", House, .7f); await b.Wait(.45f); } b.Sfx("mannequin_scrape", b.Me - Flatten(p.LookDir) * .7f + Vector3.up * .2f, .9f); b.Caption("cap_scrape_you", null, 3f); }); break;
             }
         }
 

@@ -2,9 +2,9 @@
  "fbx": "Zoe/Zoe.fbx",
  "scale": 1.0,
  "tris": {
-  "Zoe_Head": 10648,
-  "Zoe_Body": 12159,
-  "Zoe_Hair": 11508
+  "Zoe_Head": 10646,
+  "Zoe_Body": 12127,
+  "Zoe_Hair": 12320
  },
  "meshes": {
   "Zoe_Head": [
@@ -48,6 +48,8 @@
   "fear",
   "brow_up",
   "brow_down",
+  "pain",
+  "cry",
   "look_l",
   "look_r"
  ]

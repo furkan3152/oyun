@@ -34,7 +34,7 @@ namespace OneWatching
                     // the camera is late, like every camera held by somebody who has to run
                     back = Vector3.Lerp(back == Vector3.zero ? body.Forward : back, body.Forward, 1f - Mathf.Exp(-2.6f * dt)); Vector3 eye = me - back.normalized * 3.5f + Vector3.up * 2.7f + Vector3.Cross(Vector3.up, back.normalized) * 0.55f; Vector3 head = me + Vector3.up * 1.5f; if (Physics.SphereCast(head, 0.2f, (eye - head).normalized, out var wall, (eye - head).magnitude, 1 << 8, QueryTriggerInteraction.Ignore)) eye = head + (eye - head).normalized * wall.distance;
                     cam.SetPositionAndRotation(Vector3.Lerp(cam.position, eye, 1f - Mathf.Exp(-7f * dt)), Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(me + Vector3.up * 1.25f + body.Forward * 1.6f - cam.position), 1f - Mathf.Exp(-5.5f * dt))); ghost?.Tick(dt);
-                    for (int i = 0; i < cones.Count; i++) if (cones[i].Touch(me, body)) { var k = cones[i]; hits++; first ??= k; c.Sfx("cone_hit", k.At); LapCones.Save(c, cones); if (hits == 1) c.Beside(b => b.Say("c1_10_danny_03")); }
+                    for (int i = 0; i < cones.Count; i++) if (cones[i].Touch(me, body)) { var k = cones[i]; hits++; first ??= k; c.Sfx("cone_hit", k.At); LapCones.Save(c, cones); if (hits == 1) { c.Beside(b => b.Say("c1_10_danny_03")); c.ChatLater("c1_10_chat_04", 1.8f); } }
                     if (!tidy && laps.Laps >= 1 && first is { Down: true } && (first.At - me).magnitude > 14f && !(G.Player?.Sees(first.At, 0.1f) ?? false)) { tidy = true; StandsAgain(c, first, version); LapCones.Save(c, cones); }
                     if (!raced && LapCones.Clean(cones)) { raced = true; c.Sfx("lap_bell", me, 0.7f, 1.2f); c.Anim("smile_soft"); c.Viewers(Mathf.Min(890, c.S.Count.Shown + 60), 5f); } // nobody has asked him to. It counts all the same
                     if (laps.Tick(me, dt))
@@ -82,7 +82,7 @@ namespace OneWatching
             Vector3 eye = stand + win.Forward * 3.1f + along * 1.1f + Vector3.up * 2.7f; var cam = c.Shot(eye, stand + Vector3.up * 1.3f + along * 0.35f, 1.3f); await c.Wait(1.6f); c.Chat("c1_11_chat_03"); await c.Wait(2.6f); c.Chat("c1_11_chat_04"); c.Anim("tap_glass"); c.Sfx("glass_knuckles", win.Pos + win.Forward * 1.4f + Vector3.up * 1.5f); await c.Say("c1_11_danny_02"); await c.Wait(0.9f);
 
             // the best question anyone asks in this game, and an answer good enough to drop it. The rig is in his bag, in its shrink-wrap
-            c.Chat("c1_11_chat_05"); await c.Wait(3.4f); c.Chat("c1_11_chat_07"); await c.Wait(1.5f); c.Chat("c1_11_chat_08"); await c.Wait(1.7f); c.Chat("c1_11_chat_09"); await c.Wait(1.5f); c.Anim("look_at_camera"); await c.Say("c1_11_danny_03"); c.Chat("c1_11_chat_10"); c.Timeline((1.3f, () => c.Chat("c1_11_chat_11")));
+            c.Chat("c1_11_chat_05"); await c.Wait(2.2f); c.Chat("c1_11_chat_06"); await c.Wait(1.2f); c.Chat("c1_11_chat_07"); await c.Wait(1.5f); c.Chat("c1_11_chat_08"); await c.Wait(1.7f); c.Chat("c1_11_chat_09"); await c.Wait(1.5f); c.Anim("look_at_camera"); await c.Say("c1_11_danny_03"); c.Chat("c1_11_chat_10"); c.Timeline((1.3f, () => c.Chat("c1_11_chat_11")));
             Vector3 there = stand + along * 4.6f; await c.Wait(0.4f); c.Beside(b => b.Stroll(there, 1.15f)); await c.Wait(3f); // for three seconds the shot stays where a tripod would stay
 
             // then it follows him. No sound, no comment

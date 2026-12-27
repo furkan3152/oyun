@@ -12,7 +12,7 @@ namespace OneWatching
 
         static void Setup(StoryContext c)
         {
-            c.Stage(new Stage { At = "studio_center", View = ViewMode.First, Light = LightPreset.Flashback1996, Rec = true, Viewers = c.Get("night_text", RoofText.Fine) == RoofText.Come ? 0 : 1, Fade = 0.6f }); c.Allow(false, false, false, false, false, false); if (!Studio.Is) return;
+            c.Stage(new Stage { At = "studio_center", View = ViewMode.First, Light = LightPreset.Flashback1996, Rec = true, Viewers = c.Get("night_text", RoofText.Fine) == RoofText.Come ? 0 : 1, Fade = 0.6f }); c.Allow(false, false, false, false, false, false); if (!Studio.Is) return; Ch1.Stars(c);
             // who loads here finds the room as the beat before it left it
             for (int i = 0; i < 7; i++) { string id = "plinth_" + (i + 1), a = "studio_" + id; if (G.Enemies == null || G.Enemies.Mannequin(id) != null) continue; var m = G.Enemies.SpawnMannequin(id, Studio.Top(a), StoryContext.At(a).Yaw, i == 6 ? "reach_low" : poses[i], i + 1); if (m != null) m.State = MannequinState.Prop; }
             if (c.Get(Ch5.Borrowed, "") != "") { var f = Flame(Kit.Thing(c, "candle_n", Studio.Candle, 0f, "candle_door", "candle", true)); if (f) f.SetActive(true); } if (c.Get(Ch3.Daffodil, "") == "laid") Kit.Thing(c, "daffodil_dry", Studio.Sill, 12f, "daffodil", null, true); PlanLamps.Set("st_front_l st_front_r st_house applause st_plinth_8", 0f);
@@ -72,7 +72,7 @@ namespace OneWatching
             await c.Say(squeezed ? "e7_doll_01" : "e7_nell_01"); c.Mute(0.85f, 0.1f); await c.Wait(Laugh); c.Mute(0f, 0.8f); await c.Say("e7_danny_03", 0f, 0.4f);
             lead.Rattle = 1f; c.Beside(async b => { while (lead.Rattle > 0f) { b.Sfx("mannequin_hand", lead.Hands, 0.2f + 0.12f * lead.Rattle, 1.25f + 0.1f * Mathf.Sin(b.Now * 7f)); await b.Wait(0.13f); } }); await c.Wait(3.2f);
             await Kit.Press(c, "e7_ui_01", 14f); c.S.Progress(); lead.Aim = Studio.V(0f, 0.05f, 1.86f); await c.Wait(1.1f); await c.Say("e7_danny_09", 0f, 0.9f); lead.Aim = lead.Joined + Studio.F * 0.05f; lead.Give = true; await c.Wait(0.5f); await c.Say("e7_danny_10", 0f, 0f); await c.Until(() => lead.Given, 3f);
-            Kit.Sfx(c, "tock", "clap_single_1", lead.Joined, 0.85f, 0.7f); lead.Rattle = 0f; lead.Give = false; if (he != null) he.EyesOn = false; await c.Wait(1.1f); fog.Want = 0f; c.Sfx("peeky_breath", lead.Face, 0.5f);
+            Kit.Sfx(c, "tock", "clap_single_1", lead.Joined, 0.85f, 0.7f); c.Caption("cap_tock", lead.Joined, 3f); lead.Rattle = 0f; lead.Give = false; if (he != null) he.EyesOn = false; await c.Wait(1.1f); fog.Want = 0f; c.Sfx("peeky_breath", lead.Face, 0.5f);
         }
 
         // ---- C : nobody minds. 100 s

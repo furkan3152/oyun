@@ -35,11 +35,17 @@ namespace OneWatching.World
     public sealed class ToyChain
     {
         public const float StepRadius = .34f, WaveSpeed = 5f, Seconds = 6.5f, Reach = 9f;
-        public struct Toy { public Vector3 Pos; public float Wake, Left; public bool Running => Wake <= 0 && Left > 0; public bool Armed => Left <= 0; }
+        public struct Toy { public Vector3 Pos; public float Wake, Left; public bool Dead; public bool Running => Wake <= 0 && Left > 0; public bool Armed => Left <= 0 && !Dead; }
         readonly List<Toy> toys = new(); public int Count => toys.Count; public Toy this[int i] => toys[i]; public int Running { get; private set; } float quiet = 99;
         /// <summary>index of a toy that starts now</summary>
         public event Action<int> Started; /** The first toy of a chain, once per alarm. */ public event Action<Vector3> Alarm;
         public int Add(Vector3 p) { toys.Add(new Toy { Pos = p }); return toys.Count - 1; } public void Move(int i, Vector3 p) { var t = toys[i]; t.Pos = p; toys[i] = t; } public void Clear() { toys.Clear(); Running = 0; }
+        /// <summary>Its battery is empty. It neither runs nor hears the others.</summary>
+        public void Kill(int i) { var t = toys[i]; t.Dead = true; if (!t.Running) t.Left = t.Wake = 0; toys[i] = t; }
+        /// <summary>The nearest one that would still go off, or -1.</summary>
+        public int Nearest(Vector3 p) { int best = -1; float d = float.MaxValue; for (int i = 0; i < toys.Count; i++) { if (!toys[i].Armed) continue; float e = (toys[i].Pos - p).sqrMagnitude; if (e < d) { d = e; best = i; } } return best; }
+        public float Next(Vector3 p) { int i = Nearest(p); return i < 0 ? float.MaxValue : Vector3.Distance(toys[i].Pos, p); }
+        public int Awake { get { int n = 0; for (int i = 0; i < toys.Count; i++) if (toys[i].Armed) n++; return n; } }
         /// <param name="care">below 1 = feet placed with care (crouched)</param>
         public void StepOn(Vector3 feet, float speed, float care = 1) { if (speed < .15f) return; float r = StepRadius * care; for (int i = 0; i < toys.Count; i++) { var d = toys[i].Pos - feet; if (toys[i].Armed && Mathf.Abs(d.y) < .5f && d.x * d.x + d.z * d.z < r * r) { Trigger(i, true); return; } } }
         public void Trigger(int i, bool chain)

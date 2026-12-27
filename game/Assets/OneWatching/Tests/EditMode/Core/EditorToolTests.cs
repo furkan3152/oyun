@@ -31,7 +31,7 @@ namespace OneWatching.Tests
     public class SetupTests
     {
         [Test] public void CollisionMatrix() { bool T(int a, int b) { Assert.AreEqual(ProjectSetup.Touch(a, b), ProjectSetup.Touch(b, a)); return ProjectSetup.Touch(a, b); } Assert.IsTrue(T(8, 9) && T(9, 13) && T(12, 12) && T(0, 9)); for (int i = 0; i < 17; i++) { Assert.IsFalse(T(14, i), "SightBlock"); Assert.IsFalse(T(16, i), "FirstPerson"); } Assert.IsFalse(T(8, 8) || T(10, 10) || T(13, 13)); }
-        [Test] public void LayersMatchTheArchitecture() => CollectionAssert.AreEqual(new[] { "World", "Player", "Enemy", "Interactable", "Prop", "Trigger", "SightBlock", "CameraHolder", "FirstPerson" }, ProjectSetup.Layers);
+        [Test] public void LayersMatchTheArchitecture() => CollectionAssert.AreEqual(new[] { "World", "Player", "Enemy", "Interactable", "Prop", "Trigger", "SightBlock", "CameraHolder", "FirstPerson", "OtherEyes" }, ProjectSetup.Layers);
         [Test] public void BuildPaths() { Assert.AreEqual(Path.Combine("Builds", "Windows", "1 WATCHING.exe"), PlayerBuild.PathFor(BuildTarget.StandaloneWindows64, false, "Builds")); Assert.AreEqual(Path.Combine("o", "LinuxDev", "1watching.x86_64"), PlayerBuild.PathFor(BuildTarget.StandaloneLinux64, true, "o")); }
     }
     public class LineCheckTests

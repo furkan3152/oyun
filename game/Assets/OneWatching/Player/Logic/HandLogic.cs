@@ -11,10 +11,10 @@ namespace OneWatching.PlayerLogic
 
         static HandPose P(float x, float y, float z, float fx, float fy, float fz, float bx, float by, float bz, float curl, float thumb) => new(new Vector3(x, y, z), new Vector3(fx, fy, fz), new Vector3(bx, by, bz), curl, thumb);
         static HandPose Held(HandPose p) { p.Hold = 1f; return p; }
-        // Low and loose, thumbs up, fingertips just inside the picture.
-        public static readonly HandPose Rest = P(.21f, -.20f, .37f, -.30f, .22f, .93f, .75f, .62f, .1f, 38, 18), RunFront = P(.17f, -.17f, .39f, -.15f, .60f, .75f, .95f, .1f, .2f, 72, 45), RunBack = P(.25f, -.31f, .24f, -.1f, .1f, 1f, .95f, .3f, .1f, 72, 45);
+        // Empty hands hang at his sides, below the picture: they come up when they have something to do, and swing in when he runs.
+        public static readonly HandPose Rest = P(.24f, -.40f, .26f, -.10f, -.25f, .95f, .95f, .25f, .1f, 34, 16), RunFront = P(.17f, -.17f, .39f, -.15f, .60f, .75f, .95f, .1f, .2f, 72, 45), RunBack = P(.25f, -.31f, .24f, -.1f, .1f, 1f, .95f, .3f, .1f, 72, 45);
         /** palm up under the barrel, the thumb along it */ public static readonly HandPose Torch = Held(P(.205f, -.186f, .345f, -.60f, .10f, .79f, .20f, -.95f, .25f, 78, 40));
-        public static readonly HandPose Crouch = P(.235f, -.20f, .36f, -.35f, .05f, .93f, .45f, .88f, .1f, 24, 14), Corner = P(.21f, -.03f, .39f, .12f, .97f, .18f, -.15f, .05f, -1f, 16, 10), Mouth = P(.045f, -.108f, .175f, -.95f, .25f, .05f, .1f, -.1f, 1f, 22, 18), Chest = P(.07f, -.255f, .235f, -.92f, .30f, .12f, .1f, .15f, 1f, 20, 16);
+        public static readonly HandPose Crouch = P(.25f, -.40f, .27f, -.15f, -.20f, .95f, .75f, .60f, .1f, 26, 14), Corner = P(.21f, -.03f, .39f, .12f, .97f, .18f, -.15f, .05f, -1f, 16, 10), Mouth = P(.045f, -.108f, .175f, -.95f, .25f, .05f, .1f, -.1f, 1f, 22, 18), Chest = P(.07f, -.255f, .235f, -.92f, .30f, .12f, .1f, .15f, 1f, 20, 16);
         public static readonly HandPose Reach = P(.10f, -.10f, .44f, -.05f, .20f, 1f, .35f, .92f, .1f, 20, 12), CarryOne = P(.19f, -.185f, .38f, -.25f, .25f, .93f, .75f, -.62f, .1f, 52, 30), CarryTwo = P(.17f, -.18f, .37f, -.55f, -.05f, .83f, .82f, -.50f, .3f, 34, 20);
         /// <summary>A can hangs from both hands, low in the picture. Paper is held up to be read.</summary>
         public static readonly HandPose CarryLow = P(.085f, -.30f, .36f, -.25f, -.55f, .80f, .80f, .30f, .4f, 82, 44), Read = P(.12f, -.13f, .36f, -.35f, .75f, .55f, .75f, .1f, .65f, 44, 34);

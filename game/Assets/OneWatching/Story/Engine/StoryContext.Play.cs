@@ -77,9 +77,10 @@ namespace OneWatching
         /// <summary>A flag that survives death: tapes, notes, dolls, voicemails, clips and replies.</summary>
         public void Keep<T>(string key, T value) { Set(key, value); G.Game?.Keep(key); }
         /// <summary>Night film spot from the table (beat sheet 9.5). The player module times the clip and pays the reward.</summary>
-        public void Clip(string id, Func<Vector3> where, float halfAngle = 20f, float range = 14f)
+        /// <param name="from">where one has to stand for it, if it is not simply near by</param>
+        public void Clip(string id, Func<Vector3> where, float halfAngle = 20f, float range = 14f, Vector3? from = null)
         {
-            var d = StoryTables.Clip(id); FilmSpots.Add(new FilmSpot { Id = id, Position = where, PeakLive = d.Live, Views = d.Views, HalfAngle = halfAngle, Range = range }); OnLeave(() => FilmSpots.Remove(id));
+            var d = StoryTables.Clip(id); FilmSpots.Add(new FilmSpot { Id = id, Position = where, PeakLive = d.Live, Views = d.Views, HalfAngle = halfAngle, Range = range, From = from }); OnLeave(() => FilmSpots.Remove(id));
         }
     }
 }

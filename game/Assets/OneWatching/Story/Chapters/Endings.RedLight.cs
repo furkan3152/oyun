@@ -30,7 +30,7 @@ namespace OneWatching
             // his phone says one. He sits down as somebody sits down who has nowhere to go
             await c.Wait(1.2f); c.Anim("check_phone", 0.4f); await c.Wait(2.2f); await c.Stroll(d.Seat + d.In * 0.12f, 0.8f); await Kit.Turn(c, p?.Transform, d.Lens, 200f); c.Beside(b => Kit.Slide(b, p?.Transform, d.Seat, d.Yaw(180f), 1.1f)); Kit.Sfx(c, "back_down_glass", "slide_body", d.Seat + Vector3.up, 0.5f); Kit.Act(c, "slide_down_wall", "hide_curl", 1.1f); await c.Wait(1.5f);
             var watch = c.BesideUntil(b => eye.Follow(b, () => d.P(0.8f, -0.25f, 0.8f), 0.8f)); await c.Say("e4_danny_07"); await c.Wait(0.9f); c.Typing(2.6f); await c.Wait(4.1f);
-            var truck = new FrontDoor.Engine(c, d.P(15f, 38f)); truck.Run("truck_idle", 0.05f, 0.62f); c.Beside(b => truck.Drive(b, d.P(-7f, 12f), 5.4f, 0.34f, 0.74f)); c.Beside(b => FrontDoor.Lamps(b, FrontDoor.High, 0f, 0.55f, 5f)); c.Typing(1.9f); await c.Wait(6.6f);
+            var truck = new FrontDoor.Engine(c, d.P(15f, 38f)); truck.Run("truck_idle", 0.05f, 0.62f); c.Beside(b => truck.Drive(b, d.P(-7f, 12f), 5.4f, 0.34f, 0.74f)); c.Caption("cap_truck", d.P(-7f, 12f), 4f); c.Beside(b => FrontDoor.Lamps(b, FrontDoor.High, 0f, 0.55f, 5f)); c.Typing(1.9f); await c.Wait(6.6f);
             await truck.Off(c, 0.7f); PlanLamps.Set(FrontDoor.High, 0f); await c.Wait(1.3f); Kit.Sfx(c, "truck_door", "door_close_metal", truck.At.position + Vector3.up, 0.55f, 0.8f); await c.Wait(1.4f);
 
             // boots, and a whistle that knocks against a zipper: the sound of closing time
@@ -45,7 +45,7 @@ namespace OneWatching
 
             // the chain is not his either
             using (Boots(c, gary, d)) await Kit.Walk(c, gary, d.P(0.05f, 0.95f), 1.05f, "walk_formal"); await Kit.Turn(c, gary?.Transform, d.P(0.1f, -1f)); beam.position = d.Handle; await c.Wait(0.7f); await c.Say("e4_gary_02"); await c.Wait(0.5f); Kit.Act(gary, "cut_chain", "repair_kneel", 0.4f); await c.Wait(0.9f); Kit.Sfx(c, "bolt_cutter", "mg_lock", d.Handle, 1f, 0.6f); await c.Wait(0.35f); await d.ChainFalls(c); await c.Wait(0.8f);
-            gary?.Play("idle", 0.4f); d.Open(); c.Beside(async b => { for (float t = 0f; t < 3f; t += b.Dt) { G.Audio?.LoopParam(outside, Mathf.Lerp(0.06f, 0.6f, t / 3f), 1f); await b.Frame(); } }); await c.Wait(1.7f); if (AssetCatalog.Has<AudioClip>("birds_first")) c.LoopAt("birds_first", d.P(5f, 14f, 5f), 0.5f, 60f);
+            gary?.Play("idle", 0.4f); d.Open(); c.Beside(async b => { for (float t = 0f; t < 3f; t += b.Dt) { G.Audio?.LoopParam(outside, Mathf.Lerp(0.06f, 0.6f, t / 3f), 1f); await b.Frame(); } }); await c.Wait(1.7f); if (AssetCatalog.Has<AudioClip>("birds_first")) c.LoopAt("birds_first", d.P(5f, 14f, 5f), 0.5f, 60f); c.Caption("cap_birds", d.P(5f, 14f, 5f), 3.5f);
             await Kit.Walk(c, gary, d.P(0.42f, 0.02f), 0.8f, "walk_formal"); await Kit.Turn(c, gary?.Transform, d.Seat); beam.position = shoes + d.In * 0.5f; await c.Wait(1.1f);
 
             // two men
@@ -65,7 +65,7 @@ namespace OneWatching
             await c.Stroll(d.P(-0.1f, 0.34f), 0.85f); await c.Wait(0.5f); await Kit.Turn(c, p?.Transform, eye.At, 130f); c.Anim("look_at_camera", 0.5f); await c.Wait(1.1f); await c.Say("c5_07_danny_04"); await c.Wait(1f); await c.Stroll(lot + d.Right * 1.4f, 1.3f); Kit.Sfx(c, "truck_door", "door_close_metal", truck.At.position + Vector3.up, 0.4f, 0.84f); film.Dispose(); await c.Wait(1.6f);
         }
         /// <summary>His boots, for as long as he walks.</summary>
-        static IDisposable Boots(StoryContext c, ICharacter who, FrontDoor d) => c.BesideUntil(async b => { while (true) { await b.Wait(0.3f); var at = who?.Transform ? who.Transform.position : d.P(0f, 2f); Kit.Sfx(b, "boot_wet_asphalt", "foot_concrete", at, 0.5f, 0.86f); await b.Wait(0.3f); Kit.Sfx(b, "whistle_zipper", "keys_jingle", at + Vector3.up * 1.3f, 0.14f, 1.25f); } });
+        static IDisposable Boots(StoryContext c, ICharacter who, FrontDoor d) => c.BesideUntil(async b => { b.Caption("cap_zipper", who?.Transform ? who.Transform.position : d.P(0f, 2f), 3.5f); while (true) { await b.Wait(0.3f); var at = who?.Transform ? who.Transform.position : d.P(0f, 2f); Kit.Sfx(b, "boot_wet_asphalt", "foot_concrete", at, 0.5f, 0.86f); await b.Wait(0.3f); Kit.Sfx(b, "whistle_zipper", "keys_jingle", at + Vector3.up * 1.3f, 0.14f, 1.25f); } });
 
         /// <summary>The player has control, and nobody says so. A heavy, hollow step, half a beat late, from us. It works because Gary was kind and left it open.</summary>
         static async Awaitable WeWalk(StoryContext c, FrontDoor d)
@@ -84,7 +84,7 @@ namespace OneWatching
         static async Awaitable Closet(StoryContext c)
         {
             var p = G.Player; var ui = G.UI; await c.Fade(1f, 0f); using var hold = c.Freeze("ending");
-            c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Hall + Vector3.back * 0.4f, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.S.SetLive(false); ui?.Hud(false); Bedroom.Enter(c, sit: false, camera: false); p?.Teleport(Bedroom.Hall + Vector3.back * 0.4f, 180f); foreach (var l in new[] { "bedroom_string", "bedroom_lamp" }) if (G.World?.Lamp(l) is { } lamp) { lamp.On = l == "bedroom_lamp"; c.OnLeave(() => lamp.On = true); }
+            G.World?.LightAs("end.4_home"); c.Stage(new Stage { Set = "bedroom", Pos = Bedroom.Hall + Vector3.back * 0.4f, Yaw = 180f, View = ViewMode.Webcam, Light = LightPreset.Open, Music = MusicState.None, Live = false, Flashlight = false, Hud = false }); c.S.SetLive(false); ui?.Hud(false); Bedroom.Enter(c, sit: false, camera: false); p?.Teleport(Bedroom.Hall + Vector3.back * 0.4f, 180f); foreach (var l in new[] { "bedroom_string", "bedroom_lamp" }) if (G.World?.Lamp(l) is { } lamp) { lamp.On = l == "bedroom_lamp"; c.OnLeave(() => lamp.On = true); }
             Taped(c); Boxes(c); using var page = Analytics(c); Kit.Loose(c);
 
             // where we stand: between hangers, behind a louvre door
@@ -113,7 +113,7 @@ namespace OneWatching
             // brushing his teeth, for nobody
             await c.Wait(1.1f); await c.Fade(0f, 1.6f); await c.Wait(1.8f); c.S.Place("danny", c.S.Point("bathroom", Bedroom.Hall + new Vector3(1.6f, 1.5f, 0.8f), Quaternion.identity)); await c.Say("e4_danny_01"); c.S.Place("danny", null); await c.Wait(2f);
             p?.Teleport(Bedroom.Door + Vector3.forward * 0.3f, 180f); var leaf = Leaf(c); await leaf(c, 82f, 0.9f); await Barefoot(c, Bedroom.Door + new Vector3(-0.1f, 0f, -0.55f)); c.Beside(b => leaf(b, 0f, 1f)); await Barefoot(c, o + new Vector3(-0.72f, 0f, 2.3f)); await Kit.Turn(c, p?.Transform, at, 220f); c.Anim("sit_idle", 0.7f); c.Beside(b => Kit.Slide(b, p?.Transform, bed, 90f, 0.7f)); Kit.Sfx(c, "sit_bed", "cloth_move", bed + Vector3.up * 0.5f, 0.6f, 0.8f); await c.Wait(1.6f);
-            await c.Say("e4_mom_07", 0f, 0.35f); await c.Say("e4_danny_22", 0f, 0.8f); Vector3 mat = Bedroom.Door + Vector3.forward * 0.5f; await Slippers(c, mat, mat + new Vector3(1.7f, 0f, 0.7f), 3); await c.Wait(2.7f); await Slippers(c, mat + new Vector3(1.7f, 0f, 0.7f), mat, 3); Bedroom.DoorLight(0.5f); await c.Wait(2.4f);
+            await c.Say("e4_mom_07", 0f, 0.35f); await c.Say("e4_danny_22", 0f, 0.8f); Vector3 mat = Bedroom.Door + Vector3.forward * 0.5f; c.Caption("cap_steps_back", mat, 6f); await Slippers(c, mat, mat + new Vector3(1.7f, 0f, 0.7f), 3); await c.Wait(2.7f); await Slippers(c, mat + new Vector3(1.7f, 0f, 0.7f), mat, 3); Bedroom.DoorLight(0.5f); await c.Wait(2.4f);
 
             // the red light is where we look
             dots = true; if (dot.at) dot.at.gameObject.SetActive(true); lag = t.forward; c.Sfx("cam_beep", t.position + t.forward * 0.1f, 0.12f, 0.8f); await c.Wait(2.1f); await c.Say(c.NG ? "e4_danny_06" : "e4_danny_02", 0f, 0.5f); await c.Say("e4_mom_01", 0f, 0.7f);
@@ -130,14 +130,14 @@ namespace OneWatching
 
             if (late) { talk.Dispose(); await SheCloses(c, t, door, mat, leaf); return; }
             // our side. Slowly, politely, the way No. 3 does it. There is no hand in the picture, and nobody in the room has got up
-            Kit.Sfx(c, "slat_door_move", "door_creak_slow", at + Vector3.left * 0.2f, 0.4f); for (float s = 0f; s < 3.2f; s += c.Dt) { door.Close(s / 3.2f); await c.Frame(); } door.Close(1f); await c.Wait(0.12f); Kit.Sfx(c, "slat_door_click", "door_latch_wood", at + Vector3.left * 0.2f, 0.8f); dots = false; onHim = false; if (dot.at) dot.at.gameObject.SetActive(false); await c.Fade(1f, 0.1f); talk.Dispose();
+            Kit.Sfx(c, "slat_door_move", "door_creak_slow", at + Vector3.left * 0.2f, 0.4f); c.Caption("cap_door_from_inside", at + Vector3.left * 0.2f, 3.6f); for (float s = 0f; s < 3.2f; s += c.Dt) { door.Close(s / 3.2f); await c.Frame(); } door.Close(1f); await c.Wait(0.12f); Kit.Sfx(c, "slat_door_click", "door_latch_wood", at + Vector3.left * 0.2f, 0.8f); dots = false; onHim = false; if (dot.at) dot.at.gameObject.SetActive(false); await c.Fade(1f, 0.1f); talk.Dispose();
             await c.Wait(1.2f); c.Sfx("danny_breath_release", at + Vector3.left * 0.6f, 0.9f); await c.Wait(2.3f); await Kit.Notes(c, at + new Vector3(-0.9f, 0f, -0.3f)); await c.Wait(2.8f); await c.Say("e4_danny_04", 0f, 2.6f);
         }
         /// <summary>For whoever cannot stop: the warm line gets wide, slippers cross the carpet, and she stands in front of the slats, looks right at us and sees a closet.</summary>
         static async Awaitable SheCloses(StoryContext c, Transform t, Slats door, Vector3 mat, Func<StoryContext, float, float, Awaitable> leaf)
         {
             Bedroom.DoorLight(1f); var mom = c.Person("mother", "mom", mat, 180f); mom?.Play("idle", 0f); await leaf(c, 84f, 1.4f); Bedroom.DoorLight(1.6f); Vector3 before = t.position + Vector3.left * 0.62f; before.y = 0f; await Slippers(c, mat, before + Vector3.left * 0.5f, 5, mom); if (mom?.Transform) { await Kit.Turn(c, mom.Transform, t.position, 160f); mom.LookAt(t); c.S.Place("mom", mom.Transform); } await c.Wait(1.7f); mom?.Expression("tired");
-            await c.Say("e4_slats_mom_01", 0f, 0.6f); await c.Say("e4_danny_21", 0f, 0.7f); mom?.SetPose("close_door", 0.6f); Kit.Sfx(c, "slat_door_move", "door_creak_slow", t.position, 0.35f); for (float s = 0f; s < 1.7f; s += c.Dt) { door.Close(s / 1.7f); await c.Frame(); } door.Close(1f); Kit.Sfx(c, "slat_door_click", "door_latch_wood", t.position, 0.8f); await c.Fade(1f, 0.08f);
+            await c.Say("e4_slats_mom_01", 0f, 0.6f); await c.Say("e4_danny_21", 0f, 0.7f); mom?.SetPose("close_door", 0.6f); Kit.Sfx(c, "slat_door_move", "door_creak_slow", t.position, 0.35f); c.Caption("cap_closet", t.position, 3f); for (float s = 0f; s < 1.7f; s += c.Dt) { door.Close(s / 1.7f); await c.Frame(); } door.Close(1f); Kit.Sfx(c, "slat_door_click", "door_latch_wood", t.position, 0.8f); await c.Fade(1f, 0.08f);
             // three notes, not four
             await c.Wait(1.6f); Vector3 tune = t.position + new Vector3(-0.9f, 0f, -0.3f); await Kit.Notes(c, tune, 3, loud: 0.6f);
             await c.Wait(1.4f); for (int i = 0; i < 3; i++) { c.Sfx("danny_breath", t.position + Vector3.left * 2.8f, 0.5f); await c.Wait(0.62f); c.Sfx("peeky_breath", t.position + Vector3.back * 0.1f, 0.42f, 0.9f); await c.Wait(2.5f); }

@@ -28,6 +28,11 @@ namespace OneWatching.Tests
         [Test] public void TheDoorNeedsTwoDeliberatePushes() { var p = new PushTwice(); Assert.AreEqual(1, p.Push(10f)); Assert.AreEqual(0, p.Push(10.5f)); Assert.AreEqual(2, p.Push(12f)); Assert.AreEqual(2, new PushTwice(1).Push(0f)); }
         static bool Run(ClosetClock c, float seconds, string spot = "a", bool threat = false, float idle = 0f) { bool hit = false; for (float t = 0; t < seconds; t += 0.1f) hit |= c.Tick(spot, true, threat, idle, 0.1f); return hit; }
         [Test] public void AfterSeventyFiveSecondsItIsHis() { var c = new ClosetClock(); Assert.IsFalse(Run(c, 70f)); Assert.IsTrue(Run(c, 10f)); Assert.IsFalse(Run(c, 200f), "once"); }
+        [Test] public void NumberThreeGoesHisRoundOnlyWhileHeIsOnHisFeet()
+        {
+            var o = new BeatOrder(typeof(StoryRunner).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(Chapter).IsAssignableFrom(t)).Select(t => (Chapter)Activator.CreateInstance(t)).OrderBy(c => c.Order).SelectMany(c => c.Beats()).Select(b => b.Id)); bool At(string id, bool stood = false) => ClosetClock.Open(o, o.Resolve(id), stood);
+            Assert.IsFalse(At("c2.04")); Assert.IsTrue(At("c2.06")); Assert.IsFalse(At("c2.22"), "never on the run through the boxes"); Assert.IsTrue(At("c3.02")); Assert.IsFalse(At("c4.02")); Assert.IsTrue(At("c4.02", true)); Assert.IsFalse(At("c4.21", true)); Assert.IsFalse(At("c5.02", true)); Assert.IsFalse(At("c1.09"));
+        }
         [Test] public void AnotherClosetStartsAgain() { var c = new ClosetClock(); Run(c, 60f); Assert.IsFalse(Run(c, 60f, "b")); }
         [Test] public void AHunterClearsItAndAnAbsentPlayerPausesIt() { var c = new ClosetClock(); Run(c, 60f); Run(c, 100f, idle: 31f); Assert.AreEqual(60f, c.Seconds, 1f); c.Tick("a", true, true, 0, 0.1f); Assert.AreEqual(0f, c.Seconds); }
         [Test] public void OnlyClosedPlacesCount() { Assert.IsTrue(ClosetClock.Qualifies("booth")); Assert.IsFalse(ClosetClock.Qualifies("under_table")); Assert.IsFalse(ClosetClock.Qualifies(null)); }

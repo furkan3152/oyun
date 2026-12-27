@@ -138,7 +138,8 @@ namespace OneWatching
         float Openness => IsOpen ? 1f : 0f; string Kind => null; /** Stop part way: a crack to look through, a shutter at 30%. Works on locked doors. */ void MoveTo(float openness, float seconds = 1f) { if (openness > .5f) Open(seconds); else Close(seconds); }
         /// <summary>Metres of opening, 0 shut: a grille that hangs 1.1 m up, a door that stands ajar.</summary>
         void OpenBy(float metres, float seconds = 1f) => MoveTo(Mathf.Clamp01(metres / 2.4f), seconds); /** feet get through as it is now, maybe ducking */ bool Passable => IsOpen; /** clear height under it now */ float Headroom => 2.4f; }
-    public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor();
+    public interface IHazards { void Vacuums(bool on); void Toys(bool on); void SpawnVacuum(string anchor); void ShatterGlassFloor(); /** as Shatter, but long ago: no sound, the pieces lie below */ void GlassIsGone() => ShatterGlassFloor();
+        /** metres to the nearest toy that would go off */ float NextToy(Vector3 feet) => float.MaxValue; /** The batteries of the next row are empty. Returns how many could still go off. */ int TireToys(Vector3 at, int row = 8) => 0;
         /// <summary>Cracks in the atrium glass, 0..1, growing from a point. Never shrinks except by ResetState.</summary>
         void CrackGlassFloor(float amount, Vector3? from = null) { } float GlassCrack => 0f; bool GlassBroken => false; /** Winds up a toy at a point: a throwable decoy that walks, claps and sets off its neighbours. */ void WindToy(Vector3 pos, GameObject what = null) { } /* what: this very thing runs, and lies where it stops. Null: one of the wind-up toys. */ }
 
