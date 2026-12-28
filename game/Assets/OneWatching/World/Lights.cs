@@ -60,7 +60,7 @@ namespace OneWatching.World
         static void Body(Lamp lamp, GameObject g, float angle, MallScene m, int zone)
         {
             var b = new Shell.Builder(); if (angle > 0) { b.Box("mat_darkmetal", new Vector3(0, 0, -.12f), new Vector3(.16f, .16f, .22f)); b.Box("bulb", new Vector3(0, 0, .0f), new Vector3(.11f, .11f, .015f)); } else { b.Box("mat_darkmetal", new Vector3(0, .075f, 0), new Vector3(.045f, .06f, .045f)); b.Box("bulb", Vector3.zero, new Vector3(.06f, .085f, .06f)); b.Box("bulb", Vector3.zero, new Vector3(.075f, .055f, .045f)); b.Box("bulb", Vector3.zero, new Vector3(.045f, .055f, .075f)); }
-            var body = b.Build("bulb", g.transform, n => n == "bulb" ? lamp.BulbMat = new Material(m.Bank.Shared("emi_bulb")) : m.Bank.Shared(n), false); lamp.Bulb = body.GetComponent<Renderer>(); MaterialBank.SetZone(lamp.Bulb, zone);
+            var body = b.Build("bulb", g.transform, n => n == "bulb" ? lamp.BulbMat = new Material(m.Bank.Shared("emi_bulb")) : m.Bank.Shared(n), false); lamp.Bulb = body.GetComponent<Renderer>(); MaterialBank.SetZone(lamp.Bulb, zone); if (zone >= 0) m.Shared.Add((lamp.Bulb, RoomMask.Bit(zone)));
         }
         /// <summary>A volume of lit air. layer 0 main, 1 emergency, 2 always. round: a cone of a lamp, otherwise a shaft through a window.</summary>
         public static Renderer Shaft(string name, Transform parent, Vector3 localPos, Vector3 localDir, float length, float top, float bottom, Color color, float strength, int layer, int zone, bool round = true)
@@ -227,19 +227,19 @@ namespace OneWatching.World
             }
             next -= dt; if (next <= 0 || jump) { next = .12f; Choose(eye, cam, max, dark); Hand(); }
             int c = 0; foreach (var x in near) { x.Weight = jump ? x.Chosen ? 1 : 0 : Mathf.MoveTowards(x.Weight, x.Chosen ? 1 : 0, dt * 3); Apply(x, sag); if (x.Shown > .01f && c < Mathf.Min(MaxLit, tier.Lit) && (x.Fit?.Lens ?? 0) > 0) { lit[c] = new Vector4(x.Pos.x, x.Pos.y, x.Pos.z, Reach(x)); var lc = WorldManifest.Linear(x.Color) * (Mathf.Min(x.Fit.Lens, 14) * (x.Story ? 1 : pools) * x.Shown * x.Weight * sag); litK[c] = new Vector4(lc.r, lc.g, lc.b, x.Zone + Mathf.Clamp(x.Shown * sag, 0, .99f)); c++; } }
-            byBack.Clear(); foreach (var x in near) if (x.Pool > 0 && x.Shown * x.Weight > .01f) byBack.Add(x); byBack.Sort((a, b) => Near(b, eye).CompareTo(Near(a, eye))); int m = backs = Mathf.Min(byBack.Count, Mathf.Min(MaxBack, tier.Back)); for (int i = 0; i < m; i++) { var x = byBack[i]; float k = x.Shown * x.Weight * sag; back[i] = new Vector4(x.Hit.x, x.Hit.y, x.Hit.z, x.Pool); backK[i] = new Vector4(x.Back.r * k, x.Back.g * k, x.Back.b * k, x.Sky ? 2 : x.Angle > 0 && x.Dir.y <= -.12f ? 1 : 0); backBox[i] = x.Box; }
+            byBack.Clear(); foreach (var x in near) if (x.Pool > 0 && x.Shown * x.Weight > .01f) byBack.Add(x); backEye = eye; byBack.Sort(backOrder); int m = backs = Mathf.Min(byBack.Count, Mathf.Min(MaxBack, tier.Back)); for (int i = 0; i < m; i++) { var x = byBack[i]; float k = x.Shown * x.Weight * sag; back[i] = new Vector4(x.Hit.x, x.Hit.y, x.Hit.z, x.Pool); backK[i] = new Vector4(x.Back.r * k, x.Back.g * k, x.Back.b * k, x.Sky ? 2 : x.Angle > 0 && x.Dir.y <= -.12f ? 1 : 0); backBox[i] = x.Box; }
             Shader.SetGlobalVectorArray(Back, back); Shader.SetGlobalVectorArray(BackK, backK); Shader.SetGlobalVectorArray(BackBox, backBox); Shader.SetGlobalFloat(BackCount, m);
             Shader.SetGlobalVectorArray(Lit, lit); Shader.SetGlobalVectorArray(LitK, litK); Shader.SetGlobalFloat(LitCount, c); near.RemoveAll(x => !x.Chosen && x.Weight <= 0 && Off(x));
         }
         // The torch in his hand gets the lens of the plan: a bright middle, a dirty ring, a quick end.
-        Light hand; void Hand() { if (hand) return; var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) { hand.cookie = Cookies.Get("torch"); var back = hand.transform.Find("Spill"); if (back) back.localPosition = new Vector3(-1f, .75f, -.45f); /* what the walls give back falls on the side of the hand that he sees */ } }
+        Light hand; UniversalAdditionalLightData handData; float find; void Hand() { if (hand || (find -= .12f) > 0) return; find = 1; /* looked for once a second, not eight times: he has none in half of the game */ var g = GameObject.Find("Torch"); if (g && g.TryGetComponent(out hand)) { hand.cookie = Cookies.Get("torch"); if (Tiers.Now.Lean && hand.TryGetComponent(out handData)) { handData.customShadowLayers = true; handData.shadowRenderingLayers = Merged.Slot(Merged.HandSlot); } var back = hand.transform.Find("Spill"); if (back) back.localPosition = new Vector3(-1f, .75f, -.45f); /* what the walls give back falls on the side of the hand that he sees */ } }
         /// <summary>What the burning lamps throw back from floors to a point: for the hands in front of the eye, which have an ordinary material.</summary>
         public Color Around(Vector3 p)
         {
             var e = Vector3.zero; for (int i = 0; i < backs; i++) { var b = backBox[i]; float room = Mathf.Clamp01(1 - Mathf.Max(Mathf.Max(b.x - p.x, p.x - b.z), Mathf.Max(b.y - p.z, p.z - b.w)) / 1.2f); if (room <= 0) continue; float r2 = back[i].w * back[i].w, q = ((Vector3)back[i] - p).sqrMagnitude; e += (Vector3)backK[i] * (room * r2 / (q + r2)); }
             return new Color(e.x, e.y, e.z);
         }
-        int backs;
+        int backs; /** made once: a comparison that knows the eye would be new memory in every frame */ static Vector3 backEye; static readonly System.Comparison<Real> backOrder = (a, b) => Near(b, backEye).CompareTo(Near(a, backEye));
         static float Near(Real x, Vector3 eye) => (x.Sky ? 6 : 1) * x.Pool * x.Pool * x.Back.maxColorComponent * x.Shown * x.Weight / (30 + (x.Hit - eye).sqrMagnitude);
         // the glass of a fitting lights up, or the front of the machine the light comes from
         static float Reach(Real x) => x.Fit.Id switch { "cabinet" or "vending" or "tv_wall" => 1.25f, "crt" or "monitor" or "lightbox" => .9f, "candle" or "candle_group" => .7f, "troffer" or "panel" or "batten" => 1.0f, "screen_bounce" => 3.5f, _ => .42f };
@@ -257,9 +257,12 @@ namespace OneWatching.World
             for (int pass = 0; pass < 2 && dark > 0; pass++) foreach (var x in near) { if (dark <= 0) break; if (!x.Chosen || x.Shadow || !x.CanShadow || pass == 0 && x.Rank == 0) continue; x.Shadow = true; dark--; }
             // A lamp only pays for the rooms its light gets into. Doors open and shut: it is asked again each time.
             if (mall.Merged == null) return; for (int i = 0; i < slots.Length; i++) if (slots[i] is { Shadow: false } gone) { gone.Slot = -1; slots[i] = null; }
-            foreach (var x in near) { if (!x.Shadow || x.Sky || x.Follow != null || !x.Data) continue; if (x.Slot < 0) { x.Slot = System.Array.IndexOf(slots, null); if (x.Slot >= 0) slots[x.Slot] = x; } if (x.Slot >= 0) mall.Merged.Reaches(x.Slot, mall.Rooms.Lit(x.Zone, x.Pos, x.Dir, x.Angle)); uint own = x.Slot >= 0 ? Merged.Slot(x.Slot) : Merged.Everything; if (x.Data.shadowRenderingLayers != own) x.Data.shadowRenderingLayers = own; }
+            float ball = UniversalRenderPipeline.asset is { } urp ? urp.shadowDistance : 0; /* no shadow is drawn further from the eye */ if (handData && hand.isActiveAndEnabled) mall.Merged.Reaches(Merged.HandSlot, mall.Rooms.All | RoomMask.Bit(mall.StreetZone), eye, HandReach, eye, 0);
+            foreach (var x in near) { if (!x.Shadow || x.Follow != null || !x.Data) continue; if (x.Slot < 0) { x.Slot = System.Array.IndexOf(slots, null); if (x.Slot >= 0) slots[x.Slot] = x; } if (x.Slot >= 0) mall.Merged.Reaches(x.Slot, Rooms(x), x.Pos, x.Range, eye, ball, x.Story && x.Dir == x.Way ? mall.Merged.Sight?.Of(x.Id, x.Pos) : null); uint own = x.Slot >= 0 ? Merged.Slot(x.Slot) : Merged.Everything; if (x.Data.shadowRenderingLayers != own) x.Data.shadowRenderingLayers = own; }
         }
-        readonly Real[] slots = new Real[Merged.Slots];
+        readonly Real[] slots = new Real[Merged.Slots]; /** On phones the building throws a shadow in the light of his own torch only this near: the lamp is beside the eye, further off its shadows hide behind what throws them. What moves throws one at any distance. */ const float HandReach = 6f;
+        // The moon hangs above the roof and comes down through more than one storey: whatever room it passes belongs to it, too.
+        /** the sky comes from outside, through several rooms and past the walls of others: one that is left out lets it through */ RoomMask Rooms(Real x) => x.Sky ? mall.Rooms.All | RoomMask.Bit(mall.StreetZone) : mall.Rooms.Lit(x.Zone, x.Pos, x.Dir, x.Angle);
         // a lamp two storeys away behind a door matters less than the one over his head
         bool Same(int zone, Vector3 eye) { var b = boxes[zone]; var y = tall[zone]; return eye.x > b.x - 3 && eye.x < b.z + 3 && eye.z > b.y - 3 && eye.z < b.w + 3 && eye.y > y.x - 6 && eye.y < y.y + 6; }
         bool Seen(Real x) { var p = x.Pos; float r = x.Range; if (x.Angle > 0 && x.Angle < 120) { float half = x.Angle * .5f * Mathf.Deg2Rad; r = x.Range / (2 * Mathf.Cos(half)); if (half > .785f) r = x.Range * Mathf.Sin(half); p += x.Dir * (half > .785f ? x.Range * Mathf.Cos(half) : r); } foreach (var q in frustum) if (q.GetDistanceToPoint(p) < -r) return false; return true; }

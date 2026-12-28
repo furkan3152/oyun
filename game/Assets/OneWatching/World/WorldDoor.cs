@@ -181,6 +181,13 @@ namespace OneWatching.World
             }
         }
         /// <summary>Hidden together with its two rooms.</summary>
+        int number = -2; byte[] asked; readonly System.Collections.Generic.List<(Renderer r, UnityEngine.Rendering.ShadowCastingMode cast)> dark = new();
+        /// <summary>A leaf that no look from where he stands can meet, open or shut, only throws its shadow.</summary>
+        internal void Met(SightMap map, byte[] bits)
+        {
+            if (rs == null || ReferenceEquals(bits, asked)) return; asked = bits; if (number == -2) number = map.Thing("door:" + Id, transform.position); bool gone = !SightMap.Has(bits, number); if (gone == dark.Count > 0) return;
+            foreach (var (r, cast) in dark) if (r) r.shadowCastingMode = cast; dark.Clear(); if (!gone) return; foreach (var r in rs) if (r && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) { dark.Add((r, r.shadowCastingMode)); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; }
+        }
         internal void Cull(RoomMask seen) { if (rs == null) return; bool on = roomA < 0 && roomB < 0 || seen.Has(roomA) || seen.Has(roomB); for (int i = 0; i < rs.Length; i++) if (rs[i]) rs[i].forceRenderingOff = !on; }
     }
 }

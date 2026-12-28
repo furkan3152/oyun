@@ -21,7 +21,7 @@ namespace OneWatching.World
         public void Add(string type, string ending, int triangles, float off) => all[type + ending] = new LightModel(type + ending, triangles, off);
         public bool Find(string type, string ending, out LightModel m) => all.TryGetValue((type ?? "") + ending, out m);
         static readonly string[] faces = { "peeky", "doll", "mannequin", "plush", "angel", "statue", "puppet", "mascot", "mask", "head", "bust", "sheeted", "figure", "portrait", "horse", "costume", "porcelain" };
-        /// <summary>A thing with a face or the shape of somebody. No level leaves anything out of it but what its own versions leave out.</summary>
+        /// <summary>A thing with a face or the shape of somebody. Far away it keeps every eye and finger: its outline moves a quarter as far as that of a shelf.</summary>
         public static bool Face(string type) { if (type != null) foreach (var f in faces) if (type.Contains(f)) return true; return false; }
         /// <summary>Does this level draw the near version instead of the full model?</summary>
         public static bool Lighter(TierSpec t) => t.Phone || t.Tier == Tier.PcLow;
@@ -38,6 +38,8 @@ namespace OneWatching.World
         {
             bool light = Lighter(t); return Mathf.Max(light ? LeastPhone : LeastPc, off * Mathf.Abs(m11) * 540f / (light ? LinesPhone : LinesPc) * (light ? Mathf.Max(t.Sight, .6f) : 1f));
         }
+        /// <summary>From how many metres on something may lie this far off in a mesh that keeps its pictures: there is no nearest distance.</summary>
+        public static float From(float off, TierSpec t, float m11) { bool light = Lighter(t); return off * Mathf.Abs(m11) * 540f / (light ? LinesPhone : LinesPc) * (light ? Mathf.Max(t.Sight, .6f) : 1f); }
         /// <summary>The stand-in for the shadow, or null: then the thing throws its own, as it always does where there is strength enough.</summary>
         public string ShadowOf(string type, TierSpec t) => Find(type, Shade, out var m) && Lighter(t) ? m.File : null;
     }

@@ -3,7 +3,7 @@
 usage: tools/dev/phone_budget.py [--high | --pc] [--all] [--memory]     without a word: phone low. --high: phone high. --pc: the computer. --all: every place, not only the worst twenty. --memory: only the memory of the joined meshes
 For every place the worst of twelve directions. Doors stand open unless the story shuts them there. Steps with a torch are counted with the torch, all others with the first lamps of their scene; a place without a scene with the torch.
 picture: rooms and props as they are joined, one figure and his arms (60,000). shadows: only the building; the figures have 60,000 of their own. On the two stronger levels of the computer the picture is sent twice (floor reflections need the depth of it first): "together" is twice the picture and the shadows.
-Not counted: door leaves, ropes, glass, crowd, haze and glow, the interface. Shadows without a stand-in: 71 of 100 triangles are left, measured in the game."""
+Not counted: door leaves, bodies of lamps, ropes, glass, crowd, haze and glow, the interface. The joined meshes agree with the engine, the rest does not: the phone level in the engine draws 830 to 1000 times with 360,000 to 450,000 triangles on the concourse where this says 570 to 740 and 280,000 to 330,000. Shadows without a stand-in: 71 of 100 triangles are left, measured in the game."""
 import collections, functools, json, math, os, re, sys
 import ctypes, subprocess
 import numpy as np

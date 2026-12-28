@@ -120,7 +120,7 @@ namespace OneWatching.World
         }
         /// <summary>A lamp the story hung up or one that hangs here from the start, else the lamp of lighting.json with this name.</summary>
         public ILamp Lamp(string id) => id == null ? null : lamps.TryGetValue(id, out var l) ? l : air?.Ask(id); public void LightAs(string beat) => air?.As(beat);
-        public void RemoveLamp(string id) { if (id == null || !lamps.TryGetValue(id, out var l)) return; if (l.Shaft) mall.Shared.RemoveAll(x => x.r == l.Shaft); l.Destroy(); lamps.Remove(id); RefreshLamps(); }
+        public void RemoveLamp(string id) { if (id == null || !lamps.TryGetValue(id, out var l)) return; if (l.Shaft || l.Bulb) mall.Shared.RemoveAll(x => x.r == l.Shaft || x.r == l.Bulb); l.Destroy(); lamps.Remove(id); RefreshLamps(); }
         void RefreshLamps() { lampList.Clear(); lampList.AddRange(lamps.Values); }
         // Lamps with a body that hang in the mall from the start, switched off.
         void Named()
@@ -134,7 +134,7 @@ namespace OneWatching.World
         public string RoomAt(Vector3 p) => p.x > 150 ? bedroom != null && (p - BedroomSet.Origin).sqrMagnitude < 100 ? "bedroom" : null : mall?.Layout.RoomAt(p);
         public IDoor Door(string id) => id != null && mall.Doors.TryGetValue(mall.Layout.Real(id), out var d) ? d : null; public IEnumerable<IDoor> Doors => mall.Doors.Values;
         public GameObject Prop(string id) { if (id == null || !mall.Props.TryGetValue(id, out var g)) return null; if (g) { mall.Merged?.Ask(g); return g; } mall.Props.Remove(id); return null; }
-        /** the picture tool compares both */ void Apart(bool on) { mall.Merged?.Apart(on); culler.Refresh(); } void Rejoin() { mall.Merged?.LookAll(true); culler.Refresh(); }
+        /** the picture tool compares both */ void Apart(bool on) { mall.Merged?.Apart(on); culler.Refresh(); } /** it does not wait until the rooms around him have been joined bit by bit */ void JoinNow() => mall.Merged?.JoinNow(); void Rejoin() { mall.Merged?.LookAll(true); culler.Refresh(); }
         // Last of all, when everybody has hung up what belongs to him. The plinths get dusty and the hands of the clock go round: they stay as they are.
         void Merge()
         {

@@ -8,11 +8,26 @@ namespace OneWatching.World
     /// An opening is only a rectangle in the picture; this knows that the walkway above the ceiling cannot be seen through the glass roof although it lies right behind its edge. It never says no when it does not know: a new thing, one that was moved in the layout, an eye outside every room.</summary>
     public sealed class SightMap
     {
-        class File { public float view, cell; public string[] keys; public Dictionary<string, int[]> at; public Dictionary<string, string> seen; }
+        class File { public float[] shade; public Dictionary<string, Lamp> lamps; public float view, cell; public string[] keys; public Dictionary<string, int[]> at; public Dictionary<string, string> seen; }
         readonly Dictionary<string, int> index = new(StringComparer.Ordinal); readonly Dictionary<string, int[]> at; readonly Dictionary<string, byte[]> seen = new(StringComparer.Ordinal); readonly float view;
         /// <summary>edge of the parts the room models were cut into; the game has to cut them the same way</summary>
-        public float Cell { get; } public int Keys => index.Count; public int Views => seen.Count;
-        SightMap(File f) { view = f.view; Cell = f.cell; at = f.at; for (int i = 0; i < f.keys.Length; i++) index[f.keys[i]] = i; foreach (var (k, v) in f.seen) seen[k] = Convert.FromBase64String(v); }
+        public float Cell { get; } /** edge of the parts of a room it was looked from */ public float View => view; public int Keys => index.Count; public int Views => seen.Count;
+        /// <summary>What a lamp that stays where it is lights first: whatever lies behind that is dark already and need not be drawn into its shadows.</summary>
+        public sealed class Lamp
+        {
+            public int[] at; public string things; /** for each size of shadow parts, room and numbers of the parts */ public Dictionary<string, int[]>[] cells; byte[] bits;
+            /// <param name="keys">numbers of the things; null: one of them is not known, so it is always drawn</param> <param name="cell">the part of the room model that is with them, -1: none</param>
+            public bool Meets(int[] keys, string room, int cell, int size)
+            {
+                if (keys == null || size < 0 || cells == null || size >= cells.Length) return true; bits ??= Convert.FromBase64String(things ?? ""); foreach (int k in keys) if (Has(bits, k)) return true; return cell >= 0 && cells[size].TryGetValue(room, out var c) && Array.BinarySearch(c, cell) >= 0;
+            }
+        }
+        readonly Dictionary<string, Lamp> lamps; readonly float[] shade;
+        /// <summary>Null: this lamp is not known, or it stands somewhere else now.</summary>
+        public Lamp Of(string id, Vector3 pos) { if (id == null || lamps == null || !lamps.TryGetValue(id, out var l) || l.at is not { Length: 3 }) return null; for (int k = 0; k < 3; k++) if (Mathf.Abs(pos[k] * 10 - l.at[k]) > 1.01f) return null; return l; }
+        /// <summary>Number of a size of shadow parts, -1 when the map was made for others.</summary>
+        public int Size(float cell) { for (int i = 0; i < (shade?.Length ?? 0); i++) if (Mathf.Approximately(shade[i], cell)) return i; return -1; }
+        SightMap(File f) { lamps = f.lamps; shade = f.shade; view = f.view; Cell = f.cell; at = f.at; for (int i = 0; i < f.keys.Length; i++) index[f.keys[i]] = i; foreach (var (k, v) in f.seen) seen[k] = Convert.FromBase64String(v); }
         /// <returns>null when there is no such file, or none that can be read: then everything is seen</returns>
         public static SightMap Parse(string json) { if (string.IsNullOrEmpty(json)) return null; try { var f = JsonConvert.DeserializeObject<File>(json); return f?.keys == null || f.seen == null || f.at == null || !(f.view > 0) ? null : new SightMap(f); } catch (Exception e) when (e is JsonException or FormatException) { Debug.LogWarning("World: sight.json could not be read: " + e.Message); return null; } }
         /// <summary>The number of a thing that stands where it stood when the map was made; -1: unknown, always seen.</summary>
