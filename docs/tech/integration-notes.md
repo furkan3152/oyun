@@ -49,7 +49,7 @@ First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends
 | 12 | habits are noted by the player code, enemies, tasks and side rooms (`c.Extras`, `c.SideRoom`, `c.Probe`, `NightPanels.Early`) | PROBE for the browser tabs of c0.02 is not noted |
 | 13 | `IPlayer.LowerLight(seconds)` | |
 | 14 | `GameInput.HeldRaw`; [E] belongs to an open question first | |
-| 15 | supper is `c1.07b_supper` and goes back to the checkpoint | never played |
+| 15 | supper is `c1.07b_supper` and goes back to the checkpoint | in the engine, goes on to c1.07 and c1.08 |
 | 16 | `tools/story/export_nights.py` + `CompareNightsTests`; without `OW_NIGHTS=<file>` the test writes 300 nights itself | 600 nights, no difference |
 | 17 | speedrun and streamer mode stand as in `16-two-player-and-modes.md`, 3 and 4. Start, cuts and ranks: `Modes/Logic/Speedrun.cs`; page, card and rules: `UI/Views/SpeedViews.cs`, `UI/Service/UIService.Speed.cs`; times under `sr2_*`. The ways of each chapter on `layout_next.json` at 3.5 m/s are 182, 220, 118, 255 and 108 s, so the ranks of 16 stand. `NightStills` takes pictures of the night through `IWorld.TakePicture`; `NightAlbum` (flag `stills`, folder `night` beside the save) gives them to the wall of c4.02, to "Continue" and to the list of chapters. Pictures the player saves lie in `pictures` beside the save | read and tested without the engine; ranks are to be set again after twenty real runs |
 | 18 | in `Contracts`, `Ev` and `Editor/ImportRules.cs`; room models have an id space of their own | |
@@ -74,6 +74,17 @@ Read, compiled and tested as plain logic; none of it has been played in the engi
 - **A run after a run:** thrown and pinned things, the closet clock, film spots, overrides of lamps and the picture of the wall are emptied at `Ev.RunStarted` or when their beat ends.
 - **Endings** are decided once (`StoryRunner.Decide`, at the end of c5.05, c5.06 and c5.07). An ending without a scene falls back to the last one of the list and says so in the log.
 - **`c4.90`** (the small room behind the screen) leads back to c5.21, not to the next beat of the list.
+
+### The whole night played through (28 December, larger mall, without graphics)
+From c0.01 to the menu with each plan: morning, red light, number eight, viral, take his hand, and the speedrun (seed 140). Each of the eight deaths once, with the restart after it. What stood in the way, so that nobody builds it again:
+- **The rear door of the cinema (c4.06) stayed locked in every night played through.** A beat unlocks its doors only when he looks away. A scene that opened such a door before that threw the unlocking away, and it rattled for the rest of the night: nobody got through the full cinema, and Bellamy's Home (c4.21) was lost. What the plan has unlocked now counts as unlocked for the scene at once (`WorldDoor.Told`, `DoorWant.StillLocked`). From a checkpoint the plan is applied at once, so **a test from the checkpoint never shows this kind of fault.**
+- **The stairs of Bellamy's Home** were taken for furniture and had no walkable surface; nobody but the player could use them (`Solids.IsStep`).
+- **A follower stood still in a narrow doorway for as long as he was watched** and could lock the player in. In a door less than 1.7 m wide a follower goes on until he is past it (`Spacing.Narrow`).
+- **The first film of the night (the doll, c2.04) could be filmed by nobody:** its point lies inside the shelf. `FilmSpots.Shows` lets the thing it sits on not count.
+- **Speedrun, c3.05:** the short chapel waited without a word until he left, and the scene on the glass was over before it began. It hands over inside now, like the long one.
+- **Static fields of a class in several files** are set in no fixed order between the files. `CoopNight2` and `CoopNight3` built theirs from places that were still empty: no game started any more, not even alone. Such values are made when they are first asked for.
+- **Without a graphics card** a render texture cannot be made: `PhoneFeed`, `BreathFog`, `Kit.Grab` and the end of the viral ending ask first.
+- **Fuses.** Without the card from the arcade panel the televisions of c3.03, c3.04 and the desk of c3.10 stay dark for 90, 150 and 80 s, then the picture comes by itself. With it there is no waiting. The tester takes it along now.
 
 ### Voices that are crackle (27 December)
 Decision 19. Files: `tools/voices/` (its README says how), same names and folder as before, `durations.json` with the same mouth envelope.
