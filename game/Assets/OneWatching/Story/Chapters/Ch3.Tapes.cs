@@ -24,12 +24,25 @@ namespace OneWatching
         }
         static Vector3 Beside(string place) { var a = StoryContext.At(place); return a.Pos + a.Rot * new Vector3(1.1f, 0f, .75f); }
         static Vector3 Set(StoryContext c, string id, string[] places) { int k = Stands(c, id, places); return (k == 0 ? PropAt(id, StoryContext.Pos(places[0])) : Beside(places[k])) + Vector3.up * 1.05f; }
-        /// <summary>A fuse, a socket, a picture. Whoever does nothing for ninety seconds is shown it all the same, as tapes do that were stopped in the middle. False: he has gone on without it.</summary>
-        static async Awaitable<bool> Socket(StoryContext c, string id, string[] places, string rooms, Func<bool> gone, float alone = 90f)
+        /// <summary>A fuse, a socket, a picture. Whoever has no fuse sees that the set is not dead: it hums, its tube tries once and again, and before half a minute is over somebody has pushed a fuse in from behind, whom one only hears. False: he has gone on without it.</summary>
+        static async Awaitable<bool> Socket(StoryContext c, string id, string[] places, string rooms, Func<bool> gone, float alone = Alone)
         {
-            string place = null; bool itself = false;
-            await c.Race(async b => { place = await b.Cart(id, places, gone, () => Set(c, id, places)); }, async b => { float t = 0f; while (t < alone) { if (Among(b.Room, rooms)) t += b.Dt; else if (t > 0f && alone < 1000f) { using var back = b.Goal("goto", places[0], StoryContext.Pos(places[0]), 1.5f); await b.Until(() => Among(b.Room, rooms)); } await b.Frame(); } itself = true; });
-            if (place == null && !itself) return false; var set = Set(c, id, places); if (itself) { c.Sfx("elec_spark", set, .5f); await c.Wait(.5f); } c.Sfx("tv_on", set, .8f); c.Loop("crt_whine_loop", c.S.Point("tv", set, Quaternion.identity), .25f, 9f); await c.Wait(.6f); return true;
+            string place = null; bool itself = false, tries = false; if (alone < 1000f) c.Beside(b => Hums(b, id, places, rooms, () => place != null || itself || gone != null && gone()));
+            async Awaitable Tries(StoryContext b, float seconds) { if (tries) return; tries = true; var at = Set(b, id, places); b.Sfx("elec_spark", at, .35f); Tube(b, id, at, true); await b.Wait(seconds * .4f); Tube(b, id, at, false); await b.Wait(.09f); Tube(b, id, at, true); await b.Wait(seconds * .6f); Tube(b, id, at, false); tries = false; }
+            await c.Race(async b => { place = await b.Cart(id, places, gone, () => Set(c, id, places), () => b.Beside(q => Tries(q, .9f))); }, async b => { float t = 0f; int n = 0; while (t < alone) { if (Among(b.Room, rooms)) { t += b.Dt; if (n < Wakes.Length && t > alone * Wakes[n]) { float s = .7f + n * .5f; n++; b.Beside(q => Tries(q, s)); } } else if (t > 0f && alone < 1000f) { using var back = b.Goal("goto", places[0], StoryContext.Pos(places[0]), 1.5f); await b.Until(() => Among(b.Room, rooms)); } await b.Frame(); } itself = true; });
+            if (place == null && !itself) return false; var set = Set(c, id, places); if (itself) { Vector3 back = set + (set - c.Me).normalized * .5f; c.Sfx("cloth_move", back, .6f); await c.Wait(.8f); c.Sfx("mg_fuse_in", back, .9f); await c.Wait(.35f); c.Sfx("elec_spark", set, .5f); await c.Wait(.4f); } Tube(c, id, set, false); c.Sfx("tv_on", set, .8f); c.Loop("crt_whine_loop", c.S.Point("tv", set, Quaternion.identity), .25f, 9f); await c.Wait(.6f); return true;
+        }
+
+        /** without a fuse, in the same room: so long until it runs by itself */ internal const float Alone = 26f; /** and when it tries, in parts of that */ static readonly float[] Wakes = { .16f, .5f, .78f };
+        /// <summary>The tube glows for a moment, and lights whoever stands before it.</summary>
+        static void Tube(StoryContext c, string id, Vector3 at, bool on)
+        {
+            string glow = "glow_" + id; if (G.World == null) return; if (on) { var to = Flatten(c.Me - at); G.World.AddLamp(glow, at + to * .45f, to, new Color(.6f, .75f, 1f), .55f, 4.5f); c.OnLeave(() => G.World?.RemoveLamp(glow)); c.Sfx("crt_on", at, .5f); } else if (G.World.Lamp(glow) != null) { G.World.RemoveLamp(glow); c.Sfx("crt_off", at, .5f); }
+        }
+        /// <summary>A transformer that is waiting: quiet, but one can walk after it. It gets louder as he comes near with nothing in his hands.</summary>
+        static async Awaitable Hums(StoryContext c, string id, string[] places, string rooms, Func<bool> over)
+        {
+            await c.Until(() => over() || Among(c.Room, rooms)); if (over()) return; int hum = c.LoopAt("mg_hum", Set(c, id, places), .22f, 12f); while (!over() && Among(c.Room, rooms)) { G.Audio?.LoopParam(hum, Mathf.Lerp(.38f, .16f, Flat(Set(c, id, places), c.Me) / 8f), 1f); await c.Wait(.2f); } G.Audio?.StopLoop(hum, .3f);
         }
 
         // ---- the people of 1996
@@ -72,7 +85,7 @@ namespace OneWatching
         }
         /// <summary>For the scenes after it: the first tape is still waiting, one door further on.</summary>
         static void OpeningWaits(StoryContext c) { if (!Seen(c, "T1")) c.Beside(async b => { await Opening(b, () => false, float.MaxValue); }); }
-        static async Awaitable<bool> Opening(StoryContext c, Func<bool> gone, float alone = 90f)
+        static async Awaitable<bool> Opening(StoryContext c, Func<bool> gone, float alone = Alone)
         {
             if (!await Socket(c, "studio_tv", openingPlaces, "studio_1996", gone, alone)) return false; var set = Set(c, "studio_tv", openingPlaces);
             c.Sfx("phone_charge", set, .7f); G.UI?.Toast(StoryContext.T("c3_03_ui_charge"), 3f); if (c.First("c3_03_danny_01")) await c.Say("c3_03_danny_01");
@@ -113,7 +126,7 @@ namespace OneWatching
         static async Awaitable HourNine(StoryContext c)
         {
             if (Seen(c, "T2")) return; c.Objective("c3_04_ui_01", "tv_cart_archive", "c3_04_ui_01_hint"); var one = EngineOn ? null : Figure("archive_one", By("archive_center", -3.4f, 2.6f), 180f, "look_over_shoulder", MannequinState.Stalker); if (one != null) one.Speed = .8f;
-            using var g = c.Goal("interact", "use_archive_tv", Set(c, "archive_tv", ninePlaces), 2f); await Nine(c, () => Among(c.Room, "chapel generator") || EngineOn, 150f); c.Done();
+            using var g = c.Goal("interact", "use_archive_tv", Set(c, "archive_tv", ninePlaces), 2f); await Nine(c, () => Among(c.Room, "chapel generator") || EngineOn, Alone); c.Done();
         }
         /// <summary>For the scenes after it: the applause has been rolled into the corridor, and it goes on until the engine runs.</summary>
         static void NineWaits(StoryContext c) { ArchiveClaps(c); if (!Seen(c, "T2") && !EngineOn) c.Beside(async b => { await Nine(b, () => EngineOn, float.MaxValue); }); }
@@ -162,7 +175,7 @@ namespace OneWatching
                 using (var cassette = c.Spot("tape_6", desk + Vector3.up * .05f, "t6_label", _ => { c.Sfx("vhs_insert", desk); c.S.Progress(); }, 0f, 2f))
                     await c.Race(async b => { await b.Use(cassette); using var g = b.Goal("interact", "use_control_desk", desk, 2f); await b.Cart("control_desk", linePlaces, null, () => desk); },
                         // Whoever leaves it lying hears it start behind his back, and it is her voice.
-                        async b => { float t = 0f; while (t < 80f && !Upstairs(b)) { await b.Frame(); if (Among(b.Room, "studio_1996")) t += b.Dt; if (t > 4f && (!Among(b.Room, "studio_1996") || b.Near("studio_door", 3f))) break; } behind = true; });
+                        async b => { float t = 0f; int n = 0, hum = c.LoopAt("mg_hum", desk, .25f, 10f); c.Beside(async q => { await q.Until(() => behind || Seen(q, "T6")); G.Audio?.StopLoop(hum, .3f); }); while (t < Alone + 6f && !Upstairs(b)) { await b.Frame(); if (Among(b.Room, "studio_1996")) { t += b.Dt; if (n < Wakes.Length && t > (Alone + 6f) * Wakes[n]) { n++; b.Beside(async q => { b.Sfx("elec_spark", desk, .35f); Tube(q, "control_desk", desk + Vector3.up * .3f, true); await q.Wait(.8f); Tube(q, "control_desk", desk + Vector3.up * .3f, false); }); } } if (t > 4f && (!Among(b.Room, "studio_1996") || b.Near("studio_door", 3f))) break; } behind = true; });
                 if (Upstairs(c)) return; c.Sfx("vhs_play", desk); if (behind) { c.S.Place("nell", c.S.Point("desk", desk, Quaternion.identity)); await c.Wait(1.2f); await c.Say("t6_doll_01"); await c.Wait(.6f); }
                 await c.Tape("T6", "studio_audience", LineTape); Strike(c); c.Done(); c.Set(Daffodil, c.Get(Daffodil, "")); DryDaffodil(c);
             }

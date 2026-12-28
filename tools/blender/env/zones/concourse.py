@@ -187,9 +187,16 @@ def lift_block(z, st):
         if st == 'f': z.flat(sbox(-2, y, 2, y + h), '+x', 20, clad)
     # cabin
     c0, c1, cw = 17.24, 19.2, 1.0; W = 'mat_wood_walnut'
-    z.quad((c1, y, -cw), (c1, y, cw), (c1, y + 2.5, cw), (c1, y + 2.5, -cw), 'mat_chrome'); z.flat(sbox(c0, y, c1, y + 2.5), '+z', -cw, W); z.flat(sbox(c0, y, c1, y + 2.5), '-z', cw, W); z.flat(sbox(c0, -cw, c1, cw), '+y', y + .001, 'mat_rubber'); z.flat(sbox(c0, -cw, c1, cw), '-y', y + 2.5, 'mat_steel'); z.flat(sbox(c0 + .4, -.6, c1 - .4, .6), '-y', y + 2.49, 'emi_panel_warm', w=.2)
+    if st == 'b':      # down here it opens on both sides: no mirror, the lining runs on to the second door
+        c1 = 19.76
+        for s in (-1, 1): z.flat(sbox(-s * cw if s > 0 else .8, y, -.8 if s > 0 else cw, y + 2.5), '-x', c1, 'mat_steel')
+        z.flat(sbox(-.8, y + 2.4, .8, y + 2.5), '-x', c1, 'mat_steel')
+        for s in (-1, 1): z.box(c1 - .01, y, min(s * .8, s * .9), 19.94, y + 2.4, max(s * .8, s * .9), 'mat_steel', b=.004)
+        z.box(c1 - .01, y + 2.4, -.9, 19.94, y + 2.5, .9, 'mat_steel', b=.004); z.box(c1 - .02, y - .02, -.8, 19.94, y + .004, .8, 'mat_steel', b=.002)
+    else: z.quad((c1, y, -cw), (c1, y, cw), (c1, y + 2.5, cw), (c1, y + 2.5, -cw), 'mat_chrome')
+    z.flat(sbox(c0, y, c1, y + 2.5), '+z', -cw, W); z.flat(sbox(c0, y, c1, y + 2.5), '-z', cw, W); z.flat(sbox(c0, -cw, c1, cw), '+y', y + .001, 'mat_rubber'); z.flat(sbox(c0, -cw, c1, cw), '-y', y + 2.5, 'mat_steel'); z.flat(sbox(c0 + .4, -.6, c1 - .4, .6), '-y', y + 2.49, 'emi_panel_warm', w=.2)
     for s in (-1, 1): z.flat(sbox(s * .8 if s > 0 else -cw, y, cw if s > 0 else -.8, y + 2.5), '+x', c0, 'mat_steel')
-    z.flat(sbox(-.8, y + 2.4, .8, y + 2.5), '+x', c0, 'mat_steel'); z.tube([(c0 + .2, y + .95, cw - .06), (c1 - .06, y + .95, cw - .06), (c1 - .06, y + .95, -cw + .06), (c0 + .2, y + .95, -cw + .06)], .02, 'mat_brass', 8)
+    z.flat(sbox(-.8, y + 2.4, .8, y + 2.5), '+x', c0, 'mat_steel'); [z.tube(q, .02, 'mat_brass', 8) for q in ([[(c0 + .2, y + .95, s * (cw - .06)), (c1 - .12, y + .95, s * (cw - .06))] for s in (-1, 1)] if st == 'b' else [[(c0 + .2, y + .95, cw - .06), (c1 - .06, y + .95, cw - .06), (c1 - .06, y + .95, -cw + .06), (c0 + .2, y + .95, -cw + .06)]])]
     z.light('area', (18.2, y + 2.46, 0), '#ffe9c8', 16, 'main', (1, 1), fixture=True)
     if st != 'b': z.col(17.1, y, -2, 20, y + h, -.98); z.col(17.1, y, .98, 20, y + h, 2); z.col(19.2, y, -1, 20, y + h, 1)
 def kiosk_e(z):

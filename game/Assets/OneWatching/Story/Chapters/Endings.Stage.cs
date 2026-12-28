@@ -166,7 +166,7 @@ namespace OneWatching
             if (!body) return; Vector3 from = body.position; var r0 = body.rotation; var r1 = yaw is { } y ? Quaternion.Euler(0f, y, 0f) : r0; for (float t = 0f; t < seconds && body; t += c.Dt) { float k = Mathf.SmoothStep(0f, 1f, t / seconds); body.SetPositionAndRotation(Vector3.Lerp(from, to, k), Quaternion.Slerp(r0, r1, k)); await c.Frame(); } if (body) body.SetPositionAndRotation(to, r1);
         }
         /// <summary>An invisible floor where feet stand for a scene.</summary>
-        public static void Floor(StoryContext c, Vector3 centre, Vector3 size) { var g = new GameObject("ending_floor") { layer = 8 }; g.transform.SetParent(c.S.Root, false); g.transform.position = centre + Vector3.down * (size.y * 0.5f); g.AddComponent<BoxCollider>().size = size; Physics.SyncTransforms(); c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g); }); }
+        public static void Floor(StoryContext c, Vector3 centre, Vector3 size) { var g = new GameObject("ending_floor") { layer = 8 }; g.transform.SetParent(c.S.Root, false); g.transform.position = centre + Vector3.down * (size.y * 0.5f); g.AddComponent<BoxCollider>().size = size; Physics.SyncTransforms(); float stays = c.Two != null ? 4f : 0f; /* two play: the next scene stands on the same ground, and a few frames lie between the two */ c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g, stays); }); }
         static Shader lit, unlit;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { lit = unlit = null; under = -1; names = 0; request = null; stick = false; }
         /// <summary>A flat piece of something: paper that takes the light, or glass that gives it.</summary>

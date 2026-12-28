@@ -52,7 +52,7 @@ namespace OneWatching.World
         }
         static MatSpec Env(string n, JToken v)
         {
-            string set = S(v["set"]) ?? "smooth", nset = S(v["nset"]) ?? set, mset = S(v["mset"]) ?? S(v["nset"]) ?? set; var m = new MatSpec { Name = n, Base = set + "_a", Normal = nset + "_n", Mask = mset + "_m", Color = Col(v["col"]), Metallic = F(v["metal"], 0), Smooth = F(v["smooth"], 1), NormalScale = F(v["nstr"], 1), Alpha = F(v["alpha"], 1), Through = F(v["through"], 0) };
+            string set = S(v["set"]) ?? "smooth", nset = S(v["nset"]) ?? set, mset = S(v["mset"]) ?? S(v["nset"]) ?? set; var m = new MatSpec { Name = n, Base = set + "_a", Normal = nset + "_n", Mask = mset + "_m", Color = Col(v["col"]), Metallic = F(v["metal"], 0), Smooth = F(v["smooth"], 1), NormalScale = F(v["nstr"], 1), Alpha = F(v["alpha"], 1), Through = F(v["through"], 0), VertexAO = F(v["vao"], 0) };
             if (v["emi"] != null && v["emi"].Type != JTokenType.Null) { m.Emission = Linear(Col(v["emi"])) * F(v["estr"], 5); m.Layer = S(v["layer"]) == "emer" ? 1 : 0; m.EmissionTex = S(v["etex"]) is { } e ? e + "_a" : null; }
             m.Transparent = m.Alpha < .99f; return m;
         }

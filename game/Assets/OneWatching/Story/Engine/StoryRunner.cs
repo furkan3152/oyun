@@ -26,15 +26,15 @@ namespace OneWatching
         void OnDisable() { stills.Off(); Ev.PlayerDied -= OnDied; Ev.RunStarted -= OnRun; Ev.FilmPressed -= state.OnFilm; Ev.BreathSetDone -= state.OnBreathSet; Ev.LineStarted -= state.OnLineStarted; Ev.LineFinished -= state.OnLineFinished; Ev.Answered -= state.Desk.OnAnswered; Ev.VoicemailStopped -= state.Desk.OnVoicemail; Ev.ObjectiveDone -= OnTask; Ev.FilmSpotDone -= OnClip; Halt(); }
         static void OnClip(string id) { foreach (var c in StoryTables.Clips) if (c.Id == id) G.Run?.Night.Once(NightCounters.Clips, c.Beat); }
         static void OnTask(string _) => G.Run?.Mind.AddStrain(Mind.By.Task);
-        void OnRun() => state.Mom.Reset(); void OnDied(string _) { G.Game?.SetMeta("last_death", LastPose(G.Player)); Halt(); }
+        void OnRun() { state.Mom.Reset(); barks.New(); } void OnDied(string _) { G.Game?.SetMeta("last_death", LastPose(G.Player)); Halt(); }
         /// <summary>What he was doing when it ended. On the second playthrough a mannequin at the mall stands like that.</summary>
         static string LastPose(IPlayer p) => p == null ? "reach" : p.HidingIn != null ? "cover_eyes" : p.IsFilming ? "copy_film" : p.IsRunning ? "copy_run" : p.IsCrouching ? "copy_crouch" : p.Flashlight ? "copy_flashlight" : "reach";
 
-        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new(); /** and somebody takes pictures of him */ readonly NightStills stills = new(); /** for two: what the friend did while one was not there */ readonly PairTape tape = new();
+        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new(); /** and somebody takes pictures of him */ readonly NightStills stills = new(); /** what he says under his breath */ readonly NightBarks barks = new(); /** for two: what the friend did while one was not there */ readonly PairTape tape = new();
         void Update() => Tick(Time.deltaTime);
         public void Tick(float dt)
         {
-            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt); stills.Tick(state, dt); tape.Tick(state, dt);
+            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt); stills.Tick(state, dt); barks.Tick(state, dt); tape.Tick(state, dt);
             TickSkip(dt); if (dt > 0f && state.CutDepth == 0 && state.Reel == null) TickCloset(dt);
         }
         /// <summary>He settles down in a hiding place, nothing hunts him: c2.95 plays inside the running scene. Once in a run; whoever leaves before the door opens gets another chance.</summary>

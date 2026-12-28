@@ -42,7 +42,10 @@ namespace OneWatching.Minigames
         protected abstract void Step(float dt, in MgInput i);
         /// <summary>The bot's hands for this step.</summary>
         protected abstract void Auto(ref MgInput o);
-        protected bool Reach(ref MgInput o, Vector2 p, float speed = 1.1f) { var d = p - Ptr; float m = speed * StepLen; o.Move = d.magnitude <= m ? d : d.normalized * m; return d.magnitude < .004f; }
+        /// <summary>Which part comes next: what a good hand would touch now. Null where the wheel or the beat is the whole thing, and at a door code.</summary>
+        public Vector2? NextPart() { if (Done || !Points) return null; aimed = null; var o = new MgInput { Digit = -1 }; Auto(ref o); return aimed; }
+        protected virtual bool Points => false; Vector2? aimed;
+        protected bool Reach(ref MgInput o, Vector2 p, float speed = 1.1f) { aimed = p; var d = p - Ptr; float m = speed * StepLen; o.Move = d.magnitude <= m ? d : d.normalized * m; return d.magnitude < .004f; }
 
         protected void Sound(string n, float vol = 1, float pitch = 1) => Out.Add(new MgEvent { Kind = MgOut.Sound, Name = n, A = vol, B = pitch, At = Ptr });
         /// <summary>Loudness as the enemies hear it, 0..1.</summary>
@@ -65,7 +68,7 @@ namespace OneWatching.Minigames
     /// <summary>Loose cloth-covered wires go back under their screws. Every wire carries a tag; the terminal with the same tag is its place. Holding the screw is the long part, with your back to the room.</summary>
     public sealed class Wires : MgLogic
     {
-        public override MinigameKind Kind => MinigameKind.Wires; public readonly int N, T; public readonly int[] Tag, TermTag; public readonly Vector2[] End, Rest, Term; public readonly float[] Tight; public readonly int[] Seat; public readonly bool[] Fixed; public int Grab = -1, Touch = -1; public readonly float HoldSeconds; float touching, tick; int fixedCount; public int Turning = -1;
+        public override MinigameKind Kind => MinigameKind.Wires; protected override bool Points => true; public readonly int N, T; public readonly int[] Tag, TermTag; public readonly Vector2[] End, Rest, Term; public readonly float[] Tight; public readonly int[] Seat; public readonly bool[] Fixed; public int Grab = -1, Touch = -1; public readonly float HoldSeconds; float touching, tick; int fixedCount; public int Turning = -1;
         const float Near = .042f;
         public Wires(int level, Difficulty d, int seed) : base(level, d, seed)
         {
@@ -114,7 +117,7 @@ namespace OneWatching.Minigames
     /// <summary>Pull what is black, put back what the label asks for. The big slow-blow fuses of a 1990s TV cart.</summary>
     public sealed class Fuses : MgLogic
     {
-        public override MinigameKind Kind => MinigameKind.Fuses; public static readonly int[] Ratings = { 5, 10, 15, 20, 30 };
+        public override MinigameKind Kind => MinigameKind.Fuses; protected override bool Points => true; public static readonly int[] Ratings = { 5, 10, 15, 20, 30 };
         public sealed class Fuse { public int Rating; public bool Blown; public int Slot = -1; public Vector2 Pos, Home; public bool Gone; }
         public readonly int[] Need; public readonly List<Fuse> All = new(); public readonly Vector2[] SlotPos; public Fuse Grab; public bool HasMain, MainOn; public Vector2 MainPos = new(.185f, .1f); int fixedCount; readonly int bad; float leverHold;
         const float Near = .04f;
@@ -318,7 +321,7 @@ namespace OneWatching.Minigames
     /// <summary>The film path, engraved on the side plate: over, under, over. The leader has to pass every roller on the right side.</summary>
     public sealed class Projector : MgLogic
     {
-        public override MinigameKind Kind => MinigameKind.Projector; public readonly int N; public readonly Vector2[] Node; public readonly bool[] Over; public readonly float[] Radius; public readonly bool[] LoopHere; public int Threaded; public bool Grabbed, GateShut, Running; public Vector2 Tip; public float LoopTime, Wrong; public readonly Vector2 GatePos = new(.195f, .02f), MotorPos = new(.195f, -.17f); float press; bool released = true;
+        public override MinigameKind Kind => MinigameKind.Projector; protected override bool Points => true; public readonly int N; public readonly Vector2[] Node; public readonly bool[] Over; public readonly float[] Radius; public readonly bool[] LoopHere; public int Threaded; public bool Grabbed, GateShut, Running; public Vector2 Tip; public float LoopTime, Wrong; public readonly Vector2 GatePos = new(.195f, .02f), MotorPos = new(.195f, -.17f); float press; bool released = true;
         static readonly Vector2[] Path = { new(-.175f, .185f), new(-.07f, .12f), new(.02f, .165f), new(.095f, .075f), new(.09f, -.03f), new(.01f, -.095f), new(-.075f, -.055f), new(-.1f, -.15f), new(-.185f, -.19f) };
         static readonly int[][] Use = { new[] { 0, 1, 3, 5, 8 }, new[] { 0, 1, 2, 3, 4, 6, 8 }, new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 } };
         public Projector(int level, Difficulty d, int seed) : base(level, d, seed)

@@ -76,6 +76,8 @@ namespace OneWatching
         // ---- things that stay found
         /// <summary>A flag that survives death: tapes, notes, dolls, voicemails, clips and replies.</summary>
         public void Keep<T>(string key, T value) { Set(key, value); G.Game?.Keep(key); }
+        /// <summary>How far he has come in this scene. A death and the menu bring him back to here and not to its beginning; on Lost they do not.</summary>
+        public void Reached<T>(string key, T value) { if (Diff == Difficulty.Lost || EqualityComparer<T>.Default.Equals(Get(key, default(T)), value)) return; Keep(key, value); G.Game?.Remember(); }
         /// <summary>Night film spot from the table (beat sheet 9.5). The player module times the clip and pays the reward.</summary>
         /// <param name="from">where one has to stand for it, if it is not simply near by</param>
         public void Clip(string id, Func<Vector3> where, float halfAngle = 20f, float range = 14f, Vector3? from = null)

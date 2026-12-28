@@ -43,12 +43,15 @@ namespace OneWatching
             Checkpoint = d; branches = d.Branches != null ? new(d.Branches) : new(); kept.Clear(); foreach (var k in Flags.Get(KeptKey, new List<string>())) kept.Add(k); Night.Read(Flags);
         }
         /// <summary>Back to the checkpoint. Lasting things stay as they are now, and so does what was paid for them.</summary>
-        public SaveData Rewind()
+        public SaveData Rewind() { var d = Back(); Load(d); return d; }
+        /// <summary>What is kept goes into the save of the checkpoint now, not only with the next death: how far he has come in a long scene, for somebody who stops in the middle of it. False when there is nothing to write it into.</summary>
+        public bool Remember() { if (Checkpoint == null || Checkpoint.Ended != null) return false; Checkpoint = Back(); return true; }
+        SaveData Back()
         {
             var now = Capture(Checkpoint.Beat); var d = Capture(Checkpoint.Beat); d.Branches = Checkpoint.Branches;
             var flags = (JObject)Checkpoint.Flags.DeepClone(); foreach (var (k, v) in now.Flags) if (Keeps(k)) flags[k] = v.DeepClone();
             var items = new Dictionary<string, int>(Checkpoint.Items); foreach (var (k, n) in now.Items) if (Keeps(k)) items[k] = n;
-            d.Flags = flags; d.Items = items; Load(d); return d;
+            d.Flags = flags; d.Items = items; return d;
         }
         /// <summary>After an ending: the save the menu finds. Marked as ended, so that Continue asks where to go on from. Null when nothing was saved yet.</summary>
         public SaveData AfterEnding(string ending)

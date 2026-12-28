@@ -73,10 +73,21 @@ namespace OneWatching
             string[] de = { "110111", "101100", "101110", "101100", "110111" }; for (int y = 0; y < 5; y++) for (int x = 0; x < 6; x++) { int i = (9 - y) * HoldStillGame.W + 28 + x + (x > 2 ? 1 : 0); px[i] = de[y][x] == '1' ? new Color32(238, 226, 190, 255) : new Color32(16, 14, 22, 255); }
             var tex = new Texture2D(HoldStillGame.W, HoldStillGame.H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "LineEight" }; tex.SetPixels32(px); tex.Apply(false); G.World?.SetScreen(screen, tex); c.OnLeave(() => { G.World?.SetScreen(screen, null); UnityEngine.Object.Destroy(tex); });
         }
+        /// <summary>After the first death: the seat of the racing machine is lit from inside, somebody breathes in there and holds it, and in front of it lies one shoe. It goes on until he has sat in a hiding place once, and there is nobody in it.</summary>
+        static async Awaitable SomebodySatHere(StoryContext c)
+        {
+            const string id = "hide_sim", glow = "sim_glow"; if (G.Layout == null || !G.Layout.Hide.TryGetValue(id, out var h) || G.World == null) return; Vector3 seat = h.Pos + Vector3.up * .95f, front = h.Pos + Quaternion.Euler(0f, h.Yaw, 0f) * Vector3.forward * .9f; bool sat = G.Player?.HidingIn != null; void In(string what) { if (what != null) sat = true; } Ev.HideChanged += In; c.OnLeave(() => Ev.HideChanged -= In); if (sat) return;
+            var lamp = G.World.AddLamp(glow, seat, Vector3.down, new Color(.45f, .8f, 1f), .7f, 4.5f); c.OnLeave(() => G.World?.RemoveLamp(glow)); if (AssetCatalog.Has<GameObject>("shoe_single")) c.Spawn("shoe_single", front, h.Yaw + 24f, "sim_shoe"); bool told = false;
+            while (!sat)
+            {
+                c.Sfx("breath_in_slow", seat, .8f); if (!told && c.Near(h.Pos, 9f)) { told = true; c.Caption("cap_breath_close", seat, 2.5f); } if (lamp != null) lamp.Intensity = .85f; await c.Wait(1.7f); c.Sfx("breath_out_slow", seat, .7f); if (lamp != null) lamp.Intensity = .5f; await c.Until(() => sat, 3.4f);
+            }
+            if (lamp != null) lamp.On = false; c.Sfx("light_switch_far", seat, .4f); // now it is dark in there, and that is what he wants
+        }
         /// <summary>They stand between the machines like everything else in here. The first who kill.</summary>
         static async Awaitable FromTheDark(StoryContext c, Noise n)
         {
-            await c.Until(() => n.Screams && c.Room == "arcade"); await c.Wait(9f); await c.Until(() => !c.S.Speaking && c.Room == "arcade" && !watching); n.Woken = true;
+            await c.Until(() => n.Screams && c.Room == "arcade"); if (G.Game is { DeathsHere: > 0 }) c.Beside(SomebodySatHere); await c.Wait(G.Game is { DeathsHere: > 0 } ? 15f : 9f); await c.Until(() => !c.S.Speaking && c.Room == "arcade" && !watching); n.Woken = true;
             foreach (var id in arcadeIds) { if (G.Enemies?.Mannequin(id) is not { } m) continue; await c.Until(() => !m.Transform || !m.SeenNow && Flat(m.Transform.position, c.Me) > 4f, 30f); if (m.Transform) m.State = MannequinState.Hunting; await c.Wait(5f, 9f); }
         }
 
@@ -123,10 +134,10 @@ namespace OneWatching
         {
             Vector3 Lens() => p.Transform ? p.Transform.position + Vector3.up * 2f : Pane; bool Close() => Flat(c.Me, Pane) < 15f && c.Room == "concourse_f"; await c.Until(Close);
             c.Beside(async b => { await b.Until(() => InView(Lens()) || Flat(b.Me, Pane) < 8f); await b.Wait(.8f); await Quiet(b); if (b.First("corner_of_your_eye")) await b.Say("c2_08_danny_01"); }); m.State = MannequinState.Hunting; if (c.Diff == Difficulty.Viewer) m.Speed *= .7f;
-            c.Beside(async b => { await b.Until(() => G.Player is { IsRunning: true } && Flat(b.Me, Pane) < 8f); b.Sfx("glass_knuckles", Pane, .8f); b.Caption("cap_glass_tap", Pane); }); c.Beside(async b => { while (true) { await b.Idle(16f); if (Close()) { b.Sfx("glass_tap", Pane, .6f); b.Caption("cap_glass_tap", Pane); } await b.Wait(14f); } });
+            c.Beside(async b => { await b.Until(() => { float d = Flat(b.Me, Pane); return d < (G.Player is { IsRunning: true } ? 8f : 5.5f) && (G.Player is { IsRunning: true } || !b.Looking(Pane, 30f)); }); b.Sfx("glass_knuckles", Pane, .8f); b.Caption("cap_glass_tap", Pane); }); c.Beside(async b => { while (true) { await b.Idle(16f); if (Close()) { b.Sfx("glass_tap", Pane, .6f); b.Caption("cap_glass_tap", Pane); } await b.Wait(14f); } });
 
             // The lens goes from him to the figure. A whir. An arm goes up, slowly, the way one shows somebody
-            await c.Until(() => Flat(c.Me, Pane) < 9f || c.Get(ArmUp, false)); await c.Wait(2.2f); await Quiet(c, 6f); m.State = MannequinState.Prop; p.LookAt(m.Transform); c.Sfx("lens", Lens(), .9f); c.Caption("cap_lens", Lens()); await c.Wait(.9f); if (Flat(c.Me, Pane) < 14f) c.Glance(Lens(), .28f, 1.6f);
+            await c.Until(() => Flat(c.Me, Pane) < 11f || c.Get(ArmUp, false)); var stood = c.Me; await c.Wait(.6f); bool passes = Flat(stood, c.Me) > .6f; if (!passes) { await c.Wait(1.6f); await Quiet(c, 6f); } /* whoever walks straight on does not get a second look: it happens while he passes */ m.State = MannequinState.Prop; p.LookAt(m.Transform); c.Sfx("lens", Lens(), .9f); c.Caption("cap_lens", Lens()); await c.Wait(.9f); if (Flat(c.Me, Pane) < 14f) c.Glance(Lens(), .28f, 1.6f);
             int servo = c.LoopAt("peeky_servo_loop", Lens(), .4f, 14f); p.SetPose("wave", 2.2f); await c.Wait(2.6f); G.Audio?.StopLoop(servo, .3f);
             if (!c.Get(ArmUp, false)) { await c.Until(() => !m.Transform || !m.SeenNow, 25f); if (!m.Transform || m.SeenNow) return; m.SetPose("wave", 0f); c.Set(ArmUp, true); c.Sfx("mannequin_scrape", m.Transform.position, .8f); c.Caption("cap_scrape", m.Transform.position + Vector3.up); G.Enemies?.MakeNoise(m.Transform.position, .1f, Walker); }
             await c.Until(() => !m.Transform || c.Looking(Face(m), 20f) || !Close(), 30f); if (m.Transform && c.Looking(Face(m), 24f)) { await c.Wait(.6f); if (c.First("with_brides")) await c.Say("c2_08_danny_03"); } if (!Close()) return;

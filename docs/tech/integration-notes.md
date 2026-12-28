@@ -482,6 +482,9 @@ Look at these first, because only the real engine can show them:
 | hands over the opening of a hiding place | the painted opening draws at queue 3400, arms and phone at 3410 while it is there | `Parts` in the layout are in the space of the catalogue: front is +z, not mirrored |
 | the camera that films Danny | 3.3 m behind, about 1.0 m late when he walks, 1.4 m when he runs | it is somebody, not a spring arm; lower the lag first if players complain |
 | Peeky notices | full after 2.4 s in the centre of the view, gone after 9 s | |
+| a repair, nobody gets on | 11 s: the prompt again; 20 s: the work light goes to the next part (wires, fuses, projector; never a code) | `StuckHand` in MinigameHub |
+| a hunter in a narrow door | after 5 s, unseen, he stands beside the frame for 5 s | `Spacing.Blocks`, `LetsPass` |
+| a tape without a fuse | 26 s in the room | `Ch3.Tapes.Alone` |
 | Peeky hunts | 4.9 m/s, slower when close; grab at 1.15 m | a clean run with doors escapes, running straight does not |
 | mannequin | 1.15 m per step, starts 0.38 s after it is out of view, view edge +6° | below 0.3 s it feels like cheating |
 | death | written scene: up to 9 s once per run, skip after 2 s, then 1.5 s; without one: hug or grab, 1.5 s the second time, none from the third; the page goes on by itself after 11 s | |

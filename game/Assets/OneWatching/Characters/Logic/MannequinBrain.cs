@@ -74,6 +74,12 @@ namespace OneWatching.Chars
         public const float Min = 1.05f;
         /** a door this wide leaves nobody room beside a figure */ public const float Narrow = 1.7f, Sill = .8f;
         public static bool InFrame(Vector3 door, float width, bool alongX, Vector3 p) => width < Narrow && Mathf.Abs(door.y - p.y) < 1.6f && Mathf.Abs(alongX ? door.z - p.z : door.x - p.x) < Sill && Mathf.Abs(alongX ? door.x - p.x : door.z - p.z) < width * .5f + .3f;
+        /** it has stood in the only way for so long; then it goes out of it */ public const float Blocks = 5f, /** and leaves him the time to go through */ LetsPass = 5f;
+        /// <summary>Where a figure stands that no longer stands in the door: beside the frame, first on the side the player is not on. Whoever goes through has it at his shoulder.</summary>
+        public static Vector3 BesideFrame(int k, Vector3 door, float width, bool alongX, Vector3 player)
+        {
+            Vector3 through = alongX ? Vector3.forward : Vector3.right, along = alongX ? Vector3.right : Vector3.forward; float side = Vector3.Dot(player - door, through) > 0f ? -1f : 1f; if (k >= 4) side = -side; float lat = width * .5f + (k % 4 < 2 ? .55f : .95f); return door + through * (side * 1.05f) + along * (k % 2 == 0 ? lat : -lat);
+        }
         /// <summary>A step that would end in a narrow door goes on to the other side of it, as far as limit allows, or ends before it. 0: not now.</summary>
         public static float PastTheSill(float size, float limit, System.Func<float, bool> inFrame)
         {

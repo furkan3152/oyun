@@ -14,12 +14,14 @@ Distances are metres between the player and the edge. All positions are in the c
 |---|---|---|---|---|---|
 | **first** | c2.05, to 60, on the way to Bellamy's | `stairs_ground`: the stairs door at the west end of the street, straight ahead, ajar by 55 cm. He stands there before the player can see the door | four fingers on the leaf, half a face | first seen at about 14 m, dark: it can be denied | the door is shut |
 | | second night | `stairs_wide`: the same door stands 85 cm open, he looks round the other side of the leaf | the same | the same | the same |
+| | when the stairs door cannot be seen, which is nearly always: kiosks and pillars stand before it | `stand_corner`, `stand_low` (second night): the corner of the closed stand at the west end | the same | 9 m and more | finger marks |
 | **coats** | c2.07, to 40, from the toilets to the escalator | `coats`: the window of Bellamy's, in the light he has made himself, straight ahead for 20 m | a figure that has turned its head to him. When he has looked away the window is empty | 38 to 20 m, lit | none; hangers move if he is near |
 | | second night | `coats_film`: one step further | the same, one arm up as if it held a phone | the same | the same |
 | **ring** | c3.21, to 120, the corridor round the chapel | `ring_ahead`: the corner at the far end of the way he walks or runs. He stands there before the player comes round the first corner | Him | first seen at 15 m, torch and green signs | finger marks, a cup of coffee |
 | | who looks at everything (LOOK +) | `ring_behind`: the corner he has just turned. She writes | Him | 7 m | the same |
 | **glass** | c4.01, to 40, from the lift to the front doors | `volt_glass`: behind the glass of the TV shop, behind his back. She writes. He goes into that shop next | Him, half a face beside the pillar of the window | 12 to 18 m, half the lamps | a pretzel behind the pillar |
 | | second night | `volt_low`: the same window, he is bent | the face hardly above the player's own | the same | the same |
+| | who walks straight to the doors and has the window behind him | `wc_corner`, `wc_low` (second night): the corner of the passage to the toilets, ahead of him | half a face, four fingers | ahead, half the lamps | finger marks |
 | **plush** | c4.02, to 60, across the hall to the TV shop | `plush`: the right window of Toy Kingdom. The big plush always sat in the left one | there are two of them, and this one faces him. When he has looked away there is one | 28 to 15 m | none |
 | | second night | `plush_outside`: it sits in front of the glass | the same | 26 to 14 m | none |
 | **own_door** | c4.23, to 50, the first look at how he lives | `own_frame`: the plain door the player has come through stands a metre open behind him. It creaks once | Him, bent, looking into his own house | 7 m, behind the player | the door stands a hand further open |
@@ -45,12 +47,12 @@ For all of them:
 
 For him, not for figures and toys:
 
-- **Three minutes** since any scene showed him. This and the 90 s are kept over a death: who was caught by him has seen him. The man in the suit on the tapes of 1996 does not count.
+- **Three minutes** since any scene showed him (one minute for the four places of **glass**: the lift scene before it always shows him, and with three minutes this one could never happen). This and the 90 s are kept over a death: who was caught by him has seen him. The man in the suit on the tapes of 1996 does not count.
 - 8 s since a save or a death has put the player here. When he walks into the beat there is no such wait, his ways are short.
 - Nobody speaks, also not on the phone.
 - His hands are free: no minigame, nothing he holds on to, no pose, no film, not the can. A torch or the winding handle in his hand does not matter.
 - He does not read, has not opened the phone, does not hide, and he is at the keys (15 s without input: wait). No glimpse of him is ever seen from a safe room.
-- The face can be seen from the player's eye and nothing else of him, the player does not look at that spot already, and he is not running so close that he would find him. Or he stands there already while nobody can see any of him (`There`): then he is taken away again without a trace when somebody begins to speak, and nothing has been used up.
+- The face can be seen from the player's eye and nothing else of him, the player does not look at that spot already, and he is not running so close that he would find him. Or he stands there already while nobody can see any of him (`There`; where the player can see the place all the time he comes as at any other edge): then he is taken away again without a trace when somebody begins to speak, and nothing has been used up.
 
 A figure and a toy are put there while nobody sees it, and never move. A voice or a task does not matter to them, and they are not him: the three minutes do not count.
 

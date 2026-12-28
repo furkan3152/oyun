@@ -1165,6 +1165,21 @@
    "smoothness": 1.2,
    "baseColor": "FFFFFF"
   },
+  "mat_light_w2_sheet_edf": {
+   "metallic": 0.0,
+   "baseMap": "T_w2_sheet_A.jpg",
+   "normalMap": "T_w2_sheet_N.jpg",
+   "normalScale": 0.55,
+   "metallicSmoothnessMap": "T_w2_sheet_MS.png",
+   "tiling": 1.0,
+   "emission": null,
+   "alpha": 1.0,
+   "surface": "opaque",
+   "doubleSided": true,
+   "detail": 0.0,
+   "smoothness": 1.0,
+   "baseColor": "FFFFFF"
+  },
   "mat_light_w2_tweed_075": {
    "metallic": 0.0,
    "baseMap": "T_w2_tweed_A.jpg",

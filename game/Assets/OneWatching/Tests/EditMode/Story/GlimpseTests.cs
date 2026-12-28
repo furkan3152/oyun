@@ -34,6 +34,7 @@ namespace OneWatching.Tests
             var n = new Night(); n.Book.Note(2000f, true, false); var m = Calm; m.Now = 2179f; Assert.AreEqual("seen too lately", Why(n, "own_frame", m)); Assert.IsNull(Why(n, "coats", m), "a figure is not him"); Assert.IsNull(Why(n, "plush", m)); m.Now = 2181f; Assert.IsNull(Why(n, "own_frame", m));
             n = new Night(); for (float t = 1000f; t < 1003.5f; t += .1f) n.Book.Note(t, true, false); m.Now = 1182f; Assert.IsNotNull(Why(n, "own_frame", m), "the last moment counts, not the last one that was written down"); m.Now = 1184f; Assert.IsNull(Why(n, "own_frame", m));
         }
+        [Test] public void OneMinuteHasToDoWhereTheWayIsShort() { var n = new Night(); n.Book.Note(2000f, true, false); var m = Calm; m.Now = 2055f; Assert.AreEqual("seen too lately", Why(n, "wc_corner", m)); m.Now = 2061f; Assert.IsNull(Why(n, "wc_corner", m), "he was behind the screens two minutes ago, and the walk to the doors takes ten seconds"); Assert.AreEqual("seen too lately", Why(n, "own_frame", m)); foreach (var p in GlimpsePlaces.All) Assert.AreEqual(p.Slot == "glass" ? 60f : GlimpseBook.Rest, p.Rest, p.Id); }
         [Test] public void NinetySecondsAfterAHunt() { var n = new Night(); n.Book.Note(2000f, false, true); var m = Calm; m.Now = 2080f; Assert.AreEqual("hunted too lately", Why(n, "ring_ahead", m)); Assert.AreEqual("hunted too lately", Why(n, "coats", m)); m.Now = 2091f; Assert.IsNull(Why(n, "ring_ahead", m)); Assert.IsNull(Why(n, "coats", m)); }
         [Test] public void OnceInANightAndNotTwoInARow()
         {
@@ -58,7 +59,7 @@ namespace OneWatching.Tests
         [Test] public void HisHabitsChooseThePlace()
         {
             Assert.AreEqual("ring_ahead", First("c3.21", false)); Assert.AreEqual("ring_ahead", First("c3.21", false, (Habit.HIDE, -1)), "who runs gets it at the end of his way"); Assert.AreEqual("ring_behind", First("c3.21", false, (Habit.LOOK, 1)), "who looks at everything gets it behind his back");
-            Assert.AreEqual("stairs_ground", First("c2.05", false)); Assert.IsEmpty(GlimpsePlaces.For("c2.09", false, null)); Assert.IsEmpty(GlimpsePlaces.For(null, false, null));
+            Assert.AreEqual("stand_corner", First("c2.05", false)); Assert.AreEqual("stand_low", First("c2.05", true)); Assert.IsEmpty(GlimpsePlaces.For("c2.09", false, null)); Assert.IsEmpty(GlimpsePlaces.For(null, false, null));
         }
         [Test] public void TheSecondNightIsAnother() { foreach (var b in GlimpsePlaces.All.GroupBy(p => p.Beat).Where(g => g.Count() > 1).Select(g => g.Key)) Assert.AreNotEqual(First(b, false), First(b, true), b); }
         [Test] public void ThePlaceHePassesFirstDoesNotWin()
@@ -112,6 +113,7 @@ namespace OneWatching.Tests
         static readonly Dictionary<string, Vector3[]> ways = new()
         {
             ["stairs_ground"] = new[] { W(-20, 0, 10.5f) }, ["stairs_wide"] = new[] { W(-20, 0, 10.5f) }, ["coats"] = new[] { W(9, 0, -7), W(5, 0, -2), W(1, 0, 3) }, ["coats_film"] = new[] { W(9, 0, -7), W(5, 0, -2), W(1, 0, 3) }, ["ring_ahead"] = new[] { W(9, -5, -9), W(5, -5, -9.2f), W(2, -5, -9.4f) }, ["ring_behind"] = new[] { W(0, -5, -10), W(-2, -5, -9) },
+            ["stand_corner"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["stand_low"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["wc_corner"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) }, ["wc_low"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) },
             ["volt_glass"] = new[] { W(14.5f, 0, -1.5f), W(12, 0, -4) }, ["volt_low"] = new[] { W(14.5f, 0, -1.5f), W(12, 0, -4) }, ["plush"] = new[] { W(0, 0, -11), W(6, 0, -6.5f) }, ["plush_outside"] = new[] { W(0, 0, -11), W(6, 0, -6.5f) },
             ["own_door"] = new[] { W(39, 0, -1), W(42, 0, -1.2f), W(45, 0, -2) }, ["own_frame"] = new[] { W(38.5f, 0, 0), W(41, 0, -.6f), W(42, 0, .6f), W(45, 0, 0) }, ["court_corner"] = new[] { W(32.6f, 0, 0), W(35, 0, 0) },
         };
@@ -133,9 +135,9 @@ namespace OneWatching.Tests
         }
         [Test] public void AMallWithoutThePlaceHasNoGlimpse()
         {
-            foreach (var p in GlimpsePlaces.All) { Assert.IsFalse(GlimpsePlaces.Fits(null, p, out _)); Assert.IsFalse(GlimpsePlaces.Fits(new Layout(), p, out _), p.Id); Assert.IsFalse(GlimpsePlaces.Fits(Malls.Small, p, out var why), p.Id); Assert.IsNotEmpty(why); }
+            foreach (var p in GlimpsePlaces.All) { Assert.IsFalse(GlimpsePlaces.Fits(null, p, out _)); Assert.IsFalse(GlimpsePlaces.Fits(new Layout(), p, out _), p.Id); if (p.Id.StartsWith("stand_")) continue; /* the closed stand is the same in both malls */ Assert.IsFalse(GlimpsePlaces.Fits(Malls.Small, p, out var why), p.Id); Assert.IsNotEmpty(why); }
             var broken = Layout.Load(Repo.Need("tools/world/layout_next.json")); foreach (var d in new[] { "d_stairs_g", "d_ew_site" }) broken.Doors.Remove(d); broken.Props.RemoveAll(t => t.Id == "toy_kingdom_peeky_plush_big_1");
-            foreach (var p in GlimpsePlaces.All) Assert.AreEqual(p.Door == null && p.Thing == null, GlimpsePlaces.Fits(broken, p, out _), p.Id); broken.Walls.Clear(); foreach (var p in GlimpsePlaces.All.Where(p => p.Kind == GlimpseKind.He)) Assert.IsFalse(GlimpsePlaces.Fits(broken, p, out var why), p.Id + why);
+            foreach (var p in GlimpsePlaces.All) Assert.AreEqual(p.Door == null && p.Thing == null, GlimpsePlaces.Fits(broken, p, out _), p.Id); broken.Walls.Clear(); broken.Blocks.Clear(); foreach (var p in GlimpsePlaces.All.Where(p => p.Kind == GlimpseKind.He)) Assert.IsFalse(GlimpsePlaces.Fits(broken, p, out var why), p.Id + why);
         }
         [Test] public void NothingThrowsWithoutAGame() { var g = new Glimpses(); g.Tick(null, .1f); g.Tick(null, 0f); g.Stop(); Assert.IsNull(g.Now); }
         [Test] public void TheLeafIsWhereHeHoldsIt() { foreach (var p in GlimpsePlaces.All.Where(p => p.Door != null && !p.Pushed)) Assert.IsTrue(GlimpsePlaces.LeafEdges(Next.Doors[p.Door], p.Gap, p.Pushed).Any(e => (e - p.Edge).magnitude < .02f), p.Id); }

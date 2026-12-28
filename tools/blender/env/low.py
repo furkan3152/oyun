@@ -14,7 +14,7 @@ _l.meshopt_simplifyWithAttributes.argtypes = [_u, _u, _s, _f, _s, _s, _f, _s, _f
 ENV = blend.ART + '/Env'; MANY, LARGE, SHARE, SMALLER, OFF, WRONG = 7000, 25000, .22, .38, (.005, .009, .014, .02, .028, .036), .003      # from how many triangles on; from how many it is a large room; what is wanted of a large and of a smaller one; metres a small surface may move, the first that is enough; share of the rays
 MORE = dict(cat_ring=.008)      # hangs high over the hall, nobody stands beside it
 WRITTEN = .008    # metres the edge of a letter may move
-CLOSE = dict(bedroom=(.001,), cat_ring=(.005, .009, .014))      # seen from an arm's length for minutes
+CLOSE = dict(bedroom=(.001,), cat_ring=(.005, .009, .014), concourse_g=(.009, .014, .018), concourse_f=(.009, .014, .018))      # seen from an arm's length for minutes
 def read(o, names):
     me = o.data; g = lambda s, at, w, ty: (lambda x: (s.foreach_get(at, x), x)[1])(np.empty(len(s) * w, ty)); n = len(me.polygons); vi = g(me.loops, 'vertex_index', 1, np.int32); [names.append(m.name) for m in me.materials if m.name not in names]
     P = g(me.vertices, 'co', 3, np.float32).reshape(-1, 3)[vi]; N = g(me.corner_normals, 'vector', 3, np.float32).reshape(-1, 3); U, W = (g(me.uv_layers[k].data, 'uv', 2, np.float32).reshape(-1, 2) for k in (0, 1)); m = np.array([names.index(m.name) for m in me.materials])[g(me.polygons, 'material_index', 1, np.int32)]
@@ -88,5 +88,5 @@ def main():
         for k, (o, T) in own.items(): q = mesh(T, None, k); q[0].matrix_world = o.matrix_world; new += q
         if z != 'bedroom': old = len({m for o in new if o.type == 'MESH' for m in o.data.materials}); lean.join(new); print('   materials', old, '->', len({m for o in new if o.type == 'MESH' for m in o.data.materials}), flush=True)
         want = {o for o in j['objects']}; have = {o.name for o in new} | {o.name for o in empties}; assert have == want, (z, want ^ have)
-        blend.export_fbx(new + empties, f'{ENV}/{z}_low.fbx')
+        blend.export_fbx(new + empties, f'{ENV}/{z}_low.new.fbx'); os.replace(f'{ENV}/{z}_low.new.fbx', f'{ENV}/{z}_low.fbx')      # a new file: other copies of the project may hold the old one
 if __name__ == '__main__': main()

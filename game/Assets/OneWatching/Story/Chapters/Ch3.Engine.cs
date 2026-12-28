@@ -30,7 +30,7 @@ namespace OneWatching
         }
         static async Awaitable StartIt(StoryContext c)
         {
-            if (EngineOn) return; c.Objective("c3_07_obj", "generator_fuel", "c3_07_ui_01_hint"); int awake = 0; float loud = -99f; bool warned = false, asked = false; float speed = c.ByDiff(.85f, 1.05f, 1.25f);
+            if (EngineOn) return; c.Objective("c3_07_obj", "generator_fuel", "c3_07_ui_01_hint"); int awake = 0; float loud = -99f; bool warned = false, asked = false, teaching = false; float speed = c.ByDiff(.85f, 1.05f, 1.25f);
             var plate = Plate(c, "sign_starter", "plate_starter", "generator_main", .75f, 1.35f); c.Beside(async b => { await b.Until(() => b.Near("generator_main", 2.4f) || Flat(plate, b.Me) < 2.2f); if (b.First("c3_07_sign")) G.UI?.Toast(StoryContext.T("c3_07_sign"), 6f); });
             void Tells(string what)
             {
@@ -49,14 +49,25 @@ namespace OneWatching
             {
                 while (!EngineOn)
                 {
-                    await b.Wait(.3f); bool quiet = b.Now - loud > 12f; int want = quiet ? 0 : awake, hunting = 0; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting }) hunting++;
+                    await b.Wait(.3f); bool quiet = b.Now - loud > 12f; if (teaching) continue; bool taught = b.Get("engine_taught", false); int want = quiet ? 0 : taught ? awake : Mathf.Min(awake, 1), hunting = 0; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting }) hunting++;
                     if (quiet) { for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting } m && !Shown(m.Transform.position)) { m.State = MannequinState.Prop; break; } continue; }
                     if (hunting >= want) continue; int best = -1; float d = float.MaxValue; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Prop } m) { float q = Flat(m.Transform.position, b.Me); if (q < d && q > 3f && !Shown(m.Transform.position)) { d = q; best = i; } }
-                    if (best >= 0) { var go = InHall(best); go.Speed = speed; go.State = MannequinState.Hunting; }
+                    if (best >= 0) { var go = InHall(best); go.Speed = speed; go.Lethal = taught; go.State = MannequinState.Hunting; b.Sfx("mannequin_scrape", go.Transform.position, .9f); if (!taught) { teaching = true; b.Beside(async t => { try { await StandsBehindHim(t, go); } finally { teaching = false; } }); } }
                 }
             });
             c.Beside(async b => { await b.Until(() => Fuelled); await b.Wait(8f); if (!asked) { asked = true; b.Question("c3_07_chat_01"); } });
             await c.StartEngine(Tells); c.Done();
+        }
+        /// <summary>Once in a night, before any of them may touch him: one comes, he hears every step of it, and it stops two metres behind his back and waits there. Whoever turns round has understood the room. Whoever goes on working has been told, and from then on they take hold.</summary>
+        static async Awaitable StandsBehindHim(StoryContext c, IMannequin m)
+        {
+            bool There() => m.Transform && Flat(m.Transform.position, c.Me) < 2.7f; bool came = await c.Until(() => EngineOn || !m.Transform || There(), 22f); if (EngineOn || !m.Transform) return;
+            if (!came) { m.Lethal = true; return; } // nobody came near: the next one is the first
+            Vector3 at = m.Transform.position + Vector3.up * 1.2f; c.Sfx("mannequin_hand", at, 1f, .85f); c.Caption("bark_cap_scrape_near", at, 3f); await c.Wait(.5f); if (!c.S.Speaking && !Shown(m.Transform.position)) c.TrySay("bark_moved_06");
+            c.Keep("engine_taught", true); // he sees it, or he has had the time of two breaths to look
+            bool saw = await c.Until(() => EngineOn || !m.Transform || Shown(m.Transform.position), 6f); if (EngineOn || !m.Transform) return; if (saw) { c.S.Progress(); await c.Wait(.6f); if (!c.S.Speaking && c.First("engine_saw")) c.TrySay("bark_moved_04"); await c.Until(() => EngineOn || !m.Transform || !Shown(m.Transform.position), 20f); await c.Wait(2f); }
+            else { c.Sfx("mannequin_hand", at, 1f, 1.1f); await c.Wait(2f); }
+            if (m.Transform) m.Lethal = true;
         }
         /// <summary>Lost: somebody has turned the valve back a quarter, and goes away along the pipes.</summary>
         static async Awaitable Whirs(StoryContext c) { Vector3 from = StoryContext.Up("generator_valve", 1.7f), to = By("generator_fuel", -1f, -1f, 2.6f); c.Sfx("valve_squeak", from, .7f); for (int i = 0; i < 4; i++) { await c.Wait(1.1f); c.Sfx("lens_focus", Vector3.Lerp(from, to, i / 3f), .5f - i * .1f); } }

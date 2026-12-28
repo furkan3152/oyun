@@ -16,8 +16,20 @@ namespace OneWatching
             if (G.Player != null) G.Player.ForceCrouch = false; if (G.Things?.Def("crackers") != null) G.Things.Take("crackers"); foreach (var id in new[] { "lap_bag", "lap_bank", "lap_strip", "lap_gauze", "lap_rig" }) G.World?.Despawn(id); c.Set(Emptied, true); // what he chose himself stays out
         }
 
+        /// <summary>The other ladder leads down into the exit corridor, and its doors are shut from outside. The room says it itself: the lamps down there die, the hatch is the only light left, with the wind in it, and at the door somebody who is not him tries the handle.</summary>
+        static async Awaitable WrongLadder(StoryContext c)
+        {
+            const string sky = "hatch_sky"; bool Down() => c.Room == "exit_corridor" && !OverTheCeiling(c); if (G.Layout == null || !G.Layout.Has("exit_corridor_start")) return; var mark = StoryContext.At("exit_corridor_start"); Vector3 foot = new(12f, mark.Pos.y, mark.Pos.z), hatch = foot + Vector3.up * 4.2f, door = mark.Pos + new Vector3(0f, 1.2f, 1.5f); c.OnLeave(() => { G.World?.RemoveLamp(sky); });
+            while (true)
+            {
+                await c.Until(Down); float main = G.World?.GetPower("exit_corridor", LightLayer.Main) ?? 1f, spare = G.World?.GetPower("exit_corridor", LightLayer.Emergency) ?? 0f; c.ObjectiveAt("c4_09_ui_01", hatch, "c4_09_ui_10_hint"); int wind = c.LoopAt("amb_outside", hatch, .8f, 22f); G.World?.AddLamp(sky, hatch, Vector3.down, new Color(.62f, .74f, 1f), 1.1f, 9f, 60f); await c.Wait(1.4f); c.Sfx("breaker_clunk", foot + Vector3.up * 3f, .6f); c.Power("exit_corridor", 0f, .5f); c.Power("exit_corridor", 0f, .5f, LightLayer.Emergency); bool tried = false; float t = 0f;
+                while (Down()) { await c.Wait(.2f); t += .2f; if (!tried && (c.Near(door, 3.2f) || t > 6f)) { tried = true; c.Sfx("door_locked_exit", door, .9f); await c.Wait(1.3f); c.Sfx("knock", door, .8f, .8f); c.Caption("cap_knock", door); } if (t > 30f) { t = 6.2f; tried = false; } }
+                G.Audio?.StopLoop(wind, .6f); G.World?.RemoveLamp(sky); c.Power("exit_corridor", main, 0f); c.Power("exit_corridor", spare, 0f, LightLayer.Emergency); c.Objective("c4_09_ui_01", "roof_seat", "c4_09_ui_09_hint");
+            }
+        }
         static async Awaitable Crackers(StoryContext c)
         {
+            c.Beside(WrongLadder);
             c.Objective("c4_09_ui_01", "roof_seat", "c4_09_ui_09_hint"); Vector3 seat = StoryContext.Pos("roof_seat"); c.LoopAt("amb_outside", StoryContext.Up("roof_edge", 1f), .45f, 60f); bool down = false; c.FromHer("c4_09_chat_03", 5f);
             using (var here = c.Spot("roof_sit", seat + Vector3.up * .4f, "co3_04_ui_05", _ => down = true, 0f, 2.2f)) using (c.Goal("interact", "roof_sit", here.Focus, 1.6f)) { await c.Until(() => down || c.Near(seat, 6f) && Rests(c, 25f) || Rests(c, 60f)); }
             using (c.Freeze("sits_down", true)) { await c.Stroll(seat, 1f); Sits(c, true); c.Anim("sit_eat"); c.Sfx("cloth_move", seat + Vector3.up * .4f, .6f); await c.Wait(1.4f); } c.S.Progress(); await c.Say("c4_09_danny_01"); await c.Wait(.6f); c.Sfx("shrink_wrap", Lap(.1f, .4f, .4f), .3f, 1.5f);

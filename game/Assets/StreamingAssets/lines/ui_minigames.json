@@ -241,7 +241,7 @@
   },
   "mg_hint_signal": {
     "who": "ui",
-    "text": "Hold [{Interact}] on a knob and move sideways   [{LookBack}] Look behind",
+    "text": "Hold [{Interact}] on a knob and move sideways   [{LookBack}] Look behind   [{Crouch}] Step away",
     "vo": false
   },
   "mg_hint_phone": {
@@ -251,7 +251,7 @@
   },
   "mg_hint_crank": {
     "who": "ui",
-    "text": "Hold [{Interact}] to push   Let go when it comes back   [{LookBack}] Look behind",
+    "text": "Hold [{Interact}] to push   Let go when it comes back   [{LookBack}] Look behind   [{Crouch}] Step away",
     "vo": false
   },
   "mg_hint_projector": {

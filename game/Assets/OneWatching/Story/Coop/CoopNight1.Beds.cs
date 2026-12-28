@@ -36,7 +36,7 @@ namespace OneWatching
         static void HideGoal(StoryContext c) => c.Objective("co1_02_ui_03", null, "co1_02_ui_03_hint");
         static void BedsSetup(StoryContext c, int step)
         {
-            c.Stage(new Stage { At = "home_entry", Light = LightPreset.Open, Music = MusicState.MallClosing, Viewers = 23 }); c.Allow(); if (step == 0) Num(c, M, 0); int dark = step == 0 ? 0 : step == 1 ? Mathf.Max(0, c.Two.Num(N) - 1) : step == 2 ? LampRound.Last : LampRound.Rooms;
+            c.Stage(new Stage { At = "home_entry", Light = LightPreset.Open, Music = MusicState.MallClosing, Viewers = 23 }); if (step == 0 && G.Layout?.RoomAt(c.Me + Vector3.up * .3f) == null) { var door = StoryContext.At("home_entry"); G.Player?.Teleport(door.Pos + Quaternion.Euler(0f, door.Yaw, 0f) * new Vector3(Mine == 0 ? -.45f : .45f, 0f, 0f), door.Yaw); } /* out of the car: its ground is gone */ c.Allow(); if (step == 0) Num(c, M, 0); int dark = step == 0 ? 0 : step == 1 ? Mathf.Max(0, c.Two.Num(N) - 1) : step == 2 ? LampRound.Last : LampRound.Rooms;
             for (int i = 1; i <= LampRound.Rooms; i++) G.World?.SetLamps(LampOf(i), i > dark, "guard"); c.Beside(b => b.Fade(0f, .8f)); // the car left them in the dark
             if (G.World != null && !G.World.Prop("first_sheet_14")) Kit.Thing(c, "sheet_air", P(-16.5f, 5.75f, -38.4f), 0f, "first_sheet_14"); // what lies under it belongs to somebody else's night
         }

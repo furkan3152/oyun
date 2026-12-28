@@ -131,6 +131,8 @@ namespace OneWatching.Tests
 
 What it shows: a goal with a hint, a side room that tells something about him, work that may be done already, something that happens during the work, one moment in five versions, a film spot, a figure that leaves with the scene, three ways out.
 
+**A long scene keeps how far he came.** `c.Reached(key, value)` keeps a value over a death and writes it into the save at once, without a new checkpoint. `Setup` and `Run` read it with `c.Get(key, 0)` when `c.Loading` is set and go on from there (`Ch5.Loop`, `Ch4b.House`, `Ch5.Door`).
+
 ## 4. The words of `c`
 
 **Waiting.** `c.Wait(2f)`, `c.Wait(5f, 9f)` (thrown from the seed of the night), `c.Until(() => ..., timeout)` (false = time ran out), `c.Sustain`, `c.Idle(5f)`, `c.LookAt(point)`, `c.LookAway(...)`, `c.EnterRoom("studio_1996")`, `c.Go("anchor")`. Side by side: `c.Together(...)` waits for all, `c.Race(...)` for the first, `c.Beside(...)` runs until the scene is left, `c.BesideUntil(...)` until disposed, `c.Timeline(...)`. Inside a part use the context it gets, never the outer `c`.

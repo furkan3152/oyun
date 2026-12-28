@@ -77,13 +77,13 @@ namespace OneWatching
         sealed class After : IDisposable { public Action Do; public void Dispose() { Do?.Invoke(); Do = null; } }
         /// <summary>A machine that is dead because of one fuse. It waits at the first place; whoever goes past finds it at the next one: the flag cart_id says at which, and the scene puts the thing there. Returns the place at which he has put a fuse in, or null when he never does and until says so.</summary>
         /// <param name="at">where the socket is; null: over the mark of the place</param>
-        public async Awaitable<string> Cart(string id, string[] places, Func<bool> until = null, Func<Vector3> at = null)
+        public async Awaitable<string> Cart(string id, string[] places, Func<bool> until = null, Func<Vector3> at = null, Action dead = null)
         {
             string key = "cart_" + id; var cart = new CartWaits(places.Length, Get(key, 0));
             using var s = new StorySpot("use_" + id, at ?? (() => Up(places[cart.At], .9f)), () => T(G.Game != null && G.Game.ItemCount("fuse") > 0 ? "th_cart_fuse" : "th_cart_dead")) { Once = false }.Add(); OnLeave(s.Dispose); int used = 0; string Place() => places[cart.At];
             while (until == null || !until())
             {
-                await Frame(); if (s.Uses > used) { used = s.Uses; if (G.Game == null || G.Game.UseItem("fuse")) { cart.Used = true; Sfx("mg_fuse_in", s.Focus); return Place(); } Sfx("switch_click", s.Focus); }
+                await Frame(); if (s.Uses > used) { used = s.Uses; if (G.Game == null || G.Game.UseItem("fuse")) { cart.Used = true; Sfx("mg_fuse_in", s.Focus); return Place(); } Sfx("switch_click", s.Focus); dead?.Invoke(); }
                 if (!cart.Tick((Me - Pos(Place())).magnitude, G.Player != null && (G.Player.Sees(Up(Place(), .9f), .1f) || G.Player.Sees(Up(places[Mathf.Min(cart.At + 1, places.Length - 1)], .9f), .1f)))) continue; Set(key, cart.At);
             }
             return null;

@@ -66,9 +66,19 @@ namespace OneWatching
             WhenFilmed(c, "N05", (.4f, "c3_02_n05_06"), (1.6f, "c3_02_n05_04"), (3.2f, "c3_02_n05_08"), (4.6f, "c3_02_n05_01"), (5.8f, "c3_02_n05_02"), (7.6f, "c3_02_n05_10"), (9.4f, "c3_02_n05_05"), (11.4f, "c3_02_n05_03"), (13.4f, "c3_02_n05_09"), (15.6f, "c3_02_n05_07"));
             Cords(c, n); PlaceOdd(c, version, n); if (c.NG) Figure("stock_62", By("storage_center", spare[0].x, spare[0].y), 4f, "arms_crossed");
             var tag = new StorySpot("tag", () => TagAt(n), () => StoryContext.T("c3_02_ui_tag")) { Range = 1.9f, Once = false, When = () => n.Near >= 0 && !n.Has(n.Near) && (G.Things?.Def("chalk") == null || G.Things.Has("chalk")), Used = _ => Ticked(c, version, n) }.Add(); c.OnLeave(tag.Dispose);
-            LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
+            if (!c.Loading || !n.Found) c.Beside(b => WalksThrough(b, n)); LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
             using (c.Goal("goto", "studio_door", By("studio_door", -10.2f, -5.5f), .8f)) await c.Until(() => Through(c));
             if (!n.Found) c.Probe("count", n.Ticks > 5); c.Done();
+        }
+
+        /// <summary>Whoever only wants to get across: the lamp behind him goes out by its cord, and when it burns again those between him and the door look after him. They have not taken a step.</summary>
+        static async Awaitable WalksThrough(StoryContext c, Count n)
+        {
+            await c.Until(() => Among(c.Room, "mannequin_storage")); var from = c.Me; float since = c.Now; await c.Until(() => n.Ticks > 0 || n.Found || Through(c) || Flat(from, c.Me) > 6.5f); if (n.Ticks > 0 || n.Found || Through(c) || c.Now - since > 14f) return; n.Next = Mathf.Min(n.Next, 9f);
+            Vector3 look = Flatten(G.Player?.LookDir ?? Vector3.forward), behind = c.Me - look * 3.2f; int row = -1; float d = float.MaxValue; foreach (int b in n.Burning) { var l = Lamp(cords[b].plan, cords[b].old); if (l == null) continue; float q = Flat(l.Position, behind); if (q < d) { d = q; row = b; } } var cord = row < 0 ? behind + Vector3.up * 1.6f : By("storage_center", cords[row].at.x, cords[row].at.y, 1.75f);
+            c.Sfx("switch_click", cord, 1f, .9f); if (row >= 0) Light(row, false); await c.Wait(.7f); c.Sfx("mannequin_turn_many", behind + Vector3.up, .7f); c.Caption("cap_scrape", behind + Vector3.up); var eye = G.Player?.EyePos ?? c.Me;
+            for (int i = 0; i < Standing; i++) if (i != Fallen && i != OnTheBench && Stock(i) is { State: MannequinState.Prop } m && Flat(m.Transform.position, c.Me) < 11f && !Shown(m.Transform.position)) { m.TurnHeadTo(eye); if (Vector3.Dot(m.Transform.position - c.Me, look) < 0f && !InView(m.Transform.position + Vector3.up * 1.2f)) m.Teleport(m.Transform.position, YawTo(m.Transform.position, c.Me)); }
+            await c.Wait(.8f); if (row >= 0 && n.Burning.Contains(row)) { c.Sfx("switch_click", cord, .8f); Light(row, true); }
         }
 
         // ---- four cords, and current for two

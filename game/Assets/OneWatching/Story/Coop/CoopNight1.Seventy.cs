@@ -57,7 +57,7 @@ namespace OneWatching
 
         static async Awaitable ThatsTheMascot(StoryContext c)
         {
-            if (c.Decides && Pair) c.Beside(Collar); c.Beside(async b => { using var get = b.Goal("interact", Handle, StoryContext.Up("info_hook", 1.1f), 1.5f); await b.Until(() => b.Two.Step != 0 || G.Things != null && G.Things.Where(Handle) is ThingAt.With or ThingAt.Other); });
+            if (c.Decides && Pair) c.Beside(Collar); c.Beside(async b => { using var get = b.Goal("interact", Handle, G.Things?.HookPos(Handle) is Vector3 hangs ? hangs : StoryContext.Up("info_hook", 1.1f), 1.5f); await b.Until(() => b.Two.Step != 0 || G.Things != null && G.Things.Where(Handle) is ThingAt.With or ThingAt.Other); });
             if (!Pair) { await c.Until(() => false); return; } bool Him_(int who) => He is { Visible: true } p && p.Transform && Sees(who, p.Transform.position + Vector3.up * 1.6f, 18f);
             c.Beside(async b => { await b.Until(() => b.Two.Num(M) == 1 || b.Two.Step != 0); if (b.Two.Num(M) != 1) return; await b.Wait(3f); await Bark(b, "co1_06_zoe_02"); });
             await c.Until(() => Him_(0) || Him_(1)); await c.Wait(.8f); await Bark(c, "co1_06_zoe_01", "co1_06_danny_01");
@@ -68,8 +68,8 @@ namespace OneWatching
         static async Awaitable Collar(StoryContext c)
         {
             bool reached = false, done = false; void Did(string what) { if (what == "arms_length") reached = true; else if (what == "cared") done = true; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did); if (c.Two.Num(M) != 0) return;
-            await c.Until(() => reached || c.Two.Step != 0); var p = He; if (p?.Transform == null) return;
-            if (reached) { int who = Flat(Feet(0), p.Transform.position) < Flat(Feet(1), p.Transform.position) ? 0 : 1; done = false; p.Care("sleeve", Feet(who) + Vector3.up * 1.35f, 2.4f); await c.Until(() => done, 6f); Num(c, M, 1); p.State = PeekyState.Display; p.SetPose("lean", .5f); await c.Wait(1.1f); p.SetPose(null, .5f); p.LeadTo(Post); await c.Until(() => Flat(p.Transform.position, Post) < .5f || c.Two.Step != 0, 25f); }
+            await c.Until(() => reached || c.Two.Step != 0 || He is { Visible: true } h && h.Transform && (Flat(Feet(0), h.Transform.position) < 1.5f || Flat(Feet(1), h.Transform.position) < 1.5f) && (reached = true)); var p = He; if (p?.Transform == null) return;
+            if (reached) { int who = Flat(Feet(0), p.Transform.position) < Flat(Feet(1), p.Transform.position) ? 0 : 1; done = false; G.Coop?.PeekyHold(true); c.OnLeave(() => G.Coop?.PeekyHold(false)); p.Care("sleeve", Feet(who) + Vector3.up * 1.35f, 2.4f); await c.Until(() => done, 6f); Num(c, M, 1); p.State = PeekyState.Display; p.SetPose("lean", .5f); await c.Wait(1.1f); p.SetPose(null, .5f); p.LeadTo(Post); await c.Until(() => Flat(p.Transform.position, Post) < .5f || c.Two.Step != 0, 25f); if (c.Two.Step == 0) p.State = PeekyState.Display; G.Coop?.PeekyHold(false); }
             await c.Until(() => c.Two.Step != 0 && !Seen(p.Transform.position)); if (c.Two.Step == 1) p.Vanish(); // while they wind there is nobody. That is worse
         }
         static async Awaitable Wind(StoryContext c)

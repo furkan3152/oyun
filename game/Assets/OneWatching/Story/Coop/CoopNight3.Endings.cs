@@ -10,7 +10,7 @@ namespace OneWatching
         {
             c.Stage(new Stage { At = "main_doors", View = ViewMode.First, Light = LightPreset.Blackout, Music = MusicState.None, Rec = false, Live = true, Flashlight = false, Hud = true, Fade = .4f }); c.Allow(false, false, false, false, false, false); c.Viewers(0); Shown(false); c.OnLeave(() => Shown(true)); if (c.Decides && He is { } he) { he.Lethal = false; he.LookAt(null); }
         }
-        static void EndOver(StoryContext c) { HeGoes(); Gone("third_figure"); }
+        static void EndOver(StoryContext c) { HeGoes(); Gone("third_figure"); var door = StoryContext.At("home_entry"); G.Player?.Teleport(door.Pos, door.Yaw); } // the ground outside goes with the scene: nobody falls while the names go by
 
         /// <summary>Somebody of the two as he sits or stands there. Whoever plays alone has the figure in the clothes of the other one.</summary>
         sealed class Body7

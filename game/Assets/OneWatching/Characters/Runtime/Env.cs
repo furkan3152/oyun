@@ -66,6 +66,7 @@ namespace OneWatching.Chars
         }
         /// <summary>A figure here would fill a door that one person fits through.</summary>
         public bool InFrame(Vector3 p) { for (int k = 0; k < items.Count; k++) if (Spacing.InFrame(items[k].Pos, items[k].Width, items[k].AlongX, p)) return true; return false; }
+        public bool FrameAt(Vector3 p, out Item door) { for (int k = 0; k < items.Count; k++) if (Spacing.InFrame(items[k].Pos, items[k].Width, items[k].AlongX, p)) { door = items[k]; return true; } door = default; return false; }
         /// <summary>Clear height of the lowest opening within reach, for a body that has to bow.</summary>
         public float Lintel(Vector3 p, float reach)
         {

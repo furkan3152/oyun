@@ -50,15 +50,16 @@ namespace OneWatching
             // he hears her and does not know from where. He cannot see. He never could, except through what he was recording
             var gaze = c.S.Point("gaze", Studio.C(9.5f, -4f, 1.7f), Quaternion.identity); c.Beside(lead.Go); he?.LookAt(gaze); Kit.Sfx(c, "lens_hunts", "lens_focus", lead.Face, 0.6f); await c.Wait(1.5f); gaze.position = Studio.House + Vector3.left * 4f; Kit.Sfx(c, "lens_hunts", "lens_focus", lead.Face, 0.6f, 0.92f); await c.Wait(1.6f); he?.LookAt(p()); await c.Wait(0.9f); static Transform p() => G.Player.Cam ? G.Player.Cam.transform : G.Player.Transform;
 
-            int hall = c.LoopAt("applause_loop", Studio.House, 0.02f, 40f); c.Beside(b => b.Say("e7_danny_01")); await c.Wait(1.3f); lead.Leads = true; using var goal = c.Goal("wait", "lead_him"); int said = 0; bool chair = false; var fallen = G.World?.Prop("studio_1996_director_chair_1");
+            int hall = c.LoopAt("applause_loop", Studio.House, 0.02f, 40f); c.Beside(b => b.Say("e7_danny_01")); await c.Wait(1.3f); lead.Leads = true; using var goal = c.Goal("wait", "lead_him"); int said = 0; bool chair = false, told = false; float rests = 0f; c.OnLeave(() => { if (told) G.UI?.Prompt(null); }); var fallen = G.World?.Prop("studio_1996_director_chair_1");
             void At(float way, int n, string line) { if (said == n && lead.Road.Way > way) { said++; c.Beside(b => b.Say(line)); } }
             while (!lead.Road.There)
             {
                 G.Audio?.LoopParam(hall, 0.03f + 0.62f * lead.Road.Pull, 1f); if (said == 0 && lead.Road.Pulls > 0 && lead.Road.Pull > 0.6f) { said++; c.Beside(b => b.Say("e7_danny_06")); } At(lead.At(3.75f), 1, "e7_danny_07"); At(lead.At(4.65f), 2, "e7_danny_08");
+                bool leads = Kit.Bot || GameInput.Move.sqrMagnitude > 0.06f || GameInput.Held(GameAction.Interact); rests = leads ? 0f : rests + c.Dt; if (!told && rests > 3f) { told = true; G.UI?.Prompt(StoryContext.T("e7_ui_02")); } else if (told && leads) { told = false; G.UI?.Prompt(null); }
                 // the second time his hip takes a chair along that he could not know about
                 if (!chair && fallen && he?.Transform && lead.Road.Pulls > 1 && Flat(he.Transform.position, fallen.transform.position) < 0.95f) { chair = true; c.Beside(b => Tips(b, fallen.transform, lead.ToHim)); } await c.Frame();
             }
-            c.Beside(async b => { for (float t = 0f; t < 2f; t += b.Dt) { G.Audio?.LoopParam(hall, 0.03f * (1f - t / 2f), 1f); await b.Frame(); } G.Audio?.StopLoop(hall, 0.1f); });
+            if (told) { told = false; G.UI?.Prompt(null); } c.Beside(async b => { for (float t = 0f; t < 2f; t += b.Dt) { G.Audio?.LoopParam(hall, 0.03f * (1f - t / 2f), 1f); await b.Frame(); } G.Audio?.StopLoop(hall, 0.1f); });
         }
         static float Flat(Vector3 a, Vector3 b) => Vector3.ProjectOnPlane(a - b, Vector3.up).magnitude;
         static async Awaitable Tips(StoryContext c, Transform chair, Vector3 way) { Kit.Sfx(c, "chair_scrape", "mannequin_scrape", chair.position, 0.5f, 0.8f); var axis = Vector3.Cross(Vector3.up, way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward); Vector3 foot = chair.position + way.normalized * 0.24f; float done = 0f; for (float t = 0f; t < 0.62f && chair; t += c.Dt) { float a = 88f * Mathf.Pow(Mathf.Clamp01(t / 0.6f), 2.4f); chair.RotateAround(foot, axis, a - done); done = a; await c.Frame(); } if (chair) c.Sfx("prop_drop", chair.position, 0.9f); }

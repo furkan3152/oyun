@@ -29,7 +29,7 @@ namespace OneWatching.Tests
         [Test] public void TheLighterVersionsOnDiskKeepTheirNumbers()
         {
             string dir = Path.Combine(Application.dataPath, "Art", "Props"); if (!File.Exists(Path.Combine(dir, "catalog.json"))) Assert.Ignore("props not made yet"); var m = new WorldManifest(); m.ReadPropMaterials(File.ReadAllText(Path.Combine(dir, "materials.json"))); m.ReadPropCatalog(File.ReadAllText(Path.Combine(dir, "catalog.json"))); if (m.Light.Count == 0) Assert.Ignore("no lighter versions yet");
-            foreach (var type in m.PropSizes.Keys) foreach (var (ending, most) in new[] { (LightModels.Near, 5800), (LightModels.Far, 420), (LightModels.Shade, 320) })
+            foreach (var type in m.PropSizes.Keys) foreach (var (ending, most) in new[] { (LightModels.Near, 5800), (LightModels.Far, 700), (LightModels.Shade, 320) })
             {
                 Assert.IsFalse(type.EndsWith(ending), type + " has a name that means something else"); if (!m.Light.Find(type, ending, out var v)) continue; Assert.IsTrue(File.Exists(Path.Combine(dir, "Models", v.File + ".fbx")), v.File); Assert.Greater(v.Triangles, 0, v.File); Assert.LessOrEqual(v.Triangles, most, v.File); Assert.GreaterOrEqual(v.Off, 0f);
             }

@@ -4489,6 +4489,19 @@
       "bench"
      ],
      "of": "cad6093132"
+    },
+    "far": {
+     "tris": 399,
+     "err": 0.0671,
+     "outline": 0.966,
+     "parts": [
+      "bench"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "moved": 0.0042,
+     "of": "cad6093132"
     }
    }
   },
@@ -11501,6 +11514,19 @@
      "parts": [
       "extinguisher"
      ],
+     "of": "05f7c356bc"
+    },
+    "far": {
+     "tris": 186,
+     "err": 0.0671,
+     "outline": 0.916,
+     "parts": [
+      "extinguisher"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "moved": 0.0404,
      "of": "05f7c356bc"
     }
    }
@@ -26781,7 +26807,21 @@
      0.35,
      0.22
     ]
-   ]
+   ],
+   "light": {
+    "near": {
+     "tris": 1380,
+     "err": 0.0056,
+     "outline": 0.994,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_w2_cord_b18",
+      "mat_light_w2_sheet_edf",
+      "mat_light_wood_dark_9d4"
+     ],
+     "of": "c454173242"
+    }
+   }
   },
   "chair_sheeted": {
    "size": [
@@ -26821,7 +26861,21 @@
      0.42,
      0.22
     ]
-   ]
+   ],
+   "light": {
+    "near": {
+     "tris": 1068,
+     "err": 0.0062,
+     "outline": 0.989,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_w2_cord_b18",
+      "mat_light_w2_sheet_edf",
+      "mat_light_wood_dark_9d4"
+     ],
+     "of": "6c1cfbeb2c"
+    }
+   }
   },
   "pallet_rack": {
    "size": [
@@ -27283,6 +27337,19 @@
       "vac_island"
      ],
      "of": "85af66ff54"
+    },
+    "far": {
+     "tris": 679,
+     "err": 0.1074,
+     "outline": 0.998,
+     "parts": [
+      "vac_island"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "moved": 0.0025,
+     "of": "85af66ff54"
     }
    }
   },
@@ -27405,6 +27472,19 @@
      "parts": [
       "train_table"
      ],
+     "of": "7e4d1bedc1"
+    },
+    "far": {
+     "tris": 644,
+     "err": 0.1342,
+     "outline": 0.971,
+     "parts": [
+      "train_table"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "moved": 0.0087,
      "of": "7e4d1bedc1"
     }
    }
@@ -28191,7 +28271,20 @@
      0.42,
      0.14
     ]
-   ]
+   ],
+   "light": {
+    "near": {
+     "tris": 1070,
+     "err": 0.0082,
+     "outline": 0.992,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_w2_sheet_edf",
+      "mat_pal_metal"
+     ],
+     "of": "c0bf8fe246"
+    }
+   }
   },
   "tall_sheeted": {
    "size": [
@@ -28227,7 +28320,20 @@
      1.8,
      0.3
     ]
-   ]
+   ],
+   "light": {
+    "near": {
+     "tris": 1468,
+     "err": 0.0102,
+     "outline": 0.986,
+     "paint": 0.003,
+     "materials": [
+      "mat_light_w2_sheet_edf",
+      "mat_pal_metal"
+     ],
+     "of": "a066d06b52"
+    }
+   }
   },
   "table_long": {
    "size": [

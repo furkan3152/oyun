@@ -86,6 +86,14 @@ namespace OneWatching
             c.Beside(async b => { await b.Until(() => back); await Quiet(b); await b.Wait(.5f); if (b.First("make_up_your_mind")) await b.Say("c2_06_danny_03"); });
             c.Beside(async b => { float since = 0f; bool was = false; while (!stared) { bool on = b.Looking(Head(), Gaze.PeekyHalfAngle); if (!on && was) since = b.Now; if (!on && since > 0f && b.Now - since > 2.4f && Flat(p.Transform.position, b.Me) < 30f && !glass) { since = 0f; b.Sfx("peeky_step_back", p.Transform.position, .7f); b.Caption("cap_peeky_back", p.Transform.position); if (!InView(Head(), 0f)) p.Teleport(p.Transform.position + (p.Transform.position - b.Me).normalized * .75f, p.Transform.eulerAngles.y); back = true; } was = on; await b.Frame(); } });
 
+            // Whoever walks straight on and never looks: the tune is suddenly behind him, close, and one soft step. It is up to him to turn round.
+            c.Beside(async b =>
+            {
+                await b.Wait(2.5f); await b.Until(() => stared || arm || done || b.Near("esc_bottom", 15f)); if (stared || arm || done || !p.Transform || p.State != PeekyState.Display || b.Near("esc_bottom", 3.5f)) return; Vector3 look = G.Player?.LookDir ?? Vector3.forward; look.y = 0f; if (look.sqrMagnitude < .01f) return; look.Normalize();
+                Vector3? to = null; foreach (float far in new[] { 5.5f, 4.2f }) { var at = Ground(b.Me - look * far); if (Flat(at, b.Me) > 3.4f && Mathf.Abs(at.y - b.Me.y) < .4f && !InView(at + Vector3.up * 1.6f) && !Physics.Linecast(b.Me + Vector3.up * 1.2f, at + Vector3.up * 1.2f, 1 << 8, QueryTriggerInteraction.Ignore)) { to = at; break; } } if (to is not { } behind || InView(Head())) return;
+                stared = true; glass = false; Blinks(b, lamp, .45f); await b.Wait(.16f); if (InView(behind + Vector3.up * 1.6f) || !p.Transform) return; p.SetPose(null); p.Teleport(behind, YawTo(behind, b.Me)); b.Sfx("peeky_step_soft", behind, .9f); b.Caption("cap_peeky_step", behind);
+            });
+
             // Far away he does not walk. The lamp thinks about it for a moment, and he stands at half the distance.
             while (!done && p.Transform && Flat(p.Transform.position, c.Me) > 9f)
             {

@@ -5,11 +5,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 namespace OneWatching.Minigames
 {
+    /// <summary>He stands before the open box and gets no further. After a while the line at the foot of the picture comes back and stays, then the small light moves to the part that comes next. A screw let go too early is answered at once. No Unity objects but vectors.</summary>
+    public sealed class StuckHand
+    {
+        public const float Line = 11f, Light = 20f; float best = -1f, was; bool held; /** seconds without anything getting done */ public float Idle { get; private set; }
+        public bool Tells => Idle > Line; public bool Points => Idle > Light;
+        /// <summary>True in the frame in which he lets go of something that was not finished.</summary>
+        public bool Tick(float progress, bool holds, bool away, float dt)
+        {
+            if (!away) Idle += dt; if (progress > best + .02f) { best = progress; Idle = 0f; } bool early = held && !holds && !away && was > progress + .01f; was = progress; held = holds; return early;
+        }
+    }
     /// <summary>Runs one repair at a time, in the world, with the world still running. Holding [look behind] turns the head away and takes the hands off the work.</summary>
     [ServiceProvider(20), DefaultExecutionOrder(700)]
     public sealed class MinigameHub : MonoBehaviour, IMinigames
     {
-        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; }
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; }
         Run run; readonly Dictionary<string, MgLogic> saved = new(); static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
         public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
@@ -50,7 +61,7 @@ namespace OneWatching.Minigames
                 if (!known) foot = p != null ? p.Transform.position : Vector3.zero; var from = foot + Vector3.up * v.Height; var turn = Quaternion.LookRotation(fwd);
                 if (v.Wall && Physics.Raycast(from, fwd, out var hit, 1.5f, 1 << 8, QueryTriggerInteraction.Ignore) && Vector3.Dot(hit.normal, -fwd) > .7f && hit.distance > .35f) root.SetPositionAndRotation(hit.point + hit.normal * .008f, Quaternion.LookRotation(-Flat(hit.normal)));
                 else { root.SetPositionAndRotation(from + fwd * (v.Wall ? .72f : .86f), turn); v.K.Post(v.Height, .1f); }
-                var lamp = new GameObject("work light").AddComponent<Light>(); lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(-.12f, v.Half.y + .1f, -.42f); lamp.type = LightType.Point; lamp.range = 1.5f; lamp.color = new Color(1f, .93f, .84f); lamp.intensity = .32f; lamp.shadows = LightShadows.None; // just enough to read by when the flashlight is dead
+                var lamp = new GameObject("work light").AddComponent<Light>(); lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(-.12f, v.Half.y + .1f, -.42f); lamp.type = LightType.Point; lamp.range = 1.5f; lamp.color = new Color(1f, .93f, .84f); lamp.intensity = .32f; lamp.shadows = LightShadows.None; r.Lamp = lamp; r.LampHome = lamp.transform.localPosition; // just enough to read by when the flashlight is dead
                 Vector3 focus = root.TransformPoint(v.Aim); float away = Vector3.Distance(new Vector3(eye.x, focus.y, eye.z), focus), fov = p?.Cam ? p.Cam.fieldOfView : 50, need = Mathf.Clamp((v.Half.y + .03f) / Mathf.Tan(fov * .5f * Mathf.Deg2Rad) - v.Work, .5f, 1.1f); bool near = away > need * .94f && away < need + .35f && Vector3.Angle(focus - eye, root.forward) < 48; p?.Lock("minigame");
                 if (p != null && (p.View != ViewMode.First || !near)) { var c = r.CamPoint = new GameObject("over the shoulder").transform; c.SetParent(root, false); c.localPosition = v.Aim + new Vector3(p.View == ViewMode.First ? 0 : .1f, .1f, p.View == ViewMode.First ? -need : -need - .1f); c.LookAt(focus, Vector3.up); r.Cam = true; p.TakeCamera(c, .45f, 0, true); } else p?.LookAt(focus, .35f);
             }
@@ -70,7 +81,7 @@ namespace OneWatching.Minigames
             if (rumbleT > 0 && (rumbleT -= Time.unscaledDeltaTime) <= 0) StopRumble(); var r = run; if (r == null || r.View == null) return; float dt = Time.deltaTime; if (dt <= 0 || (G.Game != null && G.Game.Paused)) { r.HasPoint = false; return; }
             if (r.Logic.Done) { r.End -= dt; Mix(r); Hint(r, dt); return; }
             bool phone = G.UI != null && G.UI.PhoneOpen; if (r.Args.Interruptible && !r.Auto && !phone && r.Released && GameInput.Down(GameAction.Crouch)) { r.Stop = true; GameInput.ClearToggle(GameAction.Crouch); return; } Offer(r);
-            LookBehind(r, phone, dt); var i = Read(r, dt); if (phone || r.Away || r.AwayLeft > 0) { i = new MgInput { Away = true, Digit = -1 }; } r.Logic.Tick(dt, i, r.Auto); Drain(r); Mix(r); Hint(r, dt);
+            LookBehind(r, phone, dt); var i = Read(r, dt); if (phone || r.Away || r.AwayLeft > 0) { i = new MgInput { Away = true, Digit = -1 }; } r.Logic.Tick(dt, i, r.Auto); Stuck(r, i, dt); Drain(r); Mix(r); Hint(r, dt);
         }
         /// <summary>What a finger can do here: most panels are touched where they are, a crank and a breath are one large button.</summary>
         static void Offer(Run r)
@@ -113,11 +124,17 @@ namespace OneWatching.Minigames
             }
             g.Out.Clear(); if (g.Mistakes > r.Seen) { G.Game?.AddPanic(3f * (g.Mistakes - r.Seen)); r.Seen = g.Mistakes; r.Hint = 6; r.View.Jolt(.6f); }
         }
+        /// <summary>Whoever does nothing, or not enough, is shown the next part by the light he works by. No text explains it.</summary>
+        void Stuck(Run r, in MgInput i, float dt)
+        {
+            var g = r.Logic; if (r.Auto || g is Rhythm or Crank) return; if (r.Stuck.Tick(g.Progress, i.Held || i.Stick.sqrMagnitude > .3f, i.Away, dt) && g is Wires or Fuses or Breakers) { r.Hint = Mathf.Max(r.Hint, 6f); G.Audio?.Sfx("mg_screw", r.View.K.Root.TransformPoint(new Vector3(g.Ptr.x, g.Ptr.y, r.View.Work)), .7f, .6f); r.View.Jolt(.25f); }
+            if (!r.Lamp) return; bool on = r.Stuck.Points; Vector3 at = r.LampHome; if (on && g.NextPart() is { } p) at = new Vector3(p.x, p.y + .05f, r.View.Work - .1f); else on = false; float k = 1f - Mathf.Exp(-dt * 2.2f); var t = r.Lamp.transform; t.localPosition = Vector3.Lerp(t.localPosition, at, k); r.Lamp.range = Mathf.Lerp(r.Lamp.range, on ? .34f : 1.5f, k); r.Lamp.intensity = Mathf.Lerp(r.Lamp.intensity, on ? .55f : .32f, k);
+        }
         void Mix(Run r) { if (r.Loop == 0) return; r.View.LoopMix(out float v, out float p); G.Audio?.LoopParam(r.Loop, v, p); }
         /// <summary>The control line leaves when it is no longer needed and comes back after a mistake.</summary>
         void Hint(Run r, float dt)
         {
-            var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : g is Crank { RunsBack: true } ? null : g is Crank { OnChain: true } ? "mg_hint_chain" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow && !c.RunsBack ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
+            var g = r.Logic; r.Hint -= dt; bool beat = g is Rhythm or Crank; string id = g.Done || r.Auto || (r.Hint <= 0 && !beat && !r.Stuck.Tells) ? null : r.Away ? "mg_hint_back" : g is Signal { Phone: true } ? "mg_hint_phone" : g is Rhythm { Breath: true } ? "mg_hint_breath" : g is Crank { RunsBack: true } ? null : g is Crank { OnChain: true } ? "mg_hint_chain" : HintId(r.Kind); float ring = g is Rhythm h ? Mathf.Round(h.Ideal * 40) / 40 : g is Crank c ? Mathf.Round(c.PushNow && !c.RunsBack ? c.Phase / Crank.Power * 40 : 0) / 40 : 0; if (id == r.Prompt && ring == r.Shown) return; r.Prompt = id; r.Shown = ring; G.UI?.Prompt(id == null ? null : Line(id), ring);
         }
         readonly Dictionary<string, string> lines = new(); int padLines;
         string Line(string id) { if (padLines != GameInput.Device) { padLines = GameInput.Device; lines.Clear(); } if (!lines.TryGetValue(id, out var s)) lines[id] = s = Text(id); return s; }

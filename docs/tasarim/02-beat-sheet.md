@@ -924,7 +924,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Hides:** `hide_cart_g` (cover, poor, 3 m) · `hide_info` (cover, poor, 11 m). He walks past slowly, without looking in
 - **Item / step:** the second gaze rule: looking can be the wrong thing
 - **Expect:** "Keep your eyes on him." **Counter:** the reflex they just learned brings him. Viewers will work it out before the player does
-- **Idle:** he performs once, then leaves. **NG+:** he's already at the escalator, waving. **Difficulty:** dwell time. Slot 4. **Film spot:** N03
+- **Idle:** he performs once, then leaves. Whoever walks past without looking: 15 m before the escalator the lamp blinks, the tune is suddenly close behind him, and one soft step. **NG+:** he's already at the escalator, waving. **Difficulty:** dwell time. Slot 4. **Film spot:** N03
 - **Core:** the lamp and he under it. **Beside the way:** the rear corridor (+0:25)
 - **Lines:** `c2_06_danny_01-03, 05` · `c2_06_danny_06`+ · `c2_06_chat_01` · `c2_06_n03_01-10` · `c2_06_obj` · `c2_06_obj_hint`
 - **Leaves behind:** one burst lamp; a rule turned round
@@ -971,7 +971,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Caught:** scene 1 of `17-blood-and-death.md`, *the hug*
 - **Item / step:** six fuses. **The coin tin:** first use here, noise in another place; second use in c4.24, the vending machine (or the flash of the photo booth, one quarter: three seconds in which the whole street is seen, and everything in it stands); third use in c5.02. The arcade gives the phone its Wi-Fi back at full strength, and the bench outside charges it. Circuits 4: under pressure. An answer
 - **Expect:** "Turn everything off." **Counter:** the last cabinet off is the darkest moment of the chapter. Players choose which one stays
-- **Idle:** cabinets time out by themselves, one every 40 s. **NG+:** a cabinet shows your last run's death. **Difficulty:** active mannequins 2 / 4 / 6. Slot 5. **Film spot:** N04
+- **Idle:** cabinets time out by themselves, one every 40 s. After a death in here: the seat of the racing machine is lit from inside, somebody breathes in it and holds his breath, a single shoe lies before it, and the dark waits 15 s instead of 9. It goes on until he has sat in a hiding place once. Nobody is in there. **NG+:** a cabinet shows your last run's death. **Difficulty:** active mannequins 2 / 4 / 6. Slot 5. **Film spot:** N04
 - **Core:** tunnels, eight cabinets, the board, her question **(counts)**. **Beside the way:** the rear corridor (+0:30); tape 4 (c2.91)
 - **Lines:** `c2_07_danny_01-03` · `c2_07_danny_04-07`+ · `c2_07_reply_01`+ · `c2_07_chat_01` · `c2_07_n04_01-10` · `c2_07_reply_chat_01`+ · `c2_07_note_01`+ · `c2_07_cab_01-08` · `c2_07_obj_hint` · `c2_07_ui_01-02`+ · `c2_07_ui_load` · `c2_07_ui_main` · `c2_07_ui_over`
 - **Leaves behind:** circuit B, arcade grille up, fuses and coin tin in the bag, one cabinet he left on, Wi-Fi strong
@@ -1009,7 +1009,7 @@ First person from here to the final door. New idea: they move when you don't loo
 - **Caught:** scene 1 of `17-blood-and-death.md`, *the hug*
 - **Item / step:** both gaze rules together. The boss's sign (0.12)
 - **Expect:** "That's impossible." **Counter:** it's a skill, and they get it in under a minute
-- **Idle:** he taps the glass. That's all. **NG+:** the smile is already drawn, from the outside. **Difficulty:** dwell time
+- **Idle:** he taps the glass. That's all. Whoever walks straight on gets it while he passes, and the knuckles on the glass beside his ear. **NG+:** the smile is already drawn, from the outside. **Difficulty:** dwell time
 - **Core:** past the glass, the raised arm. **Beside the way:** round by the food court (+0:30)
 - **Lines:** `c2_08_danny_01-02` · `c2_08_danny_03`+ · `c2_08_chat_01` · `c2_08_obj` · `c2_08_obj_hint`
 - **Leaves behind:** a smile in the fingerprints; a figure with its left arm up
@@ -1144,7 +1144,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Blood:** On Walt's bench a figure waiting to be mended, chipped at the temple. What has run out and dried on her cheek is not varnish. (one of the seven; old, brown)
 - **Item / step:** chalk. Counting 2 and 3 (the first was the seven in the window)
 - **Expect:** "Which one moved?" **Counter:** it's a real puzzle with a real answer, so they stop guarding their backs
-- **Idle:** the lamps never go out on an idle player. A wrong tick rubs off; Walt's list has three of them. **NG+:** there are 62. **Difficulty:** Viewer highlights the wrong row once; Lost reshuffles once. Slot 8. **Film spot:** N05
+- **Idle:** the lamps never go out on an idle player. A wrong tick rubs off; Walt's list has three of them. Whoever only crosses the room: the cord behind him clicks, the row there is dark for a second and a half, and when it burns again the nearest have turned to him. **NG+:** there are 62. **Difficulty:** Viewer highlights the wrong row once; Lost reshuffles once. Slot 8. **Film spot:** N05
 - **Core:** through the four rows. **Beside the way:** counting to the end, the tag `HOLD`, workshop and costume store, D06 (+1:15)
 - **Lines:** `c3_02_danny_01-04` · `c3_02_danny_05`+ · `c3_02_ngp_danny` · `c3_02_n05_01-10` · `note_04` · `c3_02_tag_01-06` · `c3_02_tag_hold` · `c3_02_ui_01`+ · `c3_02_ui_01_hint`+ · `c3_02_ui_lamps` · `c3_02_ui_list` · `c3_02_ui_tag` · `note_04_title`
 - **Leaves behind:** chalk ticks on feet, for anybody who needs his back free; the odd one follows
@@ -1163,7 +1163,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Hides:** `hide_control` (cover, poor, 2 m) · `hide_risers` (under, good, 17 m). Not needed
 - **Item / step:** first fuse used; phone 6 → 30%. Watching 3: you clap. A refusal counts if the applause sign passes without him
 - **Expect:** a safe, fun cutscene. **Counter:** it is. We want them to like clapping
-- **Idle:** a man nudges you: "C'mon, clap!" Fuse in the wrong way round: a click, nothing else. Nobody plays the tape: after 90 s it starts by itself, as tapes do that were stopped in the middle. **NG+:** Ricky says "Welcome back, folks!" **Difficulty:** none
+- **Idle:** a man nudges you: "C'mon, clap!" Fuse in the wrong way round: a click, nothing else. **No fuse yet:** the set is dark and not dead: it hums, louder when he is near, and its tube glows three times for a moment and lights whoever stands before it. Trying it makes it glow as well. After 26 s in the room there is cloth behind the set, a fuse goes in, and it plays. Nobody is there. **NG+:** Ricky says "Welcome back, folks!" **Difficulty:** none
 - **Core:** fuse, socket, tape 1 with the raised hand **(the applause sign counts)**. **Beside the way:** the wardrobe and the struck-out rule (+0:30)
 - **Lines:** `c3_03_danny_01-02` · `c3_03_danny_03`+ · `t1_ngp_ricky` · `t1_ricky_01-07` · `t1_ricky_08`+ · `t1_crowd_01` · `t1_doll_01` · `t1_nell_01` · `t1_nell_02`+ · `note_05` · `c3_03_ui_01`+ · `c3_03_ui_01_hint`+ · `c3_03_ui_charge` · `c3_03_ui_vcr` · `note_05_title` · `t1_label` · `t1_osd_01` · `t_prompt_clap`
 - **Leaves behind:** phone at 30%; the ring corridor lit by the cart; `raise your hand` said aloud once
@@ -1204,7 +1204,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Hides:** `hide_archive_shelf` (cover, poor, 11 m) · `hide_archive` (locker, good, 16 m). Before the tape only
 - **Item / step:** second fuse. Watching 4: every button works, nobody acts. A refusal counts for any prompt that is not Clap
 - **Expect:** "I can save her." **Counter:** they'll press every prompt. That's the point, and we never say so
-- **Idle:** the crowd fills your spot. Tracking never found: after 60 s the picture settles by itself, as if somebody had hit the set. **NG+:** two faces turn. **Difficulty:** tracking tolerance
+- **Idle:** the crowd fills your spot. Tracking never found: after 60 s the picture settles by itself, as if somebody had hit the set. No fuse: as in c3.03. **NG+:** two faces turn. **Difficulty:** tracking tolerance
 - **Core:** tape 2, both halves **(any button but Clap counts)**. **Beside the way:** the office: the lists with `8. De`, the unsent letter (+0:50)
 - **Lines:** `c3_04_danny_01-02` · `t2_ricky_01-02` · `t2_crowd_01-05` · `t2_crowd_06-07`+ · `t2_nell_01`+ · `c3_04_chat_01` · `note_06-07, 10` · `c3_04_ui_01`+ · `c3_04_ui_01_hint`+ · `c3_04_ui_tracking` · `note_06-07, 10_title` · `t2_cap_doll` · `t2_cap_roar` · `t2_label` · `t2_osd_01-02` · `t_prompt_ask` · `t_prompt_tap`
 - **Leaves behind:** Gary, thirty years ago, seen by whoever wants to see him
@@ -1241,7 +1241,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Hides:** `hide_gen_drums` (cover, poor, 12 m) · `hide_gen_grate` (under, good, 16 m). Both beyond the door
 - **Item / step:** light 4: he cannot hold the thing that protects him. The glass floor from the other side
 - **Expect:** they look up. Of course they look up. **Counter:** a glance is free. A stare walks him along with you to the generator
-- **Idle:** he lies down on the glass, the way Danny did. Spilled: a third is gone, the engine still starts, and the trail is there on the way back. **NG+:** he waves first. **Difficulty:** dwell time. Slot 9. **Film spot:** N06, for whoever sets the can down
+- **Idle:** he lies down on the glass, the way Danny did. Spilled: a third is gone, the engine still starts, and the trail is there on the way back. Whoever crosses with his eyes on the door hears a foot on the glass exactly over his head, then a knuckle. **NG+:** he waves first. **Difficulty:** dwell time. Slot 9. **Film spot:** N06, for whoever sets the can down
 - **Core:** the carry under the glass. **Beside the way:** the dark ring, or looking up with free hands (+0:25)
 - **Lines:** `c3_06_danny_01-02` · `c3_06_danny_03`+ · `c3_06_n06_01-10` · `c3_06_obj` · `c3_06_obj_hint`
 - **Leaves behind:** a crack in the glass over the angel; perhaps a trail of diesel
@@ -1262,7 +1262,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Blood:** The starter pulls the gauze loose: a red print on the lever. (Danny; fresh)
 - **Item / step:** fuel in; the mannequin hand, first use. Circuits 5: the work needs his back turned. Hiding 4: between two tasks. An answer
 - **Expect:** "They'll come when I hold it." **Counter:** they do. Learn to do it in halves
-- **Idle:** fuel stays, pressure bleeds slowly. Pressure above red: a hiss, back to zero, and everything in the room knows where he stands. **NG+:** the starter needs two tries. **Difficulty:** starter hold 4 / 6 / 8 s. On Lost, after the first try, the valve stands a quarter lower than he left it, and a whir goes away along the pipes
+- **Idle:** fuel stays, pressure bleeds slowly. Pressure above red: a hiss, back to zero, and everything in the room knows where he stands. **The first one only teaches:** until he has once been caught out, one figure at a time wakes, each with a scrape, and the first to reach him stops behind him, lays a hand on the pipe beside his and does nothing for 6 s. After that they kill. It is remembered over a death. **NG+:** the starter needs two tries. **Difficulty:** starter hold 4 / 6 / 8 s. On Lost, after the first try, the valve stands a quarter lower than he left it, and a whir goes away along the pipes
 - **Core:** fuel, pressure, starter, her question **(counts)**. **Beside the way:** nothing
 - **Lines:** `c3_07_danny_01-03` · `c3_07_danny_04`+ · `c3_07_reply_01`+ · `c3_07_chat_01` · `c3_07_reply_chat_01`+ · `c3_07_obj` · `c3_07_sign` · `c3_07_ui_01_hint`+
 - **Leaves behind:** the engine. A red print on the starter; the hand on it, thumb down, if it was used; bandage loose
@@ -1319,7 +1319,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Hides:** `hide_control` (cover, poor, 2 m) · `hide_risers` (under, good, 17 m). Not needed
 - **Item / step:** third fuse. Watching 4 again: the same pictures, understood. A refusal: 12 s without pressing
 - **Expect:** they've been trained to clap. **Counter:** the prompt stays up. We never comment on whether they pressed it. The raised hands of c1.11, c2.05 and c3.08 have changed their meaning, and nobody says that either
-- **Idle:** the scene runs on without him, and that is the point. **Pressing nothing for the 12 s counts (`night_refusals`).** Whoever walks past the desk without touching it: the tape starts behind his back, and it is her voice. **NG+:** Danny: "Don't clap." **Difficulty:** none. Not filmable
+- **Idle:** the scene runs on without him, and that is the point. **Pressing nothing for the 12 s counts (`night_refusals`).** Whoever walks past the desk without touching it: the tape starts behind his back, and it is her voice. Without a fuse the desk hums and its tube tries three times; after half a minute the tape starts. **NG+:** Danny: "Don't clap." **Difficulty:** none. Not filmable
 - **Core:** tape 6 and the silence **(pressing nothing counts)**. **Beside the way:** the daffodil **(counts)**, the costume store (+0:20)
 - **Lines:** `c3_10_ngp_danny` · `t6_ricky_01-02` · `t6_ricky_03`+ · `t6_crowd_01-02` · `t6_crowd_03`+ · `t6_doll_01` · `c3_10_obj` · `c3_10_obj_hint` · `c3_10_ui_01-02`+ · `t6_cap_applause` · `t6_cap_laugh` · `t6_label` · `t6_osd_01` · `t6_ui_01`+
 - **Leaves behind:** what a raised hand means. `daffodil` in his pocket or on the floor. The list: *front door. home.*
@@ -1342,7 +1342,7 @@ New idea: **your light is your gaze.** An unlit mannequin is an unseen mannequin
 - **Core:** forty seconds, her question **(counts)**. **Beside the way:** the blank button (+1:30), the stairs
 - **Lines:** `c3_11_danny_02`+ · `c3_11_reply_01`+ · `c3_11_chat_01` · `c3_11_reply_chat_01`+ · `c3_11_ngp_load` · `c3_11_obj` · `c3_11_ui_01_hint`+ · `c3_11_ui_load` · `c3_11_ui_plate`
 - **Leaves behind:** the service level behind him; `LOAD: 2` and nobody there
-- **CP:** no | **Min:** 0.5 | **Cut:** 0.2 | **Hunted:** 0 | **Tension:** 3
+- **CP:** yes | **Min:** 0.5 | **Cut:** 0.2 | **Hunted:** 0 | **Tension:** 3
 
 **Chapter 3 total: 31 min**
 
@@ -1493,7 +1493,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Caught:** scene 6 of `17-blood-and-death.md`, *the ankles*
 - **Item / step:** hiding 5. The longest search of the night and the gentlest: nobody runs, nobody is angry
 - **Expect:** the closet kills. **Counter:** the closet is the way out. He was five when he stopped looking into it
-- **Idle:** he finishes the house and goes; the last lamp out is the one over the stairs. In a hiding place idling is correct. **NG+:** room 14 has a second bed. **Difficulty:** lamps per minute; Lost: he turns back once. Slot 13 HIDE+
+- **Idle:** he finishes the house and goes; the last lamp out is the one over the stairs. In a hiding place idling is correct. Whoever goes straight through: the lamp of the room he has just left goes out behind him, at most four times, and nobody is at the switch. **NG+:** room 14 has a second bed. **Difficulty:** lamps per minute; Lost: he turns back once. Slot 13 HIDE+
 - **Core:** from the bedroom floor to the store stairs. **Beside the way:** the closet of room 14, the stock room (+0:40)
 - **Lines:** `c4_21_danny_01-04`+ · `c4_21_cap_01-02`+ · `c4_21_ui_01_hint`+
 - **Leaves behind:** a house put to bed; his sleeping bag has been worn
@@ -1581,7 +1581,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Core:** court, table, portraits, salon, the sheet, the key. **Beside the way:** travel agency, kennel, key bar (+0:50)
 - **Lines:** `c4_23_danny_01-04`+ · `c4_23_note_01`+ · `c4_23_ui_01-02`+ · `c4_23_ui_01_hint`+
 - **Leaves behind:** repair kit, car key, crackers in the bag; a tick of chalk on his back; the chair at the eighth plate further out
-- **CP:** yes | **Min:** 4.5 | **Cut:** 0.0 | **Hunted:** 1 | **Tension:** 7
+- **CP:** yes. The evening is kept in five parts: a death or a stop goes on in the part he was in | **Min:** 4.5 | **Cut:** 0.0 | **Hunted:** 1 | **Tension:** 7
 
 ### c4.24_level_p
 - **Where:** the east stairs `park_stairs`, `car_park` and `park_lobby`: `park_wagon`, `park_ramp`, `park_vending`, the lift's second door `lift_b_e_door`. Beside the way: `park_booth`, `boiler_center`
@@ -1641,7 +1641,7 @@ New idea: **screens and reflections count.** The first half asks "Who is up ther
 - **Hides:** none needed; the hatch lies in sight, shut
 - **Item / step:** the longest real rest of the night. The objects say what he does not. An answer. The album takes 0614 now, if they've put it together (c4.92)
 - **Expect:** they don't trust the quiet. **Counter:** three and a half real minutes of it. They need to be soft for what's next
-- **Idle:** he eats slower. Somewhere in there, once: "He's not in it. He's not in any of them." The man who held the camera. Then: "...I'm not posting that." With no key pressed at all the bag empties itself, and the video starts. **NG+:** the shrink-wrap has been opened. **Difficulty:** none
+- **Idle:** he eats slower. Somewhere in there, once: "He's not in it. He's not in any of them." The man who held the camera. Then: "...I'm not posting that." With no key pressed at all the bag empties itself, and the video starts. Whoever climbs down the wrong ladder: the exit corridor goes dark, the hatch is the only light, with the wind in it, and somebody tries the handle of the locked door from outside, then knocks. The goal points up again. **NG+:** the shrink-wrap has been opened. **Difficulty:** none
 - **Core:** eat, empty the bag, the end of the magic show, her question **(counts)**. **Beside the way:** one round along the edge (+0:45)
 - **Lines:** `c4_09_danny_01-02, 04-05` · `c4_09_danny_06-08`+ · `c4_09_reply_01`+ · `c4_92_danny_04` · `c4_92_danny_05`+ · `c4_92_crowd_05`+ · `c4_09_chat_01-02` · `c4_09_chat_03`+ · `c4_09_reply_chat_01`+ · `c4_09_ui_01, 03-04, 06-08` · `c4_09_ui_09_hint`+
 - **Leaves behind:** the keepsake out of the bag; a palm over a lens, seen once; the rig still in shrink-wrap
@@ -1785,7 +1785,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Core:** the lap. **Beside the way:** the rear corridors, the booth (+0:30)
 - **Lines:** `c5_02_danny_01-03` · `c5_02_peeky_01` · `c5_02_ui_01` · `c5_02_ui_02`+
 - **Leaves behind:** cones, coins, mouse used up; the mall dark behind him; hood, sticker, if he was caught
-- **CP:** yes | **Min:** 3.0 | **Cut:** 0.0 | **Hunted:** 3 | **Tension:** 10
+- **CP:** yes. Every pair of doors is a save: he goes on at the last one, with only the rest of the lap before him and nobody nearer than 9 m | **Min:** 3.0 | **Cut:** 0.0 | **Hunted:** 3 | **Tension:** 10
 
 ### c5.03_the_glass
 - **Where:** `atrium_glass` to `chapel_center`
@@ -1885,7 +1885,7 @@ Every rule at once. Catches count across the whole chapter, and none of them is 
 - **Core:** lift, ninety-eight turns, the chain, the look. **Beside the way:** yellow thread round the handle (+0:10)
 - **Lines:** `c5_07_danny_01-03` · `c5_07_danny_05`+ · `c5_07_ui_01` · `c5_07_ui_01_hint` · `c5_07_ui_03`+
 - **Leaves behind:** the shutter up, the chain on the outside, a red hand on the glass; the window of 09 is read
-- **CP:** yes | **Min:** 2.0 | **Cut:** 0.4 | **Hunted:** 0 | **Tension:** 6
+- **CP:** yes (the first; a turned handle is kept) | **Min:** 2.0 | **Cut:** 0.4 | **Hunted:** 0 | **Tension:** 6
 
 **Chapter 5 total: 15 min**, then the ending, about 5
 
@@ -2000,7 +2000,7 @@ Save id = beat id. Autosave is silent. Every `Setup` must rebuild the full state
 | 0 | `c0.02_refresh` |
 | 1 | `c1.01_intro_takes`, `c1.07_dinners_ready`, `c1.08_closing_time`, `c1.09_mall_is_yours` |
 | 2 | `c2.01_first_person`, `c2.21_get_your_bag`, `c2.04_good_luck_doll`, `c2.05_bellamys_three_wires`, `c2.06_under_the_lamp`, `c2.22_the_light_comes_on`, `c2.07_arcade_noise`, `c2.23_look_what_i_did`, `c2.09_nothing_happens`, `c2.10_music_is_on` |
-| 3 | `c3.01_light_is_looking`, `c3.02_sixty_one`, `c3.03_tape_opening_day`, `c3.21_the_dock`, `c3.05_chapel`, `c3.07_generator`, `c3.09_nells_window`, `c3.10_tape_the_line` |
+| 3 | `c3.01_light_is_looking`, `c3.02_sixty_one`, `c3.03_tape_opening_day`, `c3.21_the_dock`, `c3.05_chapel`, `c3.07_generator`, `c3.09_nells_window`, `c3.10_tape_the_line`, `c3.11_going_up` |
 | 4 | `c4.01_night_lock`, `c4.02_tv_wall`, `c4.04_security_office`, `c4.06_walk_it_from_memory`, `c4.21_good_night`, `c4.07_help_arrives`, `c4.08_credits`, `c4.22_eight_plates`, `c4.23_he_lives_here`, `c4.24_level_p`, `c4.25_above`, `c4.09_crackers`, `c4.10_unique_viewers` |
 | 5 | `c5.21_last_round`, `c5.01_the_crank`, `c5.02_the_loop`, `c5.04_quiet`, `c5.05_eight_plinths`, `c5.07_the_door` |
 

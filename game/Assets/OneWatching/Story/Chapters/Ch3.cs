@@ -25,7 +25,7 @@ namespace OneWatching
             yield return new Beat { Id = "c3.08_lights_on", Setup = LightsSetup, Run = LightsOn, End = LightsEnd };
             yield return new Beat { Id = "c3.09_nells_window", Checkpoint = true, Setup = WindowSetup, Run = NellsWindow, End = WindowEnd };
             yield return new Beat { Id = "c3.10_tape_the_line", Checkpoint = true, Setup = LineSetup, Run = TheLine };
-            yield return new Beat { Id = "c3.11_going_up", Setup = LiftSetup, Run = GoingUp, End = LiftEnd };
+            yield return new Beat { Id = "c3.11_going_up", Checkpoint = true, Setup = LiftSetup, Run = GoingUp, End = LiftEnd };
         }
 
         // ---- what all of them need

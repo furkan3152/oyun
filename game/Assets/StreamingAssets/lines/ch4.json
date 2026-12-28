@@ -1146,6 +1146,13 @@
     "beat": "c4.09_crackers",
     "when": "after 4 min without progress"
   },
+  "c4_09_ui_10_hint": {
+    "who": "ui",
+    "text": "That door only opens from the other side. The ladder goes back up.",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "he has climbed down into the exit corridor"
+  },
   "c4_09_danny_06": {
     "who": "danny",
     "text": "He's not in it. He's not in any of them.",

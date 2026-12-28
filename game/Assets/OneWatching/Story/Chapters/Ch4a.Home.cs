@@ -36,7 +36,7 @@ namespace OneWatching
         {
             c.Objective("c4_06_ui_01", "home_stairs_top", "c4_21_ui_01_hint"); var house = new House(c); c.OnLeave(house.Leave);
             for (int i = 1; i <= 20; i++) { int n = i; if (G.Layout != null && G.Layout.Lights.ContainsKey("lamp_home_" + n)) c.Spot("lamp_" + n, LampPos(n), "ui_world_light_button", s => { string id = "home_" + n; G.World?.SetLamps(id, !(G.World?.LampsOn(id) ?? true)); }, 0f, 1.7f, false); }
-            c.Beside(house.PutToBed); c.Beside(house.Notice); c.Beside(b => MyRoom(b)); c.Beside(b => UnderTheBed(b, house)); c.Beside(Twin); c.Beside(Closet);
+            c.Beside(house.PutToBed); c.Beside(house.BehindHim); c.Beside(house.Notice); c.Beside(b => MyRoom(b)); c.Beside(b => UnderTheBed(b, house)); c.Beside(Twin); c.Beside(Closet);
             foreach (var stop in new[] { "home_dining", "home_14", "home_stairs_top", "home_stairs_foot" }) { if (Downstairs(c)) break; string s = stop; using var g = c.Goal("goto", s, StoryContext.Pos(s), 1.6f); await c.Until(() => Downstairs(c) || c.Near(s, 2.2f) || s == "home_dining" && c.Near("home_14", 3f)); }
             await c.Until(() => Downstairs(c)); c.Done(); await c.Wait(1f);
         }
@@ -68,6 +68,15 @@ namespace OneWatching
                 }
                 // The house is asleep. He goes, and the last lamp is the one over the stairs.
                 if (P is { } q && !Hunting && !Busy) { q.LeadTo(StoryContext.Pos("home_stock_center")); await b.Until(() => q.Transform == null || Unseen(q.Transform.position, 1.6f) && Flat(q.Transform.position, b.Me) > 7f, 40f); if (!Hunting) q.Vanish(); } if (G.World != null) foreach (int n in new[] { 1, 3, 4, 5 }) { if (RoomOf(b.Me) != n) G.World.SetLamps("home_" + n, false, "peeky"); await b.Wait(1.2f); }
+            }
+            /// <summary>Whoever goes straight through the house has the dark at his heels: the lamp of the room he has just left goes out, a few times, and nobody is to be seen at the switch.</summary>
+            public async Awaitable BehindHim(StoryContext b)
+            {
+                int was = RoomOf(b.Me), outs = 0; float since = b.Now; while (outs < 4 && b.Now - since < 45f && !Downstairs(b))
+                {
+                    await b.Wait(.2f); int now = RoomOf(b.Me); if (now == was) continue; int left = was; was = now; if (left <= 0 || G.World == null || !G.World.LampsOn("home_" + left) || Hunting) continue;
+                    await b.Wait(.7f); if (RoomOf(b.Me) == left || !G.World.LampsOn("home_" + left)) continue; outs++; b.Sfx("light_switch_far", LampPos(left), .8f, .9f); G.World.SetLamps("home_" + left, false, "peeky"); if (outs == 2) b.Sfx("peeky_step_soft", LampPos(left) + Vector3.down * 1.6f, .7f);
+                }
             }
             /// <summary>He comes up the stairs the player wants to go down: without him there it is seven seconds from one door to the other, and whoever walks straight on has never seen the house put to bed. Heard first, then seen, and he turns away at once, to the children's rooms at the far end.</summary>
             async Awaitable ComesUp(StoryContext b)

@@ -8,6 +8,8 @@ namespace OneWatching
     {
         const string Wing = "ew_street ew_court ew_salon ew_portrait ew_pets ew_travel ew_end ew_rear ew_link ew_keys ew_vacant ew_bank", FurtherOut = "chair_eight_out", Chalked = "chalk_tick";
         static readonly string[] sheets = { "hide_salon_back", "hide_salon_dryer", "hide_sheet_1", "hide_sheet_2", "hide_sheet_3", "hide_sheet_4", "hide_sheet_5", "hide_backdrop", "hide_kennel", "hide_table_8" };
+        /// <summary>How far his evening has come, counted from one: he comes home, takes the lamp, sews, looks into the glass; five: he has gone again. Whoever is caught, or stops for tonight, wakes among the shops, has what he had, and he goes on where he was.</summary>
+        const string HisSteps = "house_evening", HisThings = "house_had"; static string Carries() { string s = ""; foreach (var id in new[] { "repair_kit", "car_key", "crackers", "appointment_book" }) if (Has(id)) s += (s == "" ? "" : " ") + id; return s; }
         static bool Below(StoryContext c) => c.Me.y < StoryContext.Pos("ew_site").y - 2.5f;
         static Layout.PropDef Plan(string id) => G.Layout?.Props.Find(p => p.Id == id);
 
@@ -22,7 +24,7 @@ namespace OneWatching
 
         static void HouseSetup(StoryContext c)
         {
-            c.Set(Chalked, true); Night(c, "ew_site", 1); Family(c); G.Enemies?.CalmAll(); if (!Below(c)) GoesUnseen(); float lamp = StoryContext.At("salon_lamp").Yaw; if (G.World == null) return;
+            int evening = c.Loading ? c.Get(HisSteps, 0) : 0; c.Set(Chalked, true); Night(c, evening > 0 ? "ew_mid" : "ew_site", 1); if (evening > 0) { c.HasWith(c.Get(HisThings, "")); if (evening > 4) { c.HasWith("repair_kit car_key crackers"); c.Set(FurtherOut, true); } } Family(c); G.Enemies?.CalmAll(); if (!Below(c)) GoesUnseen(); float lamp = StoryContext.At("salon_lamp").Yaw; if (G.World == null) return;
             if (!Has("repair_kit") && !G.World.Prop("old_collar")) c.Spawn("blood_collar", Off("salon_lamp", -.46f, .72f, .765f), lamp + 25f, "old_collar", true); // whoever wore it first
             // in the corner of the glass, behind the first chair
             if (!G.World.Prop("fourth_picture") && c.Spawn("photo_strip", Off("ew_mirror", -1.27f, 1.128f, .95f), StoryContext.At("ew_mirror").Yaw, "fourth_picture", true) is { } strip && strip) strip.transform.rotation *= Quaternion.Euler(-90f, 0f, 0f);
@@ -38,15 +40,15 @@ namespace OneWatching
 
         static async Awaitable HeLivesHere(StoryContext c)
         {
-            c.Objective("c4_23_ui_01", "ew_site", "c4_23_ui_01_hint"); using (c.Goal("goto", "ew_mid", StoryContext.Pos("ew_mid"), 2f)) await c.Until(() => In(c, Wing) || Below(c)); if (Below(c)) { await OnTheWay(c); return; }
-            c.Music(MusicState.None, 4f); c.SideRoom("ew_pets"); c.SideRoom("ew_travel"); int looked = 0; bool he = false, sewed = false; Rooms(c, () => looked++, () => he); float since = c.Now, patience = c.ByDiff(130f, 105f, 90f);
+            c.Objective("c4_23_ui_01", "ew_site", "c4_23_ui_01_hint"); using (c.Goal("goto", "ew_mid", StoryContext.Pos("ew_mid"), 2f)) await c.Until(() => In(c, Wing) || Below(c)); if (Below(c)) { await OnTheWay(c); return; } int evening = c.Loading ? c.Get(HisSteps, 0) : 0;
+            c.Music(MusicState.None, 4f); c.SideRoom("ew_pets"); c.SideRoom("ew_travel"); int looked = 0; bool he = false, sewed = false; Rooms(c, () => looked++, () => he); float since = c.Now, patience = evening > 0 ? 6f : c.ByDiff(130f, 105f, 90f);
             bool Took() => Has("car_key") || Has("repair_kit") || Has("appointment_book"); bool Ready() => Below(c) || In(c, Wing) && (looked >= 2 && (Took() || c.Room == "ew_salon") || c.Now - since > patience);
 
-            foreach (var stop in new[] { "ew_table", "ew_portraits", "salon_book" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.2f)) await c.Until(() => Ready() || c.Near(stop, 1.7f));
-            foreach (var thing in new[] { "repair_kit", "car_key" }) using (c.Goal("interact", thing, G.Things?.Def(thing)?.Pos ?? StoryContext.Pos("salon_lamp"), 1.6f)) await c.Until(() => Ready() || Has(thing));
+            if (evening == 0) foreach (var stop in new[] { "ew_table", "ew_portraits", "salon_book" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.2f)) await c.Until(() => Ready() || c.Near(stop, 1.7f));
+            if (evening == 0) foreach (var thing in new[] { "repair_kit", "car_key" }) using (c.Goal("interact", thing, G.Things?.Def(thing)?.Pos ?? StoryContext.Pos("salon_lamp"), 1.6f)) await c.Until(() => Ready() || Has(thing));
             using (c.Goal("wait", "home")) await c.Until(Ready); await Quiet(c); if (!Below(c)) await c.Wait(c.Speedrun ? .5f : 3.5f);
 
-            if (!Below(c)) { he = true; sewed = await HeComesHome(c); he = false; }
+            if (!Below(c) && evening < 5) { he = true; if (evening == 0) { c.Keep(HisThings, Carries()); c.Reached(HisSteps, 1); } sewed = await HeComesHome(c, Mathf.Max(0, evening - 1)); he = false; if (!Below(c)) { c.Keep(HisThings, Carries()); c.Reached(HisSteps, 5); } }
             if (!Below(c))
             {
                 c.Set(FurtherOut, true); c.Set(Chalked, true); c.Beside(async b => { await b.Until(() => Unseen(PropAt("ew_court_food_chair_8", b.Me), .6f)); EighthChair(); }); c.Music(MusicState.Unease, 6f);
@@ -82,27 +84,28 @@ namespace OneWatching
 
         // ---- he comes home
         /// <returns>he has sewn, and somebody was near enough to hear it</returns>
-        static async Awaitable<bool> HeComesHome(StoryContext c)
+        static async Awaitable<bool> HeComesHome(StoryContext c, int step = 0)
         {
             var p = He; if (p == null || G.Layout == null || !G.Layout.Has("ew_site")) return false; var leaf = G.World?.Door("d_ew_site"); bool front = !c.Near("ew_site", 9f); // whoever stands at the plain door hears him on the stairs instead
             Vector3 door = Off("ew_site", 0f, -1.4f, 1.3f), from = front ? Off("ew_site", 0f, -3.4f) : StoryContext.Pos("park_stairs"), heard = front ? door : StoryContext.Up("ew_stairs_top", 1f); if (!Unseen(from)) await c.Until(() => Unseen(from), 8f);
             c.Hush(); c.Music(MusicState.Dread, 2f); c.Sfx("peeky_hum", heard, 1f); using var under = c.Goal("hide", Nearest(c, sheets), StoryContext.Pos(Nearest(c, sheets) ?? "ew_mid"), 1.2f); await c.Wait(2.6f); c.Sfx("keys_jingle", heard, .8f); await c.Wait(c.ByDiff(4f, 3f, 2f));
 
-            p.Appear(from, YawTo(from, heard), PeekyState.Display); p.Lethal = false; p.EyesOn = false; c.OnLeave(() => { if (He is { } h) { h.EyesOn = true; h.SpeedScale = 1f; } }); int step = 0; bool near = false; Vector3 chair = PropAt("ew_salon_salon_chair_1", StoryContext.Pos("ew_mirror")), lamp = StoryContext.Pos("salon_lamp"), glass = Off("ew_mirror", 0f, .45f, 1.9f), hook = Off("ew_site", 1.1f, -1.2f);
+            p.Appear(from, YawTo(from, heard), PeekyState.Display); p.Lethal = false; p.EyesOn = false; c.OnLeave(() => { if (He is { } h) { h.EyesOn = true; h.SpeedScale = 1f; } }); bool near = false; void Got(int n) { step = n; if (n < 4) c.Reached(HisSteps, n + 1); } Vector3 chair = PropAt("ew_salon_salon_chair_1", StoryContext.Pos("ew_mirror")), lamp = StoryContext.Pos("salon_lamp"), glass = Off("ew_mirror", 0f, .45f, 1.9f), hook = Off("ew_site", 1.1f, -1.2f);
             async Awaitable Evening(StoryContext b)
             {
                 p.SpeedScale = .74f;
-                if (step == 0) { if (front) { leaf?.Open(1.4f); await b.Wait(.7f); p.LeadTo(Off("ew_site", .6f, -.2f)); await Arrives(b, p, Off("ew_site", .6f, -.2f), 9f); leaf?.Close(2.2f); await Deed(b, p, "put_back", hook + Vector3.up * 1.35f, 2.2f); b.Sfx("keys_jingle", hook + Vector3.up * 1.4f, .6f); } step = 1; }
-                if (step == 1) { p.LeadTo(lamp); await Arrives(b, p, lamp, 40f, null, .8f); b.Sfx("item_pick", lamp + Vector3.up, .5f); await b.Wait(1.1f); step = 2; }
+                if (step > 0 && front && Flat(p.Transform.position, from) < 1f) { leaf?.Open(1.4f); await b.Wait(.7f); p.LeadTo(Off("ew_site", .6f, -.2f)); await Arrives(b, p, Off("ew_site", .6f, -.2f), 9f); leaf?.Close(2.2f); }
+                if (step == 0) { if (front) { leaf?.Open(1.4f); await b.Wait(.7f); p.LeadTo(Off("ew_site", .6f, -.2f)); await Arrives(b, p, Off("ew_site", .6f, -.2f), 9f); leaf?.Close(2.2f); await Deed(b, p, "put_back", hook + Vector3.up * 1.35f, 2.2f); b.Sfx("keys_jingle", hook + Vector3.up * 1.4f, .6f); } Got(1); }
+                if (step == 1) { p.LeadTo(lamp); await Arrives(b, p, lamp, 40f, null, .8f); b.Sfx("item_pick", lamp + Vector3.up, .5f); await b.Wait(1.1f); Got(2); }
                 if (step == 2)
                 {
                     // The fur has come open at the waist. Under it runs a seam, all the way round, the kind that lets a figure be taken apart. He sews over it.
                     near |= Close(b); p.SetPose("torn", .3f); b.Beside(async x => { await x.Wait(2.2f); for (int i = 0; i < 3; i++) { x.Sfx("peeky_stitch", chair + Vector3.up * .9f, .8f, .96f + i % 2 * .05f); await x.Wait(1.5f); } }); await Deed(b, p, "sit", chair, 6.4f); near |= Close(b); p.SetPose("whole", .4f); p.Smile = .15f; float long_ = b.ByDiff(7f, 9f, 12f);
-                    b.Beside(async x => { for (float t = 1.6f; t < long_; t += 1.7f) { await x.Wait(1.7f); if (p.State != PeekyState.Caring) return; x.Sfx("peeky_stitch", HisEye(p), .55f, .98f + t * .004f); } }); await Deed(b, p, "sew", chair, long_); near |= Close(b); step = 3;
+                    b.Beside(async x => { for (float t = 1.6f; t < long_; t += 1.7f) { await x.Wait(1.7f); if (p.State != PeekyState.Caring) return; x.Sfx("peeky_stitch", HisEye(p), .55f, .98f + t * .004f); } }); await Deed(b, p, "sew", chair, long_); near |= Close(b); Got(3);
                 }
                 if (step == 3)
                 {
-                    p.Smile = .15f; await Deed(b, p, "quiet", glass + Vector3.down * 1.1f, 2.6f); /* one hand on the shelf, his face close to the glass */ for (float t = 0f; t < 1.6f; t += b.Dt) { p.Smile = Mathf.Lerp(.15f, 1f, t / 1.6f); await b.Frame(); } await b.Wait(1.2f); b.Sfx("peeky_hum", HisEye(p), .9f); near |= Close(b); await b.Wait(2.6f); step = 4;
+                    p.Smile = .15f; await Deed(b, p, "quiet", glass + Vector3.down * 1.1f, 2.6f); /* one hand on the shelf, his face close to the glass */ for (float t = 0f; t < 1.6f; t += b.Dt) { p.Smile = Mathf.Lerp(.15f, 1f, t / 1.6f); await b.Frame(); } await b.Wait(1.2f); b.Sfx("peeky_hum", HisEye(p), .9f); near |= Close(b); await b.Wait(2.6f); Got(4);
                 }
                 Vector3 inside = StoryContext.Pos("ew_site"), outside = Off("ew_site", 0f, -3.4f); p.LeadTo(inside); await Arrives(b, p, inside, 40f); leaf?.Open(1.2f); p.LeadTo(outside); await Arrives(b, p, outside, 8f); leaf?.Close(2.4f); await b.Until(() => p.Transform == null || Unseen(p.Transform.position, 1.6f), 12f); p.Vanish();
             }

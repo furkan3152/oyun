@@ -90,6 +90,8 @@ namespace OneWatching
             // a scene that saves another place than its own sends him back there
             if (!run.Save(beatId, G.Story?.CurrentBeat is { } now && now != beatId)) return; checkpointAt = Time.unscaledTime; stare.Reset(); Commit(run.Checkpoint); Ev.Checkpoint?.Invoke(beatId);
         }
+        /// <summary>How far he has come in a long scene. On Lost only the checkpoints count.</summary>
+        public void Remember() { if (Difficulty == Difficulty.Lost || Mode == GameMode.Coop || inMenu || dying || leaving || Busy) return; if (run.Remember()) Commit(run.Checkpoint); }
         void Commit(SaveData d) { if (d == null || d.Mode == GameMode.Speedrun) return; saves[d.Mode] = d; disk.Write(d); }
 
         // ---- runs

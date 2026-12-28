@@ -53,8 +53,21 @@ namespace OneWatching.Chars
             gaze = Look(pos, out bool screen); pathIn -= dt; if (pathIn <= 0 && !resting) { pathIn = brain.Seen ? 1.2f : .4f; pathOk = Env.Path(pos, goal, path); PathDistance = pathOk ? Env.Length(pos, path) : 999f; }
             if (State == MannequinState.Returned && !resting) { float hd = Qx.FlatDist(pos, home); if (hd < .1f && Mathf.Abs(pos.y - home.y) < .3f) { Settle(); return; } if (!brain.Seen && brain.UnseenFor > 1.2f && svc.PlayerDistance(pos) > 11f && svc.PlayerDistance(home) > 9f && Look(home, out _) > 100f) { Put(home, homeYaw); Strike(homePose); Settle(); return; } }
             if (resting) return; bool idle = GameInput.IdleSeconds > 12f && !partner; float speed = brain.Speed; brain.Speed = speed * pace * (wake > 0 ? 1.45f : 1f); var cue = Senses(dt, svc.Light(pos), screen, chapter, PathDistance, State == MannequinState.Returned || Token || State == MannequinState.Stalker && (Meant || !svc.Director.Relieving), idle || sight.Hidden && !partner && State == MannequinState.Hunting); brain.Speed = speed;
+            stands = svc.Doors.FrameAt(pos, out var frame) && svc.PlayerDistance(pos) < 7f ? stands + dt : 0f; if (stands > Spacing.Blocks && brain.UnseenFor > MannequinBrain.UnseenGrace && !svc.Grace && G.Player is { Dead: false }) { LetsHimPass(frame); return; }
             if ((cue & MannequinCue.Grab) != 0) { Grab(partner); return; } if ((cue & MannequinCue.Step) != 0) Step(goal, partner, chapter, idle);
         }
+        /// <summary>It has stood in the only door for some time and he has not taken his eyes off it. The next time he does it stands beside the door, and the way is open. No hunt is worth a night that cannot go on.</summary>
+        void LetsHimPass(in DoorMap.Item door)
+        {
+            var from = Position; int n = svc.Others(this, out var others); var me = G.Player != null && G.Player.Transform ? G.Player.Transform.position : from;
+            for (int k = 0; k < 8; k++)
+            {
+                var at = Env.GroundAt(Spacing.BesideFrame(k, door.Pos, door.Width, door.AlongX, me)); if (Mathf.Abs(at.y - from.y) > .4f || svc.Doors.InFrame(at) || Qx.FlatDist(at, me) < 1.2f || !Env.Path(from, at, path) || Env.Length(from, path) > 4.5f || Qx.FlatDist(path[^1], at) > .25f) continue; bool free = true; for (int i = 0; i < n; i++) if (Mathf.Abs(others[i].y - at.y) < 1.5f && Qx.FlatDist(others[i], at) < Spacing.Min) free = false;
+                if (!free || Look(at, out bool scr) <= MannequinBrain.Exit || scr) continue; Put(at, Qx.YawOf(me - at)); Strike("stand"); rig.TurnHead(G.Player?.EyePos ?? me); Env.Sfx("mannequin_scrape", at, 1f); Ev.MannequinStepped?.Invoke(Id, at); G.World?.Stir(at, Id); stands = 0f; pathIn = 0; brain.Rest(Spacing.LetsPass); return;
+            }
+            stands -= .5f; brain.Rest(.5f);
+        }
+        float stands;
         MannequinCue Senses(float dt, float light, bool screen, int chapter, float distance, bool token, bool idle = false)
         {
             var p = G.Player; var s = new MannequinSenses { GazeAngle = gaze, OnScreen = screen, NeedsLight = chapter >= 3, Light = light, PlayerIdle = idle, Grace = svc.Grace, Token = token, PlayerDead = p == null || p.Dead, PathDistance = distance, Dt = dt }; brain.Learns = svc.Learns; return brain.Tick(s);
@@ -67,7 +80,7 @@ namespace OneWatching.Chars
         void Step(Vector3 goal, bool partner, int chapter, bool idle)
         {
             var pos = Position; if (!Env.Path(pos, goal, path)) { PathDistance = 999f; return; } PathDistance = Env.Length(pos, path); float size = brain.StepSize(PathDistance); if (size < .12f) return; bool follows = State != MannequinState.Hunting || !brain.Kills;
-            /* whoever only follows never stops in a narrow door: he would shut it for good for somebody who keeps an eye on him */ if (follows && (size = Spacing.PastTheSill(size, PathDistance - (State == MannequinState.Returned ? 0f : MannequinBrain.StalkDistance), d => svc.Doors.InFrame(Along(pos, d)))) < .12f) return; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, 1.9f, out bool fast);
+            /* whoever only follows never stops in a narrow door: he would shut it for good for somebody who keeps an eye on him */ if (follows && (size = Spacing.PastTheSill(size, PathDistance - (State == MannequinState.Returned ? 0f : MannequinBrain.StalkDistance), d => svc.Doors.InFrame(Along(pos, d)))) < .12f) return; /* a hunter stops in one only when he is about to take hold */ if (!follows && PathDistance > 2.6f && Spacing.PastTheSill(size, PathDistance - MannequinBrain.GrabReach - .2f, d => svc.Doors.InFrame(Along(pos, d))) is var past && past > .12f) size = past; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, 1.9f, out bool fast);
             if (shut != null)
             {
                 // It stands at a closed door until nobody has looked for a while. Then the door is open.

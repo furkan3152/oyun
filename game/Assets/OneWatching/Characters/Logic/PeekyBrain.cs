@@ -68,7 +68,7 @@ namespace OneWatching.Chars
             if ((ev & AttentionEvent.FocusGained) != 0) o.Cue |= PeekyCue.Focus; if ((ev & AttentionEvent.FocusLost) != 0) o.Cue |= PeekyCue.LoseFocus;
             float dist = Qx.FlatDist(s.Self, s.Player); if (Mathf.Abs(s.Self.y - s.Player.y) > 2.2f) dist += 12f;
             Whisper(dist, ref o); if (s.CanSee) { witness = 0; Know(s.Player, s.PlayerVel); } else { witness += dt; LostFor += dt; }
-            if (s.Pair && (State is PeekyState.Lurk or PeekyState.Approach or PeekyState.Chase or PeekyState.Search || State is PeekyState.Caring or PeekyState.Perform && s.Phase != PairPhase.Work) && !Leaving) { Paired(dt, s, dist, ref o); return o; }
+            if (s.Pair && (State is PeekyState.Lurk or PeekyState.Approach or PeekyState.Chase or PeekyState.Search || State is PeekyState.Caring && s.Phase is not (PairPhase.Work or PairPhase.Held) || State is PeekyState.Perform && s.Phase != PairPhase.Work) && !Leaving) { Paired(dt, s, dist, ref o); return o; }
             if (s.PlayerDead) return o;
             switch (State)
             {
@@ -161,7 +161,7 @@ namespace OneWatching.Chars
             if (s.Phase == PairPhase.Work) { if (State is not (PeekyState.Lurk or PeekyState.Caring)) Set(PeekyState.Lurk); o.Look = s.Face; return; }
             if (s.Phase != PairPhase.To) { if (State is PeekyState.Search or PeekyState.Caring or PeekyState.Perform) Set(PeekyState.Lurk); o.Look = s.Face; LostFor = 0f; return; }
             if (s.PlayerDead) { o.Cue |= PeekyCue.GaveUp; return; } if (State is not (PeekyState.Chase or PeekyState.Search)) { Set(PeekyState.Chase); Know(s.Player, s.PlayerVel); if (!s.PlayerHidden) witness = 0f; o.Cue |= PeekyCue.ChaseStart; }
-            if (State == PeekyState.Search) Searching(dt, s, dist, ref o); else { Chase(dt, s, dist, ref o); if (State == PeekyState.Chase && o.Move == PeekyMove.Run && caughtIn == null) o.Speed = Savour.Limit(dt, Difficulty, PairTuning.HuntSpeed(Difficulty) * Ease * SpeedScale, Qx.Flat(s.PlayerVel).magnitude, s.Gap > 0 ? s.Gap : dist); }
+            if (State == PeekyState.Search) Searching(dt, s, dist, ref o); else { Chase(dt, s, dist, ref o); if (State == PeekyState.Chase && o.Move == PeekyMove.Run && caughtIn == null) o.Speed = Savour.Limit(dt, Difficulty, PairTuning.HuntSpeed(Difficulty) * Ease * SpeedScale, Qx.Flat(s.PlayerVel).magnitude, s.Gap > 0 ? s.Gap : dist); if (!Kills && State == PeekyState.Chase && o.Move == PeekyMove.Run && caughtIn == null) o.StopAt = ArmsLength; /* he may not take anybody now: then he stands before you, and does not push you through the hall */ }
             if (State is not (PeekyState.Chase or PeekyState.Search)) o.Cue |= PeekyCue.GaveUp; // he has lost him: back to his work
         }
 

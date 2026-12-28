@@ -53,6 +53,13 @@
     "kind": "objective",
     "beat": "end.3_number_eight"
   },
+  "e3_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Raise the hand",
+    "vo": false,
+    "beat": "end.3_number_eight",
+    "when": "she has looked away for 1.2 s and he has not moved yet"
+  },
   "e3_danny_03": {
     "who": "danny",
     "text": "...Can I—",
@@ -623,6 +630,13 @@
     "beat": "end.4_red_light",
     "when": "running clock under it: the play time of this run, to the second"
   },
+  "e4_ui_03": {
+    "who": "ui",
+    "text": "[{Move}] Go",
+    "vo": false,
+    "beat": "end.4_red_light",
+    "when": "nobody has walked for 8 s"
+  },
   "e4_gary_18": {
     "who": "crowd",
     "speaker": "Gary",
@@ -1137,6 +1151,13 @@
     "vo": false,
     "beat": "end.7_take_his_hand",
     "when": "same place and lettering as the prompts of tapes 1, 2 and 6"
+  },
+  "e7_ui_02": {
+    "who": "ui",
+    "text": "Hold [{Move}] Lead him",
+    "vo": false,
+    "beat": "end.7_take_his_hand",
+    "when": "3 s without a hand on it"
   },
   "e7_danny_09": {
     "who": "danny",

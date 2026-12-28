@@ -31,9 +31,11 @@ namespace OneWatching
             if (c.Speedrun) { arm.At(at + d.Right * 0.235f + Vector3.down * 0.275f + d.Out * 0.37f, Vector3.up, d.In, 0.07f); c.Beside(async b => { while (true) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); await b.Frame(); } }); await c.Fade(0f, 0.3f); await c.Wait(3f); film.Dispose(); await c.Fade(1f, 0f); c.Hush(); Kit.Under("applause_endless_loop", 0.5f); return; }
 
             // the rule
-            var hand = new RaisedHand(); bool sees = true, inside = true; float away = 0f; void Look(bool on) { sees = on; away = 0f; if (!on) hand.LooksAway(); }
+            var hand = new RaisedHand(); bool sees = true, inside = true; float away = 0f, held = 0f; bool told = false; void Look(bool on) { sees = on; away = 0f; if (!on) hand.LooksAway(); if (told) { told = false; G.UI?.Prompt(null); } } c.OnLeave(() => { if (told) G.UI?.Prompt(null); });
             void Lift() { int n = hand.Raised; Vector3 w = n switch { 1 => new Vector3(0.21f, -0.47f, 0.33f), 2 => new Vector3(0.23f, -0.365f, 0.36f), _ => new Vector3(0.235f, -0.275f, 0.37f) }; arm.At(at + d.Right * w.x + Vector3.up * w.y + d.Out * w.z, Vector3.Lerp(d.Out * 0.8f + Vector3.up, Vector3.up, n / 3f), Vector3.Lerp(Vector3.up - d.Out * 0.2f, d.In, n / 3f), n switch { 1 => 0.42f, 2 => 0.24f, _ => 0.07f }); c.Sfx("mannequin_scrape", at + Vector3.down * 0.3f, 0.75f); c.S.Progress(); }
-            c.Beside(async b => { while (true) { if (inside) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); away += b.Dt; if ((Kit.AnyKey() || Kit.Bot && !sees && away > 1.4f) && hand.Press(sees)) Lift(); } await b.Frame(); } });
+            c.Beside(async b => { while (true) { if (inside) { eye.Tick(b.Dt, 0.6f); holes.Look(eye.Share); away += b.Dt; held -= b.Dt; bool key = Kit.AnyKey(); if ((key || Kit.Bot && !sees && away > 1.4f) && hand.Press(sees)) { Lift(); if (told) { told = false; G.UI?.Prompt(null); } }
+                else if (key && sees && !hand.Up && held <= 0f) { held = 1.1f; b.Sfx("mannequin_hand", at + Vector3.down * 0.4f, 0.35f, 0.7f); G.Player?.Shake(0.05f, 0.25f); } // while she looks nothing in here moves. It wants to
+                if (!sees && !hand.Moved && !told && away > 1.2f && !Kit.Bot) { told = true; G.UI?.Prompt(StoryContext.T("e3_ui_02")); } } await b.Frame(); } });
 
             await c.Wait(1.4f); await c.Fade(0f, 2.2f); await c.Wait(9.5f);
 

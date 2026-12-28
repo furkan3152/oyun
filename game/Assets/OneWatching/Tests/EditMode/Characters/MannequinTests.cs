@@ -29,6 +29,8 @@ namespace OneWatching.Tests.Characters
         {
             var door = new Vector3(0, 0, 5); bool In(float d) => Spacing.InFrame(door, 1.2f, true, new Vector3(0, 0, d)); Assert.IsTrue(In(5f)); Assert.IsFalse(In(3.9f)); Assert.IsFalse(Spacing.InFrame(door, 2.4f, true, door), "an arch has room beside him"); Assert.IsFalse(Spacing.InFrame(door, 1.2f, true, door + Vector3.up * 5f), "another storey");
             float through = Spacing.PastTheSill(5f, 9f, In); Assert.Greater(through, 5.7f); Assert.IsFalse(In(through)); float before = Spacing.PastTheSill(5f, 5.2f, In); Assert.Less(before, 4.3f); Assert.IsFalse(In(before)); Assert.AreEqual(2f, Spacing.PastTheSill(2f, 9f, In)); Assert.AreEqual(0f, Spacing.PastTheSill(.5f, .6f, d => true));
+            // whoever has stood in it for five seconds leaves it, to a place beside the frame, on the far side first; every one of these places leaves the opening free
+            foreach (bool x in new[] { true, false }) for (int k = 0; k < 8; k++) { var me = door + (x ? Vector3.forward : Vector3.right) * 2f; var at = Spacing.BesideFrame(k, door, 1.2f, x, me); Assert.IsFalse(Spacing.InFrame(door, 1.2f, x, at), k + " " + at); float across = Mathf.Abs(x ? at.x - door.x : at.z - door.z); Assert.GreaterOrEqual(across, 1.1f, "a shoulder fits past it"); float side = x ? at.z - door.z : at.x - door.x; Assert.AreEqual(k < 4, side < 0f); } Assert.Less(Spacing.Blocks, 8f);
         }
         [Test] public void TheyDoNotStandInsideEachOther() { var o = new[] { new Vector3(0, 0, 2) }; var to = new Vector3(0, 0, 2); if (Spacing.Fit(Vector3.zero, ref to, o, 1)) Assert.GreaterOrEqual(Vector3.Distance(to, o[0]), Spacing.Min); }
     }

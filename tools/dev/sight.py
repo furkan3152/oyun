@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--lamps: only what the lamps light] [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about ten minutes and 1.5 GB
-Every room is a place to stand, large ones are cut into parts of VIEW metres. From many heights and spots of each part rays go out in all directions. A thing or a part of a room model (material and part of the room, as World/Merged.cs cuts it) that no ray meets is not drawn from there.
+Every room is a place to stand, large ones are cut into parts of VIEW metres. From many heights and spots of each part rays go out in all directions, and then at each thing none of them has met in the rooms that are seen from there. A thing or a part of a room model (material and part of the room, as World/Merged.cs cuts it) that no ray meets is not drawn from there.
 On the safe side: only room models hide anything, never a prop, a door leaf or a pane, for all of those can move or break; a door is looked for wherever its leaf can turn to; a wall seen from behind hides nothing either; and what is seen from the next part of a room, or from the other side of a doorway, counts as seen from here.
 For the lamps that stay where they are it also writes what they light first: only that is drawn into their shadows.
 Do it again after the layout, a lamp, a room model or the size of a prop has changed. Until then the game draws every new or moved thing from everywhere; tests/EditMode/World/SightMapTests.cs says how much of the file is out of date."""
@@ -8,7 +8,7 @@ import base64, json, math, multiprocessing, os, sys, time
 import numpy as np
 argv = sys.argv; sys.argv = [argv[0]]; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, ROOT + '/tools/dev')
 import phone_budget as B, meshes
-VIEW = 3.0; CELL = B.const('Cell'); WORKERS = 3; RAYS = int(argv[argv.index('--rays') + 1]) if '--rays' in argv else 600000
+VIEW = 3.0; CELL = B.const('Cell'); WORKERS = 3; RAYS = int(argv[argv.index('--rays') + 1]) if '--rays' in argv else 600000; AIMED = 400
 
 def grid(zone, cell): q = B.R[zone]['xz'] if zone < len(B.R) else (-40, -60, 40, -24); return q, max(1, round((q[2] - q[0]) / cell)), max(1, round((q[3] - q[1]) / cell))
 def scene():
@@ -48,19 +48,36 @@ def views():
         for z in range(nz):
             for x in range(nx): out.append((zone, z * nx + x, q[0] + (q[2] - q[0]) * x / nx, q[1] + (q[3] - q[1]) * z / nz, q[0] + (q[2] - q[0]) * (x + 1) / nx, q[1] + (q[3] - q[1]) * (z + 1) / nz))
     return out
+def spots(rng, r, zone, x0, z0, x1, z1, m):
+    """where an eye can be in this part"""
+    e = np.empty((m, 3), np.float32); e[:, 0] = rng.uniform(x0, x1, m); e[:, 2] = rng.uniform(z0, z1, m); h = rng.random(m); e[:, 1] = r['y'] + np.where(h < .5, rng.uniform(1.2, 1.85, m), np.where(h < .75, rng.uniform(.2, 1.2, m), rng.uniform(1.85, max(2, r['h'] - .1), m)))
+    return e[np.array([B.room_at(p) == zone for p in e])]
+def cast(s, T, K, S, o, d, seen):
+    for _ in range(40):
+        h = s.run(o, d, output=1); p = h['primID']; ok = p >= 0
+        if not ok.any(): break
+        o, d, p = o[ok], d[ok], p[ok]; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = ~S[p]; seen[np.unique(K[p[front | prop]])] = True; go = ~(front & S[p]); o = o[go] + d[go] * (h['tfar'][ok][go][:, None] + .002); d = d[go]
+        if not len(o): break
+def targets(names, props, T, K):
+    """for every thing its room (-2: a door, asked for from everywhere) and its triangles, to aim at"""
+    global ZONE, ORDER, AREA, FIRST, LAST
+    ZONE = np.array([-2 if n.startswith('#door:') else B.room_at(np.array(props[n[1:]]) / 10 + B.UP * .2) if n[0] == '#' else B.INDEX.get(n.split('/')[0], B.STREET) for n in names]); ORDER = np.argsort(K, kind='stable'); q = K[ORDER]; FIRST = np.searchsorted(q, np.arange(len(names))); LAST = np.searchsorted(q, np.arange(len(names)), 'right')
+    t = T[ORDER].astype(np.float64); AREA = np.concatenate([[0], np.cumsum(np.maximum(np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2, 1e-9))])
 def look(i):
     """what one part sees"""
     s, T, K, S, V, count = HERE; zone, part, x0, z0, x1, z1 = V[i]; rng = np.random.default_rng(i); seen = np.zeros(count, bool); r = B.R[zone]; left = RAYS
     while left > 0:
-        n = min(left, 300000); left -= n; m = n // 250; e = np.empty((m, 3), np.float32); e[:, 0] = rng.uniform(x0, x1, m); e[:, 2] = rng.uniform(z0, z1, m); h = rng.random(m); e[:, 1] = r['y'] + np.where(h < .5, rng.uniform(1.2, 1.85, m), np.where(h < .75, rng.uniform(.2, 1.2, m), rng.uniform(1.85, max(2, r['h'] - .1), m)))
-        e = e[np.array([B.room_at(p) == zone for p in e])]
+        n = min(left, 300000); left -= n; e = spots(rng, r, zone, x0, z0, x1, z1, n // 250)
         if not len(e): continue
-        o = np.repeat(e, 250, 0); d = rng.normal(size=o.shape).astype(np.float32); d /= np.linalg.norm(d, axis=1, keepdims=True)
-        for _ in range(40):
-            h = s.run(o, d, output=1); p = h['primID']; ok = p >= 0
-            if not ok.any(): break
-            o, d, p = o[ok], d[ok], p[ok]; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = ~S[p]; seen[np.unique(K[p[front | prop]])] = True; go = ~(front & S[p]); o = o[go] + d[go] * (h['tfar'][ok][go][:, None] + .002); d = d[go]
-            if not len(o): break
+        o = np.repeat(e, 250, 0); d = rng.normal(size=o.shape).astype(np.float32); cast(s, T, K, S, o, d, seen)
+    # what is small, far away or behind a narrow gap is hardly ever met by chance: at all that is still missing in the rooms one sees into it is aimed
+    zones = np.unique(ZONE[seen]); todo = np.flatnonzero(~seen & (np.isin(ZONE, zones) | (ZONE == -2)) & (LAST > FIRST)); left = AIMED; e = spots(rng, r, zone, x0, z0, x1, z1, 3000)
+    while left > 0 and len(todo) and len(e):
+        n = 50; left -= n
+        for some in np.array_split(todo, max(1, len(todo) * n // 300000)):
+            k = np.repeat(some, n); u = AREA[FIRST[k]] + rng.random(len(k)) * (AREA[LAST[k]] - AREA[FIRST[k]]); t = ORDER[np.clip(np.searchsorted(AREA, u, 'right') - 1, FIRST[k], LAST[k] - 1)]; a, b = rng.random((2, len(k), 1)); f = a + b > 1; a = np.where(f, 1 - a, a); b = np.where(f, 1 - b, b)
+            o = e[rng.integers(len(e), size=len(k))]; d = (T[t, 0] + (T[t, 1] - T[t, 0]) * a + (T[t, 2] - T[t, 0]) * b - o).astype(np.float32); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); cast(s, T, K, S, o, d, seen)
+        todo = todo[~seen[todo]]
     return i, np.packbits(seen)
 SHADE = [B.const('ShadowCellFull'), B.const('ShadowCellLean')]; JITTER = .1; LAMPRAYS = 3000000
 def shades(T, names, K):
@@ -94,7 +111,7 @@ def shine(name):
     return name, dict(at=[round(float(v) * 10) for v in at], things=base64.b64encode(np.packbits(things, bitorder='little').tobytes()).decode(), cells=[{(B.rooms[z] if z < len(B.R) else 'exterior'): sorted(c % 100000 for c in q if c // 100000 == z) for z in sorted({c // 100000 for c in q})} for q in cells])
 def main():
     from embreex import rtcore_scene as rt; from embreex.mesh_construction import TriangleMesh
-    global HERE, SHADES; keys, props, T, K, S = scene(); s = rt.EmbreeScene(); TriangleMesh(s, T); names = list(keys); print(len(names), 'things and parts,', len(T), 'triangles', flush=True); V = views(); HERE = (s, T, K, S, V, len(names)); seen = np.zeros((len(V), len(names)), bool); start = time.time(); SHADES = shades(T, names, K)
+    global HERE, SHADES; keys, props, T, K, S = scene(); s = rt.EmbreeScene(); TriangleMesh(s, T); names = list(keys); print(len(names), 'things and parts,', len(T), 'triangles', flush=True); V = views(); HERE = (s, T, K, S, V, len(names)); seen = np.zeros((len(V), len(names)), bool); start = time.time(); SHADES = shades(T, names, K); targets(names, props, T, K)
     with multiprocessing.get_context('fork').Pool(WORKERS) as pool: lamps = dict(pool.imap_unordered(shine, [n for n, l in B.LAMP.items() if l.get('shadow') and not l.get('follow') and l['room'] in B.INDEX and l['room'] != 'bedroom'])); print(len(lamps), 'lamps', f'{time.time() - start:.0f} s', flush=True)
     if '--lamps' in argv: j = json.load(open(OUT)); assert j['keys'] == names, 'the things have changed: run it without --lamps'; j['shade'] = SHADE; j['lamps'] = lamps; json.dump(j, open(OUT, 'w'), separators=(',', ':')); print('written', OUT); return
     todo = [i for i, v in enumerate(V) if '--only' not in argv or B.rooms[v[0]] == argv[argv.index('--only') + 1]]

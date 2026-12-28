@@ -21,21 +21,30 @@ namespace OneWatching
         // ---- the scene
         static void LoopSetup(StoryContext c)
         {
-            Vector3 at = By("main_doors", -1.2f, -2.4f); Night(c, "main_doors", LightPreset.Blackout, MusicState.Chase, 1, at, YawTo(at, StoryContext.Pos("atrium_center"))); Stripped(c); var he = G.Enemies?.Peeky;
-            if (c.Loading) { c.Dial(ShutterDial.FirstLight, false, ShutterDial.FirstLight); HandleOnShaft(c); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); Tidy(c); Packed(c); if (he != null) { Vector3 steel = By("main_doors", -3.4f, -.2f); he.Appear(steel, YawTo(steel, at), PeekyState.Display); } } else Chairs(c);
+            Vector3 at = By("main_doors", -1.2f, -2.4f), to = StoryContext.Pos("atrium_center"), steel = By("main_doors", -3.4f, -.2f); int gate = c.Loading ? c.Get(LapGate, 0) - 1 : -1; if (gate >= 0) FromGate(gate, out at, out to, out steel);
+            Night(c, gate < 0 ? "main_doors" : gates[gate], LightPreset.Blackout, MusicState.Chase, 1, at, YawTo(at, to)); Stripped(c); var he = G.Enemies?.Peeky;
+            if (c.Loading) { c.Dial(ShutterDial.FirstLight, false, ShutterDial.FirstLight); HandleOnShaft(c); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); Tidy(c); Packed(c); if (he != null) he.Appear(steel, YawTo(steel, at), PeekyState.Display); if (gate >= 0) for (int i = 0; i < heads.Length; i++) if (G.World?.Lamp(heads[i]) is { } gone && Flat(gone.Position, steel) < 9f && Mathf.Abs(gone.Position.y - 3f - steel.y) < 2.6f && Flat(gone.Position, at) > 6f) PlanLamps.Set(heads[i], 0f); /* what is behind him is dark already */ } else Chairs(c);
             if (he != null) { he.PermanentChase = false; he.SetPose("cover_tear"); } PlanLamps.Set("gap_doors", 1f); ComesTo(c); if ((G.World?.Hazards?.GlassCrack ?? 1f) < .12f) G.World.Hazards.CrackGlassFloor(.12f, GlassMiddle);
             foreach (var id in openWay) if (G.World?.Door(id) is { Locked: false } d) d.Open(c.Loading || Unseen(d.Position) ? 0f : 1.2f); Pointers(c);
             c.OnLeave(() => { G.World?.Hazards?.Vacuums(false); });
         }
         static void LoopEnd(StoryContext c) { c.Done(); Away(loopFigures); if (G.Enemies?.Peeky is { } he) he.PermanentChase = false; }
 
+        /// <summary>The last door of the lap he has passed, counted from one. Whoever is caught, or stops for tonight, goes on from there and does not run the whole way again.</summary>
+        const string LapGate = "loop_gate", LapGates = "loop_passed";
+        /// <summary>He stands at that door and looks along the way; the other one stands at the last corner of it that is far enough behind.</summary>
+        static void FromGate(int gate, out Vector3 at, out Vector3 to, out Vector3 behind)
+        {
+            at = StoryContext.Pos(gates[gate]); var way = Way(); int near = LapWalk.Nearest(way, at); to = LapWalk.Corner(way, near, at, 1, 3f); behind = LapWalk.Corner(way, near, at, -1, 9f);
+        }
+
         /// <summary>How far he has come. Nobody has to take this way: the back corridors, the same stairs twice and a minute in the booth count as well.</summary>
         sealed class Lap
         {
             public const float Metres = 165f, Longest = 150f; int passed; Vector3 last; public float Run { get; private set; } public float Seconds { get; private set; }
-            public Lap(StoryContext c) { last = c.Me; }
+            public Lap(StoryContext c) { last = c.Me; if (!c.Loading) return; passed = c.Get(LapGates, 0); float share = LapWalk.Share(passed, gates.Length); Run = Metres * share; Seconds = Longest * share; }
             public bool Passed(int gate) => (passed & 1 << gate) != 0; public bool Done => passed == (1 << gates.Length) - 1 || Run > Metres && Seconds > 40f || Seconds > Longest;
-            public void Tick(StoryContext c) { var me = c.Me; float d = (me - last).magnitude; last = me; if (d < 2f) Run += d; Seconds += c.Dt; for (int i = 0; i < gates.Length; i++) if (!Passed(i) && c.Near(gates[i], i == 3 ? 8f : 6f)) passed |= 1 << i; }
+            public void Tick(StoryContext c) { var me = c.Me; float d = (me - last).magnitude; last = me; if (d < 2f) Run += d; Seconds += c.Dt; for (int i = 0; i < gates.Length; i++) if (!Passed(i) && c.Near(gates[i], i == 3 ? 8f : 6f)) { passed |= 1 << i; c.Keep(LapGates, passed); c.Reached(LapGate, i + 1); } }
         }
         static List<Vector3> Way()
         {
@@ -68,7 +77,7 @@ namespace OneWatching
         /// <summary>The way for a tester: the lap, point by point, then the glass.</summary>
         static async Awaitable Bot5(StoryContext c, Lap lap)
         {
-            var way = Way(); foreach (var p in way) { if (lap.Done) break; if (Flat(p, GlassMiddle) < 7f && Mathf.Abs(p.y - GlassMiddle.y) < 1f && !lap.Passed(0) && OnGlass(p, .5f)) continue; using (c.Goal("goto", null, p, 2f)) await c.Until(() => c.Near(p, 2.4f) || lap.Done, 25f); } while (true) { using (c.Goal("goto", "atrium_glass", StoryContext.Pos("atrium_glass"), 1f)) await c.Until(() => OnGlass(c.Me), 8f); await c.Wait(.5f); }
+            var way = Way(); for (int i = c.Loading ? LapWalk.Nearest(way, c.Me) : 0; i < way.Count; i++) { var p = way[i]; if (lap.Done) break; if (Flat(p, GlassMiddle) < 7f && Mathf.Abs(p.y - GlassMiddle.y) < 1f && !lap.Passed(0) && OnGlass(p, .5f)) continue; using (c.Goal("goto", null, p, 2f)) await c.Until(() => c.Near(p, 2.4f) || lap.Done, 25f); } while (true) { using (c.Goal("goto", "atrium_glass", StoryContext.Pos("atrium_glass"), 1f)) await c.Until(() => OnGlass(c.Me), 8f); await c.Wait(.5f); }
         }
 
         // ---- figures that show the way
@@ -176,5 +185,15 @@ namespace OneWatching
         {
             Vector3 deep = By(pane, east, inside - 2.6f), close = By(pane, east, inside); await c.Until(() => Flat(c.Me, close) < 15f && Mathf.Abs(c.Me.y - close.y) < 1.5f && Unseen(deep)); var twin = c.Person("Peeky", "in_the_pane_" + pane, deep, YawTo(deep, close)); if (twin == null) return; twin.MoveTo(close, 1.5f); await c.Until(() => Flat(c.Me, close) < 4f || Flat(c.Me, close) > 19f, 8f); await c.Until(() => Unseen(close, 1.5f), 1.6f); twin.Visible = false;
         }
+    }
+
+    /// <summary>The lap as a row of points.</summary>
+    public static class LapWalk
+    {
+        public static int Nearest(IReadOnlyList<Vector3> way, Vector3 at) { int near = 0; float d = float.MaxValue; for (int i = 0; i < way.Count; i++) { float q = (way[i] - at).sqrMagnitude; if (q < d) { d = q; near = i; } } return near; }
+        /// <summary>The first point of the way, on from here (1) or back (-1), to which it is at least so far to walk. Always one of the points: between two of them there may be a staircase.</summary>
+        public static Vector3 Corner(IReadOnlyList<Vector3> way, int near, Vector3 at, int step, float metres) { float far = 0f; var last = at; for (int i = near; i >= 0 && i < way.Count; i += step) { far += (way[i] - last).magnitude; last = way[i]; if (far >= metres) return last; } return last; }
+        /// <summary>How much of it is behind him when these doors are.</summary>
+        public static float Share(int passed, int of) { int n = 0; for (int i = 0; i < of; i++) if ((passed & 1 << i) != 0) n++; return of > 0 ? (float)n / of : 0f; }
     }
 }

@@ -61,7 +61,7 @@ namespace OneWatching
         /// <summary>Finished runs. 0 on the first playthrough.</summary>
         int FinishedRuns => 0; /** true from the second playthrough on */ bool NewGamePlus => false; bool EndingSeen(string endingId) => false;
         /// <summary>Marks a flag or item that survives death. Tapes, notes, dolls, voicemails, clips and replies do so by name.</summary>
-        void Keep(string key) { } bool HasFlag(string key) => false;
+        void Keep(string key) { } /** what is kept is written into the save now: whoever stops in the middle of a long scene goes on from there */ void Remember() { } bool HasFlag(string key) => false;
         bool HasSaveFor(GameMode mode) => mode == GameMode.Story && HasSave; void Continue(GameMode mode) => Continue();
         /// <summary>True between a death and the next beat, and while scenes load.</summary>
         bool Busy => false; /** the story wants the screen to stay black after a start; it fades in itself */ bool HoldBlack { get => false; set { } }

@@ -14,7 +14,7 @@ namespace OneWatching
         readonly Dictionary<string, string> fits = new(StringComparer.Ordinal); Layout fitsIn; Beat beat, hooked; IGame game; float wait, ran, at, since; bool broken;
         /** he stands there and nobody can see the place yet */ GlimpsePlace waits; /** what is going on now */ GlimpsePlace now; GlimpseAct act; GlimpseStill still; bool ours, wrote, creaked, bare, leaving; float look; Vector3 last, going;
         /** what is left of the last one */ GlimpsePlace after; GlimpseEnd ended; float afterFor, stands; bool traced, settled, put; readonly List<GameObject> smears = new();
-        /** the door that has been set for him */ string ready; float readyAt; readonly HashSet<string> tried = new(StringComparer.Ordinal);
+        /** the door that has been set for him */ string ready; float readyAt; /** for the log of a tester: what stood in the way, how often */ readonly Dictionary<string, int> no = new(StringComparer.Ordinal); readonly HashSet<string> tried = new(StringComparer.Ordinal);
         /// <summary>The place that is being looked from now, or null. For the bot and the tests.</summary>
         public string Now => now?.Id; public GlimpseBook Book => book;
 
@@ -28,6 +28,7 @@ namespace OneWatching
         }
         void Enter(StoryState s)
         {
+            if (GameState.Args.Autoplay && no.Count > 0) { var t = new System.Text.StringBuilder(); foreach (var (k, n) in no) t.Append(' ').Append(k).Append('=').Append(n); Debug.Log($"GLIMPSE none in {Beats.Short(beat?.Id)}:{t}"); } no.Clear();
             bool loaded = s.Loading || game != G.Game || G.Game.RunTime < ran - 1f; if (loaded || waits != null) Stop(); else leaving = now != null; beat = s.Beat; hooked = null; game = G.Game; broken = false; ready = null; tried.Clear(); wait = 0f; if (!loaded) return;
             since = 0f; book.Reload(); after = null; foreach (var g in smears) if (g) UnityEngine.Object.Destroy(g); smears.Clear(); G.World.Despawn(Gift);
         }
@@ -36,8 +37,9 @@ namespace OneWatching
             var he = G.Enemies.Peeky; bool taken = he != null && he.State != PeekyState.Dormant && !ours; book.Note(G.Game.RunTime, taken && !he.Tame, G.Enemies.AnyoneHunting); // on a tape it is 1996: that is not tonight
             if (waits != null) { Waits(s, he, dt); return; } if (now != null) { if (now.Kind == GlimpseKind.He) He(s, he, dt); else Still(s, dt); return; }
             if (after != null) After(dt); if ((wait -= dt) > 0f || beat == null) return; wait = Look; var m = Moment(s, taken); m.Since = since; string id = Beats.Short(beat.Id);
-            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) if (book.May(p, m, out _) && Begin(s, p)) return;
+            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) { if (!book.May(p, m, out var why)) No(p, why); else if (Begin(s, p)) { no.Clear(); return; } else No(p, "the place"); }
         }
+        void No(GlimpsePlace p, string why) { if (!GameState.Args.Autoplay || book.Used(p.Slot)) return; why = p.Id + ":" + why.Replace(' ', '_'); no[why] = no.TryGetValue(why, out int n) ? n + 1 : 1; }
         /// <summary>How the player goes, smoothed over a third of a second. A jump is not a way.</summary>
         void Walks(float dt) { var p = G.Player.Transform.position; var v = (p - last) / dt; last = p; if (v.sqrMagnitude > 100f) going = Vector3.zero; else going = Vector3.Lerp(going, v, 1f - Mathf.Exp(-dt / .35f)); }
         /// <summary>Metres a second towards that place.</summary>
@@ -71,13 +73,13 @@ namespace OneWatching
             var pl = G.Player; float y = Floor(p), d = Flat(pl.EyePos, p.Edge); if (d < p.Near || d > p.Far || !There(p)) return false; var face = p.Eyes(y);
             if (p.Kind != GlimpseKind.He) { if (Seen(face, .06f)) return false; return p.Kind == GlimpseKind.Figure ? Stand(s, p, y) : Second(s, p); }
             var he = G.Enemies.Peeky; if (he == null || he.State != PeekyState.Dormant) return false; if (p.Door != null && !Ajar(p)) return false;
-            if (p.There) { if (!Unmet(p)) return false; Comes(s, he, p, y); waits = p; look = 0f; return true; }
+            if (p.There && Unmet(p)) { Comes(s, he, p, y, true); waits = p; look = 0f; return true; }
             if (d < GlimpseAct.Room(p.Near, Closing(p))) return false; float angle = pl.GazeAngle(face); if (p.Behind ? angle < 65f : angle < 7f || angle > 60f) return false; // not into a gaze that rests there already
             int shown = 0; foreach (var q in p.Shown(y)) if (Free(q)) shown++; if (shown < 2 || !Covered(p)) return false;
             Comes(s, he, p, y); act = new GlimpseAct(GlimpseAct.Stay(G.Game.Difficulty)); Started(s, p); G.Audio?.Mute(Quiet, .45f, 1.6f); return true;
         }
         /// <summary>He takes his place. Appear makes him as every scene expects him; that he does nothing here is in the pose, so nothing has to be put back when a scene takes him.</summary>
-        void Comes(StoryState s, IPeeky he, GlimpsePlace p, float y) { var root = p.Root; var pl = G.Player; he.Appear(new Vector3(root.x, y, root.y), p.Yaw, PeekyState.Display); he.LookAt(pl.Cam ? pl.Cam.transform : pl.Transform); he.SetPose(PoseOf(p, p.There ? "_there" : "")); ours = true; Hook(s); }
+        void Comes(StoryState s, IPeeky he, GlimpsePlace p, float y, bool there = false) { var root = p.Root; var pl = G.Player; he.Appear(new Vector3(root.x, y, root.y), p.Yaw, PeekyState.Display); he.LookAt(pl.Cam ? pl.Cam.transform : pl.Transform); he.SetPose(PoseOf(p, there ? "_there" : "")); ours = true; Hook(s); }
         void Started(StoryState s, GlimpsePlace p) { now = p; wrote = creaked = bare = leaving = false; look = 0f; after = null; book.Begin(p.Slot, G.Game.RunTime); if (GameState.Args.Autoplay) Debug.Log(FormattableString.Invariant($"GLIMPSE {p.Id} begins in {Beats.Short(beat?.Id)} t={G.Game.RunTime:0.0} from {Flat(G.Player.EyePos, p.Edge):0.0} m")); Hook(s); }
         void Hook(StoryState s) { if (hooked == s.Beat) return; hooked = s.Beat; s.OnLeave(Leave); }
         static string PoseOf(GlimpsePlace p, string how) => "glimpse_" + (p.Left ? "left" : "right") + (p.Low ? "_low" : "") + how;

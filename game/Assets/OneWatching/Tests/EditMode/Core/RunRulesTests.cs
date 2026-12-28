@@ -79,6 +79,11 @@ namespace OneWatching.Tests
         }
         [Test] public void SnapshotIsNotAffectedByLaterListChanges() { var r = Start(); var l = new List<int> { 1 }; r.Flags.Set("order", l); r.Save("c2.04_good_luck_doll"); l.Add(2); r.Rewind(); Assert.AreEqual(1, r.Flags.Get<List<int>>("order").Count); }
         [Test] public void LostSkipsCheckpoints() { var r = Start(Difficulty.Lost); Assert.IsFalse(r.Save("c2.21_get_your_bag")); Assert.AreEqual("c2.01_first_person", r.Checkpoint.Beat); Assert.IsTrue(r.Save("c2.04_good_luck_doll")); }
+        [Test] public void WhoStopsInTheMiddleOfALongSceneKeepsHowFarHeCame()
+        {
+            var r = Start(); r.Save("c5.02_the_loop"); r.Flags.Set("loop_gates", 7); r.Keep("loop_gates"); r.Flags.Set("cone_down", true); r.Items["fuse"] = 1; var before = SaveData.FromText(r.Checkpoint.ToText()); Assert.IsNull(before.Flags["loop_gates"], "until now only a death wrote it");
+            Assert.IsTrue(r.Remember()); Assert.AreEqual("c5.02_the_loop", r.Checkpoint.Beat); Assert.IsTrue(r.Flags.Get("cone_down", false), "the scene goes on as it was"); Assert.AreEqual(1, r.Items["fuse"]); var c = new RunState(); c.Load(SaveData.FromText(r.Checkpoint.ToText())); Assert.AreEqual(7, c.Flags.Get("loop_gates", 0)); Assert.IsFalse(c.Flags.Has("cone_down")); Assert.IsFalse(c.Items.ContainsKey("fuse")); Assert.IsFalse(new RunState().Remember());
+        }
         [Test] public void FromWhere()
         {
             var r = new RunState { Difficulty = Difficulty.Lost }; r.Save("c1.01_intro_takes"); r.Night.Night.Once(NightCounters.Answers, "c1.07"); r.Save("c2.01_first_person"); r.Save("c2.04_good_luck_doll"); r.Night.Night.Once(NightCounters.Clips, "c3.02"); r.Night.Mind.Note(Habit.SHOW, true, "c3.02.film"); r.Items["doll"] = 1; r.Save("c4.01_night_lock"); r.Flags.Set("night_text", "fine"); r.Save("c5.21_last_round"); r.Save("c5.05_eight_plinths");

@@ -5,12 +5,13 @@ namespace OneWatching
     // c5.07. Ninety-eight turns with his back to the room. The first task of the night one last time, and now he knows what it costs. Then three centimetres, and a chain on the outside. After that we have to look at him, and he at us.
     public sealed partial class Ch5
     {
-        const float Tired = 84f; static float Turned => G.World?.Shutter(NightWork.FrontDoor)?.Dial.Turns ?? ShutterDial.Full; static Vector3 Out5 => StoryContext.At("main_doors").Forward; static Vector3 Beside5 => Vector3.Cross(Vector3.up, Out5);
+        /// <summary>He has been up here, and so far the shutter stood. Who stops for tonight does not ride up again and does not turn all of it a second time.</summary>
+        const string DoorTurns = "door_turns"; const float Tired = 84f; static float Turned => G.World?.Shutter(NightWork.FrontDoor)?.Dial.Turns ?? ShutterDial.Full; static Vector3 Out5 => StoryContext.At("main_doors").Forward; static Vector3 Beside5 => Vector3.Cross(Vector3.up, Out5);
 
         static void DoorSetup(StoryContext c)
         {
-            Night(c, "lift_b_door", LightPreset.Blackout, MusicState.None, Comes(c) ? 0 : 1); c.Light(LightPreset.Blackout, 1.2f); Hole(c); ChairsDown(); Stripped(c); PlaceIsEmpty(c); if (G.Enemies?.Peeky is { } he && (he.Transform == null || Unseen(he.Transform.position))) he.Vanish();
-            c.Dial(ShutterDial.FirstLight, false); HandleOnShaft(c); c.HasWith(Handle); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); G.World?.Despawn("door_red_hand"); PlanLamps.Set("gap_doors", 1f); PlanLamps.Set("gap_doors_2", 0f); if (G.World?.Door("d_main") is { Locked: false } front) front.Lock(); /* the leaves are held from outside: they give when he pushes, and only then */ if (!InView(StoryContext.Up("lift_b_door", 1.2f)) || c.Loading) G.World?.StandLift("B");
+            bool up = c.Loading && c.Get(DoorTurns, 0f) > 0f; Night(c, up ? "shutter_shaft" : "lift_b_door", LightPreset.Blackout, MusicState.None, Comes(c) ? 0 : 1); c.Light(LightPreset.Blackout, 1.2f); Hole(c); ChairsDown(); Stripped(c); PlaceIsEmpty(c); if (G.Enemies?.Peeky is { } he && (he.Transform == null || Unseen(he.Transform.position))) he.Vanish();
+            c.Dial(up ? Mathf.Clamp(c.Get(DoorTurns, 0f), ShutterDial.FirstLight, ShutterDial.Full - 8f) : ShutterDial.FirstLight, false); HandleOnShaft(c); c.HasWith(Handle); Thing(c, "blood_grip", ShaftAt + Vector3.up * .04f, StoryContext.At("shutter_shaft").Yaw, "blood_on_handle"); G.World?.Despawn("door_red_hand"); PlanLamps.Set("gap_doors", 1f); PlanLamps.Set("gap_doors_2", 0f); if (G.World?.Door("d_main") is { Locked: false } front) front.Lock(); /* the leaves are held from outside: they give when he pushes, and only then */ if (!InView(StoryContext.Up("lift_b_door", 1.2f)) || c.Loading) G.World?.StandLift("B");
             // It has hung there since nine in the evening. The same contractor, the same chain as upstairs.
             Vector3 handle = StoryContext.Pos("main_doors") + Out5 * 1.12f + Vector3.up * 1.05f + Vector3.Cross(Vector3.up, Out5) * .12f; if (!G.World?.Prop("door_chain") && AssetCatalog.Has<GameObject>("door_chain")) c.Spawn("door_chain", handle, StoryContext.At("main_doors").Yaw, "door_chain", true); if (!G.World?.Prop("chain_tag") && AssetCatalog.Has<GameObject>("tag_hold")) c.Spawn("tag_hold", handle + Vector3.down * .22f, StoryContext.At("main_doors").Yaw + 180f, "chain_tag", true);
             if (Is("pose_doors") && G.World?.Prop("plinth_doors")) { var a = StoryContext.At("pose_doors"); Thing(c, "name_tag_8", a.Pos + a.Forward * .56f + Vector3.up * .3f, a.Yaw, "door_tag_8"); }
@@ -20,7 +21,7 @@ namespace OneWatching
 
         static async Awaitable TheDoor(StoryContext c)
         {
-            var p = G.Player; if (p == null) return; var he = G.Enemies?.Peeky; c.Objective("c5_07_ui_01", "main_doors", "c5_07_ui_01_hint"); bool Up() => c.Me.y > StoryContext.Pos("lift_b_door").y + 3f; if (!Up()) await RidesUp(c, Up); Away(row); Away("plinth_7"); he?.Vanish();
+            var p = G.Player; if (p == null) return; var he = G.Enemies?.Peeky; c.Objective("c5_07_ui_01", "main_doors", "c5_07_ui_01_hint"); bool Up() => c.Me.y > StoryContext.Pos("lift_b_door").y + 3f; if (!Up()) await RidesUp(c, Up); if (c.Get(DoorTurns, 0f) < ShutterDial.FirstLight) c.Reached(DoorTurns, ShutterDial.FirstLight); c.Beside(async b => { while (true) { await b.Wait(1f); if (Turned >= b.Get(DoorTurns, 0f) + 12f) b.Reached(DoorTurns, Turned); } }); Away(row); Away("plinth_7"); he?.Vanish();
             c.Beside(b => HalfABeatLate(b, he)); if (he != null) c.Beside(b => LooksRound(b, he)); if (Is("pose_doors")) Prints.Put(c, ("c5_05_ui_02", StoryContext.At("pose_doors").Pos + StoryContext.At("pose_doors").Forward * .56f + Vector3.up * .3f, 3f)); if (Turned < ShutterDial.Full - .5f) await Cranks(c); await ThreeCentimetres(c); await WhoIsFilming(c, he);
         }
 

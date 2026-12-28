@@ -115,8 +115,9 @@ namespace OneWatching
             await BotTo(c, AtJack, 1.2f); while (!Is(c, JackIn)) { using (c.Goal("look", "third_edge_low", JackAt)) await c.Until(() => push.Enabled || Is(c, JackIn), 60f); if (!Is(c, JackIn)) await BotUses(c, push, () => Is(c, JackIn)); }
             await BotHolds(c, work, () => c.Two.Num(N) >= JackWork.Strokes); while (true)
             {
-                using (c.Goal("wait", "third_two_pairs", AtJack + Vector3.up * .2f + Vector3.forward * 4f)) await c.Until(() => Is(c, Lies)); var hand = Is(c, TrueLeft) ? l : r; using (c.Goal("hold", hand.Id, hand.Focus, 1.6f)) await c.Until(() => hand.Gripped || !Is(c, Lies), 6f); // then his hand stays where it is and his eyes go to the one behind
-                using (c.Goal("look", "third_him", default)) while (hand.Gripped && Is(c, Lies)) { G.Player?.BotPress("Interact", true); G.Player?.AimAt(HisPlace(c) + Vector3.up * .1f); await c.Frame(); } G.Player?.BotPress("Interact", false); await c.Wait(.3f);
+                using (c.Goal("wait", "third_two_pairs", AtJack + Vector3.up * .2f + Vector3.forward * 4f)) await c.Until(() => Is(c, Lies)); await c.Wait(.8f); /* which pair is his is only settled when he lies there */ var hand = Is(c, TrueLeft) ? l : r;
+                using (c.Goal("hold", hand.Id, hand.Focus, 1.6f)) { await c.Until(() => hand.Gripped || !Is(c, Lies), 6f); while (hand.Gripped && Is(c, Lies)) { G.Player?.AimAt(HisPlace(c) + Vector3.up * .1f); await c.Frame(); } } // his hand stays where it is, and his eyes go to the one behind
+                await c.Wait(.3f);
             }
         }
 

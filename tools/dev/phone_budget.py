@@ -118,7 +118,7 @@ def less(q, step, small, thin=THIN):
     if LIB is None:
         so = meshes.CACHE + '/coarse.so'; c = ROOT + '/tools/dev/coarse.c'; os.makedirs(meshes.CACHE, exist_ok=True)
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): subprocess.run(['cc', '-O2', '-shared', '-fPIC', '-o', so, c, '-lm'], check=True)
-        LIB = ctypes.CDLL(so); LIB.less.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_void_p]
+        LIB = ctypes.CDLL(so); LIB.fewer.argtypes = [ctypes.c_void_p] * 5 + [ctypes.c_int] + [ctypes.c_double] * 5 + [ctypes.c_void_p] * 2; LIB.less.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_void_p]
     q = np.ascontiguousarray(q, np.float32); n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); d = ((np.rint(n) + 1) @ [9, 3, 1]).astype(np.uint8); k = np.zeros(len(q), np.uint8); LIB.less(q.ctypes.data, d.ctypes.data, len(q), step, PLANE, small / step, thin * step, k.ctypes.data); return k.astype(bool)
 PLANE = .004; FACE = const('FaceStep', other=.25); FACESHADOW = const('FaceShadow', other=1.); INK = (re.search(r'Ink = "(\w+)"', MERGED) or [0, ''])[1]
 class Sub: __slots__ = ('mat', 'tris', 'verts', 'lo', 'hi', 'dark')
@@ -127,7 +127,18 @@ class N(tuple):
     def __add__(a, b): return N(x + y for x, y in zip(a, b)) if b != 0 else a
     __radd__ = __add__
     def __lt__(a, b): return a[0] < b
-def levels(q, whole=False, glows=False): return flat(len(q)) if glows else N([len(q)] + [int(less(q, *((l[0] * FACE, l[0] * FACE) if whole else l)).sum()) for l in LEVELS] + [len(q)] * (DEEP - len(LEVELS)))
+MOVE, PATCH, GLOW = const('Move', other=0.), const('Patch', other=4.), const('GlowStep', other=.25)
+def steps(p, f, whole=False, glows=False):
+    """which triangles of the piece stay in each lighter list, as Merged.Plan has them made: on phones by Fewer.Of, each from the one before, on computers by Coarse.Less"""
+    if not (LIGHTER and MOVE): yield from (np.ones(int(f.sum()), bool) if glows else less(p.P[f], *((l[0] * FACE, l[0] * FACE) if whole else l)) for l in LEVELS); return
+    less(p.P[:1], .1, .1); q, n, u, c, v = np.ascontiguousarray(p.P[f], np.float32), p.N[f], p.U[f], p.C[f], p.V[f]; at = np.arange(len(q)); whole_ = len(q)
+    for step, drop in LEVELS:
+        if whole: step = drop = step * FACE
+        if glows: step *= GLOW
+        if len(q):
+            to = np.zeros(len(q) * 3, np.int32); k = np.zeros(len(q), np.uint8); q, n, u, c, v = (np.ascontiguousarray(x) for x in (q, n, u, c, v)); LIB.fewer(q.ctypes.data, n.ctypes.data, u.ctypes.data, c.ctypes.data, v.ctypes.data, len(q), step * MOVE, 0 if glows else max(step, drop), 0 if glows else step * THIN, step * PATCH, PLANE, to.ctypes.data, k.ctypes.data); k = k.astype(bool); to = to.reshape(-1, 3)[k]; at = at[k]; q, n, u, c, v = q.reshape(-1, 3)[to], n.reshape(-1, 3)[to], u.reshape(-1, 4)[to], c.reshape(-1, 3)[to], v.reshape(-1)[to]
+        m = np.zeros(whole_, bool); m[at] = True; yield m
+def levels(p, f, whole=False, glows=False): n = int(f.sum()); return N([n] + [int(k.sum()) for k in steps(p, f, whole, glows)] + [n] * (DEEP - len(LEVELS)))
 DEEP = max(3, len(LEVELS)); flat = lambda t: N([t] * (DEEP + 1))
 def thrown(q, whole=False): return int(less(q, *([P['DarkStep'] * FACESHADOW] * 2 if whole else (P['DarkStep'], P['DarkDrop'])), 0).sum()) if P['DarkStep'] else len(q) * LEFT
 @functools.lru_cache(None)
@@ -136,7 +147,7 @@ def model(path):
     out = []
     for p in meshes.read(path):
         subs = []
-        for m in np.unique(p.M): f = p.M == m; s = Sub(); s.mat = p.mats[m] if m < len(p.mats) else p.mats[0]; s.tris = levels(p.P[f], '/Props/' in path and face(path), s.mat.startswith('emi_')); s.dark = thrown(p.P[f], '/Props/' in path and face(path)); s.verts = len(np.unique(p.V[f])); q = p.P[f].reshape(-1, 3); s.lo, s.hi = q, None; subs.append(s)
+        for m in np.unique(p.M): f = p.M == m; s = Sub(); s.mat = p.mats[m] if m < len(p.mats) else p.mats[0]; s.tris = levels(p, f, '/Props/' in path and face(path), s.mat.startswith('emi_')); s.dark = thrown(p.P[f], '/Props/' in path and face(path)); s.verts = len(np.unique(p.V[f])); q = p.P[f].reshape(-1, 3); s.lo, s.hi = q, None; subs.append(s)
         out.append((p.name, p.P.reshape(-1, 3), subs, p.count))
     return out
 @functools.lru_cache(None)
@@ -159,11 +170,9 @@ def cut(zone, path, cell):
     """a room model cut into the parts of the picture by where each triangle lies, as Merged.Cut does it: (material, cell, triangles, vertices, low, high)"""
     q = R[zone]['xz'] if zone < len(R) else (-40, -60, 40, -24); nx, nz = max(1, round((q[2] - q[0]) / cell)), max(1, round((q[3] - q[1]) / cell)); out = []
     for p in meshes.read(path):
-        c = p.P.mean(1); at = np.clip(((c[:, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[:, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1); key = p.M.astype(np.int64) * 100000 + at; stay = []
-        for l in LEVELS:
-            k = np.zeros(len(c), bool)
-            for m in np.unique(p.M): k[p.M == m] = less(p.P[p.M == m], *l) if not (n := p.mats[m] if m < len(p.mats) else p.mats[0]).startswith('emi_') and n != INK else True
-            stay.append(k)
+        c = p.P.mean(1); at = np.clip(((c[:, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[:, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1); key = p.M.astype(np.int64) * 100000 + at; stay = [np.ones(len(c), bool) for _ in LEVELS]
+        for m in np.unique(p.M):
+            if (n := p.mats[m] if m < len(p.mats) else p.mats[0]) != INK: f = p.M == m; [y.__setitem__(f, k) for y, k in zip(stay, steps(p, f, False, n.startswith('emi_')))]
         dark = np.ones(len(c), bool)
         if P['DarkStep']:
             for m in np.unique(p.M): dark[p.M == m] = less(p.P[p.M == m], P['DarkStep'], P['DarkDrop'], 0)

@@ -94,10 +94,12 @@ namespace OneWatching
         /// <summary>He walks where Danny walks, a storey higher, and stands when the can knocks. Looking up is free. Staring makes him kneel.</summary>
         static async Awaitable Above(StoryContext c, IPeeky he, string version, Vector3 door)
         {
-            bool Under() => Among(c.Room, "chapel"); await c.Until(Under); await c.Wait(1.2f); Vector3 ahead = Vector3.zero; void Stand(Vector3 at) { he.Appear(at, YawTo(at, c.Me)); he.Lethal = false; he.SpeedScale = .95f; }
+            bool Under() => Among(c.Room, "chapel"); await c.Until(Under); await c.Wait(.5f); Vector3 ahead = Vector3.zero; void Stand(Vector3 at) { he.Appear(at, YawTo(at, c.Me)); he.Lethal = false; he.SpeedScale = .95f; }
             Vector3 first = version switch { "look+" => OnGlass(StoryContext.Pos("chapel_glass_above") + new Vector3(GlassE, 0f, 0f)), "look-" => OnGlass(c.Me + Flatten(StoryContext.Pos("chapel_door") - c.Me) * 1.6f), _ => OnGlass(c.Me + Vector3.right * 1.5f) };
             Stand(first); c.Mute(.65f, 1.5f); c.OnLeave(() => { if (he.State == PeekyState.Display) he.Vanish(); }); if (c.NG) he.SetPose("wave"); else he.LeadTo(OnGlass(c.Me));
-            float dwell = c.ByDiff(1f, .6f, .4f), stare = 0f, walked = 0f, wait = c.NG ? 2.4f : 0f, idle = 0f, low = 0f, calm = 0f; bool glanced = false, cracked = c.Get(Cracked, false), down = false, listed = false; Vector3 was = c.Me, his = first; int bumps = 0; float next = 3.4f; var rest = new Rest();
+            // whoever crosses with his eyes on the door hears it over his head: a foot on the glass, then a knuckle, exactly where he is
+            bool glanced = false; c.Beside(async b => { var at = b.Me; c.Sfx("steps_above", first, .8f); c.Caption("cap_peeky_step", first); await b.Until(() => glanced || !Under() || Flat(at, b.Me) > 2.6f); if (glanced || !Under() || !he.Transform || he.State == PeekyState.Dormant) return; var over = OnGlass(b.Me); if (!InView(he.Transform.position) && !InView(over)) he.Teleport(over, he.Transform.eulerAngles.y); b.Sfx("steps_above", over, .8f); await b.Wait(.6f); if (glanced || !Under()) return; b.Sfx("glass_knuckles", he.Transform.position, .8f); b.Caption("cap_glass_tap", he.Transform.position); b.Sfx("glass_stress", he.Transform.position, .5f); });
+            float dwell = c.ByDiff(1f, .6f, .4f), stare = 0f, walked = 0f, wait = c.NG ? 2.4f : 0f, idle = 0f, low = 0f, calm = 0f; bool cracked = c.Get(Cracked, false), down = false, listed = false; Vector3 was = c.Me, his = first; int bumps = 0; float next = 3.4f; var rest = new Rest();
             while (true)
             {
                 await c.Frame(); if (he.State == PeekyState.Dormant) { if (!Under()) continue; Stand(OnGlass(c.Me)); down = listed = false; low = 0f; }
