@@ -165,6 +165,12 @@ namespace OneWatching.World
         }
         static bool FloorAt(Layout l, Vector3 p, string storey) { bool room = false; var v = new Vector2(p.x, p.z); foreach (var r in l.Rooms.Values) if (r.Storey == storey && r.XZ.Contains(v)) room = true; if (!room) return false; foreach (var h in l.Holes) if (h.Id == storey && RectOf(h).Contains(v)) return false; return true; }
         // A ramp that reaches this level at this spot.
+        /// <summary>A box of a room model that is one step of the stairs of the plan: short along the slope, and its top lies on it.</summary>
+        public static bool IsStep(Layout l, Bounds b)
+        {
+            foreach (var r in l.Ramps.Values) { float along = r.AlongX ? b.center.x : b.center.z, across = r.AlongX ? b.center.z : b.center.x, a0 = r.AlongX ? r.XZ.xMin : r.XZ.yMin, a1 = r.AlongX ? r.XZ.xMax : r.XZ.yMax, c0 = r.AlongX ? r.XZ.yMin : r.XZ.xMin, c1 = r.AlongX ? r.XZ.yMax : r.XZ.xMax; if ((r.AlongX ? b.size.x : b.size.z) < .6f && along > a0 - .1f && along < a1 + .1f && across > c0 && across < c1 && Mathf.Abs(Mathf.Lerp(r.YMin, r.YMax, Mathf.InverseLerp(a0, a1, along)) - b.max.y) < .3f) return true; }
+            return false;
+        }
         static bool RampAt(Layout l, Vector3 p, float y) { foreach (var r in l.Ramps.Values) { if (!r.XZ.Contains(new Vector2(p.x, p.z))) continue; float k = r.AlongX ? Mathf.InverseLerp(r.XZ.xMin, r.XZ.xMax, p.x) : Mathf.InverseLerp(r.XZ.yMin, r.XZ.yMax, p.z); if (Mathf.Abs(Mathf.Lerp(r.YMin, r.YMax, k) - y) < .3f) return true; } return false; }
     }
 }

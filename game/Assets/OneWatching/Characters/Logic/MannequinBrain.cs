@@ -72,6 +72,13 @@ namespace OneWatching.Chars
     public static class Spacing
     {
         public const float Min = 1.05f;
+        /** a door this wide leaves nobody room beside a figure */ public const float Narrow = 1.7f, Sill = .8f;
+        public static bool InFrame(Vector3 door, float width, bool alongX, Vector3 p) => width < Narrow && Mathf.Abs(door.y - p.y) < 1.6f && Mathf.Abs(alongX ? door.z - p.z : door.x - p.x) < Sill && Mathf.Abs(alongX ? door.x - p.x : door.z - p.z) < width * .5f + .3f;
+        /// <summary>A step that would end in a narrow door goes on to the other side of it, as far as limit allows, or ends before it. 0: not now.</summary>
+        public static float PastTheSill(float size, float limit, System.Func<float, bool> inFrame)
+        {
+            if (!inFrame(size)) return size; for (float d = size + .1f; d <= limit && d < size + 2f; d += .1f) if (!inFrame(d)) return d; for (float d = size - .1f; d > .1f; d -= .1f) if (!inFrame(d)) return d; return 0f;
+        }
         /// <summary>Slides a landing point sideways or shortens the step until it keeps its distance; false when the step has no room.</summary>
         public static bool Fit(Vector3 from, ref Vector3 to, Vector3[] others, int count)
         {

@@ -66,13 +66,14 @@ namespace OneWatching.Chars
         }
         void Step(Vector3 goal, bool partner, int chapter, bool idle)
         {
-            var pos = Position; if (!Env.Path(pos, goal, path)) { PathDistance = 999f; return; } PathDistance = Env.Length(pos, path); float size = brain.StepSize(PathDistance); if (size < .12f) return; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, 1.9f, out bool fast);
+            var pos = Position; if (!Env.Path(pos, goal, path)) { PathDistance = 999f; return; } PathDistance = Env.Length(pos, path); float size = brain.StepSize(PathDistance); if (size < .12f) return; bool follows = State != MannequinState.Hunting || !brain.Kills;
+            /* whoever only follows never stops in a narrow door: he would shut it for good for somebody who keeps an eye on him */ if (follows && (size = Spacing.PastTheSill(size, PathDistance - (State == MannequinState.Returned ? 0f : MannequinBrain.StalkDistance), d => svc.Doors.InFrame(Along(pos, d)))) < .12f) return; var to = Along(pos, size); var shut = svc.Doors.Blocking(pos, to, 1.9f, out bool fast);
             if (shut != null)
             {
                 // It stands at a closed door until nobody has looked for a while. Then the door is open.
                 if (shut != door) { door = shut; doorWait = 6f; } doorWait -= Mathf.Max(.5f, MannequinBrain.StepLength / Mathf.Max(.2f, brain.Speed)); if (fast) return; if (doorWait <= 0) { if (shut.Kind == "shutter") shut.OpenBy(1.95f, 3f); else shut.Open(2.4f); door = null; } return;
             }
-            int n = svc.Others(this, out var others); if (!Spacing.Fit(pos, ref to, others, n)) return; to = Env.GroundAt(to);
+            int n = svc.Others(this, out var others); if (!Spacing.Fit(pos, ref to, others, n) || follows && svc.Doors.InFrame(to)) return; to = Env.GroundAt(to);
             // Where it will stand must be out of sight as well, or the player would see it appear.
             float land = Look(to, out bool scr); if ((land <= MannequinBrain.Exit || scr) && (chapter < 3 || svc.Light(to) > MannequinBrain.LitOff)) { brain.Rest(.35f); return; } var c = G.Coop; if (c != null && c.PartnerConnected && !c.MayStep(Id)) { brain.Rest(.2f); return; }
             var eye = partner ? c.PartnerInfo.Eye : G.Player?.EyePos ?? goal + Vector3.up * 1.6f; bool home_ = State == MannequinState.Returned; float yaw = home_ ? Qx.FlatDist(to, home) < .15f ? homeYaw : Qx.YawOf(home - to) : Qx.YawOf(goal - to); Put(to, yaw);

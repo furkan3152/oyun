@@ -64,6 +64,8 @@ namespace OneWatching.Chars
             if (Mathf.Abs(i.Pos.y - a.y) > 1.6f) return false; float pa = i.AlongX ? a.z - i.Pos.z : a.x - i.Pos.x, pb = i.AlongX ? b.z - i.Pos.z : b.x - i.Pos.x; if (pa > 0 == pb > 0 && Mathf.Abs(pb) > .05f) return false;
             float t = Mathf.Abs(pa - pb) < 1e-4f ? 0 : pa / (pa - pb), along = i.AlongX ? Mathf.Lerp(a.x, b.x, t) - i.Pos.x : Mathf.Lerp(a.z, b.z, t) - i.Pos.z; return Mathf.Abs(along) < i.Width * .5f + .25f;
         }
+        /// <summary>A figure here would fill a door that one person fits through.</summary>
+        public bool InFrame(Vector3 p) { for (int k = 0; k < items.Count; k++) if (Spacing.InFrame(items[k].Pos, items[k].Width, items[k].AlongX, p)) return true; return false; }
         /// <summary>Clear height of the lowest opening within reach, for a body that has to bow.</summary>
         public float Lintel(Vector3 p, float reach)
         {

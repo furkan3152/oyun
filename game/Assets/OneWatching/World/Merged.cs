@@ -11,7 +11,7 @@ namespace OneWatching.World
     /// The things themselves stay where they are, only not drawn. As soon as anybody moves, hides or paints one of them it leaves the mesh and is drawn by itself again, in the same frame.</summary>
     sealed partial class Merged : IDisposable
     {
-        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 6; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** no mesh gets larger than this */ const int FullVertices = 300000;
+        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 6; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** a part of a room with fewer triangles of one material than this is not worth a draw of its own */ const int Few = 3000; /** no mesh gets larger than this */ const int FullVertices = 300000;
         /** a shadow mesh has fewer triangles: what is closer together than this (in metres) becomes one point */ const float ShadowStep = .03f;
         /// <summary>Layers of the shadow meshes: from FirstSlot one for every lamp that knows which rooms it reaches, and bit 7 for all other lights. Bit 0 belongs to everything that is not merged. A light with a shadow has to ask for both, or the building throws none in its light.</summary>
         public const int Slots = 6, FirstSlot = 8; public const uint Everything = 1u | 1u << 7; public static uint Slot(int i) => 1u | 1u << (FirstSlot + i);
@@ -38,11 +38,13 @@ namespace OneWatching.World
                 if (zone == m.BedZone) continue; var list = m.Renderers[zone]; var rest = new List<Renderer>(list.Count);
                 foreach (var r in list)
                 {
-                    if (!(r is MeshRenderer mr) || Take(mr, zone, alone) is not { } p) { rest.Add(r); continue; } int cell = CellOf(zone, r.bounds, Cell), far = CellOf(zone, r.bounds, ShadowCell), small = p.Small <= 0 ? 0 : p.Small <= .35f ? 1 : p.Small <= .7f ? 2 : 3;
+                    if (!(r is MeshRenderer mr) || Take(mr, zone, alone) is not { } p) { rest.Add(r); continue; } int cell = CellOf(zone, r.bounds, Cell), far = CellOf(zone, r.bounds, ShadowCell), small = p.Small <= 0 ? 0 : 1;
                     for (int s = 0; s < p.Looks.Length; s++) { Into(zone, p.Looks[s], cell, small, p, s); if (p.Cast != ShadowCastingMode.Off) Into(zone, DarkLook(p.Looks[s], p.Cast), far, 4 + small, p, s); }
                 }
                 m.Renderers[zone].Clear(); m.Renderers[zone].AddRange(rest); Alone += rest.Count;
             }
+            // In a large hall most materials lie about in crumbs: those are drawn as one for the whole room.
+            var whole = new Dictionary<(int zone, Material look, int cell, int kind), List<(Part p, int sub)>>(); foreach (var (k, l) in groups) { long n = 0; foreach (var (p, sub) in l) n += p.Mesh.GetIndexCount(sub); var to = k.kind < 4 && n < Few * 3 ? (k.zone, k.look, -2, k.kind) : k; if (whole.TryGetValue(to, out var have)) have.AddRange(l); else whole[to] = l; } groups = whole;
             if (Tiers.Now.Lean) { Later(groups); return; }
             int room = -1; foreach (var (k, l) in groups) { /* room by room: never more than the meshes of one are held twice */ if (k.zone != room) { sources.Clear(); room = k.zone; } foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { } }
             sources.Clear(); lesser.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;

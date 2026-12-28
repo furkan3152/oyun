@@ -63,7 +63,7 @@ namespace OneWatching.World
             foreach (var (room, z) in m.Manifest.Zones) foreach (var (box, round) in z.Cols)
             {
                 if (room == "bedroom") continue; // stands somewhere else, see BedroomSet
-                if (m.Layout.Pillars.Exists(c => Mathf.Abs(c.Foot.x - box.center.x) < .3f && Mathf.Abs(c.Foot.z - box.center.z) < .3f && Mathf.Abs(c.Foot.y + c.H / 2 - box.center.y) < c.H / 2)) continue; var size = round ? new Vector3(box.size.x * .88f, box.size.y, box.size.z * .88f) : box.size; var a = solid.AddComponent<BoxCollider>(); a.center = box.center; a.size = size; m.Solids.Add(new Solid { Kind = "furniture", Center = box.center, Size = size, Rot = Quaternion.identity, Opaque = size.y > 1.7f });
+                if (m.Layout.Pillars.Exists(c => Mathf.Abs(c.Foot.x - box.center.x) < .3f && Mathf.Abs(c.Foot.z - box.center.z) < .3f && Mathf.Abs(c.Foot.y + c.H / 2 - box.center.y) < c.H / 2)) continue; var size = round ? new Vector3(box.size.x * .88f, box.size.y, box.size.z * .88f) : box.size; var a = solid.AddComponent<BoxCollider>(); a.center = box.center; a.size = size; /* a step stops nobody: the ramp under it is the way */ if (!Solids.IsStep(m.Layout, box)) m.Solids.Add(new Solid { Kind = "furniture", Center = box.center, Size = size, Rot = Quaternion.identity, Opaque = size.y > 1.7f });
                 if (size.y > 1.7f) { var b = sight.AddComponent<BoxCollider>(); b.center = box.center; b.size = size; }
             }
         }

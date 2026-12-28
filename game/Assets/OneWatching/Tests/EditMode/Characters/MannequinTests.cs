@@ -25,6 +25,11 @@ namespace OneWatching.Tests.Characters
             var d = new[] { 9f, 3f, 5f, 7f, 20f }; var w = new[] { true, true, true, true, true }; var t = new bool[5]; HuntTokens.Assign(d, w, t, 5, 2); CollectionAssert.AreEqual(new[] { false, true, true, false, false }, t);
             d[0] = 4f; HuntTokens.Assign(d, w, t, 5, 2); Assert.IsTrue(t[2]); d[0] = 1f; HuntTokens.Assign(d, w, t, 5, 2); Assert.IsTrue(t[0]); int n = 0; foreach (var x in t) if (x) n++; Assert.AreEqual(2, n);
         }
+        [Test] public void WhoeverOnlyFollowsDoesNotStopInANarrowDoor()
+        {
+            var door = new Vector3(0, 0, 5); bool In(float d) => Spacing.InFrame(door, 1.2f, true, new Vector3(0, 0, d)); Assert.IsTrue(In(5f)); Assert.IsFalse(In(3.9f)); Assert.IsFalse(Spacing.InFrame(door, 2.4f, true, door), "an arch has room beside him"); Assert.IsFalse(Spacing.InFrame(door, 1.2f, true, door + Vector3.up * 5f), "another storey");
+            float through = Spacing.PastTheSill(5f, 9f, In); Assert.Greater(through, 5.7f); Assert.IsFalse(In(through)); float before = Spacing.PastTheSill(5f, 5.2f, In); Assert.Less(before, 4.3f); Assert.IsFalse(In(before)); Assert.AreEqual(2f, Spacing.PastTheSill(2f, 9f, In)); Assert.AreEqual(0f, Spacing.PastTheSill(.5f, .6f, d => true));
+        }
         [Test] public void TheyDoNotStandInsideEachOther() { var o = new[] { new Vector3(0, 0, 2) }; var to = new Vector3(0, 0, 2); if (Spacing.Fit(Vector3.zero, ref to, o, 1)) Assert.GreaterOrEqual(Vector3.Distance(to, o[0]), Spacing.Min); }
     }
 

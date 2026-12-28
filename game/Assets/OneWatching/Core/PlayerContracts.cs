@@ -20,6 +20,8 @@ namespace OneWatching
     }
     public static class FilmSpots
     {
+        /// <summary>Whether the camera sees this from here. The shelf something stands in does not hide it: the sight box of a shelf is one solid block, with everything that is on it inside.</summary>
+        public static bool Shows(Vector3 eye, Vector3 at) => !Physics.Linecast(eye, at, out var hit, 1 << 14, QueryTriggerInteraction.Ignore) || (hit.collider.ClosestPoint(at) - at).sqrMagnitude < 1e-6f;
         static readonly List<FilmSpot> all = new(); public static IReadOnlyList<FilmSpot> All => all;
         public static void Add(FilmSpot s) { Remove(s.Id); all.Add(s); } public static void Remove(string id) { for (int i = all.Count - 1; i >= 0; i--) if (all[i].Id == id) all.RemoveAt(i); } public static void Clear() => all.Clear();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => all.Clear();

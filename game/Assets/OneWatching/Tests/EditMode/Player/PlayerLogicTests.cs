@@ -68,6 +68,15 @@ namespace OneWatching.Tests.Player
         [Test] public void SoftLookArrivesWhenNobodyResists() => Assert.Less(Mathf.Abs(Settle(new SoftLookModel(), 0.6f, 0f, 3f, out _)), 1.5f);
         [Test] public void AStubbornPlayerWinsAgainstAWeakPull() { Assert.Greater(Settle(new SoftLookModel(), 0.25f, 220f, 1.5f, out float r), 60f); Assert.Greater(r, 0.8f); }
         [Test] public void AStrongPullBarelyLetsGo() => Assert.Less(Settle(new SoftLookModel(), 1f, 60f, 3f, out _), 25f);
+        [Test] public void TheShelfItSitsOnDoesNotHideItFromTheCamera()
+        {
+            var shelf = new GameObject("shelf") { layer = 14 }; var wall = new GameObject("wall") { layer = 14 }; try
+            {
+                shelf.AddComponent<BoxCollider>().size = new Vector3(1.6f, 2f, .44f); shelf.transform.position = new Vector3(500f, 1f, 500f); wall.AddComponent<BoxCollider>().size = new Vector3(3f, 3f, .2f); wall.transform.position = new Vector3(500f, 1.5f, 504f); Physics.SyncTransforms();
+                var doll = new Vector3(500f, 1.16f, 500f); Assert.IsTrue(FilmSpots.Shows(new Vector3(500.4f, 1.6f, 498f), doll)); Assert.IsFalse(FilmSpots.Shows(new Vector3(500f, 1.6f, 498f), new Vector3(500f, 1.16f, 501f)), "behind the shelf"); Assert.IsFalse(FilmSpots.Shows(new Vector3(500f, 1.6f, 506f), doll), "from behind a wall");
+            }
+            finally { Object.DestroyImmediate(shelf); Object.DestroyImmediate(wall); }
+        }
         [Test] public void AClipTakesFiveSecondsAndPaysOnce() { var f = new FilmModel(); f.Start(); int done = 0; float at = 0f; for (float t = 0f; t < 12f; t += Dt) if (f.Tick("N01", 5f, 900f, 1f, Dt)) { done++; at = t; } Assert.AreEqual(1, done); Assert.AreEqual(5f + FilmModel.Raise, at, 0.1f); Assert.Greater(f.Live, 500f); }
         [Test] public void WhenTheFilmStopsOnlyOneIsLeft() { var f = new FilmModel(); f.Start(); for (int i = 0; i < 600; i++) f.Tick("N01", 5f, 9000f, 1f, Dt); f.Stop(); for (int i = 0; i < 60 * 9; i++) f.Tick(null, 5f, 0f, 1f, Dt); Assert.AreEqual(1f, f.Live); Assert.AreEqual(0f, f.Raised); }
         [Test] public void InTheChapelThePhoneComesDownAgain() { var f = new FilmModel(); f.Refuse(); float top = 0f; for (int i = 0; i < 120; i++) { f.Tick(null, 5f, 0f, 1f, Dt); top = Mathf.Max(top, f.Raised); Assert.IsFalse(f.Rolling); } Assert.Greater(top, 0.4f); Assert.AreEqual(0f, f.Raised); Assert.AreEqual(FilmModel.Phase.Down, f.State); }

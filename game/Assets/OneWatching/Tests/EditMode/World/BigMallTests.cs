@@ -56,6 +56,17 @@ namespace OneWatching.Tests
             var floor = new Solid { Kind = "floor", Center = new Vector3(0, -.15f, 0), Size = new Vector3(10, .3f, 10), Rot = Quaternion.identity, Walkable = true }; var house = new Solid { Kind = "furniture", Center = new Vector3(0, .33f, .4f), Size = new Vector3(1.2f, .66f, 1.2f), Rot = Quaternion.identity };
             Assert.AreEqual(Vector3.zero, Solids.Clear(new List<Solid> { floor }, Vector3.zero)); var p = Solids.Clear(new List<Solid> { floor, house }, Vector3.zero); Assert.Less(p.z, -.57f); Assert.Less(p.magnitude, 1.3f);
         }
+        [Test] public void AStepOfTheStairsIsNoFurniture()
+        {
+            foreach (var l in Malls.All.Select(m => m.l)) foreach (var r in l.Ramps.Values)
+            {
+                float run = r.AlongX ? r.XZ.width : r.XZ.height; int n = Mathf.RoundToInt(run / .25f); for (int i = 0; i < n; i++)
+                {
+                    float k = (i + .5f) / n, top = Mathf.Lerp(r.YMin, r.YMax, k), low = Mathf.Min(r.YMin, r.YMax); if (top - low < .1f) continue; float at = (r.AlongX ? r.XZ.xMin : r.XZ.yMin) + run * k; var c = r.AlongX ? new Vector3(at, (top + low) / 2, r.XZ.center.y) : new Vector3(r.XZ.center.x, (top + low) / 2, at); float wide = (r.AlongX ? r.XZ.height : r.XZ.width) + .8f;
+                    Assert.IsTrue(Solids.IsStep(l, new Bounds(c, r.AlongX ? new Vector3(run / n, top - low, wide) : new Vector3(wide, top - low, run / n))), r.Id); Assert.IsFalse(Solids.IsStep(l, new Bounds(c + Vector3.up, new Vector3(.4f, top - low, .4f))), "something that stands on " + r.Id);
+                }
+            }
+        }
         [Test] public void EveryNarrowDoorIsWideEnoughForWhoeverLooksForAWay()
         {
             foreach (var l in Malls.All.Select(m => m.l).Append(Malls.Small)) { var real = Solids.Build(l); int walls = real.Count(s => s.Kind == "wall"); var s = Solids.ForFeet(l, real); Assert.AreEqual(walls, real.Count(x => x.Kind == "wall")); foreach (var d in l.Doors.Values.Where(d => d.W >= .7f && d.W <= Solids.Narrow)) for (float t = -d.W / 2 - .02f; t <= d.W / 2 + .02f; t += .05f) Assert.IsFalse(s.Any(x => x.Kind == "wall" && Malls.In(x, d.Pos + (d.AlongX ? Vector3.right : Vector3.forward) * t + Vector3.up)), d.Id); }

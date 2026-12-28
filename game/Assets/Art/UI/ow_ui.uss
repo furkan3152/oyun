@@ -627,3 +627,6 @@
 .touch .choice-key { display: none; }
 .touch.touch-small .cam-column { top: 60px; bottom: 34px; }
 .touch.touch-small .cam-help { height: 64px; margin-top: 8px; }
+.touch .ch-head { padding-top: 6px; padding-bottom: 6px; }
+.touch .ch-comments { min-height: 270px; }
+.touch .ch-video { height: 392px; }

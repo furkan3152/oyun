@@ -164,7 +164,7 @@ namespace OneWatching
         }
         void Films(Mind mind, string beat, float dt)
         {
-            if (!canFilm || RefuseFilm) return; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point, eye = cam.transform.position; bool see = mind.Reading && stance != Stance.Posing && (p - eye).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && Phys.Sight(eye, p); if (filmChance.Tick(s.Id, see, beat, dt) is { } offered) mind.Note(Habit.SHOW, false, offered + ".film_" + s.Id); }
+            if (!canFilm || RefuseFilm) return; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point, eye = cam.transform.position; bool see = mind.Reading && stance != Stance.Posing && (p - eye).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && FilmSpots.Shows(eye, p); if (filmChance.Tick(s.Id, see, beat, dt) is { } offered) mind.Note(Habit.SHOW, false, offered + ".film_" + s.Id); }
         }
 
         // ---- plinths

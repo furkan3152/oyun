@@ -37,7 +37,7 @@ namespace OneWatching
         }
         public void Tick(bool want, float dt)
         {
-            if (want != on) { on = want; if (on && rt == null) { rt = new RenderTexture(W, H, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = (float)W / H; } if (!on) cam.enabled = false; }
+            want &= SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null; if (want != on) { on = want; if (on && rt == null) { rt = new RenderTexture(W, H, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = (float)W / H; } if (!on) cam.enabled = false; }
             if (on) cam.enabled = frame++ % 3 == 0;
         }
         public void Dispose() { if (cam) cam.targetTexture = null; if (rt) { rt.Release(); UnityEngine.Object.Destroy(rt); } }

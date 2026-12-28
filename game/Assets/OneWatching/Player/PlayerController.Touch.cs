@@ -25,7 +25,7 @@ namespace OneWatching
         /// <summary>He is a man who films. Whenever he sees something people would watch, the button is there; what it is worth nobody tells him.</summary>
         bool InView()
         {
-            if (!canFilm || cam == null) return false; Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; if ((p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < Mathf.Max(s.HalfAngle, 25f) && Phys.Sight(e, p)) return true; } return G.Enemies?.Peeky is { Visible: true } k && k.Transform && (k.Transform.position - e).sqrMagnitude < 900f && GazeAngle(k.Transform.position + Vector3.up * 2.2f) < 30f;
+            if (!canFilm || cam == null) return false; Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; if ((p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < Mathf.Max(s.HalfAngle, 25f) && FilmSpots.Shows(e, p)) return true; } return G.Enemies?.Peeky is { Visible: true } k && k.Transform && (k.Transform.position - e).sqrMagnitude < 900f && GazeAngle(k.Transform.position + Vector3.up * 2.2f) < 30f;
         }
     }
 }

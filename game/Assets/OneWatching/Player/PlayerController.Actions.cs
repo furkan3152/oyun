@@ -45,7 +45,7 @@ namespace OneWatching
         bool FilmOffer(float dt)
         {
             if ((offerT -= dt) > 0f) return offer; offerT = 0.25f; offer = false; if (!canFilm || RefuseFilm || room == "chapel" || view != ViewMode.First || battery.Level >= PlayerLogic.Battery.OfferBelow || TwoHands) return false;
-            Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count && !offer; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; offer = (p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && Phys.Sight(e, p); } return offer;
+            Vector3 e = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count && !offer; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; offer = (p - e).sqrMagnitude < s.Range * s.Range && GazeAngle(p) < s.HalfAngle && FilmSpots.Shows(e, p); } return offer;
         }
         /** something in front of him is work for two hands, and he has none free */ bool handsWanted;
         void Consider(IInteractable it, Vector3 chest, Vector3 eye, Vector3 dir, ref IInteractable best, ref float score)
@@ -109,7 +109,7 @@ namespace OneWatching
             if (view != ViewMode.First) return; FilmSpot spot = null; bool was = film.Rolling;
             if (film.Rolling)
             {
-                float best = 999f; Vector3 eye = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; if ((p - eye).sqrMagnitude > s.Range * s.Range) continue; float a = GazeAngle(p); if (a < s.HalfAngle && a < best && Phys.Sight(eye, p)) { best = a; spot = s; } }
+                float best = 999f; Vector3 eye = cam.transform.position; for (int i = 0; i < FilmSpots.All.Count; i++) { var s = FilmSpots.All[i]; if (!s.Alive || Filmed(s.Id)) continue; Vector3 p = s.Point; if ((p - eye).sqrMagnitude > s.Range * s.Range) continue; float a = GazeAngle(p); if (a < s.HalfAngle && a < best && FilmSpots.Shows(eye, p)) { best = a; spot = s; } }
                 if (room == "chapel") { film.Stop(); film.Refuse(); Ev.FilmRefused?.Invoke(room); }
             }
             float before = film.Clip; bool done = film.Tick(spot?.Id, spot?.Seconds ?? 5f, spot?.PeakLive ?? 0f, BaseLive(), dt);

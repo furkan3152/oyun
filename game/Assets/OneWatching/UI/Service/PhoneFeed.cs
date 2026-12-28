@@ -15,7 +15,7 @@ namespace OneWatching
         /// <summary>The phone hangs low in his left hand and looks a little down.</summary>
         public void Tick(bool want, Camera eyes)
         {
-            want &= eyes != null; if (want != on) { on = want; frame = 0; cam.enabled = false; if (!on) rt.Release(); } if (!on) return;
+            want &= eyes != null && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null; if (want != on) { on = want; frame = 0; cam.enabled = false; if (!on) rt.Release(); } if (!on) return;
             var t = eyes.transform; transform.SetPositionAndRotation(t.TransformPoint(-.1f, -.2f, .1f), t.rotation * Quaternion.Euler(5f, 0f, 0f)); cam.cullingMask = eyes.cullingMask & ~Himself; cam.enabled = frame++ % Every == 0;
         }
         void OnDestroy() { if (cam) cam.targetTexture = null; if (rt) { rt.Release(); Destroy(rt); } }

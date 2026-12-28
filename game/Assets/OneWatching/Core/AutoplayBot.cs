@@ -189,7 +189,7 @@ namespace OneWatching
             if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); var kept = goal; float age = goalAge; try
             {
                 goalAge = sideAge; if (thing != null) { goal = new BotGoal { Kind = "interact", Id = side, Target = thing.Focus }; Use(p, Mathf.Min(ReachForUse, thing.Range * .8f)); return true; }
-                Vector3 at = spot.Point; bool there = spot.From is not { } stand || Vector3.ProjectOnPlane(stand - p.Transform.position, Vector3.up).magnitude < 1.1f; goal = new BotGoal { Kind = "film", Id = spot.Id, Target = there ? at : spot.From.Value }; bool sees = there && (at - p.EyePos).magnitude < spot.Range * .8f && (G.World == null || G.World.CanSee(p.EyePos, at));
+                Vector3 at = spot.Point; bool there = spot.From is not { } stand || Vector3.ProjectOnPlane(stand - p.Transform.position, Vector3.up).magnitude < 1.1f; goal = new BotGoal { Kind = "film", Id = spot.Id, Target = there ? at : spot.From.Value }; bool sees = there && (at - p.EyePos).magnitude < spot.Range * .8f && FilmSpots.Shows(p.EyePos, at);
                 if (sees) { if (held != null) Release(); p.BotMove(Vector3.zero, false); Face(p); if (!p.IsFilming) Tap("Film"); } else Walk(p, .8f, false); return true;
             }
             finally { goal = kept; goalAge = age; }
