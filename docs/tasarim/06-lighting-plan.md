@@ -1,7 +1,7 @@
 # 06 Lighting plan
 
 Binding for whoever places, bakes, switches or grades light. Law: `05-art-direction.md` 1c and `08-mall-logic.md` 4. Places and times: `14-night-map.md`, `02-beat-sheet.md`.
-The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 160 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
+The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 161 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
 
 ## 1. What light does to the player
 
@@ -564,7 +564,7 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Silhouette: his own head in the glass of the monitors. Eye: the feed in which a white hand comes into the picture.
 - Walk: nowhere: four switches. Hiding: not needed.
 - Changes: each switch is a sound far away and a picture that goes black. Two of four stay.
-- Also burning: `sec_panel` 0.5. Taken over: `security` ceiling 0, no pools.
+- Also burning: `sec_desk`. Taken over: `security` ceiling 0, no pools.
 
 **c4.06** · state `sections` · key `beam` · 14 lamps, shadows from `beam`
 - Silhouette: sixty heads against the film. Eye: the lit door on the other side of the screen.
@@ -1028,6 +1028,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `booth` | cinema | mirror_light | prop:projector | -9.9 7.1 -19.1 | -9.9 5 -20.4 | #ffc584 | 1.6 | 4.5 | 130/80 | no |
 | `feeds` | security | monitor | prop:monitors | 1 6.75 19.3 | 1 6 15.5 | #a6caff | 3 | 7 | 140/70 | no |
 | `sec_panel` | security | troffer | fx:security | 4 7.9 14.8 | 4 5.9 14.8 | #ffedd6 | 4.5 | 8 | 150/80 | no |
+| `sec_desk` | security | troffer | fx:security | 1.2 7.9 17.8 | 1.2 5.9 17.8 | #ffedd6 | 1.6 | 5 | 150/80 | no |
 | `wc_up` | wc_f | downlight | fx:wc_f | 11 7.9 16.12 | 11 5.9 16.12 | #fff6eb | 10 | 9 | 64/44 | no |
 | `exit_glow` | exit_lobby | exit_sign | door:d_exit | 33.4 7.7 17 | - | #35ff86 | 1.5 | 7.5 | all round | no |
 | `exit_glow_c` | exit_corridor | exit_sign | door:d_exit_lobby | 27.5 7.7 13.5 | - | #35ff86 | 1.1 | 6.5 | all round | no |

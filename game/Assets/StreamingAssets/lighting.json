@@ -4016,6 +4016,19 @@
    "angle": 150,
    "inner": 80
   },
+  "sec_desk": {
+   "room": "security",
+   "fit": "troffer",
+   "source": "fx:security",
+   "pos": [1.2, 7.9, 17.8],
+   "aim": [1.2, 5.9, 17.8],
+   "hex": "#ffedd6",
+   "intensity": 1.6,
+   "range": 5,
+   "shadow": false,
+   "angle": 150,
+   "inner": 80
+  },
   "wc_up": {
    "room": "wc_f",
    "fit": "downlight",
@@ -6027,7 +6040,7 @@
    "state": "sections",
    "see": ["security"],
    "key": "feeds",
-   "lamps": {"feeds": 1.0, "sec_panel": 0.5},
+   "lamps": {"feeds": 1.0, "sec_desk": 1.0},
    "silhouette": "his own head in the glass of the monitors",
    "eye": "the feed in which a white hand comes into the picture",
    "walk": "nowhere: four switches",
