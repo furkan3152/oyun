@@ -11,6 +11,6 @@ namespace OneWatching
         public bool Has(string k) => v.ContainsKey(k);
         public string Str(string k, string fallback = null) => v.TryGetValue(k, out var s) && s != "" ? s : fallback;
         public float Num(string k, float fallback) => v.TryGetValue(k, out var s) && float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : fallback;
-        public bool Autoplay => Has("autoplay");
+        /** one of two copies on one machine: "host" or "join". Each is played by its own automatic player, unless -byhand is given as well */ public string Duo => Str("duo"); public bool Autoplay => Has("autoplay") || Duo != null && !Has("byhand");
     }
 }

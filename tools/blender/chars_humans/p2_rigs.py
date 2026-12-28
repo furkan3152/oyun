@@ -4,7 +4,7 @@ class Stop(Exception): pass
 def figure(who):
     "(body, face, sole) of a person as the build script has it"
     import cast, p2_people as pp
-    mods = {'Danny': cast.danny, 'Mom': pp.mom, 'Guard': pp.guard, 'Officer': pp.officer, 'Officer_b': pp.officer_b, 'Crowd_B': cast.crowd_b, 'Kid_b': cast.kid_b}
+    mods = {'Danny': cast.danny, 'Mom': pp.mom, 'Guard': pp.guard, 'Officer': pp.officer, 'Officer_b': pp.officer_b, 'Crowd_B': cast.crowd_b, 'Kid_b': cast.kid_b, 'Zoe': cast.zoe}
     def catch(n, c): e = Stop(); e.c = c; raise e
     old = ps.make; ps.make = catch
     try: mods[who]()

@@ -10,14 +10,14 @@ namespace OneWatching.Coop
     {
         const float AvatarEvery = 1f / 30f, HordeEvery = 1f / 20f, DoorEvery = 0.1f, PowerEvery = 0.25f, PropEvery = 1f / 15f; const int HordePerPacket = 48;
         /// <summary>Ids with these prefixes exist on one machine only.</summary>
-        public const string VisionPrefix = "vision_", LeftId = "partner_left";
+        public const string VisionPrefix = "vision_";
 
         sealed class Fig { public ushort Net; public string Id; public int Number; public IMannequin M; public HeldStep Held; public Vector3 Pos; public float Yaw; public byte Pose, State; public bool Visible = true, Fresh; public double ChangedAt; public string PoseSent; }
         sealed class DoorRec { public string Id; public Vector3 Pos; public byte Sent = 255, Truth = 255; public double MineUntil, OddSince = -1; }
         sealed class PropRec { public ushort Net; public string Id; public GameObject Go; public Rigidbody Body; public bool WasKinematic, Captured; public byte Owner; public Vector3 Pos, Euler, SentPos, SentEuler; public bool HasTarget, Resting = true; }
         enum Own : byte { Host, Guest }
 
-        readonly RemoteGuard guard = new(); readonly GazeLedger ledger = new(); readonly AttentionRace race = new(); readonly SnapshotTrack avatarTrack = new(AvatarEvery), peekyTrack = new(HordeEvery);
+        readonly RemoteGuard guard = new(); readonly GazeLedger ledger = new(); readonly SnapshotTrack avatarTrack = new(AvatarEvery), peekyTrack = new(HordeEvery);
         PartnerAvatar avatar; AvatarFrame latest; bool hasFrame; ushort avatarSeq, hordeSeq, hordeSeen, seenSeq; byte jumps; Vector3 lastMe; bool hadMe; float avatarIn, hordeIn, doorIn, powerIn, propIn; int hordeCursor;
         readonly List<Fig> figs = new(); readonly Dictionary<string, Fig> figById = new(); readonly Dictionary<ushort, Fig> figByNet = new(); ushort nextFig;
         readonly List<string> poseNames = new(); SeenItem[] seen = new SeenItem[64]; int seenCount, seenHash; bool peekySeenShown; PeekyState peekyState; byte peekyJumps; Vector3 lastPeeky; bool peekyWas;
@@ -30,7 +30,8 @@ namespace OneWatching.Coop
             {
                 if (avatar == null || !hasFrame) return default; var f = latest;
                 return new PartnerState { Position = avatar.Shown.Pos, Eye = f.Eye, Look = Angles.Dir(f.Yaw, f.Pitch), Yaw = f.Yaw, Pitch = f.Pitch, Speed = avatar.Shown.Speed, Stillness = f.Stillness, Noise = f.Noise, Battery = f.Battery, Sanity = f.Sanity, Panic = f.Panic, Room = G.Layout?.RoomAt(f.Pos + Vector3.up * 0.2f), HidingIn = HideName(f.Hide), CarriedId = PropName(f.Carry),
-                    Flashlight = f.Has(AvatarFlags.Flashlight), Crouching = f.Has(AvatarFlags.Crouch), Running = f.Has(AvatarFlags.Run), Filming = f.Has(AvatarFlags.Film), Phone = f.Has(AvatarFlags.Phone), Posing = f.Has(AvatarFlags.Pose), HoldingBreath = f.Has(AvatarFlags.Breath), Caught = PartnerCaught, Dead = f.Has(AvatarFlags.Dead), Paused = f.Has(AvatarFlags.Paused), InMinigame = f.Has(AvatarFlags.Minigame) };
+                    Flashlight = f.Has(AvatarFlags.Flashlight), Crouching = f.Has(AvatarFlags.Crouch), Running = f.Has(AvatarFlags.Run), Filming = f.Has(AvatarFlags.Film), Phone = f.Has(AvatarFlags.Phone), Posing = f.Has(AvatarFlags.Pose), HoldingBreath = f.Has(AvatarFlags.Breath), Caught = PartnerCaught, Dead = f.Has(AvatarFlags.Dead), Paused = f.Has(AvatarFlags.Paused), InMinigame = f.Has(AvatarFlags.Minigame),
+                    Hand = f.Has(AvatarFlags.Hand), Squeeze = f.Has(AvatarFlags.Squeeze), Haul = f.Has(AvatarFlags.Haul), EyesShut = f.Has(AvatarFlags.EyesShut), Absent = !Fine, Away = PartnerAway, Wish = Fine ? PairCarry.UnpackWish(f.Wish) : Vector3.zero };
             }
         }
         string HideName(byte i) => i < hides.Length ? hides[i] : null; string PropName(ushort i) { var p = PropByNet(i); return p?.Id; }
@@ -49,31 +50,30 @@ namespace OneWatching.Coop
         /// <summary>A new session or a new run: nothing known about the other side.</summary>
         void Fresh()
         {
-            guard.Reset(); ledger.Clear(); race.Reset(); avatarTrack.Reset(); peekyTrack.Reset(); figs.Clear(); figById.Clear(); figByNet.Clear(); poseNames.Clear(); nextFig = 0; hasFrame = false; hordeSeen = 0; peekyWas = false; peekySeenShown = false; seenCount = 0;
-            doors.Clear(); props.Clear(); tablesReady = false; readySent = false; ResetRules(); FreshNight(); posts.Clear(); partnerPosts.Clear();
+            guard.Reset(); ledger.Clear(); avatarTrack.Reset(); peekyTrack.Reset(); figs.Clear(); figById.Clear(); figByNet.Clear(); poseNames.Clear(); nextFig = 0; hasFrame = false; hordeSeen = 0; peekyWas = false; peekySeenShown = false; seenCount = 0;
+            doors.Clear(); props.Clear(); tablesReady = false; readySent = false; ResetRules(); FreshDuo(); FreshNight(); posts.Clear(); partnerPosts.Clear();
         }
         void Resend() { foreach (var f in figs) f.PoseSent = null; foreach (var d in doors) d.Sent = 255; for (int i = 0; i < power.Length; i++) power[i] = 255; foreach (var p in props) p.SentPos = Vector3.positiveInfinity; SendNames(null); }
 
         void OnTogether()
         {
-            Tables(); G.Enemies?.Despawn(LeftId); avatarTrack.Reset(); peekyTrack.Reset(); guard.Reset(); hasFrame = false;
+            Tables(); avatarTrack.Reset(); peekyTrack.Reset(); guard.Reset(); hasFrame = false;
             readySent = false; if (IsHost && InRun) Resend();
             foreach (var kv in posts) { w.Begin(Msg.Post).Str(kv.Key).Str(kv.Value); Send(true); }
         }
-        void OnApart() { G.Things?.Alone(); DropAvatar(); race.Release(); ledger.Clear(); ReleaseProps(); ApartRules(); }
-        void StopWorld() { DropAvatar(); ReleaseProps(); G.Enemies?.Despawn(LeftId); EndVision(); ClearCaughtLocal(); }
+        void OnApart() { G.Things?.Alone(); DropAvatar(); ledger.Clear(); ReleaseProps(); ApartDuo(); }
+        void StopWorld() { DropAvatar(); ReleaseProps(); standIn.End(); DropHand(); ClearCaughtLocal(); }
         void DropAvatar() { avatar?.Destroy(); avatar = null; hasFrame = false; }
 
         // ---- every frame
         void TickWorld(float dt)
         {
-            Tables(); if (!tablesReady || !InRun || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; w.Begin(Msg.Joined); Send(true); TellEverything(); }
+            Tables(); if (!tablesReady || !InRun || iLoad || theyLoad || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; if (wakeAt is { } bed) { wakeAt = null; if (Me.HidingIn == null) Me.Teleport(bed, wakeYaw); } w.Begin(Msg.Joined); Send(true); TellEverything(); }
             avatarIn -= dt; if (avatarIn <= 0) { avatarIn = Mathf.Max(avatarIn + AvatarEvery, 0); SendAvatar(); if (!IsHost) SendSeen(false); }
             if (IsHost)
             {
                 WatchFigures(); hordeIn -= dt; if (hordeIn <= 0) { hordeIn = Mathf.Max(hordeIn + HordeEvery, 0); SendHorde(); }
                 powerIn -= dt; if (powerIn <= 0) { powerIn = PowerEvery; SendPower(); }
-                Race(Time.deltaTime);
             }
             else SendSeen(true);
             doorIn -= dt; if (doorIn <= 0) { doorIn = DoorEvery; if (IsHost) SendDoors(); else WatchDoors(); }
@@ -97,32 +97,32 @@ namespace OneWatching.Coop
         {
             var me = Me; if (me == null || !me.Transform) return; var pos = me.Transform.position; Angles.FromDir(me.LookDir, out float yaw, out float pitch);
             if (hadMe && (pos - lastMe).sqrMagnitude > 2.6f * 2.6f * Mathf.Max(1f, Time.timeScale * 0.5f)) jumps++; lastMe = pos; hadMe = true;
-            var fl = AvatarFlags.None; void F(bool on, AvatarFlags f) { if (on) fl |= f; }
+            var fl = DuoFlags(); void F(bool on, AvatarFlags f) { if (on) fl |= f; }
             F(me.Flashlight, AvatarFlags.Flashlight); F(me.IsCrouching, AvatarFlags.Crouch); F(me.IsRunning, AvatarFlags.Run); F(me.IsFilming, AvatarFlags.Film); F(G.UI != null && G.UI.PhoneOpen, AvatarFlags.Phone); F(me.IsPosing, AvatarFlags.Pose); F(me.HoldingBreath, AvatarFlags.Breath); F(Caught, AvatarFlags.Caught); F(me.Dead, AvatarFlags.Dead); F(G.Game.Paused, AvatarFlags.Paused); F(G.Minigames != null && G.Minigames.Active, AvatarFlags.Minigame);
             int hide = me.HidingIn == null ? -1 : Array.IndexOf(hides, me.HidingIn); ushort carry = AvatarFrame.NoProp; var held = me.Carried; if (held) { var pr = PropOf(held); if (pr != null) carry = pr.Net; }
-            var a = new AvatarFrame { Seq = ++avatarSeq, Time = SharedTime, Pos = pos, Yaw = yaw, Pitch = pitch, EyeHeight = me.EyePos.y - pos.y, Stillness = me.PoseStillness, Noise = me.NoiseLevel, Battery = me.Battery, Sanity = G.Game.Sanity, Panic = G.Game.Panic, Flags = fl, Jumps = jumps, Hide = hide < 0 ? AvatarFrame.None : (byte)hide, Carry = carry, HordeSeen = hordeSeen };
+            var a = new AvatarFrame { Seq = ++avatarSeq, Time = SharedTime, Pos = pos, Yaw = yaw, Pitch = pitch, EyeHeight = me.EyePos.y - pos.y, Stillness = me.PoseStillness, Noise = me.NoiseLevel, Battery = me.Battery, Sanity = G.Game.Sanity, Panic = G.Game.Panic, Flags = fl, Jumps = jumps, Hide = hide < 0 ? AvatarFrame.None : (byte)hide, Carry = carry, HordeSeen = hordeSeen, Wish = PairCarry.PackWish(MyWish) };
             w.Begin(Msg.Avatar); a.Write(w); Send(false);
         }
         void ReadAvatar(ref WireReader r)
         {
             var f = AvatarFrame.Read(ref r); if (!r.Ok) return; double now = SharedTime; if (!guard.Accept(ref f, now, Time.timeScale)) return;
-            avatarTrack.Add(f.Time, f.Pos, f.Yaw, f.Pitch, f.Jumps, now); latest = f; hasFrame = true;
+            avatarTrack.Add(f.Time, f.Pos, f.Yaw, f.Pitch, f.Jumps, now); latest = f; hasFrame = true; Heard();
         }
 
         // ---- gaze
         static readonly float[] bodyY = { 0.15f, 0.65f, 1.10f, 1.45f, 1.72f };
-        bool ISee(Vector3 feet) { var me = Me; if (me == null) return false; if (me.GazeAngle(feet + Vector3.up * 1.1f) > Gaze.MannequinHalfAngle + 60f) return false; for (int i = 0; i < bodyY.Length; i++) if (me.InGaze(feet + Vector3.up * bodyY[i], Gaze.MannequinHalfAngle)) return true; return false; }
+        bool ISee(Vector3 feet) { var me = Me; if (me == null || eyesShut) return false; if (me.GazeAngle(feet + Vector3.up * 1.1f) > Gaze.MannequinHalfAngle + 60f) return false; for (int i = 0; i < bodyY.Length; i++) if (me.InGaze(feet + Vector3.up * bodyY[i], Gaze.MannequinHalfAngle)) return true; return false; }
         /// <summary>From chapter 3 a mannequin in the dark counts as unseen.</summary>
         static bool LightRule { get { var b = G.Story?.CurrentBeat; if (string.IsNullOrEmpty(b)) return false; int i = b.StartsWith("co") ? 2 : 1; return i < b.Length && b[i] >= '3' && b[i] <= '9'; } }
         static bool Lit(Vector3 feet) => !LightRule || G.World == null || G.World.LightAt(feet + Vector3.up * 1.2f) > 0.12f;
 
         public bool PartnerInGaze(Vector3 p, float half)
         {
-            if (!PartnerConnected || !hasFrame || latest.Has(AvatarFlags.Dead) || latest.Has(AvatarFlags.Phone)) return false; var eye = latest.Eye;
+            if (!PartnerEyes) return false; var eye = latest.Eye;
             return Angles.Between(eye, Angles.Dir(latest.Yaw, latest.Pitch), p) <= half && (G.World == null || G.World.CanSee(eye, p));
         }
         public bool PartnerSees(Vector3 p) => PartnerInGaze(p, Gaze.MannequinHalfAngle + 2f) || (IsHost && PartnerConnected && ledger.FrozenNear(p, Local)); // two degrees for the turn that is still on its way
-        public bool AnyoneSees(Vector3 p) { var me = Me; return (me != null && me.InGaze(p, Gaze.MannequinHalfAngle)) || PartnerSees(p); }
+        public bool AnyoneSees(Vector3 p) { var me = Me; return (me != null && !eyesShut && me.InGaze(p, Gaze.MannequinHalfAngle)) || PartnerSees(p); }
         public bool MayStep(string id)
         {
             if (!IsHost || !PartnerConnected) return true; if (!figById.TryGetValue(id, out var f)) return true;
@@ -130,20 +130,13 @@ namespace OneWatching.Coop
         }
         public bool MayGrabPartner(string id)
         {
-            if (!IsHost || !PartnerConnected || !hasFrame || rules.IsCaught(PartnerRole)) return false; if (latest.HordeSeen == 0) return false;
+            if (!IsHost || !PartnerConnected || !hasFrame || !MayTakePartner(id)) return false; if (latest.HordeSeen == 0) return false;
             return !figById.TryGetValue(id, out var f) || ledger.Shown(f.Net, latest.HordeSeen, Local);
         }
         public float PartnerLight(Vector3 p) { if (avatar == null || !PartnerConnected) return 0; float b = avatar.BeamAt(p); return b > 0.02f && (G.World == null || G.World.CanSee(avatar.Eye, p)) ? b : 0; }
-        void Race(float dt)
-        {
-            var pk = G.Enemies?.Peeky; if (pk == null || !pk.Transform || !pk.Visible || pk.State is PeekyState.Dormant or PeekyState.Sleep) { race.Tick(dt, false, false, 1f); return; }
-            var head = pk.Transform.position + Vector3.up * 2.2f; var me = Me; float dwell = Gaze.PeekyDwell(G.Game.Difficulty), own = dwell * (G.Modes?.ChatDwell ?? 1f); // a real chat that calls him makes it shorter, for the one whose chat it is
-            race.Tick(dt, me != null && !Caught && me.InGaze(head, Gaze.PeekyHalfAngle), !PartnerCaught && PartnerInGaze(head, Gaze.PeekyHalfAngle), own, dwell); if (PartnerCaught) race.Release();
-        }
-        public bool PeekyWantsPartner => PartnerConnected && !PartnerCaught && (race.PartnerOwns || Caught);
 
         // ---- mannequins and Peeky, host side
-        static bool Local1(string id) => id == null || id.StartsWith(VisionPrefix, StringComparison.Ordinal) || id == LeftId;
+        static bool Local1(string id) => id == null || id.StartsWith(VisionPrefix, StringComparison.Ordinal) || id == StandIn.Id;
         void WatchFigures()
         {
             var all = G.Enemies?.Mannequins; if (all == null) return; double now = Local;
@@ -174,7 +167,7 @@ namespace OneWatching.Coop
             if (there)
             {
                 var p = pk.Transform.position; if (!peekyWas || (p - lastPeeky).sqrMagnitude > 9f) peekyJumps++; peekyWas = true; lastPeeky = p;
-                w.U8((byte)pk.State).U8((byte)((pk.Visible ? 1 : 0) | (pk.EyesOn ? 2 : 0) | (pk.PermanentChase ? 4 : 0) | (pk.AsCameraHolder ? 8 : 0) | (race.PartnerOwns ? 16 : 0))).V3(p).Angle(pk.Transform.eulerAngles.y).Unit(pk.Attention).Unit(pk.Smile).U8(peekyJumps);
+                w.U8((byte)pk.State).U8((byte)((pk.Visible ? 1 : 0) | (pk.EyesOn ? 2 : 0) | (pk.PermanentChase ? 4 : 0) | (pk.AsCameraHolder ? 8 : 0))).U8(PairByte()).V3(p).Angle(pk.Transform.eulerAngles.y).Unit(pk.Attention).Unit(pk.Smile).U8(peekyJumps);
             }
             // moving figures first, then a slow round over the still ones
             int count = 0, at = w.Len; w.U8(0);
@@ -226,8 +219,8 @@ namespace OneWatching.Coop
             ushort seq = r.U16(); double t = r.F64(); if (hordeSeen != 0 && !AvatarFrame.Newer(seq, hordeSeen)) return; bool there = r.Bool(); double now = Local;
             if (there)
             {
-                var st = (PeekyState)r.U8(); byte fl = r.U8(); var p = r.V3(); float y = r.Angle(), at = r.Unit(), sm = r.Unit(); byte j = r.U8(); if (!r.Ok || !Enum.IsDefined(typeof(PeekyState), st)) return;
-                peekyTrack.Add(t, p, y, 0, j, SharedTime); peekyState = st; peekyFlags = fl; peekyAttention = at; peekySmile = sm; peekySeenShown = true;
+                var st = (PeekyState)r.U8(); byte fl = r.U8(), pair = r.U8(); var p = r.V3(); float y = r.Angle(), at = r.Unit(), sm = r.Unit(); byte j = r.U8(); if (!r.Ok || !Enum.IsDefined(typeof(PeekyState), st)) return;
+                peekyTrack.Add(t, p, y, 0, j, SharedTime); peekyState = st; peekyFlags = fl; ReadPair(pair); peekyAttention = at; peekySmile = sm; peekySeenShown = true;
             }
             int n = r.U8();
             for (int i = 0; i < n && r.Ok; i++)
@@ -283,7 +276,7 @@ namespace OneWatching.Coop
         void ReadDoorAsk(ref WireReader r)
         {
             int i = r.U8(); bool open = r.Bool(); if (!r.Ok || i >= doors.Count || !asks.Take(Local)) return; var d = G.World?.Door(doors[i].Id); if (d == null) return;
-            if (!d.Locked && !Caught1(PartnerRole) && guard.CanReach(doors[i].Pos)) { if (open && !d.IsOpen) d.Open(0.7f); else if (!open && d.IsOpen) d.Close(0.7f); }
+            if (!d.Locked && !caughtPartner && guard.CanReach(doors[i].Pos)) { if (open && !d.IsOpen) d.Open(0.7f); else if (!open && d.IsOpen) d.Close(0.7f); }
             doors[i].Sent = 255; // answer with the truth either way
         }
 

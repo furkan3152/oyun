@@ -197,6 +197,19 @@ def check_files(d):
     from check_files import run
     return run(d, need, notes)
 
+# ================================================================ 1b. the night for two: four facts, three endings (16, co3.07)
+def check_two(d):
+    head('TWO: every combination of the four facts of the night for two'); two = d.rules.get('coop') or {}; var, ends = two.get('variables', {}), sorted(two.get('endings', []), key=lambda e: e['order'])
+    if not need(var and ends, 'endings.json has no block "coop"'): return
+    need(all(v == {'type': 'bool', 'default': False} for v in var.values()), 'a fact of the night for two is no plain fact'); need(not set(var) & set(d.rules['variables']), 'a fact of the night for two has the name of one of the solo night')
+    need(not {e['id'] for e in ends} & {e['id'] for e in d.endings}, 'an ending belongs to both nights'); need(all(e['when'] != 'true' for e in ends), 'an ending of the night for two begins by itself'); when = {e['id']: Condition(e['when']) for e in ends}; found = Counter(); names = list(var)
+    for e in ends: need(when[e['id']].names <= set(var), f"{e['id']}: unknown name"); need(e['window'].startswith('co3.'), f"{e['id']}: its window is not in the last stretch")
+    for at in ('co3.04', 'co3.05', 'co3.06'):
+        for bits in itertools.product((False, True), repeat=len(names)):
+            v = dict(zip(names, bits)); got = next((e['id'] for e in ends if short(e['window']) <= at and when[e['id']].eval(v)), None); found[got] += 1; need(any(bits) or got is None, f'{got} begins though nobody has done anything')
+    need({e['id'] for e in ends} <= set(found), 'an ending of the night for two cannot be reached'); need(any(e['when'] == 'both_outside' for e in ends) and next((e['id'] for e in ends if when[e['id']].eval({**dict.fromkeys(names, False), 'both_outside': True})), None) == 'end.co_two', 'two who are outside do not get their ending')
+    print(f"{sum(found.values())} states; " + ', '.join(f'{k or "the night goes on"} {n}' for k, n in found.most_common()))
+
 # ================================================================ 2. every state there can be
 def check_states(d):
     head('STATES: every combination the counters can have (a proof, not a sample)')
@@ -416,7 +429,7 @@ def breath(d, crowd, groups, count=30, dt=1., quiet=False, cap='design', air='de
 def main():
     a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument('--runs', type=int, default=24000); a.add_argument('--seed', type=int, default=1); a.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1)); a.add_argument('--check', action='store_true'); a.add_argument('--without', nargs='*', default=[], choices=list(RULES)); a.add_argument('--root', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); a = a.parse_args(); d = Design(a.root); rules = {k: k not in a.without for k in RULES}
     if a.without: print('without: ' + ', '.join(a.without))
-    check_files(d); check_states(d)
+    check_files(d); check_states(d); check_two(d)
     if not a.check:
         crowd = Crowd(d, rules, a.seed, a.jobs); groups, ordinary = endings(d, crowd, a.runs); fairness(d, crowd, groups); queue(d, groups); witnesses(d, crowd, groups); sweep(d, crowd, groups, max(100, a.runs // 80)); minds(d, crowd, groups); noise(d, crowd, groups); scares(d, crowd, groups); second_nights(d, crowd, groups); three_nights(d); breath(d, crowd, groups)
     head('RESULT'); [print('note: ' + n) for n in dict.fromkeys(notes)]; [print('FAILS: ' + b) for b in dict.fromkeys(bad)]; print(f'{len(set(bad))} failed checks' if bad else 'all checks pass'); return 1 if bad else 0

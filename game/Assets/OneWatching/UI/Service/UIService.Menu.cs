@@ -17,13 +17,13 @@ namespace OneWatching
 
         public void ShowMenu()
         {
-            CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; traces = new MenuTraces(Ended, Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)); if (!counted && traces.Has(MenuTraces.BlackTape)) G.Game.SetMeta("tape_starts", G.Game.Meta("tape_starts", 0) + 1); counted = true; int visits = G.Game?.Meta("menu_visits", 0) ?? 0; G.Game?.SetMeta("menu_visits", Mathf.Min(visits + 1, 999));
+            CloseAll(); ResetPlay(); live = rec = false; beat = null; bool cont = G.Game != null && G.Game.HasSave; traces = new MenuTraces(Ended, Endings.Of(G.Game?.Meta("ending_last", 0) ?? 0)) { ByTwo = new MenuTraces(EndedByTwo, G.Game?.Meta("coop_ending_last", "")) }; if (!counted && traces.Has(MenuTraces.BlackTape)) G.Game.SetMeta("tape_starts", G.Game.Meta("tape_starts", 0) + 1); counted = true; int visits = G.Game?.Meta("menu_visits", 0) ?? 0; G.Game?.SetMeta("menu_visits", Mathf.Min(visits + 1, 999));
             menu = Push(new MainMenu(traces, G.Game?.Meta("tape_starts", 1) ?? 1, cont, cont ? SaveNote(GameMode.Story) : null, MenuAct, cont ? NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story))) : null, visits)); menu.Calm = Calm; menu.TextSize = Val(Cfg.UiScale, 1f); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) menu.Wake(); menu.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ => { if (menu != null && !menu.IsOpen) menu = null; });
             MenuMusic(1.5f); if (viralNow) { viralNow = false; number.StartViral(); } counter.Big(true, false); chat.Forget(); _ = Fade(0, 1.1f, destroyCancellationToken); // at the first start nobody else lifts the black
         }
         /// <summary>The theme of the game; after an ending with a morning in it, the same tune by daylight.</summary>
         static void MenuMusic(float fade) => G.Audio?.Music((G.Game?.Meta("ending_last", 0) ?? 0) is 6 or 7 ? MusicState.MenuMorning : MusicState.Menu, fade);
-        MenuTraces traces = new(); bool counted; static IReadOnlyList<string> Ended => (G.Game as GameState)?.EndingsSeen ?? Array.Empty<string>();
+        MenuTraces traces = new(); bool counted; static IReadOnlyList<string> Ended => (G.Game as GameState)?.EndingsSeen ?? Array.Empty<string>(); static IReadOnlyList<string> EndedByTwo => G.Game?.Meta("coop_endings_seen", new List<string>()) ?? new List<string>();
         /// <summary>A run that has come to an ending has chapters to go back to.</summary>
         void Again() { var from = G.Game.ChapterStarts; if (from == null || from.Count == 0) { Leave(() => G.Game.Continue()); return; } Push(new AgainPage(from, id => Leave(() => G.Game.ContinueFrom(id)), n => NightAlbum.Load(NightAlbum.Last((G.Game as GameState)?.SaveInfo(GameMode.Story), n)))); }
         /// <summary>"Chapter 2 · 0:48:10"</summary>
@@ -76,7 +76,7 @@ namespace OneWatching
 
         // ---- two players
         CoopRole role = CoopRole.Danny; string netError; bool hosting;
-        LobbyPage.Info LobbyInfo() { var c = G.Coop; var n = G.Net; return new LobbyPage.Info { Available = n != null, Code = n?.RoomCode, Hosting = hosting && n != null, Joining = c != null && c.Link == CoopLink.Joining, Partner = n != null && n.PartnerConnected, CanContinue = G.Game != null && G.Game.HasSaveFor(GameMode.Coop), Role = role, Found = c?.Found, Safe = G.Settings == null || G.Settings.On(Cfg.StreamSafe, true), Error = c?.LastError != null ? T.S(c.LastError) : netError }; }
+        LobbyPage.Info LobbyInfo() { var c = G.Coop; var n = G.Net; return new LobbyPage.Info { Available = n != null, Code = n?.RoomCode, Hosting = hosting && n != null, Joining = c != null && c.Link == CoopLink.Joining, Partner = n != null && n.PartnerConnected, CanContinue = G.Game != null && G.Game.HasSaveFor(GameMode.Coop), Role = role, Line = c?.LineOfRoom is { } line ? T.S(line) : null, AsksRouter = c is { AskRouter: true }, Talking = G.Game?.Meta(CoopTalk.Key, false) ?? false, TwoNights = c?.FriendsNight != null, Found = c?.Found, Safe = G.Settings == null || G.Settings.On(Cfg.StreamSafe, true), Error = c?.LastError != null ? T.S(c.LastError) : netError }; }
         void Lobby()
         {
             if (Top is LobbyPage) return; net?.Cancel(); net = new CancellationTokenSource(); netError = null; hosting = G.Net != null && G.Net.Active && G.Net.IsHost; G.Coop?.StartSearch(); Push(new LobbyPage(LobbyInfo, LobbyAct), () => { G.Coop?.StopSearch(); if (!leaving) { net?.Cancel(); if (G.Net != null && G.Net.Active && (menu != null)) { G.Net.Leave(); hosting = false; } } });
@@ -90,7 +90,8 @@ namespace OneWatching
                 case "host": Host(); break; case "leave": net?.Cancel(); net = new CancellationTokenSource(); n.Leave(); hosting = false; G.Coop?.StartSearch(); break; case "copy": GUIUtility.systemCopyBuffer = n.RoomCode; Toast(T.S("ui_coop_copied"), 2f); break;
                 case "role": role = role == CoopRole.Danny ? CoopRole.Zoe : CoopRole.Danny; G.Coop?.PreferRole(role); break;
                 case "join": Push(new EntryPage(T.S("ui_coop_join"), T.S("ui_coop_join_help"), TextEntry.CodeKeys, 4, 12, true, "", Join, G.Settings == null || G.Settings.On(Cfg.StreamSafe, true))); break; case "address": Push(new EntryPage(T.S("ui_coop_address"), T.S("ui_coop_address_help"), TextEntry.AddressKeys, 7, 21, false, "", Join, G.Settings == null || G.Settings.On(Cfg.StreamSafe, true))); break;
-                case "start": NewGame(GameMode.Coop); break; case "continue": Leave(() => G.Game?.Continue(GameMode.Coop)); break;
+                case "start": NewGame(GameMode.Coop); break; case "continue": Leave(() => G.Game?.Continue(GameMode.Coop)); break; case "own": G.Coop?.TurnDown(); Leave(() => G.Game?.Continue(GameMode.Coop)); break;
+                case "port": if (G.Coop is { } o) o.AskRouter = !o.AskRouter; break; case "voice": G.Game?.SetMeta(CoopTalk.Key, !G.Game.Meta(CoopTalk.Key, false)); break;
             }
         }
         async void Host() { G.Coop?.PreferRole(role); hosting = true; bool ok = false; try { ok = await G.Net.Host(net.Token); } catch (OperationCanceledException) { } catch (Exception x) { Debug.LogException(x); } if (this == null) return; if (!ok) { hosting = false; if (net != null && !net.IsCancellationRequested) netError = T.S("ui_coop_failed"); } }

@@ -13,6 +13,7 @@ namespace OneWatching
         /** inside the yellow head he stops dancing */ public bool StandsStill { get; private set; }
         /// <summary>Ids of what he uses when he comes by, whatever the story wants of him at the moment.</summary>
         public IReadOnlyList<string> Takes { get; private set; } = Array.Empty<string>();
+        /** for two, each on his own machine: what he does where the night asks who sits. "sit", "wind", "letters" */ public string OnRoof { get; private set; } = ""; /** he takes the hand up there, and keeps it as far as the doors */ public bool HoldsOn { get; private set; } /** whoever is outside gets into the car and drives */ public bool Drives { get; private set; } /** an ending of the night for two, "" for the five */ public bool ForTwo => OnRoof != "";
         BotPlan() { }
 
         static readonly string[] care = { "cap", "lost_found", "squeeze_doll", "take_doll", "echo_waits", "echo_waits_2", "light_candle_n", "light_candle_2", "no_3", "daffodil_take", "daffodil_lay", "peeky_hand" }, stubborn = { "tape_tap", "tape_ask" };
@@ -24,9 +25,15 @@ namespace OneWatching
             new() { Name = "viral", Ending = Endings.Viral, Films = true, OnEight = "leaves", Takes = stubborn },
             new() { Name = "eight", Ending = Endings.NumberEight, OnEight = "stays" },
         };
-        public static IEnumerable<BotPlan> All => all;
+        /// <summary>The night for two. Both machines run a plan of the same ending; without one Danny sits and Zoe winds. "-plan two" on both, or "two" and "two_winds" when they shall change places.</summary>
+        static readonly BotPlan[] pair =
+        {
+            new() { Name = "two", Ending = "end.co_two", OnRoof = "role" }, new() { Name = "two_sits", Ending = "end.co_two", OnRoof = "sit" }, new() { Name = "two_winds", Ending = "end.co_two", OnRoof = "wind" },
+            new() { Name = "one_car", Ending = "end.co_one", OnRoof = "role", Drives = true }, new() { Name = "one_hand", Ending = "end.co_one", OnRoof = "role", HoldsOn = true }, new() { Name = "none", Ending = "end.co_none", OnRoof = "letters" },
+        };
+        public static IEnumerable<BotPlan> All => all; public static IEnumerable<BotPlan> ForPair => pair; /** the one of this program, or null */ public static BotPlan Tonight { get { if (G.Game?.Cmd is not { Autoplay: true } a) return null; if (tonight == null || tonight.Name != (a.Str("plan") ?? "")) tonight = Of(a.Str("plan")); return tonight; } } static BotPlan tonight;
         /// <summary>Null for no name; a name nobody knows is an error, not a night without a plan.</summary>
-        public static BotPlan Of(string name) => string.IsNullOrEmpty(name) ? null : all.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException($"-plan '{name}': there is only {string.Join(", ", all.Select(p => p.Name))}");
+        public static BotPlan Of(string name) => string.IsNullOrEmpty(name) ? null : all.Concat(pair).FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) ?? throw new ArgumentException($"-plan '{name}': there is only {string.Join(", ", all.Concat(pair).Select(p => p.Name))}");
         public bool Wants(string id) => id != null && Takes.Contains(id);
     }
 

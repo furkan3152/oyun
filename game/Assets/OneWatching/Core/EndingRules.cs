@@ -61,6 +61,9 @@ namespace OneWatching
         public sealed class Ending { public string Id, Window, Offer, When, Scene, Title, Menu; public int Order; /** where the officers are heard: "middle","after","coda" */ public string Epilogue; [JsonProperty("filmed_by")] public string FilmedBy; }
         public int Schema; public Dictionary<string, Variable> Variables = new(); public Dictionary<string, string[]> Counts = new(); public List<Text> Texts = new(); public List<Ending> Endings = new();
 
+        /// <summary>The night for two has a block of its own: other facts, other endings, the same grammar. None of them is always possible: until somebody holds something down, the night goes on.</summary>
+        public sealed class ForTwo { public Dictionary<string, Variable> Variables = new(); public List<Ending> Endings = new(); } public ForTwo Coop = new();
+
         static EndingBook current; /** the file of the game, read once */ public static EndingBook Current => current ??= Parse(Shipped.Text("endings.json"));
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => current = null;
         /// <summary>Reads and checks the file. A condition that is wrong stops here, with the condition in the message.</summary>
@@ -68,13 +71,15 @@ namespace OneWatching
         {
             var b = JsonConvert.DeserializeObject<EndingBook>(json, SaveJson.Settings); b.Texts.Sort((x, y) => x.Order.CompareTo(y.Order)); b.Endings.Sort((x, y) => x.Order.CompareTo(y.Order));
             foreach (var t in b.Texts) b.Is(t.When, null); foreach (var e in b.Endings) { b.Is(e.When, null); if (e.Offer != null) b.Is(e.Offer, null); }
+            b.Coop ??= new ForTwo(); b.Coop.Endings.Sort((x, y) => x.Order.CompareTo(y.Order)); foreach (var e in b.Coop.Endings) { b.IsForTwo(e.When, null); if (e.When == "true") throw new FormatException("endings.json: " + e.Id + " would begin by itself"); }
             if (b.Endings.Count == 0 || b.Endings[^1].When != "true") throw new FormatException("endings.json: the last ending must always be possible"); if (b.Texts.Count == 0 || b.Texts[^1].When != "true") throw new FormatException("endings.json: the last text must always be possible");
             return b;
         }
         /// <summary>Value of a declared name: what the night says, inside its limits, or the default. Null for a name the file does not declare.</summary>
-        public object Value(string name, Func<string, object> night)
+        public object Value(string name, Func<string, object> night) => Value(Variables, name, night);
+        static object Value(Dictionary<string, Variable> of, string name, Func<string, object> night)
         {
-            if (!Variables.TryGetValue(name, out var v)) return null; object o = night?.Invoke(name) ?? v.Default;
+            if (!of.TryGetValue(name, out var v)) return null; object o = night?.Invoke(name) ?? v.Default;
             switch (v.Type)
             {
                 case "int": { double d = Convert.ToDouble(o, CultureInfo.InvariantCulture); return Math.Min(v.Max ?? double.MaxValue, Math.Max(v.Min ?? double.MinValue, Math.Floor(d))); }
@@ -83,13 +88,17 @@ namespace OneWatching
             }
         }
         public bool Is(string condition, Func<string, object> night) => new Condition(condition).Eval(n => Value(n, night));
+        bool IsForTwo(string condition, Func<string, object> night) => new Condition(condition).Eval(n => Value(Coop.Variables, n, night));
+        /// <summary>The ending the two of them have come to, or null. Asked on every step: an ending can be reached from its first scene on, the first one that is true counts.</summary>
+        public Ending ResolveForTwo(string beat, Func<string, object> night) { if (beat == null || !beat.StartsWith("co", StringComparison.Ordinal)) return null; foreach (var e in Coop.Endings) if (string.CompareOrdinal(Beats.Short(beat), Beats.Short(e.Window)) >= 0 && IsForTwo(e.When, night)) return e; return null; }
+        public bool IsOfTwo(string id) { foreach (var e in Coop.Endings) if (Same(e.Id, id)) return true; return false; }
         /// <summary>What his thumbs write in that window ("stage","come","fine"), or null when nothing is written there.</summary>
         public string NightText(string window, Func<string, object> night) { foreach (var t in Texts) if (Same(t.Window, window) && Is(t.When, night)) return t.Id; return null; }
         /// <summary>The ending that begins in that window, or null: the night goes on.</summary>
         public Ending Resolve(string window, Func<string, object> night) { foreach (var e in Endings) if (Same(e.Window, window) && Is(e.When, night)) return e; return null; }
         /// <summary>Whether the moment of an ending exists at all tonight (the plinth holds him, the hand can be taken).</summary>
         public bool Offered(string ending, Func<string, object> night) => Of(ending) is { } e && (e.Offer == null || Is(e.Offer, night));
-        public Ending Of(string id) { foreach (var e in Endings) if (Same(e.Id, id)) return e; return null; }
+        public Ending Of(string id) { foreach (var e in Endings) if (Same(e.Id, id)) return e; foreach (var e in Coop.Endings) if (Same(e.Id, id)) return e; return null; }
         static bool Same(string a, string b) => a == b || (a != null && b != null && Beats.Short(a) == Beats.Short(b));
     }
 

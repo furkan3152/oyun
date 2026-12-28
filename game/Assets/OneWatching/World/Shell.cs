@@ -78,6 +78,8 @@ namespace OneWatching.World
             float turn = s.Arrow == "left" ? 90 : s.Arrow == "right" ? -90 : 0, z = size.z / 2 + .003f, u = size.y * .3f; var a = q * Quaternion.Euler(0, 0, -turn); var at = s.Pos + q * new Vector3(0, 0, z); b.Box(mark, at - a * Vector3.up * (u * .3f), new Vector3(u * .28f, u * 1.4f, .004f), a);
             for (int k = -1; k <= 1; k += 2) b.Box(mark, at + a * new Vector3(k * u * .32f, u * .3f, 0), new Vector3(u * .28f, u * 1.05f, .004f), a * Quaternion.Euler(0, 0, k * 45));
         }
+        /// <summary>In the cabin of a lift, which belongs to this room and lies outside it: it has a lining of its own.</summary>
+        static bool Shaft(Layout l, Layout.Room r, Vector3 p) { var q = new Vector2(p.x, p.z); if (r.XZ.Contains(q)) return false; foreach (var d in l.Lifts.Values) if (d.Shaft.Contains(q)) return true; return false; }
         // A wall belongs to the room its face looks into, cut where the rooms behind it change.
         static void Sides(Layout l, Layout.Room r, Builder b, Style st, Vector3 c, Vector3 s)
         {
@@ -85,11 +87,11 @@ namespace OneWatching.World
             foreach (var o in l.Rooms.Values) if (o.Storey == r.Storey) foreach (float e in x ? new[] { o.XZ.xMin, o.XZ.xMax } : new[] { o.XZ.yMin, o.XZ.yMax }) if (e > a0 + .01f && e < a0 + len - .01f) cuts.Add(e); cuts.Sort();
             for (int side = -1; side <= 1; side += 2) for (int i = 0; i + 1 < cuts.Count; i++)
             {
-                float w = cuts[i + 1] - cuts[i], m = (cuts[i] + cuts[i + 1]) / 2; if (w < .02f) continue; var n = (x ? Vector3.forward : Vector3.right) * side; var f = x ? new Vector3(m, c.y, c.z) : new Vector3(c.x, c.y, m); if (l.RoomAt(new Vector3(f.x, r.Y + 1, f.z) + n * (half + .15f)) != r.Id) continue; f += n * half;
+                float w = cuts[i + 1] - cuts[i], m = (cuts[i] + cuts[i + 1]) / 2; if (w < .02f) continue; var n = (x ? Vector3.forward : Vector3.right) * side; var f = x ? new Vector3(m, c.y, c.z) : new Vector3(c.x, c.y, m); if (l.RoomAt(new Vector3(f.x, r.Y + 1, f.z) + n * (half + .15f)) != r.Id || Shaft(l, r, f + n * (half + .15f))) continue; f += n * half;
                 float y0 = c.y - s.y / 2, y1 = c.y + s.y / 2, split = r.Y + 1.05f; if (st.Low != null && y0 < split && y1 > split) { b.Face(st.Low, new Vector3(f.x, (y0 + split) / 2, f.z), n, w, split - y0); b.Face(st.Wall, new Vector3(f.x, (split + y1) / 2, f.z), n, w, y1 - split); } else b.Face(st.Low != null && y1 <= split ? st.Low : st.Wall, f, n, w, s.y);
                 if (y0 < r.Y + .02f) b.Box("mat_wood_walnut", new Vector3(f.x, r.Y + .06f, f.z) + n * .01f, x ? new Vector3(w, .12f, .02f) : new Vector3(.02f, .12f, w));
             }
-            for (int e = -1; e <= 1; e += 2) { var n = (x ? Vector3.right : Vector3.forward) * e; var f = c + n * (len / 2); if (l.RoomAt(new Vector3(f.x, r.Y + 1, f.z) + n * .1f) == r.Id) b.Face(st.Wall, f, n, half * 2, s.y); }
+            for (int e = -1; e <= 1; e += 2) { var n = (x ? Vector3.right : Vector3.forward) * e; var f = c + n * (len / 2); if (l.RoomAt(new Vector3(f.x, r.Y + 1, f.z) + n * .1f) == r.Id && !Shaft(l, r, f + n * .1f)) b.Face(st.Wall, f, n, half * 2, s.y); }
             if (c.y - s.y / 2 > r.Y + 1.5f && l.RoomAt(new Vector3(c.x, r.Y + 1, c.z)) == r.Id) b.Face(st.Wall, c + Vector3.down * (s.y / 2), Vector3.down, s.x, s.z); if (s.y < 1.3f && c.y < r.Y + 1.2f && l.RoomAt(new Vector3(c.x, r.Y + 1, c.z)) == r.Id) b.Face("mat_wood_walnut", c + Vector3.up * (s.y / 2), Vector3.up, s.x, s.z);
         }
         // Grating to walk on, and beside it the back of the ceilings one storey down.

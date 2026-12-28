@@ -74,11 +74,10 @@ namespace OneWatching.Coop
         }
     }
 
-    /// <summary>"Pull Zoe down". Sits on a caught partner; the player module finds it through Interactables.</summary>
-    public sealed class RescuePoint : IInteractable
+    /// <summary>The friend's hand: to be taken when it is held out, or when somebody has hold of him. How long it is held is counted where the night is decided.</summary>
+    public sealed class HandPoint : IInteractable
     {
-        readonly CoopService net; public RescuePoint(CoopService n) => net = n;
-        public string Id => "coop_rescue"; public string Prompt => net.Text("co_rescue_prompt");
-        public float HoldSeconds => 2f; public bool Enabled => net.PartnerCaught && !net.Caught && net.Partner; public Vector3 Focus => net.Partner ? net.Partner.position + Vector3.up * 1.1f : Vector3.zero; public float Range => RescueRules.Reach; public void OnInteract() => net.Rescue();
+        readonly CoopService net; public HandPoint(CoopService n) => net = n;
+        public string Id => "coop_rescue"; public string Prompt => net.Text("co_rescue_prompt"); public float HoldSeconds => TuckRules.HandSeconds; public bool Enabled => net.Partner && net.HandWanted; public Vector3 Focus => net.Partner ? net.Partner.position + Vector3.up * 1.1f : Vector3.zero; public float Range => TuckRules.HandReach; public void OnInteract() => net.Rescue();
     }
 }

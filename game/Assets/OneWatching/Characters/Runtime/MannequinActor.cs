@@ -40,7 +40,7 @@ namespace OneWatching.Chars
         /// <summary>Smallest angle to any body point somebody has in sight. 180 = nobody.</summary>
         float Look(Vector3 at, out bool screen)
         {
-            screen = false; float best = 180f; var p = G.Player; Points(at); if (p != null) for (int i = 0; i < 4; i++) { float a = p.GazeAngle(parts[i]); if (a >= best || a > 100f || !Env.Sight(p.EyePos, parts[i])) continue; best = a; if (a > MannequinBrain.Exit && !screen) screen = p.Sees(parts[i], .02f); if (a < 20f) break; }
+            screen = false; float best = 180f; var p = G.Player; Points(at); if (p != null && G.Coop is not { EyesShut: true }) for (int i = 0; i < 4; i++) { float a = p.GazeAngle(parts[i]); if (a >= best || a > 100f || !Env.Sight(p.EyePos, parts[i])) continue; best = a; if (a > MannequinBrain.Exit && !screen) screen = p.Sees(parts[i], .02f); if (a < 20f) break; }
             var c = G.Coop; if (best > MannequinBrain.Enter && c != null && c.PartnerConnected && !c.Solo) for (int i = 0; i < 3; i++) if (c.AnyoneSees(parts[i])) return 0; return best;
         }
 
@@ -62,7 +62,7 @@ namespace OneWatching.Chars
         void Settle() { resting = true; PathDistance = 0; if (pose != homePose && !brain.Seen) { Put(home, homeYaw); Strike(homePose); } else Put(home, homeYaw); }
         Vector3 Prey(out bool partner)
         {
-            partner = false; var p = G.Player; var mine = p != null && p.Transform ? p.Transform.position : Position; var c = G.Coop; if (c == null || !c.PartnerConnected || c.Solo) return mine; var i = c.PartnerInfo; if (i.Dead || i.Caught) return mine; if (p == null || p.Dead || Vector3.Distance(i.Position, Position) < Vector3.Distance(mine, Position) - 1.5f) { partner = true; return i.Position; } return mine;
+            partner = false; var p = G.Player; var mine = p != null && p.Transform ? p.Transform.position : Position; var c = G.Coop; if (c == null || !c.PartnerConnected || c.Solo) return mine; var i = c.PartnerInfo; if (i.Dead || i.Caught || i.Absent || i.Away) return c.Caught ? home : mine; if (c.Caught) { partner = true; return i.Position; } if (p == null || p.Dead || Vector3.Distance(i.Position, Position) < Vector3.Distance(mine, Position) - 1.5f) { partner = true; return i.Position; } return mine;
         }
         void Step(Vector3 goal, bool partner, int chapter, bool idle)
         {
@@ -84,7 +84,7 @@ namespace OneWatching.Chars
         void Grab(bool partner)
         {
             if (partner) { var c = G.Coop; if (c == null || !c.MayGrabPartner(Id) || !c.CatchPartner(Id, "mannequin")) { brain.Rest(1f); return; } Env.Sfx("mannequin_grab", Position + Vector3.up); State = MannequinState.Returned; return; }
-            var p = G.Player; if (p == null || p.Dead) return; if (p.HidingIn != null) { brain.Rest(2f); return; } svc.Killer = this; Env.Sfx("mannequin_grab", Position + Vector3.up * 1.3f); p.Die("mannequin"); if (!p.Dead) State = MannequinState.Returned;
+            var p = G.Player; if (p == null || p.Dead) return; if (p.HidingIn != null || G.Coop is { } two && !two.MayGrabMe(0f) && two.PartnerConnected && !two.PairRule) { brain.Rest(2f); return; } svc.Killer = this; Env.Sfx("mannequin_grab", Position + Vector3.up * 1.3f); p.Die("mannequin"); if (!p.Dead) State = MannequinState.Returned;
         }
         /// <summary>Kill cam: put in front of the camera in a pose, like one more step.</summary>
         public void Pounce(Vector3 at, Vector3 eye, string name) { Put(Env.GroundAt(at), Qx.YawOf(eye - at)); Strike(name); rig.TurnHead(eye); }

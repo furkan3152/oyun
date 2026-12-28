@@ -630,3 +630,4 @@
 .touch .ch-head { padding-top: 6px; padding-bottom: 6px; }
 .touch .ch-comments { min-height: 270px; }
 .touch .ch-video { height: 392px; }
+.touch .rec-date { left: 226px; }

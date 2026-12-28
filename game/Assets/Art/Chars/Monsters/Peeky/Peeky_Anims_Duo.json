@@ -1,0 +1,315 @@
+{
+ "fbx": "Peeky_Anims_Duo.fbx",
+ "rig": "Peeky.fbx",
+ "fps": 30,
+ "note": "clips of the night for two; contact = (left, up, forward) in metres from his root",
+ "clips": {
+  "look_between": {
+   "loop": true,
+   "frames": 72,
+   "length": 2.4,
+   "additive": "neck and head and the lenses, everything else stays at zero"
+  },
+  "arm_up_slow": {
+   "loop": false,
+   "frames": 90,
+   "length": 3.0,
+   "hold_from": 84,
+   "events": {
+    "start": 8,
+    "top": 80
+   }
+  },
+  "torch_off_finger": {
+   "loop": false,
+   "frames": 66,
+   "length": 2.2,
+   "events": {
+    "click": 34
+   },
+   "contact": {
+    "finger": [
+     -0.115,
+     1.17,
+     1.1
+    ],
+    "frame": 34
+   }
+  },
+  "sit_cab": {
+   "loop": true,
+   "frames": 120,
+   "length": 4.0,
+   "contact": {
+    "drum_edge": [
+     0.32,
+     0.6,
+     0.12
+    ]
+   },
+   "note": "his left side against the drum, both gloves folded on its rim"
+  },
+  "read_tag": {
+   "loop": false,
+   "frames": 180,
+   "length": 6.0,
+   "hold_from": 112,
+   "events": {
+    "take": 20,
+    "turned": 62
+   },
+   "contact": {
+    "rim": [
+     0.42,
+     0.42,
+     0.3
+    ]
+   },
+   "note": "starts in sit_cab. The drum is tipped up on its edge towards him between 24 and 62; the finger follows the line"
+  },
+  "rope_hand": {
+   "loop": true,
+   "frames": 48,
+   "length": 1.6,
+   "climbs": 0.9,
+   "contact": {
+    "rope": [
+     0,
+     0,
+     0.3
+    ]
+   },
+   "note": "one round carries him up .90 m; the scene moves the root, the closed hand stays where it is on the rope"
+  },
+  "comb_collar": {
+   "loop": true,
+   "frames": 180,
+   "length": 6.0,
+   "events": {
+    "comb_1": 14,
+    "comb_2": 54,
+    "comb_3": 94,
+    "collar": 132
+   },
+   "contact": {
+    "hair": [
+     -0.02,
+     1.28,
+     0.58
+    ],
+    "collar": [
+     0.06,
+     1.08,
+     0.5
+    ]
+   },
+   "note": "he stands behind somebody who sits (head 1.30 m, .58 m in front of him). Comb in the right hand"
+  },
+  "tuck_in": {
+   "loop": false,
+   "frames": 180,
+   "length": 6.0,
+   "hold_from": 168,
+   "events": {
+    "pull": 28,
+    "tuck_1": 68,
+    "tuck_2": 102,
+    "pat_1": 134,
+    "pat_2": 146
+   },
+   "contact": {
+    "edge": [
+     0,
+     0.62,
+     0.95
+    ]
+   },
+   "note": "beside a bed: top of the cover .58 m high, the person across in front of him"
+  },
+  "stand_back_turned": {
+   "loop": true,
+   "frames": 240,
+   "length": 8.0,
+   "note": "between the doors and the street, hands folded in front; turn his back to whoever comes. Nothing moves but one tilt of the head at 150: he has heard you"
+  },
+  "wind_second": {
+   "loop": true,
+   "frames": 48,
+   "length": 1.6,
+   "turns": 1,
+   "contact": {
+    "axle": [
+     0,
+     1.02,
+     0.66
+    ],
+    "radius": 0.21
+   },
+   "note": "second crank on the other side of the winch: axle towards him, one turn in a round, clockwise seen by him"
+  },
+  "glove_fold": {
+   "loop": false,
+   "frames": 210,
+   "length": 7.0,
+   "hold_from": 196,
+   "events": {
+    "stop": 4,
+    "see": 40,
+    "fold": 96,
+    "away": 128,
+    "out": 172
+   },
+   "note": "starts where wind_second stops. He sees the red in his right glove, folds it together, puts it behind him and holds the left one out; ends in offer_hand"
+  },
+  "offer_hand": {
+   "loop": true,
+   "frames": 120,
+   "length": 4.0,
+   "contact": {
+    "palm": [
+     0.2,
+     1.06,
+     0.87
+    ]
+   },
+   "note": "left palm up, low enough for whoever stands or sits"
+  },
+  "kneel_pull": {
+   "loop": true,
+   "frames": 60,
+   "length": 2.0,
+   "events": {
+    "pull": 6,
+    "take": 52
+   },
+   "contact": {
+    "ankles": [
+     0.13,
+     0.14,
+     1.05
+    ]
+   },
+   "note": "on his knees; draws two ankles towards him .5 m in a round, then moves back: the scene pulls the person .25 m/s",
+   "speed": 0.25
+  },
+  "lift_steel": {
+   "loop": false,
+   "frames": 150,
+   "length": 5.0,
+   "hold_from": 96,
+   "events": {
+    "under": 30,
+    "lift": 52,
+    "up": 92
+   },
+   "contact": {
+    "edge": [
+     0.34,
+     0.4,
+     0.52
+    ],
+    "rise": 0.12
+   },
+   "note": "two gloves under the edge at 40 cm, then 12 cm up and held. Played backwards from 150 he lets it down"
+  },
+  "sit_belt": {
+   "loop": false,
+   "frames": 150,
+   "length": 5.0,
+   "hold_from": 112,
+   "events": {
+    "take": 26,
+    "click": 82
+   },
+   "contact": {
+    "reel": [
+     -0.27,
+     1.02,
+     -0.04
+    ],
+    "buckle": [
+     0.2,
+     0.47,
+     0.02
+    ],
+    "seat": [
+     0,
+     0.46,
+     0
+    ]
+   },
+   "note": "passenger seat: root on the floor under the front edge of the seat, seat .46 m high; ends with both hands on his knees"
+  },
+  "make_bed": {
+   "loop": false,
+   "frames": 180,
+   "length": 6.0,
+   "events": {
+    "sheet_up": 26,
+    "sheet_down": 62,
+    "smooth_1": 84,
+    "smooth_2": 108,
+    "tuck": 140
+   },
+   "contact": {
+    "edge": [
+     0,
+     0.58,
+     0.8
+    ]
+   },
+   "note": "the sheet hangs between his hands: `sheet_air` clip or pose `up` from 26, `down` from 62"
+  },
+  "hold_ladder": {
+   "loop": true,
+   "frames": 150,
+   "length": 5.0,
+   "contact": {
+    "rails": [
+     0.23,
+     1.34,
+     0.52
+    ]
+   },
+   "note": "at the bottom of a ladder .46 m wide; the head follows whoever climbs"
+  },
+  "coat_step": {
+   "loop": false,
+   "frames": 60,
+   "length": 2.0,
+   "hold_from": 12,
+   "events": {
+    "step": 1,
+    "still": 11
+   },
+   "moves": [
+    0.56,
+    0
+   ],
+   "note": ".35 s: one step to his left into the rail; the root stays, he ends .56 m beside it. Arms along the seams, chin down, and he hangs there like the rest of them"
+  },
+  "lead_by_shoulders": {
+   "loop": true,
+   "frames": 48,
+   "length": 1.6,
+   "events": {
+    "footstep_L": 2,
+    "footstep_R": 26
+   },
+   "contact": {
+    "friend": [
+     0.5,
+     0,
+     0.02
+    ],
+    "far_shoulder": [
+     0.7,
+     1.42,
+     0.02
+    ]
+   },
+   "note": "somebody 1.75 m tall walks half a metre to his left; the arm lies round the shoulders, the hand on the far one",
+   "speed": 0.62
+  }
+ }
+}

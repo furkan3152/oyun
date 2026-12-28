@@ -16,6 +16,8 @@ namespace OneWatching.Chars
         public string Family; public HideHabit? Habit; public bool Marked; public float HiddenFor;
         /// <summary>The kind he opens first tonight. Waits: near the end he does not look for anybody any more. He sits down outside.</summary>
         public string First; public bool Waits;
+        /// <summary>Two pairs of eyes (16, 1.2.1): both play and he follows their rule. Phase says what he does with them; Face is where his head points.</summary>
+        public bool Pair; public PairPhase Phase; public Vector3 Face;
     }
     public enum PeekyMove { Hold, Walk, StepBack, Run, Follow }
     [Flags] public enum PeekyCue
@@ -66,6 +68,7 @@ namespace OneWatching.Chars
             if ((ev & AttentionEvent.FocusGained) != 0) o.Cue |= PeekyCue.Focus; if ((ev & AttentionEvent.FocusLost) != 0) o.Cue |= PeekyCue.LoseFocus;
             float dist = Qx.FlatDist(s.Self, s.Player); if (Mathf.Abs(s.Self.y - s.Player.y) > 2.2f) dist += 12f;
             Whisper(dist, ref o); if (s.CanSee) { witness = 0; Know(s.Player, s.PlayerVel); } else { witness += dt; LostFor += dt; }
+            if (s.Pair && (State is PeekyState.Lurk or PeekyState.Approach or PeekyState.Chase or PeekyState.Search || State is PeekyState.Caring or PeekyState.Perform && s.Phase != PairPhase.Work) && !Leaving) { Paired(dt, s, dist, ref o); return o; }
             if (s.PlayerDead) return o;
             switch (State)
             {
@@ -150,6 +153,16 @@ namespace OneWatching.Chars
             if (Permanent && !s.PlayerHidden) return;
             bool bored = Attention.Value <= 0 && !s.CanSee, there = Qx.FlatDist(s.Self, LastKnown) < .9f;
             if (there && LostFor > .6f || LostFor > 4.5f || bored && LostFor > 1.5f) StartSearch(ref o);
+        }
+
+        /// <summary>Both are here. Nobody: his own work. One looks: he comes, and it is a hunt like any other, only that nothing but the other one's eyes ends it at once. Both look: he stands, and does not know whom to go to.</summary>
+        void Paired(float dt, in PeekySenses s, float dist, ref PeekyOrder o)
+        {
+            if (s.Phase == PairPhase.Work) { if (State is not (PeekyState.Lurk or PeekyState.Caring)) Set(PeekyState.Lurk); o.Look = s.Face; return; }
+            if (s.Phase != PairPhase.To) { if (State is PeekyState.Search or PeekyState.Caring or PeekyState.Perform) Set(PeekyState.Lurk); o.Look = s.Face; LostFor = 0f; return; }
+            if (s.PlayerDead) { o.Cue |= PeekyCue.GaveUp; return; } if (State is not (PeekyState.Chase or PeekyState.Search)) { Set(PeekyState.Chase); Know(s.Player, s.PlayerVel); if (!s.PlayerHidden) witness = 0f; o.Cue |= PeekyCue.ChaseStart; }
+            if (State == PeekyState.Search) Searching(dt, s, dist, ref o); else { Chase(dt, s, dist, ref o); if (State == PeekyState.Chase && o.Move == PeekyMove.Run && caughtIn == null) o.Speed = Savour.Limit(dt, Difficulty, PairTuning.HuntSpeed(Difficulty) * Ease * SpeedScale, Qx.Flat(s.PlayerVel).magnitude, s.Gap > 0 ? s.Gap : dist); }
+            if (State is not (PeekyState.Chase or PeekyState.Search)) o.Cue |= PeekyCue.GaveUp; // he has lost him: back to his work
         }
 
         // Hiding is staying now, and staying is what he wants. He has all the time there is.

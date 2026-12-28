@@ -6,105 +6,41 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 namespace OneWatching.Coop
 {
-    // Run flow, being caught and pulled down, pings, secrets, split knowledge, visions.
+    // Run flow, signs, secrets, split knowledge.
     public sealed partial class CoopService
     {
-        readonly RescueRules rules = new(); readonly StoryFollow follow = new(); readonly SecretVault vault = new(); readonly MeetBook meets = new(); RescuePoint rescuePoint; VisionPlan visions;
+        readonly StoryFollow follow = new(); readonly SecretVault vault = new(); readonly MeetBook meets = new();
         readonly Dictionary<string, string> posts = new(), partnerPosts = new(); readonly Dictionary<string, (int danny, int zoe)> secrets = new();
-        bool passThrough, caughtLocal, caughtPartner; float rescueLeft; int epoch; string lastCause, lastHostBeat; bool startingFromHost;
+        int epoch; string lastHostBeat; bool startingFromHost;
 
-        void ResetRules() { rules.Reset(); follow.Reset(); vault.Clear(); meets.Clear(); secrets.Clear(); visions = new VisionPlan(runSeed); ClearCaughtLocal(); caughtPartner = false; rescueLeft = 0; epoch = 0; lastHostBeat = null; }
-        static bool Boring => G.Story != null && G.Story.InCutscene;
+        void ResetRules() { follow.Reset(); vault.Clear(); meets.Clear(); secrets.Clear(); ClearCaughtLocal(); ClearPartnerCaught(); epoch = 0; lastHostBeat = null; }
 
         // ---- run flow
         void OnRunStarted()
         {
-            if (startingFromHost || link == CoopLink.Off) return; if (G.Game.Mode != GameMode.Coop) { Leave(); return; }
-            if (!IsHost) return; if (G.Game.Cmd == null || G.Game.Cmd.Num("seed", 0) == 0) runSeed = NewSeed(); Fresh(); Tables(); lan.StopAnnounce(); if (partnerWire) { SendBegin(null); Resend(); }
+            iLoad = false; if (G.Game.Mode != GameMode.Coop) { night = null; if (link != CoopLink.Off) Leave(); return; } if (IsHost || link == CoopLink.Off) { if (G.Game.Cmd == null || G.Game.Cmd.Num("seed", 0) == 0) runSeed = NewSeed(); Fresh(); }
+            TakeUpNight(); if (!IsHost) return; Tables(); lan.StopAnnounce(); friends = null; if (partnerWire) SendBegin(null);
         }
-        /// <summary>The run has not started its first scene yet when this goes out, so the saved checkpoint names it.</summary>
-        void SendBegin(string beat) { beat ??= G.Game.LastCheckpoint; w.Begin(Msg.Begin).U32((uint)runSeed).U8((byte)G.Game.Difficulty).Str(beat != null && KnownBeat(beat) ? beat : ""); Send(true); }
+        /// <summary>To a guest who is waiting, or who comes in while they play: where the night is, and where he wakes up.</summary>
+        void SendBegin(string beat)
+        {
+            beat ??= lastHostBeat ?? G.Game.LastCheckpoint; if (night != null && beat != null && night.Beat != beat && KnownBeat(beat)) night.Enter(beat); theyLoad = true; loadLimit = Local + LoadLongest; var s = standIn.Transform;
+            w.Begin(Msg.Begin).U32((uint)runSeed).U8((byte)G.Game.Difficulty).Str(beat != null && KnownBeat(beat) ? beat : "").Bool(s != null).V3(s ? s.position : Vector3.zero).Angle(s ? s.eulerAngles.y : 0f); Raw(night != null ? night.ToBytes() : Array.Empty<byte>()); Send(true);
+        }
         void ReadBegin(ref WireReader r)
         {
-            int seed = (int)r.U32(); int dif = r.U8(); string beat = r.Str(RemoteGuard.MaxKey); if (!r.Ok || dif > (int)Difficulty.Lost || (beat != "" && !KnownBeat(beat))) return;
-            runSeed = seed; Fresh(); Tables(); hadMe = false; startingFromHost = true; try { G.Game.NewRun(GameMode.Coop, (Difficulty)dif, beat == "" ? null : beat); } finally { startingFromHost = false; } if (link == CoopLink.Pending) Go(CoopLink.Together);
+            int seed = (int)r.U32(); int dif = r.U8(); string beat = r.Str(RemoteGuard.MaxKey); bool wakes = r.Bool(); var at = r.V3(); float yaw = r.Angle(); var b = Raw(ref r); if (!r.Ok || dif > (int)Difficulty.Lost || (beat != "" && !KnownBeat(beat)) || wakes && !RemoteGuard.InWorld(at)) return; var s = CoopState.FromBytes(b);
+            if (waitingForHost && !offered && InRun && night != null && s != null && s.RunId == night.RunId && CoopState.Further(night, s)) { offered = true; Offer(); return; } // he has got further: the host answers with a new beginning
+            waitingForHost = false; standIn.End(); runSeed = seed; Fresh(); Tables(); hadMe = false; iLoad = true; wakeAt = wakes ? at : null; wakeYaw = yaw; Go(CoopLink.Together); if (s != null && beat != "" && s.Beat != beat) s.Enter(beat);
+            startingFromHost = true; try { if (s != null) G.Game.StartNight((Difficulty)dif, s); else G.Game.NewRun(GameMode.Coop, (Difficulty)dif, beat == "" ? null : beat); } finally { startingFromHost = false; }
         }
         static bool KnownBeat(string b) { var l = G.Story?.BeatIds; if (l == null) return RemoteGuard.GoodName(b, RemoteGuard.MaxKey); for (int i = 0; i < l.Count; i++) if (l[i] == b) return true; return false; }
         void OnBeat(string beat)
         {
-            if (link == CoopLink.Off || !InRun) return; if (caughtLocal && (IsHost || !PartnerConnected)) ClearCaughtLocal(); if (!IsHost) return;
-            if (rules.Any) { rules.Reset(); ClearPartnerCaught(); w.Begin(Msg.Rescued).U8(2); Send(true); }
-            epoch = (epoch + 1) & 0xFFFF; lastHostBeat = beat; if (PartnerConnected) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(beat); Send(true); }
+            if (!InRun) return; NightBeat(beat); if (link == CoopLink.Off || !IsHost) return; epoch = (epoch + 1) & 0xFFFF; lastHostBeat = beat; if (PartnerConnected) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(beat); Send(true); }
         }
-        void OnCheckpoint(string beat)
-        {
-            if (!IsHost || !InRun || link != CoopLink.Pending) return; // the partner waited for this
-            Go(CoopLink.Together); SendBegin(beat); w.Begin(Msg.Beat).U16((ushort)epoch).Str(beat); Send(true); Resend(); Say("co_partner_back");
-        }
-        void OnMenu() { hadMe = false; if (link != CoopLink.Off && !startingFromHost && wasInRun) Leave(); wasInRun = false; }
+        void OnMenu() { hadMe = false; night = null; standIn.End(); if (link != CoopLink.Off && !startingFromHost && wasInRun) Leave(); wasInRun = false; }
         bool wasInRun;
-
-        void GoSolo()
-        {
-            Say(IsHost ? "co_partner_left" : "co_host_left", 4f); if (!InRun || G.Enemies == null || G.Layout == null) return;
-            // whoever left stands on the nearest plinth until they come back
-            var from = latest.Seq != 0 ? latest.Pos : Me != null ? Me.Transform.position : Vector3.zero; Layout.Anchor best = null; float d = float.MaxValue;
-            foreach (var a in G.Layout.Pose.Values) { float k = (a.Pos - from).sqrMagnitude; if (k < d && !(Me != null && Me.Sees(a.Pos + Vector3.up * 1.2f))) { d = k; best = a; } }
-            if (best != null) { var m = G.Enemies.SpawnMannequin(LeftId, best.Pos, best.Yaw, "wave"); if (m != null) m.State = MannequinState.Prop; }
-        }
-        void ApartRules()
-        {
-            bool stuck = caughtLocal; rules.Reset(); ClearPartnerCaught(); rescueLeft = 0; EndVision(); partnerPauseWas = false;
-            if (stuck) { ClearCaughtLocal(); DieForReal(lastCause); } // nobody is left to pull you down
-        }
-
-        // ---- caught
-        public bool Caught => caughtLocal; public bool PartnerCaught => caughtPartner; public float RescueSecondsLeft => caughtLocal || caughtPartner ? Mathf.Max(0, rescueLeft) : 0; bool Caught1(CoopRole r) => r == Role ? caughtLocal : caughtPartner;
-        public bool TryCatch(string cause)
-        {
-            if (passThrough || !PartnerConnected || !InRun) return false; if (caughtLocal) return true; lastCause = cause;
-            if (IsHost) { Judge(Role, cause); return true; }
-            w.Begin(Msg.Caught).Str(Short(cause)); Send(true); return true; // the host answers with the plinth
-        }
-        public bool CatchPartner(string enemyId, string cause) { if (!IsHost || !MayGrabPartner(enemyId)) return false; return Judge(PartnerRole, cause) != CatchOutcome.Ignored; }
-        static string Short(string s) => string.IsNullOrEmpty(s) ? "unknown" : s.Length > 40 ? s.Substring(0, 40) : s;
-        CatchOutcome Judge(CoopRole who, string cause)
-        {
-            var o = rules.Catch(who); cause = Short(cause);
-            if (o == CatchOutcome.Posed) { int plinth = Plinth(who == Role ? Me.Transform.position : latest.Pos); w.Begin(Msg.Caught).U8((byte)who).U8((byte)plinth).Str(cause); Send(true); Pose(who, plinth, cause); }
-            else if (o == CatchOutcome.BothCaught) BothDown(cause);
-            return o;
-        }
-        void BothDown(string cause) { w.Begin(Msg.CaughtBoth).Str(cause); Send(true); rules.Reset(); Down(cause); }
-        /// <summary>Nearest plinth on the same storey, else the nearest one.</summary>
-        static int Plinth(Vector3 p) { int best = 255, i = 0; float d = float.MaxValue; if (G.Layout == null) return best; foreach (var a in G.Layout.Pose.Values) { float k = (a.Pos - p).sqrMagnitude + (Mathf.Abs(a.Pos.y - p.y) > 2f ? 1e5f : 0); if (k < d) { d = k; best = i; } i++; } return best; }
-        void Pose(CoopRole who, int plinth, string cause)
-        {
-            rescueLeft = RescueRules.Seconds; bool mine = who == Role;
-            if (mine)
-            {
-                caughtLocal = true; lastCause = cause; var me = Me; me.LeaveHiding(); me.Drop(); int i = 0; foreach (var a in G.Layout.Pose.Values) if (i++ == plinth) { me.Teleport(a.Pos, a.Yaw); break; }
-                me.Lock("coop_caught"); G.Minigames?.Cancel(); G.Audio?.Sfx("applause_far", null, 0.35f); Say("co_caught_me", 5f);
-            }
-            else
-            {
-                caughtPartner = true; if (rescuePoint == null) Interactables.Add(rescuePoint = new RescuePoint(this)); int i = 0; Vector3? at = null; foreach (var a in G.Layout.Pose.Values) if (i++ == plinth) { at = a.Pos; break; }
-                G.UI?.Objective("co_rescue", Text("co_rescue_goal"), at); Ev.BotGoal?.Invoke(new BotGoal { Kind = "goto", Id = "coop_rescue", Target = at ?? latest.Pos, Radius = 1.2f });
-            }
-            Ev.CoopCaught?.Invoke(mine, cause);
-        }
-        void ClearCaughtLocal() { if (!caughtLocal) return; caughtLocal = false; Me?.Unlock("coop_caught"); }
-        void ClearPartnerCaught() { if (!caughtPartner) return; caughtPartner = false; if (rescuePoint != null) { Interactables.Remove(rescuePoint); rescuePoint = null; } G.UI?.ObjectiveDone("co_rescue"); }
-        void Down(string cause) { ClearCaughtLocal(); ClearPartnerCaught(); rescueLeft = 0; if (!IsHost) follow.ExpectRestart(); DieForReal(cause); }
-        void DieForReal(string cause) { var me = Me; if (me == null) return; passThrough = true; try { me.Die(Short(cause)); } finally { passThrough = false; } }
-
-        public void Rescue()
-        {
-            if (!caughtPartner || caughtLocal || Me == null) return; if (!IsHost) { w.Begin(Msg.Rescue); Send(true); return; }
-            if (rules.Rescue(PartnerRole, Vector3.Distance(Me.Transform.position, avatar != null ? avatar.Shown.Pos : latest.Pos))) Freed(PartnerRole);
-        }
-        void Freed(CoopRole who) { w.Begin(Msg.Rescued).U8((byte)who); Send(true); ApplyFreed(who == Role); }
-        void ApplyFreed(bool mine) { rescueLeft = 0; if (mine) { ClearCaughtLocal(); Me?.Revive(); Say("co_freed_me"); } else { ClearPartnerCaught(); } G.Audio?.Sfx("pose_release", mine ? Me?.Transform.position : avatar?.Shown.Pos); Ev.CoopRescued?.Invoke(mine); }
 
         // ---- messages
         void Receive(Msg m, ref WireReader r)
@@ -116,6 +52,8 @@ namespace OneWatching.Coop
                 case Msg.ClockReply when !host: { double a = r.F64(), b = r.F64(); if (r.Ok) clock.Add(a, b, Local); break; }
                 case Msg.Welcome when !host: ReadWelcome(ref r); break;
                 case Msg.Begin when !host: ReadBegin(ref r); break;
+                case Msg.Further when host: ReadFurther(ref r); break;
+                case Msg.SaveAck when host: { uint k = r.U32(); if (r.Ok && acks.Take(Local)) acked = k; break; }
                 case Msg.Bye: { bool h = host; ulong id = partnerId; Lost(true); if (h) nm.DisconnectClient(id); break; }
                 case Msg.User: { if (!users.Take(Local)) return; string t = r.Str(RemoteGuard.MaxType), j = r.Str(RemoteGuard.MaxJson); if (r.Ok && RemoteGuard.GoodName(t)) Message?.Invoke(t, j); break; }
                 case Msg.Post: { string k = r.Str(RemoteGuard.MaxKey), j = r.Str(RemoteGuard.MaxJson); if (r.Ok && RemoteGuard.GoodName(k, RemoteGuard.MaxKey) && (partnerPosts.Count < RemoteGuard.MaxPosts || partnerPosts.ContainsKey(k))) partnerPosts[k] = j; break; }
@@ -129,7 +67,9 @@ namespace OneWatching.Coop
             {
                 case Msg.Avatar: ReadAvatar(ref r); break;
                 case Msg.Panel: case Msg.Switch: case Msg.Thing: case Msg.Book: case Msg.Dial: ReadNight(m, ref r); break;
-                case Msg.Joined when host: Resend(); TellEverything(); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
+                case Msg.State when !host: ReadState(ref r); break;
+                case Msg.Tuck: ReadTuck(ref r); break;
+                case Msg.Joined when host: if (theyLoad) { theyLoad = false; standIn.End(); Say("co_partner_back"); } watch.Back(); Resend(); TellEverything(); if (night != null) SendState(Whole); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
                 case Msg.Seen when host: ReadSeen(ref r); break;
                 case Msg.Names when !host: ReadNames(ref r); break;
                 case Msg.Horde when !host: ReadHorde(ref r); break;
@@ -141,34 +81,20 @@ namespace OneWatching.Coop
                 case Msg.PropDrop when host: ReadDrop(ref r); break;
                 case Msg.PropClaim when host: ReadClaim(ref r); break;
                 case Msg.PropClaimReply when !host: ReadClaimReply(ref r); break;
-                case Msg.Beat when !host: { int e = r.U16(); string b = r.Str(RemoteGuard.MaxKey); if (!r.Ok || !KnownBeat(b) || (e == epoch && follow.Beat == b)) return; epoch = e; follow.HostBeat(b, G.Story?.BeatIds, G.Story?.CurrentBeat); break; }
+                case Msg.Beat when !host: { int e = r.U16(); string b = r.Str(RemoteGuard.MaxKey); if (!r.Ok || !KnownBeat(b) || (e == epoch && follow.Beat == b)) return; epoch = e; follow.HostBeat(b, G.Story?.BeatIds, G.Story?.CurrentBeat, b.StartsWith("co", StringComparison.Ordinal)); break; }
                 case Msg.Arrive when host: { string p = r.Str(RemoteGuard.MaxKey); bool here = r.Bool(); if (!r.Ok || !RemoteGuard.GoodName(p, RemoteGuard.MaxKey)) return; if (!here) meets.Leave(p, PartnerRole); else if (meets.Arrive(p, PartnerRole)) { w.Begin(Msg.ArriveBoth).Str(p); Send(true); } break; }
                 case Msg.ArriveBoth when !host: { string p = r.Str(RemoteGuard.MaxKey); if (r.Ok) meets.MarkBoth(p); break; }
                 case Msg.Secret when host: { string id = r.Str(RemoteGuard.MaxKey + 8); int o = r.U8(); if (r.Ok && o < 100 && RemoteGuard.GoodName(id, RemoteGuard.MaxKey + 8) && vault.Lock(id, PartnerRole, o)) Reveal(id); break; }
                 case Msg.SecretBoth when !host: { string id = r.Str(RemoteGuard.MaxKey + 8); int d = r.U8(), z = r.U8(); if (r.Ok) secrets[id] = (d, z); break; }
-                case Msg.Caught when host: { string c = r.Str(48); if (r.Ok && Me != null && hasFrame) Judge(PartnerRole, c); break; }
-                case Msg.Caught when !host: { var who = (CoopRole)(r.U8() & 1); int p = r.U8(); string c = r.Str(48); if (r.Ok && Me != null) Pose(who, p, c); break; }
-                case Msg.CaughtBoth when !host: { string c = r.Str(48); if (r.Ok) Down(c); break; }
-                case Msg.Rescue when host: if (Me != null && rules.Rescue(Role, Vector3.Distance(guard.Last.Pos, Me.Transform.position))) Freed(Role); break;
-                case Msg.Rescued when !host: { int who = r.U8(); if (!r.Ok) return; if (who == 2) { ClearCaughtLocal(); ClearPartnerCaught(); } else ApplyFreed((CoopRole)(who & 1) == Role); break; }
+                case Msg.Caught when host: { string c = r.Str(48); if (r.Ok && Me != null && hasFrame && askCatch.Take(Local) && watch.MayCatch && Free(He)) Judge(He, Short(c)); break; }
                 case Msg.Ping: { int k = r.U8(); if (r.Ok && k <= (int)PingKind.Here && noises.Take(Local)) ShowPing((PingKind)k, false); break; }
                 case Msg.Noise when host: { var p = r.V3(); float loud = r.Unit(); if (r.Ok && noises.Take(Local) && guard.CanReach(p, 14f)) G.Enemies?.MakeNoise(p, loud, "partner"); break; }
-                case Msg.Vision when !host: { int k = r.U8(); uint seed = r.U32(); if (r.Ok && k <= (int)VisionKind.Applauder) ShowVision((VisionKind)k, seed); break; }
             }
         }
 
         void TickRules()
         {
-            wasInRun |= InRun; if (!InRun || !PartnerConnected) return; float dt = Time.deltaTime; if (caughtLocal || caughtPartner) rescueLeft -= dt;
-            if (IsHost)
-            {
-                if (rules.Tick(dt)) BothDown(lastCause ?? "posed");
-                bool calm = !Boring && !rules.Any && !G.Game.Paused && Me != null && !Me.Dead && G.Enemies != null && !G.Enemies.AnyoneHunting && VisionBeat(G.Story?.CurrentBeat);
-                if (visions.Tick(dt, calm, Role == CoopRole.Danny ? G.Game.Sanity : latest.Sanity, Role == CoopRole.Zoe ? G.Game.Sanity : latest.Sanity, out var v))
-                { if (v.For == Role) ShowVision(v.Kind, v.Seed); else { w.Begin(Msg.Vision).U8((byte)v.Kind).U32(v.Seed); Send(true); } }
-            }
-            else if (follow.Tick(dt, G.Story?.CurrentBeat, Me == null || Me.Dead) == FollowAction.Start && G.Story != null) { ClearCaughtLocal(); ClearPartnerCaught(); hadMe = false; G.Story.Start(follow.Beat); }
-            TickVision(dt); PingInput();
+            wasInRun |= InRun; if (!InRun || iLoad || !PartnerConnected) return; if (!IsHost && follow.Tick(Time.deltaTime, G.Story?.CurrentBeat, Me == null || Me.Dead) == FollowAction.Start && G.Story != null) { ClearCaughtLocal(); ClearPartnerCaught(); hadMe = false; G.Story.Start(follow.Beat); } PingInput();
         }
         void OnNoise(Vector3 p, float loud, string who) { if (IsHost || !InRun || !PartnerConnected || !noises.Take(Local)) return; w.Begin(Msg.Noise).V3(p).Unit(loud); Send(true); }
 
@@ -176,6 +102,7 @@ namespace OneWatching.Coop
         ButtonControl padHold; double talkSince = -1; bool pinged, signed; static readonly Key[] digits = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
         void PingInput()
         {
+            if (HandInHand) { EndPad(); signed = false; return; } // while they hold hands the same button squeezes
             if (G.Game.Paused || (G.UI != null && G.UI.PhoneOpen) || (G.Minigames != null && G.Minigames.Active)) { EndPad(); signed = false; return; }
             var kb = Keyboard.current; if (kb != null && !GameInput.Suspended) for (int i = 0; i < 4; i++) if (kb[digits[i]].wasPressedThisFrame) { Ping((PingKind)i); return; }
             if (padHold != null)
@@ -234,30 +161,5 @@ namespace OneWatching.Coop
             }
         }
         void Reveal(string key) { if (!vault.Read(key, out int d, out int z)) return; secrets[key] = (d, z); w.Begin(Msg.SecretBoth).Str(key).U8((byte)d).U8((byte)z); Send(true); }
-
-        // ---- things only you can see
-        const string FigureId = VisionPrefix + "figure", DoubleId = VisionPrefix + "double"; IActor vision; Vector3 visionPos; float visionAge, partnerLook; bool visionDone; VisionKind visionKind; float clapIn;
-        static bool VisionBeat(string b) => b != null && (b.StartsWith("co2.") || b.StartsWith("co3.")) && !b.StartsWith("co2.02") && !b.StartsWith("co3.03") && !b.StartsWith("co3.04"); // not where a second truth is already the puzzle
-        public bool VisionActive => vision != null;
-        void ShowVision(VisionKind kind, uint seed)
-        {
-            EndVision(); var me = Me; if (me == null || G.Layout == null || G.Enemies == null || G.World == null) return; var eye = me.EyePos; string room = G.Layout.RoomAt(me.Transform.position + Vector3.up * 0.3f); var rng = new Trust.Rng(seed); Layout.Anchor pick = null; int n = 0;
-            foreach (var a in G.Layout.Anchors.Values)
-            {   // at the edge of what you see, never in the middle, never where the partner looks
-                float d = Vector3.Distance(a.Pos, eye); if (d < 6f || d > 18f || a.Kind == "ceiling") continue; if (a.Room != room && d > 11f) continue; var chest = a.Pos + Vector3.up * 1.2f; float g = me.GazeAngle(chest); if (g < 24f || g > 95f || !G.World.CanSee(eye, chest) || PartnerInGaze(chest, 55f)) continue;
-                if (avatar != null && (avatar.Shown.Pos - a.Pos).sqrMagnitude < 9f) continue; if (rng.Range(++n) == 0) pick = a;
-            }
-            if (pick == null) return; var to = eye - pick.Pos; float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; visionPos = pick.Pos; visionKind = kind; visionAge = partnerLook = 0; visionDone = false; clapIn = 2.5f;
-            if (kind == VisionKind.Double) vision = G.Enemies.SpawnCharacter(PartnerRole == CoopRole.Zoe ? "zoe" : "danny", DoubleId, pick.Pos, yaw + 180f); // your partner, facing the wall. Your partner is also next to you
-            else { var m = G.Enemies.SpawnMannequin(FigureId, pick.Pos, yaw, kind == VisionKind.Applauder ? "clap_open" : "idle"); if (m != null) m.State = MannequinState.Prop; vision = m; }
-        }
-        void TickVision(float dt)
-        {
-            if (vision == null) return; if (vision is UnityEngine.Object o && !o) { vision = null; return; } var me = Me; if (me == null) return; visionAge += dt; var chest = visionPos + Vector3.up * 1.2f;
-            partnerLook = PartnerInGaze(chest, 30f) ? partnerLook + dt : 0; if (partnerLook > 0.35f || visionAge > 50f || (me.Transform.position - visionPos).sqrMagnitude < 9f) visionDone = true; bool iSee = me.Sees(chest, 0.05f);
-            if (visionKind == VisionKind.Applauder && !visionDone && !iSee && (clapIn -= dt) <= 0) { clapIn = 7f; G.Audio?.Sfx("clap_single", chest, 0.35f); }
-            if (visionDone && !iSee) EndVision(); // it is simply not there any more when you look back
-        }
-        void EndVision() { if (vision == null) return; vision = null; G.Enemies?.Despawn(FigureId); G.Enemies?.Despawn(DoubleId); }
     }
 }

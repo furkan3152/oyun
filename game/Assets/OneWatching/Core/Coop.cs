@@ -7,6 +7,8 @@ using UnityEngine;
 namespace OneWatching
 {
     public enum CoopRole { Danny, Zoe }
+    /// <summary>What he does with two pairs of eyes (16, 1.2.1). Work: his own errand. To: he comes for one. Between: both look, he stands. Turning: one has stopped, his head goes first. Held: the hands under the steel.</summary>
+    public enum PairPhase : byte { Work, To, Between, Turning, Held }
     public enum PingKind { Look, DontLook, Wait, Here }
     /// <summary>Solo = a co-op run whose partner is gone: beats use their solo fallback. Pending = partner is back, joins at the next checkpoint.</summary>
     public enum CoopLink { Off, Hosting, Joining, Together, Reconnecting, Pending, Solo }
@@ -25,6 +27,7 @@ namespace OneWatching
     {
         public Vector3 Position, Eye, Look; public float Yaw, Pitch, Speed, Stillness, Noise, Battery, Sanity, Panic; public string Room, HidingIn, CarriedId;
         public bool Flashlight, Crouching, Running, Filming, Phone, Posing, HoldingBreath, Caught, Dead, Paused, InMinigame;
+        /** his hand is held out, he squeezes, he has hold of the work, his eyes are shut */ public bool Hand, Squeeze, Haul, EyesShut; /** half a second without a word from his machine, or a minute without a finger on it: no eyes, no hands, nobody touches him */ public bool Absent, Away; /** which way he wants to walk, flat, up to 1 */ public Vector3 Wish;
     }
     public struct LanGame { public string Code, Address; public CoopRole HostRole; public bool SameVersion, Full; }
     public struct SecretResult { public int Mine, Theirs; /// <summary>False when the partner was gone or never answered; Theirs is then the fallback.</summary>
@@ -53,17 +56,43 @@ namespace OneWatching
         bool PartnerInGaze(Vector3 p, float halfAngleDeg);
         /// <summary>Host: Peeky goes to whoever centred him last. True when that is the partner.</summary>
         bool PeekyWantsPartner { get; }
+        // Two pairs of eyes (16, 1.2.1). In a night without a partner Phase is Work and nobody asks.
+        /// <summary>True while both play and he follows the rule of the four eyes. False: the rules of one.</summary>
+        bool PairRule => false; PairPhase PeekyPhase => PairPhase.Work; /** his face points at him, or null: at his hands */ CoopRole? PeekyFaces => null; /** arms he has raised between the two: 0 to 2 */ int PeekyArms => 0;
+        /// <summary>Host: he has lost the one he was after, by the rules of the hunt. Back to work.</summary>
+        void PeekyLost() { } /** Host: may he take the player of this machine now? The answer for the partner is MayGrabPartner. */ bool MayGrabMe(float distance) => true;
+        /** Host: only the hands under the steel count now (co3.06); false: back to work */ void PeekyHold(bool on) { }
+        /// <summary>Host: of two noises he goes to the one of whoever has hardly moved. True: the partner's.</summary>
+        bool PeekyHearsPartner => false;
         /// <summary>Host: a grab is only fair when the partner's machine already showed the step that brought the enemy there.</summary>
         bool MayGrabPartner(string enemyId);
         /// <summary>0..1 light the partner's flashlight throws on a point. World.LightAt adds this.</summary>
         float PartnerLight(Vector3 p);
 
         // Caught and pulled down
-        /// <summary>Player.Die calls this first. True = co-op takes over (posed on a plinth, partner has 30 s); do not run the death screen.</summary>
+        /// <summary>Player.Die calls this first. True = co-op takes over: he makes somebody ready instead of killing him (16, 1.6); do not run the death screen.</summary>
         bool TryCatch(string cause);
         /// <summary>Host: an enemy caught the partner. False when it was not fair or not possible.</summary>
         bool CatchPartner(string enemyId, string cause);
-        bool Caught { get; } bool PartnerCaught { get; } float RescueSecondsLeft { get; } void Rescue();
+        bool Caught { get; } bool PartnerCaught { get; } /** the friend's hand has been in his for long enough */ void Rescue(); /** 1 when the song begins, 0 when it is over; 0 while nobody is held */ float SongLeft => 0f; /** what he has finished on somebody, for the rest of the night */ Marks MarksOf(CoopRole who) => Marks.None;
+
+        // The night for two
+        /// <summary>Everything a beat may read to build itself at any step. Null outside a co-op run. Only the machine that decides (G.Authority) writes it; the other one gets it on every step and once a second.</summary>
+        CoopState State => null; /** Host: the running beat goes on with this step, on both machines, and it is saved on both. */ void StepTo(int step) { }
+        /// <summary>Host, every frame: the job goes on. Guest: what has happened to it since the last frame. Both give the same cues, so a beat is written once.</summary>
+        JobCue Work(PairJob job, float dt, in JobHand danny, in JobHand zoe, bool heIsNear = false) => job.Tick(dt, danny, zoe, heIsNear);
+        /// <summary>"1 watching you": who has eyes on the player of this machine. -1 where there is no number.</summary>
+        int WatchingMe => -1; /** the friend films, and he is in the picture */ bool FilmedByFriend => false; /** has not touched anything for a minute */ bool Away(CoopRole who) => false;
+        /// <summary>The figure in the friend's clothes while the friend is gone, or null.</summary>
+        Transform Standing => null; /** where the running work needs a second pair of hands: the figure goes there when nobody looks. Null: it follows */ Vector3? StandAt { get => null; set { } }
+        /// <summary>What he does with his hands, for the friend and for the host: held out, squeezing, on the work.</summary>
+        /** which way the player of this machine wants to walk, also when something holds him */ Vector3 MyWish => Vector3.zero; bool HandOut { get => false; set { } } bool Hauling { get => false; set { } } /** he holds the friend's hand */ bool HandInHand => false; bool EyesShut => false; /** the friend squeezed the hand just now */ event Action Squeezed { add { } remove { } }
+        /// <summary>The one honest sentence about the line of this room: a line id, or null while it is not known.</summary>
+        string LineOfRoom => null; bool AskRouter { get => false; set { } }
+        /// <summary>In the lobby: the friend has a later version of the night that is saved here, or null. Continue takes it, unless it is turned down.</summary>
+        CoopState FriendsNight => null; void TurnDown() { }
+        /// <summary>The other machine has the last step on its disk as well.</summary>
+        bool BothSaved => true;
 
         void Ping(PingKind kind);
 
@@ -83,4 +112,9 @@ namespace OneWatching
         /// <summary>This machine moves the prop from now on (pushing the cart, steering). Carrying claims by itself.</summary>
         bool ClaimProp(string propId, bool claim);
     }
+
+    /// <summary>What the difficulty changes in the night for two (16, 1.2.10).</summary>
+    /// <summary>The two are on a call: Danny and Zoe leave the talking to them. Everybody answers for his own machine.</summary>
+    public static class CoopTalk { public const string Key = "coop.talk"; public static bool On => G.Game?.Meta(Key, false) ?? false; }
+    public static class PairTuning { public static float HuntSpeed(Difficulty d) => d switch { Difficulty.Viewer => 4.3f, Difficulty.Creator => 4.6f, _ => 4.9f }; /** figures that move at once within eight metres */ public static int Movers(Difficulty d) => d == Difficulty.Viewer ? 1 : 2; }
 }

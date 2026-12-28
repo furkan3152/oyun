@@ -87,7 +87,7 @@ namespace OneWatching.Chars
         void Tokens()
         {
             int n = mannequins.Count; if (n == 0) return; if (distance.Length < n) { int size = Mathf.NextPowerOfTwo(n); Array.Resize(ref distance, size); Array.Resize(ref wants, size); Array.Resize(ref token, size); }
-            for (int i = 0; i < n; i++) { var m = mannequins[i]; m.Sent.Tick(director.Relieving); distance[i] = m.PathDistance; wants[i] = m.Wants && (m.Meant || !director.Relieving); token[i] = m.Token; } HuntTokens.Assign(distance, wants, token, n, Gaze.MaxActiveMannequins(Env.Difficulty)); for (int i = 0; i < n; i++) mannequins[i].Token = token[i];
+            for (int i = 0; i < n; i++) { var m = mannequins[i]; m.Sent.Tick(director.Relieving); distance[i] = m.PathDistance; wants[i] = m.Wants && (m.Meant || !director.Relieving); token[i] = m.Token; } HuntTokens.Assign(distance, wants, token, n, G.Coop is { PartnerConnected: true } ? Mathf.Min(PairTuning.Movers(Env.Difficulty), Gaze.MaxActiveMannequins(Env.Difficulty)) : Gaze.MaxActiveMannequins(G.Coop is { Solo: true } ? Difficulty.Viewer : Env.Difficulty)); for (int i = 0; i < n; i++) mannequins[i].Token = token[i];
         }
         void Feel(float dt)
         {

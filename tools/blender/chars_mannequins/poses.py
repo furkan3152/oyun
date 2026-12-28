@@ -35,6 +35,10 @@ def _read():
         if re.search(r'(^|\s)p\s*=\s*s$', st):
             cur = copy.deepcopy(base)
             continue
+        m = re.search(r'(?:^|\s)p\s*=\s*lib\["(\w+)"\]$', st)
+        if m:
+            cur = copy.deepcopy(lib[m.group(1)])
+            continue
         m = re.match(r'((?:p\.\w+\s*=\s*)+)(.+)$', st, re.S)
         if m:
             for k in re.findall(r'p\.(\w+)', m.group(1)):

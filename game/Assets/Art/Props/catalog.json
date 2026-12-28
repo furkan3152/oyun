@@ -31392,6 +31392,2981 @@
      ]
     ]
    }
+  },
+  "drum_winch": {
+   "size": [
+    1.09,
+    0.574,
+    0.9
+   ],
+   "tris": 19324,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "drum_winch": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_leather_tan",
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_steel_dark",
+    "mat_w2h_cord_sand",
+    "mat_w4_plate"
+   ],
+   "colliders": null,
+   "extra": {
+    "tag": [
+     0,
+     0,
+     0.255
+    ],
+    "tag_faces": "down",
+    "eyes": [
+     [
+      0.51,
+      0.51,
+      0
+     ],
+     [
+      -0.51,
+      0.51,
+      0
+     ]
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 2927,
+     "err": 0.0107,
+     "outline": 0.949,
+     "paint": 0.024,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_light_w2_cord_b18",
+      "mat_paint_worn"
+     ],
+     "of": "74c15f2352"
+    },
+    "shade": {
+     "tris": 152,
+     "err": 0.0914,
+     "outline": 0.681,
+     "parts": [
+      "drum_winch"
+     ],
+     "of": "74c15f2352"
+    }
+   }
+  },
+  "straps_lift": {
+   "size": [
+    0.337,
+    0.955,
+    0.381
+   ],
+   "tris": 1828,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "straps_lift": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_linen_mustard"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 276,
+     "err": 0.0027,
+     "outline": 0.121,
+     "paint": 0.18,
+     "materials": [
+      "mat_light_w2_linen_c0c",
+      "mat_pal_metal"
+     ],
+     "of": "0fde8a2ae7"
+    }
+   }
+  },
+  "straps_lift_folded": {
+   "size": [
+    0.485,
+    0.067,
+    0.239
+   ],
+   "tris": 1472,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "straps_lift_folded": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_linen_mustard"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 212,
+     "err": 0.0019,
+     "outline": 0.255,
+     "paint": 0.02,
+     "materials": [
+      "mat_light_w2_linen_c0c",
+      "mat_pal_metal"
+     ],
+     "of": "89835edbae"
+    }
+   }
+  },
+  "crate_hollow": {
+   "size": [
+    2.199,
+    0.7,
+    0.745
+   ],
+   "tris": 9942,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "crate_hollow": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_prints",
+    "mat_w2h_cord_sand",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_wine",
+    "mat_wood_light",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.195,
+     -0.002,
+     2.1,
+     0.39,
+     0.7
+    ],
+    [
+     -0.0,
+     0.545,
+     0.333,
+     2.1,
+     0.31,
+     0.03
+    ],
+    [
+     -0.0,
+     0.545,
+     -0.337,
+     2.1,
+     0.31,
+     0.03
+    ],
+    [
+     1.03,
+     0.545,
+     -0.002,
+     0.04,
+     0.31,
+     0.7
+    ],
+    [
+     -1.03,
+     0.545,
+     -0.002,
+     0.04,
+     0.31,
+     0.7
+    ]
+   ],
+   "extra": {
+    "head": "-x (Unity +x)",
+    "hollow_floor": 0.385
+   },
+   "light": {
+    "near": {
+     "tris": 2801,
+     "err": 0.0014,
+     "outline": 0.995,
+     "paint": 0.004,
+     "materials": [
+      "mat_light_w2_cord_b18",
+      "mat_light_w2_linen_c0c",
+      "mat_pal_matte",
+      "mat_pal_metal",
+      "mat_prints",
+      "mat_wood_light",
+      "mat_wood_raw"
+     ],
+     "of": "f7bd478ac4"
+    },
+    "far": {
+     "tris": 393,
+     "err": 0.0671,
+     "outline": 0.983,
+     "parts": [
+      "crate_hollow"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "f7bd478ac4",
+     "moved": 0.019
+    },
+    "shade": {
+     "tris": 190,
+     "err": 0.03,
+     "outline": 0.961,
+     "parts": [
+      "crate_hollow"
+     ],
+     "of": "f7bd478ac4"
+    }
+   }
+  },
+  "crate_lid_ribbed": {
+   "size": [
+    2.144,
+    0.05,
+    0.72
+   ],
+   "tris": 356,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "crate_lid_ribbed": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w4_things",
+    "mat_wood_light",
+    "mat_wood_raw"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 40,
+     "err": 0.0075,
+     "outline": 0.967,
+     "parts": [
+      "crate_lid_ribbed"
+     ],
+     "of": "fdb6e8c1b7"
+    }
+   }
+  },
+  "flats_stage": {
+   "size": [
+    1.18,
+    2.09,
+    0.609
+   ],
+   "tris": 2952,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "flats_stage": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_linen_black",
+    "mat_w2h_linen_oat",
+    "mat_w2h_linen_sage",
+    "mat_w2h_linen_wine",
+    "mat_w2h_muslin",
+    "mat_w2h_tarp",
+    "mat_w2h_velour_green",
+    "mat_wood_raw"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 688,
+     "err": 0.0009,
+     "outline": 0.999,
+     "paint": 0.152,
+     "materials": [
+      "mat_light_w2_linen_a22",
+      "mat_light_w2_linen_c0c",
+      "mat_light_w2_velour_68b",
+      "mat_pal_metal",
+      "mat_w2h_tarp",
+      "mat_wood_raw"
+     ],
+     "of": "6ac4662c20"
+    },
+    "shade": {
+     "tris": 174,
+     "err": 0.0131,
+     "outline": 0.986,
+     "parts": [
+      "flats_stage"
+     ],
+     "of": "6ac4662c20"
+    }
+   }
+  },
+  "print_hand": {
+   "size": [
+    0.14,
+    0.196,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "print_hand": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_wet"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M"
+   }
+  },
+  "print_hand_dry": {
+   "size": [
+    0.14,
+    0.196,
+    0.0
+   ],
+   "tris": 2,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "print_hand_dry": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2_blood_dry"
+   ],
+   "colliders": null,
+   "extra": {
+    "decal": true,
+    "wet": "mat_w2_blood_wet",
+    "dry": "mat_w2_blood_dry",
+    "mask": "T_w2_blood_M"
+   }
+  },
+  "hoist_wheel_set": {
+   "size": [
+    0.601,
+    1.42,
+    0.457
+   ],
+   "tris": 2932,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "hoist_wheel_set": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "wheel": [
+     -0.0,
+     1.1,
+     0.101
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_steel_dark",
+    "mat_wood_mid"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.71,
+     -0.079,
+     0.3,
+     1.42,
+     0.24
+    ]
+   ],
+   "extra": {
+    "wheel": "turn about local z",
+    "axle": [
+     0,
+     0.52,
+     0.13
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 1570,
+     "err": 0.0009,
+     "outline": 0.996,
+     "paint": 0.005,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_paint_worn",
+      "mat_pal_metal",
+      "mat_wood_mid"
+     ],
+     "of": "53a57ad2de"
+    },
+    "far": {
+     "tris": 384,
+     "err": 0.0671,
+     "outline": 0.95,
+     "parts": [
+      "hoist_wheel_set",
+      "wheel"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "53a57ad2de",
+     "moved": 0.0075
+    },
+    "shade": {
+     "tris": 182,
+     "err": 0.0134,
+     "outline": 0.894,
+     "parts": [
+      "hoist_wheel_set",
+      "wheel"
+     ],
+     "of": "53a57ad2de"
+    }
+   }
+  },
+  "hoist_brake": {
+   "size": [
+    0.24,
+    1.259,
+    0.288
+   ],
+   "tris": 1860,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "hoist_brake": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lever": [
+     -0.0,
+     0.82,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_steel_dark"
+   ],
+   "colliders": null,
+   "extra": {
+    "lever": "x: 0 free, 38 on",
+    "pin": [
+     0,
+     0.985,
+     0.045
+    ],
+    "lamp_place": [
+     -0.1,
+     0.8,
+     0
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 517,
+     "err": 0.0015,
+     "outline": 0.959,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_paint_worn",
+      "mat_pal_matte",
+      "mat_pal_metal"
+     ],
+     "of": "b7419f8bae"
+    },
+    "far": {
+     "tris": 328,
+     "err": 0.0671,
+     "outline": 0.932,
+     "parts": [
+      "hoist_brake",
+      "lever"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "b7419f8bae",
+     "moved": 0.0091
+    },
+    "shade": {
+     "tris": 182,
+     "err": 0.0124,
+     "outline": 0.77,
+     "parts": [
+      "hoist_brake",
+      "lever"
+     ],
+     "of": "b7419f8bae"
+    }
+   }
+  },
+  "hoist_pin": {
+   "size": [
+    0.48,
+    0.036,
+    0.121
+   ],
+   "tris": 984,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "hoist_pin": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_chain"
+   ],
+   "colliders": null,
+   "light": {
+    "far": {
+     "tris": 86,
+     "err": 0.0671,
+     "outline": 0.615,
+     "parts": [
+      "hoist_pin"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "0fe0363040",
+     "moved": 0.0085
+    }
+   }
+  },
+  "hoist_cab": {
+   "size": [
+    1.705,
+    1.865,
+    1.003
+   ],
+   "tris": 3446,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "hoist_cab": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp": [
+     0.62,
+     0.88,
+     -0.369
+    ]
+   },
+   "materials": [
+    "emi_warm",
+    "mat_pal_metal",
+    "mat_steel_dark",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.037,
+     0.001,
+     1.7,
+     0.075,
+     1.0
+    ],
+    [
+     0.83,
+     0.612,
+     0.001,
+     0.045,
+     1.075,
+     1.0
+    ],
+    [
+     -0.83,
+     0.612,
+     0.001,
+     0.045,
+     1.075,
+     1.0
+    ],
+    [
+     -0.0,
+     0.612,
+     -0.479,
+     1.7,
+     1.075,
+     0.045
+    ]
+   ],
+   "extra": {
+    "ring": [
+     0,
+     1.81,
+     0
+    ],
+    "lamp": [
+     0.62,
+     0.88,
+     -0.37
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 1040,
+     "err": 0.0002,
+     "outline": 0.991,
+     "paint": 0.001,
+     "materials": [
+      "emi_warm",
+      "mat_light_steel_660",
+      "mat_pal_metal",
+      "mat_wood_raw"
+     ],
+     "of": "d9572cb06a"
+    },
+    "far": {
+     "tris": 392,
+     "err": 0.0671,
+     "outline": 0.977,
+     "parts": [
+      "hoist_cab",
+      "lamp"
+     ],
+     "materials": [
+      "emi_warm",
+      "mat_far"
+     ],
+     "of": "d9572cb06a",
+     "moved": 0.0055
+    },
+    "shade": {
+     "tris": 174,
+     "err": 0.0288,
+     "outline": 0.859,
+     "parts": [
+      "hoist_cab",
+      "lamp"
+     ],
+     "of": "d9572cb06a"
+    }
+   }
+  },
+  "grille_glass": {
+   "size": [
+    0.4,
+    0.035,
+    0.3
+   ],
+   "tris": 1432,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "grille_glass": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_rust_metal"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 261,
+     "err": 0.0013,
+     "outline": 0.979,
+     "paint": 0.0,
+     "materials": [
+      "mat_pal_metal",
+      "mat_rust_metal"
+     ],
+     "of": "513a26658f"
+    },
+    "far": {
+     "tris": 103,
+     "err": 0.0671,
+     "outline": 0.947,
+     "parts": [
+      "grille_glass"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "513a26658f",
+     "moved": 0.0033
+    },
+    "shade": {
+     "tris": 188,
+     "err": 0.0053,
+     "outline": 0.808,
+     "parts": [
+      "grille_glass"
+     ],
+     "of": "513a26658f"
+    }
+   }
+  },
+  "card_one_for_other": {
+   "size": [
+    0.23,
+    0.142,
+    0.087
+   ],
+   "tris": 26,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "card_one_for_other": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w4_paper"
+   ],
+   "colliders": null
+  },
+  "comb": {
+   "size": [
+    0.009,
+    0.043,
+    0.17
+   ],
+   "tris": 448,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "comb": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss"
+   ],
+   "colliders": null
+  },
+  "photo_strip_half": {
+   "size": [
+    0.026,
+    0.004,
+    0.144
+   ],
+   "tris": 40,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "photo_strip_half": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w4_photo"
+   ],
+   "colliders": null
+  },
+  "photo_strip_half_2": {
+   "size": [
+    0.026,
+    0.004,
+    0.144
+   ],
+   "tris": 40,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "photo_strip_half_2": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w4_photo"
+   ],
+   "colliders": null
+  },
+  "sign_letters_back": {
+   "size": [
+    5.35,
+    2.52,
+    1.29
+   ],
+   "tris": 3770,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "letter_i": [
+     3.49,
+     0.0,
+     -0.0
+    ],
+    "letter_e": [
+     2.47,
+     0.0,
+     -0.0
+    ],
+    "letter_l": [
+     0.875,
+     0.0,
+     -0.0
+    ],
+    "letter_d": [
+     -0.875,
+     0.0,
+     -0.0
+    ],
+    "sign_letters_back": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_plastic",
+    "mat_rust_metal",
+    "mat_w4_dark",
+    "mat_w4_letter",
+    "mat_w4_letterback"
+   ],
+   "colliders": [
+    [
+     3.49,
+     1.26,
+     -0.05,
+     0.36,
+     2.52,
+     0.4
+    ],
+    [
+     2.47,
+     1.26,
+     -0.05,
+     1.32,
+     2.52,
+     0.4
+    ],
+    [
+     0.875,
+     1.26,
+     -0.05,
+     1.37,
+     2.52,
+     0.4
+    ],
+    [
+     -0.875,
+     1.26,
+     -0.05,
+     1.37,
+     2.52,
+     0.4
+    ]
+   ],
+   "extra": {
+    "gap": 0.4,
+    "seats": [
+     [
+      0.2,
+      0.4,
+      -0.62
+     ],
+     [
+      -0.7,
+      0.4,
+      -0.62
+     ]
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 1327,
+     "err": 0.0001,
+     "outline": 0.803,
+     "paint": 0.013,
+     "materials": [
+      "mat_light_rust_065",
+      "mat_light_rust_a2a",
+      "mat_light_rust_ae6",
+      "mat_pal_matte",
+      "mat_pal_plastic",
+      "mat_rust_metal"
+     ],
+     "of": "6e3ffa4822"
+    },
+    "shade": {
+     "tris": 176,
+     "err": 0.0856,
+     "outline": 0.641,
+     "parts": [
+      "letter_d",
+      "letter_e",
+      "letter_i",
+      "letter_l",
+      "sign_letters_back"
+     ],
+     "of": "6e3ffa4822"
+    }
+   }
+  },
+  "sign_arm": {
+   "size": [
+    0.5,
+    3.1,
+    2.671
+   ],
+   "tris": 2678,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "sign_arm": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "arm": [
+     -0.0,
+     2.3,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_rust_metal",
+    "mat_steel_dark",
+    "mat_w2h_cord_sand"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.025,
+     -0.0,
+     0.5,
+     0.05,
+     0.5
+    ],
+    [
+     -0.0,
+     1.55,
+     -0.0,
+     0.14,
+     3.0,
+     0.14
+    ]
+   ],
+   "extra": {
+    "rope_end": [
+     0,
+     2.6,
+     2.41
+    ],
+    "arm": "yaw about the post"
+   },
+   "light": {
+    "near": {
+     "tris": 949,
+     "err": 0.0012,
+     "outline": 0.989,
+     "paint": 0.005,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_light_w2_cord_b18",
+      "mat_paint_worn",
+      "mat_pal_metal",
+      "mat_rust_metal"
+     ],
+     "of": "f293821726"
+    },
+    "far": {
+     "tris": 285,
+     "err": 0.1678,
+     "outline": 0.946,
+     "parts": [
+      "arm",
+      "sign_arm"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "f293821726",
+     "moved": 0.0166
+    },
+    "shade": {
+     "tris": 180,
+     "err": 0.0346,
+     "outline": 0.826,
+     "parts": [
+      "arm",
+      "sign_arm"
+     ],
+     "of": "f293821726"
+    }
+   }
+  },
+  "sign_winch": {
+   "size": [
+    1.1,
+    1.521,
+    0.9
+   ],
+   "tris": 21688,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "sign_winch": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "axle": [
+     -0.0,
+     1.02,
+     -0.0
+    ],
+    "drum": [
+     -0.0,
+     1.02,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_leather_tan",
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_rust_metal",
+    "mat_steel_dark",
+    "mat_w2h_cord_sand",
+    "mat_w4_plate"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.575,
+     -0.0,
+     0.86,
+     1.15,
+     0.8
+    ]
+   ],
+   "extra": {
+    "axles": [
+     [
+      0.55,
+      1.02,
+      0
+     ],
+     [
+      -0.55,
+      1.02,
+      0
+     ]
+    ],
+    "tag": [
+     -0.37,
+     0.78,
+     0.16
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 2827,
+     "err": 0.0102,
+     "outline": 0.975,
+     "paint": 0.02,
+     "materials": [
+      "mat_light_leather_7f4",
+      "mat_light_steel_660",
+      "mat_light_w2_cord_b18",
+      "mat_paint_worn",
+      "mat_pal_metal",
+      "mat_rust_metal",
+      "mat_w4_plate"
+     ],
+     "of": "0ccd7fcffb"
+    },
+    "shade": {
+     "tris": 188,
+     "err": 0.2032,
+     "outline": 0.818,
+     "parts": [
+      "axle",
+      "drum",
+      "sign_winch"
+     ],
+     "of": "0ccd7fcffb"
+    }
+   }
+  },
+  "crank_second": {
+   "size": [
+    0.052,
+    0.255,
+    0.207
+   ],
+   "tris": 690,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "crank_second": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_gloss",
+    "mat_w3_forged"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 43,
+     "err": 0.0091,
+     "outline": 0.727,
+     "parts": [
+      "crank_second"
+     ],
+     "of": "5c10a6b210"
+    }
+   }
+  },
+  "chair_bosun": {
+   "size": [
+    0.56,
+    1.752,
+    0.418
+   ],
+   "tris": 2950,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "chair_bosun": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "belt": [
+     -0.0,
+     0.66,
+     -0.021
+    ]
+   },
+   "materials": [
+    "mat_leather_tan",
+    "mat_pal_metal",
+    "mat_steel_dark",
+    "mat_w2h_cord_sand",
+    "mat_w4_plate",
+    "mat_wood_mid",
+    "mat_wood_raw"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.45,
+     -0.021,
+     0.56,
+     0.1,
+     0.3
+    ]
+   ],
+   "extra": {
+    "ring": [
+     0,
+     1.74,
+     0
+    ],
+    "seat": [
+     0,
+     0.49,
+     0
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 1221,
+     "err": 0.0015,
+     "outline": 0.803,
+     "paint": 0.017,
+     "materials": [
+      "mat_light_leather_7f4",
+      "mat_light_steel_660",
+      "mat_light_w2_cord_b18",
+      "mat_pal_metal",
+      "mat_w4_plate",
+      "mat_wood_mid",
+      "mat_wood_raw"
+     ],
+     "of": "18f704adb8"
+    },
+    "far": {
+     "tris": 337,
+     "err": 0.1678,
+     "outline": 0.698,
+     "parts": [
+      "belt",
+      "chair_bosun"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "18f704adb8",
+     "moved": 0.0068
+    },
+    "shade": {
+     "tris": 168,
+     "err": 0.0083,
+     "outline": 0.601,
+     "parts": [
+      "belt",
+      "chair_bosun"
+     ],
+     "of": "18f704adb8"
+    }
+   }
+  },
+  "letters_seat": {
+   "size": [
+    1.9,
+    0.478,
+    0.36
+   ],
+   "tris": 1660,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "letters_seat": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w2h_blocks",
+    "mat_w2h_tarp",
+    "mat_wood_raw"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 142,
+     "err": 0.0045,
+     "outline": 0.958,
+     "paint": 0.011,
+     "materials": [
+      "mat_light_w2_blocks_88c",
+      "mat_pal_metal",
+      "mat_w2h_tarp",
+      "mat_wood_raw"
+     ],
+     "of": "04bda446bd"
+    },
+    "far": {
+     "tris": 316,
+     "err": 0.0671,
+     "outline": 0.957,
+     "parts": [
+      "letters_seat"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "04bda446bd",
+     "moved": 0.0045
+    },
+    "shade": {
+     "tris": 114,
+     "err": 0.008,
+     "outline": 0.956,
+     "parts": [
+      "letters_seat"
+     ],
+     "of": "04bda446bd"
+    }
+   }
+  },
+  "front_steel_slits": {
+   "size": [
+    5.05,
+    3.005,
+    0.098
+   ],
+   "tris": 7060,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "slat_00": [
+     -0.0,
+     0.005,
+     -0.002
+    ],
+    "slat_01": [
+     -0.0,
+     0.155,
+     -0.002
+    ],
+    "slat_02": [
+     -0.0,
+     0.305,
+     -0.002
+    ],
+    "slat_03": [
+     -0.0,
+     0.455,
+     -0.002
+    ],
+    "slat_04": [
+     -0.0,
+     0.605,
+     -0.002
+    ],
+    "slat_05": [
+     -0.0,
+     0.755,
+     -0.002
+    ],
+    "slat_06": [
+     -0.0,
+     0.905,
+     -0.002
+    ],
+    "slat_07": [
+     -0.0,
+     1.055,
+     -0.002
+    ],
+    "slat_08": [
+     -0.0,
+     1.205,
+     -0.002
+    ],
+    "slat_09": [
+     -0.0,
+     1.355,
+     -0.002
+    ],
+    "slat_10": [
+     -0.0,
+     1.505,
+     -0.002
+    ],
+    "slat_11": [
+     -0.0,
+     1.655,
+     -0.002
+    ],
+    "slat_12": [
+     -0.0,
+     1.805,
+     -0.002
+    ],
+    "slat_13": [
+     -0.0,
+     1.955,
+     -0.002
+    ],
+    "slat_14": [
+     -0.0,
+     2.105,
+     -0.002
+    ],
+    "slat_15": [
+     -0.0,
+     2.255,
+     -0.002
+    ],
+    "slat_16": [
+     -0.0,
+     2.405,
+     -0.002
+    ],
+    "slat_17": [
+     -0.0,
+     2.555,
+     -0.002
+    ],
+    "slat_18": [
+     -0.0,
+     2.705,
+     -0.002
+    ],
+    "slat_19": [
+     -0.0,
+     2.855,
+     -0.002
+    ],
+    "front_steel_slits": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_steel_dark"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     1.505,
+     -0.002,
+     5.0,
+     3.0,
+     0.06
+    ]
+   ],
+   "extra": {
+    "slats": 20,
+    "step": 0.15,
+    "slits": [
+     0.4,
+     1.8
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 2595,
+     "err": 0.0011,
+     "outline": 0.993,
+     "paint": 0.002,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_paint_worn",
+      "mat_pal_metal"
+     ],
+     "of": "20faa340ee"
+    },
+    "far": {
+     "tris": 398,
+     "err": 0.0671,
+     "outline": 0.939,
+     "parts": [
+      "front_steel_slits",
+      "slat_00",
+      "slat_01",
+      "slat_02",
+      "slat_03",
+      "slat_04",
+      "slat_05",
+      "slat_06",
+      "slat_07",
+      "slat_08",
+      "slat_09",
+      "slat_10",
+      "slat_11",
+      "slat_12",
+      "slat_13",
+      "slat_14",
+      "slat_15",
+      "slat_16",
+      "slat_17",
+      "slat_18",
+      "slat_19"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "20faa340ee",
+     "moved": 0.011
+    },
+    "shade": {
+     "tris": 188,
+     "err": 0.0347,
+     "outline": 0.812,
+     "parts": [
+      "front_steel_slits",
+      "slat_00",
+      "slat_01",
+      "slat_02",
+      "slat_03",
+      "slat_04",
+      "slat_05",
+      "slat_06",
+      "slat_07",
+      "slat_08",
+      "slat_09",
+      "slat_10",
+      "slat_11",
+      "slat_12",
+      "slat_13",
+      "slat_14",
+      "slat_15",
+      "slat_16",
+      "slat_17",
+      "slat_18",
+      "slat_19"
+     ],
+     "of": "20faa340ee"
+    }
+   }
+  },
+  "chain_front": {
+   "size": [
+    0.348,
+    0.253,
+    0.103
+   ],
+   "tris": 4214,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "chain_front": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w2h_chain"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 776,
+     "err": 0.0037,
+     "outline": 0.682,
+     "paint": 0.001,
+     "materials": [
+      "mat_light_rust_920",
+      "mat_pal_matte",
+      "mat_pal_metal"
+     ],
+     "of": "099623995c"
+    }
+   }
+  },
+  "iron_bar": {
+   "size": [
+    0.943,
+    0.096,
+    0.034
+   ],
+   "tris": 448,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "iron_bar": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w3_forged"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 190,
+     "err": 0.004,
+     "outline": 0.721,
+     "parts": [
+      "iron_bar"
+     ],
+     "of": "e44a748853"
+    }
+   }
+  },
+  "scissor_jack": {
+   "size": [
+    0.487,
+    0.132,
+    0.1
+   ],
+   "tris": 1096,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "scissor_jack": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_steel_dark"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 420,
+     "err": 0.0014,
+     "outline": 0.984,
+     "paint": 0.007,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_paint_worn",
+      "mat_pal_metal"
+     ],
+     "of": "72ba7e7287"
+    },
+    "far": {
+     "tris": 190,
+     "err": 0.0872,
+     "outline": 0.903,
+     "parts": [
+      "scissor_jack"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "72ba7e7287",
+     "moved": 0.0043
+    },
+    "shade": {
+     "tris": 126,
+     "err": 0.0111,
+     "outline": 0.806,
+     "parts": [
+      "scissor_jack"
+     ],
+     "of": "72ba7e7287"
+    }
+   }
+  },
+  "scissor_jack_up": {
+   "size": [
+    0.347,
+    0.35,
+    0.1
+   ],
+   "tris": 1096,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "scissor_jack_up": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_steel_dark"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 420,
+     "err": 0.0012,
+     "outline": 0.98,
+     "paint": 0.003,
+     "materials": [
+      "mat_light_steel_660",
+      "mat_paint_worn",
+      "mat_pal_metal"
+     ],
+     "of": "6a122d461a"
+    },
+    "far": {
+     "tris": 140,
+     "err": 0.0671,
+     "outline": 0.853,
+     "parts": [
+      "scissor_jack_up"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "6a122d461a",
+     "moved": 0.0068
+    },
+    "shade": {
+     "tris": 190,
+     "err": 0.009,
+     "outline": 0.697,
+     "parts": [
+      "scissor_jack_up"
+     ],
+     "of": "6a122d461a"
+    }
+   }
+  },
+  "note_contractor": {
+   "size": [
+    0.21,
+    0.277,
+    0.002
+   ],
+   "tris": 76,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "note_contractor": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w4_fog",
+    "mat_w4_paper"
+   ],
+   "colliders": null
+  },
+  "tag_winch": {
+   "size": [
+    0.246,
+    0.215,
+    0.017
+   ],
+   "tris": 228,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "tag_winch": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_w4_paper"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 8,
+     "err": 0.0014,
+     "outline": 0.976,
+     "parts": [
+      "tag_winch"
+     ],
+     "of": "fa5a567d3e"
+    }
+   }
+  },
+  "plate_one_person": {
+   "size": [
+    0.3,
+    0.089,
+    0.003
+   ],
+   "tris": 46,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "plate_one_person": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w4_plate"
+   ],
+   "colliders": null
+  },
+  "plate_winch_1": {
+   "size": [
+    0.16,
+    0.055,
+    0.003
+   ],
+   "tris": 46,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "plate_winch_1": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w4_plate"
+   ],
+   "colliders": null
+  },
+  "plate_chair_1": {
+   "size": [
+    0.16,
+    0.055,
+    0.003
+   ],
+   "tris": 46,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "plate_chair_1": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_w4_plate"
+   ],
+   "colliders": null
+  },
+  "sign_co_deck": {
+   "size": [
+    0.26,
+    0.21,
+    0.017
+   ],
+   "tris": 416,
+   "cat": "_duo",
+   "wall": true,
+   "parts": {
+    "sign_co_deck": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_paint_worn",
+    "mat_pal_metal",
+    "mat_w4_plate"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 64,
+     "err": 0.0079,
+     "outline": 0.884,
+     "parts": [
+      "sign_co_deck"
+     ],
+     "of": "16dfce9433"
+    }
+   }
+  },
+  "car_zoe_out": {
+   "size": [
+    1.874,
+    1.407,
+    3.889
+   ],
+   "tris": 21626,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "car_zoe_out": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp_head": [
+     -0.0,
+     0.61,
+     1.86
+    ],
+    "door_l": [
+     -0.765,
+     0.55,
+     0.8
+    ],
+    "wiper_l": [
+     -0.52,
+     0.948,
+     0.972
+    ],
+    "wiper_r": [
+     0.116,
+     0.948,
+     1.034
+    ],
+    "lamp_tail": [
+     -0.0,
+     0.68,
+     -1.86
+    ],
+    "boot": [
+     -0.0,
+     1.378,
+     -1.282
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_carglass",
+    "mat_w2h_carpet",
+    "mat_w2h_chrome",
+    "mat_w2h_exhaust",
+    "mat_w2h_headglass",
+    "mat_w2h_lens_amber",
+    "mat_w2h_lens_clear",
+    "mat_w2h_lens_red",
+    "mat_w2h_mirror",
+    "mat_w2h_velour_brown",
+    "mat_w3_gloss",
+    "mat_w3_hub",
+    "mat_w3_lampwarm",
+    "mat_w3_paint_cream",
+    "mat_w3_trim",
+    "mat_w4_belt",
+    "mat_w4_dark",
+    "mat_w4_gloss",
+    "mat_w4_paint_zoe"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.53,
+     1.36,
+     1.56,
+     0.66,
+     1.0
+    ],
+    [
+     -0.0,
+     0.31,
+     -0.02,
+     1.56,
+     0.26,
+     1.8
+    ],
+    [
+     0.76,
+     0.57,
+     -0.4,
+     0.1,
+     0.74,
+     2.4
+    ],
+    [
+     -0.76,
+     0.57,
+     -1.04,
+     0.1,
+     0.74,
+     1.6
+    ],
+    [
+     -0.0,
+     1.375,
+     -0.46,
+     1.12,
+     0.07,
+     1.66
+    ],
+    [
+     -0.0,
+     0.59,
+     -1.76,
+     1.5,
+     0.7,
+     0.24
+    ],
+    [
+     -0.0,
+     0.72,
+     0.6,
+     1.4,
+     0.44,
+     0.3
+    ],
+    [
+     -0.0,
+     0.45,
+     -0.25,
+     1.3,
+     0.22,
+     1.2
+    ]
+   ],
+   "extra": {
+    "door_l": "yaw about its pivot, +62 = wide open",
+    "boot": "rotate about local x, 78 degrees, away from the car",
+    "wiper_axis": [
+     -0.0,
+     0.816,
+     0.578
+    ],
+    "wiper_sweep": 95,
+    "off_until_on": {
+     "lamp_head": "emi_white",
+     "lamp_tail": "emi_red"
+    },
+    "lamps": [
+     [
+      -0.5,
+      0.61,
+      1.93
+     ],
+     [
+      0.5,
+      0.61,
+      1.93
+     ]
+    ],
+    "seats": [
+     [
+      -0.335,
+      0.5,
+      0.12
+     ],
+     [
+      0.335,
+      0.5,
+      0.12
+     ]
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 2967,
+     "err": 0.0115,
+     "outline": 0.993,
+     "paint": 0.018,
+     "materials": [
+      "mat_light_fleece_787",
+      "mat_light_leather_cd5",
+      "mat_light_rust_ab4",
+      "mat_light_rust_ae6",
+      "mat_light_w2_cord_b1c",
+      "mat_light_w2_velour_68b",
+      "mat_pal_matte",
+      "mat_pal_metal",
+      "mat_pal_plastic",
+      "mat_w2h_carglass",
+      "mat_w2h_chrome",
+      "mat_w2h_headglass",
+      "mat_w2h_lens_amber",
+      "mat_w2h_lens_clear",
+      "mat_w2h_lens_red",
+      "mat_w2h_mirror",
+      "mat_w3_gloss",
+      "mat_w3_hub",
+      "mat_w3_lampwarm",
+      "mat_w3_paint_cream",
+      "mat_w4_gloss",
+      "mat_w4_paint_zoe"
+     ],
+     "of": "f24f30d6ee"
+    },
+    "shade": {
+     "tris": 178,
+     "err": 0.1278,
+     "outline": 0.876,
+     "parts": [
+      "boot",
+      "car_zoe_out",
+      "door_l"
+     ],
+     "of": "f24f30d6ee"
+    }
+   }
+  },
+  "car_zoe_in": {
+   "size": [
+    1.874,
+    1.407,
+    3.889
+   ],
+   "tris": 21930,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "car_zoe_in": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "lamp_head": [
+     -0.0,
+     0.61,
+     1.86
+    ],
+    "door_l": [
+     -0.765,
+     0.55,
+     0.8
+    ],
+    "wiper_l": [
+     -0.52,
+     0.948,
+     0.972
+    ],
+    "wiper_r": [
+     0.116,
+     0.948,
+     1.034
+    ],
+    "lamp_tail": [
+     -0.0,
+     0.68,
+     -1.86
+    ],
+    "boot": [
+     -0.0,
+     1.378,
+     -1.282
+    ],
+    "fog": [
+     -0.0,
+     1.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_w2h_carglass",
+    "mat_w2h_carpet",
+    "mat_w2h_chrome",
+    "mat_w2h_exhaust",
+    "mat_w2h_headglass",
+    "mat_w2h_lens_amber",
+    "mat_w2h_lens_clear",
+    "mat_w2h_lens_red",
+    "mat_w2h_mirror",
+    "mat_w2h_velour_brown",
+    "mat_w3_gloss",
+    "mat_w3_hub",
+    "mat_w3_lampwarm",
+    "mat_w3_paint_cream",
+    "mat_w3_trim",
+    "mat_w4_belt",
+    "mat_w4_dark",
+    "mat_w4_fog",
+    "mat_w4_gloss",
+    "mat_w4_paint_zoe"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.53,
+     1.36,
+     1.56,
+     0.66,
+     1.0
+    ],
+    [
+     -0.0,
+     0.31,
+     -0.02,
+     1.56,
+     0.26,
+     1.8
+    ],
+    [
+     0.76,
+     0.57,
+     -0.4,
+     0.1,
+     0.74,
+     2.4
+    ],
+    [
+     -0.76,
+     0.57,
+     -1.04,
+     0.1,
+     0.74,
+     1.6
+    ],
+    [
+     -0.0,
+     1.375,
+     -0.46,
+     1.12,
+     0.07,
+     1.66
+    ],
+    [
+     -0.0,
+     0.59,
+     -1.76,
+     1.5,
+     0.7,
+     0.24
+    ],
+    [
+     -0.0,
+     0.72,
+     0.6,
+     1.4,
+     0.44,
+     0.3
+    ],
+    [
+     -0.0,
+     0.45,
+     -0.25,
+     1.3,
+     0.22,
+     1.2
+    ]
+   ],
+   "extra": {
+    "door_l": "yaw about its pivot, +62 = wide open",
+    "boot": "rotate about local x, 78 degrees, away from the car",
+    "wiper_axis": [
+     -0.0,
+     0.816,
+     0.578
+    ],
+    "wiper_sweep": 95,
+    "off_until_on": {
+     "lamp_head": "emi_white",
+     "lamp_tail": "emi_red"
+    },
+    "lamps": [
+     [
+      -0.5,
+      0.61,
+      1.93
+     ],
+     [
+      0.5,
+      0.61,
+      1.93
+     ]
+    ],
+    "seats": [
+     [
+      -0.335,
+      0.5,
+      0.12
+     ],
+     [
+      0.335,
+      0.5,
+      0.12
+     ]
+    ]
+   },
+   "light": {
+    "near": {
+     "tris": 2956,
+     "err": 0.0116,
+     "outline": 0.993,
+     "paint": 0.018,
+     "materials": [
+      "mat_light_fleece_787",
+      "mat_light_leather_cd5",
+      "mat_light_rust_ab4",
+      "mat_light_rust_ae6",
+      "mat_light_w2_cord_b1c",
+      "mat_light_w2_velour_68b",
+      "mat_pal_matte",
+      "mat_pal_metal",
+      "mat_pal_plastic",
+      "mat_w2h_carglass",
+      "mat_w2h_chrome",
+      "mat_w2h_lens_amber",
+      "mat_w2h_lens_clear",
+      "mat_w2h_lens_red",
+      "mat_w2h_mirror",
+      "mat_w3_gloss",
+      "mat_w3_hub",
+      "mat_w3_lampwarm",
+      "mat_w3_paint_cream",
+      "mat_w4_fog",
+      "mat_w4_gloss",
+      "mat_w4_paint_zoe"
+     ],
+     "of": "27e4a52ec0"
+    },
+    "shade": {
+     "tris": 178,
+     "err": 0.1157,
+     "outline": 0.876,
+     "parts": [
+      "boot",
+      "car_zoe_in",
+      "door_l"
+     ],
+     "of": "27e4a52ec0"
+    }
+   }
+  },
+  "mattress": {
+   "size": [
+    0.223,
+    0.968,
+    1.917
+   ],
+   "tris": 2400,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "mattress": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_w2h_linen_blue",
+    "mat_w2h_quilt_cream"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 984,
+     "err": 0.0011,
+     "outline": 0.998,
+     "paint": 0.006,
+     "materials": [
+      "mat_light_w2_linen_c0c",
+      "mat_light_w2_quilt_209",
+      "mat_pal_matte"
+     ],
+     "of": "f85a19bfe1"
+    },
+    "far": {
+     "tris": 214,
+     "err": 0.0671,
+     "outline": 0.941,
+     "parts": [
+      "mattress"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "f85a19bfe1",
+     "moved": 0.0241
+    },
+    "shade": {
+     "tris": 174,
+     "err": 0.0367,
+     "outline": 0.903,
+     "parts": [
+      "mattress"
+     ],
+     "of": "f85a19bfe1"
+    }
+   }
+  },
+  "washer_shell": {
+   "size": [
+    0.6,
+    0.855,
+    0.617
+   ],
+   "tris": 3326,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "washer_shell": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "door": [
+     0.19,
+     0.475,
+     0.279
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_pal_metal",
+    "mat_pal_plastic",
+    "mat_steel_dark",
+    "mat_w2h_deadscreen",
+    "mat_w2h_prints_gloss",
+    "mat_w4_dark"
+   ],
+   "colliders": [
+    [
+     -0.0,
+     0.428,
+     -0.018,
+     0.6,
+     0.855,
+     0.57
+    ]
+   ],
+   "extra": {
+    "eyes": [
+     0,
+     0.475,
+     0.29
+    ],
+    "door": "yaw about its pivot"
+   },
+   "light": {
+    "near": {
+     "tris": 1036,
+     "err": 0.0005,
+     "outline": 0.995,
+     "paint": 0.002,
+     "materials": [
+      "mat_light_rust_ae6",
+      "mat_light_steel_660",
+      "mat_pal_matte",
+      "mat_pal_metal",
+      "mat_pal_plastic",
+      "mat_w2h_deadscreen",
+      "mat_w2h_prints_gloss"
+     ],
+     "of": "376d67825a"
+    },
+    "shade": {
+     "tris": 180,
+     "err": 0.008,
+     "outline": 0.975,
+     "parts": [
+      "washer_shell"
+     ],
+     "of": "376d67825a"
+    }
+   }
+  },
+  "band_collab": {
+   "size": [
+    0.058,
+    0.038,
+    0.072
+   ],
+   "tris": 280,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "band_collab": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_linen_mustard",
+    "mat_w4_things"
+   ],
+   "colliders": null
+  },
+  "plywood_door": {
+   "size": [
+    1.06,
+    2.1,
+    0.037
+   ],
+   "tris": 1364,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "plywood_door": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_metal",
+    "mat_wood_raw"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 94,
+     "err": 0.0,
+     "outline": 0.999,
+     "paint": 0.0,
+     "materials": [
+      "mat_pal_metal",
+      "mat_wood_raw"
+     ],
+     "of": "c9e96e5395"
+    },
+    "far": {
+     "tris": 276,
+     "err": 0.0671,
+     "outline": 0.999,
+     "parts": [
+      "plywood_door"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "c9e96e5395",
+     "moved": 0.0
+    },
+    "shade": {
+     "tris": 112,
+     "err": 0.0052,
+     "outline": 0.955,
+     "parts": [
+      "plywood_door"
+     ],
+     "of": "c9e96e5395"
+    }
+   }
+  },
+  "sheet_air": {
+   "size": [
+    1.5,
+    1.149,
+    1.347
+   ],
+   "tris": 1440,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "sheet_air": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_linen_white"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 856,
+     "err": 0.0015,
+     "outline": 0.998,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_w2_linen_c0c"
+     ],
+     "of": "d9d3ce829f"
+    },
+    "shade": {
+     "tris": 32,
+     "err": 0.0266,
+     "outline": 0.872,
+     "parts": [
+      "sheet_air"
+     ],
+     "of": "d9d3ce829f"
+    }
+   }
+  },
+  "sheet_air_down": {
+   "size": [
+    1.08,
+    0.359,
+    1.9
+   ],
+   "tris": 1440,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "sheet_air_down": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_linen_white"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 283,
+     "err": 0.0012,
+     "outline": 0.997,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_w2_linen_c0c"
+     ],
+     "of": "95d803ff87"
+    },
+    "shade": {
+     "tris": 10,
+     "err": 0.0206,
+     "outline": 0.95,
+     "parts": [
+      "sheet_air_down"
+     ],
+     "of": "95d803ff87"
+    }
+   }
+  },
+  "sheet_air_fall": {
+   "size": [
+    1.5,
+    1.651,
+    1.9
+   ],
+   "tris": 6400,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "f0": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f1": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f2": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f3": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f4": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f5": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f6": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f7": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f8": [
+     -0.0,
+     0.6,
+     -0.0
+    ],
+    "f9": [
+     -0.0,
+     0.6,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_linen_white"
+   ],
+   "colliders": null,
+   "extra": {
+    "frames": 10,
+    "step": 0.12
+   },
+   "light": {
+    "near": {
+     "tris": 2873,
+     "err": 0.0033,
+     "outline": 0.996,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_w2_linen_c0c"
+     ],
+     "of": "0585eec5e7"
+    },
+    "shade": {
+     "tris": 89,
+     "err": 0.0609,
+     "outline": 0.95,
+     "parts": [
+      "f0",
+      "f1",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6",
+      "f7",
+      "f8",
+      "f9"
+     ],
+     "of": "0585eec5e7"
+    }
+   }
+  },
+  "rag_yellow": {
+   "size": [
+    0.268,
+    0.024,
+    0.208
+   ],
+   "tris": 700,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "rag_yellow": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_linen_mustard"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 31,
+     "err": 0.0099,
+     "outline": 0.892,
+     "parts": [
+      "rag_yellow"
+     ],
+     "of": "18e6e79bcc"
+    }
+   }
+  },
+  "blanket": {
+   "size": [
+    1.345,
+    0.042,
+    0.927
+   ],
+   "tris": 1117,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "blanket": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_throw"
+   ],
+   "colliders": null,
+   "light": {
+    "near": {
+     "tris": 676,
+     "err": 0.0013,
+     "outline": 0.992,
+     "paint": 0.0,
+     "materials": [
+      "mat_light_w2_tweed_a84"
+     ],
+     "of": "89178de523"
+    },
+    "far": {
+     "tris": 9,
+     "err": 0.0671,
+     "outline": 0.952,
+     "parts": [
+      "blanket"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "89178de523",
+     "moved": 0.0226
+    },
+    "shade": {
+     "tris": 7,
+     "err": 0.0173,
+     "outline": 0.926,
+     "parts": [
+      "blanket"
+     ],
+     "of": "89178de523"
+    }
+   }
+  },
+  "blanket_body": {
+   "size": [
+    0.689,
+    0.327,
+    1.355
+   ],
+   "tris": 1284,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "blanket_body": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_throw"
+   ],
+   "colliders": null,
+   "light": {
+    "far": {
+     "tris": 23,
+     "err": 0.1678,
+     "outline": 0.915,
+     "parts": [
+      "blanket_body"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "24de458145",
+     "moved": 0.1115
+    },
+    "shade": {
+     "tris": 190,
+     "err": 0.0188,
+     "outline": 0.939,
+     "parts": [
+      "blanket_body"
+     ],
+     "of": "24de458145"
+    }
+   }
+  },
+  "blanket_two": {
+   "size": [
+    1.084,
+    0.327,
+    0.981
+   ],
+   "tris": 1380,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "blanket_two": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_w2h_throw"
+   ],
+   "colliders": null,
+   "light": {
+    "shade": {
+     "tris": 189,
+     "err": 0.0172,
+     "outline": 0.934,
+     "parts": [
+      "blanket_two"
+     ],
+     "of": "05d7f5c893"
+    }
+   }
+  },
+  "mannequin_hand_sewn": {
+   "size": [
+    0.127,
+    0.067,
+    0.207
+   ],
+   "tris": 4936,
+   "cat": "_duo",
+   "wall": false,
+   "parts": {
+    "mannequin_hand_sewn": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "materials": [
+    "mat_pal_matte",
+    "mat_porcelain"
+   ],
+   "colliders": null,
+   "extra": {
+    "cut": [
+     [
+      -0.0256,
+      -0.079,
+      -0.0142
+     ],
+     [
+      0.025,
+      -0.0465,
+      -0.0192
+     ]
+    ],
+    "palm": "down",
+    "stitches": 13
+   },
+   "light": {
+    "near": {
+     "tris": 546,
+     "err": 0.0011,
+     "outline": 0.977,
+     "paint": 0.001,
+     "materials": [
+      "mat_pal_matte",
+      "mat_porcelain"
+     ],
+     "of": "43641f1e12"
+    }
+   }
   }
  }
 }

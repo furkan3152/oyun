@@ -19,6 +19,18 @@ namespace OneWatching.UI
             float x = w * (1f - .72f * Mathf.Clamp01(off())), curl = Mathf.Min(w - x, h * 1.5f); Shapes.Box(p, 3, 5, x, h, new Color(0, 0, 0, .35f)); p.fillColor = Pal.C(0x25231e); Shapes.Path(p, true, V(0, 3), V(5, 0), V(x, 0), V(x, h), V(4, h), V(0, h - 6), V(3, h * .5f)); p.Fill(); Shapes.Box(p, 6, h * .18f, x - 10, 2, new Color(1, 1, 1, .1f)); Shapes.Box(p, 9, h * .71f, x - 14, 1.5f, new Color(1, 1, 1, .05f));
             if (curl < 2) return; p.fillColor = Pal.C(0x47443b); Shapes.Path(p, true, V(x, 0), V(x, h), V(x - curl * .55f, h * .8f - curl * .25f), V(x - curl * .5f, -curl * .32f)); p.Fill(); p.strokeColor = new Color(1, 1, 1, .12f); p.lineWidth = 2; Shapes.Path(p, false, V(x, 0), V(x, h)); p.Stroke();
         });
+        /// <summary>A phone on the ledge, seen from the side it lies on. Lit: somebody is still being watched.</summary>
+        public static Art PhoneLies(string cls, bool lit) => new(cls, (p, w, h) =>
+        {
+            Shapes.Box(p, 4, h - 7, w - 4, 7, new Color(0, 0, 0, .45f)); p.fillColor = Pal.C(0x0b0c0e); Shapes.Path(p, true, V(w * .12f, 3), V(w * .97f, 0), V(w * .9f, h - 6), V(2, h - 4)); p.Fill();
+            if (lit) { p.fillColor = Pal.C(0xb9c9d6, .16f); Shapes.Path(p, true, V(-8, -26), V(w + 8, -30), V(w * .93f, 2), V(w * .12f, 4)); p.Fill(); } p.fillColor = lit ? Pal.C(0xc7d6e0, .95f) : Pal.C(0x1b1f24); Shapes.Path(p, true, V(w * .18f, 6), V(w * .92f, 3.5f), V(w * .86f, h - 9), V(w * .08f, h - 7)); p.Fill();
+        });
+        /// <summary>The last two letters of the sign on the roof, back to front, as the glass has them.</summary>
+        public static Art Letters(string cls) => new(cls, (p, w, h) =>
+        {
+            p.lineCap = LineCap.Butt; p.lineJoin = LineJoin.Miter; void Draw(float width, Color c, float off) { p.strokeColor = c; p.lineWidth = width; Shapes.Path(p, false, V(w * .92f + off, h * .06f), V(w * .92f + off, h * .92f), V(w * .62f + off, h * .92f)); p.Stroke(); Shapes.Path(p, true, V(w * .42f + off, h * .08f), V(w * .24f + off, h * .08f), V(w * .1f + off, h * .3f), V(w * .1f + off, h * .7f), V(w * .24f + off, h * .92f), V(w * .42f + off, h * .92f)); p.Stroke(); }
+            Draw(20, Pal.C(0xd8b46a, .07f), 0); Draw(9, Pal.C(0xe9cf96, .13f), -3);
+        });
         /// <summary>The handle of the glass door, from inside, with the chain through it.</summary>
         public static Art Handle(string cls) => new(cls, (p, w, h) =>
         {

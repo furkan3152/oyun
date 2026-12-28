@@ -60,6 +60,9 @@ namespace OneWatching
         public Dictionary<string, SaveData> Branches;
         /// <summary>The ending this run has come to. Null while it is still open.</summary>
         public string Ended;
+        /// <summary>Which night for two this is, eight digits, the same on both machines. Null for the solo night and for old files.</summary>
+        [JsonIgnore] public string NightId => Mode == GameMode.Coop && Flags != null && Flags.TryGetValue(NightKey, out var t) && t.Type == JTokenType.String && IsNight((string)t) ? (string)t : null; public const string NightKey = "night_id", StateKey = "night_state";
+        /** it becomes part of a file name, so nothing but these digits */ public static bool IsNight(string s) { if (s == null || s.Length != 8) return false; foreach (char c in s) if (!(c is >= '0' and <= '9' or >= 'a' and <= 'f')) return false; return true; }
         /// <summary>The first checkpoint of every chapter this run has reached, in order.</summary>
         public List<string> ChapterStarts() { var l = Branches != null ? new List<string>(Branches.Keys) : new(); l.Sort((a, b) => Beats.Chapter(a).CompareTo(Beats.Chapter(b))); return l; }
         /// <summary>The run as it was at the start of a chapter: nothing of what came later is left, and the chapters after it begin anew. Null when it was never there.</summary>
@@ -96,7 +99,7 @@ namespace OneWatching
         }
     }
 
-    /// <summary>Files: saves/story.sav, saves/coop.sav, meta.sav. Written on a worker thread, one after another, so a checkpoint never hitches.</summary>
+    /// <summary>Files: saves/story.sav, one saves/coop_(night).sav for each of the last nights for two, meta.sav. Written on a worker thread, one after another, so a checkpoint never hitches.</summary>
     public sealed class SaveSystem
     {
         public readonly string Root; Task queue = Task.CompletedTask; volatile string error; readonly object gate = new();
@@ -109,9 +112,20 @@ namespace OneWatching
         void Enqueue(Action a) { lock (gate) queue = queue.ContinueWith(_ => { try { a(); } catch (Exception x) { error = x.Message; } }, TaskScheduler.Default); }
         /// <summary>Waits for pending writes. Called before reading and when the game quits.</summary>
         public void Flush() { Task t; lock (gate) t = queue; t.Wait(5000); }
-        public void Write(SaveData d) { if (d.Mode == GameMode.Speedrun) return; Write(RunPath(d.Mode), d.ToText()); }
-        public SaveData Read(GameMode m) { if (m == GameMode.Speedrun) return null; Flush(); var d = AtomicFile.Read(RunPath(m), SaveData.FromText, out bool r); Recovered |= r; return d; }
-        public void Delete(GameMode m) { var p = RunPath(m); Enqueue(() => AtomicFile.Delete(p)); }
+        public void Write(SaveData d) { if (d.Mode == GameMode.Speedrun) return; if (d.NightId is { } id) { Write(NightPath(id), d.ToText()); Enqueue(OldNights); } else Write(RunPath(d.Mode), d.ToText()); }
+        // ---- one file for each night for two: the night with one friend does not write over the night with another
+        public const int NightsKept = 5; string NightPath(string id) => Path.Combine(Root, "saves", "coop_" + id + ".sav");
+        List<string> NightFiles()
+        {
+            var l = new List<string>(); var dir = Path.Combine(Root, "saves"); if (!Directory.Exists(dir)) return l;
+            foreach (var f in Directory.GetFiles(dir, "coop*")) { var n = Path.GetFileName(f); foreach (var end in new[] { AtomicFile.Tmp, AtomicFile.Bak }) if (n.EndsWith(end, StringComparison.Ordinal)) n = n.Substring(0, n.Length - end.Length); if (n != "coop.sav" && !(n.Length == 17 && n.EndsWith(".sav", StringComparison.Ordinal) && n[4] == '_' && SaveData.IsNight(n.Substring(5, 8)))) continue; var p = Path.Combine(dir, n); if (!l.Contains(p)) l.Add(p); } return l;
+        }
+        void OldNights() { var l = NightFiles(); if (l.Count <= NightsKept) return; l.Sort((a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a))); for (int i = NightsKept; i < l.Count; i++) AtomicFile.Delete(l[i]); }
+        public SaveData ReadNight(string id) { if (!SaveData.IsNight(id)) return null; Flush(); var d = AtomicFile.Read(NightPath(id), SaveData.FromText, out bool r); Recovered |= r; return d; }
+        /// <summary>The night that was played last.</summary>
+        SaveData LastNight() { SaveData best = null; foreach (var p in NightFiles()) { var d = AtomicFile.Read(p, SaveData.FromText, out bool r); Recovered |= r; if (d != null && (best == null || string.CompareOrdinal(d.SavedUtc, best.SavedUtc) > 0)) best = d; } return best; }
+        public SaveData Read(GameMode m) { if (m == GameMode.Speedrun) return null; Flush(); if (m == GameMode.Coop) return LastNight(); var d = AtomicFile.Read(RunPath(m), SaveData.FromText, out bool r); Recovered |= r; return d; }
+        public void Delete(GameMode m) { if (m == GameMode.Coop) { Enqueue(() => { foreach (var f in NightFiles()) AtomicFile.Delete(f); }); return; } var p = RunPath(m); Enqueue(() => AtomicFile.Delete(p)); }
         public void WriteMeta(FlagBag meta) => Write(MetaPath, SaveData.Pack(SaveJson.Text(meta.ToJson())));
         public FlagBag ReadMeta() { Flush(); var b = new FlagBag(); var o = AtomicFile.Read(MetaPath, t => { var body = SaveData.Unpack(t, out _); return body == null ? null : JObject.Parse(body); }, out bool r); Recovered |= r; if (o != null) b.Load(o); return b; }
     }

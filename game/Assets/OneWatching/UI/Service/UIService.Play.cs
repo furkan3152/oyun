@@ -42,6 +42,9 @@ namespace OneWatching
         public void StreamChat(string name, string text, Color? color = null) { if (string.IsNullOrWhiteSpace(text)) crowd.Forget(); else crowd.Add(name, text, color, false); } readonly ChatWindow crowd = new() { MaxRows = 4 };
         public void SetLiveHud(bool on) { live = on; if (!on) chat.ClearScreen(); }
         public void SetRecFrame(bool on) { rec = on; }
+        VisualElement lids; float shut;
+        /// <summary>He holds his eyes shut: a hand's breadth of dark red, never quite black, or nobody would dare to.</summary>
+        void Eyelids(bool on, float dt) { shut = Mathf.MoveTowards(shut, on ? 1f : 0f, dt / .18f); if (shut <= 0f && lids == null) return; if (lids == null || lids.parent != layHud) { lids = El.Div("fill").Fill(new Color(.025f, .008f, .008f)); lids.pickingMode = PickingMode.Ignore; layHud.Insert(0, lids); } lids.Show(shut > 0f); lids.Op(shut * .985f); }
         public void SetViewers(int n) { n = Mathf.Max(0, n); if (n == viewers) return; int was = viewers; viewers = n; counter?.Set(n); if (n == 1 && was > 1 && live && Playing) G.Audio?.Sfx("ui_viewer_one", null, .8f); }
         public void Hud(bool visible) => hudOn = visible; public void Letterbox(bool on) => hud.Letterbox(on);
         string promptRaw;
@@ -138,7 +141,7 @@ namespace OneWatching
             var c = new DeathTitles.Case { Cause = info.Cause, Room = info.Room, Looked = info.LookedSeconds, Battery = G.Player != null ? G.Player.Battery / 100f : 1f, Total = deaths, Here = info.DeathsHere, Chapter = ch, Speedrun = G.Game != null && G.Game.Mode == GameMode.Speedrun };
             int n = DeathTitles.Pick(c, usedTitles, seed); usedTitles.Add(n); string title = T.S($"death_title_{n:00}"); Vector2 subject = Killer(info.Cause); Texture2D photo = Cheap(info.Frame);
             var rt = Thumb(ThumbLayout.Make(title, subject, seed), photo, G.Modes?.StreamerActive == true ? G.Modes.DeathCredit : null); await Awaitable.NextFrameAsync(); if (this == null) return; await Awaitable.NextFrameAsync(); if (this == null) return;
-            string looked = info.LookedSeconds > 0 ? T.S("death_look", Num.Looked(info.LookedSeconds)) : null; bool over = false; Click("ui_thumbnail"); DeathPage p = null; p = Push(new DeathPage(rt, title, looked, bot ? .4f : 11f), () => over = true); p.Save = () => p.Saved(SaveThumb() ? T.S("ui_death_saved") : T.S("ui_death_notsaved"));
+            string looked = info.LookedSeconds > 0 ? T.S("death_look", Num.Looked(info.LookedSeconds)) : null; bool over = false; Click("ui_thumbnail"); DeathPage p = null; p = Push(new DeathPage(rt, title, looked, bot ? .4f : 11f, info.Views), () => over = true); p.Save = () => p.Saved(SaveThumb() ? T.S("ui_death_saved") : T.S("ui_death_notsaved"));
             try { while (!over) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { if (p.IsOpen) p.Close(); if (thumbDoc != null) { thumbDoc.rootVisualElement?.Clear(); thumbDoc.gameObject.SetActive(false); } if (photo != null) Destroy(photo); } }
         }
         RenderTexture Thumb(ThumbLayout l, Texture photo, string credit)
@@ -182,7 +185,8 @@ namespace OneWatching
             if (choice != null && choice.IsOpen) { choice.Stand(Val(Cfg.UiScale, 1f), hud.SubsTop, size.y); hud.Options = choice.Place; } else hud.Options = default;
             Marker(show, cam, size); hud.CenterDot(show && On(Cfg.CenterDot, true) && G.Player != null && G.Player.View == ViewMode.First && !phoneUp && Top == null && !hud.TitleBusy && fadeA < .9f);
             bool mini = G.Minigames != null && G.Minigames.Active; if (mini) hud.Prompt(null, 0, keyName); TickSkip(show, udt); TickRun(show);
-            counter.Show(menu != null || (play && (live || rec) && hudOn && !(Top is DeathPage or CreditsPage or ViewsPage)));
+            int eyes = play && menu == null ? G.Coop?.WatchingMe ?? -1 : -1; counter.You(eyes, eyes >= 0 && G.Coop.FilmedByFriend); Eyelids(play && G.Coop is { EyesShut: true }, udt);
+            counter.Show(menu != null || (play && (live || rec || eyes >= 0) && hudOn && !(Top is DeathPage or CreditsPage or ViewsPage)));
             DrawPhone(udt);
             TickPhone(dt); TickTyping(dt); if (fake != null) { nudge.Tick(GameInput.MousePixels + GameInput.LookStick * udt * 900f, dt); fake.Move(nudge.Offset); if ((fakeLeft -= dt) <= 0) EndFake(); } if (creditsRoll != null && creditsWanted) creditsRoll.Tick(dt);
         }

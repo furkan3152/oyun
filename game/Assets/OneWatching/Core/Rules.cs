@@ -11,7 +11,7 @@ namespace OneWatching
         public static int Chapter(string beat) => beat != null && beat.Length > 2 && beat[0] == 'c' && char.IsDigit(beat[1]) && beat[2] == '.' ? beat[1] - '0' : -1;
         public static string Group(string beat) { int d = beat?.IndexOf('.') ?? -1; return d > 0 ? beat.Substring(0, d) : ""; }
         /// <summary>The part before the first underscore: "c3.10".</summary>
-        public static string Short(string beat) { int d = beat?.IndexOf('_') ?? -1; return d > 0 ? beat.Substring(0, d) : beat ?? ""; }
+        public static string Short(string beat) { int d = beat?.IndexOf('_') ?? -1; if (d == 6 && beat.StartsWith("end.co", StringComparison.Ordinal)) d = beat.IndexOf('_', 7); /* the three of the night for two: "end.co_one" is short already */ return d > 0 ? beat.Substring(0, d) : beat ?? ""; }
         public const string StoryStart = "c0.01_cold_open", /** a speedrun begins with the camera in his hand; chapter 0 is taken as done */ SpeedStart = "c1.01_intro_takes", CoopStart = "co1.01_in_the_car"; /** beside the way: he goes home, and comes back to c1.07 */ public const string Supper = "c1.07b_supper";
         /// <summary>Places to go on from, in the order of play: c2.21 stands before c2.04.</summary>
         public static readonly string[] Checkpoints =
@@ -111,6 +111,8 @@ namespace OneWatching
             if (meta.Has(SeenKey) || !meta.Has("endings")) return; var l = new List<string>(); foreach (int i in meta.Get("endings", new List<int>())) if (Endings.Of(i) is { } e && !l.Contains(e)) l.Add(e);
             meta.Set(SeenKey, l); meta.Remove("endings"); if (Endings.Of(meta.Get(LastKey, 0)) == null) { meta.Remove(LastKey); meta.Set("zero_watching", false); } else meta.Set("zero_watching", meta.Get(LastKey, 0) == 6);
         }
+        const string DuoSeenKey = "coop_endings_seen", DuoLastKey = "coop_ending_last"; /** of the night for two: they stand beside the five and count nothing for them */ public static IReadOnlyList<string> SeenByTwo(FlagBag meta) => meta.Get(DuoSeenKey, new List<string>()); public static string LastOfTwo(FlagBag meta) => meta.Get(DuoLastKey, "");
+        public static void AddForTwo(FlagBag meta, string id) { var l = new List<string>(SeenByTwo(meta)); if (!l.Contains(id)) l.Add(id); meta.Set(DuoSeenKey, l); meta.Set(DuoLastKey, id); }
         public static IReadOnlyList<string> Seen(FlagBag meta) => meta.Get(SeenKey, new List<string>()); public static bool Has(FlagBag meta, string id) { foreach (var e in Seen(meta)) if (Beats.Short(e) == Beats.Short(id)) return true; return false; }
         /// <summary>False for an id that is no ending; then nothing changes.</summary>
         public static bool Add(FlagBag meta, string id, float seconds, GameMode mode, string night)

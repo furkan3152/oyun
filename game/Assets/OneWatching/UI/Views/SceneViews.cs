@@ -8,14 +8,16 @@ namespace OneWatching.UI
     /// <summary>The number in the corner. It is there from the first second to the last menu and never moves, blinks or explains itself.</summary>
     public sealed class Counter : VisualElement
     {
-        readonly Label n, w; readonly Shade shade; int shown = int.MinValue; float size = 1, want = 1;
-        public Counter() { this.Cls("counter"); pickingMode = PickingMode.Ignore; Add(shade = new Shade()); Add(n = El.Txt("", "sign counter-n")); Add(w = El.Txt(T.S("ui_watching", "").Trim(), "sign counter-w")); }
-        public void Set(int v) { if (v == shown) return; shown = v; n.Set(Num.Group(v)); }
+        readonly Label n, w, rec; readonly Shade shade; int two = -1, shown = int.MinValue; float size = 1, want = 1;
+        public Counter() { this.Cls("counter"); pickingMode = PickingMode.Ignore; Add(shade = new Shade()); Add(n = El.Txt("", "sign counter-n")); Add(w = El.Txt(T.S("ui_watching", "").Trim(), "sign counter-w")); Add(rec = El.Txt(T.S("co_sys_ui_08", "REC"), "sign counter-w")); rec.Show(false); }
+        public void Set(int v) { if (v == shown) return; shown = v; if (two < 0) n.Set(Num.Group(v)); }
+        /// <summary>The lights are out and the stream is gone: the same corner now counts eyes. -1: the audience again.</summary>
+        public void You(int eyes, bool filmed) { rec.Show(eyes >= 0 && filmed); if (eyes == two) return; two = eyes; n.Set(Num.Group(eyes >= 0 ? eyes : Mathf.Max(0, shown))); w.Set((eyes >= 0 ? T.S("co_sys_ui_07", "") : T.S("ui_watching", "")).Trim()); }
         public int Value => shown;
         /// <summary>In the menu the counter is the title of the game: the same words, larger.</summary>
         public void Big(bool on, bool now) { want = on ? 2.35f : 1f; if (now) { size = want; Apply(); } }
         public void Tick(float dt) { if (size == want) return; size = Mathf.Abs(want - size) < .004f ? want : Mathf.Lerp(size, want, 1 - Mathf.Exp(-dt * 5f)); Apply(); }
-        void Apply() { /* as a title it stands on a finished picture */ shade.Op(Mathf.Clamp01((1.3f - size) * 4f)); n.Font(40 * size); w.Font(40 * size); this.At(Mathf.Lerp(48, 72, (size - 1) / 1.35f), Mathf.Lerp(30, 40, (size - 1) / 1.35f)); }
+        void Apply() { /* as a title it stands on a finished picture */ shade.Op(Mathf.Clamp01((1.3f - size) * 4f)); n.Font(40 * size); w.Font(40 * size); rec.Font(40 * size); this.At(Mathf.Lerp(48, 72, (size - 1) / 1.35f), Mathf.Lerp(30, 40, (size - 1) / 1.35f)); }
     }
 
     /// <summary>
@@ -45,6 +47,11 @@ namespace OneWatching.UI
             for (int k = 1; k < 4; k++) far[k] = Part($"menu_way_{k}", Way); wayDark = Part("menu_way_0", Way);
             var pane = El.Div("menu-part").At(Glass.x, Glass.y).Size(Glass.width, Glass.height).In(stage); pane.style.overflow = Overflow.Hidden; /* the air of the window ends at its frame */ for (int k = 0; k < haze.Length; k++) haze[k] = El.Div("menu-part").Pic($"menu_haze_{k}").Size(420, 820).Op(0).In(pane); cone = El.Div("menu-part").In(pane); for (int i = 0; i < dust.Length; i++) { motes[i] = new Vector4(Roll, Roll, Roll, Roll); dust[i] = El.Div("menu-mote").In(cone); }
             if (traces.Has(MenuTraces.RedCircle)) { var ring = TraceArt.Ring(null); ring.style.position = Position.Absolute; stage.Add(ring.At(X[7] - 120, 262).Size(250, 270)); circle = ring; } // somebody has marked the place where your head would be
+            if (traces.ByTwo is { Count: > 0 } two)
+            { // what a night for two has left: on the ledge under the glass, and in it
+                void Lies(Art a, float x, float y, float w, float h) { a.style.position = Position.Absolute; a.pickingMode = PickingMode.Ignore; stage.Add(a.At(x, y).Size(w, h)); }
+                bool one = two.Has(MenuTraces.OnePhone); if (two.Has(MenuTraces.TwoLetters)) Lies(TraceArt.Letters(null), 1684, 392, 330, 130); if (two.Has(MenuTraces.TwoPhones)) Lies(TraceArt.PhoneLies(null, false), 1392, 676, 74, 26); if (one || two.Has(MenuTraces.TwoPhones)) Lies(TraceArt.PhoneLies(null, one), 1478, 678, 74, 26);
+            }
             for (int i = 0; i < 8; i++) { int n = i; var hot = El.Div("menu-hot").At(X[i] - 45, 230).Size(90, 500).In(stage); hot.pickingMode = PickingMode.Position; hot.RegisterCallback<PointerEnterEvent>(_ => { if (n < Items.Count && Items[n].Enabled) Focus(n); }); hot.RegisterCallback<PointerUpEvent>(e => { if (e.button == 0 && Items[n].Enabled) { e.StopPropagation(); Focus(n); Submit(); } }); }
 
             stage.Add(near = El.Div("menu-board").Pic("menu_board").At(Board.x, Board.y).Size(Board.width, Board.height)); // stands four metres nearer than the window
@@ -162,9 +169,9 @@ namespace OneWatching.UI
     public sealed class DeathPage : Page
     {
         public Action Save; float t; readonly float auto; bool done; readonly Label saveLabel;
-        public DeathPage(Texture picture, string title, string looked, float autoAfter) : base("death")
+        public DeathPage(Texture picture, string title, string looked, float autoAfter, int views = 0) : base("death")
         {
-            auto = autoAfter; var c = El.Div("death-col").In(this); c.Add(El.Div("death-pic").Pic(picture)); c.Add(El.Div("row death-meta", El.Div("death-face", El.Txt("D", "death-face-n")), El.Div("grow", El.Txt(El.Safe(title), "death-title"), El.Txt(T.S("ui_death_meta"), "death-sub")))); if (looked != null) c.Add(El.Txt(looked, "death-looked"));
+            auto = autoAfter; var c = El.Div("death-col").In(this); c.Add(El.Div("death-pic").Pic(picture)); c.Add(El.Div("row death-meta", El.Div("death-face", El.Txt("D", "death-face-n")), El.Div("grow", El.Txt(El.Safe(title), "death-title"), El.Txt(views > 0 ? T.S("ui_death_meta").Replace("3", views.ToString()) : T.S("ui_death_meta"), "death-sub")))); if (looked != null) c.Add(El.Txt(looked, "death-looked"));
             var row = El.Div("row death-buttons").In(c); Button(El.Div("death-b", El.Txt(T.S("ui_death_again"), "death-b-t")).In(row), End); Button(El.Div("death-b", saveLabel = El.Txt(T.S("death_save"), "death-b-t")).In(row), () => Save?.Invoke());
         }
         public void Saved(string text) => saveLabel.Set(text);

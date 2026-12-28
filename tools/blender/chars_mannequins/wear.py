@@ -252,6 +252,7 @@ OUTFITS = {
     'nell': ('female_elegantsuit01', {0: SHIRT('#d2c695', weave=.10), 1: SHIRT('#d2c695', weave=.10)}, 3000, dict(dress=True)),
     'hoodie': ('male_casualsuit02', {0: SHIRT('#8c3f39', weave=.12, fade=.4), 1: dict(c='#4a5360', mode='tone', k=.8)}, 2700, dict(hoodie=True)),
     'danny': ('male_casualsuit05', {0: dict(c='#5c5239', mode='tone', k=.9), 1: dict(c='#3c4654', mode='tone', k=.7), 2: SHIRT('#8c3f39', weave=.12, fade=.4), 3: dict(c='#40301f', mode='tone')}, 3900, dict(hood=2)),      # the canvas jacket, and the old red hood that comes out of its collar
+    'zoe': ('male_casualsuit02', {0: dict(c='#4a5040', mode='plain', weave=.05, sm=.40), 1: dict(c='#26282b', mode='tone', k=.6)}, 3000, dict(bomber=True)),      # her bomber jacket, on a shop figure
     'shoes_brown': ('shoes02', {'*': dict(c='#4a3426', mode='tone', k=.7, sm=.45)}, 900, {}),
     'shoes_black': ('shoes04', {'*': dict(c='#2b2826', mode='tone', k=.6, sm=.5)}, 900, {}),
     'shoes_white': ('shoes06', {'*': dict(c='#a8a395', mode='tone', k=.8, sm=.35)}, 900, {}),
@@ -282,7 +283,7 @@ def outfit(oid, R, folder, material, first=None, textures=True):
         V[sk, 0] *= fl
         V[sk, 1] = cx[1] + (V[sk, 1] - cx[1]) * (1 + .62 * t ** 1.2)
         V[sk, 2] = top - (top - z) * 1.30
-    if opt.get('hoodie'):
+    if opt.get('hoodie') or opt.get('bomber'):
         i0 = np.unique([i for f in ps[0] for i in c['F'][f]])
         t = mesh_object('t', V, c['F'])
         n = vnormals(t.data)
@@ -351,6 +352,34 @@ def outfit(oid, R, folder, material, first=None, textures=True):
             r = np.sin(a * 150) * .5 + .5
             col[rib] *= (.78 + .3 * r[rib])[:, None]
             return smooth(-.001 * k, .002 * k, e) * fr * .0016 + rib * r * .0012
+    if opt.get('bomber'):
+
+        def extra(Pp, Nn, pid, col):                                # dark ribs at hem, cuffs and neck, a zip, two slanted pockets
+            x, z = np.abs(Pp[:, 0]), Pp[:, 2]
+            up = pid == 0
+            hz = Pp[up & (x < .16 * k)][:, 2].min()
+            rib = up & (z < hz + .055 * k) & (x < .24 * k)
+            for N in ('Left', 'Right'):
+                a, b = B[N + 'LowerArm'][1], B[N + 'Hand'][1]
+                d = b - a
+                q = (Pp - a) @ d / (d @ d)
+                ln_ = np.linalg.norm(d)
+                near = up & (np.linalg.norm(Pp - b, axis=1) < .15 * k)
+                e_ = q[near].max() if near.any() else 1.
+                rib |= near & (q > e_ - .055 * k / ln_)
+            nk = B['Neck'][1]
+            rib |= up & (np.linalg.norm((Pp - nk)[:, :2], axis=1) < .085 * k) & (z > nk[2] - .012 * k)
+            fr = (Nn[:, 1] < -.1) & up & ~rib
+            zp = smooth(.0075 * k, .0055 * k, x) * fr
+            tooth = np.sin(z / k * 2 * np.pi / .0045) * .5 + .5
+            pk = np.abs((z - B['Spine'][1][2] - .045 * k) - .95 * (x - .115 * k))
+            po = smooth(.0024 * k, .0009 * k, pk) * (np.abs(x - .115 * k) < .042 * k) * fr
+            t = np.where(np.abs(Nn[:, 0]) + np.abs(Nn[:, 1]) > .2, np.arctan2(Pp[:, 1], Pp[:, 0]) * 130 + z / k * 40, z / k * 1500)
+            r_ = np.sin(t) * .5 + .5
+            col[rib] = hexc('#1d1e20') * (.75 + .55 * r_[rib])[:, None]
+            col[:] = mix(col, np.tile(hexc('#5b5a55'), (len(col), 1)) * (.55 + .7 * tooth)[:, None], zp * (x < .004 * k) * .9)
+            col[:] = mix(col, col * .45, np.clip(po + zp * (x >= .004 * k) * .6, 0, 1))
+            return rib * r_ * .0012 + zp * .0010 * tooth - po * .0012
     if opt.get('tie'):
         def extra(Pp, Nn, pid, col):
             from scipy.ndimage import binary_closing, binary_opening

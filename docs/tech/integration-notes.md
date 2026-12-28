@@ -253,12 +253,17 @@ OW_LAYOUT=$N $U -batchmode -nographics -projectPath game -runTests -testPlatform
 #    Both malls in the EditMode tests:
 OW_LAYOUT_NEXT=$N $U -batchmode -nographics -projectPath game -runTests -testPlatform EditMode -testResults Logs/edit2.xml -logFile game/Logs/edit2.log
 
-# 6. Two players on one machine. The host starts the run by itself when the partner is there (no -mode here).
-xvfb-run -a "$G" -coophost -coopport 7777 -profile host -logFile /tmp/ow-host.log &
+# 6. Two players on one machine, each with its own automatic player. Both wait in the menu until they have found each other, then the host begins.
+#    They keep their files in duo_host and duo_join, so nobody's saves are touched. -byhand: you play that copy yourself.
+xvfb-run -a "$G" -duo host -mute -logFile /tmp/ow-host.log &
 HOST=$!
-xvfb-run -a "$G" -coopjoin 127.0.0.1 -coopport 7777 -profile guest -logFile /tmp/ow-guest.log &
+xvfb-run -a "$G" -duo join -mute -logFile /tmp/ow-guest.log &
 GUEST=$!
-sleep 90; kill $GUEST; sleep 15; tail -40 /tmp/ow-host.log; kill $HOST     # the host must say that the partner left and play on
+sleep 90; kill $GUEST; sleep 15; tail -40 /tmp/ow-host.log     # the host must say that the partner is gone, the figure in the friend's clothes appears, the night goes on
+xvfb-run -a "$G" -duo join -mute -logFile /tmp/ow-guest2.log &   # and he comes back at the step the host has reached
+GUEST=$!; sleep 60; kill $GUEST $HOST
+#    A bad line, to be given to both: -lag 200 (ms, there and back) -jitter 60 -loss 3 (percent). Only what may get lost is lost; what must arrive comes late.
+#    Host only: -checkpoint co2.04_the_drum, -continue, -difficulty Lost. Another port: -coopport 7778 for both. Two machines: -coophost, -coopjoin <address>.
 ```
 
 Then by hand, with a gamepad only: menu → New Story → c0.01; pause during a cutscene, a repair and a chase; hold [Skip] in c1.07; die and come back; quit and continue; 21:9 window; reduced flicker, hold/toggle and captions on.

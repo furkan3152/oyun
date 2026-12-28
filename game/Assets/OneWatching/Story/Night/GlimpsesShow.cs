@@ -78,7 +78,7 @@ namespace OneWatching
         }
         /// <summary>He takes his place. Appear makes him as every scene expects him; that he does nothing here is in the pose, so nothing has to be put back when a scene takes him.</summary>
         void Comes(StoryState s, IPeeky he, GlimpsePlace p, float y) { var root = p.Root; var pl = G.Player; he.Appear(new Vector3(root.x, y, root.y), p.Yaw, PeekyState.Display); he.LookAt(pl.Cam ? pl.Cam.transform : pl.Transform); he.SetPose(PoseOf(p, p.There ? "_there" : "")); ours = true; Hook(s); }
-        void Started(StoryState s, GlimpsePlace p) { now = p; wrote = creaked = bare = leaving = false; look = 0f; after = null; book.Begin(p.Slot, G.Game.RunTime); Hook(s); }
+        void Started(StoryState s, GlimpsePlace p) { now = p; wrote = creaked = bare = leaving = false; look = 0f; after = null; book.Begin(p.Slot, G.Game.RunTime); if (GameState.Args.Autoplay) Debug.Log(FormattableString.Invariant($"GLIMPSE {p.Id} begins in {Beats.Short(beat?.Id)} t={G.Game.RunTime:0.0} from {Flat(G.Player.EyePos, p.Edge):0.0} m")); Hook(s); }
         void Hook(StoryState s) { if (hooked == s.Beat) return; hooked = s.Beat; s.OnLeave(Leave); }
         static string PoseOf(GlimpsePlace p, string how) => "glimpse_" + (p.Left ? "left" : "right") + (p.Low ? "_low" : "") + how;
         /// <summary>Is he still where the glimpse has put him? A scene that wants him changes his state, his place or his pose, and then he is the scene's.</summary>
@@ -122,7 +122,7 @@ namespace OneWatching
         }
         void Over(GlimpseEnd how)
         {
-            G.Audio?.Mute(Quiet, 0f, 3f); book.End(now.Slot, how, G.Game.RunTime); if (how != GlimpseEnd.Broken) { after = now; ended = how; afterFor = 0f; traced = settled = put = false; } now = null; act = null; still = null; leaving = false;
+            G.Audio?.Mute(Quiet, 0f, 3f); book.End(now.Slot, how, G.Game.RunTime); if (GameState.Args.Autoplay) Debug.Log($"GLIMPSE {now.Id} ends: {how}"); if (how != GlimpseEnd.Broken) { after = now; ended = how; afterFor = 0f; traced = settled = put = false; } now = null; act = null; still = null; leaving = false;
         }
 
         // ------------------------------------------------------------------ those that never move while he looks

@@ -74,21 +74,4 @@ namespace OneWatching.Coop
         public bool Offer(byte step, bool inView) { Wanted = step; if (!Has) { Has = true; Shown = step; return true; } if (inView) return false; Shown = step; return true; }
     }
 
-    /// <summary>Peeky goes to whoever centred him last. A glance under the dwell time does not count.</summary>
-    public sealed class AttentionRace
-    {
-        float mine, theirs; bool iFeed, theyFeed; public bool PartnerOwns { get; private set; } public bool IFeed => iFeed; public bool TheyFeed => theyFeed; public bool Anyone { get; private set; }
-        public void Reset() { mine = theirs = 0; iFeed = theyFeed = PartnerOwns = Anyone = false; }
-        public void Tick(float dt, bool iCentre, bool theyCentre, float dwell) => Tick(dt, iCentre, theyCentre, dwell, dwell);
-        /// <param name="mineAfter">how long I have to look; my own chat may make it shorter</param><param name="theirsAfter">how long the other one has to</param>
-        public void Tick(float dt, bool iCentre, bool theyCentre, float mineAfter, float theirsAfter)
-        {
-            mine = iCentre ? mine + dt : 0; theirs = theyCentre ? theirs + dt : 0;
-            bool a = mine >= mineAfter, b = theirs >= theirsAfter, gainA = a && !iFeed, gainB = b && !theyFeed; iFeed = a; theyFeed = b;
-            if (gainA && gainB) { Anyone = true; return; } // same frame: he stays with the one he had
-            if (gainA) { PartnerOwns = false; Anyone = true; } else if (gainB) { PartnerOwns = true; Anyone = true; }
-        }
-        /// <summary>The partner is gone or caught.</summary>
-        public void Release() { theirs = 0; theyFeed = false; PartnerOwns = false; }
-    }
 }

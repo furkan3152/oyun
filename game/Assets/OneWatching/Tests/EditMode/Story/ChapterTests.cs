@@ -11,7 +11,7 @@ namespace OneWatching.Tests
     public class ChapterTests
     {
         static List<Beat> all; static List<Beat> Written => all ??= typeof(StoryRunner).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(Chapter).IsAssignableFrom(t)).Select(t => (Chapter)Activator.CreateInstance(t)).OrderBy(c => c.Order).SelectMany(c => c.Beats()).ToList();
-        static IEnumerable<string> Sources { get { string story = Malls.Asset("OneWatching/Story"); foreach (var d in new[] { "Chapters", "Deaths" }) if (Directory.Exists(Path.Combine(story, d))) foreach (var f in Directory.GetFiles(Path.Combine(story, d), "*.cs")) yield return f; foreach (var f in Directory.GetFiles(Malls.Asset("OneWatching/Tests/EditMode/Story"), "Example*.cs")) yield return f; } }
+        static IEnumerable<string> Sources { get { string story = Malls.Asset("OneWatching/Story"); foreach (var d in new[] { "Chapters", "Coop", "Deaths" }) if (Directory.Exists(Path.Combine(story, d))) foreach (var f in Directory.GetFiles(Path.Combine(story, d), "*.cs")) yield return f; foreach (var f in Directory.GetFiles(Malls.Asset("OneWatching/Tests/EditMode/Story"), "Example*.cs")) yield return f; } }
 
         [Test] public void EveryBeatStandsInTheOrderOfThePlan()
         {
@@ -23,7 +23,7 @@ namespace OneWatching.Tests
             }
         }
         [Test] public void CheckpointsAreThoseOfTheList() { foreach (var b in Written) Assert.AreEqual(Beats.Checkpoints.Contains(b.Id), b.Checkpoint, b.Id); }
-        [Test] public void AnEndingHasTheIdOfTheFile() { foreach (var b in Written.Where(b => b.Id.StartsWith("end.", StringComparison.Ordinal))) Assert.IsTrue(EndingBook.Current.Endings.Any(e => e.Scene == b.Id), b.Id); }
+        [Test] public void AnEndingHasTheIdOfTheFile() { foreach (var b in Written.Where(b => b.Id.StartsWith("end.", StringComparison.Ordinal))) Assert.IsTrue(EndingBook.Current.Endings.Concat(EndingBook.Current.Coop.Endings).Any(e => e.Scene == b.Id), b.Id); }
 
         /// <summary>Ids of lines in the code of the chapters. A line somebody may still have to write is asked for with Has.</summary>
         [Test] public void EveryLineThatIsSpokenIsWritten()
@@ -44,10 +44,10 @@ namespace OneWatching.Tests
 
         // ---- the guide
         static string Guide => File.ReadAllText(Repo.Need("docs/tech/story-authoring.md")).Replace("\r", "");
-        [TestCase("ExampleChapter.cs")] [TestCase("ExampleDeath.cs")] public void TheGuideShowsTheCodeThatCompiles(string file) => StringAssert.Contains(File.ReadAllText(Malls.Asset("OneWatching/Tests/EditMode/Story/" + file)).Replace("\r", "").Trim(), Guide);
+        [TestCase("ExampleChapter.cs")] [TestCase("ExampleDeath.cs")] [TestCase("ExamplePair.cs")] public void TheGuideShowsTheCodeThatCompiles(string file) => StringAssert.Contains(File.ReadAllText(Malls.Asset("OneWatching/Tests/EditMode/Story/" + file)).Replace("\r", "").Trim(), Guide);
         [Test] public void EveryWordOfTheGuideExists()
         {
-            string g = Guide; void Check(string owner, Type t) { if (owner is "d" or "he") g = Guide.Substring(Guide.IndexOf("## 5. A death", StringComparison.Ordinal)); var have = new HashSet<string>(t.GetMembers().Select(m => m.Name)); foreach (var i in t.GetInterfaces()) have.UnionWith(i.GetMembers().Select(m => m.Name)); var gone = Regex.Matches(g, @"(?<![\w.])" + Regex.Escape(owner) + @"\??\.(\w+)").Cast<Match>().Select(m => m.Groups[1].Value).Where(n => !have.Contains(n)).Distinct(); CollectionAssert.IsEmpty(gone, owner); }
+            string g = Guide; void Check(string owner, Type t) { if (owner is "d" or "he") g = Guide.Substring(Guide.IndexOf("## 5. A death", StringComparison.Ordinal), Guide.IndexOf("## 5b.", StringComparison.Ordinal) - Guide.IndexOf("## 5. A death", StringComparison.Ordinal)); var have = new HashSet<string>(t.GetMembers().Select(m => m.Name)); foreach (var i in t.GetInterfaces()) have.UnionWith(i.GetMembers().Select(m => m.Name)); var gone = Regex.Matches(g, @"(?<![\w.])" + Regex.Escape(owner) + @"\??\.(\w+)").Cast<Match>().Select(m => m.Groups[1].Value).Where(n => !have.Contains(n)).Distinct(); CollectionAssert.IsEmpty(gone, owner); }
             Check("c", typeof(StoryContext)); Check("G", typeof(G)); Check("G.Enemies", typeof(IEnemies)); Check("G.Player", typeof(IPlayer)); Check("G.World", typeof(IWorld)); Check("G.Things", typeof(IThings)); Check("G.Run", typeof(NightRun)); Check("G.Run.Panels", typeof(NightPanels)); Check("G.Coop", typeof(ICoop)); Check("HidePlaces", typeof(HidePlaces)); Check("Side", typeof(Side)); Check("d", typeof(DeathShot)); Check("he", typeof(IPeeky)); Check("NightPanels", typeof(NightPanels)); Check("ShutterDial", typeof(ShutterDial));
         }
     }

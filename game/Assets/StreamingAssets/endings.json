@@ -81,5 +81,48 @@
       "filmed_by": "ui_filmed_by_4",
       "menu": "black_tape"
     }
-  ]
+  ],
+  "coop": {
+    "variables": {
+      "car_past_line": { "type": "bool", "default": false },
+      "stayed": { "type": "bool", "default": false },
+      "both_outside": { "type": "bool", "default": false },
+      "he_sat": { "type": "bool", "default": false }
+    },
+    "endings": [
+      {
+        "id": "end.co_none",
+        "order": 1,
+        "window": "co3.04_who_sits",
+        "when": "he_sat",
+        "scene": "end.co_none",
+        "epilogue": "after",
+        "title": "ui_ending_co_none",
+        "filmed_by": "ui_filmed_by_co_none",
+        "menu": "two_letters"
+      },
+      {
+        "id": "end.co_one",
+        "order": 2,
+        "window": "co3.04_who_sits",
+        "when": "car_past_line or stayed",
+        "scene": "end.co_one",
+        "epilogue": "after",
+        "title": "ui_ending_co_one",
+        "filmed_by": "ui_filmed_by_co_one",
+        "menu": "one_phone"
+      },
+      {
+        "id": "end.co_two",
+        "order": 3,
+        "window": "co3.06_forty_two",
+        "when": "both_outside",
+        "scene": "end.co_two",
+        "epilogue": "after",
+        "title": "ui_ending_co_two",
+        "filmed_by": "ui_filmed_by_co_two",
+        "menu": "two_phones"
+      }
+    ]
+  }
 }

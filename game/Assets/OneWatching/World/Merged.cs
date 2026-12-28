@@ -11,7 +11,7 @@ namespace OneWatching.World
     /// The things themselves stay where they are, only not drawn. As soon as anybody moves, hides or paints one of them it leaves the mesh and is drawn by itself again, in the same frame.</summary>
     sealed partial class Merged : IDisposable
     {
-        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 6; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** a part of a room with fewer triangles of one material than this is not worth a draw of its own */ const int Few = 3000; /** no mesh gets larger than this */ const int FullVertices = 300000;
+        /** edge of the parts a large room is cut into, for the picture and for the shadows */ const float Cell = 13, ShadowCell = 9; /** larger meshes are drawn alone: a copy of each would cost more memory than its draws cost time */ const int MostVertices = 30000; /** a part of a room with fewer triangles of one material than this is not worth a draw of its own */ const int Few = 5000; /** no mesh gets larger than this */ const int FullVertices = 300000;
         /** a shadow mesh has fewer triangles: what is closer together than this (in metres) becomes one point */ const float ShadowStep = .03f;
         /// <summary>Layers of the shadow meshes: from FirstSlot one for every lamp that knows which rooms it reaches, and bit 7 for all other lights. Bit 0 belongs to everything that is not merged. A light with a shadow has to ask for both, or the building throws none in its light.</summary>
         public const int Slots = 6, FirstSlot = 8; public const uint Everything = 1u | 1u << 7; public static uint Slot(int i) => 1u | 1u << (FirstSlot + i);
@@ -44,7 +44,9 @@ namespace OneWatching.World
                 m.Renderers[zone].Clear(); m.Renderers[zone].AddRange(rest); Alone += rest.Count;
             }
             // In a large hall most materials lie about in crumbs: those are drawn as one for the whole room.
-            var whole = new Dictionary<(int zone, Material look, int cell, int kind), List<(Part p, int sub)>>(); foreach (var (k, l) in groups) { long n = 0; foreach (var (p, sub) in l) n += p.Mesh.GetIndexCount(sub); var to = k.kind < 4 && n < Few * 3 ? (k.zone, k.look, -2, k.kind) : k; if (whole.TryGetValue(to, out var have)) have.AddRange(l); else whole[to] = l; } groups = whole;
+            var whole = new Dictionary<(int zone, Material look, int cell, int kind), List<(Part p, int sub)>>(); foreach (var (k, l) in groups) { long n = 0; foreach (var (p, sub) in l) n += p.Mesh.GetIndexCount(sub); var to = k.kind < 4 && n < Few * 3 ? (k.zone, k.look, -2, k.kind) : k; if (whole.TryGetValue(to, out var have)) have.AddRange(l); else whole[to] = l; }
+            // A handful of small things goes along with the large ones of the same room and material, if there are any; it is then drawn from any distance.
+            foreach (var k in new List<(int zone, Material look, int cell, int kind)>(whole.Keys)) { if (k.kind != 1 || k.cell > -1) continue; long n = 0; foreach (var (p, sub) in whole[k]) n += p.Mesh.GetIndexCount(sub); if (n < 1800 && (whole.TryGetValue((k.zone, k.look, -2, 0), out var large) || whole.TryGetValue((k.zone, k.look, -1, 0), out large))) { large.AddRange(whole[k]); whole.Remove(k); } } groups = whole;
             if (Tiers.Now.Lean) { Later(groups); return; }
             int room = -1; foreach (var (k, l) in groups) { /* room by room: never more than the meshes of one are held twice */ if (k.zone != room) { sources.Clear(); room = k.zone; } foreach (int _ in Join(k.zone, k.look, k.kind, l, FullVertices)) { } }
             sources.Clear(); lesser.Clear(); foreach (var t in all) foreach (var p in t.Parts) p.R.forceRenderingOff = true;
@@ -87,7 +89,7 @@ namespace OneWatching.World
             var vs = new NativeArray<Vert>(shadow ? 0 : vertices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ds = new NativeArray<Dark>(shadow ? vertices : 0, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ix = new NativeArray<uint>(indices, Allocator.Temp, NativeArrayOptions.UninitializedMemory); int v = 0, n = 0; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
             for (int q = from; q < to; q++)
             {
-                var (p, sub) = l[q]; var s = Of(p.Mesh); var tris = Tris(p, s, sub, shadow); int used = Order(tris, s.P.Length); var at = p.At; var turn = at.inverse.transpose; bool turned = at.determinant < 0; c.Small = Mathf.Max(c.Small, p.Small); bool hn = s.N.Length > 0, ht = s.T.Length > 0, hc = s.C.Length > 0, hu = s.U.Length > 0, hv = s.V.Length > 0;
+                var (p, sub) = l[q]; var s = Of(p.Mesh); var tris = Tris(p, s, sub, shadow); int used = Order(tris, s.P.Length); var at = p.At; var turn = at.inverse.transpose; bool turned = at.determinant < 0; if (kind % 4 > 0) c.Small = Mathf.Max(c.Small, p.Small); bool hn = s.N.Length > 0, ht = s.T.Length > 0, hc = s.C.Length > 0, hu = s.U.Length > 0, hv = s.V.Length > 0;
                 for (int i = 0; i < used; i++)
                 {
                     int o = order[i]; var pos = at.MultiplyPoint3x4(s.P[o]); lo = Vector3.Min(lo, pos); hi = Vector3.Max(hi, pos); var nr = hn ? turn.MultiplyVector(s.N[o]).normalized : Vector3.up; var fn = new Four(nr.x, nr.y, nr.z, 0); var u = hu ? s.U[o] : default; if (shadow) { ds[v + i] = new Dark { P = pos, N = fn, U = u }; continue; }

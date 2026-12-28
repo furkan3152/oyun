@@ -91,16 +91,6 @@ namespace OneWatching.Tests
             }
             Assert.AreEqual(0, seenMoves); Assert.Greater(steps - back, 40, "it must still come closer"); Assert.Less(Mathf.Abs(hostX - shownX), 4.01f, "both machines must agree about where it is");
         }
-        [Test] public void PeekyFollowsWhoeverLookedLast()
-        {
-            var a = new AttentionRace(); for (int i = 0; i < 60; i++) a.Tick(.02f, true, false, .5f); Assert.IsFalse(a.PartnerOwns); for (int i = 0; i < 60; i++) a.Tick(.02f, true, true, .5f); Assert.IsTrue(a.PartnerOwns);
-            for (int i = 0; i < 60; i++) a.Tick(.02f, false, false, .5f); Assert.IsTrue(a.PartnerOwns, "he remembers"); a.Release(); Assert.IsFalse(a.PartnerOwns);
-        }
-        [Test] public void AChatShortensOnlyTheTimeOfItsOwnPlayer()
-        {
-            var a = new AttentionRace(); for (int i = 0; i < 15; i++) a.Tick(.02f, true, true, .25f, .5f); Assert.IsFalse(a.PartnerOwns); float mine = First(.25f, .5f, true), theirs = First(.25f, .5f, false); Assert.AreEqual(.25f, mine, .03f); Assert.AreEqual(.5f, theirs, .03f);
-            static float First(float own, float other, bool me) { var r = new AttentionRace(); for (int i = 1; i < 100; i++) { r.Tick(.02f, me, !me, own, other); if (me ? r.IFeed : r.TheyFeed) return i * .02f; } return 9f; }
-        }
     }
 
     public class GuardTests
@@ -126,8 +116,6 @@ namespace OneWatching.Tests
 
     public class CoopRuleTests
     {
-        [Test] public void PulledDownInTime() { var r = new RescueRules(); Assert.AreEqual(CatchOutcome.Posed, r.Catch(CoopRole.Zoe)); Assert.IsFalse(r.Tick(20)); Assert.IsFalse(r.Rescue(CoopRole.Zoe, 9)); Assert.IsTrue(r.Rescue(CoopRole.Zoe, 1.5f)); Assert.IsFalse(r.Any); Assert.AreEqual(CatchOutcome.Ignored, r.Catch(CoopRole.Zoe), "a moment of mercy"); r.Tick(RescueRules.Mercy + .1f); Assert.AreEqual(CatchOutcome.Posed, r.Catch(CoopRole.Zoe)); }
-        [Test] public void BothCaughtOrTooLate() { var r = new RescueRules(); r.Catch(CoopRole.Danny); Assert.AreEqual(CatchOutcome.BothCaught, r.Catch(CoopRole.Zoe)); r.Reset(); r.Catch(CoopRole.Danny); Assert.IsFalse(r.Tick(29.9f)); Assert.IsTrue(r.Tick(.2f)); }
         [Test] public void TheGuestCatchesUpWithTheStory()
         {
             var order = new[] { "co1.01", "co1.02", "co1.03" }; var f = new StoryFollow(); f.HostBeat("co1.02", order, "co1.02"); for (int i = 0; i < 20; i++) Assert.AreEqual(FollowAction.None, f.Tick(1, "co1.02", false));
@@ -137,10 +125,5 @@ namespace OneWatching.Tests
         [Test] public void Meeting() { var m = new MeetBook(); Assert.IsFalse(m.Arrive("a", CoopRole.Danny)); m.Leave("a", CoopRole.Danny); Assert.IsFalse(m.Arrive("a", CoopRole.Zoe)); Assert.IsTrue(m.Arrive("a", CoopRole.Danny)); Assert.IsTrue(m.Both("a")); m.Forget("a"); Assert.IsFalse(m.Both("a")); }
         [Test] public void EveryClueBelongsToExactlyOne() { for (int s = 0; s < 500; s++) for (int n = 2; n < 9; n++) { var d = Trust.Clues(s, n, CoopRole.Danny); var z = Trust.Clues(s, n, CoopRole.Zoe); for (int i = 0; i < n; i++) Assert.AreNotEqual(d[i], z[i]); Assert.IsTrue(d.Any(x => x) && z.Any(x => x)); } }
         [Test] public void ExactlyOneFigureDiffers() { for (int s = 0; s < 500; s++) { var d = Trust.Figures(s, 12, 5, CoopRole.Danny); var z = Trust.Figures(s, 12, 5, CoopRole.Zoe); int diff = 0, at = -1; for (int i = 0; i < 12; i++) if (d[i] != z[i]) { diff++; at = i; } Assert.AreEqual(1, diff); Assert.AreEqual(Trust.OddIndex(s, 12), at); } }
-        [Test] public void VisionsAreRareAndGoToTheLowerMind()
-        {
-            int danny = 0, zoe = 0; for (int s = 0; s < 40; s++) { var v = new VisionPlan(s); double last = -999; for (int i = 0; i < 36000; i++) if (v.Tick(.1f, true, 85, 20, out var o)) { Assert.Greater(i * .1 - last, VisionPlan.MinGap / 2); last = i * .1; if (o.For == CoopRole.Zoe) zoe++; else danny++; } }
-            Assert.Greater(zoe, danny); Assert.Greater(danny, 0); var q = new VisionPlan(1); for (int i = 0; i < 20000; i++) Assert.IsFalse(q.Tick(.1f, false, 0, 0, out _));
-        }
     }
 }

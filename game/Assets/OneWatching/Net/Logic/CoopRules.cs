@@ -3,30 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace OneWatching.Coop
 {
-    public enum CatchOutcome { Ignored, Posed, BothCaught }
-    /// <summary>Host rules for being caught: posed on a plinth, 30 seconds for the partner, both caught reloads the checkpoint.</summary>
-    public sealed class RescueRules
-    {
-        public const float Seconds = 30f, Mercy = 4f, Reach = 2.6f;
-        readonly bool[] caught = new bool[2]; readonly float[] mercy = new float[2];
-        public float Left { get; private set; }
-        public bool IsCaught(CoopRole r) => caught[(int)r]; public bool Any => caught[0] || caught[1];
-        public void Reset() { caught[0] = caught[1] = false; mercy[0] = mercy[1] = 0; Left = 0; }
-        public CatchOutcome Catch(CoopRole r)
-        {
-            int i = (int)r; if (caught[i] || mercy[i] > 0) return CatchOutcome.Ignored;
-            caught[i] = true; if (caught[1 - i]) return CatchOutcome.BothCaught;
-            Left = Seconds; return CatchOutcome.Posed;
-        }
-        /// <summary>True once, when time ran out.</summary>
-        public bool Tick(float dt)
-        {
-            mercy[0] = Mathf.Max(0, mercy[0] - dt); mercy[1] = Mathf.Max(0, mercy[1] - dt);
-            if (!Any || Left <= 0) return false; Left -= dt; if (Left > 0) return false; Left = 0; return true;
-        }
-        public bool Rescue(CoopRole who, float distance)
-        { int i = (int)who; if (!caught[i] || caught[1 - i] || distance > Reach) return false; caught[i] = false; mercy[i] = Mercy; Left = 0; return true; }
-    }
 
     public enum FollowAction { None, Start }
     /// <summary>Guest side: both machines run the same chapter script. The host's beat wins when they drift apart.</summary>
@@ -36,12 +12,12 @@ namespace OneWatching.Coop
         public void Reset() { hostBeat = null; check = restarted = false; wait = 0; pardon = 0; }
         /// <summary>Both players died: each machine reloads by itself, so the host's restart is expected.</summary>
         public void ExpectRestart() => pardon = 1;
-        public void HostBeat(string beat, IReadOnlyList<string> order, string localBeat)
+        public void HostBeat(string beat, IReadOnlyList<string> order, string localBeat, bool atOnce = false)
         {
             int now = IndexOf(order, beat), was = IndexOf(order, hostBeat); restarted = false;
             if (hostBeat != null && now <= was) { if (pardon > 0) pardon--; else restarted = true; } // the host went back or started over
             hostBeat = beat; check = true; int local = IndexOf(order, localBeat);
-            wait = restarted ? 0 : local < 0 ? 0 : now - local > 1 ? 1f : Grace; // already two beats behind: do not make the host wait
+            wait = restarted || atOnce ? 0 : local < 0 ? 0 : now - local > 1 ? 1f : Grace; // already two beats behind: do not make the host wait
         }
         public FollowAction Tick(float dt, string localBeat, bool localBusy)
         {
@@ -101,27 +77,4 @@ namespace OneWatching.Coop
         }
     }
 
-    public enum VisionKind { ExtraFigure, Double, Applauder }
-    public struct Vision { public CoopRole For; public VisionKind Kind; public uint Seed; }
-    /// <summary>
-    /// Things only one player sees. The host decides when, for whom and what; the other player is told nothing.
-    /// The way out is always the same and always works: ask the partner to look. A vision fades under the partner's eyes, a real figure does not.
-    /// No false scrape, no false Peeky: those two never lie.
-    /// </summary>
-    public sealed class VisionPlan
-    {
-        public const float MinGap = 110f, MaxGap = 200f; Trust.Rng rng; float left; int streak; CoopRole lastFor; VisionKind lastKind = (VisionKind)(-1);
-        public VisionPlan(int seed) { rng = new Trust.Rng((uint)seed ^ 0x51510000u); left = Gap(); }
-        float Gap() => MinGap + (MaxGap - MinGap) * rng.Unit();
-        /// <param name="allowed">false in cutscenes, the chapel, a chase, while someone is caught</param>
-        public bool Tick(float dt, bool allowed, float dannySanity, float zoeSanity, out Vision v)
-        {
-            v = default; if (!allowed) return false;
-            left -= dt * (1f + (200f - dannySanity - zoeSanity) / 200f); if (left > 0) return false; left = Gap();
-            float p = Mathf.Clamp(0.5f + (zoeSanity - dannySanity) / 200f, 0.2f, 0.8f); var who = rng.Unit() < p ? CoopRole.Danny : CoopRole.Zoe;
-            if (who == lastFor && streak >= 2) who = (CoopRole)(1 - (int)who); streak = who == lastFor ? streak + 1 : 1; lastFor = who;
-            var kind = (VisionKind)rng.Range(3); if (kind == lastKind) kind = (VisionKind)(((int)kind + 1) % 3); lastKind = kind;
-            v = new Vision { For = who, Kind = kind, Seed = rng.Next() }; return true;
-        }
-    }
 }

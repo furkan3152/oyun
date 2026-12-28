@@ -6,6 +6,7 @@ namespace OneWatching
     {
         Vector3 vel, lastSafe, planar; float fallSpeed, crouch01, eyeHeight = StandEye, bodyYaw, noise, safeT, slideT, airT; bool running, grounded = true, crouchWanted; string surface = "tile"; string room;
 
+        Vector3 pull; /** asked anew every frame: whoever forgets it lets go */ public void Pull(Vector3 metresPerSecond) { metresPerSecond.y = 0f; pull = Vector3.ClampMagnitude(metresPerSecond, 3f); }
         void TickMove(float dt)
         {
             if (stance == Stance.Climbing) { TickClimb(dt); return; }
@@ -15,7 +16,7 @@ namespace OneWatching
             if (control)
             {
                 if (bot) { wish = botDir; wantRun = botRun; }
-                else { Vector2 m = GameInput.Move; wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y); wantRun = GameInput.Held(GameAction.Run) && (view != ViewMode.First || m.y > 0.1f); }
+                else { Vector2 m = GameInput.Move; wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y); wantRun = GameInput.Held(GameAction.Run) && G.Coop is not { HandInHand: true } && (view != ViewMode.First || m.y > 0.1f); }
                 if (peekHeld > 0f && !bot) wish *= 0.35f; // leaning, not walking
             }
             bool twoHands = TwoHands, busy = film.State == FilmModel.Phase.Up || phone;
@@ -23,7 +24,7 @@ namespace OneWatching
             if (!(canRun && !twoHands && !busy && wish.sqrMagnitude > 0.2f && crouch01 < 0.6f)) stamina.Tick(false, Panic01, dt);
 
             // crouch, and the slide you get for crouching out of a run
-            bool crouchNow = ForceCrouch || (control && GameInput.Held(GameAction.Crouch)), pushes = wish.sqrMagnitude > 0.2f && grounded;
+            bool crouchNow = ForceCrouch || (control && GameInput.Held(GameAction.Crouch) && G.Coop is not { HandInHand: true }), pushes = wish.sqrMagnitude > 0.2f && grounded;
             // under a grille that hangs a metre up he ducks by himself, and comes up behind it
             bool low = duck.Tick(pushes, pushes && LowAhead(wish.normalized), duck.On && !HeadRoom(), dt);
             if (crouchNow && !crouchWanted && wasRunning && planar.magnitude > 3.8f && grounded) { slideT = 0.62f; G.Audio?.Sfx("foot_shuffle", body.position, 1f); Noise(0.35f); }
@@ -51,10 +52,10 @@ namespace OneWatching
                 for (int i = 0; i < n; i++)
                 {
                     fallSpeed = cc.isGrounded && fallSpeed > 0f ? 3.4f : Mathf.Min(fallSpeed + 14f * s, 18f);
-                    cc.Move((planar + Vector3.down * fallSpeed) * s); if (cc.isGrounded) { if (airT > 0.12f) Landed(fallSpeed); airT = 0f; } else airT += s;
+                    cc.Move((planar + pull + Vector3.down * fallSpeed) * s); if (cc.isGrounded) { if (airT > 0.12f) Landed(fallSpeed); airT = 0f; } else airT += s;
                 }
                 grounded = cc.isGrounded || airT < 0.12f;
-            }
+            } pull = Vector3.zero;
             Vector3 moved = body.position - before; float rise = moved.y; moved.y = 0f; vel = dt > 0f ? moved / dt : Vector3.zero; vel.y = rise / dt;
             if (wasGrounded && grounded && Mathf.Abs(rise) > 0.02f && Mathf.Abs(rise) < 0.45f) head.StepUp(rise);
             if (planar.magnitude > 0.5f && moved.magnitude < planar.magnitude * dt * 0.4f) planar = Ease.To(planar, moved / dt, 0.05f, dt); // pressing into a wall does not store speed

@@ -9,7 +9,7 @@ For whoever writes or changes a scene, an ending or a death. All chapters, the f
 | a chapter | `game/Assets/OneWatching/Story/Chapters/Ch<n>.cs`, more parts as `Ch<n>.<What>.cs` | `sealed partial class Ch<n> : Chapter`, `Id = "ch<n>"`, `Order = n` |
 | the endings of a chapter 5 window | `Story/Chapters/Endings.<Name>.cs` | one `Chapter` per file, `Order` 10 and up, beats `end.3_number_eight` ... |
 | the two officers | `Story/Chapters/Epilogue.cs` | `Order` 20, beat `ep.*` as `StoryRunner.Epilogue` names it |
-| the night for two | `Story/Chapters/Co<n>.cs` | `Order` 30 and up, beats `co1.01_...`; `Beat.Step` names the step of the plan |
+| the night for two | `Story/Coop/CoopNight1.cs`, `2`, `3` | `Order` 101, 102, 103; beats `co1.`, `co2.`, `co3.`, each a `PairBeat` (section 5b) |
 | a death | `Story/Deaths/Death<n>.cs` | `sealed class Death<n> : DeathScene` |
 
 - Nothing has to be registered. Chapters and deaths are found by their class.
@@ -233,7 +233,7 @@ switch (c.Version("8")) { case "look+": break; default: break; } // slot of mind
 
 **An ending** is a beat with the id of `scene` in `endings.json`. When it is over, the run counts, the credits run, the officers come (or not), then the menu. `c.CreditsOver(picture)` instead of black; `await c.Officers()` only in *The Red Light*. No `QuitToMenu` in a scene.
 
-**Two players.** Both machines play the scene. Host decides about enemies, things and doors; panels, things, switches, dial and flags of the night are told to the other one by themselves. `spot.Only = CoopRole.Zoe` shows a prompt to one of them, `Side.Pick(a, b)`, `Side.Line(id)`. When the partner has a thing, `c.Fetch` returns: ask `G.Things.Where(id) == ThingAt.Other`. A co-op run without a partner is `G.Coop.Solo`: every scene needs a way for one.
+**Two players.** The night for two has its own kind of beat: section 5b. In any scene: the host decides about enemies, things and doors, the other machine is told by itself; `spot.Only = CoopRole.Zoe` shows a prompt to one of them, `Side.Pick(a, b)`, `Side.Line(id)`; when the partner has a thing, `c.Fetch` returns: ask `G.Things.Where(id) == ThingAt.Other`.
 
 ## 5. A death
 
@@ -266,6 +266,72 @@ namespace OneWatching.Tests
 ```
 
 He is dead, the scene has stopped, everybody else stands still (`G.Enemies.Still`), the camera is yours. Full once per run, then a second and a half (`d.Brief`). It is cut at `Seconds`; [Skip] works after two. The last picture stands until it is black, so do not clean up. The page after it shows a small picture, except in c3.09, in c4.07 and after the last run (`DeathPlan.Plain`). A mannequin only holds him until the other one comes. Change nothing of the night. `d.Reduced`: same scene, cut earlier, dark stains.
+
+## 5b. A scene for two
+
+Rules and reasons: `16-two-player-and-modes.md`, 1.2 and 1.7. One author per file: stretch 1, 2 and 3 can be written at the same time, nothing is shared but what is on this page. The code is `Story/Engine/PairBeat.cs`; the state, the work and carrying are in `Core/Duo/`, without engine objects, so that tests can play them.
+
+```csharp
+using System.Collections.Generic;
+using UnityEngine;
+namespace OneWatching.Tests
+{
+    /// <summary>The scene for two of docs/tech/story-authoring.md, compiled with the tests like the other examples: the hoist in its plainest form. The game only plays chapters of its own story assembly.</summary>
+    public sealed class ExamplePair : Chapter
+    {
+        public override string Id => "example_pair"; public override int Order => 199;
+        const string Wound = "hoist_back"; // a number of the night: it is saved, sent and compared by itself
+
+        public override IEnumerable<Beat> Beats()
+        {
+            yield return new PairBeat
+            {
+                Id = "co2.06_how_heavy", Checkpoint = true, Building = "c3.08", Setup = Hoist,
+                Steps = new[]
+                {
+                    // 0: one of them upstairs, one at the wheel. No work yet, so somebody has to say when it is over
+                    new PairStep { Goal = "co2_06_ui_01", Over = c => c.Near("dock_hoist", 2.5f) || c.Near("food_center", 6f) },
+                    // 1: the work. Either may take either place; whoever is alone gets the other half done for him
+                    new PairStep
+                    {
+                        Goal = "co2_06_ui_01", Job = night => new PairJob("hoist", 3, 11f, refusals: night.Refusals), FirstAt = "dock_hoist", SecondAt = "food_center", SecondDoes = "co2_06_ui_02",
+                        Danny = c => Heavier(c, "co2_06_danny_02"), Zoe = c => Heavier(c, "co2_06_zoe_02"),
+                        Cue = (c, cue) => { if ((cue & JobCue.Step) != 0) c.Sfx("mg_ratchet", StoryContext.Up("dock_hoist", 1.2f)); },
+                        Done = (c, night) => night.Put("drum", new ThingPlace(StoryContext.Pos("food_center")))
+                    }
+                }
+            };
+        }
+
+        /// <summary>Both machines, at any step, from nothing: after Continue, after a line that broke, after a friend who comes back in the middle.</summary>
+        static void Hoist(StoryContext c, int step)
+        {
+            c.Stage(new Stage { Light = LightPreset.Blackout, Music = MusicState.Unease }); c.Allow();
+            if (step == 0 && c.Decides) c.Two.Set(Wound, 0); // written where it is decided, and nowhere else
+        }
+
+        /// <summary>What one of them says. It runs on his machine only and ends with the step.</summary>
+        static async Awaitable Heavier(StoryContext c, string line)
+        {
+            if (CoopTalk.On || !c.Near("dock_hoist", 2.5f)) return; // they are on a call: this is theirs to say
+            await c.Until(() => c.Two.Job is { Step: >= 2 }); await c.Say(line);
+        }
+    }
+}
+```
+
+- **Both machines play the same code.** One of them decides (`c.Decides`): the host, or whoever is alone. The steps are moved on for you and are saved on both machines at once. Never ask `IsHost`.
+- **`c.Two` is everything that lasts:** `Set`, `Num`, `Is` (small whole numbers, 40 of them), `Put`, `Thing`, `Forget` (10 things), `Rest` (the anchor where they last slept or sat: whoever is finished wakes there), `Marked`, `Cut`, `Sits`. Written only where `c.Decides`, or in `Done`. `c.Set` and fields of the class stay on one machine and are not there after a way back.
+- **`Setup(c, step)` builds the place from `c.Two` and the step, and from nothing else.** `step` goes from 0 to `Steps.Length`. A step that changes the room says so twice: in `Enter`, for those who are there, and in `Setup`, for those who come later. `Enter` is called again after every way back.
+- **A step** is over when its `Job` is finished, or, without one, when `Over` says so. `Over` is asked only where it is decided; it may look at both (`G.Coop.PartnerInfo`), and must be possible for one alone (`G.Coop.Solo`).
+- **A `Job`** is `new PairJob(id, steps, seconds for a step, kind, thing, refusals: night.Refusals)`. The id is different for every job of the night. Two places (`FirstAt`, `SecondAt`, or points); [Interact] held is work. `Halves = true`: the first place is Danny's and the second Zoe's. The figure that steps in when a friend is gone or will not help, the key thing that goes back (`Thing`), and that nobody can lock the other out, are done for you. `Way` makes it carrying: `kind` is `JobKind.Carry`, `Way` returns the direction to the goal from here. `Near` says that he is close: fear is not refusal.
+- **`Cue`** is for pictures and sounds, on both machines, the guest a moment later: `Step`, `Done`, `Undone`, `Helper`, `HelperGone`, `ThingBack`. Change no state in it.
+- **`Danny` and `Zoe`** run on the machine of that one, beside the work, and end with the step. Nothing may wait for them. Barks ask `CoopTalk.On` first: two who are on a call do the talking themselves.
+- **Heavy things.** `PairCarry` gives the way of the thing for a frame (`Tick`, where it is decided), what the arms do to the own body (`Pull`, handed to `G.Player.Pull`) and where this machine draws it (`Draw`). A friend's wish to walk is `G.Coop.PartnerInfo.Wish`, the own one `G.Coop.MyWish`.
+- **He** follows the four eyes by himself as soon as both play and he is in `Lurk`, `Approach`, `Caring`, `Chase` or `Search`. In `Display` he is a part of the room. `G.Coop.PeekyPhase` and `G.Coop.PeekyFaces` say what he does. Nobody is killed: `G.Player.Die` makes somebody ready, the friend's hand frees him.
+- **The number** in the corner counts eyes from the moment you write `c.Two.Set("number", 1)`: when the lights go out.
+- **Never:** a picture, sound or text that is true on one machine and false on the other. The game does not lie to two people about each other.
+- **Both on one machine,** each with an automatic player: `-duo host` and `-duo join`, see `integration-notes.md`.
 
 ## 6. Both malls
 

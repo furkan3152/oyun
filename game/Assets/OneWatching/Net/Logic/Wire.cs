@@ -51,7 +51,8 @@ namespace OneWatching.Coop
     public enum Msg : byte
     {
         Clock = 1, ClockReply, Avatar, Seen, Names, Horde, Door, DoorAsk, Power, Prop, PropDrop, PropClaim, PropClaimReply, Begin, Beat, Restart,
-        User, Post, Arrive, ArriveBoth, Secret, SecretBoth, Caught, CaughtBoth, Rescue, Rescued, Ping, Noise, Welcome, Joined, Checkpoint, Despawn, Bye, Vision, Panel, Switch, Thing, Book, Dial
+        User, Post, Arrive, ArriveBoth, Secret, SecretBoth, Caught, CaughtBoth, Rescue, Rescued, Ping, Noise, Welcome, Joined, Checkpoint, Despawn, Bye, /** things only one of them saw; nobody sends it any more, the number stays taken */ Vision, Panel, Switch, Thing, Book, Dial,
+        /** the night in 400 bytes */ State, /** somebody is put somewhere and made ready, and what happens to him there */ Tuck, /** he has it on his disk */ SaveAck, /** a guest who kept playing alone hands the night back */ Further
     }
 
     public static class Angles

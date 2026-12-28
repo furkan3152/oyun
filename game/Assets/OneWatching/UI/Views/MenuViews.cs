@@ -194,10 +194,10 @@ namespace OneWatching.UI
     /// <summary>Two players: who are you, open a room, or type a code. The code stands behind dots until it is asked for: it is the way to this computer.</summary>
     public sealed class LobbyPage : ListPage
     {
-        public struct Info { public string Code, Error, Address; public bool Hosting, Joining, Partner, CanContinue, Available, Safe; public CoopRole Role; public IReadOnlyList<LanGame> Found; }
+        public struct Info { public string Code, Error, Address; /** the honest sentence about this line, or null */ public string Line; public bool Hosting, Joining, Partner, CanContinue, Available, Safe, AsksRouter, Talking, TwoNights; public CoopRole Role; public IReadOnlyList<LanGame> Found; }
         readonly Func<Info> info; readonly Action<string> act; string key = ""; readonly Curtain code;
         public LobbyPage(Func<Info> info, Action<string> act) : base(T.S("ui_mode_coop"), "lobby") { this.info = info; this.act = act; code = new Curtain(() => info().Safe); Build(info()); }
-        string KeyOf(in Info i) { string s = code.Drawn + i.Code + "|" + i.Error + "|" + i.Hosting + i.Joining + i.Partner + i.Role + i.CanContinue; if (i.Found != null) foreach (var g in i.Found) s += g.Code + g.Address + g.Full; return s; }
+        string KeyOf(in Info i) { string s = code.Drawn + i.Code + "|" + i.Error + "|" + i.Hosting + i.Joining + i.Partner + i.Role + i.CanContinue + i.Line + i.AsksRouter + i.Talking + i.TwoNights; if (i.Found != null) foreach (var g in i.Found) s += g.Code + g.Address + g.Full; return s; }
         void Build(in Info i)
         {
             key = KeyOf(i); int keep = Index; ClearItems(); list.Body.Clear();
@@ -206,10 +206,13 @@ namespace OneWatching.UI
             else if (i.Hosting)
             {
                 list.Body.Add(El.Div("lobby-code", El.Txt(string.IsNullOrEmpty(i.Code) ? T.S("ui_coop_opening") : code.Of(i.Code), "osd lobby-code-t"))); Note(T.S(i.Partner ? "ui_coop_here" : "ui_coop_waiting")); if (!string.IsNullOrEmpty(i.Address) && !code.Drawn) Note(T.S("ui_coop_lan", i.Address));
-                if (i.Partner) { if (i.CanContinue) Line(T.S("ui_menu_continue"), () => act("continue")); Line(T.S("ui_coop_start"), () => act("start"), T.S("ui_coop_start_help")); } else if (!string.IsNullOrEmpty(i.Code)) { Line(T.S("ui_coop_copy"), () => act("copy"), T.S("ui_coop_copy_help")); if (code.Drawn) Line(T.S("ui_coop_show"), () => { code.Open(); Build(this.info()); }, T.S("ui_coop_show_help")); }
+                if (!i.Partner && i.Line != null) Note(i.Line);
+                if (i.Partner) { if (i.TwoNights) { Note(T.S("co_two_nights")); Line(T.S("co_go_on"), () => act("continue")); } if (i.CanContinue) Line(T.S("ui_menu_continue"), () => act("own")); Line(T.S("ui_coop_start"), () => act("start"), T.S("ui_coop_start_help")); } else if (!string.IsNullOrEmpty(i.Code)) { Line(T.S("ui_coop_copy"), () => act("copy"), T.S("ui_coop_copy_help")); if (code.Drawn) Line(T.S("ui_coop_show"), () => { code.Open(); Build(this.info()); }, T.S("ui_coop_show_help")); }
+                if (!i.Partner) Line(T.S("ui_coop_line_port"), () => act("port"), T.S("ui_coop_line_port_help"), T.S(i.AsksRouter ? "ui_on" : "ui_off"));
+                Line(T.S("ui_coop_voice"), () => act("voice"), T.S("ui_coop_voice_help"), T.S(i.Talking ? "ui_on" : "ui_off"));
                 Line(T.S("ui_coop_role"), () => act("role"), T.S("ui_coop_role_help"), T.S(i.Role == CoopRole.Danny ? "who_danny" : "who_zoe")); Line(T.S("ui_coop_close"), () => act("leave"));
             }
-            else if (i.Partner) { Note(T.S("ui_coop_guest")); Line(T.S("ui_coop_leave"), () => act("leave")); }
+            else if (i.Partner) { Note(T.S("ui_coop_guest")); Line(T.S("ui_coop_voice"), () => act("voice"), T.S("ui_coop_voice_help"), T.S(i.Talking ? "ui_on" : "ui_off")); Line(T.S("ui_coop_leave"), () => act("leave")); }
             else
             {
                 Line(T.S("ui_coop_host"), () => act("host"), T.S("ui_coop_host_help")); Line(T.S("ui_coop_join"), () => act("join"), T.S("ui_coop_join_help")); Line(T.S("ui_coop_address"), () => act("address"), T.S("ui_coop_address_help"));

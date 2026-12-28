@@ -13,16 +13,16 @@ namespace OneWatching.Coop
     /// Two player session. The host owns the truth: enemies, doors, power, loose props, the story beat. Each machine owns its player.
     /// The connection is Netcode for GameObjects over Unity Transport; the game's own compact messages run on top of it, because
     /// everything that has to be copied lives behind the Core interfaces and the scene is built by code.
-    /// This file: connection, handshake, seats, clock, message pump. World.cs: what is copied. Rules.cs: caught, choices, visions.
+    /// This file: connection, handshake, seats, clock, message pump. World.cs: what is copied. Night.cs: panels and things. Duo.cs: the night for two. Rules.cs: run flow, signs, choices.
     /// </summary>
     [ServiceProvider(40)]
     public sealed partial class CoopService : MonoBehaviour, ICoop
     {
-        const string Channel = "ow"; const int MaxMessage = 32 * 1024, Unfragmented = 1100; const float RejoinGrace = 15f, JoinTimeout = 14f;
+        const string Channel = "ow"; const int MaxMessage = 32 * 1024, Unfragmented = 1100; const float JoinTimeout = 14f;
 
         NetworkManager nm; UnityTransport transport; ISessionProvider provider; readonly LanSearch lan = new();
         readonly WireWriter w = new(); byte[] rx = new byte[2048]; readonly ClockSync clock = new(); RateLimit inLimit = new(500, 1000);
-        ulong partnerId, seatToken, nextId, deadId; bool partnerWire; string joinedWith; double lostAt; float clockIn; int runSeed; bool hostLeft, stopping; CancellationTokenSource life; Hello hello; bool helloReady;
+        ulong partnerId, seatToken, nextId, deadId; bool partnerWire; string joinedWith; float clockIn; int runSeed; bool hostLeft, stopping; CancellationTokenSource life; Hello hello; bool helloReady;
 
         public bool IsHost { get; private set; } public bool Active => link != CoopLink.Off && (IsHost || link != CoopLink.Solo); public string RoomCode { get; private set; }
         public CoopRole Role { get; private set; } public CoopRole PartnerRole => (CoopRole)(1 - (int)Role); public bool PartnerConnected => link == CoopLink.Together;
@@ -36,12 +36,13 @@ namespace OneWatching.Coop
         {
             if (G.Net is Object other && other) { Destroy(this); return; }
             G.Net = this; life = new CancellationTokenSource(); Role = CoopRole.Danny;
-            Ev.RunStarted += OnRunStarted; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.Checkpoint += OnCheckpoint; Ev.Noise += OnNoise; OpenNight();
+            Ev.RunStarted += OnRunStarted; Ev.MenuEntered += OnMenu; Ev.BeatStarted += OnBeat; Ev.Noise += OnNoise; OpenNight();
         }
         void Start()
         {
             var c = G.Game?.Cmd; if (c == null) return;
-            if (c.Has("coophost")) _ = FlagHost(c); else if (c.Str("coopjoin") != null) _ = FlagJoin(c.Str("coopjoin"));
+            bad = new BadLine(c.Num("lag", 0), c.Num("jitter", 0), c.Num("loss", 0) / 100f, (int)c.Num("seed", 1)); if (!bad.On) bad = null; string duo = c.Str("duo"); // two copies on one machine: docs/tech/integration-notes.md
+            if (duo == "host" || c.Has("coophost")) _ = FlagHost(c); else if (duo == "join") _ = FlagJoin("127.0.0.1:" + DirectProvider.Port); else if (c.Str("coopjoin") != null) _ = FlagJoin(c.Str("coopjoin"));
         }
         async Awaitable FlagHost(CommandLine c)
         {
@@ -49,7 +50,7 @@ namespace OneWatching.Coop
             {
                 if (!await Host(life.Token)) { Debug.LogWarning("Co-op: -coophost failed: " + LastError); return; }
                 while (link != CoopLink.Together) await Awaitable.NextFrameAsync(life.Token);
-                if (G.Game.InMenu) G.Game.NewRun(GameMode.Coop, Difficulty.Creator, c.Str("checkpoint"));
+                if (G.Game.InMenu) { if (c.Has("continue") && G.Game.HasSaveFor(GameMode.Coop)) G.Game.Continue(GameMode.Coop); else G.Game.NewRun(GameMode.Coop, Enum.TryParse(c.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, c.Str("checkpoint")); }
             }
             catch (OperationCanceledException) { }
         }
@@ -60,7 +61,7 @@ namespace OneWatching.Coop
         }
         void OnDestroy()
         {
-            if (life == null) return; life.Cancel(); CloseNight(); lan.Dispose(); Ev.RunStarted -= OnRunStarted; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.Checkpoint -= OnCheckpoint; Ev.Noise -= OnNoise;
+            if (life == null) return; life.Cancel(); CloseDoor(true); CloseNight(); lan.Dispose(); Ev.RunStarted -= OnRunStarted; Ev.MenuEntered -= OnMenu; Ev.BeatStarted -= OnBeat; Ev.Noise -= OnNoise;
             if (nm) { if (nm.IsListening) nm.Shutdown(true); Destroy(nm.gameObject); } if (ReferenceEquals(G.Net, this)) G.Net = null;
         }
 
@@ -113,7 +114,7 @@ namespace OneWatching.Coop
                 if (!nm.IsListening) { Close(); return Fail("co_err_port"); }
                 nm.CustomMessagingManager.RegisterNamedMessageHandler(Channel, OnWire);
                 RoomCode = code; seatToken = 0; runSeed = NewSeed(); Fresh();
-                if (provider is DirectProvider) { var h = Me_(); h.WantedRole = (byte)Role; lan.Announce(h, transport.ConnectionData.Port); }
+                if (provider is DirectProvider) { var h = Me_(); h.WantedRole = (byte)Role; lan.Announce(h, transport.ConnectionData.Port); if (AskRouter) _ = OpenDoor(transport.ConnectionData.Port); }
                 return true;
             }
             catch (OperationCanceledException) { Close(); return Fail(null); }
@@ -134,7 +135,7 @@ namespace OneWatching.Coop
             var h = Me_(); h.WantedRole = (byte)Role; h.Token = seatToken; nm.NetworkConfig.ConnectionData = Handshake.Write(h); clock.Reset(); partnerWire = false; welcomed = false;
             if (!nm.StartClient()) return Fail("co_err_unreachable");
             nm.CustomMessagingManager.RegisterNamedMessageHandler(Channel, OnWire);
-            double limit = Local + (link == CoopLink.Reconnecting ? 5f : JoinTimeout);
+            double limit = Local + (link is CoopLink.Reconnecting or CoopLink.Solo ? 5f : JoinTimeout);
             while (!welcomed)
             {
                 if (stopping) return Fail(null);
@@ -147,12 +148,12 @@ namespace OneWatching.Coop
 
         public void Leave()
         {
-            if (link == CoopLink.Off) return; if (partnerWire) { w.Begin(Msg.Bye); Send(true); }
+            if (link == CoopLink.Off) return; if (partnerWire) { w.Begin(Msg.Bye); Deliver(w.Buf, w.Len, true); }
             stopping = true; Close();
         }
         void Close()
         {
-            lan.StopAnnounce(); StopWorld(); partnerWire = false; joinedWith = null; seatToken = IsHost ? 0 : seatToken; RoomCode = null; provider?.Closed();
+            CloseDoor(false); bad?.Clear(); friends = null; theyLoad = iLoad = waitingForHost = false; lan.StopAnnounce(); StopWorld(); partnerWire = false; joinedWith = null; seatToken = IsHost ? 0 : seatToken; RoomCode = null; provider?.Closed();
             if (nm && nm.IsListening && !nm.ShutdownInProgress) nm.Shutdown(); IsHost = false; Go(CoopLink.Off);
         }
 
@@ -162,7 +163,7 @@ namespace OneWatching.Coop
             a.CreatePlayerObject = false; if (q.ClientNetworkId == NetworkManager.ServerClientId) { a.Approved = true; return; }
             var r = Handshake.Decide(q.Payload, Me_(), partnerWire || (nextId != 0 && nm.PendingClients.Count > 1), seatToken, out _);
             a.Approved = r is GateResult.Accept or GateResult.Rejoin; if (!a.Approved) { a.Reason = Handshake.LineId(r); return; }
-            if (r == GateResult.Rejoin && partnerWire) { deadId = partnerId; partnerWire = false; lostAt = Local; if (InRun && link == CoopLink.Together) Go(CoopLink.Reconnecting); }
+            if (r == GateResult.Rejoin && partnerWire) { deadId = partnerId; partnerWire = false; if (InRun && link == CoopLink.Together) Go(CoopLink.Reconnecting); }
             nextId = q.ClientNetworkId; if (r == GateResult.Accept) { seatToken = 0; }
         }
         void OnConnection(NetworkManager m, ConnectionEventData e)
@@ -179,43 +180,33 @@ namespace OneWatching.Coop
         }
         void OnTransportFailure() { Debug.LogWarning("Co-op: the network adapter failed."); LastError = "co_err_network"; if (IsHost) { Lost(true); Close(); } else Lost(false); }
 
-        /// <summary>Host: a guest sits down. During a run a new face waits for the next checkpoint; the same player after a short drop continues at once.</summary>
+        /// <summary>Host: a guest sits down. During a run he comes in at once, at this step; the same player after a short drop simply goes on.</summary>
         void Seat(ulong id)
         {
             partnerId = id; partnerWire = true; bool same = seatToken != 0, quick = same && link == CoopLink.Reconnecting; if (!same) { seatToken = Token(); partnerPosts.Clear(); }
-            guard.Reset(); inLimit = new RateLimit(500, 1000); bool pending = InRun && !quick;
-            w.Begin(Msg.Welcome).U32((uint)seatToken).U32((uint)(seatToken >> 32)).U8((byte)PartnerRole).U32((uint)runSeed).Bool(pending).Bool(InRun).F64(Local); Send(true);
-            lan.StopAnnounce(); Go(pending ? CoopLink.Pending : CoopLink.Together); if (pending) Say("co_partner_pending"); else if (quick) Say("co_partner_back");
+            guard.Reset(); inLimit = new RateLimit(500, 1000); watch.Back(); furtherTaken = false; bad?.Clear(); friends = null; bool enters = InRun && !quick; if (enters) { theyLoad = true; loadLimit = Local + LoadLongest; }
+            w.Begin(Msg.Welcome).U32((uint)seatToken).U32((uint)(seatToken >> 32)).U8((byte)PartnerRole).U32((uint)runSeed).Bool(quick).Bool(InRun).F64(Local); Send(true);
+            lan.StopAnnounce(); Go(CoopLink.Together); if (enters) { SendBegin(null); } else if (quick) Say("co_partner_back");
         }
         void ReadWelcome(ref WireReader r)
         {
-            ulong lo = r.U32(); ulong token = lo | (ulong)r.U32() << 32; var role = (CoopRole)(r.U8() & 1); int seed = (int)r.U32(); bool pending = r.Bool(), running = r.Bool(); r.F64(); if (!r.Ok) return;
-            bool quick = link == CoopLink.Reconnecting && !pending; seatToken = token; Role = role; runSeed = seed; welcomed = true; if (!quick) Fresh();
-            Go(pending ? CoopLink.Pending : CoopLink.Together); if (pending) Say("co_you_pending"); else if (quick) Say("co_partner_back");
+            ulong lo = r.U32(); ulong token = lo | (ulong)r.U32() << 32; var role = (CoopRole)(r.U8() & 1); int seed = (int)r.U32(); bool quick = r.Bool(), running = r.Bool(); r.F64(); if (!r.Ok) return; quick &= link == CoopLink.Reconnecting && token == seatToken; seatToken = token; watch.Back(); offered = false; welcomed = true;
+            if (InRun && !quick) { if (link == CoopLink.Reconnecting) Go(CoopLink.Solo); waitingForHost = true; Role = role; if (!running) Offer(); return; } // he goes on alone until the night begins again over there; what he has reached is offered
+            Role = role; runSeed = seed; if (!quick) Fresh(); Go(CoopLink.Together); if (quick) Say("co_partner_back"); else if (!running) Offer();
         }
 
         /// <summary>The line is dead or the partner said goodbye.</summary>
         void Lost(bool goodbye)
         {
-            if (link == CoopLink.Off) return; partnerWire = false; lostAt = Local; bool ran = InRun; string why = !IsHost && nm ? nm.DisconnectReason : null; bool refused = why != null && why.StartsWith("co_err_");
+            if (link == CoopLink.Off) return; partnerWire = false; theyLoad = false; bool ran = InRun; string why = !IsHost && nm ? nm.DisconnectReason : null; bool refused = why != null && why.StartsWith("co_err_");
             if (IsHost)
             {
-                if (!ran || link == CoopLink.Pending) { Go(ran ? CoopLink.Solo : CoopLink.Hosting); if (provider is DirectProvider && !ran) { var h = Me_(); h.WantedRole = (byte)Role; lan.Announce(h, transport.ConnectionData.Port); } return; }
-                Go(goodbye ? CoopLink.Solo : CoopLink.Reconnecting); if (goodbye) GoSolo();
-                return;
+                if (!ran) { Go(CoopLink.Hosting); if (provider is DirectProvider) { var h = Me_(); h.WantedRole = (byte)Role; lan.Announce(h, transport.ConnectionData.Port); } return; }
+                Go(goodbye ? CoopLink.Solo : CoopLink.Reconnecting); if (goodbye) GoSolo(); return;
             }
-            if (goodbye || refused || link == CoopLink.Pending || !ran || joinedWith == null) { bool solo = ran && link != CoopLink.Pending; LastError = goodbye ? "co_err_host_left" : refused ? why : "co_err_lost"; if (solo) { Go(CoopLink.Solo); GoSolo(); if (nm.IsListening) nm.Shutdown(); } else if (link != CoopLink.Joining) Close(); return; }
-            Go(CoopLink.Reconnecting); _ = Reconnect(joinedWith);
-        }
-        async Awaitable Reconnect(string code)
-        {
-            Say("co_reconnecting");
-            try
-            {
-                while (link == CoopLink.Reconnecting && Local - lostAt < RejoinGrace) { if (await Connect(code, life.Token)) return; await Awaitable.WaitForSecondsAsync(0.5f, life.Token); }
-                if (link == CoopLink.Reconnecting) { Go(CoopLink.Solo); GoSolo(); if (nm.IsListening) nm.Shutdown(); }
-            }
-            catch (OperationCanceledException) { }
+            if (link == CoopLink.Joining) return; if (!ran || joinedWith == null) { LastError = goodbye ? "co_err_host_left" : refused ? why : "co_err_lost"; Close(); return; }
+            if (link == CoopLink.Solo) { waitingForHost = false; _ = Knock(); return; } // the other one closed the game again before the night began
+            if (goodbye || refused) { Go(CoopLink.Solo); GoSolo(); return; } Go(CoopLink.Reconnecting); _ = Knock();
         }
         static ulong Token() { var b = Guid.NewGuid().ToByteArray(); return BitConverter.ToUInt64(b, 0) ^ BitConverter.ToUInt64(b, 8) | 1ul; }
         static int NewSeed() { int forced = (int)(G.Game?.Cmd?.Num("seed", 0) ?? 0); return forced != 0 ? forced : (int)(Token() & 0x7FFFFFFF); }
@@ -229,8 +220,12 @@ namespace OneWatching.Coop
         {
             if (!partnerWire || !nm || !nm.IsListening || nm.CustomMessagingManager == null || w.Len > MaxMessage) return;
             if (!reliable && w.Len > Unfragmented) reliable = true;
-            using var b = new FastBufferWriter(w.Len, Allocator.Temp); b.WriteBytesSafe(w.Buf, w.Len);
-            nm.CustomMessagingManager.SendNamedMessage(Channel, partnerId, b, !reliable ? NetworkDelivery.UnreliableSequenced : w.Len > Unfragmented ? NetworkDelivery.ReliableFragmentedSequenced : NetworkDelivery.ReliableSequenced);
+            if (bad == null) { Deliver(w.Buf, w.Len, reliable); return; } var copy = new byte[w.Len]; Array.Copy(w.Buf, copy, w.Len); bad.Send(Local, copy, reliable);
+        }
+        void Deliver(byte[] data, int n, bool reliable)
+        {
+            if (!partnerWire || !nm || !nm.IsListening || nm.CustomMessagingManager == null) return; using var b = new FastBufferWriter(n, Allocator.Temp); b.WriteBytesSafe(data, n);
+            nm.CustomMessagingManager.SendNamedMessage(Channel, partnerId, b, !reliable ? NetworkDelivery.UnreliableSequenced : n > Unfragmented ? NetworkDelivery.ReliableFragmentedSequenced : NetworkDelivery.ReliableSequenced);
         }
         void OnWire(ulong from, FastBufferReader data)
         {
@@ -244,15 +239,15 @@ namespace OneWatching.Coop
 
         void Update()
         {
-            if (link == CoopLink.Off) return; if (deadId != 0) { ulong d = deadId; deadId = 0; nm.DisconnectClient(d); } float dt = Time.unscaledDeltaTime;
-            if (IsHost && link == CoopLink.Reconnecting && Local - lostAt > RejoinGrace) { Go(CoopLink.Solo); GoSolo(); }
+            if (link == CoopLink.Off) { if (InRun && night != null) TickDuo(Time.unscaledDeltaTime); return; } if (deadId != 0) { ulong d = deadId; deadId = 0; nm.DisconnectClient(d); } float dt = Time.unscaledDeltaTime;
+            if (bad != null) while (bad.Next(Local, out var late, out bool sure)) Deliver(late, late.Length, sure); TickLine(dt);
             if (IsHost && link == CoopLink.Hosting && InRun) Go(CoopLink.Solo);
             if (partnerWire)
             {
                 if (!IsHost) { clock.Tick(dt); clockIn -= dt; if (clockIn <= 0) { clockIn = clock.Ready ? 0.5f : 0.1f; w.Begin(Msg.Clock).F64(Local); Send(false); } }
                 if (guard.Abusive) { Debug.LogWarning("Co-op: the partner's data makes no sense, connection closed."); if (IsHost) nm.DisconnectClient(partnerId, "co_err_kicked"); else Leave(); guard.Reset(); return; }
             }
-            TickWorld(dt); TickRules();
+            TickWorld(dt); TickRules(); if (InRun && !iLoad) TickDuo(dt);
         }
         void LateUpdate() { if (link != CoopLink.Off) ShowWorld(Time.unscaledDeltaTime); }
 

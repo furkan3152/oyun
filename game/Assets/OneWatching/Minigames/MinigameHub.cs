@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.InputSystem;
 namespace OneWatching.Minigames
@@ -10,8 +9,8 @@ namespace OneWatching.Minigames
     [ServiceProvider(20), DefaultExecutionOrder(700)]
     public sealed class MinigameHub : MonoBehaviour, IMinigames
     {
-        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam, Split; public float Hint = 9, LookT, AwayLeft, ClueT, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt, Clue; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; }
-        Run run; readonly Dictionary<string, MgLogic> saved = new(); readonly PartnerCard card = new(); INet net; static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; }
+        Run run; readonly Dictionary<string, MgLogic> saved = new(); static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
         public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
         public static float Ambient { get; private set; } = .4f;
@@ -20,8 +19,8 @@ namespace OneWatching.Minigames
 
         public bool Active => run != null; public float Progress => run?.Logic.Progress ?? 0;
         void Awake() { G.Minigames = this; Ev.RunStarted += Forget; Ev.MenuEntered += Forget; }
-        void OnDestroy() { Ev.RunStarted -= Forget; Ev.MenuEntered -= Forget; if (net != null) net.Message -= OnNet; card.Close(); if (run != null) TearDown(run); if (ReferenceEquals(G.Minigames, this)) G.Minigames = null; }
-        void Forget() { saved.Clear(); card.Close(); if (run != null) run.Stop = true; }
+        void OnDestroy() { Ev.RunStarted -= Forget; Ev.MenuEntered -= Forget; if (run != null) TearDown(run); if (ReferenceEquals(G.Minigames, this)) G.Minigames = null; }
+        void Forget() { saved.Clear(); if (run != null) run.Stop = true; }
         /// <summary>Puts the tools down. The work stays as it is and goes on from there the next time.</summary>
         public void Cancel() { if (run != null) run.Stop = true; }
         public void AutoSolve() { if (run != null) run.Auto = true; }
@@ -30,7 +29,7 @@ namespace OneWatching.Minigames
         {
             args ??= new MinigameArgs(); ct.ThrowIfCancellationRequested(); while (run != null) { run.Stop = true; await Awaitable.NextFrameAsync(ct); }
             string key = $"{kind}|{args.Anchor}|{args.Level}|{args.Seed}|{args.Code}|{args.From:0.00}|{args.To:0.00}|{args.Shutter}"; var diff = G.Game?.Difficulty ?? Difficulty.Creator; if (!saved.TryGetValue(key, out var logic) || logic.Diff != diff) logic = MgLogic.Create(kind, args, diff, args.Seed); saved.Remove(key);
-            var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); r.Split = logic.Split = args.NeedsPartner && G.Net != null && G.Net.Active && G.Net.PartnerConnected; run = r; bool dead = false;
+            var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); run = r; bool dead = false;
             try
             {
                 Open(r); while (!logic.Done && !r.Stop) await Awaitable.NextFrameAsync(ct);
@@ -55,25 +54,23 @@ namespace OneWatching.Minigames
                 Vector3 focus = root.TransformPoint(v.Aim); float away = Vector3.Distance(new Vector3(eye.x, focus.y, eye.z), focus), fov = p?.Cam ? p.Cam.fieldOfView : 50, need = Mathf.Clamp((v.Half.y + .03f) / Mathf.Tan(fov * .5f * Mathf.Deg2Rad) - v.Work, .5f, 1.1f); bool near = away > need * .94f && away < need + .35f && Vector3.Angle(focus - eye, root.forward) < 48; p?.Lock("minigame");
                 if (p != null && (p.View != ViewMode.First || !near)) { var c = r.CamPoint = new GameObject("over the shoulder").transform; c.SetParent(root, false); c.localPosition = v.Aim + new Vector3(p.View == ViewMode.First ? 0 : .1f, .1f, p.View == ViewMode.First ? -need : -need - .1f); c.LookAt(focus, Vector3.up); r.Cam = true; p.TakeCamera(c, .45f, 0, true); } else p?.LookAt(focus, .35f);
             }
-            else Follow(r); if (v.LoopName != null) r.Loop = G.Audio?.Loop(v.LoopName, root, .001f, 9) ?? 0; if (r.Split) Send("mg_open", r);
+            else Follow(r); if (v.LoopName != null) r.Loop = G.Audio?.Loop(v.LoopName, root, .001f, 9) ?? 0;
         }
         static Vector3 Flat(Vector3 d) { d.y = 0; return d.sqrMagnitude < 1e-4f ? Vector3.forward : d.normalized; }
         void TearDown(Run r)
         {
             TouchOffers.Panel = 0; TouchOffers.PanelPoints = false;
-            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (r.Split && G.Net != null && G.Net.Active) G.Net.Send("mg_close", "{}"); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
+            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
         }
         void Follow(Run r) { var c = G.Player?.Cam; if (!c) c = Camera.main; if (c) r.View.K.Root.SetPositionAndRotation(c.transform.position, c.transform.rotation); }
 
         // ---- each frame
         void Update()
         {
-            if (net != G.Net) { if (net != null) net.Message -= OnNet; net = G.Net; if (net != null) net.Message += OnNet; }
-            card.Tick(Time.deltaTime); if (rumbleT > 0 && (rumbleT -= Time.unscaledDeltaTime) <= 0) StopRumble(); var r = run; if (r == null || r.View == null) return; float dt = Time.deltaTime; if (dt <= 0 || (G.Game != null && G.Game.Paused)) { r.HasPoint = false; return; }
+            if (rumbleT > 0 && (rumbleT -= Time.unscaledDeltaTime) <= 0) StopRumble(); var r = run; if (r == null || r.View == null) return; float dt = Time.deltaTime; if (dt <= 0 || (G.Game != null && G.Game.Paused)) { r.HasPoint = false; return; }
             if (r.Logic.Done) { r.End -= dt; Mix(r); Hint(r, dt); return; }
             bool phone = G.UI != null && G.UI.PhoneOpen; if (r.Args.Interruptible && !r.Auto && !phone && r.Released && GameInput.Down(GameAction.Crouch)) { r.Stop = true; GameInput.ClearToggle(GameAction.Crouch); return; } Offer(r);
             LookBehind(r, phone, dt); var i = Read(r, dt); if (phone || r.Away || r.AwayLeft > 0) { i = new MgInput { Away = true, Digit = -1 }; } r.Logic.Tick(dt, i, r.Auto); Drain(r); Mix(r); Hint(r, dt);
-            if (r.Split && (r.ClueT -= dt) <= 0) { r.ClueT = .2f; Send("mg_live", r); }
         }
         /// <summary>What a finger can do here: most panels are touched where they are, a crank and a breath are one large button.</summary>
         static void Offer(Run r)
@@ -128,21 +125,12 @@ namespace OneWatching.Minigames
 
         void LateUpdate()
         {
-            card.Late(); var r = run; if (r == null || r.View == null) return; if ((ambientT -= Time.unscaledDeltaTime) <= 0) { ambientT = .3f; Ambient = Mathf.Clamp(G.World != null ? G.World.LightAt(r.View.K.Root.position - r.View.K.Root.forward * .3f) : .4f, .05f, 1); }
+            var r = run; if (r == null || r.View == null) return; if ((ambientT -= Time.unscaledDeltaTime) <= 0) { ambientT = .3f; Ambient = Mathf.Clamp(G.World != null ? G.World.LightAt(r.View.K.Root.position - r.View.K.Root.forward * .3f) : .4f, .05f, 1); }
             if (r.View.InHand) Follow(r); if (Time.deltaTime > 0) r.View.Frame(Time.deltaTime, !r.Logic.Away && (GameInput.Held(GameAction.Interact) || r.Auto));
             bool hide = !(G.Game != null && G.Game.Paused) && !(G.UI != null && G.UI.PhoneOpen); if (hide && Cursor.visible) { Cursor.visible = false; cursorHidden = true; } else if (!hide && cursorHidden) { Cursor.visible = true; cursorHidden = false; } // the tool is the pointer
         }
 
         void Rumble(float a, float t) { Buzz.Do(a, t); float s = G.Settings != null ? G.Settings.Get(Cfg.Rumble, 1f) : 1f; if (s <= 0 || !GameInput.UsingGamepad || Gamepad.current == null) return; rumbleT = t; Gamepad.current.SetMotorSpeeds(a * s, a * s * .7f); }
         void StopRumble() { if (rumbleT == 0) return; rumbleT = 0; Gamepad.current?.SetMotorSpeeds(0, 0); }
-
-        // ---- two players: the one at the panel lacks a piece of the picture, the other one holds it on paper
-        [Serializable] sealed class Msg { public int kind, level; public string clue; }
-        void Send(string type, Run r) { string c = r.Logic.Clue; if (type == "mg_live" && c == r.Clue) return; r.Clue = c; if (G.Net != null && G.Net.Active) G.Net.Send(type, JsonConvert.SerializeObject(new Msg { kind = (int)r.Kind, level = r.Logic.Level, clue = c }), type != "mg_live"); }
-        void OnNet(string type, string json)
-        {
-            if (type == "mg_close") { card.Close(); return; } if (type is not ("mg_open" or "mg_live")) return; Msg m; try { m = JsonConvert.DeserializeObject<Msg>(json); } catch (JsonException) { return; } if (m == null || m.clue == null || m.clue.Length > 64 || !Enum.IsDefined(typeof(MinigameKind), m.kind)) return;
-            if (type == "mg_open") card.Open((MinigameKind)m.kind, Mathf.Clamp(m.level, 1, 3), m.clue); else card.Live(m.clue);
-        }
     }
 }

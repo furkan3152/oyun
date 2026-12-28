@@ -71,6 +71,9 @@ namespace OneWatching
         NightRun Run => null;
         /// <summary>"From where?" after an ending: the first checkpoint of every chapter this run has reached, in order.</summary>
         IReadOnlyList<string> ChapterStarts => Array.Empty<string>(); /** goes on from one of them, as it was then */ void ContinueFrom(string beatId) => Continue();
+        // ---- the night for two (16, 1.7). Beats read and write G.Coop.State and never these
+        /// <summary>The state this run was started with, or null.</summary>
+        CoopState Night => null; /** of the night with this number, or of the last one: null when nothing is saved */ CoopState SavedNight(uint runId = 0) => null; void SaveNight(CoopState s) { } void StartNight(Difficulty difficulty, CoopState s) { }
     }
 
     public interface IWorld
@@ -188,6 +191,7 @@ namespace OneWatching
         void HideIn(string hideId) { } void Throw() { } bool Leaning => false;
         /// <summary>+1 breathing in, -1 breathing out while the player uses [Breathe]; 0 otherwise. The player module plays those breaths itself.</summary>
         float GuidedBreath => 0f; /** Keeps Danny low where a room asks for it (vents). */ bool ForceCrouch { get => false; set { } }
+        /** something in his arms, or a hand, draws the body along for this frame; walls still stop it */ void Pull(Vector3 metresPerSecond) { }
         // ---- second wave: hiding
         /// <summary>Kind of the present hiding as he remembers it: Layout.Anchor.Family, HideKinds.Cover while crouching behind a counter, HideKinds.Pose on a plinth he chose himself. Null in the open.</summary>
         string HideFamily => null; /** the piece of cover he crouches at, or null */ string Cover => null; float HideSeconds => 0f; /** somebody looked at him while he climbed in: this is not hiding */ bool SeenHiding { get => false; set { } }
@@ -321,7 +325,7 @@ namespace OneWatching
         public Texture Frame; public float Seconds = 60f; public Action<float> Seek; public int Item = 1; /** 0..1 where the height question is asked and the ruler appears, -1 = never */ public float RulerAt = -1f; public Rect RulerArea = new(.42f, .12f, .16f, .7f); public float RulerFeet = 9f;
         /** "write": what his thumbs write. Untouched for WriteAlone seconds it goes on by itself; completes with "sent" */ public IReadOnlyList<WriteStep> Write; public float WriteAlone = 20f; /** "write": line ids above it, "me:" in front of his own, "" for a message that was never answered */ public IReadOnlyList<string> Thread; }
     public struct DeathInfo { public string Cause; public string Room; public Texture2D Frame; /// <summary>Peeky deaths: how long the player looked at him.</summary>
-        public float LookedSeconds; public int DeathsHere; }
+        public float LookedSeconds; public int DeathsHere; /** what stands under the picture; 0: three */ public int Views; }
 
     /// <summary>The two gaze rules, in one place (beat sheet 0.2 and 0.8).</summary>
     public static class Gaze

@@ -30,11 +30,11 @@ namespace OneWatching
         /// <summary>What he was doing when it ended. On the second playthrough a mannequin at the mall stands like that.</summary>
         static string LastPose(IPlayer p) => p == null ? "reach" : p.HidingIn != null ? "cover_eyes" : p.IsFilming ? "copy_film" : p.IsRunning ? "copy_run" : p.IsCrouching ? "copy_crouch" : p.Flashlight ? "copy_flashlight" : "reach";
 
-        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new(); /** and somebody takes pictures of him */ readonly NightStills stills = new();
+        /** something looks at him in secret, a few times in a night (18-glimpses.md) */ readonly Glimpses glimpses = new(); /** and somebody takes pictures of him */ readonly NightStills stills = new(); /** for two: what the friend did while one was not there */ readonly PairTape tape = new();
         void Update() => Tick(Time.deltaTime);
         public void Tick(float dt)
         {
-            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt); stills.Tick(state, dt);
+            if (!running) return; state.Tick(dt); glimpses.Tick(state, dt); stills.Tick(state, dt); tape.Tick(state, dt);
             TickSkip(dt); if (dt > 0f && state.CutDepth == 0 && state.Reel == null) TickCloset(dt);
         }
         /// <summary>He settles down in a hiding place, nothing hunts him: c2.95 plays inside the running scene. Once in a run; whoever leaves before the door opens gets another chance.</summary>
@@ -118,13 +118,14 @@ namespace OneWatching
             if (G.Run is not { } run || state.EndRun || EndingBook.Current.Resolve(window, run.Night.Value) is not { } e) return false; if (order.Resolve(e.Scene) == null) { Debug.LogError($"Story: ending '{e.Scene}' has no scene"); var last = EndingBook.Current.Endings[^1]; if (Beats.Short(last.Window) != Beats.Short(window) || order.Resolve(last.Scene) == null) return false; e = last; } // the last one is always possible
             state.Ending = e; G.Game?.Set("ending", e.Id); Ev.EndingDecided?.Invoke(e.Id); return true;
         }
+        const string OtherTape = "co3.08_the_other_tape"; /** the name of the one who is still in there */ static string StayedBehind() { int who = (G.Coop?.State?.Num(LastHour.Left) ?? 0) - 1; if (who < 0) who = G.Game?.Get(LastHour.Left, 0) - 1 ?? 0; return who == 1 ? "ZOE" : "DANNY"; }
         /// <summary>After the last picture: counted and saved, the credits, the two officers, and one more view. Then the menu.</summary>
         async Awaitable NightEnds(EndingBook.Ending e, int gen)
         {
-            cts = new CancellationTokenSource(); var t = cts.Token; var c = scene = new StoryContext(this, state, t); state.SetLive(false); state.SetRec(false); G.Game?.FinishEnding(e.Id); _ = G.UI?.Fade(1f, 0f, t); var behind = state.CreditsPicture; state.CreditsPicture = null;
+            cts = new CancellationTokenSource(); var t = cts.Token; var c = scene = new StoryContext(this, state, t); state.SetLive(false); state.SetRec(false); G.Game?.FinishEnding(e.Id); _ = G.UI?.Fade(1f, 0f, t); var behind = state.CreditsPicture; state.CreditsPicture = null; bool two = EndingBook.Current.IsOfTwo(e.Id);
             async Awaitable Part(Func<Awaitable> what) { try { await what(); } catch (OperationCanceledException) { } catch (Exception x) { LastError = x; Debug.LogException(x); } }
-            if (G.UI != null) await Part(async () => await G.UI.Page("credits", new PageArgs { Thread = new[] { e.Id }, Frame = behind }, t)); if (gen != generation) return;
-            if (e.Epilogue is "after" or "coda") await Part(async () => await Inside(Epilogue, c)); if (gen != generation) return;
+            if (G.UI != null) await Part(async () => await G.UI.Page("credits", new PageArgs { Thread = two ? new[] { e.Id, StayedBehind() } : new[] { e.Id }, Frame = behind }, t)); if (gen != generation) return;
+            if (two) await Part(async () => { if (order.Resolve(OtherTape) is { } tape) await Play(beats[tape], c); }); /* not told to anybody: the net would take it for a new place to go on from, and each of them watches alone */ else if (e.Epilogue is "after" or "coda") await Part(async () => await Inside(Epilogue, c)); if (gen != generation) return;
             if (G.UI != null) await Part(async () => await G.UI.Page("views", new PageArgs(), t)); if (gen != generation) return;
             state.Leave(); running = false; state.Ending = null; G.Game?.QuitToMenu();
         }

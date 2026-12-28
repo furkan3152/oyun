@@ -111,7 +111,7 @@ namespace OneWatching.Chars
         void Enter(PeekyState s)
         {
             sent.Sent(false); if (s != PeekyState.Occupies) Leave(); if (s == PeekyState.HoldsDown && !appearing) { away = true; Body(); Show(false); } else if (away) { away = false; if (s != PeekyState.Dormant) Show(true); }      // with his hand on a button somewhere: he is nowhere else
-            if (s != PeekyState.Dormant) Body(); StopInspect(); act = PerformAct.None; mimicking = false; if (s != PeekyState.Perform && !tame) { scripted = false; scriptWalk = false; } if (tame) scripted = true; pose = null; brain.Difficulty = Env.Difficulty; brain.Spots = Known(); brain.Set(s);
+            if (s != PeekyState.Dormant) Body(); StopInspect(); act = PerformAct.None; mimicking = false; if (s != PeekyState.Perform && !tame) { scripted = false; scriptWalk = false; } if (tame) scripted = true; pose = null; brain.Difficulty = G.Coop is { Solo: true } ? Difficulty.Viewer : Env.Difficulty; /* whoever is alone in a night for two has it a little easier */ brain.Spots = Known(); brain.Set(s);
             if (s == PeekyState.Inspect) { brain.Inspect.Duration = inspectSeconds; tells = 0; inspecting = true; } if (s == PeekyState.Chase && G.Player != null) brain.Know(Target(out _), playerVel); if (s == PeekyState.Sleep) EyesOn = false; walk.Halt(); Announce();
         }
         void Announce() { if (announced == brain.State) return; announced = brain.State; Ev.PeekyChanged?.Invoke(announced); }
@@ -168,13 +168,15 @@ namespace OneWatching.Chars
         PeekySenses Sense(float dt)
         {
             var at = Target(out var eye); var p = G.Player; var c = partner ? G.Coop.PartnerInfo : default; string hide = partner ? string.IsNullOrEmpty(c.HidingIn) ? null : c.HidingIn : p?.HidingIn; var self = root.transform.position; var w = svc.Watch(partner); bool posing = !partner && brain.State != PeekyState.Inspect && p != null && p.HideFamily == HideKinds.Pose;
-            var s = new PeekySenses { Self = self, Player = at, PlayerVel = partner ? Vector3.zero : svc.PlayerVelocity, PlayerHidden = hide != null || posing, HideId = hide ?? (partner ? null : p?.Cover), HidePos = at, Family = w.Family, Habit = w.Counted ? w.Habit : null, Marked = HidePlaces.Marked(hide), HiddenFor = w.Seconds, First = svc.Hides(partner)?.First, Waits = Env.Waits, HoldingBreath = partner ? c.HoldingBreath : p != null && p.HoldingBreath, Posing = partner ? c.Posing : p != null && p.IsPosing, PlayerDead = partner ? c.Dead || c.Caught : p == null || p.Dead, Grace = svc.Grace && !brain.Permanent, Recentred = p != null && !partner ? p.NudgeRecentred : 0, Noise = svc.PlayerNoise };
+            var s = new PeekySenses { Self = self, Player = at, PlayerVel = partner ? Vector3.zero : svc.PlayerVelocity, PlayerHidden = hide != null || posing, HideId = hide ?? (partner ? null : p?.Cover), HidePos = at, Family = w.Family, Habit = w.Counted ? w.Habit : null, Marked = HidePlaces.Marked(hide), HiddenFor = w.Seconds, First = svc.Hides(partner)?.First, Waits = Env.Waits, Pair = G.Coop is { PairRule: true }, Phase = G.Coop?.PeekyPhase ?? PairPhase.Work, Face = PairFace(eye), HoldingBreath = partner ? c.HoldingBreath : p != null && p.HoldingBreath, Posing = partner ? c.Posing : p != null && p.IsPosing, PlayerDead = partner ? c.Dead || c.Caught : p == null || p.Dead, Grace = svc.Grace && !brain.Permanent, Recentred = p != null && !partner ? p.NudgeRecentred : 0, Noise = partner ? c.Noise : svc.PlayerNoise };
             if (partner) { partnerVel = Vector3.Lerp(partnerVel, (at - partnerLast) / Mathf.Max(dt, .001f), Qx.K(8f, dt)); partnerLast = at; s.PlayerVel = partnerVel; } playerVel = s.PlayerVel;
             if (hide != null && G.Layout != null && G.Layout.Hide.TryGetValue(hide, out var h)) s.HidePos = HidePlaces.At(h); s.Centred = !GazeReversed && Centred(Env.Chapter);
             var to = eye - Eye; float d = to.magnitude; if (!s.PlayerHidden && d < 40f && (d < 3f || Vector3.Angle(Qx.Flat(rig.HeadForward), Qx.Flat(to)) < 75f)) s.CanSee = (partner || p == null || p.VisibleFrom(Eye)) && (Env.Sight(Eye, eye) || Env.Sight(Eye, at + Vector3.up * .9f)); SeesPlayer = s.CanSee;
-            gapIn -= dt; if (gapIn <= 0) { gapIn = .2f; gap = Env.Path(self, at, gapPath) ? Env.Length(self, gapPath) : 0; } s.Gap = gap; return s;
+            if (partner && partnerWas != partner) { partnerLast = at; partnerVel = Vector3.zero; } partnerWas = partner; gapIn -= dt; if (gapIn <= 0) { gapIn = .2f; gap = Env.Path(self, at, gapPath) ? Env.Length(self, gapPath) : 0; } s.Gap = gap; return s;
         }
-        Vector3 partnerVel, partnerLast, closer;
+        bool partnerWas; Vector3 partnerVel, partnerLast, closer;
+        /// <summary>At whom his face points while two of them play. His hands, when he works.</summary>
+        Vector3 PairFace(Vector3 eye) => G.Coop is not { PairRule: true } c ? eye : c.PeekyFaces is not { } who ? At(0f, 1f, 1.2f) : who == c.Role ? G.Player?.EyePos ?? eye : c.PartnerInfo.Eye;
 
         /// <summary>Something made a sound. He knows where, not who.</summary>
         public void Hear(Vector3 at, float loud, string who)
@@ -199,7 +201,7 @@ namespace OneWatching.Chars
             if ((cue & PeekyCue.Focus) != 0) { rig.FocusPulse(); Env.Sfx("lens_focus", Eye, .9f); if (!brain.Hand.Out) G.Game?.AddPanic(5); Did("focus"); } if ((cue & PeekyCue.LoseFocus) != 0) Did("lose_focus");
             if ((cue & PeekyCue.CloserBand) != 0 && brain.State != PeekyState.Chase) { if (brain.Band <= 1) { Env.Sfx(Breath(), Eye, .5f); breathIn = 3.6f; } else Env.Sfx("peeky_fur", s.Self + Vector3.up, Mathf.Lerp(.55f, .2f, brain.Band / 6f)); }
             if ((cue & PeekyCue.StepBack) != 0) { if (CanBack(order)) { Env.Sfx("peeky_step_back", s.Self, .9f); Did("step_back"); } }
-            if ((cue & PeekyCue.ArmsLength) != 0) Did("arms_length"); if ((cue & PeekyCue.ChaseStart) != 0) { if (d > 2f) Env.Sfx("peeky_giggle", Eye, .8f); G.Game?.AddPanic(18); Did("chase"); } if ((cue & PeekyCue.SearchStart) != 0) Did("search"); if ((cue & PeekyCue.GaveUp) != 0) { Did("gave_up"); G.Audio?.Jingle("box", root.transform); WalkOff(false); } if ((cue & PeekyCue.LetGo) != 0) { Env.Sfx("peeky_fur", s.Self + Vector3.up, .5f); Did("let_go"); } if ((cue & PeekyCue.LedArrived) != 0) Did("led_arrived");
+            if ((cue & PeekyCue.ArmsLength) != 0) Did("arms_length"); if ((cue & PeekyCue.ChaseStart) != 0) { if (d > 2f) Env.Sfx("peeky_giggle", Eye, .8f); G.Game?.AddPanic(18); Did("chase"); } if ((cue & PeekyCue.SearchStart) != 0) Did("search"); if ((cue & PeekyCue.GaveUp) != 0) { Did("gave_up"); if (s.Pair) G.Coop.PeekyLost(); else { G.Audio?.Jingle("box", root.transform); WalkOff(false); } } if ((cue & PeekyCue.LetGo) != 0) { Env.Sfx("peeky_fur", s.Self + Vector3.up, .5f); Did("let_go"); } if ((cue & PeekyCue.LedArrived) != 0) Did("led_arrived");
             if ((cue & (PeekyCue.Listens | PeekyCue.Leans | PeekyCue.Opens | PeekyCue.Touches | PeekyCue.Tidies | PeekyCue.Waits | PeekyCue.GetsUp)) != 0) AtPlace(cue, s);
             if ((cue & PeekyCue.HandTaken) != 0) { Env.Sfx("cloth_move", leadHand, .5f); Did("led_taken"); } if ((cue & PeekyCue.Left) != 0) { Env.Sfx("door_far", s.Self + Vector3.up, .7f); Did("left"); }
             if (brain.State == PeekyState.Caring) { while (brain.Care.Sound(out var sound, out float loud)) Env.Sfx(sound, brain.Care.At, loud); if ((cue & PeekyCue.CareTakes) != 0) Holds(brain.Care.Deed, brain.Care.At); if ((cue & PeekyCue.CareDone) != 0) { Did("cared"); if (brain.State == PeekyState.Caring) brain.CareOver(); } }
@@ -219,9 +221,9 @@ namespace OneWatching.Chars
         }
         void Catch(in PeekySenses s)
         {
-            if (hugging) return; if (partner) { if (!G.Coop.MayGrabPartner(Id) || !G.Coop.CatchPartner(Id, "peeky")) return; Did("catch"); Env.Sfx("peeky_hug", Eye); Enter(PeekyState.Lurk); return; }
-            var p = G.Player; if (p == null || p.Dead) return; Did("catch"); Env.Sfx("peeky_catch", Eye); p.Die("peeky");
-            if (!p.Dead) Enter(PeekyState.Lurk);          // co-op took over: the partner has thirty seconds
+            if (hugging) return; if (partner) { if (!G.Coop.MayGrabPartner(Id) || !G.Coop.CatchPartner(Id, "peeky")) return; Did("catch"); Env.Sfx("peeky_hug", Eye); if (!G.Coop.PartnerCaught) Enter(PeekyState.Lurk); return; }
+            var p = G.Player; if (p == null || p.Dead) return; if (G.Coop is { } two && !two.MayGrabMe(Qx.FlatDist(s.Self, s.Player))) return; Did("catch"); Env.Sfx("peeky_catch", Eye); p.Die("peeky");
+            if (!p.Dead && G.Coop is not { Caught: true }) Enter(PeekyState.Lurk);          // for two: he makes somebody ready and stays beside him
         }
         bool CanBack(in PeekyOrder o) { var dir = Qx.Flat(o.Target - root.transform.position); if (dir.sqrMagnitude < .001f) return false; dir.Normalize(); var at = root.transform.position; return Env.Clear(at, at + dir * .95f, .3f) && Env.HasFloor(at + dir * .8f); }
 
@@ -315,7 +317,7 @@ namespace OneWatching.Chars
             Target(out var eye); var st = brain.State; bool asleep = st == PeekyState.Sleep || pose is "sleep" or "collapse_sleep";
             if (!hugging)
             {
-                rig.HasLook = !asleep; rig.LookPoint = holder && G.Player?.Cam ? G.Player.Cam.transform.position + G.Player.Cam.transform.forward * 6f : distractIn > 0 ? distract : lookAt ? lookAt.position : brain.State == PeekyState.Caring && brain.Care.Stage != CareStage.Off ? CarePoint() : brain.Waiting ? At(0, .5f, 1.6f) : st is PeekyState.HoldsDown or PeekyState.Occupies || brain.Hand.Out && !brain.Hand.Held ? At(0, 1.5f, 5f) : st == PeekyState.Search && !scripted ? order.Look + Vector3.up * 1.2f : st == PeekyState.Led ? Vector3.Lerp(brain.LeadTarget + Vector3.up * 1.4f, eye, brain.Attention.Feeding ? 1 : .15f) : eye; if (st == PeekyState.Display && !lookAt && dist > 22f) rig.HasLook = false;
+                rig.HasLook = !asleep; rig.LookPoint = G.Coop is { PairRule: true } && !scripted && st is not PeekyState.Caring and not PeekyState.Search && distractIn <= 0 && !lookAt ? PairFace(eye) : holder && G.Player?.Cam ? G.Player.Cam.transform.position + G.Player.Cam.transform.forward * 6f : distractIn > 0 ? distract : lookAt ? lookAt.position : brain.State == PeekyState.Caring && brain.Care.Stage != CareStage.Off ? CarePoint() : brain.Waiting ? At(0, .5f, 1.6f) : st is PeekyState.HoldsDown or PeekyState.Occupies || brain.Hand.Out && !brain.Hand.Held ? At(0, 1.5f, 5f) : st == PeekyState.Search && !scripted ? order.Look + Vector3.up * 1.2f : st == PeekyState.Led ? Vector3.Lerp(brain.LeadTarget + Vector3.up * 1.4f, eye, brain.Attention.Feeding ? 1 : .15f) : eye; if (st == PeekyState.Display && !lookAt && dist > 22f) rig.HasLook = false;
                 rig.HeadSpeed = runs ? 260f : st == PeekyState.Search ? 150f : tame ? 160f : 95f; rig.Tilt = inspecting ? tells * 11f + Mathf.Sin(poseTime * .5f) * 2f : tame ? Mathf.Sin(windClock * 1.1f) * 5f : 0;
                 if (inspecting) { var to = eye - Eye; float near = tells >= 2 ? .34f : tells == 1 ? .62f : .85f; var goal = Qx.Flat(to).normalized * (Qx.Flat(to).magnitude - near) + Vector3.up * to.y; closer = Vector3.ClampMagnitude(closer + goal * Qx.K(2.2f, dt), .95f); rig.LeanTo = closer; } else rig.LeanTo = closer = Vector3.zero;
             }
@@ -348,6 +350,12 @@ namespace OneWatching.Chars
         {
             if (hugging) return; var t = root.transform; Target(out var eye); bool l = false, r = false;
             if (holder && G.Player?.Cam) { var c = G.Player.Cam.transform; rig.Reach(0, c.position - c.right * .10f - c.forward * .03f, c.up * .6f + c.right * .5f, -c.forward, .45f); rig.Reach(1, c.position + c.right * .10f - c.forward * .03f, c.up * .6f - c.right * .5f, -c.forward, .45f); return; }
+            if (G.Coop is { PairRule: true, PeekyArms: > 0 } two && G.Player != null && two.PartnerConnected)
+            {
+                // Two of them, and two arms. He would like to have both.
+                Vector3 a = G.Player.EyePos, b = two.PartnerInfo.Eye; bool left = Vector3.Dot(a - t.position, t.right) < Vector3.Dot(b - t.position, t.right); void Arm(int side, Vector3 at) { var d = Qx.Flat(at - t.position).normalized; rig.Reach(side, At(side == 0 ? -.2f : .2f, 1.4f, 0f) + d * .6f, d, Vector3.up, .12f); }
+                Arm(left ? 0 : 1, a); if (two.PeekyArms > 1) Arm(left ? 1 : 0, b); else rig.Let(left ? 1 : 0); return;
+            }
             if (touchLeft > 0) { touchLeft -= dt; touchTime += dt; r = Touching(eye); }
             else if (brain.Hand.Out && brain.Hand.Drawn) { } else if (brain.Hand.Offered)
             {

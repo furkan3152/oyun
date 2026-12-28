@@ -8,6 +8,7 @@ namespace OneWatching.UI
     public sealed class MenuTraces
     {
         public const string BlackTape = "black_tape", DoorHandle = "door_handle", RedCircle = "red_circle", RaisedHand = "raised_hand", Sitting = "sitting"; public const int Figures = 7;
+        /** what the night for two leaves; it says nothing about how the seven stand */ public const string TwoPhones = "two_phones", OnePhone = "one_phone", TwoLetters = "two_letters"; public MenuTraces ByTwo;
         readonly HashSet<string> left = new(); public string Latest { get; } public bool Has(string trace) => left.Contains(trace); public int Count => left.Count;
         public MenuTraces(IEnumerable<string> endings = null, string last = null, EndingBook book = null) { if (endings == null) return; book ??= EndingBook.Current; foreach (var id in endings) if (book.Of(id)?.Menu is { Length: > 0 } m) left.Add(m); Latest = last != null ? book.Of(last)?.Menu : null; }
         /// <summary>0 = number n is gone, 1 = stands, 2 = sits.</summary>

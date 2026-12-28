@@ -2271,5 +2271,364 @@
     "vo": false,
     "beat": "sys",
     "when": "beside the number, while the friend films and has you in the picture"
+  },
+  "co1_01_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_cap_01": {
+    "who": "ui",
+    "text": "[clap]",
+    "vo": false,
+    "beat": "co1.01_in_the_car",
+    "when": "once in the car, and once more from the building"
+  },
+  "co1_03_ui_03": {
+    "who": "ui",
+    "text": "Take an end",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_cap_01": {
+    "who": "ui",
+    "text": "[a mattress drops]",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_cap_02": {
+    "who": "ui",
+    "text": "[a mattress slides down the escalator]",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_05_ui_03": {
+    "who": "ui",
+    "text": "Face the wall and count",
+    "vo": false,
+    "beat": "co1.05_thirty"
+  },
+  "co1_05_ui_04": {
+    "who": "ui",
+    "text": "Pull the curtain",
+    "vo": false,
+    "beat": "co1.05_thirty"
+  },
+  "co1_05_cap_01": {
+    "who": "ui",
+    "text": "[hangers swinging]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "the seeker has turned round"
+  },
+  "co1_05_cap_02": {
+    "who": "ui",
+    "text": "[coats, moved with care]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "a white glove hides the hider better"
+  },
+  "co1_05_cap_03": {
+    "who": "ui",
+    "text": "[phone buzzing]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "the hider was not found"
+  },
+  "co1_06_ui_02": {
+    "who": "ui",
+    "text": "Wind the crank",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_ui_03": {
+    "who": "ui",
+    "text": "Hold the ratchet",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_ui_04": {
+    "who": "ui",
+    "text": "Hold on",
+    "vo": false,
+    "beat": "co1.06_seventy_each",
+    "when": "it turns back"
+  },
+  "co1_06_cap_01": {
+    "who": "ui",
+    "text": "[the crank, turning back slowly]",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_07_ui_02": {
+    "who": "ui",
+    "text": "Push the washer",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_03": {
+    "who": "ui",
+    "text": "Climb up",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_04": {
+    "who": "ui",
+    "text": "Feel for the ring",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_05": {
+    "who": "ui",
+    "text": "Hold it still",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_cap_01": {
+    "who": "ui",
+    "text": "[small wheels, sliding]",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_cap_02": {
+    "who": "ui",
+    "text": "[a fall]",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_08_ui_03": {
+    "who": "ui",
+    "text": "Touch the rope",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_ui_04": {
+    "who": "ui",
+    "text": "Try the chair",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_ui_05": {
+    "who": "ui",
+    "text": "Call for help",
+    "vo": false,
+    "beat": "co1.08_one_person",
+    "when": "one bar of signal"
+  },
+  "co1_08_ui_06": {
+    "who": "ui",
+    "text": "Read the tag",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_cap_01": {
+    "who": "ui",
+    "text": "[a greased rope, slipping]",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_06_ui_05": {
+    "who": "ui",
+    "text": "Stay together",
+    "vo": false,
+    "beat": "co1.06_seventy_each",
+    "kind": "objective",
+    "when": "he stands in the opening"
+  },
+  "co2_01_ui_04": {
+    "who": "ui",
+    "text": "Take the straps",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_05": {
+    "who": "ui",
+    "text": "Take the brake pin",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_07": {
+    "who": "ui",
+    "text": "Put it down",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_09": {
+    "who": "ui",
+    "text": "West stairs. Bring it with you.",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other",
+    "kind": "objective"
+  },
+  "co2_01_ui_10": {
+    "who": "ui",
+    "text": "Down to the storage door",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other",
+    "kind": "objective"
+  },
+  "co2_03_ui_04": {
+    "who": "ui",
+    "text": "Put your strap on",
+    "vo": false,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_ui_05": {
+    "who": "ui",
+    "text": "Lift",
+    "vo": false,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_04_ui_02": {
+    "who": "ui",
+    "text": "Take your end",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co2_05_ui_04": {
+    "who": "ui",
+    "text": "Drop it through the vent",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co2_05_ui_05": {
+    "who": "ui",
+    "text": "Hold your hand out",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co2_05_ui_06": {
+    "who": "ui",
+    "text": "Pick up the crank",
+    "vo": false,
+    "beat": "co2.05_four_feet",
+    "kind": "objective"
+  },
+  "co2_06_ui_04": {
+    "who": "ui",
+    "text": "Tip the drum in",
+    "vo": false,
+    "beat": "co2.06_how_heavy"
+  },
+  "co_cap_lighter": {
+    "who": "ui",
+    "text": "[lighter]",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co_cap_heavier": {
+    "who": "ui",
+    "text": "[heavier]",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co_cap_hum_stops": {
+    "who": "ui",
+    "text": "[the humming stops]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_joint": {
+    "who": "ui",
+    "text": "[a joint clicks]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_plastic": {
+    "who": "ui",
+    "text": "[plastic being folded]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_feet_two": {
+    "who": "ui",
+    "text": "[a second pair of feet on the glass]",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co_cap_finger": {
+    "who": "ui",
+    "text": "[a switch, pressed by somebody else]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co3_02_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Haul",
+    "vo": false,
+    "beat": "co3.02_bedtime"
+  },
+  "co3_02_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Hook it on",
+    "vo": false,
+    "beat": "co3.02_bedtime"
+  },
+  "co3_04_ui_08": {
+    "who": "ui",
+    "text": "[{Interact}] Get up",
+    "vo": false,
+    "beat": "co3.04_who_sits"
+  },
+  "co3_05_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Open the trunk",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Take the bar",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_08": {
+    "who": "ui",
+    "text": "[{Interact}] Take the jack",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_09": {
+    "who": "ui",
+    "text": "[{Interact}] Hit the chain",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_10": {
+    "who": "ui",
+    "text": "[{Interact}] Pull the doors open",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_11": {
+    "who": "ui",
+    "text": "[{Interact}] Wedge them",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_12": {
+    "who": "ui",
+    "text": "[{Interact}] Get in",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_06_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Push the jack in",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_06_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Jack",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_07_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "co3.07_ending"
   }
 }

@@ -52,7 +52,7 @@ namespace OneWatching
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
         {
-            if (plan != null && Endings.Index(plan.Ending) != Endings.Index(reached_)) { Quit(2, $"plan {plan.Name} led to {reached_}, not to {plan.Ending} ({Night()})"); return; }
+            if (plan != null && (plan.ForTwo ? plan.Ending != reached_ : Endings.Index(plan.Ending) != Endings.Index(reached_))) { Quit(2, $"plan {plan.Name} led to {reached_}, not to {plan.Ending} ({Night()})"); return; }
             if (die is { Open: true }) { Quit(2, "deaths nobody has seen: " + string.Join(", ", die.Missing)); return; } Quit(0, "ending " + reached_);
         }
         static string Night() => G.Run?.Night is { } n ? $"answers {n.Count(NightCounters.Answers)}, clips {n.Count(NightCounters.Clips)}, refusals {n.Count(NightCounters.Refusals)}, returns {n.Count(NightCounters.Returns)}, doll {G.Game?.Get("doll_in_bag", false)}, text '{G.Game?.Get("night_text", "")}', hand {G.Game?.Get("hand_taken", false)}, plinth {G.Game?.Get("plinth_seconds", 0)}" : "no night";
@@ -102,7 +102,7 @@ namespace OneWatching
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
                 case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
-                case "answer": Asked(p, dt); break;
+                case "answer": if (Silent) { if (held == "Interact") Release(); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
@@ -153,6 +153,8 @@ namespace OneWatching
         {
             Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } return at;
         }
+        /// <summary>A question stands and tonight he is one who does not answer.</summary>
+        bool Silent => plan is { Answers: false, ForTwo: false } && !answers && G.UI?.Answering != null;
         /// <summary>She asks: a longer press, again and again. It is only taken while nothing else is before him, so he looks away from whatever has a prompt; whoever is after him comes first.</summary>
         void Asked(IPlayer p, float dt)
         {
@@ -173,6 +175,7 @@ namespace OneWatching
         void Use(IPlayer p, float reach)
         {
             if (goal.Target != default && !Walk(p, reach, false) && goalAge < 40f) return; p.BotMove(Vector3.zero, false); Face(p);
+            if (Silent && p.InFocus == null) { if (held == "Interact") Release(); return; } // nothing before him, and she asks: a press now would be an answer
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
         }

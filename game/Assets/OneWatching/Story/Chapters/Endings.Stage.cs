@@ -194,7 +194,7 @@ namespace OneWatching
         /// <summary>What the player sees now, as a picture. False where the machine cannot do it.</summary>
         public static bool Grab(RenderTexture into)
         {
-            var cam = G.Player?.Cam; if (!cam || !into) return false; request ??= new RenderPipeline.StandardRequest(); request.destination = into; if (!RenderPipeline.SupportsRenderRequest(cam, request)) return false; RenderPipeline.SubmitRenderRequest(cam, request); return true;
+            var cam = G.Player?.Cam; if (!cam || !into || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return false; request ??= new RenderPipeline.StandardRequest(); request.destination = into; if (!RenderPipeline.SupportsRenderRequest(cam, request)) return false; RenderPipeline.SubmitRenderRequest(cam, request); return true;
         }
     }
 

@@ -50,6 +50,8 @@ namespace OneWatching.Coop
             f.Jumps = (byte)(last.Jumps + 1); Keep(f, now); return true;
         }
         void Keep(AvatarFrame f, double now) { last = f; lastAt = now; has = true; firstDrop = -1; }
+        /// <summary>He says that he looks at that thing. The host believes him unless it cannot be: his own picture of it may be a quarter of a second older, not somewhere else.</summary>
+        public bool MayLookAt(Vector3 p, float half, float far) => has && (last.Eye - p).magnitude <= far + 4f && Angles.Between(last.Eye, Angles.Dir(last.Yaw, last.Pitch), p) <= half + 25f;
         /// <summary>The remote player is close enough to use this thing.</summary>
         public bool CanReach(Vector3 p, float extra = 0f) => has && (last.Pos + Vector3.up - p).sqrMagnitude <= (MaxReach + extra) * (MaxReach + extra);
 
@@ -68,7 +70,7 @@ namespace OneWatching.Coop
     /// <summary>Connection handshake. The reason sent back is a line id, so each player reads it in their own language.</summary>
     public static class Handshake
     {
-        public const uint Magic = 0x48435731; public const ushort Protocol = 4; public const int MaxBytes = 128;
+        public const uint Magic = 0x48435731; public const ushort Protocol = 5; public const int MaxBytes = 128;
         public static byte[] Write(Hello h) { var w = new WireWriter(); w.U32(Magic).U16(h.Protocol).Str(h.Build).U32(h.Content).U8(h.WantedRole).U32((uint)h.Token).U32((uint)(h.Token >> 32)); var b = new byte[w.Len]; Array.Copy(w.Buf, b, w.Len); return b; }
         public static bool Read(byte[] data, out Hello h)
         {

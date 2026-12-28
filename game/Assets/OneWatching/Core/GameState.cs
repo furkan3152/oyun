@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 namespace OneWatching
@@ -15,7 +16,7 @@ namespace OneWatching
         /// <summary>Command line of this process. Available before the services exist.</summary>
         public static CommandLine Args => cmd ??= new CommandLine(Environment.GetCommandLineArgs());
         /// <summary>Where saves and settings live. The bot and "-profile name" use their own folder, so they never touch the player's saves.</summary>
-        public static string DataRoot => root ??= Args.Str("profile") is string p ? Path.Combine(Application.persistentDataPath, "profile_" + p) : Args.Autoplay ? Path.Combine(Application.persistentDataPath, "bot") : Application.persistentDataPath;
+        public static string DataRoot => root ??= Args.Str("profile") is string p ? Path.Combine(Application.persistentDataPath, "profile_" + p) : Args.Duo is string d ? Path.Combine(Application.persistentDataPath, "duo_" + (d == "join" ? "join" : "host")) : Args.Autoplay ? Path.Combine(Application.persistentDataPath, "bot") : Application.persistentDataPath;
         /// <summary>Pictures the night takes of itself. Beside the saves; "Wipe My Memory" deletes it.</summary>
         public static string NightFolder => Path.Combine(DataRoot, "night");
         /// <summary>PlayMode tests start the game with their own arguments. Call it before Bootstrap.Run.</summary>
@@ -47,14 +48,14 @@ namespace OneWatching
         public void Boot()
         {
             if (booted) return; booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
-            string at = Args.Str("checkpoint"); bool go = Args.Autoplay || at != null || Args.Has("mode");
+            string at = Args.Str("checkpoint"); bool two = Args.Duo != null, go = !two && (Args.Autoplay || at != null || Args.Has("mode")); // two copies meet in the menu, and the host begins
             if (go)
             {
                 var mode = Args.Str("mode", "story").ToLowerInvariant() switch { "coop" => GameMode.Coop, "speedrun" => GameMode.Speedrun, _ => GameMode.Story };
                 NewRun(mode, Enum.TryParse(Args.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, at); return;
             }
             if (G.UI == null) { Debug.LogWarning("GameState: no UI service, starting the story directly."); NewRun(GameMode.Story, Difficulty.Creator); return; }
-            if (G.Settings != null && !G.Settings.On(Cfg.WarningSeen)) G.UI.ContentWarning(() => { G.Settings.Set(Cfg.WarningSeen, 1); ShowMenu(); });
+            if (G.Settings != null && !G.Settings.On(Cfg.WarningSeen) && !two) G.UI.ContentWarning(() => { G.Settings.Set(Cfg.WarningSeen, 1); ShowMenu(); });
             else ShowMenu();
         }
         void ShowMenu() { inMenu = true; Ev.MenuEntered?.Invoke(); G.UI?.ShowMenu(); _ = HasSave; if (disk.Recovered && !toldRecovered) { toldRecovered = true; Say("core_save_recovered", 6f); } } bool toldRecovered;
@@ -94,11 +95,29 @@ namespace OneWatching
         void ForceHabits() { if (Args.Has("habits")) run.Night.Mind.Force(Args.Str("habits")); }
         public void NewRun(GameMode mode, Difficulty difficulty, string startBeat = null)
         {
-            EmptyHands(); var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = G.Modes?.SeedOf(mode) ?? (int)(DateTime.UtcNow.Ticks & 0x3fffffff);
+            endedForTwo = false; EmptyHands(); var last = mode == GameMode.Story ? Saved(mode) : null; run = new RunState { Mode = mode, Difficulty = difficulty }; int seed = (int)Args.Num("seed", -1); if (seed < 0) seed = G.Modes?.SeedOf(mode) ?? (int)(DateTime.UtcNow.Ticks & 0x3fffffff); if (mode == GameMode.Coop) GiveNight(nextNight ?? new CoopState { RunId = NewNight() }); nextNight = null;
             run.Flags.Set("seed", seed); run.Flags.Set("playthrough", mode == GameMode.Speedrun ? 1 : FinishedRuns + 1); /* against the clock it is the first night for everybody */ run.Night.Read(run.Flags); UnityEngine.Random.InitState(seed); SetMeta("zero_watching", false); takenUpAt = -999f;
             if (mode == GameMode.Story) { Mind old = null; if (last != null) { var o = new RunState(); o.Load(last); old = o.Night.Mind; } MindMemory.Begin(meta, run.Night.Mind, old); }
             SetUpMind(); if (Args.Has("night")) run.Night.Night.Give(Args.Str("night"), (k, v) => { run.Flags.Set(k, v); run.Keep(k); }); string beat = startBeat ?? (mode == GameMode.Coop && G.Story?.BeatIds is { } ids && Has(ids, Beats.CoopStart) ? Beats.CoopStart : mode == GameMode.Speedrun ? Beats.SpeedStart : Beats.StoryStart); run.Save(beat); Commit(run.Checkpoint);
             Begin(ct => EnterRun(beat, true, ct));
+        }
+
+        // ---- the night for two: one state, on two machines, each with a file of its own
+        /** the place both go back to after an ending: written before they part, a flag of the run */ public const string BackKey = "third_back"; bool endedForTwo;
+        /// <summary>The night has come to an end for two. What is saved is not the end of it but the last place before they parted, on both machines: they can go back the same evening.</summary>
+        void KeepBack() { CoopState s = null; try { s = CoopState.FromBytes(Convert.FromBase64String(run.Flags.Get(BackKey, ""))); } catch (FormatException) { } s ??= Night; if (s == null || string.IsNullOrEmpty(s.Beat)) return; LastHour.Undo(s); GiveNight(s); run.Save(s.Beat, true); endedForTwo = true; }
+        CoopState nextNight; static uint NewNight() { uint id; do id = BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(), 0); while (id == 0); return id; }
+        void GiveNight(CoopState s) { run.Flags.Set(SaveData.NightKey, s.RunId.ToString("x8")); run.Flags.Set(SaveData.StateKey, Convert.ToBase64String(s.ToBytes())); }
+        static CoopState NightOf(JObject flags) { if (flags == null || !flags.TryGetValue(SaveData.StateKey, out var t) || t.Type != JTokenType.String) return null; try { return CoopState.FromBytes(Convert.FromBase64String((string)t)); } catch (FormatException) { return null; } }
+        public CoopState Night { get { if (Mode != GameMode.Coop) return null; try { return CoopState.FromBytes(Convert.FromBase64String(run.Flags.Get(SaveData.StateKey, ""))); } catch (FormatException) { return null; } } }
+        public CoopState SavedNight(uint runId = 0) { if (runId == 0) return NightOf(Saved(GameMode.Coop)?.Flags); string id = runId.ToString("x8"); var d = Saved(GameMode.Coop); return NightOf((d?.NightId == id ? d : disk.ReadNight(id))?.Flags); }
+        /// <summary>Every step of the work is a place to go on from. Lost keeps only its checkpoints.</summary>
+        public void SaveNight(CoopState s) { if (Mode != GameMode.Coop || inMenu || endedForTwo || s == null || string.IsNullOrEmpty(s.Beat)) return; GiveNight(s); if (Difficulty == Difficulty.Lost) return; run.Save(s.Beat, true); checkpointAt = Time.unscaledTime; Commit(run.Checkpoint); }
+        /// <summary>This night at exactly this step. What else this machine has saved of it stays; a machine that has never seen it takes what lies before as done.</summary>
+        public void StartNight(Difficulty difficulty, CoopState s)
+        {
+            string id = s.RunId.ToString("x8"); var d = Saved(GameMode.Coop); if (d?.NightId != id) d = disk.ReadNight(id); if (d == null) { nextNight = s; NewRun(GameMode.Coop, difficulty, string.IsNullOrEmpty(s.Beat) ? null : s.Beat); return; }
+            d = SaveJson.Parse<SaveData>(SaveJson.Text(d)); d.Difficulty = difficulty; if (!string.IsNullOrEmpty(s.Beat)) d.Beat = s.Beat; d.Flags[SaveData.StateKey] = Convert.ToBase64String(s.ToBytes()); GoOn(d);
         }
         static bool Has(IReadOnlyList<string> ids, string beat) { foreach (var i in ids) if (Beats.Short(i) == Beats.Short(beat)) return true; return false; }
         /// <summary>What he still carries belongs to the run that ends here, not to the next one (a host who starts again in the middle of a night).</summary>
@@ -112,14 +131,15 @@ namespace OneWatching
         /// <summary>A run that has come to an ending goes on at the start of its last chapter; the menu asks for another one with ChapterStarts and ContinueFrom.</summary>
         public void Continue(GameMode mode)
         {
-            var d = Saved(mode); if (d == null) { Debug.LogWarning("GameState: nothing to continue"); return; }
+            var d = Saved(mode); if (mode == GameMode.Coop && G.Coop?.FriendsNight is { } theirs) { StartNight(d?.Difficulty ?? Difficulty.Creator, theirs); return; } // the friend got further
+            if (d == null) { Debug.LogWarning("GameState: nothing to continue"); return; }
             if (d.Ended != null && d.ChapterStarts() is { Count: > 0 } l) d = d.From(l[^1]); GoOn(d);
         }
         public IReadOnlyList<string> ChapterStarts => Saved(GameMode.Story) is { Ended: not null } d ? d.ChapterStarts() : Array.Empty<string>();
         public void ContinueFrom(string beatId) { var d = Saved(GameMode.Story)?.From(beatId); if (d == null) { Debug.LogWarning("GameState: this run has not been in " + beatId); return; } GoOn(d); }
         void GoOn(SaveData d)
         {
-            EmptyHands(); d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+            endedForTwo = false; EmptyHands(); d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
         }
         static bool restedOnce; float checkpointAt = -999f, takenUpAt = -999f;
         public void RestartFromCheckpoint() { if (run.Checkpoint == null || inMenu) return; Begin(ct => Respawn(null, ct)); }
@@ -133,6 +153,7 @@ namespace OneWatching
                 // what the player did, for "Did we already do the burger?"
                 foreach (var k in new List<string>(run.Flags.Keys)) if (k.StartsWith("did_", StringComparison.Ordinal)) SetMeta("last_" + k, run.Flags.Get<object>(k)?.ToString());
             }
+            if (Mode == GameMode.Coop && EndingBook.Current.IsOfTwo(endingId)) { EndingLog.AddForTwo(meta, EndingBook.Current.Of(endingId).Id); metaDirty = true; KeepBack(); }
             Commit(run.AfterEnding(endingId)); FlushMeta(); Ev.EndingReached?.Invoke(endingId);
         }
         /// <summary>The night in one line, for the log and the menu file. The player never sees it.</summary>
