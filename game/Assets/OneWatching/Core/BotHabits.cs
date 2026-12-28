@@ -63,7 +63,7 @@ namespace OneWatching
             if (p.Locked || p.CameraTaken || p.IsPosing || G.Story is { InCutscene: true } || p.View == ViewMode.Webcam || owed != null || side != null) { EndErrand(); return false; }
             if (errand == null && (t < errandAt || errands >= 4 && G.Enemies is not { AnyoneHunting: true } || !Chooses(p))) return false; errandAge += dt; stall.Progress($"errand {errand} {errandId}");
             if (GameInput.Suspended) { Release(); if ((reading += dt) > 2.5f) { reading = 0f; G.UI?.BotChoose(0); } return true; } if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); Duck(p);
-            if (errandAge > (errand == "hide" && !wasIn ? 25f : 50f)) { if (errand != "meddle") Debug.Log($"ERRAND {errand} {errandId} given up in {Facts()}"); EndErrand(); return false; }
+            if (errandAge > (errand == "hide" && !wasIn ? 25f : 50f)) { if (errand != "meddle") Debug.Log($"ERRAND {errand} {errandId} given up in {Facts()}"); EndErrand(); goalAge = 0f; hesitate = -1f; return false; }
             var kept = goal; float age = goalAge; bool had = has; try
             {
                 goalAge = errandAge; has = true; goal = new BotGoal { Kind = "interact", Id = errandId, Target = errandTo }; switch (errand)

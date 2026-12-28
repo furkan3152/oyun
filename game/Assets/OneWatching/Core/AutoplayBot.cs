@@ -175,9 +175,11 @@ namespace OneWatching
             grip += dt; var p = G.Player; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : 2.4f; if (at != null && grip % round < .8f) Hold("LookBack"); else Release();
         }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
+        /// <summary>A long way over two ladders takes longer than forty seconds: as long as he gets on he walks.</summary>
+        bool Gets(IPlayer p) { var at = p.Transform.position; if ((at - wasAt).magnitude > 3f) { wasAt = at; wasAtT = t; } return t - wasAtT < 8f; } Vector3 wasAt; float wasAtT;
         void Use(IPlayer p, float reach)
         {
-            if (goal.Target != default && !Walk(p, reach, false) && goalAge < 40f) return; p.BotMove(Vector3.zero, false); Face(p);
+            if (goal.Target != default && !Walk(p, reach, false) && (goalAge < 40f || goalAge < 150f && Gets(p))) return; p.BotMove(Vector3.zero, false); Face(p);
             if (Silent && p.InFocus == null) { if (held == "Interact") Release(); return; } // nothing before him, and she asks: a press now would be an answer
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }

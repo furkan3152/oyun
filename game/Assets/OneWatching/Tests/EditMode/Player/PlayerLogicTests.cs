@@ -106,6 +106,11 @@ namespace OneWatching.Tests.Player
             var all = new Dictionary<string, HandPose> { ["torch"] = HandPose.Torch, ["phone"] = Filming(fov), ["phone low"] = Reading(fov), ["run"] = HandPose.RunFront, ["corner"] = HandPose.Corner, ["mouth"] = HandPose.Mouth, ["reach"] = HandPose.Reach, ["carry"] = HandPose.CarryOne, ["carry two"] = HandPose.CarryTwo, ["window"] = HandPose.Window, ["push"] = HandPose.Push };
             string bad = ""; foreach (var p in all) if (!InPicture(p.Value, fov)) bad += p.Key + " "; Assert.AreEqual("", bad);
         }
+        /// <summary>Blended with the running arm the hand opened and the torch stood beside it.</summary>
+        [Test] public void ARunnerDoesNotLetGoOfTheTorch([Values(0f, .5f, 1f)] float run)
+        {
+            foreach (var arm in new[] { HandPose.RunFront, HandPose.RunBack }) { var h = HandPose.TorchRun(arm, run); Assert.AreEqual(1f, h.Hold); Assert.AreEqual(0f, h.Fist); Assert.AreEqual(0f, Vector3.Distance(HandPose.Torch.Fingers, h.Fingers), 1e-5f); Assert.AreEqual(0f, Vector3.Distance(HandPose.Torch.Back, h.Back), 1e-5f); if (run > 0f) Assert.Less(h.Pos.y, HandPose.Torch.Pos.y); }
+        }
         /// <summary>Empty hands in front of a camera look like claws. From the wrist to the tips nothing of them may show, not even when a quick look lifts them by five centimetres.</summary>
         [Test] public void EmptyHandsHangBelowThePicture([Values(75f, 90f, 105f)] float fov)
         {

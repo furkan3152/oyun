@@ -19,7 +19,7 @@ def const(name, src=None, other=None):
 ROW = re.search(r'Tier = Tier\.' + TIER + r',.*', TIERS).group(0); LOW = re.search(r'Tier = Tier\.PhoneLow,.*', TIERS).group(0); LIMIT = {k: float(v) for k, v in re.findall(r'(\w+) = ([\d.]+)f?', re.search(r'Most = new FrameLimits \{([^}]*)\}', LOW).group(1))}
 row = lambda k, other: float((re.search(k + r' = ([\d.]+)f?', ROW) or [0, other])[1]); SIGHT = row('Sight', 1); SHADOWLAMPS = int(row('ShadowLamps', 4)); LAMPS = int(row('Lamps', 24)); FAR_SHADOW = row('ShadowDistance', 0) or 24
 # ---- what can be tried: everything the counter takes from the game stands here
-P = dict(Cell=const('Cell'), ShadowCell=const('ShadowCellFull' if PC else 'ShadowCellLean'), Few=const('FewFull' if PC else 'FewLean'), Most=const('LeanVertices'), SideCell=const('SideCell', other=0), Rects=int(const('MostHoles', read(W + 'Logic/RoomPortals.cs'), 1)), HandReach=const('HandReach', read(W + 'Lights.cs'), 1e9) if not PC else 1e9, Bands='Band Band' in MERGED, NearPc=const('NearPc', LM, 1e9), ShadeAll=const('ShadePc', LM, 0.), Hide='Hidden(' in MERGED, Fall='Falls(' in MERGED, Sight='SightMap' in MERGED, DarkStep=const('LeanShadowStep', other=0.) if not PC else 0., DarkDrop=const('LeanShadowDrop', other=0.), SkyReach='x.Sky || x.Follow' not in read(W + 'Lights.cs'), Levels='LevelSteps' in MERGED, Faces=True, Steps='', Ball=2, Block='BlockOf(' in MERGED, FewBlock=int(const('BlockFull' if PC else 'BlockLean', other=0)), Single='Single' in MERGED, Split=const('Cell') if 'void Cut(' in MERGED else 0., SplitShadow=const('ShadowCellFull' if PC else 'ShadowCellLean') if 'void Cut(' in MERGED else 0.)
+P = dict(Cell=const('Cell'), ShadowCell=const('ShadowCellFull' if PC else 'ShadowCellLean'), Few=const('FewFull' if PC else 'FewLean'), Most=const('LeanVertices'), SideCell=const('SideCell', other=0), Rects=int(const('MostHoles', read(W + 'Logic/RoomPortals.cs'), 1)), HandReach=const('HandReach', read(W + 'Lights.cs'), 1e9) if not PC else 1e9, Bands='Band Band' in MERGED, NearPc=const('NearPc', LM, 1e9), ShadeAll=const('ShadePc', LM, 0.), Hide='Hidden(' in MERGED, Fall='Falls(' in MERGED, Sight='SightMap' in MERGED, DarkStep=const('LeanShadowStep', other=0.) if not PC else 0., DarkDrop=const('LeanShadowDrop', other=0.), SkyReach='x.Sky || x.Follow' not in read(W + 'Lights.cs') and 'x.Sky ? mall.Rooms.All' not in read(W + 'Lights.cs'), First='map.Meets(' in MERGED, Levels='LevelSteps' in MERGED, Faces=True, Steps='', Ball=2, Block='BlockOf(' in MERGED, FewBlock=int(const('BlockFull' if PC else 'BlockLean', other=0)), Single='Single' in MERGED, Split=const('Cell') if 'void Cut(' in MERGED else 0., SplitShadow=const('ShadowCellFull' if PC else 'ShadowCellLean') if 'void Cut(' in MERGED else 0.)
 for a in sys.argv[1:]:
     if '=' in a: k, v = a.split('=', 1); P[k] = v if k == 'Steps' else type(P[k])(eval(v))
 numbers = lambda k, other: [float(v.strip(' f')) for v in m.group(1).split(',')] if (m := re.search(k + r' = \{([^}]*)\}', MERGED)) else other
@@ -196,7 +196,7 @@ def build():
         zone = INDEX.get(r, STREET); NAMES[r] = 0
         if not P['Split']: into(zone, r, zero, 0, turned(f, 0)); continue
         for m, cell, t, v, a, b, _ in cut(zone, f, P['Split']): (single.append((zone, m, t, a, b, 0, r, '')) if glass(m) else groups[zone, m, cell, 0, 0].append((r, t, v, a, b, f'{r}/{m}/{cell}')))
-        for m, cell, t, v, a, b, h in cut(zone, f, P['SplitShadow']): glass(m) or groups[zone, 'dark', cell, 4, 0].append((r, flat(h), v * .8, a, b, ''))
+        for m, cell, t, v, a, b, h in cut(zone, f, P['SplitShadow']): glass(m) or groups[zone, 'dark', cell, 4, 0].append((r, flat(h), v * .8, a, b, f'{r}~{cell}'))
     for p in L['props']:
         t = p['type']; pos = V3(p['pos']); zone = room_at(pos + UP * .2)
         if zone < 0 or t not in C or rooms[zone] == 'bedroom': continue
@@ -242,7 +242,7 @@ def seen_from(room, eye):
     """which meshes the map of tools/dev/sight.py shows from where he stands; what it does not know is seen"""
     global MAP
     if MAP is None:
-        import base64; MAP = json.load(open(os.environ.get('SIGHT', SA + 'sight.json'))); n = {k: i for i, k in enumerate(MAP['keys'])}; at = {'#' + p['id']: [round(float(v) * 10) for v in V3(p['pos'])] for p in L['props']}; bad = {k for k in n if k[0] == '#' and at.get(k) != MAP['at'].get(k[1:])}; MAP['need'] = [None if l is None or any(k not in n or k in bad for k in l) else np.array([n[k] for k in l]) for l in K.keys]; MAP['bits'] = {k: np.unpackbits(np.frombuffer(base64.b64decode(v), np.uint8), bitorder='little').astype(bool) for k, v in MAP['seen'].items()}; MAP['done'] = {}
+        import base64; MAP = json.load(open(os.environ.get('SIGHT', SA + 'sight.json'))); n = {k: i for i, k in enumerate(MAP['keys'])}; at = {'#' + p['id']: [round(float(v) * 10) for v in V3(p['pos'])] for p in L['props']}; bad = {k for k in n if k[0] == '#' and at.get(k) != MAP['at'].get(k[1:])}; MAP['need'] = [None if l is None or any(k not in n or k in bad for k in l) else np.array([n[k] for k in l]) for l in K.keys]; MAP['bits'] = {k: np.unpackbits(np.frombuffer(base64.b64decode(v), np.uint8), bitorder='little').astype(bool) for k, v in MAP['seen'].items()}; MAP['done'] = {}; MAP['index'] = n; MAP['bad'] = bad
     q = R[room]['xz']; nx, nz = max(1, round((q[2] - q[0]) / MAP['view'])), max(1, round((q[3] - q[1]) / MAP['view'])); k = f"{rooms[room]}/{min(nz - 1, max(0, int((eye[2] - q[1]) / (q[3] - q[1]) * nz))) * nx + min(nx - 1, max(0, int((eye[0] - q[0]) / (q[2] - q[0]) * nx)))}"
     if k not in MAP['done']: b = MAP['bits'].get(k); MAP['done'][k] = np.concatenate([[b is None or w is None or b[w].any() for w in MAP['need']], np.ones(len(K.tris) - len(MAP['need']), bool)]).astype(bool)
     return MAP['done'][k]
@@ -289,12 +289,19 @@ def lit(room, at, aim, angle, shut):
     for d in ((0, 1, 0), (0, -1, 0), (-1, 0, 0), (1, 0, 0), (0, 0, 1), (0, 0, -1)):
         if angle <= 0 or math.degrees(math.acos(max(-1, min(1, np.dot(d, aim) / np.linalg.norm(aim))))) < angle / 2 + 55: s |= set(visible(room, at, view(at, d, 91, 1, .05, 100), shut))
     return s
+def first(name):
+    """what this lamp lights first; whatever it does not know is drawn"""
+    seen_from(0, np.zeros(3)); l = MAP.get('lamps', {}).get(name); size = [i for i, c in enumerate(MAP.get('shade', [])) if abs(c - P['ShadowCell']) < .01]
+    if l is None or not size: return np.ones(len(K.tris), bool)
+    import base64; bits = np.unpackbits(np.frombuffer(base64.b64decode(l['things']), np.uint8), bitorder='little').astype(bool); good = {k for k, i in MAP['index'].items() if k[0] == '#' and bits[i]} | {f'{r}~{c}' for r, q in l['cells'][size[0]].items() for c in q}; known = lambda k: '~' in k or k in MAP['index'] and k not in MAP['bad']
+    return np.array([True if k is None else not all(map(known, k)) or bool(good & k) for k in K.keys] + [True] * (len(K.tris) - len(K.keys)))
 @functools.lru_cache(None)
 def lamp(name, shut):
     """rooms it reaches and what of the building stands in its light"""
     l = LAMP[name]; at = V3(l['pos']); aim = V3(l['aim']) if l.get('aim') else at - UP
     aim = aim - at if np.linalg.norm(aim - at) > .01 else -UP; angle = l.get('angle') or 0; room = INDEX.get(l['room'], -1); sky = l['fit'] in ('moon', 'sky_glass', 'sun'); n = l['range']; reach = None if sky and not P['SkyReach'] else lit(room, at, aim, angle, shut) | ({room_at(at + aim / np.linalg.norm(aim) * t) for t in np.arange(0, n, 1.)} if sky else set()); hit = K.shadow & (away(K.lo, K.hi, at) < n)
     if reach is not None: hit &= np.isin(K.zone, list(reach))
+    if P['First']: hit &= first(name)
     faces = [view(at, aim, min(angle, 170), 1, .2, n)] if angle else [view(at, d, 90, 1, .2, n) for d in ((0, 1, 0), (0, -1, 0), (-1, 0, 0), (1, 0, 0), (0, 0, 1), (0, 0, -1))]; return sum((boxes_in(K.lo, K.hi, v) & hit).astype(int) for v in faces), at, n
 def falls(at, eye, f):
     """what can throw a shadow on something he sees that is near enough to show one: all that lies between the lamp and the ball that holds this part of his view"""

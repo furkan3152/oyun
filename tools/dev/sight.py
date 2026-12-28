@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about ten minutes and 1.5 GB
+"""What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--lamps: only what the lamps light] [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about ten minutes and 1.5 GB
 Every room is a place to stand, large ones are cut into parts of VIEW metres. From many heights and spots of each part rays go out in all directions. A thing or a part of a room model (material and part of the room, as World/Merged.cs cuts it) that no ray meets is not drawn from there.
 On the safe side: only room models hide anything, never a prop, a door leaf or a pane, for all of those can move or break; a wall seen from behind hides nothing either; and what is seen from the next part of a room, or from the other side of a doorway, counts as seen from here.
-Do it again after the layout, a room model or the size of a prop has changed. Until then the game draws every new or moved thing from everywhere; tests/EditMode/World/SightMapTests.cs says how much of the file is out of date."""
+For the lamps that stay where they are it also writes what they light first: only that is drawn into their shadows.
+Do it again after the layout, a lamp, a room model or the size of a prop has changed. Until then the game draws every new or moved thing from everywhere; tests/EditMode/World/SightMapTests.cs says how much of the file is out of date."""
 import base64, json, math, multiprocessing, os, sys, time
 import numpy as np
 argv = sys.argv; sys.argv = [argv[0]]; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, ROOT + '/tools/dev')
@@ -20,6 +21,7 @@ def scene():
             f = B.ART + ('Env/' + z['low'] + '.fbx' if low and z.get('low') else z['fbx'])
             if low and not z.get('low') or not os.path.exists(f): continue
             q, nx, nz = grid(zone, CELL)
+            middle = np.concatenate([p.P for p in meshes.read(f)]).reshape(-1, 3).mean(0); assert zone == B.STREET or B.inside((q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3), middle[0], middle[2]), f'{r}: its model lies somewhere else, {middle}'
             for p in meshes.read(f):
                 c = p.P.mean(1); at = np.clip(((c[:, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[:, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1)
                 for m in np.unique(p.M):
@@ -57,9 +59,41 @@ def look(i):
             o, d, p = o[ok], d[ok], p[ok]; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = ~S[p]; seen[np.unique(K[p[front | prop]])] = True; go = ~(front & S[p]); o = o[go] + d[go] * (h['tfar'][ok][go][:, None] + .002); d = d[go]
             if not len(o): break
     return i, np.packbits(seen)
+SHADE = [B.const('ShadowCellFull'), B.const('ShadowCellLean')]; JITTER = .1; LAMPRAYS = 3000000
+def shades(T, names, K):
+    """for both sizes of shadow parts: which part of which room model a triangle belongs to, -1: none"""
+    out = []; room = np.array([B.INDEX.get(n.split('/')[0], B.STREET) if n[0] != '#' else -1 for n in names])[K]; c = T.mean(1)
+    for cell in SHADE:
+        a = np.full(len(T), -1, np.int64)
+        for zone in range(len(B.R) + 1):
+            g = room == zone
+            if g.any(): q, nx, nz = grid(zone, cell); a[g] = zone * 100000 + np.clip(((c[g, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[g, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1)
+        out.append(a)
+    return out
+def shine(name):
+    """What a lamp that stays where it is lights first. Whatever lies behind that is dark already and need not be drawn into its shadows. A room model hides only beyond the distance at which the shadows begin, props and doors never do."""
+    s, T, K, S, V, count = HERE; l = B.LAMP[name]; at = B.V3(l['pos']); aim = B.V3(l['aim']) - at if l.get('aim') else -B.UP; aim = aim / max(np.linalg.norm(aim), 1e-6); angle = l.get('angle') or 0; rng = np.random.default_rng(7); things = np.zeros(count, bool); cells = [set(), set()]
+    near = 1.5 if l['fit'] in ('moon', 'sky_glass') else .22
+    if l['fit'] == 'sun':  # it begins at the door of its room: Lights.Door
+        r = B.R[B.INDEX[l['room']]]; q = r['xz']; i = 1 / np.where(aim == 0, 1e-5, aim); p = at + aim * max(min((q[0] - at[0]) * i[0], (q[2] - at[0]) * i[0]), min((q[1] - at[2]) * i[2], (q[3] - at[2]) * i[2])); p[1] = r['y'] + r['h']; near = max(1.5, (p - at) @ aim - .3)
+    side = np.cross(aim, [0, 1, 0] if abs(aim[1]) < .9 else [1, 0, 0]); side /= np.linalg.norm(side); up = np.cross(side, aim)
+    for _ in range(LAMPRAYS // 300000):
+        n = 300000; o = (at + rng.uniform(-JITTER, JITTER, (n, 3))).astype(np.float32)
+        if angle: c = rng.uniform(math.cos(math.radians(min(angle / 2 + 2, 89.5))), 1, n)[:, None]; w = rng.uniform(0, 2 * math.pi, n)[:, None]; k = np.sqrt(1 - c * c); d = (aim * c + side * k * np.cos(w) + up * k * np.sin(w)).astype(np.float32)
+        else: d = rng.normal(size=o.shape).astype(np.float32); d /= np.linalg.norm(d, axis=1, keepdims=True)
+        gone = np.zeros(n, np.float32)
+        for _ in range(60):
+            h = s.run(o, d, output=1); p = h['primID']; ok = (p >= 0) & (gone + h['tfar'] < l['range'] + .3)
+            if not ok.any(): break
+            o, d, p, t, gone = o[ok], d[ok], p[ok], h['tfar'][ok], gone[ok]; gone = gone + t; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = SHADES[0][p] < 0; deep = gone * (d @ aim if angle else np.abs(d).max(1)); lit = front | ~S[p]
+            things[np.unique(K[p[prop]])] = True; [cells[i].update(np.unique(SHADES[i][p[lit & ~prop]]).tolist()) for i in (0, 1)]; go = ~(front & S[p] & (deep > near + .15)); o = o[go] + d[go] * (t[go][:, None] + .002); d = d[go]; gone = gone[go]
+            if not len(o): break
+    return name, dict(at=[round(float(v) * 10) for v in at], things=base64.b64encode(np.packbits(things, bitorder='little').tobytes()).decode(), cells=[{(B.rooms[z] if z < len(B.R) else 'exterior'): sorted(c % 100000 for c in q if c // 100000 == z) for z in sorted({c // 100000 for c in q})} for q in cells])
 def main():
     from embreex import rtcore_scene as rt; from embreex.mesh_construction import TriangleMesh
-    global HERE; keys, props, T, K, S = scene(); s = rt.EmbreeScene(); TriangleMesh(s, T); names = list(keys); print(len(names), 'things and parts,', len(T), 'triangles', flush=True); V = views(); HERE = (s, T, K, S, V, len(names)); seen = np.zeros((len(V), len(names)), bool); start = time.time()
+    global HERE, SHADES; keys, props, T, K, S = scene(); s = rt.EmbreeScene(); TriangleMesh(s, T); names = list(keys); print(len(names), 'things and parts,', len(T), 'triangles', flush=True); V = views(); HERE = (s, T, K, S, V, len(names)); seen = np.zeros((len(V), len(names)), bool); start = time.time(); SHADES = shades(T, names, K)
+    with multiprocessing.get_context('fork').Pool(WORKERS) as pool: lamps = dict(pool.imap_unordered(shine, [n for n, l in B.LAMP.items() if l.get('shadow') and not l.get('follow') and l['room'] in B.INDEX and l['room'] != 'bedroom'])); print(len(lamps), 'lamps', f'{time.time() - start:.0f} s', flush=True)
+    if '--lamps' in argv: j = json.load(open(OUT)); assert j['keys'] == names, 'the things have changed: run it without --lamps'; j['shade'] = SHADE; j['lamps'] = lamps; json.dump(j, open(OUT, 'w'), separators=(',', ':')); print('written', OUT); return
     todo = [i for i, v in enumerate(V) if '--only' not in argv or B.rooms[v[0]] == argv[argv.index('--only') + 1]]
     with multiprocessing.get_context('fork').Pool(WORKERS) as pool:
         for n, (i, bits) in enumerate(pool.imap_unordered(look, todo, 4)):
@@ -70,6 +104,6 @@ def main():
     for i, a in enumerate(V):
         for k, b in enumerate(V):
             if i != k and abs(B.R[a[0]]['y'] - B.R[b[0]]['y']) < 1 and a[2] - 1.2 < b[4] and b[2] - 1.2 < a[4] and a[3] - 1.2 < b[5] and b[3] - 1.2 < a[5] and (a[0] == b[0] or any({a[0], b[0]} == set(p[:2]) for p in B.PORTALS)): wide[i] |= seen[k]
-    json.dump({'about': 'made by tools/dev/sight.py: what can be seen from each part of a room', 'view': VIEW, 'cell': CELL, 'keys': names, 'at': props, 'seen': {f'{B.rooms[v[0]]}/{v[1]}': base64.b64encode(np.packbits(wide[i], bitorder='little').tobytes()).decode() for i, v in enumerate(V)}}, open(OUT, 'w'), separators=(',', ':')); print('written', OUT, os.path.getsize(OUT) // 1024, 'KB;', f'on average {wide.sum(1).mean():.0f} of {len(names)} seen')
+    json.dump({'about': 'made by tools/dev/sight.py: what can be seen from each part of a room', 'view': VIEW, 'cell': CELL, 'keys': names, 'at': props, 'shade': SHADE, 'lamps': lamps, 'seen': {f'{B.rooms[v[0]]}/{v[1]}': base64.b64encode(np.packbits(wide[i], bitorder='little').tobytes()).decode() for i, v in enumerate(V)}}, open(OUT, 'w'), separators=(',', ':')); print('written', OUT, os.path.getsize(OUT) // 1024, 'KB;', f'on average {wide.sum(1).mean():.0f} of {len(names)} seen')
 OUT = argv[argv.index('--out') + 1] if '--out' in argv else B.SA + 'sight.json'
 if __name__ == '__main__': main()

@@ -66,7 +66,7 @@ namespace OneWatching
             float swing = Mathf.Sin(i.GaitPhase * 2f * Mathf.PI); HandPose r = HandPose.Rest, l = HandPose.Rest;
             r = Blend(r, HandPose.Crouch, i.Crouch); l = Blend(l, HandPose.Crouch, i.Crouch);
             r = Blend(r, HandPose.Mix(HandPose.RunFront, HandPose.RunBack, 0.5f + 0.5f * swing), i.Run); l = Blend(l, HandPose.Mix(HandPose.RunFront, HandPose.RunBack, 0.5f - 0.5f * swing), i.Run);
-            if (i.Torch) r = Blend(r, HandPose.Torch, 1f - 0.45f * i.Run); if (i.CarryOne) r = HandPose.CarryOne; if (i.CarryTwo) { r = HandPose.CarryTwo; l = HandPose.CarryTwo; } if (i.Low > 0f) { r = HandPose.CarryLow; l = HandPose.CarryLow; } else if (i.Read > 0f && i.CarryOne) r = HandPose.Read;
+            if (i.Torch) r = HandPose.TorchRun(r, i.Run); if (i.CarryOne) r = HandPose.CarryOne; if (i.CarryTwo) { r = HandPose.CarryTwo; l = HandPose.CarryTwo; } if (i.Low > 0f) { r = HandPose.CarryLow; l = HandPose.CarryLow; } else if (i.Read > 0f && i.CarryOne) r = HandPose.Read;
             r = Blend(r, HandPose.Window, i.Pose); l = Blend(l, HandPose.Window, i.Pose * 0.9f); l = Blend(l, HandPose.Chest, i.Chest);
             if (i.Peek > 0f) { if (i.PeekSide > 0f && !i.Torch) r = Blend(r, HandPose.Corner, i.Peek); else if (i.PeekSide < 0f) l = Blend(l, HandPose.Corner, i.Peek); }
             float reading = Phone(i, ref l, dt); bool holds = phoneOut || i.Film > .05f || reading > .05f; if (!holds) l = Blend(l, HandPose.Mouth, i.Mouth);
@@ -124,17 +124,21 @@ namespace OneWatching
             Vector3 arm = (a.Hand.position - a.Lower.position).normalized; var rel = turn * Quaternion.Inverse(a.Hand.rotation); float twist = 2f * Mathf.Atan2(rel.x * arm.x + rel.y * arm.y + rel.z * arm.z, rel.w) * Mathf.Rad2Deg; a.Twist = a.Twist + Mathf.DeltaAngle(a.Twist, twist); if (Mathf.Abs(a.Twist) > 270f) a.Twist = Mathf.DeltaAngle(0f, a.Twist);
             a.Lower.rotation = Quaternion.AngleAxis(a.Twist * .5f, arm) * a.Lower.rotation; a.Hand.rotation = turn;
             Vector3 fw = a.Hand.rotation * a.HandFwd, up = a.Hand.rotation * a.HandUp, axis = Vector3.Cross(up, fw).normalized;
-            float held = a.Now.Hold; var grasp = Grasp.Of(a.Side); Vector3 side = axis * -a.Side; // to the thumb
+            float held = a.Now.Hold, fist = held < 1f ? Mathf.Clamp01(a.Now.Fist / (1f - held)) : 0f; var grasp = Grasp.Of(a.Side); Vector3 side = axis * -a.Side; // to the thumb
             for (int i = 0; i < 9; i++)
             {
-                var b = a.F[i]; if (b == null) continue; b.localRotation = a.FRest[i]; float loose = 1f + (i / 3 - 1) * 0.12f, bend = Mathf.Lerp(a.Now.Curl * loose * (i % 3 == 0 ? 0.8f : 1.05f), grasp.Bend[i / 3][i % 3], held);
-                b.rotation = Quaternion.AngleAxis(bend, axis) * b.rotation; if (i % 3 == 0 && held > 0f) b.rotation = Quaternion.AngleAxis(grasp.Fan[i / 3] * held * -a.Side, up) * b.rotation;
+                var b = a.F[i]; if (b == null) continue; b.localRotation = a.FRest[i]; float loose = 1f + (i / 3 - 1) * 0.12f, bend = Mathf.Lerp(Mathf.Lerp(a.Now.Curl * loose * (i % 3 == 0 ? 0.8f : 1.05f), Grasp.Fist.Bend[i / 3][i % 3], fist), grasp.Bend[i / 3][i % 3], held), fan = Mathf.Lerp(Grasp.Fist.Fan[i / 3] * fist, grasp.Fan[i / 3], held);
+                b.rotation = Quaternion.AngleAxis(bend, axis) * b.rotation; if (i % 3 == 0 && fan != 0f) b.rotation = Quaternion.AngleAxis(fan * -a.Side, up) * b.rotation;
             }
             // the thumb folds across the palm, turning about the hand's own length
             for (int i = 0; i < 3; i++)
             {
                 var b = a.T[i]; if (b == null) continue; b.localRotation = a.TRest[i]; Quaternion loose = Quaternion.AngleAxis(a.Now.Thumb * (i == 0 ? 0.9f : 0.7f), (axis * 0.45f - fw * a.Side * 0.9f).normalized) * b.rotation;
-                if (held > 0f && a.T[1] != null && a.T[2] != null) { var t = grasp.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; Vector3 to = fw * t.x + up * t.y + side * t.z; loose = Quaternion.Slerp(loose, Quaternion.AngleAxis(grasp.Roll * (i == 0 ? .4f : i == 1 ? .6f : 0f), to) * Quaternion.FromToRotation(along, to) * b.rotation, held); } b.rotation = loose;
+                loose = Laid(Laid(loose, Grasp.Fist, fist), grasp, held); b.rotation = loose;
+                Quaternion Laid(Quaternion was, Grasp g, float much)
+                {
+                    if (much <= 0f || a.T[1] == null || a.T[2] == null) return was; var t = g.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; Vector3 to = fw * t.x + up * t.y + side * t.z; return Quaternion.Slerp(was, Quaternion.AngleAxis(g.Roll * (i == 0 ? .4f : i == 1 ? .6f : 0f), to) * Quaternion.FromToRotation(along, to) * b.rotation, much);
+                }
             }
         }
         /// <summary>Between coats or behind slats they hang closer to his eyes than his hands reach. He holds the phone out through the gap: hand and phone are drawn after what hangs there, or it would lie on top of them.</summary>

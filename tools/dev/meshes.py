@@ -35,7 +35,7 @@ def layer(g, kind, values, index, corners, width):
     v = child(l, values)[1][0].reshape(-1, width); how = child(l, 'MappingInformationType')[1][0]; ix = child(l, index); i = np.arange(len(corners)) if how == b'ByPolygonVertex' else corners
     return v[ix[1][0][i]] if ix else v[i]
 def read(path):
-    st = os.stat(path); key = f'{CACHE}/{os.path.basename(path)}.{st.st_size}.{int(st.st_mtime)}.npz'
+    st = os.stat(path); key = f'{CACHE}/{os.path.basename(path)}.x.{st.st_size}.{int(st.st_mtime)}.npz'
     if os.path.exists(key):
         z = np.load(key, allow_pickle=False); out = []
         for i, n in enumerate(z['names']): p = Piece(); p.name = str(n); p.P = z[f'P{i}']; p.M = z[f'M{i}']; p.V = z[f'V{i}']; p.mats = [str(m) for m in z[f'm{i}']]; p.count = int(p.V.max()) + 1 if p.V.size else 0; out.append(p)
@@ -68,7 +68,7 @@ def read(path):
             for j in range(1, k - 1): tri.append(np.stack([start[f], start[f] + j, start[f] + j + 1], 1)); who.append(f)
         tri = np.concatenate(tri); who = np.concatenate(who); o = np.argsort(who, kind='stable'); tri, who = tri[o], who[o]; lm = child(g, 'LayerElementMaterial'); mm = child(lm, 'Materials')[1][0] if lm else np.zeros(1, int); M = mm[who] if len(mm) > 1 else np.zeros(len(who), int) + mm[0]
         N = layer(g, 'LayerElementNormal', 'Normals', 'NormalsIndex', c, 3); uv = [n for n in g[2] if n[0] == 'LayerElementUV']; U = [layer((0, 0, [u]), 'LayerElementUV', 'UV', 'UVIndex', c, 2) for u in uv]; col = layer(g, 'LayerElementColor', 'Colors', 'ColorIndex', c, 4)
-        full = np.concatenate([pts[c] * 5000, N * 200] + [u * 8000 for u in U] + [col * 250], 1).round().astype(np.int64); _, V = np.unique(full.view([('', full.dtype)] * full.shape[1]).ravel(), return_inverse=True); p = Piece(); p.name = model[up[gi]][1][1].split(b'\0')[0].decode() if up[gi] in model else ''; p.P = (pts[c][tri] * [-1, 1, -1] * unit).astype(np.float32); p.M = M.astype(np.int16); p.V = V.ravel()[tri].astype(np.int32); p.mats = mats.get(up[gi], ['mat_wall_cream']); p.count = int(V.max()) + 1; out.append(p)
+        full = np.concatenate([pts[c] * 5000, N * 200] + [u * 8000 for u in U] + [col * 250], 1).round().astype(np.int64); _, V = np.unique(full.view([('', full.dtype)] * full.shape[1]).ravel(), return_inverse=True); p = Piece(); p.name = model[up[gi]][1][1].split(b'\0')[0].decode() if up[gi] in model else ''; tri = tri[:, [0, 2, 1]]; p.P = (pts[c][tri] * [-1, 1, 1] * unit).astype(np.float32); p.M = M.astype(np.int16); p.V = V.ravel()[tri].astype(np.int32); p.mats = mats.get(up[gi], ['mat_wall_cream']); p.count = int(V.max()) + 1; out.append(p)
     os.makedirs(CACHE, exist_ok=True); d = {'names': np.array([p.name for p in out])}
     for i, p in enumerate(out): d.update({f'P{i}': p.P, f'M{i}': p.M, f'V{i}': p.V, f'm{i}': np.array(p.mats)})
     np.savez(key, **d); return out
