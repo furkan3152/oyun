@@ -4,7 +4,7 @@ import colorsys
 # What was bought in 1992 to 1996 and stood under these lamps ever since: no colour is clean any more. Red has gone towards brick; a clean red belongs to blood, to the curtain and to the light he hates
 PAL = dict(
  white='F3EEE4', cream='EAD9B4', bone='D9CBB0', black='17171B', charcoal='303138', grey='85868C', lightgrey='C2C4C8', steel='9AA3AD',
- red='A5483C', darkred='6B2E2B', orange='BC7848', amber='C9994F', yellow='D6B65A', mustard='AE8D4B', gold='C8963C', brass='B88A3E',
+ red='A5483C', darkred='6B2E2B', orange='BC7848', amber='C9994F', yellow='BFA362', mustard='AE8D4B', gold='C8963C', brass='B88A3E',
  green='5E8262', darkgreen='2C4E3B', leaf='55794A', olive='7C8433', lime='9CAC66', mint='8FB5A2', teal='4B8580', darkteal='2B5553',
  sky='86ADBE', blue='486B8C', navy='242F4D', denim='53698A', purple='675689', lilac='A89DBC', pink='C7949F', magenta='A15B77',
  brown='6A4025', tan='B78858', peach='D9AF92', terracotta='A5664E', burgundy='542330', sand='CFB88C', stone='8F8A80', soil='3A2A20',

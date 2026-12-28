@@ -11,7 +11,7 @@ namespace OneWatching
     public sealed partial class UIService
     {
         TouchView glassView; TouchLayout glassLayout; bool touchOn, walked, insetsOn; int sceneAsks, namedNow; string namedFor; int namedDevice = -1; Vector4 insetsNow; bool TakeBack { get { if (glassView == null || !glassView.Backed) return false; glassView.Backed = false; return true; } }
-        static bool HasGlass => Touchscreen.current != null || Application.isMobilePlatform;
+        static bool HasGlass => Touchscreen.current != null || Tiers.Phone; // "-phone" shows the buttons on a computer too
 
         /// <summary>What the scene waits for, in the words the story uses for it.</summary>
         void OnGoal(BotGoal g) => sceneAsks = Asks(g.Kind, g.Id);

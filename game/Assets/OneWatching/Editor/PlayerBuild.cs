@@ -7,7 +7,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 namespace OneWatching.EditorTools
 {
-    /// <summary>Player builds, from the menu or with -executeMethod OneWatching.EditorTools.PlayerBuild.Windows (Linux, Android, WindowsDev, LinuxDev, AndroidDev, AndroidTest). For Android start the Editor with -buildTarget Android. Results go to game/Builds. "-out folder" changes that.</summary>
+    /// <summary>Player builds, from the menu or with -executeMethod OneWatching.EditorTools.PlayerBuild.Windows (Linux, Android, WindowsDev, LinuxDev, AndroidDev, AndroidTest). For Android start the Editor with -buildTarget Android. Results go to game/Builds. "-out folder" changes that. "-packed" makes a development build half as large.</summary>
     public static class PlayerBuild
     {
         const BuildOptions Dev = BuildOptions.Development | BuildOptions.AllowDebugging;
@@ -19,7 +19,7 @@ namespace OneWatching.EditorTools
         /// <summary>For phones and tablets. The release is signed with a key from outside the project, see PhoneRules.Sign; the development build with the key Android makes for tests.</summary>
         [MenuItem("OneWatching/Build/Android", priority = 42)] public static void Android() => Build(BuildTarget.Android, false);
         [MenuItem("OneWatching/Build/Android (development)", priority = 54)] public static void AndroidDev() => Build(BuildTarget.Android, true);
-        /// <summary>What goes to a phone to be measured: the same code as the release, as fast as the release, with the key for tests and with the counter (Core/PhoneCounter.cs). A development build is slower and would measure itself.</summary>
+        /// <summary>What goes to a phone to be measured: the same code as the release, as fast as the release, with the key for tests and with the counter (Core/PhoneCounter.cs). A development build is slower and would measure itself. "-lastchapter 1" leaves out what only later chapters need.</summary>
         [MenuItem("OneWatching/Build/Android (test, with the counter)", priority = 55)] public static void AndroidTest() => Build(BuildTarget.Android, false, true); /** switches the counter on in the code */ public const string TestWord = "OW_TEST";
 
         /** an APK that is larger is not a success */ public const long LargestApk = 1000L << 20;
@@ -32,8 +32,8 @@ namespace OneWatching.EditorTools
                 if (!BuildPipeline.IsBuildTargetSupported(group, target)) throw new BuildFailedException($"this Editor has no {target} build support");
                 var args = new CommandLine(Environment.GetCommandLineArgs()); Prepare(!dev && !test && args.Has("needvoice")); string file = PathFor(target, dev, args.Str("out", "Builds"), test); string dir = Path.GetDirectoryName(file);
                 // a clean folder, but only one that an earlier build of ours has made
-                if (Directory.Exists(dir)) { if (Directory.EnumerateFileSystemEntries(dir).Any() && !File.Exists(file)) throw new BuildFailedException($"{Path.GetFullPath(dir)} is not empty and holds no earlier build"); Directory.Delete(dir, true); } Directory.CreateDirectory(dir); if (phone) { PhoneRules.PlayerValues(); PhoneRules.WholeEngine(true); PhoneRules.Sign(dev || test, Environment.GetEnvironmentVariable); PhoneContent.Pack(); }
-                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = file, target = target, targetGroup = group, options = dev ? Dev : BuildOptions.CompressWithLz4HC, extraScriptingDefines = test ? new[] { TestWord } : null }); var sum = report.summary;
+                if (Directory.Exists(dir)) { if (Directory.EnumerateFileSystemEntries(dir).Any() && !File.Exists(file)) throw new BuildFailedException($"{Path.GetFullPath(dir)} is not empty and holds no earlier build"); Directory.Delete(dir, true); } Directory.CreateDirectory(dir); if (phone) { PhoneRules.PlayerValues(); PhoneRules.WholeEngine(true); PhoneRules.Sign(dev || test, Environment.GetEnvironmentVariable); PhoneContent.Pack(test ? (int)args.Num("lastchapter", 0f) : 0); }
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = file, target = target, targetGroup = group, options = !dev ? BuildOptions.CompressWithLz4HC : args.Has("packed") ? Dev | BuildOptions.CompressWithLz4 : Dev, extraScriptingDefines = test ? new[] { TestWord } : null }); var sum = report.summary;
                 if (sum.result != BuildResult.Succeeded) throw new BuildFailedException($"{target}: {sum.result}, {sum.totalErrors} errors");
                 if (phone && new FileInfo(file).Length is var size && size > LargestApk) throw new BuildFailedException($"the APK has {size >> 20} MB, more than {LargestApk >> 20}");
                 foreach (var d in Directory.GetDirectories(dir).Where(d => d.EndsWith("_DoNotShip") || d.EndsWith("_BackUpThisFolder_ButDontShipItWithYourGame"))) if (!dev) Directory.Delete(d, true);

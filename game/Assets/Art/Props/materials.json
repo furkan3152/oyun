@@ -775,21 +775,6 @@
    "smoothness": 0.0,
    "baseColor": "FFFFFF"
   },
-  "mat_light_fleece_787": {
-   "metallic": 0.0,
-   "baseMap": "T_fleece_A.jpg",
-   "normalMap": "T_fleece_N.jpg",
-   "normalScale": 1.0,
-   "metallicSmoothnessMap": "T_fleece_MS.png",
-   "tiling": 2.5,
-   "emission": null,
-   "alpha": 1.0,
-   "surface": "opaque",
-   "doubleSided": false,
-   "detail": 0.0,
-   "smoothness": 0.0,
-   "baseColor": "FFFFFF"
-  },
   "mat_light_knit_334": {
    "metallic": 0.0,
    "baseMap": "T_knit_A.jpg",
@@ -880,21 +865,6 @@
    "smoothness": 0.2,
    "baseColor": "FFFFFF"
   },
-  "mat_light_rust_ab4": {
-   "metallic": 0.55,
-   "baseMap": null,
-   "normalMap": "T_rust_N.jpg",
-   "normalScale": 0.8,
-   "metallicSmoothnessMap": null,
-   "tiling": 0.7,
-   "emission": null,
-   "alpha": 1.0,
-   "surface": "opaque",
-   "doubleSided": false,
-   "detail": 0.9,
-   "smoothness": 0.4,
-   "baseColor": "FFFFFF"
-  },
   "mat_light_steel_660": {
    "metallic": 1.0,
    "baseMap": "T_steel_A.jpg",
@@ -983,21 +953,6 @@
    "doubleSided": false,
    "detail": 0.5,
    "smoothness": 0.8,
-   "baseColor": "FFFFFF"
-  },
-  "mat_light_w2_linen_399": {
-   "metallic": 0.0,
-   "baseMap": null,
-   "normalMap": "T_w2_linen_N.jpg",
-   "normalScale": 0.5,
-   "metallicSmoothnessMap": null,
-   "tiling": 3.0,
-   "emission": null,
-   "alpha": 1.0,
-   "surface": "opaque",
-   "doubleSided": false,
-   "detail": 0.5,
-   "smoothness": 0.4,
    "baseColor": "FFFFFF"
   },
   "mat_light_w2_linen_404": {
@@ -1120,21 +1075,6 @@
    "smoothness": 1.2,
    "baseColor": "FFFFFF"
   },
-  "mat_light_w2_velour_68b": {
-   "metallic": 0.0,
-   "baseMap": "T_w2_velour_A.jpg",
-   "normalMap": "T_w2_velour_N.jpg",
-   "normalScale": 1.0,
-   "metallicSmoothnessMap": "T_w2_velour_MS.png",
-   "tiling": 2.0,
-   "emission": null,
-   "alpha": 1.0,
-   "surface": "opaque",
-   "doubleSided": false,
-   "detail": 0.0,
-   "smoothness": 1.2,
-   "baseColor": "FFFFFF"
-  },
   "mat_light_weave_739": {
    "metallic": 0.0,
    "baseMap": "T_weave_A.jpg",
@@ -1157,21 +1097,6 @@
    "normalScale": 1.0,
    "metallicSmoothnessMap": "T_wood_dark_MS.png",
    "tiling": 1.0,
-   "emission": null,
-   "alpha": 1.0,
-   "surface": "opaque",
-   "doubleSided": false,
-   "detail": 0.0,
-   "smoothness": 0.6,
-   "baseColor": "FFFFFF"
-  },
-  "mat_light_wood_dark_fab": {
-   "metallic": 0.0,
-   "baseMap": "T_wood_dark_A.jpg",
-   "normalMap": "T_wood_dark_N.jpg",
-   "normalScale": 1.0,
-   "metallicSmoothnessMap": "T_wood_dark_MS.png",
-   "tiling": 1.1,
    "emission": null,
    "alpha": 1.0,
    "surface": "opaque",

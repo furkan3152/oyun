@@ -33,7 +33,9 @@ def gangs(P, night):
 # where the one lamp in six hangs that burns all night, for rooms in which even steps would look like a plan: x, z of the fitting, gang
 NIGHT_LAMPS = {'svc_g_n': [(6, -25.5, 0), (22.67, -25.5, 1), (28.22, -25.5, 1)],        # one pool in the middle of forty-seven metres, the west end black; with the engine two more at the east end only
                'svc_f_n': [(-17.45, -25.5, 0), (-11.75, -25.5, 1), (28.15, -25.5, 1)], 'svc_b_n': [(-7.38, -25.5, 0), (3.12, -25.5, 1)],
-               'home_stairs': [(-19.32, -28.5, 0)]}
+               'home_stairs': [(-19.32, -28.5, 0), (-22.75, -25.5, 0)]}        # one globe half way up, one at the foot on the other side: he sees where the steps begin
+# rooms of the first mall: two neighbours change their gang, because the second one has a lamp one can see and the first hangs out of sight behind a board
+SWAP = {'bellamys': ((-18.0, -23.76), (-17.58, -22.68)), 'playhouse': ((1.0, -21.68), (-1.0, -20.6)), 'food_court': ((-5.6, 22.5), (-4.0, 21.6))}
 def seat(z, P, G, env):
     """the plan spreads its lamps evenly, the room has its own ceiling: every lamp of a new room moves into the nearest real fitting. What stays without one is dark there: a dead tube, a bare hook, a beam. Rooms of the first mall were measured from their models and stay as they are"""
     F = env.get(z, {}).get('fixtures', []); F = [f['pos'] for f in F if f['layer'] != 'emer'] or [f['pos'] for f in F if f['layer'] == 'emer'][:len(P)]; Q = []
@@ -75,6 +77,7 @@ def build(L, env=None):
             else: P = [p for p in model_fittings(z) if r['rect'][0] <= p[0] <= r['rect'][2] and r['rect'][1] <= p[2] <= r['rect'][3] and p[1] > r['y'] + 1.5]; G = gangs(P, True)
         ceil = 'shut' if z in SHUT else 'dead' if z.startswith('ew_') else 'landing' if z == 'home_stairs' else CEILING.get(kind, 'circuit')
         if kind in ('chapel', 'roof'): P, G = [], []
+        if z in SWAP: i, k = (next(i for i, p in enumerate(P) if math.hypot(p[0] - x, p[2] - y) < .3) for x, y in SWAP[z]); G[i], G[k] = G[k], G[i]
         if ceil == 'story': G = [5] * len(P)
         sec = SECTION[str(r['district'])][0 if (r['rect'][0] + r['rect'][2]) / 2 < 0 else 1]; sw = (LL.get('main_' + z) or LL.get('night_' + z) or {}).get('switched_by'); main, emer = D.BAKE[kind]
         c = r['circuit']; c = 'night' if c == 'night' else c; own = dict(kind=kind, district=r['district'], circuit=c, section=sec, switch=sw if sw not in (None, 'timer') else 'always', bake=dict(main=main, emer=emer), trim=D.TRIM[kind], fit=fit, ceiling=ceil)

@@ -92,8 +92,9 @@ def prints():
         c = Cv(256, 128, 'F6F1E2'); c.rect(0, 0, 256, 30, ['D5322A', 'EE7A24', 'F4A321', '3BA24E', '2963C5', '6F43AF', '17171B'][i - 1]); c.txt(128, 15, 'MERRYFIELD PROMOTIONS', 15, 'FFFFFF', 'bold'); c.txt(14, 62, 'The Living Window', 26, '1E2A60', 'hand', 'lm'); c.txt(14, 98, ['OPENING DAY', 'HOUR 9: HIGHLIGHTS', 'SIGN-UPS', 'MASCOT TRYOUT', 'LITTLE ECHO: DEMO', 'HOUR 19: RAW', 'PEEKY CAM'][i - 1], 25, 'B02020' if i in (6, 7) else '1E2A60', 'mono', 'lm', fit=172); c.txt(242, 98, "'96", 30, 'B02020', 'hand', 'rm'); PR[f'vhs_{i}'] = age(c.done(), .5, i, False)
     for i, (t, q) in enumerate((('XMAS 94', '2963C5'), ('SECURITY 3', '303138'), ('PEEKY AD MASTER', 'DB9E1B'), ('do not erase', 'B02020'))):
         c = Cv(256, 128, 'F1ECDD'); c.rect(0, 0, 256, 24, q); c.txt(128, 74, t, 32, '26262C', 'hand', fit=230); PR[f'vhsg_{i+1}'] = age(c.done(), .6, i + 9, False)
-    # shop + sale signage
-    for n, t, b, fg in (('sale_70', '70% OFF', RED, 'FFFFFF'), ('sale_all', 'EVERYTHING\nMUST GO!', YEL, 'B31B17'), ('sale_close', 'CLOSING\nFOREVER', '17171B', YEL), ('sale_last', 'LAST DAY', RED, YEL)):
+    # shop + sale signage: the reds have hung in the light for months and are brick now
+    OLDRED = 'A0483C'
+    for n, t, b, fg in (('sale_70', '70% OFF', OLDRED, 'FFFFFF'), ('sale_all', 'EVERYTHING\nMUST GO!', 'D2B466', 'B31B17'), ('sale_close', 'CLOSING\nFOREVER', '17171B', YEL), ('sale_last', 'LAST DAY', OLDRED, 'E3C983')):
         c = Cv(384, 224, b); c.rect(8, 8, 368, 208, None, 8, fg, 6); c.txt(192, 112, t, 78, fg, 'blackit', fit=330, lh=.95); PR[n] = age(c.done(), .3, 3, False)
     c = Cv(96, 144, 'FFFFFF'); c.rect(0, 0, 96, 40, RED); c.txt(48, 20, 'SALE', 26, 'FFFFFF', 'blackit'); c.txt(48, 76, '$9', 52, '17171B'); c.txt(48, 118, 'was $39', 16, '85868C', 'bold'); c.line([(18, 118), (78, 118)], RED, 2); R(PR, 'pricetag', c)
     c = Cv(512, 128, 'EFE8DA'); c.txt(256, 50, "Bellamy's", 80, '5E1A2B', 'serifit'); c.txt(256, 113, 'FINE CLOTHING · SINCE 1958', 17, '5E1A2B', 'bold', sp=3); R(PR, 'sign_bellamys', c)

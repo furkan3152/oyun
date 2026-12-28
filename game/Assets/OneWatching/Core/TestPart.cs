@@ -10,7 +10,7 @@ namespace OneWatching
     {
         const float Rest = 2f, Reading = 10f; int last; bool over; float at;
         /// <summary>Is this beat behind the end of what the package holds? Endings, the epilogue and the scenes for two are.</summary>
-        public static bool Beyond(string beat, int last) => last > 0 && !string.IsNullOrEmpty(beat) && (Beats.Chapter(beat) is var c && c < 0 || c > last);
+        public static bool Beyond(string beat, int last) { if (last <= 0 || string.IsNullOrEmpty(beat)) return false; int c = Beats.Chapter(beat); return c < 0 || c > last; }
         void Awake() { last = (int)GameState.Args.Num("lastchapter", AssetCatalog.LastChapter); if (last <= 0) { enabled = false; return; } Ev.BeatStarted += OnBeat; Ev.MenuEntered += OnMenu; }
         void OnDestroy() { Ev.BeatStarted -= OnBeat; Ev.MenuEntered -= OnMenu; }
         void OnBeat(string beat) { if (over || !Beyond(beat, last) || G.Game == null) return; over = true; Debug.Log($"TestPart: {beat} is not in this package"); _ = G.UI?.Fade(1f, 0f, destroyCancellationToken); G.Game.QuitToMenu(); }

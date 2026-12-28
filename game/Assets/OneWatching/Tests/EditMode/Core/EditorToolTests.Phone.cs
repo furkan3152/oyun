@@ -15,6 +15,12 @@ namespace OneWatching.Tests
             string s = Regex.Replace(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "OneWatching", "Editor", "PlayerBuild.cs")), @"//[^\n]*", ""); int entry = 0; foreach (Match m in Regex.Matches(s, @"static void (Android\w*)\(\)\s*(=>|\{)\s*([^;]*);")) { entry++; StringAssert.StartsWith("Build(BuildTarget.Android,", m.Groups[3].Value, m.Groups[1].Value); } Assert.AreEqual(3, entry);
             int values = s.IndexOf("PhoneRules.PlayerValues()", System.StringComparison.Ordinal), make = s.IndexOf("BuildPipeline.BuildPlayer(", System.StringComparison.Ordinal); Assert.Greater(values, 0); Assert.Greater(make, values); StringAssert.Contains("VulkanFilter()", File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "OneWatching", "Editor", "PhoneRules.cs")));
         }
+        [Test] public void APartOfTheStory()
+        {
+            Assert.IsFalse(PhoneContent.LaterOnly("Assets/Audio/VO/c5_01_danny_01.ogg", 0)); Assert.IsTrue(PhoneContent.LaterOnly("Assets/Audio/VO/c2_01_danny_01.ogg", 1)); Assert.IsTrue(PhoneContent.LaterOnly("Assets/Audio/VO/co1_01_a.ogg", 1)); Assert.IsFalse(PhoneContent.LaterOnly("Assets/Audio/VO/c1_12_danny_01.ogg", 1)); Assert.IsFalse(PhoneContent.LaterOnly("Assets/Audio/VO/bark_battery_01.ogg", 1));
+            Assert.IsTrue(PhoneContent.LaterOnly("Assets/Art/Chars/Humans/Officer/Officer.fbx", 1)); Assert.IsFalse(PhoneContent.LaterOnly("Assets/Art/Chars/Humans/Mom/Mom.fbx", 1)); Assert.IsFalse(PhoneContent.LaterOnly("Assets/Art/Lightmaps/roof_main.exr", 1));
+            Assert.IsFalse(TestPart.Beyond("c1.12_eighty_four_percent", 1)); Assert.IsTrue(TestPart.Beyond("c2.01_first_person", 1)); Assert.IsTrue(TestPart.Beyond("co1.01_in_the_car", 1)); Assert.IsFalse(TestPart.Beyond("c5.07_the_door", 0));
+        }
         const string Made = "<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><uses-feature android:name=\"android.hardware.vulkan.version\" android:required=\"false\" /><application android:extractNativeLibs=\"true\"><activity android:name=\"com.unity3d.player.UnityPlayerGameActivity\" android:exported=\"true\"><intent-filter><category android:name=\"android.intent.category.LAUNCHER\" /><action android:name=\"android.intent.action.MAIN\" /></intent-filter><meta-data android:name=\"unityplayer.UnityActivity\" android:value=\"true\" /></activity></application></manifest>";
         [Test] public void ThePageInFrontOfTheGameStandsInTheManifest()
         {

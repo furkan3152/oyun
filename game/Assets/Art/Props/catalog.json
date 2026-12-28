@@ -601,9 +601,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -614,7 +614,7 @@
      "tris": 94,
      "err": 0.0022,
      "outline": 0.981,
-     "paint": 0.035,
+     "paint": 0.034,
      "materials": [
       "mat_light_velvet_154",
       "mat_light_wood_light_205",
@@ -623,7 +623,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "e3d6710d3b"
+     "of": "070b84c605"
     },
     "far": {
      "tris": 382,
@@ -635,8 +635,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "e3d6710d3b"
+     "of": "070b84c605",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -645,7 +645,7 @@
      "parts": [
       "pedestal_1"
      ],
-     "of": "e3d6710d3b"
+     "of": "070b84c605"
     }
    }
   },
@@ -666,9 +666,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -688,7 +688,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "95ee1ea1a4"
+     "of": "84405260eb"
     },
     "far": {
      "tris": 392,
@@ -700,8 +700,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "95ee1ea1a4"
+     "of": "84405260eb",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -710,7 +710,7 @@
      "parts": [
       "pedestal_2"
      ],
-     "of": "95ee1ea1a4"
+     "of": "84405260eb"
     }
    }
   },
@@ -731,9 +731,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -753,7 +753,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "a6356084a5"
+     "of": "eeb88e7f2d"
     },
     "far": {
      "tris": 360,
@@ -765,8 +765,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "a6356084a5"
+     "of": "eeb88e7f2d",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -775,7 +775,7 @@
      "parts": [
       "pedestal_3"
      ],
-     "of": "a6356084a5"
+     "of": "eeb88e7f2d"
     }
    }
   },
@@ -796,9 +796,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -809,7 +809,7 @@
      "tris": 94,
      "err": 0.0022,
      "outline": 0.981,
-     "paint": 0.019,
+     "paint": 0.018,
      "materials": [
       "mat_light_velvet_154",
       "mat_light_wood_light_205",
@@ -818,7 +818,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "d4fc0899d6"
+     "of": "ce2cec9e68"
     },
     "far": {
      "tris": 372,
@@ -830,8 +830,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "d4fc0899d6"
+     "of": "ce2cec9e68",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -840,7 +840,7 @@
      "parts": [
       "pedestal_4"
      ],
-     "of": "d4fc0899d6"
+     "of": "ce2cec9e68"
     }
    }
   },
@@ -861,9 +861,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -883,7 +883,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "5f0e24afdf"
+     "of": "beb4847143"
     },
     "far": {
      "tris": 392,
@@ -895,8 +895,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "5f0e24afdf"
+     "of": "beb4847143",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -905,7 +905,7 @@
      "parts": [
       "pedestal_5"
      ],
-     "of": "5f0e24afdf"
+     "of": "beb4847143"
     }
    }
   },
@@ -926,9 +926,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -939,7 +939,7 @@
      "tris": 94,
      "err": 0.0022,
      "outline": 0.981,
-     "paint": 0.02,
+     "paint": 0.019,
      "materials": [
       "mat_light_velvet_154",
       "mat_light_wood_light_205",
@@ -948,7 +948,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "48ab678bfe"
+     "of": "fbb1d231f7"
     },
     "far": {
      "tris": 392,
@@ -960,8 +960,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "48ab678bfe"
+     "of": "fbb1d231f7",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -970,7 +970,7 @@
      "parts": [
       "pedestal_6"
      ],
-     "of": "48ab678bfe"
+     "of": "fbb1d231f7"
     }
    }
   },
@@ -991,9 +991,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -1013,7 +1013,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "19329b8ca9"
+     "of": "b7656ad5bb"
     },
     "far": {
      "tris": 394,
@@ -1025,8 +1025,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "19329b8ca9"
+     "of": "b7656ad5bb",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -1035,7 +1035,7 @@
      "parts": [
       "pedestal_7"
      ],
-     "of": "19329b8ca9"
+     "of": "b7656ad5bb"
     }
    }
   },
@@ -1056,9 +1056,9 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
     "mat_prints",
+    "mat_velvet_seat",
     "mat_wood_dark",
     "mat_wood_light",
     "mat_wood_painted"
@@ -1078,7 +1078,7 @@
       "mat_wood_dark",
       "mat_wood_light"
      ],
-     "of": "7235346f9d"
+     "of": "d874f1a3dd"
     },
     "far": {
      "tris": 368,
@@ -1090,8 +1090,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0022,
-     "of": "7235346f9d"
+     "of": "d874f1a3dd",
+     "moved": 0.0022
     },
     "shade": {
      "tris": 110,
@@ -1100,7 +1100,7 @@
      "parts": [
       "pedestal_8"
      ],
-     "of": "7235346f9d"
+     "of": "d874f1a3dd"
     }
    }
   },
@@ -1121,12 +1121,25 @@
     ]
    },
    "materials": [
-    "mat_drape_red",
     "mat_pal_metal",
+    "mat_velvet_seat",
     "mat_wood_painted"
    ],
    "colliders": null,
    "light": {
+    "far": {
+     "tris": 67,
+     "err": 0.1342,
+     "outline": 0.934,
+     "parts": [
+      "plinth_pose"
+     ],
+     "materials": [
+      "mat_far"
+     ],
+     "of": "a9255119a6",
+     "moved": 0.0246
+    },
     "shade": {
      "tris": 37,
      "err": 0.0339,
@@ -1134,7 +1147,7 @@
      "parts": [
       "plinth_pose"
      ],
-     "of": "df1f8c2419"
+     "of": "a9255119a6"
     }
    }
   },
@@ -16588,8 +16601,8 @@
      "materials": [
       "mat_far"
      ],
-     "moved": 0.0061,
-     "of": "050b12f8ba"
+     "of": "050b12f8ba",
+     "moved": 0.0061
     },
     "shade": {
      "tris": 45,

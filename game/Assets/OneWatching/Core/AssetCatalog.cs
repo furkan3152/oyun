@@ -11,7 +11,7 @@ namespace OneWatching
         [Serializable] public struct Entry { public string Id; public Object Asset; }
         /// <summary>The same, but read from the package only when somebody asks for it: how a phone gets its assets. File is a small holder in a Resources folder.</summary>
         [Serializable] public struct Part { public string Id, Type, File; }
-        [SerializeField] List<Entry> entries = new(); [SerializeField] List<Part> parts = new();
+        [SerializeField] List<Entry> entries = new(); [SerializeField] List<Part> parts = new(); [SerializeField] int lastChapter; /** 0: the package holds the whole game. Otherwise the last chapter a test package holds, see Core/TestPart.cs */ public static int LastChapter { get { Load(); return instance ? instance.lastChapter : 0; } }
         public const string ResourceName = "AssetCatalog", /** models of rooms are listed as "room:<id>" as well */ RoomPrefix = "room:";
 
         static AssetCatalog instance; static bool loaded;
@@ -98,7 +98,7 @@ namespace OneWatching
         public int Count => entries.Count + parts.Count; public IReadOnlyList<Part> OnDemand => parts; public IReadOnlyList<Entry> Entries => entries;
 #if UNITY_EDITOR
         /// <summary>Editor only: replaces the whole table.</summary>
-        public void SetEntries(List<Entry> list, List<Part> later = null) { entries = list; parts = later ?? new(); }
+        public void SetEntries(List<Entry> list, List<Part> later = null, int last = 0) { entries = list; parts = later ?? new(); lastChapter = last; }
         public static void Reload() { ResetStatics(); }
 #endif
     }

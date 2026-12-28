@@ -629,7 +629,7 @@ FURN = {
 }
 # things of today's rooms that stood where a door opens now, or on the wrong side of a hiding place: id: (x, z, yaw) or None (taken away). Filled by hand after check_layout.py names them
 PROP_MOVES = {
- 'concourse_g_escalator_sign_1': (-.45, -5.74, 90), 'concourse_g_escalator_sign_2': (-.45, -3.4, 90), 'concourse_f_escalator_sign_2': (10.45, -2.86, -90),      # beside the post of the escalator, off the glass floor
+ 'concourse_g_escalator_sign_1': (.1, -6.2, 90), 'concourse_g_escalator_sign_2': (-.45, -4.55, 90), 'concourse_f_escalator_sign_2': (10.45, -2.86, -90),      # beside the post of the escalator, off the glass floor
  'loading_extinguisher_1': (-4.2, 23.779, 0),                       # its old place is now the edge of the sealed side door
  'bellamys_shelf_clothes_1': None,                                  # makes room for the alteration cupboard (hide_bell_cupboard)
  'coffee_sofa_1': (-18.72, 16.6, 90), 'coffee_ottoman_1': (-20.25, 16.5, 0),      # room to crouch between the sofa and the wall (hide_coffee_sofa)

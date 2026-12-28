@@ -105,13 +105,13 @@ def _(p):
     p.bar((.1, .11, .25), (.1, .11, .36), .014, 'mat_pal_plastic', 'charcoal'); 
     with p.at(.1, .1, .35, rx=-8): p.box(0, 0, 0, .2, .05, .085, 'mat_pal_plastic', 'charcoal', r=.01); p.quad(0, -.0255, .043, .175, .06, 'register', 'emi_prints')
 def pedestal(p, n):
-    p.box(0, 0, 0, .96, .8, .07, 'mat_wood_dark', r=.012); p.box(0, 0, .07, .88, .72, .22, 'mat_wood_painted', r=.01); p.box(0, 0, .285, .96, .8, .055, 'mat_wood_dark', r=.018, seg=3); p.box(0, 0, .335, .86, .70, .015, 'mat_drape_red', r=.006)
+    p.box(0, 0, 0, .96, .8, .07, 'mat_wood_dark', r=.012); p.box(0, 0, .07, .88, .72, .22, 'mat_wood_painted', r=.01); p.box(0, 0, .285, .96, .8, .055, 'mat_wood_dark', r=.018, seg=3); p.box(0, 0, .335, .86, .70, .015, 'mat_velvet_seat', r=.006)
     p.box(0, -.366, .095, .19, .018, .165, 'mat_pal_metal', 'brass', r=.006); p.quad(0, -.3758, .178, .145, .145, f'num_{n}'); p.screws([(sx * .085, -.375, z) for sx in (-1, 1) for z in (.104, .25)], .005, col='gold')
     for sx in (-1, 1): p.box(sx * .28, -.363, .12, .24, .01, .11, 'mat_wood_light', r=.005)
 for i in range(1, 9): prop(f'pedestal_{i}')(lambda p, i=i: pedestal(p, i))
 @prop('plinth_pose')
 def _(p):
-    p.lathe(0, 0, 0, [(0, 0), (.44, 0), (.45, .01), (.45, .05), (.43, .06), (.43, .13), (.45, .14), (.45, .165), (.435, .18), (0, .18)], 'mat_wood_painted', seg=36); p.lathe(0, 0, .18, [(0, 0), (.40, 0), (.4, .008), (.39, .012), (0, .012)], 'mat_drape_red', seg=36); p.torus(0, 0, .095, .432, .008, 'mat_pal_metal', 'brass', 36, 6)
+    p.lathe(0, 0, 0, [(0, 0), (.44, 0), (.45, .01), (.45, .05), (.43, .06), (.43, .13), (.45, .14), (.45, .165), (.435, .18), (0, .18)], 'mat_wood_painted', seg=36); p.lathe(0, 0, .18, [(0, 0), (.40, 0), (.4, .008), (.39, .012), (0, .012)], 'mat_velvet_seat', seg=36); p.torus(0, 0, .095, .432, .008, 'mat_pal_metal', 'brass', 36, 6)
 @prop('mirror_stand')
 def _(p):
     p.box(0, .072, .06, .62, .04, 1.72, 'mat_wood_mid', r=.014, seg=3); p.box(0, .062, .105, .542, .026, 1.632, 'mat_pal_metal', 'lightgrey', r=.004)

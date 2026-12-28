@@ -118,7 +118,7 @@ namespace OneWatching.Tests
         [Test] public void TheGalleryHasRailsExceptWhereTheEscalatorsArrive()
         {
             var s = Solids.Build(Layout.Load()).Where(x => x.Kind == "rail").ToList(); bool At(float x, float z) => s.Any(b => Mathf.Abs(b.Center.y - 5.54f) < .1f && Mathf.Abs(b.Center.x - x) <= b.Size.x / 2 + .1f && Mathf.Abs(b.Center.z - z) <= b.Size.z / 2 + .1f);
-            Assert.IsTrue(At(0, 6)); Assert.IsTrue(At(0, -6)); Assert.IsTrue(At(-10, 0)); Assert.IsTrue(At(10, 0)); Assert.IsFalse(At(10, 4.9f)); Assert.IsFalse(At(10, 3.3f));
+            Assert.IsTrue(At(0, 6)); Assert.IsTrue(At(0, -6)); Assert.IsTrue(At(-10, 0)); Assert.IsTrue(At(10, 0)); foreach (var id in new[] { "esc_up", "esc_down" }) { var r = Layout.Load().Ramps[id]; float z = r.XZ.center.y; Assert.IsFalse(At(10, z), id); Assert.IsFalse(At(10, z + .3f), id); Assert.IsFalse(At(10, z - .3f), id); }
         }
         [Test] public void RampsMeetBothFloors()
         {

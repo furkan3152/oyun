@@ -448,12 +448,12 @@ Minutes each kind of player needs when `walk_night.py` walks the plan: furniture
 | Chapter | Planned | Careful | Reckless | Lost | Longest stretch without event, seconds, careful / lost |
 |---|---|---|---|---|---|
 | 0 11 Views | 5.5 | 6 | 6 | 6 | 0 / 0 |
-| 1 Recording | 25.5 | 31 | 19 | 32 | 19 / 25 |
+| 1 Recording | 25.5 | 31 | 19 | 31 | 19 / 23 |
 | 2 Good Luck | 34 | 39 | 23 | 44 | 20 / 26 |
 | 3 The Living Window | 31 | 34 | 23 | 37 | 14 / 14 |
 | 4 Don't Look | 42 | 54 | 32 | 52 | 22 / 37 |
 | 5 Hour 24 | 15 | 18 | 10 | 15 | 24 / 24 |
-| **All, with the morning** | **158** | **186** | **117** | **191** |  |
+| **All, with the morning** | **158** | **186** | **117** | **190** |  |
 <!-- /plan -->
 
 **Long walks.** Every way of the careful player that takes 20 seconds or more, and what happens on it. Nothing is empty for longer than 25 seconds for somebody who knows where he goes; a lost player has up to 37 seconds in the big halls (Level P), and there the lamps are the event.
@@ -464,8 +464,8 @@ Minutes each kind of player needs when `walk_night.py` walks the plan: furniture
 | `c1.03-06` | `bellamys_counter` | `food_counter` | 51 | 28 | the crowd comes the other way, bags on both arms |
 | `c1.07` | `arcade_cabinet` | `main_doors` | 51 | 27 | the last families leave; grilles start to rattle |
 | `c1.09` | `camp_sofa` | `cinema_popcorn` | 59 | 31 | he whispers his plan, then notices he need not whisper |
-| `c1.11` | `scooter_start` | `bellamys_window_l` | 48 | 25 | cones, one of them upright again |
-| `c2.04` | `exit_corridor_mid` | `info_hook` | 42 | 23 | two steps overhead, then none |
+| `c1.11` | `scooter_start` | `bellamys_window_l` | 47 | 25 | cones, one of them upright again |
+| `c2.04` | `exit_corridor_mid` | `info_hook` | 43 | 24 | two steps overhead, then none |
 | `c2.06` | `bellamys_center` | `corridor_g_e` | 56 | 22 | somebody under a lamp |
 | `c2.07` | `wc_w_stall` | `play_door` | 42 | 31 | the lamp in the street is still on; nobody is under it |
 | `c2.10` | `stairs_f_door` | `stairs_b_door` | 16 | 22 | all lights, then none; a hand lamp in the dead hoist |
@@ -965,7 +965,7 @@ Main fear: the familiar. The first half asks "Who is up there?", the second "How
 - **Main way.** Through the plain site door everybody has walked past all day. Sheets over benches, but the floor is swept and the plants are watered. One old fish, fed today. By the dry fountain a table for eight; seven are seated already; at the eighth plate a packet of peanut butter crackers. In the portrait studio the family photographs: the same seven, same order, same smile, a print for every year, 1996 to 2025. The next frame hangs empty. Eight marks on the floor. In the salon a lamp, a mending basket, an appointment book: seven names every Friday, and an eighth line, `De`, copied like that every week since 1996. Tonight it is crossed out. Beside it: `Danny`.
 - **Side way.** Travel agency (all posters say *one way*), kennel, key bar window. The fourth photo of the strip is stuck to his mirror.
 - **Careful:** turns the walkie off first; it squeals near its twin. **Reckless:** looks at everything and is caught standing, two steps from a sheet. **Streaming:** films the portraits; under a sheet the phone would glow.
-- **Hide.** `hide_salon_dryer` (sheet, poor, 3 m) · `hide_salon_back` (curtain, good, 7 m); or any dust sheet: become furniture. **Ways out.** Street, rear corridor, east stairs.
+- **Hide.** `hide_salon_dryer` (sheet, poor, 6 m) · `hide_salon_back` (curtain, good, 7 m); or any dust sheet: become furniture. **Ways out.** Street, rear corridor, east stairs.
 - **Caught.** scene 1 of `17-blood-and-death.md`, *the hug*
 - **Blood.** In the mending basket an old collar of the costume. The inside is dark and stiff. (whoever wore it first; old, brown)
 - **Threat.** He comes home. Seen only through cloth: he sits down, threads a needle, and mends the smile, with a small dry sound. Three notes, hummed. He goes. After a while, far off, the lift bell. **Step.** Repair kit; car key, tag SAYER. Standing still 6: the seven at the table do it better. Counting 6: the hairdresser's second mirror shows the back of Danny's jacket. There is a chalk tick on it.
@@ -1036,7 +1036,7 @@ Main fear: time. He asks you to stay.
 - **Main way.** Up the stopped escalator, then the scooter lap the other way round, on foot, down the west stairs and along the street to the glass, with all lights going out behind him. Everything learned is used once: cones; the coin tin down the west stairs; the mouse to the left while he runs to the right; a grille wound down a turn; the lamp of the upper toilets, which shows how far behind he is; the corner of the eye for the playhouse across the opening.
 - **Side way.** The rear corridors, both storeys: shorter, dark, light on a button.
 - **Careful:** never looks back. **Reckless:** looks once. **Streaming:** holds the phone backwards over the shoulder: that is looking.
-- **Hide.** `hide_locker_sec` (locker, poor, 9 m) · `hide_photo_booth` (booth, good, 65 m); the booth lies on the lap. **Hiding here means staying.** He straightens the curtain, like Gary. He sits down outside. He does not look in. He would wait for years. **Ways out.** Left or right at every landing; the glass.
+- **Hide.** `hide_locker_sec` (locker, poor, 9 m) · `hide_photo_booth` (booth, good, 66 m); the booth lies on the lap. **Hiding here means staying.** He straightens the curtain, like Gary. He sits down outside. He does not look in. He would wait for years. **Ways out.** Left or right at every landing; the glass.
 - **Caught.** scene 8 of `17-blood-and-death.md`, *the shears*
 - **Threat.** Peeky, full body, at last. Slot 14; catches as in `09`. **Step.** The known way 7; hiding 7.
 - **Answer.** They have known better for two hours.
@@ -1250,7 +1250,7 @@ Storey B/G/F, metres. *Old* = id of today. Wave: which build round (section 14).
 | `hide_salon_dryer` | sheet | 9 | `ew_salon` | G 34, -8 | poor | under the cape on the eighth dryer chair | 1 |
 | `hide_salon_back` | curtain | 9 | `ew_salon` | G 41.9, -14.7 | good | colour-mixing nook, bead curtain: it ticks | 1 |
 | `hide_backdrop` | curtain | 9 | `ew_portrait` | G 50.6, -14.7 | good | behind the rolled "autumn" backdrop in the portrait studio | 1 |
-| `hide_kennel` | box | 9 | `ew_pets` | G 63.7, -14.6 | good | the big kennel; the door has to be held shut by hand | 2 |
+| `hide_kennel` | box | 9 | `ew_pets` | G 64.25, -14.6 | good | the big kennel; the door has to be held shut by hand | 2 |
 | `hide_table_8` | under | 9 | `ew_court` | G 49.7, 10.2 | poor | under the table laid for eight; no cloth, only chair legs | 2 |
 | `hide_sheet_5` | sheet | 9 | `ew_end` | G 76, 9.2 | poor | sheet over a bench at the east end | 2 |
 | `hide_pets_pen` | cover | 9 | `ew_pets` | G 62.2, -5.9 | poor | behind the puppy pen; straw, and a bowl with fresh water | 2 |
@@ -1285,12 +1285,12 @@ Every point of a hunted floor (2 m grid), distance on foot round the furniture t
 | c3.02 | mannequin store | 3 | 9 | 100% | 92% | 91% | 99% | 99% / 62% / 65% |
 | c3.07 | generator hall | 2 | 8 | 100% | 79% | 99% | 99% | 92% / 59% / 52% |
 | c3.09 | studio 1996 | 4 | 8 | 100% | 98% | 80% | 93% | 100% / 77% / 71% |
-| c4.02 | VoltHouse | 3 | 5 | 100% | 89% | 80% | 92% | 98% / 63% / 60% |
+| c4.02 | VoltHouse | 3 | 5 | 98% | 85% | 0% | 93% | 98% / 73% / 73% |
 | c4.03 | Toy Kingdom | 4 | 6 | 100% | 89% | 100% | 92% | 98% / 63% / 65% |
 | c4.06 | cinema | 4 | 6 | 100% | 76% | 100% | 94% | 94% / 72% / 66% |
 | c4.21 | Bellamy's Home | 4 | 22 | 100% | 83% | 92% | 100% | 98% / 44% / 43% |
-| c4.23 | East Wing | 6 | 20 | 98% | 78% | 72% | 100% | 95% / 57% / 54% |
-| c4.24 | Level P | 2 | 7 and 19 pillars | 98% | 78% | 80% | 100% | 96% / 68% / 60% |
+| c4.23 | East Wing | 6 | 20 | 98% | 74% | 72% | 100% | 98% / 72% / 69% |
+| c4.24 | Level P | 2 | 7 and 19 pillars | 98% | 78% | 81% | 100% | 96% / 69% / 61% |
 <!-- /plan -->
 
 On Level P every pillar counts as cover. The toilets (c2.22) are left out: that visit cannot kill.

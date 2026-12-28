@@ -560,11 +560,11 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Changes: at the end of the tape the pictures go white for a moment and shows the wall of photographs.
 - Also burning: `sec_panel`, `torch`, `taped_beam`. Taken over: `security` ceiling 0.03, no pools.
 
-**c4.05** · state `sections` · key `feeds` · 1 lamps, shadows from `feeds`
+**c4.05** · state `sections` · key `feeds` · 2 lamps, shadows from `feeds`
 - Silhouette: his own head in the glass of the monitors. Eye: the feed in which a white hand comes into the picture.
 - Walk: nowhere: four switches. Hiding: not needed.
 - Changes: each switch is a sound far away and a picture that goes black. Two of four stay.
-- Also burning: nothing. Taken over: `security` ceiling 0, no pools.
+- Also burning: `sec_panel` 0.5. Taken over: `security` ceiling 0, no pools.
 
 **c4.06** · state `sections` · key `beam` · 14 lamps, shadows from `beam`
 - Silhouette: sixty heads against the film. Eye: the lit door on the other side of the screen.
@@ -888,7 +888,7 @@ Lamps are counted per gang. `Bake` is the target for main and emer.
 | `toys_stock` | 3 | service | shop_toy_kingdom | EAST | circuit | batten | 2 (1/0/1/0/0/0) | 0.28 / 0.01 |
 | `staff_room` | 3 | service | main | EAST | circuit | panel | 6 (1/1/1/1/1/1) | 0.28 / 0.01 |
 | `meter_room` | 3 | service | main | EAST | shut | batten | 0 | 0.28 / 0.01 |
-| `home_stairs` | 5 | home | shop_bellamys | UPPER | landing | globe | 4 (1/0/0/0/0/3) | 0.4 / 0.006 |
+| `home_stairs` | 5 | home | shop_bellamys | UPPER | landing | globe | 4 (2/0/0/0/0/2) | 0.4 / 0.006 |
 | `concourse_f` | 4 | public | main | UPPER | circuit | downlight | 24 (5/5/4/4/3/3) | 0.55 / 0.02 |
 | `cinema_foyer` | 4 | public | shop_cinema | UPPER | circuit | downlight | 7 (1/1/2/1/1/1) | 0.55 / 0.02 |
 | `cinema` | 4 | hall | shop_cinema | UPPER | circuit | track | 6 (1/1/1/1/1/1) | 0.26 / 0.01 |

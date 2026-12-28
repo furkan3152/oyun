@@ -74,7 +74,7 @@ namespace OneWatching
             Button(GameAction.Peek, Cfg.TogglePeek, "<Keyboard>/leftAlt", "<Keyboard>/z", "<Gamepad>/dpad/left");
             Button(GameAction.LookBack, null, "<Mouse>/middleButton", "<Keyboard>/b", "<Gamepad>/rightStickPress");
             Button(GameAction.Throw, null, "<Keyboard>/g", null, "<Gamepad>/dpad/down"); // tap: put down, hold and release: throw
-            LoadBindings(); InputSystem.onDeviceChange += OnDevice; map.Enable(); touch = Application.isMobilePlatform && Gamepad.current == null;
+            LoadBindings(); InputSystem.onDeviceChange += OnDevice; map.Enable(); touch = Tiers.Phone && Gamepad.current == null;
         }
         static void Vector(GameAction id, string stick, params (string part, string path)[] keys)
         {

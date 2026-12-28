@@ -82,7 +82,7 @@ namespace OneWatching
         }
         void Prompt(float dt)
         {
-            if (roof) return; var q = book.Stands; string want = q != null && s.Live && s.CutDepth == 0 && G.Player is not { IsPosing: true } ? q.Id : null; /* whoever stands as a figure has the same key for the raised hand: an answer would give him away. She waits until he is down */ if (want == shown) { shownFor += dt; if (shown != null && q.Step == QuestionBook.Step.Again && shownFor > 1f && G.UI?.Answering == null) shown = null; return; } // somebody has cleared the screen
+            if (roof) return; var q = book.Stands; string want = q != null && s.Live && s.CutDepth == 0 ? q.Id : null; if (want == shown) { shownFor += dt; if (shown != null && q.Step == QuestionBook.Step.Again && shownFor > 1f && G.UI?.Answering == null) shown = null; return; } // somebody has cleared the screen
             Take(); if (want == null) return; shown = want; G.UI?.AnswerPrompt(want, q.Step == QuestionBook.Step.Open ? QuestionBook.OpenFor : 0f);
         }
         /// <summary>Nothing that could come for him is within 18 m.</summary>

@@ -438,7 +438,7 @@ def cards(text, which):
 
 def tables(w, text, sh, H, T, E):
     """every table and sentence of the documents that is a fact of the plan: (file, name) -> lines. Columns written by people are kept"""
-    d = w.d; R = d['rooms']; old = json.load(open(os.path.join(ROOT, 'game', 'Assets', 'StreamingAssets', 'layout.json'), encoding='utf-8')); out = {}; shut = [n for n, r in R.items() if r['night'] == 'shut']
+    d = w.d; R = d['rooms']; old = json.load(open(os.path.join(ROOT, 'tools', 'world', 'layout_v1.json'), encoding='utf-8')); out = {}; shut = [n for n, r in R.items() if r['night'] == 'shut']
     steps = [s for s in w.steps if s['pos']]; every = w.hides; cover = d['cover']; good = sum(h['quality'] == 'good' for h in d['hide'].values()); families = {h['family'] for h in d['hide'].values()}
     solid = sum(area(r['rect']) for r in R.values() if not r.get('inside') and not r.get('outdoor') and r['storey'] != 'C') + area(R['plant']['rect']) - sum(area(h['rect']) for h in d['holes'] if h['kind'] in ('atrium', 'stairs')); was = 8301
     dist = lambda r: str(R[r]['district']); per = {k: [r for r in R if dist(r) == k] for k in d['districts']}; lie = {k: [n for n, h in every.items() if dist(h['zone']) == k] for k in d['districts']}
@@ -590,7 +590,7 @@ def agree(w, O, sh, H, T, E, write=False):
             miss = [q for q in s['side'] if f'`{q}`' not in l]
             if miss: say(BEATS, f'{i}: Where does not name the side places {miss}')
     # --- ids, numbers
-    old = json.load(open(os.path.join(ROOT, 'game', 'Assets', 'StreamingAssets', 'layout.json'), encoding='utf-8')); K = {x['id'] for k in ('props', 'switches', 'moved') for x in d[k]} | set(d)
+    old = json.load(open(os.path.join(ROOT, 'tools', 'world', 'layout_v1.json'), encoding='utf-8')); K = {x['id'] for k in ('props', 'switches', 'moved') for x in d[k]} | set(d)
     for k in ('rooms', 'doors', 'windows', 'blocks', 'ramps', 'anchors', 'hide', 'pose', 'alias', 'groups', 'areas', 'links', 'lifts', 'ladders', 'fronts', 'sealed_exits', 'circuits', 'items', 'cameras', 'new_types', 'camps', 'landmarks', 'blood'): K |= set(d[k])
     for p, t in text.items():
         for q in sorted({q for q in re.findall(r'`([a-z][a-z0-9]*_[a-z0-9_]+)`', t) if q not in K and q.startswith(tuple(IDS)) and not re.match(r'co?\d', q) and q not in NOT_PLAN}): say(p, f'`{q}` is not in the plan')
