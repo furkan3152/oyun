@@ -82,11 +82,23 @@ def hunch(R, p, neck=0, up=0):
     "round the back (degrees over spine, chest, upper chest), keep the head up"
     local(R, 'Spine', rx(p * .3)); local(R, 'Chest', rx(p * .35)); local(R, 'UpperChest', rx(p * .35)); local(R, 'Neck', rx(neck - p * .45)); local(R, 'Head', rx(-p * .45 + up))
     return R
+def stand(R, H, on='Right', ahead=.07, k=1., sway=.006, T=6., legs=(.092, .118), out=(9, 16)):
+    """people do not wait like fencers: the legs of a standing take are put under him again. One leg carries (`on`), its knee nearly straight and the hip over it a little higher; the other foot rests
+    `ahead` metres in front, knee loose. The trunk keeps what the take does; the weight goes slowly over the feet and back. k = how much of the take's own way of the hips stays"""
+    n = len(R); t = np.arange(n) / FPS; w = 2 * np.pi * np.round(max((n - 1) / FPS / T, 1)) * t / ((n - 1) / FPS); so, sf = (1, -1) if on == 'Left' else (-1, 1); free = 'Right' if on == 'Left' else 'Left'; D = (H - H.mean(0)) * k; roll = -so * (3.2 + .5 * np.sin(w)); yaw = so * 4.
+    x = so * (.030 + sway * np.sin(w)) + D[:, 0]; y = -.010 + .5 * sway * np.sin(2 * w + .8) + D[:, 1] - HEAD['Hips'][1] * 0; Rh = np.stack([rz(yaw) @ ry(r) @ rx(2.) for r in roll]); lift = lambda S: np.einsum('ijk,k->ij', Rh, HEAD[S + 'UpperLeg'] - HEAD['Hips'])
+    ft = {on: HEAD[on + 'Foot'] * [0, 1, 1] + [so * legs[0], 0, 0], free: HEAD[free + 'Foot'] * [0, 1, 1] + [sf * legs[1], -ahead, 0]}; L = np.sqrt(anim.G1 ** 2 + anim.G2 ** 2 + 2 * anim.G1 * anim.G2 * np.cos(np.radians(9.5 - 1.5 * np.sin(w)))); H = np.stack([x, HEAD['Hips'][1] + y, np.zeros(n)], 1); s = H + lift(on); d = ft[on] - s; z = np.sqrt(L ** 2 - d[:, 0] ** 2 - d[:, 1] ** 2) + ft[on][2]; H[:, 2] = z - lift(on)[:, 2] + np.minimum(D[:, 2], 0)
+    R[:, IX['Hips']] = Rh
+    for S, a in ((on, so * out[0]), (free, sf * out[1])):
+        r1, r2 = unit(HEAD[S + 'LowerLeg'] - HEAD[S + 'UpperLeg']), unit(HEAD[S + 'Foot'] - HEAD[S + 'LowerLeg']); n0 = unit(np.cross(np.array([0, -1., 0]), r1)); pole = rz(a * .8) @ np.array([0, -1., 0]); q = lift(S) + H
+        for i in range(n): K, A = two_bone(q[i], ft[S], anim.G1, anim.G2, pole, .9985); b, c = unit(K - q[i]), unit(A - K); nr = nrm_fix(unit(np.cross(b, c)), pole, b); R[i, IX[S + 'UpperLeg']] = rotmap(r1, n0, b, nr); R[i, IX[S + 'LowerLeg']] = rotmap(r2, n0, c, nr); R[i, IX[S + 'Foot']] = R[i, IX[S + 'Toes']] = rz(a)
+    for b, g in (('Spine', .55), ('Chest', .3)): local(R, b, np.stack([ry(-r * g) for r in roll]))          # the back leans home over the hip that is pushed out
+    return R, H
 def clips():
     "name -> (R, H, loop, info)"
     import clips as C; o = {}; f = lambda n: C.CLIPS[n][0]
     def put(n, R, H, loop, **i): o[n] = (R, H, loop, i)
-    R, H, _ = take(1, 'Idle_Loop', 6.0, 2, narrow=.2, curl=REST, up=5); put('idle_casual', R, H, True, source='UAL1 Idle_Loop')
+    R, H, _ = take(1, 'Idle_Loop', 6.0, 2, narrow=.2, curl=REST, up=9); R, H = stand(R, H); put('idle_casual', R, H, True, source='UAL1 Idle_Loop')
     R, H, s = take(1, 'Walk_Loop', 1.10, narrow=.6, curl=REST, up=6); put('walk', R, H, True, speed=round(s, 3), source='UAL1 Walk_Loop')
     R, H, s = take(1, 'Walk_Loop', 1.5333, narrow=.6); hunch(R, 16, 4); R, H = overlay(R, H, lambda t: C.CLIPS['walk_scared'][0](t / 1.5333 * C.CLIPS['walk_scared'][1]), ARM('Left') + ARM('Right'), 1.5333); put('walk_scared', R, H, True, speed=round(s, 3), source='UAL1 Walk_Loop, posture and arms changed')
     R, H, s = take(1, 'Jog_Fwd_Loop', .80, narrow=.7, curl=(.4, .55, .6, .62), up=4); put('run', R, H, True, speed=round(s, 3), source='UAL1 Jog_Fwd_Loop')
@@ -97,14 +109,14 @@ def clips():
     R, H, s = take(1, 'Walk_Loop', 1.3333, narrow=.6, curl=REST, up=6); R, H = overlay(R, H, lambda t: f('hold_hand_walk')(t / 1.3333 * C.CLIPS['hold_hand_walk'][1]), ARM('Left'), 1.3333); put('hold_hand_walk', R, H, True, speed=round(s, 3), left_hand_at=[.42, -.05, 1.32], source='UAL1 Walk_Loop + held arm')
     R, H, s = take(1, 'Dance_Loop', None, 3, curl=(.3, .4, .45, .5), up=8); put('dance_arcade', R, H, True, source='UAL1 Dance_Loop')
     R, H, s = take(1, 'Fixing_Kneeling', rng=(1.1, 4.1), close=14); put('repair_kneel', R, H, True, source='UAL1 Fixing_Kneeling, middle part closed to a loop')
-    R, H, s = take(1, 'Interact', narrow=.2, curl=REST, up=4); put('open_door', R, H, False, hand='left', source='UAL1 Interact')
+    R, H, s = take(1, 'Interact', narrow=.2, curl=REST, up=4); R, H = stand(R, H, sway=0.); put('open_door', R, H, False, hand='left', source='UAL1 Interact')
     R, H, s = take(1, 'Death01', narrow=.5, curl=REST); put('die_fall_back', R, H, False, source='UAL1 Death01', note='extra clip: falls on the back (not for characters with a backpack)')
     R, H, s = take(2, 'LayToIdle', curl=REST); put('get_up_back', R, H, False, source='UAL2 LayToIdle', note='extra clip: from lying on the back')
     R, H, s = take(1, 'Sitting_Idle_Loop', 5.0, 2, narrow=.6, curl=REST, up=5); put('sit_idle', *seat(R, H, .46), True, seat=.46, source='UAL1 Sitting_Idle_Loop')
     R, H, s = take(1, 'Sitting_Talking_Loop', None, 1, narrow=.6, up=4); put('sit_talk', *seat(R, H, .46), True, seat=.46, source='UAL1 Sitting_Talking_Loop', note='extra clip')
-    R, H, s = take(2, 'Idle_TalkingPhone_Loop', narrow=.2, up=4); put('talk_phone', R, H, True, source='UAL2 Idle_TalkingPhone_Loop', note='extra clip: phone at the ear')
-    R, H, s = take(2, 'Idle_FoldArms_Loop', 5.0, 2, narrow=.2, up=4); put('idle_fold_arms', R, H, True, source='UAL2 Idle_FoldArms_Loop', note='extra clip')
-    R, H, s = take(1, 'Idle_Talking_Loop', 5.8667, 2, narrow=.2, up=5); put('talk_casual', R, H, True, source='UAL1 Idle_Talking_Loop', note='extra clip')
+    R, H, s = take(2, 'Idle_TalkingPhone_Loop', narrow=.2, up=7); R, H = stand(R, H, 'Left', .05, legs=(.095, .125)); put('talk_phone', R, H, True, source='UAL2 Idle_TalkingPhone_Loop', note='extra clip: phone at the ear')
+    R, H, s = take(2, 'Idle_FoldArms_Loop', 5.0, 2, narrow=.2, up=7); R, H = stand(R, H, 'Left', .09); put('idle_fold_arms', R, H, True, source='UAL2 Idle_FoldArms_Loop', note='extra clip')
+    R, H, s = take(1, 'Idle_Talking_Loop', 5.8667, 2, narrow=.2, up=7); R, H = stand(R, H, 'Left', .06, sway=.009); put('talk_casual', R, H, True, source='UAL1 Idle_Talking_Loop', note='extra clip')
     R, H, s = take(1, 'Walk_Formal_Loop', narrow=.6, curl=REST, up=4); put('walk_formal', R, H, True, speed=round(s, 3), source='UAL1 Walk_Formal_Loop', note='extra clip: detective, doctor, Ricky')
     return o
 def seat(R, H, z):

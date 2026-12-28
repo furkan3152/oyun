@@ -540,7 +540,7 @@ def home_stairs(z):
             v = zz; y_ = hy(zz) + 1.5
             if y_ > 3.75: continue
             with z.at(wfr(sd, xw, 0, v)): (picture(z, .5, .62, y_, i + (2 if sd == 'e' else 0), 'mat_brass') if (i + (sd == 'e')) % 3 == 0 else ghost(z, .5, .62, y_, 0, 'mat_wall_stone'))
-    with z.at(z.on('e', -25.0)): line(z, "Bellamy's Home", .19, 2.35, 'mat_wall_oxblood', 0, 'serif')
+    with z.at(z.on('e', -25.0)): line(z, "Bellamy's Home", .19, 2.35, 'mat_wall_oxblood', -.3, 'serif')
     with z.at(z.on('w', -25.1)): line(z, 'COME UP.', .26, 2.3, 'mat_wall_oxblood', 0, 'serif'); line(z, 'YOU LIVE HERE.', .1, 2.1, 'mat_wall_oxblood', 0, 'serif')
     for x, y_, zz in fittings('home_stairs'):
         if zz > zb - 1: z.down(x, zz, 4.4, 150, WARM, .1, 'mat_brass', 96)

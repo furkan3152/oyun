@@ -107,7 +107,7 @@ namespace OneWatching.PlayerLogic
 
             // sitting
             p = s; p.Hip = V(0f, -.42f, -.04f); p.HipRot = V(-6f, 0f, 0f); p.Spine = V(17f, 0f, 0f); p.Head = V(-10f, 0f, 1f); p.FootL = V(-.14f, 0f, .36f); p.FootR = V(.13f, 0f, .27f); p.PitchR = 16f; p.TurnL = -8f; p.TurnR = 10f; p.KneeL = -.10f; p.KneeR = .10f;
-            R(ref p, V(.14f, .80f, .36f), V(.8f, -.6f, -.3f), V(-.18f, -.12f, 1f), V(.1f, 1f, .1f), .24f); Lf(ref p, V(-.15f, .80f, .35f), V(-.8f, -.6f, -.3f), V(.18f, -.12f, 1f), V(-.1f, 1f, .1f), .28f); var sit = p; Add("sit_desk", sit).Body = true;
+            /* flat on the desk: higher, the cuffs stand in the lower edge of the webcam's picture */ R(ref p, V(.14f, .735f, .385f), V(.8f, -.8f, -.3f), V(-.18f, -.06f, 1f), V(.1f, 1f, .1f), .24f); Lf(ref p, V(-.15f, .735f, .375f), V(-.8f, -.8f, -.3f), V(.18f, -.06f, 1f), V(-.1f, 1f, .1f), .28f); var sit = p; Add("sit_desk", sit).Body = true;
             q = sit; R(ref q, V(.20f, .88f, .46f), V(.7f, -.7f, 0f), V(-.05f, .05f, 1f), V(.2f, 1f, 0f), .30f); q.Spine = V(24f, -8f, 0f); Add("desk_reach", q, null, .95f);
             q = sit; R(ref q, V(.09f, 1.02f, .40f), V(.7f, -.6f, 0f), V(-.2f, .3f, 1f), V(.1f, 1f, -.2f), .20f); p = q; p.HandR = V(.09f, .80f, .33f); p.FingersR = V(-.2f, -.05f, 1f); p.Head = V(8f, 0f, 0f); Add("close_laptop", q, p, 1.3f, .38f);
             p = sit; R(ref p, V(.13f, .84f, .30f), V(.8f, -.6f, -.2f), V(-.4f, .1f, .9f), V(.3f, .9f, 0f), .55f); q = p; R(ref q, V(.06f, 1.02f, .20f), V(.8f, -.8f, 0f), V(-.6f, .7f, -.2f), V(.3f, .5f, .8f), .55f); q.Spine = V(22f, 0f, 0f); q.Head = V(6f, 0f, 0f); Add("sit_eat", p, q, 0f, .42f, .15f).Body = true;

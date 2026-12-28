@@ -111,17 +111,18 @@ namespace OneWatching
         }
         static void Tock(StoryContext c, Vector3 at) { Sound(c, "tock", at + Vector3.up * .5f, 1f, "co_cap_joint"); G.Player?.Shake(.06f, .2f); }
 
+        /** this scene hangs it up and takes it down; the plan of light does not know it */ const string CordLamp = "vision_cord";
         /// <summary>Somebody pulls the cord for them, because one should not have to stand in the dark. The bulb swings.</summary>
         static void Lamp(StoryContext c, bool quiet)
         {
-            const string id = "vision_cord"; if (G.World == null || G.World.Lamp(id) != null) return; var top = Cord + Vector3.up * 3.2f; var l = G.World.AddLamp(id, Cord + Vector3.up * 2.35f, Vector3.down, new Color(1f, .82f, .56f), 1f, 11f); c.OnLeave(() => G.World?.RemoveLamp(id)); if (l == null) return; if (!quiet) c.Sfx("lamp_on", Cord + Vector3.up * 2.4f, .9f); var bulb = Thing(c, "lamp_pendant", Cord + Vector3.up * 2.35f, 0f, "cord");
+            const string id = CordLamp; if (G.World == null || G.World.Lamp(id) != null) return; var top = Cord + Vector3.up * 3.2f; var l = G.World.AddLamp(id, Cord + Vector3.up * 2.35f, Vector3.down, new Color(1f, .82f, .56f), 1f, 11f); c.OnLeave(() => G.World?.RemoveLamp(id)); if (l == null) return; if (!quiet) c.Sfx("lamp_on", Cord + Vector3.up * 2.4f, .9f); var bulb = Thing(c, "lamp_pendant", Cord + Vector3.up * 2.35f, 0f, "cord");
             c.Beside(async b => { float t = 0f; while (true) { t += b.Dt; float a = (quiet ? .06f : .34f * Mathf.Exp(-t * .05f)) * Mathf.Sin(t * 2.6f); var at = top + new Vector3(Mathf.Sin(a) * .85f, -Mathf.Cos(a) * .85f, Mathf.Sin(a * .7f) * .3f); l.Position = at; if (bulb) bulb.transform.position = at; await b.Frame(); } });
         }
 
         /// <summary>Seven metres apart, each hand in hand with a mannequin. The two mannequins look at each other. Nothing follows.</summary>
         static async Awaitable TheLamp(StoryContext c)
         {
-            var left = G.Enemies?.Mannequin(HandL); var right = G.Enemies?.Mannequin(HandR); if (G.World?.Lamp("vision_cord") == null) { Tock(c, c.Me + Vector3.up * 1.2f); Lamp(c, c.Loading); } c.ObjectiveAt("co2_02_ui_02", StoreOut); if (Auto) c.Beside(async b => { await b.Wait(9f); await BotTo(b, StoreOut, .9f); });
+            var left = G.Enemies?.Mannequin(HandL); var right = G.Enemies?.Mannequin(HandR); if (G.World?.Lamp(CordLamp) == null) { Tock(c, c.Me + Vector3.up * 1.2f); Lamp(c, c.Loading); } c.ObjectiveAt("co2_02_ui_02", StoreOut); if (Auto) c.Beside(async b => { await b.Wait(9f); await BotTo(b, StoreOut, .9f); });
             if (c.Decides) { left?.TurnHeadTo(HandRight + Vector3.up * 1.6f); right?.TurnHeadTo(HandLeft + Vector3.up * 1.6f); if (Is(c, HeCame)) { HeGoes(); if (!Seen(PairLeft)) { left?.Teleport(PairLeft, 120f); right?.Teleport(PairRight, 120f); left?.SetPose("hold_hand_walk"); right?.SetPose("hold_hand_walk"); } } } // the scene was lost to the lights; the thought is not
             c.Glance((c.Me.x < Cord.x ? HandRight : HandLeft) + Vector3.up * 1.4f, .3f, 1.8f); c.Music(MusicState.Unease, 4f); float t = 0f; bool a = false, d = false;
             while (true)

@@ -1,7 +1,7 @@
 # 06 Lighting plan
 
 Binding for whoever places, bakes, switches or grades light. Law: `05-art-direction.md` 1c and `08-mall-logic.md` 4. Places and times: `14-night-map.md`, `02-beat-sheet.md`.
-The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 162 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
+The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 163 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
 
 ## 1. What light does to the player
 
@@ -729,9 +729,9 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Also burning: `gap_doors`, `dawn_roof`, `lot_lamp`.
 
 **end.6** · state `dawn` · key `gap_doors_2` · 11 lamps, shadows from `gap_doors_2`
-- Silhouette: somebody running in front of two headlights. Eye: the sun on the glass.
+- Silhouette: somebody running in front of two headlights, until she is at the glass: there her own beams come back from the hall and give her a face. Eye: the sun on the glass.
 - Walk: out. Hiding: none.
-- Changes: car_l and car_r from 0 to full in 2 s, and they stay. dawn turns from grey to the first real yellow of the night: colour of gap_doors_2 to #ffd9a8 in 20 s.
+- Changes: car_l and car_r from 0 to full in 2 s, and they stay; doors_back with them. dawn turns from grey to the first real yellow of the night: colour of gap_doors_2 to #ffd9a8 in 20 s.
 - Also burning: `lot_lamp`, `dawn_roof`.
 
 **end.7** · state `studio_spot` · key `st_window` · 3 lamps, shadows from `st_window`
@@ -960,6 +960,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `sun_doors` | entrance | sun | door:d_main | 17 8.6 52 | -2.5 0 7.5 | #ffbb72 | 30000 | 60 | 34/28 | yes |
 | `gap_doors` | entrance | sky_glass | door:d_main | 0 0.16 24.6 | 0 0 19 | #b3bfd0 | 5 | 8 | 150/90 | no |
 | `gap_doors_2` | entrance | sky_glass | door:d_main | 0 1.9 25.2 | 0 0.3 14 | #c3ccd9 | 34 | 18 | 100/60 | yes |
+| `doors_back` | entrance | sky_glass | door:d_main | 1.9 2.3 18.6 | -0.5 1.4 24.5 | #d3d3cf | 12 | 11 | 46/18 | no |
 | `lot_lamp` | entrance | street_lamp | door:d_main | 4.2 5.2 31 | 0 0 21 | #ffbb72 | 60 | 18 | 120/60 | no |
 | `gap_dock` | loading | sky_glass | door:d_dock | 2.3 -4.86 24.4 | 2.3 -5 19.5 | #a3adbb | 2.6 | 7 | 150/90 | no |
 | `win_bell_l` | bellamys | window_spot | fx:bellamys | -27.38 3.68 -14.07 | -26.6 0.9 -12.6 | #ffdbaf | 28 | 8 | 56/26 | yes |

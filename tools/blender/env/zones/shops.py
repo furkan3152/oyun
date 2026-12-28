@@ -91,7 +91,7 @@ def toy_kingdom(z):
     with z.at(z.on('n', 1)):   # rainbow + king sign; smaller and to the left where the larger plan has its rear door
         k, q = (1, 0) if z.free('n', -1.7, 3.7) else (.62, -1.2)
         for i, c in enumerate(C[::-1]): r0 = (1.5 + i * .24) * k; z.extrude(Polygon(arcpts(q, .8, r0 + .22 * k, 0, 180, 40) + arcpts(q, .8, r0, 180, 0, 40)), 0, .07 + .02 * i, c, bevel=.02)
-        with z.at(T(0, 3.34, .47)): z.letters('PLAY LIKE ROYALTY', .3, 'emi_sign_yellow', 'mat_plastic_white', .07, weight=.24, jump=.04)
+        with z.at(T(0, 3.2, .47)): z.letters('PLAY LIKE ROYALTY', .24, 'emi_sign_yellow', 'mat_plastic_white', .07, weight=.24, jump=.032)   # below the notches of the parapet
     # corner towers
     for x, zz in ((-8.58, -23.6), (10.58, -23.6)):
         with z.at(T(x, 0, zz)):

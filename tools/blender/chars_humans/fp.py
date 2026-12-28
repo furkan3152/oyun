@@ -18,13 +18,32 @@ def pose(l, r, el=None, er=None, **k):
     for s, h, e in (('l', l, el), ('r', r, er)):
         sg = 1 if s == 'l' else -1; d[s + 'h'] = tuple(EYE + h[:3]); d[s + 'hr'] = (tuple(unit(h[3:6])), tuple(unit(h[6:9]))); d[s + 'c'] = tuple(h[9:13]); d[s + 'sp'] = float(h[13]); d[s + 'el'] = e or (sg * .75, .35, -.8)
     return d
-# the phone is held sideways, like everybody films with one: its bottom end in the crook of the left thumb, the fingers flat behind it, the thumb on the
-# rim, the lenses at the far, free end. in the left hand's rest axes (fingers +x, palm -z, thumb side -y); UPAX = what is up in the picture
-PH_UPAX = unit(np.array([.05, -1, 0.])); PH_NRM = np.array([0, 0, -1.])
+# The phone lies across the left palm, seen from below: fingers up behind it, bent over the upper edge at their middle joints, nails to the eye, thumb on the glass.
+# These are the numbers of the game, Player/Logic/HandLogic.cs (PhoneHold and Grasp.Phone): change them there and here. Axes of the phone: x to the right, y to its upper edge, z away from the eye.
+PHONE = dict(wrist=(-.036, -.117, .037), fingers=(.074, .99, 0), back=(-.028, -.002, 1), bend=((3, 64, 54), (3, 69, 60), (-1, 60, 50)), fan=(4, 0, -3), thumb=((.589, -.805, .074), (.882, -.46, -.10), (.953, .171, -.25)), roll=-40)
+def _hold():
+    f = unit(np.array(PHONE['fingers'])); s = unit(np.cross(PHONE['back'], f)); return f, np.cross(f, s), s      # along the fingers, out of the back, to the thumb
+def in_hand(v): f, b, s = _hold(); v = np.asarray(v, float); return np.array([v @ f, -(v @ s), v @ b])            # phone axes -> rest axes of the left hand (fingers +x, back +z, thumb side -y)
 PH_CURL = (.46, .0, .0, .015)
-def phone_view(): u = unit(PH_UPAX - PH_NRM * (PH_UPAX @ PH_NRM)); return np.stack([np.cross(u, PH_NRM), u, PH_NRM], 1)      # picture's right, up, towards the eye
+def phone_view(): return np.stack([in_hand((1, 0, 0)), in_hand((0, 1, 0)), in_hand((0, 0, -1))], 1)      # picture's right, up, towards the eye
 def phone_axes(): v = phone_view(); return np.stack([-v[:, 1], v[:, 0], v[:, 2]], 1)      # the model stands upright: its top becomes the picture's right
-PH_AT = phone_view() @ np.array([.135, .027, .0262])
+PH_AT = in_hand(-np.array(PHONE['wrist']) + [0, 0, .0045])
+def grasp():
+    "finger bone of the left hand -> rotation against the hand"
+    X, Z, T_ = np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, -1., 0]); G = {}
+    for i, n in enumerate(('Index', 'Middle', 'Ring')):
+        R = axis_rot(Z, np.radians(-PHONE['fan'][i])).copy()
+        for k, j in enumerate(('Proximal', 'Intermediate', 'Distal')): R = R @ axis_rot(T_, np.radians(-PHONE['bend'][i][k])); G[f'Left{n}{j}'] = R
+    R = np.eye(3); h = HEAD
+    for i, j in enumerate(('Proximal', 'Intermediate', 'Distal')):
+        a = unit(h['LeftThumb' + ('Intermediate' if i == 0 else 'Distal')] - h['LeftThumb' + ('Proximal' if i == 0 else 'Intermediate')]); t = PHONE['thumb'][i]; to = unit(X * t[0] + Z * t[1] + T_ * t[2]); fr = R @ a; c = np.cross(fr, to); R = axis_rot(to, np.radians(-PHONE['roll'] * (.4, .6, 0)[i])) @ axis_rot(unit(c), np.arctan2(np.linalg.norm(c), fr @ to)) @ R; G['LeftThumb' + j] = R
+    return G
+def grasped(name, R):
+    "the fingers of every take that holds the phone; R = frames x bones x 3 x 3"
+    if 'phone' in name:
+        h = R[:, NAMES.index('LeftHand')]
+        for n, g in grasp().items(): R[:, NAMES.index(n)] = h @ g
+    return R
 def grip(at):
     "phone centre and tilt in view -> left hand target: at = (left, forward, up, roll deg, pitch deg, yaw deg)"
     c = np.array([at[0], -at[1], at[2]]); n = unit(-c); n = rz(at[5]) @ rx(at[4]) @ n; u = unit(np.array([0, 0, 1.]) - n * n[2]); u = axis_rot(n, np.radians(at[3])) @ u; W = np.stack([np.cross(u, n), u, n], 1); R = W @ phone_view().T; w = c - R @ PH_AT; return np.r_[w, R @ [1, 0, 0], R @ [0, 0, -1], PH_CURL, .16]
@@ -138,15 +157,15 @@ def main(res=2048, base=None):
     for p in pcs: p.v = p.v - EYE
     B0 = {n: (a, h - EYE, t - EYE) for n, (a, h, t) in P.B.items()}; arm = anims.rig(ex.skel.export_bones(B0)); objs = [arm]; info = {}
     for g in ('Arms', 'Phone'): o, t, _ = ex.mesh_object('Danny_FP', g, [p for p in pcs if p.obj == g], B0, I, arm); objs.append(o); info[o.name] = t
-    C = {k: (*bake(f, T), loop, i) for k, (f, T, loop, i) in CLIPS.items()}; B1 = ex.skel.export_bones(B0)
+    C = {k: (*bake(f, T), loop, i) for k, (f, T, loop, i) in CLIPS.items()}; [grasped(k, C[k][0]) for k in C]; B1 = ex.skel.export_bones(B0)
     for k in sorted(C): anims.add_clip(arm, B1, k, C[k][0], C[k][1] - EYE)
-    sc = bpy.context.scene; sc.frame_start, sc.frame_end = 0, 200; sc.frame_set(-10); ex.fbx(out + '/Danny_FP.fbx', objs, True); anims.manifest(out + '/Danny_FP.json', C, 'Danny_FP/Danny_FP.fbx', dict(scale=1.0, note='origin = eye. Parent to the camera with zero position and rotation. Phone in the left hand (as FpArms.cs does), torch or camcorder in the right. Hide object Danny_FP_Phone when no phone is held. Material phone_screen: quad with uv 0..1 for the live picture.', tris=info, meshes={o.name: [m.name for m in o.data.materials] for o in objs[1:]}, materials=mats)); print('done fp', info, round(time.time() - t0), 's')
+    sc = bpy.context.scene; sc.frame_start, sc.frame_end = 0, 200; sc.frame_set(-10); ex.fbx(out + '/Danny_FP.fbx', objs, True); anims.manifest(out + '/Danny_FP.json', C, 'Danny_FP/Danny_FP.fbx', dict(scale=1.0, note='origin = eye. Parent to the camera with zero position and rotation. Phone in the left hand (as FpArms.cs does), torch or camcorder in the right. Hide object Danny_FP_Phone when no phone is held. Material phone_screen: quad with uv 0..1 for the live picture.', tris=info, meshes={o.name: [m.name for m in o.data.materials] for o in objs[1:]}, materials=mats)); __import__('nails').paint('Danny', base); print('done fp', info, round(time.time() - t0), 's')
 def sheet(path, names, fov=92, w=420, h=250):
     from poseview import Rig; from PIL import Image; r = Rig('Danny_FP'); rows = []; f = w / 2 / np.tan(np.radians(fov / 2))
     for a in names:
         a, *n = a.split(':'); n = int(n[0]) if n else 4; fn, T, loop, _ = CLIPS[a]; row = []
         for i in range(n):
-            R, Hp = solve(P(fn(T * i / (n if loop else max(n - 1, 1))))); R = np.stack([R[k] for k in NAMES]); v, nn = r.pose(R, Hp); v = v - EYE; t = r.T; ar = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1); g = np.random.default_rng(1); ti = np.r_[np.arange(len(t)), g.choice(len(t), 260000, p=ar / ar.sum())]; b = g.dirichlet((1, 1, 1), len(ti)); p = np.einsum('kj,kjc->kc', b, v[t[ti]]); q = np.einsum('kj,kjc->kc', b, nn[t[ti]]); c = r.C[ti]; d = -p[:, 1]; ok = (d > .05) & (fg.dot(q, -unit(p)) > -.05); p, q, c, d = p[ok], q[ok], c[ok], d[ok]; x = (w / 2 - p[:, 0] / d * f).astype(int); y = (h / 2 - p[:, 2] / d * f).astype(int); sh = np.clip(q @ unit(np.array([.3, .6, .75])), 0, 1) * .8 + .35; col = np.clip(c * sh[:, None] * 1.2, 0, 255); im = np.full((h, w, 3), 90, 'u1'); o = np.argsort(-d); k = 3
+            R, Hp = solve(P(fn(T * i / (n if loop else max(n - 1, 1))))); R = grasped(a, np.stack([R[k] for k in NAMES])[None])[0]; v, nn = r.pose(R, Hp); v = v - EYE; t = r.T; ar = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1); g = np.random.default_rng(1); ti = np.r_[np.arange(len(t)), g.choice(len(t), 260000, p=ar / ar.sum())]; b = g.dirichlet((1, 1, 1), len(ti)); p = np.einsum('kj,kjc->kc', b, v[t[ti]]); q = np.einsum('kj,kjc->kc', b, nn[t[ti]]); c = r.C[ti]; d = -p[:, 1]; ok = (d > .05) & (fg.dot(q, -unit(p)) > -.05); p, q, c, d = p[ok], q[ok], c[ok], d[ok]; x = (w / 2 - p[:, 0] / d * f).astype(int); y = (h / 2 - p[:, 2] / d * f).astype(int); sh = np.clip(q @ unit(np.array([.3, .6, .75])), 0, 1) * .8 + .35; col = np.clip(c * sh[:, None] * 1.2, 0, 255); im = np.full((h, w, 3), 90, 'u1'); o = np.argsort(-d); k = 3
             X = np.concatenate([x[o] + dx for dx in range(k) for dy in range(k)]); Y = np.concatenate([y[o] + dy for dx in range(k) for dy in range(k)]); CC = np.tile(col[o], (k * k, 1)); od = np.argsort(np.tile(np.arange(len(o)), k * k), kind='stable'); X, Y, CC = X[od], Y[od], CC[od]; m = (X >= 0) & (X < w) & (Y >= 0) & (Y < h); im[Y[m], X[m]] = CC[m]; row.append(im)
         rows.append(np.concatenate(row, 1))
     W_ = max(x.shape[1] for x in rows); Image.fromarray(np.concatenate([np.pad(x, ((0, 6), (0, W_ - x.shape[1]), (0, 0))) for x in rows])).save(path)

@@ -200,11 +200,21 @@ half3 OwNormalMap(Varyings i, float2 uv)
 
 struct OwSurface { half3 albedo; half smoothness, metallic, occlusion, coat, thickness, rim; half3 normal; half3 coatNormal; half3 strandUp; };
 
+// A lamp in the hand of whoever looks. It stands where the eye stands, so it fills every hollow, and at arm's length it is forty times as bright as across the hall: a face in it is a white hole.
+// The eye does not see it like that, it closes. So from about four metres on a figure takes no more of it than it can show, and what turns away from him, sockets, cheeks, the side of a nose, falls off sooner. Walls keep the full glare.
+#define OW_HAND_MOST 0.5
+half OwHand(inout Light l, half3 v)
+{
+    half hand = smoothstep(0.80, 0.94, dot(l.direction, v)); half e = max(l.color.r, max(l.color.g, l.color.b)) * l.distanceAttenuation / OW_HAND_MOST;
+    l.distanceAttenuation *= lerp(1, rsqrt(1 + min(e, 100) * min(e, 100)), hand); return hand;
+}
+
 half3 OwLit1(OwSurface s, BRDFData brdf, Light l, half3 v)
 {
+    half hand = OwHand(l, v);
     half atten = l.distanceAttenuation * l.shadowAttenuation; half nl = dot(s.normal, l.direction); half3 radiance = l.color * atten;
     // Wrapped light: red under skin, warm in thin porcelain, soft in fur.
-    half3 w = _WrapColor.rgb * s.thickness; half3 diffuse = saturate((nl + w) / ((1 + w) * (1 + w)));
+    half3 w = _WrapColor.rgb * s.thickness; half3 diffuse = saturate((nl + w) / ((1 + w) * (1 + w))); diffuse *= lerp(1, (0.22 + 0.78 * saturate(nl)) * s.occlusion, hand);
     half3 c = brdf.diffuse * diffuse; half3 h = SafeNormalize(l.direction + v);
 #if defined(OW_FUR)
     // Fibres shine across their length, and glow when the light is behind them. This is the outline you see before you see him.

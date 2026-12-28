@@ -429,6 +429,14 @@ Look at these first, because only the real engine can show them:
 **Licences**
 - `Modes/Logic/BlockedWords.cs` is based on a word list under CC BY 4.0; the credits need its line (LDNOOBW).
 
+**Second pictures, figures in the torch, signs (28 December). None of it has been looked at in the engine yet**
+- **Every camera beside his eyes goes through `Core/ExtraView.cs`**: the phone while filming, the stream page, the cameras of the house, the mirrors. One of them in one frame at most (`Take`), and `Plain` takes the corner shade and the mirrored floor away from them, which drew everything a second time for depth and normals. A new camera does the same two things.
+- The live picture: 14 a second and 480 x 220 on a computer, 10 and 184 lines on a phone, 8 and 146 lines on the weakest; `LiveRate`, `LiveLines`, `LiveFar` in `Tiers`. It is a rate in time, not every third frame. It is black for the one moment before its first picture, never the place he filmed last. What counts as filmed does not ask the picture.
+- **Figures in the torch**: `OwHand` in `OwChar.hlsl`. A light that stands where the eye stands gives a figure at most `OW_HAND_MOST` (.5); walls keep the glare. Too dull: up to .65. Still white: down to .4.
+- **The beams in the air** (`OneWatchingShaft`) ask four neighbours for depth and share nothing across an outline.
+- `tools/blender/env/signs.py` holds every word of the building against the board behind it. Run it after a change to a sign.
+- `door_glass_*`: the etched band is at 1.10 m now, it ran through every face behind the glass. Lamp `doors_back` (`end.6` only) is on no list of a beat: `Endings.Morning.cs` raises it with the car.
+
 ## 6. Numbers worth a second look after the first real playthrough
 
 | what | now | why |

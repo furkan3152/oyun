@@ -23,7 +23,7 @@ Shader "OneWatching/Glow"
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float power : TEXCOORD1; };
             Varyings Vert(Attributes i)
             {
-                Varyings o; float3 c = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23), eye = GetCameraPositionWS(), to = eye - c; float dist = length(to); to /= max(dist, 0.01);
+                Varyings o; float3 c = TransformObjectToWorld(i.positionOS.xyz), /* the lens: all four corners stand on it, and one mesh may have many */ eye = GetCameraPositionWS(), to = eye - c; float dist = length(to); to /= max(dist, 0.01);
                 float3 at = c + to * min(0.10, dist * 0.3); float4 mid = TransformWorldToHClip(at); float free = 0;
                 // how much of the lens is seen: nine looks into the depth picture
                 [unroll] for (int k = 0; k < 9; k++)

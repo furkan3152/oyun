@@ -65,7 +65,7 @@ namespace OneWatching
         void OnGoal(BotGoal g)
         {
             if (has && g.Kind == goal.Kind && g.Id == goal.Id) { goal = g; return; }
-            bool again = g.Kind == goal.Kind && g.Id == goal.Id; Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = again ? -1f : habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
+            bool again = !told.Add(beat + g.Kind + g.Id); Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = again ? -1f : habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
         }
         void Finish() { has = false; path?.Clear(); Release(); }
         void Release() { if (held != null) { Press(held, false); held = null; } GameInput.VirtualMove(Vector2.zero); G.Player?.BotMove(Vector3.zero, false); }

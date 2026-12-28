@@ -13,28 +13,28 @@
    "loop": true,
    "length": 1.1,
    "frames": 34,
-   "speed": 1.319,
+   "speed": 1.346,
    "source": "UAL1 Walk_Loop"
   },
   "walk_scared": {
    "loop": true,
    "length": 1.5333,
    "frames": 47,
-   "speed": 0.946,
+   "speed": 0.966,
    "source": "UAL1 Walk_Loop, posture and arms changed"
   },
   "run": {
    "loop": true,
    "length": 0.8,
    "frames": 25,
-   "speed": 6.587,
+   "speed": 6.724,
    "source": "UAL1 Jog_Fwd_Loop"
   },
   "run_panic": {
    "loop": true,
    "length": 0.6667,
    "frames": 21,
-   "speed": 0.813,
+   "speed": 0.83,
    "source": "UAL1 Sprint_Loop, head and shoulders loosened, open hands"
   },
   "crouch_idle": {
@@ -47,14 +47,14 @@
    "loop": true,
    "length": 1.7,
    "frames": 52,
-   "speed": 0.868,
+   "speed": 0.886,
    "source": "UAL1 Crouch_Fwd_Loop"
   },
   "hold_hand_walk": {
    "loop": true,
    "length": 1.3333,
    "frames": 41,
-   "speed": 1.088,
+   "speed": 1.111,
    "left_hand_at": [
     0.42,
     -0.05,
@@ -135,7 +135,7 @@
    "loop": true,
    "length": 1.3333,
    "frames": 41,
-   "speed": 1.088,
+   "speed": 1.11,
    "source": "UAL1 Walk_Formal_Loop",
    "note": "extra clip: detective, doctor, Ricky"
   },

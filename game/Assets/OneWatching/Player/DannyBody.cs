@@ -16,7 +16,8 @@ namespace OneWatching
         readonly DannyMotion motion = new(); readonly BodySolver solver = new(); readonly Transform[] bones = new Transform[BodySolver.Count]; readonly Quaternion[] rest = new Quaternion[BodySolver.Count]; bool rigged;
         struct Finger { public Transform T; public Quaternion Rest; public float Bend; public Vector3 Along; } readonly Finger[][] fingers = { Array.Empty<Finger>(), Array.Empty<Finger>() }, thumbs = { Array.Empty<Finger>(), Array.Empty<Finger>() }; float thumbW;
         struct Shape { public SkinnedMeshRenderer R; public int I; } readonly List<Shape>[] face = { new(), new(), new(), new(), new(), new() }; readonly float[] faceNow = { -1f, -1f, -1f, -1f, -1f, -1f }; static readonly string[] faceNames = { "blink", "smile", "mouth_open", "fear", "pain", "cry" };
-        GameObject phone; HeldPhone held; bool phoneTried;
+        GameObject phone; HeldPhone held; bool phoneTried; readonly Transform[] eyes = new Transform[2]; readonly Quaternion[] eyeRest = new Quaternion[2]; Quaternion gaze = Quaternion.identity;
+        /** the camera he is looking into, if he is */ public Vector3? Lens;
         public Transform HandR { get; private set; } public Transform HandL { get; private set; } public GameObject Model => model; /** Between both hands when something large is carried. */ public Transform Between { get; }
         /// <summary>The legs belong to the story: no footsteps, and walking does not cancel it.</summary>
         public bool Scripted => motion.Scripted || clipOn; public bool WantsCamera => motion.WantsCamera; /** Danny is the one speaking. */ public bool Speaking;
@@ -38,6 +39,7 @@ namespace OneWatching
             }
             var joints = new Vector3[BodySolver.Count]; rigged = true; Quaternion inv = Quaternion.Inverse(root.rotation);
             for (int b = 0; b < bones.Length; b++) { var t = bones[b] = Rig.Find(root, BodySolver.Names[b]); if (t == null) { rigged = false; Debug.LogWarning($"Player: Danny has no bone '{BodySolver.Names[b]}'; his body will not move."); break; } joints[b] = root.InverseTransformPoint(t.position); rest[b] = inv * t.rotation; }
+            for (int e = 0; e < 2; e++) { eyes[e] = Rig.Find(root, e == 0 ? "LeftEye" : "RightEye"); if (eyes[e]) eyeRest[e] = eyes[e].localRotation; }
             if (rigged) { solver.SetRest(joints); fingers[0] = Fingers("Left", bones[BodySolver.HandL]); fingers[1] = Fingers("Right", bones[BodySolver.HandR]); thumbs[0] = Thumbs("Left", bones[BodySolver.HandL]); thumbs[1] = Thumbs("Right", bones[BodySolver.HandR]); }
             Apply();
         }
@@ -97,12 +99,22 @@ namespace OneWatching
         {
             if (model == null) return; if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
             voice = Ease.To(voice, Speaking && G.Audio != null ? Mathf.Clamp01(G.Audio.VoiceLevel) : 0f, 0.03f, dt); i.Voice = voice; var f = motion.Tick(i, dt); if (!rigged) return;
-            Set(0, motion.Blink); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) return;
+            Set(0, Mathf.Max(motion.Blink, Lids * (1f - i.Panic))); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) return;
             solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);
             for (int b = 0; b < bones.Length; b++) bones[b].rotation = q * solver.Rot[b] * rest[b];
+            Eyes(dt);
             Curl(0, bones[BodySolver.HandL].rotation * Quaternion.Inverse(rest[BodySolver.HandL]), f.CurlL); Curl(1, bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]), f.CurlR); Thumbs(dt);
             if (motion.Phone && !phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (src != null) { phone = UnityEngine.Object.Instantiate(src, HandR, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); Phys.SetLayer(phone.transform, Phys.Player); held = new HeldPhone(phone); } }
             if (phone) { bool on = motion.Phone && drawn && !first; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Quaternion h = bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]); if (motion.Upright) phone.transform.SetPositionAndRotation(HandR.position, Quaternion.LookRotation(h * Vector3.down, h * Vector3.right)); else { PhoneHold.PhoneAtTheEnd(bones[BodySolver.HandR].position, h * Quaternion.LookRotation(Vector3.right, Vector3.up), out var c, out var t); held.Lay(c, t); } } }
+        }
+        /// <summary>A tired man's lids: open all the way he would stare.</summary>
+        const float Lids = .16f;
+        // The head never points at the lens exactly; the eyes do the rest, and only as far as eyes go.
+        void Eyes(float dt)
+        {
+            if (!eyes[0] || !eyes[1]) return; Quaternion head = bones[BodySolver.Head].rotation * Quaternion.Inverse(rest[BodySolver.Head]), want = Quaternion.identity;
+            if (Lens is { } at && !motion.Phone) { var to = Quaternion.Inverse(head) * (at - (eyes[0].position + eyes[1].position) * .5f); if (Vector3.Angle(Vector3.forward, to) < 40f) want = Quaternion.RotateTowards(Quaternion.identity, Quaternion.LookRotation(to), 20f); }
+            gaze = Quaternion.Slerp(gaze, want, 1f - Mathf.Exp(-dt * 18f)); for (int e = 0; e < 2; e++) { eyes[e].localRotation = eyeRest[e]; eyes[e].rotation = head * gaze * Quaternion.Inverse(head) * eyes[e].rotation; }
         }
         // T-pose, palms down: a finger bends from pointing outwards towards the floor.
         void Curl(int side, Quaternion hand, float curl) { Vector3 axis = hand * new Vector3(0f, 0f, side == 0 ? 1f : -1f); var l = fingers[side]; for (int i = 0; i < l.Length; i++) { l[i].T.localRotation = l[i].Rest; l[i].T.rotation = Quaternion.AngleAxis(curl * l[i].Bend, axis) * l[i].T.rotation; } }

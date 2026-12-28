@@ -57,6 +57,12 @@ namespace OneWatching.Tests.Characters
         {
             foreach (bool pp in new[] { true, false }) { var c = new CrowdClip { Start = 40, Count = 12, Length = 1.7f, PingPong = pp }; float lastRow = -1; for (float t = 0; t < 20; t += .01f) { c.At(t, out int a, out int b, out float k); Assert.That(a, Is.InRange(40, 51)); Assert.That(b, Is.InRange(40, 51)); Assert.That(k, Is.InRange(0f, 1f)); if (pp) { float row = Mathf.Lerp(a, b, k); if (lastRow >= 0) Assert.Less(Mathf.Abs(row - lastRow), .2f); lastRow = row; } } }
         }
+        static int Doubles(CrowdSim s, float near, bool standing = false) { int n = 0; for (int i = 0; i < s.Count; i++) for (int k = i + 1; k < s.Count; k++) if (!s.Bodies[i].Gone && !s.Bodies[k].Gone && s.Bodies[i].Model == s.Bodies[k].Model && (!standing || s.Bodies[i].Speed < .2f && s.Bodies[k].Speed < .2f) && Qx.FlatDist(s.Bodies[i].Pos, s.Bodies[k].Pos) < near) n++; return n; }
+        [Test] public void NobodyStandsBesideHisDouble([Values(1, 2, 3, 4, 5, 6, 7, 8)] int seed)
+        {
+            var s = new CrowdSim(96, Hall(), seed) { Exit = 5 }; s.Regulars(26, 6, 0, false); Assert.AreEqual(0, Doubles(s, 2f), "at the start"); s.Hidden = _ => true; int met = 0, stood = 0, n = 0; for (int t = 0; t < 30 * 120; t++) { s.Tick(1 / 30f, default, false); if (t % 30 == 0) { n++; if (Doubles(s, 1.6f) > 0) met++; if (Doubles(s, 1.6f, true) > 0) stood++; } } Assert.LessOrEqual(stood, n * .02f, "standing about"); Assert.Less(met, n * .12f, "passing each other");
+            var hall = new CrowdSim(128, null, seed); hall.Audience(Seats.Studio(), 6, 0); Assert.LessOrEqual(Doubles(hall, .7f), 1, "in the rows");
+        }
         [Test] public void AFewPeopleAreStillAlive()
         {
             var rest = new List<(Vector3, float)> { (new Vector3(-12, 0, 6.6f), 180), (new Vector3(-11.2f, 0, 6.6f), 180), (new Vector3(12, 0, 7), 180), (new Vector3(20, 0, 8), 180), (new Vector3(27, 0, -8), 0) };

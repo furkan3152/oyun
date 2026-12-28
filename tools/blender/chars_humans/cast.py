@@ -16,7 +16,7 @@ def danny(res=2048, quick=False):
         sculpt=[((.027, -.150, .7515), (.017, .02, .0065), (0, -1.2, -.4)), ((0, -.074, .596), (.0075, .02, .0105), (0, -5.5, 0)), ((.060, -.072, .655), (.013, .026, .016), (1.0, 0, -.8)), ((.018, -.06, .585), (.010, .03, .03), (1.2, -1.4, 0))],
         lines=[([(.0500, -.127, .7325), (.0555, -.12, .7355), (.0605, -.117, .7395)], .0007, .75), ([(.0508, -.126, .7275), (.0570, -.12, .7272), (.0625, -.116, .7280)], .0007, .85), ([(.0500, -.127, .7225), (.0555, -.12, .7192), (.0600, -.117, .7150)], .0007, .60), ([(.0185, -.146, .7165), (.0290, -.148, .7105), (.0400, -.142, .7125)], .0010, .55), ([(.0, -.155, .7735), (.018, -.153, .7745), (.036, -.145, .7725)], .0010, .32), ([(.004, -.155, .7845), (.018, -.152, .7855), (.030, -.147, .7845)], .0010, .26), ([(.0058, -.158, .7480), (.0064, -.158, .7545), (.0058, -.157, .7610)], .0008, .42), ([(.0165, -.156, .6935), (.0262, -.147, .6820), (.0318, -.140, .6655)], .0013, .55)])
     P = ps.make('Danny', c)
-    P.c['cloth_res'] = res; P.c['cull_reach'] = .11; P.c['cull_rings'] = 1; jeans = dict(col=(.20, .255, .335), kind='twill', rough=.88, src=.85, srcsat=.20, fade=.35, hemline=('ankle',), seamcol=(.52, .42, .29), dirt=.25)
+    P.c['cloth_res'] = res; P.c['cull_reach'] = .11; P.c['cull_rings'] = 1; jeans = dict(col=(.185, .205, .232), kind='twill', rough=.90, src=.95, srcsat=.06, fade=.60, hemline=('ankle',), seamcol=(.40, .34, .25), dirt=.42, extra=worn_in(P))
     ps.wear(P, C + 'male_casualsuit02', jeans, lower, 2, 1, 1500, rect=(.60, .52, 1, 1), ease=.050, inflate=.005, pins=dict(hem=(1, .05), ankle=(.12, .03)))
     ps.wear(P, C + 'male_casualsuit02', hoodie, upper, 2, 1, 3000, rect=(.60, .22, 1, .52), res=int(.52 * res), ease=.045, inflate=.007, pins=dict(neck=(1, .035), cuff=(.9, .05), hem=(.55, .05)), post=ps.tidy_cuffs(P, .05, .90)); P.pieces[-1].W = stiff(P, P.pieces[-1].W, .85)
     shoes(P, C + 'shoes06', trainers, (0, .14, .24, .40), pick=nosock, tris=1400)
@@ -25,6 +25,15 @@ def danny(res=2048, quick=False):
     top = ww.dress(P, 1, 3, RED, DUCK, CORDUROY, res, dict(band_l=(.24, .13, .52, .158), band_r=(.24, .10, .52, .128), flap_l=(0, .10, .12, .14), flap_r=(.12, .10, .24, .14), collar=(0, 0, .52, .10), hood=(.52, 0, 1, .22), zip=(.481, .161, .519, .219))); under, on = list(P.trees), P.pieces[3:4] + P.pieces[-1:]
     tr = pr.Trim(P, 'cloth', (.48, .28, .60, .40)); pr.backpack(P, tr, col=(.155, .165, .16), rect=(.24, .16, .48, .40), res=int(.24 * res), under=under, on=on, seg=0); pr.headphones(P, tr, out=(.004, -.021, -.012)); H = top['hood']; ww.studs(P, tr, top['band_l']); ww.pull(P, tr, .002, .604); ww.cords(P, tr, [(H[i, 22] + fg.unit(H[i, 22] - H[i, 6]) * .004, H[i, 22] - H[i, 6]) for i in (-6, 5)]); tr.done()
     P.pieces += cuffs(P, P.pieces[3], P.pieces[1], 26); hr.grown(P, n=(312, 392, 165), width=.0154); P.atl['hair'] = hr.texture(P, res // 2); return P
+def worn_in(P):
+    "years of kneeling behind counters: pale over the thighs and knees, whiskers at the hip, grey hems that have been stepped on"
+    import mh; k, an, hp = (mh.joint(P.v, 'l-' + j) for j in ('knee', 'ankle', 'upper-leg'))
+    def f(L, c, h, r):
+        x, y, z = np.abs(L.P[..., 0]), L.P[..., 1], L.P[..., 2]; n = L.nz(.05, 61); n2 = L.nz(.010, 62); front = smooth(-.1, .75, -L.N[..., 1]); knee = np.exp(-((z - k[2]) / (.085 + .015 * n)) ** 2 - ((x - k[0]) / .06) ** 2); thigh = smooth(k[2] + .02, k[2] + .16, z) * smooth(hp[2] + .02, hp[2] - .10, z) * np.exp(-((x - (hp[0] + k[0]) / 2) / .055) ** 2)
+        seat = smooth(.2, .8, L.N[..., 1]) * np.exp(-((z - hp[2]) / .09) ** 2) * .6; w = np.clip((front * (1.0 * knee + .75 * thigh) + seat) * (.80 + .28 * n + .16 * n2), 0, 1); m = fg.lum(c)[..., None]; c = c * (1 + .75 * w)[..., None] + (m * np.array([.95, 1.0, 1.06])) * (.55 * w)[..., None]
+        wh = front * np.exp(-((z - hp[2] + .035) / .035) ** 2) * np.clip(np.sin((z + .35 * (x - hp[0])) * 2 * np.pi / .017 + 1.2 * n), 0, 1) ** 2; c = c * (1 + .38 * wh)[..., None]
+        d = smooth(an[2] + .13, an[2] + .01, z + .02 * n) * (.65 + .35 * n2); c = c * (1 - .45 * d)[..., None] + np.array([.030, .026, .020]) * d[..., None]; return c, h, r
+    return f
 def cuffs(P, coat, hood, seg=30, obj='Body'):
     """both sleeves end in a sewn band: the coat's is wide and stiff, the hoodie's ribbed one sits on the wrist and looks out of it. what the simulation left there is taken away"""
     import mh, export as ex; out = []; keep_c, keep_h = np.ones(len(coat.f), bool), np.ones(len(hood.f), bool); th = np.linspace(0, 2 * np.pi, seg + 1); B = lambda a, n=2: np.stack([np.ones_like(a)] + [g(k * a) for k in range(1, n + 1) for g in (np.cos, np.sin)], -1); arm = hood.W[:, [j for j, n in enumerate(P.nm) if any(b in n for b in ('UpperArm', 'LowerArm', 'Hand'))]].sum(1)
@@ -47,6 +56,7 @@ def cuffs(P, coat, hood, seg=30, obj='Body'):
         q = lambda t, o: (t, wv[1] + o, wv[0]); prof = [q(te - .026, .0075), q(te - .008, .0082), q((te + tw) / 2, .0088), q(tw - .006, .0080), q(tw - .001, .0062), q(tw, .0044), q(tw - .002, .0028), q(tw - .012, .0016)]; tt = np.array([k[0] for k in prof]); ts, _, _, ms = loc(P.v); ms &= skin_; Ws = np.stack([P.Wb[ms & (np.abs(ts - t) < .014)].mean(0) for t in tt]); Ws /= Ws.sum(1, keepdims=True); Ws = Ws * .5 + W0 * .5
         out.append(tube(prof, Ws, ww.cuff_uv(*P.cuff, True), [.25, .45, .85, 1, 1, .8, .6, .35])); F = lambda f, m: np.where(f >= 0, m[np.maximum(f, 0)], False).any(1); keep_c &= ~F(coat.f, mc & (tc_ > cut))
     sh = arm + hood.W[:, [j for j, n in enumerate(P.nm) if n.endswith('Shoulder')]].sum(1); keep_h = ~np.where(hood.f >= 0, ((arm > .5) | ((sh > .30) & (np.abs(hood.v[:, 0]) > .160)))[np.maximum(hood.f, 0)], True).all(1)      # shoulders under a coat are never seen, they only come through when he shrugs
+    keep_h &= ~np.where(hood.f >= 0, (((hood.v[:, 1] > .030) | (np.abs(hood.v[:, 0]) > .125) & (hood.v[:, 1] > -.045)) & (hood.v[:, 2] < .22))[np.maximum(hood.f, 0)], True).all(1)      # nor is the small of the back, where the hem came through the coat when he leans
     for p, k in ((coat, keep_c), (hood, keep_h)): f, ids = fg.compact(p.f[k], p.v)[:2] if k.any() else (p.f[:0], np.arange(0)); p.v, p.n, p.W, p.ao, p.f, p.uv = p.v[ids], p.n[ids], p.W[ids], p.ao[ids], f, p.uv[k]
     return out
 def over(P, i, below, gap=.0035, reach=.030, deep=.018, thin=.0015, rounds=3):

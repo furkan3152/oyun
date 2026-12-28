@@ -81,9 +81,9 @@ def glassd(g, w, h):
     g.box(-w / 2 + .07, .01, -t / 2, w / 2 - .07, .26, t / 2, 'mat_brass', b=.006, skip='-x+x'); g.box(-w / 2 + .07, h - .1, -t / 2, w / 2 - .07, h - .006, t / 2, 'mat_brass', b=.006, skip='-x+x'); g.box(-w / 2 + .07, .26, -.005, w / 2 - .07, h - .1, .005, 'mat_glass', b=0)
     def f(s):
         x = s * (w / 2 - .035); g.tube([(x, .75, t / 2), (x, .78, .09), (x, 1.5, .09), (x, 1.53, t / 2)], .017, 'mat_brass', 14); 
-        n = int((w - .2) / .07)      # etched band at eye height, a few squares picked off
+        n = int((w - .2) / .07)      # etched band at the height of a belt, so that it never runs through a face behind the glass; a few squares picked off
         for i in range(n):
-            if (i * 7 + round(w * 100)) % 11: g.flat(sbox(-n * .035 + i * .07 + .012, 1.46, -n * .035 + i * .07 + .058, 1.506), '+z', .0056, 'mat_enamel_cream', w=.3)
+            if (i * 7 + round(w * 100)) % 11: g.flat(sbox(-n * .035 + i * .07 + .012, 1.10, -n * .035 + i * .07 + .058, 1.146), '+z', .0056, 'mat_enamel_cream', w=.3)
     both(g, f)
 KIND = dict(metal=metal, exit=exit_, lift=lift, glass=glassd)
 def main():

@@ -54,7 +54,7 @@ namespace OneWatching.Chars
     /// </summary>
     public sealed class CrowdSim
     {
-        public readonly CrowdBody[] Bodies; public int Count { get; private set; } readonly CrowdFloor floor; Rng rng; public int Exit = -1; /** 0..1: how many of a seated audience keep clapping by themselves */ public float Applause; public Func<Vector3, bool> Hidden; float hush; int starer = -1;
+        public readonly CrowdBody[] Bodies; public int Count { get; private set; } readonly CrowdFloor floor; Rng rng; int kinds; float twinIn; public int Exit = -1; /** 0..1: how many of a seated audience keep clapping by themselves */ public float Applause; public Func<Vector3, bool> Hidden; float hush; int starer = -1;
         public static float RateOf(CrowdAct a) => a switch { CrowdAct.Clap or CrowdAct.SitClap => 2.3f, _ => 1f };
         public CrowdSim(int max, CrowdFloor floor, int seed) { Bodies = new CrowdBody[max]; this.floor = floor; rng = new Rng(seed); }
 
@@ -65,15 +65,21 @@ namespace OneWatching.Chars
                 bool kid = kids > 0 && rng.Value < .10f; var b = new CrowdBody { Model = kid ? models + (int)(rng.Value * kids) % kids : (int)(rng.Value * models) % models, Pos = floor.Random(ref rng), Yaw = rng.Range(0, 360f), Pace = (kid ? 1.35f : rng.Range(.85f, 1.35f)) * (leaving ? .92f : 1f), Seed = rng.Value, Clock = rng.Range(0, 20f), Blend = 1, Leaving = leaving };
                 b.Goal = leaving && Exit >= 0 ? Exit : (int)(rng.Value * floor.Goals.Count) % floor.Goals.Count; if (!leaving && rng.Value < .35f) { b.Dwell = rng.Range(1f, 14f); b.Act = b.Home = Idle(); } else b.Act = CrowdAct.Walk; Bodies[i] = b;
             }
+            Mix(models, Apart);
         }
+        /** metres: closer than this nobody stands beside somebody with the same face and the same pullover */ public const float Apart = 6f;
+        /// <summary>Six grown-ups play everybody. Whoever has his double near him becomes the one whose own double is farthest away.</summary>
+        void Mix(int models, float apart) { kinds = models; for (int round = 0; round < 6; round++) for (int i = 0; i < Count; i++) if (Bodies[i].Model < models && Twin(i, Bodies[i].Model) < apart) Bodies[i].Model = Rare(i); }
+        float Twin(int self, int model) { float d = 1e9f; for (int k = 0; k < Count; k++) if (k != self && !Bodies[k].Gone && Bodies[k].Model == model) d = Mathf.Min(d, Qx.FlatDist(Bodies[k].Pos, Bodies[self].Pos)); return d; }
+        int Rare(int self) { int best = Bodies[self].Model; float far = Twin(self, best); for (int m = 0; m < kinds; m++) { float d = Twin(self, m); if (d > far + .01f) { far = d; best = m; } } return best; }
         /// <summary>The last years of a mall: a few people who are in no hurry, half of them in twos, no child without a grown-up, and some who only sit. The seats come after the walkers.</summary>
         /// <param name="rest">places on benches: the feet, and where he faces</param><param name="sitting">how many of them are taken</param>
         public void Regulars(int n, int models, int kids, bool leaving, IReadOnlyList<(Vector3 pos, float yaw)> rest = null, int sitting = 0)
         {
-            Shoppers(n, models, kids, leaving); Slow = leaving ? 1f : 1.7f; if (Count > 0 && Bodies[0].Model >= models) Bodies[0].Model %= models; int lead = 0;
+            Shoppers(n, models, kids, leaving); Slow = leaving ? 1f : 1.7f; if (Count > 0 && Bodies[0].Model >= models) Bodies[0].Model %= models; int lead = 0, party = 1; /* two grown-ups and their children: more would need the same face twice */
             for (int i = 0; i < Count; i++)
             {
-                ref var b = ref Bodies[i]; bool kid = b.Model >= models; b.Pace *= kid ? .85f : .78f; if (i == 0 || !kid && rng.Value > .4f) { if (!kid) lead = i; continue; } ref var m = ref Bodies[lead]; if (!kid && b.Model == m.Model) b.Model = (b.Model + 1) % models;
+                ref var b = ref Bodies[i]; bool kid = b.Model >= models; b.Pace *= kid ? .85f : .78f; if (i == 0 || !kid && (rng.Value > .5f || party >= 2)) { if (!kid) { lead = i; party = 1; } continue; } if (!kid) party++; ref var m = ref Bodies[lead]; if (!kid && b.Model == m.Model) b.Model = (b.Model + 1) % models;
                 float turn = rng.Range(0, 6.28f); var near = m.Pos + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * .95f; b.Mate = lead + 1; b.Goal = m.Goal; b.Pace = m.Pace; b.Dwell = m.Dwell; b.Act = m.Act == CrowdAct.Walk ? CrowdAct.Walk : b.Home = CrowdAct.Stand; b.Pos = floor.Free(near) ? near : m.Pos; b.Yaw = m.Yaw;
             }
             for (int k = 0, left = rest?.Count ?? 0; k < sitting && left > 0 && Count < Bodies.Length; k++)
@@ -81,11 +87,13 @@ namespace OneWatching.Chars
                 int at = -1; for (int t = 0; t < 12 && at < 0; t++) { int j = (int)(rng.Value * left) % left; bool taken = false; for (int i = n; i < Count; i++) taken |= Qx.FlatDist(Bodies[i].Pos, rest[j].pos) < .3f; if (!taken) at = j; } if (at < 0) break;
                 Bodies[Count++] = new CrowdBody { Model = (int)(rng.Value * models) % models, Pos = rest[at].pos, Yaw = rest[at].yaw + rng.Range(-6f, 6f), Seated = true, Act = CrowdAct.Sit, Home = CrowdAct.Sit, Seed = rng.Value, Clock = rng.Range(0, 20f), Blend = 1 };
             }
+            Mix(models, Apart);
         }
         /** how long they stand about, 1 = as in a busy mall */ public float Slow = 1f;
         public void Audience(IReadOnlyList<Vector3> seats, int models, float yaw, float full = .94f)
         {
             Count = 0; for (int i = 0; i < seats.Count && Count < Bodies.Length; i++) if (rng.Value < full) Bodies[Count++] = new CrowdBody { Model = (int)(rng.Value * models) % models, Pos = seats[i], Yaw = yaw + rng.Range(-4f, 4f), Seated = true, Act = CrowdAct.Sit, Home = CrowdAct.Sit, Seed = rng.Value, Clock = rng.Range(0, 20f), Blend = 1 };
+            Mix(models, 1.5f);
         }
         CrowdAct Idle() { float v = rng.Value; return v < .42f ? CrowdAct.Phone : v < .55f ? CrowdAct.Film : CrowdAct.Stand; }
 
@@ -119,6 +127,8 @@ namespace OneWatching.Chars
         public void Tick(float dt, Vector3 player, bool hasPlayer)
         {
             if (dt <= 0) return; hush = Mathf.Max(0, hush - dt);
+            // they walk, so doubles meet again; one of the two becomes somebody else as soon as nobody looks
+            if (floor != null && Hidden != null && (twinIn -= dt) <= 0) { twinIn = .5f; for (int i = 0; i < Count; i++) if (!Bodies[i].Gone && i != starer && Bodies[i].Model < kinds && Twin(i, Bodies[i].Model) < Apart) { int m = Rare(i); if (Twin(i, m) > Twin(i, Bodies[i].Model) + 1.5f && Hidden(Bodies[i].Pos)) Bodies[i].Model = m; } }
             for (int i = 0; i < Count; i++)
             {
                 ref var b = ref Bodies[i]; if (b.Gone || b.Still) continue; b.Blend = Mathf.Min(1, b.Blend + dt / .32f); float rate = RateOf(b.Act) * Mathf.Lerp(.86f, 1.16f, b.Seed); b.PrevClock += dt; if (b.Late > 0) { b.Late -= dt; if (b.Late <= 0) Set(ref b, b.Next); } else if (b.Hold > 0) { b.Hold -= dt; if (b.Hold <= 0 && !b.Stares) Set(ref b, b.Seated || b.Dwell > 0 ? b.Home : CrowdAct.Walk); }
@@ -129,19 +139,19 @@ namespace OneWatching.Chars
         }
         void Walk(ref CrowdBody b, int self, float dt, Vector3 player, bool hasPlayer, bool busy)
         {
-            Vector3 push = default; for (int k = 0; k < Count; k++) { if (k == self || Bodies[k].Gone) continue; var d = b.Pos - Bodies[k].Pos; d.y = 0; float m = d.sqrMagnitude; if (m > 1.1f || m < 1e-6f) continue; m = Mathf.Sqrt(m); push += d / m * (1.05f - m); }
+            Vector3 push = default; for (int k = 0; k < Count; k++) { if (k == self || Bodies[k].Gone) continue; var d = b.Pos - Bodies[k].Pos; d.y = 0; float m = d.sqrMagnitude; if (m < 1e-6f) continue; if (m < 9f && b.Dwell <= 0 && Bodies[k].Model == b.Model) { float r = Mathf.Sqrt(m); push += d / r * (3f - r) * .3f; /* round his double in a wide arc */ } if (m > 1.1f) continue; m = Mathf.Sqrt(m); push += d / m * (1.05f - m); }
             if (hasPlayer) { var d = b.Pos - player; d.y = 0; float m = d.magnitude; if (m < 1.5f && m > 1e-4f && Mathf.Abs(player.y - b.Pos.y) < 2f) { push += d / m * (1.5f - m) * 2.2f + new Vector3(d.z, 0, -d.x) / m * (b.Seed < .5f ? .5f : -.5f); if (m < 1.1f && b.LookFor <= 0) { b.LookAt = player + Vector3.up * 1.6f; b.LookFor = 1.6f; } } }
             if (b.Mate > 0)
             {
                 ref var m = ref Bodies[b.Mate - 1]; var d = m.Pos - b.Pos; d.y = 0; float far = d.magnitude; if (m.Gone) b.Mate = 0; else { b.Goal = m.Goal; if (m.Dwell > 0) { if (b.Dwell <= 0 && far < 1.7f) { b.Dwell = m.Dwell; b.Home = CrowdAct.Stand; Set(ref b, b.Home); } } else if (b.Dwell > 0 && far > 2.2f) b.Dwell = Mathf.Min(b.Dwell, .01f); if (far > 1.4f && b.Dwell <= 0) push += d / far * Mathf.Min(.8f, (far - 1.4f) * .6f); }
             }
-            Vector3 want = default; if (b.Dwell > 0) { b.Dwell -= dt; if (b.Dwell <= 0) { b.Goal = Other(b.Goal); Set(ref b, CrowdAct.Walk); } want = push.magnitude > .35f ? push * .5f : default; }
+            Vector3 want = default; if (b.Dwell > 0) { b.Dwell -= dt; if (b.Dwell <= 0) { b.Goal = Other(b.Goal, self); Set(ref b, CrowdAct.Walk); } want = push.magnitude > .35f ? push * .5f : default; }
             else if (!busy) { want = floor.Flow(b.Pos, b.Goal) * b.Pace + push * 1.1f; if (Qx.FlatDist(b.Pos, floor.Goals[b.Goal]) < 1.1f + b.Seed * 1.3f) Arrive(ref b); }
             want = Vector3.ClampMagnitude(want, 1.6f); b.Want = Vector3.Lerp(b.Want, want, Qx.K(4f, dt)); var to = b.Pos + b.Want * dt; if (!floor.Free(to)) { var x = new Vector3(to.x, to.y, b.Pos.z); var z = new Vector3(b.Pos.x, to.y, to.z); to = floor.Free(x) ? x : floor.Free(z) ? z : floor.Free(b.Pos) ? b.Pos : b.Pos + floor.Flow(b.Pos, b.Goal) * (.8f * dt); }
             float sp = Qx.FlatDist(to, b.Pos) / dt; b.Pos = to; b.Speed = Mathf.Lerp(b.Speed, sp, Qx.K(8f, dt)); if (b.Speed > .25f) b.Yaw = Qx.Turn(b.Yaw, Qx.YawOf(b.Want), 220f * dt); else if (b.LookFor > 0 && busy) b.Yaw = Qx.Turn(b.Yaw, Qx.YawOf(b.LookAt - b.Pos), 120f * dt);
             if (b.Dwell <= 0 && !busy) { if (b.Speed < .12f && b.Act == CrowdAct.Walk) Set(ref b, CrowdAct.Stand); else if (b.Speed > .3f && b.Act != CrowdAct.Walk && b.Late <= 0) Set(ref b, CrowdAct.Walk); }
         }
-        int Other(int g) { if (floor.Goals.Count < 2) return g; int n; do n = (int)(rng.Value * floor.Goals.Count) % floor.Goals.Count; while (n == g || n == Exit && floor.Goals.Count > 2); return n; }
+        int Other(int g, int self) { if (floor.Goals.Count < 2) return g; int n; for (int t = 0; ; t++) { do n = (int)(rng.Value * floor.Goals.Count) % floor.Goals.Count; while (n == g || n == Exit && floor.Goals.Count > 2); bool twin = false; int there = 0; if (t < 8) for (int k = 0; k < Count; k++) { if (k == self || Bodies[k].Gone || Bodies[k].Seated || Bodies[k].Goal != n) continue; there++; twin |= Bodies[k].Model == Bodies[self].Model; } if (!twin && there < 5) return n; /* no double there, and no cluster: six faces do not go round */ } }
         void Arrive(ref CrowdBody b)
         {
             if (b.Leaving) { if (Hidden == null || Hidden(b.Pos)) b.Gone = true; else { b.Dwell = 1.5f; b.Home = CrowdAct.Phone; Set(ref b, b.Home); b.Goal = Exit; } return; } b.Dwell = rng.Range(3f, 16f) * Slow; b.Home = Idle(); Set(ref b, b.Home);

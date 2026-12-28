@@ -13,7 +13,7 @@ namespace OneWatching.PlayerLogic
         static HandPose Held(HandPose p) { p.Hold = 1f; return p; }
         // Empty hands hang at his sides, below the picture: they come up when they have something to do, and swing in when he runs.
         public static readonly HandPose Rest = P(.24f, -.40f, .26f, -.10f, -.25f, .95f, .95f, .25f, .1f, 34, 16), RunFront = P(.17f, -.17f, .39f, -.15f, .60f, .75f, .95f, .1f, .2f, 72, 45), RunBack = P(.25f, -.31f, .24f, -.1f, .1f, 1f, .95f, .3f, .1f, 72, 45);
-        /** palm up under the barrel, the thumb along it */ public static readonly HandPose Torch = Held(P(.205f, -.186f, .345f, -.60f, .10f, .79f, .20f, -.95f, .25f, 78, 40));
+        /** the barrel lies across the palm, the fingers come up round its left side and close over it, the thumb is along it; high enough that wrist and cuff are in the picture */ public static readonly HandPose Torch = Held(P(.255f, -.145f, .37f, -.936f, -.037f, .349f, .064f, -.996f, .068f, 60, 40));
         public static readonly HandPose Crouch = P(.25f, -.40f, .27f, -.15f, -.20f, .95f, .75f, .60f, .1f, 26, 14), Corner = P(.21f, -.03f, .39f, .12f, .97f, .18f, -.15f, .05f, -1f, 16, 10), Mouth = P(.045f, -.108f, .175f, -.95f, .25f, .05f, .1f, -.1f, 1f, 22, 18), Chest = P(.07f, -.255f, .235f, -.92f, .30f, .12f, .1f, .15f, 1f, 20, 16);
         public static readonly HandPose Reach = P(.10f, -.10f, .44f, -.05f, .20f, 1f, .35f, .92f, .1f, 20, 12), CarryOne = P(.19f, -.185f, .38f, -.25f, .25f, .93f, .75f, -.62f, .1f, 52, 30), CarryTwo = P(.17f, -.18f, .37f, -.55f, -.05f, .83f, .82f, -.50f, .3f, 34, 20);
         /// <summary>A can hangs from both hands, low in the picture. Paper is held up to be read.</summary>
@@ -29,20 +29,22 @@ namespace OneWatching.PlayerLogic
         /// <summary>Degrees at the three joints of index, middle and ring finger.</summary>
         public Vector3[] Bend; /** how far each finger leans to the thumb */ public float[] Fan;
         /// <summary>Where the three bones of the thumb point: x along the palm to the fingers, y out of the back of the hand, z to the thumb's side.</summary>
-        public Vector3[] Thumb;
-        public static readonly Grasp Phone = new() { Bend = new Vector3[] { new(3f, 17f, 58f), new(5f, 33f, 58f), new(2f, 14f, 50f) }, Fan = new[] { 5f, 0f, -2f }, Thumb = new Vector3[] { new(.45f, -.88f, .15f), new(.88f, -.47f, -.12f), new(.97f, .12f, -.25f) } };
-        public static readonly Grasp Torch = new() { Bend = new Vector3[] { new(48f, 66f, 40f), new(54f, 72f, 42f), new(58f, 76f, 44f) }, Fan = new[] { 4f, 0f, -3f }, Thumb = new Vector3[] { new(.62f, -.62f, .46f), new(.86f, -.22f, .46f), new(.90f, .10f, .42f) } };
+        public Vector3[] Thumb; /** degrees the thumb is turned about its own length: its pad lies on the thing, not its side */ public float Roll;
+        /// <summary>The middle of the thing, from the wrist, and where its front points: x along the palm to the fingers, y out of the back of the hand, z to the thumb's side.</summary>
+        public Vector3 At, Along;
+        public static readonly Grasp Phone = new() { Bend = new Vector3[] { new(3f, 64f, 54f), new(3f, 69f, 60f), new(-1f, 60f, 50f) }, Fan = new[] { 4f, 0f, -3f }, Thumb = new Vector3[] { new(.589f, -.805f, .074f), new(.882f, -.46f, -.1f), new(.953f, .171f, -.25f) }, Roll = -40f };
+        public static readonly Grasp Torch = new() { Bend = new Vector3[] { new(15f, 56f, 33f), new(39f, 66f, 36f), new(49f, 61f, 34f) }, Fan = new[] { -5f, 2.7f, -4.8f }, Thumb = new Vector3[] { new(.636f, -.703f, .317f), new(.666f, -.511f, .543f), new(.601f, -.398f, .693f) }, Roll = 25f, At = new(.112f, -.042f, 0f), Along = new Vector3(.414f, -.056f, .905f).normalized };
         public static Grasp Of(float side) => side < 0f ? Phone : Torch;
     }
 
     /// <summary>
-    /// The phone held sideways in his left hand, from below: the lower edge lies in the palm, the fingers go up behind it and their tips come over the upper edge, the thumb rests on the front.
+    /// The phone held sideways in his left hand, from below: the lower edge lies across the palm, the fingers go up behind it, bend over the upper edge at their middle joints and end on the rim with the nails to the eye, the thumb rests on the glass.
     /// Everything is measured from the phone, so the hand is always where the phone is. Its axes: x along it to the right, y to the upper edge, z away from the eye; the glass is z = 0, the middle is the origin.
     /// Places in the picture are in reference pixels from its middle (the picture is 1080 high), like the interface.
     /// </summary>
     public static class PhoneHold
     {
-        static readonly Vector3 wrist = new(-.036f, -.142f, .036f), fingers = new(.07f, 1f, 0f), back = new(-.03f, 0f, 1f);
+        static readonly Vector3 wrist = new(-.036f, -.117f, .037f), fingers = new(.074f, .99f, 0f), back = new(-.028f, -.002f, 1f);
         /// <summary>Filming: low, a little left of the middle, a third of the picture wide, all of it above the lower edge. He looks at the thing itself over the phone, not at the phone.</summary>
         public static readonly Vector2 Film = new(-120f, -322f); /** his only light: lower, out of the way */ public static readonly Vector2 Lamp = new(-385f, -455f); /** below the picture */ public static readonly Vector2 Pocket = new(-330f, -800f);
         /// <summary>Width of the case in the picture when he holds it out.</summary>

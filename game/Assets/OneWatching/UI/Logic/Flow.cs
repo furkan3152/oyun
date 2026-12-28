@@ -130,24 +130,24 @@ namespace OneWatching.UI
             ("c4.01", 844), ("c4.02", 848), ("c4.03", 854), ("c4.04", 858), ("c4.05", 864), ("c4.06", 869), ("c4.21", 873), ("c4.07", 880), ("c4.08", 890), ("c4.22", 893), ("c4.23", 895), ("c4.24", 902), ("c4.25", 907), ("c4.09", 912), ("c4.10", 912),
             ("c5.21", 1000), ("c5.01", 1003), ("c5.02", 1005), ("c5.03", 1008), ("c5.04", 1010), ("c5.05", 1016), ("c5.06", 1021), ("c5.07", 1024),
         };
-        static readonly Dictionary<string, int> at = new(); static readonly List<int> all = new(); static int last;
+        static readonly Dictionary<string, int> at = new(); static readonly List<int> all = new(); static int last; static string before;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() => Use(null); static PhoneClock() => Use(null);
         /// <summary>Scenes with their time as the plan writes it: "c2.05", "00:07"; "c1.03-06" begins at c1.03. What is no time of this night is left out.</summary>
         public static void Use(IEnumerable<(string id, string clock)> plan)
         {
             at.Clear(); foreach (var (b, m) in evening) at[b] = m; if (plan != null) foreach (var (id, clock) in plan) if (id != null && id.StartsWith("c", StringComparison.Ordinal) && Parse(clock) is { } m) at[id.Split('-')[0]] = m;
-            all.Clear(); all.AddRange(at.Values); all.Sort(); last = at["c0.01"];
+            all.Clear(); all.AddRange(at.Values); all.Sort(); last = at["c0.01"]; before = null;
         }
         static int? Parse(string clock)
         {
             var p = clock?.Split(':'); if (p == null || p.Length != 2 || !int.TryParse(p[0], out int h) || !int.TryParse(p[1], out int m) || h is < 0 or > 23 || m is < 0 or > 59) return null; return (h + 12) % 24 * 60 + m;
         }
-        /// <summary>A scene without a time of its own does not move the clock.</summary>
+        /// <summary>A scene without a time of its own does not move the clock. One that goes on from an earlier scene (c1.04 from c1.03) begins at what the clock showed when that one ended, never at the beginning of it again.</summary>
         public static int Minute(string beat, float secondsInBeat)
         {
-            string s = Beats.Short(beat); if (!at.TryGetValue(s, out int from)) { string k = Early(s); if (k == null) return last; from = at[k]; }
+            string s = Beats.Short(beat); bool goesOn = false; if (!at.TryGetValue(s, out int from)) { string k = Early(s); if (k == null) return last; from = at[k]; goesOn = before != null && string.CompareOrdinal(before, k) >= 0 && string.CompareOrdinal(before, s) <= 0; } before = s;
             int next = from + 21, same = 0; foreach (int m in all) if (m == from) same++; else if (m > from) { next = Math.Min(next, m); break; } if (same > 1) next = from + 1; // two scenes at one time: it stands
-            return last = Mathf.Min(from + (int)(Mathf.Max(0, secondsInBeat) / 60f), next - 1);
+            int now = Mathf.Min(from + (int)(Mathf.Max(0, secondsInBeat) / 60f), next - 1); return last = goesOn && last >= from && last < next ? Mathf.Max(now, last) : now;
         }
         /// <summary>In the day the scenes are numbered as they come: c1.05 goes on from c1.03.</summary>
         static string Early(string s)

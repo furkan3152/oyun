@@ -58,7 +58,7 @@ def svc_n(z):
 def svc_s(z):
     corridor(z, [(-6, 9, 'x', 58), (5.5, 9, 'x', 58)], 'mat_block_bottle', stripes=[(sbox(-9, 8.94, 9, 9.06), 'mat_metalpaint_yellow'), (sbox(-1.7, 10.2, 1.7, 11), 'mat_metalpaint_yellow')]); pipes(z, -10.9, 10.9, 'x', (10.88, -1), 3.5)
     with z.at(z.on('s', -5)): t, w = font.text('LOADING', .4, .2); z.flat(affinity.translate(t, 0, 1.6), '+z', .004, 'mat_metalpaint_black')
-    with z.at(z.on('n', 3)): z.extrude(rrect(-1.05, 1.35, 1.05, 2.05, .03), 0, .03, 'mat_wood_walnut', bevel=.008); t, w = font.outline('SITE OF THE ORIGINAL', .1, 'sansb'); t2, w = font.outline('Merryfield Mission, 1871', .14, 'serif'); z.flat(affinity.translate(t, 0, 1.8), '+z', .0305, 'mat_plastic_cream'); z.flat(affinity.translate(t2, 0, 1.54), '+z', .0305, 'mat_plastic_yellow')
+    with z.at(z.on('n', 3)): z.extrude(rrect(-1.25, 1.35, 1.25, 2.05, .03), 0, .03, 'mat_wood_walnut', bevel=.008); t, w = font.outline('SITE OF THE ORIGINAL', .1, 'sansb'); t2, w = font.outline('Merryfield Mission, 1871', .14, 'serif'); z.flat(affinity.translate(t, 0, 1.8), '+z', .0305, 'mat_plastic_cream'); z.flat(affinity.translate(t2, 0, 1.54), '+z', .0305, 'mat_plastic_yellow')
     z.emer_lamp('n', -3.5, 2.7, 16); z.emer_lamp('s', 8, 2.6, 16); z.vent('s', 6, .3)
 @zone
 def svc_w(z): corridor(z, [(-9, -3.6, 'z'), (-9, 3.6, 'z', 58, 1)], stripes=[(sbox(-9.06, -9, -8.94, 9), 'mat_metalpaint_yellow')]); pipes(z, -6.9, 6.9, 'z', (-7.12, -1)); z.emer_lamp('e', 0, 2.6, 16); z.exit_sign(-9, z.y + 3.1, -5.5, 0, hang=1.1, arrow=-1)

@@ -116,9 +116,10 @@ namespace OneWatching
                 if (full != (s || p)) { full = s || p; if (G.Player != null) { if (full) G.Player.Flashlight = false; G.Player.FlashlightAvailable = !full; } Knees(c, full); } await c.Frame();
             }
         }
+        /** this scene makes it and takes it away; the plan of light does not know it */ static ILamp knees;
         /** the clipped torch: his knees, the load, and nothing else */ static void Knees(StoryContext c, bool on)
         {
-            if (!on) { G.World?.RemoveLamp("vision_knees"); return; } var l = G.World?.AddLamp("vision_knees", c.Me + Vector3.up * 1f, Vector3.down, new Color(1f, .93f, .8f), .35f, 1.6f, 70f); c.OnLeave(() => G.World?.RemoveLamp("vision_knees")); if (l == null) return; c.Beside(async b => { while (G.World?.Lamp("vision_knees") != null) { l.Position = b.Me + (G.Player?.Transform ? G.Player.Transform.forward : Vector3.forward) * .25f + Vector3.up * 1.15f; await b.Frame(); } });
+            if (!on) { knees = null; G.World?.RemoveLamp("vision_knees"); return; } var l = knees = G.World?.AddLamp("vision_knees", c.Me + Vector3.up * 1f, Vector3.down, new Color(1f, .93f, .8f), .35f, 1.6f, 70f); c.OnLeave(() => { knees = null; G.World?.RemoveLamp("vision_knees"); }); if (l == null) return; c.Beside(async b => { while (knees == l) { l.Position = b.Me + (G.Player?.Transform ? G.Player.Transform.forward : Vector3.forward) * .25f + Vector3.up * 1.15f; await b.Frame(); } });
         }
         static async Awaitable ErrandBot(StoryContext c)
         {

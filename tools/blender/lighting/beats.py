@@ -10,6 +10,8 @@ lamp('dawn_chapel', 'chapel', 'sky_glass', 'hole:glass_floor', (0, 4.9, 0), (0, 
 lamp('sun_doors', 'entrance', 'sun', 'door:d_main', (17., 8.6, 52.), (-2.5, 0, 7.5))
 lamp('gap_doors', 'entrance', 'sky_glass', 'door:d_main', (0, .16, 24.6), (0, 0, 19.), i=5., range=8, angle=150, inner=90, hex='#b3bfd0', shadow=False)
 lamp('gap_doors_2', 'entrance', 'sky_glass', 'door:d_main', (0, 1.9, 25.2), (0, .3, 14.), i=34., range=18, angle=100, inner=60, hex='#c3ccd9')
+# what the two high beams throw through the doors comes back from the pale stone of the hall. It is all that her face has in the last morning, everything else stands behind her. No beat lists it: it rises with the car
+lamp('doors_back', 'entrance', 'sky_glass', 'door:d_main', (1.9, 2.3, 18.6), (-.5, 1.4, 24.5), i=12., range=11, angle=46, inner=18, hex='#d3d3cf', shadow=False)
 lamp('lot_lamp', 'entrance', 'street_lamp', 'door:d_main', (4.2, 5.2, 31.), (0, 0, 21.))
 lamp('gap_dock', 'loading', 'sky_glass', 'door:d_dock', (2.3, -4.86, 24.4), (2.3, -5., 19.5), i=2.6, range=7, angle=150, inner=90, hex='#a3adbb', shadow=False)
 # windows on their timers: from behind the figures, towards the street
@@ -146,7 +148,7 @@ b('end.4', 'dawn', 'entrance concourse_g', 'gap_doors_2', 'gap_doors gap_doors_2
 b('ep.01', 'day', 'concourse_g concourse_f entrance', 'moon_roof', 'moon_roof vend_g', 'one small figure in a big bright hall', 'the place where he will have stood', 'none: a recording', 'none', 'nothing moves but what was recorded', [])
 b('end.4_home', 'bedroom', 'bedroom', 'desk_lamp', 'desk_lamp desk_monitor door_line', 'his shoulders between slats', 'the clock on the monitor; the warm line under the door with two shadows in it', 'none: we stand in his closet', 'we are the thing in it', 'the stripes get narrow, and the last one goes over the clock')
 b('end.5', 'dawn', 'entrance concourse_g', 'gap_doors_2', 'gap_doors gap_doors_2 dawn_roof lot_lamp', 'a small coat over a nightgown in front of two high beams', 'his face, lit from below by the phone', 'half a step to the left, so that the light falls on her', 'none needed', 'car_l and car_r from 0 to full in 2 s and they stay: well placed, as ordered. danny_phone burns in all three takes', ['gap_doors_2', 'dawn_roof'])
-b('end.6', 'dawn', 'entrance concourse_g', 'gap_doors_2', 'gap_doors_2 lot_lamp dawn_roof', 'somebody running in front of two headlights', 'the sun on the glass', 'out', 'none', 'car_l and car_r from 0 to full in 2 s, and they stay. dawn turns from grey to the first real yellow of the night: colour of gap_doors_2 to #ffd9a8 in 20 s', ['gap_doors_2'])
+b('end.6', 'dawn', 'entrance concourse_g', 'gap_doors_2', 'gap_doors_2 lot_lamp dawn_roof', 'somebody running in front of two headlights, until she is at the glass: there her own beams come back from the hall and give her a face', 'the sun on the glass', 'out', 'none', 'car_l and car_r from 0 to full in 2 s, and they stay; doors_back with them. dawn turns from grey to the first real yellow of the night: colour of gap_doors_2 to #ffd9a8 in 20 s', ['gap_doors_2'])
 b('end.7', 'studio_spot', 'studio_1996', 'st_window', 'st_window st_plinth_8 st_back', 'two, hand in hand, from behind', 'the lamp that is still on', 'off the stage', 'none', 'the lamps go out one at a time: st_back, st_plinth_8, st_window, 2 s apart, with the chord', ['st_window'])
 # ------------------------------------------------------------------ sequences
 Q = {

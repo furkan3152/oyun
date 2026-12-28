@@ -13,7 +13,7 @@ namespace OneWatching
     {
         sealed class Arm
         {
-            public Transform Upper, Lower, Hand, Prop; public readonly Transform[] F = new Transform[9]; public Quaternion UpperRest, LowerRest, HandRest; public readonly Quaternion[] FRest = new Quaternion[9]; public readonly Transform[] T = new Transform[3]; public readonly Quaternion[] TRest = new Quaternion[3]; public Vector3 HandFwd, HandUp, ThumbTip; public float L1, L2; public float Side; public Spring3 Pos; public HandPose Now; public bool Ok; public Vector3 ShoulderCam;
+            public Transform Upper, Lower, Hand, Prop; public readonly Transform[] F = new Transform[9]; public Quaternion UpperRest, LowerRest, HandRest; public readonly Quaternion[] FRest = new Quaternion[9]; public readonly Transform[] T = new Transform[3]; public readonly Quaternion[] TRest = new Quaternion[3]; public Vector3 HandFwd, HandUp, ThumbTip; public float L1, L2, Twist; public float Side; public Spring3 Pos; public HandPose Now; public bool Ok; public Vector3 ShoulderCam;
         }
         readonly Transform cam; readonly Camera eye; GameObject model; readonly Arm left = new() { Side = -1f }, right = new() { Side = 1f }; readonly List<Mesh> made = new(); readonly List<SkinnedMeshRenderer> skins = new(); GameObject phone, flash; bool tried, visible; Spring swayX, swayY, tilt; float t; HeldPhone held; MaterialPropertyBlock mpb; bool phoneOut; float reads;
         public bool Visible { get => visible; set { visible = value; if (model) model.SetActive(value); if (!value) OnePhone.Held = false; } }
@@ -83,7 +83,7 @@ namespace OneWatching
             float step = Mathf.Cos(i.GaitPhase * 4f * Mathf.PI) * i.GaitAmount, half = swing * i.GaitAmount; Vector3 off = new(sx + half * 0.007f, sy - step * 0.008f + i.Breath * 0.0035f, -Mathf.Max(0f, 0.55f - i.WallAhead) * 0.42f);
             float shiver = i.Panic * i.Panic * 0.0045f; Place(right, r, 0f, off + new Vector3(Ease.Drift(t * 23f, 7f), Ease.Drift(t * 26f, 8f), 0f) * shiver, roll, dt); Place(left, l, reading, off + new Vector3(Ease.Drift(t * 24f, 9f), Ease.Drift(t * 22f, 10f), 0f) * shiver, roll, dt);
 
-            if (flash) { bool on = i.Torch && !i.CarryOne && !i.CarryTwo && i.Climb < .5f; if (flash.activeSelf != on) flash.SetActive(on); if (on) { Vector3 fw = right.Hand.rotation * right.HandFwd; var q = Quaternion.LookRotation(Vector3.Slerp(fw, cam.forward, 0.85f), cam.up); flash.transform.SetPositionAndRotation(right.Prop.position, q); TorchTip.position = right.Prop.position + q * Vector3.forward * 0.14f; } }
+            if (flash) { bool on = i.Torch && !i.CarryOne && !i.CarryTwo && i.Climb < .5f; if (flash.activeSelf != on) flash.SetActive(on); if (on) { var g = Grasp.Torch; Quaternion h = right.Hand.rotation; Vector3 fw = h * right.HandFwd, up = h * right.HandUp, side = Vector3.Cross(fw, up), at = right.Hand.position + fw * g.At.x + up * g.At.y + side * g.At.z; var q = Quaternion.LookRotation(fw * g.Along.x + up * g.Along.y + side * g.Along.z, -up); flash.transform.SetPositionAndRotation(at, q); TorchTip.position = at + q * Vector3.forward * 0.14f; /* it lies in his palm and goes where the hand goes */ } }
             else TorchTip.position = right.Prop.position;
             if (phone)
             {
@@ -117,9 +117,12 @@ namespace OneWatching
         {
             if (a.Side < 0f) want = want.Mirror(); float k = Mathf.Lerp(Ease.K(0.055f, dt), 1f, fixedTo); off *= 1f - fixedTo; roll *= 1f - fixedTo; Vector3 p = Vector3.Lerp(a.Pos.Step(want.Pos + off, 3.4f, 0.78f, dt), want.Pos, fixedTo); if (fixedTo > .99f) a.Pos.Set(want.Pos); a.Now = HandPose.Mix(a.Now, want, k); // let go, it moves on from where it is
             a.Upper.localRotation = a.UpperRest; a.Lower.localRotation = a.LowerRest; a.Hand.localRotation = a.HandRest;
-            Vector3 S = cam.TransformPoint(a.ShoulderCam), W = cam.TransformPoint(p); a.Upper.position = S; ArmIk.Solve(S, ref W, a.L1, a.L2, cam.TransformDirection(new Vector3(a.Side * 0.55f, -1f, -0.25f)), out Vector3 E);
+            Vector3 S = cam.TransformPoint(a.ShoulderCam), W = cam.TransformPoint(p); a.Upper.position = S; ArmIk.Solve(S, ref W, a.L1, a.L2, cam.TransformDirection(new Vector3(a.Side * (a.Side > 0f ? Mathf.Lerp(0.55f, 1.4f, a.Now.Hold) : 0.55f), -1f, -0.25f)) /* a torch is held with the elbow out */, out Vector3 E);
             a.Upper.rotation = Quaternion.FromToRotation(a.Lower.position - S, E - S) * a.Upper.rotation; a.Lower.rotation = Quaternion.FromToRotation(a.Hand.position - a.Lower.position, W - a.Lower.position) * a.Lower.rotation;
-            Quaternion r = Quaternion.AngleAxis(roll, Vector3.forward); a.Hand.rotation = cam.rotation * r * Quaternion.LookRotation(a.Now.Fingers, a.Now.Back) * Quaternion.Inverse(Quaternion.LookRotation(a.HandFwd, a.HandUp));
+            Quaternion r = Quaternion.AngleAxis(roll, Vector3.forward), turn = cam.rotation * r * Quaternion.LookRotation(a.Now.Fingers, a.Now.Back) * Quaternion.Inverse(Quaternion.LookRotation(a.HandFwd, a.HandUp));
+            // the forearm goes half the way with the hand: turned at the wrist alone, skin and cuff would wring
+            Vector3 arm = (a.Hand.position - a.Lower.position).normalized; var rel = turn * Quaternion.Inverse(a.Hand.rotation); float twist = 2f * Mathf.Atan2(rel.x * arm.x + rel.y * arm.y + rel.z * arm.z, rel.w) * Mathf.Rad2Deg; a.Twist = a.Twist + Mathf.DeltaAngle(a.Twist, twist); if (Mathf.Abs(a.Twist) > 270f) a.Twist = Mathf.DeltaAngle(0f, a.Twist);
+            a.Lower.rotation = Quaternion.AngleAxis(a.Twist * .5f, arm) * a.Lower.rotation; a.Hand.rotation = turn;
             Vector3 fw = a.Hand.rotation * a.HandFwd, up = a.Hand.rotation * a.HandUp, axis = Vector3.Cross(up, fw).normalized;
             float held = a.Now.Hold; var grasp = Grasp.Of(a.Side); Vector3 side = axis * -a.Side; // to the thumb
             for (int i = 0; i < 9; i++)
@@ -131,7 +134,7 @@ namespace OneWatching
             for (int i = 0; i < 3; i++)
             {
                 var b = a.T[i]; if (b == null) continue; b.localRotation = a.TRest[i]; Quaternion loose = Quaternion.AngleAxis(a.Now.Thumb * (i == 0 ? 0.9f : 0.7f), (axis * 0.45f - fw * a.Side * 0.9f).normalized) * b.rotation;
-                if (held > 0f && a.T[1] != null && a.T[2] != null) { var t = grasp.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; loose = Quaternion.Slerp(loose, Quaternion.FromToRotation(along, fw * t.x + up * t.y + side * t.z) * b.rotation, held); } b.rotation = loose;
+                if (held > 0f && a.T[1] != null && a.T[2] != null) { var t = grasp.Thumb[i]; Vector3 along = i < 2 ? a.T[i + 1].position - b.position : b.rotation * a.ThumbTip; Vector3 to = fw * t.x + up * t.y + side * t.z; loose = Quaternion.Slerp(loose, Quaternion.AngleAxis(grasp.Roll * (i == 0 ? .4f : i == 1 ? .6f : 0f), to) * Quaternion.FromToRotation(along, to) * b.rotation, held); } b.rotation = loose;
             }
         }
         /// <summary>Between coats or behind slats they hang closer to his eyes than his hands reach. He holds the phone out through the gap: hand and phone are drawn after what hangs there, or it would lie on top of them.</summary>

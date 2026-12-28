@@ -126,7 +126,7 @@ def concourse_g(z):
     with z.at(z.on('w', 3)): z.poster(0, 1.0, 1.0, 1.5, 3, 'mat_brass', lit=True); z.poster(3.2, 1.0, 1.0, 1.5, 6, 'mat_brass', lit=True) if False else None
     with z.at(z.on('w', 6.5)): z.poster(0, 1.0, 1.0, 1.5, 6, 'mat_brass', lit=True)
     with z.at(z.on('w', -5)):
-        z.extrude(rrect(-.7, 2.62, .7, 2.94, .06), 0, .05, 'mat_enamel_bottle', bevel=.01)
+        z.extrude(rrect(-.83, 2.62, .83, 2.94, .06), 0, .05, 'mat_enamel_bottle', bevel=.01)
         with z.at(T(0, 2.7, .05)): z.letters('STAFF & STAIRS', .15, 'emi_sign_white', 'mat_plastic_white', .015, weight=.18)
     # columns
     for c in L['columns']:

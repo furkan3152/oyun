@@ -163,7 +163,7 @@ def cloth_look(L, col, kind='plain', rough=.88, rib=(), hemline=None, fade=.35, 
     if seams:
         s = L.seam * (1 - ribs) + 9 * ribs; g = np.exp(-(s / .0016) ** 2); h = h - .0011 * g + .00035 * np.exp(-((s - .005) / .003) ** 2); c = c * (1 - .30 * g)[..., None]; yy, xx = np.mgrid[0:L.res, 0:L.res] * L.mpp; st = stitch(s, xx + yy, .0065, L.mpp); h = h - .00028 * st; c = c * (1 - .16 * st)[..., None]
     if extra: c, h, r = extra(L, c, h, r)
-    w = np.clip(L.CV, 0, 1) * fade; m = lum(c)[..., None]; c = c + (m * .45 + c * .55) * 1.0 * (w * (.7 + .3 * n2))[..., None] * .55; f = np.clip(-L.CV, 0, 1) * dirt + dirt * .5 * smooth(.2, 1.2, n1); c = c * (1 - f[..., None] * np.array([.75, .85, 1.0])); c = c * (.55 + .45 * L.AO ** 1.1)[..., None]
+    w = np.clip(L.CV, 0, 1) * fade; m = lum(c)[..., None]; c = c + (m * .45 + c * .55) * 1.0 * (w * (.7 + .3 * n2))[..., None] * .55; f = np.clip(-L.CV, 0, 1) * dirt + dirt * .5 * smooth(.2, 1.2, n1); c = c * (1 - f[..., None] * np.array([.75, .85, 1.0])); c = c * (.85 + .15 * L.AO)[..., None]
     return np.clip(c, 0, 1), h, np.clip(1 - r, .02, .97), metal
 def finish(g, L, out, low_level, tri_target=None, hems=True, nk=1.0):
     "images + light mesh"
@@ -174,4 +174,4 @@ def finish(g, L, out, low_level, tri_target=None, hems=True, nk=1.0):
     # normals of the light mesh follow the draped surface a little, the rest is in the map
     nl = fg.normals(v, f); tn = fg.bake_normal((v, f, uv, nl), hiN); tn = fg.blend_n(tn, dn)
     if hems: v, f, uv, W, nl = hem(v, f, uv, W, nl)
-    g.low = dict(v=v, f=f, uv=np.clip(uv, .0005, .9995), W=W, n=nl); g.img = {k: L.T.fill(a) for k, a in dict(BC=srgb(c), N=tn, MOS=np.stack([np.broadcast_to(met if met is not None else 0., c.shape[:2]), .6 + .4 * np.clip(L.AO, 0, 1), np.zeros(c.shape[:2]), smo], -1)).items()}; g.img['BC'] = getattr(L, 'plain', lambda im: im)(g.img['BC']); return g
+    g.low = dict(v=v, f=f, uv=np.clip(uv, .0005, .9995), W=W, n=nl); g.img = {k: L.T.fill(a) for k, a in dict(BC=srgb(c), N=tn, MOS=np.stack([np.broadcast_to(met if met is not None else 0., c.shape[:2]), .8 + .2 * np.clip(L.AO, 0, 1), np.zeros(c.shape[:2]), smo], -1)).items()}; g.img['BC'] = getattr(L, 'plain', lambda im: im)(g.img['BC']); return g

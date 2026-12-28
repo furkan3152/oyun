@@ -17,7 +17,9 @@ namespace OneWatching
         }
         static async Awaitable Run(StoryContext c)
         {
-            var d = FrontDoor.Set(c); var p = G.Player; using var hold = c.Freeze("ending"); Kit.Loose(c); Vector3 mark = d.P(0.32f, -0.6f); if (c.Loading || !c.Near(mark, 5f)) p?.Teleport(d.Stand, d.Yaw(0f)); var eye = new Eye(c).Cut(d.Lens, d.P(0.1f, -0.2f, 1.15f), c.Loading ? 0f : 1.8f);
+            var d = FrontDoor.Set(c); var p = G.Player; using var hold = c.Freeze("ending"); Kit.Loose(c);
+            // seen from the lens: the edge of the leaf, then she behind the glass, then he. He stands beside her and not in front of her, half turned to her, so that both have a face
+            Vector3 mark = d.P(1.25f, -0.32f), both = d.P(0.5f, -0.2f, 1.2f); if (c.Loading || !c.Near(mark, 5f)) p?.Teleport(d.Stand, d.Yaw(0f)); var eye = new Eye(c).Cut(d.Lens, both, c.Loading ? 0f : 1.8f);
             if (c.Speedrun) { await c.Wait(3f); await c.Fade(1f, 0f); return; }
             int outside = c.LoopAt("amb_outside", d.P(0f, 1.2f, 1.6f), 0.06f, 22f); var film = Kit.Blinks(c); var she = new MotherComes(c, d);
 
@@ -26,14 +28,14 @@ namespace OneWatching
 
             // the thing in the hall comes out of the dark as far as the light goes
             var he = G.Enemies?.Peeky; if (he != null) { he.Appear(d.P(0.7f, -15f), d.Yaw(0f), PeekyState.Display); he.Lethal = false; he.EyesOn = false; he.LookAt(null); c.OnLeave(() => he.Vanish()); }
-            await she.Arrive(c); writes.Dispose(); she.Mom?.Expression("fear"); await she.Fists(c, "e6_mom_01", 9);
+            c.Beside(async b => { await b.Wait(1.1f); await FrontDoor.Lamps(b, "doors_back", 0f, 1f, 2.1f); }); await she.Arrive(c); c.Beside(b => Kit.Turn(b, p?.Transform, d.P(0.42f, 0.52f), 150f)); if (p?.Transform) she.Mom?.LookAt(Kit.Bone(p.Transform, HumanBodyBones.Head) ?? p.Transform); writes.Dispose(); she.Mom?.Expression("fear"); await she.Fists(c, "e6_mom_01", 9);
             he?.LeadTo(d.P(0.7f, -11.2f)); await eye.Glide(c, eye.At, d.P(0.7f, -11.4f, 1.35f), 1.5f); await c.Until(() => he?.Transform == null || Vector3.Distance(he.Transform.position, d.P(0.7f, -11.2f, 0f)) < 0.5f, 3.5f);
-            if (he != null) { he.State = PeekyState.Display; he.LookAt(null); he.SetPose("idle", 0.6f); } c.Sfx("peeky_step_soft", d.P(0.7f, -11.2f), 0.5f); await c.Wait(2.8f); await eye.Glide(c, eye.At, d.P(0.1f, -0.2f, 1.15f), 1.4f);
+            if (he != null) { he.State = PeekyState.Display; he.LookAt(null); he.SetPose("idle", 0.6f); } c.Sfx("peeky_step_soft", d.P(0.7f, -11.2f), 0.5f); await c.Wait(2.8f); await eye.Glide(c, eye.At, both, 1.4f);
 
             // all night it was moving that has killed him
-            await c.Wait(0.8f); var again = c.BesideUntil(async b => { while (true) { await b.Wait(4.5f); Kit.Act(she.Mom, "pound_glass", "push_door_locked", 0.2f); for (int i = 0; i < 3; i++) { Kit.Sfx(b, "fist_glass", "glass_knuckles", d.P(0.42f, 0.04f, 1.45f), 0.7f, 0.62f); await b.Wait(0.26f); } she.Mom?.Play("idle_scared", 0.3f); } });
-            await Kit.Press(c, "e6_ui_02", 15f); again.Dispose(); c.Anim("tap_glass", 0.4f); await c.Wait(0.75f); Vector3 knock = d.P(0.42f, -0.04f, 1.4f); c.Sfx("glass_knuckles", knock, 0.55f, 1f); await c.Wait(0.42f); c.Sfx("glass_knuckles", knock, 0.6f, 0.98f); await c.Wait(0.9f); she.Mom?.SetPose("knock", 0.5f); Kit.Sfx(c, "palm_glass", "glass_tap", d.P(0.42f, 0.04f, 1.4f), 0.5f, 0.75f); await c.Wait(2.4f);
-            c.Anim("idle", 0.5f); c.Beside(async b => { await b.Wait(1.6f); await Kit.Walk(b, p?.Transform, d.P(0.3f, -1.75f), 0.8f, on => b.Anim(on ? "walk" : "idle", 0.3f), face: false); }); await she.Break(c, true);
+            await c.Wait(0.8f); var again = c.BesideUntil(async b => { while (true) { await b.Wait(4.5f); Kit.Act(she.Mom, "pound_glass", "push_door_locked", 0.2f); for (int i = 0; i < 3; i++) { Kit.Sfx(b, "fist_glass", "glass_knuckles", d.P(0.55f, 0.04f, 1.45f), 0.7f, 0.62f); await b.Wait(0.26f); } she.Mom?.Play("idle_scared", 0.3f); } });
+            await Kit.Press(c, "e6_ui_02", 15f); again.Dispose(); c.Anim("tap_glass", 0.4f); await c.Wait(0.75f); Vector3 knock = d.P(0.95f, -0.04f, 1.4f); c.Sfx("glass_knuckles", knock, 0.55f, 1f); await c.Wait(0.42f); c.Sfx("glass_knuckles", knock, 0.6f, 0.98f); await c.Wait(0.9f); she.Mom?.SetPose("knock", 0.5f); Kit.Sfx(c, "palm_glass", "glass_tap", d.P(0.6f, 0.04f, 1.4f), 0.5f, 0.75f); await c.Wait(2.4f);
+            c.Anim("idle", 0.5f); c.Beside(async b => { await b.Wait(1.6f); await Kit.Walk(b, p?.Transform, d.P(0.55f, -1.75f), 0.8f, on => b.Anim(on ? "walk" : "idle", 0.3f), face: false); }); she.Mom?.LookAt(null); await she.Break(c, true);
             d.Open(); c.Beside(async b => { for (float t = 0f; t < 2.4f; t += b.Dt) { G.Audio?.LoopParam(outside, Mathf.Lerp(0.06f, 0.6f, t / 2.4f), 1f); await b.Frame(); } }); she.Mom?.Expression("sad"); await c.Say("e6_mom_05", 0f, 0.5f); c.Anim("cry_on"); await c.Say("e6_danny_03", 0f, 0.3f); she.Mom?.Expression("tears"); she.Drop(c);
 
             // the fourth note. It is the first time that this sentence belongs to somebody else

@@ -24,7 +24,7 @@ namespace OneWatching
 
     public sealed partial class AutoplayBot
     {
-        BotHabits habits; readonly HashSet<string> left = new(), struck = new(); readonly Dictionary<string, int> meddled = new(); readonly List<(string room, Vector3 at)> trail = new(); int gone; float goneFor, scene, leaveAt, strikeAt, hesitate, look, unhidden;
+        BotHabits habits; readonly HashSet<string> left = new(), struck = new(), /** what he has already been asked for: the story repeats itself, he does not hesitate twice */ told = new(); readonly Dictionary<string, int> meddled = new(); readonly List<(string room, Vector3 at)> trail = new(); int gone; float goneFor, scene, leaveAt, strikeAt, hesitate, look, unhidden;
         string errand, errandId; Vector3 errandTo, glance; float errandAge, errandAt = 20f, stays; bool wasIn, used; /** in this scene; everybody comes back to the matter in the end */ int errands;
         /// <summary>He has not learned it yet in this scene.</summary>
         bool Unwise => again < 2;
@@ -73,7 +73,7 @@ namespace OneWatching
                     default: if (used || errandAge > 12f) { EndErrand(); return false; } Use(p, ReachForUse); return true;
                 }
             }
-            finally { goal = kept; goalAge = age; has = had; }
+            finally { goal = kept; goalAge = errand == null ? 0f : age; has = had; if (errand == null) hesitate = -1f; } // back from somewhere else he has the whole way before him again
         }
         bool Chooses(IPlayer p)
         {
