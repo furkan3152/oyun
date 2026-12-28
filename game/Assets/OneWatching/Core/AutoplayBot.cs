@@ -96,6 +96,8 @@ namespace OneWatching
             // a paper he holds before his eyes: he reads it, then he puts it away
             if (GameInput.Suspended && BotRules.LeavesHiding(goal.Kind)) { Release(); if ((reading += dt) > NoteTime) { reading = 0f; G.UI?.BotChoose(0); } return; } reading = 0f; Duck(p);
             if (p.HidingIn != null && BotRules.LeavesHiding(goal.Kind)) { if (goalAge > .5f) { if (held != null) Release(); Tap("Interact"); } return; } // the story goes on somewhere else, so he comes out, as anybody would
+            // the card of fuses hangs in the open board right before his eyes: he takes it along, or two televisions stay dark for minutes later in the night
+            if (goal.Kind is "wait" or "answer" or "goto" && p.InFocus?.Id == "fuse_card" && p.HidingIn == null && G.Game is { } bag && bag.ItemCount("fuse") == 0 && !bag.Get("fuse_card_taken", false)) { if (held != null) Release(); Tap("Interact"); return; }
             switch (goal.Kind)
             {
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;

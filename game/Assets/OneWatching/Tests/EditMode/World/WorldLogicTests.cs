@@ -87,7 +87,8 @@ namespace OneWatching.Tests
         [Test] public void ALampPaysOnlyForRoomsItsLightReaches()
         {
             var l = Layout.Load(); var p = new RoomPortals(l); foreach (var q in p.Portals) q.Blocked = q.Door != null; var at = l.Get("svc_west_mid").Pos + Vector3.up * 2.2f; int room = p.Index("svc_west"); var round = p.Lit(room, at, Vector3.down, 0); Assert.IsTrue(round.Has(room)); Assert.IsFalse(Has(p, round, "mannequin_storage"), Names(p, round)); Portal(p, "d_storage", false); Assert.IsTrue(Has(p, p.Lit(room, at, Vector3.down, 0), "mannequin_storage")); Assert.IsTrue(p.Lit(-1, at, Vector3.down, 60) == p.All);
-            var hall = new Vector3(-20, 3.6f, 5); room = p.Index(l.RoomAt(hall)); var all = p.Lit(room, hall, Vector3.down, 0); foreach (var d in new[] { Vector3.forward, Vector3.back, Vector3.down, Vector3.left }) foreach (float angle in new[] { 40f, 100f, 150f }) { var some = p.Lit(room, hall, d, angle); Assert.IsFalse((some & ~all).Any, "a cone reaches no more than a bulb: " + Names(p, some & ~all)); }
+            var hall = new Vector3(-20, 3.6f, 5); room = p.Index(l.RoomAt(hall)); int looked = 0; // both answers may name a room too many, never one too few: that would be a hole in a shadow
+            foreach (var q in p.Portals) if (!q.Blocked && q.Link == null && (q.A == room || q.B == room) && (q.Mid - hall).magnitude > 1) { int behind = q.A == room ? q.B : q.A; looked++; Assert.IsTrue(p.Lit(room, hall, Vector3.down, 0).Has(behind), "bulb: " + p[behind].Id); foreach (float angle in new[] { 40f, 100f, 150f }) Assert.IsTrue(p.Lit(room, hall, (q.Mid - hall).normalized, angle).Has(behind), angle + ": " + p[behind].Id); } Assert.Greater(looked, 2);
         }
         // a tube along x: round, with rings
         static (Vector3[] p, Vector3[] n, int[] t) Tube(float radius, float length, int round, int rings)

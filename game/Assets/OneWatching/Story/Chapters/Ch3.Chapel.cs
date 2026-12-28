@@ -54,7 +54,7 @@ namespace OneWatching
             using (c.Goal("goto", "chapel_center", StoryContext.Pos("chapel_center"), 1.4f)) await c.Until(() => Among(c.Room, "chapel") || Among(c.Room, "generator") || EngineOn); if (!Among(c.Room, "chapel")) return;
             // Without being told he has put it down at the door. One does not carry a can of diesel into a church.
             if (G.Player?.Held == NightWork.Can) { await c.Wait(.5f); var by = By("chapel_door", 1.05f, .35f); if (G.Player?.Held == NightWork.Can && Among(c.Room, "chapel")) { c.Anim("desk_reach"); G.Things.Place(NightWork.Can, by, 20f); c.Sfx("fuel_can_down", by, .5f); } }
-            bool Gone() => !Among(c.Room, "chapel"); if (c.Speedrun) { c.Set(Seated, true); await c.Until(Gone); return; }
+            bool Gone() => !Among(c.Room, "chapel"); if (c.Speedrun) { c.Set(Seated, true); return; } // the next scene plays in here too, and it says where to go. Waiting for him to leave told him nothing and took that scene away
             if (!c.Get(Seated, false))
             {
                 var rest = new Rest(); using (c.Goal("goto", "chapel_center", StoryContext.Pos("chapel_center"), 1.4f)) await c.Until(() => Gone() || c.Near("chapel_center", 2.2f) || rest.Tick(c, 12f)); int choice = 1;
