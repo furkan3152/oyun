@@ -104,7 +104,7 @@ namespace OneWatching
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
-                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
+                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
@@ -112,6 +112,7 @@ namespace OneWatching
                 case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;
                 case "choose": Release(); if (goalAge > 0.4f) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
                 case "phone": Release(); if (G.UI != null && !G.UI.PhoneOpen && goalAge > 0.5f) G.UI.OpenPhone(Enum.TryParse(goal.Id, true, out PhonePage page) ? page : PhonePage.Home); break;
+                case "look" when habits is { Errands: true } && goal.Target != default && (goal.Target - p.EyePos).magnitude > 12f: Walk(p, 4f, false); break; // he has gone somewhere else in the meantime
                 case "look_away": var away = p.EyePos * 2 - goal.Target; away.y = p.EyePos.y - 0.6f; p.AimAt(away); break;
                 case "breathe": if (goalAge % 4f < 2f) Hold("Breathe"); else Release(); break;
                 case "crouch": Hold("Crouch"); Walk(p, 0.5f, false); break;
@@ -175,11 +176,11 @@ namespace OneWatching
             grip += dt; var p = G.Player; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : 2.4f; if (at != null && grip % round < .8f) Hold("LookBack"); else Release();
         }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
-        /// <summary>A long way over two ladders takes longer than forty seconds: as long as he gets on he walks.</summary>
-        bool Gets(IPlayer p) { var at = p.Transform.position; if ((at - wasAt).magnitude > 3f) { wasAt = at; wasAtT = t; } return t - wasAtT < 8f; } Vector3 wasAt; float wasAtT;
+        /// <summary>A long way over two ladders takes longer than forty seconds: as long as he gets on he walks. After that he tries by turns.</summary>
+        bool Gets(IPlayer p) { var at = p.Transform.position; if ((at - wasAt).magnitude > 3f) { wasAt = at; wasAtT = t; } return t - wasAtT < 15f; } Vector3 wasAt; float wasAtT;
         void Use(IPlayer p, float reach)
         {
-            if (goal.Target != default && !Walk(p, reach, false) && (goalAge < 40f || goalAge < 150f && Gets(p))) return; p.BotMove(Vector3.zero, false); Face(p);
+            if (goal.Target != default && !Walk(p, reach, false) && (goalAge % 60f < 40f || Gets(p))) return; p.BotMove(Vector3.zero, false); Face(p);
             if (Silent && p.InFocus == null) { if (held == "Interact") Release(); return; } // nothing before him, and she asks: a press now would be an answer
             // press and hold for a while, let go, try again: works for taps and for held interactions
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
@@ -255,9 +256,9 @@ namespace OneWatching
         /// <summary>The shortest way to a point or to a place beside it. What hangs on a wall or on a closed grille can be reached from both sides, and the floor nearest to it may be the far one.</summary>
         bool Way(Vector3 pos, Vector3 target)
         {
-            if (G.World == null) return false; float best = float.MaxValue; for (int i = 0; i < 5; i++)
+            if (G.World == null) return false; float best = float.MaxValue; for (int i = 0; i < 9; i++)
             {
-                var to = target + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * .8f); part.Clear(); if (!G.World.TryPath(pos, to, part) || part.Count == 0) continue; float d = i == 0 ? 0f : .8f; for (int k = 1; k < part.Count; k++) d += (part[k] - part[k - 1]).magnitude; var end = part[^1] - target; end.y = 0f; d += end.magnitude > 1.2f ? 30f : 0f; if (i > 0 && (d >= best - 2f || !G.World.CanSee(part[^1] + Vector3.up * 1.3f, Vector3.Lerp(target, part[^1] + Vector3.up * 1.3f, .2f)))) continue; /* not through a wall */ best = d; corners.Clear(); corners.AddRange(part);
+                float off = i < 5 ? .8f : 1.7f; if (i == 5 && best < float.MaxValue) break; /* the button of a lift sits so close to the shaft that every place near it lies inside */ var to = target + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * off); part.Clear(); if (!G.World.TryPath(pos, to, part) && !G.World.TryPath(pos, to + Vector3.down * 1.2f, part) /* a sheet on a pane hangs higher than a floor is looked for */ || part.Count == 0) continue; float d = i == 0 ? 0f : off; for (int k = 1; k < part.Count; k++) d += (part[k] - part[k - 1]).magnitude; var end = part[^1] - target; end.y = 0f; d += end.magnitude > 1.2f ? 30f : 0f; if (i > 0 && (d >= best - 2f || !G.World.CanSee(part[^1] + Vector3.up * 1.3f, Vector3.Lerp(target, part[^1] + Vector3.up * 1.3f, .2f)))) continue; /* not through a wall */ best = d; corners.Clear(); corners.AddRange(part);
             }
             return best < float.MaxValue;
         }

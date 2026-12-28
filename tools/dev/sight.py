@@ -71,7 +71,7 @@ def shades(T, names, K):
         out.append(a)
     return out
 def shine(name):
-    """What a lamp that stays where it is lights first. Whatever lies behind that is dark already and need not be drawn into its shadows. A room model hides only beyond the distance at which the shadows begin, props and doors never do."""
+    """What a lamp that stays where it is lights first. Whatever lies behind that is dark already and need not be drawn into its shadows. A room model hides only beyond the distance at which the shadows begin, props and doors never do. Its back counts as lit: some of them are drawn from both sides."""
     s, T, K, S, V, count = HERE; l = B.LAMP[name]; at = B.V3(l['pos']); aim = B.V3(l['aim']) - at if l.get('aim') else -B.UP; aim = aim / max(np.linalg.norm(aim), 1e-6); angle = l.get('angle') or 0; rng = np.random.default_rng(7); things = np.zeros(count, bool); cells = [set(), set()]
     near = 1.5 if l['fit'] in ('moon', 'sky_glass') else .22
     if l['fit'] == 'sun':  # it begins at the door of its room: Lights.Door
@@ -85,8 +85,8 @@ def shine(name):
         for _ in range(60):
             h = s.run(o, d, output=1); p = h['primID']; ok = (p >= 0) & (gone + h['tfar'] < l['range'] + .3)
             if not ok.any(): break
-            o, d, p, t, gone = o[ok], d[ok], p[ok], h['tfar'][ok], gone[ok]; gone = gone + t; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = SHADES[0][p] < 0; deep = gone * (d @ aim if angle else np.abs(d).max(1)); lit = front | ~S[p]
-            things[np.unique(K[p[prop]])] = True; [cells[i].update(np.unique(SHADES[i][p[lit & ~prop]]).tolist()) for i in (0, 1)]; go = ~(front & S[p] & (deep > near + .15)); o = o[go] + d[go] * (t[go][:, None] + .002); d = d[go]; gone = gone[go]
+            o, d, p, t, gone = o[ok], d[ok], p[ok], h['tfar'][ok], gone[ok]; gone = gone + t; g = np.cross(T[p, 1] - T[p, 0], T[p, 2] - T[p, 0]); front = (g * d).sum(1) < 0; prop = SHADES[0][p] < 0; deep = gone * (d @ aim if angle else np.abs(d).max(1))
+            things[np.unique(K[p[prop]])] = True; [cells[i].update(np.unique(SHADES[i][p[~prop]]).tolist()) for i in (0, 1)]; go = ~(front & S[p] & (deep > near + .15)); o = o[go] + d[go] * (t[go][:, None] + .002); d = d[go]; gone = gone[go]
             if not len(o): break
     return name, dict(at=[round(float(v) * 10) for v in at], things=base64.b64encode(np.packbits(things, bitorder='little').tobytes()).decode(), cells=[{(B.rooms[z] if z < len(B.R) else 'exterior'): sorted(c % 100000 for c in q if c // 100000 == z) for z in sorted({c // 100000 for c in q})} for q in cells])
 def main():

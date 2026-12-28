@@ -28,7 +28,7 @@ namespace OneWatching
         static async Awaitable<bool> Socket(StoryContext c, string id, string[] places, string rooms, Func<bool> gone, float alone = 90f)
         {
             string place = null; bool itself = false;
-            await c.Race(async b => { place = await b.Cart(id, places, gone, () => Set(c, id, places)); }, async b => { float t = 0f; while (t < alone) { if (Among(b.Room, rooms)) t += b.Dt; await b.Frame(); } itself = true; });
+            await c.Race(async b => { place = await b.Cart(id, places, gone, () => Set(c, id, places)); }, async b => { float t = 0f; while (t < alone) { if (Among(b.Room, rooms)) t += b.Dt; else if (t > 0f && alone < 1000f && Stands(b, id, places) == 0) { using var back = b.Goal("goto", "back_to_" + id, Set(b, id, places), 2f); await b.Until(() => Among(b.Room, rooms)); } await b.Frame(); } itself = true; });
             if (place == null && !itself) return false; var set = Set(c, id, places); if (itself) { c.Sfx("elec_spark", set, .5f); await c.Wait(.5f); } c.Sfx("tv_on", set, .8f); c.Loop("crt_whine_loop", c.S.Point("tv", set, Quaternion.identity), .25f, 9f); await c.Wait(.6f); return true;
         }
 

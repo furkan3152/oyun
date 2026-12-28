@@ -120,7 +120,7 @@ def less(q, step, small, thin=THIN):
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): subprocess.run(['cc', '-O2', '-shared', '-fPIC', '-o', so, c, '-lm'], check=True)
         LIB = ctypes.CDLL(so); LIB.less.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_void_p]
     q = np.ascontiguousarray(q, np.float32); n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); d = ((np.rint(n) + 1) @ [9, 3, 1]).astype(np.uint8); k = np.zeros(len(q), np.uint8); LIB.less(q.ctypes.data, d.ctypes.data, len(q), step, PLANE, small / step, thin * step, k.ctypes.data); return k.astype(bool)
-PLANE = .004; FACE = const('FaceStep', other=.25); FACESHADOW = const('FaceShadow', other=1.)
+PLANE = .004; FACE = const('FaceStep', other=.25); FACESHADOW = const('FaceShadow', other=1.); INK = (re.search(r'Ink = "(\w+)"', MERGED) or [0, ''])[1]
 class Sub: __slots__ = ('mat', 'tris', 'verts', 'lo', 'hi', 'dark')
 class N(tuple):
     """triangles of the full version and of each level"""
@@ -162,7 +162,7 @@ def cut(zone, path, cell):
         c = p.P.mean(1); at = np.clip(((c[:, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[:, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1); key = p.M.astype(np.int64) * 100000 + at; stay = []
         for l in LEVELS:
             k = np.zeros(len(c), bool)
-            for m in np.unique(p.M): k[p.M == m] = less(p.P[p.M == m], *l) if not (p.mats[m] if m < len(p.mats) else p.mats[0]).startswith('emi_') else True
+            for m in np.unique(p.M): k[p.M == m] = less(p.P[p.M == m], *l) if not (n := p.mats[m] if m < len(p.mats) else p.mats[0]).startswith('emi_') and n != INK else True
             stay.append(k)
         dark = np.ones(len(c), bool)
         if P['DarkStep']:
