@@ -57,7 +57,7 @@ namespace OneWatching
         }
         void LateUpdate()
         {
-            if (Halted) return; float dt = Time.deltaTime;
+            if (Halted) { phoneCam.Rest(); return; } float dt = Time.deltaTime;
             TickView(dt); TickHands(dt); TickTorch(dt); TickRoomLight(dt); insideView.Tick(OwnEyes && view != ViewMode.Webcam && taken == null, inside, body.position + Vector3.up * spotEye, spotYaw, breath.Volume * (lungs.Holding ? 0f : Mathf.Lerp(.5f, 1.2f, breath.Effort)), torch.On, now, dt); arms.Before(insideView.Shows, view == ViewMode.First ? carried : null); fx.Tick(G.Game != null ? G.Game.Panic / 100f : 0f, torch.On && !battery.Reserve, Grabbed, breath, dt); fog.Tick(pose.Fog, stance == Stance.Posing && view == ViewMode.First, dt); phoneCam.Tick(view == ViewMode.First && film.Raised > 0.3f, dt);
         }
 

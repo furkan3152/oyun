@@ -21,12 +21,12 @@ namespace OneWatching
         struct Finger { public Transform T; public Quaternion Local, Root; public float Degrees; public bool Outer; }
         static readonly string[] Names = { "index", "middle", "ring", "pinky", "little" }, Parts = { "proximal", "intermediate", "distal" }; static readonly float[] Bend = { 62f, 84f, 52f };
         readonly Transform[] j; readonly float[] seg; readonly Vector3[] p; readonly Quaternion[] own; readonly Finger[] fingers; readonly Quaternion grip; readonly Vector3 axis; readonly bool stands; readonly Transform shoulderOf, nib, knuckle; readonly float side; readonly int last;
-        public bool Ok { get; } /** wrist to the tips of the straight fingers */ public float Length { get; } public Transform Hand => j[last]; public Transform Fore => j[last - 1];
+        readonly bool found; /** the body can be taken away while the scene runs: then it has no hands any more, and the scene goes on */ public bool Ok => found && j[0] && j[last - 1] && j[last]; /** wrist to the tips of the straight fingers */ public float Length { get; } public Transform Hand => j[last]; public Transform Fore => j[last - 1];
         // what the scene wants, in the world
         public Vector3 Pos, Fwd = Vector3.forward, Back = Vector3.up; /** the elbow goes this way; zero = where it goes by itself */ public Vector3 Pole; public float Curl = .15f, /** the ring finger and the small one at least this much: two fingers under a chin */ Folded, Weight; /** seconds he is behind */ public float Lag = .08f, /** centimetres of life */ Tremor = .15f;
         Vector3 pos, fwd, back; float curl, w, t; readonly float seed; struct Carried { public Transform T; public Vector3 At; public Quaternion Turn; } readonly List<Carried> holds = new(2);
 
-        /// <param name="rest">the same model as nobody has touched it (the asset). Null: the bind pose of its skin</param>
+        /// <param name="rest">the same model as it lies in the project. Only for bones the skin does not know, see RestPose</param>
         /// <param name="stands">nobody else poses it, so it remembers its own pose</param>
         public Limb(Transform model, bool right, Transform rest, bool stands)
         {
@@ -39,7 +39,7 @@ namespace OneWatching
             var hand = j[last]; var mid = F("middle", 0); var idx = F("index", 0); var rng = F("ring", 0); Vector3 f0 = mid ? P(mid) - P(hand) : P(hand) - P(j[last - 1]); f0 = f0.sqrMagnitude > 1e-9f ? f0.normalized : new Vector3(side, 0f, 0f); var b0 = Vector3.up - f0 * f0.y;
             if (idx && rng) { var c = Vector3.Cross(P(idx) - P(rng), f0).normalized; if (c.y < 0f || Mathf.Abs(c.y) < .05f && c.x * side < 0f) c = -c; if (c.sqrMagnitude > .5f) b0 = c; } if (b0.sqrMagnitude < .01f) b0 = Vector3.up; b0 = Vector3.ProjectOnPlane(b0, f0).normalized;
             grip = Quaternion.Inverse(Quaternion.LookRotation(f0, b0)) * R(hand); axis = Vector3.Cross(f0, -b0).normalized; var l = new List<Finger>(12); foreach (var f in Names) for (int k = 0; k < 3; k++) { var b = F(f, k); if (b) l.Add(new Finger { T = b, Local = pose.Local(b), Root = R(b), Degrees = Bend[k], Outer = f is not ("index" or "middle") }); } fingers = l.ToArray();
-            nib = F("index", 2); knuckle = F("index", 1); var tip = F("middle", 2); Length = mid && tip ? Vector3.Distance(hand.position, mid.position) + Vector3.Distance(mid.position, tip.position) * 1.45f : .19f; Ok = true;
+            nib = F("index", 2); knuckle = F("index", 1); var tip = F("middle", 2); Length = mid && tip ? Vector3.Distance(hand.position, mid.position) + Vector3.Distance(mid.position, tip.position) * 1.45f : .19f; found = true;
         }
         static Dictionary<string, Transform> Map(Transform root) { var m = new Dictionary<string, Transform>(StringComparer.Ordinal); foreach (var t in root.GetComponentsInChildren<Transform>(true)) { string k = t.name.ToLowerInvariant(); int c = k.LastIndexOf(':'); if (c >= 0) k = k.Substring(c + 1); if (!m.ContainsKey(k)) m[k] = t; } return m; }
 
@@ -49,7 +49,7 @@ namespace OneWatching
         public Limb Tip(Vector3 tips, Vector3 fingersTo, Vector3 backTo, float bent = .15f) { var f = fingersTo.normalized; return At(tips - f * (Length * Mathf.Lerp(1f, .45f, bent)) + backTo.normalized * (Length * .35f * bent), f, backTo, bent); }
         public void Let() => Weight = 0f; /** a figure has struck another pose: this one is its own now */ public void Learn() { for (int i = 0; i < j.Length; i++) if (j[i]) own[i] = j[i].localRotation; }
         /// <summary>Something on this hand that stays there: along the fingers from the wrist (metres), on the palm or on its back. Placed in the world, it is only the fitting that is measured.</summary>
-        public (Vector3 at, Quaternion turn) On(float along, bool palm, float lift = .032f) { var q = Frame; return (j[last].position + q * new Vector3(0f, palm ? -lift : lift, along), q * Quaternion.LookRotation(palm ? Vector3.down : Vector3.up, Vector3.forward)); }
+        public (Vector3 at, Quaternion turn) On(float along, bool palm, float lift = .032f) { var q = Frame; return ((Ok ? j[last].position : Pos) + q * new Vector3(0f, palm ? -lift : lift, along), q * Quaternion.LookRotation(palm ? Vector3.down : Vector3.up, Vector3.forward)); }
         /// <summary>Something in this hand. at: from the wrist, x to the thumb side of a right hand laid flat, y out of its back, z along the fingers.</summary>
         public void Hold(Transform thing, Vector3 at, Quaternion turn) { if (thing) holds.Add(new Carried { T = thing, At = at, Turn = turn }); } public void Drop(Transform thing) => holds.RemoveAll(h => h.T == thing);
         /** the hand as it is drawn: a point in it, see Hold */ public Vector3 Point(Vector3 at) => Ok ? j[last].position + Frame * at : at; public Quaternion Frame => Ok ? j[last].rotation * Quaternion.Inverse(grip) : Quaternion.identity;
@@ -81,18 +81,22 @@ namespace OneWatching
         }
     }
 
-    /// <summary>Where the bones of a model lie when nobody has touched it, in the axes of its root (x right, y up, z where it looks).</summary>
+    /// <summary>
+    /// Where the bones of a model lie when nobody has touched it, in the axes of its root (x right, y up, z where it looks). That is the pose the skin was bound in: arms away from the body, fingers straight, backs of the hands up.
+    /// The model as it lies in the project is not that pose: one with clips stands in the first frame of the first of them (Danny's own hands, bent fingers), and the figures of the contest strike the pose of their shop.
+    /// Measured there, fingers bend twice, and the left hand of numbers 2, 3, 6 and 7 comes out palm for back.
+    /// </summary>
     sealed class RestPose
     {
         readonly Dictionary<string, (Vector3 at, Quaternion turn, Quaternion local)> all = new(StringComparer.Ordinal); readonly Transform root;
         public RestPose(Transform model, Transform asset)
         {
-            root = model; if (asset) { var inv = Quaternion.Inverse(asset.rotation); foreach (var t in asset.GetComponentsInChildren<Transform>(true)) if (!all.ContainsKey(t.name)) all[t.name] = (asset.InverseTransformPoint(t.position), inv * t.rotation, t.localRotation); return; }
-            foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            root = model; foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var m = s.sharedMesh; if (!m) continue; var bind = m.bindposes; var bones = s.bones; var here = model.worldToLocalMatrix * s.transform.localToWorldMatrix; for (int i = 0; i < bones.Length && i < bind.Length; i++) { if (!bones[i] || all.ContainsKey(bones[i].name)) continue; var q = here * bind[i].inverse; all[bones[i].name] = (q.GetColumn(3), q.rotation, bones[i].localRotation); }
                 for (int i = 0; i < bones.Length; i++) if (bones[i] && bones[i].parent && all.TryGetValue(bones[i].name, out var a) && all.TryGetValue(bones[i].parent.name, out var b)) all[bones[i].name] = (a.at, a.turn, Quaternion.Inverse(b.turn) * a.turn);
             }
+            if (!asset) return; var inv = Quaternion.Inverse(asset.rotation); foreach (var t in asset.GetComponentsInChildren<Transform>(true)) if (!all.ContainsKey(t.name)) all[t.name] = (asset.InverseTransformPoint(t.position), inv * t.rotation, t.localRotation);
         }
         public bool At(Transform b, out Vector3 at, out Quaternion turn) { if (b && all.TryGetValue(b.name, out var x)) { at = x.at; turn = x.turn; return true; } at = b ? root.InverseTransformPoint(b.position) : Vector3.zero; turn = b ? Quaternion.Inverse(root.rotation) * b.rotation : Quaternion.identity; return false; }
         public Quaternion Local(Transform b) => b && all.TryGetValue(b.name, out var x) ? x.local : b ? b.localRotation : Quaternion.identity;

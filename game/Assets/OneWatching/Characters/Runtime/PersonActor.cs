@@ -37,8 +37,11 @@ namespace OneWatching.Chars
         static Mesh cap; static Mesh CapMesh()
         {
             if (cap) return cap; var v = new List<Vector3>(); var t = new List<int>(); const int S = 20; float[] y = { 0f, .030f, .044f, .064f, .074f, .076f }, r = { .094f, .096f, .124f, .128f, .07f, .001f }; for (int i = 0; i < y.Length; i++) for (int s = 0; s <= S; s++) { float a = s * 2 * Mathf.PI / S; v.Add(new Vector3(Mathf.Cos(a) * r[i], y[i] + (i >= 2 ? Mathf.Sin(a) * .012f : 0), Mathf.Sin(a) * r[i] * 1.12f)); } for (int i = 0; i + 1 < y.Length; i++) for (int s = 0; s < S; s++) { int a = i * (S + 1) + s, b = a + S + 1; t.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 }); }
-            int o = v.Count; for (int s = 0; s <= 10; s++) { float a = Mathf.Lerp(.35f, Mathf.PI - .35f, s / 10f); var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); v.Add(new Vector3(d.x * .098f, .008f, d.z * .108f)); v.Add(new Vector3(d.x * .112f, -.014f, d.z * .172f)); } for (int s = 0; s < 10; s++) { int a = o + s * 2; t.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2, a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
-            const int P = 14; for (int side = 0; side < 2; side++) { int n0 = v.Count; for (int s = 0; s <= P; s++) { float a = Mathf.Lerp(-62f, 62f, s / (float)P) * Mathf.Deg2Rad, o = .094f + .058f * Mathf.Cos(a * 1.3f); v.Add(new Vector3(Mathf.Sin(a) * .094f, .004f, Mathf.Cos(a) * .094f * 1.12f)); v.Add(new Vector3(Mathf.Sin(a) * o, -.020f, Mathf.Cos(a) * o * 1.12f)); } for (int s = 0; s < P; s++) { int a = n0 + s * 2; t.AddRange(side == 0 ? new[] { a, a + 1, a + 2, a + 2, a + 1, a + 3 } : new[] { a, a + 2, a + 1, a + 2, a + 3, a + 1 }); } } // the peak, seen from above and from below
+            for (int side = 0; side < 2; side++) // the peak: each side has points of its own, or their normals cancel out and it shines white
+            {
+                int o = v.Count; for (int s = 0; s <= 10; s++) { float a = Mathf.Lerp(.35f, Mathf.PI - .35f, s / 10f); var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); v.Add(new Vector3(d.x * .098f, .008f, d.z * .108f)); v.Add(new Vector3(d.x * .112f, -.014f, d.z * .172f)); }
+                for (int s = 0; s < 10; s++) { int a = o + s * 2; t.AddRange(side == 0 ? new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 } : new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
+            }
             cap = new Mesh { name = "cap", hideFlags = HideFlags.DontSave }; cap.SetVertices(v); cap.SetTriangles(t, 0); cap.SetUVs(0, new List<Vector2>(new Vector2[v.Count])); cap.RecalculateNormals(); cap.RecalculateTangents(); cap.RecalculateBounds(); return cap;
         }
         /// <summary>In the beam, or close in front of his face; never in a hiding place, never when he takes you for a mannequin.</summary>

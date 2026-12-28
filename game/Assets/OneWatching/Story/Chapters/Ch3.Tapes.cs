@@ -51,10 +51,10 @@ namespace OneWatching
         internal static void Strike(StoryContext c) { FiguresShow(true); foreach (var id in cast) G.Enemies?.Despawn(id); G.Enemies?.Peeky?.Vanish(); c.S.Place("nell", null); c.S.Place("ricky", null); var l = Lamp("applause"); if (l != null) l.On = false; c.Allow(); }
         static async Awaitable Speak(StoryContext c, string id, string who, float cut = 0f) { var p = G.Enemies?.Character(who); p?.Talk(true); try { await c.Say(id, cut); } finally { p?.Talk(false); } }
         /// <summary>His hands, and the room answers at once. That is what is so nice about it.</summary>
-        static StorySpot Hands(StoryContext c, Action clapped, Func<bool> when = null, string prompt = "t_prompt_clap") => c.Verb("tape_clap", prompt, _ =>
+        static StorySpot Hands(StoryContext c, Action clapped, Func<bool> when = null, string prompt = "t_prompt_clap") { var hands = c.Verb("tape_clap", prompt, _ =>
         {
             c.Anim("clap"); c.Sfx("clap_one", G.Player?.EyePos, .9f); G.Enemies?.CrowdReact("clap", null, .85f); c.Sfx("applause_small", House, .75f); clapped?.Invoke();
-        }, false, when);
+        }, false, when); hands.Yields = true; return hands; }
 
         // ---- c3.03 : opening day
         static void OpeningSetup(StoryContext c) { Below(c, "studio_door", MusicState.None); ArchiveClaps(c); }

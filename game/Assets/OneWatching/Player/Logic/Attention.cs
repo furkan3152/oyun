@@ -6,13 +6,14 @@ namespace OneWatching.PlayerLogic
     /// <summary>Which usable thing the player means. Prefers the centre of the view, then the nearer one, and does not flip between two neighbours.</summary>
     public static class FocusPicker
     {
-        public const float MaxAngle = 34f, Stickiness = 0.18f;
+        public const float MaxAngle = 34f, Stickiness = 0.18f, /** as good as something at arm's length some thirty degrees beside the middle */ Yielding = 0.8f;
         /// <summary>A thumb aims more coarsely than a mouse: things that can be used count as nearer to the middle than they are. Only here, never for anything that looks back.</summary>
         public static float Thumb(bool helps) => helps ? .8f : 1f;
         /// <summary>Lower is better; infinity = not a candidate.</summary>
-        public static float Score(float angle, float distance, float range, bool isCurrent)
+        /// <param name="yields">it is right before his eyes always (see StorySpot.Anywhere), so without this nothing else would ever get a turn</param>
+        public static float Score(float angle, float distance, float range, bool isCurrent, bool yields = false)
         {
-            if (distance > range + (isCurrent ? 0.15f : 0f)) return float.PositiveInfinity;
+            if (yields) return Yielding; if (distance > range + (isCurrent ? 0.15f : 0f)) return float.PositiveInfinity;
             float limit = Mathf.Lerp(80f, MaxAngle, Mathf.InverseLerp(0.4f, 1.3f, distance)); // things at your belly need no aiming
             if (angle > limit) return float.PositiveInfinity;
             return angle / limit + 0.45f * distance / Mathf.Max(0.1f, range) - (isCurrent ? Stickiness : 0f);

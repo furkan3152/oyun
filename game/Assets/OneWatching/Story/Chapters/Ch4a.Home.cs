@@ -57,7 +57,7 @@ namespace OneWatching
 
             public async Awaitable PutToBed(StoryContext b)
             {
-                float pause = b.ByDiff(20f, 14f, 10f); await b.Wait(7f);
+                float pause = b.ByDiff(20f, 14f, 10f); await b.Wait(1.2f); if (!Downstairs(b)) await ComesUp(b); await b.Wait(1.5f);
                 while (todo.Count > 0)
                 {
                     while (Hunting || Busy) await b.Frame(); int at = 0, mine = RoomOf(b.Me); while (at < todo.Count - 1 && todo[at] == mine && !alarmed) at++; now = todo[at]; string id = "home_" + now; if (G.World == null || !G.World.LampsOn(id)) { todo.RemoveAt(at); await b.Frame(); continue; }
@@ -68,6 +68,12 @@ namespace OneWatching
                 }
                 // The house is asleep. He goes, and the last lamp is the one over the stairs.
                 if (P is { } q && !Hunting && !Busy) { q.LeadTo(StoryContext.Pos("home_stock_center")); await b.Until(() => q.Transform == null || Unseen(q.Transform.position, 1.6f) && Flat(q.Transform.position, b.Me) > 7f, 40f); if (!Hunting) q.Vanish(); } if (G.World != null) foreach (int n in new[] { 1, 3, 4, 5 }) { if (RoomOf(b.Me) != n) G.World.SetLamps("home_" + n, false, "peeky"); await b.Wait(1.2f); }
+            }
+            /// <summary>He comes up the stairs the player wants to go down: without him there it is seven seconds from one door to the other, and whoever walks straight on has never seen the house put to bed. Heard first, then seen, and he turns away at once, to the children's rooms at the far end.</summary>
+            async Awaitable ComesUp(StoryContext b)
+            {
+                Vector3 top = StoryContext.Pos("home_stairs_top"); if (P is not { State: PeekyState.Dormant } p || Flat(top, b.Me) < 7f || !Unseen(top, 1.7f)) return; for (int i = 0; i < 3; i++) { b.Sfx("peeky_step_soft", top + Vector3.down * (2f - i * .6f), .8f); if (i == 0) b.Caption("cap_peeky_step", top); await b.Wait(.55f); }
+                if (p.State == PeekyState.Dormant && Flat(top, b.Me) > 5f && Unseen(top, 1.7f)) p.Appear(top, YawTo(top, StoryContext.Pos("home_aisle_e")), PeekyState.Lurk);
             }
             /// <summary>He begins on the far side of the house, where the player has just not been.</summary>
             void Far(IPeeky p) { string best = null; float d = 0f; foreach (var a in new[] { "home_aisle_e", "home_aisle_w", "home_entry", "home_room_20" }) { var at = StoryContext.Pos(a); float q = Flat(at, c.Me); if (q > d && Unseen(at, 1.7f)) { d = q; best = a; } } if (best != null) p.Appear(StoryContext.Pos(best), StoryContext.At(best).Yaw, PeekyState.Lurk); }

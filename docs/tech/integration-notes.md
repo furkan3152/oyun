@@ -86,6 +86,18 @@ From c0.01 to the menu with each plan: morning, red light, number eight, viral, 
 - **Without a graphics card** a render texture cannot be made: `PhoneFeed`, `BreathFog`, `Kit.Grab` and the end of the viral ending ask first.
 - **Fuses.** Without the card from the arcade panel the televisions of c3.03, c3.04 and the desk of c3.10 stay dark for 90, 150 and 80 s, then the picture comes by itself. With it there is no waiting. The tester takes it along now.
 
+### The whole night with people who play badly (28 December, second look)
+Played again with other seeds and with habits that are really played (`-habit`, section 4). `-habits` only sets the numbers of his mind; it never made anybody run, hide or look away.
+- **Both malls were one mall.** `layout_next.json` is the layout.json of the game. The other mall is `tools/world/layout_v1.json`; `OW_LAYOUT_NEXT` and `OW_LAYOUT` have to name that file, or every rule is asked twice about the same building.
+- **c2.23 was over before it began.** It ended when he was away from the gallery, and who comes out of the arcade through the playhouse is away from it from the start: 0.1 s in every night. It waits now until he has been there (at most 45 s).
+- **Chapter 1 gave back up to fifteen minutes of play.** From c1.02 to c1.06 there was no place to go on from. c1.21, c1.03 to c1.06 and c1.11 save now (`Beats.Checkpoints`, beat sheet).
+- **A door the plan wants locked and a scene only closes** stayed unlocked for good. It is remembered and locked once it is shut and nobody looks (`WorldDoor.Told`, `DoorWant.LocksOnceShut`).
+- **In the tapes he could only clap.** What can be done anywhere (`StorySpot.Anywhere`) is always nearest to the eye, so "tap his shoulder" and "ask her" of c3.04 never got their prompt. Clapping gives way now (`Yields`) to what he looks at.
+- **The dry flower of c3.10** lay behind the painted wall and could be laid down only in a jump (`Ch3.WindowSill`, also used by the last ending).
+- **c4.21 is seven seconds long for whoever walks straight through.** He comes up the stairs now when the player arrives. It is still short for somebody who does not look round.
+- **A body that is taken away in the middle of a death scene** no longer ends the scene with an error (`Limb.Ok`).
+- Open: the pressure valve of c3.07 kills nearly everybody the first time (the look over the shoulder is the only way to know); of the six glimpses `glass` has never come in a run, and `first` once in fifteen; repairs and the inputs of the endings are solved by the bot itself and say nothing about hands.
+
 ### Voices that are crackle (27 December)
 Decision 19. Files: `tools/voices/` (its README says how), same names and folder as before, `durations.json` with the same mouth envelope.
 - **Live layer** (`Audio/VoiceCrackle.cs`): one filter beside every mouth breaks the voice further with Peeky's nearness, a hunt or sanity below 65. It costs nothing while calm and makes no sound without a voice. Off while a scene is played fast.
@@ -267,6 +279,8 @@ xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot -checkpoint c1.07b 
 N=$PWD/tools/world/layout_next.json
 for plan in morning redlight hand viral eight; do xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_$plan -layout $N -plan $plan -until menu -shotdir /tmp/ow-$plan -logFile /tmp/ow-$plan.log; echo "$plan $?"; done
 grep -hE "^BOT|ENDING|OUT OF REACH|Exception|Story:" /tmp/ow-{morning,redlight,hand,viral,eight}.log
+#    -habit: how clumsy he is, several with commas, dice from -seed. runs, walks, hides (often, without reason), never (hides), away (looks away from whoever hunts him),
+#      slow, wanders (back to other rooms), meddles (uses whatever is near), leaves (goes to the menu once in every scene and continues from the disk), caught (dies once in every scene from chapter 2 on).
 #    -die: he is caught once in each of the eight ways, in the scenes the table of the mall names, and then gets home. Ways that are missing at the end are exit 2. -die "3,7" only these.
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_die -layout $N -checkpoint c1.12 -plan morning -die -until menu -shotdir /tmp/ow-die -logFile /tmp/ow-die.log; echo "die $?"
 #    Blood reduced, a second night, the three difficulties: by hand from the menu, or with a prepared profile and -continue.

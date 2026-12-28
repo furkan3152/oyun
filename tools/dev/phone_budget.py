@@ -19,7 +19,7 @@ def const(name, src=None, other=None):
 ROW = re.search(r'Tier = Tier\.' + TIER + r',.*', TIERS).group(0); LOW = re.search(r'Tier = Tier\.PhoneLow,.*', TIERS).group(0); LIMIT = {k: float(v) for k, v in re.findall(r'(\w+) = ([\d.]+)f?', re.search(r'Most = new FrameLimits \{([^}]*)\}', LOW).group(1))}
 row = lambda k, other: float((re.search(k + r' = ([\d.]+)f?', ROW) or [0, other])[1]); SIGHT = row('Sight', 1); SHADOWLAMPS = int(row('ShadowLamps', 4)); LAMPS = int(row('Lamps', 24)); FAR_SHADOW = row('ShadowDistance', 0) or 24
 # ---- what can be tried: everything the counter takes from the game stands here
-P = dict(Cell=const('Cell'), ShadowCell=const('ShadowCell'), Few=const('FewFull' if PC else 'FewLean'), Most=const('LeanVertices'), SideCell=const('SideCell', other=0), Rects=int(const('MostHoles', read(W + 'Logic/RoomPortals.cs'), 1)), HandReach=const('HandReach', read(W + 'Lights.cs'), 1e9) if not PC else 1e9, Bands='Band Band' in MERGED, NearPc=const('NearPc', LM, 1e9), ShadeAll=const('ShadePc', LM, 0.), Hide='Hidden(' in MERGED, Fall='Falls(' in MERGED, Sight='SightMap' in MERGED, DarkStep=const('LeanShadowStep', other=0.) if not PC else 0., DarkDrop=const('LeanShadowDrop', other=0.), SkyReach='x.Sky || x.Follow' not in read(W + 'Lights.cs'), Levels='LevelSteps' in MERGED, Faces=True, Steps='', Ball=2, Split=const('Cell') if 'void Cut(' in MERGED else 0., SplitShadow=const('ShadowCell') if 'void Cut(' in MERGED else 0.)
+P = dict(Cell=const('Cell'), ShadowCell=const('ShadowCellFull' if PC else 'ShadowCellLean'), Few=const('FewFull' if PC else 'FewLean'), Most=const('LeanVertices'), SideCell=const('SideCell', other=0), Rects=int(const('MostHoles', read(W + 'Logic/RoomPortals.cs'), 1)), HandReach=const('HandReach', read(W + 'Lights.cs'), 1e9) if not PC else 1e9, Bands='Band Band' in MERGED, NearPc=const('NearPc', LM, 1e9), ShadeAll=const('ShadePc', LM, 0.), Hide='Hidden(' in MERGED, Fall='Falls(' in MERGED, Sight='SightMap' in MERGED, DarkStep=const('LeanShadowStep', other=0.) if not PC else 0., DarkDrop=const('LeanShadowDrop', other=0.), SkyReach='x.Sky || x.Follow' not in read(W + 'Lights.cs'), Levels='LevelSteps' in MERGED, Faces=True, Steps='', Ball=2, Block='BlockOf(' in MERGED, FewBlock=int(const('BlockFull' if PC else 'BlockLean', other=0)), Single='Single' in MERGED, Split=const('Cell') if 'void Cut(' in MERGED else 0., SplitShadow=const('ShadowCellFull' if PC else 'ShadowCellLean') if 'void Cut(' in MERGED else 0.)
 for a in sys.argv[1:]:
     if '=' in a: k, v = a.split('=', 1); P[k] = v if k == 'Steps' else type(P[k])(eval(v))
 numbers = lambda k, other: [float(v.strip(' f')) for v in m.group(1).split(',')] if (m := re.search(k + r' = \{([^}]*)\}', MERGED)) else other
@@ -111,32 +111,32 @@ def boxes_in(lo, hi, vp, part=WHOLE, wider=.0):
     return ~((q[..., 0] < part[0] * q[..., 3]).all(1) | (q[..., 0] > part[2] * q[..., 3]).all(1) | (q[..., 1] < part[1] * q[..., 3]).all(1) | (q[..., 1] > part[3] * q[..., 3]).all(1) | (q[..., 2] > q[..., 3]).all(1) | (w[..., 0] < .04).all(1))
 
 # ---- the models, joined as Merged.cs joins them
-LIB = None
-def less(q, step, small):
+LIB = None; THIN = const('Thin', other=0.)
+def less(q, step, small, thin=THIN):
     """which triangles stay when Coarse.Less has gone over them"""
     global LIB
     if LIB is None:
         so = meshes.CACHE + '/coarse.so'; c = ROOT + '/tools/dev/coarse.c'; os.makedirs(meshes.CACHE, exist_ok=True)
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(c): subprocess.run(['cc', '-O2', '-shared', '-fPIC', '-o', so, c, '-lm'], check=True)
-        LIB = ctypes.CDLL(so); LIB.less.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_void_p]
-    q = np.ascontiguousarray(q, np.float32); n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); d = ((np.rint(n) + 1) @ [9, 3, 1]).astype(np.uint8); k = np.zeros(len(q), np.uint8); LIB.less(q.ctypes.data, d.ctypes.data, len(q), step, PLANE, small / step, k.ctypes.data); return k.astype(bool)
-PLANE = .004; FACE = const('FaceStep', other=.25)
+        LIB = ctypes.CDLL(so); LIB.less.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_void_p]
+    q = np.ascontiguousarray(q, np.float32); n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); d = ((np.rint(n) + 1) @ [9, 3, 1]).astype(np.uint8); k = np.zeros(len(q), np.uint8); LIB.less(q.ctypes.data, d.ctypes.data, len(q), step, PLANE, small / step, thin * step, k.ctypes.data); return k.astype(bool)
+PLANE = .004; FACE = const('FaceStep', other=.25); FACESHADOW = const('FaceShadow', other=1.)
 class Sub: __slots__ = ('mat', 'tris', 'verts', 'lo', 'hi', 'dark')
 class N(tuple):
     """triangles of the full version and of each level"""
     def __add__(a, b): return N(x + y for x, y in zip(a, b)) if b != 0 else a
     __radd__ = __add__
     def __lt__(a, b): return a[0] < b
-def levels(q, whole=False): return N([len(q)] + [int(less(q, *((l[0] * FACE, l[0] * FACE) if whole else l)).sum()) for l in LEVELS] + [len(q)] * (DEEP - len(LEVELS)))
+def levels(q, whole=False, glows=False): return flat(len(q)) if glows else N([len(q)] + [int(less(q, *((l[0] * FACE, l[0] * FACE) if whole else l)).sum()) for l in LEVELS] + [len(q)] * (DEEP - len(LEVELS)))
 DEEP = max(3, len(LEVELS)); flat = lambda t: N([t] * (DEEP + 1))
-def thrown(q): return int(less(q, P['DarkStep'], P['DarkDrop']).sum()) if P['DarkStep'] else len(q) * LEFT
+def thrown(q, whole=False): return int(less(q, *([P['DarkStep'] * FACESHADOW] * 2 if whole else (P['DarkStep'], P['DarkDrop'])), 0).sum()) if P['DarkStep'] else len(q) * LEFT
 @functools.lru_cache(None)
 def model(path):
     """pieces of a file: box of each, and per material how many triangles and vertices and where"""
     out = []
     for p in meshes.read(path):
         subs = []
-        for m in np.unique(p.M): f = p.M == m; s = Sub(); s.mat = p.mats[m] if m < len(p.mats) else p.mats[0]; s.tris = levels(p.P[f], '/Props/' in path and face(path)); s.dark = thrown(p.P[f]); s.verts = len(np.unique(p.V[f])); q = p.P[f].reshape(-1, 3); s.lo, s.hi = q, None; subs.append(s)
+        for m in np.unique(p.M): f = p.M == m; s = Sub(); s.mat = p.mats[m] if m < len(p.mats) else p.mats[0]; s.tris = levels(p.P[f], '/Props/' in path and face(path), s.mat.startswith('emi_')); s.dark = thrown(p.P[f], '/Props/' in path and face(path)); s.verts = len(np.unique(p.V[f])); q = p.P[f].reshape(-1, 3); s.lo, s.hi = q, None; subs.append(s)
         out.append((p.name, p.P.reshape(-1, 3), subs, p.count))
     return out
 @functools.lru_cache(None)
@@ -162,18 +162,18 @@ def cut(zone, path, cell):
         c = p.P.mean(1); at = np.clip(((c[:, 2] - q[1]) / (q[3] - q[1]) * nz).astype(int), 0, nz - 1) * nx + np.clip(((c[:, 0] - q[0]) / (q[2] - q[0]) * nx).astype(int), 0, nx - 1); key = p.M.astype(np.int64) * 100000 + at; stay = []
         for l in LEVELS:
             k = np.zeros(len(c), bool)
-            for m in np.unique(p.M): k[p.M == m] = less(p.P[p.M == m], *l)
+            for m in np.unique(p.M): k[p.M == m] = less(p.P[p.M == m], *l) if not (p.mats[m] if m < len(p.mats) else p.mats[0]).startswith('emi_') else True
             stay.append(k)
         dark = np.ones(len(c), bool)
         if P['DarkStep']:
-            for m in np.unique(p.M): dark[p.M == m] = less(p.P[p.M == m], P['DarkStep'], P['DarkDrop'])
+            for m in np.unique(p.M): dark[p.M == m] = less(p.P[p.M == m], P['DarkStep'], P['DarkDrop'], 0)
         stay += [np.ones(len(c), bool)] * (DEEP - len(stay))
         for k in np.unique(key): f = key == k; v = p.P[f].reshape(-1, 3); out.append((p.mats[k // 100000] if k // 100000 < len(p.mats) else p.mats[0], int(k % 100000), N([int(f.sum())] + [int((f & y).sum()) for y in stay]), len(np.unique(p.V[f])), v.min(0), v.max(0), int((f & dark).sum()) if P['DarkStep'] else int(f.sum()) * LEFT))
     return out
 def into(zone, name, pos, small, pieces, far=None, shade=None, closer=None, key=''):
     for i, (n, lo, hi, subs, count) in enumerate(pieces):
         lo, hi = lo + pos, hi + pos; one = lambda q: next((x for x in q if x[0] == n), q[0] if len(pieces) == 1 and len(q) == 1 else None) if q else None
-        if count > 30000: single.extend((zone, m, t, a + pos, b + pos, small, name) for m, t, v, a, b, _ in subs); continue
+        if count > 30000: single.extend((zone, m, t, a + pos, b + pos, small, name, key) for m, t, v, a, b, _ in subs); continue
         cell, dark = cell_of(zone, lo, hi, P['Cell']), cell_of(zone, lo, hi, P['ShadowCell']); s = small > 0; f, d, c = one(far), one(shade), one(closer); f = f if f and far_off(name) <= FARMOST else None; band = 0
         if f or c:
             band = (zone, cell, s, bool(f)); b = bands.setdefault(band, [lo, hi, 0]); b[0], b[1] = np.minimum(b[0], lo), np.maximum(b[1], hi); b[2] = max(b[2], far_off(name) if f else 0); 
@@ -181,7 +181,7 @@ def into(zone, name, pos, small, pieces, far=None, shade=None, closer=None, key=
         if c:
             for m, t, v, a, b, _ in c[3]: groups[zone, m, cell, 16 + s, band].append((name, t, v, a + pos, b + pos, key))
         for m, t, v, a, b, h in subs:
-            if glass(m): single.append((zone, m, t, a + pos, b + pos, small, name)); continue
+            if glass(m): single.append((zone, m, t, a + pos, b + pos, small, name, key)); continue
             groups[zone, m, cell, (8 if f or c else 0) + s, band].append((name, t, v, a + pos, b + pos, key))
             if not d: groups[zone, 'dark', dark, 4 + s, 0].append((name, flat(h), v * .8, a + pos, b + pos, key))
         if d: groups[zone, 'dark', dark, 4 + s, 0].append((name, flat(d[3][0][1][0]), d[3][0][2], d[3][0][3] + pos, d[3][0][4] + pos, key))
@@ -195,7 +195,7 @@ def build():
         if not f or not os.path.exists(f) or r == 'bedroom': continue
         zone = INDEX.get(r, STREET); NAMES[r] = 0
         if not P['Split']: into(zone, r, zero, 0, turned(f, 0)); continue
-        for m, cell, t, v, a, b, _ in cut(zone, f, P['Split']): (single.append((zone, m, t, a, b, 0, r)) if glass(m) else groups[zone, m, cell, 0, 0].append((r, t, v, a, b, f'{r}/{m}/{cell}')))
+        for m, cell, t, v, a, b, _ in cut(zone, f, P['Split']): (single.append((zone, m, t, a, b, 0, r, '')) if glass(m) else groups[zone, m, cell, 0, 0].append((r, t, v, a, b, f'{r}/{m}/{cell}')))
         for m, cell, t, v, a, b, h in cut(zone, f, P['SplitShadow']): glass(m) or groups[zone, 'dark', cell, 4, 0].append((r, flat(h), v * .8, a, b, ''))
     for p in L['props']:
         t = p['type']; pos = V3(p['pos']); zone = room_at(pos + UP * .2)
@@ -203,13 +203,19 @@ def build():
         f = near_file(t, LIGHTER)
         if not os.path.exists(f): continue
         yaw = -p.get('yaw', 0); pieces = turned(f, yaw); lo = np.min([q[1] for q in pieces], 0); hi = np.max([q[2] for q in pieces], 0); big = float((hi - lo).max()); small = big if big <= 1.2 else 0
-        if alone(t, p): single.extend((zone, m, n, a + pos, b + pos, small, t) for q in pieces for m, n, v, a, b, _ in q[3]); continue
+        if alone(t, p): single.extend((zone, m, n, a + pos, b + pos, small, t, '#' + p['id']) for q in pieces for m, n, v, a, b, _ in q[3]); continue
         e = C[t].get('light', {}) if P['Bands'] else {}; get = lambda k: turned(ART + f'Props/Models/{t}_{k}.fbx', yaw) if k in e and os.path.exists(ART + f'Props/Models/{t}_{k}.fbx') else None
         into(zone, t, pos, small, pieces, get('far') if LIGHTER or far_from(far_off(t)) <= FARMOST else None, get('shade') if LIGHTER or e.get('shade', {}).get('err', 1) <= P['ShadeAll'] else None, turned(near_file(t, True), yaw) if not LIGHTER and P['NearPc'] < 1e8 and 'near' in e else None, key='#' + p['id'])
 build()
 def join():
-    out = {}
-    for (zone, m, cell, kind, band), l in groups.items():
+    out = {}; first = groups
+    if P['Block']:  # crumbs go together with those of the three parts beside theirs first
+        first = {}
+        for (zone, m, cell, kind, band), l in groups.items():
+            k = (zone, m, cell, kind, band)
+            if kind < 4 and cell >= 0 and sum(x[1][0] for x in l) < (P['FewBlock'] or P['Few']): q = R[zone]['xz'] if zone < len(R) else (-40, -60, 40, -24); nx = max(1, round((q[2] - q[0]) / P['Cell'])); k = (zone, m, 1000 + cell // nx // 2 * 100 + cell % nx // 2, kind, band)
+            first.setdefault(k, []).extend(l)
+    for (zone, m, cell, kind, band), l in first.items():
         k = (zone, m, -2, kind, 0) if kind < 4 and sum(x[1][0] for x in l) < P['Few'] else (zone, m, cell, kind, band); out.setdefault(k, []).extend(l)
     for k in list(out):
         if k[3] == 1 and k[2] in (-1, -2) and sum(x[1][0] for x in out[k]) < 600:
@@ -228,7 +234,7 @@ def chunks():
             keys.append({x[5] for x in q})
             for x in q: c[x[0]] += x[1][0]
             who.append((m, c, cell)); i = k
-    for zone, m, t, a, b, small, name in single: t = t[0]; rows.append((zone, 20, small, t, 0, *a, *b, 0, 0, 0, 0, 0, 0, 0, *[t] * DEEP)); who.append((m, {name: t}, 0)); glass(m) or (rows.append((zone, 21, small, t * LEFT, 0, *a, *b, *[0] * (7 + DEEP))), who.append((m, {name: t}, 0)))
+    for zone, m, t, a, b, small, name, key in single: t = t[0]; k_ = {key} if key and P['Single'] else None; keys.append(k_); glass(m) or keys.append(None); rows.append((zone, 20, small, t, 0, *a, *b, 0, 0, 0, 0, 0, 0, 0, *[t] * DEEP)); who.append((m, {name: t}, 0)); glass(m) or (rows.append((zone, 21, small, t * LEFT, 0, *a, *b, *[0] * (7 + DEEP))), who.append((m, {name: t}, 0)))
     c = Chunks(); a = np.array(rows, float); c.zone = a[:, 0].astype(int); c.kind = a[:, 1].astype(int); c.small, c.tris, c.verts, c.lo, c.hi, c.blo, c.bhi, c.off = a[:, 2], a[:, 3], a[:, 4], a[:, 5:8], a[:, 8:11], a[:, 11:14], a[:, 14:17], a[:, 17]; c.who = who; c.keys = keys; c.less = np.concatenate([a[:, 3:4], a[:, 18:18 + DEEP]], 1); c.shadow = ((c.kind >= 4) & (c.kind < 8)) | (c.kind == 21); return c
 K = chunks(); LEVELFROM = [l[0] * M11 * 540 / (LINESPHONE if LIGHTER else LINESPC) * (max(SIGHT, .6) if LIGHTER else 1) for l in LEVELS] or [1e9]
 MAP = None
@@ -236,7 +242,7 @@ def seen_from(room, eye):
     """which meshes the map of tools/dev/sight.py shows from where he stands; what it does not know is seen"""
     global MAP
     if MAP is None:
-        import base64; MAP = json.load(open(os.environ.get('SIGHT', SA + 'sight.json'))); n = {k: i for i, k in enumerate(MAP['keys'])}; at = {'#' + p['id']: [round(float(v) * 10) for v in V3(p['pos'])] for p in L['props']}; bad = {k for k in n if k[0] == '#' and at.get(k) != MAP['at'].get(k[1:])}; MAP['need'] = [None if any(k not in n or k in bad for k in l) else np.array([n[k] for k in l]) for l in K.keys]; MAP['bits'] = {k: np.unpackbits(np.frombuffer(base64.b64decode(v), np.uint8), bitorder='little').astype(bool) for k, v in MAP['seen'].items()}; MAP['done'] = {}
+        import base64; MAP = json.load(open(os.environ.get('SIGHT', SA + 'sight.json'))); n = {k: i for i, k in enumerate(MAP['keys'])}; at = {'#' + p['id']: [round(float(v) * 10) for v in V3(p['pos'])] for p in L['props']}; bad = {k for k in n if k[0] == '#' and at.get(k) != MAP['at'].get(k[1:])}; MAP['need'] = [None if l is None or any(k not in n or k in bad for k in l) else np.array([n[k] for k in l]) for l in K.keys]; MAP['bits'] = {k: np.unpackbits(np.frombuffer(base64.b64decode(v), np.uint8), bitorder='little').astype(bool) for k, v in MAP['seen'].items()}; MAP['done'] = {}
     q = R[room]['xz']; nx, nz = max(1, round((q[2] - q[0]) / MAP['view'])), max(1, round((q[3] - q[1]) / MAP['view'])); k = f"{rooms[room]}/{min(nz - 1, max(0, int((eye[2] - q[1]) / (q[3] - q[1]) * nz))) * nx + min(nx - 1, max(0, int((eye[0] - q[0]) / (q[2] - q[0]) * nx)))}"
     if k not in MAP['done']: b = MAP['bits'].get(k); MAP['done'][k] = np.concatenate([[b is None or w is None or b[w].any() for w in MAP['need']], np.ones(len(K.tris) - len(MAP['need']), bool)]).astype(bool)
     return MAP['done'][k]
@@ -312,7 +318,7 @@ def frame(eye, yaw, room, shut, lamps, pitch=0.):
     for name in lamps:
         if name in SPOT: n = SPOT[name]; at = eye - UP * .15; dark += (on & K.shadow & (d < min(n[1], P['HandReach'])) & boxes_in(K.lo, K.hi, view(at, f, n[0], 1, .18, n[1]))).astype(int)
         elif name in LAMP and LAMP[name]['room'] in INDEX: hit, at, n = lamp(name, shut); dark += hit * on * (falls(at, eye, f) if P['Fall'] else 1) if np.linalg.norm(at - eye) < 60 else 0
-    level = np.searchsorted(LEVELFROM, d, 'right'); sent = K.less[np.arange(len(d)), level]
+    level = np.searchsorted(LEVELFROM, d, 'right'); sent = K.less[np.arange(len(d)), level]; pic &= sent > 0
     who = collections.Counter()
     for i in np.flatnonzero(pic):
         for w, n in K.who[i][1].items(): who[w] += n * sent[i] / max(K.tris[i], 1)

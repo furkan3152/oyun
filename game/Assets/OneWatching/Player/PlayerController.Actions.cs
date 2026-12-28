@@ -51,7 +51,7 @@ namespace OneWatching
         void Consider(IInteractable it, Vector3 chest, Vector3 eye, Vector3 dir, ref IInteractable best, ref float score)
         {
             if (it == null || (it is UnityEngine.Object o && !o) || ReferenceEquals(it, best) || !it.Enabled) return; Vector3 p = it.Focus; float d = Vector3.Distance(chest, p); if (carried != null && it is Component c && c.transform.IsChildOf(carried.transform)) return;
-            float s = FocusPicker.Score(GazeMath.Angle(eye, dir, p) * FocusPicker.Thumb(GameInput.UsingTouch && (G.Settings?.On(Cfg.TouchAim, true) ?? true)), d, it.Range > 0f ? it.Range : 2f, ReferenceEquals(it, focus)); if (s >= score) return;
+            float s = FocusPicker.Score(GazeMath.Angle(eye, dir, p) * FocusPicker.Thumb(GameInput.UsingTouch && (G.Settings?.On(Cfg.TouchAim, true) ?? true)), d, it.Range > 0f ? it.Range : 2f, ReferenceEquals(it, focus), it.Yields); if (s >= score) return;
             // Not through walls. The last hand's breadth is ignored: a panel sits in the wall it is mounted on.
             if (d > 0.35f && Between(it, chest, (p - chest) / d, d - 0.3f)) return;
             if (it.NeedsHands && TwoHands) { handsWanted = true; return; } best = it; score = s;

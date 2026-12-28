@@ -7,7 +7,7 @@ namespace OneWatching
     {
         public string Id { get; } public Func<string> Text; public float HoldSeconds { get; set; } public float Range { get; set; } = 2.2f; public Func<Vector3> Point; public Func<bool> When; public Action<StorySpot> Used; public int Uses { get; private set; } public bool Once = true; /** work for two hands: no prompt while he carries the can */ public bool NeedsHands { get; set; } bool gone, grip;
         /// <summary>Something he can say or do wherever he stands. Its place is only where he looks, so no wall stands between him and it.</summary>
-        public bool Anywhere;
+        public bool Anywhere; /** clapping: a man whose shoulder he looks at goes first */ public bool Yields { get; set; }
         /// <summary>Two machines: only this one of the two sees it. Null: both. Alone, and in a co-op run without a partner, he sees everything.</summary>
         public CoopRole? Only;
         public StorySpot(string id, Func<Vector3> point, Func<string> text) { Id = id; Point = point; Text = text; }

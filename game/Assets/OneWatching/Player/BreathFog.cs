@@ -25,22 +25,32 @@ namespace OneWatching
         public void Dispose() => Clear();
     }
 
-    /// <summary>The small live picture on the phone, as wide as its glass. Renders every third frame, without shadows or effects.</summary>
+    /// <summary>The small live picture on the phone, as wide as its glass. As often, as fine and as far as the level of the machine says (TierSpec.Live...), without shadows or effects, and never in the frame of another camera. What it shows is what stands there.</summary>
     sealed class PhoneCamera : IDisposable
     {
-        const int W = 576, H = 264; /** degrees up and down; a little longer than his own eyes */ const float Fov = 34f;
-        readonly Camera main, cam; RenderTexture rt; bool on; int frame; public Texture Picture => on ? rt : null;
+        const float Wide = 576f / 264f; /** degrees up and down; a little longer than his own eyes */ const float Fov = 34f;
+        readonly Camera main, cam; RenderTexture rt; bool on; readonly LiveRate rate = new(); public Texture Picture => on ? rt : null;
         public PhoneCamera(Camera main)
         {
-            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f; cam.fieldOfView = Fov; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player | 1 << Phys.OtherEyes);
-            var d = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam); d.renderShadows = false; d.renderPostProcessing = false; d.requiresColorOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off; d.requiresDepthOption = UnityEngine.Rendering.Universal.CameraOverrideOption.Off;
+            this.main = main; var g = new GameObject("PhoneCamera"); g.transform.SetParent(main.transform, false); cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.5f; cam.fieldOfView = Fov; cam.depth = main.depth - 1f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = ~(1 << Phys.CameraHolder | 1 << Phys.FirstPerson | 1 << Phys.Player | 1 << Phys.OtherEyes);
+            ExtraView.Plain(cam);
         }
         public void Tick(bool want, float dt)
         {
-            want &= SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null; if (want != on) { on = want; if (on && rt == null) { rt = new RenderTexture(W, H, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = (float)W / H; } if (!on) cam.enabled = false; }
-            if (on) cam.enabled = frame++ % 3 == 0;
+            want &= SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null; var tier = Tiers.Now; if (want != on)
+            {
+                on = want; cam.enabled = false; if (on)
+                {
+                    rate.Restart(); if (rt != null && rt.height != tier.LiveLines) Drop(); if (rt == null) { rt = new RenderTexture(Mathf.RoundToInt(tier.LiveLines * Wide), tier.LiveLines, 24, RenderTextureFormat.DefaultHDR) { name = "PhoneLive" }; cam.targetTexture = rt; cam.aspect = Wide; }
+                    var was = RenderTexture.active; RenderTexture.active = rt; GL.Clear(true, true, Color.black); RenderTexture.active = was; // never the place he filmed last
+                }
+            }
+            if (!on) return; cam.farClipPlane = tier.LiveFar; bool now = rate.Due(dt, tier.LiveRate) && ExtraView.Take(); if (now) rate.Done(tier.LiveRate); cam.enabled = now;
         }
-        public void Dispose() { if (cam) cam.targetTexture = null; if (rt) { rt.Release(); UnityEngine.Object.Destroy(rt); } }
+        /// <summary>The game stands still: the picture stands still with it.</summary>
+        public void Rest() => cam.enabled = false;
+        void Drop() { if (cam) cam.targetTexture = null; if (rt) { rt.Release(); UnityEngine.Object.Destroy(rt); } rt = null; }
+        public void Dispose() => Drop();
     }
 
     /// <summary>The real last frame, without any interface on it, for the thumbnail.</summary>

@@ -63,6 +63,11 @@ namespace OneWatching.Tests.Player
         [Test] public void InstantUseFiresOncePerPress() { var h = new HoldToUse(); h.Tick(door, 0f, false, false, Dt); Assert.IsTrue(h.Tick(door, 0f, true, true, Dt)); for (int i = 0; i < 30; i++) Assert.IsFalse(h.Tick(door, 0f, false, true, Dt)); }
         [Test] public void AKeyStillHeldDoesNotUseTheNextThing() { var h = new HoldToUse(); h.Tick(door, 0f, true, true, Dt); for (int i = 0; i < 200; i++) Assert.IsFalse(h.Tick(tape, 1f, false, true, Dt)); }
         [Test] public void HoldTakesItsTime() { var h = new HoldToUse(); h.Tick(tape, 1.5f, false, false, Dt); float t = 0f; bool first = true; while (!h.Tick(tape, 1.5f, first, true, Dt) && t < 5f) { t += Dt; first = false; } Assert.AreEqual(1.5f, t, 0.05f); }
+        /// <summary>In the tapes he can clap wherever he looks. The shoulder of the man beside him, which he looks at, comes first; and whoever looks at the stage claps.</summary>
+        [Test] public void ClappingGivesWayToWhatHeLooksAt()
+        {
+            foreach (bool clapped in new[] { false, true }) { float clap = FocusPicker.Score(0f, .9f, 60f, clapped, true); Assert.Less(FocusPicker.Score(10f, .9f, 2f, false), clap); Assert.Less(FocusPicker.Score(3f, 1.6f, 2f, false), clap); Assert.Less(clap, FocusPicker.Score(55f, .9f, 2f, false)); Assert.Less(clap, float.PositiveInfinity); }
+        }
         [Test] public void FocusPrefersTheCentreAndDoesNotFlicker() { Assert.Less(FocusPicker.Score(3f, 1.5f, 2f, false), FocusPicker.Score(20f, 1.2f, 2f, false)); Assert.Less(FocusPicker.Score(10f, 1.5f, 2f, true), FocusPicker.Score(8f, 1.5f, 2f, false)); Assert.IsTrue(float.IsPositiveInfinity(FocusPicker.Score(0f, 2.3f, 2f, true))); }
         static float Settle(SoftLookModel m, float strength, float playerDegPerSec, float seconds, out float resist) { m.Begin(strength, 0f); float gap = 60f; resist = 0f; for (float t = 0f; t < seconds; t += Dt) { var pl = new Vector2(-playerDegPerSec * Dt, 0f); var add = m.Step(new Vector2(gap, 0f), pl, Dt, out float through); gap -= add.x + pl.x * through; resist = m.Resistance; } return gap; }
         [Test] public void SoftLookArrivesWhenNobodyResists() => Assert.Less(Mathf.Abs(Settle(new SoftLookModel(), 0.6f, 0f, 3f, out _)), 1.5f);

@@ -65,7 +65,7 @@ namespace OneWatching
         void OnGoal(BotGoal g)
         {
             if (has && g.Kind == goal.Kind && g.Id == goal.Id) { goal = g; return; }
-            Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
+            bool again = g.Kind == goal.Kind && g.Id == goal.Id; Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = again ? -1f : habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
         }
         void Finish() { has = false; path?.Clear(); Release(); }
         void Release() { if (held != null) { Press(held, false); held = null; } GameInput.VirtualMove(Vector2.zero); G.Player?.BotMove(Vector3.zero, false); }
@@ -191,7 +191,7 @@ namespace OneWatching
             if (side == null) { if (t < sideAt) return false; sideAt = t + .3f; side = Near(p); if (side == null) return false; sideAge = 0f; Release(); path.Clear(); planAt = 0; stall.Progress("aside " + side); }
             IInteractable thing = null; FilmSpot spot = null; if (side.StartsWith("film ")) { foreach (var s in FilmSpots.All) if (s.Alive && side == "film " + s.Id && !Filmed(s.Id)) spot = s; } else foreach (var i in Interactables.All) if (i.Id == side && i.Enabled) { thing = i; break; }
             if ((sideAge += dt) > 34f) { tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; Debug.Log($"ASIDE {side} given up in {beat}"); Drop(); return false; }
-            if (thing == null && spot == null) { if (p.IsFilming) { Tap("Film"); return true; } Drop(); return false; }
+            if (thing == null && spot == null) { if (p.IsFilming && side.StartsWith("film ")) { Tap("Film"); return true; } Drop(); return false; }
             if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); var kept = goal; float age = goalAge; try
             {
                 goalAge = sideAge; if (thing != null) { goal = new BotGoal { Kind = "interact", Id = side, Target = thing.Focus }; Use(p, Mathf.Min(ReachForUse, thing.Range * .8f)); return true; }

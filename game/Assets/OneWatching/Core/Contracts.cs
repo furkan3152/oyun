@@ -209,7 +209,7 @@ namespace OneWatching
     }
     public interface IInteractable { string Id { get; } string Prompt { get; } float HoldSeconds { get; } bool Enabled { get; } Vector3 Focus { get; } float Range { get; } void OnInteract();
         /// <summary>Work for two hands. While he carries something in both, there is no prompt here, only the reminder that he can put it down; nothing is refused.</summary>
-        bool NeedsHands => false; /** this is the furniture it belongs to: it does not stand in the way of the hand */ bool Owns(Collider c) => false; }
+        bool NeedsHands => false; /** this is the furniture it belongs to: it does not stand in the way of the hand */ bool Owns(Collider c) => false; /** what he can do wherever he stands, and only when he is not looking at anything else he could use */ bool Yields => false; }
 
     public interface IEnemies
     {

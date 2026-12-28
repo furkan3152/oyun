@@ -37,6 +37,8 @@ namespace OneWatching
         // light
         /** lamps of the plan that are real lights at once */ public int Lamps = 999; /** of these, with a shadow. The torch in the hand comes on top */ public int ShadowLamps = 999; /** 0: as the shadow setting says */ public int ShadowMap; public float ShadowDistance;
         /** glowing glass and light thrown back that one point of a wall counts */ public int Lit = 48, Back = 14;
+        // the live picture on the phone in his hand and on its stream page
+        /** pictures a second */ public float LiveRate = 14f; /** lines of it */ public int LiveLines = 220; /** metres it sees */ public float LiveFar = 40f;
         // things
         /** how far small props are drawn: 1 = until they are 32 lines high in a picture of 1080 */ public float Sight = 1f; /** crowd, fur and the shadows of the crowd: 0 to 2 */ public int Crowd; /** the building is joined room by room around him, and characters and sound are read when they are needed */ public bool Lean; /** the plain version of the shaders of the building: see OwLit.hlsl */ public bool Plain;
         /** longest side of a texture on the disk of this machine, and what the settings halve from it */ public int TextureMax = 4096;
@@ -56,8 +58,8 @@ namespace OneWatching
         public static readonly TierSpec[] All =
         {
             //                                                                                                                                                                                                                                             scale shadow ao  dust  aa bloom tex refl moving
-            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .7f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, Plain = true, TextureMax = 1024, Fps = 30, Memory = 1500, Most = new FrameLimits { Pixels = 756000, Layers = 1.6f, Draws = 450, Triangles = 200000, ShadowTriangles = 60000, TextureMB = 120, Lamps = 10, ShadowLamps = 1 }, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
-            new() { Tier = Tier.PhoneHigh, Preset = 1, Phone = true, Urp = "Low", Lines = 756, LeastScale = .75f, Lamps = 14, ShadowLamps = 2, ShadowMap = 2048, ShadowDistance = 18, Lit = 24, Back = 10, Sight = .75f, Crowd = 0, Lean = true, TextureMax = 1024, Fps = 30, Memory = 2400, Values = new[] { 1f, 1, 0, .5f, 1, 1, 2, 0, 3 } },
+            new() { Tier = Tier.PhoneLow, Preset = 0, Phone = true, Urp = "Low", Lines = 576, Upscaler = "unity.bilinear", LeastScale = .7f, Lamps = 10, ShadowLamps = 1, ShadowMap = 1024, ShadowDistance = 12, Lit = 16, Back = 8, Sight = .6f, Crowd = 0, Lean = true, Plain = true, LiveRate = 8f, LiveLines = 146, LiveFar = 28f, TextureMax = 1024, Fps = 30, Memory = 1500, Most = new FrameLimits { Pixels = 756000, Layers = 1.6f, Draws = 450, Triangles = 200000, ShadowTriangles = 60000, TextureMB = 120, Lamps = 10, ShadowLamps = 1 }, Values = new[] { 1f, 0, 0, .2f, 1, 1, 1, 0, 2 } },
+            new() { Tier = Tier.PhoneHigh, Preset = 1, Phone = true, Urp = "Low", Lines = 756, LeastScale = .75f, Lamps = 14, ShadowLamps = 2, ShadowMap = 2048, ShadowDistance = 18, Lit = 24, Back = 10, Sight = .75f, Crowd = 0, Lean = true, LiveRate = 10f, LiveLines = 184, LiveFar = 32f, TextureMax = 1024, Fps = 30, Memory = 2400, Values = new[] { 1f, 1, 0, .5f, 1, 1, 2, 0, 3 } },
             new() { Tier = Tier.PcLow, Preset = 0, Urp = "Low", Crowd = 0, Memory = 4000, Values = new[] { .75f, 0, 0, .25f, 1, 1, 1, 0, 3 } },
             new() { Tier = Tier.PcMiddle, Preset = 1, Urp = "Medium", Crowd = 1, Memory = 6000, Values = new[] { 1f, 1, 1, .6f, 1, 1, 2, 1, 4 } },
             new() { Tier = Tier.PcHigh, Preset = 2, Urp = "High", Crowd = 2, Memory = 7000, Values = new[] { 1f, 2, 1, 1, 2, 1, 2, 2, 6 } },

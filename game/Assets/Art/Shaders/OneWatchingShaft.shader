@@ -55,14 +55,23 @@ Shader "OneWatching/Shaft"
                 o.positionOS = i.positionOS.xyz; o.cameraOS = TransformWorldToObject(GetCameraPositionWS()); o.size = i.size;
                 return o;
             }
-            // What one ray gathers. jitter: where in its step this pixel begins.
-            float3 March(Varyings i, float jitter)
+            // How deep the picture is here. At the outline of a thing a pixel is a little of the thing and a little of what lies behind it, but the depth knows one of the two only, and the beam ends in steps there.
+            // So the four neighbours are asked: x the near side, y the far side, z how much of this pixel belongs to the far one, w 1 = an outline.
+            float4 Depths(float2 uv)
             {
-                float2 suv = GetNormalizedScreenSpaceUV(i.positionCS);
-                float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
+                float2 px = _ScaledScreenParams.zw - 1; float c = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                float4 n = float4(SampleSceneDepth(uv + float2(px.x, 0)), SampleSceneDepth(uv - float2(px.x, 0)), SampleSceneDepth(uv + float2(0, px.y)), SampleSceneDepth(uv - float2(0, px.y)));
+                n = 1 / (_ZBufferParams.z * n + _ZBufferParams.w); float lo = min(c, min(min(n.x, n.y), min(n.z, n.w))), hi = max(c, max(max(n.x, n.y), max(n.z, n.w)));
+                if (hi - lo < 0.06 + lo * 0.04) return float4(c, c, 0, 0);
+                float mid = (lo + hi) * 0.5; float4 f = step(mid, n); float fc = step(mid, c), sum = dot(f, 1) + fc * 2;
+                return float4((dot(n * (1 - f), 1) + c * (1 - fc) * 2) / max(6 - sum, 1), (dot(n * f, 1) + c * fc * 2) / max(sum, 1), sum / 6, 1);
+            }
+            // What one ray gathers. jitter: where in its step this pixel begins.
+            float3 March(Varyings i, float jitter, float4 scene)
+            {
                 // March the ray in object space with a few jittered steps; the volume is a box that widens towards the end.
                 float3 ro = i.cameraOS, end = i.positionOS, d = end - ro; float eye = i.positionCS.w;
-                float tMax = saturate((scene) / max(eye, 0.01));
+                float2 ends = saturate(scene.xy / max(eye, 0.01)); float tMax = ends.y;
                 float3 inv = 1 / (abs(d) < 1e-5 ? 1e-5 : d); float wide = max(i.size.x, i.size.y);
                 float3 a = (float3(-wide, 0, -wide) - ro) * inv, b = (float3(wide, 1, wide) - ro) * inv, lo = min(a, b), hi = max(a, b);
                 float t0 = max(max(lo.x, lo.y), max(lo.z, 0)), t1 = min(min(hi.x, hi.y), min(hi.z, tMax));
@@ -105,7 +114,7 @@ Shader "OneWatching/Shaft"
                         #endif
                     }
                     #endif
-                    sum += s * saturate(full * t * 0.8) * saturate((tMax - t) * eye / max(_SoftDepth, 0.01));
+                    sum += s * saturate(full * t * 0.8) * lerp(saturate((ends.x - t) * eye / max(_SoftDepth, 0.01)), saturate((ends.y - t) * eye / max(_SoftDepth, 0.01)), scene.z);
                 }
                 uint zone = OwZoneIndex(_ZoneId); OwPower pw = OwGetPower(zone, i.positionWS);
                 float power = _Layer < 0.5 ? pw.emiMain : _Layer < 1.5 ? pw.emiEmer : 1;
@@ -113,12 +122,15 @@ Shader "OneWatching/Shaft"
                 return c;
             }
             // Four neighbours begin a quarter of a step apart and share what they find: the beam is as smooth as with four times the steps, and no weave lies over the picture.
+            // Not at an outline: there they look at different things, and sharing would lay blocks of two pixels along it.
             half4 Frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 px = floor(i.positionCS.xy), cell = floor(px * 0.5), q = px - cell * 2; float turn = OwHash(cell + (floor(_OwParams.y * 24) % 64) * float2(5.3, 9.1));
-                float3 c = March(i, (abs(q.x - q.y) < 0.5 ? q.x : 2 + q.y) * 0.25 + turn * 0.25);
-                c += (0.5 - q.x) * ddx_fine(c); c += (0.5 - q.y) * ddy_fine(c);
+                float4 scene = Depths(GetNormalizedScreenSpaceUV(i.positionCS)); float edge = max(scene.w, abs(ddx_fine(scene.w))); edge = max(edge, abs(ddy_fine(edge))); // one outline in the four is enough
+                float start = abs(q.x - q.y) < 0.5 ? q.x : 2 + q.y; if (edge > 0.5) start = 1.5;
+                float3 c = March(i, start * 0.25 + turn * 0.25, scene); float share = edge > 0.5 ? 0 : 1;
+                float3 dx = ddx_fine(c); c += share * (0.5 - q.x) * dx; float3 dy = ddy_fine(c); c += share * (0.5 - q.y) * dy;
                 c += (OwHash(px * 1.31 + turn * 7) - 0.5) / 400.0;
                 return half4(max(c, 0) * GetPreExposureMultiplier(), 0);
             }

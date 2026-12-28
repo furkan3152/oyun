@@ -25,10 +25,10 @@ namespace OneWatching
     public sealed partial class AutoplayBot
     {
         BotHabits habits; readonly HashSet<string> left = new(), struck = new(); readonly Dictionary<string, int> meddled = new(); readonly List<(string room, Vector3 at)> trail = new(); int gone; float goneFor, scene, leaveAt, strikeAt, hesitate, look, unhidden;
-        string errand, errandId; Vector3 errandTo, glance; float errandAge, errandAt = 20f, stays; bool wasIn, used;
+        string errand, errandId; Vector3 errandTo, glance; float errandAge, errandAt = 20f, stays; bool wasIn, used; /** in this scene; everybody comes back to the matter in the end */ int errands;
         /// <summary>He has not learned it yet in this scene.</summary>
         bool Unwise => again < 2;
-        void NewScene() { scene = 0f; unhidden = 0f; if (habits == null) return; leaveAt = habits.Between(1.5f, 22f); strikeAt = habits.Between(3f, 25f); EndErrand(); }
+        void NewScene() { errands = 0; scene = 0f; unhidden = 0f; if (habits == null) return; leaveAt = habits.Between(1.5f, 22f); strikeAt = habits.Between(3f, 25f); EndErrand(); }
 
         /// <summary>To the menu and back, once in every scene, wherever it stands just now: in a cutscene, behind a curtain, with his hands in a panel.</summary>
         bool GoesHome(float dt)
@@ -41,7 +41,7 @@ namespace OneWatching
         /// <summary>He is caught at the worst moment: hands in a panel, something in his arms, behind a curtain, on the phone. If there is no such moment, at any.</summary>
         bool IsCaught(IPlayer p)
         {
-            if (habits is not { Caught: true } || p == null || p.Dead || G.Game is { Busy: true } || G.Story is { InCutscene: true } || p.CameraTaken || beat == null || p.View != ViewMode.First || Beats.Chapter(beat) < 2 && Beats.Short(beat) != "c1.12" || DeathPlan.Learns(G.Layout, beat) || struck.Contains(beat)) return false;
+            if (habits is not { Caught: true } || p == null || p.Dead || G.Game is { Busy: true } || G.Story is { InCutscene: true } || p.CameraTaken || beat == null || p.View != ViewMode.First || Beats.Chapter(beat) < 2 || DeathPlan.Learns(G.Layout, beat) || struck.Contains(beat)) return false;
             bool worst = scene > 2f && (G.Minigames is { Active: true } || p.Carried || p.Held != null && p.Held != "fuel_can" || p.HidingIn != null || p.IsPosing || G.UI is { PhoneOpen: true } || G.UI?.Answering != null || GameInput.Suspended || held == "Interact" && goalAge > 2f); if (!worst && scene < strikeAt) return false;
             struck.Add(beat); Debug.Log("CAUGHT " + Facts()); EndErrand(); Release(); p.Die(habits.Dice.Next(3) == 0 ? "mannequin" : "peeky"); return true;
         }
@@ -61,9 +61,9 @@ namespace OneWatching
         {
             if (habits is not { Errands: true }) return false; string room = p.Transform ? G.World?.RoomAt(p.Transform.position) : null; if (room != null && (trail.Count == 0 || trail[^1].room != room)) trail.Add((room, p.Transform.position));
             if (p.Locked || p.CameraTaken || p.IsPosing || G.Story is { InCutscene: true } || p.View == ViewMode.Webcam || owed != null || side != null) { EndErrand(); return false; }
-            if (errand == null && (t < errandAt || !Chooses(p))) return false; errandAge += dt; stall.Progress($"errand {errand} {errandId}");
+            if (errand == null && (t < errandAt || errands >= 4 && G.Enemies is not { AnyoneHunting: true } || !Chooses(p))) return false; errandAge += dt; stall.Progress($"errand {errand} {errandId}");
             if (GameInput.Suspended) { Release(); if ((reading += dt) > 2.5f) { reading = 0f; G.UI?.BotChoose(0); } return true; } if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); Duck(p);
-            if (errandAge > 50f) { if (errand != "meddle") Debug.Log($"ERRAND {errand} {errandId} given up in {Facts()}"); EndErrand(); return false; }
+            if (errandAge > (errand == "hide" && !wasIn ? 25f : 50f)) { if (errand != "meddle") Debug.Log($"ERRAND {errand} {errandId} given up in {Facts()}"); EndErrand(); return false; }
             var kept = goal; float age = goalAge; bool had = has; try
             {
                 goalAge = errandAge; has = true; goal = new BotGoal { Kind = "interact", Id = errandId, Target = errandTo }; switch (errand)
@@ -83,7 +83,7 @@ namespace OneWatching
             {
                 if (!i.Enabled || i.Id == null || Mathf.Abs(i.Focus.y - me.y) > 2.4f || (i.Focus - me).magnitude > (what == "hide" ? 14f : 9f)) continue; bool place = G.Layout != null && G.Layout.Hide.ContainsKey(i.Id); if (place != (what == "hide")) continue; if (what == "meddle" && (i.Id == goal.Id || i.Id == "d_main" || meddled.TryGetValue(i.Id, out int n) && n >= 2)) continue; may.Add((i.Id, i.Focus));
             }
-            for (int k = 0; k < 4 && may.Count > 0; k++) { int j = habits.Dice.Next(may.Count); var (id, at) = may[j]; may.RemoveAt(j); part.Clear(); if (what == "wander" && (G.World == null || !G.World.TryPath(me, at, part))) continue; errand = what; errandId = id; errandTo = at; errandAge = 0f; stays = habits.Between(2f, 12f); wasIn = used = false; if (what == "meddle") meddled[id] = meddled.TryGetValue(id, out int m) ? m + 1 : 1; Release(); path.Clear(); planAt = 0; Debug.Log($"ERRAND {what} {id} in {beat} t={t:0.0}"); return true; } return false;
+            for (int k = 0; k < 4 && may.Count > 0; k++) { int j = habits.Dice.Next(may.Count); var (id, at) = may[j]; may.RemoveAt(j); part.Clear(); if (what == "wander" && (G.World == null || !G.World.TryPath(me, at, part))) continue; errands++; errand = what; errandId = id; errandTo = at; errandAge = 0f; stays = habits.Between(2f, 12f); wasIn = used = false; if (what == "meddle") meddled[id] = meddled.TryGetValue(id, out int m) ? m + 1 : 1; Release(); path.Clear(); planAt = 0; Debug.Log($"ERRAND {what} {id} in {beat} t={t:0.0}"); return true; } return false;
         }
         void EndErrand() { if (errand == null) return; errand = null; if (habits != null) errandAt = t + habits.Between(12f, 45f); Release(); path?.Clear(); planAt = 0; }
     }
