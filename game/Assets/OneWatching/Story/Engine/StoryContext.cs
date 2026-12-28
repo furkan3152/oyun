@@ -97,7 +97,7 @@ namespace OneWatching
         public void Timeline(params (float at, Action what)[] steps) => Beside(async c => { float t0 = c.Now; foreach (var (at, what) in steps) { while (c.Now - t0 < at) await c.Frame(); what(); } });
 
         // ---- goals
-        public readonly struct GoalScope : IDisposable { readonly StoryState s; readonly BotGoal g; public GoalScope(StoryState s, BotGoal g) { this.s = s; this.g = g; s.Push(g); } public void Dispose() => s.Pop(g); }
+        public readonly struct GoalScope : IDisposable { readonly StoryState s; readonly BotGoal g; public GoalScope(StoryState s, BotGoal g) { this.s = s; this.g = g; s.Push(g); } public void Dispose() => s?.Pop(g); }
         public GoalScope Goal(string kind, string id = null, Vector3 target = default, float radius = 1f) => new(S, new BotGoal { Kind = kind, Id = id, Target = target, Radius = radius });
 
         // ---- objective

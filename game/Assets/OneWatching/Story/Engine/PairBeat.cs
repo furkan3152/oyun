@@ -35,12 +35,12 @@ namespace OneWatching
         async Awaitable Play(StoryContext c, PairStep s, int n)
         {
             if (s.Goal != null) c.Objective(s.Goal); s.Enter?.Invoke(c); var night = c.Two; var job = s.Job != null ? night.Begin(s.Job(night)) : null; if (job == null && c.Decides) night.Job = null; bool places = s.First != null || s.FirstAt != null;
-            using var a = places ? Spot(s, 0) : null; using var b = places ? Spot(s, 1) : null; int me = (int)Side.Role; using var goal = places ? c.Goal("hold", (me == 0 ? a : b).Id, (me == 0 ? a : b).Focus, 1f) : default; var half = me == 1 ? s.Zoe : s.Danny; using var mine = half != null ? c.BesideUntil(half) : null;
+            using var a = places ? Spot(s, 0) : null; using var b = places ? Spot(s, 1) : null; int me = (int)Side.Role; using var goal = places ? new StoryContext.GoalScope(c.S, new BotGoal { Kind = "hold", Id = (me == 0 ? a : b).Id, Target = (me == 0 ? a : b).Focus, Radius = 1f, Travels = true }) : default; var half = me == 1 ? s.Zoe : s.Danny; using var mine = half != null ? c.BesideUntil(half) : null;
             try
             {
                 while (Now(c) == n)
                 {
-                    bool over; if (job != null) { if (!ReferenceEquals(night.Job, job)) job = night.Begin(s.Job(night)); var cue = Work(c, s, job, a, b); if (cue != JobCue.None) s.Cue?.Invoke(c, cue); over = job.Finished; } else over = c.Decides && (s.Over == null || s.Over(c));
+                    bool over; if (job != null) { if (!ReferenceEquals(night.Job, job)) job = night.Begin(s.Job(night)); var cue = Work(c, s, job, a, b); if ((cue & JobCue.Step) != 0) c.S.Progress(); if (cue != JobCue.None) s.Cue?.Invoke(c, cue); over = job.Finished; } else over = c.Decides && (s.Over == null || s.Over(c));
                     if (over && c.Decides) { s.Done?.Invoke(c, night); if (G.Coop is { State: not null } o) o.StepTo(n + 1); else night.Enter(night.Beat, n + 1); if (Now(c) == n) await c.Frame(); } else await c.Frame();
                 }
             }

@@ -31,10 +31,19 @@ def kind(p):  # as Editor/ImportRules
     if re.search(r'(_n|_N|_normal)$', n): return 'normal'
     return 'ui' if '/UI/' in p and not re.search(r'_(m|M|MS|MOS|mask|rough|ao|height|detail)$', n) else 'colour'
 
-def picture(p, limit):  # bytes on a phone: as Editor/PhoneRules
+def block(p, k):  # points per side of an ASTC block: as Block in Editor/PhoneRules
+    n = os.path.splitext(os.path.basename(p))[0]; l = n.lower(); relief = k == 'normal'; data = bool(re.search(r'(_m|_M|_MS|_MOS|_mask|_rough|_ao|_height|_detail)$', n))
+    if k == 'ui': return 6 if n.startswith(('menu_lamp_', 'menu_sit_', 'menu_window', 'ending_')) else 5
+    if re.search('poster|papers|portrait|prints|things|_emi|number|wallhands|blood|detail|palette|backdrop|glassroof|nightsky', l): return 6
+    if '/Chars/' not in p: return 8
+    crowd = '/Crowd_' in p or '/Kid_' in p; face = bool(re.search('_head|_hair|_teeth|_eye', l))
+    if re.search('/(Danny|Danny_FP|Zoe_FP|Peeky|Echo)/', p) or face and not crowd and not data: return 5 if relief else 6
+    return 8 if data else 6 if face or relief and not crowd else 8
+
+def picture(p, limit):  # bytes on a phone: as Editor/PhoneRules. Light maps as on a phone that cannot read ASTC with a wide range (RGB9E5); the others need a quarter of it and less
     w, h = side(p); k = kind(p); long = max(w, h)
     most = {'ui': 2048, 'map': min(1024, max(256, 2 ** round(__import__('math').log2(long)) // 2)), 'cookie': 4096}.get(k, 2048 if long > 2048 else 1024)
-    s = min(1.0, most / long) * (0.5 ** limit if k in ('colour', 'normal') else 1); bits = {'ui': 128 / 25, 'normal': 128 / 25, 'map': 32, 'cookie': 32}.get(k, 128 / 36)
+    s = min(1.0, most / long) * (0.5 ** limit if k in ('colour', 'normal') else 1); bits = {'map': 32, 'cookie': 32}.get(k) or 128 / block(p, k) ** 2
     return w * s * h * s * bits / 8 * (1 if k == 'ui' else 4 / 3)
 
 def main():

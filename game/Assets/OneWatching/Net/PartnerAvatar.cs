@@ -18,7 +18,7 @@ namespace OneWatching.Coop
         }
         public string Kind { get; }
         public void Destroy() { if (body != null) G.Enemies?.Despawn(CharacterId); body = null; if (root) Object.Destroy(root); }
-        bool BodyAlive => body != null && (!(body is Object o) || o);
+        bool BodyAlive => body != null && (!(body is Object o) || o) && body.Transform; // whoever clears the stage takes the figure away without a word
 
         /// <param name="sharedHide">the local player hides in the same place, so keep the partner visible</param>
         public void Show(Pose4 p, float dt, bool sharedHide)

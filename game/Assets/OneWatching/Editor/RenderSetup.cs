@@ -11,13 +11,22 @@ namespace OneWatching.EditorTools
         public const string Folder = "Assets/Settings"; static readonly string[] levels = { "Low", "Medium", "High" };
         public static void Run()
         {
-            Directory.CreateDirectory(Folder); AssetDatabase.Refresh(); var renderer = Renderer(); var assets = new UniversalRenderPipelineAsset[levels.Length]; for (int i = 0; i < levels.Length; i++) assets[i] = Pipeline(levels[i], i, renderer);
+            Always(); Directory.CreateDirectory(Folder); AssetDatabase.Refresh(); var renderer = Renderer(); var assets = new UniversalRenderPipelineAsset[levels.Length]; for (int i = 0; i < levels.Length; i++) assets[i] = Pipeline(levels[i], i, renderer);
             GraphicsSettings.defaultRenderPipeline = assets[1]; int was = QualitySettings.GetQualityLevel(); var names = QualitySettings.names; if (names.Length != levels.Length) Debug.LogError("Render setup: ProjectSettings/QualitySettings.asset must have exactly the levels Low, Medium, High");
             for (int i = 0; i < Mathf.Min(names.Length, levels.Length); i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = assets[i]; } QualitySettings.SetQualityLevel(Mathf.Clamp(was, 0, levels.Length - 1), true);
             // The look is a volume made at run time, so the build cannot see in the project which effects are used
             var strip = GraphicsSettings.GetRenderPipelineSettings<URPShaderStrippingSetting>(); if (strip != null) { strip.stripUnusedPostProcessingVariants = false; strip.stripUnusedVariants = true; var global = GraphicsSettings.GetSettingsForRenderPipeline<UniversalRenderPipeline>(); if (global) EditorUtility.SetDirty(global); }
             else Debug.LogWarning("Render setup: URP global settings are not there yet; run the setup once more so that no post effect is stripped from builds");
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Shaders that only code asks for, by name. No material of the project uses them, so without this list a player has none of them and draws lamps, displays and mirrors with the lit shader: dark.</summary>
+        public static readonly string[] ByName = { "Universal Render Pipeline/Unlit" };
+        public static void Always()
+        {
+            var s = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); var list = s.FindProperty("m_AlwaysIncludedShaders"); if (list == null) { Debug.LogError("Render setup: the graphics settings have no list of shaders"); return; }
+            foreach (var name in ByName) { var sh = Shader.Find(name); if (!sh) { Debug.LogError($"Render setup: shader '{name}' does not exist"); continue; } bool have = false; for (int i = 0; i < list.arraySize; i++) have |= list.GetArrayElementAtIndex(i).objectReferenceValue == sh; if (have) continue; int n = list.arraySize; list.InsertArrayElementAtIndex(n); list.GetArrayElementAtIndex(n).objectReferenceValue = sh; }
+            s.ApplyModifiedPropertiesWithoutUndo(); AssetDatabase.SaveAssets();
         }
 
         static UniversalRendererData Renderer()

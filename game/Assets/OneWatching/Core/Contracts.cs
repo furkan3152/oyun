@@ -395,7 +395,7 @@ namespace OneWatching
     public interface ISettings { float Get(string key, float fallback); void Set(string key, float v); bool On(string key, bool fallback = false); event Action<string> Changed; void Save(); void ApplyAll(); }
 
     /// <summary>What the bot must do next. kind: goto, interact, hold (keep a gripped place), choose, minigame, film, phone, answer, write, wait, pose, hide, look_away, lead</summary>
-    public struct BotGoal { public string Kind; public string Id; public Vector3 Target; public float Radius; }
+    public struct BotGoal { public string Kind; public string Id; public Vector3 Target; public float Radius; /** the thing with this id travels while he works on it: he goes along */ public bool Travels; }
 
     /// <summary>Mark a MonoBehaviour that Bootstrap must create before anything runs; it registers itself in G during Awake.</summary>
     [AttributeUsage(AttributeTargets.Class)] public sealed class ServiceProviderAttribute : Attribute { public int Order; public ServiceProviderAttribute(int order = 0) { Order = order; } }

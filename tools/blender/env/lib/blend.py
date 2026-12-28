@@ -77,7 +77,7 @@ def export_fbx(objs, path):
     for o in bpy.context.scene.objects: o.select_set(False)
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='Z', axis_up='Y', bake_space_transform=True, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='OFF', use_mesh_modifiers=False, bake_anim=False, add_leaf_bones=False, path_mode='STRIP', use_custom_props=False)
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='Z', axis_up='Y', bake_space_transform=True, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='OFF', use_mesh_modifiers=False, bake_anim=False, add_leaf_bones=False, path_mode='STRIP', use_custom_props=False, colors_type='LINEAR')
 def lamp(l, i, coll):
     from mathutils import Vector, Matrix
     p = Vector((l['pos'][0], -l['pos'][2], l['pos'][1])); d = Vector((l['d'][0], -l['d'][2], l['d'][1])).normalized(); k = l['kind']

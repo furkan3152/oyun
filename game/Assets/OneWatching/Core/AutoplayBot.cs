@@ -83,6 +83,7 @@ namespace OneWatching
             if (pending.Count > 0 && t >= pending.Peek().at) Shot(pending.Dequeue().name);
             if (endAt > 0 && t >= endAt) { Judge(); return; }
             scene += dt; if (GoesHome(dt)) return; if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
+            if (G.Coop?.State?.Job is { } job && (job.Step != jobStep || job.Id != jobId)) stall.Progress($"job {jobId = job.Id} {jobStep = job.Step}");
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
             if (IsCaught(G.Player)) return; if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
@@ -92,7 +93,7 @@ namespace OneWatching
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
             Lights(p); if (Dies(p, dt) || Aside(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
-            if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
+            if ((goal.Target == default || goal.Travels) && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (Hesitates(p, dt)) return; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             // a paper he holds before his eyes: he reads it, then he puts it away
             if (GameInput.Suspended && BotRules.LeavesHiding(goal.Kind)) { Release(); if ((reading += dt) > NoteTime) { reading = 0f; G.UI?.BotChoose(0); } return; } reading = 0f; Duck(p);
@@ -127,7 +128,8 @@ namespace OneWatching
         {
             var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (side != null) b.Append(", aside ").Append(side); if (G.UI?.Answering is { } asks) b.Append(", asks ").Append(asks); if (owed != null) b.Append(", careless for death ").Append(owed); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
             if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (GameInput.Held(GameAction.HoldBreath)) b.Append(" breath held"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); if (path.Unstuck > 0) b.Append(Bumps(p.Transform.position, path.Next(goal.Target))); }
-            if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
+            if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); }
+            if (G.Coop is { State: { } two } o) { b.Append(FormattableString.Invariant($", coop {o.Link}{(o.Solo ? " solo" : "")} step {two.Beat} {two.Step}")); if (o.Caught) b.Append(" caught"); if (o.PartnerCaught) b.Append(" friend caught"); if (o.Hauling) b.Append(" hauls"); var him = o.PartnerInfo; if (o.PartnerConnected) b.Append($", friend {him.Position:F1}{(him.Haul ? " hauls" : "")}{(him.Absent ? " absent" : "")}{(him.Away ? " away" : "")}{(him.Dead ? " dead" : "")}{(string.IsNullOrEmpty(him.HidingIn) ? "" : " in " + him.HidingIn)}"); if (two.Job is { } job) b.Append(FormattableString.Invariant($", job {job.Id} {job.Work:0.00}/{job.Steps} waited {job.Waited:0}{(job.Helper ? " helper" : "")}")); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
             if (noWay && has && goal.Target != default && p?.Transform) b.Append(Gap(p.Transform.position, goal.Target)); b.Append(", since ").Append(stall.Last); return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
         }
         /// <summary>There is no way for his feet: where the floor ends that he can get to.</summary>
@@ -243,7 +245,7 @@ namespace OneWatching
             bool moves = handle == door.Id && door.Openness > gap + .001f; handle = door.Id; gap = door.Openness; p.AimAt(door.Position + Vector3.up * 1.1f); if (!moves && p.InFocus?.Id != door.Id) return false;
             p.BotMove(Vector3.zero, false); if (moves) return true; if (p.InFocus.HoldSeconds > 0f) Hold("Interact"); else Tap("Interact"); return true;
         }
-        string handle; float gap; bool ducks;
+        string handle; float gap; bool ducks; string jobId; int jobStep;
         /// <summary>The way goes on a storey higher or lower: he looks at the ladder and takes hold of it. On the rungs he only has to go on.</summary>
         bool Climbs(IPlayer p, Vector3 pos)
         {

@@ -60,12 +60,12 @@ namespace OneWatching.EditorTools
             if (!Mine) return; var t = (TextureImporter)assetImporter; var kind = ArtNames.Texture(assetPath); bool hdr = assetPath.EndsWith(".exr", StringComparison.OrdinalIgnoreCase) || assetPath.EndsWith(".hdr", StringComparison.OrdinalIgnoreCase);
             t.textureType = kind == TextureKind.Normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.textureShape = TextureImporterShape.Texture2D; t.isReadable = false; t.streamingMipmaps = false;
             t.sRGBTexture = kind is TextureKind.Color or TextureKind.UI && !hdr; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = kind == TextureKind.UI;
-            t.mipmapEnabled = kind != TextureKind.UI; t.npotScale = TextureImporterNPOTScale.None; t.mipmapFilter = kind is TextureKind.Color or TextureKind.Data ? TextureImporterMipFilter.KaiserFilter : TextureImporterMipFilter.BoxFilter;
+            t.mipmapEnabled = kind != TextureKind.UI; t.npotScale = PhoneRules.Square(context.selectedBuildTarget, t, kind) ? TextureImporterNPOTScale.ToLarger : TextureImporterNPOTScale.None; t.mipmapFilter = kind is TextureKind.Color or TextureKind.Data ? TextureImporterMipFilter.KaiserFilter : TextureImporterMipFilter.BoxFilter;
             t.wrapMode = kind is TextureKind.UI or TextureKind.Lightmap or TextureKind.Cookie ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; t.filterMode = kind is TextureKind.Color or TextureKind.Normal or TextureKind.Data ? FilterMode.Trilinear : FilterMode.Bilinear;
             t.anisoLevel = kind is TextureKind.UI or TextureKind.Cookie or TextureKind.Lightmap ? 1 : 8; t.maxTextureSize = 4096;
             // BC7 / BC5 / BC6H on the desktop; the art has many soft gradients that band in BC1
             t.textureCompression = kind == TextureKind.Cookie ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ; t.crunchedCompression = false; t.ignoreMipmapLimit = kind is TextureKind.UI or TextureKind.Lightmap or TextureKind.Cookie;
-            // Phones read ASTC. The desktop does not look at this, so no version has to be raised: whoever builds for Android imports the textures for it anyway.
+            // Phones read ASTC. The desktop does not look at this, so no version has to be raised: PhoneRules.Pictures imports for Android what is not as it should be, and nothing else.
             if (kind != TextureKind.Cookie) { t.GetSourceTextureWidthAndHeight(out int w, out int h); t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = PhoneRules.Platform, overridden = true, maxTextureSize = PhoneRules.TextureSize(kind, Mathf.Max(w, h)), format = PhoneRules.Format(kind, assetPath), compressionQuality = 50, crunchedCompression = false }); }
         }
 

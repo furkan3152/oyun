@@ -8,6 +8,7 @@ namespace OneWatching
         static Beat Car() => new PairBeat { Id = "co1.01_in_the_car", Checkpoint = true, Building = "c1.08", Setup = CarSetup, Steps = new[] { Scene("co1_01_ui_01", InTheCar, done: Wrists) }, End = c => { G.Enemies?.Despawn("car_friend"); } };
         static void CarSetup(StoryContext c, int step)
         {
+            Kit.Floor(c, P(0f, 0f, 51f), new Vector3(26f, .4f, 20f)); // the lot has no floor of its own as far out as this
             c.Stage(new Stage { Pos = BehindCar + Vector3.right * (Mine == 0 ? .6f : -.6f), Yaw = 0f, Light = LightPreset.Open, Flashlight = false, Music = MusicState.None, Rec = true, Viewers = 11 }); Wipe(c, "band", "clap"); c.Allow(false, false, false, false, false, false);
         }
         static void Wrists(StoryContext c, CoopState night) { night.Set(WristD, Told(c, 0, "band") == "2" ? 2 : 1); night.Set(WristZ, Told(c, 1, "band") == "1" ? 1 : 2); }

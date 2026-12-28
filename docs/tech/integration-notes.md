@@ -373,6 +373,30 @@ Look at these first, because only the real engine can show them:
   - `-lastchapter 1` leaves out voices, music and people that only later chapters need (717 names); rooms stay, because nearly the whole building is open in the first night. `Core/TestPart.cs` ends the game there: black, menu, one line that says so.
   - `-smallcode` shares the code of generic types: 1372 steps instead of 2377, less disk, generic code a little slower. Numbers for the release are measured without it.
   - `-packed` compresses a development player for a computer.
+- **The second package: planned, not built yet** (28 December). Worked out from every object of the first package with real ASTC and LZ4 of the pictures; the way of counting met the first package within 1 percent. MiB as packed:
+
+  | kind | first | planned | how |
+  |---|---|---|---|
+  | light maps | 141 | 29 | ASTC with a wide range, 4x4, the emergency light 6x6; same sides as before |
+  | walls and floors | 92 | 47 | 8x8 |
+  | things | 83 | 41 | 8x8, what is read 6x6; posters, wall hands and portraits are ASTC at last |
+  | figures | 110 | 84 | faces, hair, hands, Peeky and Echo as before, cloth and crowd 8x8 |
+  | interface | 36 | 19 | 5x5, photographs 6x6; without `menu_col_*` and what the menu shows after an ending |
+  | full models of things | 37 | 2 | the name gives the near one (`PhoneContent.Lighter`); things under 60 cm keep theirs |
+  | full models of rooms | 35 | 0 | only with `-lightrooms` |
+  | everything else | 221 | 221 | |
+  | **whole file** | **755** | **442 (463 million bytes)** | without `-lightrooms` 477 (501 million): too large |
+
+  - `-lightrooms` is for test packages: a strong phone then sees the lighter rooms a weak one always has. Do not judge the rooms of phone high by such a package.
+  - No room and no light map was left out: from c1.09 on nearly every door is open, so none can be proven unused. `menu_col_*` is asked for by no code, style sheet or list.
+  - A phone that cannot read ASTC with a wide range gets RGB9E5 made of it while it loads: as much memory as before, more work at every door. Whether the Mali-G52 of the Redmi 12 can is not known. If loading stutters there: `PhoneRules.Format`, `ASTC_HDR_4x4` back to `RGB9E5` for `_main` alone (about 55 MiB more).
+- **Building it, step by step.** Needs either 7 GB of free disk above the floor of 1.8 GB and 4.5 GB of free memory, or 9.5 GB of free memory with `Library/Bee/Android` (6.2 GB) and the output (1 GB) in memory and then about 2.5 GB of free disk (0.4 GB for the new pictures, the rest for C++).
+  1. Bring the copy up to date from the project, everything: no local version of `Editor/ImportRules.cs` may stay in it, and `Story/Coop` and `Tests` come along. The version of the import rules was not raised: a copy for the computer imports nothing anew.
+  2. Start the Editor without secrets in its environment, always with `-batchmode -nographics -buildTarget Android`. First `-executeMethod OneWatching.EditorTools.ProjectSetup.Run -quit` (people, catalog, Unlit among the shaders that are always there, icons).
+  3. `-executeMethod OneWatching.EditorTools.PhoneRules.Pictures -quit`: imports again only the pictures whose form in this copy is not the new one, about 700 of 1057 in the copy of the first package. Time not measured; expect a quarter to three quarters of an hour with three workers. The line `Phone pictures: ...` says how many and how long; it stops with the name of the first that is still wrong. The build calls it too and then finds nothing to do.
+  4. `-executeMethod OneWatching.EditorTools.PlayerBuild.AndroidTest -lastchapter 1 -smallcode -lightrooms -out <folder> -quit`. `BUILD OK` must be in the log; `BUILD LARGE` means more than 480 million bytes.
+  5. Look into the package: size, `aapt2 dump badging` (icon), `apksigner verify`, no picture in RGBA32 but the small ones of the engine.
+  - A release takes the four `OW_KEY*` variables out of the process as soon as they are read (`PhoneRules.Forget`). `/proc/<pid>/environ` still shows them to the same user while the Editor runs, and a second release needs a new start of the Editor.
 - **Pictures as a phone shows them**: a computer player with `-phone -screen-width 2460 -screen-height 1080` also shows the buttons for fingers. The bot has `-shotevery <seconds>` and `-sparse` (draws only the pictures it keeps, many times faster). With `-sparse` use OpenGL: on the software Vulkan driver it crashed in c1.21 and c1.04, the same scenes drawn in full did not. For the software Vulkan driver at all: `-force-vulkan -force-device-index 0`.
 - The project setup makes the materials of the people. Whoever copies the project must not delete them again, or people are pink.
 - The first build fetches about 0.7 GB into `~/.gradle`. Maven Central refused some of it for minutes ("429 Too Many Requests"; the Editor then only says that the plugin `com.android.application` was not found). Wait a minute and build again: what has arrived stays.

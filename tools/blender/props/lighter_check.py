@@ -4,7 +4,7 @@ far:    drawn from 10 to 25 metres on a small screen of 576 lines beside the ful
 shade:  how much false darkness it throws on the thing itself and how much shadow the floor loses or gains. If the blocks are too coarse the thing's own surface with few triangles is taken, otherwise none.
 near:   printed, and with --pictures drawn beside the full one from 1.5 metres: look at them. What is bad goes into WHOLE, LOOKING or ALIVE in lighter.py"""
 import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
-from lighter_view import *; from lighter import load, write, shade_fine, moved, outline, Tri, solid, CAT, STAND
+from lighter_view import *; from lighter import load, write, put, shade_fine, moved, outline, Tri, solid, CAT, STAND
 STEPS, PER_ERR = (10, 13, 16, 20, 25), 149.
 SHARE, PEAK = .12, .25                      # of a far version: share of the thing that changed, and the strongest place
 DARK, MORE, LESS = .05, .13, .35            # of a stand-in for the shadow
@@ -69,5 +69,5 @@ def main():
         for t, l in done.items():
             if l: c['types'][t]['light'] = l
             else: c['types'][t].pop('light', None)
-        json.dump(c, open(CAT, 'w'), indent=1)
+        put(CAT, c)
 if __name__ == '__main__': main()

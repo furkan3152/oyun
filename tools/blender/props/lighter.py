@@ -391,6 +391,37 @@ def fold(T, mats, extra):
         if m not in out: out.append(m)
         T.M[i] = -1 - out.index(m)
     T.M = -1 - T.M; return T, out
+def far_fine(parts, mats, ground, budget):
+    """for what blocks do not do justice, a shelf full of toys, slats, wheels: its own surface with its colours in the points, and then those points go whose colour and place the others can carry"""
+    import meshoptimizer as mo, ctypes as ct; from meshoptimizer._loader import lib as l; u, r_, z = ct.POINTER(ct.c_uint), ct.POINTER(ct.c_float), ct.c_size_t; l.meshopt_simplifyWithAttributes.argtypes = [u, u, z, r_, z, z, r_, z, r_, z, ct.POINTER(ct.c_ubyte), z, ct.c_float, ct.c_uint, r_]; l.meshopt_simplifyWithAttributes.restype = z
+    full = Tri.join([t for t, _ in parts.values()]); hard = np.array([solid(m) for m in mats]); shine = np.array([glows(m) for m in mats]); rays = Rays(full.P[hard[full.M]], ground); look = Look(full[hard[full.M]], mats); out = {}; todo = {}
+    for name, (T, _) in parts.items():
+        if name.startswith(('screen_', 'glass')) or not hard[T.M].any(): continue
+        T = T[hard[T.M]]; todo[name] = T[np.array([tri_seen(rays, q, n, 12) for q, n in zip(T.P, fnormal(T.P)[0])], bool)]
+    M = len(mats); weight = {k: fnormal(t.P)[1].sum() ** .6 for k, t in todo.items() if len(t)}; whole = sum(weight.values())
+    for name in weight:
+        T = todo[name]; got = []
+        for glow in (0, 1):
+            q = T[shine[T.M] == bool(glow)]
+            if not len(q): continue
+            P = q.P; own = q.M
+            while not glow and len(P) < 60000:      # large sides get points enough to carry a pattern
+                e = np.linalg.norm(P - np.roll(P, -1, 1), axis=2); k = e.argmax(1); long = e.max(1) > .12
+                if not long.any(): break
+                i = np.arange(len(P)); a, b, c = P[i, k], P[i, (k + 1) % 3], P[i, (k + 2) % 3]; h = (a + b) / 2; P = np.concatenate([P[~long], np.stack([a, h, c], 1)[long], np.stack([h, b, c], 1)[long]])
+            n = fnormal(P)[0]; c = np.zeros((len(P) * 3, 3)) if glow else np.stack([look.at(*((lambda x: (x[0], x[1]))(look.r.near(x)))) for x in (P * .94 + P.mean(1, keepdims=True) * .06).reshape(-1, 3)]); k = np.c_[(P.reshape(-1, 3) * 5000).round(), (np.repeat(n, 3, 0) * 1.5).round()].astype(np.int64); _, one, F = np.unique(k, axis=0, return_index=True, return_inverse=True); F = F.ravel(); m = np.bincount(F).astype(float); C = np.stack([np.bincount(F, np.sqrt(np.clip(c[:, i], 0, 1))) / m for i in range(3)], 1); N = unit(np.stack([np.bincount(F, np.repeat(n, 3, 0)[:, i]) for i in range(3)], 1)); V = P.reshape(-1, 3)[one]
+            most = max(8, int(budget * weight[name] / whole * (.12 if glow else .88 if shine[T.M].any() else 1))); ix = np.zeros(len(F), np.uint32); w = mo.simplify_with_attributes(ix, F.astype(np.uint32), V.astype(np.float32).copy(order='C'), np.c_[N, C].astype(np.float32).copy(order='C'), np.array([.02] * 3 + [.12] * 3, np.float32), target_index_count=most * 3, target_error=.2, options=mo.SIMPLIFY_ERROR_ABSOLUTE | mo.SIMPLIFY_PRUNE)
+            if w > most * 3.6:      # islands that hold each other: by their places alone
+                v2, f2 = weld(P); ix = np.zeros(f2.size, np.uint32); w = mo.simplify(ix, f2.astype(np.uint32).ravel(), v2.astype(np.float32).copy(order='C'), target_index_count=most * 3, target_error=.2, options=mo.SIMPLIFY_ERROR_ABSOLUTE | mo.SIMPLIFY_PRUNE); V = v2
+            P = V[ix[:w].reshape(-1, 3)]; P = P[fnormal(P)[1] > 1e-7]
+            if not len(P): continue
+            if glow: got.append(Skin(q).dress(P)); continue
+            t = Tri(P=P, N=np.repeat(fnormal(P)[0][:, None], 3, 1), U=np.zeros((len(P), 3, 2)), W=np.zeros((len(P), 3, 2)), C=np.ones((len(P), 3, 3)), M=np.full(len(P), M))
+            for k in range(len(P)):
+                x = BARY[::3] @ P[k]; h = [look.r.near(y) for y in x]; col = np.stack([look.at(j, y) for j, y, _ in h]); t.C[k] = np.clip(np.linalg.lstsq(np.r_[BARY[::3], np.eye(3) * .4], np.r_[col, np.repeat(col.mean(0)[None], 3, 0) * .4], rcond=None)[0], .002, 1)
+            got.append(even(t))
+        if got: out[name] = Tri.join(got)
+    return out
 MAT_FAR = dict(baseColor='FFFFFF', metallic=0.0, smoothness=.35, baseMap=None, normalMap=None, normalScale=1.0, metallicSmoothnessMap=None, tiling=1.0, emission=None, alpha=1.0, surface='opaque', doubleSided=False, detail=0)
 def write(path, parts, mats, pivots, plain=False):
     import bpy
@@ -405,7 +436,7 @@ def write(path, parts, mats, pivots, plain=False):
             for k, u in (('UV0', T.U), ('UV1', T.W)): me.uv_layers.new(name=k).data.foreach_set('uv', u.reshape(-1).astype(np.float32))
             c = me.color_attributes.new('AO', 'FLOAT_COLOR', 'CORNER'); c.data.foreach_set('color', np.concatenate([T.C, np.ones((len(T), 3, 1))], 2).reshape(-1).astype(np.float32)); me.uv_layers.active_index = 0
         assert len(me.polygons) == len(T); me.normals_split_custom_set(T.N.reshape(-1, 3).tolist()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = piv; obs.append(o)
-    [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = obs[0]
+    [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = obs[0]; os.path.exists(path) and os.remove(path)   # other copies of the project may hold the same file
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL', use_space_transform=True, bake_space_transform=True, axis_forward='-Z', axis_up='Y', object_types={'MESH'}, mesh_smooth_type='OFF', use_mesh_modifiers=False, colors_type='LINEAR', bake_anim=False, add_leaf_bones=False, path_mode='STRIP', use_metadata=False)
     return sorted(used)
 # ------------------------------------------------------------------ which prop needs what
@@ -429,7 +460,7 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
         al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); see = lambda t: t[np.array([solid(m) for m in mats])[t.M]]; cl = colours(see(full), see(al), mats, mats); res['near']['paint'] = round(cl[0], 3); cl[0] > .03 and print('   colour', t, cl); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
     if who: want = ()
     if 'far' in want and 'clock' not in t and t not in NOT_FAR and have > FAR * 1.4 and big > .3:
-        f = far_of(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9)))))
+        f = (far_fine if t in FINE else far_of)(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9)))))
         if f: al = Tri.join(list(f.values())); res['far'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); res['far']['materials'] = write(f'{out}/{t}_far.fbx', f, mats + ['mat_far'], piv); extra['mat_far'] = MAT_FAR
     if 'shade' in want and have > 200 and big > .2 and hard.any():
         for part in (1, .85, .7):
@@ -449,10 +480,23 @@ def balls(parts, mats):
         top = V[V[:, 2].argmax()]; low = np.unique(V[V[:, 2] < lo[2] + 1e-4].round(5), axis=0); c = np.array([*low.mean(0)[:2], lo[2]]); r = top[2] - c[2]; a = np.arctan2(low[0, 1] - c[1], low[0, 0] - c[0]) + np.arange(4) * np.pi / 2; d = np.stack([np.cos(a), np.sin(a), a * 0], 1); R = np.r_[c + d * r * 1.22 + [0, 0, r * .12], [[*c[:2], c[2] + r * 1.02]]]; n = np.r_[unit(d * .93 + [0, 0, .36]), [[0, 0, 1.]]]; f = np.array([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]); m = len(f); dim = np.r_[np.full(4, .42), 1.][f][..., None]; k = np.unravel_index(q.P[..., 2].argmax(), q.P.shape[:2]); col = np.maximum(q.C[k], .05)
         out.append(Tri(P=R[f], N=n[f], U=np.broadcast_to(q.U[k], (m, 3, 2)).copy(), W=R[f][..., :2], C=np.broadcast_to(col, (m, 3, 3)) * dim, M=np.full(m, q.M[0])))
     return dict(ballpit=Tri.join(out))
-SPECIAL = dict(ballpit=balls)
-WHOLE = ('barrier_post', 'lamp_pendant', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
+def cloth(most):
+    """a sheet over something: every point keeps its own fold, light and paint, and those go whose fold the others can carry. The hem on the floor does not move"""
+    def f(parts, mats):
+        import meshoptimizer as mo, ctypes as ct; from meshoptimizer._loader import lib as l; u, r_, z = ct.POINTER(ct.c_uint), ct.POINTER(ct.c_float), ct.c_size_t; l.meshopt_simplifyWithAttributes.argtypes = [u, u, z, r_, z, z, r_, z, r_, z, ct.POINTER(ct.c_ubyte), z, ct.c_float, ct.c_uint, r_]; l.meshopt_simplifyWithAttributes.restype = z      # the package forgets to say it
+        out = {}; total = sum(len(p) for p, _ in parts.values())
+        for k, (T, _) in parts.items():
+            c = np.c_[T.P.reshape(-1, 3) * 1e4, T.N.reshape(-1, 3) * 100, T.U.reshape(-1, 2) * 4000, T.C.reshape(-1, 3) * 100, np.repeat(T.M, 3)].round().astype(np.int64); _, one, F = np.unique(c, axis=0, return_index=True, return_inverse=True); F = F.reshape(-1, 3); P, N, C = (x.reshape(-1, 3)[one] for x in (T.P, T.N, T.C)); _, w = np.unique((P * 1e4).round().astype(np.int64), axis=0, return_inverse=True); w = w.ravel(); G = w[F]
+            e, inv, n = np.unique(np.sort(np.stack([G, np.roll(G, -1, 1)], 2).reshape(-1, 2), 1), axis=0, return_inverse=True, return_counts=True); rim = np.zeros(w.max() + 1, bool); rim[e[n == 1].ravel()] = True; A = np.c_[N, C].astype(np.float32).copy(order='C'); r = np.zeros(F.size, np.uint32)
+            n = mo.simplify_with_attributes(r, F.astype(np.uint32).ravel(), P.astype(np.float32).copy(order='C'), A, np.array([.03] * 3 + [.02] * 3, np.float32), target_index_count=int(most * len(T) / total) * 3, target_error=.03, options=mo.SIMPLIFY_ERROR_ABSOLUTE); r = r[:n].reshape(-1, 3); g = lambda x, d: x.reshape(-1, d)[one][r]; mat = np.repeat(T.M, 3)[one][r[:, 0]]
+            out[k] = Tri(P=g(T.P, 3), N=g(T.N, 3), U=g(T.U, 2), W=g(T.W, 2), C=g(T.C, 3), M=mat)
+        return out
+    return f
+SPECIAL = dict(ballpit=balls, bench_sheeted=cloth(1100), tall_sheeted=cloth(1500), chair_sheeted=cloth(1100), sofa_sheeted=cloth(1400))
+WHOLE = ('barrier_post', 'lamp_pendant', 'freezer_chest', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
 LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart', 'castle'), 3600   # faces and cloth that are looked at for long
 ALIVE = ('fish',)   # parts of a prop that stay as they are
+FINE = ('bench', 'shelf_toys_a', 'kiosk_cart', 'planter_box', 'train_table', 'shoe_shelf', 'info_desk', 'photo_booth', 'rack_round', 'panel_electric', 'sim_cabinet', 'claw_machine', 'planter_palm', 'vac_island', 'dance_machine', 'castle', 'arcade_1', 'arcade_2', 'arcade_3', 'gondola_toys', 'counter_concession', 'slide', 'popcorn_machine', 'shelf_toys_b', 'extinguisher')   # blocks were noticed
 NOT_FAR = ('shelf_mannequin', 'mannequin_crate', 'lamp_pendant')   # heads and a figure: never fewer, never blocks; a shade that would hang free of its flex
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}
@@ -469,6 +513,9 @@ def origin(t, info):
     import hashlib
     d = json.load(open(ART + '/materials.json'))['materials']; h = hashlib.md5(open(f'{ART}/Models/{t}.fbx', 'rb').read()); [h.update(json.dumps(d.get(m), sort_keys=True).encode()) for m in sorted(info['materials'])]; return h.hexdigest()[:10]
 def stale(types): return [t for t, v in types.items() if v.get('light') and any(l.get('of') != origin(t, v) for l in v['light'].values())]
+def put(path, what):
+    """never into the file itself: other copies of the project may hold the same one"""
+    json.dump(what, open(path + '.new', 'w'), indent=1); os.replace(path + '.new', path)
 def note(done, extra):
     """into catalog.json and materials.json"""
     c = json.load(open(CAT))
@@ -478,5 +525,5 @@ def note(done, extra):
         for k in ('near', 'far', 'shade'):
             f = f'{ART}/Models/{t}_{k}.fbx'
             if k not in (r or {}) and os.path.exists(f): os.remove(f); os.path.exists(f + '.meta') and os.remove(f + '.meta')
-    json.dump(c, open(CAT, 'w'), indent=1); m = json.load(open(ART + '/materials.json')); m['materials'].update(extra); m['materials'] = dict(sorted(m['materials'].items())); json.dump(m, open(ART + '/materials.json', 'w'), indent=1)
+    put(CAT, c); m = json.load(open(ART + '/materials.json')); m['materials'].update(extra); m['materials'] = dict(sorted(m['materials'].items())); put(ART + '/materials.json', m)
 if __name__ == '__main__': main()

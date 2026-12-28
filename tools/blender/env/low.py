@@ -1,15 +1,18 @@
-"""Rooms with fewer triangles for the weakest phones: <zone>_low.fbx beside every room of more than 25,000 triangles.   python3 low.py [zone ...]
-Made from the cached room (build.py), so run it again after build.py, then manifest.py. Same materials, same light maps (no new bake), same names of parts. What is large stays exactly where it is: open edges of large pieces do not move, so no crack opens. Needs meshoptimizer.
+"""Rooms with fewer triangles and fewer materials for the weakest phones: <zone>_low.fbx beside every room of more than 7,000 triangles.   python3 low.py [zone ...]
+Which materials become one: lib/lean.py. The bedroom keeps its own: there every material is looked at for minutes.
+Made from the cached room (build.py), so run it again after build.py, then manifest.py. Same light maps (no new bake), same names of parts. What is large stays exactly where it is: open edges of large pieces do not move, so no crack opens. Needs meshoptimizer.
 Every room is looked at afterwards: rays from the places where people stand, against the full room. More than two in a thousand that see something else and the room is not written."""
 import os, sys, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy, numpy as np, meshoptimizer as mo
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from lib import blend
+from lib import blend, lean
 from lib.arch import L, CACHE
+import build; build.registry()      # the rooms have materials of their own
 import ctypes as ct; from meshoptimizer._loader import lib as _l; _u, _f, _s = ct.POINTER(ct.c_uint), ct.POINTER(ct.c_float), ct.c_size_t
 _l.meshopt_simplifyWithAttributes.argtypes = [_u, _u, _s, _f, _s, _s, _f, _s, _f, _s, ct.POINTER(ct.c_ubyte), _s, ct.c_float, ct.c_uint, _f]; _l.meshopt_simplifyWithAttributes.restype = _s      # the package forgets to say it
-ENV = blend.ART + '/Env'; MANY, SHARE, OFF, WRONG = 25000, .34, (.005, .009, .014, .02, .028), .002      # from how many triangles on; what is wanted of them; metres a small surface may move, the first that is enough; share of the rays
+ENV = blend.ART + '/Env'; MANY, LARGE, SHARE, SMALLER, OFF, WRONG = 7000, 25000, .22, .38, (.005, .009, .014, .02, .028, .036), .003      # from how many triangles on; from how many it is a large room; what is wanted of a large and of a smaller one; metres a small surface may move, the first that is enough; share of the rays
+MORE = dict(cat_ring=.008)      # hangs high over the hall, nobody stands beside it
 CLOSE = dict(bedroom=(.001,))      # seen from an arm's length for minutes
 def read(o, names):
     me = o.data; g = lambda s, at, w, ty: (lambda x: (s.foreach_get(at, x), x)[1])(np.empty(len(s) * w, ty)); n = len(me.polygons); vi = g(me.loops, 'vertex_index', 1, np.int32); [names.append(m.name) for m in me.materials if m.name not in names]
@@ -24,6 +27,18 @@ def fewer(T, share, off):
     g = groups(G, w.max() + 1)[w]; lo = np.full((g.max() + 1, 3), 1e9); hi = -lo; np.minimum.at(lo, g, V[:, :3]); np.maximum.at(hi, g, V[:, :3]); large = (hi - lo).max(1)[g] > .8; edge = np.zeros(w.max() + 1, bool); edge[open_] = True; lock = (edge[w] & large).astype(np.uint8)
     A = V[:, 3:10].astype(np.float32).copy(order='C'); out = np.zeros(F.size, np.uint32); err = np.zeros(1, np.float32); n = mo.simplify_with_attributes(out, F.astype(np.uint32).ravel(), V[:, :3].astype(np.float32).copy(order='C'), A, np.array([.012, .012, .012, .02, .02, 40, 40], np.float32), vertex_lock=lock, target_index_count=int(len(F) * share) * 3, target_error=off, options=mo.SIMPLIFY_ERROR_ABSOLUTE, result_error=err)
     return V[out[:n].reshape(-1, 3)], float(err[0])
+def thinner(T, leaf):
+    """a leaf has two skins on the same points, which nothing else here may touch: the upper one gets fewer triangles, the lower one the same with its own light"""
+    if not leaf.any(): return T
+    q = T[leaf]; _, F = np.unique(np.round(q[..., :3].reshape(-1, 3) * 5000).astype(np.int64), axis=0, return_inverse=True); F = F.reshape(-1, 3); _, twin = np.unique(np.sort(F, 1), axis=0, return_inverse=True); twin = twin.ravel(); o = np.argsort(twin, kind='stable'); first = np.ones(len(o), bool); first[1:] = twin[o][1:] != twin[o][:-1]; top = np.zeros(len(q), bool); top[o[first]] = True
+    if top.sum() * 2 != len(q): return T
+    g = groups(F, F.max() + 1)[F[:, 0]]; out = [T[~leaf]]
+    for k in np.unique(g):
+        a, A, b, B = q[(g == k) & top], F[(g == k) & top], q[(g == k) & ~top], F[(g == k) & ~top]; u, V = np.unique(A, return_inverse=True); at = np.zeros((len(u), 11)); at[V.ravel()] = a.reshape(-1, 11); under = np.zeros((len(u), 11)); under[np.searchsorted(u, B.ravel())] = b.reshape(-1, 11); r = np.zeros(A.size, np.uint32)
+        n = mo.simplify(r, V.astype(np.uint32).ravel(), at[:, :3].astype(np.float32).copy(order='C'), target_index_count=18, target_error=.05, options=mo.SIMPLIFY_ERROR_ABSOLUTE); r = r[:n].reshape(-1, 3)
+        if not n: out += [a, b]; continue
+        out += [at[r], under[r[:, ::-1]]]
+    return np.concatenate(out).astype(T.dtype)
 def tree(T): return BVHTree.FromPolygons(T[..., :3].reshape(-1, 3).tolist(), np.arange(len(T) * 3).reshape(-1, 3).tolist())
 def compare(a, b, mats=()):
     """share of the rays from standing height that end somewhere else"""
@@ -43,19 +58,20 @@ def compare(a, b, mats=()):
 def main():
     names = [a for a in sys.argv[1:] if a[:2] != '--'] or [f[:-5] for f in sorted(os.listdir(CACHE + '/zones')) if f.endswith('.json') and json.load(open(f'{CACHE}/zones/{f}'))['tris'] > MANY]
     for z in names:
-        bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/zones/{z}.blend'); j = json.load(open(f'{CACHE}/zones/{z}.json')); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name in j['objects']]; empties = [o for o in bpy.context.scene.objects if o.type == 'EMPTY']; big = 'parts' in j; mats = []; room = [o for o in obs if big or o.name == z]; full = np.concatenate([read(o, mats) for o in room]); best = None
+        bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/zones/{z}.blend'); j = json.load(open(f'{CACHE}/zones/{z}.json')); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name in j['objects']]; empties = [o for o in bpy.context.scene.objects if o.type == 'EMPTY']; big = 'parts' in j; mats = []; room = [o for o in obs if big or o.name == z]; full = np.concatenate([read(o, mats) for o in room]); best = None; before = len(full); full = full if z == 'bedroom' else thinner(full, np.array(['leaf' in m for m in mats])[full[:, 0, 10].astype(int)]); WRONG_ = MORE.get(z, WRONG); SHARE_ = SHARE if len(full) > LARGE else SMALLER
         for off in CLOSE.get(z, OFF):
-            low, err = fewer(full, SHARE, off); bad, hole, n = compare(full, low, mats)
-            if best is None or bad <= WRONG and len(low) < len(best[0]): best = low, err, bad, hole, n
-            if bad > WRONG or len(low) < len(full) * (SHARE + .02): break
-        low, err, bad, hole, n = best; print(f'{z:20} {len(full)} -> {len(low)}  moved {err * 1000:.1f} mm  other {bad * 1000:.2f}, holes {hole * 1000:.2f} of 1000 rays ({n})', flush=True)
-        if bad > WRONG or len(low) > .75 * len(full) or '--dry' in sys.argv: print('   not written'); continue
+            low, err = fewer(full, SHARE_, off); bad, hole, n = compare(full, low, mats)
+            if best is None or bad <= WRONG_ and len(low) < len(best[0]): best = low, err, bad, hole, n
+            if bad > WRONG_ or len(low) < len(full) * (SHARE_ + .02): break
+        low, err, bad, hole, n = best; print(f'{z:20} {before} -> {len(low)}  moved {err * 1000:.1f} mm  other {bad * 1000:.2f}, holes {hole * 1000:.2f} of 1000 rays ({n})', flush=True)
+        if bad > WRONG_ or z == 'bedroom' and len(low) > .75 * len(full) or '--dry' in sys.argv: print('   not written'); continue
         own = {o.name: (o, fewer(read(o, mats), .4, .003)[0]) for o in obs if o not in room}; new = []; lay = lambda x: np.stack([x[..., 0], x[..., 2], -x[..., 1]], -1).astype(float)
         def mesh(T, rect, name):
             c = T.reshape(-1, 11); _, p = np.unique(np.round(np.c_[c[:, :3] * 5000, c[:, 3:6] * 60, c[:, 6:8] * 2000, c[:, 8:10] * 20000, c[:, 10]]).astype(np.int64), axis=0, return_inverse=True); return blend.to_objects(dict(t=lay(T[..., :3]), n=lay(T[..., 3:6]), u=T[..., 6:8], u2=T[..., 8:10], m=T[:, 0, 10].astype(int), p=p.reshape(-1, 3), o=np.zeros(len(T), int)), name, mats, rect)
         for i, o in enumerate(obs): o.name = f'full_{i}'; o.data.name = f'fullm_{i}'
         r = L['rooms'][z]['rect'] if big else None; new += mesh(low, r, z)
         for k, (o, T) in own.items(): q = mesh(T, None, k); q[0].matrix_world = o.matrix_world; new += q
+        if z != 'bedroom': old = len({m for o in new if o.type == 'MESH' for m in o.data.materials}); lean.join(new); print('   materials', old, '->', len({m for o in new if o.type == 'MESH' for m in o.data.materials}), flush=True)
         want = {o for o in j['objects']}; have = {o.name for o in new} | {o.name for o in empties}; assert have == want, (z, want ^ have)
         blend.export_fbx(new + empties, f'{ENV}/{z}_low.fbx')
 if __name__ == '__main__': main()

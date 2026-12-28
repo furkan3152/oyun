@@ -59,15 +59,16 @@ namespace OneWatching
             for (int y = 0, k = 0; y < ny; y++) for (int x = 0; x < nx; x++) { int a = y * (nx + 1) + x, b = a + nx + 1; t[k++] = a; t[k++] = b; t[k++] = a + 1; t[k++] = a + 1; t[k++] = b; t[k++] = b + 1; }
             mesh.Clear(); mesh.vertices = v; mesh.uv = uv; mesh.triangles = t; mesh.RecalculateBounds();
         }
-        void Paint()
+        /// <summary>By time and not by frames: with long frames the leaf stood before his eyes for seconds, until the ninth of them.</summary>
+        void Paint(float dt)
         {
-            for (int n = 0; n < RowsAFrame && row < H; n++, row++) { float p = Mathf.Lerp(bottom, top, (row + .5f) / H); for (int x = 0; x < W; x++) px[row * W + x] = HideShapes.Paint(style.View, pic == Peek, Mathf.Lerp(-half, half, (x + .5f) / W), p, seed, cloth); }
+            int rows = Mathf.RoundToInt(RowsAFrame * Mathf.Clamp(dt * 60f, 1f, 3f)); for (int n = 0; n < rows && row < H; n++, row++) { float p = Mathf.Lerp(bottom, top, (row + .5f) / H); for (int x = 0; x < W; x++) px[row * W + x] = HideShapes.Paint(style.View, pic == Peek, Mathf.Lerp(-half, half, (x + .5f) / W), p, seed, cloth); }
             if (row < H) return; pics[pic].SetPixels32(px); pics[pic].Apply(false); pic++; row = 0;
         }
         /// <param name="eye">where the eyes rest, not where they lean</param><param name="lamp">his own light is on</param>
         public void Tick(bool first, HideModel m, Vector3 eye, float yaw, float breath, bool lamp, float time, float dt)
         {
-            bool show = on && first && m.State != HideModel.Phase.None; if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show); Shut(!show || pic <= Sit || m.Depth < (m.Leaves ? .4f : .9f)); /* on his way out he is through it before it is there again */ if (!on) return; if (pic < picsNeeded) Paint(); if (!show) return;
+            bool show = on && first && m.State != HideModel.Phase.None; if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show); Shut(!show || pic <= Sit || m.Depth < (m.Leaves ? .4f : .9f)); /* on his way out he is through it before it is there again */ if (!on) return; if (pic < picsNeeded) Paint(dt); if (!show) return;
             if ((lightT -= dt) <= 0f) { lightT = .15f; float l = G.World != null ? G.World.LightAt(eye + Ease.Rot(0f, yaw, 0f) * Vector3.forward * .6f, false) : .5f; if (light < 0f) light = l; aim = l; } light = Ease.To(light, aim, .12f, dt);
             push = Ease.To(push, 0f, .45f, dt); openFor -= dt; if (openFor <= 0f) openTo = 0f; open = Mathf.MoveTowards(open, openTo, dt / (openTo > 0f ? 4f : 1.2f));
             bool hangs = style.View is HideView.Slits or HideView.Bags or HideView.Gap or HideView.Cloth; float sway = m.Stir * (hangs ? 2.6f : .6f) * Mathf.Sin(time * 6.3f), pulse = style.Breathes > 0f && !m.Leaves ? .045f * breath : 0f;
