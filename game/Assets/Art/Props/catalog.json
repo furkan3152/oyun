@@ -5033,7 +5033,7 @@
       "emi_strip",
       "mall_map"
      ],
-     "of": "0f70b9cb31"
+     "of": "de6be2491f"
     }
    }
   },
@@ -5195,7 +5195,7 @@
     2.188,
     1.709
    ],
-   "tris": 3310,
+   "tris": 4234,
    "cat": "mall",
    "wall": false,
    "parts": {
@@ -5232,6 +5232,7 @@
     "mat_drape_red",
     "mat_leather_red",
     "mat_pal_gloss",
+    "mat_pal_matte",
     "mat_pal_metal",
     "mat_pal_plastic",
     "mat_prints_gloss"
@@ -5259,10 +5260,10 @@
    },
    "light": {
     "near": {
-     "tris": 1294,
-     "err": 0.0017,
-     "outline": 0.98,
-     "paint": 0.004,
+     "tris": 1472,
+     "err": 0.0014,
+     "outline": 0.986,
+     "paint": 0.003,
      "materials": [
       "emi_red",
       "emi_screen",
@@ -5270,39 +5271,23 @@
       "mat_light_leather_e0c",
       "mat_light_velvet_154",
       "mat_pal_gloss",
+      "mat_pal_matte",
       "mat_pal_metal",
       "mat_pal_plastic",
       "mat_prints_gloss"
      ],
-     "of": "96b764552f"
-    },
-    "far": {
-     "tris": 388,
-     "err": 0.1342,
-     "outline": 0.97,
-     "parts": [
-      "curtain",
-      "emi_lamps",
-      "emi_rec",
-      "photo_booth"
-     ],
-     "materials": [
-      "emi_red",
-      "mat_far"
-     ],
-     "of": "96b764552f",
-     "moved": 0.0183
+     "of": "0bd6f419cb"
     },
     "shade": {
-     "tris": 196,
-     "err": 0.0173,
-     "outline": 0.976,
+     "tris": 188,
+     "err": 0.0169,
+     "outline": 0.966,
      "parts": [
       "curtain",
       "emi_lamps",
       "photo_booth"
      ],
-     "of": "96b764552f"
+     "of": "0bd6f419cb"
     }
    }
   },
@@ -30933,21 +30918,6 @@
    ],
    "colliders": null,
    "light": {
-    "far": {
-     "tris": 108,
-     "err": 0.0671,
-     "outline": 0.868,
-     "parts": [
-      "emi_lamp",
-      "lamp_pendant"
-     ],
-     "materials": [
-      "emi_warm",
-      "mat_far"
-     ],
-     "of": "4e892b9250",
-     "moved": 0.0208
-    },
     "shade": {
      "tris": 51,
      "err": 0.0287,

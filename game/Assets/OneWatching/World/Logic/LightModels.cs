@@ -20,6 +20,9 @@ namespace OneWatching.World
         public int Count => all.Count;
         public void Add(string type, string ending, int triangles, float off) => all[type + ending] = new LightModel(type + ending, triangles, off);
         public bool Find(string type, string ending, out LightModel m) => all.TryGetValue((type ?? "") + ending, out m);
+        static readonly string[] faces = { "peeky", "doll", "mannequin", "plush", "angel", "statue", "puppet", "mascot", "mask", "head", "bust", "sheeted", "figure", "portrait", "horse", "costume", "porcelain" };
+        /// <summary>A thing with a face or the shape of somebody. No level leaves anything out of it but what its own versions leave out.</summary>
+        public static bool Face(string type) { if (type != null) foreach (var f in faces) if (type.Contains(f)) return true; return false; }
         /// <summary>Does this level draw the near version instead of the full model?</summary>
         public static bool Lighter(TierSpec t) => t.Phone || t.Tier == Tier.PcLow;
         /// <summary>The file that is drawn beside him: the near version where the level wants one and there is one, otherwise the thing itself.</summary>

@@ -1,7 +1,7 @@
 # 06 Lighting plan
 
 Binding for whoever places, bakes, switches or grades light. Law: `05-art-direction.md` 1c and `08-mall-logic.md` 4. Places and times: `14-night-map.md`, `02-beat-sheet.md`.
-The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 161 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
+The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 162 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
 
 ## 1. What light does to the player
 
@@ -138,7 +138,7 @@ Fog in service rooms is multiplied by 1.4. Walking into a room of another kind a
 | flash gap | 0.36 |
 | probes | adaptive probe volume, 1 m on the street, 2 m in stores; two sets, main and emer, mixed with the factors of the zone |
 
-The fullest beat has 19 lamps in c2.10, counted with ceiling pools and battery heads. Order when lamps must be dropped: pools beyond 20 m, heads beyond 16 m, vending and shop accents out of view. The key lamp of the beat and the torch are never dropped. On Low: 10 realtime lamps, one shadow (the key, or the torch when it is on), pools beyond 9 m only as glowing lenses.
+The fullest beat has 20 lamps in c1.09, counted with ceiling pools and battery heads. Order when lamps must be dropped: pools beyond 20 m, heads beyond 16 m, vending and shop accents out of view. The key lamp of the beat and the torch are never dropped. On Low: 10 realtime lamps, one shadow (the key, or the torch when it is on), pools beyond 9 m only as glowing lenses.
 
 Shadow resolution: key 1024, others 512. Moon and sky lamps update their shadow map only when a door or a character in the cone moves.
 
@@ -347,11 +347,11 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Changes: sequence closing: shops, coves, halogen, in that order and by district. The torch lays the shadow of the curtain rings on his face, stops, goes on.
 - Also burning: `vend_g`, `win_bell_l`, `win_bell_r`, `moon_roof`.
 
-**c1.09** · state `closed_night` · key `moon_roof` · 19 lamps, shadows from `moon_roof`, `win_bell_r`
+**c1.09** · state `closed_night` · key `moon_roof` · 20 lamps, shadows from `moon_roof`, `win_bell_r`
 - Silhouette: Danny small on the glass floor in a tall column of moonlight. Eye: up, into the glass roof.
 - Walk: from pool to pool, up the stopped stairs. Hiding: ball pit and slide are toys: open, soft, lit by a night-light.
 - Changes: none. It is allowed to be beautiful.
-- Also burning: `vend_g`, `vend_f`, `win_bell_l`, `win_bell_r`, `win_toys`, `play_night`, `starlite`.
+- Also burning: `vend_g`, `vend_f`, `win_bell_l`, `win_bell_r`, `win_toys`, `play_night`, `starlite`, `booth_sign`.
 
 **c1.10** · state `closed_night` · key `moon_roof` · 17 lamps, shadows from `moon_roof`
 - Silhouette: the scooter against each pool. Eye: the next pool along the gallery.
@@ -966,6 +966,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `win_bell_r` | bellamys | window_spot | fx:bellamys | -14.38 3.68 -14.07 | -14.5 0.9 -12.6 | #ffdbaf | 28 | 8 | 56/26 | yes |
 | `win_toys` | toy_kingdom | window_spot | fx:toy_kingdom | -5 3.78 -13.87 | -5 0.8 -12.4 | #ffdbaf | 13 | 8 | 56/26 | yes |
 | `win_play` | playhouse | night_light | window:w_play_l | -5 6.3 -13.2 | - | #ffd29f | 1.3 | 5 | all round | no |
+| `booth_sign` | concourse_g | lightbox | prop:photo_booth | -22.4 2.3 2.75 | - | #ffd9a4 | 1.6 | 6.5 | all round | no |
 | `vend_g` | concourse_g | vending | prop:vending_1 | 7.9 1.25 10.9 | 7.9 0.3 6.6 | #c5ddff | 6 | 6.5 | 150/70 | no |
 | `vend_f` | concourse_f | vending | prop:vending_2 | 29.9 6.25 1.2 | 25.8 5.3 1.2 | #c5ddff | 6 | 6.5 | 150/70 | no |
 | `vend_p` | park_lobby | vending | prop:park_lobby_vending_machine_1 | 32.6 -3.75 -2.9 | 33.2 -4.7 1 | #c5ddff | 6 | 6.5 | 150/70 | no |

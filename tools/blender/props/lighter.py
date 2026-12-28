@@ -453,7 +453,7 @@ SPECIAL = dict(ballpit=balls)
 WHOLE = ('barrier_post', 'lamp_pendant', 'freezer_chest', 'tall_sheeted', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
 LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart', 'castle'), 3600   # faces and cloth that are looked at for long
 ALIVE = ('fish',)   # parts of a prop that stay as they are
-NOT_FAR = ('shelf_mannequin', 'mannequin_crate')   # heads and a figure: never fewer, never blocks
+NOT_FAR = ('shelf_mannequin', 'mannequin_crate', 'lamp_pendant')   # heads and a figure: never fewer, never blocks; a shade that would hang free of its flex
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}
     if '--stale' in a: want = stale(types); print('out of date:', *want)

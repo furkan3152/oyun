@@ -22,7 +22,8 @@ namespace OneWatching.PlayerLogic
         /// <summary>Where the eyes go when he leans: to the right, up, forward, in metres from where they rest.</summary>
         public static Vector3 Lean(HideView v, float eye) => v switch { HideView.UnderDoor => new Vector3(0f, .36f - eye, .16f), HideView.Balls => new Vector3(0f, .34f, 0f), HideView.Dark => new Vector3(0f, 0f, .12f), HideView.Floor => new Vector3(0f, -.04f, .34f), HideView.Ankles => new Vector3(0f, .42f, .06f), HideView.Window => new Vector3(0f, .02f, .22f), _ => new Vector3(0f, 0f, .27f) };
 
-        public static Color Paint(HideView v, bool peek, float yaw, float pitch, int seed)
+        /// <param name="cloth">the opening is half closed by a red curtain, as in the photo booth: to the right of the gap its folds are seen from behind</param>
+        public static Color Paint(HideView v, bool peek, float yaw, float pitch, int seed, bool cloth = false)
         {
             float ay = Mathf.Abs(yaw);
             switch (v)
@@ -36,6 +37,12 @@ namespace OneWatching.PlayerLogic
                 case HideView.Floor: return Grey(.06f, 1f - Band(pitch, -7f + 1.2f * Mathf.Sin(yaw * .21f + seed), 70f, 3f), .02f);
                 case HideView.Hole: { float r = Mathf.Sqrt(yaw * yaw / 56f + pitch * pitch / 24f), crack = .5f * Mathf.Clamp01(1f - Mathf.Abs(yaw + 31f + pitch * .1f) / .5f) * Band(pitch, -18f, 26f, 6f); return Grey(.10f + .015f * Mathf.Sin(yaw * 1.9f), Mathf.Clamp01((r - 1f) / .22f) * (1f - crack), .035f); }
                 case HideView.Slats: { float t = Mathf.Repeat(pitch + 60f, 5.2f), open = Mathf.Clamp01(Mathf.Min(t - 1.4f, 4f - t) / .45f) * Edge(ay, 27f, .8f) * Band(pitch, -14f, 25f, .5f); return Grey(.09f + .05f * Mathf.Clamp01(t / 1.4f), 1f - open, 0f); }
+                case HideView.Window when cloth && yaw > 30f:
+                {
+                    // Deep folds that hang from the rail: each a little wider or narrower than the next, wavering towards the hem, the edge of the cloth rolled and a shade lighter. The weave shows as fine threads.
+                    float hem = 37.5f + 1.3f * Mathf.Sin(pitch * .06f + seed) + .025f * Mathf.Max(0f, pitch), x = (yaw - hem) * .74f + 1.3f * Mathf.Sin(yaw * .17f + seed) + .35f * Mathf.Sin(pitch * .045f), fold = .5f + .5f * Mathf.Sin(x), t = (.22f + .78f * fold * fold) * (.9f + .1f * Mathf.Sin(pitch * 11f + yaw * 2f)) * Mathf.Lerp(1f, .72f, Mathf.Clamp01((pitch - 10f) / 50f)); t = Mathf.Max(t, .85f * Mathf.Clamp01(1f - Mathf.Abs(yaw - hem - 1f) / 1.2f));
+                    float over = 1f - Band(pitch, -22f, 80f, 3f), side = Mathf.Clamp01((yaw - hem) / .9f); var red = new Color(.05f + .19f * t, .045f * (1f - t * .3f), .04f * (1f - t * .25f), 1f); var c = Color.Lerp(red, Grey(.07f + .05f * Mathf.Sin(yaw * .7f), 1f, .02f), over); c.a = Mathf.Max(over, side); return c; // over the opening the same board as on the left
+                }
                 case HideView.Window: return Grey(.07f + .05f * Mathf.Sin(yaw * .7f), 1f - Edge(yaw, 40f, 5f) * Edge(-yaw, 58f, 2f) * Band(pitch, -22f, 80f, 3f), .02f);
                 case HideView.Balls: return Balls(yaw, pitch, seed, peek ? 16f : -27f);
                 case HideView.Cloth: { float fold = .5f + .5f * Mathf.Sin(yaw * .11f + 2f * Mathf.Sin(yaw * .031f + pitch * .02f + seed)); return Grey(.34f + .14f * fold, (.84f + .1f * fold) * Band(pitch, -90f, 58f, 8f), .02f); }

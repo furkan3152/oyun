@@ -131,7 +131,7 @@ def _(p):
 def _(p):
     p.box(0, 0, 0, 1.1, .5, .08, 'mat_pal_matte', 'charcoal', r=.02); [p.box(sx * .47, 0, .08, .06, .12, 2.0, 'mat_pal_metal', 'steel', r=.014) for sx in (-1, 1)]; p.box(0, 0, .55, .92, .14, 1.42, 'mat_pal_plastic', 'teal', r=.02)
     with p.at(0, 0, 0):
-        for f in ('-y', 'y'): s = -1 if f == '-y' else 1; p.quad(0, s * .0712, 1.27, .84, 1.26, 'map', 'mat_prints_gloss', face=f)
+        for f in ('-y', 'y'): s = -1 if f == '-y' else 1; p.quad(0, s * .075, 1.27, .84, 1.26, 'map', 'mat_prints_gloss', face=f)
     p.box(0, 0, 2.0, 1.1, .2, .1, 'mat_pal_plastic', 'yellow', r=.03, seg=3)
     with p.part('emi_strip'): [p.box(0, s * .085, 1.985, .8, .02, .012, 'emi_warm', r=0) for s in (-1, 1)]
 @prop('peeky_ride')
@@ -170,7 +170,12 @@ def _(p):
     with p.part('curtain', (-.72, -.80, 2.16)):
         N = 44; f = lambda u, v: (-.72 + .66 * u, -.80 + .045 * sin(u * 9 * pi) * (.55 + .45 * (1 - v)), .30 + 1.84 * v + .012 * cos(u * 18 * pi) * (v > .99)); p.grid(f, N, 6, 'mat_drape_red', metres=(1.3, 1.85))
         for i in range(8): p.torus(-.70 + i * .088, -.80, 2.16, .024, .004, 'mat_pal_metal', 'steel', 10, 4, axis='x')
-    p.box(.62, -.72, 0, .22, .24, 1.30, 'mat_pal_gloss', 'red', r=.03, seg=3); p.box(.62, -.835, .92, .13, .02, .20, 'mat_pal_metal', 'steel', r=.01); p.box(.62, -.85, .94, .085, .012, .15, 'mat_pal_plastic', 'black', r=.008); p.quad(.62, -.8505 - .008, 1.02, .05, .15, 'photo_strip', 'mat_prints_gloss')
+    # the cabinet the strips come out of. Whoever sits inside sees its back and its inner side: a kick plate, a service door on hinges with a lock, slots for the fan, screws, a worn notice
+    p.box(.62, -.72, .10, .22, .24, 1.20, 'mat_pal_gloss', 'cream', r=.022, seg=3); p.box(.62, -.72, 0, .235, .25, .11, 'mat_pal_matte', 'charcoal', r=.008); p.box(.62, -.72, 1.295, .235, .255, .022, 'mat_pal_metal', 'steel', r=.007)
+    p.box(.62, -.5975, .19, .176, .006, .80, 'mat_pal_plastic', 'sand', r=0); [p.cyl(.711, -.596, z, .008, .07, 'mat_pal_metal', 'steel', seg=10) for z in (.27, .84)]; p.cyl(.552, -.5965, .62, .013, .008, 'mat_pal_metal', 'steel', seg=14, axis='y'); p.box(.552, -.587, .612, .003, .002, .016, 'mat_pal_matte', 'black', r=0)
+    [p.box(.62, -.5965, 1.05 + i * .026, .13, .006, .009, 'mat_pal_matte', 'black', r=0) for i in range(6)]; [p.ball(.62 + sx * .092, -.599, z, .0055, 'mat_pal_metal', 'steel', sc=(1, .5, 1), seg=6, rings=3) for sx in (-1, 1) for z in (.14, 1.27)]
+    p.box(.5085, -.72, .30, .004, .15, .72, 'mat_pal_plastic', 'sand', r=0); [p.ball(.508, -.72 + sy * .063, z, .005, 'mat_pal_metal', 'steel', sc=(.5, 1, 1), seg=6, rings=3) for sy in (-1, 1) for z in (.33, .99)]
+    p.box(.62, -.835, .92, .13, .02, .20, 'mat_pal_metal', 'steel', r=.01); p.box(.62, -.85, .94, .085, .012, .15, 'mat_pal_plastic', 'black', r=.008); p.quad(.62, -.8505 - .008, 1.02, .05, .15, 'photo_strip', 'mat_prints_gloss')
     p.col(.62, .1, 0, .26, 1.1, 2.02); p.col(.62, -.72, 0, .22, .26, 1.3); p.extra['fits'] = 'alcove of island_w_g, centre x=-22, z .75..2.5'
 @prop('scooter')
 def _(p):

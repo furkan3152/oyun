@@ -58,6 +58,11 @@ namespace OneWatching.UI
                 at = start; bool moved = true; for (int n = 0; n <= taken.Count && moved; n++) { moved = false; var r = new Rect(at - size / 2f, size); foreach (var t in taken) if (Over(r, t)) { at.y = down ? t.yMax + size.y / 2f + 6f : t.yMin - size.y / 2f - 6f; r.y = at.y - size.y / 2f; moved = true; } }
                 if (at.y - size.y / 2f >= 0f && at.y + size.y / 2f <= picture.y) return at;
             }
+            // full from top to bottom: beside the words, on the side that is nearer to the sound
+            foreach (var t in taken) foreach (float x in start.x < picture.x / 2f ? new[] { t.xMin - size.x / 2f - 6f, t.xMax + size.x / 2f + 6f } : new[] { t.xMax + size.x / 2f + 6f, t.xMin - size.x / 2f - 6f })
+            {
+                if (x < half || x > picture.x - half) continue; var r = new Rect(x - size.x / 2f, start.y - size.y / 2f, size.x, size.y); bool free = true; foreach (var o in taken) free &= !Over(r, o); if (free) return new Vector2(x, start.y);
+            }
             return start;
         }
     }

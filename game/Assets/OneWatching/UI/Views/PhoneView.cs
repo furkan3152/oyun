@@ -42,6 +42,7 @@ namespace OneWatching.UI
         Vector2 pos = new(0, PhoneFrame.Away), vel; float tilt, tiltVel, peek; bool open; public bool Settled => open && Mathf.Abs(pos.y) < 6; public bool Gone => !open && pos.y > PhoneFrame.Away - 40;
         public void Raise(bool up) { open = up; if (up) vel.y -= 300; }
         /// <summary>A message arrives: the phone looks out of the pocket for a moment.</summary>
+        /** the case as it lies in the picture */ public VisualElement Case => body;
         public void Peek(float seconds) { peek = Mathf.Max(peek, seconds); }
         public void Carry(float dt, Vector2 look, float walk, float time, bool calm)
         {

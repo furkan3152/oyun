@@ -105,8 +105,8 @@ namespace OneWatching.World
         {
             var bs = new Dictionary<int, Shell.Builder>(); foreach (var s in m.Layout.Signs)
             {
-                int zone = m.Rooms.Index(m.Layout.RoomAt(s.Pos)); if (zone < 0 || s.Kind != "hanging" && !m.Missing.Contains(m.Rooms[zone].Id)) continue; if (!s.Day) { if (!bs.TryGetValue(zone, out var b)) bs[zone] = b = new Shell.Builder(); Shell.Sign(b, s, "emi_em_exit", "mat_wood_white"); continue; }
-                var one = new Shell.Builder(); Shell.Sign(one, s, "emi_em_exit", "mat_wood_white"); var g = one.Build(s.Id, m.Static, m.Bank.Shared, false); Add(m, g, zone); m.DaySigns.Add(g.GetComponent<Renderer>());
+                int zone = m.Rooms.Index(m.Layout.RoomAt(s.Pos)); if (zone < 0 || s.Kind != "hanging" && !m.Missing.Contains(m.Rooms[zone].Id)) continue; if (!s.Day) { if (!bs.TryGetValue(zone, out var b)) bs[zone] = b = new Shell.Builder(); Shell.Sign(b, s); continue; }
+                var one = new Shell.Builder(); Shell.Sign(one, s); var g = one.Build(s.Id, m.Static, m.Bank.Shared, false); Add(m, g, zone); m.DaySigns.Add(g.GetComponent<Renderer>());
             }
             foreach (var (zone, b) in bs) Add(m, b.Build("signs", m.Static, n => m.Bank.Get(n, m.Looks[zone], false), false), zone);
         }
@@ -132,10 +132,10 @@ namespace OneWatching.World
             var root = Node("Glass", m.Static);
             GlassPane Pane(string id, Vector3 c, Vector3 size, float dirt, int zone, int other, Color tint)
             {
-                var g = new GameObject(id) { layer = Lay.World }; g.transform.SetParent(root, false); g.transform.position = c; g.AddComponent<MeshFilter>().sharedMesh = PaneMesh(size); var r = g.AddComponent<MeshRenderer>(); var mat = m.Bank.Glass(id, tint, dirt, zone); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                var g = new GameObject(id) { layer = Lay.World }; g.transform.SetParent(root, false); g.transform.position = c; g.AddComponent<MeshFilter>().sharedMesh = PaneMesh(size); var r = g.AddComponent<MeshRenderer>(); var mat = m.Bank.Glass(id, tint, dirt, zone); mat.SetFloat(Sh.Cull, 2); /* a box: only the side he looks at, or everything on it lies there twice */ r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 if (zone >= 0) m.Renderers[zone].Add(r); else if (other >= 0) m.Renderers[other].Add(r); var p = new GlassPane { Id = id, Bounds = new Bounds(c, size), Renderer = r, Material = mat }; m.Panes.Add(p); return p;
             }
-            foreach (var w in m.Layout.Glass) { bool x = w.Size.x > w.Size.z; var n = x ? Vector3.forward : Vector3.right; int a = m.Zone(w.Center + n * .5f), b = m.Zone(w.Center - n * .5f); int pub = a >= 0 && m.Rooms[a].Style == "concourse" ? a : b >= 0 ? b : a; Pane(w.Id, w.Center, x ? new Vector3(w.Size.x, w.Size.y, .02f) : new Vector3(.02f, w.Size.y, w.Size.z), .35f, pub, a, new Color(.74f, .88f, .85f, .06f)); }
+            foreach (var w in m.Layout.Glass) { bool x = w.Size.x > w.Size.z; var n = x ? Vector3.forward : Vector3.right; int a = m.Zone(w.Center + n * .5f), b = m.Zone(w.Center - n * .5f); int pub = a >= 0 && m.Rooms[a].Style == "concourse" ? a : b >= 0 ? b : a; Pane(w.Id, w.Center, x ? new Vector3(w.Size.x, w.Size.y, .02f) : new Vector3(.02f, w.Size.y, w.Size.z), .35f, pub, a, new Color(.74f, .88f, .85f, .035f)); }
             foreach (var s in m.Solids) if (s.Kind == "glass_floor") { m.AtriumGlass = Pane("glass_floor", s.Center + Vector3.up * .01f, new Vector3(s.Size.x, .06f, s.Size.z), .8f, -1, -1, new Color(.66f, .84f, .82f, .12f)); int up = m.Zone(s.Center + Vector3.up * .5f), down = m.Zone(s.Center + Vector3.down * 1.2f); m.GlassRooms = RoomMask.Bit(up) | RoomMask.Bit(down); }
             foreach (var s in m.Solids) if (s.Kind == "skylight") { int zone = m.Zone(s.Center + Vector3.up * .5f); if (zone >= 0 && !(m.Manifest.Zones.TryGetValue(m.Rooms[zone].Id, out var sz) && sz.Sky.Count > 0)) Pane("skylight", s.Center, new Vector3(s.Size.x, .04f, s.Size.z), .6f, zone, zone, new Color(.7f, .84f, .9f, .1f)); }
             var bs = new Dictionary<int, Shell.Builder>(); Shell.Builder B(int zone) { if (!bs.TryGetValue(zone, out var b)) bs[zone] = b = new Shell.Builder(); return b; } void Two(int zone, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => B(zone).Quad("glass", a, b, c, d);

@@ -87,10 +87,10 @@ namespace OneWatching.World
 
         // ------------------------------------------------------------------ the plan of the night
         /// <summary>How the next beat wants it. now: behind the black. Otherwise it waits until he does not see it. Whatever the story or his hand does to the door meanwhile wins.</summary>
-        internal void Want(DoorWant x, bool now) { if (rubble || hide) return; if (now) Stand(x); else { pending = x; nextLook = 0; } }
+        internal void Want(DoorWant x, bool now) { if (rubble || hide) return; owes = false; if (now) Stand(x); else { pending = x; nextLook = 0; } }
         void Stand(DoorWant x)
         {
-            pending = null; pendingClose = false; lift = x.Lift; Locked = x.Locked; if (!x.Day) motion.Snap(DoorMotion.Openness(motion.Kind, w, h, x.Gap)); else if (motion.Kind is DoorKind.Shutter or DoorKind.Open) motion.Snap(1); shown = -1; Apply(); Say("step");
+            pending = null; owes = pendingClose = false; lift = x.Lift; Locked = x.Locked; if (!x.Day) motion.Snap(DoorMotion.Openness(motion.Kind, w, h, x.Gap)); else if (motion.Kind is DoorKind.Shutter or DoorKind.Open) motion.Snap(1); shown = -1; Apply(); Say("step");
         }
         /// <summary>Metres of opening now.</summary>
         internal float Gap => DoorMotion.Metres(motion.Kind, w, h, motion.Pos); public float Headroom => motion.Kind == DoorKind.Shutter ? Gap : h; public bool Passable => DoorMotion.Passes(motion.Kind, h, motion.Pos, Locked && motion.Pos < .3f) && !(rubble && motion.Pos < .5f); internal float Height => h; public bool NearSill(Vector3 feet, float reach) { var d = transform.InverseTransformPoint(feet); return Mathf.Abs(d.x) < w / 2f + .3f && Mathf.Abs(d.z) < reach; }
@@ -98,14 +98,15 @@ namespace OneWatching.World
         // The dial of the hand crank holds it at a height.
         internal void Hold(float openness) { pending = null; pendingClose = lift = false; motion.Snap(openness); if (motion.Pos != shown) Apply(); }
         // The scene comes before the plan, but what the plan has already unlocked is unlocked: it only waited until he looks away. Otherwise a scene that opens such a door would find it shut for the rest of the night.
-        void Told() { if (mine) return; bool was = Locked; Locked = DoorWant.StillLocked(Locked, pending); pending = null; if (was != Locked) Nav(); }
+        // The same the other way round: a door the plan has locked and the scene only shuts is locked as soon as he looks away, or it would stand open to every hand for the rest of the night.
+        void Told(bool shuts = false) { if (mine) return; bool was = Locked; if (!shuts) owes = false; else if (DoorWant.LocksOnceShut(Locked, pending)) owes = true; Locked = DoorWant.StillLocked(Locked, pending); if (pending != null && GameState.Args.Autoplay && (owes || was != Locked)) Debug.Log($"DOOR {Id} {(owes ? "will be locked" : "unlocked at once")}"); pending = null; if (was != Locked) Nav(); } bool owes;
 
         // ------------------------------------------------------------------ use
         public void OpenBy(float metres, float seconds = 1f) => MoveTo(DoorMotion.Openness(motion.Kind, w, h, metres), seconds);
         public void Open(float seconds = 1f) { Told(); if (Locked) { Rattle(); return; } pendingClose = false; ChooseSide(); Say("open"); motion.Go(1, seconds); Sound("open", 1); }
-        public void Close(float seconds = 1f) { Told(); if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; if (seconds > 0 && Held()) { Jam(seconds); return; } eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
-        public void MoveTo(float openness, float seconds = 1f) { Told(); ChooseSide(); bool more = openness > motion.Pos; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); Sound(motion.Kind == DoorKind.Shutter ? "open" : "peek", motion.Kind == DoorKind.Shutter ? 1 : .4f); }
-        public void Slam() { Told(); if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; if (Held()) { Jam(.3f); return; } Say("slam"); motion.Slam(); }
+        public void Close(float seconds = 1f) { Told(true); if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; if (seconds > 0 && Held()) { Jam(seconds); return; } eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
+        public void MoveTo(float openness, float seconds = 1f) { Told(openness < .01f); ChooseSide(); bool more = openness > motion.Pos; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); Sound(motion.Kind == DoorKind.Shutter ? "open" : "peek", motion.Kind == DoorKind.Shutter ? 1 : .4f); }
+        public void Slam() { Told(true); if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; if (Held()) { Jam(.3f); return; } Say("slam"); motion.Slam(); }
         public void Lock() { Told(); if (Locked) return; Locked = true; if (motion.Pos < .02f) G.Audio?.Sfx("door_lock", Position + Vector3.up, .6f); Say("lock"); Nav(); } public void Unlock() { Told(); if (!Locked) return; Locked = false; G.Audio?.Sfx("door_unlock", Position + Vector3.up, .8f); Say("unlock"); Nav(); }
         void Say(string what) => Report?.Invoke(this, what);
         void Rattle() { if (Time.unscaledTime < nextRattle) return; nextRattle = Time.unscaledTime + .8f; G.Audio?.Sfx(motion.Kind switch { DoorKind.Shutter => "shutter_rattle", DoorKind.Vent => "door_locked", DoorKind.Lift => "door_locked_metal", _ => "door_locked_" + Stuff }, Position + Vector3.up, .8f); Say("blocked"); }
@@ -155,6 +156,7 @@ namespace OneWatching.World
         internal void Tick(float dt)
         {
             if (pending is { } x && (nextLook -= dt) <= 0) { nextLook = .25f; var p = G.Player; var to = p?.Transform ? p.Transform.position - Position : Vector3.one * 99; if (!motion.Moving && Unseen.Now(p == null || G.Game != null && G.Game.Busy, p != null && p.SeesBounds(new Bounds(Position + Vector3.up * (h / 2), new Vector3(w, h, w))), Occupied(), new Vector2(to.x, to.z).magnitude - w / 2 + Mathf.Abs(to.y) * .5f)) Stand(x); }
+            else if (owes && motion.Pos < .001f && !motion.Moving && !pendingClose && (nextLook -= dt) <= 0) { nextLook = .25f; if (G.Player != null && !Occupied() && !G.Player.SeesBounds(new Bounds(Position + Vector3.up * (h / 2), new Vector3(w, h, w)))) { owes = false; Locked = true; Nav(); Say("step"); } }
             if (pendingClose && !Occupied()) { pendingClose = false; mine = true; if (pendingSlam) Slam(); else Close(pendingSeconds); mine = false; }
             if (!motion.Moving && motion.Pos == shown) { if (stale && !Occupied()) Apply(); return; } // somebody stood in the closed door: it becomes solid once he is through
             if (motion.Moving && motion.Target < .05f && motion.Pos is > .05f and < .8f && Held()) Jam(.4f); motion.Tick(dt); Apply();

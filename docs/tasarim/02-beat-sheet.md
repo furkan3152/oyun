@@ -582,7 +582,7 @@ Third person with a REC frame, wide, the whole screen. The camera sits about 2.7
 - **Core:** as one of two: twelve bites and the sentence. **Beside the way:** Linda's card (+0:20)
 - **Lines:** `c1_03_danny_01-07` · `c1_bits_danny_01` · `c1_03_crowd_01-03` · `c1_03_chat_01-09` · `c1_03_note_01-03` · `c1_03_ui_01-02` · `c1_03_ui_01_hint` · `c1_bits_ui_01-02`
 - **Leaves behind:** his name on the card. Good or lost, nobody asks
-- **CP:** no | **Min:** 2.25 (pick) | **Cut:** 0.2 | **Hunted:** 0 | **Tension:** 1
+- **CP:** yes | **Min:** 2.25 (pick) | **Cut:** 0.2 | **Hunted:** 0 | **Tension:** 1
 
 ### c1.04_mannequin_contest
 - **Where:** `bellamys_door`, `bellamys_window_r`, `pedestal_8`
@@ -601,7 +601,7 @@ Third person with a REC frame, wide, the whole screen. The camera sits about 2.7
 - **Core:** as one of two: fifteen seconds. **Beside the way:** the seven tags (+0:15)
 - **Lines:** `c1_04_danny_01-08` · `c1_04_chat_01-09` · `c1_04_ui_01-02` · `c1_04_ui_01_hint`
 - **Leaves behind:** plinth 8 empty, seen
-- **CP:** no | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
+- **CP:** yes | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
 
 ### c1.05_free_play
 - **Where:** `arcade_door`, `arcade_cabinet`, `panel_arcade`
@@ -620,7 +620,7 @@ Third person with a REC frame, wide, the whole screen. The camera sits about 2.7
 - **Core:** as one of two: the board and one round. **Beside the way:** the claw and doll D02, the second cabinet (+0:45)
 - **Lines:** `c1_05_danny_01-05` · `c1_05_mom_01` · `c1_05_chat_01-08` · `c1_05_cab_attract` · `c1_05_cab_caught` · `c1_05_cab_hold` · `c1_05_cab_sam` · `c1_05_cab_table` · `c1_05_cab_won` · `c1_05_cab_you` · `c1_05_ui_01-02` · `c1_05_ui_01_hint`
 - **Leaves behind:** the board as he left it is what c2.07 finds
-- **CP:** no | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
+- **CP:** yes | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
 
 ### c1.06_glass_floor
 - **Where:** `atrium_glass`, looking down at `chapel_center`
@@ -639,7 +639,7 @@ Third person with a REC frame, wide, the whole screen. The camera sits about 2.7
 - **Core:** as one of two: four seconds of framing. **Beside the way:** the plaque, a coin (+0:20)
 - **Lines:** `c1_06_danny_01-05` · `c1_06_crowd_01` · `c1_06_chat_01-08` · `c1_06_note_01-02` · `c1_06_ui_01-02` · `c1_06_ui_01_hint`
 - **Leaves behind:** his coin on the glass; it lies there in c5.03
-- **CP:** no | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
+- **CP:** yes | **Min:** 2.25 (pick) | **Cut:** 0.1 | **Hunted:** 0 | **Tension:** 1
 
 ### c1.07_dinners_ready
 - **Where:** wherever the last bit ends, then free. `main_doors` is live. Beside the way: `wc_lobby`
@@ -763,7 +763,7 @@ Third person with a REC frame, wide, the whole screen. The camera sits about 2.7
 - **Core:** the shot, the pan, the cut that fails. **Beside the way:** waving back at No. 7 (+0:10)
 - **Lines:** `c1_11_danny_01-06` · `c1_11_danny_07-09`+ · `c1_11_chat_01-05, 07-11, 13-18` · `c1_11_ui_01-03`
 - **Leaves behind:** the REC light, still on
-- **CP:** no | **Min:** 2.5 | **Cut:** 0.4 | **Hunted:** 0 | **Tension:** 4
+- **CP:** yes | **Min:** 2.5 | **Cut:** 0.4 | **Hunted:** 0 | **Tension:** 4
 
 ### c1.12_eighty_four_percent
 - **Where:** `atrium_center`

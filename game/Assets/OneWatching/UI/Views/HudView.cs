@@ -7,12 +7,12 @@ namespace OneWatching.UI
     /// <summary>Camcorder display of the third-person chapters.</summary>
     public sealed class RecView : VisualElement
     {
-        readonly Label state, time, date, battery, card; readonly Art dot, cells, meter; readonly VisualElement focus; float blink, hunt = 7f, huntT = -1f, level, levelL, levelR; int lastSecond = -1, lastMinute = -1, lastPct = -1; float charge = .97f; int cellShown = -1; bool rec = true;
+        readonly Label state, time, date, battery, card; readonly Art dot, cells, meter; readonly VisualElement focus; public readonly VisualElement DateBox; float blink, hunt = 7f, huntT = -1f, level, levelL, levelR; int lastSecond = -1, lastMinute = -1, lastPct = -1; float charge = .97f; int cellShown = -1; bool rec = true;
         public RecView()
         {
             this.Cls("rec fill"); pickingMode = PickingMode.Ignore; Add(Shapes.Corners("rec-corners", 74, 4)); Add(focus = Shapes.Corners("rec-focus", 22, 3));
             Add(El.Div("rec-top", new Shade(), El.Div("row", dot = Shapes.Dot("rec-dot", Pal.Red), state = El.Txt("", "osd rec-state")), time = El.Txt("0:00:00", "osd rec-time"), El.Div("row rec-bat", battery = El.Txt("", "osd rec-pct"), cells = Shapes.Battery("rec-cells", () => charge))));
-            Add(El.Div("rec-date", new Shade(), date = El.Txt("", "osd"))); Add(El.Div("rec-foot", new Shade(), card = El.Txt("", "osd rec-card"), meter = Shapes.Meter("rec-meter", () => levelL, () => levelR))); State(true);
+            Add(DateBox = El.Div("rec-date", new Shade(), date = El.Txt("", "osd"))); Add(El.Div("rec-foot", new Shade(), card = El.Txt("", "osd rec-card"), meter = Shapes.Meter("rec-meter", () => levelL, () => levelR))); State(true);
         }
         public void State(bool recording) { rec = recording; state.Set(T.S(recording ? "ui_osd_rec" : "ui_osd_stby")); dot.style.visibility = recording ? Visibility.Visible : Visibility.Hidden; }
         public void Tick(float dt, float runTime, int minute, int percent, float voice, float bright, bool calm)
@@ -91,8 +91,17 @@ namespace OneWatching.UI
         /// <summary>Its place in the picture as it is drawn, without what it was moved up or down.</summary>
         Rect Place(VisualElement e, float moved = 0f) { if (!Seen(e)) return default; var r = e.worldBound; r.position -= worldBound.position + new Vector2(0f, moved); return r; }
         /** so much on both sides belongs to the hands on the glass */ public float Thumbs; public float SafeWidth => parts.layout.width > 0f ? parts.layout.width : layout.width;
+        /** his phone, set by the service: it comes up over the lower left, also by itself when somebody writes or calls */ public VisualElement PhoneBox; readonly List<Rect> held = new(); float subsUp; bool dateWaits;
+        /// <summary>What is said stands above the phone; the date of the camera waits until it is gone, the phone has a clock of its own.</summary>
+        void OverThePhone()
+        {
+            var ph = PhoneBox != null ? Place(PhoneBox) : default; if (ph.yMin >= layout.height - 1f) ph = default; Rect all = default; for (int i = 0; i < subs.childCount; i++) { var r = Place(subs[i], -subsUp); if (r.width > 0f) all = all.width > 0f ? Rect.MinMaxRect(Mathf.Min(all.xMin, r.xMin), Mathf.Min(all.yMin, r.yMin), Mathf.Max(all.xMax, r.xMax), Mathf.Max(all.yMax, r.yMax)) : r; }
+            held.Clear(); if (ph.width > 0f) held.Add(ph); float up = WordRoom.Up(all, held); if (up > layout.height * .4f) up = 0f; /* held up before him it leaves room at its side */ if (up != subsUp) { subsUp = up; subs.Move(0, -up); }
+            bool waits = WordRoom.Over(Place(Rec.DateBox), ph); if (waits != dateWaits) { dateWaits = waits; Rec.DateBox.style.visibility = waits ? Visibility.Hidden : Visibility.Visible; }
+        }
         void MakeRoom()
         {
+            OverThePhone();
             float wide = parts.layout.width; if (!(wide > 0f)) return; float col = WordRoom.Column(wide, zoomed); if (Mathf.Abs(col - column) > .5f) { column = col; chat.style.width = col; tasks.style.width = col; } promptKeys.style.maxWidth = (Thumbs > 0f ? Mathf.Clamp(layout.width - 2f * Thumbs, wide * .3f, wide * .94f) : wide * .94f) / zoomed;
             below.Clear(); SubsTop = layout.height; for (int i = 0; i < subs.childCount; i++) { var r = Place(subs[i]); if (r.width <= 0f) continue; below.Add(r); SubsTop = Mathf.Min(SubsTop, r.yMin); }
             var p = Place(prompt, -promptUp); if (p.width > 0f) { var k = Place(promptKeys.parent); p.x = k.x; p.width = k.width; } float up = WordRoom.Up(p, below); if (up != promptUp) { promptUp = up; prompt.Move(0, -up); }

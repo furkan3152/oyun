@@ -355,6 +355,14 @@ Look at these first, because only the real engine can show them:
 - **A failed Gradle step writes every environment variable into the log of the Editor, `OW_KEYSTORE_PASS` too.** Never keep or pass on the log of a failed release build, and start the Editor without other secrets in its environment. The key that signs test packages is `~/.android/debug.keystore`; it is made by itself, and a test package signed on another machine does not install over an older one.
 - After a build, a Gradle process may stay for a while and hold memory.
 
+**Looks repaired after the first phone pictures (28 December)**
+- Signs: `Shell.SignStrokes` draws the letters and the arrow, `emi_em_sign` lights only these; the plate is no lamp.
+- `HideShapes.Paint(..., cloth: true)` is the red curtain of the photo booth seen from inside.
+- `_RimOnly` in `OwChar.hlsl`: above 0 as before; below 0 it adds an edge of the light that is in the room, nothing in a black room. Danny's own copies of his materials use it (`DannyBody.Edge`), on every level.
+- `HudView.PhoneBox` is what the phone covers; subtitles and the camera's date keep clear of it.
+- Things lower than 6 cm do not go into the light maps. Whoever moves a taller prop after a bake leaves its shadow behind: bake that room again.
+- Many files under `Assets/Art` share their data with a copy elsewhere (hard links): write a new file and rename it over the old one.
+
 ## 4c. Two thumbs
 
 `Core/TouchHands.cs` says what fingers mean, `Core/TouchLayout.cs` which buttons are there and where, `UI/Views/TouchView.cs` draws them, `UI/Service/UIService.Touch.cs` ties them to the pages. All sizes are millimetres of glass. `TouchTests` holds them against ten screens, both hands and every size.

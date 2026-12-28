@@ -74,6 +74,7 @@ namespace OneWatching.Tests
         [Test] public void ADoorThePlanHasUnlockedOpensForTheSceneAtOnce()
         {
             var open = new DoorWant(false, 0f, false, false); var shut = new DoorWant(false, 0f, true, false); Assert.IsFalse(DoorWant.StillLocked(true, open)); Assert.IsTrue(DoorWant.StillLocked(true, shut)); Assert.IsTrue(DoorWant.StillLocked(true, null)); Assert.IsFalse(DoorWant.StillLocked(false, shut));
+            Assert.IsTrue(DoorWant.LocksOnceShut(false, shut)); Assert.IsFalse(DoorWant.LocksOnceShut(true, shut)); Assert.IsFalse(DoorWant.LocksOnceShut(false, open)); Assert.IsFalse(DoorWant.LocksOnceShut(false, null));
         }
 
         [Test] public void OnlyWhatTheBeatChangesIsTouched()

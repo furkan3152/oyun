@@ -100,9 +100,10 @@ Shader "OneWatching/Glass"
                 uint zone = OwZoneIndex(_ZoneId);
                 float3 ax, ay; PaneAxes(n0, ax, ay); float2 q = float2(dot(i.positionWS, ax), dot(i.positionWS, ay));
 
-                // Fingerprints, long tired streaks of the wiper, dust that settles in clouds.
+                // Fingerprints, long tired streaks of the wiper, dust that settles in clouds. Only the thick places count: between them the glass is clean, or the faces behind it are lost.
                 half smudge = OwSoft(q * 5.3) * OwSoft(q * 1.3 + 4), cloud = OwSoft(q * 0.7 + 2.7), streak = OwSoft(float2(q.x * 0.9 + q.y * 0.35, q.y * 11 - q.x * 2)) * OwSoft(q * float2(0.8, 2.1) + 9);
-                half dirt = _Dirt * (0.10 * cloud * cloud + 0.16 * streak * cloud + 0.55 * smudge * smudge);
+                half3 thick = max(0, half3(cloud - 0.45, streak - 0.18, smudge - 0.22));
+                half dirt = _Dirt * (0.20 * thick.x * thick.x + 0.10 * thick.y * cloud + 0.55 * thick.z * thick.z);
 
                 // Breath
                 float2 b = q - float2(dot(_Breath.xyz, ax), dot(_Breath.xyz, ay)); float br = max(_Breath.w, 0.001);
@@ -121,8 +122,8 @@ Shader "OneWatching/Glass"
 
                 half fres = 0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5);
                 half3 r = reflect(-v, n), amb = OwAmbient(zone, r), body = OwAmbient(zone, n);
-                half scatter = saturate(dirt + breath * 0.55 + crack * 0.8);
-                half3 color = amb * fres * 0.8 + body * (scatter * 0.55 + _BaseColor.a * _BaseColor.rgb);
+                half mist = saturate(breath * 0.85 + crack * 1.1), scatter = saturate(dirt + mist);
+                half3 color = amb * fres * 0.8 + body * (dirt * 0.3 + mist * 0.55 + _BaseColor.a * _BaseColor.rgb);
 
             #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0; inputData.positionWS = i.positionWS; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
@@ -136,8 +137,8 @@ Shader "OneWatching/Glass"
                     half room = 1;
                     #endif
                     half3 c = min(l.color * l.distanceAttenuation * room, 4);
-                    half3 h = SafeNormalize(l.direction + v);
-                    color += c * (min(pow(saturate(abs(dot(n, h))), gloss) * gloss * 0.02, 6) * (0.2 + fres) + scatter * (0.18 + 0.5 * pow(saturate(dot(-l.direction, v)), 6)));
+                    half3 h = SafeNormalize(l.direction + v); half toLamp = saturate(dot(-l.direction, v));
+                    color += c * (min(pow(saturate(abs(dot(n, h))), gloss) * gloss * 0.02, 6) * (0.2 + fres) + mist * (0.18 + 0.5 * pow(toLamp, 6)) + dirt * (0.03 + 0.3 * pow(toLamp, 20)));   // breath takes every light, dust only the one behind it
                 LIGHT_LOOP_END
             #endif
                 half alpha = saturate(_BaseColor.a + fres * 0.5 + scatter * 0.75);

@@ -6,9 +6,10 @@ namespace OneWatching
 {
     /// <summary>Plays the game unattended (-autoplay). Follows Ev.BotGoal, logs "BEAT id t=seconds" and quits: 0 on an ending, 2 when nothing moves for 180 game seconds, 3 on an exception.
     /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -until menu when the story has run out and the menu is back, -continue plays on after an ending is reached.
+    /// -habit runs,hides,... says how clumsy he is (BotHabits).
     /// -plan morning|redlight|hand|viral|eight behaves for one of the five endings, and any other ending is exit 2. -die, or -die "3,7", gets caught once in every way of the building, or in these; what is still missing at the end is exit 2 too.</summary>
     [ServiceProvider(1000), DefaultExecutionOrder(900)]
-    public sealed class AutoplayBot : MonoBehaviour
+    public sealed partial class AutoplayBot : MonoBehaviour
     {
         const float ReachForUse = 1.35f, NoteTime = 6f;
         readonly StallClock stall = new(); readonly List<Vector3> corners = new(); PathFollower path; BotGoal goal; bool has; float goalAge, planAt, pulse, t; string beat, shotDir, held; int shots, deaths, errors; bool quitting, answers, trace; float traceAt; BotPlan plan; BotDeaths die; readonly BotWait wait = new();
@@ -20,7 +21,7 @@ namespace OneWatching
             path = new PathFollower((int)GameState.Args.Num("seed", 1)); shotDir = GameState.Args.Str("shotdir"); if (shotDir != null) { Directory.CreateDirectory(shotDir); Debug.developerConsoleEnabled = false; }
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
             Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
-            Listen(true); every = GameState.Args.Num("shotevery", 0f); sparse = shotDir != null && GameState.Args.Has("sparse"); answers = GameState.Args.Has("answer"); trace = GameState.Args.Has("trace"); plan = BotPlan.Of(GameState.Args.Str("plan")); if (plan != null) { answers |= plan.Answers; Debug.Log($"PLAN {plan.Name}, wanted {plan.Ending}"); }
+            Listen(true); every = GameState.Args.Num("shotevery", 0f); sparse = shotDir != null && GameState.Args.Has("sparse"); answers = GameState.Args.Has("answer"); if (GameState.Args.Has("habit")) habits = new BotHabits(GameState.Args.Str("habit"), (int)GameState.Args.Num("seed", 1)); trace = GameState.Args.Has("trace"); plan = BotPlan.Of(GameState.Args.Str("plan")); if (plan != null) { answers |= plan.Answers; Debug.Log($"PLAN {plan.Name}, wanted {plan.Ending}"); }
         }
         // Everything that counts as progress. Named, so that a bot that is gone lets go of the events: its goal and its fingers must not touch the next run.
         void Listen(bool on)
@@ -30,7 +31,7 @@ namespace OneWatching
         }
         void OnSpeech(string id, float seconds) => wait.Speaks(seconds);
         void OnLine(string id) => stall.Progress("line " + id); void OnItem(string id, int n) => stall.Progress($"item {id} {n}"); void OnGame(MinigameKind k, MinigameResult r) => stall.Progress($"minigame {k} {t:0}"); void OnDone(string id) => stall.Progress("done " + id); void OnPanel(string id, bool on, string by) => stall.Progress($"panel {id} {on}"); void OnThing(string id, string what) => stall.Progress($"thing {id} {what}");
-        void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { stall.Progress("use " + id); if (has && goal.Id == id && goal.Kind is not ("hold" or "hide")) Finish(); /* a hand that has to stay there has only begun, and who has got into a locker is not done hiding */ } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
+        void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { if (errand != null && errandId == id) used = true; stall.Progress("use " + id); if (has && goal.Id == id && goal.Kind is not ("hold" or "hide")) Finish(); /* a hand that has to stay there has only begun, and who has got into a locker is not done hiding */ } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
         void OnDestroy() { if (path == null) return; GameInput.VirtualReset(); Listen(false); Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
 
@@ -42,12 +43,12 @@ namespace OneWatching
         void Spent() { if (beat != null) Debug.Log(wait.Tell(beat)); wait.Clear(); }
         void OnBeat(string id)
         {
-            Spent(); beat = id; Finish(); inBeat = 0f; owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
+            Spent(); beat = id; Finish(); inBeat = 0f; NewScene(); owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
-        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
+        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || gone > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
         void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } bool noWay, breath; float lightAt, endAt = -1, asked, reading, grip; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
@@ -64,7 +65,7 @@ namespace OneWatching
         void OnGoal(BotGoal g)
         {
             if (has && g.Kind == goal.Kind && g.Id == goal.Id) { goal = g; return; }
-            Finish(); goal = g; has = true; goalAge = 0; planAt = 0; stall.Progress($"goal {beat} {g.Kind} {g.Id}");
+            Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
         }
         void Finish() { has = false; path?.Clear(); Release(); }
         void Release() { if (held != null) { Press(held, false); held = null; } GameInput.VirtualMove(Vector2.zero); G.Player?.BotMove(Vector3.zero, false); }
@@ -81,18 +82,18 @@ namespace OneWatching
             bool due = pending.Count > 0 && t >= pending.Peek().at - .35f; if (due) drawTo = Time.frameCount + 3; if (sparse) UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = due || Time.frameCount < drawTo ? 1 : 1000;
             if (pending.Count > 0 && t >= pending.Peek().at) Shot(pending.Dequeue().name);
             if (endAt > 0 && t >= endAt) { Judge(); return; }
-            if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
+            scene += dt; if (GoesHome(dt)) return; if (stall.Tick(dt)) { Quit(2, "stalled in " + Facts()); return; }
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
-            if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
+            if (IsCaught(G.Player)) return; if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
             if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { Asked(G.Player, dt); return; } asked = 0f;
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
-            Lights(p); if (Dies(p, dt) || Aside(p, dt) || !has || OnEight(p)) return;
+            Lights(p); if (Dies(p, dt) || Aside(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
             if (goal.Target == default && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
-            goalAge += dt; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
+            goalAge += dt; if (Hesitates(p, dt)) return; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             // a paper he holds before his eyes: he reads it, then he puts it away
             if (GameInput.Suspended && BotRules.LeavesHiding(goal.Kind)) { Release(); if ((reading += dt) > NoteTime) { reading = 0f; G.UI?.BotChoose(0); } return; } reading = 0f; Duck(p);
             if (p.HidingIn != null && BotRules.LeavesHiding(goal.Kind)) { if (goalAge > .5f) { if (held != null) Release(); Tap("Interact"); } return; } // the story goes on somewhere else, so he comes out, as anybody would
@@ -151,9 +152,9 @@ namespace OneWatching
         }
         readonly HashSet<IInteractable> reached = new(); float lookAt;
         /// <summary>One of those that only move while nobody looks, and it is after him. Whoever has nothing else to do with his eyes keeps them on it.</summary>
-        static Vector3? Hunter(IPlayer p)
+        Vector3? Hunter(IPlayer p)
         {
-            Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } return at;
+            Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } if (at is { } there && habits is { Away: true } && Unwise) at = p.EyePos * 2f - there; /* he cannot look */ return at;
         }
         /// <summary>A question stands and tonight he is one who does not answer.</summary>
         bool Silent => plan is { Answers: false, ForTwo: false } && !answers && G.UI?.Answering != null;
@@ -272,7 +273,7 @@ namespace OneWatching
             if (dir == Vector3.zero) { dir = flat.normalized; planAt = 0; }
             if (Climbs(p, pos) || Opens(p, pos)) return false;
             if (!slow && handle == null) { var look = path.Next(target); look.y = pos.y + 1.55f; if ((look - pos).sqrMagnitude > 0.6f) p.AimAt(look); }
-            p.BotMove(dir, !slow && flat.magnitude > 6f); return false;
+            p.BotMove(dir, habits is { Runs: true } || habits is not { Walks: true } && !slow && flat.magnitude > 6f); return false;
         }
 
         void Shot(string name) { try { ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"{++shots:000}_{name}.png")); } catch (Exception x) { Debug.LogWarning("bot: no screenshot: " + x.Message); } }

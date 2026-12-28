@@ -253,19 +253,31 @@ def eventless(w, T):
 # ==================================================================== HUNTS
 def boss_speed(level, gap, looked=False):
     k, near, _ = LEVEL[level]; band = near + (1 - near) * min(1, max(0, (gap - 1) / 4.5)) if gap < 5.5 else 1 + min(.2, max(0, (gap - 9) * .025)); return BOSS * k * band * (1.12 if looked else 1)
+def roomy(a, least=100):
+    """the floor without its pockets: a hollow carton is no floor one runs on (100 cells of 0.2 m are 4 m2)"""
+    out = a.copy(); todo = a.copy(); nz, nx = a.shape
+    for k0, i0 in np.argwhere(a):
+        if not todo[k0, i0]: continue
+        todo[k0, i0] = False; got = [(k0, i0)]
+        for k, i in got:
+            for q in ((k + 1, i), (k - 1, i), (k, i + 1), (k, i - 1)):
+                if 0 <= q[0] < nz and 0 <= q[1] < nx and todo[q]: todo[q] = False; got.append(q)
+        if len(got) < least:
+            for q in got: out[q] = False
+    return out
 class Local:
     """one storey of a hunt: free floor on cells of 0.2 m, and what stops an eye"""
     def __init__(o, w, s):
         rr = [w.d['rooms'][b] for b in s['hunt']]; o.st = rr[0]['storey']; x0, z0, x1, z1 = min(r['rect'][0] for r in rr) - 9, min(r['rect'][1] for r in rr) - 9, max(r['rect'][2] for r in rr) + 9, max(r['rect'][3] for r in rr) + 9
         o.i0, o.k0 = max(0, int((x0 - X0) / CELL)) // 2 * 2, max(0, int((z0 - Z0) / CELL)) // 2 * 2; o.nx, o.nz = (min(NX, int((x1 - X0) / CELL)) - o.i0) // 2, (min(NZ, int((z1 - Z0) / CELL)) - o.k0) // 2
-        a = w.space(s['closed'], .3)[w.g.i[o.st] * N:(w.g.i[o.st] + 1) * N].reshape(NZ, NX)[o.k0:o.k0 + 2 * o.nz, o.i0:o.i0 + 2 * o.nx]; o.fine = a; o.a = a.reshape(o.nz, 2, o.nx, 2).any((1, 3)); o.a[[0, -1]] = False; o.a[:, [0, -1]] = False; o.f = o.a.ravel(); o.eye = w.sight(o.st, s['closed'])
+        a = w.space(s['closed'], .3)[w.g.i[o.st] * N:(w.g.i[o.st] + 1) * N].reshape(NZ, NX)[o.k0:o.k0 + 2 * o.nz, o.i0:o.i0 + 2 * o.nx]; o.fine = a; o.a = a.reshape(o.nz, 2, o.nx, 2).any((1, 3)); o.a[[0, -1]] = False; o.a[:, [0, -1]] = False; o.f = o.a.ravel(); o.walk = roomy(o.a); o.eye = w.sight(o.st, s['closed'])
     def cell(o, x, z): return int((z - Z0) / CELL - o.k0) // 2 * o.nx + int((x - X0) / CELL - o.i0) // 2
     def at(o, c): k, i = divmod(int(c), o.nx); return X0 + (o.i0 + 2 * i + 1) * CELL, Z0 + (o.k0 + 2 * k + 1) * CELL
     def snap(o, x, z, far=1.4):
         n = int(far / .2); k, i = int((z - Z0) / CELL - o.k0) // 2, int((x - X0) / CELL - o.i0) // 2; best = None
         for dk in range(-n, n + 1):
             for di in range(-n, n + 1):
-                if 0 < k + dk < o.nz and 0 < i + di < o.nx and o.a[k + dk, i + di] and (best is None or dk * dk + di * di < best[0]): best = (dk * dk + di * di, (k + dk) * o.nx + i + di)
+                if 0 < k + dk < o.nz and 0 < i + di < o.nx and o.walk[k + dk, i + di] and (best is None or dk * dk + di * di < best[0]): best = (dk * dk + di * di, (k + dk) * o.nx + i + di)
         return best and best[1]
     def clear(o, p, q):
         """may a body go straight from p to q"""

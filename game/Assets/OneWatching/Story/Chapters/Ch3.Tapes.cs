@@ -186,10 +186,20 @@ namespace OneWatching
 
         // ---- the flower
         static Vector3 DaffodilAt => By("studio_plinth_7", -.95f, .3f, .015f);
+        /// <summary>The place under her window where a flower can lie and be seen. The painted wall stands before it: what lies behind that is as good as thrown away, and nobody can reach it. So it comes forward to where the eye of whoever stands there finds it.</summary>
+        internal static Vector3 WindowSill()
+        {
+            const int Hard = 1 << 8 | 1 << 12 | 1 << 14; // the building, what stands in it and what blocks the eye, not whoever walks by
+            Vector3 eye = By("studio_window", .35f, 1.9f, 1.6f), at = By("studio_window", .35f, -.35f, .02f); for (int i = 0; i < 12; i++, at += Vector3.back * .12f)
+            {
+                var top = Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out var h, 1.6f, Hard, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * .01f : at; if (!Physics.Linecast(eye, top + Vector3.up * .12f, Hard, QueryTriggerInteraction.Ignore)) return top;
+            }
+            return By("studio_window", .35f, .8f, .02f);
+        }
         /// <summary>It lies at the foot of the seventh plinth and can be laid at her window. For this chapter, and for c5.05: whoever carries it may still do it there.</summary>
         public static void DryDaffodil(StoryContext c)
         {
-            string s = c.Get(Daffodil, ""); var sill = By("studio_window", .35f, -.35f, .02f); if (Physics.Raycast(sill + Vector3.up * 1.2f, Vector3.down, out var h, 1.6f, ~0, QueryTriggerInteraction.Ignore)) sill = h.point + Vector3.up * .01f; if (s == "laid") { c.Spawn("daffodil_dry", sill, 12f, "daffodil", true); return; }
+            string s = c.Get(Daffodil, ""); var sill = WindowSill(); if (s == "laid") { c.Spawn("daffodil_dry", sill, 12f, "daffodil", true); return; }
             void Lay() { c.Spot("daffodil_lay", sill + Vector3.up * .3f, "c3_10_ui_02", _ => { c.Set(Daffodil, "laid"); c.Sfx("put_down", sill, .25f); c.Spawn("daffodil_dry", sill, 12f, "daffodil", true); c.Return("c3.10"); c.S.Progress(); }, 0f, 2.2f); }
             if (s == "held") { Lay(); return; } c.Spawn("daffodil_dry", DaffodilAt, 64f, "daffodil", true); var up = c.Spot("daffodil_take", DaffodilAt + Vector3.up * .05f, "c3_10_ui_01", _ => { c.Set(Daffodil, "held"); c.Sfx("item_pick", DaffodilAt, .35f); G.World?.Despawn("daffodil"); Lay(); }, 0f, 2f);
             c.Beside(async b => { await Noticed(b, () => DaffodilAt, 5f, 1f, 20f); await b.Until(() => up.Uses > 0 || !Among(b.Room, "studio_1996")); if (up.Uses == 0) G.Run?.Mind.Note(Habit.CARE, false, "c3.10.return"); });

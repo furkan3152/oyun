@@ -78,6 +78,8 @@ namespace OneWatching
 
         // ---- saves
         readonly Dictionary<GameMode, SaveData> saves = new();
+        /// <summary>As if the program had been started again: what is on the disk counts.</summary>
+        internal void ForgetSaves() { disk.Flush(); saves.Clear(); }
         SaveData Saved(GameMode m) { if (!saves.TryGetValue(m, out var d)) saves[m] = d = disk.Read(m); return d; }
         public bool HasSave => HasSaveFor(GameMode.Story); public bool HasSaveFor(GameMode m) => Saved(m) != null;
         /// <summary>For the menu: beat, date, run time, difficulty of the saved run. Null when there is none.</summary>

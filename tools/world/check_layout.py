@@ -196,7 +196,7 @@ def shares(g, s, a, f):
         r = rooms[b]; pts += [g.cell(r['storey'], x, z) for x in np.arange(r['rect'][0] + 1, r['rect'][2], 2.) for z in np.arange(r['rect'][1] + 1, r['rect'][3], 2.) if f[g.cell(r['storey'], x, z)] and g.room(r['storey'], x, z) == b]
     pts = np.array(sorted(set(pts))); one = np.zeros(len(pts), int); two = one.copy(); good = np.zeros(len(pts), bool); lim = 10 / CELL; R_ = int(15 / CELL)
     for n, p in pl:
-        c = g.snap(a, p['storey'], p['pos'][0], p['pos'][2], 1.25)
+        c = g.snap(f, p['storey'], p['pos'][0], p['pos'][2], 1.25)      # from the floor he can walk on: a carton is hollow, and nobody walks to it from its own inside
         if c is None: continue
         o = g.i[p['storey']] * N; k, i = divmod(c - o, NX); k0, k1, i0, i1 = max(0, k - R_), min(NZ, k + R_), max(0, i - R_), min(NX, i + R_); w = a[o:o + N].reshape(NZ, NX)[k0:k1, i0:i1].copy(); w[[0, -1]] = False; w[:, [0, -1]] = False
         D = near_field(w.ravel(), i1 - i0, (k - k0) * (i1 - i0) + i - i0, 14 * lim + 1); q = pts - o; pk, pi = np.divmod(q, NX); ok = (q >= 0) & (q < N) & (pk >= k0) & (pk < k1) & (pi >= i0) & (pi < i1); v = np.full(len(pts), 1 << 30); v[ok] = D[(pk[ok] - k0) * (i1 - i0) + pi[ok] - i0]

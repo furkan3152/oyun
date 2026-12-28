@@ -1,4 +1,4 @@
-"""Static props of layout.json (or tools/world/props.json) as occluders and bouncers for the bake: flat mean colours, no textures."""
+"""Static props of layout.json (or tools/world/props.json) as occluders and bouncers for the bake: flat mean colours, no textures. Paper that lies on the floor stays out: it bakes black under itself, and is a hole in the floor as soon as it is moved."""
 import os, json, math, bpy, numpy as np
 from mathutils import Matrix
 from lib import blend
@@ -6,7 +6,7 @@ from lib.arch import L
 P = blend.ART + '/Props'; LIB = {}
 def items():
     f = blend.ROOT + '/tools/world/props.json'; a = L.get('props') or (json.load(open(f)) if os.path.exists(f) else []); a = a.get('props', a) if isinstance(a, dict) else a
-    return [p for p in a if not p.get('dynamic') and p.get('era', 'now') != '1996' and not set(p.get('extra') or {}) & {'alias', 'start', 'rides', 'swap'} and max(p.get('size') or [1]) >= .3 and os.path.exists(f"{P}/Models/{p['type']}.fbx")]
+    return [p for p in a if not p.get('dynamic') and p.get('era', 'now') != '1996' and not set(p.get('extra') or {}) & {'alias', 'start', 'rides', 'swap'} and max(p.get('size') or [1]) >= .3 and (p.get('size') or [1, 1])[1] >= .06 and os.path.exists(f"{P}/Models/{p['type']}.fbx")]
 def mat(name, D):
     n = 'PB_' + name
     if n in bpy.data.materials: return bpy.data.materials[n]

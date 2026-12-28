@@ -17,13 +17,13 @@ namespace OneWatching
 
         public void Begin(HideStyle s, int placeSeed, Layout.Anchor at)
         {
-            Shut(true); own.Clear(); Own(s, at);
+            Shut(true); own.Clear(); Own(s, at); cloth = own.Exists(r => r && r.name.StartsWith("curtain", StringComparison.OrdinalIgnoreCase));
             style = s; seed = placeSeed; on = HideShapes.Paints(s.View); push = open = openTo = openFor = 0f; lightT = 0f; light = -1f; row = pic = 0; picsNeeded = HideShapes.OwnPeek(s.View) ? 2 : 1; if (!on || !Build()) { on = false; return; }
             half = Mathf.Min(180f, s.Yaw + 62f); top = -Mathf.Min(86f, s.Up + 40f); bottom = Mathf.Min(86f, s.Down + 40f); Shell(meshes[0], HideShapes.Radius); Shell(meshes[1], HideShapes.Radius - .03f); foreach (var r in shells) r.enabled = false;
         }
         /// <summary>Something hangs before his eyes in this frame.</summary>
         public bool Shows => on && root.gameObject.activeSelf;
-        readonly List<Renderer> own = new(), mine = new(); bool shut = true;
+        readonly List<Renderer> own = new(), mine = new(); bool shut = true; /** what is painted is a curtain of this thing */ bool cloth;
         /// <summary>The thing he is inside of, as far as what is painted stands for it, and the leaf that closes behind him: it stands half a metre before his eyes, right behind the gap.</summary>
         void Own(HideStyle s, Layout.Anchor at)
         {
@@ -61,7 +61,7 @@ namespace OneWatching
         }
         void Paint()
         {
-            for (int n = 0; n < RowsAFrame && row < H; n++, row++) { float p = Mathf.Lerp(bottom, top, (row + .5f) / H); for (int x = 0; x < W; x++) px[row * W + x] = HideShapes.Paint(style.View, pic == Peek, Mathf.Lerp(-half, half, (x + .5f) / W), p, seed); }
+            for (int n = 0; n < RowsAFrame && row < H; n++, row++) { float p = Mathf.Lerp(bottom, top, (row + .5f) / H); for (int x = 0; x < W; x++) px[row * W + x] = HideShapes.Paint(style.View, pic == Peek, Mathf.Lerp(-half, half, (x + .5f) / W), p, seed, cloth); }
             if (row < H) return; pics[pic].SetPixels32(px); pics[pic].Apply(false); pic++; row = 0;
         }
         /// <param name="eye">where the eyes rest, not where they lean</param><param name="lamp">his own light is on</param>

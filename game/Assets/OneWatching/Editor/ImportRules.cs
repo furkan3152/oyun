@@ -87,7 +87,7 @@ namespace OneWatching.EditorTools
             m.isReadable = ArtNames.Read(assetPath);
             m.importBlendShapes = chars; if (chars) { m.importBlendShapeNormals = ModelImporterNormals.Calculate; m.normalSmoothingAngle = 180f; }
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; m.materialLocation = ModelImporterMaterialLocation.InPrefab; m.maxBonesPerVertex = 4; m.skinWeights = ModelImporterSkinWeights.Standard;
-            m.optimizeGameObjects = false; m.importAnimation = chars;
+            m.optimizeGameObjects = false; m.importAnimation = chars && !CharacterSetup.Still.Contains(assetPath);
             if (!chars) { m.animationType = ModelImporterAnimationType.None; return; }
             m.animationType = human ? ModelImporterAnimationType.Human : ModelImporterAnimationType.Generic; m.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             m.animationCompression = ModelImporterAnimationCompression.KeyframeReduction; m.animationRotationError = .1f; m.animationPositionError = .1f; m.animationScaleError = .5f; m.resampleCurves = true;

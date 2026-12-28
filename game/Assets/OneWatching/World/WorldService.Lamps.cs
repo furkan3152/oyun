@@ -16,7 +16,7 @@ namespace OneWatching.World
                 var s = board.Get(d.Id); var q = a.Rot; var at = a.Pos + q * Vector3.forward * .02f; WallPoint.Plate(mall, a.Pos, q, "emi_bulb"); string text = d.Kind == "timer" ? "ui_world_light_timer" : "ui_world_light_button";
                 buttons.Add(new WallPoint(d.Id, at, 1.8f, () => WallPoint.Text(text), () => s.Works, () => { G.Audio?.Sfx("switch_click", at, .8f); G.Enemies?.MakeNoise(at, .1f, "player"); s.Press(); }));
             }
-            if (mall.DaySigns.Count > 0) { signOn = mall.Bank.Shared("emi_em_exit"); signOff = mall.Bank.Shared("mat_metalpaint_green"); }
+            if (mall.DaySigns.Count > 0) { signOn = mall.Bank.Shared(Shell.SignGlow); signOff = mall.Bank.Shared("mat_metalpaint_green"); }
         }
         public ISwitch Switch(string id) => board?.Get(id);
         public void Stir(Vector3 at, string who = "player") { if (at.x < 150) board?.Stir(at, who); }

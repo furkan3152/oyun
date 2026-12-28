@@ -76,7 +76,7 @@ namespace OneWatching.World
         void Practicals()
         {
             Lamp L(string id, Vector3 at, Vector3 dir, Color c, float i, float range, float angle) { var l = LightKit.Make(id, root.position + at, dir, c, i, range, angle, root, mall, mall.BedZone, false); l.BuiltIn = true; l.Silent(true); lamps.Add(l); return l; }
-            L("bedroom_monitor", new Vector3(0, 1.0f, .02f), new Vector3(0, .06f, 1), new Color(.62f, .76f, 1), .085f, 4.5f, 118); L("bedroom_string", new Vector3(-.5f, 2.02f, 3.45f), Vector3.down, new Color(1, .7f, .38f), .055f, 3.4f, 0); L("bedroom_window", new Vector3(-1.85f, 1.7f, 2.0f), new Vector3(1, -.45f, -.1f), new Color(.45f, .58f, 1), .05f, 4, 100);
+            L("bedroom_monitor", new Vector3(0, 1.0f, .02f), new Vector3(0, .06f, 1), new Color(.84f, .91f, 1), .052f, 4.5f, 118); L("bedroom_string", new Vector3(-.5f, 2.02f, 3.45f), Vector3.down, new Color(1, .7f, .38f), .055f, 3.4f, 0); L("bedroom_window", new Vector3(-1.85f, 1.7f, 2.0f), new Vector3(1, -.45f, -.1f), new Color(.45f, .58f, 1), .05f, 4, 100);
             L("bedroom_lamp", new Vector3(-.68f, .79f, 3.46f), Vector3.down, new Color(1, .66f, .34f), .07f, 3.6f, 0);
             if (baked) foreach (var l in lamps) l.Light.range = Sh.PoolRange; // the room already has this light in its lightmap; people do not
         }

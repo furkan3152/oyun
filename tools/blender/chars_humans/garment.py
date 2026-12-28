@@ -174,4 +174,4 @@ def finish(g, L, out, low_level, tri_target=None, hems=True, nk=1.0):
     # normals of the light mesh follow the draped surface a little, the rest is in the map
     nl = fg.normals(v, f); tn = fg.bake_normal((v, f, uv, nl), hiN); tn = fg.blend_n(tn, dn)
     if hems: v, f, uv, W, nl = hem(v, f, uv, W, nl)
-    g.low = dict(v=v, f=f, uv=np.clip(uv, .0005, .9995), W=W, n=nl); g.img = {k: L.T.fill(a) for k, a in dict(BC=srgb(c), N=tn, MOS=np.stack([np.broadcast_to(met if met is not None else 0., c.shape[:2]), np.clip(L.AO, 0, 1), np.zeros(c.shape[:2]), smo], -1)).items()}; g.img['BC'] = getattr(L, 'plain', lambda im: im)(g.img['BC']); return g
+    g.low = dict(v=v, f=f, uv=np.clip(uv, .0005, .9995), W=W, n=nl); g.img = {k: L.T.fill(a) for k, a in dict(BC=srgb(c), N=tn, MOS=np.stack([np.broadcast_to(met if met is not None else 0., c.shape[:2]), .6 + .4 * np.clip(L.AO, 0, 1), np.zeros(c.shape[:2]), smo], -1)).items()}; g.img['BC'] = getattr(L, 'plain', lambda im: im)(g.img['BC']); return g

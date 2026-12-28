@@ -116,7 +116,7 @@ namespace OneWatching
         void Answer() { var id = answers.Take(); if (id == null) return; Click("ui_confirm"); askShown?.RemoveFromHierarchy(); Ev.Answered?.Invoke(id); }
         void TickPhone(float dt)
         {
-            if (phone == null) return; Beside(); Feed(phoneUp && live && Playing && phone.At == PhonePage.Live); if (!Playing) { askShown?.RemoveFromHierarchy(); stopShown?.RemoveFromHierarchy(); return; } var chatBox = hud.Q(null, "chat"); bool inChat = hudOn && live && !phoneUp && chatBox != null;
+            if (phone == null) return; hud.PhoneBox = phone.Case; Beside(); Feed(phoneUp && live && Playing && phone.At == PhonePage.Live); if (!Playing) { askShown?.RemoveFromHierarchy(); stopShown?.RemoveFromHierarchy(); return; } var chatBox = hud.Q(null, "chat"); bool inChat = hudOn && live && !phoneUp && chatBox != null;
             // a call goes before everything else
             if (ring != null)
             {

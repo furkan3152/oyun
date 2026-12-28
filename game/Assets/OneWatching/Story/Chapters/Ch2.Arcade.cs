@@ -97,7 +97,8 @@ namespace OneWatching
                 await b.Wait(1.2f); await b.Until(() => here > 9f || !Rail(), 12f); await Quiet(b); await b.Say("c2_23_danny_03"); await b.Wait(1f); G.UI?.Toast(StoryContext.T("c2_01_ui_noservice"), 2.4f); await b.Wait(3f); await Quiet(b); await b.Say("c2_23_danny_04"); posted = true;
             });
             c.Beside(async b => { await b.Until(() => here > 40f); b.Chat("c2_23_chat_01"); });
-            using var g = c.Goal("goto", "gallery_rail", StoryContext.Pos("gallery_rail"), 2f); while (true) { await c.Frame(); if (watching) continue; if (Rail() || Bench()) here += c.Dt; bool away = !Rail() && !Bench() && !c.Near("gallery_rail", 11f); if (away && (c.Now - t0 > 6f || c.Room != "concourse_f") || here > 25f && (posted && !c.S.Speaking && !Rail() && !Bench() || here > 56f) || c.Now - t0 > 120f) break; if (c.Speedrun && here > .2f) break; } await Quiet(c, 8f);
+            // Whoever goes out the way he came in, through the playhouse, has not walked past the rail yet: only from the gallery on can he leave it behind
+            float outside = c.Room == "concourse_f" ? c.Now : -1f; using var g = c.Goal("goto", "gallery_rail", StoryContext.Pos("gallery_rail"), 2f); while (true) { await c.Frame(); if (watching) continue; if (Rail() || Bench()) here += c.Dt; if (outside < 0f && c.Room == "concourse_f") outside = c.Now; bool away = !Rail() && !Bench() && !c.Near("gallery_rail", 11f); if (away && (outside < 0f ? c.Now - t0 > 45f : c.Now - outside > 6f || c.Room != "concourse_f") || here > 25f && (posted && !c.S.Speaking && !Rail() && !Bench() || here > 56f) || c.Now - t0 > 120f) break; if (c.Speedrun && here > .2f) break; } await Quiet(c, 8f);
         }
         static void RailEnd(StoryContext c) { G.World?.Despawn("second_phone"); }
 

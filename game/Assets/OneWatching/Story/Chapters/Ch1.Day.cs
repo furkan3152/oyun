@@ -13,16 +13,16 @@ namespace OneWatching
         {
             yield return new Beat { Id = "c1.01_intro_takes", Checkpoint = true, Setup = c => Day(c, "spawn_main"), Run = Intro };
             yield return new Beat { Id = "c1.02_mascot_selfie", Setup = c => Day(c, "peeky_selfie"), Run = Selfie, End = c => c.Set("peeky_star", true), Assume = c => c.Set("peeky_star", true) };
-            yield return new Beat { Id = "c1.21_ready_or_not", Setup = ReadySetup, Run = Ready, End = c => { FamilyGone(); c.Next ??= FirstOpenBit(c); } };
-            yield return new Beat { Id = "c1.03_giant_burger", Setup = c => Day(c, "food_counter"), Run = Burger, End = c => BitDone(c, 0) };
-            yield return new Beat { Id = "c1.04_mannequin_contest", Setup = c => Day(c, "bellamys_door"), Run = Contest, End = c => BitDone(c, 1) };
-            yield return new Beat { Id = "c1.05_free_play", Setup = c => Day(c, "arcade_center"), Run = FreePlay, End = c => BitDone(c, 2) };
-            yield return new Beat { Id = "c1.06_glass_floor", Setup = c => Day(c, "atrium_center"), Run = GlassFloor, End = c => BitDone(c, 3) };
+            yield return new Beat { Id = "c1.21_ready_or_not", Checkpoint = true, Setup = ReadySetup, Run = Ready, End = c => { FamilyGone(); c.Next ??= FirstOpenBit(c); } };
+            yield return new Beat { Id = "c1.03_giant_burger", Checkpoint = true, Setup = c => Day(c, "food_counter"), Run = Burger, End = c => BitDone(c, 0) };
+            yield return new Beat { Id = "c1.04_mannequin_contest", Checkpoint = true, Setup = c => Day(c, "bellamys_door"), Run = Contest, End = c => BitDone(c, 1) };
+            yield return new Beat { Id = "c1.05_free_play", Checkpoint = true, Setup = c => Day(c, "arcade_center"), Run = FreePlay, End = c => BitDone(c, 2) };
+            yield return new Beat { Id = "c1.06_glass_floor", Checkpoint = true, Setup = c => Day(c, "atrium_center"), Run = GlassFloor, End = c => BitDone(c, 3) };
             yield return new Beat { Id = "c1.07_dinners_ready", Checkpoint = true, Setup = DinnerSetup, Run = Dinner, End = c => c.Set("mom_called", true), Assume = c => c.Set("mom_called", true) }; yield return SupperScene.Beat;
             yield return new Beat { Id = "c1.08_closing_time", Checkpoint = true, Setup = ClosingSetup, Run = Closing, End = c => { G.Enemies?.SetCrowd("none"); G.Enemies?.Despawn("guard"); Shut(c); }, Assume = c => { if (G.Game != null && G.Game.ItemCount("photo_strip") == 0) G.Game.AddItem("photo_strip"); } };
             yield return new Beat { Id = "c1.09_mall_is_yours", Checkpoint = true, Setup = c => Night(c, "photo_booth", 3), Run = Yours, End = c => { if (c.Get(Camp, "") == "") MakeCamp(c, "sofa"); }, Assume = c => { if (c.Get(Camp, "") == "") c.Set(Camp, "sofa"); } };
             yield return new Beat { Id = "c1.10_scooter_run", Setup = c => Night(c, "scooter_start", 300), Run = Scooter, End = c => c.Viewers(912) };
-            yield return new Beat { Id = "c1.11_whos_filming", Setup = c => Night(c, "gallery_s", 912), Run = WhosFilming };
+            yield return new Beat { Id = "c1.11_whos_filming", Checkpoint = true, Setup = c => Night(c, "gallery_s", 912), Run = WhosFilming };
             yield return new Beat { Id = "c1.12_eighty_four_percent", Setup = c => Night(c, "atrium_center", 940), Run = EightyFour, End = c => { AfterTheLights(c); G.UI?.Hud(true); } };
         }
 

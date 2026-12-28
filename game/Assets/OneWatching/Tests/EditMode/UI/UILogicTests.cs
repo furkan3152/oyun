@@ -90,6 +90,17 @@ namespace OneWatching.Tests
                 var at = WordRoom.Caption(HudView.CaptionPoint(a, screen), size, screen, taken); var r = new Rect(at - size / 2, size); Assert.GreaterOrEqual(r.xMin, 0); Assert.LessOrEqual(r.xMax, wide); Assert.GreaterOrEqual(r.yMin, 0); Assert.LessOrEqual(r.yMax, 1080); foreach (var t in taken.GetRange(0, fixedThings)) Assert.IsFalse(WordRoom.Over(r, t), $"{a}: {r} on {t}");
             }
         }
+        [Test] public void FourSoundsFromOnePlaceStandUnderEachOther([Values(1728f, 1920f, 2460f)] float wide)
+        {
+            var screen = new Vector2(wide, 1080); foreach (var a in new float?[] { null, 0, 90, 180, -90, 45 })
+            {
+                var taken = new System.Collections.Generic.List<Rect> { new(wide / 2 - 620, 880, 1240, 60) }; for (int i = 0; i < 4; i++) { var size = new Vector2(260 + 40 * i, 44); var at = WordRoom.Caption(HudView.CaptionPoint(a, screen, 300), size, screen, taken); var r = new Rect(at - size / 2, size); foreach (var t in taken) Assert.IsFalse(WordRoom.Over(r, t), $"{a}: {r} on {t}"); taken.Add(r); }
+            }
+        }
+        [Test] public void WhatIsSaidStandsAboveThePhoneThatLooksOutOfHisPocket()
+        {
+            Rect said = new(986, 903, 488, 60), phone = new(345, 905, 1035, 175); float up = WordRoom.Up(said, new[] { phone }); Assert.AreEqual(phone.yMin - WordRoom.Gap, said.yMax - up, .6f); Assert.AreEqual(0f, WordRoom.Up(new Rect(1420, 903, 400, 60), new[] { phone }), "beside it"); Assert.IsTrue(WordRoom.Over(new Rect(110, 985, 260, 50), phone), "the date waits");
+        }
         [Test] public void NoCaptionIsLostWhenPeopleTalkOverEachOther()
         {
             var f = new SubtitleFlow(); f.Say("Danny", "one", 2, 84); f.Say("Danny", "two", 2, 84); Assert.AreEqual(2, f.Rows.Count, "the first one has not been read yet"); f.Say("Danny", "two", 2, 84); Assert.AreEqual(2, f.Rows.Count, "the same words are one line");

@@ -20,6 +20,7 @@ namespace OneWatching
         public Transform HandR { get; private set; } public Transform HandL { get; private set; } public GameObject Model => model; /** Between both hands when something large is carried. */ public Transform Between { get; }
         /// <summary>The legs belong to the story: no footsteps, and walking does not cancel it.</summary>
         public bool Scripted => motion.Scripted || clipOn; public bool WantsCamera => motion.WantsCamera; /** Danny is the one speaking. */ public bool Speaking;
+        /** he must stand out from a street that is lit by its walls only: so many times the light of the room on his edge */ const float Edge = 5f; readonly Dictionary<Material, Material> mine = new();
         public DannyBody(Transform owner) { this.owner = owner; Between = new GameObject("CarryPoint").transform; Between.SetParent(owner, false); Between.localPosition = new Vector3(0f, 1.0f, 0.42f); }
 
         public void TryLoad()
@@ -27,8 +28,9 @@ namespace OneWatching
             if (tried) return; tried = true;
             var src = AssetCatalog.Get<GameObject>("Danny"); if (src == null) { Debug.LogWarning("Player: model 'Danny' is missing; he has no visible body or hands."); return; }
             model = UnityEngine.Object.Instantiate(src, owner, false); model.name = "Body"; model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); Phys.SetLayer(model.transform, Phys.Player);
-            foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false;
+            foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false; Rig.Straighten(model);
             var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in all) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].HasProperty("_RimOnly")) { if (!mine.TryGetValue(ms[i], out var m)) { mine[ms[i]] = m = new Material(ms[i]); m.SetFloat("_RimOnly", -Edge); } ms[i] = m; } r.sharedMaterials = ms; }
             foreach (var r in all)
             {
                 if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; /* the box a body is left out by was measured standing: sitting before the camera or lying down he would lose his body and his shadow */ var box = s.localBounds; box.Expand(3.2f); s.localBounds = box; var torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
@@ -111,12 +113,18 @@ namespace OneWatching
             for (int s = 0; s < 2; s++) { var l = thumbs[s]; for (int i = 0; i < l.Length; i++) { var t = l[i].T; t.localRotation = l[i].Rest; var q = t.rotation; t.rotation = Quaternion.Slerp(q, Quaternion.FromToRotation(q * l[i].Along, PhoneHold.ThumbAtTheEnd(i, s == 0, turn)) * q, thumbW); } }
         }
         void Set(int k, float v) { v = Mathf.Clamp01(v); if (Mathf.Abs(v - faceNow[k]) < 0.004f) return; faceNow[k] = v; foreach (var s in face[k]) s.R.SetBlendShapeWeight(s.I, v * 100f); }
-        public void Dispose() { back.Dispose(); held?.Dispose(); clips?.Dispose(); foreach (var s in skins) if (s.Torso) UnityEngine.Object.Destroy(s.Torso); if (model) UnityEngine.Object.Destroy(model); }
+        public void Dispose() { back.Dispose(); held?.Dispose(); clips?.Dispose(); foreach (var s in skins) if (s.Torso) UnityEngine.Object.Destroy(s.Torso); if (model) UnityEngine.Object.Destroy(model); foreach (var m in mine.Values) UnityEngine.Object.Destroy(m); mine.Clear(); }
     }
 
     /// <summary>Small helpers for the shared humanoid skeleton (Hips, LeftUpperArm, LeftHand, LeftIndexProximal, PropL ...).</summary>
     static class Rig
     {
+        /// <summary>Puts a fresh copy into the pose its mesh was bound in: arms out, palms down, every finger straight. A model comes out of the import standing in the first frame of one of its clips, with bent fingers, and whatever measures its rest there bends them twice.</summary>
+        public static void Straighten(GameObject model)
+        {
+            var at = new Dictionary<Transform, Matrix4x4>(); foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (s.sharedMesh == null) continue; var b = s.bones; var bind = s.sharedMesh.bindposes; var m = s.transform.localToWorldMatrix; for (int i = 0; i < b.Length && i < bind.Length; i++) if (b[i] && !at.ContainsKey(b[i])) at[b[i]] = m * bind[i].inverse; }
+            Down(model.transform); void Down(Transform t) { if (at.TryGetValue(t, out var m)) t.SetPositionAndRotation(m.GetColumn(3), m.rotation); for (int i = 0; i < t.childCount; i++) Down(t.GetChild(i)); }
+        }
         public static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) { var f = Find(t.GetChild(i), name); if (f != null) return f; } return null; }
         public static bool Under(Transform t, string name) { for (; t != null; t = t.parent) if (t.name == name) return true; return false; }
         public static bool IsArm(string n) => n.EndsWith("Arm", StringComparison.Ordinal) || n.EndsWith("Hand", StringComparison.Ordinal) || n.Contains("Thumb") || n.Contains("Index") || n.Contains("Middle") || n.Contains("Ring") || n.Contains("Little");

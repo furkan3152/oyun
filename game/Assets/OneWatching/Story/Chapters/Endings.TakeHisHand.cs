@@ -25,7 +25,7 @@ namespace OneWatching
             const string Seven = "studio_plinth_7"; public static bool Is => G.Layout != null && G.Layout.Has(Seven) && G.Layout.Has("studio_center") && G.Layout.Has("studio_door"); static Layout.Anchor A => StoryContext.At(Seven);
             public static Vector3 F => A.Forward; public static Vector3 L => A.Rot * Vector3.left; public static float Yaw => A.Yaw; public static Vector3 V(float ahead, float left, float up = 0f) => A.Pos + F * ahead + L * left + Vector3.up * up;
             /** from the middle of the room, east and north */ public static Vector3 C(float east, float north, float up = 0f) => StoryContext.Pos("studio_center") + new Vector3(east, up, north); public static Vector3 House => StoryContext.Up("studio_audience", 1.3f) + Vector3.right * 2.3f;
-            public static Vector3 Candle => StoryContext.Pos("studio_door") + new Vector3(1.05f, 0.02f, 0.35f); public static Vector3 Sill { get { var p = StoryContext.Pos("studio_window") + new Vector3(0.35f, 0f, 0.35f); return Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 1.6f, ~0, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * 0.01f : p; } }
+            public static Vector3 Candle => StoryContext.Pos("studio_door") + new Vector3(1.05f, 0.02f, 0.35f); public static Vector3 Sill => Ch3.WindowSill();
             public static Vector3 Top(string anchor) { var p = StoryContext.Pos(anchor); return Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var h, 1.8f, ~0, QueryTriggerInteraction.Ignore) && h.point.y < p.y + 0.6f ? h.point : p + Vector3.up * 0.192f; }
         }
 

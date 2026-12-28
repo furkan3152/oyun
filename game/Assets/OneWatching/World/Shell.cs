@@ -71,12 +71,35 @@ namespace OneWatching.World
             var q = Quaternion.Euler(0, f.Yaw, 0); string look = f.Look ?? "", mat = f.Sealed || look.Contains("steel") ? "mat_steel" : look.Contains("shutter") || look.Contains("hatch") ? "mat_corrugated" : look.Contains("boards") ? "mat_planks_old" : look.Contains("wooden") ? "mat_wood_oak" : look.Contains("stone") ? "mat_stone" : "mat_cardboard";
             foreach (var r in FrontPieces(l, f)) b.Box(mat, f.Pos + q * new Vector3(r.center.x, r.center.y, l.WallThickness / 2 + .015f), new Vector3(r.width, r.height, .03f), q);
         }
-        /// <summary>A green sign with the arrow the reader sees. Whoever reads it looks at its face, so his right is its left.</summary>
-        public static void Sign(Builder b, Layout.SignDef s, string face, string mark)
+        public const string SignPlate = "mat_plastic_white", SignGlow = "emi_em_sign";
+        /// <summary>
+        /// A sign that says EXIT and where: a white case, only the letters and the arrow glow, so it can be read and is no lamp of its own. Seen from the front the
+        /// arrow is the one of the plan. Who sees the back walks away from the way out: he gets the same direction from his side, and an arrow that turns round where the front says straight on.
+        /// </summary>
+        public static void Sign(Builder b, Layout.SignDef s, string plate = SignPlate, string glow = SignGlow)
         {
-            var q = Quaternion.Euler(0, s.Yaw, 0); bool hangs = s.Kind == "hanging"; var size = hangs ? new Vector3(.52f, .22f, .05f) : new Vector3(.34f, .16f, .03f); b.Box(face, s.Pos, size, q); if (hangs) for (int k = -1; k <= 1; k += 2) b.Box("mat_darkmetal", s.Pos + q * new Vector3(k * .2f, .24f, 0), new Vector3(.012f, .28f, .012f), q);
-            float turn = s.Arrow == "left" ? 90 : s.Arrow == "right" ? -90 : 0, z = size.z / 2 + .003f, u = size.y * .3f; var a = q * Quaternion.Euler(0, 0, -turn); var at = s.Pos + q * new Vector3(0, 0, z); b.Box(mark, at - a * Vector3.up * (u * .3f), new Vector3(u * .28f, u * 1.4f, .004f), a);
-            for (int k = -1; k <= 1; k += 2) b.Box(mark, at + a * new Vector3(k * u * .32f, u * .3f, 0), new Vector3(u * .28f, u * 1.05f, .004f), a * Quaternion.Euler(0, 0, k * 45));
+            var q = Quaternion.Euler(0, s.Yaw, 0); bool hangs = s.Kind == "hanging"; var size = hangs ? new Vector3(.52f, .22f, .05f) : new Vector3(.40f, .17f, .03f); b.Box(plate, s.Pos, size, q); if (hangs) for (int k = -1; k <= 1; k += 2) b.Box("mat_darkmetal", s.Pos + q * new Vector3(k * .2f, .24f, 0), new Vector3(.012f, .28f, .012f), q);
+            for (int side = 1; side >= (hangs ? -1 : 1); side -= 2) foreach (var (from, to, wide) in SignStrokes(s.Arrow, side < 0))
+            {
+                // Whoever reads it looks at its face, so his right is its left.
+                Vector3 At(Vector2 p) => s.Pos + q * new Vector3(-p.x * size.y * side, p.y * size.y, (size.z / 2 + .004f) * side); var u = (to - from).normalized * (wide / 2); var v = new Vector2(-u.y, u.x); b.Quad(glow, At(from - v), At(to - v), At(to + v), At(from + v));
+            }
+        }
+        /// <summary>The strokes of the letters and of the arrow as the reader sees them: x to his right, y up, in heights of the plate. The plate is 2.36 wide.</summary>
+        public static List<(Vector2 from, Vector2 to, float wide)> SignStrokes(string arrow, bool back)
+        {
+            var l = new List<(Vector2, Vector2, float)>(); void L(float x0, float y0, float x1, float y1, float w = .11f) => l.Add((new Vector2(x0, y0), new Vector2(x1, y1), w));
+            string a = !back ? arrow : arrow switch { "left" => "right", "right" => "left", "ahead" => "back", "back" => "ahead", _ => arrow }; float x = a == "left" ? -.50f : -.94f, h = .27f;
+            L(x + .055f, -h, x + .055f, h); foreach (float y in new[] { -h + .055f, 0, h - .055f }) L(x + .11f, y, x + (y == 0 ? .30f : .34f), y);
+            L(x + .45f, -h + .03f, x + .75f, h - .03f, .12f); L(x + .45f, h - .03f, x + .75f, -h + .03f, .12f); L(x + .90f, -h, x + .90f, h); L(x + 1.20f, -h, x + 1.20f, h - .11f); L(x + 1.02f, h - .055f, x + 1.38f, h - .055f);
+            float c = a == "left" ? -.88f : .80f; const float t = .085f; void Head(Vector2 tip, Vector2 d) { var n = new Vector2(-d.y, d.x); foreach (int k in new[] { -1, 1 }) { var e = tip - d * .19f + n * (k * .19f); l.Add((e, tip, t)); } }
+            switch (a)
+            {
+                case "left": L(c - .16f, 0, c + .20f, 0, t); Head(new Vector2(c - .20f, 0), Vector2.left); break; case "right": L(c - .20f, 0, c + .16f, 0, t); Head(new Vector2(c + .20f, 0), Vector2.right); break;
+                case "back": L(c + .22f, -.27f, c + .22f, .20f, t); L(c + .2625f, .2425f, c - .1225f, .2425f, t); L(c - .08f, .20f, c - .08f, -.20f, t); Head(new Vector2(c - .08f, -.26f), Vector2.down); break;
+                default: L(c, -.27f, c, .20f, t); Head(new Vector2(c, .27f), Vector2.up); break;
+            }
+            return l;
         }
         /// <summary>In the cabin of a lift, which belongs to this room and lies outside it: it has a lining of its own.</summary>
         static bool Shaft(Layout l, Layout.Room r, Vector3 p) { var q = new Vector2(p.x, p.z); if (r.XZ.Contains(q)) return false; foreach (var d in l.Lifts.Values) if (d.Shaft.Contains(q)) return true; return false; }

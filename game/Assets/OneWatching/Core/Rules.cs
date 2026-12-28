@@ -16,7 +16,7 @@ namespace OneWatching
         /// <summary>Places to go on from, in the order of play: c2.21 stands before c2.04.</summary>
         public static readonly string[] Checkpoints =
         {
-            "c0.02_refresh", "c1.01_intro_takes", "c1.07_dinners_ready", "c1.08_closing_time", "c1.09_mall_is_yours",
+            "c0.02_refresh", "c1.01_intro_takes", "c1.21_ready_or_not", "c1.03_giant_burger", "c1.04_mannequin_contest", "c1.05_free_play", "c1.06_glass_floor", "c1.07_dinners_ready", "c1.08_closing_time", "c1.09_mall_is_yours", "c1.11_whos_filming",
             "c2.01_first_person", "c2.21_get_your_bag", "c2.04_good_luck_doll", "c2.05_bellamys_three_wires", "c2.06_under_the_lamp", "c2.22_the_light_comes_on", "c2.07_arcade_noise", "c2.23_look_what_i_did", "c2.09_nothing_happens", "c2.10_music_is_on",
             "c3.01_light_is_looking", "c3.02_sixty_one", "c3.03_tape_opening_day", "c3.21_the_dock", "c3.05_chapel", "c3.07_generator", "c3.09_nells_window", "c3.10_tape_the_line",
             "c4.01_night_lock", "c4.02_tv_wall", "c4.04_security_office", "c4.06_walk_it_from_memory", "c4.21_good_night", "c4.07_help_arrives", "c4.08_credits", "c4.22_eight_plates", "c4.23_he_lives_here", "c4.24_level_p", "c4.25_above", "c4.09_crackers", "c4.10_unique_viewers",

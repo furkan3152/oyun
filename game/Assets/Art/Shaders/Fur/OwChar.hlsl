@@ -36,7 +36,7 @@ half _CoatSmoothness;
 half _CrackAmount;
 float _CrackScale;
 half _CrackDepth;
-half _RimOnly;          // figures that must stay outlines (guard, officers): 0..1
+half _RimOnly;          // figures that must stay outlines (guard, officers): 0..1. Below 0: an edge of the light of the room on top (Danny)
 half _Cutoff;           // hair and lashes with alpha
 CBUFFER_END
 
@@ -299,7 +299,9 @@ half4 OwForward(Varyings i, bool front : SV_IsFrontFace) : SV_Target
     LIGHT_LOOP_END
 #endif
     // Backlit figures: keep only what comes round the edge. No faces.
-    color *= lerp(1, saturate(0.015 + fres * 1.6), rimOnly);
+    color *= lerp(1, saturate(0.015 + fres * 1.6), saturate(rimOnly));
+    // Below nought (Danny, seen from behind): so many times the light of the room comes round his edge, or he is a hole in the picture. In a black room it is nothing.
+    color += irradiance * (s.albedo + 0.12) * (max(-rimOnly, 0) * (0.12 + 0.88 * fres) * s.occlusion);
     color += _EmissionColor.rgb * tex.rgb;
     color = BlendDistanceFog(color, i.positionCS); return half4(ClampExposed(inputData.preExposureMultiplier * color), 1);
 }

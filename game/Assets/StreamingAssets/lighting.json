@@ -3238,6 +3238,16 @@
    "range": 5,
    "shadow": false
   },
+  "booth_sign": {
+   "room": "concourse_g",
+   "fit": "lightbox",
+   "source": "prop:photo_booth",
+   "pos": [-22.4, 2.3, 2.75],
+   "hex": "#ffd9a4",
+   "intensity": 1.6,
+   "range": 6.5,
+   "shadow": false
+  },
   "vend_g": {
    "room": "concourse_g",
    "fit": "vending",
@@ -5553,7 +5563,7 @@
    "state": "closed_night",
    "see": ["concourse_g", "concourse_f", "entrance", "playhouse"],
    "key": "moon_roof",
-   "lamps": {"moon_roof": 1.0, "vend_g": 1.0, "vend_f": 1.0, "win_bell_l": 1.0, "win_bell_r": 1.0, "win_toys": 1.0, "play_night": 1.0, "starlite": 1.0},
+   "lamps": {"moon_roof": 1.0, "vend_g": 1.0, "vend_f": 1.0, "win_bell_l": 1.0, "win_bell_r": 1.0, "win_toys": 1.0, "play_night": 1.0, "starlite": 1.0, "booth_sign": 1.0},
    "silhouette": "Danny small on the glass floor in a tall column of moonlight",
    "eye": "up, into the glass roof",
    "walk": "from pool to pool, up the stopped stairs",

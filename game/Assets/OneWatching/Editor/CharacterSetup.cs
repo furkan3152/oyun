@@ -29,13 +29,32 @@ namespace OneWatching.EditorTools
             var r = new List<HumanBone>(); foreach (var t in traits) { string b = t.Replace(" ", ""); if (bones.Contains(b)) r.Add(new HumanBone { humanName = t, boneName = b, limit = new HumanLimit { useDefaultValues = true } }); }
             return r;
         }
+        /// <summary>Files that are being read without their clips. A file with clips comes out of the import standing in the first frame of the first one, and an avatar measured on that takes the frame for the T-pose: every clip is then bent by it, arms behind the back, hips askew.</summary>
+        public static readonly HashSet<string> Still = new(); const string Measured = "measured in its T-pose";
+        /// <summary>Arms out to both sides, straight, and legs down: the pose an avatar has to be measured in.</summary>
+        public static bool TPose(Transform root, out string why)
+        {
+            var at = new Dictionary<string, Vector3>(); void Walk(Transform t, Vector3 p, Quaternion q) { at[t.name] = p; for (int i = 0; i < t.childCount; i++) { var c = t.GetChild(i); Walk(c, p + q * c.localPosition, q * c.localRotation); } }
+            Walk(root, Vector3.zero, Quaternion.identity); why = null; foreach (var (from, to, way) in new[] { ("LeftUpperArm", "LeftLowerArm", 0), ("LeftLowerArm", "LeftHand", 0), ("RightUpperArm", "RightLowerArm", 0), ("RightLowerArm", "RightHand", 0), ("LeftUpperLeg", "LeftLowerLeg", 1), ("RightUpperLeg", "RightLowerLeg", 1) })
+            {
+                if (!at.TryGetValue(from, out var a) || !at.TryGetValue(to, out var b)) continue; var d = (b - a).normalized; float k = way == 0 ? Mathf.Abs(d.x) : -d.y; if (k < .94f) { why = $"{from} points to {d:0.00}"; return false; }
+            }
+            return true;
+        }
         static bool Avatar(ModelImporter m, string path)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (go == null) return false; var all = go.GetComponentsInChildren<Transform>(true); var human = Map(new HashSet<string>(all.Select(t => t.name)), HumanTrait.BoneName);
             if (human.Count < 15) { Debug.LogWarning($"Characters: {path} has only {human.Count} known bones, humanoid mapping is left to the importer"); return false; }
-            var d = m.humanDescription; if (d.human != null && d.human.Length == human.Count && d.skeleton != null && d.skeleton.Length == all.Length && d.human.Zip(human, (a, b) => a.humanName == b.humanName && a.boneName == b.boneName).All(x => x)) return false;
+            var d = m.humanDescription; bool known = d.human != null && d.human.Length == human.Count && d.skeleton != null && d.skeleton.Length == all.Length && d.human.Zip(human, (a, b) => a.humanName == b.humanName && a.boneName == b.boneName).All(x => x);
+            // the importer's own guess straightens the arms of that first frame but leaves them twisted, so the look of the skeleton proves nothing: a file that was measured here says so
+            bool moves = m.importedTakeInfos is { Length: > 0 }; if (known && (!moves || m.userData == Measured)) return false;
+            if (moves)
+            {
+                Still.Add(path); try { m.SaveAndReimport(); go = AssetDatabase.LoadAssetAtPath<GameObject>(path); all = go.GetComponentsInChildren<Transform>(true); } finally { Still.Remove(path); }
+                if (!TPose(go.transform, out var why)) Debug.LogError($"Characters: {path} does not rest in a T-pose, its clips will be bent: {why}");
+            }
             d.human = human.ToArray(); d.skeleton = all.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray();
-            d.upperArmTwist = d.lowerArmTwist = d.upperLegTwist = d.lowerLegTwist = .5f; d.armStretch = d.legStretch = .05f; d.feetSpacing = 0f; d.hasTranslationDoF = false; m.humanDescription = d; m.autoGenerateAvatarMappingIfUnspecified = false; return true;
+            d.upperArmTwist = d.lowerArmTwist = d.upperLegTwist = d.lowerLegTwist = .5f; d.armStretch = d.legStretch = .05f; d.feetSpacing = 0f; d.hasTranslationDoF = false; m.humanDescription = d; m.autoGenerateAvatarMappingIfUnspecified = false; if (moves) m.userData = Measured; Debug.Log($"Characters: {path} measured in its T-pose"); return true;
         }
         static void Check(string path) { var a = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault(); if (a == null || !a.isValid || !a.isHuman) Debug.LogError($"Characters: {path} has no valid humanoid avatar"); }
 

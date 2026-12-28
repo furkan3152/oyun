@@ -27,7 +27,7 @@ namespace OneWatching
             if (tried || body.Model == null) return; tried = true;
             bool own = AssetCatalog.Has<GameObject>("Danny_FP"); // sleeves and hands made for this view, origin at the eye; without them the arms are cut from the body
             var src = AssetCatalog.Get<GameObject>(own ? "Danny_FP" : "Danny"); if (src == null) return;
-            model = UnityEngine.Object.Instantiate(src, cam, false); model.name = "Arms"; model.transform.SetLocalPositionAndRotation(own ? Vector3.zero : new Vector3(0f, -1.55f, -0.05f), Quaternion.identity); foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) UnityEngine.Object.Destroy(a);
+            model = UnityEngine.Object.Instantiate(src, cam, false); model.name = "Arms"; model.transform.SetLocalPositionAndRotation(own ? Vector3.zero : new Vector3(0f, -1.55f, -0.05f), Quaternion.identity); foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) UnityEngine.Object.Destroy(a); Rig.Straighten(model);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is SkinnedMeshRenderer s) || s.sharedMesh == null) { r.enabled = false; continue; }
