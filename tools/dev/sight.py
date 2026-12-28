@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--lamps: only what the lamps light] [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about ten minutes and 1.5 GB
 Every room is a place to stand, large ones are cut into parts of VIEW metres. From many heights and spots of each part rays go out in all directions. A thing or a part of a room model (material and part of the room, as World/Merged.cs cuts it) that no ray meets is not drawn from there.
-On the safe side: only room models hide anything, never a prop, a door leaf or a pane, for all of those can move or break; a wall seen from behind hides nothing either; and what is seen from the next part of a room, or from the other side of a doorway, counts as seen from here.
+On the safe side: only room models hide anything, never a prop, a door leaf or a pane, for all of those can move or break; a door is looked for wherever its leaf can turn to; a wall seen from behind hides nothing either; and what is seen from the next part of a room, or from the other side of a doorway, counts as seen from here.
 For the lamps that stay where they are it also writes what they light first: only that is drawn into their shadows.
 Do it again after the layout, a lamp, a room model or the size of a prop has changed. Until then the game draws every new or moved thing from everywhere; tests/EditMode/World/SightMapTests.cs says how much of the file is out of date."""
 import base64, json, math, multiprocessing, os, sys, time
@@ -34,6 +34,9 @@ def scene():
         if zone < 0 or t not in B.C or not os.path.exists(f) or B.rooms[zone] == 'bedroom': continue
         a = math.radians(-p.get('yaw', 0)); m = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); k = key('#' + p['id']); props[p['id']] = [round(float(v) * 10) for v in pos]
         for q in meshes.read(f): T.append((q.P @ m.T + pos).astype(np.float32)); K.append(np.full(len(q.P), k, np.int32)); S.append(np.zeros(len(q.P), bool))
+    for name, d in B.L['doors'].items():  # a box round every place its leaf can turn to; it hides nothing
+        pos = B.V3(d['pos']); w = d['w'] + .15; lo, hi = pos + [-w, 0, -w], pos + [w, d['h'] + .1, w]; k = key('#door:' + name); props['door:' + name] = [round(float(v) * 10) for v in pos]; c = np.array([[(lo, hi)[i >> a & 1][a] for a in range(3)] for i in range(8)])
+        q = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; t = c[np.array([[(a, b, e), (a, e, f)] for a, b, e, f in q]).reshape(-1, 3)]; T.append(t.astype(np.float32)); K.append(np.full(len(t), k, np.int32)); S.append(np.zeros(len(t), bool))
     return keys, props, np.concatenate(T).astype(np.float32), np.concatenate(K), np.concatenate(S)
 CUT = {n for n, m in json.load(open(B.ART + 'Env/manifest.json'))['materials'].items() if 'alpha' in m} | {n for n, m in json.load(open(B.ART + 'Props/materials.json')).get('materials', {}).items() if m.get('surface') in ('transparent', 'cutout')}
 def SOLID(n): return n not in CUT and not any(w in n for w in ('grate', 'grating', 'mesh', 'leaf', 'leaves', 'net', 'fence', 'decal', 'curtain', 'glass', 'poster'))

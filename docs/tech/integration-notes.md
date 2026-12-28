@@ -99,6 +99,8 @@ Played again with other seeds and with habits that are really played (`-habit`, 
 - **Every hiding place has a way in** (`HidingTests`, both malls): he stands before it, looks, presses, is in it and comes out again. Until then only the story had put him into most of them, and it asks no wall.
 - **Off the roof in c4.09:** the ladder over the exit corridor leads down into a corridor whose door is locked. The way back is the same ladder; the story on the roof waits. Nobody tells him so.
 - The tester stood still on long ways because its patience (40 s) also counted while it walked. It counts only while it does not get on (`AutoplayBot.Gets`).
+- **Two Editors, one save.** Every test run writes to the same folder `bot` of the user, whichever copy of the project it is, and `-wipe` empties it. A test that starts in one copy takes the save from the night that is played in the other: "nothing to continue". Give each its own with `-profile <name>`.
+- **c3.03 and c3.04 with a dark television:** whoever leaves the room stops the ninety seconds; they go on when he is back, or he goes on without the tape. The tester did not know where to go in the meantime (`Socket` tells it now).
 - Open: the pressure valve of c3.07 kills nearly everybody the first time (the look over the shoulder is the only way to know); of the six glimpses `glass` has never come in a run, and `first` once in fifteen; repairs and the inputs of the endings are solved by the bot itself and say nothing about hands.
 
 ### Voices that are crackle (27 December)

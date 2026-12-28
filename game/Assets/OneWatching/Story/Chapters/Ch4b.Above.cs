@@ -34,8 +34,10 @@ namespace OneWatching
         /// <summary>The button without a number. It has been pressed more often than all the others together.</summary>
         static void Climb(StoryContext c)
         {
-            string Storey() { string best = "B"; float d = float.MaxValue; foreach (var (s, a) in stops) { float f = Mathf.Abs(StoryContext.Pos(a).y - c.Me.y); if (f < d) { d = f; best = s; } } return best; } var here = Storey(); var at = here == "G" ? "lift_g_door" : here == "F" ? "lift_f_door" : "lift_b_e_door"; string door = here == "G" ? "d_lift_g" : here == "F" ? "d_lift_f" : "d_lift_b_e";
-            Ride(c, at, door, () => "lift_" + Storey() + "_to_C", () => OverTheCeiling(c)); c.Beside(async b => { while (!OverTheCeiling(b)) { await b.Until(() => InLift(b)); await b.Until(() => !InLift(b) || GameInput.IdleSeconds > 18f); if (InLift(b) && Button("lift_" + Storey() + "_to_C") is { Enabled: true } blank) { b.Anim("desk_reach"); blank.OnInteract(); await b.Wait(5f); } } });
+            string Storey() { string best = "B"; float d = float.MaxValue; foreach (var (s, a) in stops) { float f = Mathf.Abs(StoryContext.Pos(a).y - c.Me.y); if (f < d) { d = f; best = s; } } return best; }
+            // The button he needs is the one on the floor where he is now: he may have gone for a walk since.
+            c.Beside(async b => { while (!OverTheCeiling(b)) { var here = Storey(); bool Gone() => !InLift(b) && Storey() != here; Ride(b, here == "G" ? "lift_g_door" : here == "F" ? "lift_f_door" : "lift_b_e_door", here == "G" ? "d_lift_g" : here == "F" ? "d_lift_f" : "d_lift_b_e", () => "lift_" + Storey() + "_to_C", () => OverTheCeiling(b) || Gone()); await b.Until(() => OverTheCeiling(b) || Gone()); await b.Frame(); } });
+            c.Beside(async b => { while (!OverTheCeiling(b)) { await b.Until(() => InLift(b)); await b.Until(() => !InLift(b) || GameInput.IdleSeconds > 18f); if (InLift(b) && Button("lift_" + Storey() + "_to_C") is { Enabled: true } blank) { b.Anim("desk_reach"); blank.OnInteract(); await b.Wait(5f); } } });
         }
         static readonly (string storey, string anchor)[] stops = { ("B", "lift_b_e_door"), ("G", "lift_g_door"), ("F", "lift_f_door") };
 
