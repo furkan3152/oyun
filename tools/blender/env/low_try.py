@@ -13,7 +13,8 @@ import ctypes as ct; from meshoptimizer._loader import lib as _l; _u, _f, _s = c
 _l.meshopt_simplifyWithAttributes.argtypes = [_u, _u, _s, _f, _s, _s, _f, _s, _f, _s, ct.POINTER(ct.c_ubyte), _s, ct.c_float, ct.c_uint, _f]; _l.meshopt_simplifyWithAttributes.restype = _s      # the package forgets to say it
 ENV = blend.ART + '/Env'; MANY, LARGE, SHARE, SMALLER, OFF, WRONG = 7000, 25000, .22, .38, (.005, .009, .014, .02, .028, .036), .003      # from how many triangles on; from how many it is a large room; what is wanted of a large and of a smaller one; metres a small surface may move, the first that is enough; share of the rays
 MORE = dict(cat_ring=.008)      # hangs high over the hall, nobody stands beside it
-CLOSE = dict(bedroom=(.001,))      # seen from an arm's length for minutes
+WRITTEN = .008    # metres the edge of a letter may move
+CLOSE = dict(bedroom=(.001,), cat_ring=(.005, .009, .014))      # seen from an arm's length for minutes
 def read(o, names):
     me = o.data; g = lambda s, at, w, ty: (lambda x: (s.foreach_get(at, x), x)[1])(np.empty(len(s) * w, ty)); n = len(me.polygons); vi = g(me.loops, 'vertex_index', 1, np.int32); [names.append(m.name) for m in me.materials if m.name not in names]
     P = g(me.vertices, 'co', 3, np.float32).reshape(-1, 3)[vi]; N = g(me.corner_normals, 'vector', 3, np.float32).reshape(-1, 3); U, W = (g(me.uv_layers[k].data, 'uv', 2, np.float32).reshape(-1, 2) for k in (0, 1)); m = np.array([names.index(m.name) for m in me.materials])[g(me.polygons, 'material_index', 1, np.int32)]
@@ -21,11 +22,24 @@ def read(o, names):
 def groups(F, n):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     a = np.r_[F[:, 0], F[:, 1]]; b = np.r_[F[:, 1], F[:, 2]]; return connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(n, n)), False)[1]
-def fewer(T, share, off):
-    c = T.reshape(-1, 11); k = np.c_[np.round(c[:, :3] * 5000), np.round(c[:, 3:6] * 60), np.round(c[:, 6:8] * 2000), np.round(c[:, 8:10] * 20000), c[:, 10]].astype(np.int64); _, one, F = np.unique(k, axis=0, return_index=True, return_inverse=True); V = c[one]; F = F.reshape(-1, 3)
+def body(P, g, n):
+    a = P - P.mean((0, 1)); return np.abs(np.bincount(g, np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])) / 6, n))
+def fewer(T, share, off, seen=()):
+    """a rod or a slat that would turn into a blade of paper is done again with less freedom, at last it stays as it is. So is what glows or is written (seen: numbers of those materials) when it loses surface, a bulb or a letter that would vanish"""
+    def piece(X): _, F = np.unique(np.round(X[..., :3].reshape(-1, 3) * 5000).astype(np.int64), axis=0, return_inverse=True); return F.reshape(-1, 3)
+    F = piece(T); g = groups(F, F.max() + 1)[F[:, 0]]; T = np.concatenate([T, np.repeat(g[:, None, None], 3, 1)], 2); n = g.max() + 1; was = body(T[..., :3].astype(float), g, n); lo = np.full((n, 3), 1e9); hi = -lo; np.minimum.at(lo, np.repeat(g, 3), T[..., :3].reshape(-1, 3)); np.maximum.at(hi, np.repeat(g, 3), T[..., :3].reshape(-1, 3)); area = np.bincount(g, np.linalg.norm(np.cross(T[:, 1, :3] - T[:, 0, :3], T[:, 2, :3] - T[:, 0, :3]), axis=1) / 2, n); slim = (2 * was / np.maximum(area, 1e-9) < .06) & (np.linalg.norm(hi - lo, axis=1) > .25) & (was > 1e-7); spoken = np.bincount(g, np.isin(T[:, 0, 10], list(seen)), n) > 0; large = np.linalg.norm(hi - lo, axis=1) > .12; sheet = lambda X, h: np.bincount(h, np.linalg.norm(np.cross(X[:, 1, :3] - X[:, 0, :3], X[:, 2, :3] - X[:, 0, :3]), axis=1) / 2, n)
+    out = []; e = 0
+    for part, free, want in ((T[~spoken[g]], off, share), (T[spoken[g]], min(off, WRITTEN), .1)):
+        for k in (1, .4, .15):
+            if not len(part): break
+            low, err = reduce_(part, want if k == 1 else .1, free * k); e = max(e, err); h = low[:, 0, 11].astype(int); poor = slim & (body(low[..., :3].astype(float), h, n) < .55 * was) | (spoken | large) & (sheet(low, h) < np.where(spoken, .6, .3) * area); poor &= np.bincount(part[:, 0, 11].astype(int), minlength=n) > 0; out.append(low[~poor[h]]); part = part[poor[part[:, 0, 11].astype(int)]]
+        out.append(part)
+    return np.concatenate(out)[..., :11], e
+def reduce_(T, share, off):
+    c = T.reshape(-1, 12); k = np.c_[np.round(c[:, :3] * 5000), np.round(c[:, 3:6] * 60), np.round(c[:, 6:8] * 2000), np.round(c[:, 8:10] * 20000), c[:, 10:]].astype(np.int64); _, one, F = np.unique(k, axis=0, return_index=True, return_inverse=True); V = c[one]; F = F.reshape(-1, 3)
     _, w = np.unique(np.round(V[:, :3] * 5000).astype(np.int64), axis=0, return_inverse=True); w = w.ravel(); G = w[F]; e = np.sort(np.stack([G, np.roll(G, -1, 1)], 2).reshape(-1, 2), 1); _, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True); open_ = e[cnt[inv.ravel()] == 1].ravel()
     g = groups(G, w.max() + 1)[w]; lo = np.full((g.max() + 1, 3), 1e9); hi = -lo; np.minimum.at(lo, g, V[:, :3]); np.maximum.at(hi, g, V[:, :3]); large = (hi - lo).max(1)[g] > .8; edge = np.zeros(w.max() + 1, bool); edge[open_] = True; lock = (edge[w] & large).astype(np.uint8)
-    A = V[:, 3:10].astype(np.float32).copy(order='C'); out = np.zeros(F.size, np.uint32); err = np.zeros(1, np.float32); n = mo.simplify_with_attributes(out, F.astype(np.uint32).ravel(), V[:, :3].astype(np.float32).copy(order='C'), A, np.array([.012, .012, .012, .02, .02, 40, 40], np.float32), vertex_lock=lock, target_index_count=int(len(F) * share) * 3, target_error=off, options=mo.SIMPLIFY_ERROR_ABSOLUTE, result_error=err)
+    A = V[:, 3:10].astype(np.float32).copy(order='C'); out = np.zeros(F.size, np.uint32); err = np.zeros(1, np.float32); n = mo.simplify_with_attributes(out, F.astype(np.uint32).ravel(), V[:, :3].astype(np.float32).copy(order='C'), A, np.array([.02, .02, .02, .02, .02, 40, 40], np.float32), vertex_lock=lock, target_index_count=int(len(F) * share) * 3, target_error=off, options=mo.SIMPLIFY_ERROR_ABSOLUTE, result_error=err)
     return V[out[:n].reshape(-1, 3)], float(err[0])
 def thinner(T, leaf):
     """a leaf has two skins on the same points, which nothing else here may touch: the upper one gets fewer triangles, the lower one the same with its own light"""
@@ -59,13 +73,14 @@ def main():
     names = [a for a in sys.argv[1:] if a[:2] != '--'] or [f[:-5] for f in sorted(os.listdir(CACHE + '/zones')) if f.endswith('.json') and json.load(open(f'{CACHE}/zones/{f}'))['tris'] > MANY]
     for z in names:
         bpy.ops.wm.open_mainfile(filepath=f'{CACHE}/zones/{z}.blend'); j = json.load(open(f'{CACHE}/zones/{z}.json')); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name in j['objects']]; empties = [o for o in bpy.context.scene.objects if o.type == 'EMPTY']; big = 'parts' in j; mats = []; room = [o for o in obs if big or o.name == z]; full = np.concatenate([read(o, mats) for o in room]); best = None; before = len(full); full = full if z == 'bedroom' else thinner(full, np.array(['leaf' in m for m in mats])[full[:, 0, 10].astype(int)]); WRONG_ = MORE.get(z, WRONG); SHARE_ = SHARE if len(full) > LARGE else SMALLER
+        spoken = [i for i, m in enumerate(mats) if m.startswith('emi_') or m in lean.KEEP]
         for off in CLOSE.get(z, OFF):
-            low, err = fewer(full, SHARE_, off); bad, hole, n = compare(full, low, mats)
+            low, err = fewer(full, SHARE_, off, spoken); bad, hole, n = compare(full, low, mats)
             if best is None or bad <= WRONG_ and len(low) < len(best[0]): best = low, err, bad, hole, n
             if bad > WRONG_ or len(low) < len(full) * (SHARE_ + .02): break
         low, err, bad, hole, n = best; print(f'{z:20} {before} -> {len(low)}  moved {err * 1000:.1f} mm  other {bad * 1000:.2f}, holes {hole * 1000:.2f} of 1000 rays ({n})', flush=True)
         if bad > WRONG_ or z == 'bedroom' and len(low) > .75 * len(full) or '--dry' in sys.argv: print('   not written'); continue
-        own = {o.name: (o, fewer(read(o, mats), .4, .003)[0]) for o in obs if o not in room}; new = []; lay = lambda x: np.stack([x[..., 0], x[..., 2], -x[..., 1]], -1).astype(float)
+        own = {o.name: (o, fewer(read(o, mats), .4, .003, [i for i, m in enumerate(mats) if m.startswith('emi_')])[0]) for o in obs if o not in room}; new = []; lay = lambda x: np.stack([x[..., 0], x[..., 2], -x[..., 1]], -1).astype(float)
         def mesh(T, rect, name):
             c = T.reshape(-1, 11); _, p = np.unique(np.round(np.c_[c[:, :3] * 5000, c[:, 3:6] * 60, c[:, 6:8] * 2000, c[:, 8:10] * 20000, c[:, 10]]).astype(np.int64), axis=0, return_inverse=True); return blend.to_objects(dict(t=lay(T[..., :3]), n=lay(T[..., 3:6]), u=T[..., 6:8], u2=T[..., 8:10], m=T[:, 0, 10].astype(int), p=p.reshape(-1, 3), o=np.zeros(len(T), int)), name, mats, rect)
         for i, o in enumerate(obs): o.name = f'full_{i}'; o.data.name = f'fullm_{i}'

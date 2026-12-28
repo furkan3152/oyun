@@ -93,7 +93,7 @@ namespace OneWatching
             var hands = new[] { Hand(0, HandL, HandLeft), Hand(1, HandR, HandRight) };
             while (true)
             {
-                StorySpot now = null; foreach (var h in hands) if (h.Gripped) now = h; if (now == null) { await c.Frame(); continue; }
+                StorySpot now = null; foreach (var h in hands) if (h.Gripped) now = h; if (now == null || Is(c, LampOn)) { now?.LetGo(); await c.Frame(); continue; } // the friend has pulled: his hand is empty as well
                 Do(c, "holds"); c.Sfx("mannequin_hand", now.Focus, .5f); c.Sfx("cloth_move", now.Focus, .5f); var from = c.Me; float looked = 0f, back = 0f; int squeezes = 0; bool seen = false; var stitch = Thing(c, "blood_stitches", now.Focus + Vector3.up * .03f, 0f, "stitch_" + now.Id); if (stitch) stitch.transform.localScale *= .45f;
                 while (now.Gripped && !Is(c, LampOn))
                 {

@@ -18,7 +18,8 @@ namespace OneWatching
                 new PairStep { Enter = c => { c.ObjectiveAt("co3_04_ui_04", ChairUp); if (c.Loading && c.Decides) LastHour.Undo(c.Two); KeepWay(c); winch = new Winch(); winch.Set(c.Two.Num(N) / 100f, Is(c, HeWindsToo)); seats = new TwoSeats(); nobody = dawn = 0f; }, Danny = OnDeck, Zoe = OnDeck, Over = Turning, Done = (c, n) => { n.Set(Out, Mathf.Max(0, n.Sits) + 1); n.Sits = -1; Free(c, n); n.Rest = "roof_hatch"; } }
             }
         };
-        static async Awaitable Bot04(StoryContext c) { if (Auto && Flat(c.Me, DeckTop) > 7f) await BotTo(c, DeckTop, 1.6f); await c.Until(() => false); } // over the boards first: no map of the building knows them
+        static async Awaitable BotToDeck(StoryContext c) { if (South(c.Me) > 16.6f) return; if (OwnDeck && South(c.Me) < 12.4f) await BotTo(c, HandRoof[2], .9f); await BotTo(c, DeckTop, 1.6f); } // to the foot of the boards, and over them
+        static async Awaitable Bot04(StoryContext c) { if (Auto) await BotToDeck(c); await c.Until(() => false); } // over the boards first: no map of the building knows them
 
         static void SitsSetup(StoryContext c, int step)
         {
@@ -85,7 +86,7 @@ namespace OneWatching
         }
         static async Awaitable DeckBot(StoryContext c, string plan, StorySpot seat, StorySpot crank, StorySpot letters)
         {
-            if (Flat(c.Me, WinchAt) > 9f) await BotTo(c, DeckTop, 1.6f); bool sit = plan == "sit" || plan == "role" && I == 0 && !Alone; if (plan == "letters") { await BotUses(c, letters, () => Letters(c, I)); using (c.Goal("wait", "third_letters_rest")) await c.Until(() => false); }
+            await BotToDeck(c); bool sit = plan == "sit" || plan == "role" && I == 0 && !Alone; if (plan == "letters") { await BotUses(c, letters, () => Letters(c, I)); using (c.Goal("wait", "third_letters_rest")) await c.Until(() => false); }
             if (sit) { await BotUses(c, seat, () => c.Two.Sits == I); using (c.Goal("look", "third_edge", ChairUp + Vector3.up * 2f)) await c.Until(() => false); } await BotTo(c, WindA, 1f); await c.Until(() => c.Two.Sits >= 0 || Alone); await BotHolds(c, crank, () => winch is { Down: true } || c.Two.Num(N) >= 1590);
         }
         /// <summary>For the one in the chair, and only for him: over the edge the head of his friend, very still.</summary>

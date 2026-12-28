@@ -391,13 +391,16 @@ def fold(T, mats, extra):
         if m not in out: out.append(m)
         T.M[i] = -1 - out.index(m)
     T.M = -1 - T.M; return T, out
+SHEEN = 1.07  # the gloss of wood and lacquer that the one matt material does not have
 def far_fine(parts, mats, ground, budget):
     """for what blocks do not do justice, a shelf full of toys, slats, wheels: its own surface with its colours in the points, and then those points go whose colour and place the others can carry"""
     import meshoptimizer as mo, ctypes as ct; from meshoptimizer._loader import lib as l; u, r_, z = ct.POINTER(ct.c_uint), ct.POINTER(ct.c_float), ct.c_size_t; l.meshopt_simplifyWithAttributes.argtypes = [u, u, z, r_, z, z, r_, z, r_, z, ct.POINTER(ct.c_ubyte), z, ct.c_float, ct.c_uint, r_]; l.meshopt_simplifyWithAttributes.restype = z
     full = Tri.join([t for t, _ in parts.values()]); hard = np.array([solid(m) for m in mats]); shine = np.array([glows(m) for m in mats]); rays = Rays(full.P[hard[full.M]], ground); look = Look(full[hard[full.M]], mats); out = {}; todo = {}
     for name, (T, _) in parts.items():
         if name.startswith(('screen_', 'glass')) or not hard[T.M].any(): continue
-        T = T[hard[T.M]]; todo[name] = T[np.array([tri_seen(rays, q, n, 12) for q, n in zip(T.P, fnormal(T.P)[0])], bool)]
+        T = T[hard[T.M]]; two = np.array([bool(MATJ[m].get('doubleSided')) for m in mats])[T.M]
+        if two.any(): b = T[two]; T = Tri.join([T, Tri(P=b.P[:, ::-1], N=-b.N[:, ::-1], U=b.U[:, ::-1], W=b.W[:, ::-1], C=b.C[:, ::-1], M=b.M)])      # the one material of everything far away has one side
+        todo[name] = T[np.array([tri_seen(rays, q, n, 12) for q, n in zip(T.P, fnormal(T.P)[0])], bool)]
     M = len(mats); weight = {k: fnormal(t.P)[1].sum() ** .6 for k, t in todo.items() if len(t)}; whole = sum(weight.values())
     for name in weight:
         T = todo[name]; got = []
@@ -406,11 +409,11 @@ def far_fine(parts, mats, ground, budget):
             if not len(q): continue
             P = q.P; own = q.M
             while not glow and len(P) < 60000:      # large sides get points enough to carry a pattern
-                e = np.linalg.norm(P - np.roll(P, -1, 1), axis=2); k = e.argmax(1); long = e.max(1) > .12
+                e = np.linalg.norm(P - np.roll(P, -1, 1), axis=2); k = e.argmax(1); long = e.max(1) > .08
                 if not long.any(): break
                 i = np.arange(len(P)); a, b, c = P[i, k], P[i, (k + 1) % 3], P[i, (k + 2) % 3]; h = (a + b) / 2; P = np.concatenate([P[~long], np.stack([a, h, c], 1)[long], np.stack([h, b, c], 1)[long]])
             n = fnormal(P)[0]; c = np.zeros((len(P) * 3, 3)) if glow else np.stack([look.at(*((lambda x: (x[0], x[1]))(look.r.near(x)))) for x in (P * .94 + P.mean(1, keepdims=True) * .06).reshape(-1, 3)]); k = np.c_[(P.reshape(-1, 3) * 5000).round(), (np.repeat(n, 3, 0) * 1.5).round()].astype(np.int64); _, one, F = np.unique(k, axis=0, return_index=True, return_inverse=True); F = F.ravel(); m = np.bincount(F).astype(float); C = np.stack([np.bincount(F, np.sqrt(np.clip(c[:, i], 0, 1))) / m for i in range(3)], 1); N = unit(np.stack([np.bincount(F, np.repeat(n, 3, 0)[:, i]) for i in range(3)], 1)); V = P.reshape(-1, 3)[one]
-            most = max(8, int(budget * weight[name] / whole * (.12 if glow else .88 if shine[T.M].any() else 1))); ix = np.zeros(len(F), np.uint32); w = mo.simplify_with_attributes(ix, F.astype(np.uint32), V.astype(np.float32).copy(order='C'), np.c_[N, C].astype(np.float32).copy(order='C'), np.array([.02] * 3 + [.12] * 3, np.float32), target_index_count=most * 3, target_error=.2, options=mo.SIMPLIFY_ERROR_ABSOLUTE | mo.SIMPLIFY_PRUNE)
+            most = max(8, int(budget * weight[name] / whole * (.12 if glow else .88 if shine[T.M].any() else 1))); ix = np.zeros(len(F), np.uint32); w = mo.simplify_with_attributes(ix, F.astype(np.uint32), V.astype(np.float32).copy(order='C'), np.c_[N, C].astype(np.float32).copy(order='C'), np.array([.02] * 3 + [.2] * 3, np.float32), target_index_count=most * 3, target_error=.2, options=mo.SIMPLIFY_ERROR_ABSOLUTE | mo.SIMPLIFY_PRUNE)
             if w > most * 3.6:      # islands that hold each other: by their places alone
                 v2, f2 = weld(P); ix = np.zeros(f2.size, np.uint32); w = mo.simplify(ix, f2.astype(np.uint32).ravel(), v2.astype(np.float32).copy(order='C'), target_index_count=most * 3, target_error=.2, options=mo.SIMPLIFY_ERROR_ABSOLUTE | mo.SIMPLIFY_PRUNE); V = v2
             P = V[ix[:w].reshape(-1, 3)]; P = P[fnormal(P)[1] > 1e-7]
@@ -418,8 +421,8 @@ def far_fine(parts, mats, ground, budget):
             if glow: got.append(Skin(q).dress(P)); continue
             t = Tri(P=P, N=np.repeat(fnormal(P)[0][:, None], 3, 1), U=np.zeros((len(P), 3, 2)), W=np.zeros((len(P), 3, 2)), C=np.ones((len(P), 3, 3)), M=np.full(len(P), M))
             for k in range(len(P)):
-                x = BARY[::3] @ P[k]; h = [look.r.near(y) for y in x]; col = np.stack([look.at(j, y) for j, y, _ in h]); t.C[k] = np.clip(np.linalg.lstsq(np.r_[BARY[::3], np.eye(3) * .4], np.r_[col, np.repeat(col.mean(0)[None], 3, 0) * .4], rcond=None)[0], .002, 1)
-            got.append(even(t))
+                x = BARY[::3] @ P[k]; h = [look.r.near(y) for y in x]; col = np.stack([look.at(j, y) for j, y, _ in h]); t.C[k] = np.clip(np.linalg.lstsq(np.r_[BARY[::3], np.eye(3) * 1.2], np.r_[col, np.repeat(col.mean(0)[None], 3, 0) * 1.2], rcond=None)[0], .002, 1)
+            t.C = np.minimum(t.C * SHEEN, 1); got.append(even(t))
         if got: out[name] = Tri.join(got)
     return out
 MAT_FAR = dict(baseColor='FFFFFF', metallic=0.0, smoothness=.35, baseMap=None, normalMap=None, normalScale=1.0, metallicSmoothnessMap=None, tiling=1.0, emission=None, alpha=1.0, surface='opaque', doubleSided=False, detail=0)
@@ -460,7 +463,7 @@ def make(t, info, loose, out, want=('near', 'far', 'shade')):
         al = Tri.join(list(light.values())); res['near'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(full, al), 3)); see = lambda t: t[np.array([solid(m) for m in mats])[t.M]]; cl = colours(see(full), see(al), mats, mats); res['near']['paint'] = round(cl[0], 3); cl[0] > .03 and print('   colour', t, cl); idx = [len(v) for v in light.values()]; T, ms = fold(al, mats, extra); at = np.cumsum([0] + idx); light = {k: T[np.arange(at[i], at[i + 1])] for i, k in enumerate(light)}; res['near']['materials'] = write(f'{out}/{t}_near.fbx', light, ms, piv); keep['near'] = 1
     if who: want = ()
     if 'far' in want and 'clock' not in t and t not in NOT_FAR and have > FAR * 1.4 and big > .3:
-        f = (far_fine if t in FINE else far_of)(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9)))))
+        f = (far_fine if t in FINE else far_of)(parts, mats, ground, int(min(FAR, max(120, FAR * min(1, big / .9))) * (1.7 if t in FINE and have > 5000 else 1)))
         if f: al = Tri.join(list(f.values())); res['far'] = dict(tris=len(al), err=round(moved(body, al, ground), 4), outline=round(outline(body, al), 3), parts=sorted(f)); res['far']['materials'] = write(f'{out}/{t}_far.fbx', f, mats + ['mat_far'], piv); extra['mat_far'] = MAT_FAR
     if 'shade' in want and have > 200 and big > .2 and hard.any():
         for part in (1, .85, .7):
@@ -496,7 +499,7 @@ SPECIAL = dict(ballpit=balls, bench_sheeted=cloth(1100), tall_sheeted=cloth(1500
 WHOLE = ('barrier_post', 'lamp_pendant', 'freezer_chest', 'play_tent', 'peeky_standee', 'hall_of_shame', 'balloons', 'wagon', 'ball_bin', 'plush_elephant', 'plush_bear', 'plush_bunny')   # stripes that are only colour, a door with a gap, eyes of flat discs, strings, small toys he looks in the face: looked at, and worse than what they save
 LOOKING, FULLER = ('claw_machine', 'plush_pile', 'peeky_ride', 'peeky_statue', 'peeky_plush_big', 'scooter', 'kiosk_cart', 'castle'), 3600   # faces and cloth that are looked at for long
 ALIVE = ('fish',)   # parts of a prop that stay as they are
-FINE = ('bench', 'shelf_toys_a', 'kiosk_cart', 'planter_box', 'train_table', 'shoe_shelf', 'info_desk', 'photo_booth', 'rack_round', 'panel_electric', 'sim_cabinet', 'claw_machine', 'planter_palm', 'vac_island', 'dance_machine', 'castle', 'arcade_1', 'arcade_2', 'arcade_3', 'gondola_toys', 'counter_concession', 'slide', 'popcorn_machine', 'shelf_toys_b', 'extinguisher')   # blocks were noticed
+FINE = ('bench', 'train_table', 'vac_island', 'extinguisher')   # as blocks they were noticed. The game takes only far versions of one material, so nothing that glows
 NOT_FAR = ('shelf_mannequin', 'mannequin_crate', 'lamp_pendant')   # heads and a figure: never fewer, never blocks; a shade that would hang free of its flex
 def main():
     a = sys.argv[1:]; dry = '--dry' in a; out = a[a.index('--out') + 1] if '--out' in a else ART + '/Models'; want = [x for i, x in enumerate(a) if x[:2] != '--' and (i == 0 or a[i - 1] != '--out')]; os.makedirs(out, exist_ok=True); types = json.load(open(CAT))['types']; n, loose = plan(types); done = {}; extra = {}

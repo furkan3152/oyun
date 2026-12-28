@@ -67,14 +67,15 @@ namespace OneWatching
                 using var rope = Place("third_rope", () => RopeTop + Vector3.up * 1.1f, "co3_02_ui_05", () => Is(c, Hooked)); if (Auto) c.Beside(b => HaulBot(b, rope)); float said = 0f; if (c.Two.Num(N) == 0) Say(c, Three);
                 while (true)
                 {
-                    bool on = rope.Gripped; Haul(on); clicks += on ? c.Dt : 0f; if (on && clicks > 1.6f) { clicks = 0f; c.Sfx("rope_haul", RopeTop + Vector3.up, .9f); G.Player?.Shake(.02f, .3f); } int now = Mathf.FloorToInt(hauled + .02f); if (now > pulls) { pulls = now; c.Sfx("crank_catch", RopeTop, .8f); rope.LetGo(); c.S.Progress(); }
+                    bool on = rope.Gripped; Haul(on); clicks += on ? c.Dt : 0f; if (on && clicks > 1.6f) { clicks = 0f; c.Sfx("rope_haul", RopeTop + Vector3.up, .9f); G.Player?.Shake(.02f, .3f); } int now = Pulled(c); if (now > pulls) { pulls = now; c.Sfx("crank_catch", RopeTop, .8f); rope.LetGo(); c.S.Progress(); }
                     // his lamp on the floor below: a spot the other one can read
                     said += c.Dt; if (said > 25f && Spot3(I) is { } p && Two && !Holds(1 - I) && Flat(p, Him.Position) < 6f) { said = -60f; Say(c, I == 0 ? WaitD : WaitZ); } await c.Frame();
                 }
             }
             using var hook = Place("third_hook", () => RopeFoot + Vector3.up * .9f, "co3_02_ui_06", () => !Is(c, Hooked) && hauled < .02f, once: false, used: _ => { c.Sfx("crank_catch", RopeFoot + Vector3.up, .9f); c.Anim("hand_reach", .2f); Do(c, "hook"); }); if (Auto) c.Beside(b => HideBot(b, hook)); await c.Until(() => false);
         }
-        static async Awaitable HaulBot(StoryContext c, StorySpot rope) { while (true) { await c.Until(() => Is(c, Hooked)); using (c.Goal("wait", "third_hums")) await c.Until(() => c.Two.Num(T) == 1, 20f); int at = Mathf.FloorToInt(hauled + .02f); using (c.Goal("hold", rope.Id, rope.Focus, 1.4f)) await c.Until(() => Mathf.FloorToInt(hauled + .02f) > at, 14f); await c.Wait(1f); } }
+        /** whole pulls. Not a hair before the pawl has caught: whoever lets go then loses half of it */ static int Pulled(StoryContext c) => c.Decides && haul != null ? haul.Done : c.Two.Num(N) / 100;
+        static async Awaitable HaulBot(StoryContext c, StorySpot rope) { while (true) { await c.Until(() => Is(c, Hooked)); using (c.Goal("wait", "third_hums")) await c.Until(() => c.Two.Num(T) == 1, 20f); int at = Pulled(c); using (c.Goal("hold", rope.Id, rope.Focus, 1.4f)) await c.Until(() => Pulled(c) > at, 14f); await c.Wait(1f); } }
         static async Awaitable HideBot(StoryContext c, StorySpot hook) { while (true) { if (!Is(c, Hooked)) await BotUses(c, hook, () => Is(c, Hooked)); using (c.Goal("hide", "hide_home_hamper", StoryContext.Pos("hide_home_hamper"), 1.2f)) await c.Until(() => !Is(c, Hooked), 60f); } }
         /** where the light of his lamp meets the floor of the shop, or null */ static Vector3? Spot3(int who) { if (!Torch(who) || !High(who)) return null; var eye = EyeOf(who); var way = LookOf(who); if (way.y > -.2f) return null; var p = eye + way * ((eye.y - 5f) / -way.y); return Flat(p, eye) < 26f ? p : null; }
 

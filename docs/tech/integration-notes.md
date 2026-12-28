@@ -103,6 +103,7 @@ Played again with other seeds and with habits that are really played (`-habit`, 
 - **c3.03 and c3.04 with a dark television:** whoever leaves the room stops the ninety seconds; they go on when he is back, or he goes on without the tape. The tester did not know where to go in the meantime (`Socket` tells it now).
 - **c4.25, the lift:** the goal of the scene stayed on the floor where it began, even when he had gone upstairs since. It follows him now (`Ch4b.Above`, `Climb`).
 - **`IWorld.TryPath` finds no way over very long distances** (from the hall to the passage to Level P), although each half of it is found. Do not take its "no" for "locked in".
+- **The inside of a hiding place is painted by time, not by frames** (`InsideView.Paint`): with long frames the leaf stood before his eyes for up to three seconds. `NoLeafStandsBehindTheGap` fails when that comes back on a slow machine.
 - Open: the pressure valve of c3.07 kills nearly everybody the first time (the look over the shoulder is the only way to know); of the six glimpses `glass` has never come in a run, and `first` once in fifteen; repairs and the inputs of the endings are solved by the bot itself and say nothing about hands.
 
 ### Voices that are crackle (27 December)

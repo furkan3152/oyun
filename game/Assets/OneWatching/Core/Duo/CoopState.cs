@@ -53,7 +53,7 @@ namespace OneWatching
         public void Put(string id, ThingPlace at) { var k = Key(things, id); if (!things.ContainsKey(k) && things.Count >= MostThings) throw new InvalidOperationException("too many things in the state of the night: " + id); things[k] = (id, at); } public void Forget(string id) => things.Remove(StateBytes.Hash16(id));
         /// <summary>Everything else a beat has to remember: a ladder that is down, a strip that was printed, turns of the dial. Names begin with the beat ("co1.06_turns"), or with nothing when the whole night reads them ("ladder_exit").</summary>
         public int Num(string id, int fallback = 0) => numbers.TryGetValue(StateBytes.Hash16(id), out var n) ? n.v : fallback;
-        public bool Is(string id) => Num(id) != 0;
+        public bool Is(string id) => Num(id) != 0; /** for the log of the automatic player */ public string Facts() { var b = new System.Text.StringBuilder(); foreach (var n in numbers.Values) if (n.v != 0 && n.name != null) b.Append(' ').Append(n.name).Append('=').Append(n.v); return b.ToString(); }
         public void Set(string id, int value) { var k = Key(numbers, id); if (value == 0) { numbers.Remove(k); return; } if (!numbers.ContainsKey(k) && numbers.Count >= MostNumbers) throw new InvalidOperationException("too many numbers in the state of the night: " + id); numbers[k] = (id, (short)Mathf.Clamp(value, short.MinValue, short.MaxValue)); }
 
         /// <summary>A new beat: its job is over, and what a catch may still put back is counted anew.</summary>
