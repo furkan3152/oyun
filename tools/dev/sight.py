@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--lamps: only what the lamps light] [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about ten minutes and 1.5 GB
+"""What can be seen from where: writes StreamingAssets/sight.json, which World/Logic/SightMap.cs reads. usage: python3 tools/dev/sight.py [--lamps: only what the lamps light] [--rays N] [--only room] [--out file]     needs numpy and embreex (PYTHONPATH), about half an hour and 1.5 GB
 Every room is a place to stand, large ones are cut into parts of VIEW metres. From many heights and spots of each part rays go out in all directions, and then at each thing none of them has met in the rooms that are seen from there. A thing or a part of a room model (material and part of the room, as World/Merged.cs cuts it) that no ray meets is not drawn from there.
 On the safe side: only room models hide anything, never a prop, a door leaf or a pane, for all of those can move or break; a door is looked for wherever its leaf can turn to; a wall seen from behind hides nothing either; and what is seen from the next part of a room, or from the other side of a doorway, counts as seen from here.
 For the lamps that stay where they are it also writes what they light first: only that is drawn into their shadows.
@@ -8,7 +8,7 @@ import base64, json, math, multiprocessing, os, sys, time
 import numpy as np
 argv = sys.argv; sys.argv = [argv[0]]; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, ROOT + '/tools/dev')
 import phone_budget as B, meshes
-VIEW = 3.0; CELL = B.const('Cell'); WORKERS = 3; RAYS = int(argv[argv.index('--rays') + 1]) if '--rays' in argv else 600000; AIMED = 400
+VIEW = 3.0; CELL = B.const('Cell'); WORKERS = 3; RAYS = int(argv[argv.index('--rays') + 1]) if '--rays' in argv else 600000; AIMED = 200
 
 def grid(zone, cell): q = B.R[zone]['xz'] if zone < len(B.R) else (-40, -60, 40, -24); return q, max(1, round((q[2] - q[0]) / cell)), max(1, round((q[3] - q[1]) / cell))
 def scene():

@@ -33,7 +33,8 @@ namespace OneWatching
             var id = S.Barks.Pick(pool, G.Lines.Pool(pool).Where(l => l.Who != "chat" && l.Who != "ui").Select(l => l.Id).ToList(), Now, cooldown); if (id == null) return false; S.StartLine(id); return true;
         }
         /// <summary>Sound caption for players who cannot hear it. Shown by the interface only when captions are on.</summary>
-        public void Caption(string id, Vector3? pos = null, float seconds = 2f) { if (Has(id)) G.UI?.Caption(id, pos, seconds); }
+        public void Caption(string id, Vector3? pos = null, float seconds = 2f) { if (Has(id)) G.UI?.Caption(id, pos, seconds); if (Told) Debug.Log(FormattableString.Invariant($"HEARS {id} {S.Beat?.Id} t={Now:0.0} {(pos is { } p ? Vector3.Distance(p, Me) : 0f):0.0} m")); }
+        /** the log of a test says what a scene lets him hear, and from how far */ static bool Told => GameState.Args.Autoplay && GameState.Args.Has("trace");
 
         // ---- the stream
         public void Live(bool on) => S.SetLive(on); public void Rec(bool on) => S.SetRec(on);

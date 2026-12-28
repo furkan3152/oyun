@@ -113,7 +113,7 @@ namespace OneWatching.Tests
         static readonly Dictionary<string, Vector3[]> ways = new()
         {
             ["stairs_ground"] = new[] { W(-20, 0, 10.5f) }, ["stairs_wide"] = new[] { W(-20, 0, 10.5f) }, ["coats"] = new[] { W(9, 0, -7), W(5, 0, -2), W(1, 0, 3) }, ["coats_film"] = new[] { W(9, 0, -7), W(5, 0, -2), W(1, 0, 3) }, ["ring_ahead"] = new[] { W(9, -5, -9), W(5, -5, -9.2f), W(2, -5, -9.4f) }, ["ring_behind"] = new[] { W(0, -5, -10), W(-2, -5, -9) },
-            ["stand_corner"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["stand_low"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["wc_corner"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) }, ["wc_low"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) },
+            ["fitting_edge"] = new[] { W(-9.6f, 0, 21.9f), W(-12, 0, 21.8f), W(-15.7f, 0, 21.4f) }, ["fitting_low"] = new[] { W(-9.6f, 0, 21.9f), W(-12, 0, 21.8f), W(-15.7f, 0, 21.4f) }, ["stand_corner"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["stand_low"] = new[] { W(-1, 0, 10.4f), W(-8, 0, 10.2f), W(-15, 0, 9.8f) }, ["wc_corner"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) }, ["wc_low"] = new[] { W(15.8f, 0, 0), W(14.5f, 0, -.5f), W(13, 0, -1.2f) },
             ["volt_glass"] = new[] { W(14.5f, 0, -1.5f), W(12, 0, -4) }, ["volt_low"] = new[] { W(14.5f, 0, -1.5f), W(12, 0, -4) }, ["plush"] = new[] { W(0, 0, -11), W(6, 0, -6.5f) }, ["plush_outside"] = new[] { W(0, 0, -11), W(6, 0, -6.5f) },
             ["own_door"] = new[] { W(39, 0, -1), W(42, 0, -1.2f), W(45, 0, -2) }, ["own_frame"] = new[] { W(38.5f, 0, 0), W(41, 0, -.6f), W(42, 0, .6f), W(45, 0, 0) }, ["court_corner"] = new[] { W(32.6f, 0, 0), W(35, 0, 0) },
         };

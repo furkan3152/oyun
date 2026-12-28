@@ -16,7 +16,7 @@ namespace OneWatching
     /// <summary>Two machines, two texts: a prompt, a figure or a file that is not the same for both. Alone, everybody is Danny.</summary>
     public static class Side
     {
-        public static CoopRole Role => G.Coop != null && G.Coop.Active ? G.Coop.Role : CoopRole.Danny;
+        public static CoopRole Role => G.Coop is { } c && (c.Active || c.State != null) ? c.Role : CoopRole.Danny; // a guest whose host is gone plays on alone, and stays who he is
         public static T Pick<T>(T danny, T zoe) => Role == CoopRole.Zoe ? zoe : danny;
         /// <summary>The line of this player: "x_zoe" on Zoe's machine when it exists, else "x".</summary>
         public static string Line(string id) => Role == CoopRole.Zoe && G.Lines != null && G.Lines.Has(id + "_zoe") ? id + "_zoe" : id;

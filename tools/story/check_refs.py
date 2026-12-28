@@ -29,7 +29,7 @@ for f in sorted(glob.glob(os.path.join(G, 'OneWatching', 'Story', '**', '*.cs'),
     for m in re.finditer(r'"((?:d_\w+ ?)+)"', src):
         for d in m.group(1).split(): need(d in doors, 'door', d, m.start())
     for m in re.finditer(r'"((?:c\d|e\d|mom_vm\d|bark|story_ui|who)_\w+?)"', src):
-        i = m.group(1); used.add(i); need(i in lines or i.endswith('_') and any(k.startswith(i) for k in lines) or i == 'bark_stray', 'line', i, m.start())
+        i = m.group(1); used.add(i); need(i in lines or i.endswith('_') and any(k.startswith(i) for k in lines) or i.startswith('bark_') and any(k.startswith(i + '_') for k in lines) or i == 'bark_stray', 'line', i, m.start())
     for m in re.finditer(r'\bId = "((?:c\d\.|end\.)\w+)"', src): beats.add(m.group(1)); saved |= {m.group(1)} if 'Checkpoint = true' in src[m.start():m.start() + 90] else set()
     for m in re.finditer(r'\bSpawn\(([^;]*?), ', src): expect['prop'] |= {x for x in lit(m.group(1))}
     for m in re.finditer(r'\bProp\(' + S, src): expect['prop'].add(m.group(1))
@@ -41,7 +41,8 @@ for f in sorted(glob.glob(os.path.join(G, 'OneWatching', 'Story', '**', '*.cs'),
     for m in re.finditer(r'Texture2D>\(([^)]*)\)', src): expect['texture'] |= set(lit(m.group(1)))
 sheet = open(os.path.join(ROOT, 'docs', 'tasarim', '02-beat-sheet.md'), encoding='utf-8').read(); planned = set(re.findall(r'^### ((?:c\d|end)\.\w+)', sheet, re.M)) | set(re.findall(r'^### .*\(`(\w+\.\w+)`\)', sheet, re.M)); done = {b.split('.')[0] for b in beats if b.startswith('c')}
 for b in sorted(beats - planned): bad.append(f'beat "{b}" is not in the beat sheet')
-for b in sorted(p for p in planned if p.split('.')[0] in done and p not in beats): bad.append(f'beat "{b}" is planned but not written')
+elsewhere = {'c1.07b_supper', 'c4.92_normal_album'}      # not beats of their own: Endings.Home.cs, and the album in the phone
+for b in sorted(p for p in planned if p.split('.')[0] in done and p not in beats and p not in elsewhere): bad.append(f'beat "{b}" is planned but not written')
 for i, l in sorted(lines.items()):
     p = re.match(r'(c\d)_', i)
     if p and p.group(1) in done and i not in used and l.get('who') != 'note': print(f'unused line: {i}  ({l.get("text", "")[:50]!r})')

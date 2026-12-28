@@ -57,9 +57,9 @@ namespace OneWatching
         /// <summary>His hand, politely. He waits ten seconds before he comes after anybody.</summary>
         static void Offers(StoryContext c, int inner, bool gone)
         {
-            var he = He; int leg = c.Two.Num(Leg); if (he == null || gone) { Set(c, HandGone); HeGoes(); return; } if (leading) return; var way = LegOf(leg);
+            var he = He; int leg = c.Two.Num(Leg); if (he == null || gone) { Set(c, HandGone); HeGoes(); return; } if (he.State is PeekyState.Lurk or PeekyState.Chase or PeekyState.Search or PeekyState.Approach) { he.State = PeekyState.Perform; he.Lethal = false; he.SetPose(leading ? "hold_hand_walk" : "offer_hand", .3f); } /* eyes that meet do not call him off: he holds it out */ if (leading) return; var way = LegOf(leg);
             if (Is(c, HandOn)) { offered = 0f; leading = true; c.Beside(b => Leads(b, inner, leg)); return; }
-            if (he.State == PeekyState.Dormant || !he.Transform) { HeStands(c, way[0], 0f, PeekyState.Perform, false, true); he.SetPose("offer_hand", .5f); } offered += c.Dt; float off = At(inner) is { } p ? Flat(p, he.Transform.position) : 0f; if (offered > 45f || offered > 10f && off > 5.5f || off > 12f) { Set(c, HandGone); offered = 0f; if (leg == 0) HeGoes(); }
+            if (he.State == PeekyState.Dormant || !he.Transform) { HeStands(c, way[0], 0f, PeekyState.Perform, false, true); he.SetPose("offer_hand", .5f); } if (At(inner) is not { } p || p.sqrMagnitude < .01f) return; /* his machine still loads */ offered += c.Dt; float off = Flat(p, he.Transform.position); if (offered > 45f || offered > 10f && off > 5.5f || offered > 2f && off > 12f) { Set(c, HandGone); offered = 0f; if (leg == 0) HeGoes(); }
         }
         static async Awaitable Leads(StoryContext c, int inner, int leg)
         {
@@ -139,7 +139,7 @@ namespace OneWatching
         static async Awaitable InHere05(StoryContext c)
         {
             c.ObjectiveAt("co3_05_ui_02", AtHatch, "co3_05_ui_02_hint"); int leg = c.Two.Num(Leg); var hold = new FreshHold(2f); bool led = false, crank = false; float turns = c.Two.Num(Turned), sent = turns; Thing(c, "rag_yellow", R(23.4f, 6f), 0f, "rag_hatch");
-            using var hand = Place("third_hand", () => He?.Transform ? He.Transform.position + He.Transform.forward * .4f + Vector3.up : Vector3.down * 99f, "co3_06_ui_04", () => !Is(c, HandGone) && He is { State: PeekyState.Perform } or { State: PeekyState.Led }, 2.3f); using var shaft = Place("third_shaft", () => StoryContext.Pos("shutter_shaft") + Vector3.up * 1.1f, "co3_04_ui_06", () => G.Things?.Has(Crank) == true); if (Auto) c.Beside(b => InBot(b, hand, shaft));
+            using var hand = Place("third_hand", () => He?.Transform ? He.Transform.position + He.Transform.forward * .4f + Vector3.up : Vector3.down * 99f, "co3_06_ui_04", () => !Is(c, HandGone) && He is { Visible: true }, 2.3f); using var shaft = Place("third_shaft", () => StoryContext.Pos("shutter_shaft") + Vector3.up * 1.1f, "co3_04_ui_06", () => G.Things?.Has(Crank) == true); if (Auto) c.Beside(b => InBot(b, hand, shaft));
             while (true)
             {
                 int now = c.Two.Num(Leg); if (now != leg) { leg = now; led = false; hold.Clear(); hand.LetGo(); await Passage(c, leg); }

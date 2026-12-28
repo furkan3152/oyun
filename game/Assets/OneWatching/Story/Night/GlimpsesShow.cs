@@ -37,7 +37,7 @@ namespace OneWatching
             var he = G.Enemies.Peeky; bool taken = he != null && he.State != PeekyState.Dormant && !ours; book.Note(G.Game.RunTime, taken && !he.Tame, G.Enemies.AnyoneHunting); // on a tape it is 1996: that is not tonight
             if (waits != null) { Waits(s, he, dt); return; } if (now != null) { if (now.Kind == GlimpseKind.He) He(s, he, dt); else Still(s, dt); return; }
             if (after != null) After(dt); if ((wait -= dt) > 0f || beat == null) return; wait = Look; var m = Moment(s, taken); m.Since = since; string id = Beats.Short(beat.Id);
-            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) { if (!book.May(p, m, out var why)) No(p, why); else if (Begin(s, p)) { no.Clear(); return; } else No(p, "the place"); }
+            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) { if (!book.May(p, m, out var why)) No(p, why); else if (Begin(s, p)) { no.Clear(); return; } else No(p, "the place" + Place(p)); }
         }
         void No(GlimpsePlace p, string why) { if (!GameState.Args.Autoplay || book.Used(p.Slot)) return; why = p.Id + ":" + why.Replace(' ', '_'); no[why] = no.TryGetValue(why, out int n) ? n + 1 : 1; }
         /// <summary>How the player goes, smoothed over a third of a second. A jump is not a way.</summary>
@@ -68,6 +68,12 @@ namespace OneWatching
         static bool InSight(GlimpsePlace p) { foreach (var q in p.Hidden(Floor(p))) if (Seen(q, .03f)) return true; return false; }
         static bool There(GlimpsePlace p) => Among(G.World.RoomAt(G.Player.Transform.position + Vector3.up * .3f), p.Seen) && Flat(G.Player.EyePos, p.Edge) <= p.Far + 4f;
 
+        /// <summary>For the log of a test: what is wrong with the place now.</summary>
+        string Place(GlimpsePlace p)
+        {
+            if (!GameState.Args.Autoplay) return null; float y = Floor(p), d = Flat(G.Player.EyePos, p.Edge); if (d < p.Near) return " near"; if (d > p.Far) return " far"; if (!There(p)) return " room"; var face = p.Eyes(y); if (d < GlimpseAct.Room(p.Near, Closing(p))) return " fast"; float a = G.Player.GazeAngle(face); if (p.Behind ? a < 65f : a < 7f || a > 60f) return p.Behind ? " looks" : a < 7f ? " stares" : " away";
+            int shown = 0; foreach (var q in p.Shown(y)) if (Free(q)) shown++; return shown < 2 ? " hidden" : !Covered(p) ? " bare" : G.Enemies?.Peeky is not { State: PeekyState.Dormant } ? " his" : " door";
+        }
         bool Begin(StoryState s, GlimpsePlace p)
         {
             var pl = G.Player; float y = Floor(p), d = Flat(pl.EyePos, p.Edge); if (d < p.Near || d > p.Far || !There(p)) return false; var face = p.Eyes(y);

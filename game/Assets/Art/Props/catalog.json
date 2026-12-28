@@ -27337,19 +27337,6 @@
       "vac_island"
      ],
      "of": "85af66ff54"
-    },
-    "far": {
-     "tris": 679,
-     "err": 0.1074,
-     "outline": 0.998,
-     "parts": [
-      "vac_island"
-     ],
-     "materials": [
-      "mat_far"
-     ],
-     "moved": 0.0025,
-     "of": "85af66ff54"
     }
    }
   },
