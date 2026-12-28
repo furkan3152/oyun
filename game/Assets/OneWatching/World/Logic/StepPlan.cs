@@ -5,6 +5,8 @@ namespace OneWatching.World
     /// <summary>What a beat asks of one door.</summary>
     public readonly struct DoorWant : IEquatable<DoorWant>
     {
+        /// <summary>Whether a door is locked for a scene that wants to move it now, while the plan of this beat still waits for him to look away.</summary>
+        public static bool StillLocked(bool locked, DoorWant? waits) => locked && !(waits is { Locked: false });
         /** nobody asks anything: as by day */ public readonly bool Day; /** metres of opening */ public readonly float Gap; public readonly bool Locked, /** a grille somebody let down: he can lift it */ Lift;
         public DoorWant(bool day, float gap, bool locked, bool lift) { Day = day; Gap = gap; Locked = locked; Lift = lift; }
         /// <summary>The plan of the night, read for one door. Shut means shut and locked: no handle, no prompt. Ajar and half up are never locked, but a fire door keeps its bar.</summary>

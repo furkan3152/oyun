@@ -38,7 +38,7 @@ namespace OneWatching
         /// <summary>The drum on its rope, on the grating between the two, on the chain: wherever the step has it.</summary>
         static void Drum3(StoryContext c, int step)
         {
-            var hold = Holder(c, "drum_up", RopeFoot); var g = Thing(c, "cable_drum", RopeFoot, 0f, "drum_up", "wire_spool"); if (g) { g.transform.localScale *= .9f; g.transform.SetParent(hold, true); } var rope = Block(c, "rope_up", RopeFoot, Vector3.one * .02f, Chalk, shape: PrimitiveType.Cylinder); var at = step < 2 ? RopeFoot : step == 2 ? RopeTop : Hoist; float along = 0f;
+            var hold = Holder(c, "drum_up", RopeFoot); var g = Thing(c, "drum_winch", RopeFoot, 0f, "drum_up"); if (g) { g.transform.SetParent(hold, true); } var rope = Block(c, "rope_up", RopeFoot, Vector3.one * .02f, Chalk, shape: PrimitiveType.Cylinder); var at = step < 2 ? RopeFoot : step == 2 ? RopeTop : Hoist; float along = 0f;
             c.Beside(async b =>
             {
                 while (hold)

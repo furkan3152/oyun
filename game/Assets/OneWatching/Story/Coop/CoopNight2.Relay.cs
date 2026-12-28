@@ -14,15 +14,15 @@ namespace OneWatching
         static RelayEnd relay = new(); static bool gave;
         static void RelaySetup(StoryContext c, int step)
         {
-            int him = Mathf.Clamp(c.Two.Num(Who) - 1, 0, 1); bool mine = him == I || !Two; Begin(c, mine ? "gallery_w" : "corridor_g_w", MusicState.Chase); if (c.Loading && G.Player != null) G.Player.Teleport(mine ? AcrossUp : AcrossDown, mine ? 180f : 270f); relay = new RelayEnd(); gave = false;
+            int him = Mathf.Clamp(c.Two.Num(Who) - 1, 0, 1); bool mine = him == I || !Two; Begin(c, mine ? "gallery_w" : "corridor_g_w", MusicState.Chase); if (c.Loading && G.Player != null) G.Player.Teleport(mine ? AcrossUp : AcrossDown, mine ? 0f : 270f); relay = new RelayEnd(); gave = false;
             Voices(c, (HeyDanny, L("co2_07_danny_01")), (HeyZoe, L("co2_07_zoe_01")), (CloseDanny, L("co4_01_danny_01", "co4_01_zoe_01")), (CloseZoe, L("co4_01_zoe_01"))); Hears(c, null); if (step > 0) return;
             c.Beside(async b => // where it is decided: he straightens up, eight seconds, and then he goes
             {
-                await b.Until(() => b.Decides); if (He is { State: PeekyState.Dormant } or { Visible: false }) HeStands(b, Comes(), 180f, PeekyState.Display, false, true); await b.Wait(HeadStart); if (He == null) return; He.State = PeekyState.Chase; He.SpeedScale = Two ? 1f : .8f; He.Lethal = Two; b.OnLeave(() => { if (He != null) He.SpeedScale = 1f; });
+                await b.Until(() => b.Decides); if (He is { State: PeekyState.Dormant } or { Visible: false }) HeStands(b, Comes(), 0f, PeekyState.Display, false, true); await b.Wait(HeadStart); if (He == null) return; He.State = PeekyState.Chase; He.SpeedScale = Two ? 1f : .8f; He.Lethal = Two; b.OnLeave(() => { if (He != null) He.SpeedScale = 1f; });
                 bool? his = null; int changes = 0; float lost = 0f; Vector3 Comes() => At(Mathf.Clamp(b.Two.Num(Who) - 1, 0, 1)) is { y: < -3f } ? HeReturns : GetsOffAbove;
                 while (true)
                 {
-                    bool now = G.Coop is { PeekyWantsPartner: true }; if (his is { } w && w != now && Two) { changes++; int taker = now ? 1 - I : I; Say(b, taker == 0 ? HeyDanny : HeyZoe); Rises(b, changes); } his = now; if (!gave) { bool gone = He.State == PeekyState.Dormant || !He.Visible; lost = gone || He.State is PeekyState.Search or PeekyState.Lurk ? lost + b.Dt : 0f; if (gone && lost > 6f) { if (HeStands(b, Comes(), 180f, PeekyState.Chase, Two)) lost = 0f; } else if (He.State == PeekyState.Display || lost > 12f) { lost = 0f; He.State = PeekyState.Chase; } } // a hiding place shakes him off for a while, not for good
+                    bool now = G.Coop is { PeekyWantsPartner: true }; if (his is { } w && w != now && Two) { changes++; int taker = now ? 1 - I : I; Say(b, taker == 0 ? HeyDanny : HeyZoe); Rises(b, changes); } his = now; if (!gave) { bool gone = He.State == PeekyState.Dormant || !He.Visible; lost = gone || He.State is PeekyState.Search or PeekyState.Lurk ? lost + b.Dt : 0f; if (gone && lost > 6f) { if (HeStands(b, Comes(), 0f, PeekyState.Chase, Two)) lost = 0f; } else if (He.State == PeekyState.Display || lost > 12f) { lost = 0f; He.State = PeekyState.Chase; } } // a hiding place shakes him off for a while, not for good
                     if (Two) He.Lethal = At(now ? 1 - I : I) is not { } p || G.World?.RoomAt(p) != "food_court"; // one opening: in there he lets him pass
                     await b.Frame();
                 }
@@ -68,7 +68,7 @@ namespace OneWatching
         static void BreathSetup(StoryContext c, int step)
         {
             Begin(c, "photo_booth_inside", step == 2 ? MusicState.None : MusicState.Dread, false); if (c.Loading) G.Player?.HideIn(BoothId); breath[0] = new PairBreath(); clean = c.Two.Num(N); flashed = left = 0f;
-            Voices(c, (Three, L("co1_03_danny_02", "co1_03_zoe_02")), (Title, L("co4_03_danny_01")), (Alpha, L("co2_08_zoe_01"))); Hears(c, null); if (step == 0 && c.Decides) HeStands(c, Booth, 180f, PeekyState.Display, false, true); if (step == 2) HeGoes();
+            Voices(c, (Three, L("co1_03_danny_02", "co1_03_zoe_02")), (Title, L("co4_03_danny_01")), (Alpha, L("co2_08_zoe_01"))); Hears(c, null); if (step == 0 && c.Decides) HeStands(c, Booth, 0f, PeekyState.Display, false, true); if (step == 2) HeGoes();
         }
         static bool BreathOver(StoryContext c)
         {
@@ -77,7 +77,7 @@ namespace OneWatching
         }
         static async Awaitable Breathes(StoryContext c)
         {
-            c.ObjectiveAt("co2_08_ui_01", StoryContext.Pos(BoothId), "co2_08_ui_01_hint"); if (Auto) c.Beside(BreathBot); var curtain = StoryContext.Pos("photo_booth_inside") + new Vector3(0f, 1.3f, .7f); float hum = 3f, moves = 0f; bool open = false; var mine = new PairBreath();
+            c.ObjectiveAt("co2_08_ui_01", StoryContext.Pos(BoothId), "co2_08_ui_01_hint"); if (Auto) c.Beside(BreathBot); var curtain = StoryContext.Pos("photo_booth_inside") + new Vector3(0f, 1.3f, -.7f); float hum = 3f, moves = 0f; bool open = false; var mine = new PairBreath();
             while (true)
             {
                 mine.Tick(c.Dt, Holding(0), !Two || Holding(1)); if (Hides(I) == BoothId && mine.Moves > .05f && (moves -= c.Dt) <= 0f) { moves = .6f; c.Sfx("curtain_soft", curtain, .3f + mine.Moves * .6f); }
@@ -93,15 +93,15 @@ namespace OneWatching
         static async Awaitable Flashes(StoryContext c)
         {
             flashed = 0f; var face = StoryContext.Up("photo_booth_inside", 1.3f); c.Sfx("arcade_coin", Booth + Vector3.up, 1f); c.Beside(async b => { while (true) { if (G.Coop is not { Link: CoopLink.Reconnecting }) flashed += b.Dt; await b.Frame(); } }); await c.Until(() => flashed > 1.6f); bool soft = G.Settings?.On(Cfg.ReduceFlicker) == true; int n = soft ? 1 : 4;
-            for (int i = 0; i < n; i++) { c.Sfx("booth_flash", face, .9f); if (Hides(I) == BoothId) { const string id = "vision_flash"; var l = G.World?.AddLamp(id, face + new Vector3(0f, .2f, -.5f), Vector3.forward, Color.white, soft ? .8f : 2.2f, 4f); await c.Wait(soft ? 1.4f : .12f); G.World?.RemoveLamp(id); } await c.Wait(soft ? .4f : 1.05f); }
-            c.OnLeave(() => G.World?.RemoveLamp("vision_flash")); if (c.Decides) HeGoes(); await c.Wait(.4f); for (int i = 0; i < 4; i++) { c.Sfx("peeky_step", Booth + new Vector3(i * 1.4f, 0f, i * .9f), .8f - i * .17f); if (i == 0) c.Caption("cap_peeky_back", Booth, 2.4f); await c.Wait(.55f); } await c.Until(() => flashed > 7.6f); c.Sfx("booth_print", Booth + Vector3.up, .8f);
+            for (int i = 0; i < n; i++) { c.Sfx("booth_flash", face, .9f); if (Hides(I) == BoothId) { const string id = "vision_flash"; var l = G.World?.AddLamp(id, face + new Vector3(0f, .2f, .5f), Vector3.back, Color.white, soft ? .8f : 2.2f, 4f); await c.Wait(soft ? 1.4f : .12f); G.World?.RemoveLamp(id); } await c.Wait(soft ? .4f : 1.05f); }
+            c.OnLeave(() => G.World?.RemoveLamp("vision_flash")); if (c.Decides) HeGoes(); await c.Wait(.4f); for (int i = 0; i < 4; i++) { c.Sfx("peeky_step", Booth + new Vector3(i * 1.4f, 0f, i * -.9f), .8f - i * .17f); if (i == 0) c.Caption("cap_peeky_back", Booth, 2.4f); await c.Wait(.55f); } await c.Until(() => flashed > 7.6f); c.Sfx("booth_print", Booth + Vector3.up, .8f);
         }
         static bool RestOver(StoryContext c) { rested2 += c.Dt; bool any = Hides(0) == BoothId || Hides(1) == BoothId; left = any ? 0f : left + c.Dt; return left > 20f || rested2 > (Auto ? 30f : 120f); } static float rested2;
         /// <summary>Two minutes nothing. In the tray lies half a strip: he has taken his half. The fourth note, once. When both machines have it, they are told that they may stop.</summary>
         static async Awaitable Rests(StoryContext c)
         {
-            rested2 = 0f; if (c.Decides) c.Two.Rest = Sat; c.Done(); c.Music(MusicState.None, 2f); var tray = Booth + new Vector3(-.6f, 1f, -.6f); var strip = Thing(c, "photo_strip", tray, 0f, "strip"); if (strip) { var s = strip.transform.localScale; strip.transform.localScale = new Vector3(s.x * .5f, s.y, s.z); }
-            c.Spot("two_strip", tray, "ui_note_paper", _ => { c.Sfx("paper_slide", tray, .8f); Say(c, Three); }, 0f, 2.4f, once: true); if (Auto) c.Beside(async b => { await b.Wait(12f); await BotTo(b, Booth + new Vector3(1.5f, 0f, 1.4f), 1f); });
+            rested2 = 0f; if (c.Decides) c.Two.Rest = Sat; c.Done(); c.Music(MusicState.None, 2f); var tray = Booth + new Vector3(-.6f, 1f, .6f); var strip = Thing(c, "photo_strip", tray, 0f, "strip"); if (strip) { var s = strip.transform.localScale; strip.transform.localScale = new Vector3(s.x * .5f, s.y, s.z); }
+            c.Spot("two_strip", tray, "ui_note_paper", _ => { c.Sfx("paper_slide", tray, .8f); Say(c, Three); }, 0f, 2.4f, once: true); if (Auto) c.Beside(async b => { await b.Wait(12f); await BotTo(b, Booth + new Vector3(1.5f, 0f, -1.4f), 1f); });
             await c.Wait(3f); await c.Wait(3f); if (c.Decides) Say(c, Three); await c.Wait(9f); await c.Until(() => G.Coop is not { PartnerConnected: true } || G.Coop.BothSaved, 6f); bool all = G.Coop is not { PartnerConnected: true } || G.Coop.BothSaved; G.UI?.Toast(all ? StoryContext.T("co_stop_here") : StoryContext.T("co_stop_not_saved").Replace("{partner}", StoryContext.T(I == 0 ? "who_zoe" : "who_danny")), 5f);
             await c.Wait(9f); if (c.Decides) Say(c, Title); await c.Wait(8f); c.Sfx("doll_note_04", c.Me + Vector3.up, .6f); await c.Wait(14f); if (c.Decides) Say(c, Alpha); await Stay(c);
         }

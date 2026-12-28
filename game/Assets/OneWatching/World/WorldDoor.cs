@@ -97,7 +97,8 @@ namespace OneWatching.World
         bool Lift => lift && motion.Target * h < .5f;
         // The dial of the hand crank holds it at a height.
         internal void Hold(float openness) { pending = null; pendingClose = lift = false; motion.Snap(openness); if (motion.Pos != shown) Apply(); }
-        void Told() { if (!mine) pending = null; }
+        // The scene comes before the plan, but what the plan has already unlocked is unlocked: it only waited until he looks away. Otherwise a scene that opens such a door would find it shut for the rest of the night.
+        void Told() { if (mine) return; bool was = Locked; Locked = DoorWant.StillLocked(Locked, pending); pending = null; if (was != Locked) Nav(); }
 
         // ------------------------------------------------------------------ use
         public void OpenBy(float metres, float seconds = 1f) => MoveTo(DoorMotion.Openness(motion.Kind, w, h, metres), seconds);

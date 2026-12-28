@@ -8,7 +8,7 @@ namespace OneWatching.Coop
         public const string Id = "stand_in"; readonly StandRules rules = new(); readonly List<Vector3> way = new(24); IMannequin m; Vector3 spawn; float yaw; string pose = "idle"; bool wanted; float retry;
         public Transform Transform => m != null && m.Transform ? m.Transform : null; public bool Wanted => wanted;
         public void Begin(Vector3 at, float yawAt, bool crouches) { wanted = true; spawn = at; yaw = yawAt; pose = crouches ? "copy_crouch" : "stand"; Make(); }
-        void Make() { var e = G.Enemies; if (e == null) return; m = e.Mannequin(Id) ?? e.SpawnMannequin(Id, spawn, yaw, pose); if (m == null) return; m.State = MannequinState.Prop; m.Lethal = false; }
+        void Make() { var e = G.Enemies; if (e == null) return; m = e.Mannequin(Id) ?? e.SpawnMannequin(Id, spawn, yaw, pose, Side.Role == 0 ? -2 : -1); if (m == null) return; m.State = MannequinState.Prop; m.Lethal = false; }
         public void End() { wanted = false; m = null; G.Enemies?.Despawn(Id); }
         /// <summary>After a new beat everything is cleared away; it comes back where it was, as soon as nobody would see that.</summary>
         public void Tick(float dt, IPlayer me, Vector3? work)

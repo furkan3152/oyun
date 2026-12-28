@@ -38,7 +38,7 @@ namespace OneWatching
         {
             c.Stage(new Stage { At = "home_entry", Light = LightPreset.Open, Music = MusicState.MallClosing, Viewers = 23 }); c.Allow(); if (step == 0) Num(c, M, 0); int dark = step == 0 ? 0 : step == 1 ? Mathf.Max(0, c.Two.Num(N) - 1) : step == 2 ? LampRound.Last : LampRound.Rooms;
             for (int i = 1; i <= LampRound.Rooms; i++) G.World?.SetLamps(LampOf(i), i > dark, "guard"); c.Beside(b => b.Fade(0f, .8f)); // the car left them in the dark
-            if (G.World != null && !G.World.Prop("first_sheet_14")) Kit.Thing(c, "dust_sheet", P(-16.5f, 5.75f, -38.4f), 0f, "first_sheet_14"); // what lies under it belongs to somebody else's night
+            if (G.World != null && !G.World.Prop("first_sheet_14")) Kit.Thing(c, "sheet_air", P(-16.5f, 5.75f, -38.4f), 0f, "first_sheet_14"); // what lies under it belongs to somebody else's night
         }
         static readonly string[] Places = { "hide_closet_14", "hide_shower" };
         static async Awaitable FreeMinute(StoryContext c)

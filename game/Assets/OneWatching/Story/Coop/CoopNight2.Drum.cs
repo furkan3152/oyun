@@ -22,8 +22,8 @@ namespace OneWatching
         static readonly OnePatience strapWait = new();
         static void HollowSetup(StoryContext c, int step)
         {
-            Begin(c, "workshop_center", MusicState.Unease); Here(c, new Vector3(-14.5f, -5f, -29.8f), 150f); strapWait.Clear(); Voices(c, (Jacket, L("co2_03_zoe_02", "co2_03_danny_02")), (OnlyOne, L("co2_03_danny_03", "co2_03_zoe_03"))); Hears(c, (who, act) => { if (act == "strap") Set(c, who == 0 ? StrapD : StrapZ); });
-            Thing(c, "staff_table", Table, 0f, "drum_table"); var d = Thing(c, "wire_spool", Table + Vector3.up * .76f, 0f, "drum"); if (d) d.transform.localScale *= .9f; Thing(c, "crate_open", Crate, 90f, "crate_hollow"); Lid(c, Crate + new Vector3(1.25f, 0f, .1f)); G.World?.Door("d_stage")?.Close(.1f);
+            Begin(c, "workshop_center", MusicState.Unease); Here(c, B(-14.5f, -29.8f), 30f); strapWait.Clear(); Voices(c, (Jacket, L("co2_03_zoe_02", "co2_03_danny_02")), (OnlyOne, L("co2_03_danny_03", "co2_03_zoe_03"))); Hears(c, (who, act) => { if (act == "strap") Set(c, who == 0 ? StrapD : StrapZ); });
+            Thing(c, "staff_table", Table, 0f, "drum_table"); Thing(c, "drum_winch", Table + Vector3.up * .76f, 0f, "drum"); Thing(c, "crate_hollow", Crate, 90f, "crate_hollow"); Lid(c, Crate + new Vector3(1.25f, 0f, -.1f)); G.World?.Door("d_stage")?.Close(.1f);
         }
         /// <summary>The lid stands on its end beside the crate. It is ribbed, and somebody has chalked round two people on it: one on the left side of the ribs, one on the right. Which of them is whole depends on where the eye is, and on nothing else.</summary>
         static void Lid(StoryContext c, Vector3 at)
@@ -34,7 +34,7 @@ namespace OneWatching
                 float x = (i + .5f) / n * wide - wide / 2f; ribs.Add((new(x, 1.05f, deep / 2f - .01f), new(.012f, 2.1f, deep))); Line(x - .0068f, -1f); Line(x + .0068f, 1f);
                 void Line(float face, float side) { float u = Mathf.Abs(x), step = wide / n; if (Top(u, side > 0f) is not { } top) return; float next = Top(u + step, side > 0f) ?? Low(u, side > 0f), low = Low(u, side > 0f); Bit(Mathf.Min(top, next) - .02f, top + .02f); Bit(low - .02f, low + .02f); void Bit(float a, float b) => chalk.Add((new(face, (a + b) / 2f, deep / 2f), new(.0015f, Mathf.Max(.03f, b - a), deep * .8f))); }
             }
-            var root = c.S.Point("lid", at, Quaternion.Euler(0f, 200f, 0f)); Boxes(c, "lid", ribs, Wood, root); Boxes(c, "lid_chalk", chalk, Chalk, root);
+            var root = c.S.Point("lid", at, Quaternion.Euler(0f, 340f, 0f)); Boxes(c, "lid", ribs, Wood, root); Boxes(c, "lid_chalk", chalk, Chalk, root);
             // half a person, mirrored: a head, shoulders, and what hangs on them: a backpack that stands out at the shoulders, or a short jacket that stands out at the hips
             static float? Top(float u, bool jacket) => u < .1f ? jacket ? 1.66f : 1.8f : u < .22f ? jacket ? 1.38f : 1.5f : u < .3f ? jacket ? 1.02f : 1.44f : null; static float Low(float u, bool jacket) => u < .03f ? .82f : u < .16f ? .06f : u < .22f ? .78f : jacket ? .84f : .98f;
         }
@@ -47,14 +47,14 @@ namespace OneWatching
         }
         static async Awaitable LooksAtIt(StoryContext c)
         {
-            c.ObjectiveAt("co2_03_ui_02", Table, "co2_03_ui_02_hint"); int mine = I == 0 ? StrapD : StrapZ; var on = c.Spot("two_strap", Table + new Vector3(0f, 1.15f, .3f), "co2_03_ui_04", _ => { Do(c, "strap"); c.Sfx("cloth_move", c.Me + Vector3.up * 1.3f, .8f); }, .7f, 2.2f, once: false, when: () => !Is(c, mine));
-            if (Auto) c.Beside(async b => { await b.Wait(I == 0 ? 3f : 4.5f); using (b.Goal("interact", "two_strap", on.Focus, 2.2f)) await b.Until(() => Is(b, mine)); }); var lid = Crate + new Vector3(1.25f, 1.1f, .1f); float a = 0f, d = 0f;
+            c.ObjectiveAt("co2_03_ui_02", Table, "co2_03_ui_02_hint"); int mine = I == 0 ? StrapD : StrapZ; var on = c.Spot("two_strap", Table + new Vector3(0f, 1.15f, -.3f), "co2_03_ui_04", _ => { Do(c, "strap"); c.Sfx("cloth_move", c.Me + Vector3.up * 1.3f, .8f); }, .7f, 2.2f, once: false, when: () => !Is(c, mine));
+            if (Auto) c.Beside(async b => { await b.Wait(I == 0 ? 3f : 4.5f); using (b.Goal("interact", "two_strap", on.Focus, 2.2f)) await b.Until(() => Is(b, mine)); }); var lid = Crate + new Vector3(1.25f, 1.1f, -.1f); float a = 0f, d = 0f;
             while (true) { if (I == 1 && c.Near(lid + Vector3.down * 1.1f, 3.4f) && c.Looking(lid, 16f)) { if ((a += c.Dt) > 1.1f) { a = -999f; Say(c, Jacket); } } if (I == 0 && c.Near(Crate, 2.8f) && c.Looking(Crate + Vector3.up * .5f, 18f)) { if ((d += c.Dt) > 1.2f) { d = -999f; Say(c, OnlyOne); } } await c.Frame(); }
         }
         static async Awaitable Lifting(StoryContext c) { await c.Wait(.5f); if (G.World?.Prop("vision_drum") is { } g && c.Decides && !Told(c, OnlyOne)) Say(c, OnlyOne); }
 
         // ------------------------------------------------------------------ the way
-        const int /** said */ Moving = 1, LighterD = 2, LighterZ = 4, HandsD = 8, HandsZ = 16; static readonly DrumWay toChapel = new(WayA, ThirdCorner, AtStorageDoor), toDock = new(WayB); static readonly Vector3[] watch = { Watch1, Watch2, Watch3, Watch4, Watch5 }; static readonly string[] watchIds = { "two_watch_1", "two_watch_2", "two_watch_3", "two_watch_4", "two_watch_5" }; const float Hung = .52f, Corner1 = 9f, Corner2 = 20.5f;
+        const int /** said */ Moving = 1, LighterD = 2, LighterZ = 4, HandsD = 8, HandsZ = 16; /* made when they are first asked for: the places of another file are still empty while this one is set up */ static DrumWay chapelWay, dockWay; static DrumWay toChapel => chapelWay ??= new(WayA, ThirdCorner, AtStorageDoor); static DrumWay toDock => dockWay ??= new(WayB); static Vector3[] watchAt; static Vector3[] watch => watchAt ??= new[] { Watch1, Watch2, Watch3, Watch4, Watch5 }; static readonly string[] watchIds = { "two_watch_1", "two_watch_2", "two_watch_3", "two_watch_4", "two_watch_5" }; const float Hung = .52f, Corner1 = 9f, Corner2 = 20.5f;
         static Beat Drum() => new PairBeat
         {
             Id = "co2.04_the_drum", Checkpoint = true, Building = Plan, Setup = DrumSetup,
@@ -77,11 +77,11 @@ namespace OneWatching
 
         static void DrumSetup(StoryContext c, int step)
         {
-            Begin(c, step == 0 ? "workshop_center" : "chapel_door", step == 1 ? MusicState.Chapel : MusicState.Dread); var way = step == 0 ? toChapel : toDock; Place(step == 1 ? toChapel.At(toChapel.Steps) : way.At(c.Two.Job?.Work ?? 0f)); if (step != 1) Here(c, drumAt - drumWay * 1.3f, Yaw(Vector3.zero, drumWay)); else Here(c, Sit, 180f);
+            Begin(c, step == 0 ? "workshop_center" : "chapel_door", step == 1 ? MusicState.Chapel : MusicState.Dread); var way = step == 0 ? toChapel : toDock; Place(step == 1 ? toChapel.At(toChapel.Steps) : way.At(c.Two.Job?.Work ?? 0f)); if (step != 1) Here(c, drumAt - drumWay * 1.3f, Yaw(Vector3.zero, drumWay)); else Here(c, Sit, 0f);
             foreach (var d in new[] { "d_work2", "d_stor_n", "d_storage", "d_chapel", "d_loading" }) G.World?.Door(d)?.Open(.1f); if (G.World?.Door("d_stage") is { } stage) { stage.Close(.1f); stage.Lock(); c.OnLeave(stage.Unlock); }
             Voices(c, (Moving, L("co2_03_danny_01", "co2_03_zoe_01")), (LighterD, L("co2_04_danny_03")), (LighterZ, L("co2_04_zoe_03")), (HandsD, L("co2_04_danny_04")), (HandsZ, L("co2_04_zoe_04")), (SteerLD, L("co2_04_danny_01")), (SteerRD, L("co2_04_danny_02")), (SteerLZ, L("co2_04_zoe_01")), (SteerRZ, L("co2_04_zoe_02"))); Hears(c, null);
             if (step == 0) for (int i = 0; i < watch.Length; i++) Figure(c, watchIds[i], watch[i], Yaw(watch[i], drumAt), i % 2 == 0 ? "stand" : "arms_crossed", MannequinState.Stalker); else Gone(watchIds); // nothing enters the chapel
-            var g = Thing(c, "wire_spool", drumAt, 0f, "drum"); if (g) g.transform.localScale *= .9f; if (step == 0) Lamp(c, true); // the bulb in the store still swings
+            var g = Thing(c, "drum_winch", drumAt, 0f, "drum"); if (step == 0) Lamp(c, true); // the bulb in the store still swings
             c.Beside(async b => { float up = 0f; var yaw = Quaternion.LookRotation(drumWay); while (g) { var j = b.Two.Job; if (j != null && b.Two.Step != 1) { var p = (b.Two.Step == 0 ? toChapel : toDock).At(j.Work); drumAt = Flat(p.pos, drumAt) > 3f ? p.pos : Vector3.MoveTowards(drumAt, p.pos, 2.4f * b.Dt); drumWay = Vector3.Slerp(drumWay, p.way, 1f - Mathf.Exp(-4f * b.Dt)).normalized; } bool a = Hands(0), z = Hands(1); up = Mathf.MoveTowards(up, a && z ? Hung : 0f, b.Dt * 1.2f); yaw = Quaternion.Slerp(yaw, Quaternion.LookRotation(drumWay) * (a != z ? Quaternion.Euler(18f, 0f, 0f) : Quaternion.identity), 1f - Mathf.Exp(-6f * b.Dt)); g.transform.SetPositionAndRotation(drumAt + Vector3.up * (up + (a != z ? .1f : 0f)), yaw); await b.Frame(); } });
         }
         /** he has hold of it, or the figure that does his half has */ static bool Hands(int who) => who == I ? G.Coop is { Hauling: true } : Two ? Him.Haul && !Him.Absent : G.Coop?.Standing && Close(G.Coop.Standing.position, drumAt, 1.8f);
@@ -111,7 +111,7 @@ namespace OneWatching
         static void Passed(StoryContext c, float from, float to, int front)
         {
             bool At_(float m) => from < m && to >= m;
-            if (At_(Corner1)) { Sound(c, "mannequin_scrape", Scrape1, .9f, "cap_scrape"); if (c.Two.Cut[0] || c.Two.Cut[1]) { var g = G.World?.Prop("vision_drum"); var p = Thing(c, "blood_palm", drumAt, 0f, "print"); if (g && p) { p.transform.SetParent(g.transform, true); p.transform.position = drumAt + Vector3.up * (Hung + .38f) - drumWay * .47f; p.transform.rotation = Quaternion.LookRotation(-drumWay); } } if (c.Decides) { Say(c, Moving); Steps(c, 0, 1); } }
+            if (At_(Corner1)) { Sound(c, "mannequin_scrape", Scrape1, .9f, "cap_scrape"); if (c.Two.Cut[0] || c.Two.Cut[1]) { var g = G.World?.Prop("vision_drum"); var p = Thing(c, "print_hand", drumAt, 0f, "print"); if (g && p) { p.transform.SetParent(g.transform, true); p.transform.position = drumAt + Vector3.up * (Hung + .38f) - drumWay * .47f; p.transform.rotation = Quaternion.LookRotation(-drumWay); } } if (c.Decides) { Say(c, Moving); Steps(c, 0, 1); } }
             if (At_(Corner2)) { Sound(c, "mannequin_scrape", Scrape2, .9f, "cap_scrape"); c.Timeline((.7f, () => c.Sfx("mannequin_scrape", Scrape2 + Vector3.right * .4f, .9f))); if (c.Decides && G.Enemies?.Mannequin(watchIds[2]) is { } m) { m.State = MannequinState.Prop; m.SetPose("reach_low"); if (front >= 0 && At(front) is { } back) m.TurnHeadTo(back + Vector3.up * 1.5f); } } // as if it were carrying something
             if (At_(toChapel.LightFrom)) { c.Caption("co_cap_lighter", drumAt + Vector3.up, 2.6f); G.Player?.Shake(.02f, .4f); if (c.Decides && front >= 0) c.Timeline((1.6f, () => Say(c, front == 0 ? LighterD : LighterZ)), (5f, () => Say(c, front == 0 ? HandsZ : HandsD))); }
             if (At_(toChapel.Length - .3f)) { Sound(c, "handle_ground", drumAt, 1f, "co_cap_heavier"); G.Player?.Shake(.14f, .35f); } // all of it, in one jolt
@@ -119,7 +119,7 @@ namespace OneWatching
         /// <summary>Beside the gloves of whoever walks backwards lie two hands of porcelain. They ride with the drum: nobody walks there, and nothing scrapes.</summary>
         static void Third(StoryContext c, GameObject[] hands, bool on)
         {
-            for (int i = 0; i < 2; i++) { if (!hands[i]) { if (!on) return; hands[i] = Thing(c, "porcelain_hand", drumAt, 0f, "third_" + i); } if (!hands[i]) return; hands[i].SetActive(on); if (!on) continue; var side = Vector3.Cross(Vector3.up, drumWay); hands[i].transform.SetPositionAndRotation(drumAt + drumWay * .36f + side * (i == 0 ? .3f : -.3f) + Vector3.up * (Hung + .3f), Quaternion.LookRotation(-drumWay, Vector3.up)); }
+            for (int i = 0; i < 2; i++) { if (!hands[i]) { if (!on) return; hands[i] = Thing(c, "mannequin_hand_sewn", drumAt, 0f, "third_" + i); if (i == 1 && hands[i]) hands[i].transform.localScale = Vector3.Scale(hands[i].transform.localScale, new Vector3(-1f, 1f, 1f)); } if (!hands[i]) return; hands[i].SetActive(on); if (!on) continue; var side = Vector3.Cross(Vector3.up, drumWay); hands[i].transform.SetPositionAndRotation(drumAt + drumWay * .36f + side * (i == 0 ? .3f : -.3f) + Vector3.up * (Hung + .3f), Quaternion.LookRotation(-drumWay, Vector3.up)); }
         }
         /// <summary>It fell. Every head turns, and the nearest one nobody looks at takes two steps.</summary>
         static void Stirs(StoryContext c) { if (!c.Decides) return; int best = -1; float d = 14f; for (int i = 0; i < watchIds.Length; i++) if (G.Enemies?.Mannequin(watchIds[i]) is { } m && m.Transform) { m.TurnHeadTo(drumAt + Vector3.up); float x = Flat(m.Transform.position, drumAt); if (x < d && x > 2.5f && !Seen(m.Transform.position)) { d = x; best = i; } } if (best >= 0) Steps(c, best, 2); }

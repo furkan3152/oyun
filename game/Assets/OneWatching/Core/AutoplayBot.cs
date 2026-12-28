@@ -102,7 +102,7 @@ namespace OneWatching
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
                 case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge > 40f) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
-                case "answer": if (Silent) { if (held == "Interact") Release(); } else Asked(p, dt); break;
+                case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
@@ -215,14 +215,18 @@ namespace OneWatching
         /// <summary>He owes a death here: he does not hide, he does not hold his breath, he walks up to whoever is hunting. If nobody has got him after a while, he falls by himself; the log says which it was.</summary>
         bool Dies(IPlayer p, float dt)
         {
-            if (die is not { Open: true } || G.Story is { InCutscene: true } || p.CameraTaken) return false; if ((inBeat += dt) < BotDeaths.After) return false;
-            string due = die.Due(G.Layout, G.World?.RoomAt(p.Transform.position), beat); if (due == null) { if (owed != null) { owed = null; Release(); } return false; }
+            if (die is not { Open: true } || G.Story is { InCutscene: true } || p.CameraTaken) return false; inBeat += dt;
+            string due = die.Due(G.Layout, G.World?.RoomAt(p.Transform.position), beat); if (inBeat < BotDeaths.After) { if (due != null && inBeat > 3f && p.HidingIn == null && !p.IsPosing) { Release(); p.BotMove(Vector3.zero, false); return true; } return false; } // a short scene must not be over before he has been careless in it
+            if (due == null) { if (owed != null) { owed = null; Release(); } return false; }
             if (owed != due) { owed = due; careless = 0f; Release(); stall.Progress("owes " + due); } careless += dt;
             if (careless > BotDeaths.Patience) { fell = true; careless = 0f; Release(); p.Die(BotDeaths.Cause(due)); return true; }
             if (p.IsPosing) { if (held != null) Release(); GameInput.VirtualMove(careless % 2f < 1.2f ? Vector2.up : Vector2.zero); return true; } GameInput.VirtualMove(Vector2.zero);
             if (p.HidingIn != null) { if (held != null && held != "Interact") Release(); Tap("Interact"); return true; }
             Vector3? danger = null; if (G.Enemies is { } e) { float best = 30f * 30f; void See(IActor a, bool awake) { if (a == null || !awake || !a.Visible || !a.Transform) return; float d = (a.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; danger = a.Transform.position; } } See(e.Peeky, e.Peeky is { Lethal: true, State: not (PeekyState.Dormant or PeekyState.Display or PeekyState.Caring) }); foreach (var m in e.Mannequins) See(m, m.Lethal && m.State != MannequinState.Prop); }
-            if (danger is not { } at) return has && goal.Kind is "hide" or "look_away"; // until somebody comes he goes on with the story, but he does not hide
+            if (danger is not { } at) // until somebody comes he goes on with the story, but he does not hide, and he does not leave the rooms of this death
+            {
+                if (goal.Kind is "hide" or "look_away") return has; if (!has || goal.Target == default || die.Due(G.Layout, G.World?.RoomAt(goal.Target + Vector3.up * .3f), beat) != null) return false; if (held != null) Release(); p.BotMove(Vector3.zero, false); return true;
+            }
             var kept = goal; float age = goalAge; goal = new BotGoal { Kind = "goto", Target = at }; Walk(p, .3f, true); goal = kept; goalAge = age; return true;
         }
         /// <summary>A closed door on the way: he stops, looks at it, uses the handle and waits until it stands open, like anybody.</summary>

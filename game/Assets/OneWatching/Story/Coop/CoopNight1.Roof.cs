@@ -26,7 +26,7 @@ namespace OneWatching
         static void RoofSetup(StoryContext c, int step)
         {
             c.Stage(new Stage { At = step == 0 ? "home_entry" : "roof_hatch", Light = LightPreset.Blackout, Music = MusicState.None, Viewers = 70 }); c.Allow(); Num(c, Number, 1); Wipe(c, "tag", "call"); Down(); WasherSetsDown(c); if (c.Decides) He?.Vanish(); c.LoopAt("amb_outside", StoryContext.Up("roof_edge", 1f), .45f, 60f);
-            Kit.Thing(c, "sign_winch", Winch, 0f, "first_winch", "hand_truck"); Kit.Thing(c, "chair_land", Chair, 180f, "first_chair", "folding_chair"); Kit.Thing(c, "tag_hold", Winch + Vector3.up * .8f, 180f, "first_tag");
+            Kit.Thing(c, "sign_winch", Winch, 0f, "first_winch", "hand_truck"); Kit.Thing(c, "chair_bosun", Chair, 180f, "first_chair", "folding_chair"); Kit.Thing(c, "tag_winch", Winch + Vector3.up * .8f, 180f, "first_tag");
             Prints.Put(c, i => { if (i == 2) Tell(c, "tag", "1"); }, ("co1_08_sign_01", Chair + Vector3.up * .8f, 2.4f), ("co1_08_sign_02", Winch + Vector3.up * 1.2f, 2.4f), ("co1_08_note_01", Winch + Vector3.up * .8f, 1.8f));
         }
         static void WasherSetsDown(StoryContext c) { StoryTwo = c; var body = WasherBody(c); if (body) body.position = WasherTo; }

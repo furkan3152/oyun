@@ -7,7 +7,7 @@ namespace OneWatching
     {
         const string SwUp = "btn_svc_f", SwDown = "btn_svc_g", RoomUp = "svc_f_n", RoomDown = "svc_g_n";
         const int /** said */ DannyFirst = 1, ZoeFirst = 2, Behind = 4, /** facts */ UpPressed = 1, DownPressed = 2;
-        static readonly (string id, Vector3 at, int corridor)[] windows = { ("two_win_1", FigureUp1, 0), ("two_win_2", FigureUp2, 0), ("two_win_3", FigureDown1, 1), ("two_win_4", FigureDown2, 1) };
+        /* when first asked for, see the drum */ static (string id, Vector3 at, int corridor)[] windowsAt; static (string id, Vector3 at, int corridor)[] windows => windowsAt ??= new[] { ("two_win_1", FigureUp1, 0), ("two_win_2", FigureUp2, 0), ("two_win_3", FigureDown1, 1), ("two_win_4", FigureDown2, 1) };
 
         static Beat Errands() => new PairBeat
         {

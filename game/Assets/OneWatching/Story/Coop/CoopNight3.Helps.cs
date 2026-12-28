@@ -5,7 +5,7 @@ namespace OneWatching
     // co3.01. The drum stands further on than they left it. A door is held, a cone is put aside, the light is on where they have to go, and for two minutes nothing moves.
     public sealed partial class CoopNight3
     {
-        static readonly DrumWay toLadder = new(WayDrum); const int MovedIt = 1, Easy = 2, TagRead = 4; const float DoorAt = 21.5f; static readonly string[] helpers = { "third_door" };
+        /* made when it is first asked for: the places of another file are still empty while this one is set up */ static DrumWay ladderWay; static DrumWay toLadder => ladderWay ??= new(WayDrum); const int MovedIt = 1, Easy = 2, TagRead = 4; const float DoorAt = 21.5f; static readonly string[] helpers = { "third_door" };
         static Beat Helps() => new PairBeat
         {
             Id = "co3.01_he_helps", Checkpoint = true, Building = "c4.09", Setup = HelpsSetup, End = c => Gone(helpers), Assume = c => { if (!c.Decides) return; c.Two.Put(TheDrum, new ThingPlace(RopeFoot)); },
@@ -30,8 +30,8 @@ namespace OneWatching
         /// <summary>The drum as this machine shows it: the tag on top, wiped clean, and the crank across it like a pen on a form.</summary>
         static void DrumBody(StoryContext c, DrumWay way)
         {
-            var hold = Holder(c, "drum_3", drumAt); var g = Thing(c, "cable_drum", drumAt, 0f, "drum3", "wire_spool"); if (g) { g.transform.localScale *= .9f; g.transform.SetParent(hold, true); } float top = g ? Mathf.Max(.4f, Bounds_(g).max.y - drumAt.y) : .8f;
-            var tag = Thing(c, "tag_hold", drumAt + Vector3.up * (top + .01f), 0f, "tag3", "note_phonebill"); if (tag) { tag.transform.rotation = Quaternion.Euler(90f, 20f, 0f); tag.transform.SetParent(hold, true); } var crank = Thing(c, Crank, drumAt + Vector3.up * (top + .04f), 65f, "crank3"); if (crank) crank.transform.SetParent(hold, true);
+            var hold = Holder(c, "drum_3", drumAt); var g = Thing(c, "drum_winch", drumAt, 0f, "drum3"); if (g) { g.transform.SetParent(hold, true); } float top = g ? Mathf.Max(.4f, Bounds_(g).max.y - drumAt.y) : .8f;
+            var tag = Thing(c, "tag_winch", drumAt + Vector3.up * (top + .01f), 0f, "tag3", "note_phonebill"); if (tag) { tag.transform.rotation = Quaternion.Euler(90f, 20f, 0f); tag.transform.SetParent(hold, true); } var crank = Thing(c, Crank, drumAt + Vector3.up * (top + .04f), 65f, "crank3"); if (crank) crank.transform.SetParent(hold, true);
             Place(c, "third_tag", () => hold ? hold.position + Vector3.up * (top + .05f) : drumAt, "co1_08_ui_06", used: _ => { c.Sfx("tag_turn", drumAt + Vector3.up, .8f); G.UI?.ShowNote("co1_08_note_01"); Say(c, MovedIt); });
             c.Beside(async b => { float up = 0f; var yaw = Quaternion.LookRotation(drumWay); while (hold) { if (b.Two.Job is { } j && b.Two.Beat == b.S.Beat.Id) { var p = way.At(j.Work); drumAt = Flat(p.pos, drumAt) > 3f ? p.pos : Vector3.MoveTowards(drumAt, p.pos, 2.4f * b.Dt); drumWay = Vector3.Slerp(drumWay, p.way, 1f - Mathf.Exp(-4f * b.Dt)).normalized; } bool two = Lifts(0) && Lifts(1); up = Mathf.MoveTowards(up, two ? .16f : 0f, b.Dt * 1.2f); yaw = Quaternion.Slerp(yaw, Quaternion.LookRotation(drumWay), 1f - Mathf.Exp(-6f * b.Dt)); hold.SetPositionAndRotation(drumAt + Vector3.up * up, yaw); await b.Frame(); } });
         }

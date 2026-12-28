@@ -1,0 +1,28 @@
+{
+ "fbx": "Zoe_FP/Zoe_FP.fbx",
+ "fps": 30,
+ "scale": 1.0,
+ "note": "origin = eye, bones and names as in Danny_FP; the held phone is the one of Danny_FP",
+ "tris": {
+  "Zoe_FP_Arms": 17016
+ },
+ "meshes": {
+  "Zoe_FP_Arms": [
+   "skin",
+   "cloth"
+  ]
+ },
+ "materials": {
+  "skin": {
+   "BC": "T_Zoe_FP_Hands_BC.png",
+   "N": "T_Zoe_FP_Hands_N.png",
+   "MOS": "T_Zoe_FP_Hands_MOS.png"
+  },
+  "cloth": {
+   "BC": "T_Zoe_FP_Sleeves_BC.png",
+   "N": "T_Zoe_FP_Sleeves_N.png",
+   "MOS": "T_Zoe_FP_Sleeves_MOS.png"
+  }
+ },
+ "clips": {}
+}

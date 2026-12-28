@@ -21,7 +21,7 @@ namespace OneWatching
 
         static void GlassSetup(StoryContext c, int step)
         {
-            Begin(c, I == 0 ? "stairs_g_door" : "chapel_center", MusicState.Dread); if (c.Loading && G.Player != null) G.Player.Teleport(I == 0 && step == 0 ? AtDesk + Vector3.forward * -1.2f : UnderVent + Vector3.right * 1.4f, I == 0 && step == 0 ? 0f : 270f); G.World?.Door("d_chapel")?.Open(.1f);
+            Begin(c, I == 0 ? "stairs_g_door" : "chapel_center", MusicState.Dread); if (c.Loading && G.Player != null) G.Player.Teleport(I == 0 && step == 0 ? AtDesk + Vector3.forward * 1.2f : UnderVent + Vector3.right * 1.4f, I == 0 && step == 0 ? 180f : 270f); G.World?.Door("d_chapel")?.Open(.1f);
             if (c.Decides && step == 0 && CrankOf() < 0) G.Things?.Place(Crank); // it hangs at the desk again. He puts things back
             Voices(c, (DropDanny, L("co2_05_danny_01")), (DropZoe, L("co2_05_zoe_01")), (GotDanny, L("co2_05_danny_02")), (GotZoe, L("co2_05_zoe_02")), (DoorDanny, L("co2_05_danny_03")), (DoorZoe, L("co2_05_zoe_03")));
             var ring = Block(c, "vent", Vent + Vector3.up * .015f, new Vector3(.62f, .02f, .62f), Brass); for (int i = -2; i <= 2; i++) Block(c, "slot", new Vector3(i * .17f, .6f, 0f), new Vector3(.08f, .4f, .8f), Dark, ring); Block(c, "vent_below", new Vector3(Vent.x, -.42f, Vent.z), new Vector3(.62f, .02f, .62f), Brass);
@@ -34,7 +34,7 @@ namespace OneWatching
             while (true)
             {
                 if (!b.Decides || He == null) { await b.Frame(); continue; } int up = OnGlass(0) ? 0 : OnGlass(1) ? 1 : -1, low = up < 0 ? -1 : 1 - up;
-                if (went >= 0f) { if ((went += b.Dt) > 3f && !Is(b, Guards) && He.Visible && (went > 9f || !Seen(He.Transform.position))) HeGoes(); if (went > 40f && !Is(b, Guards)) { bool there = false; for (int i = 0; i < 2; i++) there |= InRoom(i); if (there && HeStands(b, HeGuards, 0f, PeekyState.Display)) { Set(b, Guards); Set(b, Drawn, false); Set(b, Behind_, false); } else if (went > 70f) { Set(b, Drawn, false); went = -1f; } } }
+                if (went >= 0f) { if ((went += b.Dt) > 3f && !Is(b, Guards) && He.Visible && (went > 9f || !Seen(He.Transform.position))) HeGoes(); if (went > 40f && !Is(b, Guards)) { bool there = false; for (int i = 0; i < 2; i++) there |= InRoom(i); if (there && HeStands(b, HeGuards, 180f, PeekyState.Display)) { Set(b, Guards); Set(b, Drawn, false); Set(b, Behind_, false); } else if (went > 70f) { Set(b, Drawn, false); went = -1f; } } }
                 if (Is(b, Guards)) { guards += b.Dt; bool stamps = false; for (int i = 0; i < 2; i++) stamps |= OnGlass(i) && Noise(i) > .6f; if (stamps || guards > GuardsFor) { if (guards > GuardsFor + 8f || !Seen(HeGuards)) { HeGoes(); Set(b, Guards, false); went = -1f; guards = 0f; } } await b.Frame(); continue; }
                 if (went >= 0f) { await b.Frame(); continue; }
                 if (up < 0) { if (Is(b, Behind_) && (idle += b.Dt) > 6f && !(He.Visible && Seen(He.Transform.position))) { HeGoes(); Set(b, Behind_, false); } await b.Frame(); continue; } idle = 0f;
@@ -78,7 +78,7 @@ namespace OneWatching
         }
         static async Awaitable GotIt(StoryContext c)
         {
-            bool told = false, steps = false; c.ObjectiveAt("co2_06_ui_01", I == CrankOf() ? AtWheel : AtBrake, "co2_06_ui_01_hint"); if (Auto && Two && I == 0) c.Beside(b => BotTo(b, AtBrake + Vector3.back * 1.5f, 1.5f));
+            bool told = false, steps = false; c.ObjectiveAt("co2_06_ui_01", I == CrankOf() ? AtWheel : AtBrake, "co2_06_ui_01_hint"); if (Auto && Two && I == 0) c.Beside(b => BotTo(b, AtBrake + Vector3.forward * 1.5f, 1.5f));
             while (true) { if (!steps && Is(c, Guards)) { steps = true; Sound(c, "peeky_step", HeGuards, .9f, "cap_peeky_step"); } if (!told && c.Room == "chapel" && Is(c, Guards) && (c.Looking(HeGuards + Vector3.up * 1.6f, 20f) || Since(c) > 60f)) { told = true; Say(c, I == 0 ? DoorDanny : DoorZoe); } await c.Frame(); }
         }
     }

@@ -138,7 +138,7 @@ namespace OneWatching
         // ---- inside
         static async Awaitable InHere05(StoryContext c)
         {
-            c.ObjectiveAt("co3_05_ui_02", AtHatch, "co3_05_ui_02_hint"); int leg = c.Two.Num(Leg); var hold = new FreshHold(2f); bool led = false, crank = false; float turns = c.Two.Num(Turned), sent = turns; Thing(c, "yellow_rag", R(23.4f, 6f), 0f, "rag_hatch");
+            c.ObjectiveAt("co3_05_ui_02", AtHatch, "co3_05_ui_02_hint"); int leg = c.Two.Num(Leg); var hold = new FreshHold(2f); bool led = false, crank = false; float turns = c.Two.Num(Turned), sent = turns; Thing(c, "rag_yellow", R(23.4f, 6f), 0f, "rag_hatch");
             using var hand = Place("third_hand", () => He?.Transform ? He.Transform.position + He.Transform.forward * .4f + Vector3.up : Vector3.down * 99f, "co3_06_ui_04", () => !Is(c, HandGone) && He is { State: PeekyState.Perform } or { State: PeekyState.Led }, 2.3f); using var shaft = Place("third_shaft", () => StoryContext.Pos("shutter_shaft") + Vector3.up * 1.1f, "co3_04_ui_06", () => G.Things?.Has(Crank) == true); if (Auto) c.Beside(b => InBot(b, hand, shaft));
             while (true)
             {
@@ -151,7 +151,7 @@ namespace OneWatching
         }
         static int hinted;
         /// <summary>Down the ladder he goes first and holds it; the dead lift stands open and lit. Nobody has to climb with one hand.</summary>
-        static async Awaitable Passage(StoryContext c, int leg) { var at = LegOf(leg)[0] + new Vector3(.9f, 0f, .5f); await c.Fade(1f, .4f); c.Sfx(leg == 1 ? "ladder_hold" : "lift_arrive", c.Me + Vector3.up, .8f); G.Player?.Teleport(at, Yaw(at, LegOf(leg)[1])); await c.Wait(leg == 1 ? .8f : 1.6f); await c.Fade(0f, .7f); }
+        static async Awaitable Passage(StoryContext c, int leg) { var at = LegOf(leg)[0] + new Vector3(.9f, 0f, .5f); await c.Fade(1f, .4f); c.Sfx(leg == 1 ? "ladder_hold" : "lift_ding", c.Me + Vector3.up, .8f); G.Player?.Teleport(at, Yaw(at, LegOf(leg)[1])); await c.Wait(leg == 1 ? .8f : 1.6f); await c.Fade(0f, .7f); }
         static async Awaitable InBot(StoryContext c, StorySpot hand, StorySpot shaft)
         {
             if (BotPlan.Tonight is { HoldsOn: true }) while (!Is(c, HandGone)) { int leg = c.Two.Num(Leg); if (He?.Transform && Flat(He.Transform.position, c.Me) > 1.7f) using (c.Goal("goto", "third_way", He.Transform.position, 1.6f)) await c.Until(() => !He?.Transform || Flat(He.Transform.position, c.Me) < 1.7f, 12f); using (c.Goal("wait", "third_lets_go")) await c.Wait(1.2f); while (c.Two.Num(Leg) == leg && !Is(c, HandGone)) { float t = 0f; GameInput.ClearToggle(GameAction.Interact); using (c.Goal("hold", hand.Id, default, 2f)) while (c.Two.Num(Leg) == leg && !Is(c, HandGone) && t < 70f) { t += c.Dt; if (He?.Transform) G.Player?.AimAt(hand.Focus); G.Player?.BotPress("Interact", true); await c.Frame(); } } }

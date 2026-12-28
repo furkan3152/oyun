@@ -70,6 +70,12 @@ namespace OneWatching.Tests
             var p = new NightPlan(Mall); var day = DoorWant.Of(p, "d_shop", DoorKind.Shutter, "c1.04", false); Assert.IsTrue(day.Day); Assert.IsFalse(day.Locked); Assert.Greater(day.Gap, 3f); var night = DoorWant.Of(p, "d_shop", DoorKind.Shutter, "c2.05", false); Assert.AreEqual(1.1f, night.Gap); Assert.IsFalse(night.Locked); Assert.IsFalse(night.Lift);
             var shut = DoorWant.Of(p, "d_arcade", DoorKind.Shutter, "c2.05", false); Assert.AreEqual(0f, shut.Gap); Assert.IsTrue(shut.Locked); var low = DoorWant.Of(p, "d_arcade", DoorKind.Shutter, "c5.21", false); Assert.IsTrue(low.Lift); Assert.IsFalse(low.Locked); var exit = DoorWant.Of(p, "d_exit", DoorKind.Exit, "c2.05", false); Assert.AreEqual(.05f, exit.Gap); Assert.IsTrue(exit.Locked, "the chain holds");
         }
+        /// <summary>The rear door of the cinema: the beat unlocks it, he is still looking, and the scene already asks it to open.</summary>
+        [Test] public void ADoorThePlanHasUnlockedOpensForTheSceneAtOnce()
+        {
+            var open = new DoorWant(false, 0f, false, false); var shut = new DoorWant(false, 0f, true, false); Assert.IsFalse(DoorWant.StillLocked(true, open)); Assert.IsTrue(DoorWant.StillLocked(true, shut)); Assert.IsTrue(DoorWant.StillLocked(true, null)); Assert.IsFalse(DoorWant.StillLocked(false, shut));
+        }
+
         [Test] public void OnlyWhatTheBeatChangesIsTouched()
         {
             var s = new DoorSteps(new NightPlan(Mall)); bool C(string d, DoorKind k, string beat, out DoorWant w) => s.Change(d, k, beat, false, out w); Assert.IsFalse(C("d_shop", DoorKind.Shutter, "c1.04", out _), "as by day already"); Assert.IsTrue(C("d_shop", DoorKind.Shutter, "c1.09", out var w)); Assert.AreEqual(1.1f, w.Gap); Assert.IsFalse(C("d_shop", DoorKind.Shutter, "c2.05", out _), "the player may have moved it"); Assert.IsFalse(C("d_shop", DoorKind.Shutter, "c3.21", out _));

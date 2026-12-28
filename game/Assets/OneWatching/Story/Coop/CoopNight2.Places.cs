@@ -1,10 +1,10 @@
 using UnityEngine;
 namespace OneWatching
 {
-    // Every place of the second stretch, in one table. tools/story/check_coop2.py reads it and holds it against layout.json: free floor for a body, the right room, every way walkable, hiding places near every hunt.
+    // Every place of the second stretch, in one table, as layout.json has them: x to the east, z to the south. The three helpers turn them round for the engine. tools/story/check_coop2.py reads it and holds it against layout.json: free floor for a body, the right room, every way walkable, hiding places near every hunt.
     public sealed partial class CoopNight2
     {
-        static Vector3 B(float x, float z) => new(x, -5f, z); static Vector3 G0(float x, float z) => new(x, 0f, z); static Vector3 F(float x, float z) => new(x, 5f, z);
+        static Vector3 B(float x, float z) => new(x, -5f, -z); static Vector3 G0(float x, float z) => new(x, 0f, -z); static Vector3 F(float x, float z) => new(x, 5f, -z); /** how far to the south, as the plan counts */ static float South(Vector3 p) => -p.z;
         // Behind every place: the room it must lie in, and what has to be true of it. stand = a body stands there; thing = it only has to lie in the room; way = a line a drum (.45) is rolled along.
 
         // co2.01

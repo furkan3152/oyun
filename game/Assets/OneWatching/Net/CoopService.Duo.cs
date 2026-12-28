@@ -186,13 +186,13 @@ namespace OneWatching.Coop
                 case Put_:
                 {
                     var all = PutPlaces.All(G.Layout); if (n >= all.Count) return; var at = all[n]; song = 1f; if (p != null && p.Transform) { var side = at.pos + Forward(at.yaw) * .9f; if (p.Visible) p.Teleport(side, at.yaw + 180f); else p.Appear(side, at.yaw + 180f); p.State = PeekyState.Display; }
-                    if (me) { caughtLocal = true; lastCause = cause; var pl = Me; pl.LeaveHiding(); pl.Drop(); pl.Teleport(at.pos, at.yaw); pl.Lock("coop_caught"); G.Minigames?.Cancel(); G.Audio?.Sfx("peeky_hug", null, .8f); Say("co_caught_me", 5f); }
+                    if (me) { caughtLocal = true; lastCause = cause; var pl = Me; pl.LeaveHiding(); pl.Drop(); pl.Teleport(at.pos, at.yaw); pl.Lock("coop_caught"); G.Minigames?.Cancel(); G.Audio?.Sfx("peeky_hug", null, .8f); G.Audio?.Sfx("blanket_on", null, .6f); Say("co_caught_me", 5f); }
                     else { caughtPartner = true; G.UI?.Objective("co_rescue", Text("co_rescue_goal"), at.pos); Ev.BotGoal?.Invoke(new BotGoal { Kind = "hold", Id = "coop_rescue", Target = at.pos + Vector3.up * 1.1f, Radius = 1.6f }); } Ev.CoopCaught?.Invoke(me, cause); break;
                 }
-                case Mark: if (night != null && n <= 7) night.Marked[who] = (Marks)n; sayMark = n; G.Audio?.Sfx((n & 4) != 0 ? "peeky_stitch" : "cloth_move", me ? null : avatar?.Shown.Pos, .8f); break;
+                case Mark: if (night != null && n <= 7) night.Marked[who] = (Marks)n; sayMark = n; G.Audio?.Sfx((n & 4) != 0 ? "peeky_stitch" : (n & 2) != 0 ? "glove_pull" : "band_slip", me ? null : avatar?.Shown.Pos, .8f); break;
                 case Leaves: if (p != null && p.Visible) p.Vanish(); break;
                 case Returns: if (p != null && !p.Visible && tuck.Place(who) is { } id && G.Layout.TryGet(id, out var a)) p.Appear(a.Pos + Forward(a.Yaw) * .9f, a.Yaw + 180f); break;
-                case Freed_: if (p != null && p.Visible) p.State = PeekyState.Lurk; if (me) { ClearCaughtLocal(); Me?.Revive(); Say("co_freed_me"); } else ClearPartnerCaught(); G.Audio?.Sfx("cloth_move", me ? Me?.Transform.position : avatar?.Shown.Pos); if (sayMark != 0) { saying = 4f; sayWho = who; } Ev.CoopRescued?.Invoke(me); break;
+                case Freed_: if (p != null && p.Visible) p.State = PeekyState.Lurk; if (me) { ClearCaughtLocal(); Me?.Revive(); Say("co_freed_me"); } else ClearPartnerCaught(); G.Audio?.Sfx("blanket_off", me ? Me?.Transform.position : avatar?.Shown.Pos); if (sayMark != 0) { saying = 4f; sayWho = who; } Ev.CoopRescued?.Invoke(me); break;
                 case Over: if (p != null && p.Visible) p.Vanish(); if (me) _ = Wake(false, cause); else ClearPartnerCaught(); break;
                 case Both: if (p != null && p.Visible) p.Vanish(); tuck.Clear(); tuck.Release(0); tuck.Release(1); ClearPartnerCaught(); _ = Wake(true, cause); break;
             }

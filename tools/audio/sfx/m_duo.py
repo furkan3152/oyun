@@ -177,6 +177,10 @@ def _(r, i):
     s = 2.5; e = np.interp(t_(s), [0, .3, 1.4, 2.2, s], [0, .8, .7, .3, 0]); y = [(rattle(9.4, s, e, -8, 70, 2400), 0, -2), (norm(lp(brown(s, r), 150)) * e, 0, -5)]; at = .1; d = .15
     while at < s - .1: y.append((norm(modal(strike(.16, r, .22, .5), np.array([180, 330, 590, 1040]) * r.uniform(.94, 1.06), [.028, .02, .013, .008], [1, .8, .5, .3])), at, -5 - 3 * at / s)); at += d; d *= 1.09
     return mc.out(mix(*y, (thump(r, 60, .05, .3, .3), s + .06, -3), (mm.sheet(r, 80, 40, .2, .15, .4, 17), s + .06, -12)), .20, .8)
+@K("door_wedge", cls="prop", dist=16, src=["dc_objects|Window, Mirror, Wiping Squeaks", BAG], desc="a rubber wedge is pushed under the glass leaf with the foot, once, and once more: rubber on tile, the leaf sits (.9 s)")
+def _(r, i):
+    from m_hands import squeak; k = lambda d: bell(d, .6, .8)
+    return room(mix((rub(r, .26, k(.26), "canvas", -4, 140, 2600), 0, -5), (squeak(1.2, .16, -9, 180, 2600), .10, -19), (thump(r, 118, .022, .14), .24, -2), (rub(r, .16, k(.16), "canvas", -6, 120, 2200), .46, -5), (thump(r, 104, .030, .18), .58, 0), (mm.pane(r, .35, [(0, .5)], 90), .585, -17), (tick(r, 900, .004, 300), .60, -14)), "shop", .14, .4)
 @K("asphalt_slide", n=2, dist=14, src=[HEAVY, BAG], desc="somebody slides out from under it on the back: jacket, grit, heels (1.2 s)")
 def _(r, i): s = 1.1; e = np.interp(t_(s), [0, .1, .35, .5, .85, s], [0, 1, .5, .3, .9, 0]); return mc.out(mix((rub(r, s, e, "canvas", -1, 170, 4800), 0, 0), (norm(svf(white(s, r), 1900 + 900 * e, .6, "bp") * e), 0, -6), (dust(r, s, 130, (1400, 5200), .002, lambda t: np.interp(t, t_(s), e) if np.ndim(t) else 1), 0, -10), (rub(r, s, e, "heavy", -2, 120, 2400), 0, -5), (thump(r, 88, .025, .14), .30, -8), (thump(r, 94, .025, .14), .82, -9)), .06, .3)
 CAR = "gold13|G13.1-06-Car Crank, Idle, Car Doors"

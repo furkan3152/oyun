@@ -69,7 +69,7 @@ namespace OneWatching
         {
             var area = G.UI?.OpenMinigame("", ""); if (area == null) { await c.Wait(2f); return; } c.OnLeave(() => G.UI?.CloseMinigame());
             var row = new VisualElement { pickingMode = PickingMode.Ignore }; row.style.flexDirection = FlexDirection.Column; row.style.alignItems = Align.Center; row.style.justifyContent = Justify.Center; row.style.height = Length.Percent(100f); area.Add(row);
-            for (int i = 1; i <= 4; i++) { var tex = AssetCatalog.Get<Texture2D>("photo_strip_" + i); if (!tex) continue; float h = 215f, w = h * tex.width / tex.height; var cut = new VisualElement { pickingMode = PickingMode.Ignore }; cut.style.width = w * .5f; cut.style.height = h; cut.style.marginBottom = 4f; cut.style.overflow = Overflow.Hidden; var img = new Image { image = tex, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; img.style.position = Position.Absolute; img.style.width = w; img.style.height = h; img.style.left = Mine == 0 ? -w * .5f : 0f; cut.Add(img); row.Add(cut); }
+            for (int i = 1; i <= 4; i++) { var tex = AssetCatalog.Get<Texture2D>("photo_duo_" + i); if (!tex) continue; float h = 215f, w = h * tex.width / tex.height; var cut = new VisualElement { pickingMode = PickingMode.Ignore }; cut.style.width = w * .5f; cut.style.height = h; cut.style.marginBottom = 4f; cut.style.overflow = Overflow.Hidden; var img = new Image { image = tex, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; img.style.position = Position.Absolute; img.style.width = w; img.style.height = h; img.style.left = Mine == 0 ? -w * .5f : 0f; cut.Add(img); row.Add(cut); }
             await c.Until(() => Kit.AnyKey(), Kit.Bot ? 2f : 7f); G.UI?.CloseMinigame();
         }
     }

@@ -23,7 +23,7 @@ namespace OneWatching
         static void SitsSetup(StoryContext c, int step)
         {
             Begin(c, "roof_hatch", MusicState.None, false); Deck(c, step > 0, true); c.LoopAt("wind_13m_loop", R(10f, 24f) + Vector3.up, .7f, 60f); if (c.Decides && step == 0) c.Two.Sits = -1; if (!Is(c, HeWindsToo)) HeGoes(); if (c.Loading) Here(c, step == 0 ? HoistTop : DeckTop, 180f); G.World?.LightAs("c4.10");
-            if (step == 0) { var g = Thing(c, "cable_drum", HoistTop + new Vector3(1.6f, 0f, 0f), 0f, "drum_deck", "wire_spool"); if (g) { g.transform.localScale *= .9f; c.Beside(async b => { await b.Until(() => b.Two.Step > 0); if (g) g.SetActive(false); if (rig is { } r && !r.Drum) { var k = Deck3Drum(b); r.Drum = k; } }); var here = WinchAt + new Vector3(0f, 0f, 1.1f); if (g) g.transform.position = here; } } // he has carried it out here for them, and the winch, and has laid the boards
+            if (step == 0) { var g = Thing(c, "drum_winch", HoistTop + new Vector3(1.6f, 0f, 0f), 0f, "drum_deck"); if (g) { c.Beside(async b => { await b.Until(() => b.Two.Step > 0); if (g) g.SetActive(false); if (rig is { } r && !r.Drum) { var k = Deck3Drum(b); r.Drum = k; } }); var here = WinchAt + new Vector3(0f, 0f, 1.1f); if (g) g.transform.position = here; } } // he has carried it out here for them, and the winch, and has laid the boards
             WatchTheEnd(c); Hears(c, (who, act) =>
             {
                 switch (act)
@@ -36,7 +36,7 @@ namespace OneWatching
             Voices(c, (YouGo, L("co3_04_danny_03", "co3_04_zoe_03")), (AskD, L("co3_04_danny_04", "co3_04_zoe_04")), (AskZ, L("co3_04_zoe_05", "co3_04_danny_05"))); Prints.Put(c, null, ("co1_08_sign_01", ChairUp + new Vector3(.8f, 1.1f, .2f), 2.2f));
             if (c.Decides && Is(c, HeWindsToo)) HeStands(c, WindB, Yaw(WindB, WindA), PeekyState.Perform, false, true);
         }
-        static Transform Deck3Drum(StoryContext c) { var h = Holder(c, "winch_drum", WinchAt + Vector3.up * .72f); var g = Thing(c, "wire_spool", h.position, 0f, "winch_spool"); if (!g) { Block(c, "spool", Vector3.zero, new Vector3(.6f, .35f, .6f), Wood, h, PrimitiveType.Cylinder, Quaternion.Euler(0f, 0f, 90f)); return h; } var b = Bounds_(g); g.transform.localScale *= .72f / Mathf.Max(.2f, Mathf.Max(b.size.x, b.size.y, b.size.z)); g.transform.rotation = Quaternion.Euler(0f, 0f, 90f); g.transform.position += h.position - Bounds_(g).center; g.transform.SetParent(h, true); return h; }
+        static Transform Deck3Drum(StoryContext c) { var h = Holder(c, "winch_drum", WinchAt + Vector3.up * .72f); var g = Thing(c, "drum_winch", h.position, 0f, "winch_spool"); if (!g) { Block(c, "spool", Vector3.zero, new Vector3(.6f, .35f, .6f), Wood, h, PrimitiveType.Cylinder, Quaternion.Euler(0f, 0f, 90f)); return h; } var b = Bounds_(g); g.transform.localScale *= .72f / Mathf.Max(.2f, Mathf.Max(b.size.x, b.size.y, b.size.z)); g.transform.rotation = Quaternion.Euler(0f, 0f, 90f); g.transform.position += h.position - Bounds_(g).center; g.transform.SetParent(h, true); return h; }
         static bool Letters(StoryContext c, int who) => (c.Two.Num(M) >> who & 1) != 0;
 
         /// <summary>Where it is decided.</summary>

@@ -20,16 +20,16 @@ namespace OneWatching
             },
             End = c => { Gone(rowIds); Gone(HandL, HandR); HeGoes(); }
         };
-        static bool InStore(int who) => At(who) is { } p && p.y < -3f && p.z < -2f && p.z > -24.2f && p.x < -10.8f; static bool Past(int who, float z) => At(who) is { } p && p.y < -3f && p.z < z; static bool Gone_(int who) => At(who) is { } p && p.y < -3f && p.z < -24.3f; static bool Out(int who) => !Plays(who) || Gone_(who);
+        static bool InStore(int who) => At(who) is { } p && p.y < -3f && South(p) < -2f && South(p) > -24.2f && p.x < -10.8f; static bool Past(int who, float z) => At(who) is { } p && p.y < -3f && South(p) < z; static bool Gone_(int who) => At(who) is { } p && p.y < -3f && South(p) < -24.3f; static bool Out(int who) => !Plays(who) || Gone_(who);
 
         static void StoreSetup(StoryContext c, int step)
         {
-            Begin(c, "storage_door", MusicState.Dread); if (step == 0) Here(c, StoreDoor, 180f); else if (step == 1) Here(c, new Vector3(-21f, -5f, -11f), 230f); else if (c.Loading && G.Player != null) G.Player.Teleport(I == 0 ? LaneLeft : LaneRight, 180f);
+            Begin(c, "storage_door", MusicState.Dread); if (step == 0) Here(c, StoreDoor, 0f); else if (step == 1) Here(c, B(-21f, -11f), 310f); else if (c.Loading && G.Player != null) G.Player.Teleport(I == 0 ? LaneLeft : LaneRight, 0f);
             foreach (var d in new[] { "d_storage", "d_stor_n" }) G.World?.Door(d)?.Open(.1f); // the spring that held it is tied back
             Voices(c, (HandZoe, L("co2_02_zoe_02")), (HandDanny, L("co2_02_danny_02")), (SplitZoe, L("co2_02_zoe_03")), (SplitDanny, L("co2_02_danny_03")), (ThoughtYou, L("co2_02_zoe_04")), (Squeezed4, L("co2_02_danny_04")), (StitchDanny, L("co2_02_danny_05")), (StitchZoe, L("co2_02_zoe_05")));
             // a figure every seventy centimetres across the aisle: left of them is room for one, and right of them is room for one
-            for (int i = 0; i < rowIds.Length; i++) { var at = Vector3.Lerp(RowFrom, RowTo, i / (rowIds.Length - 1f)); Figure(c, rowIds[i], at, i * 53 % 21 - 10f, i % 3 == 0 ? "arms_crossed" : i % 3 == 1 ? "stand" : "look_over_shoulder"); }
-            Figure(c, HandL, HandLeft, 0f, "offer_hand"); Figure(c, HandR, HandRight, 0f, "offer_hand"); Hears(c, (who, act) => StoreHeard(c, who, act)); InTheDark(c); if (step >= 2) Lamp(c, true);
+            for (int i = 0; i < rowIds.Length; i++) { var at = Vector3.Lerp(RowFrom, RowTo, i / (rowIds.Length - 1f)); Figure(c, rowIds[i], at, 180f - (i * 53 % 21 - 10f), i % 3 == 0 ? "arms_crossed" : i % 3 == 1 ? "stand" : "look_over_shoulder"); }
+            Figure(c, HandL, HandLeft, 180f, "offer_hand"); Figure(c, HandR, HandRight, 180f, "offer_hand"); Hears(c, (who, act) => StoreHeard(c, who, act)); InTheDark(c); if (step >= 2) Lamp(c, true);
         }
         static void StoreHeard(StoryContext c, int who, string act)
         {
@@ -77,19 +77,19 @@ namespace OneWatching
 
         static async Awaitable ToTheRow(StoryContext c)
         {
-            c.ObjectiveAt("co2_02_ui_02", StoreOut, "co2_02_ui_02_hint"); MyTorch(c); if (Auto) c.Beside(b => BotTo(b, I == 0 ? new Vector3(-22.5f, -5f, -11.4f) : new Vector3(-21f, -5f, -11.4f), .7f));
+            c.ObjectiveAt("co2_02_ui_02", StoreOut, "co2_02_ui_02_hint"); MyTorch(c); if (Auto) c.Beside(b => BotTo(b, I == 0 ? B(-22.5f, -11.4f) : B(-21f, -11.4f), .7f));
             // who walks in front has something to say: hand first, then the lanes
-            await c.Until(() => InStore(I)); await c.Wait(1.5f); bool front = !Two || At(1 - I) is not { } o || c.Me.z < o.z; if (front && !Told(c, HandDanny | HandZoe)) Say(c, I == 0 ? HandDanny : HandZoe);
+            await c.Until(() => InStore(I)); await c.Wait(1.5f); bool front = !Two || At(1 - I) is not { } o || South(c.Me) < South(o); if (front && !Told(c, HandDanny | HandZoe)) Say(c, I == 0 ? HandDanny : HandZoe);
             bool shown = false; float hum = 0f; void Felt() { hum = .12f; } if (G.Coop is { } co) { co.Squeezed += Felt; c.OnLeave(() => co.Squeezed -= Felt); }
-            while (true) { if (!shown && G.Coop is { HandInHand: true }) { shown = true; G.UI?.Toast(StoryContext.T("co2_02_ui_04"), 3f); } if (hum > 0f) { hum = 0f; G.Player?.Shake(.03f, .12f); c.Sfx("cloth_move", c.Me + Vector3.up, .4f); } if (c.Me.z < -9.8f && !Told(c, SplitDanny | SplitZoe) && (!Two || At(1 - I) is not { } o2 || c.Me.z < o2.z)) Say(c, I == 0 ? SplitDanny : SplitZoe); await c.Frame(); }
+            while (true) { if (!shown && G.Coop is { HandInHand: true }) { shown = true; G.UI?.Toast(StoryContext.T("co2_02_ui_04"), 3f); } if (hum > 0f) { hum = 0f; G.Player?.Shake(.03f, .12f); c.Sfx("cloth_move", c.Me + Vector3.up, .4f); } if (South(c.Me) < -9.8f && !Told(c, SplitDanny | SplitZoe) && (!Two || At(1 - I) is not { } o2 || South(c.Me) < South(o2))) Say(c, I == 0 ? SplitDanny : SplitZoe); await c.Frame(); }
         }
 
         /// <summary>A hand, palm up, where the friend has to be. The prompt says "Hand". It is cold, it does not squeeze, and across the palm runs a row of tiny stitches. All of it is true, and nobody was told whose it is.</summary>
         static async Awaitable HandAtTheEnd(StoryContext c)
         {
             c.ObjectiveAt("co2_02_ui_02", StoreOut, "co2_02_ui_02_hint"); MyTorch(c); if (Auto) c.Beside(HandBot); if (G.Coop != null) c.OnLeave(() => G.Coop.HandOut = false);
-            Vector3 Palm(string id, Vector3 stands) { var m = G.Enemies?.Mannequin(id); var t = m != null && m.Transform ? m.Transform : null; return (t ? t.position + t.forward * .42f : stands + Vector3.forward * .42f) + Vector3.up * 1.02f; }
-            StorySpot Hand(int i, string id, Vector3 stands) { var s = new StorySpot("two_hand_" + (i == 0 ? "left" : "right"), () => Palm(id, stands), () => StoryContext.T("co2_02_ui_03")) { Range = 1.5f, Once = false, When = () => !Is(c, LampOn) && c.Me.z < stands.z + 2.2f }.Add(); c.OnLeave(s.Dispose); return s; }
+            Vector3 Palm(string id, Vector3 stands) { var m = G.Enemies?.Mannequin(id); var t = m != null && m.Transform ? m.Transform : null; return (t ? t.position + t.forward * .42f : stands + Vector3.back * .42f) + Vector3.up * 1.02f; }
+            StorySpot Hand(int i, string id, Vector3 stands) { var s = new StorySpot("two_hand_" + (i == 0 ? "left" : "right"), () => Palm(id, stands), () => StoryContext.T("co2_02_ui_03")) { Range = 1.5f, Once = false, When = () => !Is(c, LampOn) && South(c.Me) < South(stands) + 2.2f }.Add(); c.OnLeave(s.Dispose); return s; }
             var hands = new[] { Hand(0, HandL, HandLeft), Hand(1, HandR, HandRight) };
             while (true)
             {
@@ -107,7 +107,7 @@ namespace OneWatching
         static bool botPulls;
         static async Awaitable HandBot(StoryContext c)
         {
-            botPulls = false; bool left = I == 0; await BotTo(c, left ? LaneLeftIn : LaneRightIn, .8f); await BotTo(c, left ? LaneLeft : LaneRight, .6f); string id = left ? "two_hand_left" : "two_hand_right"; var at = (left ? HandLeft : HandRight) + Vector3.forward * .42f + Vector3.up * 1.02f; using (c.Goal("hold", id, at, 1.4f)) { await c.Wait(left ? 7f : 9f); botPulls = true; await c.Wait(60f); }
+            botPulls = false; bool left = I == 0; await BotTo(c, left ? LaneLeftIn : LaneRightIn, .8f); await BotTo(c, left ? LaneLeft : LaneRight, .6f); string id = left ? "two_hand_left" : "two_hand_right"; var at = (left ? HandLeft : HandRight) + Vector3.back * .42f + Vector3.up * 1.02f; using (c.Goal("hold", id, at, 1.4f)) { await c.Wait(left ? 7f : 9f); botPulls = true; await c.Wait(60f); }
         }
         static void Tock(StoryContext c, Vector3 at) { Sound(c, "tock", at + Vector3.up * .5f, 1f, "co_cap_joint"); G.Player?.Shake(.06f, .2f); }
 
@@ -122,7 +122,7 @@ namespace OneWatching
         static async Awaitable TheLamp(StoryContext c)
         {
             var left = G.Enemies?.Mannequin(HandL); var right = G.Enemies?.Mannequin(HandR); if (G.World?.Lamp("vision_cord") == null) { Tock(c, c.Me + Vector3.up * 1.2f); Lamp(c, c.Loading); } c.ObjectiveAt("co2_02_ui_02", StoreOut); if (Auto) c.Beside(async b => { await b.Wait(9f); await BotTo(b, StoreOut, .9f); });
-            if (c.Decides) { left?.TurnHeadTo(HandRight + Vector3.up * 1.6f); right?.TurnHeadTo(HandLeft + Vector3.up * 1.6f); if (Is(c, HeCame)) { HeGoes(); if (!Seen(PairLeft)) { left?.Teleport(PairLeft, 60f); right?.Teleport(PairRight, 60f); left?.SetPose("hold_hand_walk"); right?.SetPose("hold_hand_walk"); } } } // the scene was lost to the lights; the thought is not
+            if (c.Decides) { left?.TurnHeadTo(HandRight + Vector3.up * 1.6f); right?.TurnHeadTo(HandLeft + Vector3.up * 1.6f); if (Is(c, HeCame)) { HeGoes(); if (!Seen(PairLeft)) { left?.Teleport(PairLeft, 120f); right?.Teleport(PairRight, 120f); left?.SetPose("hold_hand_walk"); right?.SetPose("hold_hand_walk"); } } } // the scene was lost to the lights; the thought is not
             c.Glance((c.Me.x < Cord.x ? HandRight : HandLeft) + Vector3.up * 1.4f, .3f, 1.8f); c.Music(MusicState.Unease, 4f); float t = 0f; bool a = false, d = false;
             while (true)
             {

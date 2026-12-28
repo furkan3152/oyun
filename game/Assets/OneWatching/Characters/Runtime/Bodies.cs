@@ -22,7 +22,7 @@ namespace OneWatching.Chars
             if (sculpted) { foreach (var r in g.GetComponentsInChildren<Renderer>(true)) if (r.name == "Peeky_Inner") r.gameObject.SetActive(false); /** who is inside stays inside until the head tears */ new Shape(g, "suit_1996").Set(old ? 1 : 0); }
             Dress.Apply(g, old ? Skin.Peeky1996 : Skin.Peeky, 0); return g;
         }
-        /// <param name="number">1 to 8 are the people who stood in the contest; each has a figure of their own.</param>
+        /// <param name="number">1 to 8 are the people who stood in the contest; each has a figure of their own. -1 and -2: the figure in Danny's and in Zoe's clothes.</param>
         public static GameObject Mannequin(Transform parent, int seed, int number = 0)
         {
             if (mannequins == null)
@@ -30,7 +30,7 @@ namespace OneWatching.Chars
                 mannequins = new List<GameObject>(); var seen = new HashSet<GameObject>(); foreach (var p in AssetCatalog.All<GameObject>("mannequin")) if (Skinned(p) && seen.Add(p) && new RigMap(p.transform).Complete) mannequins.Add(p);
                 if (mannequins.Count == 0) Env.Warn("no rigged model named 'mannequin*'; turned figures are used");
             }
-            string who = "Contestant_" + number; var p1 = number is > 0 and < 9 && AssetCatalog.Has<GameObject>(who) ? AssetCatalog.Get<GameObject>(who) : null; if (p1 && !(Skinned(p1) && new RigMap(p1.transform).Complete)) p1 = null;
+            string who = number switch { -1 => "StandIn_Danny", -2 => "StandIn_Zoe", _ => "Contestant_" + number }; var p1 = number is > 0 and < 9 or -1 or -2 && AssetCatalog.Has<GameObject>(who) ? AssetCatalog.Get<GameObject>(who) : null; if (p1 && !(Skinned(p1) && new RigMap(p1.transform).Complete)) p1 = null;
             var g = p1 ? Spawn(p1, parent) : mannequins.Count > 0 ? Spawn(mannequins[(seed & 0x7fffffff) % mannequins.Count], parent) : Turn(FigureKind.Mannequin, seed & 1, parent); foreach (var a in g.GetComponentsInChildren<Animator>(true)) a.enabled = false; Dress.Apply(g, Skin.Mannequin, seed); return g;
         }
         /// <summary>Which model plays a role. The first name that exists wins.</summary>

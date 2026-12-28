@@ -189,6 +189,19 @@ The catalog has 643 types; every type a scene, a job of the night or `layout_nex
 
 Nine plain colours of the second wave (`mat_w2h_dark`, `rubber`, `offblack`, `offwhite`, `white`, `enamel`, `hood`, `firebox`, `garment2`) are cells of the palette now and share the `mat_pal_*` materials; `mat_mirror` became `mat_w2h_mirror`. After `make_prints.py palette` run `w3_merge.py`, or these cells turn grey.
 
+### Things for the night for two (28 December)
+
+Nothing here is used by the solo night. None of it has been imported by the Editor yet, so the `.meta` files are still to come.
+
+- **Props:** 48 new types, built by `tools/blender/props/w4_duo.py`; `cable_drum` of the plan is `drum_winch`, the yellow rag is `rag_yellow`, the hand with stitches is `mannequin_hand_sewn` (right hand; left = scale x -1).
+- **Moves of people:** `Chars/Humans/Anims/Human_Anims_Duo_Danny` and `_Zoe`, 21 each. Clip names are unique in the whole project, so Zoe's end in `_zoe`: give her body `<clip>_zoe`. Hide his backpack in every clip that lies down. `hand_led` walks .80 m behind `hand_lead`.
+- **Peeky:** `Peeky_Anims_Duo`, 19 clips. `PeekyActor` is posed by code and plays none of them yet.
+- **Stand-ins:** `StandIn_Danny`, `StandIn_Zoe`. The name must not begin with "mannequin", or `Bodies.Mannequin` puts them into the shop windows of the solo night. Nine poses for them at the end of `BodyPose.cs`.
+- **Hands in first person:** `Danny_FP` and the new `Zoe_FP` (same bones, same origin). States are textures next to the clean ones: `T_<who>_FP_Hands_<state>_BC/_N/_MOS`, state = `cut`, `plaster`, `plaster_dirty`, `gloves`, `gloves_spot`. The cut is in the right palm.
+- **The same marks on the bodies:** `T_<who>_Head_<marks>_BC`, marks = the five states, `gloves_stitch`, `gloves_spot_stitch`; only the colour changes. The band is the prop `band_collab`.
+- **Pictures of the booth:** `UI/photo_duo_1` to `_8`.
+- **Sounds:** `tools/audio/sfx/m_duo.py`, 75 names, listed in the README of the sounds.
+
 ## 3. Without the Editor
 
 ```bash
