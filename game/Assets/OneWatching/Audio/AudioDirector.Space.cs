@@ -86,7 +86,7 @@ namespace OneWatching.Audio
                 Want(sky ? "amb_outside" : Bed(style), 1f, 2); if (!sky) Want("amb_tone", .5f, 4); if (style != "bedroom" && !sky) Want(basement ? "amb_air_basement" : "amb_air", basement ? .7f : .55f, 3); if (power > .04f && style != "bedroom" && style != "chapel" && !sky) Want("amb_hum", .3f * Mathf.Clamp01(power), 1);
                 if (outside) Want("amb_outside", .5f, 1); if (G.Player?.HidingIn != null && Clip("amb_wardrobe", false)) Want("amb_wardrobe", .8f, 4); // his own small box of air
             }
-            float crowd = music == MusicState.MallDay ? 1 : music == MusicState.MallClosing ? .4f : 0; if (crowd > 0 && !basement && style != "bedroom") Want(style == "concourse" && Clip("amb_mall_day", false) ? "amb_mall_day" : "amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
+            float crowd = music == MusicState.MallDay ? .6f : music == MusicState.MallClosing ? .3f : 0; if (crowd > 0 && !basement && style != "bedroom") Want(style == "concourse" && Clip("amb_mall_day", false) ? "amb_mall_day" : "amb_crowd", crowd * (style == "concourse" || style == "food" || style == "entrance" ? 1 : .45f), 0);
             MindLayers(style == "bedroom");
             for (int i = 0; i < ambience.Count; i++)
             {

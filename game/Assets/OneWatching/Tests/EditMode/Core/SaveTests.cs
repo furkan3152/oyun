@@ -18,13 +18,13 @@ namespace OneWatching.Tests
             Assert.AreEqual("c3.05_chapel", r.Beat); Assert.AreEqual(Difficulty.Lost, r.Difficulty); Assert.AreEqual(9, r.Views); Assert.AreEqual(12.5f, r.RunTime); Assert.AreEqual(new Vector3(1, 2, 3), r.Flags.Get<Vector3>("pos")); Assert.AreEqual(LightPreset.Blackout, r.Flags.Get<LightPreset>("mode"));
             Assert.AreEqual("D\u00e9\u2014\"x\"", r.Flags.Get<string>("name")); Assert.AreEqual(7, r.Flags.Get<int>("n")); Assert.AreEqual(7f, r.Flags.Get<float>("n")); Assert.AreEqual(2, r.Items["fuse"]); Assert.IsFalse(disk.Recovered);
         }
-        [Test] public void NothingThere() { Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsFalse(disk.Recovered); }
+        [Test] public void NothingThere() { Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsFalse(disk.Recovered || disk.Lost); }
         [Test] public void DamagedFileFallsBackToThePreviousCheckpoint()
         {
             disk.Write(Make("c2.01_first_person")); disk.Write(Make("c2.04_good_luck_doll")); disk.Flush(); var t = File.ReadAllText(File1); File.WriteAllText(File1, t.Substring(0, t.Length / 2));
-            Assert.AreEqual("c2.01_first_person", disk.Read(GameMode.Story).Beat); Assert.IsTrue(disk.Recovered); Assert.IsTrue(File.Exists(File1 + ".corrupt"));
+            Assert.AreEqual("c2.01_first_person", disk.Read(GameMode.Story).Beat); Assert.IsTrue(disk.Recovered); Assert.IsFalse(disk.Lost); Assert.IsTrue(File.Exists(File1 + ".corrupt"));
         }
-        [Test] public void OneChangedCharacterIsNoticed() { disk.Write(Make("c2.01_first_person")); disk.Flush(); File.WriteAllText(File1, File.ReadAllText(File1).Replace("\"n\":7", "\"n\":8")); Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsTrue(disk.Recovered); }
+        [Test] public void OneChangedCharacterIsNoticed() { disk.Write(Make("c2.01_first_person")); disk.Flush(); File.WriteAllText(File1, File.ReadAllText(File1).Replace("\"n\":7", "\"n\":8")); Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsTrue(disk.Recovered); Assert.IsTrue(disk.Lost); }
         [Test] public void CrashBetweenDeleteAndMoveUsesTheNewestFile() { disk.Write(Make("c2.01_first_person")); disk.Write(Make("c2.04_good_luck_doll")); disk.Flush(); File.Move(File1, File1 + ".tmp"); Assert.AreEqual("c2.04_good_luck_doll", disk.Read(GameMode.Story).Beat); }
         [Test] public void LastWriteWins() { for (int i = 0; i < 50; i++) disk.Write(Make("c2.01_first_person", i)); Assert.AreEqual(49, disk.Read(GameMode.Story).Views); }
         [Test] public void ModesAreSeparateAndSpeedrunsAreNotSaved() { var d = Make("co1.01_in_the_car"); d.Mode = GameMode.Coop; disk.Write(d); Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsNotNull(disk.Read(GameMode.Coop)); d.Mode = GameMode.Speedrun; disk.Write(d); Assert.IsNull(disk.Read(GameMode.Speedrun)); disk.Delete(GameMode.Coop); Assert.IsNull(disk.Read(GameMode.Coop)); }

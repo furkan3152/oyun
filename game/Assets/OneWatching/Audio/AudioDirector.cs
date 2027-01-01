@@ -70,7 +70,7 @@ namespace OneWatching.Audio
             if (cam) { ear.SetPositionAndRotation(cam.transform.position, cam.transform.rotation); earPos = ear.position; }
             if (paused) { bus[(int)Bus.Ui] = busUser[(int)Bus.Ui]; return; } // the slider for the sounds of the menu is heard in the menu of the pause
             worldMute = Mathf.MoveTowards(worldMute, worldMuteTo, worldMuteRate * dt); critDuck = Mathf.MoveTowards(critDuck, critWant, dt * (critWant > critDuck ? 18f : 1.1f)); critWant = Mathf.MoveTowards(critWant, 0, dt * 1.1f); speechDuck = Mathf.MoveTowards(speechDuck, Speaking ? 1 : 0, dt * (Speaking ? 6f : 1.6f));
-            float crit = critDuck * (1f - Burial()) * .42f;
+            float crit = critDuck * (1f - Burial()) * .55f; // at .42 a scrape fourteen metres off stood no higher than the air of the hall
             for (int i = 0; i < bus.Length; i++) bus[i] = busUser[i];
             bus[(int)Bus.Music] *= (1 - crit) * (1 - .5f * speechDuck); bus[(int)Bus.Ambience] *= (1 - crit) * (1 - .35f * speechDuck); bus[(int)Bus.Sfx] *= 1 - crit * .8f; bus[(int)Bus.Body] *= 1 - crit * .7f;
             TickSpace(); TickHouse(); TickVoices(); TickMusic(); TickBody(); TickSpeech();

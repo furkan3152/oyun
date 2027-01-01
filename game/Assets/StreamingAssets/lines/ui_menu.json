@@ -29,6 +29,11 @@
     "text": "Quit",
     "beat": "sys"
   },
+  "ui_tell_ok": {
+    "who": "ui",
+    "text": "OK",
+    "beat": "sys"
+  },
   "ui_save_note": {
     "who": "ui",
     "text": "Chapter {chapter}, {time}",

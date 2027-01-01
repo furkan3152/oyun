@@ -12,10 +12,10 @@ namespace OneWatching
             Steps = new[]
             {
                 // N: what is done at the front, as bits. M: blows on the chain. A: how far the car has rolled, in thousandths
-                new PairStep { Enter = c => { KeepWay(c); offered = waits05 = alone05 = hornAt = lost = 0f; passes[0] = passes[1] = 0; inside[0] = inside[1] = false; stop05 = 0; vacuum = monkeys = false; }, Danny = Parted, Zoe = Parted, Over = Both05, Done = (c, n) => { Free(c, n); n.Set(Leg, 0); n.Rest = "main_doors"; } }
+                new PairStep { Enter = c => { KeepWay(c); came = false; offered = waits05 = alone05 = hornAt = lost = 0f; passes[0] = passes[1] = 0; inside[0] = inside[1] = false; stop05 = 0; vacuum = monkeys = false; }, Danny = Parted, Zoe = Parted, Over = Both05, Done = (c, n) => { Free(c, n); n.Set(Leg, 0); n.Rest = "main_doors"; } }
             }
         };
-        static float offered, waits05, alone05, hornAt, lost; static readonly int[] passes = new int[2]; static readonly bool[] inside = new bool[2]; static int stop05; static bool vacuum, monkeys, leading;
+        static float calls, offered, waits05, alone05, hornAt, lost; static readonly int[] passes = new int[2]; static readonly bool[] inside = new bool[2]; static int stop05; static bool vacuum, monkeys, leading; /** he has stood before the hand: until then his machine loads, or he is on his way, and that is no refusal */ static bool came;
         static FrontWork Front(StoryContext c) => (FrontWork)c.Two.Num(N); static bool Did(StoryContext c, FrontWork f) => (Front(c) & f) == f; static FrontDoor front05; static RoadCar car05; static Vector3[] LegOf(int leg) => leg <= 0 ? HandRoof : leg == 1 ? HandPlant : HandStreet;
         static Vector3 CarNow(float way) => Vector3.Lerp(CarAt, LotLine, way);
 
@@ -26,11 +26,18 @@ namespace OneWatching
             if (Did(c, FrontWork.Chain)) front05.ChainDown(); if (Did(c, FrontWork.Leaves)) front05.Open(FrontDoor.Gap, 0f); G.Things?.Place(Crank); G.Things?.Need(Crank, "shutter_shaft"); // it hangs at the information desk again: he puts things back
             foreach (var (at, i) in new[] { (Sheet1, 0), (Sheet2, 1) }) { var g = Thing(c, "tall_sheeted", at, i * 90f, "sheet_" + i, "chair_sheeted"); int k = i; if (g) c.Beside(async b => { await b.Until(() => Is(b, k == 0 ? DoorSheet1 : DoorSheet2)); if (g) g.SetActive(false); }); }
             for (int i = 0; i < 30; i++) Thing(c, i % 3 == 0 ? "windup_robot" : "windup_duck", Monkeys + new Vector3(i % 6 * .3f - .7f, 0f, i / 6 * .3f - .6f), 90f + i * 7 % 30, "monkey_" + i);
-            WatchTheEnd(c); Hears(c, (who, act) => Told05(c, who, act));
+            Apart3(c, outer); WatchTheEnd(c); Hears(c, (who, act) => Told05(c, who, act));
             Voices(c, (Landed, L(outer == 0 ? "co3_05_danny_01" : "co3_05_zoe_01")), (StairsZ, L("co3_05_zoe_02", "co3_05_danny_02")), (StairsD, L("co3_05_danny_03", "co3_05_zoe_03"))); if (c.Decides) { leading = false; if (!Is(c, HandGone)) { HeStands(c, HandRoof[0], Yaw(HandRoof[0], WindA), PeekyState.Perform, false, true); He?.SetPose("offer_hand", .6f); } }
         }
         /// <summary>The front as both sides have it: the forecourt, the steel, the chain, the car.</summary>
         static void Outside(StoryContext c, int turns) { front05 = FrontDoor.Set(c, true, false); G.World?.Despawn("door_red_hand"); Kit.Floor(c, G0(0f, 51f), new Vector3(26f, .4f, 20f)); /* the lot has no floor of its own as far out as the car gets */ G.World?.Shutter("d_main")?.Set(turns, false, ShutterDial.Full); car05 = new RoadCar(c, "car_mom", CarNow(c.Two.Num(A) / 1000f), Vector3.back, "car_l car_r"); PlanLamps.Set(FrontDoor.High, Is(c, LampsLit) ? 1f : 0f); }
+
+        /// <summary>One side each. Whoever wakes up, or comes back over the line, on the wrong side of the steel is put where he belongs; and through the steel nobody is touched.</summary>
+        static void Apart3(StoryContext c, int outer)
+        {
+            if (G.Coop is { } o) { o.BehindSteel = (CoopRole)outer; c.OnLeave(() => { if (G.Coop != null) G.Coop.BehindSteel = null; }); }
+            c.Beside(async b => { while (true) { if (G.Player is { Dead: false } p && b.Me.y < 3f && Plays(I)) { float s = South(b.Me); if (outer == I && s < 23.2f) p.Teleport(OutThere, 0f); else if (outer != I && s > 25f && through6 <= 0f) p.Teleport(Shaft + new Vector3(0f, 0f, .7f), 180f); } await b.Frame(); } });
+        }
 
         static void Told05(StoryContext c, int who, string act)
         {
@@ -49,23 +56,24 @@ namespace OneWatching
         static bool Both05(StoryContext c)
         {
             if (Waits3) return false; int outer = Outer(c), inner = 1 - outer; bool here = Plays(inner), gone = !here && Alone; // gone: only the one outside is left, and somebody else is on the stairs
-            if (Is(c, HornOn)) { hornAt = 8f; if ((waits05 += c.Dt) > .8f) { waits05 = 0f; Loud(c, Shaft, 1f, outer); } }
+            bool sits = inner == I ? G.Coop is { Caught: true } : G.Coop is { PartnerCaught: true }; calls = sits && hornAt > 0f ? calls + c.Dt : 0f; if (calls > 1.2f) { calls = 0f; G.Coop.LetsGo(); } if (Is(c, HornOn)) { hornAt = 8f; if ((waits05 += c.Dt) > .8f) { waits05 = 0f; Loud(c, Shaft, 1f, outer); } }
             if (Alone && outer != I) { alone05 += c.Dt; if (alone05 > 11f && !Seen(AtChain)) { alone05 = 0f; var f = Front(c); if (!Did(c, FrontWork.Jack)) c.Two.Set(N, (int)(f | FrontWork.Key | FrontWork.Trunk | FrontWork.Bar | FrontWork.Jack)); else if (!Did(c, FrontWork.Chain)) Told05(c, outer, "blow"); else Told05(c, outer, Did(c, FrontWork.Leaves) ? "wedge" : "leaves"); } }
             if (!Is(c, HandGone)) { Offers(c, inner, gone); return false; } Hunts(c, inner, gone); Passing(c, inner);
             bool ready = Did(c, FrontWork.All & ~FrontWork.Bar); bool stands = gone || IsAt(inner, Shaft, 1.9f) && (Is(c, HasCrank) || inner == I && G.Things?.Has(Crank) == true || inner != I && G.Things?.Where(Crank) == ThingAt.Other); return ready && stands && !Is(c, InCar);
         }
+        /** he never draws: when the other one is further behind than this he stands still */ const float HandWaits = 1.9f; /** and only so far away has a hand been let go of without a finger opening */ const float HandTears = 4.2f;
         /// <summary>His hand, politely. He waits ten seconds before he comes after anybody.</summary>
         static void Offers(StoryContext c, int inner, bool gone)
         {
             var he = He; int leg = c.Two.Num(Leg); if (he == null || gone) { Set(c, HandGone); HeGoes(); return; } if (he.State is PeekyState.Lurk or PeekyState.Chase or PeekyState.Search or PeekyState.Approach) { he.State = PeekyState.Perform; he.Lethal = false; he.SetPose(leading ? "hold_hand_walk" : "offer_hand", .3f); } /* eyes that meet do not call him off: he holds it out */ if (leading) return; var way = LegOf(leg);
             if (Is(c, HandOn)) { offered = 0f; leading = true; c.Beside(b => Leads(b, inner, leg)); return; }
-            if (he.State == PeekyState.Dormant || !he.Transform) { HeStands(c, way[0], 0f, PeekyState.Perform, false, true); he.SetPose("offer_hand", .5f); } if (At(inner) is not { } p || p.sqrMagnitude < .01f) return; /* his machine still loads */ offered += c.Dt; float off = Flat(p, he.Transform.position); if (offered > 45f || offered > 10f && off > 5.5f || offered > 2f && off > 12f) { Set(c, HandGone); offered = 0f; if (leg == 0) HeGoes(); }
+            if (he.State == PeekyState.Dormant || !he.Transform) { HeStands(c, way[0], 0f, PeekyState.Perform, false, true); he.SetPose("offer_hand", .5f); } if (At(inner) is not { } p || p.sqrMagnitude < .01f) return; /* his machine still loads */ offered += c.Dt; float off = Flat(p, he.Transform.position); if (!came && off < 9f && Mathf.Abs(p.y - he.Transform.position.y) < 3f) { came = true; offered = 0f; } if (offered > 45f || came && (offered > 10f && off > 5.5f || offered > 2f && off > 12f)) { Set(c, HandGone); offered = 0f; if (leg == 0) HeGoes(); }
         }
         static async Awaitable Leads(StoryContext c, int inner, int leg)
         {
             var he = He; var way = LegOf(leg); try
             {
-                he.SetPose("hold_hand_walk", .4f); he.Lethal = false; bool Held3() => Is(c, HandOn) && Plays(inner) && At(inner) is { } p && Flat(p, he.Transform.position) < 3f; float waited = 0f; await c.Race(b => Glides(b, he.Transform, 1.25f, Held3, way), async b => { while (Is(b, HandOn)) await b.Frame(); });
+                he.SetPose("hold_hand_walk", .4f); he.Lethal = false; bool Held3() => Is(c, HandOn) && Plays(inner) && At(inner) is { } p && Flat(p, he.Transform.position) < HandWaits; float waited = 0f; await c.Race(b => Glides(b, he.Transform, 1.25f, Held3, way), async b => { while (Is(b, HandOn)) await b.Frame(); });
                 if (!Is(c, HandOn)) { while (waited < 10f) { waited += c.Dt; await c.Frame(); } if (leg < 2) HeGoes(); else { he.State = PeekyState.Search; } Set(c, HandGone); return; }
                 if (leg == 2) { Fact(c, LastFacts.Stayed, inner); await c.Wait(5f); return; } Set(c, HandOn, false); c.Two.Set(Leg, leg + 1); he.Teleport(LegOf(leg + 1)[0], Yaw(LegOf(leg + 1)[0], LegOf(leg + 1)[1])); he.SetPose("offer_hand", .4f);
             }
@@ -76,7 +84,7 @@ namespace OneWatching
         {
             var he = He; if (he == null || gone) return; if (!(At(inner) is { } p)) return; if (he.State == PeekyState.Dormant) { if (p.y < 9f && Plays(inner)) { var from = HisRound[0]; if (Flat(from, p) < 14f) from = HisRound[3]; HeStands(c, from, 0f, PeekyState.Lurk, true); stop05 = 0; } return; }
             hornAt = Mathf.Max(0f, hornAt - c.Dt); var at = he.Transform.position; bool floor = Mathf.Abs(p.y - at.y) < 2f, sees = floor && Plays(inner) && Hides(inner) == null && Flat(p, at) < (Torch(inner) ? 13f : Noise(inner) > .4f ? 9f : 4.5f) && G.World.CanSee(at + Vector3.up * 1.7f, p + Vector3.up * 1.1f); near3 -= c.Dt;
-            if (hornAt > 0f) { if (near3 <= 0f) { near3 = 1f; he.SpeedScale = 1.1f; if (he.State == PeekyState.Chase) he.State = PeekyState.Lurk; if (Flat(at, HeFront) > 1.4f) he.LeadTo(HeFront); } return; }
+            if (hornAt > 0f) { if (near3 <= 0f) { near3 = 1f; he.Lethal = false; he.SpeedScale = 1.1f; if (he.State == PeekyState.Chase) he.State = PeekyState.Lurk; if (Flat(at, HeFront) > 1.4f) he.LeadTo(HeFront); } return; }
             if (sees) { lost = 0f; if (he.State != PeekyState.Chase) { he.Lethal = true; he.State = PeekyState.Chase; } return; } if (he.State == PeekyState.Chase && (lost += c.Dt) < 5f) return; if (he.State == PeekyState.Chase) { he.State = PeekyState.Lurk; G.Coop?.PeekyLost(); }
             if (near3 > 0f) return; near3 = 1f; var to = HisRound[stop05 % HisRound.Length]; if (Flat(at, to) > 1.5f) { he.SpeedScale = .9f; if (he.State != PeekyState.Caring) he.LeadTo(to); } else { he.Care("lamp", to + Vector3.up * 1.4f, 2.4f); Num(c, T, stop05 % HisRound.Length + 1); stop05++; near3 = 3.4f; }
         }
@@ -132,7 +140,11 @@ namespace OneWatching
             async Awaitable Use3(string id, Vector3 at, FrontWork f) { while (!Did(c, f)) using (c.Goal("interact", id, at, 1.3f)) await c.Until(() => Did(c, f), 25f); }
             await Use3("third_key", car05.Place(-.85f, 1.45f, .62f), FrontWork.Key); if (BotPlan.Tonight is { Drives: true }) { while (!sits()) using (c.Goal("interact", getIn.Id, getIn.Focus, 1.3f)) await c.Until(sits, 25f); using (c.Goal("look", "third_road", LotLine + Vector3.up)) await c.Wait(1f); while (true) using (c.Goal("hold", go.Id, default, 9f)) await c.Wait(13.5f); }
             await Use3("third_trunk", car05.Place(0f, -2.3f, .95f), FrontWork.Trunk); await Use3("third_bar", car05.Place(.25f, -2.1f, .8f), FrontWork.Bar); await Use3("third_jack", car05.Place(-.3f, -2.1f, .8f), FrontWork.Jack);
-            await BotHolds(c, chain, () => Did(c, FrontWork.Chain)); await Use3("third_leaves", ChainAt + Vector3.up * 1.1f, FrontWork.Leaves); await Use3("third_wedge", ChainAt + new Vector3(.8f, .4f, 0f), FrontWork.Wedged); using (c.Goal("wait", "third_friend")) await c.Until(() => false);
+            await BotHolds(c, chain, () => Did(c, FrontWork.Chain)); await Use3("third_leaves", ChainAt + Vector3.up * 1.1f, FrontWork.Leaves); await Use3("third_wedge", ChainAt + new Vector3(.8f, .4f, 0f), FrontWork.Wedged); while (true)
+            {
+                bool sat() => G.Coop is { PartnerCaught: true }; using (c.Goal("wait", "third_friend")) await c.Until(sat); // he can hear the horn
+                await c.Wait(3f); while (sat()) using (c.Goal("hold", horn.Id, horn.Focus, 1.3f)) await c.Until(() => !sat(), 12f);
+            }
         }
 
         // ---- inside
@@ -143,7 +155,7 @@ namespace OneWatching
             while (true)
             {
                 int now = c.Two.Num(Leg); if (now != leg) { leg = now; led = false; hold.Clear(); hand.LetGo(); await Passage(c, leg); }
-                bool offers = !Is(c, HandGone) && He?.Transform && Flat(He.Transform.position, c.Me) < 2.6f; var cue = hold.Tick(c.Dt, offers, hand.Gripped, false); if ((cue & HoldCue.Closes) != 0) { c.Sfx("hand_take", He.Transform.position + Vector3.up, .8f); G.Player?.Shake(.03f, .3f); } if ((cue & HoldCue.Goes) != 0) { led = true; Do(c, "take"); } if ((cue & HoldCue.Let) != 0 && led) { led = false; Do(c, "let"); }
+                hand.Range = led ? HandTears : 2.3f; bool offers = !Is(c, HandGone) && He?.Transform && Flat(He.Transform.position, c.Me) < (led ? HandTears : 2.6f); /* a step of the stairs or a word that comes late over the line is not letting go */ var cue = hold.Tick(c.Dt, offers, hand.Gripped, false); if ((cue & HoldCue.Closes) != 0) { c.Sfx("hand_take", He.Transform.position + Vector3.up, .8f); G.Player?.Shake(.03f, .3f); } if ((cue & HoldCue.Goes) != 0) { led = true; Do(c, "take"); } if ((cue & HoldCue.Let) != 0 && led) { led = false; Do(c, "let"); }
                 if (led && He?.Transform) { var to = He.Transform.position - c.Me; to.y = 0f; if (to.magnitude > 1.1f) G.Player?.Pull(to.normalized * Mathf.Min(1.7f, (to.magnitude - 1f) * 3f)); }
                 if (!crank && G.Things?.Has(Crank) == true) { crank = true; Do(c, "crank"); c.ObjectiveAt("co3_05_ui_02", Shaft, "co3_05_ui_02_hint"); } else if (!crank && c.Me.y < 9f) { crank = false; if (hinted != 1) { hinted = 1; c.ObjectiveAt("co3_05_ui_02", CrankHook, "co3_05_ui_02_hint"); } } if (c.Me.y > 9f) hinted = 0;
                 if (shaft.Gripped && turns < 39f) { turns = Mathf.Min(39f, turns + 1.4f * c.Dt); if (Mathf.FloorToInt(turns) > Mathf.FloorToInt(sent)) { sent = turns; c.Sfx("mg_ratchet", Shaft + Vector3.up, .7f); Do(c, "turn" + Mathf.FloorToInt(turns)); G.World?.Shutter("d_main")?.Set(turns, false, ShutterDial.Full); } } await c.Frame();
@@ -154,7 +166,7 @@ namespace OneWatching
         static async Awaitable Passage(StoryContext c, int leg) { var at = LegOf(leg)[0] + new Vector3(.9f, 0f, .5f); await c.Fade(1f, .4f); c.Sfx(leg == 1 ? "ladder_hold" : "lift_ding", c.Me + Vector3.up, .8f); G.Player?.Teleport(at, Yaw(at, LegOf(leg)[1])); await c.Wait(leg == 1 ? .8f : 1.6f); await c.Fade(0f, .7f); }
         static async Awaitable InBot(StoryContext c, StorySpot hand, StorySpot shaft)
         {
-            if (BotPlan.Tonight is { HoldsOn: true }) while (!Is(c, HandGone)) { int leg = c.Two.Num(Leg); if (He?.Transform && Flat(He.Transform.position, c.Me) > 1.7f) using (c.Goal("goto", "third_way", He.Transform.position, 1.6f)) await c.Until(() => !He?.Transform || Flat(He.Transform.position, c.Me) < 1.7f, 12f); using (c.Goal("wait", "third_lets_go")) await c.Wait(1.2f); while (c.Two.Num(Leg) == leg && !Is(c, HandGone)) { float t = 0f; GameInput.ClearToggle(GameAction.Interact); using (new StoryContext.GoalScope(c.S, new BotGoal { Kind = "hold", Id = hand.Id, Target = hand.Focus, Radius = 2f, Travels = true })) while (c.Two.Num(Leg) == leg && !Is(c, HandGone) && t < 70f) { t += c.Dt; if (He?.Transform) G.Player?.AimAt(hand.Focus); G.Player?.BotPress("Interact", true); await c.Frame(); } } }
+            if (BotPlan.Tonight is { HoldsOn: true }) while (!Is(c, HandGone)) { int leg = c.Two.Num(Leg); if (He?.Transform && Flat(He.Transform.position, c.Me) > 1.7f) using (c.Goal("goto", "third_way", He.Transform.position, 1.6f)) await c.Until(() => !He?.Transform || Flat(He.Transform.position, c.Me) < 1.7f, 12f); using (c.Goal("wait", "third_lets_go")) await c.Wait(1.2f); while (c.Two.Num(Leg) == leg && !Is(c, HandGone)) { float t = 0f; GameInput.ClearToggle(GameAction.Interact); using (new StoryContext.GoalScope(c.S, new BotGoal { Kind = "hold", Id = hand.Id, Target = hand.Focus, Radius = 2f, Travels = true, Keeps = true })) while (c.Two.Num(Leg) == leg && !Is(c, HandGone) && t < 70f) { t += c.Dt; if (He?.Transform) G.Player?.AimAt(hand.Focus); G.Player?.BotPress("Interact", true); await c.Frame(); } } }
             if (c.Me.y > 12f) { if (South(c.Me) > 15f) { await BotTo(c, DeckTop, 1.2f); await BotTo(c, R(10f, 12f), 1.2f); } await BotTo(c, AtHatch, 1.6f); } while (G.Things?.Has(Crank) != true) using (c.Goal("interact", Crank, (G.Things?.HookPos(Crank) ?? CrankHook) + Vector3.up * .2f, 1.4f)) await c.Until(() => G.Things?.Has(Crank) == true, 60f); await BotTo(c, Shaft, 1.2f); while (true) using (c.Goal("hold", shaft.Id, shaft.Focus, 1.3f)) await c.Wait(20f);
         }
     }

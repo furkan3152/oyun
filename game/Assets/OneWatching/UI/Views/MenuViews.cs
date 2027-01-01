@@ -42,6 +42,9 @@ namespace OneWatching.UI
         public AskPage(string question, string yes, string no, Action onYes, string note = null) : base(question, "ask") { if (note != null) Note(note); Line(no, () => Close()); Line(yes, () => { Close(); onYes(); }); }
     }
 
+    /// <summary>One thing he has to know, and nothing to decide.</summary>
+    public sealed class TellPage : ListPage { public TellPage(string text) : base(text, "ask") { Line(T.S("ui_tell_ok"), () => Close()); } }
+
     /// <summary>Continue, after an ending: the chapters of this run by name, and nothing about what waits there.</summary>
     public sealed class AgainPage : ListPage
     {

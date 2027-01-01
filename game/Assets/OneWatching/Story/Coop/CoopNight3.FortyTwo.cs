@@ -22,7 +22,7 @@ namespace OneWatching
         {
             int outer = Outer(c); Begin(c, outer == I ? "spawn_main" : "main_doors", MusicState.Dread, false); Outside(c, c.Two.Num(Turned)); front05.ChainDown(); front05.Open(FrontDoor.Gap, c.Loading ? 0f : .4f); Deck(c, true, true); SeatTo(Winch.Turns); foreach (var z in new[] { "entrance", "concourse_g" }) c.Power(z, .16f, 1f);
             if (c.Loading && G.Player != null) { if (outer == I) G.Player.Teleport(OutThere, 0f); else { G.Player.Teleport(Shaft + new Vector3(0f, 0f, .7f), 180f); G.Things?.Take(Crank); } } if (c.Decides) { He?.LookAt(null); if (He is { } he) he.Lethal = false; if (c.Loading) HeGoes(); }
-            WatchTheEnd(c); Hears(c, (who, act) => Told06(c, who, act)); bool danny = outer == 0;
+            Apart3(c, outer); WatchTheEnd(c); Hears(c, (who, act) => Told06(c, who, act)); bool danny = outer == 0;
             Voices(c, (GotHands, danny ? L("co3_06_danny_06", "co3_06_zoe_06") : L("co3_06_zoe_07", "co3_06_danny_07")), (TwoOfYou, L(danny ? "co3_06_danny_01" : "co3_06_zoe_01")), (Which, danny ? L("co3_06_danny_02", "co3_06_zoe_04", "co3_06_danny_03") : L("co3_06_zoe_02", "co3_06_danny_04", "co3_06_zoe_03")), (GotYou, L(danny ? "co3_06_danny_05" : "co3_06_zoe_05")));
         }
         static void Told06(StoryContext c, int who, string act)

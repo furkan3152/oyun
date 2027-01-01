@@ -22,11 +22,13 @@ namespace OneWatching
         {
             G.UI = this; theme = AssetCatalog.Need<ThemeStyleSheet>("ow_theme"); (doc, panel) = Panel("Screen", 0, null); Build();
         }
+        /// <summary>Without a graphics device the engine gives no font a texture and still draws every panel that has one of its own, and falls over the first letter: there such a panel stays undrawn, as the screen does.</summary>
+        static bool Blind => SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
         (UIDocument, PanelSettings) Panel(string n, int order, RenderTexture target)
         {
             var made = AssetCatalog.Get<PanelSettings>("ow_panel"); var ps = made != null ? Instantiate(made) : ScriptableObject.CreateInstance<PanelSettings>(); ps.name = "UI " + n; ps.themeStyleSheet = theme; ps.sortingOrder = order;
             if (target == null) { ps.scaleMode = PanelScaleMode.ScaleWithScreenSize; ps.referenceResolution = new Vector2Int(1920, 1080); ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight; ps.match = 1f; }
-            else { ps.scaleMode = PanelScaleMode.ConstantPixelSize; ps.scale = 1; ps.targetTexture = target; ps.clearColor = true; ps.colorClearValue = Color.black; }
+            else { ps.scaleMode = PanelScaleMode.ConstantPixelSize; ps.scale = 1; if (!Blind) ps.targetTexture = target; ps.clearColor = true; ps.colorClearValue = Color.black; }
             var go = new GameObject("UI " + n); go.SetActive(false); go.transform.SetParent(transform, false); var d = go.AddComponent<UIDocument>(); d.panelSettings = ps; go.SetActive(true); return (d, ps);
         }
         void Build()

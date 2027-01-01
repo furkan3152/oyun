@@ -45,7 +45,7 @@ namespace OneWatching.UI
         public const int MaxRows = 4; readonly List<Row> rows = new(); public IReadOnlyList<Row> Rows => rows; public int Version { get; private set; }
         public void Add(string id, string text, Vector3? pos, float seconds)
         {
-            var r = rows.Find(x => x.Id == id); if (r == null) { if (rows.Count >= MaxRows) { int old = 0; for (int i = 1; i < rows.Count; i++) if (rows[i].Left < rows[old].Left) old = i; rows.RemoveAt(old); } rows.Add(r = new Row { Id = id }); } // the one that is nearly over goes, not the scrape that was heard first and is still coming
+            var r = rows.Find(x => x.Id == id) ?? rows.Find(x => x.Text == text); /* the scene and the ear may both tell of the same sound, each with its own line */ if (r == null) { if (rows.Count >= MaxRows) { int old = 0; for (int i = 1; i < rows.Count; i++) if (rows[i].Left < rows[old].Left) old = i; rows.RemoveAt(old); } rows.Add(r = new Row { Id = id }); } // the one that is nearly over goes, not the scrape that was heard first and is still coming
             r.Text = text; r.Placed = pos.HasValue; r.Pos = pos ?? default; r.Left = Mathf.Max(seconds, Line.Reading(text)); r.Count++; Version++;
         }
         public void Tick(float dt) { for (int i = rows.Count - 1; i >= 0; i--) if ((rows[i].Left -= dt) <= 0) { rows.RemoveAt(i); Version++; } }

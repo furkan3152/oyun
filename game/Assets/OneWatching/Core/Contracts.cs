@@ -293,6 +293,8 @@ namespace OneWatching
         Awaitable ShowDeath(DeathInfo info, CancellationToken ct);
         void ShowEnding(string endingId); void ShowMenu(); void ShowPause(bool on); void ContentWarning(Action done);
         // ---- additions, optional for callers
+        /// <summary>Something he has to know in the menu, where a toast is not seen: it stays until he has said yes to it.</summary>
+        void Tell(string text) => Toast(text, 6f);
         /// <summary>Sound caption ("[porcelain scrape]") with its direction from the player. Shown when captions are on. id = line id.</summary>
         void Caption(string lineId, Vector3? pos, float seconds = 2f) { }
         /// <summary>Full-screen page the player uses; completes with a result when he is done. "channel" (c0.02), "evidence" (ep.01), "write" (the text on the roof), "call" (somebody rings: "answered","declined","missed","nosignal"), "voicemail"; after an ending "credits" and "views".</summary>
@@ -395,7 +397,7 @@ namespace OneWatching
     public interface ISettings { float Get(string key, float fallback); void Set(string key, float v); bool On(string key, bool fallback = false); event Action<string> Changed; void Save(); void ApplyAll(); }
 
     /// <summary>What the bot must do next. kind: goto, interact, hold (keep a gripped place), choose, minigame, film, phone, answer, write, wait, pose, hide, look_away, lead</summary>
-    public struct BotGoal { public string Kind; public string Id; public Vector3 Target; public float Radius; /** the thing with this id travels while he works on it: he goes along */ public bool Travels; }
+    public struct BotGoal { public string Kind; public string Id; public Vector3 Target; public float Radius; /** the thing with this id travels while he works on it: he goes along */ public bool Travels; /** his finger never leaves the key: to let go would be an answer */ public bool Keeps; }
 
     /// <summary>Mark a MonoBehaviour that Bootstrap must create before anything runs; it registers itself in G during Awake.</summary>
     [AttributeUsage(AttributeTargets.Class)] public sealed class ServiceProviderAttribute : Attribute { public int Order; public ServiceProviderAttribute(int order = 0) { Order = order; } }

@@ -103,7 +103,8 @@ namespace OneWatching
     public sealed class SaveSystem
     {
         public readonly string Root; Task queue = Task.CompletedTask; volatile string error; readonly object gate = new();
-        public bool Recovered { get; private set; }
+        public bool Recovered { get; private set; } /** something could not be read, and there was nothing older */ public bool Lost { get; private set; }
+        T Got<T>(T d, bool hurt) where T : class { Recovered |= hurt; Lost |= hurt && d == null; return d; }
         public SaveSystem(string root) { Root = root; }
         string RunPath(GameMode m) => Path.Combine(Root, "saves", m == GameMode.Coop ? "coop.sav" : "story.sav"); string MetaPath => Path.Combine(Root, "meta.sav");
         /// <summary>The last write error, once.</summary>
@@ -121,12 +122,12 @@ namespace OneWatching
             foreach (var f in Directory.GetFiles(dir, "coop*")) { var n = Path.GetFileName(f); foreach (var end in new[] { AtomicFile.Tmp, AtomicFile.Bak }) if (n.EndsWith(end, StringComparison.Ordinal)) n = n.Substring(0, n.Length - end.Length); if (n != "coop.sav" && !(n.Length == 17 && n.EndsWith(".sav", StringComparison.Ordinal) && n[4] == '_' && SaveData.IsNight(n.Substring(5, 8)))) continue; var p = Path.Combine(dir, n); if (!l.Contains(p)) l.Add(p); } return l;
         }
         void OldNights() { var l = NightFiles(); if (l.Count <= NightsKept) return; l.Sort((a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a))); for (int i = NightsKept; i < l.Count; i++) AtomicFile.Delete(l[i]); }
-        public SaveData ReadNight(string id) { if (!SaveData.IsNight(id)) return null; Flush(); var d = AtomicFile.Read(NightPath(id), SaveData.FromText, out bool r); Recovered |= r; return d; }
+        public SaveData ReadNight(string id) { if (!SaveData.IsNight(id)) return null; Flush(); var d = AtomicFile.Read(NightPath(id), SaveData.FromText, out bool r); return Got(d, r); }
         /// <summary>The night that was played last.</summary>
-        SaveData LastNight() { SaveData best = null; foreach (var p in NightFiles()) { var d = AtomicFile.Read(p, SaveData.FromText, out bool r); Recovered |= r; if (d != null && (best == null || string.CompareOrdinal(d.SavedUtc, best.SavedUtc) > 0)) best = d; } return best; }
-        public SaveData Read(GameMode m) { if (m == GameMode.Speedrun) return null; Flush(); if (m == GameMode.Coop) return LastNight(); var d = AtomicFile.Read(RunPath(m), SaveData.FromText, out bool r); Recovered |= r; return d; }
+        SaveData LastNight() { SaveData best = null; foreach (var p in NightFiles()) { var d = Got(AtomicFile.Read(p, SaveData.FromText, out bool r), r); if (d != null && (best == null || string.CompareOrdinal(d.SavedUtc, best.SavedUtc) > 0)) best = d; } return best; }
+        public SaveData Read(GameMode m) { if (m == GameMode.Speedrun) return null; Flush(); if (m == GameMode.Coop) return LastNight(); var d = AtomicFile.Read(RunPath(m), SaveData.FromText, out bool r); return Got(d, r); }
         public void Delete(GameMode m) { if (m == GameMode.Coop) { Enqueue(() => { foreach (var f in NightFiles()) AtomicFile.Delete(f); }); return; } var p = RunPath(m); Enqueue(() => AtomicFile.Delete(p)); }
         public void WriteMeta(FlagBag meta) => Write(MetaPath, SaveData.Pack(SaveJson.Text(meta.ToJson())));
-        public FlagBag ReadMeta() { Flush(); var b = new FlagBag(); var o = AtomicFile.Read(MetaPath, t => { var body = SaveData.Unpack(t, out _); return body == null ? null : JObject.Parse(body); }, out bool r); Recovered |= r; if (o != null) b.Load(o); return b; }
+        public FlagBag ReadMeta() { Flush(); var b = new FlagBag(); var o = AtomicFile.Read(MetaPath, t => { var body = SaveData.Unpack(t, out _); return body == null ? null : JObject.Parse(body); }, out bool r); Got(o, r); if (o != null) b.Load(o); return b; }
     }
 }

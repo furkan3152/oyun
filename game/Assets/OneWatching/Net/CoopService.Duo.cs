@@ -11,7 +11,7 @@ namespace OneWatching.Coop
         int I => (int)Role; int He => 1 - (int)Role; /** this machine decides: it is the host's, or nobody else is there */ bool Owns => IsHost || !Active;
         static bool DuoBeat => G.Story?.CurrentBeat is { } b && b.StartsWith("co", StringComparison.Ordinal);
 
-        void FreshDuo() { gaze.Reset(); tuck.Clear(); watch.Back(); mine.Clear(); theirs.Clear(); jobNews = false; pairByte = 0; peekyRule = false; seesHim = false; furtherTaken = offered = false; StandAt = null; song = 0f; sleeve.Clear(); Me?.Unlock("coop_sleeve"); partnerSleeve = false; stateIn = jobIn = 0f; }
+        void FreshDuo() { gaze.Reset(); tuck.Clear(); watch.Back(); mine.Clear(); theirs.Clear(); jobNews = false; pairByte = 0; peekyRule = false; seesHim = false; furtherTaken = offered = false; StandAt = null; BehindSteel = null; song = 0f; sleeve.Clear(); Me?.Unlock("coop_sleeve"); partnerSleeve = false; stateIn = jobIn = 0f; }
         void TickDuo(float dt)
         {
             bool bot = G.Game?.Cmd?.Autoplay == true; menuFor = G.Game.Paused ? menuFor + dt : 0f; bool scene = G.Story is { InCutscene: true }; iAmAway = !bot && !scene && (GameInput.IdleSeconds > LineWatch.AwayAfter || menuFor > LineWatch.AwayAfter);
@@ -109,9 +109,9 @@ namespace OneWatching.Coop
         public void PeekyHold(bool on) { if (Owns) gaze.Hold(on); }
         public bool MayGrabMe(float distance)
         {
-            if (!InRun) return true; if (!PartnerConnected) return !tuck.InPeace(I); if (!watch.MayCatch || !Free(I)) return false; if (!PairRule) return true; if (gaze.Spares(I, Free(He))) { gaze.Lose(); return false; } return gaze.MayGrab(I, distance, Shown(I));
+            if (!InRun) return true; if (!PartnerConnected) return !tuck.InPeace(I); if (!watch.MayCatch || !Free(I) || BehindSteel == Role) return false; if (!PairRule) return true; if (gaze.Spares(I, Free(He))) { gaze.Lose(); return false; } return gaze.MayGrab(I, distance, Shown(I));
         }
-        bool MayTakePartner(string id) { if (!Free(He)) return false; if (id != "peeky" || !PairRule) return true; if (Him is not { } p) return false; if (gaze.Spares(He, Free(I))) { gaze.Lose(); return false; } var at = avatar != null ? avatar.Shown.Pos : latest.Pos; at.y = p.Transform.position.y; return gaze.MayGrab(He, Vector3.Distance(at, p.Transform.position), Shown(He)); }
+        bool MayTakePartner(string id) { if (!Free(He) || BehindSteel is { } far && (int)far == He) return false; if (id != "peeky" || !PairRule) return true; if (Him is not { } p) return false; if (gaze.Spares(He, Free(I))) { gaze.Lose(); return false; } var at = avatar != null ? avatar.Shown.Pos : latest.Pos; at.y = p.Transform.position.y; return gaze.MayGrab(He, Vector3.Distance(at, p.Transform.position), Shown(He)); }
 
         // ---- the number
         readonly Watchers watchers = new(); public int WatchingMe => InRun && night != null && night.Is(NumberOn) ? watchers.Count : -1; public bool FilmedByFriend => WatchingMe >= 0 && watchers.Rec; /** the lights are out, and only the link between the two phones is left: the beat sets it */ const string NumberOn = "number";
@@ -152,6 +152,8 @@ namespace OneWatching.Coop
             if (DeathLog.IsMannequin(cause)) { HoldSleeve(); return true; } if (Owns) { Judge(I, lastCause); return true; } if (askCatch.Take(Local)) { w.Begin(Msg.Caught).Str(lastCause); Send(true); } return true; // the host answers with the place
         }
         public bool CatchPartner(string enemyId, string cause) { if (!IsHost || !MayGrabPartner(enemyId)) return false; if (DeathLog.IsMannequin(cause)) { if (partnerSleeve) return false; partnerSleeve = true; Tell(SleeveOn, He); return true; } return Judge(He, Short(cause)); }
+        public CoopRole? BehindSteel { get; set; }
+        public void LetsGo() { if (!Owns || night == null) return; for (int who = 0; who < 2; who++) if (tuck.Held(who)) { tuck.Release(who); Tell(Freed_, who); Show(Freed_, who, 255, lastCause); } }
         public void Rescue() { } // the hand itself does it, for as long as it is held out: TickTuck
         void Tell(byte kind, int who, int place = 255, string cause = "") { if (!PartnerConnected) return; w.Begin(Msg.Tuck).U8(kind).U8((byte)who).U8((byte)place).Str(cause); Send(true); }
         bool Judge(int who, string cause)
@@ -187,7 +189,7 @@ namespace OneWatching.Coop
                 {
                     var all = PutPlaces.All(G.Layout); if (n >= all.Count) return; var at = all[n]; song = 1f; if (p != null && p.Transform) { var side = at.pos + Forward(at.yaw) * .9f; if (p.Visible) p.Teleport(side, at.yaw + 180f); else p.Appear(side, at.yaw + 180f); p.State = PeekyState.Display; }
                     if (me) { caughtLocal = true; lastCause = cause; var pl = Me; pl.LeaveHiding(); pl.Drop(); pl.Teleport(at.pos, at.yaw); pl.Lock("coop_caught"); G.Minigames?.Cancel(); G.Audio?.Sfx("peeky_hug", null, .8f); G.Audio?.Sfx("blanket_on", null, .6f); Say("co_caught_me", 5f); }
-                    else { caughtPartner = true; G.UI?.Objective("co_rescue", Text("co_rescue_goal"), at.pos); Ev.BotGoal?.Invoke(new BotGoal { Kind = "hold", Id = "coop_rescue", Target = at.pos + Vector3.up * 1.1f, Radius = 1.6f }); } Ev.CoopCaught?.Invoke(me, cause); break;
+                    else { caughtPartner = true; G.UI?.Objective("co_rescue", Text("co_rescue_goal"), at.pos); if (BehindSteel != Role) Ev.BotGoal?.Invoke(new BotGoal { Kind = "hold", Id = "coop_rescue", Target = at.pos + Vector3.up * 1.1f, Radius = 1.6f }); } Ev.CoopCaught?.Invoke(me, cause); break;
                 }
                 case Mark: if (night != null && n <= 7) night.Marked[who] = (Marks)n; sayMark = n; G.Audio?.Sfx((n & 4) != 0 ? "peeky_stitch" : (n & 2) != 0 ? "glove_pull" : "band_slip", me ? null : avatar?.Shown.Pos, .8f); break;
                 case Leaves: if (p != null && p.Visible) p.Vanish(); break;

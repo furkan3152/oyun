@@ -105,7 +105,7 @@ namespace OneWatching
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
-                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
+                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (goal.Keeps || BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;

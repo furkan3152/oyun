@@ -25,7 +25,7 @@ namespace OneWatching
         {
             if (Running) return Tell.None; if (Pressure > 0f && held <= 0f) Pressure = Math.Max(0f, Pressure - Bleed * dt);
             if (!(down || Wedged) || held <= 0f && Wants != Lacks.Nothing) { if (held <= 0f) return Tell.None; Failed(d); return Tell.LetGo; }
-            bool began = held <= 0f; held += dt; if (held < Hold(d)) return began ? Tell.Cranks : Tell.None; if (again && Tries == 0) { Failed(d); return Tell.Coughs; } Running = true; held = 0f; Wedged = false; return Tell.Runs;
+            bool began = held <= 0f; held += dt; if (held < Hold(d)) return began ? Tell.Cranks : Tell.None; if (again && Tries == 0) { Tries++; held = 0f; Wedged = false; /* it had everything and he let go of nothing: the valve is left alone, on Lost as well */ return Tell.Coughs; } Running = true; held = 0f; Wedged = false; return Tell.Runs;
         }
         void Failed(Difficulty d) { held = 0f; Wedged = false; if (Tries++ == 0 && d == Difficulty.Lost) Pressure = Math.Max(0f, Pressure - Quarter); }
         /// <summary>Two at one engine: what either of them has done is done.</summary>

@@ -50,10 +50,11 @@ namespace OneWatching.Coop
             {
                 if (!await Host(life.Token)) { Debug.LogWarning("Co-op: -coophost failed: " + LastError); return; }
                 while (link != CoopLink.Together) await Awaitable.NextFrameAsync(life.Token);
-                if (G.Game.InMenu) { if (c.Has("continue") && G.Game.HasSaveFor(GameMode.Coop)) G.Game.Continue(GameMode.Coop); else G.Game.NewRun(GameMode.Coop, Enum.TryParse(c.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, c.Str("checkpoint")); }
+                if (G.Game.InMenu) { if (c.Has("continue") && G.Game.HasSaveFor(GameMode.Coop)) G.Game.Continue(GameMode.Coop); else G.Game.NewRun(GameMode.Coop, Enum.TryParse(c.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, FullName(c.Str("checkpoint"))); }
             }
             catch (OperationCanceledException) { }
         }
+        /** "co3.05" is enough on the command line; the friend is told the whole name */ static string FullName(string beat) { if (beat != null && G.Story?.BeatIds is { } l) foreach (var b in l) if (b == beat || Beats.Short(b) == beat) return b; return beat; }
         async Awaitable FlagJoin(string to)
         {
             try { for (int i = 0; i < 20 && link == CoopLink.Off; i++) if (!await Join(to, life.Token)) await Awaitable.WaitForSecondsAsync(1f, life.Token); if (link == CoopLink.Off) Debug.LogWarning("Co-op: -coopjoin failed: " + LastError); }

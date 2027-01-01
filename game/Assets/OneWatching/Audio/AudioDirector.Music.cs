@@ -18,6 +18,8 @@ namespace OneWatching.Audio
         float tension, detune, muffle, drag, wow, thin, pa, beat, dropIn, house = 1, musicGain = 1, tensionNow, detuneNow, muffleNow, dragNow, wowPhase, rigIn, lift = 1; readonly float[] bestCost = new float[PaRigs]; readonly int[] bestSpk = new int[PaRigs];
 
         static (float bpm, int beats) Tempo(MusicState s) => s switch { MusicState.MallDay or MusicState.Menu => (112.5f, 4), MusicState.MallClosing => (90, 4), MusicState.NightFun => (96, 4), MusicState.Chase => (160, 4), MusicState.Stalked => (120, 4), MusicState.Flashback => (144, 4), _ => (60, 4) };
+        /// <summary>The day must not be the loudest hour: whoever plays or watches sets the volume by it, and the night then has to go on with what is left. Measured at .78 for the day alone: day -21 LUFS, chapter 2 -24 to -31.</summary>
+        public static float ByDay(MusicState s, bool open) => s switch { MusicState.MallDay when open => .48f, MusicState.MallClosing => .6f, MusicState.NightFun => .55f, _ => 1f };
         static bool IsPa(MusicState s) => s is MusicState.MallDay or MusicState.MallClosing;
         static bool KeepsUnderPeeky(MusicState s) => s is MusicState.Chase or MusicState.Menu or MusicState.MenuMorning or MusicState.EndingWarm or MusicState.EndingCold or MusicState.Credits or MusicState.Flashback;
 
@@ -93,7 +95,7 @@ namespace OneWatching.Audio
             {
                 if (!d.On) continue; float g = Mathf.Sin(Mathf.Clamp01((float)((t - d.FadeInAt) / d.In)) * 1.5708f); if (t >= d.FadeOutAt) { float o = (float)((t - d.FadeOutAt) / d.Out); if (o >= 1) { StopDeck(d); continue; } g *= Mathf.Cos(o * 1.5708f); }
                 if (!d.Cue.Loop && t > d.Start + d.Cue.Opening + .5 && !d.Rigs[0].Stems[0].S.isPlaying) { StopDeck(d); continue; }
-                g *= musicGain * lift * bus[(int)Bus.Music] * (d.Cue.State == MusicState.MallDay && G.World?.Preset == LightPreset.Open ? .78f : 1f); /* the day must not be the loudest hour: the volume is set by it, and the night then has to go on with what is left */ if (!KeepsUnderPeeky(d.Cue.State)) g *= Subtraction.LayerGain(subtraction, 1, 5); bool diegetic = d.Cue.Pa || pa > .5f; bool rigged = d.Rigs.Count > 1 && d.Rigs[1].Stems.Length > 0 && d.Rigs[1].Stems[0].S.isPlaying; if (diegetic && move && speakers.Count > 0) ChooseSpeakers(d, rigged ? PaRigs : 1);
+                g *= musicGain * lift * bus[(int)Bus.Music] * ByDay(d.Cue.State, G.World?.Preset == LightPreset.Open); if (!KeepsUnderPeeky(d.Cue.State)) g *= Subtraction.LayerGain(subtraction, 1, 5); bool diegetic = d.Cue.Pa || pa > .5f; bool rigged = d.Rigs.Count > 1 && d.Rigs[1].Stems.Length > 0 && d.Rigs[1].Stems[0].S.isPlaying; if (diegetic && move && speakers.Count > 0) ChooseSpeakers(d, rigged ? PaRigs : 1);
                 int n = d.Cue.Clips.Length; for (int i = 0; i < n; i++) { float role = RoleGain(d.Cue, i); if (thin > 0 && n > 1) role *= Subtraction.LayerGain(thin, n - 1 - i, n); d.Role[i] = Mathf.MoveTowards(d.Role[i], role, dt * (role > d.Role[i] ? .8f : 1.6f)); }
                 for (int r = 0; r < d.Rigs.Count; r++)
                 {

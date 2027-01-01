@@ -76,6 +76,9 @@ namespace OneWatching
         bool CatchPartner(string enemyId, string cause);
         bool Caught { get; } bool PartnerCaught { get; } /** the friend's hand has been in his for long enough */ void Rescue(); /** 1 when the song begins, 0 when it is over; 0 while nobody is held */ float SongLeft => 0f; /** what he has finished on somebody, for the rest of the night */ Marks MarksOf(CoopRole who) => Marks.None;
 
+        /// <summary>Whoever stands on the far side of the steel: he sees and is seen, and nobody lays a hand on him. Set by the scene on both machines.</summary>
+        CoopRole? BehindSteel { get => null; set { } } /** Host: something louder than the song. He puts down the comb and goes to look; whoever sat there gets up by himself */ void LetsGo() { }
+
         // The night for two
         /// <summary>Everything a beat may read to build itself at any step. Null outside a co-op run. Only the machine that decides (G.Authority) writes it; the other one gets it on every step and once a second.</summary>
         CoopState State => null; /** Host: the running beat goes on with this step, on both machines, and it is saved on both. */ void StepTo(int step) { }

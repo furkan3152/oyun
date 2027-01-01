@@ -59,7 +59,7 @@ namespace OneWatching
             if (G.Settings != null && !G.Settings.On(Cfg.WarningSeen) && !two) G.UI.ContentWarning(() => { G.Settings.Set(Cfg.WarningSeen, 1); ShowMenu(); });
             else ShowMenu();
         }
-        void ShowMenu() { inMenu = true; Ev.MenuEntered?.Invoke(); G.UI?.ShowMenu(); _ = HasSave; if (disk.Recovered && !toldRecovered) { toldRecovered = true; Say("core_save_recovered", 6f); } } bool toldRecovered;
+        void ShowMenu() { inMenu = true; Ev.MenuEntered?.Invoke(); G.UI?.ShowMenu(); _ = HasSave; if (disk.Recovered && !toldRecovered) { toldRecovered = true; if (G.Lines != null) G.UI?.Tell(G.Lines.Get(disk.Lost ? "core_save_lost" : "core_save_recovered").Text); } } bool toldRecovered;
         static void Say(string id, float seconds) { if (G.UI == null) return; if (G.Lines != null && G.Lines.Has(id)) G.UI.Toast(G.Lines.Get(id).Text, seconds); else Debug.LogWarning("GameState: missing line " + id); }
 
         // ---- sanity, panic, views

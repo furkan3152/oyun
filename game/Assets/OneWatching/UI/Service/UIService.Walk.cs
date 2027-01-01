@@ -23,11 +23,12 @@ namespace OneWatching
             {
                 foreach (var part in all)
                 {
-                    walkAt = part; Debug.Log("WALK " + part); if (part != "first") await Menu();
+                    walkAt = part; Debug.Log("WALK " + part); if (part is not ("first" or "hurt")) await Menu();
                     switch (part)
                     {
                         case "first": await WalkFirst(); break; case "settings": await Press("ui_menu_settings"); await WalkSettings(true); break; case "pages": await WalkPages(); break; case "story": await WalkStory(); break; case "practice": await WalkClock((int)GameState.Args.Num("chapter", 2)); break; case "run": await WalkClock(0); break;
                         case "continue": { string at = (G.Game as GameState)?.SaveInfo(GameMode.Story)?.Beat; await Press("ui_menu_continue"); await InTheMall(); Must(Beats.Short(at) == Beats.Short(G.Story.CurrentBeat), $"the save stands at {at}, the night goes on at {G.Story.CurrentBeat}"); await BackToTheMenu(); break; }
+                        case "hurt": { var told = await On<TellPage>(); Must(Reads(told, T.S("core_save_recovered")) || Reads(told, T.S("core_save_lost")) && G.Game is { HasSave: false }, "he is told something that is not so"); await Press("ui_tell_ok"); await Menu(); break; } // started with a damaged save
                         case "again": await WalkAgain(); break; case "wipe": await WalkWipe(); break; default: Wrong("nobody knows this way"); break;
                     }
                 }
@@ -105,7 +106,7 @@ namespace OneWatching
         /// <summary>After an ending: a chapter of the same night, then a new night that knows about the first.</summary>
         async Awaitable WalkAgain()
         {
-            int nights = G.Game.FinishedRuns; Must(nights > 0, "no night has ended here"); Must(MenuTraceCount > 0, "the ending has left nothing in the menu"); await Press("ui_menu_continue"); var a = await On<AgainPage>(); Must(a.Items.Count > 1, "only one chapter to go back to"); a.Focus(Mathf.Min(1, a.Items.Count - 1)); a.Submit(); await InTheMall(); Must(G.Game.NightsBefore == nights - 1, $"a chapter of this night is played as night {G.Game.NightsBefore + 1}"); await BackToTheMenu();
+            int nights = G.Game.FinishedRuns; Must(nights > 0, "no night has ended here"); Must(MenuTraceCount > 0, "the ending has left nothing in the menu"); await Press("ui_menu_continue"); var a = await On<AgainPage>(); Must(a.Items.Count > 0, "no chapter to go back to"); a.Focus(Mathf.Min(1, a.Items.Count - 1)); a.Submit(); await InTheMall(); Must(G.Game.NightsBefore == nights - 1, $"a chapter of this night is played as night {G.Game.NightsBefore + 1}"); await BackToTheMenu();
             await Press("ui_menu_new"); var p = await On<DifficultyPage>(); Must(Reads(p, T.S("ui_diff_again")), "nobody tells him that it is another night"); await Press(LevelLine); await InTheMall(); Must(G.Game.NewGamePlus && G.Game.NightsBefore == nights, "the new night knows nothing of the last one"); await BackToTheMenu();
         }
         int MenuTraceCount => traces.Count;

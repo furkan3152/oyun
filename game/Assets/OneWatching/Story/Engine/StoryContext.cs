@@ -53,7 +53,8 @@ namespace OneWatching
         /// <summary>A number the night draws: the same seed, the same scene and the same topic give the same row of numbers, whatever happens elsewhere. Never UnityEngine.Random in a scene.</summary>
         public float Roll(string topic, float min, float max) => Rng.Tonight(topic, S.Draw(topic)).Range(min, max);
         /// <returns>false when the time ran out first</returns>
-        public async Awaitable<bool> Until(Func<bool> cond, float timeout = float.MaxValue) { float t = 0; while (!cond()) { if (t >= timeout) return false; await Frame(); t += S.Dt; } return true; }
+        public async Awaitable<bool> Until(Func<bool> cond, float timeout = float.MaxValue) { float t = 0; if (cond()) { if (Spins()) await Frame(); return true; } while (!cond()) { if (t >= timeout) return false; await Frame(); t += S.Dt; } return true; }
+        static int spinAt, spins; /** a loop that only waits for what is already so never lets the picture go on, and fills the memory until the game dies: it gets its frame, and the log says so once */ static bool Spins() { if (spinAt != Time.frameCount) { spinAt = Time.frameCount; spins = 0; } if (++spins < 3000) return false; if (spins == 3000) Debug.LogWarning("A scene runs in a circle without a frame: " + G.Story?.CurrentBeat); return true; }
         /// <summary>True for a total of some seconds; short slips only cost a little.</summary>
         public async Awaitable Sustain(Func<bool> cond, float seconds, Action<float> progress = null, float drain = 1.5f) { var m = new HoldMeter(seconds, drain); while (!m.Tick(cond(), S.Dt)) { progress?.Invoke(m.K); await Frame(); } progress?.Invoke(1f); }
         public async Awaitable EnterRoom(string room, string goAnchor = null) { using var g = Goal("goto", goAnchor ?? room, goAnchor != null ? Pos(goAnchor) : G.Layout != null && G.Layout.Rooms.TryGetValue(room, out var r) ? r.Center : Me, 1.2f); await Until(() => Room == room); }

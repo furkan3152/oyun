@@ -314,6 +314,12 @@
     "vo": false,
     "beat": "sys"
   },
+  "core_save_lost": {
+    "who": "ui",
+    "text": "A save was damaged and there was no older copy. What it held is gone.",
+    "vo": false,
+    "beat": "sys"
+  },
   "core_save_failed": {
     "who": "ui",
     "text": "Couldn't save. Check your free disk space.",

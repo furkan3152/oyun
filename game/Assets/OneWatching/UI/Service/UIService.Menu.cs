@@ -13,6 +13,7 @@ namespace OneWatching
         void OnApplicationFocus(bool f) { focused = f; if (!f) menu?.LookedAway(); }
         void OnEnding(string id) { if (id == Endings.Viral) viralNow = true; }
 
+        public void Tell(string text) { if (G.Game?.Cmd is not { Autoplay: true } || Walks) Push(new TellPage(text)); else Debug.Log("UI: " + text); }
         public void ContentWarning(Action done) { Push(new WarningPage(k => k == Cfg.SubtitleTime ? Val(k, 1f) > 1.1f : On(k), (k, v) => G.Settings?.Set(k, k == Cfg.SubtitleTime ? v ? Reader.Longer : 1f : v ? 1 : 0)), () => { G.Settings?.Save(); done?.Invoke(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay && !Walks) Pop(Top); }
 
         public void ShowMenu()

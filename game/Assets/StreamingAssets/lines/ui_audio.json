@@ -276,6 +276,54 @@
     "vo": false,
     "beat": "sys"
   },
+  "cap_stitch": {
+    "who": "ui",
+    "text": "[thread pulled through cloth]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_breath_near": {
+    "who": "ui",
+    "text": "[slow breathing, near]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_name": {
+    "who": "ui",
+    "text": "[a machine whispers your name]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_cabinets": {
+    "who": "ui",
+    "text": "[every machine screaming. You hear nothing else]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_keys": {
+    "who": "ui",
+    "text": "[keys]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_phone_buzz": {
+    "who": "ui",
+    "text": "[phone buzzing]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_turn": {
+    "who": "ui",
+    "text": "[a porcelain head turning]",
+    "vo": false,
+    "beat": "sys"
+  },
+  "cap_turn_many": {
+    "who": "ui",
+    "text": "[many porcelain heads turning]",
+    "vo": false,
+    "beat": "sys"
+  },
   "cap_birds": {
     "who": "ui",
     "text": "[birds]",
