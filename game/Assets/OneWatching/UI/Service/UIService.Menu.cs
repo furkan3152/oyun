@@ -13,7 +13,7 @@ namespace OneWatching
         void OnApplicationFocus(bool f) { focused = f; if (!f) menu?.LookedAway(); }
         void OnEnding(string id) { if (id == Endings.Viral) viralNow = true; }
 
-        public void ContentWarning(Action done) { Push(new WarningPage(k => k == Cfg.SubtitleTime ? Val(k, 1f) > 1.1f : On(k), (k, v) => G.Settings?.Set(k, k == Cfg.SubtitleTime ? v ? Reader.Longer : 1f : v ? 1 : 0)), () => { G.Settings?.Save(); done?.Invoke(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) Pop(Top); }
+        public void ContentWarning(Action done) { Push(new WarningPage(k => k == Cfg.SubtitleTime ? Val(k, 1f) > 1.1f : On(k), (k, v) => G.Settings?.Set(k, k == Cfg.SubtitleTime ? v ? Reader.Longer : 1f : v ? 1 : 0)), () => { G.Settings?.Save(); done?.Invoke(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay && !Walks) Pop(Top); }
 
         public void ShowMenu()
         {
@@ -49,7 +49,7 @@ namespace OneWatching
         }
         /// <summary>The title shrinks into its corner while the shop window goes dark; then the game starts.</summary>
         void Leave(Action start) { if (leaving) return; leaving = true; counter.Big(false, false); Click("ui_go"); G.Audio?.Music(MusicState.None, 1.2f); start(); } bool leaving;
-        void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); })); }
+        void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); }, mode == GameMode.Story && G.Game is { FinishedRuns: > 0 })); }
 
         void Settings(string first = "access") { Push(new SettingsPage(k => Val(k, Cfg.TryGet(k, out var d) ? d.Value : 0), (k, v) => G.Settings?.Set(k, v), g => (G.Settings as SettingsService)?.ResetGroup(g), Sizes, first), () => G.Settings?.Save()); }
         static List<Vector2Int> sizes;

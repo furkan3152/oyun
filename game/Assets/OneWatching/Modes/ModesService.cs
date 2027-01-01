@@ -56,8 +56,9 @@ namespace OneWatching.Modes
         public bool EndsBefore(string beat) => clock.Running && plan.Chapter > 0 && Beats.Chapter(beat) > plan.Chapter;
         public async Awaitable Decided(string ending, CancellationToken ct)
         {
-            await Awaitable.NextFrameAsync(ct); var g = G.Game; if (g == null || !clock.Running) return; Close(ending); if (G.UI == null || (g.Cmd?.Autoplay ?? false)) { Watching = ending != null; return; }
+            await Awaitable.NextFrameAsync(ct); var g = G.Game; if (g == null || !clock.Running) return; Close(ending); if (G.UI == null || (g.Cmd?.Autoplay ?? false) && !g.Cmd.Has("walk")) { Watching = ending != null; return; }
             string answer; g.Paused = true; try { answer = await G.UI.Page("speedcard", null, ct); } finally { g.Paused = false; } // the night stands still behind the card
+            if (ending == null && answer != "again") answer = "menu"; // the chapter he practised is over: what comes after it has no clock and no card
             if (answer is "again" or "menu")
             {
                 if (ending != null) g.FinishEnding(ending); if (answer == "again") g.NewRun(GameMode.Speedrun, g.Difficulty, plan.Chapter > 0 ? Beats.ChapterStart(plan.Chapter) : null); else g.QuitToMenu(); while (true) await Awaitable.NextFrameAsync(ct); // the scene ends with the run it belongs to

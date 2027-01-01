@@ -43,7 +43,7 @@ namespace OneWatching
         {
             Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; Ev.BotGoal -= OnGoal; GameInput.GamepadLost -= PadLost;
         }
-        void Start() { if (G.Layout != null) PhoneClock.Use(G.Layout.Steps.ConvertAll(s => (s.Id, s.Clock))); if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); }
+        void Start() { if (G.Layout != null) PhoneClock.Use(G.Layout.Steps.ConvertAll(s => (s.Id, s.Clock))); if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); if (Walks) Walk(); }
         void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Style; if (keyboard != null) keyboard.onTextInput -= Typed; FreeTextures(); if (panel) Destroy(panel); GameInput.Resume("ui"); if (ReferenceEquals(G.UI, this)) G.UI = null; }
 
         /// <summary>Settings that change how the interface looks.</summary>

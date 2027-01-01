@@ -87,7 +87,7 @@ namespace OneWatching
         }
 
         // ---- minigames draw into a frame made of tape and paper, the title above, one line of help below
-        public VisualElement OpenMinigame(string title, string hint) { layMini.Clear(); layMini.Show(true); var area = El.Div("mini-area"); area.pickingMode = PickingMode.Position; layMini.Add(El.Div("fill mini-dim")); layMini.Add(El.Div("mini", El.Txt(title ?? "", "sign mini-title"), area, El.Txt(hint ?? "", "mini-hint"))); return area; }
+        public VisualElement OpenMinigame(string title, string hint) { layMini.Clear(); layMini.Show(true); var area = El.Div("mini-area"); area.pickingMode = PickingMode.Position; layMini.Add(El.Div("fill mini-dim")); layMini.Add(El.Div("mini", El.Txt(title ?? "", "sign mini-title"), area, MiniHint(hint))); return area; } Label MiniHint(string hint) { float s = Mathf.Clamp(Val(Cfg.UiScale, 1f), .9f, 1.7f); var l = El.Txt(hint ?? "", "mini-hint").Font(Mathf.RoundToInt(26 * s)); l.style.maxWidth = Mathf.Min(1700f, 1100 * s); return l; }
         public void CloseMinigame() { layMini.Clear(); layMini.Show(false); }
 
         // ---- pages the story opens
@@ -95,10 +95,10 @@ namespace OneWatching
         public async Awaitable<string> Page(string id, PageArgs args, CancellationToken ct)
         {
             args ??= new PageArgs(); if (id is "write" or "call" or "voicemail") return await OnPhone(id, args, ct); Page p; Func<bool> done;
-            if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment, args.Refreshed); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
+            if (id == "channel") { channel = new ChannelFlow(e => { if (e.StartsWith("refresh", StringComparison.Ordinal)) Click("ui_click"); else if (e == "comment") Click("ui_chat"); args.Event?.Invoke(e); }, args.MayComment, args.Refreshed); p = new ChannelPage(channel, NgPlus.PageViews(G.Game?.NightsBefore ?? 0)); done = () => false; }
             else if (id == "credits") { p = Credits(args.Thread ?? Array.Empty<string>(), args.Frame); done = () => false; if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay) { var c = p; p.schedule.Execute(() => { if (c.IsOpen) c.Close(); }).StartingIn(1200); } }
             else if (id == "speedcard") { if (G.Modes?.Card is not { } night) return null; CloseMinigame(); ClosePhone(); p = new SpeedCardPage(night, SaveCard); done = () => false; }
-            else if (id == "views") { p = new ViewsPage(NgPlus.PageViews(G.Game?.FinishedRuns ?? 0)); done = () => false; }
+            else if (id == "views") { p = new ViewsPage(NgPlus.PageViews((G.Game?.FinishedRuns ?? 0) + (G.Game is { Mode: not GameMode.Story } ? 1 : 0)) /* only the story counts its nights; whoever has just watched another one is one more all the same */); done = () => false; }
             else if (id == "evidence") { var f = evidence = new EvidenceFlow(args.Seconds, args.RulerAt); p = new EvidencePage(args, f); done = () => f.Done; } else { Debug.LogWarning($"UI: no page '{id}'"); return null; }
             Push(p); try { while (p.IsOpen && !done()) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { Pop(p); channel = null; evidence = null; } } return p is SpeedCardPage card ? card.Answer : "done";
         }

@@ -41,8 +41,9 @@ namespace OneWatching
         static async Awaitable HeLivesHere(StoryContext c)
         {
             c.Objective("c4_23_ui_01", "ew_site", "c4_23_ui_01_hint"); using (c.Goal("goto", "ew_mid", StoryContext.Pos("ew_mid"), 2f)) await c.Until(() => In(c, Wing) || Below(c)); if (Below(c)) { await OnTheWay(c); return; } int evening = c.Loading ? c.Get(HisSteps, 0) : 0;
-            c.Music(MusicState.None, 4f); c.SideRoom("ew_pets"); c.SideRoom("ew_travel"); int looked = 0; bool he = false, sewed = false; Rooms(c, () => looked++, () => he); float since = c.Now, patience = evening > 0 ? 6f : c.ByDiff(130f, 105f, 90f);
-            bool Took() => Has("car_key") || Has("repair_kit") || Has("appointment_book"); bool Ready() => Below(c) || In(c, Wing) && (looked >= 2 && (Took() || c.Room == "ew_salon") || c.Now - since > patience);
+            c.Music(MusicState.None, 4f); c.SideRoom("ew_pets"); c.SideRoom("ew_travel"); int looked = 0; bool he = false, sewed = false; Rooms(c, () => looked++, () => he); float since = c.Now, patience = evening > 0 ? 6f : c.Loading ? 50f : c.ByDiff(130f, 105f, 90f), full = -1f;
+            bool Took() => Has("car_key") || Has("repair_kit") || Has("appointment_book"); bool Ready() => Below(c) || In(c, Wing) && (looked >= 2 && (Took() || c.Room == "ew_salon") || c.Now - since > patience || Full());
+            bool Full() { if (!Has("car_key") || !Has("repair_kit")) return false; if (full < 0f) full = c.Now; return c.Now - full > 15f; } // he has all he came for: whoever runs through the rooms is not left standing in them
 
             if (evening == 0) foreach (var stop in new[] { "ew_table", "ew_portraits", "salon_book" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.2f)) await c.Until(() => Ready() || c.Near(stop, 1.7f));
             if (evening == 0) foreach (var thing in new[] { "repair_kit", "car_key" }) using (c.Goal("interact", thing, G.Things?.Def(thing)?.Pos ?? StoryContext.Pos("salon_lamp"), 1.6f)) await c.Until(() => Ready() || Has(thing));

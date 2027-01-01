@@ -9,7 +9,7 @@ namespace OneWatching.Audio
     public sealed partial class AudioDirector : MonoBehaviour, IAudio
     {
         readonly float[] bus = { 1, .8f, 1, 1, .8f, 1, 1 }, busUser = { 1, .8f, 1, 1, .8f, 1, 1 }; float master = .9f; bool mute;
-        Transform ear; AudioListener listener; Camera lastCam; ISettings settings; float dt, critDuck, speechDuck, worldMute, worldMuteTo, worldMuteRate, subtraction, solveIn, slowIn; bool paused; string earRoom; Vector3 earPos;
+        Transform ear; AudioListener listener; Camera lastCam; ISettings settings; float dt, critDuck, critWant, speechDuck, worldMute, worldMuteTo, worldMuteRate, subtraction, solveIn, slowIn; bool paused; string earRoom; Vector3 earPos;
         readonly FourNotes notes = new(); readonly HashSet<string> warned = new();
         /// <summary>0..1: how much of the world Peeky (or the story) has taken away right now.</summary>
         public float Quiet => subtraction;
@@ -69,13 +69,15 @@ namespace OneWatching.Audio
             var p = G.Player; var cam = p?.Cam; if (!cam) { if (!lastCam || !lastCam.isActiveAndEnabled) lastCam = Camera.main; cam = lastCam; }
             if (cam) { ear.SetPositionAndRotation(cam.transform.position, cam.transform.rotation); earPos = ear.position; }
             if (paused) return;
-            worldMute = Mathf.MoveTowards(worldMute, worldMuteTo, worldMuteRate * dt); critDuck = Mathf.MoveTowards(critDuck, 0, dt * 3.2f); speechDuck = Mathf.MoveTowards(speechDuck, Speaking ? 1 : 0, dt * (Speaking ? 6f : 1.6f));
+            worldMute = Mathf.MoveTowards(worldMute, worldMuteTo, worldMuteRate * dt); critDuck = Mathf.MoveTowards(critDuck, critWant, dt * (critWant > critDuck ? 18f : 1.1f)); critWant = Mathf.MoveTowards(critWant, 0, dt * 1.1f); speechDuck = Mathf.MoveTowards(speechDuck, Speaking ? 1 : 0, dt * (Speaking ? 6f : 1.6f));
             float crit = critDuck * (1f - Burial()) * .42f;
             for (int i = 0; i < bus.Length; i++) bus[i] = busUser[i];
             bus[(int)Bus.Music] *= (1 - crit) * (1 - .5f * speechDuck); bus[(int)Bus.Ambience] *= (1 - crit) * (1 - .35f * speechDuck); bus[(int)Bus.Sfx] *= 1 - crit * .8f; bus[(int)Bus.Body] *= 1 - crit * .7f;
             TickSpace(); TickHouse(); TickVoices(); TickMusic(); TickBody(); TickSpeech();
         }
 
+        /// <summary>How far the building holds its breath for a hunter: wholly when he is close, not at all when he is at the edge of hearing. It used to dip for every scrape, also for those nobody heard, and the air of the corridor pumped without a reason.</summary>
+        public static float Nearness(float part) => 1f - Mathf.Clamp01((part - .1f) / .7f);
         static bool InDanger()
         {
             if (G.Player != null && G.Player.Dead) return true; var e = G.Enemies; if (e == null) return false; if (e.AnyoneHunting || e.Threat > .2f) return true;

@@ -62,7 +62,9 @@ namespace OneWatching
 
         // ---- the console upstairs
         /// <summary>Waits until two of the four sections are chosen. Lit(name) says whether one of them burns by now; UPPER takes a while.</summary>
-        public async Awaitable ChooseSections() { ConsoleSections Now() => NightWork.Now?.Sections; int i = 0; while (Now() is { } s && s.All.Count >= ConsoleSections.Carries && s.Chosen.Count < ConsoleSections.Carries && i < 400) { string n = s.All[i++ % s.All.Count]; if (s.On(n)) { if (i % s.All.Count == 0) await Frame(); continue; } int had = s.Chosen.Count; using var g = Goal("interact", NightWork.SectionId + n, Up("section_switches", 1.05f)); await Until(() => Now() != s || s.Chosen.Count != had || s.On(n), 20f); } }
+        // each has its own switch, a hand's width from the next: with one place for all four the first was thrown on and off
+        static Vector3 Switch(string n) { foreach (var i in Interactables.All) if (i.Id == NightWork.SectionId + n) return i.Focus; return Up("section_switches", 1.05f); }
+        public async Awaitable ChooseSections() { ConsoleSections Now() => NightWork.Now?.Sections; int i = 0; OnLeave(() => NightWork.BotWants = null); while (Now() is { } s && s.All.Count >= ConsoleSections.Carries && s.Chosen.Count < ConsoleSections.Carries && i < 400) { string n = s.All[i++ % s.All.Count]; if (s.On(n)) { if (i % s.All.Count == 0) await Frame(); continue; } if (GameState.Args.Autoplay) NightWork.BotWants = n; using (Goal("interact", NightWork.SectionId + n, Switch(n))) await Until(() => Now() != s || s.Chosen.Count >= ConsoleSections.Carries || s.On(n), 20f); } NightWork.BotWants = null; }
         public bool Lit(string section) => NightWork.Now?.Sections?.Lit(section) ?? true; /** "SECTIONS: STARTING 40%" */ public string SectionDisplay => NightWork.Now?.Display;
         /// <summary>Lost, c4.06: one of his two goes dark; its switch hangs at the arcade. Returns its name, or null.</summary>
         public string SectionFails(string butNot = null) => NightWork.Now?.FaultSection(butNot);

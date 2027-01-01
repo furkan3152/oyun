@@ -65,7 +65,17 @@ namespace OneWatching.Tests
         [Test] public void OnePersonOneVote() { var v = new VoteTally(); v.Start("?", o, 20, 0, 0); for (int i = 0; i < 50; i++) v.Vote(1, "1", i * .1); v.Vote(2, "2", 6); v.Vote(3, "2", 7); v.Vote(3, "3", 8); CollectionAssert.AreEqual(new[] { 1, 1, 1 }, v.Counts); Assert.IsFalse(v.Tick(19, out _)); Assert.IsTrue(v.Tick(20, out int w)); Assert.AreEqual(0, w, "first to get there wins a tie"); }
         [Test] public void LateViewersCanVote() { var v = new VoteTally(); v.Start("?", o, 20, 0, 8); Assert.IsTrue(v.Vote(1, "2", 27)); Assert.IsFalse(v.Tick(27.9, out _)); Assert.AreEqual(0, v.SecondsLeft(27)); Assert.IsTrue(v.Tick(28, out int w)); Assert.AreEqual(1, w); Assert.IsFalse(v.Vote(2, "1", 29)); }
         [Test] public void NobodyVoted() { var v = new VoteTally(); v.Start("?", o, 5, 0, 0); Assert.IsTrue(v.Tick(5, out int w)); Assert.AreEqual(-1, w); }
-        [TestCase("c3.05_chapel", false)] [TestCase("c3.10_tape_the_line", false)] [TestCase("c4.09_x", false)] [TestCase("c4.10_unique_viewers", false)] [TestCase("c3.01_light", false)] [TestCase("c4.22_eight_plates", false)] [TestCase("c1.10_scooter_run", true)] [TestCase("c3.11_elevator", true)] [TestCase("co1.03_camp", true)] [TestCase(null, false)] [TestCase("c5.02_the_loop", false)] public void Quiet(string beat, bool ok) => Assert.AreEqual(ok, VoteTally.Allowed(beat));
+        [TestCase("c3.05_chapel", false)] [TestCase("c3.10_tape_the_line", false)] [TestCase("c4.09_x", false)] [TestCase("c4.10_unique_viewers", false)] [TestCase("c3.01_light", false)] [TestCase("c4.22_eight_plates", false)] [TestCase("c1.10_scooter_run", true)] [TestCase("c3.11_elevator", true)] [TestCase("co1.03_camp", false)] [TestCase(null, false)] [TestCase("c5.02_the_loop", false)] public void Quiet(string beat, bool ok) => Assert.AreEqual(ok, VoteTally.Allowed(beat));
+    }
+
+    public class VotePlaceTests
+    {
+        /// <summary>Where the audience may vote somebody asks it, and where somebody asks it may: a place without a question is a promise, a question without a place is never heard.</summary>
+        [Test] public void EveryPlaceHasItsQuestion()
+        {
+            string dir = System.IO.Path.Combine(Application.dataPath, "OneWatching", "Story", "Chapters"); if (!System.IO.Directory.Exists(dir)) Assert.Ignore("the sources are not here"); int asks = System.IO.Directory.GetFiles(dir, "*.cs").Sum(f => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(f), @"\b\w+\.Vote\(""tw_q_").Count);
+            foreach (var b in new[] { "c1.03", "c1.04", "c1.05", "c1.06", "c1.09", "c1.10", "c2.07", "c3.11" }) Assert.IsTrue(VoteTally.Allowed(b), b); Assert.AreEqual(7, Beats.Checkpoints.Count(VoteTally.Allowed), "the speakers of c1.10 are no checkpoint"); Assert.AreEqual(5, asks, "the four dares are one question; then the speakers, the bed, the name on the machine, the music of the lift");
+        }
     }
 
     public class SpeedrunTests

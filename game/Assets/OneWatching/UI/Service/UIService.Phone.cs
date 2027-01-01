@@ -41,7 +41,7 @@ namespace OneWatching
         void ResetPhone() { otherLock = false; pools.Clear(); answers.Ask(null, 0, null); EndCall(); EndWriting(); StopVoicemail(); signal.Load(null); phoneState.List = null; listSaved = ""; phoneState.Banner = null; delivered = 0; }
         void Refresh()
         {
-            var s = phoneState; s.Minute = Minute; s.Live = live; s.Viewers = viewers; int runs = G.Game?.FinishedRuns ?? 0; s.Views = NgPlus.PageViews(runs); s.Unique = NgPlus.UniqueViewers(runs); s.Signal = Signal; s.Full = PhoneLine.Loads(Signal) || PhoneLine.At(beat) is { } e && PhoneLine.Loads(e); s.Plain = On(Cfg.PlainFont); phone.Calm = Calm; phone.Text(Val(Cfg.UiScale, 1f)); s.Stream = feed != null && feed.Picture != null ? feed.Picture : s.Live && s.Clips.Count > 0 ? s.Clips[0].picture : null;
+            var s = phoneState; s.Minute = Minute; s.Live = live; s.Viewers = viewers; int runs = G.Game?.NightsBefore ?? 0; s.Views = NgPlus.PageViews(runs); s.Unique = NgPlus.UniqueViewers(runs); s.Signal = Signal; s.Full = PhoneLine.Loads(Signal) || PhoneLine.At(beat) is { } e && PhoneLine.Loads(e); s.Plain = On(Cfg.PlainFont); phone.Calm = Calm; phone.Text(Val(Cfg.UiScale, 1f)); s.Stream = feed != null && feed.Picture != null ? feed.Picture : s.Live && s.Clips.Count > 0 ? s.Clips[0].picture : null;
             s.Chat = chat; s.Answers = answers; s.VoicemailLines ??= Lines; s.PlayVoicemail ??= id => PlayVoicemail(id, true); s.StopVoicemail ??= StopVoicemail; s.OpenNote ??= ShowNote; s.OpenAlbum ??= Album; s.Video ??= Video; s.CallOut ??= CallOut;
         }
         bool otherLock;

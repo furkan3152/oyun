@@ -29,6 +29,26 @@ namespace OneWatching.Tests
         [Test] public void QuietSoundIsNotTouched() { var l = new SafetyLimiter(); l.Setup(48000, 1); var d = new float[4800]; for (int i = 0; i < d.Length; i++) d[i] = Mathf.Sin(i * .05f) * .1f; var c = (float[])d.Clone(); l.Process(d, 1); for (int i = 0; i + 96 < d.Length; i++) Assert.AreEqual(c[i], d[i + 96], 1e-4f); }
         [Test] public void StandInsAreAudibleAndClean() { foreach (var n in new[] { "scrape", "lens", "body_lub", "body_in", "mg_spark", "mg_main", "mg_crank_slip", "mg_done", "mg_hiss", "jingle_box_4" }) { var d = Synth.Render(n); Assert.IsNotNull(d, n); float p = d.Max(Mathf.Abs); Assert.That(p, Is.InRange(.08f, 1f), n); Assert.IsFalse(d.Any(float.IsNaN), n); Assert.Less(Mathf.Abs(d[d.Length - 1]), n.EndsWith("hiss") ? 1 : .05f, n + " ends with a click"); } }
         [Test] public void DangerSoundsAreCriticalAndCaptioned() { foreach (var n in new[] { "mannequin_scrape", "scrape", "peeky_step", "peeky_step_back", "lens" }) { var i = SoundTable.Of(n); Assert.IsTrue(i.Critical, n); Assert.AreEqual(0, i.Priority, n); Assert.IsNotNull(i.Caption, n); } }
+        [Test] public void AHunterIsHeardBeforeHeIsSeen()
+        {
+            foreach (var n in new[] { "mannequin_scrape", "peeky_step", "peeky_breath", "peeky_stitch", "lens", "glass_tap" }) Assert.IsTrue(SoundTable.Of(n).Hunter, n); foreach (var n in new[] { "foot_terrazzo", "door_open_wood", "drip", "chair_pull", "vacuum_bump" }) Assert.IsFalse(SoundTable.Of(n).Hunter, n);
+            var c = AudioDirector.Carries(); float last = 2; for (float d = 0; d <= 1.001f; d += .05f) { float v = c.Evaluate(Mathf.Min(1, d)); Assert.LessOrEqual(v, last + 1e-3f, "never louder further off"); last = v; } Assert.AreEqual(0, c.Evaluate(1), 1e-3f);
+            // recorded at -21 LUFS for a moment; the air of a corridor is -35, and it ducks for him
+            float Through(float metres) => -21 + 20 * Mathf.Log10(c.Evaluate(metres / SoundTable.Of("mannequin_scrape").Distance) * AudioDirector.ThroughWall); Assert.Greater(Through(7f), -37, "seven metres off behind a shut door"); Assert.Less(Through(27f), -42, "and the far end of the hall is a guess");
+        }
+        [Test] public void WhatHappensAtTheOtherEndOfTheHallIsHeardThere()
+        {
+            foreach (var n in new[] { "chain_link", "chain_drag", "padlock_shut", "key_unlock", "shutter_down", "shutter_slam", "radio_chatter", "doll_jingle_full" }) { var i = SoundTable.Of(n); Assert.IsTrue(i.Far, n); Assert.GreaterOrEqual(i.Distance, 60, n); Assert.IsFalse(i.Hunter, n + " is a place, not somebody who hunts"); }
+            Assert.IsFalse(SoundTable.Of("shutter_rattle").Far); Assert.AreEqual(14, SoundTable.Of("doll_squeak").Distance); Assert.AreEqual(14, SoundTable.Of("mg_grab").Distance); Assert.Greater(SoundTable.Of("mg_crank_turn").Distance, 30, "the other one at the crank");
+        }
+        [Test] public void TheApplauseIsHisAndHeDoesNotTakeItAway()
+        {
+            foreach (var n in new[] { "applause_loop", "applause_to_one", "applause_cut", "glass_shatter" }) Assert.IsTrue(SoundTable.Of(n).Around, n); foreach (var n in new[] { "clap_one", "crowd_laugh", "tv_wall_loop", "glass_crack" }) Assert.IsFalse(SoundTable.Of(n).Around, n);
+            Assert.AreEqual(.4f, AudioDirector.AllRound(.1f), 1e-3f); Assert.AreEqual(1f, AudioDirector.AllRound(.7f), 1e-3f, "from another room it comes from there");
+        }
+        [Test] public void WhatIsPutSomewhereIsHeardFromThere() { foreach (var n in new[] { "cam_rec_off", "cam_rec_on", "ui_click", "ui_chat", "body_fall" }) Assert.Greater(SoundTable.Of(n).Distance, 10, n); }
+        [Test] public void ATaskIsNoRewardAfterClosing() { Assert.AreEqual("ui_objective_night", AudioDirector.Task("ui_objective", true)); Assert.AreEqual("ui_objective_done_night", AudioDirector.Task("ui_objective_done", true)); Assert.AreEqual("ui_objective", AudioDirector.Task("ui_objective", false)); Assert.AreEqual("drip", AudioDirector.Task("drip", true)); }
+        [Test] public void TheBuildingHoldsItsBreathOnlyForWhatIsNear() { Assert.AreEqual(1, AudioDirector.Nearness(0)); Assert.AreEqual(1, AudioDirector.Nearness(.1f)); Assert.That(AudioDirector.Nearness(.4f), Is.InRange(.4f, .7f)); Assert.AreEqual(0, AudioDirector.Nearness(.85f)); }
         [Test] public void TheVoiceBreaksOnlyWhereThereIsFearAndAVoice()
         {
             float[] Voice(float loud) { var d = new float[48000]; for (int i = 0; i < d.Length; i++) d[i] = loud * Mathf.Sin(i * .02f); return d; } float[] Run(float strength, float loud, string line) { var k = new VoiceCrackle(); k.Setup(48000); k.Begin(line); k.Strength = strength; var d = Voice(loud); k.Process(d, 1); return d; }

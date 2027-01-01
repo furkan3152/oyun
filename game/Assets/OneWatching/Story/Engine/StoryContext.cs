@@ -17,8 +17,8 @@ namespace OneWatching
 
         // ---- facts
         public bool Loading => S.Loading; /** the work of this scene was done before it began (Beat.Already) */ public bool Early { get => S.Early; internal set => S.Early = value; } public Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; public T ByDiff<T>(T viewer, T creator, T lost) => Diff == Difficulty.Viewer ? viewer : Diff == Difficulty.Creator ? creator : lost;
-        /// <summary>Finished runs before this one. Against the clock it is the first night for everybody.</summary>
-        public int Runs => G.Game == null || G.Game.Mode == GameMode.Speedrun ? 0 : G.Game.FinishedRuns; public bool NG => Runs > 0; /** against the clock; false again once the card is closed and he watches the ending */ public bool Speedrun => StoryState.Timed;
+        /// <summary>Nights that had ended when this one began. The first stays the first to its very end: after its ending and when one of its chapters is played again. Against the clock it is the first night for everybody.</summary>
+        public int Runs => G.Game?.NightsBefore ?? 0; public bool NG => Runs > 0; /** against the clock; false again once the card is closed and he watches the ending */ public bool Speedrun => StoryState.Timed;
         public float Now => S.Now; public float Dt => S.Dt;
         public T Get<T>(string key, T fallback = default) => G.Game != null ? G.Game.Get(key, fallback) : fallback; public void Set<T>(string key, T value) => G.Game?.Set(key, value);
         /// <summary>What the player did in an earlier run, for the remarks of the second playthrough.</summary>

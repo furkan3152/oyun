@@ -47,7 +47,7 @@ namespace OneWatching.UI
     /// <summary>The night on one sheet. Everything on it is from the game: no name, no date, no place on this computer.</summary>
     public sealed class SpeedCardPage : ListPage
     {
-        /** "watch" (also for whoever closes the card), "again", "menu" */ public string Answer { get; private set; } = "watch"; readonly Action<SpeedCardPage> save; float age; Item saved; const float Deaf = .8f;
+        /** "watch" (also for whoever closes the card), "again", "menu" */ public string Answer { get; private set; } = "watch"; readonly Action<SpeedCardPage> save; float age; Item saved; const float Deaf = .8f; public bool Awake => age > Deaf;
         public SpeedCardPage(SpeedCard c, Action<SpeedCardPage> save) : base(SpeedText.Goal(c.Goal), "speedcard")
         {
             this.save = save; bool own = c.Counts && c.Best; var sheet = El.Div("speed-sheet"); column.Insert(1, sheet);
@@ -56,7 +56,7 @@ namespace OneWatching.UI
             sheet.Add(El.Txt((e?.Title != null && T.Has(e.Title) ? T.S("sr_card_ending", T.S(e.Title)) + "   " : "") + T.S("sr_card_deaths", c.Deaths) + "   " + T.S("sr_card_build", c.Build ?? ""), "speed-facts")); var rows = El.Div("speed-table").In(sheet);
             foreach (var r in c.Rows) rows.Add(El.Div("row speed-line", El.Txt(T.S("sr_chapter_" + r.Chapter), "speed-name"), El.Txt(r.Rank == '\0' ? "" : r.Rank.ToString(), "osd speed-rank"), El.Txt(r.HasDelta ? Num.Delta(r.Delta) : "", r.HasDelta && r.Delta < 0f ? "osd speed-delta ahead" : "osd speed-delta"), El.Txt(Num.Run(r.Seconds), r.Gold ? "osd speed-time gold" : "osd speed-time")));
             if (!c.Counts) Tell("sr_practice"); else { var also = c.Tables.FindAll(t => t != c.Goal); if (also.Count > 0) sheet.Add(El.Txt(T.S("sr_card_also", string.Join(", ", also.ConvertAll(SpeedText.Goal))), "speed-facts")); if (!c.Tables.Contains(c.Goal)) Tell("sr_card_other"); } void Tell(string id) => sheet.Add(El.Txt(T.S(id), "speed-facts warn"));
-            Line(T.S(c.Ending != null ? "sr_card_watch" : "sr_card_on"), () => End("watch")); Line(T.S("sr_card_again"), () => End("again")); saved = Line(T.S("sr_card_save"), () => { if (saved.Enabled) this.save?.Invoke(this); }, T.S("sr_card_proof")); Line(T.S("ui_pause_menu"), () => End("menu"));
+            Line(T.S(c.Ending != null ? "sr_card_watch" : "sr_card_on"), () => End("watch")); Line(T.S("sr_card_again"), () => End("again")); saved = Line(T.S("sr_card_save"), () => { if (saved.Enabled) this.save?.Invoke(this); }, T.S("sr_card_proof")); if (c.Ending != null) Line(T.S("ui_pause_menu"), () => End("menu"));
         }
         void End(string how) { Answer = how; Close(); }
         /// <summary>For one picture only the sheet is there, without the lines under it.</summary>

@@ -59,7 +59,7 @@ namespace OneWatching
         /// <summary>Beat id of the last checkpoint, or null.</summary>
         string LastCheckpoint => null; /** deaths since the last checkpoint was reached */ int DeathsHere => 0; /** 0.85 after three deaths at one checkpoint, else 1 */ float EnemyEase => 1f;
         /// <summary>Finished runs. 0 on the first playthrough.</summary>
-        int FinishedRuns => 0; /** true from the second playthrough on */ bool NewGamePlus => false; bool EndingSeen(string endingId) => false;
+        int FinishedRuns => 0; /** how many had ended when this run began: who goes on after an ending is still in the same night */ int NightsBefore => 0; /** true from the second playthrough on */ bool NewGamePlus => false; bool EndingSeen(string endingId) => false;
         /// <summary>Marks a flag or item that survives death. Tapes, notes, dolls, voicemails, clips and replies do so by name.</summary>
         void Keep(string key) { } /** what is kept is written into the save now: whoever stops in the middle of a long scene goes on from there */ void Remember() { } bool HasFlag(string key) => false;
         bool HasSaveFor(GameMode mode) => mode == GameMode.Story && HasSave; void Continue(GameMode mode) => Continue();
@@ -370,7 +370,7 @@ namespace OneWatching
         int? SeedOf(GameMode mode) => null;
         /// <summary>One chapter is practised and this beat is no longer part of it.</summary>
         bool EndsBefore(string beat) => false;
-        /// <summary>The hand has decided the night: second 30 on the plinth, the hand held, turn 140. The clock stops and the card comes. Returns when he wants to see the ending; whoever runs again or leaves ends the scene. Null: the practised chapter is over, and he may play on.</summary>
+        /// <summary>The hand has decided the night: second 30 on the plinth, the hand held, turn 140. The clock stops and the card comes. Returns when he wants to see the ending; whoever runs again or leaves ends the scene. Null: the practised chapter is over, and nothing comes after it.</summary>
         async Awaitable Decided(string ending, CancellationToken ct) => await Awaitable.NextFrameAsync(ct);
         /// <summary>The clock has stopped and he watches the ending: it is told as in any other night.</summary>
         bool Watching => false; /** the card of the run that has just ended, or null */ SpeedCard Card => null; /** the own best time of a table in seconds, 0: none */ float SpeedBest(string goal, Difficulty d, bool any) => 0f;

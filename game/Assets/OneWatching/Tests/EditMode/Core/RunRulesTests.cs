@@ -49,7 +49,7 @@ namespace OneWatching.Tests
         {
             var m = new FlagBag(); Assert.IsFalse(EndingLog.Add(m, "end.1_dinner", 900f, GameMode.Story, "")); Assert.AreEqual(0, m.Get("playthroughs", 0)); Assert.IsFalse(m.Has("best_story"));
             Assert.IsTrue(EndingLog.Add(m, "end.6", 9000f, GameMode.Story, "clips_night=1")); Assert.IsTrue(m.Get("zero_watching", false)); Assert.IsTrue(EndingLog.Add(m, Endings.RedLight, 9500f, GameMode.Story, "x")); Assert.IsTrue(EndingLog.Add(m, Endings.Morning, 8000f, GameMode.Speedrun, "y")); m.Set("zero_watching", false);
-            CollectionAssert.AreEqual(new[] { Endings.Morning, Endings.RedLight }, EndingLog.Seen(m)); Assert.AreEqual(3, m.Get("playthroughs", 0)); Assert.AreEqual(2, m.Get("ending_count_6", 0)); Assert.AreEqual(9000f, m.Get("best_story", 0f)); Assert.AreEqual(8000f, m.Get("best_speedrun", 0f)); Assert.AreEqual(14, NgPlus.PageViews(m.Get("playthroughs", 0)));
+            CollectionAssert.AreEqual(new[] { Endings.Morning, Endings.RedLight }, EndingLog.Seen(m)); Assert.AreEqual(2, m.Get("playthroughs", 0), "against the clock it is no night of the story"); Assert.AreEqual(2, m.Get("ending_count_6", 0)); Assert.AreEqual(9000f, m.Get("best_story", 0f)); Assert.AreEqual(8000f, m.Get("best_speedrun", 0f)); Assert.AreEqual(13, NgPlus.PageViews(m.Get("playthroughs", 0)));
             for (int i = 0; i < 60; i++) EndingLog.Add(m, Endings.Viral, 1f, GameMode.Story, i.ToString()); var n = m.Get("nights", new List<string>()); Assert.AreEqual(EndingLog.KeepNights, n.Count); Assert.AreEqual("end.5_viral 59", n[^1]);
         }
         [Test] public void DeathRules()

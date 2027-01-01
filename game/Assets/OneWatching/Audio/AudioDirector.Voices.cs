@@ -8,16 +8,20 @@ namespace OneWatching.Audio
         sealed class Vx
         {
             public AudioSource S; public AudioLowPassFilter L; public Transform T, Follow; public Vector3 Pos; public string Name; public SoundInfo Info = SoundTable.Of(""); public float Vol, Fade = 1, FadeTo = 1, FadeRate, Gain = 1, Cut = 21000, NextRoom, Born;
-            public int Handle, Room = -1, Layer = -1; public bool Busy, Loop, Tracked, Spatial, Fresh, Loud; public double At;
+            public int Handle, Room = -1, Layer = -1; public bool Busy, Loop, Tracked, Spatial, Fresh, Loud, Far; public double At;
         }
-        const int Normal = 44, Reserved = 10; readonly List<Vx> voices = new(Normal + Reserved); int nextHandle = 1; static AnimationCurve rolloff;
+        const int Normal = 44, Reserved = 10; readonly List<Vx> voices = new(Normal + Reserved); int nextHandle = 1; static AnimationCurve rolloff, carries;
+        /// <summary>What a wall leaves of a hunter: at seven metres behind a shut door he is still over the hum of the building, at fifteen he is a guess.</summary>
+        public const float ThroughWall = .5f, WallCutoff = 2400f;
 
         void BuildVoices()
         {
             // Close to inverse distance, but honest silence at the edge.
-            rolloff = new AnimationCurve(new Keyframe(0, 1, 0, -2), new Keyframe(.05f, .82f, -5, -5), new Keyframe(.12f, .5f, -3.2f, -3.2f), new Keyframe(.25f, .26f, -1.1f, -1.1f), new Keyframe(.5f, .1f, -.35f, -.35f), new Keyframe(1, 0, -.08f, 0));
+            rolloff = new AnimationCurve(new Keyframe(0, 1, 0, -2), new Keyframe(.05f, .82f, -5, -5), new Keyframe(.12f, .5f, -3.2f, -3.2f), new Keyframe(.25f, .26f, -1.1f, -1.1f), new Keyframe(.5f, .1f, -.35f, -.35f), new Keyframe(1, 0, -.08f, 0)); carries = Carries();
             for (int i = 0; i < Normal + Reserved; i++) voices.Add(NewVoice("Voice " + i, i >= Normal));
         }
+        /// <summary>Hunters: half as steep. With the curve of the small sounds a scrape at ten metres lay under the air of the corridor: the words said "scrape" and the ears heard nothing.</summary>
+        public static AnimationCurve Carries() => new(new Keyframe(0, 1, 0, -2), new Keyframe(.05f, .86f, -4, -4), new Keyframe(.12f, .64f, -2.4f, -2.4f), new Keyframe(.25f, .42f, -1.2f, -1.2f), new Keyframe(.5f, .21f, -.6f, -.6f), new Keyframe(.8f, .06f, -.4f, -.4f), new Keyframe(1, 0, -.2f, 0));
         Vx NewVoice(string n, bool reserved)
         {
             var go = new GameObject(n); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); var l = go.AddComponent<AudioLowPassFilter>(); l.enabled = false; l.lowpassResonanceQ = 1f;
@@ -64,14 +68,18 @@ namespace OneWatching.Audio
         Vx Voice(string name, AudioClip clip, SoundInfo info, Vector3? pos, Transform follow, float vol, float pitch, bool loop, float maxDistance, double at = 0)
         {
             var v = Acquire(info, name, pos); if (v == null) return null; var s = v.S; bool spatial = pos.HasValue || follow;
-            v.Busy = true; v.Loop = loop; v.Name = name; v.Info = info; v.Follow = follow; v.Tracked = follow; v.Spatial = spatial; v.Pos = follow ? follow.position : pos ?? earPos; v.Vol = vol; v.Fade = v.FadeTo = 1; v.FadeRate = 0; v.Handle = 0; v.Born = Time.unscaledTime; v.At = at; v.NextRoom = 0; v.Fresh = true; v.Layer = loop && info.Bus is Bus.Sfx or Bus.Ambience && !name.StartsWith("mg_", StringComparison.Ordinal) ? 2 : -1; v.Loud = loop && (name.StartsWith("arcade", StringComparison.OrdinalIgnoreCase) || name.StartsWith("cabinet", StringComparison.OrdinalIgnoreCase));
-            s.clip = clip; s.loop = loop; s.pitch = Mathf.Clamp(pitch, .05f, 3f); s.spatialBlend = spatial ? 1 : 0; s.maxDistance = Mathf.Max(2, maxDistance); s.priority = info.Critical ? 0 : info.Priority; s.bypassReverbZones = !spatial; s.reverbZoneMix = info.Critical ? .8f : 1f; s.spread = 12; s.ignoreListenerPause = info.Bus == Bus.Ui; s.panStereo = 0;
+            v.Busy = true; v.Loop = loop; v.Name = name; v.Info = info; v.Follow = follow; v.Tracked = follow; v.Spatial = spatial; v.Pos = follow ? follow.position : pos ?? earPos; v.Vol = vol; v.Fade = v.FadeTo = 1; v.FadeRate = 0; v.Handle = 0; v.Born = Time.unscaledTime; v.At = at; v.NextRoom = 0; v.Fresh = true; v.Layer = loop && info.Bus is Bus.Sfx or Bus.Ambience && !name.StartsWith("mg_", StringComparison.Ordinal) && !info.Around ? 2 : -1; v.Loud = loop && (name.StartsWith("arcade", StringComparison.OrdinalIgnoreCase) || name.StartsWith("cabinet", StringComparison.OrdinalIgnoreCase));
+            if (v.Far != info.Far) { v.Far = info.Far; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, v.Far ? carries : rolloff); } s.clip = clip; s.loop = loop; s.pitch = Mathf.Clamp(pitch, .05f, 3f); s.spatialBlend = spatial ? 1 : 0; s.maxDistance = Mathf.Max(2, maxDistance); s.priority = info.Critical ? 0 : info.Priority; s.bypassReverbZones = !spatial; s.reverbZoneMix = info.Critical ? .8f : 1f; s.spread = info.Around ? 150 : 12; s.ignoreListenerPause = info.Bus == Bus.Ui; s.panStereo = 0;
             Place(v); if (at > 0) s.PlayScheduled(at); else s.Play(); return v;
         }
 
+        bool afterClosing; /// <summary>By day a task comes with three bright notes and goes with a resolved fifth. At night that is a reward in the ear of somebody who is being hunted: then it is a pencil, chalk, and one low note.</summary>
+        public static string Task(string name, bool night) => night && name is ("ui_objective" or "ui_objective_done") ? name + "_night" : name;
         public void Sfx(string name, Vector3? pos = null, float volume = 1f, float pitch = 1f)
         {
-            var clip = Clip(name); var info = SoundTable.Of(name); if (info.Critical) critDuck = 1f; Caption(info, pos); if (!clip) return;
+            if (afterClosing && Task(name, true) is var low && low != name && Clip(low, false)) name = low;
+            var clip = Clip(name); var info = SoundTable.Of(name); if (info.Critical) critWant = Mathf.Max(critWant, Nearness(pos.HasValue ? (pos.Value - earPos).magnitude / info.Distance : 0)); Caption(info, pos); if (!clip) return;
+            if (pos.HasValue && (pos.Value - earPos).sqrMagnitude > (info.Distance + 4f) * (info.Distance + 4f)) return; // thirty lamps of a wing seventy metres off took thirty voices for nothing
             Voice(name, clip, info, pos, null, volume, pitch * (1f + UnityEngine.Random.Range(-info.Vary, info.Vary)), false, info.Distance);
         }
         public int Loop(string name, Transform follow, float volume = 1f, float maxDistance = 25f)
@@ -98,15 +106,18 @@ namespace OneWatching.Audio
             {
                 if (Time.unscaledTime >= v.NextRoom) { v.Room = graph.Room(G.Layout.RoomAt(v.Pos)); v.NextRoom = Time.unscaledTime + .25f; }
                 var p = graph.Evaluate(v.Room, v.Pos); float g = p.Gain, c = p.Cutoff; var at = p.Apparent;
-                if (v.Info.Critical && !p.SameRoom) { g = Mathf.Max(g, .34f); c = Mathf.Max(c, 2200f); at = Vector3.Lerp(p.Apparent, v.Pos, .35f); } // it must stay readable through a wall
+                if (v.Info.Far && !p.SameRoom) { g = Mathf.Max(g, ThroughWall); c = Mathf.Max(c, WallCutoff); at = Vector3.Lerp(p.Apparent, v.Pos, .35f); } // it must stay readable through a wall
+                if (v.Info.Around && !v.Loop && !v.Fresh && v.S.clip && v.S.clip.length < 6f) { g = Mathf.Max(g, v.Gain); c = Mathf.Max(c, v.Cut); } // he falls with it: the floor that is gone does not muffle its own glass
                 v.T.position = at; if (v.Fresh) { v.Gain = g; v.Cut = c; } else { float k = 1 - Mathf.Exp(-dt * 9f); v.Gain = Mathf.Lerp(v.Gain, g, k); v.Cut = Mathf.Exp(Mathf.Lerp(Mathf.Log(v.Cut), Mathf.Log(c), k)); }
             }
             else { v.T.position = v.Pos; v.Gain = 1; v.Cut = 21000; }
-            v.Fresh = false; Apply(v);
+            if (v.Info.Around) v.S.spatialBlend = AllRound((v.Pos - earPos).magnitude / v.S.maxDistance); v.Fresh = false; Apply(v);
         }
+        /// <summary>A full house is not a loudspeaker. Among the seats it is all round, from the next room it has a direction.</summary>
+        public static float AllRound(float part) => Mathf.Lerp(.4f, 1f, Mathf.InverseLerp(.22f, .6f, part));
         void Apply(Vx v)
         {
-            float sub = v.Layer >= 0 ? Subtraction.LayerGain(subtraction, v.Layer, 5) : v.Spatial && v.Info.Bus == Bus.Sfx ? 1f - .45f * subtraction : 1f;
+            float sub = v.Layer >= 0 ? Subtraction.LayerGain(subtraction, v.Layer, 5) : v.Spatial && v.Info.Bus == Bus.Sfx && !v.Info.Around ? 1f - .45f * subtraction : 1f;
             v.S.volume = Mathf.Clamp01(v.Vol * v.Info.Gain * v.Gain * v.Fade * sub * bus[(int)v.Info.Bus]); bool f = v.Cut < 17000f; if (v.L.enabled != f) v.L.enabled = f; if (f) v.L.cutoffFrequency = v.Cut;
         }
         void TickVoices()

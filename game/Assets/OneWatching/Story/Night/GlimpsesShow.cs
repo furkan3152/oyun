@@ -51,7 +51,7 @@ namespace OneWatching
             {
                 Plays = G.Game.Mode == GameMode.Story && !(G.Modes?.SpeedrunActive ?? false) && !(G.Net?.Active ?? false) && !G.Game.InMenu && !G.Game.Paused && !G.Game.Busy, Now = G.Game.RunTime, Beat = s.BeatTime, Taken = taken, Speech = s.Speaking || (G.Audio?.Speaking ?? false),
                 Scene = s.InCutscene || s.CutDepth > 0 || s.Frozen > 0 || s.Reel != null || s.CameraTaken || p.CameraTaken || p.Locked || p.Dead || p.Grabbed, Reads = G.UI != null && G.UI.PhoneOpen || GameInput.IdleSeconds > 15f, Hides = p.HidingIn != null, Hunt = G.Enemies.AnyoneHunting,
-                Hands = p.Held == NightWork.Can || p.IsPosing || p.IsFilming || G.Minigames != null && G.Minigames.Active || p.InFocus is { Enabled: true, HoldSeconds: > 0f } && GameInput.Held(GameAction.Interact) || goal is "answer" or "breathe" or "choose" or "crouch" or "hide" or "hold" or "look" or "look_away" or "minigame" or "pose" or "press" or "write",
+                Hands = p.Held == NightWork.Can || p.IsPosing || p.IsFilming || G.Minigames != null && G.Minigames.Active || p.InFocus is { Enabled: true, HoldSeconds: > 0f } && GameInput.Held(GameAction.Interact) || goal == "hold" && (s.Goal.Target - p.Transform.position).sqrMagnitude < 9f /* the way to the button is no work yet */ || goal is "answer" or "breathe" or "choose" or "crouch" or "hide" or "look" or "look_away" or "minigame" or "pose" or "press" or "write",
             };
         }
         /// <summary>Asked once for every place: is it there in this mall.</summary>

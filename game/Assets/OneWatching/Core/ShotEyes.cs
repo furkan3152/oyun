@@ -9,8 +9,8 @@ namespace OneWatching
     [ServiceProvider(1001), DefaultExecutionOrder(950)]
     public sealed class ShotEyes : MonoBehaviour
     {
-        const float Near = 15f, Again = 3f, Draws = 3; const int PerThing = 3, PerDeath = 16;
-        string dir, file, beat = "", hidIn; int shots, left, deaths, dead; float t, next, deadAt, hideAt, gameAt; bool aims, games; Vector3 at; readonly Dictionary<string, int> seen = new();
+        const float Near = 15f, Again = 3f, Draws = 3, Slow = .02f; const int PerThing = 3, PerDeath = 16;
+        string dir, file, beat = "", hidIn; int shots, left, deaths, dead; float t, was = 1f, next, deadAt, hideAt, gameAt; bool aims, games; Vector3 at; readonly Dictionary<string, int> seen = new();
 
         void Awake()
         {
@@ -23,7 +23,7 @@ namespace OneWatching
         void LateUpdate()
         {
             var p = G.Player; t += Time.deltaTime; if (p == null || !p.Transform || !p.Cam) return;
-            if (left > 0) { Draw(p); return; }
+            if (left > 0) { Draw(p); return; } if (left == 0) { left = -1; if (Time.timeScale == Slow) Time.timeScale = was; }
             if (dead > 0) { if (t >= deadAt) { dead--; deadAt = t + .55f; Take(p, $"{beat}_death{deaths}"); } return; }
             bool play = G.Minigames is { Active: true }; if (play != games) { games = play; gameAt = play ? t + .25f : -1f; } if (gameAt > 0f && t >= gameAt) { gameAt = gameAt + 2f; if (Count(beat + "game") <= 4) { Take(p, beat + "_game"); return; } }
             if (p.HidingIn != hidIn) { hidIn = p.HidingIn; hideAt = hidIn == null ? -1f : t + 1.2f; } if (hideAt > 0f && t >= hideAt) { hideAt = -1f; Take(p, $"{beat}_in_{hidIn}"); return; }
@@ -39,10 +39,10 @@ namespace OneWatching
             if (!G.World.CanSee(p.EyePos, pos) && !G.World.CanSee(p.EyePos, a.Transform.position + Vector3.up * (head * .6f))) return false;
             Count(key); next = t + Again; at = a.Transform.position + Vector3.up * (head * .85f); Take(p, $"{beat}_{(peeps ? "peep" : what)}_{d:0}m", true); return true;
         }
-        void Take(IPlayer p, string n, bool aim = false) { file = n; aims = aim; left = (int)Draws; Draw(p); }
+        void Take(IPlayer p, string n, bool aim = false) { file = n; aims = aim; left = (int)Draws; was = Time.timeScale; Draw(p); }
         void Draw(IPlayer p)
         {
-            OnDemandRendering.renderFrameInterval = 1; Time.timeScale = .02f; var c = p.Cam.transform;
+            OnDemandRendering.renderFrameInterval = 1; if (Time.timeScale > Slow) { was = Time.timeScale; Time.timeScale = Slow; } var c = p.Cam.transform;
             if (aims) c.rotation = Quaternion.LookRotation(at - c.position);
             if (--left == 0) ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"e{++shots:000}_{file}_t{(int)t}.png"));
         }

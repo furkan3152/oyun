@@ -40,6 +40,15 @@ namespace OneWatching.Tests
             for (int i = 0; i < 400 && m.Falls < 2; i++) { var t = m.Tick(ShutterMotor.Can.HeldDown, true, .05f); if (t != ShutterMotor.Tell.None) told.Add(t); top = Mathf.Max(top, m.Turns); } Assert.AreEqual(2, m.Falls); Assert.LessOrEqual(top, ShutterMotor.Never); CollectionAssert.AreEqual(new[] { ShutterMotor.Tell.Runs, ShutterMotor.Tell.Turned, ShutterMotor.Tell.Shut, ShutterMotor.Tell.Runs, ShutterMotor.Tell.Turned, ShutterMotor.Tell.Shut }, told);
             var d = new ShutterDial(); d.Set(ShutterMotor.Never, false); Assert.Less(d.Height * 3f, .2f, "never more than twenty centimetres"); m = new ShutterMotor(); m.Tick(ShutterMotor.Can.HeldDown, true, 1f); Assert.AreEqual(ShutterMotor.Tell.Turned, m.Tick(ShutterMotor.Can.HeldDown, false, .1f), "let go and it goes down as well");
         }
+        [Test] public void WhenItLiesOnTheFloorItIsQuiet([Values(.02f, 1 / 60f, 1 / 144f, .0333f)] float dt)
+        {
+            for (int held = 1; held < 200; held += 3)
+            {
+                var m = new ShutterMotor(); for (int i = 0; i < held; i++) m.Tick(ShutterMotor.Can.HeldDown, true, dt); int told = 0; float dial = m.Turns;
+                for (int i = 0; i < 1500; i++) { if (!m.Running && !m.Falling) m.Turns = dial; float was = m.Turns; if (m.Tick(ShutterMotor.Can.HeldDown, false, dt) != ShutterMotor.Tell.None) told++; if (m.Turns != was) dial = m.Turns; } // as NightWork drives it, with the dial of the door
+                Assert.LessOrEqual(told, 2, $"let go after {held} steps of {dt}: it turns, it falls, and then nothing"); Assert.AreEqual(0f, dial, .011f);
+            }
+        }
         [Test] public void WithoutTheConsoleItRisesAsLongAsHeHolds()
         {
             var m = new ShutterMotor(); m.Tick(ShutterMotor.Can.Up, true, 3f); float at = m.Turns; Assert.AreEqual(ShutterMotor.Tell.Stops, m.Tick(ShutterMotor.Can.Up, false, .1f)); Assert.AreEqual(at, m.Turns); var t = ShutterMotor.Tell.None; for (int i = 0; i < 300 && t != ShutterMotor.Tell.Open; i++) t = m.Tick(ShutterMotor.Can.Up, true, .05f); Assert.AreEqual(ShutterDial.Full, m.Turns); Assert.AreEqual(ShutterMotor.Tell.Open, t);

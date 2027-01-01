@@ -42,7 +42,7 @@ namespace OneWatching.Audio
             }
             for (int i = 0; i < machines.Count; i++) { var m = machines[i]; if (!m.Drips || m.Near > 1 || (m.Next -= dt) > 0) continue; m.Next = Random.Range(1.1f, 4.6f); Sfx("drip", m.T.position, m.Volume * Random.Range(.7f, 1)); }
 
-            bool night = !away && music is not (MusicState.MallDay or MusicState.MallClosing) && w.Preset is not (LightPreset.Open or LightPreset.FakeMorning), quiet = night && house > .5f && !notes.Danger && !Speaking && subtraction < .15f && !(G.Story != null && G.Story.InCutscene) && !(G.Player != null && (G.Player.Dead || G.Player.IsPosing));
+            bool night = afterClosing = !away && music is not (MusicState.MallDay or MusicState.MallClosing) && w.Preset is not (LightPreset.Open or LightPreset.FakeMorning), quiet = night && house > .5f && !notes.Danger && !Speaking && subtraction < .15f && !(G.Story != null && G.Story.InCutscene) && !(G.Player != null && (G.Player.Dead || G.Player.IsPosing));
             int word = houseVoice.Tick(dt, quiet); if (word >= 0) FarAway(HouseVoice.Words[word]); TickMind();
         }
         /// <summary>Somewhere else, never behind the player's back: a distant room, heard through the doors that lead there.</summary>

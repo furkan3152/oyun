@@ -83,7 +83,7 @@ namespace OneWatching
                 else Put(new StorySpot(GrilleSpot + d.Id, () => p, () => T(HandleRule.Up(Gap(def) / def.H) ? "th_wind_up" : "th_wind_down")) { When = () => !busy && HasThing(Handle) && HandleRule.Turns(def, plan, at), Used = s => Grille(def, s), Once = false, NeedsHands = true, Range = 1.8f });
             }
             // four switches in a row, two of them at a time
-            var names = Sections.All; for (int i = 0; i < names.Count; i++) { string n = names[i]; Station(SectionId + n, "section_switches", () => SectionText(n), () => Panels.On(NightPanels.Engine) && !Panels.On(NightPanels.ConsoleFuse), s => Press(n, s), 0f, 1.05f, (i - (names.Count - 1) / 2f) * .34f); }
+            var names = Sections.All; for (int i = 0; i < names.Count; i++) { string n = names[i]; Station(SectionId + n, "section_switches", () => SectionText(n), () => Panels.On(NightPanels.Engine) && !Panels.On(NightPanels.ConsoleFuse) && (BotWants == null || BotWants == n), s => Press(n, s), 0f, 1.05f, (i - (names.Count - 1) / 2f) * .34f); }
             Station(Faulted, NightPanels.B, () => T("th_section_back").Replace("{section}", FaultName ?? ""), () => FaultName != null && Panels.On(NightPanels.B), s => MendSection(s), 0f, 1.2f, -.5f);
         }
         static void Sfx(string name, StorySpot at, float v = 1f) => G.Audio?.Sfx(name, at.Focus, v);
@@ -104,7 +104,7 @@ namespace OneWatching
         async Awaitable<MinigameResult> Play(MinigameKind kind, MinigameArgs a, Action<MinigameArgs> more = null)
         {
             if (G.Minigames == null) return new MinigameResult { Ok = true }; if (busy || G.Minigames.Active) return default; busy = true; var token = run.Token;
-            try { a.Seed = G.Game?.Mode == GameMode.Speedrun ? Mathf.Max(1, Rng.Tonight(a.Anchor ?? "repair").Seed) : 1 + (G.Game?.FinishedRuns ?? 0) * 7; more?.Invoke(a); return await G.Minigames.Play(kind, a, token); } catch (OperationCanceledException) { return default; } catch (Exception e) { Debug.LogException(e); return default; } finally { if (!token.IsCancellationRequested) busy = false; }
+            try { a.Seed = G.Game?.Mode == GameMode.Speedrun ? Mathf.Max(1, Rng.Tonight(a.Anchor ?? "repair").Seed) : 1 + (G.Game?.NightsBefore ?? 0) * 7; more?.Invoke(a); return await G.Minigames.Play(kind, a, token); } catch (OperationCanceledException) { return default; } catch (Exception e) { Debug.LogException(e); return default; } finally { if (!token.IsCancellationRequested) busy = false; }
         }
         /// <summary>For taking it out he needs no tool. From now on nobody can press DOWN.</summary>
         void PullDown() { var s = spots.Find(x => x.Id == NightPanels.ConsoleFuse); Sfx("fuse_out", s); if (G.Things?.Def(DownFuse) != null) G.Things.Give(DownFuse); Panels.Undo(NightPanels.ConsoleFuse, beat, "player"); Cameras(); Done(NightPanels.ConsoleFuse); }
@@ -135,7 +135,7 @@ namespace OneWatching
         async void WindFront(StorySpot s) { await Play(MinigameKind.Crank, new MinigameArgs { Level = 1, Anchor = "shutter_shaft", Shutter = FrontDoor }); if (Front != null && Front.Dial.Done) Done(s.Id); }
         void TickMotor(float dt)
         {
-            var sh = Front; if (sh == null || up == null) return; var can = ShutterMotor.Now(Panels); if (!Motor.Running && !Motor.Falling) Motor.Turns = sh.Dial.Turns; float was = Motor.Turns; if (sh.Dial.RunningBack) return; var t = Motor.Tick(can, up.Gripped, dt); if (Mathf.Abs(Motor.Turns - was) > 1e-4f) sh.Set(Motor.Turns, sh.Dial.SlipsBack, sh.Dial.Limit); var p = up.Focus;
+            var sh = Front; if (sh == null || up == null) return; var can = ShutterMotor.Now(Panels); if (!Motor.Running && !Motor.Falling) Motor.Turns = sh.Dial.Turns; float was = Motor.Turns; if (sh.Dial.RunningBack) return; var t = Motor.Tick(can, up.Gripped, dt); if (Motor.Turns != was) sh.Set(Motor.Turns, sh.Dial.SlipsBack, sh.Dial.Limit); var p = up.Focus;
             switch (t)
             {
                 case ShutterMotor.Tell.Click: up.LetGo(); G.Audio?.Sfx("switch_click", p); Ev.Interacted?.Invoke("shutter_dead"); break; case ShutterMotor.Tell.Runs: G.Audio?.Sfx("shutter_up", p); Noise(up, .6f); break; case ShutterMotor.Tell.Stops: G.Audio?.Sfx("shutter_stop", p); break;
@@ -160,6 +160,8 @@ namespace OneWatching
         string SectionText(string n) => Sections.Dead(n) ? T("th_section_dead").Replace("{section}", n) : T(Sections.On(n) ? "th_section_off" : "th_section_on").Replace("{section}", n);
         /// <summary>What the display on the console says.</summary>
         public string Display => T("th_sections").Replace("{percent}", (Sections?.Percent ?? 0).ToString());
+        /// <summary>The bot has no finger: of four switches a hand's width apart it would throw the same one on and off for ever. For a player always null.</summary>
+        public static string BotWants;
         void Press(string n, StorySpot s) { var t = Sections.Press(n); Sfx(t is ConsoleSections.Tell.On or ConsoleSections.Tell.Off ? "breaker_clunk" : "breaker_trip", s); if (t == ConsoleSections.Tell.TooMuch) { G.UI?.Toast(T("th_section_two"), 2.5f); return; } if (t == ConsoleSections.Tell.Off) Lamps(n, false, "player"); Done(s.Id); }
         /// <summary>Lamps of the rooms its cameras hang in. Whoever looks through the cameras listens to Ev.SwitchChanged("section_WEST", on, by). Without a name it is only shown.</summary>
         static void Lamps(string n, bool on, string who)

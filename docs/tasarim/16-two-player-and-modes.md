@@ -1428,7 +1428,7 @@ The game already plays with being watched. So real viewers get exactly the power
 | Viewers can | How | Limit |
 |---|---|---|
 | **look at him** | while he is on the stream, whoever writes `look` or his name feeds his attention | people count, not messages; measured against the size of the chat; stops at .8, so chat alone never brings him (as coded). Setting 0 to 100%, default 50% |
-| **vote** on harmless things | numbers 1 to 3, 20 s | only at the eight places of 4.2, only when votes are switched on |
+| **vote** on harmless things | numbers 1 to 3, 20 s | only at the places of 4.2, only when votes are switched on |
 | read their own lines in the picture | sampled, filtered, at most 4 a second | own narrow column at the edge, never in Danny's phone (see below) |
 
 | Viewers can never |
@@ -1452,11 +1452,10 @@ Only at rest (tension 3 or lower), one question, 20 s, default answer when nobod
 | c1.10 | What's on the speakers? | three jingles |
 | c2.07 | Initials on the high score? | `DAN` / `MOM` / `AAA` |
 | c3.11 | Elevator music? | yes / no / louder |
-| co1.03 | Where do we camp? | sofa / ball pit / front row |
-| co1.04 | Face for photo four? | three |
+
+The two questions once planned for the night for two (co1.03, co1.04) are dropped: nobody has written them, and two people in the picture already argue about the camp themselves. The chats of both may look at him as anywhere else.
 
 `VoteTally.Allowed` turns from a list of forbidden beats into **a list of allowed ones** (this table). Today it forbids only c3.05, c3.10, c4.09, c4.10: c4.22 (`14`, a rest) and all co-op beats were missing. An allow list cannot forget a scene.
-In co-op each player's chat votes only on the own screen; if they differ, the pair has something to argue about.
 
 ## 4.3 Private data
 

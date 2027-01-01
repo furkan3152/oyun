@@ -81,7 +81,7 @@
   },
   "ui_tab_stream_help": {
     "who": "ui",
-    "text": "Chat, votes, voice and the run timer.",
+    "text": "Chat, votes and the run timer.",
     "beat": "sys"
   },
   "ui_set_reset": {
@@ -161,7 +161,7 @@
   },
   "ui_toggle_talk": {
     "who": "ui",
-    "text": "Talk",
+    "text": "Signal (for two)",
     "beat": "sys"
   },
   "ui_toggle_peek": {
@@ -569,16 +569,6 @@
     "text": "Turn it up until you can just see the walls. The dark is part of it, squinting is not.",
     "beat": "sys"
   },
-  "ui_set_push_to_talk": {
-    "who": "ui",
-    "text": "Push to talk",
-    "beat": "sys"
-  },
-  "ui_set_push_to_talk_help": {
-    "who": "ui",
-    "text": "Off: your microphone is always open for your partner.",
-    "beat": "sys"
-  },
   "ui_set_stream_delay": {
     "who": "ui",
     "text": "Stream delay",
@@ -746,7 +736,7 @@
   },
   "ui_act_talk": {
     "who": "ui",
-    "text": "Talk",
+    "text": "Signal (for two)",
     "beat": "sys"
   },
   "ui_act_peek": {

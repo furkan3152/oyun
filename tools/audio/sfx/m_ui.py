@@ -31,6 +31,14 @@ def _(r, i): return room(mix((pluck(1, D * 2, r, .35, .3), 0, -2), (pluck(1, D *
 def _(r, i):
     t = t_(.16); sc = svf(r.standard_normal(len(t)), 3500 + 2000 * np.abs(t - .06) / .1, 1.5, "bp") * (.3 + .7 * (t > .065)) * np.exp(-((t - .09) / .05) ** 2)
     return room(mix((norm(sc), 0, -8), (pluck(1.2, D * 3, r, .4, .4), .12, 0), (pluck(1.4, D * 4, r, .4, .5), .2, 0)), "shop", .4, .7, st=True)
+@U("ui_objective_night", desc="new task after closing: a soft pencil writes, one low note under it, no tune")
+def _(r, i):
+    t = t_(.5); st_ = sum(np.exp(-((t - c) / w) ** 2) for c, w in ((.05, .022), (.15, .035), (.27, .028))); z = svf(r.standard_normal(len(t)), 2100 + 700 * np.sin(t * 31), 1.1, "bp") * st_
+    return room(mix((norm(z), 0, -3), (lp(pluck(1.1, D / 2, r, .1, .3), 700), .27, -5)), "small", .35, .5, st=True)
+@U("ui_objective_done_night", desc="task ticked after closing: two strokes of chalk, a low note, and the fifth stays away")
+def _(r, i):
+    t = t_(.24); z = svf(r.standard_normal(len(t)), 2500 + 1500 * np.abs(t - .09) / .15, 1.3, "bp") * (np.exp(-((t - .045) / .022) ** 2) * .6 + np.exp(-((t - .15) / .045) ** 2))
+    return room(mix((norm(z), 0, -3), (lp(pluck(1.3, D / 2, r, .1, .35), 800), .15, -4)), "small", .35, .5, st=True)
 @U("ui_save", desc="checkpoint: tape-reel tick and soft low bell")
 def _(r, i): return room(mix((click2(r, 1200, .05, 260), 0, -6), (bellt(1.8, D, r, .8, .5), .06, 0)), "small", .3, .4, st=True)
 @U("ui_note", desc="note / paper picked up", src=["cc0_1|sfx100", "rpg80|book_01"])

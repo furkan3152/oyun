@@ -11,12 +11,18 @@ namespace OneWatching.UI
         protected readonly VisualElement column, side; protected readonly Scroller list; protected readonly Label title, help;
         protected ListPage(string titleText, string cls = null) : base("cam-menu " + (cls ?? ""))
         {
-            Add(El.Div("fill cam-dim")); column = El.Div("cam-column"); Add(column); column.Add(title = El.Txt(titleText, "osd cam-title")); column.Add(El.Div("cam-main", side = El.Div("cam-side"), list = new Scroller("cam-list"))); column.Add(help = El.Txt("", "cam-help")); column.Add(El.Div("cam-foot", El.Txt(T.S("ui_foot_move"), "osd cam-foot-t"), El.Txt(T.S("ui_foot_ok"), "osd cam-foot-t"), El.Txt(T.S("ui_foot_back"), "osd cam-foot-t"))); side.Show(false);
+            Add(El.Div("fill cam-dim")); column = El.Div("cam-column"); Add(column); column.Add(title = El.Txt(titleText, "osd cam-title")); column.Add(El.Div("cam-main", side = El.Div("cam-side"), list = new Scroller("cam-list"))); column.Add(help = El.Txt("", "cam-help")); column.Add(El.Div("cam-foot", foot[0], foot[1], foot[2])); Foot(); Sized(); side.Show(false);
         }
         protected Item Line(string text, Action a, string hint = null, string value = null, string cls = null) { var row = El.Div("cam-row " + (cls ?? ""), El.Div("cam-mark"), El.Txt(text, "osd cam-name"), value != null ? El.Txt(value, "osd cam-value") : null); list.Body.Add(row); return Button(row, a, hint); }
         protected void Note(string text, string cls = "cam-note") => list.Body.Add(El.Txt(text, cls));
         protected override void FocusChanged(Item it, bool pointer) { help.Set(it.Hint ?? ""); if (!pointer) list.Reveal(it.El); }
-        public override void Tick(float dt) => list.Tick(dt);
+        readonly Label[] foot = { El.Txt("", "osd cam-foot-t"), El.Txt("", "osd cam-foot-t"), El.Txt("", "osd cam-foot-t") }; bool pad; float size;
+        /// <summary>The size he has chosen for texts, for the two small ones of a menu: the help and the keys. The lines themselves are large already.</summary>
+        static float TextSize => Mathf.Clamp(G.Settings?.Get(Cfg.UiScale, 1f) ?? 1f, .9f, 1.6f);
+        void Sized() { size = TextSize; help.Font(Mathf.RoundToInt(25 * size)); help.style.height = Mathf.Round(84 * size); help.style.maxWidth = Mathf.Min(1500f, 1180 * size); foreach (var f in foot) f.Font(Mathf.RoundToInt(24 * size)); }
+        /// <summary>How one moves here, for whatever is in his hands. The menu buttons are the same four whatever he has put on them for the game.</summary>
+        void Foot() { pad = GameInput.UsingGamepad; string k = pad ? "ui_foot_pad_" : "ui_foot_"; foot[0].Set(T.S(k + "move")); foot[1].Set(T.S(k + "ok")); foot[2].Set(T.S(k + "back")); }
+        public override void Tick(float dt) { list.Tick(dt); if (pad != GameInput.UsingGamepad) Foot(); if (size != TextSize) Sized(); }
     }
 
     public sealed class PausePage : ListPage
@@ -47,8 +53,10 @@ namespace OneWatching.UI
 
     public sealed class DifficultyPage : ListPage
     {
-        public DifficultyPage(bool overwrites, Difficulty last, Action<Difficulty> go) : base(T.S("ui_diff_title"), "diff")
+        /// <param name="again">he has been through a whole night: the next one knows it, and he should</param>
+        public DifficultyPage(bool overwrites, Difficulty last, Action<Difficulty> go, bool again = false) : base(T.S("ui_diff_title"), "diff")
         {
+            if (again) Note(T.S("ui_diff_again"));
             for (int i = 0; i < 3; i++) { var d = (Difficulty)i; Line(T.S("diff_" + d.ToString().ToLowerInvariant()), () => go(d), T.S("diff_" + d.ToString().ToLowerInvariant() + "_desc") + (overwrites ? "\n" + T.S("ui_diff_overwrite") : "")); } Focus((int)last, true);
         }
     }

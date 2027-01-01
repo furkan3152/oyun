@@ -6,7 +6,7 @@ namespace OneWatching
 {
     /// <summary>Plays the game unattended (-autoplay). Follows Ev.BotGoal, logs "BEAT id t=seconds" and quits: 0 on an ending, 2 when nothing moves for 180 game seconds, 3 on an exception.
     /// -shotdir writes a picture per beat, -until id stops with 0 when that beat starts, -until menu when the story has run out and the menu is back, -continue plays on after an ending is reached.
-    /// -habit runs,hides,... says how clumsy he is (BotHabits).
+    /// -habit runs,hides,... says how clumsy he is (BotHabits). -walk first,settings,pages,story,... begins in the menu and opens it page by page (UIService.Walk).
     /// -plan morning|redlight|hand|viral|eight behaves for one of the five endings, and any other ending is exit 2. -die, or -die "3,7", gets caught once in every way of the building, or in these; what is still missing at the end is exit 2 too.</summary>
     [ServiceProvider(1000), DefaultExecutionOrder(900)]
     public sealed partial class AutoplayBot : MonoBehaviour
@@ -48,8 +48,8 @@ namespace OneWatching
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
-        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || gone > 0 || quitting || GameState.Args.Has("continue")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
-        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue")) endAt = t + 3f; } bool noWay, breath; float lightAt, endAt = -1, asked, reading, grip; string reached_, begun; int again;
+        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || gone > 0 || quitting || GameState.Args.Has("continue") || GameState.Args.Has("walk")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
+        void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue") && !GameState.Args.Has("walk")) endAt = t + 3f; } bool noWay, breath; float lightAt, endAt = -1, asked, reading, grip; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()
         {
@@ -127,10 +127,10 @@ namespace OneWatching
         string Facts()
         {
             var p = G.Player; var b = new System.Text.StringBuilder(beat).Append(", goal ").Append(has ? goal.Kind + " " + goal.Id : "none"); if (side != null) b.Append(", aside ").Append(side); if (G.UI?.Answering is { } asks) b.Append(", asks ").Append(asks); if (owed != null) b.Append(", careless for death ").Append(owed); if (has && goal.Target != default) b.Append(' ').Append(goal.Target.ToString("F1")); b.Append(", player ");
-            if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (GameInput.Held(GameAction.HoldBreath)) b.Append(" breath held"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); if (path.Unstuck > 0) b.Append(Bumps(p.Transform.position, path.Next(goal.Target))); }
+            if (p == null || !p.Transform) b.Append('-'); else { b.Append(p.Transform.position.ToString("F1")).Append(" room ").Append(G.World?.RoomAt(p.Transform.position)); if (p.Locked) b.Append(" locked"); if (p.Dead) b.Append(" dead"); if (p.CameraTaken) b.Append(" camera taken"); if (p.HidingIn != null) b.Append(" hiding in ").Append(p.HidingIn); if (p.IsPosing) b.Append(" posing"); if (GameInput.Held(GameAction.HoldBreath)) b.Append(" breath held"); if (p.Held != null) b.Append(" holds ").Append(p.Held); b.Append(' ').Append(p.View); if (p.InFocus != null) b.Append(" at ").Append(p.InFocus.Id); if (p.InFocus is IDoor leaf) b.Append(FormattableString.Invariant($" {leaf.Openness:0.00}{(leaf.Locked ? " locked" : "")}{(leaf.Passable ? "" : " shut")}{(p.IsCrouching ? " crouched" : "")}")); if (path.Unstuck > 0) b.Append(Bumps(p.Transform.position, path.Next(goal.Target))); }
             if (G.Game != null) { if (G.Game.Busy) b.Append(", busy"); if (G.Game.Paused) b.Append(", paused"); }
             if (G.Coop is { State: { } two } o) { b.Append(FormattableString.Invariant($", coop {o.Link}{(o.Solo ? " solo" : "")} step {two.Beat} {two.Step}")); if (trace) b.Append(" (").Append(two.Facts()).Append(" )"); if (o.Caught) b.Append(" caught"); if (o.PartnerCaught) b.Append(" friend caught"); if (o.Hauling) b.Append(" hauls"); var him = o.PartnerInfo; if (o.PartnerConnected) b.Append($", friend {him.Position:F1}{(him.Haul ? " hauls" : "")}{(him.Absent ? " absent" : "")}{(him.Away ? " away" : "")}{(him.Dead ? " dead" : "")}{(string.IsNullOrEmpty(him.HidingIn) ? "" : " in " + him.HidingIn)}"); if (two.Job is { } job) b.Append(FormattableString.Invariant($", job {job.Id} {job.Work:0.00}/{job.Steps} waited {job.Waited:0}{(job.Helper ? " helper" : "")}")); } if (G.Story != null && G.Story.InCutscene) b.Append(", cutscene"); if (G.UI != null && G.UI.PhoneOpen) b.Append(", phone open"); if (G.Minigames != null && G.Minigames.Active) b.Append(", minigame"); if (GameInput.Suspended) b.Append(", input suspended");
-            if (noWay && has && goal.Target != default && p?.Transform) b.Append(Gap(p.Transform.position, goal.Target)); b.Append(", since ").Append(stall.Last); return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
+            if (noWay && has && goal.Target != default && p?.Transform) b.Append(Gap(p.Transform.position, goal.Target)); b.Append(", since ").Append(stall.Last); if (p != null && has) { IInteractable aim = null; foreach (var i in Interactables.All) if (i.Id == goal.Id) aim = i; b.Append(", before him ").Append(p.InFocus?.Id ?? "nothing"); if (goal.Kind is "interact" or "hold") b.Append(aim == null ? " (what he wants is not there)" : FormattableString.Invariant($" (what he wants is {(aim.Enabled ? "on" : "off")} at {aim.Focus:0.0}, carries {(p.Carried ? p.Carried.name : "nothing")})")); } return b.Append($", interact {(GameInput.RawHeld(GameAction.Interact) ? "down" : "up")}{(GameInput.HeldRaw(GameAction.Interact) ? " by a real key" : "")}, pointer {(GameInput.Pointer is { } at ? at.ToString("F0") : "none")}, path {path.Next(goal.Target).ToString("F1")} stuck {path.Unstuck}").ToString();
         }
         /// <summary>There is no way for his feet: where the floor ends that he can get to.</summary>
         static string Gap(Vector3 from, Vector3 to)
@@ -145,8 +145,11 @@ namespace OneWatching
         /// <summary>What stands in the way, at the height of a knee, a hip and a head.</summary>
         static string Bumps(Vector3 me, Vector3 to)
         {
-            var dir = to - me; dir.y = 0f; var b = new System.Text.StringBuilder(); foreach (float h in new[] { .4f, .9f, 1.5f }) if (Physics.SphereCast(me + Vector3.up * h, .25f, dir.normalized, out var hit, 1.2f, ~0, QueryTriggerInteraction.Ignore) && hit.collider is not CharacterController) b.Append(FormattableString.Invariant($" [{h:0.0} m: {hit.collider.name} of {(hit.collider.transform.parent ? hit.collider.transform.parent.name : "-")} at {hit.distance:0.0}]")); return b.ToString();
+            var dir = to - me; dir.y = 0f; var b = new System.Text.StringBuilder(); foreach (float h in new[] { .4f, .9f, 1.5f }) if (Physics.SphereCast(me + Vector3.up * h, .25f, dir.normalized, out var hit, 1.2f, Stops(), QueryTriggerInteraction.Ignore) && hit.collider is not CharacterController) b.Append(FormattableString.Invariant($" [{h:0.0} m: {hit.collider.name} of {(hit.collider.transform.parent ? hit.collider.transform.parent.name : "-")} at {hit.distance:0.0}]"));
+            foreach (var c in Physics.OverlapCapsule(me + Vector3.up * .45f, me + Vector3.up * 1.4f, .34f, Stops(), QueryTriggerInteraction.Ignore)) if (c is not CharacterController) b.Append($" [touches {c.name} of {(c.transform.parent ? c.transform.parent.name : "-")} {c.bounds.min:F1} {c.bounds.max:F1}]"); return b.ToString();
         }
+        /// <summary>Only what his body meets: sight walls let him through.</summary>
+        static int Stops() { int own = G.Player?.Transform ? G.Player.Transform.gameObject.layer : 0, all = 0; for (int i = 0; i < 32; i++) if (!Physics.GetIgnoreLayerCollision(own, i)) all |= 1 << i; return all; }
         /// <summary>A prompt nobody can get to is a line in the log, not a stall: the bot uses only what the story asks of it, a player wants everything.</summary>
         void CheckReach()
         {
@@ -282,6 +285,8 @@ namespace OneWatching
         }
 
         void Shot(string name) { try { ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"{++shots:000}_{name}.png")); } catch (Exception x) { Debug.LogWarning("bot: no screenshot: " + x.Message); } }
+        /// <summary>The half of him that walks through the menus: it is still at it, and it is done.</summary>
+        public void Alive(string what) => stall.Progress(what + " " + (int)t / 20); public void Done(int code, string why) => Quit(code, why);
         void Quit(int code, string why)
         {
             if (quitting) return; quitting = true; Spent(); Debug.Log($"BOT EXIT {code} {why} t={t:0.0} errors={errors} deaths={deaths}");

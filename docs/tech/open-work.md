@@ -28,3 +28,5 @@ Test of the first package on a Redmi 12 (two pictures of the counter, heat, memo
 - `c2.02` (pictures 016 to 018 of `a2_01`) and `c2.06`: round white balls of glow hang in the air by the escalator and by the EXIT sign, far brighter than anything around them, with the power off. A lamp halo that the torch lights up, or one that stays when the lamp is out?
 - `c2.21` (picture 014): the upper left of the picture is burnt to plain white.
 - `c2.21` (picture 013): the backpack is plain white in the torch; no cloth, no seams, no colour.
+- `c2.04` (crank, breaker map in the right hand): the fingers stay spread and the thing floats on the open palm. The hand must close round the crank and hold the paper between thumb and fingers.
+- `c2.04` toy shop shelf: the window of every "Little Echo" box is an empty beige square. A doll's face must be seen through it, or the boxes must be meant to be empty and the story say so.

@@ -105,7 +105,7 @@ namespace OneWatching.World
         public void OpenBy(float metres, float seconds = 1f) => MoveTo(DoorMotion.Openness(motion.Kind, w, h, metres), seconds);
         public void Open(float seconds = 1f) { Told(); if (Locked) { Rattle(); return; } pendingClose = false; ChooseSide(); Say("open"); motion.Go(1, seconds); Sound("open", 1); }
         public void Close(float seconds = 1f) { Told(true); if (motion.Pos < .001f && !motion.Moving) return; if (Occupied()) { pendingClose = true; pendingSlam = false; pendingSeconds = seconds; return; } pendingClose = false; if (seconds > 0 && Held()) { Jam(seconds); return; } eased = seconds > 1.4f; Say("close"); motion.Go(0, seconds); Sound(eased ? "ease" : "close", eased ? .35f : .8f); }
-        public void MoveTo(float openness, float seconds = 1f) { Told(openness < .01f); ChooseSide(); bool more = openness > motion.Pos; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); Sound(motion.Kind == DoorKind.Shutter ? "open" : "peek", motion.Kind == DoorKind.Shutter ? 1 : .4f); }
+        public void MoveTo(float openness, float seconds = 1f) { Told(openness < .01f); ChooseSide(); bool more = openness > motion.Pos, still = Mathf.Abs(openness - motion.Target) < .0005f; pendingClose = false; if (openness < .01f) { Close(seconds); return; } Say(openness < .4f && more && motion.Kind != DoorKind.Shutter ? "peek" : more ? "open" : "close"); motion.Go(openness, seconds); if (motion.Kind != DoorKind.Shutter) Sound("peek", .4f); else if (!still) Sound(more ? "open" : "close", 1); }
         public void Slam() { Told(true); if (motion.Kind == DoorKind.Open) return; if (Occupied()) { pendingClose = true; pendingSlam = true; return; } pendingClose = eased = false; if (Held()) { Jam(.3f); return; } Say("slam"); motion.Slam(); }
         public void Lock() { Told(); if (Locked) return; Locked = true; if (motion.Pos < .02f) G.Audio?.Sfx("door_lock", Position + Vector3.up, .6f); Say("lock"); Nav(); } public void Unlock() { Told(); if (!Locked) return; Locked = false; G.Audio?.Sfx("door_unlock", Position + Vector3.up, .8f); Say("unlock"); Nav(); }
         void Say(string what) => Report?.Invoke(this, what);
@@ -125,10 +125,11 @@ namespace OneWatching.World
         }
         bool In(Transform t) { if (!t) return false; var q = transform.InverseTransformPoint(t.position); return Mathf.Abs(q.x) < w / 2 && Mathf.Abs(q.z) < .42f && q.y > -.5f && q.y < h; }
         string Stuff => motion.Kind switch { DoorKind.Wood => "wood", DoorKind.Glass => "glass", DoorKind.Lift => "lift", DoorKind.Exit => "exit", DoorKind.Vent => "vent", _ => "metal" };
+        float slats = -9; bool slatsDown;
         // what: open, close, peek, ease (closing by hand, slowly)
         void Sound(string what, float volume)
         {
-            var p = Position + Vector3.up * 1.2f; bool shut = what is "close" or "ease"; switch (motion.Kind) { case DoorKind.Open: return; case DoorKind.Shutter: G.Audio?.Sfx(shut ? "shutter_down" : "shutter_up", p, volume); return; case DoorKind.Curtain: G.Audio?.Sfx(shut ? "curtain_close" : "curtain_open", p, volume * .7f); return; case DoorKind.Vent: G.Audio?.Sfx("door_vent", p, volume); return; }
+            var p = Position + Vector3.up * 1.2f; bool shut = what is "close" or "ease"; switch (motion.Kind) { case DoorKind.Open: return; case DoorKind.Shutter: if (shut == slatsDown && Time.time < slats) return; slatsDown = shut; slats = Time.time + 4.5f; G.Audio?.Sfx(shut ? "shutter_down" : "shutter_up", p, volume); return; /* a hand on the chain moves it every frame: that is one run of the slats, not sixty a second */ case DoorKind.Curtain: G.Audio?.Sfx(shut ? "curtain_close" : "curtain_open", p, volume * .7f); return; case DoorKind.Vent: G.Audio?.Sfx("door_vent", p, volume); return; }
             if (hideSound != null) { G.Audio?.Sfx(hideSound + (shut ? "_close" : "_open"), p, volume * .8f); return; } G.Audio?.Sfx("door_" + (what == "ease" ? "peek" : what) + "_" + Stuff, p, volume);
         }
         void OnMotion(string e, float speed)

@@ -8,7 +8,7 @@ namespace OneWatching.World
     {
         public enum Mode { Drive, Back, Turn, Stuck } public Mode State { get; private set; } = Mode.Drive;
         public const float Radius = .17f, Speed = .55f, TripRadius = .44f;
-        public Vector3 Pos; public float Heading; float t, turnTo, sinceTrip = 99, wander; uint seed; public bool Bumped { get; private set; }
+        public Vector3 Pos; public float Heading; float t, turnTo, sinceTrip = 99, wander, driven = 1; uint seed; /** it hit something and was on its way: one that is penned in turns round and round without a sound */ public bool Bumped { get; private set; }
         public VacuumBrain(Vector3 p, float heading, int seed) { Pos = p; Heading = heading; this.seed = (uint)seed * 2654435761u + 1u; }
         float Rnd() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216f; }
         public Vector3 Forward => new(Mathf.Sin(Heading * Mathf.Deg2Rad), 0, Mathf.Cos(Heading * Mathf.Deg2Rad));
@@ -20,12 +20,17 @@ namespace OneWatching.World
             {
                 case Mode.Drive:
                     wander += (Rnd() - .5f) * dt * 40; wander *= Mathf.Exp(-dt * .5f); Heading += wander * dt; float step = Speed * dt;
-                    if (clear(Pos, Forward, Radius + step) < Radius + step) { Bumped = true; State = Mode.Back; t = 0; } else Pos += Forward * step;
+                    if (clear(Pos, Forward, Radius + step) < Radius + step) { Bumped = driven > .3f; driven = 0; State = Mode.Back; t = 0; } else { Pos += Forward * step; driven += step; }
                     break;
-                case Mode.Back: { float b = Speed * .5f * dt; if (clear(Pos, -Forward, Radius + b) >= Radius + b) Pos -= Forward * b; if (t > .35f) { State = Mode.Turn; t = 0; turnTo = Heading + (Rnd() < .5f ? -1 : 1) * Mathf.Lerp(70, 190, Rnd()); } break; }
+                case Mode.Back: { float b = Speed * .5f * dt; if (clear(Pos, -Forward, Radius + b) >= Radius + b) Pos -= Forward * b; if (t > .35f) { State = Mode.Turn; t = 0; turnTo = Free(clear); } break; }
                 case Mode.Turn: Heading = Mathf.MoveTowards(Heading, turnTo, 110 * dt); if (Mathf.Approximately(Heading, turnTo)) { State = Mode.Drive; wander = 0; t = 0; Heading = Mathf.Repeat(Heading, 360); } break;
                 case Mode.Stuck: if (t > 2.2f) { State = Mode.Turn; t = 0; turnTo = Heading + 180; } break;
             }
+        }
+        // Of three ways it might turn it takes the one that goes on longest: it finds the gap between two shelves, sooner or later.
+        float Free(Func<Vector3, Vector3, float, float> clear)
+        {
+            float best = Heading + 180, far = -1; for (int i = 0; i < 3; i++) { float h = Heading + (Rnd() < .5f ? -1 : 1) * Mathf.Lerp(70, 190, Rnd()), r = h * Mathf.Deg2Rad, d = clear(Pos, new Vector3(Mathf.Sin(r), 0, Mathf.Cos(r)), 1.6f); if (d > far + .01f) { far = d; best = h; } } return best;
         }
         /// <summary>True once when somebody walks into it. Standing still, crouching or on another floor is safe.</summary>
         public bool Trips(Vector3 feet, float speed, bool crouching) { var d = feet - Pos; if (sinceTrip < 4 || crouching || speed < 1.2f || Mathf.Abs(d.y) > .5f || d.x * d.x + d.z * d.z > TripRadius * TripRadius) return false; sinceTrip = 0; State = Mode.Stuck; t = 0; return true; }

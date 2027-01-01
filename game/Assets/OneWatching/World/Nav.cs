@@ -25,9 +25,17 @@ namespace OneWatching.World
         {
             int ways = climbs ? NavMesh.AllAreas : NavMesh.AllAreas & ~(1 << LadderArea);
             result.Clear(); if (!Ready) return mall.Rooms.Route(mall.Zone(a + Vector3.up * .3f), mall.Zone(b + Vector3.up * .3f), a, b, pass, result);
-            if (!NavMesh.SamplePosition(a, out var from, 1.4f, ways) || !NavMesh.SamplePosition(b, out var to, 1.4f, ways) || !NavMesh.CalculatePath(from.position, to.position, ways, path) || path.status != NavMeshPathStatus.PathComplete) return false;
-            int n = path.GetCornersNonAlloc(corners); if (n == corners.Length) { corners = new Vector3[n * 2]; n = path.GetCornersNonAlloc(corners); } for (int i = 0; i < n; i++) result.Add(corners[i]); return n > 0;
+            if (!NavMesh.SamplePosition(a, out var from, 1.4f, ways) || !NavMesh.SamplePosition(b, out var to, 1.4f, ways) || !NavMesh.CalculatePath(from.position, to.position, ways, path)) return false;
+            if (path.status == NavMeshPathStatus.PathPartial)
+            {
+                // From the shops up to the roof the search runs out of room and ends right under the place: from there on it is found.
+                int k = Corners(); if (k < 2) return false; for (int i = 0; i < k; i++) result.Add(corners[i]); var half = corners[k - 1];
+                if ((half - from.position).sqrMagnitude < 9f || !NavMesh.CalculatePath(half, to.position, ways, path) || path.status != NavMeshPathStatus.PathComplete) { result.Clear(); return false; }
+            }
+            else if (path.status != NavMeshPathStatus.PathComplete) return false;
+            int n = Corners(); for (int i = 0; i < n; i++) result.Add(corners[i]); return n > 0;
         }
+        int Corners() { int n = path.GetCornersNonAlloc(corners); while (n == corners.Length) { corners = new Vector3[n * 2]; n = path.GetCornersNonAlloc(corners); } return n; }
         public void Dispose() { closed = true; foreach (var l in ladders.Values) NavMesh.RemoveLink(l); ladders.Clear(); if (job != null && !job.isDone && data) NavMeshBuilder.Cancel(data); instance.Remove(); if (data) Object.Destroy(data); }
     }
 }

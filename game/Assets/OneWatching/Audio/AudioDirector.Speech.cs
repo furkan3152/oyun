@@ -20,7 +20,7 @@ namespace OneWatching.Audio
             bool pa = who == "pa", phone = !from && who == "mom"; var body = G.Player?.Transform; bool danny = who == "danny" && (!from || from == body);
             if (danny) { v.From = G.Player != null && G.Player.View != ViewMode.First ? body : null; v.Tracked = v.From; } // in first person his voice is inside your own head
             v.Follows3D = v.From || pa && speakers.Count > 0; if (pa && !v.From && speakers.Count > 0) v.Pos = NearestSpeaker();
-            var s = v.S; s.Stop(); s.clip = clip; s.spatialBlend = v.Follows3D ? (danny ? .65f : 1f) : 0f; s.maxDistance = pa ? 70 : 30; s.bypassReverbZones = !v.Follows3D; s.reverbZoneMix = pa ? 1.1f : .8f; s.panStereo = phone ? .12f : 0; s.pitch = Mathf.Min(3f, tape); s.priority = 4;
+            var s = v.S; s.Stop(); s.clip = clip; s.spatialBlend = v.Follows3D ? (danny ? .65f : 1f) : 0f; s.maxDistance = pa ? 70 : 60; /* with 30 metres and the steep curve the officers at the shop window, twelve metres off, spoke under the floor of what an ear can hear */ s.bypassReverbZones = !v.Follows3D; s.reverbZoneMix = pa ? 1.1f : .8f; s.panStereo = phone ? .12f : 0; s.pitch = Mathf.Min(3f, tape); s.priority = 4;
             v.H.enabled = pa || phone; v.H.cutoffFrequency = pa ? 380 : 300; v.L.enabled = pa || phone; v.L.cutoffFrequency = pa ? 3600 : 3900; v.K.Core.Begin(lineId); v.K.Core.Strength = Fray(v); PlaceMouth(v); if (clip) s.Play();
             string shown = !string.IsNullOrEmpty(line.Speaker) ? line.Speaker : Text("who_" + who); G.UI?.Subtitle(shown, GameInput.Expand(line.Text), len + .25f); Ev.LineStarted?.Invoke(lineId, len); return len;
         }
@@ -28,7 +28,7 @@ namespace OneWatching.Audio
         void Hush(Mouth m) { m.Busy = false; m.S.Stop(); m.S.clip = null; m.From = null; var id = m.Line; m.Line = null; Ev.LineFinished?.Invoke(id); }
         Mouth NewMouth()
         {
-            var go = new GameObject("Voice line"); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.dopplerLevel = 0; s.rolloffMode = AudioRolloffMode.Custom; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, rolloff);
+            var go = new GameObject("Voice line"); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.dopplerLevel = 0; s.rolloffMode = AudioRolloffMode.Custom; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, carries);
             var l = go.AddComponent<AudioLowPassFilter>(); var h = go.AddComponent<AudioHighPassFilter>(); return new Mouth { S = s, L = l, H = h, K = go.AddComponent<VoiceCrackleFilter>(), T = go.transform };
         }
         /// <summary>The line itself is broken already; what is added lives with the night. Danger must be there: by day, or with nobody near, this is nothing.</summary>

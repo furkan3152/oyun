@@ -148,6 +148,13 @@ namespace OneWatching.Tests
     {
         static float Box(Vector3 p, Vector3 d, float max) { float t = max; if (d.x > 0) t = Mathf.Min(t, (4 - p.x) / d.x); if (d.x < 0) t = Mathf.Min(t, (-4 - p.x) / d.x); if (d.z > 0) t = Mathf.Min(t, (3 - p.z) / d.z); if (d.z < 0) t = Mathf.Min(t, (-3 - p.z) / d.z); return t; }
         [Test] public void AVacuumStaysInTheRoomAndCoversIt() { var v = new VacuumBrain(Vector3.zero, 30, 4); var seen = new HashSet<(int, int)>(); int bumps = 0; for (int i = 0; i < 60 * 600; i++) { v.Tick(1 / 60f, Box); if (v.Bumped) bumps++; Assert.LessOrEqual(Mathf.Abs(v.Pos.x), 4); Assert.LessOrEqual(Mathf.Abs(v.Pos.z), 3); seen.Add((Mathf.FloorToInt(v.Pos.x), Mathf.FloorToInt(v.Pos.z))); } Assert.Greater(bumps, 20); Assert.Greater(seen.Count, 38); }
+        [Test] public void AVacuumThatIsPennedInIsQuietAndOneWithAGapGetsOut()
+        {
+            float Pen(Vector3 p, Vector3 d, float max) { float r = max; if (d.x > 1e-4f) r = Mathf.Min(r, (.22f - p.x) / d.x); if (d.x < -1e-4f) r = Mathf.Min(r, (-.22f - p.x) / d.x); if (d.z > 1e-4f) r = Mathf.Min(r, (.22f - p.z) / d.z); if (d.z < -1e-4f) r = Mathf.Min(r, (-.22f - p.z) / d.z); return Mathf.Max(0, r); }
+            var v = new VacuumBrain(Vector3.zero, 20, 3); int bumps = 0; for (int i = 0; i < 60 * 120; i++) { v.Tick(1 / 60f, Pen); if (v.Bumped) bumps++; } Assert.LessOrEqual(bumps, 2, "it has no room to run up: it turns, and nobody hears it");
+            float Lane(Vector3 p, Vector3 d, float max) { if (p.z > .6f) return max; float r = max; if (d.x > 1e-4f) r = Mathf.Min(r, (.45f - p.x) / d.x); if (d.x < -1e-4f) r = Mathf.Min(r, (-.45f - p.x) / d.x); if (d.z < -1e-4f) r = Mathf.Min(r, (-.6f - p.z) / d.z); return Mathf.Max(0, r); }
+            for (int seed = 1; seed < 9; seed++) { v = new VacuumBrain(Vector3.zero, 180, seed * 31); float at = 99; for (int i = 0; i < 60 * 60 && at > 90; i++) { v.Tick(1 / 60f, Lane); if (v.Pos.z > 1) at = i / 60f; } Assert.Less(at, 40, "vacuum " + seed + " finds the open side of its shelf"); }
+        }
         [Test] public void ItTripsRunnersOnceAndLeavesCrouchersAlone() { var v = new VacuumBrain(Vector3.zero, 0, 1); var feet = new Vector3(.2f, 0, 0); Assert.IsFalse(v.Trips(feet, 1.3f, true)); Assert.IsFalse(v.Trips(feet, 0, false)); Assert.IsTrue(v.Trips(feet, 4, false)); Assert.IsFalse(v.Trips(feet, 4, false)); Assert.AreEqual(VacuumBrain.Mode.Stuck, v.State); }
         [Test] public void OneStepWakesFortyToys()
         {

@@ -28,7 +28,7 @@ namespace OneWatching
         public GameMode Mode => run.Mode; public Difficulty Difficulty => run.Difficulty; public CommandLine Cmd => Args;
         public float Sanity => run.Sanity.Value; public float Panic => panic; public int Views => run.Views; public float RunTime => run.RunTime; public bool InMenu => inMenu;
         public string LastCheckpoint => run.Checkpoint?.Beat; public int DeathsHere => run.Deaths.At(LastCheckpoint); public float EnemyEase => run.Deaths.Ease(LastCheckpoint, Difficulty, Mode);
-        public int FinishedRuns => meta.Get("playthroughs", 0); /** of this run, not of this player: who goes on after an ending is still in the same night */ public bool NewGamePlus => inMenu ? FinishedRuns > 0 : run.Flags.Get("playthrough", FinishedRuns + 1) > 1; public bool Busy { get; private set; } public bool HoldBlack { get; set; }
+        public int FinishedRuns => meta.Get("playthroughs", 0); /** of this run, not of this player: who goes on after an ending is still in the same night */ public int NightsBefore => inMenu ? FinishedRuns : Mathf.Max(0, run.Flags.Get("playthrough", FinishedRuns + 1) - 1); public bool NewGamePlus => NightsBefore > 0; public bool Busy { get; private set; } public bool HoldBlack { get; set; }
         /// <summary>Speed of game time while playing; the bot raises it. Pausing goes back to this value.</summary>
         public float BaseTimeScale { get => baseScale; set { baseScale = Mathf.Clamp(value, 0.1f, 8f); ApplyTime(); } }
         public float FastForward { get => forward; set { value = Mathf.Clamp(value, 1f, 8f); if (forward == value) return; forward = value; ApplyTime(); } }
@@ -48,13 +48,14 @@ namespace OneWatching
         public void Boot()
         {
             if (booted) return; booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
-            string at = Args.Str("checkpoint"); bool two = Args.Duo != null, go = !two && (Args.Autoplay || at != null || Args.Has("mode")); // two copies meet in the menu, and the host begins
+            string at = Args.Str("checkpoint"); bool two = Args.Duo != null, go = !two && !(Args.Autoplay && Args.Has("walk")) && (Args.Autoplay || at != null || Args.Has("mode")); // two copies meet in the menu, and the host begins
             if (go)
             {
                 var mode = Args.Str("mode", "story").ToLowerInvariant() switch { "coop" => GameMode.Coop, "speedrun" => GameMode.Speedrun, _ => GameMode.Story };
                 NewRun(mode, Enum.TryParse(Args.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, at); return;
             }
             if (G.UI == null) { Debug.LogWarning("GameState: no UI service, starting the story directly."); NewRun(GameMode.Story, Difficulty.Creator); return; }
+            if (Args.Autoplay && Args.Str("walk") is { } way && way.StartsWith("first", StringComparison.Ordinal)) G.Settings?.Set(Cfg.WarningSeen, 0); // -wipe leaves the settings
             if (G.Settings != null && !G.Settings.On(Cfg.WarningSeen) && !two) G.UI.ContentWarning(() => { G.Settings.Set(Cfg.WarningSeen, 1); ShowMenu(); });
             else ShowMenu();
         }
@@ -155,7 +156,7 @@ namespace OneWatching
             {
                 metaDirty = true; if (Mode == GameMode.Story) MindMemory.Ended(meta, run.Night.Mind);
                 // what the player did, for "Did we already do the burger?"
-                foreach (var k in new List<string>(run.Flags.Keys)) if (k.StartsWith("did_", StringComparison.Ordinal)) SetMeta("last_" + k, run.Flags.Get<object>(k)?.ToString());
+                if (Mode == GameMode.Story) foreach (var k in new List<string>(run.Flags.Keys)) if (k.StartsWith("did_", StringComparison.Ordinal)) SetMeta("last_" + k, run.Flags.Get<object>(k)?.ToString());
             }
             if (Mode == GameMode.Coop && EndingBook.Current.IsOfTwo(endingId)) { EndingLog.AddForTwo(meta, EndingBook.Current.Of(endingId).Id); metaDirty = true; KeepBack(); }
             Commit(run.AfterEnding(endingId)); FlushMeta(); Ev.EndingReached?.Invoke(endingId);

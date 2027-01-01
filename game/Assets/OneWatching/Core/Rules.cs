@@ -118,7 +118,7 @@ namespace OneWatching
         public static bool Add(FlagBag meta, string id, float seconds, GameMode mode, string night)
         {
             int i = Endings.Index(id); if (i == 0) return false; id = Endings.Of(i); var l = new List<string>(Seen(meta)); if (!l.Contains(id)) l.Add(id); meta.Set(SeenKey, l);
-            meta.Set(LastKey, i); meta.Set("ending_count_" + i, meta.Get("ending_count_" + i, 0) + 1); meta.Set("playthroughs", meta.Get("playthroughs", 0) + 1); meta.Set("zero_watching", id == Endings.Morning);
+            meta.Set(LastKey, i); meta.Set("ending_count_" + i, meta.Get("ending_count_" + i, 0) + 1); if (mode == GameMode.Story) meta.Set("playthroughs", meta.Get("playthroughs", 0) + 1); /* a night against the clock is nobody's first and nobody's second */ meta.Set("zero_watching", id == Endings.Morning);
             meta.Set("run_last_seconds", seconds); string best = "best_" + mode.ToString().ToLowerInvariant(); if (meta.Get(best, 0f) <= 0 || seconds < meta.Get(best, 0f)) meta.Set(best, seconds);
             var nights = new List<string>(meta.Get(NightsKey, new List<string>())); nights.Add(id + " " + night); if (nights.Count > KeepNights) nights.RemoveAt(0); meta.Set(NightsKey, nights); return true;
         }

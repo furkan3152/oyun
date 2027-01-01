@@ -49,6 +49,21 @@
     "text": "Esc: back",
     "beat": "sys"
   },
+  "ui_foot_pad_move": {
+    "who": "ui",
+    "text": "Stick: move",
+    "beat": "sys"
+  },
+  "ui_foot_pad_ok": {
+    "who": "ui",
+    "text": "Lower button: choose",
+    "beat": "sys"
+  },
+  "ui_foot_pad_back": {
+    "who": "ui",
+    "text": "Right button: back",
+    "beat": "sys"
+  },
   "ui_pause": {
     "who": "ui",
     "text": "PAUSE",
@@ -127,6 +142,11 @@
   "ui_diff_overwrite": {
     "who": "ui",
     "text": "This replaces your saved run.",
+    "beat": "sys"
+  },
+  "ui_diff_again": {
+    "who": "ui",
+    "text": "It won't be the same night. It remembers you.",
     "beat": "sys"
   },
   "ui_mode_story": {
