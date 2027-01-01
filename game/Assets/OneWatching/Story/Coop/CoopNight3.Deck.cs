@@ -34,7 +34,9 @@ namespace OneWatching
                 r.CrankA = CrankOf(c, "crank_a", P(9.2f, 13.72f, 22.4f), -1f); r.CrankB = CrankOf(c, "crank_b", P(10.8f, 13.72f, 22.4f), 1f); r.CrankB.gameObject.SetActive(false); r.SeatAt = ChairUp; r.Seat = Holder(c, "bosun_chair", ChairUp);
                 Block(c, "seat_board", new Vector3(0f, .5f, 0f), new Vector3(.62f, .05f, .32f), Wood, r.Seat); foreach (float x in new[] { -.28f, .28f }) Block(c, "seat_rope", new Vector3(x * .5f, 1.2f, 0f), new Vector3(.025f, .75f, .025f), Chalk, r.Seat, PrimitiveType.Cylinder, Quaternion.Euler(0f, 0f, x > 0f ? 11f : -11f)); Block(c, "plate", new Vector3(0f, .43f, .17f), new Vector3(.3f, .1f, .01f), Brass, r.Seat); r.Rope = Block(c, "rope", ChairUp, Vector3.one * .02f, Chalk, shape: PrimitiveType.Cylinder); SeatTo(0f);
             }
-            Physics.SyncTransforms(); return r;
+            Physics.SyncTransforms(); // between two scenes the boards are gone for some frames: whoever stood on them stands on them again
+            if (OwnDeck && G.Player is { Dead: false } me && me.Transform) { var at = me.Transform.position; if (at.x > DeckW && at.x < DeckE && South(at) > DeckN && South(at) < DeckS && at.y > 9f && at.y < 12.99f) me.Teleport(new Vector3(Mathf.Clamp(at.x, DeckW + .5f, DeckE - .5f), 13.03f, -Mathf.Clamp(South(at), DeckN + .6f, DeckS - .6f)), me.Transform.eulerAngles.y); }
+            return r;
         }
         static Bounds Bounds_(GameObject g) { var b = new Bounds(g.transform.position, Vector3.zero); bool any = false; foreach (var x in g.GetComponentsInChildren<Renderer>()) if (any) b.Encapsulate(x.bounds); else { b = x.bounds; any = true; } return b; }
         static Transform Holder(StoryContext c, string name, Vector3 at) { var g = new GameObject(name); g.transform.SetParent(c.S.Root, false); g.transform.position = at; c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g); }); return g.transform; }

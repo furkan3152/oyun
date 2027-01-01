@@ -35,13 +35,13 @@ namespace OneWatching
             }
             async Awaitable UpAndDown(StoryContext c)
             {
-                c.Beside(TheSheet); c.Beside(Shoes); var top = Lid; int slid = c.Two.Num(N), fell = c.Two.Num(M); System.IDisposable cage = null; float away = 0f, climbs = c.Now; var body = WasherBody(c); c.OnLeave(() => { cage?.Dispose(); cage = null; });
+                c.Beside(TheSheet); c.Beside(Shoes); var top = Lid; int slid = c.Two.Num(N), fell = c.Two.Num(M); System.IDisposable cage = null, ring = null; float away = 0f, climbs = c.Now; var body = WasherBody(c); c.OnLeave(() => { cage?.Dispose(); cage = null; ring?.Dispose(); ring = null; });
                 void Up() { if (cage != null || Above() >= 0) return; G.Player?.Teleport(top + Vector3.up * .02f, G.Player.Transform.eulerAngles.y); cage = c.Cage(top, .13f); c.Sfx("foot_metal", top, .7f); c.Allow(false, false, false, true, true, true); climbs = c.Now; away = 0f; }
                 void Off(bool falls) { if (cage == null) return; cage.Dispose(); cage = null; G.Player?.Teleport(WasherTo - Across * 1.05f, Yaw(WasherTo - Across, WasherTo)); c.Allow(); if (falls) { G.Player?.Shake(.6f, .5f); c.Sfx("body_fall", c.Me, .9f); } else c.Sfx("foot_land", c.Me, .5f); }
                 using var climb = c.Spot("first_climb", top + Vector3.up * .1f, "co1_07_ui_03", _ => Up(), 0f, 2f, false, () => cage == null && Above() < 0);
                 while (true)
                 {
-                    if (c.Decides) Watch(c); if (Kit.Bot && cage == null && Above() < 0 && (Mine == 0 || !Pair) && Is(Mine, WasherTo, 2.4f) && c.Now - climbs > 2f) Up();
+                    if (c.Decides) Watch(c); if (Kit.Bot && Mine == 1 && cage != null && ring == null) ring = c.Goal("hold", "co1.07_hold_it_still_first", Lid + Vector3.up * 1.9f, 1f); else if (ring != null && cage == null) { ring.Dispose(); ring = null; } if (Kit.Bot && cage == null && Above() < 0 && (Mine == 0 || !Pair) && Is(Mine, WasherTo, 2.4f) && c.Now - climbs > 2f) Up();
                     // there is a way down for whoever wants down
                     if (cage != null && c.Now - climbs > 1f && !Kit.Bot) { away = GameInput.Move.sqrMagnitude > .3f && !Holds(Mine) ? away + c.Dt : 0f; if (away > .5f) Off(false); }
                     if (c.Two.Num(N) > slid) { slid = c.Two.Num(N); c.Sfx("trolley_roll", WasherTo, .8f, .8f); c.Caption("co1_07_cap_01", WasherTo, 1.5f); wobble = 1f; if (cage != null || Holds(Mine)) G.Player?.Shake(.25f, .8f); if (Mine != Above()) c.Glance(WasherTo + Vector3.up * .6f, .3f, 1f); }

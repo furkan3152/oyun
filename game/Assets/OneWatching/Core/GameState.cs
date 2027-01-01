@@ -64,7 +64,7 @@ namespace OneWatching
         /// <summary>Called by Bootstrap when every service exists: straight into a beat from the command line, or the menu.</summary>
         public void Boot()
         {
-            if (booted) return; if (Second) { WaitAlone(); return; } booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
+            if (booted) return; if (Second) { Debug.Log("GameState: open already, waits for the other one"); WaitAlone(); return; } booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
             string at = Args.Str("checkpoint"); bool two = Args.Duo != null, go = !two && !(Args.Autoplay && Args.Has("walk")) && (Args.Autoplay || at != null || Args.Has("mode")); // two copies meet in the menu, and the host begins
             if (go)
             {

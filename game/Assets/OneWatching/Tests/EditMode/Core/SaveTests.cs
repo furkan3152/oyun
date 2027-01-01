@@ -18,6 +18,14 @@ namespace OneWatching.Tests
             Assert.AreEqual("c3.05_chapel", r.Beat); Assert.AreEqual(Difficulty.Lost, r.Difficulty); Assert.AreEqual(9, r.Views); Assert.AreEqual(12.5f, r.RunTime); Assert.AreEqual(new Vector3(1, 2, 3), r.Flags.Get<Vector3>("pos")); Assert.AreEqual(LightPreset.Blackout, r.Flags.Get<LightPreset>("mode"));
             Assert.AreEqual("D\u00e9\u2014\"x\"", r.Flags.Get<string>("name")); Assert.AreEqual(7, r.Flags.Get<int>("n")); Assert.AreEqual(7f, r.Flags.Get<float>("n")); Assert.AreEqual(2, r.Items["fuse"]); Assert.IsFalse(disk.Recovered);
         }
+        /// <summary>The game was started twice: the second one leaves everything as the first one wants it.</summary>
+        [Test] public void WhoeverIsShutWritesNothing()
+        {
+            disk.Write(Make("c2.01_first_person", 5)); disk.Flush(); var second = new SaveSystem(dir) { Shut = true }; second.Write(Make("c0.01_cold_open")); second.WriteMeta(new FlagBag()); second.Delete(GameMode.Story); second.Flush();
+            Assert.AreEqual(5, second.Read(GameMode.Story).Views); Assert.IsFalse(File.Exists(Path.Combine(dir, "meta.sav"))); Assert.IsNull(second.TakeError()); second.Shut = false; second.Write(Make("c2.04_good_luck_doll")); second.Flush(); Assert.AreEqual("c2.04_good_luck_doll", disk.Read(GameMode.Story).Beat);
+        }
+        /// <summary>Escape and Start lead out of everything, so nobody can give them away.</summary>
+        [Test] public void TheWayOutStaysWhereItIs() { foreach (bool pad in new[] { false, true }) Assert.IsTrue(GameInput.Fixed(GameAction.Pause, pad)); Assert.IsFalse(GameInput.Fixed(GameAction.Interact, true)); Assert.IsFalse(GameInput.Fixed(GameAction.Move, false)); }
         [Test] public void NothingThere() { Assert.IsNull(disk.Read(GameMode.Story)); Assert.IsFalse(disk.Recovered || disk.Lost); }
         [Test] public void DamagedFileFallsBackToThePreviousCheckpoint()
         {

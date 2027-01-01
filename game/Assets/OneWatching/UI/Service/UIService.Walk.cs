@@ -57,6 +57,7 @@ namespace OneWatching
         // ---- the pages
         async Awaitable WalkFirst()
         {
+            await Until(() => Top is WarningPage || GameState.Second && Top is TellPage, "the first page", 20f); if (Top is TellPage) { Debug.Log("WALK open already, says OK"); await Press("ui_tell_ok"); await Frames(600); return; }
             var w = await On<WarningPage>(); Must(w.Index == w.Items.Count - 1, "the way on has not got the light"); for (int i = 0; i < w.Items.Count - 1; i++) { var was = AllSettings(); w.Focus(i); w.Submit(); Must(Changed(was).Any(), $"line {i + 1} of the first page changes nothing"); w.Submit(); Must(!Changed(was).Any(), $"line {i + 1} of the first page does not go back"); }
             Must(!w.Cancel(), "the first page can be thrown away unread"); await Press("ui_warn_go"); await Menu(); Must(On(Cfg.WarningSeen), "it will ask again next time");
         }

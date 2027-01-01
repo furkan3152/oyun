@@ -16,7 +16,7 @@ namespace OneWatching.Coop
         {
             bool bot = G.Game?.Cmd?.Autoplay == true; menuFor = G.Game.Paused ? menuFor + dt : 0f; bool scene = G.Story is { InCutscene: true }; iAmAway = !bot && !scene && (GameInput.IdleSeconds > LineWatch.AwayAfter || menuFor > LineWatch.AwayAfter);
             bool he = PartnerAway && Fine; if (he && !toldAway) Say("co_partner_away", 4f); toldAway = he;
-            TickWish(Time.deltaTime); TickHands(); seesHim = LooksAtHim(); if (Owns) { HostGaze(Time.deltaTime); TickTuck(Time.deltaTime); } else if (song > 0f) song = Mathf.Max(0f, song - Time.deltaTime / TuckRules.Song(G.Game.Difficulty));
+            TickWish(Time.deltaTime); squeeze.Tick(Time.deltaTime, Me, DuoBeat && MyWish.sqrMagnitude > .04f); TickHands(); seesHim = LooksAtHim(); if (Owns) { HostGaze(Time.deltaTime); TickTuck(Time.deltaTime); } else if (song > 0f) song = Mathf.Max(0f, song - Time.deltaTime / TuckRules.Song(G.Game.Difficulty));
             TickSleeve(Time.deltaTime); TickWatchers(dt); if (Solo || theyLoad) standIn.Tick(Time.deltaTime, Me, StandAt); if (saying > 0f && (saying -= Time.deltaTime) <= 0f) SpeakOfIt();
             if (!IsHost || !PartnerConnected || theyLoad || night == null) return; night.Seconds = G.Game.RunTime; if ((stateIn -= dt) <= 0f) SendState(Again); if ((jobIn -= dt) <= 0f) SendState(OnlyJob);
         }
@@ -143,7 +143,7 @@ namespace OneWatching.Coop
         AvatarFlags DuoFlags() => (handOut ? AvatarFlags.Hand : 0) | (squeezed ? AvatarFlags.Squeeze : 0) | (haul ? AvatarFlags.Haul : 0) | (eyesShut ? AvatarFlags.EyesShut : 0) | (seesHim ? AvatarFlags.SeesHim : 0) | (iAmAway ? AvatarFlags.Away : 0);
 
         // ---- he does not kill, he finishes people
-        const byte Put_ = 0, Leaves = 1, Returns = 2, Mark = 3, Freed_ = 4, Over = 5, Both = 6, SleeveOn = 7, SleeveOff = 8; readonly TuckRules tuck = new(); readonly Sleeve sleeve = new(); readonly StandIn standIn = new(); readonly RateLimit askCatch = new(2, 3), tuckIn = new(5, 20);
+        const byte Put_ = 0, Leaves = 1, Returns = 2, Mark = 3, Freed_ = 4, Over = 5, Both = 6, SleeveOn = 7, SleeveOff = 8; readonly TuckRules tuck = new(); readonly Sleeve sleeve = new(); readonly StandIn standIn = new(); readonly Squeeze squeeze = new(); readonly RateLimit askCatch = new(2, 3), tuckIn = new(5, 20);
         bool caughtLocal, caughtPartner, partnerSleeve, passThrough, waking; string lastCause; float song, saying; int sayMark; public bool Caught => caughtLocal; public bool PartnerCaught => caughtPartner; public float SongLeft => caughtLocal || caughtPartner ? Owns ? Mathf.Max(tuck.SongLeft(0), tuck.SongLeft(1)) : song : 0f; public Marks MarksOf(CoopRole who) => night?.Marked[(int)who] ?? Marks.None; public Transform Standing => standIn.Transform; public Vector3? StandAt { get; set; }
         static string Short(string s) => string.IsNullOrEmpty(s) ? "unknown" : s.Length > 40 ? s.Substring(0, 40) : s;
         public bool TryCatch(string cause)

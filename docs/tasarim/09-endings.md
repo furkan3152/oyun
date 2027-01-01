@@ -387,7 +387,7 @@ The window with the plinths stays as **scenery**: Bellamy's window at night, sev
 
 "Wipe My Memory" removes all traces, the habits and the played endings. Streamer mode shows the same traces; none of them contains anything private.
 
-**After the credits** the game goes to the menu, never straight into a new run. **Continue** then asks "From where?" and lists the chapters of this run by name, "As it was then.": each starts from its first checkpoint with everything that had been done by then, so another ending can be reached without the whole night: Chapter 4 for the text, Chapter 5 for the plinth and the hand. It shows no numbers and no hint. The next new game is the second playthrough of beat sheet 0.10.
+**After the credits** the game goes to the menu, never straight into a new run. **Continue** then asks "From where?" and lists the chapters of this run by name, "As it was then. What came after it is lost.": each starts from its first checkpoint with everything that had been done by then, so another ending can be reached without the whole night: Chapter 4 for the text, Chapter 5 for the plinth and the hand. It shows no numbers and no hint. The next new game is the second playthrough of beat sheet 0.10.
 
 ---
 

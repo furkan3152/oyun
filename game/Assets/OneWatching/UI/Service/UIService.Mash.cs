@@ -20,13 +20,13 @@ namespace OneWatching
         bool MashShy => Top is EntryPage && stack.Any(p => p is LobbyPage) || Top is StreamerPage s && Line(s, "ui_stream_on") is { } on && s.Current == on;
         async Awaitable WalkMash()
         {
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate; int n = (int)GameState.Args.Num("presses", 400), seed = (int)GameState.Args.Num("seed", 1); var dice = new System.Random(seed); var was = AllSettings(); mashing = true; mashKeys = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); int ends = 0;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate; int n = (int)GameState.Args.Num("presses", 400), seed = (int)GameState.Args.Num("seed", 1); var dice = new System.Random(seed); var was = AllSettings(); mashing = true; mashKeys = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); int ends = 0, pulled = 0;
             try
             {
                 for (int i = 1; i <= n; i++)
                 {
                     walker.Alive("mash " + i); string on = Top?.GetType().Name ?? (G.Game.InMenu ? "nothing" : G.Game.Busy ? "black" : "mall"); mashSeen[on] = mashSeen.TryGetValue(on, out int c) ? c + 1 : 1; double d = dice.NextDouble();
-                    if (d < .03) { bool had = mashPad != null && GameInput.UsingGamepad, free = CanPause; PlugIn(mashPad == null); await Frames(3); if (had && free && !G.Game.Busy && CanPause) Must(G.Game.Paused && pauseOpen, "the controller is gone and the night goes on"); }
+                    if (d < .03) { bool had = mashPad != null && GameInput.UsingGamepad, free = CanPause; PlugIn(mashPad == null); await Frames(3); if (had && free && !G.Game.Busy) { Must(G.Game.Paused && pauseOpen, "the controller is gone and the night goes on"); pulled++; } }
                     else if (d < .05 && !G.Game.InMenu && G.Player is { Dead: false } && !G.Game.Busy) { Ev.PlayerDied?.Invoke("mannequin"); }
                     else if (mashPad != null && dice.Next(3) > 0)
                     {
@@ -36,8 +36,8 @@ namespace OneWatching
                     await Frames(1 + dice.Next(dice.Next(6) == 0 ? 60 : 4)); if (i % 50 == 0 || i == n) { await MashHome(i); ends++; if (i < n && dice.Next(4) > 0) await MashIn(dice); }
                 }
             }
-            finally { mashing = false; PlugIn(false); foreach (var k in Changed(was).ToList()) G.Settings.Set(k, was[k]); }
-            Debug.Log($"WALK mashed {n} times from seed {seed}, {ends} times home, {mashQuits} times quit; it was on " + string.Join(" ", mashSeen.OrderByDescending(x => x.Value).Select(x => x.Key + ":" + x.Value)));
+            finally { mashing = false; PlugIn(false); if (G.Settings != null) foreach (var k in Changed(was).ToList()) G.Settings.Set(k, was[k]); }
+            Debug.Log($"WALK mashed {n} times from seed {seed}, {ends} times home, {mashQuits} times quit, {pulled} times stopped by a pulled controller; it was on " + string.Join(" ", mashSeen.OrderByDescending(x => x.Value).Select(x => x.Key + ":" + x.Value)));
             Must(mashSeen.Count > 6, "it has hardly seen anything");
         }
         /// <summary>Most of the trouble is in the night, not in the menu: he goes on, begins anew, or runs a chapter against the clock.</summary>
@@ -51,11 +51,11 @@ namespace OneWatching
         /// <summary>Wherever it has got to: he can put everything down, stop, and is in the menu. What is saved can be gone on with.</summary>
         async Awaitable MashHome(int at)
         {
-            InputSystem.QueueStateEvent(mashKeys, new KeyboardState()); if (mashPad != null) InputSystem.QueueStateEvent(mashPad, new GamepadState()); await Frames(3); await Until(() => !G.Game.Busy && !leaving, "the black to lift", 120f);
+            InputSystem.QueueStateEvent(mashKeys, new KeyboardState()); if (mashPad != null) InputSystem.QueueStateEvent(mashPad, new GamepadState()); await Frames(3); await Until(() => { if (Top is DeathPage d) d.Cancel(); return !G.Game.Busy && !leaving; }, "the black to lift", 120f); // whoever stands on "save the picture" stays there as long as he likes
             for (float t = 0f; !(G.Game.InMenu && Top is MainMenu { Wiping: false }); t += Time.unscaledDeltaTime)
             {
                 if (t > 120f) throw new NoWay($"no way back to the menu after press {at}; on the screen: {(Top == null ? "nothing" : Top.GetType().Name)}, busy {G.Game.Busy}, paused {G.Game.Paused}"); walker.Alive("home");
-                if (G.Game.Busy || leaving) { await Frames(1); continue; }
+                if (G.Game.Busy || leaving) { if (Top is DeathPage d) d.Cancel(); await Frames(1); continue; }
                 if (G.Game.InMenu) { if (Top is MainMenu { Wiping: true }) await Frames(2); else if (Top is WarningPage or null) throw new NoWay($"{(Top == null ? "nothing" : "the first page")} where the menu should be"); else { Top.Cancel(); await Frames(3); } continue; }
                 if (pauseOpen || CanPause) { if (!pauseOpen) Pause(true); for (int k = 0; k < 5 && Top is not (PausePage or null); k++) { Top.Cancel(); await Frames(3); } if (Top is not PausePage) continue; Must(Time.timeScale == 0f, "the world goes on behind the pause"); await Press("ui_pause_menu"); await On<AskPage>(); await Press("ui_pause_menu"); await Until(() => G.Game.InMenu && !G.Game.Busy, "the menu", 90f); }
                 else { Top?.Cancel(); await Frames(3); }
