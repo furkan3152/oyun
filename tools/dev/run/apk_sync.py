@@ -2,8 +2,8 @@
 import os,shutil,filecmp
 R='/home/user/oyun/game';U='/tmp/ow-work/apk/game'
 BIG={'.png','.jpg','.exr','.fbx','.ogg','.ttf','.otf','.wav'}
-KEEP={'Assets/OneWatching/Editor/ImportRules.cs'}   # local: textures of the size a phone gets, on the computer as well
-SKIP=('Assets/OneWatching/Story/Coop/','Assets/OneWatching/Tests/')   # still being written by others, not needed for chapters 0 and 1
+KEEP=set()   # nothing local any more: the rules in the project are those of the phone package
+SKIP=()       # everything comes along, the night for two and the tests too
 n=l=d=0
 MAN='/tmp/ow-work/apk/synced.txt'   # what came from the project: only that may be removed again, never what the setup made here
 old=set(open(MAN).read().split('\n')) if os.path.exists(MAN) else set();allp=set()

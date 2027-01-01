@@ -15,6 +15,7 @@ Distances are metres between the player and the edge. All positions are in the c
 | **first** | c2.05, to 60, on the way to Bellamy's | `stairs_ground`: the stairs door at the west end of the street, straight ahead, ajar by 55 cm. He stands there before the player can see the door | four fingers on the leaf, half a face | first seen at about 14 m, dark: it can be denied | the door is shut |
 | | second night | `stairs_wide`: the same door stands 85 cm open, he looks round the other side of the leaf | the same | the same | the same |
 | | when the stairs door cannot be seen, which is nearly always: kiosks and pillars stand before it | `stand_corner`, `stand_low` (second night): the corner of the closed stand at the west end | the same | 9 m and more | finger marks |
+| | who goes from the toys through the door in the wall, which is nearly everybody | `fitting_edge`, `fitting_low` (second night): the opening of the fitting rooms at the end of that way, where he has to go in next. He stands there before the door is pushed open | half a face, four fingers | about 15 m, straight ahead | nobody is in there |
 | **coats** | c2.07, to 40, from the toilets to the escalator | `coats`: the window of Bellamy's, in the light he has made himself, straight ahead for 20 m | a figure that has turned its head to him. When he has looked away the window is empty | 38 to 20 m, lit | none; hangers move if he is near |
 | | second night | `coats_film`: one step further | the same, one arm up as if it held a phone | the same | the same |
 | **ring** | c3.21, to 120, the corridor round the chapel | `ring_ahead`: the corner at the far end of the way he walks or runs. He stands there before the player comes round the first corner | Him | first seen at 15 m, torch and green signs | finger marks, a cup of coffee |
@@ -103,7 +104,7 @@ The habits of the night (`10-player-mind.md`) choose, there are no dice.
 | goes there | nobody, and a door that has not come to rest |
 | second night | in every slot another place than the first night would have taken |
 
-The best place has the first two thirds of its time for itself. Only then the other places of the slot are open too: otherwise the one he passes first would always win. A place that is not in this mall keeps nobody waiting.
+The best place has the first two thirds of its time for itself. Only then the other places of the slot are open too: otherwise the one he passes first would always win. A place that is not in this mall keeps nobody waiting, and a place on a way from which the best one cannot be seen (`Aside`) need not wait for it. While he is there nobody says a word about nothing: the line at the door of Bellamy's waits until he has gone (`StoryState.Watched`).
 
 **The place has to be there.** The first time a place is asked for, it is held against the plan of the mall: his rooms exist and are where he will stand, the floor is free (0.26 m around his feet, at the height of knee, hip and chest), there is a wall or a leaf to hide behind and air in front of the edge, the door exists and its leaf ends where his hand will be. If not, this place is out. In play the sight lines are asked once more with the real walls. A mall that is built differently simply has no glimpses there.
 

@@ -20,7 +20,7 @@ namespace OneWatching
             c.Objective("c2_05_ui_01", NightPanels.A, "c2_05_ui_01_hint"); c.SideRoom("fitting"); c.SideRoom("svc_g_n"); c.SideRoom("home_stairs"); IMannequin it = null;
             if (!c.Early)
             {
-                c.Beside(async b => { await b.Until(Inside); await b.Wait(.5f); await Quiet(b); if (b.First("open_grille")) await b.Say("c2_05_danny_07"); await b.Wait(1.6f); b.Sfx("cloth_move", TheRack, .5f); b.Caption("c2_05_cap_01", TheRack); });
+                c.Beside(async b => { await b.Until(Inside); await b.Wait(.5f); await b.Until(() => !b.S.Watched, 8f); /* not into the one moment in which the shop is not empty */ await Quiet(b); if (b.First("open_grille")) await b.Say("c2_05_danny_07"); await b.Wait(1.6f); b.Sfx("cloth_move", TheRack, .5f); b.Caption("c2_05_cap_01", TheRack); });
                 c.Beside(async b => { await b.Until(() => G.Enemies?.Mannequin(Copy) is { } m && b.Near(m.Transform.position, 5f) && b.Looking(Face(m, 1.4f), 26f)); if (!b.First("dont_get_up")) return; await b.Wait(.5f); await Quiet(b); await b.Say("c2_05_danny_01"); });
                 using (c.BesideUntil(b => WhileHeWorks(b, m => it = m))) await c.Panel(NightPanels.A);
             }

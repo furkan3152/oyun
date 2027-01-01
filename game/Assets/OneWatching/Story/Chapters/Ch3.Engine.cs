@@ -62,7 +62,7 @@ namespace OneWatching
         static async Awaitable StandsBehindHim(StoryContext c, IMannequin m)
         {
             bool There() => m.Transform && Flat(m.Transform.position, c.Me) < 2.7f; bool came = await c.Until(() => EngineOn || !m.Transform || There(), 22f); if (EngineOn || !m.Transform) return;
-            if (!came) { m.Lethal = true; return; } // nobody came near: the next one is the first
+            if (!came) { await c.Until(() => EngineOn || !m.Transform || !Shown(m.Transform.position), 20f); if (!EngineOn && m.Transform) m.State = MannequinState.Prop; return; } // nobody came near, and nobody has been told anything: the next one is the first
             Vector3 at = m.Transform.position + Vector3.up * 1.2f; c.Sfx("mannequin_hand", at, 1f, .85f); c.Caption("bark_cap_scrape_near", at, 3f); await c.Wait(.5f); if (!c.S.Speaking && !Shown(m.Transform.position)) c.TrySay("bark_moved_06");
             c.Keep("engine_taught", true); // he sees it, or he has had the time of two breaths to look
             bool saw = await c.Until(() => EngineOn || !m.Transform || Shown(m.Transform.position), 6f); if (EngineOn || !m.Transform) return; if (saw) { c.S.Progress(); await c.Wait(.6f); if (!c.S.Speaking && c.First("engine_saw")) c.TrySay("bark_moved_04"); await c.Until(() => EngineOn || !m.Transform || !Shown(m.Transform.position), 20f); await c.Wait(2f); }

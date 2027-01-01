@@ -50,7 +50,7 @@ namespace OneWatching
 
         void Awake()
         {
-            began = Time.realtimeSinceStartup; device = $"{SystemInfo.deviceModel}, {SystemInfo.operatingSystem}, {SystemInfo.systemMemorySize} MB"; graphics = $"{SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceVersion}"; shown = GameState.Args.Has("counter");
+            began = Time.realtimeSinceStartup; device = $"{SystemInfo.deviceModel}, {SystemInfo.operatingSystem}, {SystemInfo.systemMemorySize} MB"; /* light maps come in ASTC with a wide range; a unit that cannot read it gets them unpacked while they load, which takes four times the memory and longer doors */ graphics = $"{SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceVersion}, light maps {(SystemInfo.SupportsTextureFormat(TextureFormat.ASTC_HDR_4x4) ? "packed" : "unpacked")}"; shown = GameState.Args.Has("counter");
 #if DEVELOPMENT_BUILD || OW_TEST
             void Word(string id, string text) { if (G.Lines != null && !G.Lines.Has(id)) G.Lines.Add(new Line { Id = id, Who = "ui", Text = text, Beat = "sys" }); }
             Word("ui_set_" + Show, "Test: counter on the picture"); Word("ui_set_" + Show + "_help", "Frames, memory, draws and heat. A short tap with three fingers does the same."); Word("ui_set_" + Write, "Test: write a file"); Word("ui_set_" + Write + "_help", "The same numbers every ten seconds, as 1watching_counter in Downloads. Nothing personal is in it. Switch it off, or leave the game, and the file is complete.");

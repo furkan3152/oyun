@@ -24,7 +24,7 @@ namespace OneWatching
             if (dt <= 0f || G.Game == null || G.Player == null || !G.Player.Transform || G.Enemies == null || G.World == null || G.Layout == null) return;
             // after a death the same beat begins again: its clock tells
             try { if (s.Beat != beat || game != G.Game || G.Game.RunTime < ran - 1f || s.BeatTime < at) Enter(s); ran = G.Game.RunTime; at = s.BeatTime; since += dt; Walks(dt); if (!broken) Step(s, dt); }
-            catch (Exception e) { Debug.LogException(e); broken = true; try { Stop(); } catch (Exception) { now = waits = null; ours = false; } }
+            catch (Exception e) { Debug.LogException(e); broken = true; try { Stop(); } catch (Exception) { now = waits = null; ours = false; } } s.Watched = now != null && act != null;
         }
         void Enter(StoryState s)
         {
@@ -37,7 +37,7 @@ namespace OneWatching
             var he = G.Enemies.Peeky; bool taken = he != null && he.State != PeekyState.Dormant && !ours; book.Note(G.Game.RunTime, taken && !he.Tame, G.Enemies.AnyoneHunting); // on a tape it is 1996: that is not tonight
             if (waits != null) { Waits(s, he, dt); return; } if (now != null) { if (now.Kind == GlimpseKind.He) He(s, he, dt); else Still(s, dt); return; }
             if (after != null) After(dt); if ((wait -= dt) > 0f || beat == null) return; wait = Look; var m = Moment(s, taken); m.Since = since; string id = Beats.Short(beat.Id);
-            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) { if (!book.May(p, m, out var why)) No(p, why); else if (Begin(s, p)) { no.Clear(); return; } else No(p, "the place" + Place(p)); }
+            foreach (var p in GlimpsePlaces.Open(id, G.Game.NewGamePlus, h => G.Run?.Mind.On(h) ?? 0, m.Beat, q => !tried.Contains(q.Id) && Fits(q))) { if (!book.May(p, m, out var why)) No(p, why); else if (Begin(s, p)) { if (GameState.Args.Autoplay && no.Count > 0) { var t = new System.Text.StringBuilder(); foreach (var (k, n) in no) t.Append(' ').Append(k).Append('=').Append(n); Debug.Log($"GLIMPSE {p.Id} had to wait:{t}"); } no.Clear(); return; } else No(p, "the place" + Place(p)); }
         }
         void No(GlimpsePlace p, string why) { if (!GameState.Args.Autoplay || book.Used(p.Slot)) return; why = p.Id + ":" + why.Replace(' ', '_'); no[why] = no.TryGetValue(why, out int n) ? n + 1 : 1; }
         /// <summary>How the player goes, smoothed over a third of a second. A jump is not a way.</summary>
