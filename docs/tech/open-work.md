@@ -1,6 +1,6 @@
 # Open work (state of 28 December 2026, gone on with on 1 January 2027)
 
-The work folder outside the repository still exists. `tools/dev/run/` keeps the scripts for building and for test runs; they expect a work folder `/tmp/ow-work` with a Unity copy in it and must be adapted.
+The work folder outside the repository still exists. `tools/dev/run/` keeps the scripts for building and for test runs; they expect a work folder `/tmp/ow-work` with a Unity copy in it (on this machine a link to the work folder that exists).
 
 ## Where each piece of work stands
 1. **Alone, the whole night:** played from c0.01 to the menu with all five endings by the automatic player, by two examiners, without picture and sound. EditMode 1976 of 1977 (one skipped) before the changes of the last hour. Section "people who play badly" of the integration notes.
@@ -95,6 +95,17 @@ FAULTS found and repaired:
 - The help, the foot and the notes of the menus grow with the text size; the foot names the pad buttons when a pad is in his hands. A frame limit of 1 to 29 did nothing and is gone. Push-to-talk was promised and had nothing behind it: gone. Votes for co1.03 and co1.04 are gone for the same reason.
 - "New Game" after an ending says that it will not be the same night. A run against the clock no longer makes the next story a second night.
 
+Checked by a second person (1 January, late evening), as somebody without patience. New part `mash` (`UI/Service/UIService.Mash.cs`, `-walk first,mash -presses 800 -seed 3`): keyboard and controller without thinking, the controller pulled out, a death at any moment; every 50 presses it must find back to the menu, and Continue must go on where the save stands. 3900 presses from six seeds ended with 0; two more runs stopped through faults of the test itself and passed when repeated. Repaired:
+- **A window drawn to another size jumped back** when VSync or the frame limit was changed. Only mode and resolution touch the window now; Alt+Enter is taken over into the settings (`SettingsService.Rate`, `Window`, `Follow`).
+- **Started twice, both copies wrote into the same saves.** The second one says "The game is already open in another window." and goes, and writes nothing (`open.lock`, `GameState.Alone`). Started while the first is still closing, it waits up to five seconds and goes on. Both seen with two processes.
+- **The controller pulled out during a death or behind the black:** nothing stopped afterwards, and the text said "Paused" all the same. It stops as soon as he could play again, and the keys are named from then on. Stopped 18 times of 18 in the four runs that counted them.
+- **Pause could be put on another key**, and then Escape and Start no longer led out of the menus. Both are fixed now; an old `bindings.json` that says otherwise is ignored there.
+- While the picture goes dark after Continue or New Game, no other line of the menu can be chosen any more (wipe, a room for two).
+- Memory that was not on the disk yet is written when the game closes. "From where?" says that later chapters are lost; the wipe says that the best times go too.
+- Held as it was: saves of 26 and 28 December (version 1 and 2) go on; killed four times at random moments and continued each time (the save stood at the first checkpoint every time).
+
+NOT PROVEN by this check: a real window at 21:9 and 4:3 and Alt+Enter (only the numbers of `ScreenShape` are tested; the player ran without a window); a real controller; the second start on Windows.
+
 NOT PROVEN: no picture of any of these pages after the changes; no human hand; the connection to a real chat (only its rules are tested); the card and the feed as somebody who streams sees them.
 
 WEAK: whoever quits while the epilogue runs starts again at the last door (point 4 above). c3.07 on Lost is uneven for the automatic player: 0 and 8 deaths, and 12 without getting through before the time was up, in three second nights (the third start went through at the first try when it was repeated); 4 and 0 in two first ones. Every attempt after a death is harder than the first: the first figure no longer only teaches, they kill from the fuel on, and Lost keeps nothing. It may be a place to give up. Proposal for `Ch3.Engine.cs`, `StartIt`: `c.ByDiff(.85f, 1.05f, 1.15f)` instead of `1.25f`; not tried.
@@ -103,11 +114,31 @@ WEAK: whoever quits while the epilogue runs starts again at the last door (point
 - EditMode, new: `AudioLogicTests` (`NothingBetweenTheSamplesIsLouderThanTheLimit`, `OneEarHearsEverything`, `WhatOnlyTheEarWasToldIsWrittenDown`, `TheDayLeavesRoomForTheNight`, `TheQuietIsNeverABrokenConnection`), `CaptionsCount`; settings page with the new row `Mono`. Outside the engine: Audio 46, Core 383, UI 69 passed, 0 failed; 65 need the engine.
 - PlayMode: `WalkTests` (new: every page of the menu answers; a new night, a pause and back to it on all three difficulties; a practised chapter ends where it began). EditMode: `UILogicTests`, `ModesLogicTests`, `RunRulesTests`, `SaveTests`, `NightJobsTests`. Outside the engine: UI 79, Modes 189, Core 435, Tasks 31 passed; 4 need the engine and have not run.
 - EditMode: `AudioLogicTests` (4 need the engine), `NightThingsTests.WhenItLiesOnTheFloorItIsQuiet`, `WorldLogicTests` (penned vacuums). Outside the engine: Audio 41, Core 383, World 64 passed, 0 failed; 119 need the engine and have not run.
+- PlayMode: `WalkTests.AnImpatientHandBreaksNothing` (new, three seeds). EditMode: `SaveTests` (new: `WhoeverIsShutWritesNothing`, `TheWayOutStaysWhereItIs`). Outside the engine: Core 437, UI 79, Modes 189 passed; 3 of Core need the engine.
+- By hand with a screen: draw the window to 21:9 and 4:3, change VSync, Alt+Enter, start again; start the game twice (Windows too).
 - PlayMode: shutters turned down by the dial and run by motor (one slam, slats once), section switches (`NightWork`), penned vacuums, glass floor and applause in c5.03 to c5.05.
-- The asset catalog must be made anew: two new sounds (`ui_objective_night`, `ui_objective_done_night`).
+- The asset catalog must be made anew: two new sounds (`ui_objective_night`, `ui_objective_done_night`), and the old menu columns leave it.
+- EditMode, new or changed: `CatalogTests.NoThingHidesARoom`, `AudioLogicTests` (`MuteBook` with `Spared`), `TierTests`, `NobodyAsksForTheOldMenuColumns`, line tests (`ui_credits_*`). Outside the engine: Audio 46 passed, 4 need the engine; `NoThingHidesARoom` needs the engine. By ear: `end.7_take_his_hand` after he sits down. In a finished build: `THIRD-PARTY.txt` lies in `StreamingAssets`.
 
 ## After that
-Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); menu and thumbnail pictures with the new people; LDNOOBW line in the credits; default work paths in `tools/*`; line 5 of `architecture.md`; text of the pull request. iPhone needs a Mac and an Apple account.
+Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
+
+## Small things that were left over (1 January, night)
+DONE, each with its proof:
+- **Licences.** 51 sources, licences and fonts of `docs/tech/credits-*.md` looked for in the game: 42 were missing, now 0 (`python3 tools/dev/licences.py --check`). The rolling credits name the word list (Shutterstock, CC BY 4.0, shortened) and all the others; every name and the full texts stand in `StreamingAssets/THIRD-PARTY.txt`, which goes into every build. `tools/dev/licences.py` writes it again. 2886 lines checked, 0 wrong.
+- **The name `generator`** for a room and for a machine: solved in the code before, read in the catalogs of both Unity copies (two different models). New test `CatalogTests.NoThingHidesARoom`.
+- **07-owner-notes-check, rows 22, 35, 36:** nothing is missing any more; rows put right.
+- **Work paths** of 21 files in `tools` point to `/tmp/ow-work`; `check_layout.py` and `lighting/stage.py` had taken an old plan of 27 December, now they take the plan of the game (16265 things checked, 0 wrong).
+- **`architecture.md`**, line 5. **`Tiers.cs`**: `TextureMax` is read by no code, `Crowd` only on a phone; the comments say so.
+- **Old menu columns** (`Art/UI/menu_col_*`, 26 pictures, 7 MB) are left out of the catalog, so no build carries them. `menu_cut.py` would have overwritten `menu_window.jpg` with the old menu; it makes only the plinths of the endings now.
+- **Sign** AUTHORIZED STAFF ONLY: picture made anew; nothing else on the sheet changed.
+- **Take His Hand, part C:** once he sits, the house comes back. `c.Mute(-1f)` means: he is there and takes no sound away (`MuteBook.Spared`); he stays where and how he is. To be heard.
+
+Files nothing asks for: `python3 tools/dev/unused.py` (175 files, 29 MB, with the menu columns). For the lead to decide, none was deleted:
+- hands `T_<Danny|Zoe>[_FP]_Head/Hands_<cut|plaster|plaster_dirty|gloves|gloves_spot>…`, 44 pictures, 15 MB. Danny's cut and bandage are drawn by `DannyHand.cs` in another way, so his `cut` and `plaster` can go; whether Zoe's hand shows a cut in the night for two was not looked at. **The gloves and the stitch are a gap:** in the night for two `night.Marked` counts band, glove and stitch and says them, and nobody can see them on the friend.
+- sounds that document 16 asks for and no code plays: `friend_wake`, `clap_second`, `hoist_wheel_loop`, `hoist_wheel_heavy_loop`, `hoist_brake_click`, `hoist_brake_off`, `hoist_rope_hand_1..3`.
+- other sounds without a caller: `keypad_ok`, `keypad_error`, `pa_chime`, `pa_chime_wrong`, `pa_dead_air_loop`, `cam_focus`, `cam_glitch`, `cam_battery_low`, `cctv_pan`, `elec_arc`, `elec_panel_loop`, `flash_flicker`, `thunder`, `siren_far`, `kids_far`, `claw_*`, `wire_*`, `valve_lock`, `tv_off`, `vhs_rewind_loop`, `time_rewind`, `zoe_gasp`, `jackinbox`, `toy_*`, `balloon_*`, `plastic_fold`, `pose_release`, `cross_*`, `drum_roll_loop`, `laptop_shut`, `fork_down`, `brass_ring`, `ui_countdown`, `ui_pedestal`, `ui_save`, `ui_viewer_*`.
+- `Art/Textures/tilegrime_*`, `tilesmall_*`, `Art/UI/ui_reflection.png`; the lists `Human_Anims*.json` and `Audio/VO/durations.json` are for the tools; `tools/blender/chars_humans/menu_danny.py` belongs to the old menu; `tools/dev/dev` is a link to its own folder.
 
 ## Waiting for the owner
 Test of the first package on a Redmi 12 (two pictures of the counter, heat, memory size); opinion on the crackling voices; repository public or private; video of the mannequins; a test of the night for two with a second person.
@@ -127,4 +158,4 @@ Test of the first package on a Redmi 12 (two pictures of the counter, heat, memo
 - `c3.02` e001, `c3.07` e001, `c3.09` d5: a big reddish rag with a torn edge covers the lower half of the picture. Probably his own jacket seen from inside when the camera looks back or he crouches. Find out if a player can see it; if so, hide that part.
 - `c2.08` (e002): two sound captions lie on each other ([camera lens focusing] and [finger tapping glass]), as in `c4.01`. One rule for all: one under the other.
 - `c2.09`: torch on the ceiling is a hard white disc.
-- Done 1 January 20:00, to be heard or played: `FirstSound` volume .95; engine noise on Lost 1.15 (`Ch3.Engine.cs`); AUTHORIZED in `make_prints.py` (the picture of the sign must be made anew). Left open: `Endings.TakeHisHand.cs` part C, the sounds of the house coming back once he sits (`Display` keeps them away; `Dormant` may hide him, `Led` may make him walk).
+- Done 1 January 20:00, to be heard or played: `FirstSound` volume .95; engine noise on Lost 1.15 (`Ch3.Engine.cs`); AUTHORIZED in `make_prints.py` (the picture of the sign must be made anew). `Endings.TakeHisHand.cs` part C: done, see "Small things that were left over".

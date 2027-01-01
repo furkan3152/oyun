@@ -83,7 +83,7 @@ namespace OneWatching
             lead.Free = true; lead.Aim = Studio.V(0.98f, 0.1f, 1.5f); lead.Step(Studio.V(2.35f, 1.3f), 2.6f); await c.Wait(7f);
             // he turns round and does not let go: the other hand comes, and then the first may leave
             Vector3 place = Studio.V(0.82f, -0.3f); he?.LeadTo(place); await c.Until(() => he?.Transform == null || Flat(he.Transform.position, place) < 0.16f, 2.5f); var ahead = c.S.Point("ahead", place + Studio.F * 6f + Vector3.up * 1.2f, Quaternion.identity); he?.LookAt(ahead); await c.Until(() => he?.Transform == null || Vector3.Angle(he.Transform.forward, Studio.F) < 95f, 4f); lead.Other = true; await c.Until(() => he?.Transform == null || Vector3.Angle(he.Transform.forward, Studio.F) < 12f, 4f); await c.Wait(0.9f);
-            c.Sfx("cloth_move", place + Vector3.up, 0.8f); he?.SetPose("sit_down", 1.4f); lead.Aim = Studio.V(1f, 0.05f, 1.05f); await c.Wait(0.8f); Kit.Sfx(c, "sit_down_heavy", "peeky_step_soft", place, 0.7f, 0.8f); await c.Wait(3.4f);
+            c.Sfx("cloth_move", place + Vector3.up, 0.8f); he?.SetPose("sit_down", 1.4f); lead.Aim = Studio.V(1f, 0.05f, 1.05f); await c.Wait(0.8f); Kit.Sfx(c, "sit_down_heavy", "peeky_step_soft", place, 0.7f, 0.8f); c.Mute(-1f, 2f); /* he sits. What he took away all night comes back, for the first time with him in the room */ await c.Wait(3.4f);
 
             // along the row, one scrape each
             for (int i = 5; i >= 0; i--) { string a = "studio_plinth_" + (i + 1); lead.Aim = Vector3.Lerp(lead.Aim, StoryContext.Up(a, 1f), i == 5 ? 0.75f : 0.9f); await c.Wait(i == 5 ? 0.7f : 0.45f); await new Sitting(row[i], a, 0f).Down(c, 0.62f, 0.7f); await c.Wait(0.4f); }

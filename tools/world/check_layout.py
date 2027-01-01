@@ -8,7 +8,7 @@ Ends with exit code 1 when a rule is broken. Reads files, writes nothing except 
 import collections, heapq, json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
-DEF = '/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json'
+DEF = os.path.join(ROOT, 'game', 'Assets', 'StreamingAssets', 'layout.json')
 CAT = os.path.join(ROOT, 'game', 'Assets', 'Art', 'Props', 'catalog.json'); ENV = os.path.join(ROOT, 'game', 'Assets', 'Art', 'Env', 'manifest.json')
 CELL = .1; X0, Z0, X1, Z1 = -38., -54., 83., 39.; NX, NZ = round((X1 - X0) / CELL), round((Z1 - Z0) / CELL); N = NX * NZ
 WALK, STEP, HEAD, CROUCH = 2.6, .3, 1.7, 1.0

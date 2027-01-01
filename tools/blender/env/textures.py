@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(ROOT, 'game/Assets/Art/Textures'); os.makedirs(OUT, exist_ok=True)
-CACHE = os.environ.get('ENV_CACHE', '/tmp/claude-0/s/282951432626/scratchpad/env') + '/dl'; os.makedirs(CACHE, exist_ok=True)
+CACHE = os.environ.get('ENV_CACHE', '/tmp/ow-work/env') + '/dl'; os.makedirs(CACHE, exist_ok=True)
 S = 1024
 # set: (source, tint?, metallic override, mean albedo for tintables)
 SETS = dict(

@@ -2,7 +2,7 @@
 import glob, hashlib, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 CAST = json.load(open(os.path.join(HERE, "cast.json"), encoding="utf-8"))
-TEMP = os.environ.get("VOICE_TEMP", "/tmp/claude-0/s/282951432626/scratchpad/voices"); OUT = os.path.join(ROOT, "game/Assets/Audio/VO"); REFS = os.path.join(HERE, "refs")
+TEMP = os.environ.get("VOICE_TEMP", "/tmp/ow-work/voices"); OUT = os.path.join(ROOT, "game/Assets/Audio/VO"); REFS = os.path.join(HERE, "refs")
 # Stage notes the voice model cannot use, or would read aloud.
 NOTES = [r"^1996 TV host.*?in a mall\.", r"^Twenty-three, big-brother warmth, voice boxed in by a foam mascot head\.", r"^Toy store clerk.*?a thousand times\.", r"^(Same|Mall|1996) (dispatcher|announcer|manager|events manager|cinema ad)[.,]", r"^voicemail greeting recorded years ago,", r"^same announcer,",
          r"\b(muffled|heard muffled)( (by|through) [^,.;]*)?\b", r"\b(through|from) (the|a|down the)( bedroom| closet)? (door|hall|kitchen|next room)\b", r"\b(on a bad line|engine or room tone under it|next room|black screen|outdoors|a little distance|toy speaker|echoing|thirty meters off|tinny laptop speaker|cheap little speaker)(?=[,;.])", r"^phone,", r"\(.*?\)", r"\breused in \S+", r"[^.,;]*\b(filter|same take|same file|tape six|tape two)\b[^.,;]*", r"stress (the \w+ )?'[^']*'( and '[^']*')?", r"\b(must not|do not) hint[^.;]*", r"\bPA echo[^.,;]*", r"\bhard cut[^.,;]*", r"[^.,;]*\bcrowd '\w+' after\b[^.,;]*", r"\bnail it\b", r"\brecorded in one take\b", r"[^.;]*\breplayed inside\b[^.;]*", r"\bleave it there\b", r"'[^']*' (is|lands|to a) [^.;,]*"]

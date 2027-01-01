@@ -3,7 +3,7 @@ import os, glob, numpy as np, soundfile as sf, scipy.signal as sg, subprocess, f
 from dsp import *
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 OUT = os.path.join(ROOT, "game", "Assets", "Audio")
-CACHE = os.environ.get("OW_SFX_CACHE", "/tmp/claude-0/s/282951432626/scratchpad/sfx/oga")
+CACHE = os.environ.get("OW_SFX_CACHE", "/tmp/ow-work/sfx/oga")
 
 # loudness classes: (measure, target LUFS, true peak ceiling dB, max limiter reduction dB)
 CLS = {

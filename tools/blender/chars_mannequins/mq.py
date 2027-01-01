@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(REPO, 'game/Assets/Art/Chars/Monsters')
 ENVTEX = os.path.join(REPO, 'game/Assets/Art/Textures')
-SCR = os.environ.get('OW_SCRATCH', '/tmp/claude-0/s/282951432626/scratchpad')
+SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work')
 TMP = os.path.join(SCR, 'mannequins_v2')
 PREV = os.path.join(SCR, 'previews')
 for d in (TMP, PREV):

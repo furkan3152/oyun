@@ -48,8 +48,8 @@ def main():
         if o.type == 'LIGHT' and o.lightgroup in ('l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'board', 'far'): bpy.data.objects.remove(o)
     everything = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES') and o not in near]
     lamp('SPOT', (5.50, 2.85, -.13), (MAN[0] - 1.1, .1, MAN[2] + 1.7), 950, '#ffc274', 'throw', .02, 66, .35, only=everything)         # the same lamp, the part of its light that comes out through the glass
-    # him: the light of the window reaches one half of his face from the side and from behind, the rest of him is not there
-    f = (face.x, face.z, -face.y); lamp('AREA', (f[0] + .95, f[1] + .30, f[2] - .50), f, 14, '#ffc98a', 'rim', .16, size_y=.5, only=near); lamp('AREA', (f[0] + .90, f[1] - .55, f[2] + .70), f, 1.2, '#cfc4ae', 'face', .3, only=near)
+    # him: the light of the window comes from behind him and only finds his edge, the seam and the hairs that stand up. His face is not lit, it is guessed: the lens, the line of the mouth, and then one is not sure
+    f = (face.x, face.z, -face.y); lamp('AREA', (f[0] + .80, f[1] + .34, f[2] - .92), f, 16, '#ffc98a', 'rim', .16, size_y=.5, only=near); lamp('AREA', (f[0] + 1.05, f[1] - .50, f[2] + .25), f, 1.2, '#cfc4ae', 'face', .3, only=near)
     # the letters of the shop
     c = bpy.data.curves.new('title', 'FONT'); c.body = '1 WATCHING'; c.font = bpy.data.fonts.load(M.ROOT + '/game/Assets/Art/UI/Fonts/Corben-Bold.ttf'); c.size = TITLE[2] / .70; c.extrude = .035; c.bevel_depth = .006; c.bevel_resolution = 2; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = 1.03
     t = bpy.data.objects.new('title', c); S.collection.objects.link(t); t.location = (TITLE[0], -.36, TITLE[1]); t.rotation_euler = (math.pi / 2, 0, 0); m = bpy.data.materials.new('sign'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.80, .74, .60, 1); b.inputs['Roughness'].default_value = .38; c.materials.append(m)

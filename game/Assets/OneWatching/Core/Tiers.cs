@@ -40,8 +40,8 @@ namespace OneWatching
         // the live picture on the phone in his hand and on its stream page
         /** pictures a second */ public float LiveRate = 14f; /** lines of it */ public int LiveLines = 220; /** metres it sees */ public float LiveFar = 40f;
         // things
-        /** how far small props are drawn: 1 = until they are 32 lines high in a picture of 1080 */ public float Sight = 1f; /** crowd, fur and the shadows of the crowd: 0 to 2 */ public int Crowd; /** the building is joined room by room around him, and characters and sound are read when they are needed */ public bool Lean; /** the plain version of the shaders of the building: see OwLit.hlsl */ public bool Plain;
-        /** longest side of a texture on the disk of this machine, and what the settings halve from it */ public int TextureMax = 4096;
+        /** how far small props are drawn: 1 = until they are 32 lines high in a picture of 1080 */ public float Sight = 1f; /** crowd, fur and the shadows of the crowd: 0 to 2. Read on a phone; a computer takes the preset of the graphics, which is the same number */ public int Crowd; /** the building is joined room by room around him, and characters and sound are read when they are needed */ public bool Lean; /** the plain version of the shaders of the building: see OwLit.hlsl */ public bool Plain;
+        /** longest side a texture has in the package for this machine, before the setting for textures halves it. Written down for whoever plans memory, and held by TierTests: the import rules decide, no code reads it */ public int TextureMax = 4096;
         // budgets
         /** what one frame may hold; null on a computer */ public FrameLimits Most; public int Fps = 60; /** what the whole game may use, in MB; the machine has more */ public int Memory;
         /** the values of Tiers.Keys */ public float[] Values;

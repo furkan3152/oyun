@@ -76,10 +76,50 @@
   },
   "ui_credits_17": {
     "who": "ui",
-    "text": "The voices\nare synthetic\nmade with VoxCPM2\nand our own crackle\nno real voice was used",
+    "text": "The voices\nare synthetic\nmade with VoxCPM2\nApache License 2.0\nand our own crackle\nno real voice was used",
     "beat": "sys"
   },
   "ui_credits_18": {
+    "who": "ui",
+    "text": "Words a chat may not say\nList of Dirty, Naughty,\nObscene, and Otherwise\nBad Words\nby Shutterstock\nCC BY 4.0, shortened\ngithub.com/LDNOOBW",
+    "beat": "sys"
+  },
+  "ui_credits_19": {
+    "who": "ui",
+    "text": "Walls, floors, cloth\nambientCG\nPoly Haven\nCC0 1.0",
+    "beat": "sys"
+  },
+  "ui_credits_20": {
+    "who": "ui",
+    "text": "Bodies and clothes\nMakeHuman Community\nMRT\nNamuhekam\nspamrakuen\nCC0 1.0",
+    "beat": "sys"
+  },
+  "ui_credits_21": {
+    "who": "ui",
+    "text": "The first step of some walks\nQuaternius\nCC0 1.0",
+    "beat": "sys"
+  },
+  "ui_credits_22": {
+    "who": "ui",
+    "text": "Sounds somebody gave away\nOpenGameArt\nInternet Archive\nNational Park Service\nCC0 1.0 and public domain",
+    "beat": "sys"
+  },
+  "ui_credits_23": {
+    "who": "ui",
+    "text": "Letters on signs and papers\nInter\nJetBrains Mono\nCaladea\nDejaVu",
+    "beat": "sys"
+  },
+  "ui_credits_24": {
+    "who": "ui",
+    "text": "Underneath\nJson.NET\nby James Newton-King\nMIT License",
+    "beat": "sys"
+  },
+  "ui_credits_25": {
+    "who": "ui",
+    "text": "Everybody by name\nTHIRD-PARTY.txt\nin the folder of the game",
+    "beat": "sys"
+  },
+  "ui_credits_39": {
     "who": "ui",
     "text": "Dinner is\nin the oven",
     "beat": "sys"

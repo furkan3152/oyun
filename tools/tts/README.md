@@ -22,8 +22,8 @@ The plain takes were made here, on the CPU, from `game/Assets/StreamingAssets/li
 
 Full batch, safe to stop and restart at any time:
 
-    export VOICE_TEMP=/tmp/claude-0/s/282951432626/scratchpad/voices   # dry masters and takes, a few hundred MB
-    nohup sh -c "until nice -n 12 /opt/tts/bin/python tools/tts/record.py; do sleep 60; done" > /tmp/claude-0/s/282951432626/scratchpad/voices/record.log 2>&1 &
+    export VOICE_TEMP=/tmp/ow-work/voices   # dry masters and takes, a few hundred MB
+    nohup sh -c "until nice -n 12 /opt/tts/bin/python tools/tts/record.py; do sleep 60; done" > /tmp/ow-work/voices/record.log 2>&1 &
 
 Needs about 4 GB of memory and two threads. `VOICE_LIGHT=0` keeps all weights in 16 bits (5.5 GB); there was no difference in words, noise or likeness on the same seeds.
 

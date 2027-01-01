@@ -2,9 +2,9 @@
 
 Source: the owner's five phone notes (`n1` to `n5`). One row per item, in the order of the notes. "Where" names the beats of `02-beat-sheet.md`; endings live in `09-endings.md`. The owner allows free restructuring, so "changed" is no fault, but every change has a reason here.
 
-**Kept** the note is in the game as written · **Changed** the idea is in, the form is another · **Missing** designed, not in the coded chapters yet · **Dropped** left out on purpose
+**Kept** the note is in the game as written · **Changed** the idea is in, the form is another · **Missing** designed, not in the coded chapters yet (none left on 1 January 2027) · **Dropped** left out on purpose
 
-> **Kısa özet.** 42 maddenin 28'i duruyor, 11'i biçim değiştirdi, 2'si tasarlandı ama kodda henüz yok (telefondaki "Posted" albümü), 1'inden bilerek vazgeçildi: işkenceli ölüm. 23. maddedeki akıl hastanesi de çıkarıldı. En büyük değişiklikler: psikoloji çubuğu ekranda görünmüyor ve sonu belirlemiyor; tamirler sürekli değil, kurtuluşa en yakın dört anda bozuluyor; haç yerine sessiz bir şapel var ve karakter inançla alay etmiyor; kendine zarar verme hiçbir yerde gösterilmiyor, yalnızca sıkıntısı seziliyor.
+> **Kısa özet.** 42 maddenin 31'i duruyor, 11'i biçim değiştirdi, eksik madde kalmadı (1 Ocak'ta kodla karşılaştırıldı): telefondaki "Posted" albümü oyunda, işkenceli ölüm de sekiz ayrı sahne olarak oyunda. 23. maddedeki akıl hastanesi çıkarıldı. En büyük değişiklikler: psikoloji çubuğu ekranda görünmüyor ve sonu belirlemiyor; tamirler sürekli değil, kurtuluşa en yakın dört anda bozuluyor; haç yerine sessiz bir şapel var ve karakter inançla alay etmiyor; kendine zarar verme hiçbir yerde gösterilmiyor, yalnızca sıkıntısı seziliyor.
 
 ## The idea
 
@@ -46,7 +46,7 @@ Source: the owner's five phone notes (`n1` to `n5`). One row per item, in the or
 
 | # | The note | Verdict | Where | What we did, and why |
 |---|---|---|---|---|
-| 22 | Caught, he dies by torture in several cutscenes | Dropped | 0.6 | he hugs you, and the frame turns into a clickbait thumbnail with your mistake as its title. Tenderness from something that should not hold you is worse than blood, it can be shown in streams, and it is over in two seconds |
+| 22 | Caught, he dies by torture in several cutscenes | Kept | document 17; `Story/Deaths/Death1.cs` to `Death8.cs` | turned round on 26 December by document 17. Eight deaths, one for each place or cause, 5 to 9 s the first time and 1.5 s after that: the hug, the tape measure, needle and thread, the arm that is turned, the rod of the stand, the ten nails, the cinema, the shears. He does not hate anybody, he repairs: that is the torture. Then the last frame becomes a clickbait thumbnail with your mistake as its title. Setting `Blood`: Full or Reduced |
 | 23 | If he makes it, the psychology bar decides between mental hospital and a normal life (very unlikely) | Changed | 09: five endings | what decides is what he did all night: answered, filmed, refused, went back, or stood still. The hospital is **dropped**, because it makes an ill person the punchline; its red light lives on in *The Red Light*, in his own room. The quiet good end exists (*Morning*), and it has to be earned |
 | 24 | Whatever happens he says "I wish I hadn't done this" | Kept | c1.03 as a joke, then once in every ending | "I wish I'd never done this", said with a full mouth at noon, gets five different answers |
 | 25 | Message: whoever does absurd things for fame regrets it | Changed | *Viral*, *Number 8*, c4.09 | shown, not preached: the ending with forty million views is the saddest one |
@@ -74,8 +74,8 @@ Source: the owner's five phone notes (`n1` to `n5`). One row per item, in the or
 
 | # | The note | Verdict | Where | What we did, and why |
 |---|---|---|---|---|
-| 35 | Two albums on the phone: "Shared on the internet" and "Normal photos" | **Missing** in part | c0.03, c4.92 | "Normal" exists, behind four digits. The other one is designed now: **"Posted"** (02, 9.9 row 6; lines ready). Needs a small change in the coded phone |
-| 36 | Shared photos: edited ones show expensive cars and holidays, the originals show watermarks that were removed | **Missing** | wanted for c0.03 | pairs: `on vacation!!` and under it `beach_sunset_SAMPLE.jpg (watermark removed)`. "Everybody does that." |
+| 35 | Two albums on the phone: "Shared on the internet" and "Normal photos" | Kept | c0.03, c4.92 | both are in the phone: **"Posted"** lies open (`PhoneView.Albums`, `Album("posted")`), "Normal" behind four digits. Whoever opens Posted hears him say something about it 4.5 s later (`Ch0.Pack.cs`) |
+| 36 | Shared photos: edited ones show expensive cars and holidays, the originals show watermarks that were removed | Kept | c0.03, and whenever the phone is open | two pairs side by side (`PhoneParts.Pair`): his sunset with `golden hour. no filter. just me and the ocean`, beside it `sunset_sea_0412_preview.jpg` with the marks still on it; his red car with `she's finally home`, beside it `red_sports_car_driveway_preview.jpg`. In his versions one sees the smear where the mark was, and the hard edge of somebody cut out |
 | 37 | Normal photos show self-harm and conflicts about religion | Changed | c0.03 sleeve; c4.09 gauze; c4.92 album | **only distress, never an act, a wound or a tool.** A sleeve pulled down, a strip of gauze he puts back without a look. Showing more can hurt players who know it from themselves. The album holds what he really hides: his father, the magic show, being loved. The question of belief has its own room (row 39) |
 | 38 | Life as shared online is not the truth | Kept | c0.03, c1.01 "Okay, cut.", c4.08, *Viral* | the player presses `[Film]` and hears the other Danny |
 | 39 | A cross; "Pray" or "Don't"; after 2 to 3 seconds "Never mind, I'm wasting my time" | Changed | c3.05 chapel | `Sit a minute` or `Keep moving`. Ten quiet seconds, "I don't really know how this works. ...Hi." He doubts himself, not other people's belief. It is the one room in the building where nothing ever hunts him. The emptiness of the original line moved to c4.22: "There's one guy. I'm doing this for one guy." |
@@ -85,7 +85,6 @@ Source: the owner's five phone notes (`n1` to `n5`). One row per item, in the or
 
 ## What the owner may want to decide
 
-1. **Rows 35 and 36** need a small change in a finished chapter. They are the only items of the notes that no player can see today.
-2. **Row 40:** does the angel move, or only the flame?
-3. **Row 22:** no torture. If the deaths should be harder, the way is length and closeness, not blood.
-4. **Row 23:** no hospital. *The Red Light* keeps the sentence "Could you turn off the red light, please?" from that idea.
+1. **Row 40:** does the angel move, or only the flame? As it is (00, no. 5) she lowers her hands once, slowly.
+2. **Row 22:** the deaths are as hard as document 17 says. Harder would mean longer and closer, not more blood.
+3. **Row 23:** no hospital. *The Red Light* keeps the sentence "Could you turn off the red light, please?" from that idea.

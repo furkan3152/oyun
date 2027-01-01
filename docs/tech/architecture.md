@@ -2,8 +2,8 @@
 
 Engine: **Unity 6.7 LTS (6000.7.1f1), URP, Forward+**, C# (no visual scripting). Desktop: Windows x64 (primary, Mono), Linux. Target 1080p60 on a GTX 1060-class GPU; the Low preset must run on integrated graphics. Language: English; every string goes through ids so it can be localised.
 
-Unity project root: `/home/user/oyun/game`. Unity CLI: `~/.local/bin/unity` (add to PATH). Skills for Unity live in `/root/.claude/plugins/synced/*/169de6c5*/skills/using-unity/references/<skill>/` — **read the relevant one before using a package/API; your Unity knowledge may be outdated for 6000.7**.
-Blender: `/opt/bl/bin/python` (module `bpy` 5.3.1, Cycles CPU). This machine has 4 CPU cores, no GPU (llvmpipe Vulkan under `xvfb-run`), so real frame rate cannot be measured here.
+Unity project root: `game/` in this repository, opened with exactly the editor version above. Packages and their versions: `game/Packages/manifest.json`. **Look up a package or an engine call in the manual of 6000.7 before using it: several changed since 6000.0.** The scripts in `tools/` put what they make on the way (caches, previews, copies) into the work folder `/tmp/ow-work`; each has an environment variable for another place, named at its top.
+Models, pictures and light maps: Python with the module `bpy` 5.3.1 (Cycles on the processor). The machine it was made on has 4 cores and no graphics card (Vulkan in software under `xvfb-run`), so the real frame rate has not been measured there.
 
 ## Repo layout & ownership
 ```

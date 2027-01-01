@@ -16,7 +16,7 @@ namespace OneWatching.Coop
         {
             bool bot = G.Game?.Cmd?.Autoplay == true; menuFor = G.Game.Paused ? menuFor + dt : 0f; bool scene = G.Story is { InCutscene: true }; iAmAway = !bot && !scene && (GameInput.IdleSeconds > LineWatch.AwayAfter || menuFor > LineWatch.AwayAfter);
             bool he = PartnerAway && Fine; if (he && !toldAway) Say("co_partner_away", 4f); toldAway = he;
-            TickWish(Time.deltaTime); squeeze.Tick(Time.deltaTime, Me, DuoBeat && MyWish.sqrMagnitude > .04f); TickHands(); seesHim = LooksAtHim(); if (Owns) { HostGaze(Time.deltaTime); TickTuck(Time.deltaTime); } else if (song > 0f) song = Mathf.Max(0f, song - Time.deltaTime / TuckRules.Song(G.Game.Difficulty));
+            TickWish(Time.deltaTime); squeeze.Tick(Time.deltaTime, Me, DuoBeat && (MyWish.sqrMagnitude > .04f || bot /* his pushing is not a key */)); TickHands(); seesHim = LooksAtHim(); if (Owns) { HostGaze(Time.deltaTime); TickTuck(Time.deltaTime); } else if (song > 0f) song = Mathf.Max(0f, song - Time.deltaTime / TuckRules.Song(G.Game.Difficulty));
             TickSleeve(Time.deltaTime); TickWatchers(dt); if (Solo || theyLoad) standIn.Tick(Time.deltaTime, Me, StandAt); if (saying > 0f && (saying -= Time.deltaTime) <= 0f) SpeakOfIt();
             if (!IsHost || !PartnerConnected || theyLoad || night == null) return; night.Seconds = G.Game.RunTime; if ((stateIn -= dt) <= 0f) SendState(Again); if ((jobIn -= dt) <= 0f) SendState(OnlyJob);
         }

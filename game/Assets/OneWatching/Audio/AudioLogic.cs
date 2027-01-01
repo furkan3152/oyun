@@ -24,9 +24,11 @@ namespace OneWatching.Audio
         public const string Story = "story"; readonly Dictionary<string, float> by = new(StringComparer.Ordinal);
         /// <summary>How much of the world is gone now, 0..1.</summary>
         public float Amount { get; private set; }
+        /// <summary>The story has asked for less than nothing: he is here and takes no sound away, neither with his gaze nor by standing there.</summary>
+        public bool Spared { get; private set; } public const string Peeky = "peeky";
         /// <summary>True when that changes something.</summary>
-        public bool Set(string who, float amount) { amount = Mathf.Clamp01(amount); if (amount > 0f) by[who] = amount; else by.Remove(who); float was = Amount; Amount = 0f; foreach (var v in by.Values) Amount = Mathf.Max(Amount, v); return Mathf.Abs(was - Amount) > 1e-4f; }
-        public void Clear() { by.Clear(); Amount = 0f; }
+        public bool Set(string who, float amount) { if (who == Story) Spared = amount < 0f; amount = Mathf.Clamp01(amount); if (amount > 0f) by[who] = amount; else by.Remove(who); float was = Amount; Amount = 0f; foreach (var v in by) if (!Spared || v.Key != Peeky) Amount = Mathf.Max(Amount, v.Value); return Mathf.Abs(was - Amount) > 1e-4f; }
+        public void Clear() { by.Clear(); Amount = 0f; Spared = false; }
     }
 
     /// <summary>How much of a doorway is there for the ear. A hand's width is a lot already; from half way on there is no door.</summary>

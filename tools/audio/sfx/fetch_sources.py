@@ -2,7 +2,7 @@
 """Downloads the CC0 and public domain recordings listed in sources.json (OpenGameArt, Internet Archive, National Park Service) into the cache used by kit.py (env OW_SFX_CACHE), so build.py can be repeated.
 python3 tools/audio/sfx/fetch_sources.py [key ...]      needs curl, unzip, tar; py7zr for .7z archives.  Nothing that is downloaded is ever executed."""
 import json, os, re, subprocess, sys, urllib.parse as u
-H = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get("OW_SFX_CACHE", "/tmp/claude-0/s/282951432626/scratchpad/sfx/oga")
+H = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get("OW_SFX_CACHE", "/tmp/ow-work/sfx/oga")
 def unpack(p, o):
     n = p.lower()
     if n.endswith(".zip"): subprocess.run(["unzip", "-qn", p, "-d", o], check=False)

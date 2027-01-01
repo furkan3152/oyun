@@ -15,7 +15,7 @@ import numpy as np, soundfile as sf
 import post, sources, speak, tune, units
 from lines import CAST, OUT, all_lines, dry_of
 SR = units.SR; SET = json.load(open(os.path.join(HERE, "voices.json"), encoding="utf-8")); MADE = os.path.join(HERE, "made.json"); DUR = os.path.join(OUT, "durations.json"); SFX = os.path.join(units.HERE, "..", "..", "game/Assets/Audio/SFX")
-TAKES = os.environ.get("VOICE_TAKES", "/tmp/claude-0/s/282951432626/scratchpad/voices")
+TAKES = os.environ.get("VOICE_TAKES", "/tmp/ow-work/voices")
 # what the direction says he does besides speaking
 LAUGH = re.compile(r"laugh|giggl|chuckl", re.I); NO_LAUGH = re.compile(r"no laugh|does not get out|stops halfway|running out|trying not to laugh|trying to laugh|close to laugh|close to a laugh|almost a laugh|nearly a laugh|nearly laughing|the laugh line|crowd has laughed|roar of laughter|a laugh is somewhere|trying to make a joke|no fun", re.I); LATE = re.compile(r"out the end|before she gets to the end|laugh in it|laughs in it|then a bit less", re.I)
 WEEP = re.compile(r"\bcrying\b|weeping|sobb|wrecked", re.I); NOT_WEEP = re.compile(r"no crying|never a cry|no tears", re.I); AIR = re.compile(r"long breath|breath first|gasping|out of breath|breathing hard|catching his breath|a breath,|short breath|one held breath|sigh first|no breath|breath between|breath gone|gets her breath|breathless", re.I)

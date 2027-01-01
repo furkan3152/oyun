@@ -48,7 +48,7 @@ namespace OneWatching.EditorTools
             var r = new HashSet<string>(StringComparer.Ordinal); var types = JObject.Parse(File.ReadAllText(ArtNames.Art + "Props/catalog.json"))["types"] as JObject ?? throw new BuildFailedException("Art/Props/catalog.json has no types");
             foreach (var (id, v) in types) if (v["size"] is JArray s && s.All(x => (float)x < .6f)) r.Add(id); return r;
         }
-        /// <summary>Pictures that were made and are asked for by nobody: the single columns of an older menu.</summary>
+        /// <summary>Pictures that were made and are asked for by nobody: the single columns of an older menu. They are not in the catalog either, so no build carries them.</summary>
         public static bool Unasked(string path) => path.StartsWith(ArtNames.Art + "UI/menu_col_", StringComparison.Ordinal);
         /** what the menu shows only after an ending, and what two players see: each is asked for with "is it there?" first */ static readonly string[] laterPictures = { "menu_sit_", "menu_eight_hand", "photo_duo_" };
         /** who comes on only after chapter 1, by folder */ static readonly string[] laterPeople = { "Zoe_FP", "Nell", "Officer", "Officer_b", "Detective", "Doctor" }; static readonly string[] laterMusic = { "EndingCold", "EndingWarm", "Credits", "Chapel" };

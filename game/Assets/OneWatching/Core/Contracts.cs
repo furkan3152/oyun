@@ -267,7 +267,7 @@ namespace OneWatching
         void Music(MusicState s, float fade = 2f); void MusicParam(string name, float value); // "tension","detune","muffle"
         /// <summary>Plays the voice line and returns its length in seconds (estimated from text when no clip exists).</summary>
         float Say(string lineId, Transform from = null); void StopVoice(); bool Speaking { get; } float VoiceLevel { get; }
-        void WorldMute(float amount, float fade = 1f); // "the world goes quiet": what the story asks for. Everybody else uses Mute
+        void WorldMute(float amount, float fade = 1f); // "the world goes quiet": what the story asks for. Everybody else uses Mute. Below 0: Peeky is there and takes no sound away
         /// <summary>The same for everybody who is not the story ("peeky","hiding","idle"): each keeps his own wish, the quietest one is heard, and 0 takes back only his own.</summary>
         void Mute(string who, float amount, float fade = 1f) => WorldMute(amount, fade);
         void SetVolume(string bus, float v01);

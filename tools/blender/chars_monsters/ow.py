@@ -6,7 +6,7 @@ from sdf import *
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(REPO, 'game/Assets/Art/Chars/Monsters')
-SCR = os.environ.get('OW_SCRATCH', '/tmp/claude-0/s/282951432626/scratchpad')
+SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work')
 TMP = os.path.join(SCR, 'chars_monsters')
 PREV = os.path.join(SCR, 'previews')
 FONTS = os.path.join(os.path.dirname(bpy.__file__), f'{bpy.app.version[0]}.{bpy.app.version[1]}', 'datafiles', 'fonts')

@@ -5,7 +5,7 @@ State of the eight code areas after they were put together. Section 0 says what 
 ## 0. Findings from the real Editor (26 December)
 
 First runs in Unity 6000.7.1f1: every assembly compiles; `ProjectSetup.Run` ends with PROJECT SETUP OK; 2,469 assets in the catalog; EditMode tests pass with art and sound in place. To fix or to know:
-- **Name clash:** the room model `Env/generator.fbx` and the prop `Props/Models/generator.fbx` share one id, the first one wins, so the machine would appear as a whole room. Room models and props need separate id spaces (for example `room:<id>` first, then plain id), with a test over both layouts.
+- **Name clash:** the room model `Env/generator.fbx` and the prop `Props/Models/generator.fbx` share one id, the first one wins, so the machine would appear as a whole room. SOLVED: a room model is listed as `room:<id>` and comes after the things (`CatalogBuilder`, `WorldBuilder.RoomModel`); in the catalogs of both Unity copies `generator` is the machine and `room:generator` the room. Test: `CatalogTests.NoThingHidesARoom`.
 - A MonoBehaviour must not have its own method named like a Unity message with parameters (`Start(...)`, `Reset(...)`): the Editor refuses the script message. Fixed in the sound code; keep it in mind.
 - **PlayMode, first run (26 December):** five tests, one passed (going home is an ending), one real stall, three stopped by a limit in real time that is too short for a machine without a graphics card (limits raised in `AutoplayTests`, `BootTests`).
   The stall in **c0.03_go_live**: `StoryContext.Desk` took the place where the pointer first shows up as a choice, picked the phone and the bot opened and closed it for ever. The first position is only remembered now.
@@ -390,7 +390,7 @@ Look at these first, because only the real engine can show them:
   | **whole file** | **755** | **442 (463 million bytes)** | without `-lightrooms` 477 (501 million): too large |
 
   - `-lightrooms` is for test packages: a strong phone then sees the lighter rooms a weak one always has. Do not judge the rooms of phone high by such a package.
-  - No room and no light map was left out: from c1.09 on nearly every door is open, so none can be proven unused. `menu_col_*` is asked for by no code, style sheet or list.
+  - No room and no light map was left out: from c1.09 on nearly every door is open, so none can be proven unused. `menu_col_*` is asked for by no code, style sheet or list; since 1 January the catalog leaves it out too, so no build carries it. The files may be deleted.
   - A phone that cannot read ASTC with a wide range gets RGB9E5 made of it while it loads: as much memory as before, more work at every door. Whether the Mali-G52 of the Redmi 12 can is not known. If loading stutters there: `PhoneRules.Format`, `ASTC_HDR_4x4` back to `RGB9E5` for `_main` alone (about 55 MiB more).
 - **Building it, step by step.** Needs either 7 GB of free disk above the floor of 1.8 GB and 4.5 GB of free memory, or 9.5 GB of free memory with `Library/Bee/Android` (6.2 GB) and the output (1 GB) in memory and then about 2.5 GB of free disk (0.4 GB for the new pictures, the rest for C++).
   1. Bring the copy up to date from the project, everything: no local version of `Editor/ImportRules.cs` may stay in it, and `Story/Coop` and `Tests` come along. The version of the import rules was not raised: a copy for the computer imports nothing anew.
@@ -465,7 +465,7 @@ Look at these first, because only the real engine can show them:
 - No voice chat. Pings (`co_ping_*`) are the only way to talk.
 
 **Licences**
-- `Modes/Logic/BlockedWords.cs` is based on a word list under CC BY 4.0; the credits need its line (LDNOOBW).
+- `Modes/Logic/BlockedWords.cs` is based on a word list under CC BY 4.0 (LDNOOBW, by Shutterstock): named in the rolling credits (`ui_credits_18`) and in `THIRD-PARTY.txt`. A new source goes into `docs/tech/credits-*.md`, then `python3 tools/dev/licences.py`.
 
 **Second pictures, figures in the torch, signs (28 December). None of it has been looked at in the engine yet**
 - **Every camera beside his eyes goes through `Core/ExtraView.cs`**: the phone while filming, the stream page, the cameras of the house, the mirrors. One of them in one frame at most (`Take`), and `Plain` takes the corner shade and the mirrored floor away from them, which drew everything a second time for depth and normals. A new camera does the same two things.
@@ -492,3 +492,13 @@ Look at these first, because only the real engine can show them:
 | mannequin | 1.15 m per step, starts 0.38 s after it is out of view, view edge +6° | below 0.3 s it feels like cheating |
 | death | written scene: up to 9 s once per run, skip after 2 s, then 1.5 s; without one: hug or grab, 1.5 s the second time, none from the third; the page goes on by itself after 11 s | |
 | the building speaks | every 38 to 95 s, never in danger, speech, hiding poses or cutscenes | |
+
+## The night for two when one of them is missing (1 January)
+Rules found by letting the host or the guest drop out in the middle of a night. A scene for two has to be right for one as well:
+- **Who does what can change in the middle of a step.** Ask again every frame who is above, outside or at the rope, do not keep it from the start of the step (`CoopNight3.Bedtime.cs`, `Above`).
+- **A figure never shuts the only way.** `Squeeze` (in `Net/StandIn.cs`): whoever pushes against a standing figure for 3.5 s gets past it; hunters that kill are left out. The watchers of co2.04 leave as well when the drum does not move for 8 s and nobody looks (`Aside`).
+- **The figure for the missing friend needs a place it can reach.** Where the plan of the mall knows no way (boards, a washer, the arm outside), it stands at its place after 4 s, if neither it nor the place is in view.
+- **A floor a scene builds for itself is gone for some frames between two scenes.** `Deck` puts whoever stood on it back onto it. The same goes for crates a scene took away: `PutsBack` waits until nobody stands behind them.
+- `ICoop.BehindSteel`: this player is behind the steel and cannot be grabbed. `ICoop.LetsGo()`: a noise from outside (horn, blow) frees the one who is held. `BotGoal.Keeps`: the scene works the key itself, the automatic player does not let go of it every 14 s.
+- `-checkpoint co3.05` takes the short name as well, for the host; the guest is sent to the same scene.
+- `StoryContext.Until` gives a frame back when a loop runs in a circle without one, and writes "A scene runs in a circle without a frame". That was the endless memory of co2.02.

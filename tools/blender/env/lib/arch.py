@@ -12,7 +12,7 @@ def layout_path():
         if a.startswith('--layout='): return os.path.abspath(a[9:])
     return os.environ.get('ENV_LAYOUT') or ROOT + '/game/Assets/StreamingAssets/layout.json'
 LAYOUT = layout_path(); L = json.load(open(LAYOUT)); WT = L['wall_thickness'] / 2; BIG = L.get('version', 1) > 1; OTHER = os.path.realpath(LAYOUT) != os.path.realpath(ROOT + '/game/Assets/StreamingAssets/layout.json')
-CACHE = os.environ.get('ENV_CACHE') or '/tmp/claude-0/s/282951432626/scratchpad/env' + ('_' + os.path.splitext(os.path.basename(LAYOUT))[0] if OTHER else '')
+CACHE = os.environ.get('ENV_CACHE') or '/tmp/ow-work/env' + ('_' + os.path.splitext(os.path.basename(LAYOUT))[0] if OTHER else '')
 OPEN = [tuple(p) for p in L['open']] if L.get('open') else [('svc_n', 'svc_w'), ('svc_n', 'svc_e'), ('svc_s', 'svc_w'), ('svc_s', 'svc_e'), ('svc_west', 'svc_w'), ('svc_e', 'svc_lift')]
 ORDER = list(L['rooms'])
 ANCH = {**L['anchors'], **L['hide'], **L['pose']}

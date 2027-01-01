@@ -19,7 +19,7 @@ nice -n 10 python3 -B tools/world/walk_night.py --docs                 # the sam
 nice -n 10 python3 -B tools/world/walk_night.py --write                # puts the facts of the plan into the tables of the three files, then compares
 ```
 
-Output, plans and the cache of measured ways at the moment: `/tmp/claude-0/s/282951432626/scratchpad/malllogic/layout_next.json` and `.../malllogic/plans/`. A scratch folder can be cleared; both are made again by the commands above.
+The plan is written to `game/Assets/StreamingAssets/layout.json`; `tools/world/layout_next.json` is the same file for the tools. Plans and the cache of measured ways go to the work folder `/tmp/ow-work/malllogic/`, which can be cleared: the commands above make them again.
 
 Change the plan in `layout_next.py` only, then build, `check_layout.py`, `walk_night.py --write`. The build is deterministic. Tables between `<!-- plan:NAME -->` and `<!-- /plan -->` belong to the tool, everything else to people.
 

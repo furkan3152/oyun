@@ -4,7 +4,7 @@ import sys, os, math, bpy, numpy as np, view, review
 import preview as pv
 from mathutils import Matrix, Vector
 from paths import *
-OUTP = os.environ.get('NIGHT_OUT', '/tmp/claude-0/s/282951432626/scratchpad/previews/v3_danny_'); BASE = OUT
+OUTP = os.environ.get('NIGHT_OUT', '/tmp/ow-work/previews/v3_danny_'); BASE = OUT
 BULB, TUBE, SODIUM, SKY = (1, .74, .46), (.93, .97, 1.), (1, .62, .30), (.80, .87, 1.)
 A = lambda x, y, z: Vector((x, -z, y))      # layout (x, height, z) -> blender
 def room(zones, exposure=.6, look='AgX - Medium High Contrast', bounces=3):

@@ -3,7 +3,7 @@ MPFB (extensions.blender.org): only its data folder is used, the hm08 base mesh,
 MakeHuman system assets (files2.makehumancommunity.org, CC0 pack): patterns of clothes and wigs."""
 import hashlib, os, subprocess, sys, zipfile
 
-SCR = os.environ.get('OW_SCRATCH', '/tmp/claude-0/s/282951432626/scratchpad')
+SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work')
 TMP = os.path.join(SCR, 'mannequins_v2')
 MPFB = os.path.join(TMP, 'mpfb', 'data')
 FILES = {

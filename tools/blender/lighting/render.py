@@ -7,7 +7,7 @@ import numpy as np
 import rig, field, post
 from field import lin, hexof
 from views import V
-SCR = os.environ.get('OW_SCRATCH', '/tmp/claude-0/s/282951432626/scratchpad/malllogic'); OUT = SCR + '/light/shots'; os.makedirs(OUT, exist_ok=True)
+SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work/malllogic'); OUT = SCR + '/light/shots'; os.makedirs(OUT, exist_ok=True)
 OLD = json.load(open(HERE + '/old_rooms.json')); BOOST = 12.
 EM = dict(emi_em_exit=('sign', 1.5), emi_em_strip=('sign', .16), emi_em_lamp=('head', 8.), emi_em_red=(None, 0), emi_em_candle=('candles_altar', 6.), emi_sky=(None, 0))   # emergency parts of the room models
 def rooms_of(J, v): return sorted({z for z in v['zones'] + v.get('stand', [])})

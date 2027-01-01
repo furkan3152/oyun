@@ -7,7 +7,7 @@ import bpy, numpy as np
 from mathutils import Vector
 from lib import blend, mats
 from lib.arch import L, OTHER, CACHE as _C
-CACHE = _C + '/zones'; PV = os.environ.get('ENV_PREVIEWS') or '/tmp/claude-0/s/282951432626/scratchpad/previews'
+CACHE = _C + '/zones'; PV = os.environ.get('ENV_PREVIEWS') or '/tmp/ow-work/previews'
 # view: (zones, eye(x,y,z layout), target, lens mm)
 V = json.load(open(HERE + '/views.json'))
 def load(zones):

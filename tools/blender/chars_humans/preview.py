@@ -3,7 +3,7 @@ import sys, os, json, math, bpy, numpy as np, view, review
 from mathutils import Matrix, Vector
 from paths import *
 sys.dont_write_bytecode = True
-PV_ = '/tmp/claude-0/s/282951432626/scratchpad/previews/v2_humans_'
+PV_ = '/tmp/ow-work/previews/v2_humans_'
 def env():
     "the environment team's preview helpers, loaded under another name (this file is called preview too)"
     import importlib.util as iu
@@ -94,13 +94,13 @@ def camcorder(arm, dv, eye, tgt):
             if k == 'emi_red': b.inputs['Emission Color'].default_value = (1, .03, .01, 1); b.inputs['Emission Strength'].default_value = 3
 def screen(m, eye, tgt):
     "the live picture on the phone: a small render of the same view would be ideal; a still from the earlier concourse picture does here"
-    m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; p = '/tmp/claude-0/s/282951432626/scratchpad/humans_v2/screen.png'
+    m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; p = '/tmp/ow-work/humans_v2/screen.png'
     if os.path.exists(p): t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(p); nt.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.2
     b.inputs['Base Color'].default_value = (.01, .01, .012, 1); b.inputs['Roughness'].default_value = .12
 def feed(spp, w):
     "the picture that the phone shows"
     global PV_
-    room(['concourse_g', 'concourse_f'], 'emer', 2.4); eye = Vector((-9, -8.2, 1.55)); tgt = Vector((-20, -7.0, 1.35)); view.light('SPOT', eye, tgt + Vector((0, 0, -.5)), 260, .02, (1, .95, .84), spot=46, blend=.7); PV_ = '/tmp/claude-0/s/282951432626/scratchpad/humans_v2/'; shoot('screen', eye, tgt, 34, spp, 270, 540)
+    room(['concourse_g', 'concourse_f'], 'emer', 2.4); eye = Vector((-9, -8.2, 1.55)); tgt = Vector((-20, -7.0, 1.35)); view.light('SPOT', eye, tgt + Vector((0, 0, -.5)), 260, .02, (1, .95, .84), spot=46, blend=.7); PV_ = '/tmp/ow-work/humans_v2/'; shoot('screen', eye, tgt, 34, spp, 270, 540)
 SHOTS = dict(lineup=lineup, poses=poses, fp=fp, feed=feed, camcorder=lambda s, w: fp(s, w, 'fp_camcorder_hold', 1.0, 'fp_camcorder'),
     danny_neutral=lambda s, w: portrait('Danny', 'danny_neutral', {}, s, w), danny_smile=lambda s, w: portrait('Danny', 'danny_smile', dict(smile=1, brow_up=.35, mouth_open=.12), s, w), danny_fear=lambda s, w: portrait('Danny', 'danny_fear', dict(fear=1, mouth_open=.25), s, w),
     danny_phone_neutral=lambda s, w: portrait('Danny', 'danny_phone_neutral', {}, s, w, 'phone'), danny_phone_smile=lambda s, w: portrait('Danny', 'danny_phone_smile', dict(smile=1, brow_up=.35, mouth_open=.12), s, w, 'phone'), danny_phone_fear=lambda s, w: portrait('Danny', 'danny_phone_fear', dict(fear=1, mouth_open=.25), s, w, 'phone'),

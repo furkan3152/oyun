@@ -66,7 +66,7 @@ namespace OneWatching.Audio
                 if (slowIn <= 0) { slowIn = .5f; RefreshDoors(); }
                 graph.Solve(earRoom, earPos);
             }
-            float want = worldMute; var pk = G.Enemies?.Peeky; if (pk != null && pk.Transform && pk.Visible) { var p = graph != null ? graph.Evaluate(graph.Room(G.Layout.RoomAt(pk.Transform.position)), pk.Transform.position).Distance : Vector3.Distance(earPos, pk.Transform.position); want = Mathf.Max(want, Subtraction.FromPeeky(pk.State, p, pk.Attention)); }
+            float want = worldMute; var pk = G.Enemies?.Peeky; if (pk != null && pk.Transform && pk.Visible && !quiet.Spared) { var p = graph != null ? graph.Evaluate(graph.Room(G.Layout.RoomAt(pk.Transform.position)), pk.Transform.position).Distance : Vector3.Distance(earPos, pk.Transform.position); want = Mathf.Max(want, Subtraction.FromPeeky(pk.State, p, pk.Attention)); }
             subtraction = Mathf.MoveTowards(subtraction, want, dt * (want > subtraction ? .55f : .3f)); // slower to come back than to go
             target = SoundOf(earPos.x > 150 ? "bedroom" : graph != null ? graph[graph.Room(earRoom)]?.Style : null); float k = 1 - Mathf.Exp(-dt * 3.5f); now = RoomSound.Lerp(now, target, k); ApplyReverb(); TickAmbience();
         }

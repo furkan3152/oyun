@@ -1,7 +1,7 @@
 """Compares auditions: words, pitch, rate, noise, identity across takes and distance to every other voice. Usage: pick.py [invent|registers]
 Writes $VOICE_TEMP/aud/scores.json, a ranking on screen and a spectrogram sheet per voice. `pick.py keep "danny_real_3=the reason" ...` stores the choice."""
 import glob, json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TEMP = os.environ.get("VOICE_TEMP", "/tmp/claude-0/s/282951432626/scratchpad/voices"); A = os.path.join(TEMP, "aud"); S = os.path.join(A, "scores.json")
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TEMP = os.environ.get("VOICE_TEMP", "/tmp/ow-work/voices"); A = os.path.join(TEMP, "aud"); S = os.path.join(A, "scores.json")
 import numpy as np, soundfile as sf
 CAST = json.load(open(os.path.join(HERE, "cast.json")))
 def sheets(names):

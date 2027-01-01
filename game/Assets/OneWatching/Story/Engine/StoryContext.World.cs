@@ -10,7 +10,7 @@ namespace OneWatching
         /// <summary>A looping sound that ends with the scene.</summary>
         public int Loop(string name, Transform follow, float volume = 1f, float maxDistance = 25f) { int h = G.Audio?.Loop(name, follow, volume, maxDistance) ?? -1; OnLeave(() => G.Audio?.StopLoop(h, 0.6f)); return h; }
         public int LoopAt(string name, Vector3 at, float volume = 1f, float maxDistance = 25f) => Loop(name, S.Point("loop", at, Quaternion.identity), volume, maxDistance);
-        public void Music(MusicState m, float fade = 2f) => G.Audio?.Music(m, fade); public void Mute(float amount, float fade = 1f) { G.Audio?.WorldMute(amount, fade); if (amount > 0f) OnLeave(() => G.Audio?.WorldMute(0f, 1f)); }
+        public void Music(MusicState m, float fade = 2f) => G.Audio?.Music(m, fade); public void Mute(float amount, float fade = 1f) { G.Audio?.WorldMute(amount, fade); if (amount != 0f) OnLeave(() => G.Audio?.WorldMute(0f, 1f)); }
         public void Power(string zones, float value, float fade = 0f, LightLayer layer = LightLayer.Main) { foreach (var z in zones.Split(' ', StringSplitOptions.RemoveEmptyEntries)) G.World?.SetPower(z, layer, value, fade); }
         public void Light(LightPreset p, float fade = 1.5f) => G.World?.SetPreset(p, fade);
         /// <summary>A room that hesitates. Skipped, but with the same result, when flicker is reduced.</summary>

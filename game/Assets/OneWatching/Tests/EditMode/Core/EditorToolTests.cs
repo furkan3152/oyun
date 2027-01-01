@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using OneWatching.EditorTools;
 using UnityEditor;
+using UnityEngine;
 namespace OneWatching.Tests
 {
     public class ImportNameTests
@@ -27,6 +29,12 @@ namespace OneWatching.Tests
     {
         [TestCase("Assets/Art/Chars/Monsters/Mannequins/Contestant_1.fbx", true)] [TestCase("Assets/Art/Chars/Monsters/Peeky/Peeky.fbx", false)] [TestCase("Assets/Art/Chars/Humans/Danny/Danny.fbx", true)] [TestCase("Assets/Art/Props/Models/bench.fbx", true)] public void OnlyWhatIsTakenApartStaysReadable(string path, bool read) => Assert.AreEqual(read, ArtNames.Read(path));
         [TestCase("Assets/Art/Env/generator.fbx", true)] [TestCase("Assets/Art/Env/atrium.FBX", true)] [TestCase("Assets/Art/Props/generator.fbx", false)] [TestCase("Assets/Art/Env/atrium_main.png", false)] public void ARoomIsNoThing(string path, bool room) => Assert.AreEqual(room, CatalogBuilder.IsRoom(path));
+        /// <summary>The engine and the room it stands in share a name: each of them is asked for by its own. Two things of one name would hide each other.</summary>
+        [Test] public void NoThingHidesARoom()
+        {
+            string[] Ids(string folder) => Directory.GetFiles(Path.Combine(ArtNames.Art, folder), "*.fbx", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension).ToArray(); var rooms = Ids("Env"); var things = Ids("Props"); CollectionAssert.AllItemsAreUnique(rooms.Select(r => r.ToLowerInvariant())); CollectionAssert.AllItemsAreUnique(things.Select(t => t.ToLowerInvariant())); var both = rooms.Intersect(things, StringComparer.OrdinalIgnoreCase).ToList(); CollectionAssert.Contains(both, "generator", "the one case there is; without it this test proves nothing");
+            foreach (var id in both) { var thing = AssetCatalog.Get<GameObject>(id); var room = AssetCatalog.Get<GameObject>(AssetCatalog.RoomPrefix + id); Assert.IsNotNull(thing, id); Assert.IsNotNull(room, id); Assert.AreNotSame(thing, room, id); StringAssert.Contains("/Props/", AssetDatabase.GetAssetPath(thing)); StringAssert.Contains("/Env/", AssetDatabase.GetAssetPath(room)); }
+        }
     }
     public class SetupTests
     {

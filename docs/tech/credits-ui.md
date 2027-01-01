@@ -1,6 +1,6 @@
 # Credits: interface
 
-Fonts, all under the SIL Open Font License 1.1. The licence text of each one is in `game/Assets/Art/UI/Fonts/Licenses/`. They are also named in the in-game credits (`ui_credits_14`, `ui_credits_15`).
+Fonts, all under the SIL Open Font License 1.1. The licence text of each one is in `game/Assets/Art/UI/Fonts/Licenses/`. They are also named in the in-game credits (`ui_credits_15`, `ui_credits_16`).
 
 | Font | Used for |
 |---|---|

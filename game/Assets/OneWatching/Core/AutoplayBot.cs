@@ -43,7 +43,7 @@ namespace OneWatching
         void Spent() { if (beat != null) Debug.Log(wait.Tell(beat)); wait.Clear(); }
         void OnBeat(string id)
         {
-            Spent(); beat = id; Finish(); inBeat = 0f; NewScene(); owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
+            Spent(); beat = id; Finish(); inBeat = 0f; NewScene(); owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20 && GameState.Args.Str("walk")?.Contains("mash") != true) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }

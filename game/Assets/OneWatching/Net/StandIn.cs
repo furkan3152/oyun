@@ -10,7 +10,7 @@ namespace OneWatching.Coop
         {
             if (me == null || !me.Transform) return; var at = me.Transform.position;
             if (its) { if (Flat(at, its.transform.position) > Clear || !its.enabled) { if (mine) Physics.IgnoreCollision(mine, its, false); its = null; } return; }
-            if (!wants || me.Dead || Flat(at, was) > .35f) { was = at; pushed = 0f; return; } if ((pushed += dt) < After) return; pushed = 0f; was = at;
+            if (me.Dead || Flat(at, was) > 1f) { was = at; pushed = 0f; return; } if (!wants) { pushed = Mathf.Max(0f, pushed - dt); return; } if ((pushed += dt) < After) return; pushed = 0f; was = at;
             if (!mine && !me.Transform.TryGetComponent(out mine)) return; int n = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * .4f, at + Vector3.up * 1.4f, .6f, near, ~0, QueryTriggerInteraction.Ignore); float best = 9f;
             for (int i = 0; i < n; i++) { var c = near[i]; string name = c ? c.name : ""; if (!name.StartsWith("Mannequin ", System.StringComparison.Ordinal) || G.Enemies?.Mannequin(name.Substring(10)) is not { } m || m.State == MannequinState.Hunting && m.Lethal) continue; float d = Flat(at, c.transform.position); if (d < best) { best = d; its = c; } }
             if (!its) return; Physics.IgnoreCollision(mine, its, true); G.Audio?.Sfx("cloth_move", its.transform.position + Vector3.up, .7f);

@@ -99,6 +99,7 @@ namespace OneWatching.Tests
         {
             var m = new Audio.MuteBook(); Assert.IsTrue(m.Set(Audio.MuteBook.Story, .4f)); Assert.IsFalse(m.Set("hiding", .2f)); Assert.AreEqual(.4f, m.Amount); Assert.IsTrue(m.Set("peeky", 1f)); Assert.IsFalse(m.Set("hiding", 0f)); Assert.AreEqual(1f, m.Amount, "he still holds it");
             Assert.IsTrue(m.Set("peeky", 0f)); Assert.AreEqual(.4f, m.Amount); m.Set("nobody", 0f); Assert.IsTrue(m.Set(Audio.MuteBook.Story, 0f)); Assert.AreEqual(0f, m.Amount); m.Set("idle", 3f); Assert.AreEqual(1f, m.Amount); m.Clear(); Assert.AreEqual(0f, m.Amount);
+            Assert.IsTrue(m.Set("peeky", .8f)); m.Set(Audio.MuteBook.Story, -1f); Assert.IsTrue(m.Spared); Assert.AreEqual(0f, m.Amount, "where nobody minds he takes nothing away"); m.Set("hiding", .3f); Assert.AreEqual(.3f, m.Amount); m.Set("hiding", 0f); m.Set(Audio.MuteBook.Story, 0f); Assert.IsFalse(m.Spared); Assert.AreEqual(.8f, m.Amount); m.Set(Audio.MuteBook.Story, -1f); m.Clear(); Assert.IsFalse(m.Spared);
         }
     }
     public class RoomGraphTests

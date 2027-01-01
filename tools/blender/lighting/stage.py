@@ -2,7 +2,7 @@
 Layout space: x east, y up, z south. Blender: (x, -z, y). Everything here takes layout coordinates."""
 import os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..')); ENV = ROOT + '/tools/blender/env'; ART = ROOT + '/game/Assets/Art'
-SCR = os.environ.get('OW_SCRATCH', '/tmp/claude-0/s/282951432626/scratchpad/malllogic'); LAYOUT = os.environ.get('OW_LAYOUT', SCR + '/layout_next.json'); TMP = SCR + '/light'; TEXC = TMP + '/tex'
+SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work/malllogic'); LAYOUT = os.environ.get('OW_LAYOUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../game/Assets/StreamingAssets/layout.json')); TMP = SCR + '/light'; TEXC = TMP + '/tex'
 sys.path.insert(0, ENV)
 import bpy, numpy as np
 from mathutils import Vector, Matrix

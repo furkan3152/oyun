@@ -12,7 +12,7 @@ from dsp import SR, compress, db, delay, eq, limiter, lufs, pan, reverb, sec, st
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'game', 'Assets', 'Audio', 'Music')
-WORK = os.environ.get('MUSIC_WORK', '/tmp/claude-0/s/282951432626/scratchpad/music')
+WORK = os.environ.get('MUSIC_WORK', '/tmp/ow-work/music')
 
 
 _CACHE, _CSIZE = {}, [0]
