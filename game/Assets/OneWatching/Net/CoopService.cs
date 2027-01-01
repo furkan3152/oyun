@@ -42,15 +42,16 @@ namespace OneWatching.Coop
         {
             var c = G.Game?.Cmd; if (c == null) return;
             bad = new BadLine(c.Num("lag", 0), c.Num("jitter", 0), c.Num("loss", 0) / 100f, (int)c.Num("seed", 1)); if (!bad.On) bad = null; string duo = c.Str("duo"); // two copies on one machine: docs/tech/integration-notes.md
-            if (duo == "host" || c.Has("coophost")) _ = FlagHost(c); else if (duo == "join") _ = FlagJoin("127.0.0.1:" + DirectProvider.Port); else if (c.Str("coopjoin") != null) _ = FlagJoin(c.Str("coopjoin"));
+            if (duo != null) AutoplayBot.BackForTwo = () => _ = duo == "host" ? FlagHost(c, true) : FlagJoin("127.0.0.1:" + DirectProvider.Port);
+            if (duo == "host" || c.Has("coophost")) _ = FlagHost(c, c.Has("continue")); else if (duo == "join") _ = FlagJoin("127.0.0.1:" + DirectProvider.Port); else if (c.Str("coopjoin") != null) _ = FlagJoin(c.Str("coopjoin"));
         }
-        async Awaitable FlagHost(CommandLine c)
+        async Awaitable FlagHost(CommandLine c, bool goesOn)
         {
             try
             {
                 if (!await Host(life.Token)) { Debug.LogWarning("Co-op: -coophost failed: " + LastError); return; }
                 while (link != CoopLink.Together) await Awaitable.NextFrameAsync(life.Token);
-                if (G.Game.InMenu) { if (c.Has("continue") && G.Game.HasSaveFor(GameMode.Coop)) G.Game.Continue(GameMode.Coop); else G.Game.NewRun(GameMode.Coop, Enum.TryParse(c.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, FullName(c.Str("checkpoint"))); }
+                if (G.Game.InMenu) { if (goesOn && G.Game.HasSaveFor(GameMode.Coop)) G.Game.Continue(GameMode.Coop); else G.Game.NewRun(GameMode.Coop, Enum.TryParse(c.Str("difficulty", "Creator"), true, out Difficulty d) ? d : Difficulty.Creator, FullName(c.Str("checkpoint"))); }
             }
             catch (OperationCanceledException) { }
         }
@@ -80,7 +81,7 @@ namespace OneWatching.Coop
         {
             if (!helloReady)
             {
-                uint h = 0; try { h = Handshake.Fnv(Shipped.Bytes("layout.json") ?? throw new FileNotFoundException("layout.json")); } catch (IOException e) { Debug.LogWarning("Co-op: layout.json not readable for the version check: " + e.Message); }
+                uint h = 0; try { h = Handshake.Fnv(Shipped.Bytes("layout.json") ?? throw new FileNotFoundException("layout.json")); foreach (var (file, text) in Shipped.All("lines")) h = Handshake.Fnv(text, Handshake.Fnv(file, h)); /* the same mall with another story in it: what one of them hears the other one has never heard of */ h = Handshake.Fnv(Shipped.Text("mind.json"), h); } catch (IOException e) { Debug.LogWarning("Co-op: the files of the game are not readable for the version check: " + e.Message); }
                 hello = new Hello { Protocol = Handshake.Protocol, Build = Application.version.Length > 24 ? Application.version.Substring(0, 24) : Application.version, Content = h }; helloReady = true;
             }
             return hello;

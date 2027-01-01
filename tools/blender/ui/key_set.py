@@ -1,7 +1,7 @@
 """The key picture of the shop page and of the window title: the street of the menu, somebody who stands before the window, and somebody who looks at you.
 /opt/bl/bin/python key_set.py OUT PEEKY.blend SHADOW.blend [--w 2560] [--spp 64] [--square] [--name key]      PEEKY.blend: peeky_still.py OUT idle_peek 120 --fur 700000 --head --smile .85; SHADOW.blend: the same tool, idle_sway 150
 One lamp: over the place in the window that is still free. It draws the one who stands before it as a dark shape and throws his shadow at us; and the shadow is not his.
-The lamps come out on sheets of their own (menu_set.layers), key_grade.py makes the picture."""
+The lamps come out on sheets of their own (menu_set.layers), key_grade.py makes the picture. At 2560 it needs more than 4 GB in one go: --crop in four strips, key_join.py puts the sheets together."""
 import sys, os, math, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('peeky'); a.add_argument('shadow'); a.add_argument('--w', type=int, default=2560); a.add_argument('--spp', type=int, default=64); a.add_argument('--square', action='store_true'); a.add_argument('--name', default='key'); a.add_argument('--crop'); a.add_argument('--thr', type=int, default=2); Q = a.parse_args(); os.makedirs(Q.out, exist_ok=True)

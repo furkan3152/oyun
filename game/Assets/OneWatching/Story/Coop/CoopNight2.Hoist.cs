@@ -9,7 +9,7 @@ namespace OneWatching
         /// <summary>The crate stands again where it was, but not while somebody is at the wheel behind it: there is no other way out of that corner.</summary>
         static async void PutsBack(GameObject crate)
         {
-            int mine = crates; try { while (crate && mine == crates) { bool near = false; for (int i = 0; i < 2; i++) near |= At(i) is { } p && Mathf.Abs(p.y - crate.transform.position.y) < 2f && Flat(p, crate.transform.position) < 3f; if (!near || G.Game is { InMenu: true }) { crate.SetActive(true); return; } await Awaitable.WaitForSecondsAsync(.5f); } } catch (OperationCanceledException) { }
+            int mine = crates; while (crate && mine == crates) { bool near = false; for (int i = 0; i < 2; i++) near |= At(i) is { } p && Mathf.Abs(p.y - crate.transform.position.y) < 2f && Flat(p, crate.transform.position) < 3f; if (!near || G.Game is { InMenu: true }) { crate.SetActive(true); return; } await Awaitable.NextFrameAsync(); }
         }
         const string InTheWay1 = "loading_crate_2", InTheWay2 = "loading_crate_small_1", Winder = "two_winder"; const int /** said */ HowD = 1, HowZ = 2, HeavyD = 4, HeavyZ = 8, /** facts */ Loaded = 1, HeRides = 2, HeRode = 4, HeClimbs = 8, HeIsBelow = 16, TagUp = 32;
         static Beat Hoist() => new PairBeat

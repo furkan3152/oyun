@@ -7,12 +7,13 @@ namespace OneWatching
     /// <summary>How clumsy the unattended player is (-habit runs,hides,...). The plan says what he wants of the night, the habits say how people really play: they run, they hide when nobody asked, they turn their back, they try every handle, they go home in the middle of a sentence.</summary>
     public sealed class BotHabits
     {
-        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught" };
+        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught", "idles", "fumbles" };
         readonly HashSet<string> on; public System.Random Dice { get; }
         /** he runs wherever he may */ public bool Runs => on.Contains("runs"); /** and never */ public bool Walks => on.Contains("walks"); /** he hides again and again */ public bool Hides => on.Contains("hides");
         /** he does not hide when he should, until it has cost him two lives */ public bool Never => on.Contains("never"); /** he turns away from whoever is after him, just as long */ public bool Away => on.Contains("away"); /** he stands and looks round before he does anything */ public bool Slow => on.Contains("slow");
         /** he goes back to where he has been, and into rooms nobody sent him to */ public bool Wanders => on.Contains("wanders"); /** he uses what lies about, not what he is asked to use */ public bool Meddles => on.Contains("meddles");
         /** once in every scene he quits to the menu and continues */ public bool Leaves => on.Contains("leaves"); /** once in every scene he is caught, with his hands full if he can */ public bool Caught => on.Contains("caught");
+        /** he lays the controls down in the middle of it, for up to four minutes */ public bool Idles => on.Contains("idles"); /** his fingers are everywhere: keys nobody asked for, and he lets go of those he should hold */ public bool Fumbles => on.Contains("fumbles");
         public bool Errands => Hides || Wanders || Meddles;
         public BotHabits(string list, int seed)
         {
@@ -28,20 +29,37 @@ namespace OneWatching
         string errand, errandId; Vector3 errandTo, glance; float errandAge, errandAt = 20f, stays; bool wasIn, used; /** in this scene; everybody comes back to the matter in the end */ int errands;
         /// <summary>He has not learned it yet in this scene.</summary>
         bool Unwise => again < 2;
-        void NewScene() { errands = 0; scene = 0f; unhidden = 0f; if (habits == null) return; leaveAt = habits.Between(1.5f, 22f); strikeAt = habits.Between(3f, 25f); EndErrand(); }
+        void NewScene() { errands = 0; scene = 0f; unhidden = 0f; if (habits == null) return; if (idleFor <= 0f) idleAt = habits.Dice.Next(3) == 0 ? habits.Between(2f, 30f) : float.MaxValue; leaveAt = habits.Between(1.5f, 22f); strikeAt = habits.Between(3f, 25f); EndErrand(); }
 
         /// <summary>To the menu and back, once in every scene, wherever it stands just now: in a cutscene, behind a curtain, with his hands in a panel.</summary>
         bool GoesHome(float dt)
         {
-            if (habits is not { Leaves: true } || endAt > 0f || G.Game == null) return false; goneFor += dt;
-            if (gone == 1) { if (!G.Game.InMenu || G.Game.Busy) { if (goneFor > 90f) Quit(2, "does not get to the menu from " + beat); return true; } if (goneFor < 1f) return true; gone = 2; goneFor = 0f; (G.Game as GameState)?.ForgetSaves(); G.Game.Continue(); return true; }
-            if (gone == 2) { if (G.Game.InMenu || G.Game.Busy) { if (goneFor > 90f) Quit(2, "does not come back from the menu into " + beat); return true; } gone = 0; return false; }
+            if (habits is not { Leaves: true } || endAt > 0f || G.Game == null) return false; goneFor += dt; bool two = G.Coop != null && GameState.Args.Has("duo"); float most = two ? 600f : 90f; if (gone == 2 && two) stall.Progress("waits for the friend");
+            if (gone == 1) { if (!G.Game.InMenu || G.Game.Busy) { if (goneFor > 90f) Quit(2, "does not get to the menu from " + beat); return true; } if (goneFor < 1f) return true; gone = 2; goneFor = 0f; (G.Game as GameState)?.ForgetSaves(); if (two) BackForTwo?.Invoke(); else G.Game.Continue(); return true; }
+            if (gone == 2) { if (G.Game.InMenu || G.Game.Busy) { if (goneFor > most) Quit(2, "does not come back from the menu into " + beat); return true; } gone = 0; return false; }
             if (G.Game.Busy || G.Game.InMenu || beat == null || scene < leaveAt || !left.Add(beat)) return false; Debug.Log("LEAVES " + Facts()); EndErrand(); Finish(); gone = 1; goneFor = 0f; stall.Progress("leaves " + beat); G.Game.QuitToMenu(); return true;
+        }
+        /// <summary>Set by the connection: the room is opened again, or the door of the friend is knocked at again.</summary>
+        public static Action BackForTwo;
+        float idleAt = float.MaxValue, idleFor, fumbleAt, fumbleEnd; string fumble; static readonly string[] keys = { "Interact", "Interact", "Film", "Flashlight", "Pose", "HoldBreath", "Crouch", "Phone", "Skip", "Talk", "Peek", "LookBack", "Breathe", "Throw", "Run" };
+        /// <summary>The door bell. Wherever he stands: in a cutscene, before a panel, with his friend's hand in his.</summary>
+        bool Rests(IPlayer p, float dt)
+        {
+            if (habits is not { Idles: true } || beat == null || G.Game is { Busy: true } or { InMenu: true } || endAt > 0f) return false;
+            if (idleFor <= 0f) { if (scene < idleAt) return false; idleAt = float.MaxValue; idleFor = habits.Between(30f, 240f); Debug.Log($"IDLES {idleFor:0} s " + Facts()); EndErrand(); Finger(false); Release(); }
+            idleFor -= dt; stall.Progress("idles " + (int)idleFor / 20); if (idleFor <= 0f) Debug.Log("IDLES no more in " + Facts()); return idleFor > 0f;
+        }
+        void Finger(bool down) { if (fumble == null) return; Press(fumble, down); if (!down) { if (held == fumble) held = null; fumble = null; } }
+        /// <summary>One wrong key after another beside what he is doing.</summary>
+        void Fumbling()
+        {
+            if (habits is not { Fumbles: true } || beat == null || G.Game is { Busy: true } or { InMenu: true }) return; if (fumble != null) { if (t < fumbleEnd) return; Finger(false); fumbleAt = t + habits.Between(.1f, 5f); return; }
+            if (t < fumbleAt) return; fumble = keys[habits.Dice.Next(keys.Length)]; fumbleEnd = t + (habits.Dice.Next(4) == 0 ? habits.Between(.5f, 4f) : .1f); if (held != null && habits.Dice.Next(2) == 0) Release(); Finger(true);
         }
         /// <summary>He is caught at the worst moment: hands in a panel, something in his arms, behind a curtain, on the phone. If there is no such moment, at any.</summary>
         bool IsCaught(IPlayer p)
         {
-            if (habits is not { Caught: true } || p == null || p.Dead || G.Game is { Busy: true } || G.Story is { InCutscene: true } || p.CameraTaken || beat == null || p.View != ViewMode.First || Beats.Chapter(beat) < 2 || DeathPlan.Learns(G.Layout, beat) || struck.Contains(beat)) return false;
+            if (habits is not { Caught: true } || p == null || p.Dead || G.Game is { Busy: true } || G.Story is { InCutscene: true } || p.CameraTaken || beat == null || p.View != ViewMode.First || (beat.StartsWith("co", StringComparison.Ordinal) ? beat[2] - '0' : Beats.Chapter(beat)) < 2 || DeathPlan.Learns(G.Layout, beat) || struck.Contains(beat)) return false;
             bool worst = scene > 2f && (G.Minigames is { Active: true } || p.Carried || p.Held != null && p.Held != "fuel_can" || p.HidingIn != null || p.IsPosing || G.UI is { PhoneOpen: true } || G.UI?.Answering != null || GameInput.Suspended || held == "Interact" && goalAge > 2f); if (!worst && scene < strikeAt) return false;
             struck.Add(beat); Debug.Log("CAUGHT " + Facts()); EndErrand(); Release(); p.Die(habits.Dice.Next(3) == 0 ? "mannequin" : "peeky"); return true;
         }

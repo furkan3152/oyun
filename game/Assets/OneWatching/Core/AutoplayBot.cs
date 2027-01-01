@@ -76,7 +76,7 @@ namespace OneWatching
 
         void Update()
         {
-            if (quitting) return; float dt = Time.deltaTime; t += dt; GameInput.ResetIdle();
+            if (quitting) return; float dt = Time.deltaTime; t += dt; bool rests = Rests(G.Player, dt); if (!rests) GameInput.ResetIdle();
             if (beat != null) wait.Tick(dt, t, G.Game is { Busy: true } || G.Story is { InCutscene: true } || G.Player is { Dead: true } || G.Player is { CameraTaken: true }, G.Minigames is { Active: true } || side != null || owed != null || has && goal.Kind is not ("wait" or "skip"));
             if (shotDir != null && every > 0f && beat != null && t >= nextShot) { nextShot = t + every; pending.Enqueue((beat + "_at" + (int)t, t + .4f)); }
             bool due = pending.Count > 0 && t >= pending.Peek().at - .35f; if (due) drawTo = Time.frameCount + 3; if (sparse) UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = due || Time.frameCount < drawTo ? 1 : 1000;
@@ -86,7 +86,7 @@ namespace OneWatching
             if (G.Coop?.State?.Job is { } job && (job.Step != jobStep || job.Id != jobId)) stall.Progress($"job {jobId = job.Id} {jobStep = job.Step}");
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
-            if (IsCaught(G.Player)) return; if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
+            if (rests) return; Fumbling(); if (IsCaught(G.Player)) return; if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
             if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { Asked(G.Player, dt); return; } asked = 0f;

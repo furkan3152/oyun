@@ -14,7 +14,7 @@ namespace OneWatching.Coop
         void FreshDuo() { gaze.Reset(); tuck.Clear(); watch.Back(); mine.Clear(); theirs.Clear(); jobNews = false; pairByte = 0; peekyRule = false; seesHim = false; furtherTaken = offered = false; StandAt = null; BehindSteel = null; song = 0f; sleeve.Clear(); Me?.Unlock("coop_sleeve"); partnerSleeve = false; stateIn = jobIn = 0f; }
         void TickDuo(float dt)
         {
-            bool bot = G.Game?.Cmd?.Autoplay == true; menuFor = G.Game.Paused ? menuFor + dt : 0f; bool scene = G.Story is { InCutscene: true }; iAmAway = !bot && !scene && (GameInput.IdleSeconds > LineWatch.AwayAfter || menuFor > LineWatch.AwayAfter);
+            bool bot = G.Game?.Cmd?.Autoplay == true; /* the automatic player says every frame that somebody is there, unless it rests */ menuFor = G.Game.Paused ? menuFor + dt : 0f; bool scene = G.Story is { InCutscene: true }; iAmAway = !scene && (GameInput.IdleSeconds > LineWatch.AwayAfter || menuFor > LineWatch.AwayAfter);
             bool he = PartnerAway && Fine; if (he && !toldAway) Say("co_partner_away", 4f); toldAway = he;
             TickWish(Time.deltaTime); squeeze.Tick(Time.deltaTime, Me, DuoBeat && (MyWish.sqrMagnitude > .04f || bot /* his pushing is not a key */)); TickHands(); seesHim = LooksAtHim(); if (Owns) { HostGaze(Time.deltaTime); TickTuck(Time.deltaTime); } else if (song > 0f) song = Mathf.Max(0f, song - Time.deltaTime / TuckRules.Song(G.Game.Difficulty));
             TickSleeve(Time.deltaTime); TickWatchers(dt); if (Solo || theyLoad) standIn.Tick(Time.deltaTime, Me, StandAt); if (saying > 0f && (saying -= Time.deltaTime) <= 0f) SpeakOfIt();
