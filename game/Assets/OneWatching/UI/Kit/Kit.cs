@@ -85,7 +85,7 @@ namespace OneWatching.UI
         public readonly List<Item> Items = new(); public int Index { get; private set; } = -1; public Item Current => Index >= 0 && Index < Items.Count ? Items[Index] : null;
         public Action Closed; /** freezes the player's controls while it is open */ public virtual bool Modal => true; public virtual bool Wraps => true; /** show the mouse pointer */ public virtual bool Pointer => true;
         /// <summary>Sound names; the audio module maps them.</summary>
-        public Action<string> Sound; bool byPointer; /** the finger that is on the glass has moved a list or a value: letting go chooses nothing */ public static bool Dragged; public void Tap(Item it) { Focus(Items.IndexOf(it)); if (it.Submit != null) Fire(it); }
+        public Action<string> Sound; bool byPointer; /** the finger that is on the glass has moved a list or a value: letting go chooses nothing */ public static bool Dragged; /** the game is already on its way: nothing on this page can be chosen any more */ public static bool Leaving; public void Tap(Item it) { Focus(Items.IndexOf(it)); if (it.Submit != null) Fire(it); }
         protected Page(string cls) { this.Cls("page"); this.Cls(cls); pickingMode = PickingMode.Position; }
 
         public Item Add(Item it)
@@ -103,7 +103,7 @@ namespace OneWatching.UI
             if (!quiet) Sound?.Invoke("ui_move"); it.Focused?.Invoke(); FocusChanged(it, byPointer);
         }
         protected virtual void FocusChanged(Item it, bool pointer) { }
-        void Fire(Item it) { if (!it.Muted) Sound?.Invoke("ui_ok"); it.Submit?.Invoke(); }
+        void Fire(Item it) { if (Leaving) return; if (!it.Muted) Sound?.Invoke("ui_ok"); it.Submit?.Invoke(); }
 
         readonly List<Rect> rects = new(); readonly List<int> map = new();
         public virtual void Nav(Vector2Int dir)

@@ -193,7 +193,7 @@ namespace OneWatching
                 case "hide-": await c.Until(() => G.Player != null && G.Player.IsRunning, 25f); await c.Until(() => G.Player == null || !G.Player.IsRunning, 40f); var b = Behind(11f); await c.Wait(.18f); c.Sfx("foot_echo", b, .7f); await c.Wait(.34f); c.Sfx("foot_echo", b, .55f, .96f); c.Caption("cap_step_half", b); break;
                 case "look-": var h = Behind(13f); c.Sfx("peeky_hum", h, .4f); c.Caption("cap_hum_three", h); break;
                 case "talk+": var d = StoryContext.Up("info_desk", 1.1f); int ring = c.LoopAt("phone_ringtone_loop", d, .5f, 60f); c.Caption("cap_phone_once", d); await c.Until(() => c.S.Speaking, 2.2f); G.Audio?.StopLoop(ring, .03f); break;
-                default: var up = StoryContext.Up("food_center", .2f); up = c.Me + Vector3.ClampMagnitude(up - c.Me, 14f); c.Sfx("mannequin_scrape", up, .6f); /* from the real place nobody heard it */ c.Caption("cap_scrape", up); break;
+                default: var up = StoryContext.Up("food_center", .2f); up = c.Me + Vector3.ClampMagnitude(up - c.Me, 14f); c.Sfx("mannequin_scrape", up, .95f); /* from the real place nobody heard it */ c.Caption("cap_scrape", up); break;
             }
             // What he does with it is only read: behind something within six seconds, or off at a run. Whoever ran before, or simply walks on, has said nothing
             var p = G.Player; if (p == null || p.IsRunning) return; float ran = 0f; for (float t = 0f; t < 6f; t += c.Dt) { if (p.HidingIn != null || p.Cover != null) { G.Run?.Mind.Note(Habit.HIDE, true, "c2.02.first_sound"); return; } if (p.IsRunning) ran += c.Dt; await c.Frame(); } if (ran > 1.2f) G.Run?.Mind.Note(Habit.HIDE, false, "c2.02.first_sound");

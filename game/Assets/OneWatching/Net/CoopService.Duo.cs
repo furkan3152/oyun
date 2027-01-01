@@ -35,7 +35,7 @@ namespace OneWatching.Coop
         /// <summary>Alone from now on. Whoever is left owns the night; the figure takes the other half; the guest's machine keeps asking at the old door.</summary>
         void GoSolo()
         {
-            Say(IsHost ? "co_partner_left" : "co_host_left", 5f); if (!InRun) return; waitingForHost = false; var at = latest.Seq != 0 ? latest.Pos : Me != null ? Me.Transform.position : Vector3.zero;
+            Say(IsHost ? "co_partner_left" : "co_host_left", 5f); if (!InRun) return; waitingForHost = false; var at = standIn.Transform is { } figure && figure ? figure.position /* he was gone again before he had woken up */ : latest.Seq != 0 ? latest.Pos : Me != null ? Me.Transform.position : Vector3.zero;
             if (DuoBeat) standIn.Begin(at, latest.Yaw, latest.Has(AvatarFlags.Crouch)); if (night != null) { night.Seconds = G.Game.RunTime; G.Game.SaveNight(night); } if (!IsHost) _ = Knock();
         }
         /// <summary>One attempt after another, never two at once: often while the seat is still warm, every ten seconds after that, for as long as he plays.</summary>

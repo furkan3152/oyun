@@ -14,6 +14,7 @@ namespace OneWatching
         void OnEnding(string id) { if (id == Endings.Viral) viralNow = true; }
 
         public void Tell(string text) { if (G.Game?.Cmd is not { Autoplay: true } || Walks) Push(new TellPage(text)); else Debug.Log("UI: " + text); }
+        public void Tell(string text, Action then) { Push(new TellPage(text), then); }
         public void ContentWarning(Action done) { Push(new WarningPage(k => k == Cfg.SubtitleTime ? Val(k, 1f) > 1.1f : On(k), (k, v) => G.Settings?.Set(k, k == Cfg.SubtitleTime ? v ? Reader.Longer : 1f : v ? 1 : 0)), () => { G.Settings?.Save(); done?.Invoke(); }); if (G.Game?.Cmd != null && G.Game.Cmd.Autoplay && !Walks) Pop(Top); }
 
         public void ShowMenu()
@@ -41,6 +42,7 @@ namespace OneWatching
         }
         static void Quit()
         {
+            if (mashing) { mashQuits++; return; }
             G.Settings?.Save();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -49,7 +51,7 @@ namespace OneWatching
 #endif
         }
         /// <summary>The title shrinks into its corner while the shop window goes dark; then the game starts.</summary>
-        void Leave(Action start) { if (leaving) return; leaving = true; counter.Big(false, false); Click("ui_go"); G.Audio?.Music(MusicState.None, 1.2f); start(); } bool leaving;
+        void Leave(Action start) { if (leaving) return; leaving = ListPage.Leaving = true; counter.Big(false, false); Click("ui_go"); G.Audio?.Music(MusicState.None, 1.2f); start(); } bool leaving;
         void NewGame(GameMode mode) { bool has = G.Game != null && G.Game.HasSaveFor(mode); Push(new DifficultyPage(has, (Difficulty)Mathf.Clamp(G.Game?.Meta("last_difficulty", 1) ?? 1, 0, 2), d => { G.Game?.SetMeta("last_difficulty", (int)d); Leave(() => G.Game?.NewRun(mode, d)); }, mode == GameMode.Story && G.Game is { FinishedRuns: > 0 })); }
 
         void Settings(string first = "access") { Push(new SettingsPage(k => Val(k, Cfg.TryGet(k, out var d) ? d.Value : 0), (k, v) => G.Settings?.Set(k, v), g => (G.Settings as SettingsService)?.ResetGroup(g), Sizes, first), () => G.Settings?.Save()); }
@@ -134,7 +136,7 @@ namespace OneWatching
         void TickMenu(float udt)
         {
             if (G.Game != null && !G.Game.InMenu) { leaving = false; return; } if (menu == null) return; if (leaving) { leaving = Top != null && G.Game != null && (G.Game.Busy || fadeA > 0 || fadeT < fadeLen || leaveT < 3f); leaveT += udt; } else leaveT = 0;
-            if (!small && Tiers.Phone && Top == menu && !menu.Dark && fadeA < .01f) { small = true; if (Tiers.Unfit(true, true, SystemInfo.systemMemorySize) != null) Toast(T.S("ui_touch_memory"), 9f); } if (menu.Dark && AnyKey) menu.Wake(); bool under = Top != menu; if (under && !covered) menu.LookedAway(); covered = under; bool stopped = traces.Has(MenuTraces.DoorHandle); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
+            if (!small && Tiers.Phone && Top == menu && !menu.Dark && fadeA < .01f) { small = true; if (Tiers.Unfit(true, true, SystemInfo.systemMemorySize) != null) Tell(T.S("ui_touch_memory")); } if (menu.Dark && AnyKey) menu.Wake(); bool under = Top != menu; if (under && !covered) menu.LookedAway(); covered = under; bool stopped = traces.Has(MenuTraces.DoorHandle); number.Tick(udt, focused, stopped, G.Net != null && G.Net.PartnerConnected); if (!leaving) counter.Set(number.Value); viewers = -1;
         }
         float leaveT; bool covered, /** this phone has been told that it is a small one */ small;
     }

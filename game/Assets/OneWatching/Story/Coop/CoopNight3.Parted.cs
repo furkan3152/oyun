@@ -126,7 +126,7 @@ namespace OneWatching
             using var chain = Place("third_chain_hit", () => ChainAt + Vector3.up * 1.05f, "co3_05_ui_09", () => !drives && Did(c, FrontWork.Bar) && !Did(c, FrontWork.Chain)); using var horn = Place("third_horn", () => drives ? car05.Place(-.36f, .55f, .85f) : car05.Place(-.8f, .3f, 1f), "co3_05_ui_03", () => Did(c, FrontWork.Key)); using var lamps = Place("third_lamps", () => drives ? car05.Place(-.1f, .6f, .75f) : car05.Place(-.8f, .75f, .85f), "co3_05_ui_04", () => Did(c, FrontWork.Key), used: _ => Do(c, Is(c, LampsLit) ? "lamps0" : "lamps1"));
             using var getIn = Place("third_get_in", () => car05.Place(-.85f, -.25f, .95f), "co3_05_ui_12", () => !drives && Did(c, FrontWork.Key), used: _ => { drives = true; Do(c, "in"); c.Sfx("car_door", car05.Place(-.8f, 0f, 1f)); seat = new Pinned(c, () => car05.Beside(0)); engine = c.Loop("car_idle_loop", car05.At, .6f, 30f); c.Sfx("car_start", car05.Place(0f, 1.4f, .7f)); c.Loop("belt_chime_loop", car05.At, .35f, 4f); car05.Wipe(true); });
             using var go = Place("third_drive", () => (G.Player?.EyePos ?? eyeIn()) + car05.At.forward * 1.2f + Vector3.up * .05f, "co3_05_ui_05", () => drives); go.Anywhere = true; using var getOut = Place("third_get_out", () => (G.Player?.EyePos ?? eyeIn()) - car05.At.right * .8f, "ui_player_leave", () => drives && !drive.Rolls, used: _ => { drives = false; Do(c, "out"); seat?.Let(car05.Beside(0)); seat = null; G.Audio?.StopLoop(engine, .5f); car05.Wipe(false); c.Sfx("car_door", car05.Beside(0) + Vector3.up); }); getOut.Anywhere = true;
-            if (Auto) c.Beside(b => OutBot(b, chain, getIn, go, horn, () => drives));
+            if (Auto) c.Beside(b => OutBot(b, chain, getIn, getOut, go, horn, () => drives));
             while (true)
             {
                 bool hits = chain.Gripped; if (blows.Tick(c.Dt, hits)) { c.Anim("push", .1f); G.Player?.Shake(.09f, .2f); Do(c, "blow"); if (blows.Off) { chain.LetGo(); Goal05(); } } bool on = horn.Gripped; if (on != honks) { honks = on; Do(c, on ? "horn1" : "horn0"); } if ((drives || Close(c.Me, car05.Place(-.8f, .3f), 2.2f)) && Did(c, FrontWork.Key) && GameInput.Down(GameAction.Flashlight)) Do(c, Is(c, LampsLit) ? "lamps0" : "lamps1");
@@ -135,26 +135,28 @@ namespace OneWatching
                 await c.Frame();
             }
         }
-        static async Awaitable OutBot(StoryContext c, StorySpot chain, StorySpot getIn, StorySpot go, StorySpot horn, Func<bool> sits)
+        static async Awaitable OutBot(StoryContext c, StorySpot chain, StorySpot getIn, StorySpot getOut, StorySpot go, StorySpot horn, Func<bool> sits)
         {
             async Awaitable Use3(string id, Vector3 at, FrontWork f) { while (!Did(c, f)) using (c.Goal("interact", id, at, 1.3f)) await c.Until(() => Did(c, f), 25f); }
             await Use3("third_key", car05.Place(-.85f, 1.45f, .62f), FrontWork.Key); if (BotPlan.Tonight is { Drives: true }) { while (!sits()) using (c.Goal("interact", getIn.Id, getIn.Focus, 1.3f)) await c.Until(sits, 25f); using (c.Goal("look", "third_road", LotLine + Vector3.up)) await c.Wait(1f); while (true) using (c.Goal("hold", go.Id, default, 9f)) await c.Wait(13.5f); }
             await Use3("third_trunk", car05.Place(0f, -2.3f, .95f), FrontWork.Trunk); await Use3("third_bar", car05.Place(.25f, -2.1f, .8f), FrontWork.Bar); await Use3("third_jack", car05.Place(-.3f, -2.1f, .8f), FrontWork.Jack);
             await BotHolds(c, chain, () => Did(c, FrontWork.Chain)); await Use3("third_leaves", ChainAt + Vector3.up * 1.1f, FrontWork.Leaves); await Use3("third_wedge", ChainAt + new Vector3(.8f, .4f, 0f), FrontWork.Wedged); while (true)
             {
-                bool sat() => G.Coop is { PartnerCaught: true }; using (c.Goal("wait", "third_friend")) await c.Until(sat); // he can hear the horn
+                bool sat() => G.Coop is { PartnerCaught: true }; int led = c.Two.Num(Leg); using (c.Goal("wait", "third_friend_" + led)) await c.Until(() => sat() || c.Two.Num(Leg) != led); if (!sat()) continue; // he can hear the horn
                 await c.Wait(3f); while (sat()) using (c.Goal("hold", horn.Id, horn.Focus, 1.3f)) await c.Until(() => !sat(), 12f);
+                while (sits()) using (c.Goal("interact", getOut.Id, getOut.Focus, 2f)) await c.Until(() => !sits(), 8f); // the horn can be reached from the seat as well
             }
         }
 
         // ---- inside
         static async Awaitable InHere05(StoryContext c)
         {
-            c.ObjectiveAt("co3_05_ui_02", AtHatch, "co3_05_ui_02_hint"); int leg = c.Two.Num(Leg); var hold = new FreshHold(2f); bool led = false, crank = false; float turns = c.Two.Num(Turned), sent = turns; Thing(c, "rag_yellow", R(23.4f, 6f), 0f, "rag_hatch");
+            c.ObjectiveAt("co3_05_ui_02", AtHatch, "co3_05_ui_02_hint"); int leg = c.Two.Num(Leg); var hold = new FreshHold(2f); bool led = false, crank = false; float ahead = 0f, turns = c.Two.Num(Turned), sent = turns; Thing(c, "rag_yellow", R(23.4f, 6f), 0f, "rag_hatch");
             using var hand = Place("third_hand", () => He?.Transform ? He.Transform.position + He.Transform.forward * .4f + Vector3.up : Vector3.down * 99f, "co3_06_ui_04", () => !Is(c, HandGone) && He is { Visible: true }, 2.3f); using var shaft = Place("third_shaft", () => StoryContext.Pos("shutter_shaft") + Vector3.up * 1.1f, "co3_04_ui_06", () => G.Things?.Has(Crank) == true); if (Auto) c.Beside(b => InBot(b, hand, shaft));
             while (true)
             {
-                int now = c.Two.Num(Leg); if (now != leg) { leg = now; led = false; hold.Clear(); hand.LetGo(); await Passage(c, leg); }
+                int now = c.Two.Num(Leg); if (now != leg) { leg = now; led = false; hold.Clear(); hand.LetGo(); await Passage(c, leg); hand.LetGo(); /* a press in the dark does not count: it would be one that is never fresh */ }
+                if (led && He?.Transform && Mathf.Abs(He.Transform.position.y - c.Me.y) > 2.2f && (ahead += c.Dt) < 3f) { await c.Frame(); continue; } ahead = 0f; // he is at the next place already, and the word of it is still on the line
                 hand.Range = led ? HandTears : 2.3f; bool offers = !Is(c, HandGone) && He?.Transform && Flat(He.Transform.position, c.Me) < (led ? HandTears : 2.6f); /* a step of the stairs or a word that comes late over the line is not letting go */ var cue = hold.Tick(c.Dt, offers, hand.Gripped, false); if ((cue & HoldCue.Closes) != 0) { c.Sfx("hand_take", He.Transform.position + Vector3.up, .8f); G.Player?.Shake(.03f, .3f); } if ((cue & HoldCue.Goes) != 0) { led = true; Do(c, "take"); } if ((cue & HoldCue.Let) != 0 && led) { led = false; Do(c, "let"); }
                 if (led && He?.Transform) { var to = He.Transform.position - c.Me; to.y = 0f; if (to.magnitude > 1.1f) G.Player?.Pull(to.normalized * Mathf.Min(1.7f, (to.magnitude - 1f) * 3f)); }
                 if (!crank && G.Things?.Has(Crank) == true) { crank = true; Do(c, "crank"); c.ObjectiveAt("co3_05_ui_02", Shaft, "co3_05_ui_02_hint"); } else if (!crank && c.Me.y < 9f) { crank = false; if (hinted != 1) { hinted = 1; c.ObjectiveAt("co3_05_ui_02", CrankHook, "co3_05_ui_02_hint"); } } if (c.Me.y > 9f) hinted = 0;
@@ -166,7 +168,7 @@ namespace OneWatching
         static async Awaitable Passage(StoryContext c, int leg) { var at = LegOf(leg)[0] + new Vector3(.9f, 0f, .5f); await c.Fade(1f, .4f); c.Sfx(leg == 1 ? "ladder_hold" : "lift_ding", c.Me + Vector3.up, .8f); G.Player?.Teleport(at, Yaw(at, LegOf(leg)[1])); await c.Wait(leg == 1 ? .8f : 1.6f); await c.Fade(0f, .7f); }
         static async Awaitable InBot(StoryContext c, StorySpot hand, StorySpot shaft)
         {
-            if (BotPlan.Tonight is { HoldsOn: true }) while (!Is(c, HandGone)) { int leg = c.Two.Num(Leg); if (He?.Transform && Flat(He.Transform.position, c.Me) > 1.7f) using (c.Goal("goto", "third_way", He.Transform.position, 1.6f)) await c.Until(() => !He?.Transform || Flat(He.Transform.position, c.Me) < 1.7f, 12f); using (c.Goal("wait", "third_lets_go")) await c.Wait(1.2f); while (c.Two.Num(Leg) == leg && !Is(c, HandGone)) { float t = 0f; GameInput.ClearToggle(GameAction.Interact); using (new StoryContext.GoalScope(c.S, new BotGoal { Kind = "hold", Id = hand.Id, Target = hand.Focus, Radius = 2f, Travels = true, Keeps = true })) while (c.Two.Num(Leg) == leg && !Is(c, HandGone) && t < 70f) { t += c.Dt; if (He?.Transform) G.Player?.AimAt(hand.Focus); G.Player?.BotPress("Interact", true); await c.Frame(); } } }
+            if (BotPlan.Tonight is { HoldsOn: true }) while (!Is(c, HandGone)) { int leg = c.Two.Num(Leg); if (He?.Transform && Flat(He.Transform.position, c.Me) > 1.7f) using (c.Goal("goto", "third_way", He.Transform.position, 1.6f)) await c.Until(() => !He?.Transform || Flat(He.Transform.position, c.Me) < 1.7f, 12f); using (c.Goal("wait", "third_lets_go")) await c.Wait(1.2f); while (c.Two.Num(Leg) == leg && !Is(c, HandGone)) { float t = 0f, press = -.3f; GameInput.ClearToggle(GameAction.Interact); using (new StoryContext.GoalScope(c.S, new BotGoal { Kind = "hold", Id = hand.Id, Target = hand.Focus, Radius = 2f, Travels = true, Keeps = true })) while (c.Two.Num(Leg) == leg && !Is(c, HandGone) && (t < 70f || hand.Gripped)) { t += c.Dt; if (He?.Transform) G.Player?.AimAt(hand.Focus); press = hand.Gripped ? 0f : press > 1.5f ? -.3f : press + c.Dt; G.Player?.BotPress("Interact", press >= 0f && (hand.Gripped || G.Player.InFocus?.Id == hand.Id)); await c.Frame(); } G.Player?.BotPress("Interact", false); } }
             if (c.Me.y > 12f) { if (South(c.Me) > 15f) { await BotTo(c, DeckTop, 1.2f); await BotTo(c, R(10f, 12f), 1.2f); } await BotTo(c, AtHatch, 1.6f); } while (G.Things?.Has(Crank) != true) using (c.Goal("interact", Crank, (G.Things?.HookPos(Crank) ?? CrankHook) + Vector3.up * .2f, 1.4f)) await c.Until(() => G.Things?.Has(Crank) == true, 60f); await BotTo(c, Shaft, 1.2f); while (true) using (c.Goal("hold", shaft.Id, shaft.Focus, 1.3f)) await c.Wait(20f);
         }
     }

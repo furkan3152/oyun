@@ -1,4 +1,4 @@
-// The automatic player in the menus: -autoplay -walk first,settings,pages,story,practice,run,continue,again,wipe
+// The automatic player in the menus: -autoplay -walk first,settings,pages,story,practice,run,continue,again,wipe,mash
 // Without -walk he begins in the mall and never sees a page. With it nothing starts by itself: every way into the game is opened the way a hand opens it, by the line that stands there, and the page has to answer.
 using System;
 using System.Collections.Generic;
@@ -29,7 +29,7 @@ namespace OneWatching
                         case "first": await WalkFirst(); break; case "settings": await Press("ui_menu_settings"); await WalkSettings(true); break; case "pages": await WalkPages(); break; case "story": await WalkStory(); break; case "practice": await WalkClock((int)GameState.Args.Num("chapter", 2)); break; case "run": await WalkClock(0); break;
                         case "continue": { string at = (G.Game as GameState)?.SaveInfo(GameMode.Story)?.Beat; await Press("ui_menu_continue"); await InTheMall(); Must(Beats.Short(at) == Beats.Short(G.Story.CurrentBeat), $"the save stands at {at}, the night goes on at {G.Story.CurrentBeat}"); await BackToTheMenu(); break; }
                         case "hurt": { var told = await On<TellPage>(); Must(Reads(told, T.S("core_save_recovered")) || Reads(told, T.S("core_save_lost")) && G.Game is { HasSave: false }, "he is told something that is not so"); await Press("ui_tell_ok"); await Menu(); break; } // started with a damaged save
-                        case "again": await WalkAgain(); break; case "wipe": await WalkWipe(); break; default: Wrong("nobody knows this way"); break;
+                        case "again": await WalkAgain(); break; case "wipe": await WalkWipe(); break; case "mash": await WalkMash(); break; default: Wrong("nobody knows this way"); break;
                     }
                 }
             }
@@ -43,7 +43,7 @@ namespace OneWatching
         async Awaitable Frames(int n) { for (int i = 0; i < n; i++) await Awaitable.NextFrameAsync(destroyCancellationToken); }
         async Awaitable Until(Func<bool> what, string name, float seconds = 40f) { for (float t = 0f; !what(); t += Time.unscaledDeltaTime) { if (t > seconds) throw new NoWay($"waits in vain for {name}; on the screen: {(Top == null ? "nothing" : Top.GetType().Name)}"); if (G.Game is { InMenu: true } or { Paused: true }) walker.Alive("walk"); await Awaitable.NextFrameAsync(destroyCancellationToken); } }
         async Awaitable<P> On<P>(float seconds = 40f) where P : Page { await Until(() => Top is P, typeof(P).Name, seconds); await Frames(3); return (P)Top; }
-        async Awaitable Menu() { await Until(() => Top is MainMenu { Dark: false, Wiping: false } && G.Game is { InMenu: true, Busy: false } && !leaving, "the menu", 90f); await Until(() => fadeA < .01f, "the light in the menu"); await Frames(3); }
+        async Awaitable Menu() { await Until(() => Top is MainMenu { Asleep: false, Wiping: false } && G.Game is { InMenu: true, Busy: false } && !leaving, "the menu", 90f); await Until(() => fadeA < .01f, "the light in the menu"); await Frames(3); }
         static bool Reads(VisualElement e, string text) => e is Label l && l.text == text || e.Children().Any(c => Reads(c, text));
         static Item Line(Page p, string id) { string text = T.S(id); return p.Items.FirstOrDefault(i => i.Enabled && Reads(i.El, text)); }
         /// <summary>Chooses the line with these words on the page that is open.</summary>

@@ -39,11 +39,11 @@ namespace OneWatching
         }
         void OnEnable()
         {
-            Ev.RunStarted += OnRun; Ev.BeatStarted += OnBeat; Ev.PlayerDied += OnDied; Ev.Checkpoint += OnCheckpoint; Ev.VoteChanged += OnVote; Ev.EndingReached += OnEnding; Ev.FilmSpotDone += OnClip; Ev.MenuEntered += CloseAll; GameInput.LabelsChanged += Labels; Ev.BotGoal += OnGoal; GameInput.GamepadLost += PadLost;
+            Ev.RunStarted += OnRun; Ev.BeatStarted += OnBeat; Ev.PlayerDied += OnDied; Ev.Checkpoint += OnCheckpoint; Ev.VoteChanged += OnVote; Ev.EndingReached += OnEnding; Ev.FilmSpotDone += OnClip; Ev.MenuEntered += CloseAll; GameInput.LabelsChanged += Labels; Ev.BotGoal += OnGoal;
         }
         void OnDisable()
         {
-            Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; Ev.BotGoal -= OnGoal; GameInput.GamepadLost -= PadLost;
+            Ev.RunStarted -= OnRun; Ev.BeatStarted -= OnBeat; Ev.PlayerDied -= OnDied; Ev.Checkpoint -= OnCheckpoint; Ev.VoteChanged -= OnVote; Ev.EndingReached -= OnEnding; Ev.FilmSpotDone -= OnClip; Ev.MenuEntered -= CloseAll; GameInput.LabelsChanged -= Labels; Ev.BotGoal -= OnGoal; ListPage.Leaving = false;
         }
         void Start() { if (G.Layout != null) PhoneClock.Use(G.Layout.Steps.ConvertAll(s => (s.Id, s.Clock))); if (G.Settings != null) G.Settings.Changed += Style; if (Keyboard.current != null) { keyboard = Keyboard.current; keyboard.onTextInput += Typed; } Style(null); if (Walks) Walk(); }
         void OnDestroy() { if (G.Settings != null) G.Settings.Changed -= Style; if (keyboard != null) keyboard.onTextInput -= Typed; FreeTextures(); if (panel) Destroy(panel); GameInput.Resume("ui"); if (ReferenceEquals(G.UI, this)) G.UI = null; }
@@ -108,14 +108,15 @@ namespace OneWatching
         }
         bool pointerHidden, suspended;
         void Labels() { hud?.PromptDirty(); }
-        void PadLost() { if (CanPause && !pauseOpen) Pause(true); Toast(T.S("ui_pad_lost"), 4f); }
+        /// <summary>The controller is gone. In the middle of a death or behind the black the game cannot stop: it does as soon as he could play again, unless he has taken up something else by then.</summary>
+        void TickPad() { if (!GameInput.PadGone) { padTold = false; return; } if (padTold || !CanPause) return; padTold = true; if (!pauseOpen) Pause(true); Toast(T.S("ui_pad_lost"), 4f); } bool padTold;
 
         void Update()
         {
             if (root == null || doc.rootVisualElement != rebuilt) { Build(); if (root == null) return; }
             float dt = Time.deltaTime, udt = Time.unscaledDeltaTime; Input(udt);
             bool modal = Top != null && Top.Modal; if (modal != suspended) { suspended = modal; if (modal) GameInput.Suspend("ui"); else GameInput.Resume("ui"); } Pointer();
-            TickFade(); TickPlay(dt, udt); TickMenu(udt); TickTouch(udt); for (int i = stack.Count - 1; i >= 0; i--) if (i < stack.Count) stack[i].Tick(udt);
+            TickPad(); TickFade(); TickPlay(dt, udt); TickMenu(udt); ListPage.Leaving = leaving; TickTouch(udt); for (int i = stack.Count - 1; i >= 0; i--) if (i < stack.Count) stack[i].Tick(udt);
             for (int i = 0; i < stack.Count; i++) stack[i].Is("covered", i < stack.Count - 1 && !(stack[i] is MainMenu)); counter.Tick(udt);
         }
 

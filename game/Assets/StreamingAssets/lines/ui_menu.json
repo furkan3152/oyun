@@ -136,7 +136,7 @@
   },
   "ui_wipe_note": {
     "who": "ui",
-    "text": "Everything it remembers about you goes. Your saved run and your settings stay.",
+    "text": "Everything it remembers about you goes, your best times too. Your saved run and your settings stay.",
     "beat": "sys"
   },
   "ui_diff_title": {
@@ -477,7 +477,7 @@
   },
   "ui_again_note": {
     "who": "ui",
-    "text": "As it was then.",
+    "text": "As it was then. What came after it is lost.",
     "beat": "sys"
   },
   "ui_ending_co_two": {

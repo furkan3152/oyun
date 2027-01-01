@@ -152,7 +152,7 @@ def prints():
         for y in (86, 426): c.rect(x - 70, y - 70, 140, 140, '3A3B42', 12); c.star(x, y, 34, 14, 5, '55565E')
     R(PR, 'dance_pad', c)
     # labels / service
-    c = Cv(256, 192, YEL); c.poly([(64, 24), (112, 108), (16, 108)], '17171B'); c.poly([(70, 42), (52, 74), (63, 74), (56, 98), (80, 64), (68, 64), (76, 42)], YEL); c.txt(182, 48, 'DANGER', 34, '17171B', fit=130); c.txt(182, 86, 'HIGH\nVOLTAGE', 24, '17171B', 'bold'); c.txt(128, 156, 'AUTHORISED STAFF ONLY', 18, '17171B', 'bold'); PR['hazard_elec'] = age(c.done(), .5, 2, False)
+    c = Cv(256, 192, YEL); c.poly([(64, 24), (112, 108), (16, 108)], '17171B'); c.poly([(70, 42), (52, 74), (63, 74), (56, 98), (80, 64), (68, 64), (76, 42)], YEL); c.txt(182, 48, 'DANGER', 34, '17171B', fit=130); c.txt(182, 86, 'HIGH\nVOLTAGE', 24, '17171B', 'bold'); c.txt(128, 156, 'AUTHORIZED STAFF ONLY', 18, '17171B', 'bold'); PR['hazard_elec'] = age(c.done(), .5, 2, False)
     c = Cv(256, 192, 'F3EEE4'); c.rect(0, 0, 256, 46, RED); c.txt(128, 23, 'DIESEL ONLY', 28, 'FFFFFF'); c.para(16, 60, '1. Open fuel valve\n2. Prime pump x3\n3. Turn key, hold 4 s\n4. DO NOT refuel hot', 19, 230, '26262C', 'bold', 1.4); PR['gen_label'] = age(c.done(), .7, 4, False)
     c = Cv(192, 256, 'F3EEE4')
     for i, t in enumerate(('ATRIUM', 'SIGNS', 'SHOPS W', 'SHOPS E', 'CINEMA', 'ARCADE', 'DOORS', 'MUSIC')): c.rect(10, 10 + i * 30, 26, 22, NAVY, 3); c.txt(23, 21 + i * 30, str(i + 1), 15, 'FFFFFF', 'bold'); c.txt(46, 21 + i * 30, t, 17, '26262C', 'hand' if i in (6, 7) else 'bold', 'lm')

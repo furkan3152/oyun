@@ -8,7 +8,7 @@ The work folder outside the repository still exists. `tools/dev/run/` keeps the 
 3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game: never looked at.** The most important open thing.
 4. **Night for two:** one clean run from start to ending (36.6 game minutes), all three endings reached, two of them in part runs. Open:
    - the plan `one_hand` (holding on to his hand) ends in `end.co_two` instead of `end.co_one` (three runs). Changes for it in `CoopNight3.Parted.cs` and `Core/Coop.cs` are in and have not been proven;
-   - NullReference in co3.05 on the guest (seen before the last changes); a run in which the guest was cut off 18 times ended with 2335 errors on the host in co3.05, the first ones from the text of the interface (`TextUtilities.GetTextCoreSettingsForElement`);
+   - NullReference in co3.05 on the guest (seen before the last changes); a run in which the guest was cut off 18 times ended with 2335 errors on the host in co3.05, the first ones from the text of the interface (`TextUtilities.GetTextCoreSettingsForElement`): that text error is EXPLAINED and repaired on 1 January, see "The other ways to play"; whether another one is behind it has not been looked at;
    - memory of the guest grew by about 1 GB every 30 seconds after it hung in co2.02; cause unknown. Watch the memory of every run;
    - whole runs with a bad line, with cut-offs and with the host gone; nobody has played it by hand or over the internet.
 5. **Weight for phones.** DONE (1 January): `StreamingAssets/sight.json` is new, made from the models of today (8708 things and parts, 949 of them new; no input changed while it ran). The old map left out small and distant things that are in view; the new one aims at them too and shows more. Counted with it: 192 of 240 places inside the budget (80 percent, aim 90), the worst 1.40 times over; in chapters 0 and 1 only 10 of 26 inside, the worst 1.27. With the old map it was 198 of 240, counted twice. STILL OPEN: no number from the engine. **FAULT, repaired on 1 January (not yet seen in the engine): holes in the floor and ceiling of the large halls on phones.** `World/Merged.cs` makes a room lighter as a whole and cuts it into parts afterwards; where two parts stand at different levels a large triangle is drawn by neither. Worked out with the real models: up to 0.9 percent of all directions in `concourse_g`, 1.1 in `concourse_f`. Remedy, now in the code: each part is cut out first and made lighter by itself (0.03 and 0.14 percent left, 1 to 2 percent more triangles). It compiles; it has not run in the engine.
@@ -41,7 +41,7 @@ DONE, heard in the recording (loudness over 0.4 s, in LUFS):
 - c5.03: the glass floor was quieter than the steps before it (-20 to -27), now -15.5, the loudest moment of the night. New version of `glass_shatter`, and it is no longer taken away with the other sounds.
 - c5.05: the applause he stands in was taken away together with the building (-40), now -25 to -28; the single hands at the end -31; `applause_to_one` -34, now -23; the camera going off -34, now -22.
 - Hunters are heard further off (44 m). Rise above what was there: c2.05 2 to 4-7 dB, c2.22 2 to 6-8 dB. Side and behind are right wherever they could be measured.
-- Sounds with a place that could not be heard from it (`body_fall`, `cam_rec`, `ui_` at a place) are heard. Music by day is a little quieter, so that the day is no longer louder than the night.
+- Sounds with a place that could not be heard from it (`body_fall`, `cam_rec`, `ui_` at a place) are heard. Music by day is a little quieter (not enough, see below).
 - After closing a task is no reward: `ui_objective_night`, `ui_objective_done_night` (pencil or chalk and a low note, no resolved fifth).
 
 DONE in code, NOT recorded afterwards: `peeky_stitch` and `peeky_hum` further and louder, `doll_jingle` louder (faint in c4.04 and c4.05 before). `clap` is in the recording of c5.05.
@@ -55,7 +55,53 @@ Asked of whoever works in `Story/Chapters`:
 - `Reels.cs`, jingle in the shaft: was .45; listen again first, the sound itself is louder now.
 - c2.10 and c4.24: with somebody who takes his time, are the engine, the lens, the scrape and his car heard at all?
 
+## The sound of the whole night, checked by a second person (1 January, evening): DONE, with corrections
+Recorded again from the running game at normal speed, without picture: c1.02 to c1.12; c1.12 to the menu in one go with nine deaths (59 minutes); all five endings. The long run was made before the last three repairs (bare tone, scrapes, deeper ducking); those were recorded in c2.02, c2.08, c3.05 to c3.07, c3.21, c4.07 and end.7 only. Automatic player; no human ear has judged it. Loudness in LUFS, true peak in dBTP.
+
+Not true as it was written, repaired and measured again:
+- "The day is no longer louder than the night": day -21.2, chapter 2 -24 to -31. Day music and crowd lowered (`AudioDirector.ByDay`), day now -24.5; the night in one go -25.1.
+- Fit for streams: in the worst mix of the game's own loud sounds the limiter let +0.06 dBTP through. It now looks between the samples too: -1.02. Highest in the recordings -1.6.
+- `end.7_take_his_hand` had never been recorded: 38 s of digital zero in pieces while Peeky sits beside him. The bare tone of a room now never goes out altogether (-53). No zero left.
+- Mono did not exist. Option `Mono` under sound, recorded: difference of the two sides 31 dB under the sum (8 dB without it). What is left is the room's echo, which the engine adds behind our filter; the limiter does not see it either.
+- "Writes down the sounds that matter": nothing was written for the hummed notes, the thread, breathing close by, steps overhead, the servo, turning heads, keys, a buzzing phone, the screaming machines, the whispered name, the doll's tune. Written now; the same words never stand there twice.
+- The slider for menus did nothing while the game was paused. It works at once.
+- Scrapes and his steps carry further, and the building ducks deeper for them. Rise above what was there: c3.21 0.2 to 2.7 dB, c3.07 3.4 to 4.2.
+
+True as written: c5.03 (-14.7 with the new glass), c4.01 slam, c3.05 without any hunter. All 740 sound names in code and story have a recording; `guard_mumble` falls back to the whistle on purpose; no file is silent. Volume sliders work (recorded with master at half and voices at zero).
+
+Voices: 312 of 935 lines given to a speech recogniser. It found single short words, no sentence. Twelve persons told apart by measurement in 97 % (Danny at seven 60 %, taken for the other child). Danny's six feelings 75 %; afraid only 50 %, taken for spent or shouting. The others have hardly more than one feeling each.
+
+WEAK: c2.02 first scrape rises only 0.7 dB at 14 m; his soft steps (c3.09, c4.21) 0.5 to 0.7; c2.08 before the death and c4.07 are very quiet (-40, -37).
+
+Asked of whoever works in `Story/Chapters`: `Ch2.First.cs`, `FirstSound`: volume .6 to .95. `Endings.TakeHisHand.cs`, part C: once he sits, let the house come back (state `Led` or `Dormant` instead of `Display`); "nobody minds" is played in the same emptiness as danger.
+
+## The other ways to play, and the frame around the game (1 January)
+Played by the automatic player without picture and sound, from the menu to the menu. `-walk first,settings,pages,story,practice,run,continue,again,wipe,hurt` makes it press the lines of the menu itself (`UI/Service/UIService.Walk.cs`; exit 0 good, 2 wrong or stuck, 3 exception). `-wipe` keeps `settings.json`.
+
+DONE, each with a run that ended with 0 and without errors:
+- First start, all 64 settings on 7 tabs (each one changed, put back, on the disk), every page of the menu, pause, back to the checkpoint, quit, Continue.
+- Story from the first scene to the menu on Viewer with the morning (5 deaths).
+- Against the clock from the menu to the menu: Creator with the red light (2333 s of the game, 3 deaths), Lost with the morning (2588 s, 12 deaths). The card, the table and the ending are kept, the saved night is not touched, the run does not count as a night.
+- A damaged save with an older one behind it goes on from the older one; with nothing behind it a new night starts. Both are said.
+- A second night on Lost, in two parts: from the first scene to c3.07, and from c3.08 to the menu with the red light (2 deaths). c3.07 itself: see WEAK.
+- After an ending: Continue offers a chapter of the same night, New Game begins another night that knows of the first, and "wipe" takes all memory and leaves the save and the settings.
+- Practice of chapter 2: ends with the card and goes back to the menu.
+
+FAULTS found and repaired:
+- **c2.21, the backpack could not be taken** from some places at the sofa: its own body counted as a wall before his hand (`Player/WaySpots.cs`). Two of five starts stood there for good; after it the same seeds go on. Concerned every thing of the night that has a body and no spot of its own.
+- **Runs without a screen broke off in thumbnails, in c4.08, in the epilogue and in co3.05** with the text error. Without a graphics device no font has a texture, and only panels with a picture of their own are drawn. No player can meet it. Such panels stay undrawn there (`UIService.Panel`, `Endings.Stage.cs`).
+- **A damaged save was announced where nobody could see it** (a toast behind the menu), and it said an older one had been loaded when there was none. Now a page that waits for OK, and a text for each case. The warning about little memory on phones had the same fault.
+- **c3.07 on Lost in a second night:** the engine wanted eight seconds twice, with the valve in between and the whole hall awake; 45 deaths and no way out. On Lost it starts at the first full try now.
+- The help, the foot and the notes of the menus grow with the text size; the foot names the pad buttons when a pad is in his hands. A frame limit of 1 to 29 did nothing and is gone. Push-to-talk was promised and had nothing behind it: gone. Votes for co1.03 and co1.04 are gone for the same reason.
+- "New Game" after an ending says that it will not be the same night. A run against the clock no longer makes the next story a second night.
+
+NOT PROVEN: no picture of any of these pages after the changes; no human hand; the connection to a real chat (only its rules are tested); the card and the feed as somebody who streams sees them.
+
+WEAK: whoever quits while the epilogue runs starts again at the last door (point 4 above). c3.07 on Lost is uneven for the automatic player: 0 and 8 deaths, and 12 without getting through before the time was up, in three second nights (the third start went through at the first try when it was repeated); 4 and 0 in two first ones. Every attempt after a death is harder than the first: the first figure no longer only teaches, they kill from the fuel on, and Lost keeps nothing. It may be a place to give up. Proposal for `Ch3.Engine.cs`, `StartIt`: `c.ByDiff(.85f, 1.05f, 1.15f)` instead of `1.25f`; not tried.
+
 ## Tests to run
+- EditMode, new: `AudioLogicTests` (`NothingBetweenTheSamplesIsLouderThanTheLimit`, `OneEarHearsEverything`, `WhatOnlyTheEarWasToldIsWrittenDown`, `TheDayLeavesRoomForTheNight`, `TheQuietIsNeverABrokenConnection`), `CaptionsCount`; settings page with the new row `Mono`. Outside the engine: Audio 46, Core 383, UI 69 passed, 0 failed; 65 need the engine.
+- PlayMode: `WalkTests` (new: every page of the menu answers; a new night, a pause and back to it on all three difficulties; a practised chapter ends where it began). EditMode: `UILogicTests`, `ModesLogicTests`, `RunRulesTests`, `SaveTests`, `NightJobsTests`. Outside the engine: UI 79, Modes 189, Core 435, Tasks 31 passed; 4 need the engine and have not run.
 - EditMode: `AudioLogicTests` (4 need the engine), `NightThingsTests.WhenItLiesOnTheFloorItIsQuiet`, `WorldLogicTests` (penned vacuums). Outside the engine: Audio 41, Core 383, World 64 passed, 0 failed; 119 need the engine and have not run.
 - PlayMode: shutters turned down by the dial and run by motor (one slam, slats once), section switches (`NightWork`), penned vacuums, glass floor and applause in c5.03 to c5.05.
 - The asset catalog must be made anew: two new sounds (`ui_objective_night`, `ui_objective_done_night`).
@@ -77,3 +123,8 @@ Test of the first package on a Redmi 12 (two pictures of the counter, heat, memo
 - `c4.01`: two captions for sounds lie on top of each other ([breaker trips] and [shutter rattling]).
 - Sign `AUTHORISED STAFF ONLY` (`tools/blender/props/make_prints.py` line 155): the mall is American, so AUTHORIZED.
 - Sound requests 1 to 3 of the sound team (chapel calm, first scrape at 14 m, quiet under the chain) are in the code since 1 January 18:00; to be heard in `c3.06`, `c2.02`, `c4.07`.
+- Creature in the torch (1 January 20:00; `d3/e010` c3.07, `d4/e003` to `e006` c3.02): chin, chest and sleeve burn to plain white and pink, the fur is gone, and fully lit he looks like a plush toy. In `sc2_08/e002` (c2.08, behind glass, only the face in red) he is at his best. Near and lit from below must stay under white and keep the fur; the rest of him belongs in the dark.
+- `c3.02` e001, `c3.07` e001, `c3.09` d5: a big reddish rag with a torn edge covers the lower half of the picture. Probably his own jacket seen from inside when the camera looks back or he crouches. Find out if a player can see it; if so, hide that part.
+- `c2.08` (e002): two sound captions lie on each other ([camera lens focusing] and [finger tapping glass]), as in `c4.01`. One rule for all: one under the other.
+- `c2.09`: torch on the ceiling is a hard white disc.
+- Done 1 January 20:00, to be heard or played: `FirstSound` volume .95; engine noise on Lost 1.15 (`Ch3.Engine.cs`); AUTHORIZED in `make_prints.py` (the picture of the sign must be made anew). Left open: `Endings.TakeHisHand.cs` part C, the sounds of the house coming back once he sits (`Display` keeps them away; `Dormant` may hide him, `Led` may make him walk).

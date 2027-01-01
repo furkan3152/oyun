@@ -5,6 +5,12 @@ namespace OneWatching
     // co2.06. One winds and feels it, one holds the brake and sees it. CARRIES ONE. Whoever has him at the end was given him by a hand on a wheel.
     public sealed partial class CoopNight2
     {
+        static int crates;
+        /// <summary>The crate stands again where it was, but not while somebody is at the wheel behind it: there is no other way out of that corner.</summary>
+        static async void PutsBack(GameObject crate)
+        {
+            int mine = crates; try { while (crate && mine == crates) { bool near = false; for (int i = 0; i < 2; i++) near |= At(i) is { } p && Mathf.Abs(p.y - crate.transform.position.y) < 2f && Flat(p, crate.transform.position) < 3f; if (!near || G.Game is { InMenu: true }) { crate.SetActive(true); return; } await Awaitable.WaitForSecondsAsync(.5f); } } catch (OperationCanceledException) { }
+        }
         const string InTheWay1 = "loading_crate_2", InTheWay2 = "loading_crate_small_1", Winder = "two_winder"; const int /** said */ HowD = 1, HowZ = 2, HeavyD = 4, HeavyZ = 8, /** facts */ Loaded = 1, HeRides = 2, HeRode = 4, HeClimbs = 8, HeIsBelow = 16, TagUp = 32;
         static Beat Hoist() => new PairBeat
         {
@@ -22,7 +28,7 @@ namespace OneWatching
         static void HoistSetup(StoryContext c, int step)
         {
             Begin(c, I == 0 ? "food_center" : "loading_center", MusicState.Dread); if (c.Loading && G.Player != null) { bool up = I == 0 && Two; G.Player.Teleport(up ? AtBrake + Vector3.forward * 1.6f : AtWheel + Vector3.forward * 1.8f, 180f); } wind[0] = wind[1] = 0; brake[0] = brake[1] = false; if (step == 0 && c.Decides) { c.Two.Set(Who, 0); if (CrankOf() < 0) G.Things?.Give(Crank); }
-            foreach (var id in new[] { InTheWay1, InTheWay2 }) if (G.World?.Prop(id) is { } crate && crate) { crate.SetActive(false); c.OnLeave(() => { if (crate) crate.SetActive(true); }); }
+            foreach (var id in new[] { InTheWay1, InTheWay2 }) if (G.World?.Prop(id) is { } crate && crate) { crates++; crate.SetActive(false); c.OnLeave(() => PutsBack(crate)); }
             Voices(c, (HowD, L("co2_06_danny_01", "co2_06_zoe_02")), (HowZ, L("co2_06_zoe_01", "co2_06_danny_02")), (HeavyD, L("co2_06_danny_02")), (HeavyZ, L("co2_06_zoe_02")));
             Hears(c, (who, act) => { if (act == "tip") Set(c, Loaded); else if (act.StartsWith("w", StringComparison.Ordinal) && int.TryParse(act.Substring(1), out int w)) wind[who] = Math.Sign(w); else if (act.StartsWith("b", StringComparison.Ordinal)) brake[who] = act == "b1"; }); Cab(c);
         }

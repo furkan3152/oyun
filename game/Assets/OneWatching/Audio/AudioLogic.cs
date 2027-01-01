@@ -37,6 +37,9 @@ namespace OneWatching.Audio
     {
         /// <param name="amount">0 = the room as it is, 1 = nothing left but you</param><param name="order">0 leaves first</param>
         public static float LayerGain(float amount, int order, int count) { float w = 1f / Mathf.Max(1, count), t = Mathf.Clamp01((amount - order * w) / (w * .85f)); return 1f - t * t * (3f - 2f * t); }
+        /// <summary>The same for the air of a room. The last of it, the bare tone, never goes out altogether: measured in end.7 the whole of "nobody minds" was digital zero for twelve seconds on end, and on a stream that is a broken connection and no silence.</summary>
+        public static float AirGain(float amount, int order, int count) { float g = LayerGain(amount, order, count); return order == count - 1 ? Mathf.Max(Bare, g) : g; }
+        public const float Bare = .3f;
         /// <summary>From where he is and what he does. Distance is the walking path of the sound, not the straight line.</summary>
         public static float FromPeeky(PeekyState s, float distance, float attention)
         {

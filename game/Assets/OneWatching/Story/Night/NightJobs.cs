@@ -20,12 +20,12 @@ namespace OneWatching
         public bool Pour(float dt) { if (Fuel >= 1f) return false; Fuel = Math.Min(1f, Fuel + dt / PourSeconds); return Fuel >= 1f; }
         /// <summary>Nothing goes into the pipes before there is fuel. How well he did it is not asked.</summary>
         public bool Valve() { if (Fuel < 1f) return false; Pressure = 1f; return true; }
-        /// <param name="down">his hand is on the starter (the wedge counts as well)</param><param name="lost">after the first try somebody turns the valve a quarter down</param><param name="again">a night that is not the first: it wants two tries</param>
+        /// <param name="down">his hand is on the starter (the wedge counts as well)</param><param name="lost">after the first try somebody turns the valve a quarter down</param><param name="again">a night that is not the first: it wants two tries. Not on Lost: eight seconds with the whole hall awake are enough, twice eight nobody got through (45 deaths of the automatic player)</param>
         public Tell Tick(bool down, Difficulty d, bool again, float dt)
         {
             if (Running) return Tell.None; if (Pressure > 0f && held <= 0f) Pressure = Math.Max(0f, Pressure - Bleed * dt);
             if (!(down || Wedged) || held <= 0f && Wants != Lacks.Nothing) { if (held <= 0f) return Tell.None; Failed(d); return Tell.LetGo; }
-            bool began = held <= 0f; held += dt; if (held < Hold(d)) return began ? Tell.Cranks : Tell.None; if (again && Tries == 0) { Tries++; held = 0f; Wedged = false; /* it had everything and he let go of nothing: the valve is left alone, on Lost as well */ return Tell.Coughs; } Running = true; held = 0f; Wedged = false; return Tell.Runs;
+            bool began = held <= 0f; held += dt; if (held < Hold(d)) return began ? Tell.Cranks : Tell.None; if (again && Tries == 0 && d != Difficulty.Lost) { Failed(d); return Tell.Coughs; } Running = true; held = 0f; Wedged = false; return Tell.Runs;
         }
         void Failed(Difficulty d) { held = 0f; Wedged = false; if (Tries++ == 0 && d == Difficulty.Lost) Pressure = Math.Max(0f, Pressure - Quarter); }
         /// <summary>Two at one engine: what either of them has done is done.</summary>

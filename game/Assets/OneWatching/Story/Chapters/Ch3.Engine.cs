@@ -30,7 +30,7 @@ namespace OneWatching
         }
         static async Awaitable StartIt(StoryContext c)
         {
-            if (EngineOn) return; c.Objective("c3_07_obj", "generator_fuel", "c3_07_ui_01_hint"); int awake = 0; float loud = -99f; bool warned = false, asked = false, teaching = false; float speed = c.ByDiff(.85f, 1.05f, 1.25f);
+            if (EngineOn) return; c.Objective("c3_07_obj", "generator_fuel", "c3_07_ui_01_hint"); int awake = 0; float loud = -99f; bool warned = false, asked = false, teaching = false; float speed = c.ByDiff(.85f, 1.05f, 1.15f);
             var plate = Plate(c, "sign_starter", "plate_starter", "generator_main", .75f, 1.35f); c.Beside(async b => { await b.Until(() => b.Near("generator_main", 2.4f) || Flat(plate, b.Me) < 2.2f); if (b.First("c3_07_sign")) G.UI?.Toast(StoryContext.T("c3_07_sign"), 6f); });
             void Tells(string what)
             {

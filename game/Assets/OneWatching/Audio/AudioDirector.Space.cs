@@ -90,7 +90,7 @@ namespace OneWatching.Audio
             MindLayers(style == "bedroom");
             for (int i = 0; i < ambience.Count; i++)
             {
-                var l = ambience[i]; l.Gain = Mathf.MoveTowards(l.Gain, l.Target, dt * .8f); float g = l.Gain * Subtraction.LayerGain(subtraction, l.Order, AmbOrders) * bus[(int)Bus.Ambience]; l.S.volume = g * .8f;
+                var l = ambience[i]; l.Gain = Mathf.MoveTowards(l.Gain, l.Target, dt * .8f); float g = l.Gain * Subtraction.AirGain(subtraction, l.Order, AmbOrders) * bus[(int)Bus.Ambience]; l.S.volume = g * .8f;
                 if (l.Gain <= 0 && l.S.isPlaying) l.S.Stop(); else if (l.Gain > 0 && !l.S.isPlaying) { l.S.timeSamples = Random.Range(0, Mathf.Max(1, l.S.clip.samples - 1)); l.S.Play(); }
             }
         }

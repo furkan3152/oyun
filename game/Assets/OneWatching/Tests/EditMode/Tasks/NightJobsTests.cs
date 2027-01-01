@@ -27,7 +27,7 @@ namespace OneWatching.Tests
             var e = Ready(); Hold(e, 1f, Difficulty.Lost); e.Tick(false, Difficulty.Lost, false, .05f); Assert.AreEqual(.75f, e.Pressure, .01f); Assert.AreEqual(EngineJob.Lacks.Pressure, e.Wants); e.Valve(); Hold(e, 1f, Difficulty.Lost); e.Tick(false, Difficulty.Lost, false, .05f); Assert.AreEqual(EngineJob.Lacks.Nothing, e.Wants, "only after the first try");
         }
         [Test] public void TheSecondNightWantsTwoTries() { var e = Ready(); Assert.AreEqual(EngineJob.Tell.Coughs, Hold(e, 7f, Difficulty.Creator, true)); Assert.IsFalse(e.Running); Assert.AreEqual(EngineJob.Tell.Runs, Hold(e, 7f, Difficulty.Creator, true)); }
-        [Test] public void OnTheHardestSecondNightTheValveIsNotWorkedTwice() { var e = Ready(); Assert.AreEqual(EngineJob.Tell.Coughs, Hold(e, 9f, Difficulty.Lost, true)); Assert.AreEqual(EngineJob.Lacks.Nothing, e.Wants); Assert.AreEqual(EngineJob.Tell.Runs, Hold(e, 9f, Difficulty.Lost, true)); }
+        [Test] public void OnLostEightSecondsAreEnoughInEveryNight() { var e = Ready(); Assert.AreEqual(EngineJob.Tell.Runs, Hold(e, 9f, Difficulty.Lost, true)); }
         [Test] public void ThePorcelainHandHoldsIt() { var e = Ready(); e.Wedged = true; var t = EngineJob.Tell.None; for (int i = 0; i < 140 && t != EngineJob.Tell.Runs; i++) t = e.Tick(false, Difficulty.Creator, false, .05f); Assert.AreEqual(EngineJob.Tell.Runs, t); Assert.IsFalse(e.Wedged); var back = SaveJson.Parse<EngineJob>(SaveJson.Text(e)); Assert.IsTrue(back.Running); Assert.AreEqual(1f, back.Fuel); }
 
         static ConsoleSections Four() => ConsoleSections.Of(new[] { "WEST", "EAST", "UPPER", "BELOW", "WEST", null }, "UPPER");

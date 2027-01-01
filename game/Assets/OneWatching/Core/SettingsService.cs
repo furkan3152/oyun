@@ -10,7 +10,7 @@ namespace OneWatching
     [ServiceProvider(-900), DefaultExecutionOrder(-900)]
     public sealed class SettingsService : MonoBehaviour, ISettings
     {
-        readonly SettingsStore store = new(); string path; bool dirty, applyGfx, applyWindow; float saveAt; bool ready;
+        readonly SettingsStore store = new(); string path; bool dirty, applyGfx, applyWindow, applyRate; float saveAt; bool ready;
         UniversalRenderPipelineAsset live; RenderPipelineAsset liveSource; int liveLevel = -1; Camera lastCam; int appliedAa = -1; string upscaler; int upscalerIn; float eased = 1f; int lines;
         VolumeProfile look; Bloom bloom; FilmGrain grain; MotionBlur blur; LiftGammaGain lift; ScreenSpaceAmbientOcclusionVolumeOverride ao;
         public event Action<string> Changed;
@@ -34,17 +34,18 @@ namespace OneWatching
         {
             dirty = true; saveAt = Time.unscaledTime + 1.5f; // sliders fire often: write once they rest
             if (key.StartsWith("gfx_", StringComparison.Ordinal) || key == Cfg.Brightness) applyGfx = true;
-            else if (key == Cfg.VSync || key == Cfg.FpsCap || key == Cfg.Fullscreen || key == Cfg.ResWidth || key == Cfg.ResHeight) applyWindow = true;
+            else if (key == Cfg.VSync || key == Cfg.FpsCap) applyRate = true;
+            else if (key == Cfg.Fullscreen || key == Cfg.ResWidth || key == Cfg.ResHeight) applyWindow = true;
             else if (key.StartsWith("vol_", StringComparison.Ordinal)) G.Audio?.SetVolume(key.Substring(4), store.Get(key, 1f));
             Changed?.Invoke(key);
         }
-        public void Save() { dirty = false; try { AtomicFile.Write(path, store.ToText()); } catch (Exception x) { Debug.LogWarning("Settings: cannot save: " + x.Message); } }
-        public void ApplyAll() { applyGfx = applyWindow = true; foreach (var d in Cfg.All) if (d.Key.StartsWith("vol_", StringComparison.Ordinal)) G.Audio?.SetVolume(d.Key.Substring(4), store.Get(d.Key, d.Value)); Apply(); }
+        public void Save() { dirty = false; if (GameState.Second) return; try { AtomicFile.Write(path, store.ToText()); } catch (Exception x) { Debug.LogWarning("Settings: cannot save: " + x.Message); } }
+        public void ApplyAll() { applyGfx = applyWindow = applyRate = true; foreach (var d in Cfg.All) if (d.Key.StartsWith("vol_", StringComparison.Ordinal)) G.Audio?.SetVolume(d.Key.Substring(4), store.Get(d.Key, d.Value)); Apply(); }
 
         void LateUpdate()
         {
             if (dirty && Time.unscaledTime >= saveAt) Save();
-            if (applyGfx || applyWindow) Apply();
+            if (applyGfx || applyWindow || applyRate) Apply(); Follow();
             if (upscalerIn > 0 && --upscalerIn == 0) (RenderPipelineManager.currentPipeline as UniversalRenderPipeline)?.SetUpscaler(upscaler);
             if (live && (Tiers.Ease != eased || Screen.height != lines)) Scale();
             var cam = G.Player?.Cam; if (cam != null && (cam != lastCam || appliedAa < 0)) Camera(cam);
@@ -54,19 +55,33 @@ namespace OneWatching
         void Apply()
         {
             if (!ready) return;
+            if (applyRate) { applyRate = false; Rate(); }
             if (applyWindow) { applyWindow = false; Window(); }
             if (applyGfx) { applyGfx = false; Graphics(); }
         }
+        static bool Bot => G.Game?.Cmd != null && G.Game.Cmd.Autoplay; static bool Windowless => Application.isMobilePlatform || Application.isEditor || Application.isBatchMode || Bot;
+        void Rate()
+        {
+            bool bot = Bot; int cap = Mathf.RoundToInt(store.Get(Cfg.FpsCap, 0));
+            QualitySettings.vSyncCount = !bot && store.On(Cfg.VSync, true) ? 1 : 0; Application.targetFrameRate = bot || cap < 30 ? -1 : cap;
+            if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = cap < 30 ? Tiers.Now.Fps : Mathf.Min(cap, 60); } // the battery decides the rate
+        }
+        /// <summary>Only when he has chosen something about the window here: one that he has dragged to his own size keeps it.</summary>
         void Window()
         {
-            bool bot = G.Game?.Cmd != null && G.Game.Cmd.Autoplay; int cap = Mathf.RoundToInt(store.Get(Cfg.FpsCap, 0));
-            QualitySettings.vSyncCount = !bot && store.On(Cfg.VSync, true) ? 1 : 0; Application.targetFrameRate = bot || cap < 30 ? -1 : cap;
-            if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = cap < 30 ? Tiers.Now.Fps : Mathf.Min(cap, 60); return; } // the screen is always the whole screen, and the battery decides the rate
-            if (Application.isEditor || bot || Application.isBatchMode) return;
+            if (Windowless) return; windowAt = Time.unscaledTime;
             var mode = store.On(Cfg.Fullscreen, true) ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed; int w = Mathf.RoundToInt(store.Get(Cfg.ResWidth, 0)), h = Mathf.RoundToInt(store.Get(Cfg.ResHeight, 0));
             var desk = Screen.currentResolution; if (w < 640 || h < 360) { bool full = mode != FullScreenMode.Windowed; w = full ? desk.width : Mathf.Min(1600, desk.width * 4 / 5); h = full ? desk.height : w * 9 / 16; }
             if (Screen.width != w || Screen.height != h || Screen.fullScreenMode != mode) Screen.SetResolution(w, h, mode);
         }
+
+        /// <summary>Alt and Enter, or the button of the system: what stands in the settings is what he sees, and the next start is like this one.</summary>
+        void Follow()
+        {
+            bool full = Screen.fullScreen; if (Windowless || full == store.On(Cfg.Fullscreen, true) || Time.unscaledTime - windowAt < 3f) { otherFor = 0f; return; } if ((otherFor += Time.unscaledDeltaTime) < 1f) return;
+            otherFor = 0f; store.Set(Cfg.Fullscreen, full ? 1f : 0f); applyWindow = false;
+        }
+        float windowAt, otherFor;
 
         static int Level(int shadows, bool aoOn) => shadows <= 0 && !aoOn ? 0 : shadows >= 2 ? 2 : 1;
         void Graphics()

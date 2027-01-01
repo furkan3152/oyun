@@ -89,7 +89,7 @@ namespace OneWatching
         /// <summary>Both machines, both ends. The job moves it; here is what the arms feel, what the corners do, and what comes with it.</summary>
         static async Awaitable HaulOn(StoryContext c, DrumWay way, bool store)
         {
-            c.ObjectiveAt("co2_04_ui_01", store ? StoryContext.Pos("chapel_door") : WayB[WayB.Length - 1], "co2_04_ui_01_hint"); var carry = new PairCarry(PairCarry.Drum); var corners = way.Corners(); float before = way.Metres(c.Two.Job?.Work ?? 0f); int undone = c.Two.Job?.CatchUndos ?? 0; float alone = 0f, roll = 0f, talk = 0f; bool lifted = false; var hands = new GameObject[2]; if (Auto) c.Beside(DrumBot);
+            c.ObjectiveAt("co2_04_ui_01", store ? StoryContext.Pos("chapel_door") : WayB[WayB.Length - 1], "co2_04_ui_01_hint"); var carry = new PairCarry(PairCarry.Drum); var corners = way.Corners(); float before = way.Metres(c.Two.Job?.Work ?? 0f); int undone = c.Two.Job?.CatchUndos ?? 0; float alone = 0f, roll = 0f, talk = 0f, held = -1f, still = 0f; bool lifted = false; var hands = new GameObject[2]; if (Auto) c.Beside(DrumBot);
             while (true)
             {
                 var job = c.Two.Job; if (job == null) { await c.Frame(); continue; } float m = way.Metres(job.Work); bool a = Hands(0), b = Hands(1), mine = Hands(I); Vector3 wishMe = G.Coop?.MyWish ?? Vector3.zero, wishHim = Two ? Him.Wish : wishMe; int front = Front(); bool light = store && m >= way.LightFrom && m < way.Length - .3f; carry.Ease = light ? DrumWay.Light / PairCarry.Pace : 1f;
@@ -101,8 +101,14 @@ namespace OneWatching
                 // whoever walks forwards steers the other one
                 talk -= c.Dt; if (mine && front == 1 - I && talk <= 0f && !CoopTalk.On) foreach (var (at, right) in corners) if (at - m is > 0f and < 1.6f) { talk = 7f; Steer(c, right); break; }
                 if (store && m > before) Passed(c, before, m, front); before = m;
-                Third(c, hands, light); if (c.Decides) { if (job.CatchUndos > undone) { undone = job.CatchUndos; job.Set(way.LegBack(job.Work)); } alone = a || b || Seen(drumAt) || c.Room == "chapel" ? 0f : alone + c.Dt; if (store && alone > 60f) { alone = 0f; if (job.UndoByHim(c.Two, false)) job.Set(way.LegBack(job.Work)); } } await c.Frame();
+                Third(c, hands, light); if (c.Decides) { if (Mathf.Abs(job.Work - held) > .05f) { held = job.Work; still = 0f; } else if ((still += c.Dt) > 8f && Aside(still > 25f)) still = 5f; if (job.CatchUndos > undone) { undone = job.CatchUndos; job.Set(way.LegBack(job.Work)); } alone = a || b || Seen(drumAt) || c.Room == "chapel" ? 0f : alone + c.Dt; if (store && alone > 60f) { alone = 0f; if (job.UndoByHim(c.Two, false)) job.Set(way.LegBack(job.Work)); } } await c.Frame();
             }
+        }
+        /// <summary>Nothing moves any more, because one of them stands in the narrow place between the shelves. When nobody looks it is not there any longer.</summary>
+        static bool Aside(bool now)
+        {
+            foreach (var id in watchIds) if (G.Enemies?.Mannequin(id) is { } m && m.Transform) { var at = m.Transform.position; bool near = Flat(at, drumAt) < 2.6f; for (int i = 0; i < 2; i++) near |= At(i) is { } p && Flat(at, p) < 2.2f; if (!near || (now ? Angle(0, at + Vector3.up) < 35f || Angle(1, at + Vector3.up) < 35f : Seen(at))) continue; Gone(id); return true; }
+            return false;
         }
         /** who walks backwards, his face to the other one: 0, 1 or -1 */ static int Front() { if (At(0) is not { } a || At(1) is not { } b) return -1; return Vector3.Dot(a - b, drumWay) > 0f ? 0 : 1; }
         /// <summary>Said by himself, on both machines, when his picture is the one that shows the corner.</summary>

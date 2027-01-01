@@ -320,6 +320,12 @@
     "vo": false,
     "beat": "sys"
   },
+  "core_open_already": {
+    "who": "ui",
+    "text": "The game is already open in another window.",
+    "vo": false,
+    "beat": "sys"
+  },
   "core_save_failed": {
     "who": "ui",
     "text": "Couldn't save. Check your free disk space.",

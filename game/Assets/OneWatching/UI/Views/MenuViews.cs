@@ -122,7 +122,7 @@ namespace OneWatching.UI
             {
                 bool second = b.Slot.EndsWith("2", StringComparison.Ordinal); string part = b.Action == GameAction.Move && !b.Pad ? "_" + b.Slot.TrimEnd('2') : ""; string key = b.Action + part; if (second) continue; // the second key stays as a silent alternative
                 if (!rows.TryGetValue(key, out var row)) { rows[key] = row = El.Div("cam-row", El.Div("cam-mark"), El.Txt(T.S("ui_act_" + b.Action.ToString().ToLowerInvariant() + part), "osd cam-name"), El.Div("cam-bind none"), El.Div("cam-bind none")); list.Body.Add(row); }
-                var label = El.Txt(b.Label, "osd cam-bind-t"); var cell = El.Div(b.Changed ? "cam-bind changed" : "cam-bind", label); int at = b.Pad ? 3 : 2; row.RemoveAt(at); row.Insert(at, cell); if (b.Pad && (b.Action == GameAction.Move || b.Action == GameAction.Look) || b.Action == GameAction.Look) { cell.Is("fixed", true); continue; }
+                var label = El.Txt(b.Label, "osd cam-bind-t"); var cell = El.Div(b.Changed ? "cam-bind changed" : "cam-bind", label); int at = b.Pad ? 3 : 2; row.RemoveAt(at); row.Insert(at, cell); if (GameInput.Fixed(b.Action, b.Pad)) { cell.Is("fixed", true); continue; }
                 var bind = b; Button(cell, () => { if (GameInput.Rebinding) return; waiting = cell; cell.Is("wait", true); label.Set("..."); help.Set(T.S(bind.Pad ? "ui_keys_press_pad" : "ui_keys_press")); GameInput.Rebind(bind.Action, bind.Slot, _ => { waiting = null; if (IsOpen && group == "keys") { int i = Index; float y = list.Position; Open("keys"); Focus(i, true); list.By(y); } }); }, T.S("ui_keys_help"));
             }
             Line(T.S("ui_set_reset"), () => { GameInput.ResetBindings(); Open("keys"); }, T.S("ui_keys_reset_help"), null, "cam-reset");

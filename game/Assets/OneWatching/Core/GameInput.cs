@@ -45,12 +45,12 @@ namespace OneWatching
         public static TouchHands Hands => hands; public static TouchPlan Glass { get; private set; } = new();
         /// <summary>The prompt glyphs must change: another device is in use, or a binding changed.</summary>
         public static event Action LabelsChanged;
-        /// <summary>A gamepad that was in use has been unplugged.</summary>
-        public static event Action GamepadLost;
+        /// <summary>The gamepad that was in use has been unplugged, and nothing else has been touched since: whoever can stop the game does.</summary>
+        public static bool PadGone { get; private set; }
         static string BindingsPath => Path.Combine(Application.persistentDataPath, "bindings.json");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); closed = false; tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = touch = false; glassAt = -99f; tilt = default; hands.Clear(); Glass = new TouchPlan(); Array.Clear(lifted, 0, lifted.Length); LabelsChanged = null; GamepadLost = null; }
+        static void ResetStatics() { op?.Dispose(); op = null; if (map != null) { InputSystem.onDeviceChange -= OnDevice; map.Disable(); map.Dispose(); } map = null; entries = null; suspended.Clear(); closed = false; tickFrame = -1; vMove = vLook = vLookNow = default; idle = 0; pad = touch = false; glassAt = -99f; tilt = default; hands.Clear(); Glass = new TouchPlan(); Array.Clear(lifted, 0, lifted.Length); LabelsChanged = null; PadGone = false; }
 
         static Entry E(GameAction a) { Init(); return entries[(int)a]; }
         static void Init()
@@ -116,7 +116,7 @@ namespace OneWatching
             if ((kb != null && kb.anyKey.isPressed && !(touch && kb.escapeKey.isPressed)) || (!ghosts && mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed))) { active = true; padNow = touchNow = false; }
             if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.09f || gp.rightStick.ReadValue().sqrMagnitude > 0.09f)) { active = true; padNow = true; touchNow = false; }
             if (hands.Came) { touchNow = true; padNow = false; } if (padNow != pad || touchNow != touch) { pad = padNow; touch = touchNow; LabelsChanged?.Invoke(); }
-            if (active) idle = 0; else if (Application.isFocused && !(pad && gp == null)) idle += Time.deltaTime;
+            if (PadGone && (gp != null || kb != null && kb.anyKey.isPressed || mouse != null && mouse.leftButton.isPressed || hands.Any)) PadGone = false; if (active) idle = 0; else if (Application.isFocused && !PadGone) idle += Time.deltaTime;
         }
 
         /// <summary>The back button of a phone arrives as Escape. It is part of the glass and not a keyboard somebody has plugged in.</summary>
@@ -226,11 +226,13 @@ namespace OneWatching
         /// <summary>Slots: "key", "key2", "pad"; for Move "up","down","left","right" and "up2".. .</summary>
         public static List<BindingInfo> Bindings() { Init(); var r = new List<BindingInfo>(); foreach (var e in entries) foreach (var s in e.Slots) r.Add(new BindingInfo { Action = e.Id, Slot = s.Id, Pad = s.Pad, Label = Text(e, s), Changed = e.Action.bindings[s.Index].effectivePath != s.Default }); return r; }
         public static bool Rebinding => op != null;
+        /// <summary>Escape and Start stop the game and lead out of every menu, whatever else he has changed: they stay what they are.</summary>
+        public static bool Fixed(GameAction a, bool isPad) => a is GameAction.Pause or GameAction.Look || isPad && a == GameAction.Move; static bool Leads(string path) => path is "<Keyboard>/escape" or "<Gamepad>/start";
         /// <summary>Waits for the next key and stores it. Escape (or Start) cancels. A key used by another action is swapped with it. done(false) when cancelled.</summary>
         public static void Rebind(GameAction a, string slot, Action<bool> done)
         {
             CancelRebind(); var e = E(a); var s = e.Slots.Find(x => x.Id == slot);
-            if (s == null || (s.Pad && a <= GameAction.Look)) { done?.Invoke(false); return; }
+            if (s == null || Fixed(a, s.Pad)) { done?.Invoke(false); return; }
             map.Disable(); string old = e.Action.bindings[s.Index].effectivePath;
             void End(bool ok) { op?.Dispose(); op = null; if (ok) { SwapConflict(e, s, old); SaveBindings(); } map.Enable(); BindingsTouched(); done?.Invoke(ok); }
             op = e.Action.PerformInteractiveRebinding(s.Index).WithExpectedControlType("Button").WithTimeout(8f).OnMatchWaitForAnother(0.05f)
@@ -255,11 +257,12 @@ namespace OneWatching
         static void LoadBindings()
         {
             var d = AtomicFile.Read(BindingsPath, t => JsonConvert.DeserializeObject<Dictionary<string, string>>(t), out _); if (d == null) return;
-            foreach (var e in entries) foreach (var s in e.Slots) if (d.TryGetValue(e.Id + "/" + s.Id, out var p) && p != null) e.Action.ApplyBindingOverride(s.Index, p);
+            foreach (var e in entries) foreach (var s in e.Slots) if (!Fixed(e.Id, s.Pad) && d.TryGetValue(e.Id + "/" + s.Id, out var p) && p != null && !Leads(p)) e.Action.ApplyBindingOverride(s.Index, p);
         }
         static void OnDevice(InputDevice d, InputDeviceChange c)
         {
-            if (d is Gamepad && pad && (c == InputDeviceChange.Disconnected || c == InputDeviceChange.Removed) && Gamepad.all.Count == 0) GamepadLost?.Invoke();
+            if (d is Gamepad && pad && (c == InputDeviceChange.Disconnected || c == InputDeviceChange.Removed) && Gamepad.all.Count == 0) { PadGone = true; pad = false; } // what is written on the screen names the keys from now on: they are all he has left
+            if (d is Gamepad && c is InputDeviceChange.Added or InputDeviceChange.Reconnected) PadGone = false;
             foreach (var e in entries) e.LabelKbm = e.LabelPad = null; LabelsChanged?.Invoke();
         }
     }

@@ -102,7 +102,7 @@ namespace OneWatching
     /// <summary>Files: saves/story.sav, one saves/coop_(night).sav for each of the last nights for two, meta.sav. Written on a worker thread, one after another, so a checkpoint never hitches.</summary>
     public sealed class SaveSystem
     {
-        public readonly string Root; Task queue = Task.CompletedTask; volatile string error; readonly object gate = new();
+        public readonly string Root; Task queue = Task.CompletedTask; volatile string error; readonly object gate = new(); /** somebody else writes here: this one only reads */ public bool Shut;
         public bool Recovered { get; private set; } /** something could not be read, and there was nothing older */ public bool Lost { get; private set; }
         T Got<T>(T d, bool hurt) where T : class { Recovered |= hurt; Lost |= hurt && d == null; return d; }
         public SaveSystem(string root) { Root = root; }
@@ -110,7 +110,7 @@ namespace OneWatching
         /// <summary>The last write error, once.</summary>
         public string TakeError() { var e = error; if (e != null) error = null; return e; }
         void Write(string path, string text) => Enqueue(() => AtomicFile.Write(path, text));
-        void Enqueue(Action a) { lock (gate) queue = queue.ContinueWith(_ => { try { a(); } catch (Exception x) { error = x.Message; } }, TaskScheduler.Default); }
+        void Enqueue(Action a) { if (Shut) return; lock (gate) queue = queue.ContinueWith(_ => { try { a(); } catch (Exception x) { error = x.Message; } }, TaskScheduler.Default); }
         /// <summary>Waits for pending writes. Called before reading and when the game quits.</summary>
         public void Flush() { Task t; lock (gate) t = queue; t.Wait(5000); }
         public void Write(SaveData d) { if (d.Mode == GameMode.Speedrun) return; if (d.NightId is { } id) { Write(NightPath(id), d.ToText()); Enqueue(OldNights); } else Write(RunPath(d.Mode), d.ToText()); }

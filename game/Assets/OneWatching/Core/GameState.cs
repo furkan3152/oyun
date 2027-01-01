@@ -34,20 +34,37 @@ namespace OneWatching
         public float FastForward { get => forward; set { value = Mathf.Clamp(value, 1f, 8f); if (forward == value) return; forward = value; ApplyTime(); } }
         public NightRun Run => run.Night; public DeathLog Deaths => run.Deaths; public SanityLedger Ledger => run.Sanity;
 
+        /// <summary>The same game is open already and writes into the same folder. This one says so and goes; it writes nothing.</summary>
+        public static bool Second { get; private set; } FileStream mine;
+        /// <summary>One byte of a file that the system gives back by itself, also after a crash.</summary>
+        bool Alone()
+        {
+            if (Application.isMobilePlatform || Args.Autoplay && !Args.Has("walk")) return true; FileStream f = null;
+            try { Directory.CreateDirectory(DataRoot); f = new FileStream(Path.Combine(DataRoot, "open.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite); f.Lock(0, 1); mine = f; return true; }
+            catch (IOException) { f?.Dispose(); return f == null; } // the file is there and the byte is taken. A folder nobody can write to says so with the first save
+            catch (Exception x) when (x is UnauthorizedAccessException or NotSupportedException or PlatformNotSupportedException) { f?.Dispose(); return true; }
+        }
+        /// <summary>Whoever closes the game and starts it again at once meets the old one still putting away its things: wait a moment before anybody is told.</summary>
+        async void WaitAlone()
+        {
+            try { for (float t = 0f; t < 5f; t += Time.unscaledDeltaTime) { await Awaitable.NextFrameAsync(destroyCancellationToken); if (!Alone()) continue; Second = disk.Shut = false; meta = disk.ReadMeta(); EndingLog.Upgrade(meta); Boot(); return; } } catch (OperationCanceledException) { return; }
+            void Go() { Debug.Log("GameState: open already, this one goes"); Application.Quit(); } if (G.UI == null || G.Lines == null) Go(); else G.UI.Tell(G.Lines.Get("core_open_already").Text, Go);
+        }
+
         void Awake()
         {
-            G.Game = this; disk = new SaveSystem(DataRoot); if (Args.Has("wipe")) { disk.Delete(GameMode.Story); disk.Delete(GameMode.Coop); } else meta = disk.ReadMeta(); EndingLog.Upgrade(meta);
+            G.Game = this; disk = new SaveSystem(DataRoot); disk.Shut = Second = !Alone(); if (Args.Has("wipe")) { disk.Delete(GameMode.Story); disk.Delete(GameMode.Coop); } else meta = disk.ReadMeta(); EndingLog.Upgrade(meta);
             Ev.PlayerDied += OnPlayerDied; Application.quitting += OnQuit;
             if (Args.Autoplay || Args.Has("speed")) baseScale = Mathf.Clamp(Args.Num("speed", 1f), 0.1f, 8f);
             ApplyTime();
         }
-        void OnDestroy() { Ev.PlayerDied -= OnPlayerDied; Application.quitting -= OnQuit; seq?.Cancel(); disk.Flush(); Time.timeScale = 1f; AudioListener.pause = false; if (ReferenceEquals(G.Game, this)) G.Game = null; }
-        void OnQuit() => disk.Flush();
+        void OnDestroy() { Ev.PlayerDied -= OnPlayerDied; Application.quitting -= OnQuit; seq?.Cancel(); disk.Flush(); mine?.Dispose(); mine = null; Time.timeScale = 1f; AudioListener.pause = false; if (ReferenceEquals(G.Game, this)) G.Game = null; }
+        void OnQuit() { FlushMeta(); disk.Flush(); }
 
         /// <summary>Called by Bootstrap when every service exists: straight into a beat from the command line, or the menu.</summary>
         public void Boot()
         {
-            if (booted) return; booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
+            if (booted) return; if (Second) { WaitAlone(); return; } booted = true; _ = EndingBook.Current; _ = MindBook.Current; // a broken file stops the first minute, not the fourth hour
             string at = Args.Str("checkpoint"); bool two = Args.Duo != null, go = !two && !(Args.Autoplay && Args.Has("walk")) && (Args.Autoplay || at != null || Args.Has("mode")); // two copies meet in the menu, and the host begins
             if (go)
             {

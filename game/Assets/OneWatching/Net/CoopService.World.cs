@@ -62,13 +62,14 @@ namespace OneWatching.Coop
             foreach (var kv in posts) { w.Begin(Msg.Post).Str(kv.Key).Str(kv.Value); Send(true); }
         }
         void OnApart() { G.Things?.Alone(); DropAvatar(); ledger.Clear(); ReleaseProps(); ApartDuo(); }
+        /** the figure may still stand where the scene before had a floor: then the scene's own place is the better one */ static bool Floor(Vector3 at) => Physics.Raycast(at + Vector3.up * .6f, Vector3.down, 1.6f, ~0, QueryTriggerInteraction.Ignore);
         void StopWorld() { DropAvatar(); ReleaseProps(); standIn.End(); DropHand(); ClearCaughtLocal(); }
         void DropAvatar() { avatar?.Destroy(); avatar = null; hasFrame = false; }
 
         // ---- every frame
         void TickWorld(float dt)
         {
-            Tables(); if (!tablesReady || !InRun || iLoad || theyLoad || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; if (wakeAt is { } bed) { wakeAt = null; if (Me.HidingIn == null) Me.Teleport(bed, wakeYaw); } w.Begin(Msg.Joined); Send(true); TellEverything(); }
+            Tables(); if (!tablesReady || !InRun || iLoad || theyLoad || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; if (wakeAt is { } bed) { wakeAt = null; if (Me.HidingIn == null && Floor(bed)) Me.Teleport(bed, wakeYaw); } w.Begin(Msg.Joined); Send(true); TellEverything(); }
             avatarIn -= dt; if (avatarIn <= 0) { avatarIn = Mathf.Max(avatarIn + AvatarEvery, 0); SendAvatar(); if (!IsHost) SendSeen(false); }
             if (IsHost)
             {

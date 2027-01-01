@@ -88,7 +88,7 @@ namespace OneWatching.UI
         public override void Shown() => Focus(canContinue ? 0 : 1, true);
 
         // ---- what is left of other nights
-        readonly VisualElement marks, circle; readonly RecLight light; readonly UnsentBox unsent; int hand = -1; float darkA; /** still too dark to choose anything: the first click only wakes the picture */ bool Asleep => Dark || darkA > .4f;
+        readonly VisualElement marks, circle; readonly RecLight light; readonly UnsentBox unsent; int hand = -1; float darkA; /** still too dark to choose anything: the first click only wakes the picture */ public bool Asleep => Dark || darkA > .4f;
         /// <summary>Black until somebody touches something.</summary>
         public bool Dark { get; private set; } public void Wake() => Dark = false;
         /// <summary>Nobody is looking: the figure on eight is not quite the same afterwards, and one more head has turned.</summary>
