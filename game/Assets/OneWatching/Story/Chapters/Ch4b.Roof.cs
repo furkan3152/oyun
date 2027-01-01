@@ -7,7 +7,13 @@ namespace OneWatching
     public sealed partial class Ch4b
     {
         const string Emptied = "bag_emptied"; static Vector3 Lap(float right, float ahead, float up = .06f) => Off("roof_seat", right, ahead, up);
-        static void Sits(StoryContext c, bool on) { if (G.Player == null) return; G.Player.ForceCrouch = on; if (on) c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); }
+        static bool sits;
+        static void Sits(StoryContext c, bool on) { if (G.Player == null) return; bool was = sits; sits = G.Player.ForceCrouch = on; if (!on) return; c.OnLeave(() => { sits = false; if (G.Player != null) G.Player.ForceCrouch = false; }); if (!was) c.Beside(GetsUp); }
+        /// <summary>Whoever walks away from what lies on his lap stands up for it: else he would creep through the whole building, and a creeping hand opens every door only a crack.</summary>
+        static async Awaitable GetsUp(StoryContext c)
+        {
+            Vector3 seat = c.Me; while (sits) { if (G.Player != null) { float far = Vector3.Distance(c.Me, seat); if (far > 2.4f) G.Player.ForceCrouch = false; else if (far < 1.6f) G.Player.ForceCrouch = true; } await c.Wait(.15f); }
+        }
 
         // ---- c4.09
         static void RoofSetup(StoryContext c) { Night(c, "roof_hatch", 1, MusicState.None); c.HasWith("crackers"); c.Allow(film: false); c.Signal = PhoneSignal.None; G.Enemies?.CalmAll(); He?.Vanish(); }
@@ -19,12 +25,13 @@ namespace OneWatching
         /// <summary>The other ladder leads down into the exit corridor, and its doors are shut from outside. The room says it itself: the lamps down there die, the hatch is the only light left, with the wind in it, and at the door somebody who is not him tries the handle.</summary>
         static async Awaitable WrongLadder(StoryContext c)
         {
-            const string sky = "hatch_sky"; bool Down() => c.Room == "exit_corridor" && !OverTheCeiling(c); if (G.Layout == null || !G.Layout.Has("exit_corridor_start")) return; var mark = StoryContext.At("exit_corridor_start"); Vector3 foot = new(12f, mark.Pos.y, mark.Pos.z), hatch = foot + Vector3.up * 4.2f, door = mark.Pos + new Vector3(0f, 1.2f, 1.5f); c.OnLeave(() => { G.World?.RemoveLamp(sky); });
+            const string sky = "hatch_sky"; var leaf = G.World?.Door("d_exit_corr"); bool shut = false; void Free() { if (!shut) return; shut = false; if (leaf is { Locked: true }) leaf.Unlock(); } bool Down() => c.Room == "exit_corridor" && !OverTheCeiling(c); if (G.Layout == null || !G.Layout.Has("exit_corridor_start")) return; var mark = StoryContext.At("exit_corridor_start"); Vector3 foot = new(12f, mark.Pos.y, mark.Pos.z), hatch = foot + Vector3.up * 4.2f, door = mark.Pos + new Vector3(0f, 1.2f, 1.5f); c.OnLeave(() => { G.World?.RemoveLamp(sky); Free(); });
             while (true)
             {
-                await c.Until(Down); float main = G.World?.GetPower("exit_corridor", LightLayer.Main) ?? 1f, spare = G.World?.GetPower("exit_corridor", LightLayer.Emergency) ?? 0f; c.ObjectiveAt("c4_09_ui_01", hatch, "c4_09_ui_10_hint"); int wind = c.LoopAt("amb_outside", hatch, .8f, 22f); G.World?.AddLamp(sky, hatch, Vector3.down, new Color(.62f, .74f, 1f), 1.1f, 9f, 60f); await c.Wait(1.4f); c.Sfx("breaker_clunk", foot + Vector3.up * 3f, .6f); c.Power("exit_corridor", 0f, .5f); c.Power("exit_corridor", 0f, .5f, LightLayer.Emergency); bool tried = false; float t = 0f;
+                await c.Until(Down); if (c.Me.y < mark.Pos.y + 1f) { c.ObjectiveAt("c4_09_ui_01", hatch, "c4_09_ui_09_hint"); await c.Until(() => !Down()); continue; } // he came through the door, from the shops: only the way up
+                if (leaf is { Locked: false, Openness: < .05f }) { shut = true; leaf.Lock(); } float main = G.World?.GetPower("exit_corridor", LightLayer.Main) ?? 1f, spare = G.World?.GetPower("exit_corridor", LightLayer.Emergency) ?? 0f; c.ObjectiveAt("c4_09_ui_01", hatch, "c4_09_ui_10_hint"); int wind = c.LoopAt("amb_outside", hatch, .8f, 22f); G.World?.AddLamp(sky, hatch, Vector3.down, new Color(.62f, .74f, 1f), 1.1f, 9f, 60f); await c.Wait(1.4f); c.Sfx("breaker_clunk", foot + Vector3.up * 3f, .6f); c.Power("exit_corridor", 0f, .5f); c.Power("exit_corridor", 0f, .5f, LightLayer.Emergency); bool tried = false; float t = 0f;
                 while (Down()) { await c.Wait(.2f); t += .2f; if (!tried && (c.Near(door, 3.2f) || t > 6f)) { tried = true; c.Sfx("door_locked_exit", door, .9f); await c.Wait(1.3f); c.Sfx("knock", door, .8f, .8f); c.Caption("cap_knock", door); } if (t > 30f) { t = 6.2f; tried = false; } }
-                G.Audio?.StopLoop(wind, .6f); G.World?.RemoveLamp(sky); c.Power("exit_corridor", main, 0f); c.Power("exit_corridor", spare, 0f, LightLayer.Emergency); c.Objective("c4_09_ui_01", "roof_seat", "c4_09_ui_09_hint");
+                Free(); G.Audio?.StopLoop(wind, .6f); G.World?.RemoveLamp(sky); c.Power("exit_corridor", main, 0f); c.Power("exit_corridor", spare, 0f, LightLayer.Emergency); c.Objective("c4_09_ui_01", "roof_seat", "c4_09_ui_09_hint");
             }
         }
         static async Awaitable Crackers(StoryContext c)

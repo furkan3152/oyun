@@ -9,7 +9,7 @@ namespace OneWatching.Audio
     public sealed partial class AudioDirector : MonoBehaviour, IAudio
     {
         readonly float[] bus = { 1, .8f, 1, 1, .8f, 1, 1 }, busUser = { 1, .8f, 1, 1, .8f, 1, 1 }; float master = .9f; bool mute;
-        Transform ear; AudioListener listener; Camera lastCam; ISettings settings; float dt, critDuck, critWant, speechDuck, worldMute, worldMuteTo, worldMuteRate, subtraction, solveIn, slowIn; bool paused; string earRoom; Vector3 earPos;
+        Transform ear; AudioListener listener; EarLimiter limiter; Camera lastCam; ISettings settings; float dt, critDuck, critWant, speechDuck, worldMute, worldMuteTo, worldMuteRate, subtraction, solveIn, slowIn; bool paused; string earRoom; Vector3 earPos;
         readonly FourNotes notes = new(); readonly HashSet<string> warned = new();
         /// <summary>0..1: how much of the world Peeky (or the story) has taken away right now.</summary>
         public float Quiet => subtraction;
@@ -18,7 +18,7 @@ namespace OneWatching.Audio
         {
             if (G.Audio is AudioDirector other && other && other != this) { Destroy(gameObject); return; }
             G.Audio = this; mute = Array.IndexOf(Environment.GetCommandLineArgs(), "-mute") >= 0;
-            var go = new GameObject("Ear"); go.transform.SetParent(transform, false); ear = go.transform; listener = go.AddComponent<AudioListener>(); go.AddComponent<EarLimiter>();
+            var go = new GameObject("Ear"); go.transform.SetParent(transform, false); ear = go.transform; listener = go.AddComponent<AudioListener>(); limiter = go.AddComponent<EarLimiter>();
             BuildVoices(); BuildSpace(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnScene; AudioSettings.OnAudioConfigurationChanged += OnDevice;
         }
         void OnEnable() { Ev.BeatStarted += OnBeat; Ev.PlayerDied += OnDied; Ev.MenuEntered += OnMenu; Ev.RunStarted += OnRun; }
@@ -55,7 +55,7 @@ namespace OneWatching.Audio
             }
         }
         static readonly string[] volumeKeys = { Cfg.VolMaster, Cfg.VolMusic, Cfg.VolSfx, Cfg.VolVoice, Cfg.VolAmbience, Cfg.VolUi };
-        void OnSetting(string key) { foreach (var k in volumeKeys) if (string.IsNullOrEmpty(key) || key == k) SetVolume(k, settings.Get(k, 1f)); }
+        void OnSetting(string key) { if (limiter && (string.IsNullOrEmpty(key) || key == Cfg.Mono)) limiter.Mono = settings.On(Cfg.Mono); foreach (var k in volumeKeys) if (string.IsNullOrEmpty(key) || key == k) SetVolume(k, settings.Get(k, 1f)); }
         void BindSettings() { if (settings == G.Settings) return; if (settings != null) settings.Changed -= OnSetting; settings = G.Settings; if (settings == null) return; settings.Changed += OnSetting; OnSetting(null); }
 
         void Update()
@@ -68,7 +68,7 @@ namespace OneWatching.Audio
         {
             var p = G.Player; var cam = p?.Cam; if (!cam) { if (!lastCam || !lastCam.isActiveAndEnabled) lastCam = Camera.main; cam = lastCam; }
             if (cam) { ear.SetPositionAndRotation(cam.transform.position, cam.transform.rotation); earPos = ear.position; }
-            if (paused) return;
+            if (paused) { bus[(int)Bus.Ui] = busUser[(int)Bus.Ui]; return; } // the slider for the sounds of the menu is heard in the menu of the pause
             worldMute = Mathf.MoveTowards(worldMute, worldMuteTo, worldMuteRate * dt); critDuck = Mathf.MoveTowards(critDuck, critWant, dt * (critWant > critDuck ? 18f : 1.1f)); critWant = Mathf.MoveTowards(critWant, 0, dt * 1.1f); speechDuck = Mathf.MoveTowards(speechDuck, Speaking ? 1 : 0, dt * (Speaking ? 6f : 1.6f));
             float crit = critDuck * (1f - Burial()) * .42f;
             for (int i = 0; i < bus.Length; i++) bus[i] = busUser[i];
@@ -107,7 +107,7 @@ namespace OneWatching.Audio
     [RequireComponent(typeof(AudioListener))]
     public sealed class EarLimiter : MonoBehaviour
     {
-        readonly SafetyLimiter core = new(); public float Reduction => core.Reduction;
+        readonly SafetyLimiter core = new(); public float Reduction => core.Reduction; public bool Mono { get => core.Mono; set => core.Mono = value; }
         void Awake() => core.Setup(AudioSettings.outputSampleRate, 2);
         void OnAudioFilterRead(float[] data, int channels) => core.Process(data, channels);
     }

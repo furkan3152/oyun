@@ -30,7 +30,7 @@ namespace OneWatching
 
             // Ten seconds in which nobody speaks. Whoever listens hears that there is a chain now, and on which side.
             c.Done(); if (c.Speedrun) { Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Music(MusicState.Dread, 5f); return; }
-            using (c.Goal("wait", "chain")) { await c.Wait(1.6f); for (int i = 0; i < 7; i++) { Sound(c, "chain_link", "keys_jingle", steel, .5f - i * .02f, .58f + i % 3 * .05f); await c.Wait(i == 3 ? 1.5f : .85f); } await c.Wait(.7f); Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Music(MusicState.Dread, 5f); await c.Wait(1.8f); }
+            using (c.Goal("wait", "chain")) { c.Mute(.75f, 1.2f); await c.Wait(1.6f); for (int i = 0; i < 7; i++) { Sound(c, "chain_link", "keys_jingle", steel, .5f - i * .02f, .58f + i % 3 * .05f); await c.Wait(i == 3 ? 1.5f : .85f); } await c.Wait(.7f); Sound(c, "padlock_shut", "door_lock", steel, .7f, .8f); c.Mute(0f, 4f); c.Music(MusicState.Dread, 5f); await c.Wait(1.8f); }
         }
 
         /// <summary>He runs to the glass, and gets as far as a hand on his shoulder. When it is light again he stands where the wires are, between the others, and somebody large stands behind him.</summary>

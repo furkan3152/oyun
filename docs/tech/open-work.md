@@ -4,7 +4,7 @@ The work folder outside the repository still exists. `tools/dev/run/` keeps the 
 
 ## Where each piece of work stands
 1. **Alone, the whole night:** played from c0.01 to the menu with all five endings by the automatic player, by two examiners, without picture and sound. EditMode 1976 of 1977 (one skipped) before the changes of the last hour. Section "people who play badly" of the integration notes.
-2. **Ten places where a person would give up** (list below): begun. In the code since then: a new place for the glimpse `first` at the fitting rooms, more words in the test log. Read `git log` and the notes for the rest; no report was written, so check each of the ten.
+2. **Ten places where a person would give up** (list below): gone through one by one on 1 January, see there.
 3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game: never looked at.** The most important open thing.
 4. **Night for two:** one clean run from start to ending (36.6 game minutes), all three endings reached, two of them in part runs. Open:
    - the plan `one_hand` (holding on to his hand) ends in `end.co_two` instead of `end.co_one` (three runs). Changes for it in `CoopNight3.Parted.cs` and `Core/Coop.cs` are in and have not been proven;
@@ -16,7 +16,47 @@ The work folder outside the repository still exists. `tools/dev/run/` keeps the 
 7. **Hands, stance and clothes of the people** are repaired in the models and never seen inside the mall.
 
 ## Where a person would most likely give up
-Small repair games by hand; last inputs of the endings; c3.07 valve kills nearly everybody the first time; c5.02 loop repeats too much; c4.23 repeats 130 s after a death (c5.07 160 s, c3.11 100 s after quitting); c3.03, c3.04 and c3.10 without the fuse: dark television for 90, 150 and 80 s; c4.09 from the roof into a locked corridor; c2.07 four deaths for whoever never hides; hunters in narrow doorways (c4.06); short scares of 6 to 9 s (c2.06, c2.08, c3.02, c3.06, c4.21), glimpses `first` and `glass`.
+Looked at one by one on 1 January as somebody who plays it for the first time, and played by the automatic player with clumsy habits (never hides, runs, wanders, slow, leaves for the menu, gets caught), without picture and sound.
+1. **Small repair games by hand, last inputs of the endings.** DONE in code and logic tests (243 passed): every prompt names the key, the pad button or the touch button by itself; whoever does nothing or the wrong thing gets a stuck hand and a line after 11 s, the next part lit after 20 s; whoever lets go too early hears and feels it; the last inputs of the endings go on alone in the end. Red light: pushing the wrong way answers at once, the line comes after 2.5 s. STILL OPEN: no human hand has tried it, and nobody has judged the pictures.
+2. **c3.07 valve.** DONE: the first figure only stands behind him (after 22 s it goes back, so that the next one teaches), only later ones kill. 4 runs: 0, 2, 0, 0 deaths; the two belong to the one who never looks back. 40 s long, 127 s with two deaths.
+3. **c5.02 loop.** DONE: a death goes on from the last gate. 2 runs: 65 s with two deaths, 60 s with one.
+4. **Repeats.** c4.23: what he has found and how far the evening has come are kept; whoever had everything stood 82 s in an empty salon until somebody came home, now 23 s, and 8 s when he comes back after a death. c3.11: 97 s after a death in its first seconds, 76 s after quitting. c5.07: 43 s for whoever had already turned the handle, the whole 160 s for whoever quits in its first half minute. STILL WEAK: whoever quits while the epilogue runs starts again at the last door (about 40 s and the ending once more, 170 s).
+5. **Dark television** (c3.03, c3.04, c3.10 without the fuse). DONE: 86 s with the tape, 97 s and 68 to 82 s, with something happening in the dark (steps, hum, a tube); the longest stretch without anything was 1 s in c3.03 and c3.04.
+6. **c4.09 from the roof into the corridor.** DONE, and the real fault found: whoever left his seat went on creeping, and a creeping hand opens a door only a crack; two runs of ten ended there for good. He stands up now. The corridor is a short dead end (dark, a knock on the door, the ladder back up). After it 4 of 4 runs of wanderers went on. The way from the shops back to the roof is found again (`Nav.TryPath`).
+7. **c2.07 for whoever never hides.** DONE: 3 runs (never hides, wanders slowly, looks away), 0 deaths.
+8. **Hunters in narrow doorways (c4.06).** DONE: 4 runs, three of them never hide, nobody stuck, no death but the one that was asked for; 17 to 19 s.
+9. **Short scares.** PARTLY: c2.08 8 to 35 s, c3.02 9 s, c3.06 10 s, c4.21 10 to 34 s; c2.06 is over in under a second for whoever runs past. Each has its sound near him (2 to 13 m). Whether they frighten, only an ear and an eye can say.
+10. **Glimpses.** DONE: `first` 8 of 10 runs (before 0 of 5), after the last change looked at in 4 of 5; only the one who wanders slowly misses it. The one of `glass` at the washrooms 9 of 11, after the last change (the way to a button no longer counts as busy hands) 4 of 4. STILL OPEN: both never seen in the picture (`fitting_edge` from about (-10, 21.9), `wc_corner`).
+
+The lift cabins are both finished: the basement one has its steel lining and its second door (no chrome), the one on C is part of `plant.fbx` with its own light. Not seen in the picture.
+
+## The sound of the whole night (1 January)
+Recorded from the running game, without picture, in parts from c0.01 to c5.07 with the automatic player, and measured scene by scene (loudness, side, hunter against what was there before, planned against made tension). Not heard by a human ear. Not recorded: c1.02 to c1.21 after the last changes, c4.08 and the epilogue to the end (the text of the interface stops the run without a screen).
+
+DONE, heard in the recording (loudness over 0.4 s, in LUFS):
+- c4.01: the turned-down shutter slammed about 2034 times, now twice. c2.04: its slats sounded 533 times, now 3.
+- c4.07: the officers' lines stood 4 above the noise, now about 10. The shutter far away -39, now about -34.
+- c5.03: the glass floor was quieter than the steps before it (-20 to -27), now -15.5, the loudest moment of the night. New version of `glass_shatter`, and it is no longer taken away with the other sounds.
+- c5.05: the applause he stands in was taken away together with the building (-40), now -25 to -28; the single hands at the end -31; `applause_to_one` -34, now -23; the camera going off -34, now -22.
+- Hunters are heard further off (44 m). Rise above what was there: c2.05 2 to 4-7 dB, c2.22 2 to 6-8 dB. Side and behind are right wherever they could be measured.
+- Sounds with a place that could not be heard from it (`body_fall`, `cam_rec`, `ui_` at a place) are heard. Music by day is a little quieter, so that the day is no longer louder than the night.
+- After closing a task is no reward: `ui_objective_night`, `ui_objective_done_night` (pencil or chalk and a low note, no resolved fifth).
+
+DONE in code, NOT recorded afterwards: `peeky_stitch` and `peeky_hum` further and louder, `doll_jingle` louder (faint in c4.04 and c4.05 before). `clap` is in the recording of c5.05.
+
+WEAK: the order of planned and made tension did not get better by these repairs (rough measure). Flat: c2.10 and c4.24 (planned 8, not one sound of a hunter; the automatic player is through in 17 and 47 s), c2.01, c2.02, c5.01. c2.06 and c2.08 last 7 s. In c3.21 and c4.04 the hunter rises only about 1 dB. Nobody has judged by ear whether anything sounds like a toy.
+
+Asked of whoever works in `Story/Chapters`:
+- `Ch3.Chapel.cs`, `ChapelSetup`: a figure from before (`bulb_one`, Stalker) follows him into the chapel and scrapes to within 3 m; the beat sheet says "none, ever". Add `G.Enemies?.CalmAll();` after `Below(...)` and look whether it still has to walk in c3.06.
+- `Ch2.First.cs`, `FirstSound`, last case: the first scrape is 32 m away. Put it about 14 m from him towards `food_center`, volume .5 to .7.
+- `Ch4b.Help.cs`, the ten seconds of chain: `c.Mute(.75f, 1.2f);` before the loop, let go after the padlock; the noise of the building comes back over the chain.
+- `Reels.cs`, jingle in the shaft: was .45; listen again first, the sound itself is louder now.
+- c2.10 and c4.24: with somebody who takes his time, are the engine, the lens, the scrape and his car heard at all?
+
+## Tests to run
+- EditMode: `AudioLogicTests` (4 need the engine), `NightThingsTests.WhenItLiesOnTheFloorItIsQuiet`, `WorldLogicTests` (penned vacuums). Outside the engine: Audio 41, Core 383, World 64 passed, 0 failed; 119 need the engine and have not run.
+- PlayMode: shutters turned down by the dial and run by motor (one slam, slats once), section switches (`NightWork`), penned vacuums, glass floor and applause in c5.03 to c5.05.
+- The asset catalog must be made anew: two new sounds (`ui_objective_night`, `ui_objective_done_night`).
 
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); menu and thumbnail pictures with the new people; LDNOOBW line in the credits; default work paths in `tools/*`; line 5 of `architecture.md`; text of the pull request. iPhone needs a Mac and an Apple account.
@@ -30,3 +70,8 @@ Test of the first package on a Redmi 12 (two pictures of the counter, heat, memo
 - `c2.21` (picture 013): the backpack is plain white in the torch; no cloth, no seams, no colour.
 - `c2.04` (crank, breaker map in the right hand): the fingers stay spread and the thing floats on the open palm. The hand must close round the crank and hold the paper between thumb and fingers.
 - `c2.04` toy shop shelf: the window of every "Little Echo" box is an empty beige square. A doll's face must be seen through it, or the boxes must be meant to be empty and the story say so.
+- Everywhere, torch on a surface nearer than about 1.5 m (crank plate `c2.04`, toy shelf, toilet door `c2.22`): the middle burns to plain white and eats the writing. The near end of the torch must be held back so that the plate can be read.
+- `c2.05`: the automatic player stares at the high voltage sign for ten seconds; what does a person see there, and can he tell what to do?
+- `c4.01`: two captions for sounds lie on top of each other ([breaker trips] and [shutter rattling]).
+- Sign `AUTHORISED STAFF ONLY` (`tools/blender/props/make_prints.py` line 155): the mall is American, so AUTHORIZED.
+- Sound requests 1 to 3 of the sound team (chapel calm, first scrape at 14 m, quiet under the chain) are in the code since 1 January 18:00; to be heard in `c3.06`, `c2.02`, `c4.07`.

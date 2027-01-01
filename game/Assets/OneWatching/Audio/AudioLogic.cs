@@ -126,15 +126,16 @@ namespace OneWatching.Audio
     /// <summary>Last thing before the headphones: a look-ahead peak limiter, and a slow governor that keeps loud passages from staying loud. No allocation; safe on the audio thread.</summary>
     public sealed class SafetyLimiter
     {
-        const int Max = 512; readonly float[] ring = new float[Max * 8]; int write, look, ch, rate; float gain = 1f, power, slow = 1f; public float Ceiling = .84f, Loudest = .20f; public float Reduction => gain * slow;
-        public void Setup(int sampleRate, int channels) { rate = Mathf.Max(8000, sampleRate); ch = Mathf.Clamp(channels, 1, 8); look = Mathf.Clamp(rate * 2 / 1000, 16, Max); Array.Clear(ring, 0, ring.Length); write = 0; gain = slow = target = 1f; hold = 0; power = 0; }
+        const int Max = 512; readonly float[] ring = new float[Max * 8]; int write, look, ch, rate; readonly float[] near = new float[6 * 8]; float gain = 1f, power, slow = 1f; /** the same in both ears: for whoever hears with one, or has one loudspeaker. Where a sound comes from stands in the sound captions */ public volatile bool Mono; public float Ceiling = .775f, Loudest = .20f; public float Reduction => gain * slow;
+        public void Setup(int sampleRate, int channels) { rate = Mathf.Max(8000, sampleRate); ch = Mathf.Clamp(channels, 1, 8); look = Mathf.Clamp(rate * 2 / 1000, 16, Max); Array.Clear(ring, 0, ring.Length); Array.Clear(near, 0, near.Length); write = 0; gain = slow = target = 1f; hold = 0; power = 0; }
         public void Process(float[] d, int channels)
         {
             if (rate == 0 || channels != ch) Setup(rate == 0 ? 48000 : rate, channels); if (channels > 8) return;
             float release = 1f - Mathf.Exp(-1f / (.14f * rate)), attack = 1f - Mathf.Exp(-4.6f / look), avg = 1f - Mathf.Exp(-1f / (.4f * rate)), slew = 1f - Mathf.Exp(-1f / (.25f * rate));
             for (int i = 0; i + ch <= d.Length; i += ch)
             {
-                float pk = 0, sq = 0; for (int c = 0; c < ch; c++) { float x = d[i + c]; if (float.IsNaN(x) || float.IsInfinity(x)) x = 0; float a = x < 0 ? -x : x; if (a > pk) pk = a; sq += x * x; d[i + c] = x; }
+                if (Mono && ch > 1) { float all = 0; for (int c = 0; c < ch; c++) { float x = d[i + c]; if (!float.IsNaN(x) && !float.IsInfinity(x)) all += x; } all /= ch; for (int c = 0; c < ch; c++) d[i + c] = all; }
+                float pk = 0, sq = 0; for (int c = 0; c < ch; c++) { float x = d[i + c]; if (float.IsNaN(x) || float.IsInfinity(x)) x = 0; float a = x < 0 ? -x : x; if (a > pk) pk = a; sq += x * x; d[i + c] = x; float m = Between(c * 6, x); if (m > pk) pk = m; }
                 power += (sq / ch - power) * avg; float rms = Mathf.Sqrt(power), want = rms > Loudest ? Mathf.Pow(Loudest / rms, .6f) : 1f; slow += (want - slow) * slew;
                 float need = pk * slow > Ceiling ? Ceiling / (pk * slow) : 1f; if (need < target) { target = need; hold = look; } else if (hold > 0) hold--; else target += (1f - target) * release;
                 gain += (target - gain) * (target < gain ? attack : release); int r = write * ch;
@@ -143,5 +144,7 @@ namespace OneWatching.Audio
             }
         }
         float target = 1f; int hold;
+        /// <summary>The curve between two samples is higher than both: a slam that stood at -1.5 came out of a converter, or out of the packing of a stream, at +0.1. So the middle between them is looked at too.</summary>
+        float Between(int o, float x) { var n = near; n[o] = n[o + 1]; n[o + 1] = n[o + 2]; n[o + 2] = n[o + 3]; n[o + 3] = n[o + 4]; n[o + 4] = n[o + 5]; n[o + 5] = x; float m = (n[o + 2] + n[o + 3]) * .5859375f - (n[o + 1] + n[o + 4]) * .09765625f + (n[o] + n[o + 5]) * .01171875f; return m < 0 ? -m : m; }
     }
 }

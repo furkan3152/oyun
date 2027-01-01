@@ -11,7 +11,7 @@ CLS = {
     "impact":   ("m", -17, -1.2), "enemy":  ("m", -20, -1.5), "scare":  ("m", -14, -1.2), "sting": ("m", -13, -1.2),
     "ui":       ("m", -26, -3), "device":   ("m", -24, -3), "human":   ("m", -25, -3),
     "machine":  ("i", -25, -2), "quietloop": ("i", -32, -3), "loop":    ("i", -27, -2), "crowd": ("i", -21, -1.5),
-    "crowd1":   ("m", -17, -1.2),
+    "crowd1":   ("m", -17, -1.2), "climax": ("m", -9.5, -1.2),          # climax: once in a night
     "amb":      ("i", -33, -3), "mind":     ("i", -29, -3)}
 REG = {}
 def sfx(name, n=1, cls="prop", dim="3D", dist=18, desc="", src=(), sub="SFX", group=""):
@@ -96,7 +96,7 @@ def master(x, e, name=""):
     x = dcblock(np.concatenate([x, np.zeros((n_(.01),) + x.shape[1:])])); m = np.abs(x) if x.ndim == 1 else np.abs(x).max(1)
     k = np.nonzero(m > m.max() * db(-56))[0]; x = x[max(0, k[0] - n_(.0015)): k[-1] + n_(.015)]
     x = fades(x, .0012, min(.03, len(x) / SR * .3)); x = x * db(tgt - lufs_m(x))
-    pk = tpeak(x); red = 20 * np.log10(pk / db(ceil)); mx = 8 if e["cls"] in ("impact", "scare", "sting") else 5
+    pk = tpeak(x); red = 20 * np.log10(pk / db(ceil)); mx = 14 if e["cls"] == "climax" else 8 if e["cls"] in ("impact", "scare", "sting") else 5
     if red > mx: x = x * db(mx - red)          # very peaky click: keep the transient, accept a lower loudness
     x = limit(x, ceil - .25, rel=.03)
     return fades(x, .0012, .004)

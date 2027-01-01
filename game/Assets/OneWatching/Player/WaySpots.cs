@@ -25,7 +25,7 @@ namespace OneWatching
         readonly PlayerController player; readonly Layout.ItemDef def; GameObject seen; bool own; string text; public ThingSpot(Layout.ItemDef d, PlayerController p) { def = d; player = p; Id = d.Id; }
         public string Id { get; } public string Prompt => text ??= Words.First("ui_player_take_" + def.Id, "ui_player_take_" + def.Type, "ui_player_take"); public float HoldSeconds => 0f; public float Range => 1.9f; public Vector3 Focus => seen ? seen.transform.position + Vector3.up * .06f : def.Pos;
         public bool Enabled { get { var t = G.Things; if (t == null || !player.MayTake) return false; var o = t.Object(Id); if (!o || !o.activeInHierarchy || t.Has(Id)) return false; if (o != seen) { seen = o; own = o.GetComponentInChildren<IInteractable>() != null; } return !own; } }
-        public void OnInteract() => player.PickUp(Id); Furniture under; public bool Owns(Collider c) => (under ??= new Furniture(new Vector3(def.Pos.x, G.Layout.FloorY(def.Storey), def.Pos.z))).Has(c);
+        public void OnInteract() => player.PickUp(Id); Furniture under; /** its own body, a bag as high as a knee, is no wall between it and his hand */ public bool Owns(Collider c) => seen && c.transform.IsChildOf(seen.transform) || (under ??= new Furniture(new Vector3(def.Pos.x, G.Layout.FloorY(def.Storey), def.Pos.z))).Has(c);
     }
 
     /// <summary>The hook it came from, while he holds it.</summary>

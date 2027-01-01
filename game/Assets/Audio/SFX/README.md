@@ -440,7 +440,7 @@ Level is set per class, so that a click is not as loud as a door. One-shots use 
 | `drip` | 6 | water drop into a puddle / basin | no | 3D | 14 m | 0.85 | foley |
 | `glass_crack` | 6 | one running crack in the glass floor / shop window | no | 3D | 40 m | 2.23 - 2.44 | impact |
 | `glass_stress` | 4 | glass floor groans under weight before it cracks: low bow + tick | no | 3D | 30 m | 2.73 - 2.85 | prop |
-| `glass_shatter` | 1 | the big atrium glass floor lets go: crack, boom, two storeys of falling glass (5 s). Stops the music | no | 3D | 60 m | 4.15 | scare |
+| `glass_shatter` | 1 | the big atrium glass floor lets go: crack, boom, two storeys of falling glass (5 s). Stops the music | no | 3D | 60 m | 4.15 | climax |
 | `glass_debris` | 4 | late shards slide and settle | no | 3D | 18 m | 1.61 - 1.70 | foley |
 | `glass_break_small` | 3 | small pane / bottle / picture frame breaks | no | 3D | 30 m | 0.83 - 1.20 | impact |
 | `water_splash` | 2 | step into standing water (depot) | no | 3D | 18 m | 1.46 - 1.51 | prop |

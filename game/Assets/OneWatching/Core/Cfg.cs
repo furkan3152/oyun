@@ -5,7 +5,7 @@ namespace OneWatching
     public static class Cfg
     {
         // audio, 0..1
-        public const string VolMaster = "vol_master", VolMusic = "vol_music", VolSfx = "vol_sfx", VolVoice = "vol_voice", VolAmbience = "vol_ambience", VolUi = "vol_ui", VolPartner = "vol_partner";
+        public const string VolMaster = "vol_master", VolMusic = "vol_music", VolSfx = "vol_sfx", VolVoice = "vol_voice", VolAmbience = "vol_ambience", VolUi = "vol_ui", VolPartner = "vol_partner", /** both ears hear the same */ Mono = "mono";
         // camera and input
         public const string SensMouse = "sens_mouse", SensPad = "sens_pad", InvertY = "invert_y", InvertX = "invert_x", Fov = "fov", Shake = "shake", HeadBob = "head_bob";
         // fingers
@@ -26,7 +26,7 @@ namespace OneWatching
         /// <summary>In menu order. A step of 1 on a 0..1 range is a switch.</summary>
         public static readonly Def[] All =
         {
-            new(VolMaster, "audio", .9f, 0, 1, .05f), new(VolMusic, "audio", .8f, 0, 1, .05f), new(VolSfx, "audio", 1f, 0, 1, .05f), new(VolVoice, "audio", 1f, 0, 1, .05f), new(VolAmbience, "audio", 1f, 0, 1, .05f), new(VolUi, "audio", .8f, 0, 1, .05f), new(VolPartner, "audio", 1f, 0, 1, .05f),
+            new(VolMaster, "audio", .9f, 0, 1, .05f), new(VolMusic, "audio", .8f, 0, 1, .05f), new(VolSfx, "audio", 1f, 0, 1, .05f), new(VolVoice, "audio", 1f, 0, 1, .05f), new(VolAmbience, "audio", 1f, 0, 1, .05f), new(VolUi, "audio", .8f, 0, 1, .05f), new(VolPartner, "audio", 1f, 0, 1, .05f), new(Mono, "audio", 0),
             new(SensMouse, "controls", 1f, .1f, 4, .05f), new(SensPad, "controls", 1f, .1f, 4, .05f), new(InvertY, "controls", 0), new(InvertX, "controls", 0), new(Rumble, "controls", 1f, 0, 1, .1f),
             new(ToggleRun, "controls", 0), new(ToggleCrouch, "controls", 0), new(ToggleInteract, "controls", 0), new(TogglePose, "controls", 0), new(ToggleHoldBreath, "controls", 0), new(ToggleBreathe, "controls", 0), new(ToggleSkip, "controls", 0), new(ToggleTalk, "controls", 0), new(TogglePeek, "controls", 0),
             new(SensTouch, "touch", 1f, .2f, 4, .05f), new(TouchVibration, "touch", .8f, 0, 1, .1f), new(TouchAim, "touch", 1), new(TouchLeft, "touch", 0), new(TouchSize, "touch", 1f, 1f, 1.6f, .05f), new(TouchIn, "touch", 0f, 0, 1, .1f), new(TouchUp, "touch", 0f, 0, 1, .1f), new(TouchAlpha, "touch", .7f, .3f, 1, .1f), new(TouchGyro, "touch", 0), new(TouchGyroSens, "touch", 1f, .2f, 4, .1f),

@@ -25,9 +25,9 @@ namespace OneWatching
             if (doors != null) foreach (var d in doors) if (!d.IsOpen && !d.Locked && !(mall != null && mall.Hide.ContainsKey(d.Id)) && InTheWay(me, next, d.Position)) return d; return null;
         }
         /// <summary>Is there something above him, or just before him, that he must duck under?</summary>
-        public static bool Low(IEnumerable<IDoor> doors, Vector3 me, float reach = 1.1f, float tall = 1.85f)
+        public static bool Low(IEnumerable<IDoor> doors, Vector3 me, float reach = 1.1f, float tall = 1.85f, Layout mall = null)
         {
-            if (doors != null) foreach (var d in doors) if (d.Passable && d.Headroom < tall && Mathf.Abs(d.Position.y - me.y) < 1.2f && d.NearSill(me, reach)) return true; return false;
+            if (doors != null) foreach (var d in doors) if (!(mall != null && mall.Hide.ContainsKey(d.Id)) && d.Passable && d.Headroom < tall && Mathf.Abs(d.Position.y - me.y) < 1.2f && d.NearSill(me, reach)) return true; return false;
         }
         /// <summary>What nobody can do from behind a curtain.</summary>
         public static bool LeavesHiding(string goal) => goal is "goto" or "lead" or "interact" or "hold" or "film" or "pose" or "crouch";

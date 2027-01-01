@@ -46,7 +46,7 @@ namespace OneWatching
         // ---- c3.05
         static void ChapelSetup(StoryContext c)
         {
-            Below(c, "chapel_door", MusicState.Chapel); if (c.Loading) WithCan(c); OpeningWaits(c); NineWaits(c); Candle(c); Angel(c);
+            Below(c, "chapel_door", MusicState.Chapel); G.Enemies?.CalmAll(); /* nothing ever follows him in here */ if (c.Loading) WithCan(c); OpeningWaits(c); NineWaits(c); Candle(c); Angel(c);
         }
         static async Awaitable SitAMinute(StoryContext c)
         {

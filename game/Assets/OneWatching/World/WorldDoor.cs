@@ -149,7 +149,7 @@ namespace OneWatching.World
         {
             if (motion.Kind == DoorKind.Shutter) { if (!Lift) return; OpenBy(2.05f, 2.4f); lift = false; G.Enemies?.MakeNoise(Position, .6f, "player"); Ev.Interacted?.Invoke(Id); return; }
             if (Locked) { Rattle(); Ev.Interacted?.Invoke(Id); return; } bool run = G.Player != null && G.Player.IsRunning; float noise = Crouch ? .04f : run ? .55f : .18f;
-            if (motion.Pos > .5f) { if (run) Slam(); else Close(Crouch ? 1.9f : .85f); } else if (Crouch) { if (motion.Pos > .05f) Close(1.6f); else MoveTo(.24f, 1.5f); } else Open(run ? .38f : .9f);
+            if (motion.Pos > .5f) { if (run) Slam(); else Close(Crouch ? 1.9f : .85f); } else if (Crouch) { if (motion.Pos > .05f) { if (GameInput.Move.y > .4f) Open(1.8f); /* he leans against it: he wants through, not only a look */ else Close(1.6f); } else MoveTo(.24f, 1.5f); } else Open(run ? .38f : .9f);
             G.Enemies?.MakeNoise(Position, noise, "player"); Ev.Interacted?.Invoke(Id);
         }
 

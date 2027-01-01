@@ -209,6 +209,16 @@
     "text": "Your partner",
     "beat": "sys"
   },
+  "ui_set_mono": {
+    "who": "ui",
+    "text": "Mono",
+    "beat": "sys"
+  },
+  "ui_set_mono_help": {
+    "who": "ui",
+    "text": "Both ears hear the same. For one ear, one earbud or one speaker. Turn on sound captions with it: they have an arrow to where a sound comes from.",
+    "beat": "sys"
+  },
   "ui_set_sens_mouse": {
     "who": "ui",
     "text": "Mouse speed",

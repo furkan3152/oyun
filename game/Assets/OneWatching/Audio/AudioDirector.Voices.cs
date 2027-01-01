@@ -68,7 +68,7 @@ namespace OneWatching.Audio
         Vx Voice(string name, AudioClip clip, SoundInfo info, Vector3? pos, Transform follow, float vol, float pitch, bool loop, float maxDistance, double at = 0)
         {
             var v = Acquire(info, name, pos); if (v == null) return null; var s = v.S; bool spatial = pos.HasValue || follow;
-            v.Busy = true; v.Loop = loop; v.Name = name; v.Info = info; v.Follow = follow; v.Tracked = follow; v.Spatial = spatial; v.Pos = follow ? follow.position : pos ?? earPos; v.Vol = vol; v.Fade = v.FadeTo = 1; v.FadeRate = 0; v.Handle = 0; v.Born = Time.unscaledTime; v.At = at; v.NextRoom = 0; v.Fresh = true; v.Layer = loop && info.Bus is Bus.Sfx or Bus.Ambience && !name.StartsWith("mg_", StringComparison.Ordinal) && !info.Around ? 2 : -1; v.Loud = loop && (name.StartsWith("arcade", StringComparison.OrdinalIgnoreCase) || name.StartsWith("cabinet", StringComparison.OrdinalIgnoreCase));
+            v.Busy = true; v.Loop = loop; v.Name = name; v.Info = info; v.Follow = follow; v.Tracked = follow; v.Spatial = spatial; v.Pos = follow ? follow.position : pos ?? earPos; v.Vol = vol; v.Fade = v.FadeTo = 1; v.FadeRate = 0; v.Handle = 0; v.Born = Time.unscaledTime; v.At = at; v.NextRoom = 0; v.Fresh = true; v.Layer = loop && info.Bus is Bus.Sfx or Bus.Ambience && !name.StartsWith("mg_", StringComparison.Ordinal) && !info.Kept ? 2 : -1; v.Loud = loop && (name.StartsWith("arcade", StringComparison.OrdinalIgnoreCase) || name.StartsWith("cabinet", StringComparison.OrdinalIgnoreCase));
             if (v.Far != info.Far) { v.Far = info.Far; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, v.Far ? carries : rolloff); } s.clip = clip; s.loop = loop; s.pitch = Mathf.Clamp(pitch, .05f, 3f); s.spatialBlend = spatial ? 1 : 0; s.maxDistance = Mathf.Max(2, maxDistance); s.priority = info.Critical ? 0 : info.Priority; s.bypassReverbZones = !spatial; s.reverbZoneMix = info.Critical ? .8f : 1f; s.spread = info.Around ? 150 : 12; s.ignoreListenerPause = info.Bus == Bus.Ui; s.panStereo = 0;
             Place(v); if (at > 0) s.PlayScheduled(at); else s.Play(); return v;
         }
@@ -117,7 +117,7 @@ namespace OneWatching.Audio
         public static float AllRound(float part) => Mathf.Lerp(.4f, 1f, Mathf.InverseLerp(.22f, .6f, part));
         void Apply(Vx v)
         {
-            float sub = v.Layer >= 0 ? Subtraction.LayerGain(subtraction, v.Layer, 5) : v.Spatial && v.Info.Bus == Bus.Sfx && !v.Info.Around ? 1f - .45f * subtraction : 1f;
+            float sub = v.Layer >= 0 ? Subtraction.LayerGain(subtraction, v.Layer, 5) : v.Spatial && v.Info.Bus == Bus.Sfx && !v.Info.Kept ? 1f - .45f * subtraction : 1f;
             v.S.volume = Mathf.Clamp01(v.Vol * v.Info.Gain * v.Gain * v.Fade * sub * bus[(int)v.Info.Bus]); bool f = v.Cut < 17000f; if (v.L.enabled != f) v.L.enabled = f; if (f) v.L.cutoffFrequency = v.Cut;
         }
         void TickVoices()

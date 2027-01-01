@@ -26,6 +26,17 @@ namespace OneWatching.Tests
         {
             var l = new SafetyLimiter(); l.Setup(48000, 2); var r = new System.Random(3); var d = new float[1024]; float peak = 0; for (int k = 0; k < 300; k++) { float g = k % 40 < 4 ? 12 : 1; for (int i = 0; i < d.Length; i++) d[i] = (float)(r.NextDouble() * 2 - 1) * g; l.Process(d, 2); if (k > 0) peak = Mathf.Max(peak, d.Max(Mathf.Abs)); } Assert.LessOrEqual(peak, .9f); Assert.Greater(peak, .2f);
         }
+        /// <summary>A tone at a quarter of the rate whose samples all miss its top by 3 dB: what comes out of the converter must stay under the limit of the streaming sites, -1 dB.</summary>
+        [Test] public void NothingBetweenTheSamplesIsLouderThanTheLimit()
+        {
+            var l = new SafetyLimiter(); l.Setup(48000, 2); var d = new float[9600]; for (int i = 0; i < d.Length / 2; i++) d[i * 2] = d[i * 2 + 1] = Mathf.Sin(i * Mathf.PI / 2 + Mathf.PI / 4) * 1.5f; l.Process(d, 2);
+            for (int i = 400; i < 4800; i++) Assert.LessOrEqual(Mathf.Abs(d[i * 2]) * 1.4142f, .9f, "sample " + i);
+        }
+        [Test] public void OneEarHearsEverything()
+        {
+            var l = new SafetyLimiter { Mono = true }; l.Setup(48000, 2); var d = new float[4800]; for (int i = 0; i < 2400; i++) d[i * 2] = Mathf.Sin(i * .05f) * .2f; var c = (float[])d.Clone(); l.Process(d, 2);
+            for (int i = 0; i < 2400; i++) { Assert.AreEqual(d[i * 2], d[i * 2 + 1], 1e-6f); if (i >= 96) Assert.AreEqual(c[(i - 96) * 2] * .5f, d[i * 2], 1e-4f); } Assert.AreEqual(0f, Cfg.TryGet(Cfg.Mono, out var m) ? m.Value : 1f, "off from the start");
+        }
         [Test] public void QuietSoundIsNotTouched() { var l = new SafetyLimiter(); l.Setup(48000, 1); var d = new float[4800]; for (int i = 0; i < d.Length; i++) d[i] = Mathf.Sin(i * .05f) * .1f; var c = (float[])d.Clone(); l.Process(d, 1); for (int i = 0; i + 96 < d.Length; i++) Assert.AreEqual(c[i], d[i + 96], 1e-4f); }
         [Test] public void StandInsAreAudibleAndClean() { foreach (var n in new[] { "scrape", "lens", "body_lub", "body_in", "mg_spark", "mg_main", "mg_crank_slip", "mg_done", "mg_hiss", "jingle_box_4" }) { var d = Synth.Render(n); Assert.IsNotNull(d, n); float p = d.Max(Mathf.Abs); Assert.That(p, Is.InRange(.08f, 1f), n); Assert.IsFalse(d.Any(float.IsNaN), n); Assert.Less(Mathf.Abs(d[d.Length - 1]), n.EndsWith("hiss") ? 1 : .05f, n + " ends with a click"); } }
         [Test] public void DangerSoundsAreCriticalAndCaptioned() { foreach (var n in new[] { "mannequin_scrape", "scrape", "peeky_step", "peeky_step_back", "lens" }) { var i = SoundTable.Of(n); Assert.IsTrue(i.Critical, n); Assert.AreEqual(0, i.Priority, n); Assert.IsNotNull(i.Caption, n); } }
@@ -44,7 +55,7 @@ namespace OneWatching.Tests
         [Test] public void TheApplauseIsHisAndHeDoesNotTakeItAway()
         {
             foreach (var n in new[] { "applause_loop", "applause_to_one", "applause_cut", "glass_shatter" }) Assert.IsTrue(SoundTable.Of(n).Around, n); foreach (var n in new[] { "clap_one", "crowd_laugh", "tv_wall_loop", "glass_crack" }) Assert.IsFalse(SoundTable.Of(n).Around, n);
-            Assert.AreEqual(.4f, AudioDirector.AllRound(.1f), 1e-3f); Assert.AreEqual(1f, AudioDirector.AllRound(.7f), 1e-3f, "from another room it comes from there");
+            Assert.IsTrue(SoundTable.Of("clap_one").Kept); Assert.IsFalse(SoundTable.Of("foot_wood").Kept); Assert.AreEqual(.4f, AudioDirector.AllRound(.1f), 1e-3f); Assert.AreEqual(1f, AudioDirector.AllRound(.7f), 1e-3f, "from another room it comes from there");
         }
         [Test] public void WhatIsPutSomewhereIsHeardFromThere() { foreach (var n in new[] { "cam_rec_off", "cam_rec_on", "ui_click", "ui_chat", "body_fall" }) Assert.Greater(SoundTable.Of(n).Distance, 10, n); }
         [Test] public void ATaskIsNoRewardAfterClosing() { Assert.AreEqual("ui_objective_night", AudioDirector.Task("ui_objective", true)); Assert.AreEqual("ui_objective_done_night", AudioDirector.Task("ui_objective_done", true)); Assert.AreEqual("ui_objective", AudioDirector.Task("ui_objective", false)); Assert.AreEqual("drip", AudioDirector.Task("drip", true)); }
