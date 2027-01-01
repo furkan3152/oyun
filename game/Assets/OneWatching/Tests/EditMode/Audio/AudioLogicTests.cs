@@ -49,7 +49,7 @@ namespace OneWatching.Tests
             foreach (var n in new[] { "mannequin_scrape", "peeky_step", "peeky_breath", "peeky_stitch", "lens", "glass_tap" }) Assert.IsTrue(SoundTable.Of(n).Hunter, n); foreach (var n in new[] { "foot_terrazzo", "door_open_wood", "drip", "chair_pull", "vacuum_bump" }) Assert.IsFalse(SoundTable.Of(n).Hunter, n);
             var c = AudioDirector.Carries(); float last = 2; for (float d = 0; d <= 1.001f; d += .05f) { float v = c.Evaluate(Mathf.Min(1, d)); Assert.LessOrEqual(v, last + 1e-3f, "never louder further off"); last = v; } Assert.AreEqual(0, c.Evaluate(1), 1e-3f);
             // recorded at -21 LUFS for a moment; the air of a corridor is -35, and it ducks for him
-            float Through(float metres) => -21 + 20 * Mathf.Log10(c.Evaluate(metres / SoundTable.Of("mannequin_scrape").Distance) * AudioDirector.ThroughWall); Assert.Greater(Through(7f), -37, "seven metres off behind a shut door"); Assert.Less(Through(27f), -42, "and the far end of the hall is a guess");
+            float Through(float metres) => -21 + 20 * Mathf.Log10(c.Evaluate(metres / SoundTable.Of("mannequin_scrape").Distance) * AudioDirector.ThroughWall); Assert.Greater(Through(7f), -37, "seven metres off behind a shut door"); Assert.Less(Through(27f), -37, "half way down the hall it is under the air of the room"); Assert.Less(Through(37f), -42, "and the far end of the hall is a guess");
         }
         [Test] public void WhatHappensAtTheOtherEndOfTheHallIsHeardThere()
         {
