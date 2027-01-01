@@ -23,3 +23,8 @@ Whole EditMode and PlayMode suites once; release builds for Windows and Linux; f
 
 ## Waiting for the owner
 Test of the first package on a Redmi 12 (two pictures of the counter, heat, memory size); opinion on the crackling voices; repository public or private; video of the mannequins; a test of the night for two with a second person.
+
+## Seen in the first pictures of chapter 2 (1 January), to be repaired or explained
+- `c2.02` (pictures 016 to 018 of `a2_01`) and `c2.06`: round white balls of glow hang in the air by the escalator and by the EXIT sign, far brighter than anything around them, with the power off. A lamp halo that the torch lights up, or one that stays when the lamp is out?
+- `c2.21` (picture 014): the upper left of the picture is burnt to plain white.
+- `c2.21` (picture 013): the backpack is plain white in the torch; no cloth, no seams, no colour.
