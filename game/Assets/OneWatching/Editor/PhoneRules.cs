@@ -44,9 +44,9 @@ namespace OneWatching.EditorTools
         public static int Icons()
         {
             var t = NamedBuildTarget.Android; var kinds = PlayerSettings.GetSupportedIconKinds(t); if (kinds == null || kinds.Length == 0) return 0; /* no Android module in this Editor */
-            if (AssetImporter.GetAtPath(IconPath) is TextureImporter i && (i.textureCompression != TextureImporterCompression.Uncompressed || i.mipmapEnabled)) { i.textureCompression = TextureImporterCompression.Uncompressed; i.mipmapEnabled = false; i.SaveAndReimport(); }
+            /* a new file can come in as a cube */ if (AssetImporter.GetAtPath(IconPath) is TextureImporter i && (i.textureCompression != TextureImporterCompression.Uncompressed || i.mipmapEnabled || i.textureShape != TextureImporterShape.Texture2D)) { i.textureType = TextureImporterType.Default; i.textureShape = TextureImporterShape.Texture2D; i.textureCompression = TextureImporterCompression.Uncompressed; i.mipmapEnabled = false; i.SaveAndReimport(); }
             var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath); if (!picture) throw new BuildFailedException(IconPath + " is missing"); int n = 0;
-            foreach (var kind in kinds) { var icons = PlayerSettings.GetPlatformIcons(t, kind); foreach (var icon in icons) { icon.SetTextures(Enumerable.Repeat(picture, Mathf.Min(2, icon.maxLayerCount)).ToArray()); n++; } PlayerSettings.SetPlatformIcons(t, kind, icons); }
+            foreach (var kind in kinds) { var icons = PlayerSettings.GetPlatformIcons(t, kind); foreach (var icon in icons) { icon.SetTextures(Enumerable.Range(0, icon.maxLayerCount).Select(l => l < 2 ? picture : null).ToArray()); n++; } PlayerSettings.SetPlatformIcons(t, kind, icons); }
             return n;
         }
 

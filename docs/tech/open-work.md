@@ -1,6 +1,6 @@
-# Paused on 28 December 2026, 13:20 UTC
+# Open work (state of 28 December 2026, gone on with on 1 January 2027)
 
-All work was stopped in the middle at the owner's wish. The code type-checks (all assemblies and tests), the last changes have not all run in the engine. The work folder outside the repository (Unity copies, builds, pictures, logs) may be gone: everything below can be made again. `tools/dev/run/` keeps the scripts that were used; they expect a work folder `/tmp/ow-work` with a Unity copy in it and must be adapted.
+The work folder outside the repository still exists. `tools/dev/run/` keeps the scripts for building and for test runs; they expect a work folder `/tmp/ow-work` with a Unity copy in it and must be adapted.
 
 ## Where each piece of work stands
 1. **Alone, the whole night:** played from c0.01 to the menu with all five endings by the automatic player, by two examiners, without picture and sound. EditMode 1976 of 1977 (one skipped) before the changes of the last hour. Section "people who play badly" of the integration notes.
