@@ -74,8 +74,9 @@
 .subs.in-bars { bottom: 136px; }
 .sub { margin-top: 7px; padding: 5px 18px 8px 18px; background-color: rgba(0, 0, 0, 0.55); max-width: 1340px; }
 .sub-text { font-size: 36px; color: #ffffff; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
-.sub-text.cap { color: #d9d4c8; }
-.cap { position: absolute; left: 0; top: 0; width: 0; height: 0; align-items: center; justify-content: center; overflow: visible; }
+.sub-text.nobody { color: #d9d4c8; }
+/* wide and high enough to measure the words: with no room of its own the plate was as large as the arrow, and two captions lay on each other */
+.cap { position: absolute; left: -960px; top: -60px; width: 1920px; height: 120px; align-items: center; justify-content: center; overflow: visible; }
 .cap-box { flex-direction: row; align-items: center; padding: 4px 14px 6px 10px; flex-shrink: 0; }
 .cap-text { font-size: 26px; color: #ece7da; white-space: nowrap; margin-left: 4px; }
 .cap-arrow { width: 30px; height: 30px; margin-right: 6px; flex-shrink: 0; }

@@ -88,7 +88,7 @@ namespace OneWatching
                 while (id != null && gen == generation)
                 {
                     var b = beats[id]; cts = new CancellationTokenSource(); redirect = null; var c = scene = new StoryContext(this, state, cts.Token); home = null;
-                    if (loading) Clean(); state.Enter(b, loading); bool ok = false; Supply(b); if (loading) { state.Ending = null; state.Desk.Reload(x => order.IsBefore(order.Resolve(x), id)); } if (EndingBook.Current.Of(id) is { } last) state.Ending = last;
+                    if (loading) Clean(); state.Enter(b, loading); bool ok = false; Supply(b); if (loading) { state.Ending = null; state.Desk.Reload(x => order.IsBefore(order.Resolve(x), id)); } if (EndingBook.Current.Of(id) is { } last) { state.Ending = last; state.ForgetObjective(); G.UI?.TaskList(null); } // the door is open: no task stands over an ending, and none over its black
                     if (loading) Assume(id, c);
                     if (!loading && (b.When != null && !b.When(c) || G.Modes != null && G.Modes.ShouldSkipBeat(id))) { b.End?.Invoke(c); MarkDone(id); id = order.After(id); continue; }
                     if (G.Run is { } night) { night.Mind.Border(Beats.Chapter(id)); night.Mind.ReadAtBeat(); }

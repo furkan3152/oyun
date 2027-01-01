@@ -39,7 +39,8 @@ for f in sorted(glob.glob(os.path.join(G, 'OneWatching', 'Story', '**', '*.cs'),
     for m in re.finditer(r'\b(?:Anim|Play|PlayAnim|SetPose)\(' + S, src): expect['anim'].add(m.group(1))
     for m in re.finditer(r'\bPerson\(' + S, src): expect['person'].add(m.group(1))
     for m in re.finditer(r'Texture2D>\(([^)]*)\)', src): expect['texture'] |= set(lit(m.group(1)))
-sheet = open(os.path.join(ROOT, 'docs', 'tasarim', '02-beat-sheet.md'), encoding='utf-8').read(); planned = set(re.findall(r'^### ((?:c\d|end)\.\w+)', sheet, re.M)) | set(re.findall(r'^### .*\(`(\w+\.\w+)`\)', sheet, re.M)); done = {b.split('.')[0] for b in beats if b.startswith('c')}
+# the endings for two stand in a document of their own (16)
+sheet = open(os.path.join(ROOT, 'docs', 'tasarim', '02-beat-sheet.md'), encoding='utf-8').read(); planned = set(re.findall(r'^### ((?:c\d|end)\.\w+)', sheet, re.M)) | set(re.findall(r'^### .*\(`(\w+\.\w+)`\)', sheet, re.M)) | set(re.findall(r'\bend\.co_\w+', open(os.path.join(ROOT, 'docs', 'tasarim', '16-two-player-and-modes.md'), encoding='utf-8').read())); done = {b.split('.')[0] for b in beats if b.startswith('c')}
 for b in sorted(beats - planned): bad.append(f'beat "{b}" is not in the beat sheet')
 elsewhere = {'c1.07b_supper', 'c4.92_normal_album'}      # not beats of their own: Endings.Home.cs, and the album in the phone
 for b in sorted(p for p in planned if p.split('.')[0] in done and p not in beats and p not in elsewhere): bad.append(f'beat "{b}" is planned but not written')

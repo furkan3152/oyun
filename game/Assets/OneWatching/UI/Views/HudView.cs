@@ -158,7 +158,7 @@ namespace OneWatching.UI
         public static VisualElement SubRow(string who, string text, bool names, float size, float back)
         {
             bool cap = string.IsNullOrEmpty(who); var c = Pal.Speaker(who); string body = El.Safe(text); if (!cap && names) body = $"<color={El.Hex(c)}><b>{El.Safe(who)}</b></color>  " + body; else if (!cap && c != Color.white) body = $"<color={El.Hex(Color.Lerp(c, Color.white, .55f))}>{body}</color>";
-            return El.Div("sub", El.Txt(body, cap ? "sub-text cap" : "sub-text").Font(36f * size)).Fill(Pal.Under(back));
+            return El.Div("sub", El.Txt(body, cap ? "sub-text nobody" : "sub-text").Font(36f * size)).Fill(Pal.Under(back));
         }
 
         // ---- sound captions, placed around the picture where the sound comes from
@@ -170,7 +170,7 @@ namespace OneWatching.UI
                 capVersion = f.Version; caps.Clear(); capRows.Clear();
                 foreach (var r in f.Rows)
                 {
-                    var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count > 1 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(Pal.Under(Mathf.Max(.5f, back)))); caps.Add(box); capRows.Add((box, arrow, r));
+                    var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count is > 1 and < 6 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(Pal.Under(Mathf.Max(.5f, back)))); caps.Add(box); capRows.Add((box, arrow, r));
                 }
             }
             if (capRows.Count == 0) return; taken.Clear(); for (int i = 0; i < subs.childCount; i++) taken.Add(Place(subs[i])); if (parts.visible) { taken.Add(Place(taskRows)); taken.Add(Place(promptKeys.parent)); } taken.Add(Place(toastText)); taken.Add(Options);

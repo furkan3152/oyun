@@ -124,6 +124,16 @@ WEAK: whoever quits while the epilogue runs starts again at the last door (point
 - PlayMode: shutters turned down by the dial and run by motor (one slam, slats once), section switches (`NightWork`), penned vacuums, glass floor and applause in c5.03 to c5.05.
 - The asset catalog must be made anew: two new sounds (`ui_objective_night`, `ui_objective_done_night`), and the old menu columns leave it.
 - EditMode, new or changed: `CatalogTests.NoThingHidesARoom`, `AudioLogicTests` (`MuteBook` with `Spared`), `TierTests`, `NobodyAsksForTheOldMenuColumns`, line tests (`ui_credits_*`). Outside the engine: Audio 46 passed, 4 need the engine; `NoThingHidesARoom` needs the engine. By ear: `end.7_take_his_hand` after he sits down. In a finished build: `THIRD-PARTY.txt` lies in `StreamingAssets`.
+- From the last judge: EditMode `UI` and `Story` (captions, endings, lines); then pictures of c5.03 and Morning at text size 100 and 200 percent: two sound captions at once must not touch and must have their dark ground, and no task may stand over an ending. A line at the bottom without a speaker must stand in its row with a dark ground. A start directly at `end.4` and a load at `end.6` must show no task either.
+
+## Who does what now (1 January, 23:20)
+So that nobody repairs the same place twice. Points are those of "From the last judge".
+- **Picture team (see:fix):** points 2, 7, 8, 9, the burnt washroom c2.22, `lighting.json` as a whole, the headphones before the eyes in c5.03, and everything in `faults.md` that is not named below. It also builds and looks at what the others below have written (sky, hands).
+- **Sky team (night:sky):** points 5 and 6: sky, roof, forecourt, morning. In `lighting.json` only the states and beats of roof, forecourt, `c5.07` and `end.*`.
+- **Hands team (night:hands):** points 11, 13 and 14.
+- **Length teams (night:two, night:three, night:four):** point 4 and 10, chapter by chapter, in `Story/Chapters/Ch1*, Ch2*`, `Ch3*`, `Ch4*, Ch5*`.
+- **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
+Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
 
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
@@ -166,3 +176,72 @@ Test of the first package on a Redmi 12 (two pictures of the counter, heat, memo
 - `c2.08` (e002): two sound captions lie on each other ([camera lens focusing] and [finger tapping glass]), as in `c4.01`. One rule for all: one under the other.
 - `c2.09`: torch on the ceiling is a hard white disc.
 - Done 1 January 20:00, to be heard or played: `FirstSound` volume .95; engine noise on Lost 1.15 (`Ch3.Engine.cs`); AUTHORIZED in `make_prints.py` (the picture of the sign must be made anew). `Endings.TakeHisHand.cs` part C: done, see "Small things that were left over".
+
+## From the last judge (1 January, 23:30)
+Judged from: documents 00, 02, 03, 05 to 10, 13, 16, 18, the pictures of chapters 2 to 5 (not all, see 3), the pictures of chapters 0 and 1 of 27 and 28 December, `faults.md`, and the times of whole nights in the logs (runs of 28 December to 1 January). I have heard nothing and played nothing with my own hands. Effort: S = some lines in one file; M = several files and a play test; L = new content, or building and looking again more than once.
+
+### Three people, one night
+**Somebody who has seen every horror game.**
+- *First minute:* `DON'T MOVE.` before there is a menu story, white hands on the shoulders. He is caught, because he has obeyed before he knew why.
+- *Minute 2 to 20 (day):* likes the retake with the mother and the child who teaches hiding. In c1.08 he sits for three and a half minutes in the photo booth, more than two of them waiting: here he looks at his phone. Until c1.11 nothing has looked back at him.
+- *Chapter 2:* the dark hall, the green corridor, the man of wax at the coats: real places, good. Then he puts his torch on the crank and sees a white spot. "I cannot read it": the first break. In c2.05, c2.07 and c2.09 he has his nose at a wall and no game on it: **here he would stop and ask for his money.** c2.08 (he waves behind the glass, only the face in red) brings him back.
+- *Chapter 3:* the store of figures is over before he has counted to ten. The dock is strong. c3.09 is the best scene of the game: the creature bends down until it is at arm's length, and he himself stops breathing.
+- *Death 3:* the creature stands in full light, pale, with pink cheeks. He laughs. That is the one moment that costs fear for the rest of the night.
+- *Chapter 4:* the officer as a black shape between his own two hands, Screen 2, room 18 with a face in the gap. On the roof he waits for the sky and sees black.
+- *Ending:* the mother in slippers who breaks the door. He did not expect to be moved.
+- *Tells a friend:* "The one viewer is his mother." *Never forgets:* c3.09, and after it the line `Unique viewers: 1`.
+
+**Somebody who streams, with people who want something to happen.**
+- The number in the corner, the chat that is one person, the thumbnails after a death ("WATCH TO THE END (I DIDN'T)"): made for clips without begging for them. The false credits will work on every stream.
+- The danger is the first half hour. By the clock of the runs the day takes 20 minutes for somebody who goes straight, so 25 to 35 with talking. She will say "it gets going soon" twice, not three times.
+- Second danger: crackle voices and small captions on a compressed video. Her viewers must read along; the sound captions had no dark ground and lay on each other (repaired today, to be seen).
+- She would stop at a black picture: c3.06, c3.08 and the pouring in c3.07 are a grey noise on a stream.
+- *Tells:* "Don't say GG." *Never forgets:* the moment her own mouse moves the credits.
+
+**The owner with his list.** He finds his story: the YouTuber, the last day, the camera that dies at 84 percent, the doll with "Hello, good luck", the exit that says no, one boss and not twenty, work that is undone when the door is nearly open, "I wish I'd never done this", the empty tapes. He finds the lesson about fame shown and not said. He will ask three things: "Is this two to three hours?", "Why does he look like a plush toy when he kills me?" and "Who has played it?"
+
+**The second night.** He should hear "you look tired", the closet, "I'm fine" and the camera man with other ears; there are 80 places in the story that ask whether he was here before, and all fourteen scares have versions. Reason enough to start again. What is missing: no picture of a second night exists, and no run shows side by side that two kinds of players get two different nights.
+
+### What separates this from finished and very polished, by weight
+1. **No human hand has played it, no ear has heard it, no graphics card has drawn it.** Place: all. Cause: automatic players, software drawing. Remedy: one person who knows nothing, one evening, no help, film the hands; write down where he asks "what now?", where he laughs, where he takes off the headphones, and the clock at each chapter. Then a second one on a laptop. Before that a release build for Windows. Effort: S to prepare, but a human is needed. Everything below is cheaper to order after it.
+2. **The torch burns whatever is near; repair games are hidden in the wall; glass burns the halls white.** Place: c2.02, c2.04, c2.05, c2.07, c2.09, c2.22, c3.11, c3.21, c4.25, c5.07. Cause and exact lines: `faults.md` Everywhere 1 to 3. At 23:10 none of the three stood in the project (`Torch.cs` and `OneWatchingGlass.shader` and `MinigameHub.cs` unchanged). Effort: S each. This is the difference between "atmospheric" and "broken" in a third of the night.
+3. **Not seen by anybody:** c1.01 to c1.12 as they are today, c4.03, c4.05, c4.22, c4.23, c4.24, c5.04, c5.05, c5.06, the endings Viral, Number 8 and Take His Hand, a second night, the night for two. Among them are the home of the creature, the plinths and his hand, the heart of the story. Remedy: `go/see/queue.sh` with those scenes, after point 2. Effort: M.
+4. **The night is short for whoever goes straight, and its best rooms are crossings.** Whole nights with an automatic player who listens but does not look around: 72 and 78 minutes (planned 158). Chapter 2 takes 10 to 13 minutes (34), chapter 3 11 to 14 (31). A person is slower; how much, nobody knows. The worst: c3.02 *sixty-one* 8 to 11 s (270 planned), c4.21 *good night* 12 to 28 s (270), c2.06 7 to 10 (150), c2.08 11 (90), c2.10 17 (150), c3.08 12 to 15 (90), c5.04 20 to 30 (120). Cause: each ends when he has reached a door, and the way to the door is free. Not by locks, not by errands, but by somebody who is in the way:
+   - c3.02, `Ch3.Store.cs`, `WalksThrough`: the lamp already goes out there. In that time let the figures at the edge of the cart-wide way step into it, ahead of him and only where he cannot see them (in `stock`, counted from 0: 5 and 6 in the first row, 17 and 18 in the second, 30 and 31 in the third; one row, not all). He pulls cord 3 or 4, sees who stands there, and goes round by the back row or the workshop. Whether he always has a way round must be checked in the layout first. My guess: 60 to 120 s. Effort: M; test that the automatic player and `Nav` find the way round.
+   - c4.21, `Ch4a.Home.cs`, `bedtime`: begin with 14 instead of ending with it. Then he is in Danny's own room, beside the stairs, while the player comes, and one has to wait for him, go round or use the closet. My guess: 40 to 90 s, and everybody sees the scene. Effort: S, play it on all three difficulties.
+   - c2.06, c2.10, c3.08: the same idea, one thing that has to be let past: in c2.10 and c3.08 a figure in the doorway that one must look at while the lamp beside it burns. Effort: M.
+   - c5.04, `Ch5.Quiet.cs`: the flame bends for somebody who sits down or waits 26 s; whoever takes the candle at once never sees it. Let it bend once when he comes within 2 m, before his hand is there. Effort: S.
+   Then measure again with the automatic player, once direct and once with `-habit wanders`. Do not lengthen c1 for it.
+5. **The sky is missing.** Place: roof c4.09 and c4.10, last door c5.07, Morning, Red Light. Cause: there is no sky at all: every camera clears to plain black (`PlayerController.cs`, `cam.backgroundColor = Color.black`) and the planned colours of `dawn` and `roof_night` in `lighting.json` only tint what stands in the room. So "the first blue of the morning" and "a sky that is not quite black any more" cannot appear, and an ending called Morning is night to its last picture. Remedy: a large half sphere without light around forecourt and roof, seen only from `entrance`, `roof` and through the glass roof: two colours and a horizon from the state (`roof_night`: #0b0d12 above, #2a2624 at the edge; `dawn`: #1c2430 to #8a94a2, in Morning to #d8b48a over the scene), the black outline of trees, one mast with a slow red lamp, four far windows. Not by the colour of the camera: every gap in a wall would shine. Effort: M. Gives the two quietest and the last scene what they are about.
+6. **The last picture of the game is its plainest.** Place: forecourt in all endings at the door. Cause: one pale slab without drawing, lit by `lot_lamp` (60) from 5 m; Gary stands before it as a flat black cut-out, the mother is small; `Ch5.Door.cs`, `DoorEnd` puts that lamp out, and the beats `c5.07` and `end.3` to `end.6` in `lighting.json` all name it with 1.0, which most likely puts it on again (read, not run). Remedy: `lot_lamp` in the four endings to .15; wet asphalt with joints and puddles that mirror the sky; a weak light from the hall at 2 m height for a face (`doors_back` exists); in Morning the camera half a metre to the right and one metre nearer. Effort: M.
+7. **He is a plush toy when he is fully lit.** Place: death 3 above all, c3.02, c3.07, death 4, the closest pictures of c3.09 much less. Cause: front light and a red lamp at once; the face goes to pink. The signature bible, 1.1, forbids it: never fully lit and fully visible in one picture before c5.01. I do not share the praise for death 3 in `faults.md`: the staging is excellent, the light is not. Remedy, `Deaths/Death3.cs`: no torch on him; one workshop lamp from behind and the side at the edge of head and hands; the red only as a ring in one eye and on the needle; tools behind him down by half; face not above 45 percent grey. Danny in the hand mirror: same lamp, no red. Effort: S to M, look at it three times.
+8. **Two of eight deaths do not work.** Death 6 is played on top of the bed, death 8 takes a child of 1.2 m. Cause and lines in `faults.md`. Both are the last words of their chapter. Effort: S each.
+9. **Black where something should be feared.** c3.06 after the first second, c3.08 *lights on*, c3.07 while he pours. Remedy: a far lamp behind the figure, not more light on everything: in c3.08 the row of tubes really has to go on, one after the other, and the twelve stand in it. Effort: S in `lighting.json`, M with looking.
+10. **The day is too long by about two minutes.** c1.08: 210 s, 146 of them waiting. Take the second round of the guard 15 s earlier and let the shoes stop in front of the curtain once in between. Effort: S, `Ch1.Closing.cs`. And one thing that looks back before minute 15: in c1.02, when he leaves, the mascot is still waving in the picture, to nobody, and then turns its head to the lens. Effort: S.
+11. **Hands that hold nothing** hang as claws, stand over his head after the ladder (c5.21), and his headphones hang before the eyes in c5.03. Cause: `Player/FpArms.cs`, no rest pose; neck parts not hidden. Effort: M.
+12. **Nobody has judged the sound.** The crackle carries the whole story. Twelve people are told apart by measurement, feelings hardly. Remedy: five people, ten lines each without captions: who is it, how does he feel? Under 7 of 10: pitch and pace apart, not more crackle. Effort: S, a human is needed.
+13. **The hand of a friend shows nothing** (gloves and stitch in the night for two are spoken of and not seen). Effort: S, the pictures exist.
+14. **Quitting in the epilogue** starts at the last door again. Effort: S.
+
+### Wishes of the owner that are not or only half fulfilled
+- **2 to 3 hours of story:** half. Written for it, not proven; see 4. The line in the menu promises it.
+- **Not toy-like:** half. True in the dark, not in full light (7).
+- **Light with quality (decision 16):** half. The planned rooms are strong; the torch, the washroom, the sky and black scenes break the rule "readable without a torch" and "one key".
+- **An iconic sound:** built and measured, not judged by anybody.
+- **Chases:** there, but short: c5.02 lasts 40 s for a good runner, everything before it is seconds. It is enough only if 4 is done.
+- **Every reaction predicted:** written for every scene, the fourteen scares bend; never compared with a real person.
+- **Something in secret that watches (18):** in the code, no picture of a single glimpse yet.
+- **With a friend (1, 27, 28):** according to the reports two copies with automatic players play it; I have not checked an end myself. Not seen, not heard, not over the internet.
+- **The vacuum that kills (32):** only on Lost. **Hospital (23):** dropped on purpose; it has to be told to him, he asked for it first.
+- **Phones (20):** waiting, as he wished.
+- For the other rows I have relied on the table in `07-owner-notes-check.md`; I have not checked each one in the running game.
+
+### Repaired at once
+- **Sound captions lay on each other and had no dark ground** (seen in c2.08, c3.07, c3.21, c4.01, c5.01, c5.03, Morning). Cause: `.cap` in `Art/UI/ow_ui.uss` was 0 by 0, so the plate was measured as large as the arrow and the rule against overlapping worked with that size. It has room now. Lines at the bottom without a speaker used the same class and so had no ground either and no place of their own; they have their own class now (`nobody`). To be seen in the next build, also at 200 percent.
+- **"x46" behind a caption:** the count is shown up to 5 (`HudView.cs`).
+- **A task stood over every ending and over its black:** it is taken away when an ending begins (`StoryRunner.cs`).
+- c3.03: "Phone's at six percent", because the camera beside it says 84 (`lines/ch3.json`).
+- `check_refs.py` knows the endings for two from document 16.
+Type check: everything ok, editor part and tests too (compiled, not run). Lines: 2886, 0 wrong. None of it has run in the engine.
+
+The black with voices after Morning is meant (document 09 calls it a coda of ten seconds). In the one run that was looked at it took 28 s: shorten it if a person gets restless there. The same log says `waits=178` for that scene, longer than the scene itself; that number is not explained.
