@@ -16,13 +16,13 @@ namespace OneWatching
         public readonly Dictionary<string, Action<MinigameArgs>> Tune = new();
         /// <summary>What a panel still lacks before anybody can repair it: the words at its door, or null when nothing. Whoever opens it all the same is told by Ev.Interacted(id + Short). Forgotten with the run and after a death: a scene says it in its Setup.</summary>
         public readonly Dictionary<string, Func<string>> Lacks = new(); public const string Short = "_short"; string Lacking(string id) => !Panels.Done(id) && Lacks.TryGetValue(id, out var f) ? f() : null;
-        readonly List<StorySpot> spots = new(); NightPlan plan; string beat, at, engineSaved, sectionsSaved, dialSaved, mending; bool busy; CancellationTokenSource run; StorySpot starter, filler, up; float noise, tick; Layout planOf;
+        readonly List<StorySpot> spots = new(); NightPlan plan; string beat, at, engineSaved, sectionsSaved, dialSaved, mending; bool busy; CancellationTokenSource run; StorySpot starter, filler, bleeder, up; float noise, tick; Layout planOf;
         static NightPanels Panels => G.Run?.Panels; static bool HasThing(string id) => G.Things != null && G.Things.Has(id); static Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; static string T(string id) => StoryState.T(id);
 
         void Awake() => Now = this;
         void OnEnable() { Ev.RunStarted += Clear; Ev.MenuEntered += Clear; Ev.BeatStarted += OnBeat; Ev.PanelChanged += OnPanel; Ev.SwitchChanged += OnSwitch; Ev.BookChanged += OnBook; }
         void OnDisable() { Ev.RunStarted -= Clear; Ev.MenuEntered -= Clear; Ev.BeatStarted -= OnBeat; Ev.PanelChanged -= OnPanel; Ev.SwitchChanged -= OnSwitch; Ev.BookChanged -= OnBook; Clear(); if (Now == this) Now = null; }
-        void Clear() { run?.Cancel(); run?.Dispose(); run = null; foreach (var s in spots) s.Dispose(); spots.Clear(); starter = filler = up = null; busy = false; beat = at = mending = null; Tune.Clear(); Lacks.Clear(); Engine = new(); Sections = null; Motor = new(); engineSaved = sectionsSaved = dialSaved = null; }
+        void Clear() { run?.Cancel(); run?.Dispose(); run = null; foreach (var s in spots) s.Dispose(); spots.Clear(); starter = filler = bleeder = up = null; busy = false; beat = at = mending = null; Tune.Clear(); Lacks.Clear(); Engine = new(); Sections = null; Motor = new(); engineSaved = sectionsSaved = dialSaved = null; }
         /// <summary>The work of the night can be done. False by day, and in a mall whose layout.json has no steps.</summary>
         public bool Working => spots.Count > 0;
         /// <summary>After a death or a load: whatever was not in the flags of the checkpoint never happened. The next beat reads them.</summary>
@@ -72,7 +72,8 @@ namespace OneWatching
             Station(NightPanels.ConsoleFuse, NightPanels.ConsoleFuse, () => T("th_console_fuse"), () => Panels.On(NightPanels.ConsoleFuse), _ => PullDown(), 1.1f, .9f, hands: true);
             // the engine
             filler = Station("engine_fuel", "generator_fuel", () => T(G.Player?.Held == Can ? "th_engine_pour" : "th_engine_empty"), () => Engine.Fuel < 1f, s => { if (G.Player?.Held != Can) { s.LetGo(); Sfx("switch_click", s); } });
-            Station("engine_valve", "generator_valve", () => T(Engine.Fuel < 1f ? "th_engine_dry" : "th_engine_valve"), () => !Engine.Running && Engine.Pressure < 1f, s => { if (Engine.Fuel < 1f) Sfx("valve_squeak", s); else Valve(s); });
+            Station("engine_valve", "generator_valve", () => T(Engine.Fuel < 1f ? "th_engine_dry" : Engine.Air > 0f ? "th_engine_air" : "th_engine_valve"), () => !Engine.Running && Engine.Pressure < 1f, s => { if (Engine.Fuel < 1f || Engine.Air > 0f) Sfx("valve_squeak", s); else Valve(s); });
+            bleeder = Station("engine_bleed", Bleeder, () => T(Engine.Fuel < 1f ? "th_engine_dry" : "th_engine_bleed"), () => !Engine.Running && Engine.Air > 0f, s => { if (Engine.Fuel < 1f) { s.LetGo(); Sfx("switch_click", s); } }, 0f, 1.05f, .8f, hands: true);
             starter = Station("engine_starter", "generator_main", StarterText, () => !Engine.Running, s => { if (!StarterReady) { s.LetGo(); Sfx("switch_click", s); } });
             Station("engine_wedge", "starter_wedge", () => T("th_engine_wedge"), () => !Engine.Running && !Engine.Wedged && HasThing(Wedge) && StarterReady, PutWedge, hands: true);
             // the front shutter: the motor and the handle sit on the same shaft
@@ -112,9 +113,12 @@ namespace OneWatching
         void PullDown() { var s = spots.Find(x => x.Id == NightPanels.ConsoleFuse); Sfx("fuse_out", s); if (G.Things?.Def(DownFuse) != null) G.Things.Give(DownFuse); Panels.Undo(NightPanels.ConsoleFuse, beat, "player"); Cameras(); Done(NightPanels.ConsoleFuse); }
 
         // ---- engine
+        const string Bleeder = "hide_gen_block"; /** the little hand pump on the far side of the block */ public Vector3 Bleeds => bleeder?.Focus ?? Vector3.zero;
+        /// <summary>For the scene at the engine: it stood until its tank was empty. Does nothing in a mall without the place for it.</summary>
+        public void RanDry() { if (bleeder == null || Panels.On(NightPanels.Engine)) return; Engine.RanDry(); Save(); }
         bool StarterReady => Engine.Wants == EngineJob.Lacks.Nothing && Panels.WaitsFor(NightPanels.Engine) == null;
         /// <summary>What keeps the starter from doing anything: a line for the plate, or null.</summary>
-        string StarterLacks() { string w = Panels.WaitsFor(NightPanels.Engine); if (w != null) return T("th_waiting").Replace("{panel}", Letter(w)); return Engine.Wants switch { EngineJob.Lacks.Fuel => T("th_engine_nofuel"), EngineJob.Lacks.Pressure => T("th_engine_nopressure"), _ => null }; }
+        string StarterLacks() { string w = Panels.WaitsFor(NightPanels.Engine); if (w != null) return T("th_waiting").Replace("{panel}", Letter(w)); return Engine.Wants switch { EngineJob.Lacks.Fuel => T("th_engine_nofuel"), EngineJob.Lacks.Bleeding => T("th_engine_air"), EngineJob.Lacks.Pressure => T("th_engine_nopressure"), _ => null }; }
         string StarterText() => StarterLacks() ?? T(Engine.Wedged ? "th_engine_wedged" : "th_engine_starter");
         async void Valve(StorySpot s) { var r = await Play(MinigameKind.Valve, new MinigameArgs { Level = 2, Anchor = "generator_valve" }, a => { if (Tune.TryGetValue(NightPanels.Engine, out var t)) t(a); }); if (!r.Ok || !Engine.Valve()) return; Noise(s, .5f); Done("engine_valve"); }
         /// <summary>Thumb down. It holds as long as he would have held.</summary>
@@ -123,6 +127,7 @@ namespace OneWatching
         {
             if (!Engine.Running && Panels.On(NightPanels.Engine)) Engine.Done(); if (Engine.Running || starter == null) return; var fuel = filler;
             if (fuel != null && fuel.Gripped && G.Player.Held == Can) { if ((noise -= dt) <= 0f) { noise = 1f; Sfx("generator_fuel", fuel, .8f); Noise(fuel, .35f); } if (Engine.Pour(dt)) { fuel.LetGo(); G.Things.Take(Can); Sfx("fuel_can_down", fuel, .6f); Done("engine_fuel"); } }
+            if (bleeder != null && bleeder.Gripped && Engine.Fuel >= 1f && Engine.Air > 0f) { if ((noise -= dt) <= 0f) { noise = EngineJob.Stroke; Sfx("jack_stroke", bleeder, .7f); Sfx("fuel_drip", bleeder, .5f); Noise(bleeder, .35f); } if (Engine.Pump(dt)) { bleeder.LetGo(); Sfx("mg_tight", bleeder); Done("engine_bleed"); } }
             bool lacks = !StarterReady, wedged = Engine.Wedged; var t = Engine.Tick(!lacks && starter.Gripped, Diff, G.Game?.NewGamePlus ?? false, dt);
             if (Engine.Share(Diff) > 0f && (noise -= dt) <= 0f) { noise = .7f; Sfx("generator_pull", starter, .9f); Noise(starter, .85f, "engine"); }
             switch (t)

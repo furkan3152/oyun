@@ -88,7 +88,7 @@ namespace OneWatching
         // ---- where the picture comes from
         /// <summary>The picture comes from where his eyes are. By day somebody else holds the camera, but nobody can hold one in front of the place he hides in: from the moment he goes in it is in there with him, and it looks out of the gap he looks out of.</summary>
         bool OwnEyes => view != ViewMode.Third || stance == Stance.Hiding;
-        Vector3 ViewOrigin() => OwnEyes ? body.position + Vector3.up * (stance == Stance.Hiding ? spotEye : eyeHeight) : op.Position;
+        /** out of a gap he looks from the gap */ Vector3 ViewOrigin() => OwnEyes && stance == Stance.Hiding && Leans() ? cam.transform.position : OwnEyes ? body.position + Vector3.up * (stance == Stance.Hiding ? spotEye : eyeHeight) : op.Position;
         float UserFov() => GazeMath.VerticalFov(G.Settings != null ? G.Settings.Get(Cfg.Fov, 75f) : 75f);
         void TickView(float dt)
         {

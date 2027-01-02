@@ -359,3 +359,6 @@ Tests that watch you: every line id you use exists, every beat is in the order o
 ```
 
 Play by hand: die in the middle and come back; quit and continue; do the work before the scene; walk away from it; hide during it; leave a tool in the wrong room; hold [Skip]; a gamepad only; reduced flicker and captions on.
+
+**A panel that lacks something.** `NightWork.Now.Lacks[NightPanels.A] = () => text or null`, set in the Setup: as long as it gives a text, that text stands at the open box and no repair begins. Whoever presses all the same is told by `Ev.Interacted(panel + NightWork.Short)`. Forgotten after a death and with the run. Example: `Ch2.ShortWire.cs`.
+**A figure that gives him time.** `IMannequin.Patience`: seconds it stands at his back, unseen, before it takes hold (.7, never less). Give a sound when it arrives, or nobody knows that there was time. Example: `AtHisBack` in `Ch2.Arcade.cs`.

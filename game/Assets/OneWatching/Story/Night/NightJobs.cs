@@ -9,17 +9,21 @@ namespace OneWatching
     [JsonObject(MemberSerialization.Fields)]
     public sealed class EngineJob
     {
-        public enum Lacks { Nothing, Fuel, Pressure } public enum Tell { None, Cranks, LetGo, /** it wants to and does not: once more */ Coughs, Runs }
+        public enum Lacks { Nothing, Fuel, Pressure, /** it ran dry once: what comes through the line spits */ Bleeding } public enum Tell { None, Cranks, LetGo, /** it wants to and does not: once more */ Coughs, Runs }
         /// <summary>The posts of the gauge. A full valve holds ninety seconds.</summary>
-        public const float Ready = .8f, Bleed = .2f / 90f, Quarter = .25f, PourSeconds = 5f;
-        public float Fuel, Pressure; /** how often the starter was worked until he let go or it coughed */ public int Tries; public bool Running; /** the porcelain hand holds it for him */ public bool Wedged; float held;
+        public const float Ready = .8f, Bleed = .2f / 90f, Quarter = .25f, PourSeconds = 5f, /** strokes of the little hand pump until the line runs clear, and how long one takes */ Strokes = 7f, Stroke = .85f;
+        public float Fuel, Pressure, /** how much air is left in the fuel line, 0..1 */ Air; /** how often the starter was worked until he let go or it coughed */ public int Tries; public bool Running; /** the porcelain hand holds it for him */ public bool Wedged; float held;
         public static float Hold(Difficulty d) => d == Difficulty.Viewer ? 4f : d == Difficulty.Creator ? 6f : 8f;
         /// <summary>0..1 of the hold.</summary>
-        public float Share(Difficulty d) => Math.Min(1f, held / Hold(d)); public Lacks Wants => Fuel < 1f ? Lacks.Fuel : Pressure < Ready ? Lacks.Pressure : Lacks.Nothing;
+        public float Share(Difficulty d) => Math.Min(1f, held / Hold(d)); public Lacks Wants => Fuel < 1f ? Lacks.Fuel : Air > 0f ? Lacks.Bleeding : Pressure < Ready ? Lacks.Pressure : Lacks.Nothing;
         /// <summary>The can is over the filler. True when it is empty.</summary>
         public bool Pour(float dt) { if (Fuel >= 1f) return false; Fuel = Math.Min(1f, Fuel + dt / PourSeconds); return Fuel >= 1f; }
+        /// <summary>It stood until its tank was empty: nothing burns in it before the line has been bled. Only while nobody has built up pressure yet.</summary>
+        public void RanDry() { if (!Running && Pressure <= 0f) Air = 1f; }
+        /// <summary>He works the pump. True when no more bubbles come. What is out stays out, so it can be done in halves.</summary>
+        public bool Pump(float dt) { if (Fuel < 1f || Air <= 0f) return false; Air = Math.Max(0f, Air - dt / (Strokes * Stroke)); if (Air < 1e-4f) Air = 0f; return Air <= 0f; }
         /// <summary>Nothing goes into the pipes before there is fuel. How well he did it is not asked.</summary>
-        public bool Valve() { if (Fuel < 1f) return false; Pressure = 1f; return true; }
+        public bool Valve() { if (Fuel < 1f || Air > 0f) return false; Pressure = 1f; return true; }
         /// <param name="down">his hand is on the starter (the wedge counts as well)</param><param name="lost">after the first try somebody turns the valve a quarter down</param><param name="again">a night that is not the first: it wants two tries. Not on Lost: eight seconds with the whole hall awake are enough, twice eight nobody got through (45 deaths of the automatic player)</param>
         public Tell Tick(bool down, Difficulty d, bool again, float dt)
         {
@@ -29,11 +33,11 @@ namespace OneWatching
         }
         void Failed(Difficulty d) { held = 0f; Wedged = false; if (Tries++ == 0 && d == Difficulty.Lost) Pressure = Math.Max(0f, Pressure - Quarter); }
         /// <summary>Two at one engine: what either of them has done is done.</summary>
-        public void Join(EngineJob o) { if (o.Running) { Done(); return; } Fuel = Math.Max(Fuel, o.Fuel); Pressure = Math.Max(Pressure, o.Pressure); Tries = Math.Max(Tries, o.Tries); Wedged |= o.Wedged; }
+        public void Join(EngineJob o) { if (o.Running) { Done(); return; } Fuel = Math.Max(Fuel, o.Fuel); Air = Math.Min(Air, o.Air); Pressure = Math.Max(Pressure, o.Pressure); Tries = Math.Max(Tries, o.Tries); Wedged |= o.Wedged; }
         /// <summary>Somebody has switched it off. The fuel is still in it; it wants pressure and the starter once more.</summary>
-        public void Stop() { Running = Wedged = false; Fuel = 1f; Pressure = held = 0f; }
+        public void Stop() { Running = Wedged = false; Fuel = 1f; Air = Pressure = held = 0f; }
         /// <summary>For Setup.</summary>
-        public void Done() { Fuel = Pressure = 1f; Running = true; Wedged = false; held = 0f; }
+        public void Done() { Fuel = Pressure = 1f; Running = true; Wedged = false; Air = held = 0f; }
     }
 
     /// <summary>The console upstairs carries two of four sections. What is on he can see, and it can see him.</summary>

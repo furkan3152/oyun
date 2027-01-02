@@ -60,7 +60,7 @@ namespace OneWatching
         void OnDeath(string cause)
         {
             deaths++; string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f; FirstDeath();
-            Debug.Log($"DEATH {cause} scene={scene ?? "-"}{(fell ? " (nobody came)" : "")} beat={beat} n={deaths} t={t:0.0}{(die != null ? " missing=" + string.Join(",", die.Missing) : "")}"); fell = false;
+            Debug.Log($"DEATH {cause} scene={scene ?? "-"}{(fell ? " (nobody came)" : "")} beat={beat} n={deaths} t={t:0.0}{(die != null ? " missing=" + string.Join(",", die.Missing) : "")}{Taker()}"); fell = false;
         }
         void OnGoal(BotGoal g)
         {
@@ -105,7 +105,7 @@ namespace OneWatching
                 case "goto": case "lead": if (Walk(p, goal.Radius > 0 ? goal.Radius * 0.7f : 0.6f, goal.Kind == "lead")) Release(); break;
                 case "interact": Use(p, ReachForUse); break;
                 // a hand that stays where it is: starter, UP, the can over the filler, a call
-                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (goal.Keeps) { if (held == "Interact") held = null; } else if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
+                case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (goal.Keeps) { if (held == "Interact") held = null; } else if (held != "Interact" && goalAge < 1.5f && goal.Id != null && p.InFocus?.Id != goal.Id) { } /* he looks at it first: a key that is down before the prompt is there grips nothing */ else if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, goalAge > 3f && p.InFocus == null ? .45f /* an edge covers it from here: one step nearer, as anybody would */ : ReachForUse); break;
@@ -161,6 +161,11 @@ namespace OneWatching
         }
         readonly HashSet<IInteractable> reached = new(); float lookAt;
         /// <summary>One of those that only move while nobody looks, and it is after him. Whoever has nothing else to do with his eyes keeps them on it.</summary>
+        /// <summary>For the log: who stood next to him when he died, how far, and how many degrees from where his body faces. Whether a look over the shoulder could have shown it.</summary>
+        static string Taker()
+        {
+            var p = G.Player; if (p?.Transform == null || G.Enemies == null) return ""; string said = ""; foreach (var m in G.Enemies.Mannequins) { if (m is not { State: MannequinState.Hunting } || !m.Transform) continue; var d = m.Transform.position - p.Transform.position; d.y = 0f; if (d.magnitude < 3f) said += FormattableString.Invariant($" {m.Id} {d.magnitude:0.0} m {Vector3.SignedAngle(p.Transform.forward, d, Vector3.up):0} deg"); } return said == "" ? "" : " near:" + said;
+        }
         Vector3? Hunter(IPlayer p)
         {
             Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } if (at is { } there && habits is { Away: true } && Unwise) at = p.EyePos * 2f - there; /* he cannot look */ return at;

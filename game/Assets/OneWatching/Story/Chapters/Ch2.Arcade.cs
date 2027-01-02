@@ -18,10 +18,10 @@ namespace OneWatching
         static Vector3 Ground(Vector3 p) => NavMesh.SamplePosition(p, out var h, 1.6f, NavMesh.AllAreas) ? h.position : p;
         static float Amps(int cab) { string s = StoryContext.T("c2_07_cab_" + (cab + 1).ToString("00")); int e = s.LastIndexOf(' '), b = s.LastIndexOf(' ', Mathf.Max(0, e - 1)); return e > b && int.TryParse(s.Substring(b + 1, e - b - 1), out int a) ? a : 10; }
 
-        sealed class Noise { public readonly bool[] On = { true, true, true, true, true, true, true, true }; public readonly float[] Amps = new float[8]; public bool Screams, Woken; public int Loop = -1; public int Count { get { int n = 0; foreach (var b in On) if (b) n++; return n; } } public float Load { get { float a = 0f; for (int i = 0; i < 8; i++) if (On[i]) a += Amps[i]; return a; } } }
+        const string Switched = "cabinets_switched"; sealed class Noise { public readonly bool[] On = { true, true, true, true, true, true, true, true }; public readonly float[] Amps = new float[8]; public bool Screams, Woken; public int Loop = -1; public int Count { get { int n = 0; foreach (var b in On) if (b) n++; return n; } } public float Load { get { float a = 0f; for (int i = 0; i < 8; i++) if (On[i]) a += Amps[i]; return a; } } }
         static async Awaitable GetYourPhoneBack(StoryContext c)
         {
-            if (c.Early) { ArcadeOpens(c); c.Question("c2_07_chat_01", 3f); return; } var n = new Noise(); for (int i = 0; i < 8; i++) n.Amps[i] = Ch2.Amps(i); bool answered = false; void Said(string id) { if (id == "c2_07_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);
+            if (c.Early) { ArcadeOpens(c); c.Question("c2_07_chat_01", 3f); return; } var n = new Noise(); string found = c.Get(Switched, ""); for (int i = 0; i < 8; i++) { n.Amps[i] = Ch2.Amps(i); if (found.Length == 8) n.On[i] = found[i] != '0'; } /* what he has switched off is off, also after a death: nobody has to add it up twice */ if (NightWork.Now is { } work && found.Length == 8) work.Tune[NightPanels.B] = a => a.Code = found; bool answered = false; void Said(string id) { if (id == "c2_07_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);
             c.Objective("c2_07_ui_01", NightPanels.B, "c2_07_obj_hint"); c.SideRoom("svc_f_n"); if (c.First("nine_percent")) c.Beside(async b => { await b.Wait(1f); await Quiet(b); await b.Say("c2_07_danny_04"); });
             Tunnels(c); TinAndCard(c); c.Beside(b => Cabinets(b, n)); c.Beside(b => FromTheDark(b, n)); Filmed(c, "N04", "c2_07_n04_", () => StoryContext.Up("arcade_center", 1.4f) + StoryContext.At("arcade_center").Forward * 3f, 30f, 14f);
             await c.Panel(NightPanels.B); c.Done();
@@ -54,8 +54,8 @@ namespace OneWatching
         static async Awaitable Cabinets(StoryContext c, Noise n)
         {
             string how = c.Version("5"); var middle = StoryContext.Up("arcade_center", 1.5f); void Lights() { for (int i = 0; i < 8; i++) Lamp(cabLamps[i], n.On[i] && n.Screams); } if (!Fixed(NightPanels.A)) return; Lights();
-            await c.Until(() => c.Room == "arcade" || how == "hide-" && c.Near("play_ballpit", 4.5f)); if (how != "hide-") await c.Wait(1.3f); n.Screams = true; c.Sfx("power_up", middle, .7f); c.Sfx("arcade_wake", middle); n.Loop = c.LoopAt("cabinets_scream_loop", middle, 1f, 34f); Lights(); // for a man who hides they start before he is in the room
-            int off = 0; void Flip(MinigameKind kind, int i, bool on) { if (kind != MinigameKind.Breakers || i < 0 || i >= 8 || n.On[i] == on) return; n.On[i] = on; if (!on) off++; Lights(); var l = G.World?.Lamp(cabLamps[i]); c.Sfx(on ? "arcade_wake" : "arcade_gameover", l?.Position ?? middle, .8f); G.Audio?.LoopParam(n.Loop, Mathf.Lerp(.16f, 1f, n.Count / 8f), Mathf.Lerp(.94f, 1f, n.Count / 8f)); } Ev.MinigameSwitch += Flip; c.OnLeave(() => Ev.MinigameSwitch -= Flip);
+            await c.Until(() => c.Room == "arcade" || how == "hide-" && c.Near("play_ballpit", 4.5f)); if (how != "hide-") await c.Wait(1.3f); n.Screams = true; c.Sfx("power_up", middle, .7f); c.Sfx("arcade_wake", middle); n.Loop = c.LoopAt("cabinets_scream_loop", middle, 1f, 34f); void Loud() => G.Audio?.LoopParam(n.Loop, Mathf.Lerp(.16f, 1f, n.Count / 8f), Mathf.Lerp(.94f, 1f, n.Count / 8f)); if (n.Count < 8) Loud(); Lights(); // for a man who hides they start before he is in the room
+            int off = 0; void Flip(MinigameKind kind, int i, bool on) { if (kind != MinigameKind.Breakers || i < 0 || i >= 8 || n.On[i] == on) return; n.On[i] = on; if (!on) off++; var all = new char[8]; for (int k = 0; k < 8; k++) all[k] = n.On[k] ? '1' : '0'; c.Reached(Switched, new string(all)); Lights(); var l = G.World?.Lamp(cabLamps[i]); c.Sfx(on ? "arcade_wake" : "arcade_gameover", l?.Position ?? middle, .8f); Loud(); } Ev.MinigameSwitch += Flip; c.OnLeave(() => Ev.MinigameSwitch -= Flip);
             c.Beside(b => CabinetSays(b, how)); await c.Wait(1.6f); await Quiet(c); if (c.First("very_loud")) await c.Say("c2_07_danny_01");
             await c.Until(() => off > 0); await c.Wait(.6f); await Quiet(c); if (c.First("sorry_sam")) await c.Say("c2_07_danny_02"); await c.Until(() => n.Load <= 40f); await Quiet(c); if (c.First("you_are_up")) await c.Say("c2_07_danny_03");
         }
@@ -88,7 +88,17 @@ namespace OneWatching
         static async Awaitable FromTheDark(StoryContext c, Noise n)
         {
             await c.Until(() => n.Screams && c.Room == "arcade"); if (G.Game is { DeathsHere: > 0 }) c.Beside(SomebodySatHere); await c.Wait(G.Game is { DeathsHere: > 0 } ? 15f : 9f); await c.Until(() => !c.S.Speaking && c.Room == "arcade" && !watching); n.Woken = true;
-            foreach (var id in arcadeIds) { if (G.Enemies?.Mannequin(id) is not { } m) continue; await c.Until(() => !m.Transform || !m.SeenNow && Flat(m.Transform.position, c.Me) > 4f, 30f); if (m.Transform) m.State = MannequinState.Hunting; await c.Wait(5f, 9f); }
+            c.Beside(AtHisBack); foreach (var id in arcadeIds) { if (G.Enemies?.Mannequin(id) is not { } m) continue; m.Patience = c.ByDiff(4f, 3f, 1.4f); await c.Until(() => !m.Transform || !m.SeenNow && Flat(m.Transform.position, c.Me) > 4f, 30f); if (m.Transform) m.State = MannequinState.Hunting; await c.Wait(5f, 9f); }
+        }
+
+        /// <summary>With both hands in the box he hears nothing but eight machines. What has come up to him in the meantime says so itself, once, before it does anything: porcelain on porcelain, as near as his own collar.</summary>
+        static async Awaitable AtHisBack(StoryContext c)
+        {
+            string told = null; while (true)
+            {
+                await c.Wait(.1f); string near = null; Vector3 at = default; foreach (var id in arcadeIds) if (G.Enemies?.Mannequin(id) is { State: MannequinState.Hunting, SeenNow: false, Transform: { } } m && Flat(m.Transform.position, c.Me) < 1.5f) { near = id; at = Face(m); break; }
+                if (near == null) { told = null; continue; } if (told == near) continue; told = near; c.Sfx("mannequin_hand", at, 1f); c.Caption("bark_cap_scrape_near", at, 2f); G.Player?.Shake(.1f, .25f);
+            }
         }
 
         // ---- c2.23 : look what I did. Nothing comes. It really does not

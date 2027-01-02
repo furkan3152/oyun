@@ -126,7 +126,7 @@ namespace OneWatching
         static async Awaitable HourNine(StoryContext c)
         {
             if (Seen(c, "T2")) return; c.Objective("c3_04_ui_01", "tv_cart_archive", "c3_04_ui_01_hint"); var one = EngineOn ? null : Figure("archive_one", By("archive_center", -3.4f, 2.6f), 180f, "look_over_shoulder", MannequinState.Stalker); if (one != null) one.Speed = .8f;
-            using var g = c.Goal("interact", "use_archive_tv", Set(c, "archive_tv", ninePlaces), 2f); await Nine(c, () => Among(c.Room, "chapel generator") || EngineOn, Alone); c.Done();
+            using var g = c.Goal("interact", "use_archive_tv", Set(c, "archive_tv", ninePlaces), 2f); float prays = 0f; c.Beside(async b => { while (true) { await b.Frame(); prays = Among(b.Room, "chapel") ? prays + b.Dt : 0f; } }); /* the short way to the applause leads through the chapel: whoever only crosses it is still looking for the people */ await Nine(c, () => Among(c.Room, "generator") || prays > 12f || EngineOn, Alone); c.Done();
         }
         /// <summary>For the scenes after it: the applause has been rolled into the corridor, and it goes on until the engine runs.</summary>
         static void NineWaits(StoryContext c) { ArchiveClaps(c); if (!Seen(c, "T2") && !EngineOn) c.Beside(async b => { await Nine(b, () => EngineOn, float.MaxValue); }); }

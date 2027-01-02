@@ -9,7 +9,7 @@ namespace OneWatching
         // Four rows of twelve, metres east and south of storage_center. Between them is room for one person who turns his shoulders, and one way through is as wide as a cart.
         static readonly Vector2[] stock =
         {
-            new(-9.2f, 6.4f), new(-6.9f, 6.4f), new(-5.5f, 6.4f), new(-4.1f, 6.4f), new(-2.7f, 6.4f), new(-1.3f, 6.4f), new(1.8f, 6.4f), new(3.2f, 6.4f), new(4.6f, 6.4f), new(8.2f, 5.6f), new(-8.6f, 7.6f), new(-3.5f, 7.6f),
+            new(-9.2f, 6.4f), new(-6.25f, 6.4f) /* clear of the open crate: the way along the west shelf stays as wide as he is */, new(-5.5f, 6.4f), new(-4.1f, 6.4f), new(-2.7f, 6.4f), new(-1.3f, 6.4f), new(1.8f, 6.4f), new(3.2f, 6.4f), new(4.6f, 6.4f), new(8.2f, 5.6f), new(-8.6f, 7.6f), new(-3.5f, 7.6f),
             new(-9.2f, .4f), new(-7.8f, .4f), new(-6.4f, .4f), new(-5f, .4f), new(-3.6f, .4f), new(-2.2f, .4f), new(1.8f, .4f), new(3.2f, .4f), new(4.6f, .4f), new(6f, .4f), new(7.4f, .4f), new(8.8f, .4f),
             new(-9.2f, -2.4f), new(-7.8f, -2.4f), new(-6.4f, -2.4f), new(-5f, -2.4f), new(-3.6f, -2.4f), new(-2.2f, -2.4f), new(-.8f, -2.4f), new(1.8f, -2.4f), new(3.2f, -2.4f), new(4.6f, -2.4f), new(6f, -2.4f), new(7.4f, -2.4f),
             new(.7f, -5f), new(-3.8f, -7.3f), new(-2.4f, -7.3f), new(-1f, -7.3f), new(3.2f, -7.3f), new(4.6f, -7.3f), new(7.2f, -7.3f), new(8.6f, -7.3f), new(-9.2f, -9.9f), new(-4.3f, -9.9f), new(-2.9f, -9.9f), new(-1.5f, -9.9f),

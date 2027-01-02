@@ -246,7 +246,7 @@ namespace OneWatching
     public interface IActor { string Id { get; } Transform Transform { get; } bool Visible { get; set; } void LookAt(Transform t); void SetPose(string pose, float blend = 0f); void Teleport(Vector3 pos, float yaw);
         /// <summary>Last pose given to SetPose. Implement it so co-op guests see the same pose.</summary>
         string PoseName => null; }
-    public interface IMannequin : IActor { MannequinState State { get; set; } float Speed { get; set; } int Number { get; } bool SeenNow { get; } void TurnHeadTo(Vector3 p); /** false: it comes, but keeps two metres and never grabs */ bool Lethal { get => true; set { } } /** 0..1 */ float Cracks { get => 0f; set { } } }
+    public interface IMannequin : IActor { MannequinState State { get; set; } float Speed { get; set; } int Number { get; } bool SeenNow { get; } void TurnHeadTo(Vector3 p); /** false: it comes, but keeps two metres and never grabs */ bool Lethal { get => true; set { } } /** seconds it stands at his back, unseen, before it takes hold */ float Patience { get => .7f; set { } } /** 0..1 */ float Cracks { get => 0f; set { } } }
     public interface ICharacter : IActor { void Play(string clip, float fade = 0.25f); void MoveTo(Vector3 p, float speed); bool Moving { get; } void Talk(bool on); void Expression(string name); /** guard and officers: the player is in their flashlight cone, lit, not hiding and not a mannequin */ bool CanSeePlayer => false; /** walks a round, stopping at each point; null stops */ void Patrol(IReadOnlyList<Vector3> points, float speed, float pause = 2f) { } }
     public interface IPeeky : IActor
     {

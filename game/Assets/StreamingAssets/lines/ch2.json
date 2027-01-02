@@ -1624,5 +1624,159 @@
     "audio_note": "open air, wind",
     "beat": "c4.10_unique_viewers",
     "when": "late answer to `is it always that loud`"
+  },
+  "c2_05_ui_02": {
+    "who": "ui",
+    "text": "Find a hand's width of wire",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "he has opened the panel"
+  },
+  "c2_05_ui_02_hint": {
+    "who": "ui",
+    "text": "Anything with a plug has wire in it. So does a cheap hanger.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "after 4 min without progress"
+  },
+  "c2_05_ui_short": {
+    "who": "ui",
+    "text": "ONE WIRE IS A HAND TOO SHORT",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "at the open panel, until he has a piece of wire"
+  },
+  "c2_05_ui_hanger": {
+    "who": "ui",
+    "text": "[{Interact}] Take a wire hanger",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "returns rail beside the fitting rooms"
+  },
+  "c2_05_ui_till": {
+    "who": "ui",
+    "text": "[{Interact}] Pull the cord out of the till",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "the dead register"
+  },
+  "c2_05_ui_wrist": {
+    "who": "ui",
+    "text": "[{Interact}] Unwind the wire from its wrist",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "the figure in the middle fitting room"
+  },
+  "c2_05_ui_got_steel": {
+    "who": "ui",
+    "text": "A HAND'S WIDTH OF STEEL",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires"
+  },
+  "c2_05_ui_got_cord": {
+    "who": "ui",
+    "text": "A HAND'S WIDTH OF COPPER",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires"
+  },
+  "c2_05_ui_got_wrist": {
+    "who": "ui",
+    "text": "THE MISSING PIECE. THE TAG IS STILL ON IT.",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires"
+  },
+  "c2_05_cap_02": {
+    "who": "ui",
+    "text": "[steel ticks as it warms]",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "the wire is a hanger"
+  },
+  "c2_05_ngp_note": {
+    "who": "ui",
+    "text": "THE THIRD WIRE IS A COAT HANGER.\nSOMEBODY HAS BENT IT TO FIT.",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "NG+, at the panel"
+  },
+  "c2_05_note_01": {
+    "who": "note",
+    "text": "HOLD FOR PICKUP\nGloves, ladies', 7 pair.\nMoney was on the counter again this morning. Never once saw who.\n—Barb",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "in the drawer of the till"
+  },
+  "c2_05_chat_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "that gets warm you know .",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "he has taken the hanger"
+  },
+  "c2_05_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "anything with a plug has wire in it . so does a cheap hanger",
+    "vo": false,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "35 s without a piece of wire"
+  },
+  "c2_05_danny_08": {
+    "who": "danny",
+    "text": "Somebody took a piece out. About this much.",
+    "dir": "close, working it out, more puzzled than scared",
+    "vo": true,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "opens the panel for the first time"
+  },
+  "c2_05_danny_09": {
+    "who": "danny",
+    "text": "It's a hanger. It's steel. It's fine.",
+    "dir": "talking himself into it, three short pieces, each a little less sure",
+    "vo": true,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "takes the hanger"
+  },
+  "c2_05_danny_10": {
+    "who": "danny",
+    "text": "...Seven pair. Okay.",
+    "dir": "reads it, a beat, lets it go because he wants to",
+    "vo": true,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "the slip in the till drawer"
+  },
+  "c2_05_danny_11": {
+    "who": "danny",
+    "text": "Sorry. Sorry. I didn't know you were using it.",
+    "dir": "whispered, quick, to somebody he has hurt by accident",
+    "vo": true,
+    "beat": "c2.05_bellamys_three_wires",
+    "when": "its hand comes off"
+  },
+  "c2_10_ui_02": {
+    "who": "ui",
+    "text": "Circuit A has gone out again",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.10_music_is_on",
+    "when": "the third wire was a hanger"
+  },
+  "c2_10_ui_02_hint": {
+    "who": "ui",
+    "text": "The panel is at the back of Bellamy's. One push.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c2.10_music_is_on"
+  },
+  "c2_10_danny_06": {
+    "who": "danny",
+    "text": "The hanger. Of course it's the hanger.",
+    "dir": "tired, to himself, half a laugh",
+    "vo": true,
+    "beat": "c2.10_music_is_on",
+    "when": "at panel A, when the third wire was a hanger"
   }
 }

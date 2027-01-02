@@ -20,7 +20,7 @@ namespace OneWatching.Chars
     {
         public const float Enter = Gaze.MannequinHalfAngle, Exit = Gaze.MannequinHalfAngle + 6f, UnseenGrace = .38f, DarkGrace = .30f, LitOn = .10f, LitOff = .055f, EdgePatience = 1.3f;
         public const float StepLength = 1.15f, GrabReach = .95f, StalkDistance = 2.3f, IdleDistance = 2.0f;
-        public MannequinState State = MannequinState.Prop; public float Speed = 1.15f; public bool Lethal = true, /** the beat is one in which nobody can kill him */ Learns; public bool Kills => Lethal && !Learns;
+        public MannequinState State = MannequinState.Prop; public float Speed = 1.15f; public bool Lethal = true, /** the beat is one in which nobody can kill him */ Learns; public bool Kills => Lethal && !Learns; /** how long it stands at his back before it takes hold: seconds in which a look over the shoulder still saves him */ public float Patience = .7f;
         public bool Seen { get; private set; } = true; public bool Lit { get; private set; } = true; public float UnseenFor { get; private set; } public int Steps { get; private set; }
         float next, dark, edge, close; bool angleSeen; Rng rng;
         public MannequinBrain(int seed) { rng = new Rng(seed); next = 1f; } public void Seed(int seed) => rng = new Rng(seed);
@@ -42,7 +42,7 @@ namespace OneWatching.Chars
             if (UnseenFor < UnseenGrace) return cue;
             float stop = State == MannequinState.Stalker ? StalkDistance : State == MannequinState.Hunting && (!Kills || s.PlayerIdle) ? IdleDistance : 0f;
             next -= dt;
-            if (State == MannequinState.Hunting && Kills && !s.PlayerIdle && s.PathDistance <= GrabReach + .25f) { close += dt; if (close > .7f) cue |= MannequinCue.Grab; return cue; }
+            if (State == MannequinState.Hunting && Kills && !s.PlayerIdle && s.PathDistance <= GrabReach + .25f) { close += dt; if (close > Patience) cue |= MannequinCue.Grab; return cue; }
             close = 0;
             if (next > 0 || s.PathDistance <= stop + .15f || State == MannequinState.Returned && s.PathDistance < .1f) return cue;
             float interval = StepLength / Mathf.Max(.1f, Speed) * rng.Range(.78f, 1.3f);

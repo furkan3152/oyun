@@ -98,7 +98,7 @@ namespace OneWatching
             if (!c.Speedrun)
             {
                 using (c.Goal("goto", "roof_signal", StoryContext.Pos("roof_signal"), 1.6f)) await c.Until(() => c.Near("roof_signal", 3f) || Rests(c, 60f)); bool found = false;
-                if (c.Near("roof_signal", 4f)) await c.Race(async b => { while (!(await b.PlayOnce(MinigameKind.Signal, "roof_signal")).Ok) await b.Wait(.6f); found = true; }, async b => await b.Until(() => Rests(c, 60f))); if (!found) c.Sfx("phone_notify", null, .4f); // then it comes to him
+                if (c.Near("roof_signal", 4f)) await c.Race(async b => { while (!(await b.PlayOnce(MinigameKind.Signal, "roof_signal", more: a => a.Code = "phone")).Ok) await b.Wait(.6f); found = true; }, async b => await b.Until(() => Rests(c, 60f))); if (!found) c.Sfx("phone_notify", null, .4f); // then it comes to him
             }
             c.Signal = PhoneSignal.OneBar; c.Done(); c.S.Progress(); await Quiet(c); await c.Say("c4_10_danny_01"); await c.Wait(.8f); c.Sfx("phone_message_in", null, .7f); G.UI?.AddMessage(StoryContext.T("who_zoe"), "c4_10_zoe_01"); G.UI?.Toast(StoryContext.T("c4_10_zoe_01"), 4f); await c.Wait(c.Speedrun ? .6f : 3.4f);
 

@@ -59,7 +59,7 @@ namespace OneWatching.Minigames
 
         public static MgLogic Create(MinigameKind k, MinigameArgs a, Difficulty d, int seed) => k switch
         {
-            MinigameKind.Wires => new Wires(a.Level, d, seed), MinigameKind.Fuses => new Fuses(a.Level, d, seed), MinigameKind.Breakers => new Breakers(a.Level, d, seed), MinigameKind.Valve => new Valve(a.Level, d, seed),
+            MinigameKind.Wires => new Wires(a.Level, d, seed), MinigameKind.Fuses => new Fuses(a.Level, d, seed), MinigameKind.Breakers => new Breakers(a.Level, d, seed).Found(a.Code), MinigameKind.Valve => new Valve(a.Level, d, seed),
             MinigameKind.Keypad => new Keypad(a.Level, d, seed, a.Code), MinigameKind.Signal => new Signal(a.Level, d, seed, a.Code == "phone" || (a.Anchor ?? "").StartsWith("coffee", StringComparison.Ordinal)),
             MinigameKind.Crank => new Crank(a.Level, d, seed, a.From, a.To, string.IsNullOrEmpty(a.Shutter) ? null : G.World?.Shutter(a.Shutter), a.Code), MinigameKind.Projector => new Projector(a.Level, d, seed), _ => new Rhythm(a.Level, d, seed, a.Code == "breathe" || string.IsNullOrEmpty(a.Anchor))
         };
@@ -176,6 +176,8 @@ namespace OneWatching.Minigames
         }
         /// <summary>What stands on the eight machines of the arcade (c2_07_cab_01 to _08). The board cannot say anything else.</summary>
         public static readonly int[] Cabinets = { 14, 9, 12, 8, 11, 7, 13, 10 };
+        /// <summary>Args.Code: how he finds the board, one digit for each switch. '0' is off already: by his own hand, before he died here.</summary>
+        public Breakers Found(string code) { if (Level == 2 && code != null && code.Length == N) for (int i = 0; i < N; i++) if (code[i] == '0') Leg[i] = 0; return this; }
         public float Load(int leg) { float s = 0; for (int i = 0; i < N; i++) if (Leg[i] == leg) s += Amps[i]; return s; }
         public bool Balanced { get { if (Load(1) > Limit || (Legs && Load(2) > Limit)) return false; for (int i = 0; i < N; i++) if (Keep[i] && Leg[i] == 0) return false; return true; } }
         public override float Progress { get { float over = Mathf.Max(0, Load(1) - Limit) + Mathf.Max(0, Load(2) - Limit), keep = 0; for (int i = 0; i < N; i++) if (Keep[i] && Leg[i] == 0) keep++; return Done ? 1 : .9f * Mathf.Clamp01(1 - over / 60f - keep * .2f); } }

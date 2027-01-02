@@ -143,6 +143,8 @@ So that nobody repairs the same place twice. Points are those of "From the last 
 - **Seen on 2 January, 11:50 (r_*):** c5.03 over him (e005), c2.05 the crouched figure (010), c2.09 the empty house with the film (004 to 008), c2.04: very strong. Left: c4.21 still hardly shows him (e001: a red ear; e004, e007: plain black, e016 and e019 in the death too); c3.06 003 black brick; c3.21 006; c5.05 002, 004: the view stands on a wall edge with two claw hands at both sides and the call from his mother before it; c4.22 the door stands with the ray on the floor, the plates are not in the picture (may be the idle player). c2.04 006: the dolls' boxes too bright still, acceptable.
 - **first:measure DONE (2 January):** habit, five nights, table and the list of scenes that fall short: section "First-time player".
 - **Seen on 2 January, 14:30 (u_*):** c4.21 with the lamp behind him, c5.05 with him behind the telephone, c3.09 012 (APPLAUSE, he before the lens) and deaths 2, 4, 5: strong. c2.22: the gap under the cubicle door is right now, but in all 50 pictures of u_wash and u_wash2 NO SHOES are seen, with the caption "Please be leaving" up: either he never stands there, or outside the picture. That is the heart of the scene; find out where he is. Death 2: the white seam of his hood in the lower middle hides what he does with the tape for five pictures.
+- **Seen on 2 January, 15:50:** the shoes under the cubicle door are in the picture now (v_wash 027 to 036): DONE. Death 2 with the seam gone and his eyes on the lens (w_d2): strong, DONE. Still to look at: c4.07 before the shop window while the police talk is fine.
+- **Voices:** `tools/voices/make.py` makes EVERY line again when its own code or `voices.json` changes (954 files, 28 MB, 2 January 14:3x). Do not touch these files for a few new lines; new lines alone are made by themselves.
 - **First-time player (first:measure, then deep:two, deep:three, deep:four, first:check):** how long a person needs, and depth for the scenes that fall short. They own `Story/Chapters/Ch1*` to `Ch5*` for new content from now on; the picture team keeps light, deaths and bodies.
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
@@ -523,8 +525,8 @@ Seconds for one repair, mean of 12 (Creator):
 **What is not in it.** Longer: the menu, breaks, standing still out of fear, turning back out of fear, getting lost in a chase, driving the scooter and playing the cabinet by hand (the automatic player does both), turning the chin back by reflex on the plinth, giving up and trying another day. Shorter: whoever skips the messages and the pages altogether. Not modelled at all: whether he is bored.
 
 **Faults and dead ends found on the way (no scene was changed):**
-- **c2.07 is too hard for a slow beginner.** Careful: five and three deaths in the whole nights, four in each of three single runs, six at the real speed of the clock, so it does not come from the speed of the test. Middle three, quick one or two. He never thinks of leaving the box and leading them away; a person might. Something at his back takes him after about 1.1 s without a look (`UnseenGrace` .38 and .7), and a slow hand needs longer than that for one switch of eight. Either the figures stay further off while he is at the box, or what he has switched stays switched after a death.
-- c2.04: whoever takes Walt's map and hangs it back on its hook waits for ever; no order tells him to take it again (`Ch2.Doll.cs`, `await c.Until(() => !Missing())`).
+- **c2.07 is too hard for a slow beginner.** EASED, see "Depth, chapters 1 and 2". Careful: five and three deaths in the whole nights, four in each of three single runs, six at the real speed of the clock, so it does not come from the speed of the test. Middle three, quick one or two. He never thinks of leaving the box and leading them away; a person might. Something at his back takes him after about 1.1 s without a look (`UnseenGrace` .38 and .7), and a slow hand needs longer than that for one switch of eight. Either the figures stay further off while he is at the box, or what he has switched stays switched after a death.
+- DONE (code; not replayed on purpose): c2.04: whoever takes Walt's map and hangs it back on its hook waits for ever; no order tells him to take it again (`Ch2.Doll.cs`, `await c.Until(() => !Missing())`).
 - c4.10: the signal on the roof is the television with a knob and not the phone held up, because no code "phone" is given (`PlayOnce(MinigameKind.Signal, "roof_signal")`).
 - Television with three knobs (c3.04 on Lost): one picture and no sign which knob is wrong; five to six minutes of blind search. Each knob needs an answer of its own.
 - c3.04: "Who's clapping?" sends whoever searches through the chapel, and there c3.05 begins: in four of the five nights the scene was over after 6 to 73 s, the tape of hour nine is skipped without his having chosen that.
@@ -537,7 +539,36 @@ Seconds for one repair, mean of 12 (Creator):
 
 Again: `-autoplay -habit first -pace 0..1 -checkpoint c0.01 -until menu -speed 4 -seed 821`, then read `BEAT`, `DEATH`, `FIRST`, `LOOKS FOR`, `WAIT` in the log.
 
+## Depth, chapters 1 and 2 (2 January)
+DONE in code, words and voices. One scene got a new task, two were repaired, one got a consequence. No pictures seen, no person has played it.
+
+**c2.05, a hand's width of wire** (`Ch2.ShortWire.cs`; what the player believes, does and tells is in the beat sheet). One wire of panel A is a hand too short. Three sources, each with its price: a coat hanger close by (steel; in c2.10 circuit A has gone out again), the cord of the till at the far end of the shop (bell, the figure turns, a slip about seven pairs of gloves), the missing piece round the wrist of the figure behind the curtain (its hand falls off, and it is this one that stands beside him afterwards). It holds in every scene of chapter 2, also for whoever opens the box early. Second night: a hanger is in place already. Against the clock: left out.
+**c2.10:** the consequence of the hanger, one push at the panel. On Lost the circuit goes out in any case, as before.
+**c2.07:** what he switched off stays off after a death (not on Lost). Whoever stands behind him at the board is heard first and waits 4 / 3 / 1.4 s (before: 0.7).
+**c2.04:** a map that was read counts, also when it hangs on its hook again.
+
+| Scene | Planned | Straight, before | now | First time, quick, before | now | First time, careful, before | now |
+|---|---|---|---|---|---|---|---|
+| c2.05 | 270 | 31 | 34 | 88, 77, 76 | 75, 92 | 120, 97 | 106, 126 |
+| c2.07 | 240 | 35 | 39 | 134 (1), 112 (1), 191 (2) | 119 (1), on Lost | 467 (5), 373 (3) | 253 (2) |
+| c2.10 | 150 | 60 | 56, with the hanger | 60 | @C210@ | 67 | not played |
+
+Seconds of the game, deaths in brackets. Other habits, c2.05: runs on Lost, till 50; runs, hanger 32; hides, hanger 39; never hides, wrist 34. Second night (an ending first, then c2.05 with the same profile): 31. c2.07: slow on Viewer 40, no death. c2.04: meddles 57.
+@ROW@
+**Tests:** new `ShortWireTests` (3), `WhatHeSwitchedOffBeforeHeDiedIsStillOff`, `APatientOneWaitsAtHisBack`. Story 181, World 143, Minigames 340 passed; Core 453 and Characters @CH@ passed, 4 and 1 cannot run outside the engine. Voices: 5 new, `check.py` finds nothing.
+
+WEAK:
+- c2.05 is hardly longer: 75 to 126 s for a first player, planned 270. It has a choice now and a consequence, not the planned minutes. The automatic player is told where a piece of wire is; a person has to get the idea himself, and how long that takes nobody knows. Mom hints at it after 35 s.
+- In c2.07 the careful beginner still died twice, and it was one run. He does not turn round when something scrapes behind him.
+- Nothing was added to c2.01, c2.03, c2.21, c2.06, c2.08 and chapter 1: every idea for them was waiting or walking by another name. c2.01 and c2.03 stay about 65 to 75 s under the plan.
+- Night for two has chapters of its own and was not played.
+
 ## Pictures wanted
+**From the depth team of chapters 1 and 2 (2 January).** Start at `c2.05`; z as in `layout.json`.
+1. **The box,** panel A at (-30.5, 1.2, -21): opened without a piece of wire. Do the words ONE WIRE IS A HAND TOO SHORT read well at its door?
+2. **The rail** `fitting_rack_rail_1` (-29.4, 0, -18.5): are single hangers to be seen on it, at the height of the eyes?
+3. **The till** `register_bellamys` (-12.2, 1, -20.6), from the front: where does the prompt sit?
+4. **Middle fitting room** (-27.6, 0, -23), before and after the wire is taken: the right hand is gone and the arm ends cleanly (the bone is shrunk; a spike or a hole?), the hand lies on the floor before its feet and not in it. Then the end of the repair: this figure beside him, arm stretched out, without the hand.
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
 1. **c4.09**, on the seat (10.6, 14.1, 4.4), looking over the south wall: glow of a town, cloud that hardly moves, trees, the mast a little right of the middle with a slow red lamp (not blinking like an alarm), the back of MERRYFIELD at the right. The packet in his hand between two things out of the bag; paper and hands not burnt white.
 2. **c4.10**, at `roof_signal`, once before and once after the black of the hour: after it the edge is grey and the glow is gone. A difference nobody has to look for, and still night.

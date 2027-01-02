@@ -9,7 +9,7 @@ namespace OneWatching
         public override async Awaitable Play(StoryContext c, DeathShot d)
         {
             if (!DeathStage.Ready) return; var s = new DeathStage(c, d); if (s.He == null) return; var he = s.He; if (d.At != null) s.Front = DeathStage.Free(s.Floor, s.Front, DeathStage.Tall, 1.2f); s.On = s.Eye + s.Front; s.Stand(s.P(0f, 0f, 1.45f), DeathStage.Yaw(-s.Front), "crouch");
-            s.OneLamp(s.P(-1.25f, 2.15f, .95f), s.P(.05f, 1.4f, .55f), .3f, true, .03f, 74f); /* a small pale room with its ceiling on: what would be dim elsewhere is bright here */ var mark = c.S.Point("number", s.P(0f, 1.4f, .3f), Quaternion.identity); var print = Print(out var picture); var tape = new Ribbon("tape", 23, Wide, print, 24f * Inch) { Own = picture }; c.OnLeave(tape.Dispose); var mine = s.Mine(false); var other = s.Mine(true); float size = 15f, choke = 0f; int pulls = 0; bool brief = d.Brief, round = brief; float from = brief ? 5.5f : 0f; Trickle red = null; Transform knot = c.S.Point("knot", mark.position, Quaternion.identity);
+            s.OneLamp(s.P(-1.25f, 2.15f, .95f), s.P(.05f, 1.4f, .55f), .36f, true, .08f, 74f); /* a small pale room: what would be dim elsewhere is bright here */ var mark = c.S.Point("number", s.P(0f, 1.4f, .3f), Quaternion.identity); var print = Print(out var picture); var tape = new Ribbon("tape", 23, Wide, print, 24f * Inch) { Own = picture }; c.OnLeave(tape.Dispose); var mine = s.Mine(false); var other = s.Mine(true); float size = 15f, choke = 0f; int pulls = 0; bool brief = d.Brief, round = brief; float from = brief ? 5.5f : 0f; Trickle red = null; Transform knot = c.S.Point("knot", mark.position, Quaternion.identity);
             s.Hands.After = () =>
             {
                 Vector3 a = s.R.Nib - s.R.NibWay * .012f, b = s.L.Nib - s.L.NibWay * .012f, eye = s.Cam.position; int n = tape.P.Length;
@@ -22,9 +22,9 @@ namespace OneWatching
             void Each(float t0)
             {
                 float t = t0 + from, up = DeathStage.S(.15f, 1.35f, t), over = DeathStage.S(1.35f, 1.9f, t), down = DeathStage.S(1.85f, 2.5f, t); if (!round && t > 1.8f) round = true; float pull = 0f; for (int i = 0; i < 3; i++) { float q = t - (4.75f + i * .85f); if (q > 0f) { pull += DeathStage.S(0f, .3f, q); if (pulls <= i) { pulls = i + 1; Pull(i); } } } size = 15f - pull * 1.35f; choke = Mathf.MoveTowards(choke, pull / 3f, c.Dt * .8f);
-                s.Near = .56f; s.Above = -.03f; s.Eye = s.P(0f, DeathStage.Tall + .025f * choke, .05f * choke); s.On = s.Eye + s.V(0f, Mathf.Lerp(-.05f, -.24f, down) + .03f * choke, 1f); s.Fov = choke > 0f ? Mathf.Lerp(47f, 40f, choke) : 0f; s.Roll = Mathf.Sin(t * 7f) * 1.4f * choke;
+                s.Near = .56f; s.Above = -.03f; s.Eye = s.P(0f, DeathStage.Tall + .025f * choke, .05f * choke); s.On = s.Eye + s.V(0f, Mathf.Lerp(-.28f, -.50f, down) + .03f * choke, 1f); s.Fov = choke > 0f ? Mathf.Lerp(47f, 40f, choke) : 0f; s.Roll = Mathf.Sin(t * 7f) * 1.4f * choke;
                 // before the eyes, over the head, to the throat
-                float x = Mathf.Lerp(.27f, .11f, down) + .055f * pull, y = Mathf.Lerp(Mathf.Lerp(-.34f, -.01f, up), .26f, over), z = Mathf.Lerp(.40f, .22f, over); y = Mathf.Lerp(y, -.155f + .012f * pull, down); z = Mathf.Lerp(z, .335f, down);
+                float x = Mathf.Lerp(.27f, .11f, down) + .055f * pull, y = Mathf.Lerp(Mathf.Lerp(-.34f, -.01f, up), .26f, over), z = Mathf.Lerp(.40f, .22f, over); y = Mathf.Lerp(y, -.07f + .012f * pull, down); z = Mathf.Lerp(z, .335f, down);
                 s.L.At(s.E(x + .05f, y - .05f, z + .10f), s.W(-.65f, .35f, -.75f), s.W(.45f, .45f, .75f), .55f); s.R.At(s.E(-x - .05f, y - .05f, z + .10f), s.W(.65f, .35f, -.75f), s.W(-.45f, .45f, .75f), .55f);
                 // he reads. No. No, no.
                 float no = Mathf.Sin((t - 3.35f) * 5.6f) * DeathStage.S(3.3f, 3.5f, t) * (1f - DeathStage.S(4.2f, 4.45f, t)); mark.position = s.P(0f, 1.42f, .28f) + s.Right * (no * .5f); if (t > 4.5f) mark.position = s.Eye;

@@ -44,6 +44,16 @@
     "text": "NO FUEL IN THE LINE",
     "vo": false
   },
+  "th_engine_bleed": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Pump the air out",
+    "vo": false
+  },
+  "th_engine_air": {
+    "who": "ui",
+    "text": "AIR IN THE LINE",
+    "vo": false
+  },
   "th_engine_valve": {
     "who": "ui",
     "text": "Open the feed valve",

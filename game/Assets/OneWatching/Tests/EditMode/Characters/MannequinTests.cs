@@ -11,6 +11,8 @@ namespace OneWatching.Tests.Characters
         static int Steps(MannequinBrain b, MannequinSenses s, float seconds) { int n = b.Steps; for (float t = 0; t < seconds; t += s.Dt) b.Tick(s); return b.Steps - n; }
         [Test] public void NeverStepsWhileSeen() { var b = new MannequinBrain(1) { State = MannequinState.Hunting }; Assert.AreEqual(0, Steps(b, S(38), 60)); }
         [Test] public void StepsWhenUnseen() { var b = new MannequinBrain(1) { State = MannequinState.Hunting }; Assert.Greater(Steps(b, S(), 10), 5); }
+        /** a hand on his shoulder while both of his are in a box: how long he has to look round */
+        [Test] public void APatientOneWaitsAtHisBack() { float Grabs(float patience) { var b = new MannequinBrain(1) { State = MannequinState.Hunting, Patience = patience }; for (float t = 0; t < 9f; t += .02f) if ((b.Tick(new MannequinSenses { GazeAngle = 170f, Light = 1f, Token = true, PathDistance = .8f, Dt = .02f }) & MannequinCue.Grab) != 0) return t; return 99f; } float quick = Grabs(.7f), slow = Grabs(3f); Assert.Less(quick, 3f); Assert.AreEqual(2.3f, slow - quick, .2f); }
         [Test] public void PropsNeverMove() { var b = new MannequinBrain(1); Assert.AreEqual(0, Steps(b, S(), 30)); }
         [Test] public void AFlickOfTheEyesIsNotEnough() { var b = new MannequinBrain(1) { State = MannequinState.Hunting }; Steps(b, S(10), 2); int n = 0; for (int i = 0; i < 60; i++) { n += Steps(b, S(), .3f); n += Steps(b, S(10), .1f); } Assert.AreEqual(0, n); }
         [Test] public void EdgeJitterCannotBeUsedToMove() { var b = new MannequinBrain(1) { State = MannequinState.Hunting }; Steps(b, S(30), 1); int n = 0; for (int i = 0; i < 3000; i++) { b.Tick(S(i % 2 == 0 ? 39f : 45f)); n = b.Steps; } Assert.AreEqual(0, n); }

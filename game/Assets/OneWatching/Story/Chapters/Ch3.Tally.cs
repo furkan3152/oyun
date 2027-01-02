@@ -27,14 +27,14 @@ namespace OneWatching
     {
         const string RailAside = "store_rail", RailId = "store_rail"; const float CountLane = -3.7f;
         /// <summary>A rail of wrapped coats that somebody has rolled before the door to the studio. Metres east and south of storage_center.</summary>
-        static readonly Vector2 railShut = new(9.3f, -5f), railOpen = new(9.3f, -6.35f);
+        public static readonly Vector2 railShut = new(9.3f, -5f), railOpen = new(9.3f, -6.35f);
         static Vector3 RailNow(Count n) => InStore(Vector2.Lerp(railShut, railOpen, n.Rail)); /** the end one takes hold of, at the height of a hand */ static Vector3 RailGrip(Count n) => RailNow(n) + new Vector3(-.36f, 1.15f, -.3f);
         static void PutRail(StoryContext c, bool aside) { var g = c.Spawn("rack_rail", InStore(railShut), 90f, RailId, true); if (g) g.transform.position = InStore(aside ? railOpen : railShut); }
 
         /// <summary>Two hands on the bar, and it rolls as long as he leans on it. One of the four wheels has not been oiled since somebody last needed the door.</summary>
         static void Rail(StoryContext c, Count n)
         {
-            n.Rail = c.Speedrun || c.Get(RailAside, false) ? 1f : 0f; var g = G.World?.Prop(RailId); if (!g || n.Rail >= 1f) return; g.transform.position = RailNow(n); float whole = c.ByDiff(3.4f, 4.4f, 5.4f), next = 0f;
+            n.Rail = c.Speedrun || c.Get(RailAside, false) ? 1f : 0f; var g = G.World?.Prop(RailId); if (!g || n.Rail >= 1f) return; g.transform.position = RailNow(n); float whole = c.ByDiff(5.4f, 6.6f, 7.8f) /* longer than it counts: he has to stop once with his hands full */, next = 0f;
             var grip = new StorySpot("store_rail", () => RailGrip(n), () => StoryContext.T("c3_02_ui_04")) { Once = false, NeedsHands = true, Range = 2f, When = () => n.Rail < 1f }.Add(); c.OnLeave(grip.Dispose);
             c.Beside(async b => { await Noticed(b, () => RailNow(n) + Vector3.up, 5f, .5f, 26f); if (n.Rail > 0f) return; await Quiet(b, 4f); if (n.Rail <= 0f && b.First("c3_02_danny_10")) await b.Say("c3_02_danny_10"); });
             c.Beside(async b =>
@@ -94,7 +94,7 @@ namespace OneWatching
         {
             bool Stops() => n.Tally is { Listening: true } t && !n.Held && (FirstTime.Now == null || t.Strikes > 0 || t.Bundles > 2); bool On() => Through(c) || !Beyond(c);
             if (Stops()) { using var s = c.Goal("wait", "store_listens"); await c.Until(() => On() || !Stops(), 9f); return; }
-            if (n.Rail < 1f) { bool near = Flat(c.Me, RailGrip(n)) < 1.3f; using var g = near ? c.Goal("hold", "store_rail", RailGrip(n), 1.5f) : c.Goal("goto", "store_rail", InStore(railShut + new Vector2(-1f, .2f)), .6f); await c.Until(() => On() || Stops() || n.Rail >= 1f || Flat(c.Me, RailGrip(n)) < 1.3f != near, 20f); return; }
+            if (n.Rail < 1f) { bool Near() => Flat(c.Me, RailGrip(n)) < (n.Rail > 0f ? 1.9f : 1.3f); bool near = Near(); using var g = near ? c.Goal("hold", "store_rail", RailGrip(n), 1.5f) : c.Goal("goto", "store_rail", RailNow(n) + Vector3.left + Vector3.back * .3f, .5f); await c.Until(() => On() || Stops() || n.Rail >= 1f || Near() != near, 20f); return; }
             using var on = c.Goal("goto", "studio_door", InStore(new Vector2(11.6f, -4.7f)), .8f); await c.Until(() => On() || Stops(), 30f);
         }
     }

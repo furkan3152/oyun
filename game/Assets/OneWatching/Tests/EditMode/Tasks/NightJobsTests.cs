@@ -30,6 +30,14 @@ namespace OneWatching.Tests
         [Test] public void OnLostEightSecondsAreEnoughInEveryNight() { var e = Ready(); Assert.AreEqual(EngineJob.Tell.Runs, Hold(e, 9f, Difficulty.Lost, true)); }
         [Test] public void ThePorcelainHandHoldsIt() { var e = Ready(); e.Wedged = true; var t = EngineJob.Tell.None; for (int i = 0; i < 140 && t != EngineJob.Tell.Runs; i++) t = e.Tick(false, Difficulty.Creator, false, .05f); Assert.AreEqual(EngineJob.Tell.Runs, t); Assert.IsFalse(e.Wedged); var back = SaveJson.Parse<EngineJob>(SaveJson.Text(e)); Assert.IsTrue(back.Running); Assert.AreEqual(1f, back.Fuel); }
 
+        [Test] public void WhatRanDryIsBledFirst()
+        {
+            var e = new EngineJob(); e.RanDry(); Assert.AreEqual(EngineJob.Lacks.Fuel, e.Wants); Assert.IsFalse(e.Pump(1f), "nothing to pump"); e.Pour(99f); Assert.AreEqual(EngineJob.Lacks.Bleeding, e.Wants); Assert.IsFalse(e.Valve()); Assert.AreEqual(EngineJob.Tell.None, Hold(e, 10f, Difficulty.Creator));
+            Assert.IsFalse(e.Pump(EngineJob.Strokes * EngineJob.Stroke * .5f)); float half = e.Air; Hold(e, 2f, Difficulty.Creator); Assert.AreEqual(half, e.Air, "in halves"); var back = SaveJson.Parse<EngineJob>(SaveJson.Text(e)); Assert.AreEqual(half, back.Air, 1e-4f);
+            bool clear = false; for (int i = 0; i < 400 && !clear; i++) clear = e.Pump(.02f); Assert.IsTrue(clear); Assert.AreEqual(EngineJob.Lacks.Pressure, e.Wants); Assert.IsTrue(e.Valve()); e.RanDry(); Assert.AreEqual(0f, e.Air, "never again under pressure"); Assert.AreEqual(EngineJob.Tell.Runs, Hold(e, 7f, Difficulty.Creator));
+            var two = new EngineJob(); two.RanDry(); var other = new EngineJob(); other.Pour(99f); two.Join(other); Assert.AreEqual(0f, two.Air, "done by either is done"); Assert.AreEqual(0f, SaveJson.Parse<EngineJob>("{\"Fuel\":1.0,\"Pressure\":0.0}").Air, "an older save has no air in it");
+        }
+
         static ConsoleSections Four() => ConsoleSections.Of(new[] { "WEST", "EAST", "UPPER", "BELOW", "WEST", null }, "UPPER");
         [Test] public void TheConsoleCarriesTwo()
         {

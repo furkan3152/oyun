@@ -18,7 +18,7 @@ namespace OneWatching
         {
             Vector3 at = PropAt("candle_n", StoryContext.Up("chapel_candles", .7f)) + Vector3.up * .22f, other = PropAt("candle_2", at + Vector3.right * .3f) + Vector3.up * .2f;
             void Again(string id, Vector3 where) => c.Spot("light_" + id, where, "c3_05_ui_01", _ => { Burn(id, true); c.Sfx("candle_light", where, .8f); c.Set(CandleN, "lit"); c.Return("c3.05"); c.S.Progress(); c.Beside(Fourth); }, 0f, 2.1f, when: () => c.Get(CandleN, "") != "lit");
-            if (c.NG) { Burn("candle_n", true); bool done = c.Get(CandleN, "") == "lit"; Burn("candle_2", done); if (!done) Again("candle_2", other); return; }
+            Intentions(c); if (c.NG) { Burn("candle_n", true); bool done = c.Get(CandleN, "") == "lit"; Burn("candle_2", done); if (!done) Again("candle_2", other); return; }
             string s = c.Get(CandleN, ""); Burn("candle_n", s == "lit"); if (s == "lit") return; if (s == "out") { Again("candle_n", at); return; }
             c.Beside(async b =>
             {
@@ -41,6 +41,26 @@ namespace OneWatching
                 await b.Until(() => b.Get(Seated, false)); await b.Wait(3f); await b.Until(() => Among(b.Room, "chapel") && !InView(at + Vector3.up * 1.7f) && !InView(at + Vector3.up)); Lowered(); b.Set(AngelOpen, true); b.Sfx("cloth_move", at + Vector3.up * 1.5f, .16f, .6f);
                 for (float t = 0f; t < 5f; t += b.Dt) { Bend("chapel_candle_tall_4", Mathf.Sin(t / 5f * Mathf.PI) * .35f); await b.Frame(); } Bend("chapel_candle_tall_4", 0f);
             });
+        }
+
+        // ---- the book of intentions
+        const string BookLine = "book_line", BookId = "intentions"; static readonly string[] pages = { "c3_05_note_01", "c3_05_note_02", "c3_05_note_03" }, written = { "dad", "nell", "empty" }, answers = { "c3_05_note_04", "c3_05_note_05", "c3_05_note_06" };
+        static Vector3 BookAt => By("chapel_center", -1.62f, -1.2f, .47f);
+        /// <summary>It lies on a pew for the rest of the night. What he has written in it has been answered once the lift runs: somebody has been in here since, and has sat down where he sat.</summary>
+        static void Intentions(StoryContext c)
+        {
+            if (c.Speedrun || G.Layout == null || !G.Layout.Has("chapel_center")) return; c.Spawn("hymn_book", BookAt, 8f, BookId, true); int page = 0; string Line() => c.Get(BookLine, "");
+            c.Spot("read_intentions", BookAt + Vector3.up * .05f, "c3_05_ui_02", _ => { string l = Line(); c.Sfx("paper_slide", BookAt, .6f); if (l == "") G.UI?.ShowNote(pages[page++ % pages.Length]); else { G.UI?.ShowNote(answers[Mathf.Max(0, Array.IndexOf(written, l))]); c.Probe("book_again"); } }, 0f, 1.9f, once: false, when: () => c.Get(Seated, false) && (Line() == "" || EngineOn));
+        }
+        /// <summary>On his knees, page by page, as long as he likes. Thirty years of people who were sorry to bother anybody. The last page is one hand only, one line a year, and the last line is from tonight.</summary>
+        static async Awaitable Leafs(StoryContext c)
+        {
+            for (int i = 0; i < pages.Length; i++)
+            {
+                c.Sfx("paper_slide", G.Player?.EyePos, .6f); G.UI?.ShowNote(pages[i]); using (c.Goal("goto", "intentions", c.Me, 2f)) { await c.Wait(.3f); await c.Until(() => G.UI == null || !GameInput.Suspended); } c.S.Progress(); await c.Wait(.4f);
+                if (i < pages.Length - 1 && await c.Choose(new[] { "c3_05_choice_turn", "c3_05_choice_close" }, 20f, 1) != 0) return;
+            }
+            if (c.First("c3_05_danny_03")) await c.Say("c3_05_danny_03"); int k = await c.Choose(new[] { "c3_05_choice_dad", "c3_05_choice_nell", "c3_05_choice_empty" }, 30f, 2); c.Set(BookLine, written[k]); if (k == 2) return; c.Sfx("pen_write", G.Player?.EyePos, .8f); G.Run?.Mind.Note(Habit.CARE, true, "c3.05.wrote"); await c.Wait(1.6f);
         }
 
         // ---- c3.05
@@ -71,7 +91,7 @@ namespace OneWatching
             using (c.Freeze("pew", true))
             {
                 await c.Stroll(By("chapel_center", -1.05f, .85f), 1f); c.Sfx("cloth_move", c.Me + Vector3.up * .6f, .6f); if (G.Player != null) G.Player.ForceCrouch = true; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); c.Anim("sit_desk"); c.Glance(PropAt("chapel_candle_tall_1", StoryContext.Up("chapel_candles", 1f)), .3f, 3f);
-                c.Set(Seated, true); await c.Wait(3.4f); await c.Say("c3_05_danny_01"); await c.Wait(c.Speedrun ? .5f : 5.2f); G.Game?.AddPanic(-45f); G.Game?.AddSanity(6f, "story:c3.05"); if (G.Player != null) G.Player.ForceCrouch = false; c.Anim("idle"); c.Sfx("cloth_move", c.Me + Vector3.up * .8f, .5f); await c.Wait(.5f);
+                if (G.Player?.Held == NightWork.Can) { var floor = By("chapel_center", -.35f, .7f); G.Things.Place(NightWork.Can, floor, 20f); c.Sfx("fuel_can_down", floor, .4f); } /* he has picked it up again: it does not sit on his knees */ c.Set(Seated, true); await c.Wait(2.4f); bool reads = await c.Choose(new[] { "c3_05_choice_book", "c3_05_choice_quiet" }, 20f, 1) == 0; if (reads) await Leafs(c); await c.Wait(1f); await c.Say("c3_05_danny_01"); await c.Wait(reads ? 2.6f : 5.2f); G.Game?.AddPanic(-45f); G.Game?.AddSanity(6f, "story:c3.05"); if (G.Player != null) G.Player.ForceCrouch = false; c.Anim("idle"); c.Sfx("cloth_move", c.Me + Vector3.up * .8f, .5f); await c.Wait(.5f);
             }
         }
 

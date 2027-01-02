@@ -8,6 +8,7 @@ namespace OneWatching
         const string Toilets = "restrooms wc_g_women wc_g_men wc_g_access janitor_g", Sensor = "sensor_wc_g", Room = "wc_g_women";
         static bool InToilets(StoryContext c) => Among(c.Room, Toilets);
         static Vector3 Tap => By("wc_w_basin", .86f, .1f, .98f); static Vector3 Basin => By("wc_w_basin", .7f, -.15f, .905f);
+        /** before the basins, where whoever looks out under the door of the cubicle sees the floor */ static Vector3 InTheGap => By("wc_w_basin", .1f, 1.15f);
         static Vector3 Stall(float nearer = 0f) => By("wc_w_stall", -.35f + nearer, -.89f);
 
         /// <summary>The roll of gauze is not there before somebody has laid it out for him. Whoever has run past here finds it later on the charging bench.</summary>
@@ -75,13 +76,13 @@ namespace OneWatching
         {
             var p = G.Enemies?.Peeky; var leaf = G.World?.Door("d_wc_w"); bool Hid() => G.Player?.HidingIn != null; bool mine = false; void Lit(string id, bool on, string who) { if (id == Sensor && on && who == "player") mine = true; } Ev.SwitchChanged += Lit; c.OnLeave(() => Ev.SwitchChanged -= Lit); int cared = 0; void Did(string what) { if (what == "cared") cared++; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did);
             // 3. Nobody is moving, says the lamp. He looks under the door: that gap is the whole scene, and the door itself is a black board
-            c.Beside(async b => { await b.Wait(2.6f); if (Hid() && G.Player != null) { G.Player.LeanOut = true; await b.Wait(.7f); /* from down there, not from where his eyes were */ if (Hid()) G.Player.LookAt(By("wc_w_basin", -.55f, -.75f, .25f), .9f); } }); await c.Until(() => lamp is not { On: true } || !Hid(), c.Speedrun ? 6f : 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
+            c.Beside(async b => { await b.Wait(2.6f); if (Hid() && G.Player != null) { G.Player.LeanOut = true; await b.Wait(.7f); /* from down there, not from where his eyes were */ if (Hid()) G.Player.LookAt(InTheGap + Vector3.up * .16f, .9f); } }); await c.Until(() => lamp is not { On: true } || !Hid(), c.Speedrun ? 6f : 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
 
             // 4. The lamp comes on. He has not moved
-            var from = StoryContext.Pos("wc_lobby"); p.Appear(from, YawTo(from, door), PeekyState.Display); p.Lethal = false; p.EyesOn = false; p.SpeedScale = .62f; leaf?.Open(1.2f); c.Sfx("door_creak_slow", door, .3f); p.LeadTo(By("wc_w_basin", -.55f, -.75f)); mine = false;
+            var from = StoryContext.Pos("wc_lobby"); p.Appear(from, YawTo(from, door), PeekyState.Display); p.Lethal = false; p.EyesOn = false; p.SpeedScale = .62f; leaf?.Open(1.2f); c.Sfx("door_creak_slow", door, .3f); p.LeadTo(InTheGap); mine = false;
             await c.Until(() => lamp is not { Works: true } || lamp.On, 5f); G.World?.Stir(p.Transform ? p.Transform.position : door, "peeky"); c.Caption("c2_22_cap_02", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.8f); c.TrySay("c2_22_danny_03");
             // 5. Two worn dark shoes. The tap, all the way. A paper towel, folded once, folded twice
-            string steps = StoryContext.T("c2_22_cap_03").Replace(", {direction}", ""); G.UI?.Caption(steps, door, 3f); await c.Until(() => !p.Transform || Flat(p.Transform.position, StoryContext.Pos("wc_w_basin")) < 1.3f, 9f); leaf?.Close(3f); bool gone = false;
+            string steps = StoryContext.T("c2_22_cap_03").Replace(", {direction}", ""); G.UI?.Caption(steps, door, 3f); await c.Until(() => !p.Transform || Flat(p.Transform.position, InTheGap) < .3f || !Hid(), 17f); leaf?.Close(3f); bool gone = false; /* two worn shoes in the gap under the door, and nothing happens */ if (Hid()) await c.Until(() => !Hid(), 2.6f);
             if (runs()) { int n = cared; p.Care("tap", Tap, 3.8f); bool shut = await c.Until(() => cared > n || !Hid(), 12f); if (shut && !Hid()) gone = true; water(false); c.Sfx("valve_squeak", Tap, .35f, .8f); c.Caption("c2_22_cap_04", Tap); await c.Wait(1.6f); }
             if (!gone) { int n = cared; c.Sfx("mg_paper", By("wc_w_basin", -2.25f, 1.2f, 1.3f), .7f); await c.Wait(1f); p.Care("towel", Basin, 4.2f); c.Caption("c2_22_cap_05", Basin, 3.4f); await c.Wait(1.5f); c.Sfx("paper_slide", Basin, .7f); await c.Wait(1.3f); c.Sfx("paper_slide", Basin, .6f, .9f); await c.Until(() => cared > n || !Hid(), 9f); gone = !Hid(); } FoldedTowel(c);
 
@@ -89,7 +90,7 @@ namespace OneWatching
             float need = c.ByDiff(8f, 8f, 12f), still = 0f; int nearer = 0; bool peeked = false;
             if (!gone)
             {
-                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); G.Player?.LookAt(Stall() + Vector3.up * .36f, .8f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
+                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); G.Player?.LookAt(Stall() + Vector3.up * .12f, .8f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
                 await c.Until(() => lamp is not { On: true } || !Hid() || mine, c.Speedrun ? 2.5f : 21f); if (!mine && Hid()) { if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.6f); } mine = false; using var g = c.Goal("wait");
                 while (still < need && Hid() && nearer < 3)
                 {

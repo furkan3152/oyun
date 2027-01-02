@@ -310,6 +310,71 @@
     "beat": "c3.02_sixty_one",
     "when": "somebody counts in the dark"
   },
+  "c3_02_danny_09": {
+    "who": "danny",
+    "text": "It stops when I walk. It's listening for me.",
+    "dir": "barely voiced, lips hardly moving; the second sentence is the moment he understands",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "the chalk has stopped because he moved"
+  },
+  "c3_02_danny_10": {
+    "who": "danny",
+    "text": "Who parks a coat rack in front of a door?",
+    "dir": "tired, practical, a man who has carried furniture; no joke in it",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "the rail of coats stands before the door to the studio"
+  },
+  "c3_02_ui_04": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Roll the coats aside",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "at the rail before the studio door"
+  },
+  "c3_02_ui_05_hint": {
+    "who": "ui",
+    "text": "Move while it counts. Stand still while it listens. Light holds it like the others.",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "some time after the counting has begun"
+  },
+  "c3_02_cap_02": {
+    "who": "ui",
+    "text": "[four strokes, and one across]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "it has drawn one bundle"
+  },
+  "c3_02_cap_03": {
+    "who": "ui",
+    "text": "[silence. It is listening]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "after each bundle"
+  },
+  "c3_02_cap_04": {
+    "who": "ui",
+    "text": "[the chalk stops]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "he has moved while it listened"
+  },
+  "c3_02_cap_05": {
+    "who": "ui",
+    "text": "[under the coats, a wheel squeaks]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "he rolls the rail"
+  },
+  "c3_02_cap_06": {
+    "who": "ui",
+    "text": "[a piece of chalk is put down]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "he has found the one who counts and ticked it off"
+  },
   "c3_03_danny_01": {
     "who": "danny",
     "text": "Be a cooking show. Please be a cooking show.",
@@ -437,6 +502,113 @@
     "vo": false,
     "beat": "c3.05_chapel",
     "when": "the draft of the door has blown out the N candle"
+  },
+  "c3_05_danny_03": {
+    "who": "danny",
+    "text": "It's not dry.",
+    "dir": "whisper, a fingertip on the last line; he looks at the finger, not at the room",
+    "vo": true,
+    "audio_note": "small stone room",
+    "beat": "c3.05_chapel",
+    "when": "the last line in the book is from tonight"
+  },
+  "c3_05_choice_book": {
+    "who": "ui",
+    "text": "Look through the book on the pew",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "he has sat down"
+  },
+  "c3_05_choice_quiet": {
+    "who": "ui",
+    "text": "Just sit",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "he has sat down"
+  },
+  "c3_05_choice_turn": {
+    "who": "ui",
+    "text": "Turn the page",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "in the book"
+  },
+  "c3_05_choice_close": {
+    "who": "ui",
+    "text": "Close it",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "in the book"
+  },
+  "c3_05_choice_dad": {
+    "who": "ui",
+    "text": "Write: Dad.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "under the last line"
+  },
+  "c3_05_choice_nell": {
+    "who": "ui",
+    "text": "Write: Nell.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "under the last line"
+  },
+  "c3_05_choice_empty": {
+    "who": "ui",
+    "text": "Leave the line empty",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "under the last line"
+  },
+  "c3_05_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Read the book",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "the book on the pew, later in the night"
+  },
+  "c3_05_note_01": {
+    "who": "note",
+    "text": "PLEASE WRITE WHO YOU ARE THINKING OF\nMy knees. —Deb, Shoes\nWhoever took my good thermos. —Walt\n13 June\nLet me win. Sorry. I know that's not what this is for. —N.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "book of intentions, first page"
+  },
+  "c3_05_note_02": {
+    "who": "note",
+    "text": "14 June\nNumber seven\nNumber seven, she looks tired\n15 June\nI asked her. She said she was fine. —G., nights\nI was in row A. I clapped.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "book of intentions, second page"
+  },
+  "c3_05_note_03": {
+    "who": "note",
+    "text": "14 June 1997. Still standing.\n14 June 1998. Still standing.\n14 June 1999. Still standing.\n. . .\n14 June 2025. Still standing.\n14 June. Company tonight. :)",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "book of intentions, last page: one hand, one line a year"
+  },
+  "c3_05_note_04": {
+    "who": "note",
+    "text": "14 June. Company tonight. :)\nDad.\nMine too.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "he has written Dad, and comes back after the lift has run"
+  },
+  "c3_05_note_05": {
+    "who": "note",
+    "text": "14 June. Company tonight. :)\nNell.\nThank you.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "he has written Nell, and comes back after the lift has run"
+  },
+  "c3_05_note_06": {
+    "who": "note",
+    "text": "14 June. Company tonight. :)\n\nYou can sit as long as you want.",
+    "vo": false,
+    "beat": "c3.05_chapel",
+    "when": "he has written nothing, and comes back after the lift has run"
   },
   "c3_06_obj": {
     "who": "ui",
@@ -574,14 +746,14 @@
   },
   "c3_07_obj": {
     "who": "ui",
-    "text": "Start the generator: fuel, pressure, starter",
+    "text": "Start the generator: fuel, air out, pressure, starter",
     "vo": false,
     "kind": "objective",
     "beat": "c3.07_generator"
   },
   "c3_07_sign": {
     "who": "ui",
-    "text": "1. FUEL.\n2. PRESSURE TO GREEN.\n3. HOLD STARTER 6 SECONDS.\nIt will feel longer. —W.",
+    "text": "1. FUEL.\n2. RAN DRY? BLEED THE LINE. HAND PUMP, BACK OF THE BLOCK. TILL NO BUBBLES.\n3. PRESSURE TO GREEN.\n4. HOLD STARTER 6 SECONDS.\nIt will feel longer. —W.",
     "vo": false,
     "beat": "c3.07_generator"
   },
@@ -633,7 +805,7 @@
   },
   "c3_07_ui_01_hint": {
     "who": "ui",
-    "text": "Start the generator. Pour the diesel, then the valve, then hold the starter.",
+    "text": "Start the generator. Pour the diesel, pump the air out behind the engine, open the valve, then hold the starter.",
     "vo": false,
     "kind": "objective_hint",
     "beat": "c3.07_generator",
@@ -646,6 +818,43 @@
     "vo": true,
     "beat": "c3.07_generator",
     "when": "wedges the starter with the mannequin hand"
+  },
+  "c3_07_danny_05": {
+    "who": "danny",
+    "text": "Bubbles. Bubbles. Come on. Fewer bubbles.",
+    "dir": "close to a thumb-wide glass, one word to a stroke of the pump; patient",
+    "vo": true,
+    "beat": "c3.07_generator",
+    "when": "he bleeds the fuel line"
+  },
+  "c3_07_danny_06": {
+    "who": "danny",
+    "text": "...That's not a bubble.",
+    "dir": "no breath behind it; the glass has run clear and shows what is behind him",
+    "vo": true,
+    "beat": "c3.07_generator",
+    "when": "the line runs clear and somebody stands behind him"
+  },
+  "c3_07_cap_01": {
+    "who": "ui",
+    "text": "[air, spitting in the line]",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "when": "first strokes of the hand pump"
+  },
+  "c3_07_cap_02": {
+    "who": "ui",
+    "text": "[fewer bubbles]",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "when": "half of the air is out"
+  },
+  "c3_07_cap_03": {
+    "who": "ui",
+    "text": "[the line runs clear]",
+    "vo": false,
+    "beat": "c3.07_generator",
+    "when": "the last of the air"
   },
   "c3_08_obj": {
     "who": "ui",

@@ -36,7 +36,8 @@ namespace OneWatching
             {
                 loud = c.Now; switch (what)
                 {
-                    case "engine_fuel": awake = Mathf.Max(awake, 2); Once("c3_07_danny_01", .9f); c.Objective("c3_07_obj", "generator_valve", "c3_07_ui_01_hint"); break;
+                    case "engine_fuel": awake = Mathf.Max(awake, Airy > 0f ? 1 : 2); Once("c3_07_danny_01", .9f); c.Objective("c3_07_obj", Airy > 0f ? "hide_gen_block" : "generator_valve", "c3_07_ui_01_hint"); break;
+                    case "engine_bleed": loud = -99f; /* the pump is still: whoever came for the knocking has lost him, until the valve hisses */ awake = Mathf.Max(awake, 2); c.Keep("engine_bled", true); c.Objective("c3_07_obj", "generator_valve", "c3_07_ui_01_hint"); break;
                     case "engine_valve": awake = Mathf.Max(awake, 4); c.Objective("c3_07_obj", "generator_main", "c3_07_ui_01_hint"); break;
                     case "engine_cranks": awake = Hall; if (!c.Get("starter_print", false)) { c.Set("starter_print", true); c.Sfx("cloth_move", Lever, .5f); Loosened(c); } Once("c3_07_danny_02", 1.6f); break;
                     case "engine_let_go": Once("c3_07_danny_03", .3f); if (c.Diff == Difficulty.Lost && !warned) { warned = true; c.Beside(Whirs); } break;
@@ -56,7 +57,15 @@ namespace OneWatching
                 }
             });
             c.Beside(async b => { await b.Until(() => Fuelled); await b.Wait(8f); if (!asked) { asked = true; b.Question("c3_07_chat_01"); } });
+            if (!c.Speedrun && !c.Get("engine_bled", false)) { await c.Wait(.2f); NightWork.Now?.RanDry(); c.Beside(Bubbles); }
             await c.StartEngine(Tells); c.Done();
+        }
+        static float Airy => NightWork.Now?.Engine.Air ?? 0f;
+        /// <summary>Whoever bleeds a line looks into a glass as wide as a thumb and at nothing else. While there is air in it one sees bubbles. When it runs clear it is a small dark mirror.</summary>
+        static async Awaitable Bubbles(StoryContext c)
+        {
+            await c.Until(() => EngineOn || Fuelled && Airy is > 0f and < .93f); if (EngineOn) return; c.Caption("c3_07_cap_01", NightWork.Now.Bleeds, 2.2f); c.TrySay("c3_07_danny_05"); await c.Until(() => EngineOn || Airy < .45f); if (EngineOn) return; c.Caption("c3_07_cap_02", NightWork.Now.Bleeds, 2f); await c.Until(() => EngineOn || Airy <= .12f); if (EngineOn) return; c.Caption("c3_07_cap_03", StoryContext.Up("hide_gen_block", 1f), 2f);
+            bool behind = false; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting } m && Flat(m.Transform.position, c.Me) < 4.5f && !Shown(m.Transform.position)) behind = true; if (!behind) return; await Quiet(c, 2f); if (c.First("c3_07_danny_06")) c.TrySay("c3_07_danny_06");
         }
         /// <summary>Once in a night, before any of them may touch him: one comes, he hears every step of it, and it stops two metres behind his back and waits there. Whoever turns round has understood the room. Whoever goes on working has been told, and from then on they take hold.</summary>
         static async Awaitable StandsBehindHim(StoryContext c, IMannequin m)

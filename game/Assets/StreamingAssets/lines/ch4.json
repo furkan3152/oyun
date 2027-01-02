@@ -1546,6 +1546,90 @@
     "beat": "c4.21_good_night",
     "when": "in front of the closet, if he saw it on the monitor"
   },
+  "c4_21_danny_06": {
+    "who": "danny",
+    "text": "Sorry. That one's mine.",
+    "dir": "whisper, polite, as to a stranger on a train; pulls it off its shoulders and expects an answer",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "he takes the sleeping bag"
+  },
+  "c4_21_danny_07": {
+    "who": "danny",
+    "text": "He just wants somebody in that bed.",
+    "dir": "whisper, lying still; it dawns on him while he says it",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "after he has been tucked in, and that one sits on the stairs again"
+  },
+  "c4_21_danny_08": {
+    "who": "danny",
+    "text": "...Good night, me.",
+    "dir": "hardly any voice; dry, and then it is not funny",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "that one has tucked in the sleeping bag and gone"
+  },
+  "c4_21_ui_03": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Take your sleeping bag",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "at the figure at the desk"
+  },
+  "c4_21_ui_04": {
+    "who": "ui",
+    "text": "Give him somebody to tuck in",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "objective, after he has been tucked in"
+  },
+  "c4_21_ui_04_hint": {
+    "who": "ui",
+    "text": "Your sleeping bag is round somebody's shoulders.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.21_good_night",
+    "when": "after a while without progress"
+  },
+  "c4_21_ui_05": {
+    "who": "ui",
+    "text": "Light the lamp, and be somewhere else",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "objective, the bed is full"
+  },
+  "c4_21_ui_05_hint": {
+    "who": "ui",
+    "text": "He comes through the hall. The closet has slats, and a back.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.21_good_night",
+    "when": "after a while without progress"
+  },
+  "c4_21_ui_06": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Put it under the blanket",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "at the bed of room 14, the sleeping bag over his arm"
+  },
+  "c4_21_cap_03": {
+    "who": "ui",
+    "text": "[three notes, for somebody else]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "he tucks in the sleeping bag"
+  },
+  "c4_21_cap_04": {
+    "who": "ui",
+    "text": "[a hand pats an empty blanket]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "he finds nobody in the bed"
+  },
   "c4_21_cap_01": {
     "who": "ui",
     "text": "[a lamp clicks off, {direction}]",

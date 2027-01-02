@@ -25,15 +25,16 @@ namespace OneWatching
         public Awaitable PullConsoleFuse() => Job(NightPanels.ConsoleFuse, () => G.Run == null || !G.Run.Panels.On(NightPanels.ConsoleFuse));
         /// <summary>Any other fuse that somebody takes out with his hand, once (the stage lights of c5.05).</summary>
         public async Awaitable PullFuse(string panel, string anchor, string prompt = "th_fuse_pull", float hold = .8f) { if (G.Run != null && !G.Run.Panels.On(panel)) return; await Interact(panel, anchor, prompt, hold); SfxAt("fuse_out", anchor); G.Run?.Panels.Undo(panel, S.Acting, "player"); }
-        /// <summary>Fuel, pressure, starter: waits until the engine runs. tell: "engine_fuel", "engine_valve", "engine_wedge", "engine_cranks", "engine_let_go", "engine_coughs", in the moment it happens.</summary>
+        /// <summary>Fuel, pressure, starter: waits until the engine runs. tell: "engine_fuel", "engine_bleed", "engine_valve", "engine_wedge", "engine_cranks", "engine_let_go", "engine_coughs", in the moment it happens.</summary>
         public async Awaitable StartEngine(Action<string> tell = null)
         {
-            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine) || Asleep(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal) && !(id == "engine_fuel" && w.Engine.Fuel < 1f || id == "engine_valve" && w.Engine.Pressure <= 0f)) tell?.Invoke(id); } /* a hand on it is not yet the work done */ if (tell != null) Ev.Interacted += On;
+            var w = NightWork.Now; if (w == null || G.Run == null || G.Run.Panels.On(NightPanels.Engine) || Asleep(NightPanels.Engine)) return; void On(string id) { if (id.StartsWith("engine_", StringComparison.Ordinal) && !(id == "engine_fuel" && w.Engine.Fuel < 1f || id == "engine_bleed" && w.Engine.Air > 0f || id == "engine_valve" && w.Engine.Pressure <= 0f)) tell?.Invoke(id); } /* a hand on it is not yet the work done */ if (tell != null) Ev.Interacted += On;
             try
             {
                 while (!w.Engine.Running)
                 {
                     if (w.Engine.Fuel < 1f) { if (G.Things != null && G.Things.Def(NightWork.Can) != null && G.Player?.Held != NightWork.Can) { if (!G.Things.Has(NightWork.Can)) await Fetch(NightWork.Can); else G.Player?.Hold(NightWork.Can); await Frame(); continue; } using var a = Goal("hold", "engine_fuel", Up("generator_fuel", 1.2f)); await Until(() => w.Engine.Fuel >= 1f || G.Player?.Held != NightWork.Can); }
+                    else if (w.Engine.Air > 0f) { using var e = Goal("hold", "engine_bleed", w.Bleeds); await Until(() => w.Engine.Air <= 0f); }
                     else if (w.Engine.Pressure < EngineJob.Ready) { using var b = Goal("interact", "engine_valve", Up("generator_valve", 1.2f)); await Until(() => w.Engine.Pressure >= EngineJob.Ready); }
                     else { using var d = Goal("hold", "engine_starter", Up("generator_main", 1.2f)); await Until(() => w.Engine.Running || w.Engine.Wants != EngineJob.Lacks.Nothing); }
                     await Frame();
