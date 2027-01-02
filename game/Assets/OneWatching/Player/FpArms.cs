@@ -57,7 +57,7 @@ namespace OneWatching
         /// <summary>The live picture on the phone while it films.</summary>
         public void SetPhoneScreen(Texture tex)
         {
-            var glass = held?.Glass; if (glass == null) return; mpb ??= new MaterialPropertyBlock(); if (tex == null) { glass.SetPropertyBlock(null); return; } mpb.SetTexture("_BaseMap", tex); mpb.SetTexture("_EmissionMap", tex); mpb.SetColor("_EmissionColor", Color.white * 1.4f); glass.SetPropertyBlock(mpb);
+            var glass = held?.Glass; if (glass == null) return; mpb ??= new MaterialPropertyBlock(); bool live = tex != null; if (!live) tex = Texture2D.whiteTexture; /* never its own material: that is the one sheet of all signs of the house. Without a picture it is a screen that has gone dim */ mpb.SetTexture("_BaseMap", tex); mpb.SetTexture("_EmissionMap", tex); mpb.SetColor("_BaseColor", live ? Color.white : new Color(.02f, .022f, .026f)); mpb.SetColor("_EmissionColor", live ? Color.white * 1.4f : new Color(.035f, .045f, .06f)); glass.SetPropertyBlock(mpb);
         }
 
         static HandPose Blend(HandPose a, in HandPose b, float k) => k <= 0f ? a : HandPose.Mix(a, b, Ease.S(k));

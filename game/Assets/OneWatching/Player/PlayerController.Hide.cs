@@ -58,7 +58,7 @@ namespace OneWatching
             body.position = returnPos; body.rotation = Quaternion.Euler(0f, returnYaw, 0f); Physics.SyncTransforms(); cc.enabled = true; fallSpeed = 0f; airT = 0f; head.Reset(); if (lookTween.Active) lookTween.Active = false; if (walkOut) { Blend(was == Stance.Hiding && inside.State == HideModel.Phase.None ? 0.18f : 0.5f); if (view == ViewMode.Third && !cameOut) op.Cut(body.position, yaw, pitch); } if (cameOut) { pitch = Mathf.Clamp(pitch - OperatorBrain.DownTilt, -52f, 46f); op.Cut(body.position, yaw, pitch); }
             if (was == Stance.Hiding)
             {
-                string id = hidingIn; hidingIn = null; SeenHiding = false; if (!outSaid) { G.Audio?.Sfx(leaf != null ? "cloth_move" : inside.Style.OutSound, from, 0.7f); Noise(inside.Style.OutNoise); } inside.End(); insideView.End(); Mute(0f); GameInput.ClearToggle(GameAction.Crouch); GameInput.ClearToggle(GameAction.Peek);
+                string id = hidingIn; hidingIn = null; SeenHiding = LeanOut = false; if (!outSaid) { G.Audio?.Sfx(leaf != null ? "cloth_move" : inside.Style.OutSound, from, 0.7f); Noise(inside.Style.OutNoise); } inside.End(); insideView.End(); Mute(0f); GameInput.ClearToggle(GameAction.Crouch); GameInput.ClearToggle(GameAction.Peek);
                 if (HidePlaces.By(id) == Side.Pick("danny", "zoe")) HidePlaces.Free(id); if (leaf != null) { if (outSaid) leaf.Close(.6f); else { leaf.Open(.25f); leafShuts = true; leafT = .5f; } } Ev.HideChanged?.Invoke(null);
             }
             else { poseId = null; GameInput.ClearToggle(GameAction.Pose); }
@@ -72,6 +72,8 @@ namespace OneWatching
             Vector3 moved = body.position - spotPos; if (moved.sqrMagnitude > .16f) { Vector3 f = Quaternion.Euler(0f, spotYaw, 0f) * Vector3.forward; returnPos = Standable(returnPos + moved, returnPos.y, body.position) ?? Standable(body.position + f * .8f, returnPos.y, body.position) ?? returnPos; }
             enterFrom = returnPos; returnYaw = yaw; bool stand = Fits(returnPos, StandHeight); enterEye = stand ? StandEye : CrouchEye; if (!stand) crouch01 = 1f;
         }
+        /// <summary>The story leans him to the opening where something is to be seen through it. From his first own [Peek] on it is his again.</summary>
+        public bool LeanOut { get; set; } bool Leans() { bool own = GameInput.Held(GameAction.Peek); if (own) LeanOut = false; return own || LeanOut; }
         bool leafShuts; float leafT;
 
         // ---- inside
@@ -85,7 +87,7 @@ namespace OneWatching
             // where walking moves him along, it goes where he looks
             if (s.Way != HideWay.Out) { Vector3 w = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(Vector3.Dot(w, r), Vector3.Dot(w, f)); }
             if (s.Outline > 0f && (backlitT -= dt) <= 0f && G.World != null) { backlitT = .4f; float behind = G.World.LightAt(spotPos + Vector3.up * 1.3f - f * .5f, false), front = G.World.LightAt(spotPos + Vector3.up * 1.3f + f * 1.3f, false); backlit = behind > .25f && behind > front * 1.6f; }
-            var cue = inside.Tick(new HideInput { Turn = can ? lastDelta.magnitude / dt : 0f, MoveX = m.x, MoveY = m.y, Feet = can && GameInput.Down(GameAction.Crouch), Peek = can && GameInput.Held(GameAction.Peek), Gap = TouchOffers.Gap, Run = GameInput.Held(GameAction.Run), Breath = lungs.Holding, Gasp = lungs.Gasp, Light = torch.On, Backlit = backlit && s.Outline > 0f, Effort = breath.Effort }, dt, freeWay ??= FreeWay);
+            var cue = inside.Tick(new HideInput { Turn = can ? lastDelta.magnitude / dt : 0f, MoveX = m.x, MoveY = m.y, Feet = can && GameInput.Down(GameAction.Crouch), Peek = can && Leans(), Gap = TouchOffers.Gap, Run = GameInput.Held(GameAction.Run), Breath = lungs.Holding, Gasp = lungs.Gasp, Light = torch.On, Backlit = backlit && s.Outline > 0f, Effort = breath.Effort }, dt, freeWay ??= FreeWay);
             enterT = inside.Depth; if ((cue & HideCue.Out) != 0) { LeaveStance(true); return; } if (inside.Leaves) ClimbOut();
             Vector2 mv = inside.Moved; body.position = spotPos + r * mv.x + f * mv.y; if (shifts && mv != Vector2.zero) HidePlaces.Move(hidingIn, body.position - hideAt.Pos); ringT -= dt; if (inside.Noise > 0f && (cue != HideCue.None || ringT <= 0f)) { ringT = .3f; Noise(inside.Noise); }
             if (cue != HideCue.None) Cue(cue); Mute(inside.Deaf); if (leaf != null && s.DeafPeek < s.Deaf && Mathf.Abs(inside.Peek - ajar) > .5f && !inside.Leaves) { ajar = Mathf.Round(inside.Peek); leaf.MoveTo(ajar * .12f, .4f); }

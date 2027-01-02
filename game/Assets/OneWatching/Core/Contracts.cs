@@ -194,7 +194,7 @@ namespace OneWatching
         Texture2D DeathFrame => null; /** Stands Danny on a plinth as if [Pose] was pressed there; hold=true keeps him until LeavePose. */ void EnterPose(string poseId, bool hold = false) { } void LeavePose() { }
         void HideIn(string hideId) { } void Throw() { } bool Leaning => false;
         /// <summary>+1 breathing in, -1 breathing out while the player uses [Breathe]; 0 otherwise. The player module plays those breaths itself.</summary>
-        float GuidedBreath => 0f; /** Keeps Danny low where a room asks for it (vents). */ bool ForceCrouch { get => false; set { } }
+        float GuidedBreath => 0f; /** Keeps Danny low where a room asks for it (vents). */ bool ForceCrouch { get => false; set { } } /** Hidden, he leans to the opening by himself, until he uses [Peek] or comes out. */ bool LeanOut { get => false; set { } }
         /** something in his arms, or a hand, draws the body along for this frame; walls still stop it */ void Pull(Vector3 metresPerSecond) { }
         // ---- second wave: hiding
         /// <summary>Kind of the present hiding as he remembers it: Layout.Anchor.Family, HideKinds.Cover while crouching behind a counter, HideKinds.Pose on a plinth he chose himself. Null in the open.</summary>

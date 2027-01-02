@@ -27,8 +27,8 @@ namespace OneWatching
         void Count(string why, float dt) => spent[why] = (spent.TryGetValue(why, out float s) ? s : 0f) + dt; void Note(string what) { Count("n:" + what, 1f); }
 
         readonly HashSet<string> knows = new();
-        void FirstGoal(BotGoal g) { if (first == null) return; if (beat != diedIn) first.Again = 0; choosing = -1f; unplanned = true; fresh = knows.Add($"{beat} {g.Kind} {g.Id} {G.World?.RoomAt(g.Target + Vector3.up * .3f)}"); /* the same place told again, or a friend who walks about: he need not think again */ places.Clear(); searched = 0f; stand = standsFor is "reads the task" or "his death" ? stand : 0f; }
-        void FirstDeath() { if (first == null) return; if (goal.Kind == "pose") deathsPosing++; diedIn = beat; first.Again++; places.Clear(); stand = 0f; Spend("his death", first.Of(FirstTime.Thinks), null, 0f); }
+        void FirstGoal(BotGoal g) { if (first == null) return; if (beat != diedIn) first.Again = 0; choosing = -1f; if (g.Id != null) judged.Add(g.Id); /* what he works at for the story is no curiosity any more: he does not open a valve he has just opened */ unplanned = true; fresh = knows.Add($"{beat} {g.Kind} {g.Id} {G.World?.RoomAt(g.Target + Vector3.up * .3f)}"); /* the same place told again, or a friend who walks about: he need not think again */ places.Clear(); searched = 0f; stand = standsFor is "reads the task" or "his death" ? stand : 0f; }
+        void FirstDeath() { if (first == null) return; if (goal.Kind == "pose") deathsPosing++; if (errand == "hide" && errandId != null) failedMe.Add(errandId); diedIn = beat; first.Again++; places.Clear(); stand = 0f; Spend("his death", first.Of(FirstTime.Thinks), null, 0f); }
         void FirstSpeech(string id, float seconds)
         {
             if (first == null || G.Lines == null || !G.Lines.Has(id)) return; lastText = G.Lines.Get(id).Text; said.Enqueue((lastText, t + 25f)); if (!Matters(id)) return; float needs = Mathf.Min(seconds, first.Reading(Line.Words(lastText)) + .4f); captionTill = Mathf.Max(captionTill, t + needs);
@@ -138,7 +138,7 @@ namespace OneWatching
         bool MayHide() => has && goal.Kind is "goto" or "interact" or "wait" && !Runs(G.Player) || has && goal.Kind is "goto" or "interact" && G.Enemies?.Peeky is { State: PeekyState.Approach or PeekyState.Search };
         void HideSomewhere(IPlayer p)
         {
-            IInteractable near = null; var me = p.Transform.position; foreach (var i in Interactables.All) if (i.Enabled && i.Id != null && G.Layout != null && G.Layout.Hide.ContainsKey(i.Id) && Mathf.Abs(i.Focus.y - me.y) < 2.4f && (i.Focus - me).magnitude < 12f && (near == null || (i.Focus - me).sqrMagnitude < (near.Focus - me).sqrMagnitude)) near = i; if (near == null) return; part.Clear(); if (G.World == null || !G.World.TryPath(me, near.Focus, part)) return;
+            IInteractable near = null; var me = p.Transform.position; foreach (var i in Interactables.All) if (i.Enabled && i.Id != null && !failedMe.Contains(i.Id) /* he died in there, or on the way: not there again */ && G.Layout != null && G.Layout.Hide.ContainsKey(i.Id) && Mathf.Abs(i.Focus.y - me.y) < 2.4f && (i.Focus - me).magnitude < 12f && (near == null || (i.Focus - me).sqrMagnitude < (near.Focus - me).sqrMagnitude)) near = i; if (near == null) return; part.Clear(); if (G.World == null || !G.World.TryPath(me, near.Focus, part)) return;
             BeginErrand("hide", near.Id, near.Focus, first.Of(FirstTime.Lingers)); Note("hid by himself");
         }
         void BeginErrand(string what, string id, Vector3 at, float stay) { errand = what; errandId = id; errandTo = at; errandAge = 0f; stays = stay; wasIn = used = false; errandMost = 12f; Release(); path.Clear(); planAt = 0; Debug.Log(FormattableString.Invariant($"ERRAND {what} {id} in {beat} t={t:0.0} (first)")); }
@@ -163,6 +163,7 @@ namespace OneWatching
             if (p.PoseSeconds < .3f) { airs = false; coveredFor = 0f; knowsNotes |= deathsPosing > 0; lungs = first.Between(.04f, .2f); } if (p.PoseSeconds < first.At(FirstTime.Startle)) return false; coveredFor = p.BreathCovered ? coveredFor + Time.deltaTime : 0f;
             if (!airs) { if (p.LungAir < lungs || knowsNotes && coveredFor > first.At(FirstTime.React) && p.LungAir < .8f) airs = true; } else if (p.LungAir > .95f) { airs = false; lungs = first.Between(.04f, .2f); } return !airs;
         }
+        readonly HashSet<string> failedMe = new();
         bool airs, knowsNotes; float coveredFor, lungs; int deathsPosing;
         /// <summary>How long the page stays open.</summary>
         float PageTime(float otherwise) { if (first == null) return otherwise; if (!pageSeen) { pageSeen = true; pageFor = first.Page(Mathf.Max(4, first.PageWords)); Count("reads pages", pageFor); } return pageFor; }

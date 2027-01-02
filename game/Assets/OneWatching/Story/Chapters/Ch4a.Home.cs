@@ -89,10 +89,12 @@ namespace OneWatching
             async Awaitable SitsUp(StoryContext b)
             {
                 if (Downstairs(b)) return; if (P is not { State: PeekyState.Dormant } p || Flat(Top, b.Me) < 7f || !Unseen(Top, 1.2f)) { await ComesUp(b); return; }
-                p.Appear(Top, StoryContext.At("home_stairs_top").Yaw + 180f, PeekyState.Lurk); p.Lethal = false; p.Care("sit", Top, 600f); Sits = true; float since = b.Now; bool told = false; await b.Wait(1f);
+                p.Appear(Top, StoryContext.At("home_stairs_top").Yaw + 180f, PeekyState.Lurk); p.Lethal = false; p.Care("sit", Top, 600f); Sits = true;
+                // the light of the floor below comes up the stairs: the way down is the one thing to be seen, and he sits in it, a black shape with an edge
+                const string below = "stair_below"; var deep = Vector3.Lerp(Top, StoryContext.Pos("home_stairs_foot"), .36f) + Vector3.up * .9f; G.World?.AddLamp(below, deep, Top + new Vector3(-.5f, 1.3f, .6f) - deep, new Color(1f, .74f, .46f), .5f, 8f, 76f); b.OnLeave(() => G.World?.RemoveLamp(below)); float since = b.Now; bool told = false; await b.Wait(1f);
                 if (RoomOf(b.Me) != 14 && G.World != null && G.World.LampsOn("home_14")) { b.Sfx("light_switch_far", LampPos(14), 1f, .9f); G.World.SetLamps("home_14", false, "peeky"); todo.Remove(14); }
                 while (!(alarmed && !brings) && !Downstairs(b) && !(Busy && !brings) && !Hunting && p.State != PeekyState.Dormant && b.Now - since < 80f) { if (!told && b.Now - since > 32f) { told = true; b.Objective("c4_21_ui_02", "home_14", "c4_21_ui_01_hint"); } await b.Wait(.1f); }
-                if (alarmed) rose = b.Now; Sits = false; if (p.State == PeekyState.Caring && !Busy) { p.State = PeekyState.Lurk; b.Sfx("peeky_fur", Top + Vector3.up, .9f); b.Caption("cap_peeky_step", Top); } p.Lethal = true;
+                if (alarmed) rose = b.Now; Sits = false; G.World?.RemoveLamp(below); if (p.State == PeekyState.Caring && !Busy) { p.State = PeekyState.Lurk; b.Sfx("peeky_fur", Top + Vector3.up, .9f); b.Caption("cap_peeky_step", Top); } p.Lethal = true;
             }
             /// <summary>The first time nobody is angry. One who is up gets carried back to bed, and the lamp is put out; then there are steps, going away, and somebody sits down again.</summary>
             async Awaitable Brings(StoryContext b, IPeeky p)

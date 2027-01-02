@@ -34,13 +34,18 @@ namespace OneWatching
         void TickCarry(bool can, float dt)
         {
             if (carried == null && !ReferenceEquals(carried, null)) { carried = null; carryInfo = null; if (held != null) { held = null; mineDirty = true; } Ev.CarryChanged?.Invoke(null); }
-            if (carried != null) Home(carried)?.Hold(view == ViewMode.First, arms, danny, dt); TickMine(dt); bool any = carried != null || held != null || bag.Count > 0;
+            if (carried != null) Home(carried)?.Hold(view == ViewMode.First, arms, danny, dt); TickMine(dt); Glanced(can); bool any = carried != null || held != null || bag.Count > 0;
             if (!can || !any || stance == Stance.Climbing || stance == Stance.Posing && (carried == null || held != null)) { throwHeld = 0f; return; }
             if (GameInput.Held(GameAction.Throw)) { throwHeld += dt; return; } if (throwHeld <= 0f) return; bool tap = throwHeld <= 0.28f; throwHeld = 0f;
             // nobody throws out of a shut locker; from under a table one does
             if (stance == Stance.Hiding && held != null && !tap && (HideKinds.Closed(HideFamily) || !heldKind.Throwable)) return;
             if (held != null || carried == null) { if (tap) NextThing(); else if (held != null) { if (heldKind.Throwable) Throw(); else Drop(); } return; }
             if (!tap && (carryInfo == null ? !carryTwoHands : carryInfo.Throwable)) Throw(); else Drop();
+        }
+        /// <summary>A map, a card of fuses: he has looked at it, it goes into the bag, and the hand takes the lamp again.</summary>
+        void Glanced(bool can)
+        {
+            if (!can || held == null || heldKind.Glance <= 0f || stance != Stance.Free || now - heldSince < heldKind.Glance) return; string light = lamp; Stow(); if (light != null && held == null && !(G.UI != null && G.UI.PhoneOpen)) Hold(light);
         }
         void TickHomes(float dt) { for (int i = homes.Count - 1; i >= 0; i--) { var h = homes[i]; if (h.Prop == null) { homes.RemoveAt(i); continue; } if (h.Prop != carried && h.Tick(this, dt)) { if (h.Thing != null) Landed(h); homes.RemoveAt(i); } } }
         /// <summary>After a death everything that lies about is where it came from.</summary>

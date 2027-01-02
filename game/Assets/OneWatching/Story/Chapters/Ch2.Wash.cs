@@ -74,8 +74,8 @@ namespace OneWatching
         static async Awaitable Visitor(StoryContext c, ISwitch lamp, Vector3 door, Func<bool> runs, Action<bool> water)
         {
             var p = G.Enemies?.Peeky; var leaf = G.World?.Door("d_wc_w"); bool Hid() => G.Player?.HidingIn != null; bool mine = false; void Lit(string id, bool on, string who) { if (id == Sensor && on && who == "player") mine = true; } Ev.SwitchChanged += Lit; c.OnLeave(() => Ev.SwitchChanged -= Lit); int cared = 0; void Did(string what) { if (what == "cared") cared++; } Ev.PeekyDid += Did; c.OnLeave(() => Ev.PeekyDid -= Did);
-            // 3. Nobody is moving, says the lamp
-            await c.Until(() => lamp is not { On: true } || !Hid(), c.Speedrun ? 6f : 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
+            // 3. Nobody is moving, says the lamp. He looks under the door: that gap is the whole scene, and the door itself is a black board
+            c.Beside(async b => { await b.Wait(2.6f); if (Hid() && G.Player != null) { G.Player.LeanOut = true; await b.Wait(.7f); /* from down there, not from where his eyes were */ if (Hid()) G.Player.LookAt(By("wc_w_basin", -.55f, -.75f, .25f), .9f); } }); await c.Until(() => lamp is not { On: true } || !Hid(), c.Speedrun ? 6f : 24f); if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(1.4f); if (!Hid()) { await DoorAjar(c, door); return; } await c.Say("c2_22_danny_02"); await c.Until(() => !Hid(), 7f); if (!Hid() || p == null) { await DoorAjar(c, door); return; }
 
             // 4. The lamp comes on. He has not moved
             var from = StoryContext.Pos("wc_lobby"); p.Appear(from, YawTo(from, door), PeekyState.Display); p.Lethal = false; p.EyesOn = false; p.SpeedScale = .62f; leaf?.Open(1.2f); c.Sfx("door_creak_slow", door, .3f); p.LeadTo(By("wc_w_basin", -.55f, -.75f)); mine = false;
@@ -89,7 +89,7 @@ namespace OneWatching
             float need = c.ByDiff(8f, 8f, 12f), still = 0f; int nearer = 0; bool peeked = false;
             if (!gone)
             {
-                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
+                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); G.Player?.LookAt(Stall() + Vector3.up * .2f, .8f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
                 await c.Until(() => lamp is not { On: true } || !Hid() || mine, c.Speedrun ? 2.5f : 21f); if (!mine && Hid()) { if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.6f); } mine = false; using var g = c.Goal("wait");
                 while (still < need && Hid() && nearer < 3)
                 {

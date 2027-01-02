@@ -97,7 +97,7 @@ namespace OneWatching
 
         public void Tick(BodyInput i, float dt)
         {
-            if (model == null) return; if (first) { float y = G.Player?.Cam ? G.Player.Cam.transform.forward.y : 0f; float from = Mathf.Lerp(-.16f, -.74f, i.Crouch); if (above ? y < from - .05f : y > from + .03f) { above = !above; Apply(); } } if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
+            if (model == null) return; if (first) { float y = G.Player?.Cam ? G.Player.Cam.transform.forward.y : 0f; float from = Mathf.Lerp(-.16f, -.74f, i.Crouch); float off = 0f; if (G.Player?.Cam) off = Vector3.Angle(Vector3.ProjectOnPlane(G.Player.Cam.transform.forward, Vector3.up), Vector3.ProjectOnPlane(model.transform.forward, Vector3.up)); bool turned = off > (above ? 34f : 42f); /* over his shoulder he would look into his own collar and sleeve */ if (above ? y < from - .05f && !turned : y > from + .03f || turned) { above = !above; Apply(); } } if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
             voice = Ease.To(voice, Speaking && G.Audio != null ? Mathf.Clamp01(G.Audio.VoiceLevel) : 0f, 0.03f, dt); i.Voice = voice; var f = motion.Tick(i, dt); if (!rigged) return;
             Set(0, Mathf.Max(motion.Blink, Lids * (1f - i.Panic))); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) { InHand(films, false); return; }
             solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);

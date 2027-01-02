@@ -12,7 +12,7 @@ namespace OneWatching.PlayerLogic
         public string Type; public Grip Grip; /** no light, no phone, no running */ public bool TwoHands; /** goes into the backpack */ public bool Bag = true; /** goes on the back, never into the hand */ public bool Worn; public bool Throwable;
         /** loudness where it lands, and of putting it down */ public float Impact = .4f, Down = .08f; public string TakeSound = "item_pick", DownSound = "put_down", HitSound = "prop_drop";
         /** loudness of every running step while he has it on him */ public float Rattle; public string RattleSound; /** throwing it throws one of many: the rest stays in the hand */ public int Pieces;
-        /** metres between two drops while it is carried */ public float Leaks; /** it is a lamp: wide and warm */ public bool Lamp; /** how it sits in one hand; what nobody thought of stands on his palm */ public Seat Seat = Seat.Palm;
+        /** metres between two drops while it is carried */ public float Leaks; /** it is a lamp: wide and warm */ public bool Lamp; /** seconds until it goes into the bag by itself: one looks at it, and then one wants the hand back. 0: it stays */ public float Glance; /** how it sits in one hand; what nobody thought of stands on his palm */ public Seat Seat = Seat.Palm;
         static readonly Dictionary<string, ThingKind> all = Build();
         public static ThingKind Of(string type) => type != null && all.TryGetValue(type, out var k) ? k : small; static readonly ThingKind small = new() { Type = "small", Throwable = true };
         public static IEnumerable<ThingKind> All => all.Values; public static bool Known(string type) => type != null && all.ContainsKey(type);
@@ -35,7 +35,7 @@ namespace OneWatching.PlayerLogic
             // put on, and forgotten
             Add(new() { Type = "gauze", Bag = false, Worn = true, TakeSound = "cloth_move" });
             Add(new() { Type = "repair_kit" }); Add(new() { Type = "car_key", Seat = Seat.Flat, Throwable = true, Impact = .3f, TakeSound = "keys_jingle", HitSound = "keys_jingle" }); Add(new() { Type = "crackers", Seat = new() { With = Grasp.Rod, Grab = new(0f, .018f, 0f), Thumb = Vector3.right, Tips = Vector3.up }, Throwable = true, Impact = .15f });
-            return d;
+            foreach (var k in d.Values) if (k.Bag && k.Grip == Grip.Read) k.Glance = 7f; d["fuse_card"].Glance = 4f; return d;
         }
     }
 

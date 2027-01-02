@@ -109,7 +109,7 @@ namespace OneWatching
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, goalAge > 3f && p.InFocus == null ? .45f /* an edge covers it from here: one step nearer, as anybody would */ : ReachForUse); break;
-                case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; if (first != null && p.IsPosing) { Hold("Pose"); breath = Breathes(p); Press("HoldBreath", breath); break; } Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
+                case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; if (first != null && p.IsPosing) { Hold("Pose"); breath = Breathes(p); Press("HoldBreath", breath); break; } if (!p.IsPosing) Face(p); /* he stands on the thing he would turn to */ Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
                 case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;
                 case "choose": Release(); if (goalAge > ChooseTime()) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
                 case "phone": Release(); if (G.UI != null && !G.UI.PhoneOpen && goalAge > 0.5f) G.UI.OpenPhone(Enum.TryParse(goal.Id, true, out PhonePage page) ? page : PhonePage.Home); break;
