@@ -9,7 +9,7 @@ namespace OneWatching
         public override async Awaitable Play(StoryContext c, DeathShot d)
         {
             if (!DeathStage.Ready) return; var s = new DeathStage(c, d, false); s.NoArms(); var m = Nearest(s); if (m == null || !m.Transform) return; m.Visible = true; if (G.Enemies.Peeky is { } he && he.Transform && (he.Transform.position - s.Floor).sqrMagnitude < 7f) he.Vanish();
-            var front = Turned(s); var shears = new Shears(s); var work = Work.Comes; Limb r = null, l = null; float flinch = 0f; Trickle onBlade = null, onHand = null; bool brief = d.Brief; string room = G.World?.RoomAt(s.Floor);
+            var front = Turned(s); var shears = new Shears(s); var work = Work.Comes; Limb r = null, l = null; float flinch = 0f; Trickle onBlade = null, onHand = null; bool brief = d.Brief; string room = G.World?.RoomAt(s.Floor); void Key() => s.OneLamp(s.P(1.15f, 2.3f, .75f), s.P(0f, 1.5f, .45f), .45f, false, .35f, 74f); Key(); /* until the light of the house comes on */
             void Place(float gap, string pose, bool hands)
             {
                 m.SetPose(pose); m.Teleport(s.P(0f, 0f, gap), DeathStage.Yaw(-s.Front)); m.TurnHeadTo(s.Eye); if (!hands) { r?.Let(); l?.Let(); r?.Learn(); l?.Learn(); return; }
@@ -31,25 +31,27 @@ namespace OneWatching
             }
             void House()
             {
-                work = Work.House; shears.Shown = false; Place(1.55f, "present", false); c.Sfx("lamp_on", s.Eye + Vector3.up * 1.5f); if (room != null) G.World?.SetPower(room, LightLayer.Main, 1f, 0f); foreach (var o in G.Enemies.Mannequins) if (o != m && o.Transform && (o.Transform.position - s.Floor).sqrMagnitude < 200f) { o.TurnHeadTo(s.Eye); o.SetPose("clap_shut"); }
+                work = Work.House; if (G.World != null) G.World.Hush = 1f; shears.Shown = false; Place(1.55f, "present", false); c.Sfx("lamp_on", s.Eye + Vector3.up * 1.5f); if (room != null) G.World?.SetPower(room, LightLayer.Main, 1f, 0f); foreach (var o in G.Enemies.Mannequins) if (o != m && o.Transform && (o.Transform.position - s.Floor).sqrMagnitude < 200f) { o.TurnHeadTo(s.Eye); o.SetPose("clap_shut"); }
             }
             void Each(float t)
             {
                 flinch = Mathf.MoveTowards(flinch, 0f, c.Dt * 1.3f); bool near = work is >= Work.LeftOpen and <= Work.RightShut; float side = work is Work.LeftOpen or Work.LeftShut ? -1f : near ? 1f : 0f, breath = Mathf.Sin(t * (near ? 8f : 4.2f)) * .006f; s.Eye = s.P(.007f * side, DeathStage.Tall + breath, .012f * flinch); s.On = s.Eye + s.V(.03f * side, near ? -.17f : -.05f, 1f); s.Roll = 3f * side + 2.5f * flinch * Mathf.Sin(t * 33f); s.Lag = flinch > .4f ? .05f : .24f; s.Fov = work is >= Work.Raised and < Work.House ? 42f : 0f;
             }
-            void Turn() { s.Front = front; work = Work.Turned; Place(.58f, "stand", true); Each(3f); s.Jump(); }
+            void Turn() { s.Front = front; Key(); work = Work.Turned; Place(.58f, "stand", true); Each(3f); s.Jump(); }
             void ToWork(Work w) { work = w; shears.Shown = true; Place(.60f, "stand", true); c.Sfx("mannequin_hand", s.Eye, .9f); }
-            if (brief) { s.Front = front; ToWork(Work.LeftOpen); await s.Short(Each, (.12f, () => Snip(Work.LeftShut)), (.72f, () => Blink(House)), (.9f, () => c.Sfx("clap_one", s.Eye + front * 3f))); return; }
+            if (brief) { s.Front = front; Key(); ToWork(Work.LeftOpen); await s.Short(Each, (.12f, () => Snip(Work.LeftShut)), (.72f, () => Blink(House)), (.9f, () => c.Sfx("clap_one", s.Eye + front * 3f))); return; }
             Place(1.3f, "reach", false); c.Beside(async b => { await b.Wait(1.8f); s.Photo(); }); bool full = !Blood.Reduced;
-            await s.Run(full ? 9.4f : 7.4f, Each, (0f, () => c.Sfx("danny_breath", s.Eye)), (.8f, () => { c.Sfx("mannequin_scrape", s.P(0f, 0f, .9f)); Blink(() => Place(.86f, "reach_low", false)); }), (1.5f, () => { c.Sfx("mannequin_grab", s.Eye); Blink(() => { work = Work.Shoulders; Place(.58f, "stand", true); }); }), (2.3f, () => { c.Sfx("foot_shuffle", s.Floor, .9f); c.Sfx("cloth_move", s.Eye, .8f); Blink(Turn, .42f); }), (3.5f, () => Blink(() => ToWork(Work.Raised))), (4.0f, () => c.Sfx("danny_breath_hold", s.Eye)), (4.3f, () => { Heard.Play("kill_shears_open", s.Eye); Next(Work.LeftOpen); }), (5.0f, () => Snip(Work.LeftShut)), (5.45f, () => Heard.Play("kill_drop", s.P(0f, 0f, .2f), .8f)),
+            await s.Run(full ? 9.4f : 7.4f, Each, (0f, () => c.Sfx("danny_breath", s.Eye)), (.8f, () => { c.Sfx("mannequin_scrape", s.P(0f, 0f, .9f)); Blink(() => Place(.86f, "reach_low", false)); }), (1.5f, () => { c.Sfx("mannequin_grab", s.Eye); Blink(() => { work = Work.Shoulders; Place(.58f, "stand", true); }); }), (2.3f, () => { c.Sfx("foot_shuffle", s.Floor, .9f); c.Sfx("cloth_move", s.Eye, .8f); Blink(Turn, .2f); }), (3.5f, () => Blink(() => ToWork(Work.Raised))), (4.0f, () => c.Sfx("danny_breath_hold", s.Eye)), (4.3f, () => { Heard.Play("kill_shears_open", s.Eye); Next(Work.LeftOpen); }), (5.0f, () => Snip(Work.LeftShut)), (5.45f, () => Heard.Play("kill_drop", s.P(0f, 0f, .2f), .8f)),
                 (5.8f, () => { if (full) { Heard.Play("kill_shears_open", s.Eye, .8f, 1.1f); Next(Work.RightOpen); } else Blink(House); }), (6.2f, () => { if (!full) c.Sfx("applause_small", s.P(0f, 1f, 5f)); }), (6.5f, () => { if (full) Snip(Work.RightShut); }), (7.2f, () => { if (full) Blink(House); }), (7.6f, () => { if (full) c.Sfx("applause_small", s.P(0f, 1f, 5f)); }), (8.1f, () => c.Sfx("danny_shiver", s.Eye, .8f)), (8.5f, () => c.Sfx("applause_big", s.P(0f, 1f, 7f), .55f)));
             s.Photo(); await c.Frame();
         }
         enum Work { Comes, Shoulders, Turned, Raised, LeftOpen, LeftShut, RightOpen, RightShut, House }
         static IMannequin Nearest(DeathStage s)
         {
-            IMannequin best = null; float near = 36f; foreach (var o in G.Enemies.Mannequins) { if (o == null || !o.Transform || !o.Visible || o.State == MannequinState.Seated) continue; float q = (o.Transform.position - s.Floor).sqrMagnitude; if (q < near) { near = q; best = o; } } if (best != null) return best; var own = G.Enemies.SpawnMannequin("kill_tailor", s.P(0f, 0f, 1.3f), DeathStage.Yaw(-s.Front), "reach", 1); s.C.OnLeave(() => G.Enemies?.Despawn("kill_tailor")); return own;
+            IMannequin best = null; float near = 36f; foreach (var o in G.Enemies.Mannequins) { if (o == null || !o.Transform || !o.Visible || o.State == MannequinState.Seated || Child(o)) continue; float q = (o.Transform.position - s.Floor).sqrMagnitude; if (q < near) { near = q; best = o; } } if (best != null) return best; var own = G.Enemies.SpawnMannequin("kill_tailor", s.P(0f, 0f, 1.3f), DeathStage.Yaw(-s.Front), "reach", 1); s.C.OnLeave(() => G.Enemies?.Despawn("kill_tailor")); return own;
         }
+        /// <summary>One of the seven is a child of a metre twenty. It does nobody any harm, and it could not reach his mouth.</summary>
+        static bool Child(IMannequin o) => DeathStage.Find(o.Transform, "Head") is { } top && top.position.y - o.Transform.position.y < 1.35f;
         /// <summary>To the front: where there is the most room, there is the audience.</summary>
         static Vector3 Turned(DeathStage s) { var a = DeathStage.Free(s.Floor, Quaternion.Euler(0f, 78f, 0f) * s.Front, DeathStage.Tall, 2.6f); return Vector3.Angle(a, s.Front) < 25f || Vector3.Dot(a, -s.Front) > .93f ? DeathStage.Free(s.Floor, Quaternion.Euler(0f, -78f, 0f) * s.Front, DeathStage.Tall, 1.4f) : a; }
 

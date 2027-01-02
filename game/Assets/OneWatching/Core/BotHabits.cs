@@ -7,14 +7,14 @@ namespace OneWatching
     /// <summary>How clumsy the unattended player is (-habit runs,hides,...). The plan says what he wants of the night, the habits say how people really play: they run, they hide when nobody asked, they turn their back, they try every handle, they go home in the middle of a sentence.</summary>
     public sealed class BotHabits
     {
-        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught", "idles", "fumbles" };
+        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught", "idles", "fumbles", "pauses" };
         readonly HashSet<string> on; public System.Random Dice { get; }
         /** he runs wherever he may */ public bool Runs => on.Contains("runs"); /** and never */ public bool Walks => on.Contains("walks"); /** he hides again and again */ public bool Hides => on.Contains("hides");
         /** he does not hide when he should, until it has cost him two lives */ public bool Never => on.Contains("never"); /** he turns away from whoever is after him, just as long */ public bool Away => on.Contains("away"); /** he stands and looks round before he does anything */ public bool Slow => on.Contains("slow");
         /** he goes back to where he has been, and into rooms nobody sent him to */ public bool Wanders => on.Contains("wanders"); /** he uses what lies about, not what he is asked to use */ public bool Meddles => on.Contains("meddles");
         /** once in every scene he quits to the menu and continues */ public bool Leaves => on.Contains("leaves"); /** once in every scene he is caught, with his hands full if he can */ public bool Caught => on.Contains("caught");
         /** he lays the controls down in the middle of it, for up to four minutes */ public bool Idles => on.Contains("idles"); /** his fingers are everywhere: keys nobody asked for, and he lets go of those he should hold */ public bool Fumbles => on.Contains("fumbles");
-        public bool Errands => Hides || Wanders || Meddles;
+        /** he stops the game every few seconds, in the middle of whatever it is */ public bool Pauses => on.Contains("pauses"); public bool Errands => Hides || Wanders || Meddles;
         public BotHabits(string list, int seed)
         {
             on = new HashSet<string>((list ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries)); Dice = new System.Random(seed); foreach (var w in on) if (!Names.Contains(w)) throw new ArgumentException($"-habit '{w}': there is only {string.Join(", ", Names)}");
@@ -48,6 +48,13 @@ namespace OneWatching
             if (habits is not { Idles: true } || beat == null || G.Game is { Busy: true } or { InMenu: true } || endAt > 0f) return false;
             if (idleFor <= 0f) { if (scene < idleAt) return false; idleAt = float.MaxValue; idleFor = habits.Between(30f, 240f); Debug.Log($"IDLES {idleFor:0} s " + Facts()); EndErrand(); Finger(false); Release(); }
             idleFor -= dt; stall.Progress("idles " + (int)idleFor / 20); if (idleFor <= 0f) Debug.Log("IDLES no more in " + Facts()); return idleFor > 0f;
+        }
+        float pauseAt = 4f, pausedTill;
+        /// <summary>The pause menu, again and again: in a chase, in a black picture, with somebody's hand on his shoulder. Nothing may be over when he comes back.</summary>
+        bool Pauses()
+        {
+            if (habits is not { Pauses: true } || beat == null || G.Game == null || endAt > 0f) return false; if (G.Game.Paused) { if (Time.unscaledTime < pausedTill) return true; G.Game.Paused = false; G.UI?.ShowPause(false); return false; }
+            if (t < pauseAt || G.Game.InMenu || G.Game.Busy || G.Player is null or { Dead: true }) return false; pauseAt = t + habits.Between(2f, 12f); pausedTill = Time.unscaledTime + .4f; Debug.Log("PAUSES " + Facts()); Finger(false); Release(); G.Game.Paused = true; G.UI?.ShowPause(true); return true;
         }
         void Finger(bool down) { if (fumble == null) return; Press(fumble, down); if (!down) { if (held == fumble) held = null; fumble = null; } }
         /** a camera he has lifted by mistake he puts down again, sooner or later: both hands are needed */ float filmed;

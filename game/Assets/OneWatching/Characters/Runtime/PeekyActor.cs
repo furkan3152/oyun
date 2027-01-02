@@ -340,7 +340,7 @@ namespace OneWatching.Chars
         void Lights(float dt)
         {
             float want = !EyesOn || tame || Peeps(pose) ? 0 : Mathf.Lerp(.10f, 1f, brain.Attention.Value); if (hugging) want = 1; if (brain.State == PeekyState.Sleep && !hugging) want = 0; recNow = Mathf.MoveTowards(recNow, want, dt * (want > recNow ? 1.6f : .8f)); float live = recNow > .12f && !Env.NoFlicker ? .86f + .14f * Mathf.Sin(windClock * 5.1f) : 1f, r = recNow * live;
-            if (rec) rec.SetColor(Emission, new Color(5.5f, .30f, .16f) * (r * r)); if (lens) lens.SetFloat(Rec, r); if (glow) { glow.enabled = r > .02f && !holder; glow.intensity = r * .55f; }
+            if (rec) rec.SetColor(Emission, new Color(5.5f, .30f, .16f) * (r * r)); if (lens) lens.SetFloat(Rec, r); if (glow) { glow.enabled = r > .02f && !holder; glow.intensity = r * (G.World is { Hush: < 1f } ? .09f : .55f); /* where a scene lights him itself, his red is only an edge */ }
         }
         static readonly int Emission = Shader.PropertyToID("_EmissionColor"), Rec = Shader.PropertyToID("_Rec");
 

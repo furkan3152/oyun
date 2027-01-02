@@ -27,6 +27,7 @@ namespace OneWatching.World
         /// <summary>Set when the arrays changed since the last ClearDirty.</summary>
         public bool Dirty { get; private set; } = true; public bool Reduced; public int Count => zones.Length;
         /** what of the main layer the finished maps show; null: all of it. Only the picture asks this, never the rules. */ public Func<int, float, float> Shown; public void Touch() => Dirty = true; /** 0..1: the white lamp heads on the walls. In the night of the story their batteries are flat. */ public float Heads = 1;
+        /** the whole building for the length of a scene: where it goes, where it is */ public float Hush = 1; float hushed = 1; public float Hushed => hushed;
         public bool Rolling => wave; public Vector2 Centre => centre; public float Front => front;
         /// <summary>zone, layer, value: only for settled or commanded changes, not for each flicker step.</summary>
         public event Action<int, LightLayer, float> Changed; /** One row went: distance from the centre, what is left. */ public event Action<float, float> Row; public event Action WaveDone;
@@ -75,6 +76,7 @@ namespace OneWatching.World
 
         public void Tick(float dt)
         {
+            if (hushed != Hush) { hushed = Mathf.MoveTowards(hushed, Hush, dt * 1.4f); foreach (var z in zones) z.Touched = true; }
             if (wave)
             {
                 waveT += dt; float k = Mathf.Clamp01(waveT / waveDur);
@@ -89,7 +91,7 @@ namespace OneWatching.World
                 z.Main.Tick(dt); z.Emer.Tick(dt); z.Lamp.Tick(dt); z.Gate.Tick(dt); if (z.TintT < z.TintDur) { z.TintT += dt; z.Tint = Color.Lerp(z.TintFrom, z.TintTo, z.TintDur <= 0 ? 1 : z.TintT / z.TintDur); }
                 float m = Mathf.Max(z.Main.Now, z.Lamp.Now); if (z.FlickDur > 0) m = Flickered(z, m, dt); m *= z.Gate.Now;
                 if (m < .02f && z.Out >= .02f) z.SinceOff = 0; else z.SinceOff += dt;
-                z.Glow = Mathf.Max(m, z.Glow * Mathf.Exp(-dt * 7f)); if (z.Glow < .002f) z.Glow = 0; z.Out = m; z.OutEmer = z.Emer.Now; Dirty = true;
+                z.Glow = Mathf.Max(m, z.Glow * Mathf.Exp(-dt * 7f)); if (z.Glow < .002f) z.Glow = 0; z.Out = m * hushed; z.OutEmer = z.Emer.Now * hushed; Dirty = true;
             }
             if (Dirty) Publish();
         }

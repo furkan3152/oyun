@@ -67,10 +67,12 @@ namespace OneWatching.UI
             rows.Add(r); all.Add(r); if (all.Count > MaxHistory) all.RemoveAt(0); Version++;
             while (rows.Count > MaxRows)
             {
-                int i = rows.FindIndex(x => !x.Quiet || x.Age > ReadTime(x.Text)); if (i < 0 || i == rows.Count - 1) i = 0; rows.RemoveAt(i);
+                int i = rows.FindIndex(x => x != asked && (!x.Quiet || x.Age > ReadTime(x.Text))); if (i < 0 || i == rows.Count - 1) i = 0; rows.RemoveAt(i);
             }
         }
         public void Tick(float dt) { for (int i = rows.Count - 1; i >= 0; i--) { rows[i].Age += dt; if (rows[i].Age >= rows[i].Hold) { rows.RemoveAt(i); Version++; } } }
+        Row asked; /// <summary>A question that waits for an answer stays to be read: the last message does not fade as long as the key stands under it.</summary>
+        public void Keep(bool waits) { if (!waits) { asked = null; return; } if (asked == null || !rows.Contains(asked)) asked = rows.Count > 0 ? rows[rows.Count - 1] : null; if (asked != null) asked.Hold = Mathf.Max(asked.Hold, asked.Age + 2f); }
         public void ClearScreen() { if (rows.Count > 0) { rows.Clear(); Version++; } }
         public void Forget() { rows.Clear(); all.Clear(); Version++; }
     }

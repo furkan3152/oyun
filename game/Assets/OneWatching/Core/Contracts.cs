@@ -85,6 +85,8 @@ namespace OneWatching
         /// <param name="zone">room id or "*"</param>
         void SetPower(string zone, LightLayer layer, float value, float fade = 0f, Color? tint = null); float GetPower(string zone, LightLayer layer); /** main power at a point, 0..1; also knows whether its row of lights is already out */ float PowerAt(Vector3 p) => GetPower(RoomAt(p), LightLayer.Main);
         void Flicker(string zone, float seconds, float strength = 1f, float endValue = -1f);
+        /// <summary>The lamps of the whole building sink to this share for the length of a scene, and the rules do not notice: 1 = as they are. What a scene hangs up with AddLamp keeps its own light.</summary>
+        float Hush { get => 1f; set { } }
         /// <summary>0 dark .. 1 fully lit, including flashlight influence when includeFlashlight.</summary>
         float LightAt(Vector3 p, bool includeFlashlight = true);
         void SetEra(Era era); IDoor Door(string id); IEnumerable<IDoor> Doors { get; }

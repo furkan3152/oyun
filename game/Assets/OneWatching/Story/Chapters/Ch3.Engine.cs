@@ -77,6 +77,7 @@ namespace OneWatching
         {
             // The first seconds are still dark: the engine has caught, and nothing hangs on it yet. Whoever loads here has them behind him.
             Below(c, "generator_main", MusicState.None, c.Loading || c.Early ? LightPreset.Generator : LightPreset.Blackout); Candle(c); Angel(c); Crack(c); Hum(c); Loosened(c); HallFigures(); No3(c); if (c.Loading || c.Early) Gather(c);
+            if (c.Loading && !c.Speedrun && c.Version("10") != "obey-" && G.Layout?.Doors.TryGetValue("d_studio_gen", out var d) == true) for (int i = 0; i < 2; i++) if (InHall(Hall - 1 - i) is { } m) { var at = d.Pos + inFrame[i]; m.Teleport(at, YawTo(at, at + Vector3.right)); m.SetPose(i == 0 ? "stand" : "look_over_shoulder"); } // whoever comes back here finds the door barred as he left it
         }
         static bool Fits(Vector3 at) => !Physics.CheckCapsule(at + Vector3.up * .5f, at + Vector3.up * 1.6f, .24f, ~0, QueryTriggerInteraction.Ignore);
         /// <summary>They have come as far as they came, and that is an arm's length. The engine is in front of him, so they are behind him; if he has walked off, behind him all the same.</summary>
@@ -129,6 +130,7 @@ namespace OneWatching
                 if (c.Speedrun) Gather(c); else if (!calm) { c.Power("generator", .12f, .15f); await c.Wait(.5f); c.Power("generator", 0f, .1f); await c.Wait(.5f); Gather(c); await c.Wait(1.2f); c.Power("generator", .18f, .2f); c.Sfx("generator_pull", Lever, .6f); await c.Wait(.6f); c.Power("generator", 0f, .1f); await c.Wait(1.6f); } else { Gather(c); await c.Wait(2.4f); }
                 c.Sfx("breaker_clunk", StoryContext.Up("generator_panel", 1.4f)); c.Light(LightPreset.Generator, c.Speedrun ? .6f : 2.4f); if (!c.Speedrun) { foreach (var id in work) if (Lamp(id) is { } l) l.On = false; c.Beside(OneByOne); if (version != "obey-") c.Beside(b => TwoAtTheDoor(b, calm, Out)); await c.Wait(.4f); } c.Sfx("power_up", Lever, .8f);
             }
+            else if (c.Loading && !c.Speedrun && version != "obey-") c.Beside(b => TwoAtTheDoor(b, calm, Out));
             if (c.First("c3_08_danny_01")) { c.Music(MusicState.MallDay, .4f); c.Beside(async b => { await b.Wait(4.2f); b.Music(MusicState.None, .05f); }); if (!c.Speedrun) await c.Wait(1.3f); await c.Say("c3_08_danny_01"); }
             c.Beside(SomebodyComes); if (version is not ("obey+" or "obey-")) c.Beside(b => HoldsHim(b, Out)); c.Aside("mind_mom_20"); if (version == "obey+") c.Beside(StandsOnIt); if (version == "obey-") Clear(c); else if (version == "care-" && !c.Get(FallenUp, false) && InHall(1) is { } near)
             {
@@ -158,7 +160,7 @@ namespace OneWatching
             void Put(int i, Vector3 at, string pose) { who[i].SetPose(pose); who[i].Teleport(at, YawTo(at, at + Vector3.right)); who[i].TurnHeadTo(G.Player?.EyePos ?? c.Me); }
             // to his own side, and never where Danny himself stands or the other one
             Vector3 Aside(int i) { for (int k = i; k < aside.Length; k += 2) if (Flat(door + aside[k], c.Me) > .8f && Flat(door + aside[k], who[1 - i].Transform.position) > .6f && Fits(door + aside[k])) return door + aside[k]; return door + aside[i + 4]; }
-            while (!(stands[0] && stands[1])) { for (int i = 0; i < 2; i++) { var at = door + inFrame[i]; if (stands[i] || InView(who[i].Transform.position + Vector3.up) && Shown(who[i].Transform.position) || !Free(at) && Shown(at) || Flat(at, c.Me) < 1.5f) continue; stands[i] = true; Put(i, at, i == 0 ? "stand" : "look_over_shoulder"); } if (gone() || c.Now - from > 12f) break; await c.Frame(); }
+            while (!(stands[0] && stands[1])) { for (int i = 0; i < 2; i++) { var at = door + inFrame[i]; if (!stands[i] && Flat(who[i].Transform.position, at) < .2f) stands[i] = true; if (stands[i] || InView(who[i].Transform.position + Vector3.up) && Shown(who[i].Transform.position) || !Free(at) && Shown(at) || Flat(at, c.Me) < 1.5f) continue; stands[i] = true; Put(i, at, i == 0 ? "stand" : "look_over_shoulder"); } if (gone() || c.Now - from > 12f) break; await c.Frame(); }
             if (!stands[0] && !stands[1]) return; int moved = -1; float cough = 0f; bool talked = false;
             for (int k = 0; k < 2; k++) { int i = k; if (!stands[i]) continue; c.Spot("door_figure_" + (i + 1), door + inFrame[i] + Vector3.up * 1.2f, "c3_08_ui_03", _ => { stands[i] = false; moved = i; cough = .5f; c.Sfx("mannequin_scrape", door + inFrame[i] + Vector3.up * .3f, .8f); Put(i, Aside(i), "stand"); c.S.Progress(); }, 1.1f, 2f, false, () => stands[i]); }
             c.Beside(async b => { await b.Until(() => gone() || Flat(door, b.Me) < 3.2f); for (float t = 0f; !gone() && t < 34f; t += b.Dt) await b.Frame(); if (!gone() && (stands[0] || stands[1])) G.UI?.Toast(StoryContext.T("c3_08_ui_03_hint"), 7f); });

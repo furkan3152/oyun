@@ -39,7 +39,7 @@ namespace OneWatching
             var hand = j[last]; var mid = F("middle", 0); var idx = F("index", 0); var rng = F("ring", 0); Vector3 f0 = mid ? P(mid) - P(hand) : P(hand) - P(j[last - 1]); f0 = f0.sqrMagnitude > 1e-9f ? f0.normalized : new Vector3(side, 0f, 0f); var b0 = Vector3.up - f0 * f0.y;
             if (idx && rng) { var c = Vector3.Cross(P(idx) - P(rng), f0).normalized; if (c.y < 0f || Mathf.Abs(c.y) < .05f && c.x * side < 0f) c = -c; if (c.sqrMagnitude > .5f) b0 = c; } if (b0.sqrMagnitude < .01f) b0 = Vector3.up; b0 = Vector3.ProjectOnPlane(b0, f0).normalized;
             grip = Quaternion.Inverse(Quaternion.LookRotation(f0, b0)) * R(hand); axis = Vector3.Cross(f0, -b0).normalized; var l = new List<Finger>(12); foreach (var f in Names) for (int k = 0; k < 3; k++) { var b = F(f, k); if (b) l.Add(new Finger { T = b, Local = pose.Local(b), Root = R(b), Degrees = Bend[k], Outer = f is not ("index" or "middle") }); } fingers = l.ToArray();
-            nib = F("index", 2); knuckle = F("index", 1); var tip = F("middle", 2); Length = mid && tip ? Vector3.Distance(hand.position, mid.position) + Vector3.Distance(mid.position, tip.position) * 1.45f : .19f; found = true;
+            foreach (var f in Names) { var m2 = F(f, 1); var e2 = F(f, 2); if (m2 && e2) pads.Add((m2, e2)); } nib = F("index", 2); knuckle = F("index", 1); var tip = F("middle", 2); Length = mid && tip ? Vector3.Distance(hand.position, mid.position) + Vector3.Distance(mid.position, tip.position) * 1.45f : .19f; found = true;
         }
         static Dictionary<string, Transform> Map(Transform root) { var m = new Dictionary<string, Transform>(StringComparer.Ordinal); foreach (var t in root.GetComponentsInChildren<Transform>(true)) { string k = t.name.ToLowerInvariant(); int c = k.LastIndexOf(':'); if (c >= 0) k = k.Substring(c + 1); if (!m.ContainsKey(k)) m[k] = t; } return m; }
 
@@ -53,6 +53,13 @@ namespace OneWatching
         /// <summary>Something in this hand. at: from the wrist, x to the thumb side of a right hand laid flat, y out of its back, z along the fingers.</summary>
         public void Hold(Transform thing, Vector3 at, Quaternion turn) { if (thing) holds.Add(new Carried { T = thing, At = at, Turn = turn }); } public void Drop(Transform thing) => holds.RemoveAll(h => h.T == thing);
         /** the hand as it is drawn: a point in it, see Hold */ public Vector3 Point(Vector3 at) => Ok ? j[last].position + Frame * at : at; public Quaternion Frame => Ok ? j[last].rotation * Quaternion.Inverse(grip) : Quaternion.identity;
+
+        readonly List<(Transform mid, Transform end)> pads = new(4);
+        /// <summary>The soft side of the four finger tips, each on its own bone: up runs to the tip, forward looks out of the palm.</summary>
+        public IEnumerable<(Transform bone, Vector3 at, Quaternion turn)> Pads(float thick)
+        {
+            foreach (var (mid, end) in pads) { if (!mid || !end) continue; Vector3 way = end.position - mid.position; float long1 = way.magnitude; if (long1 < 1e-4f) continue; way /= long1; var palm = Vector3.ProjectOnPlane(Frame * Vector3.down, way); if (palm.sqrMagnitude < 1e-4f) continue; palm.Normalize(); yield return (end, end.position + way * (long1 * .12f) + palm * thick, Quaternion.LookRotation(palm, way)); }
+        }
 
         /// <summary>The end of the forefinger, bent as it is: where a needle is held, or a tape.</summary>
         public Vector3 Nib => nib && knuckle ? nib.position + (nib.position - knuckle.position) * .9f : Ok ? j[last].position + Frame * new Vector3(0f, 0f, Length * .9f) : Vector3.zero; public Vector3 NibWay => nib && knuckle ? (nib.position - knuckle.position).normalized : Frame * Vector3.forward; /** from the wrist to there, as of the last frame */ public Vector3 Reach => Ok ? Nib - j[last].position : Vector3.zero;

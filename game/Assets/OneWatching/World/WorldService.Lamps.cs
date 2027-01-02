@@ -25,7 +25,7 @@ namespace OneWatching.World
             if (s.Lamp != null) { if (bays.TryGetValue(s.Id, out var b)) b.On = on; }
             else
             {
-                foreach (var r in s.Rooms) { int z = mall.Rooms.Index(r); if (z >= 0) rig.Lamp(z, on ? LightPresets.Lit(kinds[z]) : 0, on ? .1f : .35f); }
+                foreach (var r in s.Rooms) { int z = mall.Rooms.Index(r); if (z >= 0) rig.Lamp(z, on ? Switched(z) : 0, on ? .1f : .35f); }
                 if (on != was && s.Rooms.Count > 0) { var at = LampNear(s.Rooms[0]); G.Audio?.Sfx(on ? "lamp_on" : "lamp_off", at, .7f); if (!on && s.Kind != "motion") G.Audio?.Sfx("light_switch_far", at, .5f); }
             }
             // The clockwork is heard as long as the light lasts.
@@ -52,7 +52,9 @@ namespace OneWatching.World
             foreach (var id in handLamps) { if (!lamps.TryGetValue(id, out var l)) continue; bool on = handOn[id] && Fed(id); if (l.On == on) continue; if (quiet) l.Silent(on); else l.On = on; }
             foreach (var r in handRooms) Hand(mall.Rooms.Index(r), r, 0);
         }
-        void Hand(int zone, string room, float fade) { if (zone < 0) return; bool dark = looks[zone].Main < .1f; rig.Lamp(zone, dark && Live(CircuitOf(room)) ? LightPresets.Lit(kinds[zone]) : 0, fade); ambientMoves = true; }
+        void Hand(int zone, string room, float fade) { if (zone < 0) return; bool dark = looks[zone].Main < .1f; rig.Lamp(zone, dark && Live(CircuitOf(room)) ? Switched(zone) : 0, fade); ambientMoves = true; }
+        /** At night a switch lights the night circuit: every third lamp, pools with dark between them. By day all of them. */
+        float Switched(int zone) { float day = LightPresets.Lit(kinds[zone]); return Preset is LightPreset.ClosedNight or LightPreset.Blackout or LightPreset.Generator ? Mathf.Min(day, .34f) : day; }
         bool Fed(string lamp) { foreach (var s in ownPower) if (lamp.StartsWith(s, System.StringComparison.Ordinal)) return true; return Live(mall.Layout.Lights[lamp].Circuit); }
         public void OwnPower(string lamps, bool on) { if (on ? ownPower.Add(lamps) : ownPower.Remove(lamps)) HandLamps(false); }
         public void SetLamps(string id, bool on, string who = "player")

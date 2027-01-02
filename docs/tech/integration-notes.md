@@ -290,7 +290,7 @@ for plan in morning redlight hand viral eight; do xvfb-run -a "$G" -autoplay -sp
 grep -hE "^BOT|ENDING|OUT OF REACH|Exception|Story:" /tmp/ow-{morning,redlight,hand,viral,eight}.log
 #    -habit: how clumsy he is, several with commas, dice from -seed. runs, walks, hides (often, without reason), never (hides), away (looks away from whoever hunts him),
 #      slow, wanders (back to other rooms), meddles (uses whatever is near), leaves (goes to the menu once in every scene and continues from the disk), caught (dies once in every scene from chapter 2 on, and in the night for two from co2.01 on),
-#      idles (in one scene of three he stands still for 30 to 240 s of the game), fumbles (presses keys nobody asked for and lets go of what he should hold). leaves works for two as well: the one goes to the menu and comes back to the other.
+#      idles (in one scene of three he stands still for 30 to 240 s of the game), fumbles (presses keys nobody asked for and lets go of what he should hold). pauses (opens the pause menu for 0.4 s every 2 to 12 s of the game, in the middle of whatever it is). leaves works for two as well: the one goes to the menu and comes back to the other.
 #    -die: he is caught once in each of the eight ways, in the scenes the table of the mall names, and then gets home. Ways that are missing at the end are exit 2. -die "3,7" only these.
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_die -layout $N -checkpoint c1.12 -plan morning -die -until menu -shotdir /tmp/ow-die -logFile /tmp/ow-die.log; echo "die $?"
 #    Blood reduced, a second night, the three difficulties: by hand from the menu, or with a prepared profile and -continue.
@@ -524,3 +524,5 @@ Rules found by letting the host or the guest drop out in the middle of a night. 
 - **Whoever has freed a friend, or lost him, goes on with the scene.** The rescue only borrows the goal; `IStory.GoalAgain()` says the one of the scene again.
 - Two copies play together only when the mall, all lines and `mind.json` are the same (`Handshake.ContentOf`); else the one who joins is told `co_err_content`.
 - `StoryContext.Until` gives a frame back when a loop runs in a circle without one, and writes "A scene runs in a circle without a frame". That was the endless memory of co2.02.
+- A scene that can take somebody down again and again asks `G.Game.DeathsHere` and becomes milder (c3.09 does). What it changes on a figure it gives back with `c.OnLeave`.
+- A type of the render pipeline in a public signature of Core forces every assembly that calls it to name the pipeline too, even if the result is not used. Story names it since `ExtraView.NoFloorMirror`.

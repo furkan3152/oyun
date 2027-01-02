@@ -11,7 +11,7 @@ namespace OneWatching
 
         static void MemorySetup(StoryContext c)
         {
-            Night(c, "security_desk", 36000, MusicState.Dread); HouseLit(true); if (c.Loading) Watch(feeds); G.Enemies?.SeatFigures("cinema", Array.Empty<Layout.Anchor>());
+            Night(c, "security_desk", 36000, MusicState.Dread); HouseLit(true); if (c.Loading) Watch(feeds); ShortWayIsFull(c); G.Enemies?.SeatFigures("cinema", Array.Empty<Layout.Anchor>());
             // the one with HOLD on its tag has found something to hold
             var holder = Off("cinema_rear", .95f, .3f); Figure("hold", holder, StoryContext.At("cinema_rear").Yaw + 205f, "close_door"); if (G.World != null && !G.World.Prop("hold_tag")) c.Spawn("tag_hold", holder + Vector3.up * 1.22f + StoryContext.At("cinema_rear").Rot * new Vector3(-.02f, 0f, -.17f), StoryContext.At("cinema_rear").Yaw + 180f, "hold_tag", true);
         }
@@ -21,7 +21,7 @@ namespace OneWatching
         {
             string version = c.Version("13"); bool foyer = false; void Task() => c.Objective("c4_06_ui_01", "cinema_box", "c4_06_ui_02_hint");
             if (version != "obey-") Task(); else c.Beside(async b => { await b.Until(() => foyer, 170f); if (!foyer) Task(); }); // whoever never did as the screen told him gets nothing told: his own words, once, and a wall nobody stands at. Only if he has lost his way does it come back
-            c.Beside(HoldTheDoor); Block(c, version); if (version == "look-") c.Beside(Palm);
+            c.Beside(HoldTheDoor); if (!c.Speedrun) c.Beside(AtTheShortWay); Block(c, version); if (version == "look-") c.Beside(Palm);
             using (c.Goal("goto", "gallery_s", StoryContext.Pos("gallery_s"), 2.4f)) await c.Until(() => c.Room != "security");
             c.Beside(async b =>
             {
@@ -39,7 +39,7 @@ namespace OneWatching
                 using var film = new Audience(); c.OnLeave(film.Dispose); film.Show(); c.Beside(async b => { while (true) { film.Clap(b.Now); await b.Frame(); } }); using var hall = new Showing(c, film); c.Beside(hall.Crosses);
                 c.Beside(async b => { await b.Until(() => b.Room == "cinema"); await b.Wait(1.4f); await b.Say("c4_06_danny_05"); });
                 // Bright: he may walk, they look at the film. Dark: sixty heads turn, and whoever stands is one of them.
-                while (!Out(c)) { int now = hall.Next(c); using var g = now switch { 2 => c.Goal("interact", "last_row", Showing.Seat + new Vector3(.5f, .95f, .4f), 1.6f), 1 => c.Goal("wait", "reel"), _ => c.Goal("goto", "cinema_rear", StoryContext.Pos("cinema_rear") + StoryContext.At("cinema_rear").Forward * 2.4f, 1f) }; await c.Until(() => Out(c) || hall.Next(c) != now, 8f); }
+                while (!Out(c)) { int now = hall.Next(c); using var g = now switch { 2 => c.Goal("interact", "last_row", Showing.Seat + new Vector3(.5f, .95f, .4f), 1.6f), 1 => c.Goal("wait", "reel"), _ => In(c, "cinema cinema_foyer") ? c.Goal("goto", "cinema_rear", StoryContext.Pos("cinema_rear") + StoryContext.At("cinema_rear").Forward * 2.4f, 1f) : c.Goal("goto", "cinema_box", StoryContext.Pos("cinema_box"), 2f) }; await c.Until(() => Out(c) || hall.Next(c) != now, 8f); }
             }
             c.Mute(0f, 3f); await c.Wait(.6f);
         }

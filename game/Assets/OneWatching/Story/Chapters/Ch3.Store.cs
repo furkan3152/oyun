@@ -155,7 +155,7 @@ namespace OneWatching
                 {
                     if (i == n.Who || i == OnTheBench || i == Fallen || n.Has(i) || n.Busy.Contains(i) || Stock(i) is not { State: MannequinState.Prop } m) continue; var at = m.Transform.position; float q = Flat(at, c.Me); if (q < 6f || q > d || Shown(at) || UnderLamp(at)) continue; d = q; best = i;
                 }
-                if (best < 0) continue; var go = Stock(best); go.Lethal = c.Get(StoreHunted, false); c.Keep(StoreHunted, true); go.Speed = speed; // the first of the night only comes and stands there go.State = MannequinState.Hunting; n.Walking++;
+                if (best < 0) continue; var go = Stock(best); go.Lethal = c.Get(StoreHunted, false); c.Keep(StoreHunted, true); go.Speed = speed; /* the first of the night only comes and stands there */ go.State = MannequinState.Hunting; n.Walking++;
             }
         }
 

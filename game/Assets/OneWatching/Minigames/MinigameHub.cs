@@ -20,7 +20,7 @@ namespace OneWatching.Minigames
     [ServiceProvider(20), DefaultExecutionOrder(700)]
     public sealed class MinigameHub : MonoBehaviour, IMinigames
     {
-        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; }
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; /** the closed box that hangs there otherwise */ public GameObject Shut; }
         Run run; readonly Dictionary<string, MgLogic> saved = new(); static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
         public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
@@ -59,19 +59,27 @@ namespace OneWatching.Minigames
             {
                 Vector3 foot; bool known = false; if (!string.IsNullOrEmpty(r.Args.Anchor) && G.Layout != null) { try { var a = G.Layout.Get(r.Args.Anchor); foot = a.Pos; fwd = Flat(a.Forward); known = true; } catch (KeyNotFoundException) { foot = default; if (warned.Add("anchor:" + r.Args.Anchor)) Debug.LogWarning($"Minigames: anchor '{r.Args.Anchor}' does not exist; the panel opens in front of the player"); } } else foot = default;
                 if (!known) foot = p != null ? p.Transform.position : Vector3.zero; var from = foot + Vector3.up * v.Height; var turn = Quaternion.LookRotation(fwd);
-                if (v.Wall && Physics.Raycast(from, fwd, out var hit, 1.5f, 1 << 8, QueryTriggerInteraction.Ignore) && Vector3.Dot(hit.normal, -fwd) > .7f && hit.distance > .35f) root.SetPositionAndRotation(hit.point + hit.normal * .008f, Quaternion.LookRotation(-Flat(hit.normal)));
+                // the closed box on the wall makes room for the open one; and he stands so near to it that the wall is looked for from behind him
+                if (v.Wall && known && G.World?.Prop(r.Args.Anchor) is { activeSelf: true } shut) { shut.SetActive(false); r.Shut = shut; Physics.SyncTransforms(); }
+                if (v.Wall && Before(from, fwd, out var hit)) root.SetPositionAndRotation(hit.point + hit.normal * .008f, Quaternion.LookRotation(-Flat(hit.normal)));
                 else { root.SetPositionAndRotation(from + fwd * (v.Wall ? .72f : .86f), turn); v.K.Post(v.Height, .1f); }
                 var lamp = new GameObject("work light").AddComponent<Light>(); lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(-.12f, v.Half.y + .1f, -.42f); lamp.type = LightType.Point; lamp.range = 1.5f; lamp.color = new Color(1f, .93f, .84f); lamp.intensity = .32f; lamp.shadows = LightShadows.None; r.Lamp = lamp; r.LampHome = lamp.transform.localPosition; // just enough to read by when the flashlight is dead
                 Vector3 focus = root.TransformPoint(v.Aim); float away = Vector3.Distance(new Vector3(eye.x, focus.y, eye.z), focus), fov = p?.Cam ? p.Cam.fieldOfView : 50, need = Mathf.Clamp((v.Half.y + .03f) / Mathf.Tan(fov * .5f * Mathf.Deg2Rad) - v.Work, .5f, 1.1f); bool near = away > need * .94f && away < need + .35f && Vector3.Angle(focus - eye, root.forward) < 48; p?.Lock("minigame");
                 if (p != null && (p.View != ViewMode.First || !near)) { var c = r.CamPoint = new GameObject("over the shoulder").transform; c.SetParent(root, false); c.localPosition = v.Aim + new Vector3(p.View == ViewMode.First ? 0 : .1f, .1f, p.View == ViewMode.First ? -need : -need - .1f); c.LookAt(focus, Vector3.up); r.Cam = true; p.TakeCamera(c, .45f, 0, true); } else p?.LookAt(focus, .35f);
             }
-            else Follow(r); if (v.LoopName != null) r.Loop = G.Audio?.Loop(v.LoopName, root, .001f, 9) ?? 0;
+            else Follow(r); int zone = RoomLight.At(v.InHand ? eye : root.position - root.forward * .4f); foreach (var x in root.GetComponentsInChildren<Renderer>(true)) RoomLight.Set(x, zone); // it stands in the light of this room
+            if (v.LoopName != null) r.Loop = G.Audio?.Loop(v.LoopName, root, .001f, 9) ?? 0;
+        }
+        /// <summary>The first thing in front of the place that stands square to it.</summary>
+        static bool Before(Vector3 from, Vector3 fwd, out RaycastHit best)
+        {
+            const float Back = .8f; best = default; float near = float.MaxValue; foreach (var h in Physics.RaycastAll(from - fwd * Back, fwd, Back + 1.5f, 1 << 8, QueryTriggerInteraction.Ignore)) if (h.distance > Back - .1f && h.distance < near && Vector3.Dot(h.normal, -fwd) > .7f) { near = h.distance; best = h; } return near < float.MaxValue;
         }
         static Vector3 Flat(Vector3 d) { d.y = 0; return d.sqrMagnitude < 1e-4f ? Vector3.forward : d.normalized; }
         void TearDown(Run r)
         {
             TouchOffers.Panel = 0; TouchOffers.PanelPoints = false;
-            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
+            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); if (r.Shut) r.Shut.SetActive(true); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
         }
         void Follow(Run r) { var c = G.Player?.Cam; if (!c) c = Camera.main; if (c) r.View.K.Root.SetPositionAndRotation(c.transform.position, c.transform.rotation); }
 

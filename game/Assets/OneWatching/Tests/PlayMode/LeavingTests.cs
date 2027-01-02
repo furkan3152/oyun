@@ -87,7 +87,7 @@ namespace OneWatching.Tests
         }
         [UnityTearDown] public IEnumerator Unplug()
         {
-            if (pad != null) { InputSystem.RemoveDevice(pad); pad = null; InputSystem.settings.backgroundBehavior = behind; InputSystem.settings.editorInputBehaviorInPlayMode = view; } GameInput.Resume("test"); AutoplayTests.Tear(); yield return null;
+            if (pad != null) { InputSystem.RemoveDevice(pad); pad = null; InputSystem.RemoveDevice(InputSystem.AddDevice<Gamepad>()); /* a pad that is pulled out pauses the game as soon as he can play: that would be the game of the next test, and nobody would ever go on */ InputSystem.settings.backgroundBehavior = behind; InputSystem.settings.editorInputBehaviorInPlayMode = view; } GameInput.Resume("test"); AutoplayTests.Tear(); yield return null;
         }
         void Hold(params GamepadButton[] down) { var s = new GamepadState(); foreach (var b in down) s = s.WithButton(b); InputSystem.QueueStateEvent(pad, s); }
         IEnumerator Tap(GamepadButton b) { Hold(b); yield return null; yield return null; Hold(); yield return null; yield return null; }

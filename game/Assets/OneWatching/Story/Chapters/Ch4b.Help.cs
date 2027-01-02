@@ -8,7 +8,7 @@ namespace OneWatching
         static readonly string[] shown = { "look_over_shoulder", "arms_crossed", "head_turn", "present", "look_up", "stand" };
         static void HelpSetup(StoryContext c)
         {
-            Night(c, "panel_bellamys", 41000); c.Dial(0f, true); G.Enemies?.CalmAll(); float yaw = StoryContext.At("bellamys_window_r").Yaw;
+            Night(c, "panel_bellamys", 41000); Ch4a.ShortWayIsFree(); c.Dial(0f, true); G.Enemies?.CalmAll(); float yaw = StoryContext.At("bellamys_window_r").Yaw;
             for (int n = 1; n <= 6; n++) if (G.World?.Prop("pedestal_" + n) is { } block && block) { var at = block.transform.position + Vector3.up * .35f; if (c.Loading || G.Enemies?.Mannequin("window_" + n) != null || Unseen(at)) Figure("window_" + n, at, yaw + (n % 3 - 1) * 14f, shown[n - 1], n); }
             var last = Off("bellamys_window_r", .35f, -.25f); if (c.Loading || G.Enemies?.Mannequin("window_7") != null || Unseen(last)) Figure("window_7", last, yaw, "hand_on_hip", 7);
         }

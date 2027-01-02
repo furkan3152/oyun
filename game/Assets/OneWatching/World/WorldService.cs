@@ -84,6 +84,7 @@ namespace OneWatching.World
         void Each(string zone, System.Action<int> f) { if (zone == "*") { for (int i = 0; i < mall.Rooms.Count; i++) f(i); return; } if (zone == "bedroom") { f(mall.BedZone); return; } bool any = false; foreach (var r in mall.Layout.Group(zone)) { int z = mall.Rooms.Index(r); if (z >= 0) { any = true; f(z); } } if (!any) Sh.Once($"no zone '{zone}'"); }
         // What the story sets by hand counts more than what a button or a movement had lit there.
         public void SetPower(string zone, LightLayer layer, float value, float fade = 0f, Color? tint = null) => Each(zone, i => { if (layer == LightLayer.Main && i < mall.Rooms.Count) { string r = mall.Rooms[i].Id; board.Quiet(r); handRooms.Remove(r); rig.Lamp(i, 0, fade); } rig.Set(i, layer, value, fade, tint); });
+        public float Hush { get => rig.Hush; set => rig.Hush = Mathf.Clamp01(value); }
         public float GetPower(string zone, LightLayer layer)
         {
             if (zone == "*") { float s = 0; for (int i = 0; i < mall.Rooms.Count; i++) s += rig.Get(i, layer); return s / mall.Rooms.Count; } int z = zone == "bedroom" ? mall.BedZone : Zone(zone); return z < 0 ? 0 : layer == LightLayer.Main && z < mall.Rooms.Count ? rig.MainAt(z, mall.Rooms[z].Center) : rig.Get(z, layer);

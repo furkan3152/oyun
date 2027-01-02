@@ -143,7 +143,9 @@ Shader "OneWatching/Glass"
             #endif
                 half alpha = saturate(_BaseColor.a + fres * 0.5 + scatter * 0.75);
                 color = BlendDistanceFogColor(color, i.positionCS, unity_FogColor.rgb * alpha);
-                return half4(ClampExposed(GetPreExposureMultiplier() * color), alpha);
+                // A lamp that stands in the pane would be a number without end, and the glow carries it over a third of the picture.
+                float3 seen = GetPreExposureMultiplier() * (float3)color; uint3 e = asuint(seen) & 0x7f800000u; seen = e.x == 0x7f800000u || e.y == 0x7f800000u || e.z == 0x7f800000u ? 0 : min(seen, 2);
+                return half4(seen, alpha);
             }
             ENDHLSL
         }

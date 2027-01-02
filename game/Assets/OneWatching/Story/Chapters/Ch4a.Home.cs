@@ -17,7 +17,7 @@ namespace OneWatching
 
         static void BedtimeSetup(StoryContext c)
         {
-            Night(c, "home_entry", 38000, MusicState.Dread); HouseLit(true); if (G.Enemies?.Mannequin("hold") is { State: MannequinState.Hunting } kept) kept.State = MannequinState.Stalker; /* whoever pushed past it has it at his back */ if (Unseen(StoryContext.Pos("cinema_seat")) && c.Room != "cinema") G.Enemies?.SeatFigures("cinema", null); if (G.Layout == null) return;
+            Night(c, "home_entry", 38000, MusicState.Dread); HouseLit(true); ShortWayIsFull(c); if (G.Enemies?.Mannequin("hold") is { State: MannequinState.Hunting } kept) kept.State = MannequinState.Stalker; /* whoever pushed past it has it at his back */ if (Unseen(StoryContext.Pos("cinema_seat")) && c.Room != "cinema") G.Enemies?.SeatFigures("cinema", null); if (G.Layout == null) return;
             // six at the table, turned to the table
             var seats = new List<Layout.Anchor>(); var middle = Vector3.zero; foreach (var p in G.Layout.Props) if (p.Type == "cafe_chair" && RoomOf(p.Pos) == 8) { seats.Add(new Layout.Anchor { Id = "dine_" + seats.Count, Room = "home_floor", Storey = "F", Pos = p.Pos }); middle += p.Pos; } if (seats.Count > 0) { middle /= seats.Count; foreach (var s in seats) { var d = middle - s.Pos; s.Yaw = Mathf.Abs(d.x) > Mathf.Abs(d.z) * 2.5f ? YawTo(s.Pos, middle) : d.z > 0f ? 0f : 180f; } G.Enemies?.SeatFigures(Dining, seats); }
             // one in the room that is his, with something of his round its shoulders
@@ -28,7 +28,7 @@ namespace OneWatching
         static Vector3 Seat() => PropAt(DeskChair, Off("home_14", -1f, -.6f)); static Vector3 DeskPos() => PropAt("home_floor_desk_home_2", Seat() + Vector3.back);
         static void BedtimeEnd(StoryContext c)
         {
-            HouseLit(false); G.Enemies?.SeatFigures(Dining, null); foreach (var s in sitters) if (G.Enemies?.Mannequin(s.id) is { } m) m.State = MannequinState.Prop; if (G.Enemies?.Peeky is { } p && p.State is not (PeekyState.Chase or PeekyState.Search or PeekyState.Approach) && (p.Transform == null || Unseen(p.Transform.position, 1.7f))) p.Vanish();
+            HouseLit(false); ShortWayIsFree(); G.Enemies?.SeatFigures(Dining, null); foreach (var s in sitters) if (G.Enemies?.Mannequin(s.id) is { } m) m.State = MannequinState.Prop; if (G.Enemies?.Peeky is { } p && p.State is not (PeekyState.Chase or PeekyState.Search or PeekyState.Approach) && (p.Transform == null || Unseen(p.Transform.position, 1.7f))) p.Vanish();
         }
 
         // ---- c4.21
@@ -36,7 +36,7 @@ namespace OneWatching
         {
             c.Objective("c4_06_ui_01", "home_stairs_top", "c4_21_ui_01_hint"); var house = new House(c); c.OnLeave(house.Leave);
             for (int i = 1; i <= 20; i++) { int n = i; if (G.Layout != null && G.Layout.Lights.ContainsKey("lamp_home_" + n)) c.Spot("lamp_" + n, LampPos(n), "ui_world_light_button", s => { string id = "home_" + n; G.World?.SetLamps(id, !(G.World?.LampsOn(id) ?? true)); }, 0f, 1.7f, false); }
-            c.Beside(house.PutToBed); c.Beside(house.BehindHim); c.Beside(house.Notice); c.Beside(b => MyRoom(b)); c.Beside(b => UnderTheBed(b, house)); c.Beside(Twin); c.Beside(Closet);
+            if (!c.Speedrun) c.Beside(AtTheShortWay); c.Beside(house.PutToBed); c.Beside(house.BehindHim); c.Beside(house.Notice); c.Beside(b => MyRoom(b)); c.Beside(b => UnderTheBed(b, house)); c.Beside(Twin); c.Beside(Closet);
             while (!Downstairs(c))
             {
                 var now = house.Next(c); using var g = now switch { Move.Lamp => c.Goal("interact", "lamp_14", LampPos(14)), Move.Lies => c.Goal("wait", "bed"), Move.Closet => c.Goal("goto", HideTwins.Way, StoryContext.Pos("home_landing") + Vector3.right * 2.2f, .5f), Move.Down => c.Goal("goto", "home_stairs_foot", StoryContext.Pos("home_stairs_foot"), 1.6f), _ => c.Goal("goto", "home_stairs_top", StoryContext.Pos("home_stairs_top"), 1f) };
@@ -84,7 +84,7 @@ namespace OneWatching
                 }
             }
             static Vector3 Top => StoryContext.Pos("home_landing") + new Vector3(-1.1f, 0f, -.4f); static Vector3 Corner => StoryContext.Pos("home_landing") + new Vector3(.8f, 0f, 4.4f); static Vector3 Cross => StoryContext.Pos("home_cross") + new Vector3(-.3f, 0f, -.4f);
-            public Move Next(StoryContext b) => asleep ? Move.Lies : Sits ? !Tucked ? Move.Stairs : G.World != null && G.World.LampsOn("home_14") ? Move.Lies : Move.Lamp : P is { State: PeekyState.Caring } p && p.Transform && Flat(p.Transform.position, Top) < 6f && RoomOf(b.Me) == 14 ? Move.Closet : Move.Down;
+            public Move Next(StoryContext b) => asleep ? Move.Lies : Sits ? !Tucked ? Move.Stairs : G.World != null && G.World.LampsOn("home_14") ? Move.Lies : Move.Lamp : P is { State: PeekyState.Caring } p && p.Transform && Flat(p.Transform.position, Top) < 6f && (RoomOf(b.Me) == 14 || b.Near(HideTwins.Way, 2f)) ? Move.Closet : Move.Down;
             /// <summary>The way down is twelve metres off, and somebody sits on the top step as one does outside a child's door: not to keep anybody in, only until it is quiet. He will not get up for somebody who waits. He gets up for a lamp.</summary>
             async Awaitable SitsUp(StoryContext b)
             {

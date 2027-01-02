@@ -25,7 +25,7 @@ namespace OneWatching
                 // whoever has him stands in front of him; if there is a wall, he is turned to where there is room
                 var by = d.ByPeeky ? G.Enemies?.Peeky?.Transform : null; if (by && Flat(by.position - at, true).magnitude is > .2f and < 5f) front = Flat(by.position - at); front = Free(at, front, height); if (p.HidingIn != null) at += front * Mathf.Min(1f, Room(at, front, height) - .5f);
             }
-            Floor = Ground(at); Front = front; Eye = Floor + Vector3.up * height; On = Eye + front; p.SetView(ViewMode.First); p.Teleport(Floor, Yaw(front)); Physics.SyncTransforms();
+            Floor = height < .6f ? Ground(at - Vector3.up * .65f) : Ground(at); /* whoever lies under a bed is not on it */ Front = front; Eye = Floor + Vector3.up * height; On = Eye + front; p.SetView(ViewMode.First); p.Teleport(Floor, Yaw(front)); Physics.SyncTransforms();
             Cam = c.Shot(Eye, On); usual = p.Cam ? p.Cam.fieldOfView : 47f; fov = usual; Hide("Body", true);
             rack = new GameObject("death hands"); Hands = rack.AddComponent<DeathHands>(); c.OnLeave(() => { if (rack) Object.Destroy(rack); }); if (He == null) return;
             He.Appear(Floor + front * 1.6f, Yaw(-front)); He.LookAt(Cam); He.Attention = 1f; He.Smile = .3f; if (He.Transform) { eyeL = Find(He.Transform, "eye_l"); eyeR = Find(He.Transform, "eye_r"); }
@@ -64,6 +64,17 @@ namespace OneWatching
         // ---- things
         /// <summary>Red on a hand of his, where it touched.</summary>
         public Trickle Red(Limb l, string trace, float along, float size, bool palm = true) { if (!l.Ok) return null; var (at, turn) = l.On(along, palm); return Bleed(trace, l.Hand, at, turn, 0f, size, false); }
+        /// <summary>Red on the tips of his fingers, on each its own: they are bent and spread as they please.</summary>
+        public Smeared RedTips(Limb l, float size = .62f) { var s = new Smeared(); if (!l.Ok) return s; int i = 0; foreach (var (bone, at, turn) in l.Pads(.0115f)) { var b = Bleed("thumb_glass", bone, at, turn, .0125f, size * (i == 1 ? 1.12f : i == 3 ? .8f : 1f), false); s.All.Add(b); i++; } return s; }
+        public sealed class Smeared { public readonly List<Trickle> All = new(4); public float Down { set { foreach (var t in All) t.Down = value; } } public bool On { set { foreach (var t in All) if (t.Go) t.Go.SetActive(value); } } }
+        const string Key = "kill_lamp"; static readonly Color Cold = new(.80f, .88f, 1f), Warm = new(1f, .80f, .54f);
+        /// <summary>A death has one lamp, and it stands behind or beside him: an edge on a head and on two hands, the rest is left to the dark. The building sinks, the torch is out: a light beside the eye makes a plate of every face.</summary>
+        /// <param name="k">what arrives at the place it is turned to: .3 is a grey face, 1 is a white glove</param><param name="rest">the share of their light the lamps of the building keep</param>
+        public void OneLamp(Vector3 from, Vector3 at, float k, bool warm, float rest, float angle = 62f)
+        {
+            G.Player.Flashlight = false; if (G.World == null) return; var way = at - from; float d = Mathf.Max(.4f, way.magnitude); G.World.Hush = rest; G.World.AddLamp(Key, from, way, warm ? Warm : Cold, k * d * d / 26f, d + 3.2f, angle); if (lit) return; lit = true; C.OnLeave(() => { if (G.World == null) return; G.World.Hush = 1f; G.World.RemoveLamp(Key); });
+        }
+        bool lit;
         int things; /// <summary>A thing for a hand: no weight, no walls.</summary>
         public GameObject Thing(string type, Vector3 at, float yaw = 0f) { var g = C.Spawn(type, at, yaw, "kill_" + type + ++things); if (g) foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; return g; }
         public Trickle Bleed(string trace, Transform on, Vector3 at, Quaternion turn, float radius = 0f, float size = 1f, bool local = true, bool dry = false) { var b = new Trickle(trace, on, at, turn, dry || Blood.Reduced, radius, size, local) { Down = 0f }; C.OnLeave(b.Dispose); return b; }

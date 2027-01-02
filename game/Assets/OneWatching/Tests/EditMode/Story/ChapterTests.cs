@@ -42,6 +42,12 @@ namespace OneWatching.Tests
             }
         }
 
+        /// <summary>The lines are long here: a remark in the middle of one swallows everything behind it, and it still compiles. In c3.02 nobody walked any more because of that.</summary>
+        [Test] public void NoRemarkSwallowsAStatement()
+        {
+            foreach (var f in Sources) { int n = 0; foreach (var line in File.ReadAllLines(f)) { n++; var m = Regex.Match(Regex.Replace(line, "\"(?:[^\"\\\\]|\\\\.)*\"", "\"\""), @"[;{}]\s*//(?!/)(.*)$"); if (m.Success) Assert.IsFalse(Regex.IsMatch(m.Groups[1].Value, @"[\w\])](\+\+|--|\s*[-+]?=\s*[^;=]+|\([^;]*\));"), $"{Path.GetFileName(f)}:{n}: {m.Groups[1].Value}"); } }
+        }
+
         // ---- the guide
         static string Guide => File.ReadAllText(Repo.Need("docs/tech/story-authoring.md")).Replace("\r", "");
         [TestCase("ExampleChapter.cs")] [TestCase("ExampleDeath.cs")] [TestCase("ExamplePair.cs")] public void TheGuideShowsTheCodeThatCompiles(string file) => StringAssert.Contains(File.ReadAllText(Malls.Asset("OneWatching/Tests/EditMode/Story/" + file)).Replace("\r", "").Trim(), Guide);

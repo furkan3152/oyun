@@ -501,11 +501,11 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Changes: the flames lean once towards the north door. The moon on the floor moves 20 cm while he sits.
 - Also burning: `candles_altar`, `candles_r`, `candles_wall`, `candle_n`, `angel_candle`, `moon_chapel`.
 
-**c3.06** · state `below` · key `moon_chapel` · 4 lamps, shadows from `moon_chapel`
+**c3.06** · state `below` · key `moon_chapel` · 5 lamps, shadows from `moon_chapel`
 - Silhouette: above the glass: two soles, two metres of shadow. Eye: the shadow walking across the chapel floor.
 - Walk: along the corridor, in step with him. Hiding: both hiding places lie behind the generator door, whose sign is lit.
 - Changes: both hands are full: no torch, no phone. The moon through the glass is his only lamp, and somebody stands in it. If he sets the can down his hands are free and the torch may burn.
-- Also burning: `gen_door`, `candles_l`, `candles_altar`.
+- Also burning: `gen_door`, `candles_l`, `candles_altar`, `lift_lamp` 0.3.
 
 **c3.07** · state `below` · key `gen_panel` · 5 lamps, shadows from `torch`
 - Silhouette: nothing: the engine is a black house. Eye: three small lamps on the panel: A, B, C.
@@ -604,13 +604,13 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Silhouette: his shape on the paper of the salon window, growing. Eye: the one tidy lamp.
 - Walk: site door, table for eight, salon: 30 m between sheets. Hiding: a sheet in the skylight glows and shows a body; one in the dark is furniture. The curtain at the back has the lamp in front of it.
 - Changes: he comes home: the salon paper goes dark from left to right as he passes the lamp.
-- Also burning: `salon_throw`, `salon_bulbs`, `wing_sky`, `site_lamp`, `tank`, `court_candle`, `portrait_key`, `torch`.
+- Also burning: `salon_throw` 0.6, `salon_bulbs` 0.8, `wing_sky`, `site_lamp`, `tank`, `court_candle`, `portrait_key`, `torch`.
 
-**c4.24** · state `generator` · key `bay_player` · 6 lamps, shadows from `bay_player`, `bay_other_2`
+**c4.24** · state `generator` · key `bay_player` · 7 lamps, shadows from `bay_player`, `bay_other_2`
 - Silhouette: pillars; behind the third a lamp goes on over somebody. Eye: the wagon, washed, the only thing that reflects.
 - Walk: stairs, wagon, ramp, lobby: 45 m, bay by bay. Hiding: behind a pillar, still, until his own lamp forgets him. Under the car the light comes in from one side.
 - Changes: sequence bays: relay, on in 0.05 s, off 12 s after the last movement in that bay. His lamp walks, theirs walks, they meet.
-- Also burning: `bay_other`, `bay_other_2`, `booth_p`, `wagon_dome`, `vend_p`. Taken over: `car_park` ceiling 0.07, no pools; `park_lobby` ceiling 0.1, no pools.
+- Also burning: `bay_other`, `bay_other_2`, `booth_p`, `wagon_dome`, `vend_p`, `lobby_panel`. Taken over: `car_park` ceiling 0.07, no pools; `park_lobby` ceiling 0.1, no pools.
 
 **c4.25** · state `generator` · key `rise_ring` · 6 lamps, shadows from `rise_ring`, `torch`
 - Silhouette: a folding chair over a hole of light. Eye: the next hole in the floor.
@@ -1004,9 +1004,9 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `toy_shelf` | toy_kingdom | track | fx:toy_kingdom | 5 3.78 -13.87 | 6.5 1.2 -14.7 | #ffd29f | 42 | 7 | 38/14 | yes |
 | `fit_ring` | fitting | mirror_light | fx:fitting | -27.4 3 -19.4 | -29.2 0.8 -21.6 | #ffd29f | 7 | 4.5 | 130/80 | no |
 | `last_lamp` | concourse_g | downlight | fx:concourse_g | 22.7 4.37 -4.6 | 22.7 0 -4.6 | #ffd29f | 15 | 7 | 64/30 | yes |
-| `wc_in` | wc_g_women | downlight | fx:wc_g_women | 16.05 2.9 15.65 | 16.05 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | yes |
-| `wc_stalls` | wc_g_women | downlight | fx:wc_g_women | 14.15 2.9 15.65 | 14.15 0.9 15.65 | #fff6eb | 9 | 7 | 64/44 | no |
-| `wc_lobby` | restrooms | downlight | fx:restrooms | 10.75 2.9 13.33 | 10.75 0.9 13.33 | #fff6eb | 8 | 7 | 64/44 | no |
+| `wc_in` | wc_g_women | downlight | fx:wc_g_women | 16.05 2.9 15.65 | 16.05 0.9 15.65 | #fff6eb | 3.4 | 7 | 64/44 | yes |
+| `wc_stalls` | wc_g_women | downlight | fx:wc_g_women | 14.15 2.9 15.65 | 14.15 0.9 15.65 | #fff6eb | 1.5 | 7 | 64/44 | no |
+| `wc_lobby` | restrooms | downlight | fx:restrooms | 10.75 2.9 13.33 | 10.75 0.9 13.33 | #fff6eb | 3.2 | 7 | 64/44 | no |
 | `tvs` | volthouse | tv_wall | prop:tv_wall | 21 1.9 -23.3 | 21 0.9 -16 | #9ec5ff | 9 | 11 | 150/80 | yes |
 | `tv_side_l` | volthouse | crt | prop:volthouse_crt_tv_1 | 11.9 1.35 -17.5 | 15 1 -17.2 | #98c1ff | 1.8 | 5.5 | 140/60 | no |
 | `tv_side_r` | volthouse | crt | prop:volthouse_crt_tv_3 | 30.2 1.35 -17 | 27 1 -17 | #98c1ff | 1.8 | 5.5 | 140/60 | no |
@@ -1035,7 +1035,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `booth` | cinema | mirror_light | prop:projector | -9.9 7.1 -19.1 | -9.9 5 -20.4 | #ffc584 | 1.6 | 4.5 | 130/80 | no |
 | `feeds` | security | monitor | prop:monitors | 1 6.75 19.3 | 1 6 15.5 | #a6caff | 3 | 7 | 140/70 | no |
 | `sec_panel` | security | troffer | fx:security | 4 7.9 14.8 | 4 5.9 14.8 | #ffedd6 | 4.5 | 8 | 150/80 | no |
-| `sec_desk` | security | troffer | fx:security | 1.2 7.9 17.8 | 1.2 5.9 17.8 | #ffedd6 | 1.6 | 5 | 150/80 | no |
+| `sec_desk` | security | troffer | fx:security | 1.2 7.9 17.8 | 1.2 5.9 17.8 | #ffedd6 | 3.2 | 5 | 150/80 | no |
 | `wc_up` | wc_f | downlight | fx:wc_f | 11 7.9 16.12 | 11 5.9 16.12 | #fff6eb | 10 | 9 | 64/44 | no |
 | `exit_glow` | exit_lobby | exit_sign | door:d_exit | 33.4 7.7 17 | - | #35ff86 | 1.5 | 7.5 | all round | no |
 | `exit_glow_c` | exit_corridor | exit_sign | door:d_exit_lobby | 27.5 7.7 13.5 | - | #35ff86 | 1.1 | 6.5 | all round | no |
@@ -1056,9 +1056,9 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `candle_n` | chapel | candle | prop:candle_n | -2.38 -4.13 -5.5 | - | #ff952f | 0.42 | 4.8 | all round | no |
 | `angel_candle` | chapel | candle | prop:chapel_candle_tall_4 | 6.55 -4.35 -5.52 | - | #ff952f | 0.6 | 4.8 | all round | no |
 | `gen_panel` | generator | monitor | prop:breaker | 30.2 -3.7 -13 | 27.6 -4.4 -13 | #ffd9a0 | 0.9 | 5 | 140/70 | no |
-| `gen_gauge` | generator | standby | prop:generator | 21 -3.9 -12.6 | - | #ffb43c | 0.35 | 3 | all round | no |
-| `gen_sign` | generator | exit_sign | door:d_generator | 14 -2.4 -2.4 | - | #35ff86 | 0.8 | 6 | all round | no |
-| `gen_sign_2` | generator | exit_sign | door:d_studio_gen | 11.4 -2.3 -18 | - | #35ff86 | 0.8 | 6 | all round | no |
+| `gen_gauge` | generator | standby | prop:generator | 21 -3.9 -12.6 | - | #ffb43c | 0.8 | 4 | all round | no |
+| `gen_sign` | generator | exit_sign | door:d_generator | 14 -2.4 -2.4 | - | #35ff86 | 2 | 9 | all round | no |
+| `gen_sign_2` | generator | exit_sign | door:d_studio_gen | 11.4 -2.3 -18 | - | #35ff86 | 2 | 9 | all round | no |
 | `gen_work_1` | generator | dome | fx:generator | 21 -2.1 -9 | 21.2 -4.1 -12.6 | #ffcc92 | 27 | 9 | 90/60 | yes |
 | `gen_work_2` | generator | dome | fx:generator | 14 -2.1 -21 | 20.4 -4.7 -15 | #ffcc92 | 60 | 14 | 96/60 | yes |
 | `gen_work_3` | generator | dome | fx:generator | 28 -2.1 -14 | 28 -4.1 -14 | #ffcc92 | 26 | 9 | 96/60 | no |
@@ -1100,7 +1100,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `sky_edge` | roof | sky_glass | anchor:roof_edge | 60 22 40 | 10 13 5 | #8c95a2 | 1400 | 110 | 60/50 | yes |
 | `phone_mom` | roof | phone_screen | actor:player | 10.6 14.05 4.1 | - | #ffb66a | 0.45 | 2.2 | all round | no |
 | `lift_lamp` | svc_lift | panel | door:d_lift_b | 18.2 -2.6 0 | 16.2 -5 0 | #ffe9ce | 9 | 8 | 150/80 | no |
-| `gen_door` | svc_lift | exit_sign | door:d_generator | 14 -2.35 -1.75 | - | #35ff86 | 1.3 | 8 | all round | no |
+| `gen_door` | svc_lift | exit_sign | door:d_generator | 14 -2.35 -1.75 | - | #35ff86 | 2.4 | 9 | all round | no |
 
 ## 16. Laws the checker enforces
 

@@ -71,7 +71,7 @@ namespace OneWatching.World
         readonly HashSet<string> held = new(); public void Hold(string id) => held.Add(id); public void Release() => held.Clear(); bool Watched(Feed f) => held.Contains(f.Id);
         void Mirror(Camera main, int quality)
         {
-            int h = quality == 0 ? 270 : quality == 1 ? 432 : 720; if (rear != null) h = Mathf.Max(h, 648); /* what there is to see in it is a hand wide and four metres away */ int w = Mathf.RoundToInt(h * main.aspect); if (!mirrorRt || mirrorRt.height != h || Mathf.Abs(mirrorRt.width - w) > 2) { if (mirrorRt) mirrorRt.Release(); mirrorRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "mirror" }; }
+            int h = quality == 0 ? 360 : quality == 1 ? 432 : 720; if (rear != null) h = Mathf.Max(h, 648); /* what there is to see in it is a hand wide and four metres away */ int w = Mathf.RoundToInt(h * main.aspect); if (!mirrorRt || mirrorRt.height != h || Mathf.Abs(mirrorRt.width - w) > 2) { if (mirrorRt) mirrorRt.Release(); mirrorRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "mirror" }; }
             // The reflected eye looks along the reflected direction; the picture comes out the right way round for a camera and is flipped by the shader.
             var (at, look) = MirrorMath.Across(main.transform.position, main.transform.rotation, mirror.Glass, mirror.Normal); Through(main, mirror, at, look); Render(mirrorRt, mirror.Zone); cam.ResetProjectionMatrix(); foreach (var s in mirrors) if (s.Picture != mirrorRt && s.Renderer && OnePlane(s, mirror)) s.Show(mirrorRt, null);
         }

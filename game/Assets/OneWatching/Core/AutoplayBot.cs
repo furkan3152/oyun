@@ -76,7 +76,7 @@ namespace OneWatching
 
         void Update()
         {
-            if (quitting) return; float dt = Time.deltaTime; t += dt; bool rests = Rests(G.Player, dt); if (!rests) GameInput.ResetIdle();
+            if (quitting || Pauses()) return; float dt = Time.deltaTime; t += dt; bool rests = Rests(G.Player, dt); if (!rests) GameInput.ResetIdle();
             if (beat != null) wait.Tick(dt, t, G.Game is { Busy: true } || G.Story is { InCutscene: true } || G.Player is { Dead: true } || G.Player is { CameraTaken: true }, G.Minigames is { Active: true } || side != null || owed != null || has && goal.Kind is not ("wait" or "skip"));
             if (shotDir != null && every > 0f && beat != null && t >= nextShot) { nextShot = t + every; pending.Enqueue((beat + "_at" + (int)t, t + .4f)); }
             bool due = pending.Count > 0 && t >= pending.Peek().at - .35f; if (due) drawTo = Time.frameCount + 3; if (sparse) UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = due || Time.frameCount < drawTo ? 1 : 1000;

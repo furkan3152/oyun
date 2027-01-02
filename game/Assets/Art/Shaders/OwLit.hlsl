@@ -88,6 +88,9 @@ Varyings ForwardVertex(Attributes i)
 }
 
 #define OW_WAX 0.12
+// The torch is known by its range, 17.03 m (Player/Torch.cs, Reach): no lamp of the plan has it. NEAR in square metres: how early it stops getting brighter.
+#define OW_TORCH 0.0034480
+#define OW_TORCH_NEAR 15
 // _OW_LEAN is on for the weakest phones only (SettingsService) and is left out of the computer versions (Editor/ShaderDiet). It drops what nobody misses on 576 lines and
 // never light: the finer half of the wear, the detail map of small things, and in the floor all but the first lenses. Without the word every line is as it was.
 #if defined(_OW_LEAN)
@@ -218,7 +221,18 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
         if (abs(range - _OwParams.z) < 1e-6) continue;
         #endif
         float room = OwRoomOfLight(range, i.positionWS); if (room <= 0) continue;
-        Light light = GetAdditionalLight(lightIndex, inputData, d.shadowMask, ao, true, false); light.distanceAttenuation = min(light.distanceAttenuation, range > 0.0036 ? 1.6 : 6) * room; // the housing of a lamp is not lit by its own bulb
+        Light light = GetAdditionalLight(lightIndex, inputData, d.shadowMask, ao, true, false);
+        UNITY_BRANCH if (abs(range - OW_TORCH) < 4e-6)
+        {
+            // The torch in his hand. By the plain law a wall at arm's length is a hundred times as bright as the end of the hall, and the picture has one exposure: paint, print and wood were a white hole. The eye closes instead. Far off as before, near it stays bright and can be read.
+            #if USE_CLUSTER_LIGHT_LOOP
+            float3 lamp = _AdditionalLightsPosition[lightIndex].xyz;
+            #else
+            float3 lamp = _AdditionalLightsPosition[GetPerObjectLightIndex(lightIndex)].xyz;
+            #endif
+            lamp -= i.positionWS; float q = dot(lamp, lamp); light.distanceAttenuation *= q / (q + OW_TORCH_NEAR);
+        }
+        else light.distanceAttenuation = min(light.distanceAttenuation, range > 0.0036 ? 1.6 : 6) * room; // the housing of a lamp is not lit by its own bulb
         color += LightingPhysicallyBased(brdf, light, d.normalWS, d.viewDirectionWS, true, false);
         UNITY_BRANCH if (_Through > 0) color += brdf.diffuse * light.color * (light.distanceAttenuation * light.shadowAttenuation * _Through * saturate(-dot(nGeo, light.direction)));
     LIGHT_LOOP_END

@@ -5,7 +5,7 @@ The work folder outside the repository still exists. `tools/dev/run/` keeps the 
 ## Where each piece of work stands
 1. **Alone, the whole night:** played from c0.01 to the menu with all five endings by the automatic player, by two examiners, without picture and sound. EditMode 1976 of 1977 (one skipped) before the changes of the last hour. Section "people who play badly" of the integration notes.
 2. **Ten places where a person would give up** (list below): gone through one by one on 1 January, see there.
-3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game.** DONE (2 January, 4:45): every scene c2.01 to c5.07, the side scenes c2.90 and c4.90, the five endings and all eight deaths photographed in the running player (software drawing, middle quality) and every sheet looked at by the one who took them. Flat pictures `go/see/shots/<scene>_<n>.jpg`, sheets `go/see/sheets`, judgement scene by scene with cause and weight in `go/see/faults.md`, at its end how to take more. The player is of 1 January, 17:23: whatever was repaired later is NOT in these pictures. STILL OPEN: no graphics card has drawn it; c5.06 is over in 5 s for somebody who walks straight; glimpses see point 10 below and `faults.md`.
+3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game.** DONE (2 January, 4:45): every scene c2.01 to c5.07, the side scenes c2.90 and c4.90, four endings to their end, Viral up to its third camera (the graphics driver of this machine fails there, five runs), and all eight deaths photographed in the running player (software drawing, middle quality) and every picture looked at by the one who took it. Flat pictures `go/see/shots/<scene>_<n>.jpg`, sheets `go/see/sheets`, judgement scene by scene with cause and weight in `go/see/faults.md`, at its end how to take more. The player is of 1 January, 17:23: whatever was repaired later is NOT in these pictures. STILL OPEN: the last part of Viral; no glimpse recognised in any picture; death 1 shows five seconds of empty hall over his shoulder, death 2 is lit like noon (`Deaths/Death2.cs` touches no lamp), deaths 6 and 8 see below; c4.22 shows neither plates nor table, headphones before the eyes there too; c4.23 under the dryer shows only cloth for 90 s; no graphics card has drawn it; c5.06 is over in 5 s for somebody who walks straight; glimpses see point 10 below and `faults.md`.
 4. **Night for two.** DONE (1 January, evening), as far as two automatic players on one machine without picture and sound can prove it. Every copy stayed between 1.2 and 1.35 GB from the first minute to the last, no exception in any log of the last round:
    - whole night, clean: both copies to `end.co_two`, 0 errors, twice (34 and 37 game minutes);
    - whole night with lag 200 ms, jitter 60, loss 3 %: both to `end.co_two`, 0 errors; once more with three cut-offs on top: the same;
@@ -207,18 +207,18 @@ DONE in code, played by the automatic player without picture and sound. Nobody h
 | c4.04 | 150 | 90 | 81 | untouched |
 | c4.05 | 120 | 42 to 57 | 55 | untouched, short |
 | c4.06 | 150 | about 28 | 42 to 55 | his shadow on the picture stops the film; sit down in the last row, push through, or crouch outside |
-| c4.21 | 270 | 12 to 27 | 43 to 54 (wandering 129) | he sits on the top step; brought to bed once; only a lamp makes him get up; out through the closet |
+| c4.21 | 270 | 12 to 27 | 32 to 50 (wandering 74, with one death) | he sits on the top step; brought to bed once; only a lamp makes him get up; out through the closet |
 | c4.07 | 210 | 102 | 105 | untouched |
 | c4.08 | 120 | 164 | 158 to 163 | untouched |
 | c4.22 | 90 | 70 | 69 | untouched |
 | c4.23 | 270 | 197 to 308 | 192 to 200 | untouched |
-| c4.24 | 180 | 56 to 74 | 76 to 110 | the lift that was called brings him; let him get out, in the dark |
+| c4.24 | 180 | 56 to 74 | 76 to 110 (wandering 142) | the lift that was called brings him; let him get out, in the dark |
 | c4.25 | 150 | 121 | 130 to 160 | untouched |
 | c4.09 | 210 | 119 | 125 | untouched, short |
 | c4.10 | 240 | 71 to 84 | 108 to 117 | untouched by this team; why it is longer was not looked into |
 | c5.21 | 90 | 50 to 94 | 66 to 84 | untouched |
 | c5.01 | 90 | 50 | 41 to 53 | untouched |
-| c5.02 | 180 | 31 to 41 | 70 to 73 at real speed, no death | he is ahead of you; an open way out that is chained; a breath in first aid; out behind his back |
+| c5.02 | 180 | 31 to 41 | 70 to 75 at real speed, no death | he is ahead of you; an open way out that is chained; a breath in first aid; out behind his back |
 | c5.03 | 60 | 7 to 23 | 12 | untouched (picture team) |
 | c5.04 | 120 | 18 to 20 | 36 to 39 (slow 63) | the flame bends before it can be taken |
 | c5.05 | 210 | 24 to 65 | 72 to 82 | untouched, short |
@@ -231,11 +231,40 @@ Where: `Ch5.Turn.cs` (new), `Ch4a.Home.cs`, `Ch4a.Cinema.cs`, `Ch4b.LevelP.cs`, 
 
 **Both chapters in a row (c4.01 to c5.07):** Creator 1786 s with 3 deaths, Viewer 1828 s with 3 deaths, no error, the story went on after each death. Planned for the same scenes: 3300 s.
 
-**Single scenes with habits:** @HABITS@
+**Single scenes with habits:** c4.06 Creator, Lost, runs, wanders: 48 to 71 s, no death. c4.21 on the last state Creator, Creator slow, Lost runs, Viewer wanders: 32, 50, 39 and 74 s; only the one that wanders died, once, because it walked back to the stairs right after it had been put to bed. c4.24 Creator, Viewer wanders, Lost runs: 76 to 142 s, no death. c5.04 Creator, Creator slow, Lost runs, Viewer wanders: 29 to 63 s, no death. The two runs in a row were made before the last change of c4.21 (he is back at the stairs at once when the picture returns; before that one could slip past him in eleven seconds).
 
-**Deaths in c5.02:** at raised speed the automatic player is caught there in nearly every run, because one step of it is then 0.3 to 0.4 s long and it runs past the foot of the escalator. At real speed: @REAL@. Judge this chase only at real speed.
+**Deaths in c5.02:** at raised speed the automatic player is caught there in nearly every run, because one step of it is then 0.3 to 0.4 s long and it runs past the foot of the escalator. At real speed: Creator, Lost runs, Viewer, Viewer never hides: 73, 70, 75 and 75 s, no death, with the clap, the chain and the hum heard in each. Judge this chase only at real speed.
 
-NOT reached: the plan. The two chapters are still a little over half of their planned time for somebody who goes straight. The automatic player knows every answer at once; how much longer a person takes, nobody knows. Most is missing in c4.21, c4.02, c5.05, c4.10, c4.07 and c4.06.
+NOT reached: the plan. The five changed scenes together went from about 2 and a half to about 5 minutes for somebody who goes straight. The two chapters are still a little over half of their planned time for somebody who goes straight. The automatic player knows every answer at once; how much longer a person takes, nobody knows. Most is missing in c4.21, c4.02, c5.05, c4.10, c4.07 and c4.06.
+
+## Length and grip, chapters 1 and 2 (2 January)
+Built, and played by the automatic player without picture and sound. Nobody has seen, heard or felt it. **The day is 95 s shorter (asked: about 120). Chapter 2 as a whole has NOT come nearer to its plan: 814 s before, 833 s after, planned 2040.** Seconds, straight on.
+
+| Scene | Planned | Before | After | What is new |
+|---|---|---|---|---|
+| c1.01 to c1.08 | 990 | 686 | 592 | see the next three |
+| c1.02 | 150 | 56 | 55 | the picture stays, the mascot waves to nobody, then its head turns to the lens: something looks back in minute 3 |
+| c1.04 | part of 270 | 77 | 46 | the last call ends after 12 s for whoever stands still; the one viewer writes 8 s earlier, so the mother may ring earlier |
+| c1.08 | 180 | 226 (152 waiting) | 153 (90 waiting) | second round sooner, the shoes stop once, no walk to an empty coffee corner, the end of his way is only heard |
+| c2.06 | 150 | 10 | 23 to 28; slow 36 | he stands before the dead escalators until one looks away, then sets the cone upright |
+| c2.08 | 90 | 14 | 18 to 25; slow 41 | two figures bar the door: turn away, pass, or take the second door |
+| c2.10 | 150 | 23 | 51 to 61; seen in the open 54 to 67 | he comes up the stairs one wants to go down; hide, pose, go round, or be dressed |
+| c2.22 | 150 | 161 | 153 to 158; slow 187 | untouched |
+| c2.01, c2.21, c2.02 to c2.05, c2.07, c2.23, c2.09 | 1500 | 606 | 577 | untouched; the difference is chance |
+
+The three scenes together: 47 s before, about 101 after, planned 390. In c2.04, c2.05, c2.07 and c2.09 the automatic player knows every panel at once, so a person is slower there; how much, nobody knows. It is no proof that the plan is reached.
+
+Where: `Ch2.InTheWay.cs` (new), `Ch2.Light.cs`, `Ch2.Arcade.cs`, `Ch2.Film.cs`, `Ch2.Wash.cs`, `Ch1.Closing.cs`, `Ch1.Selfie.cs`, `Ch1.Day.cs`, `Ch1.Ready.cs`; lines `c1_08_cap_01`, `c2_08_ui_01`.
+
+**Faults found on the way, repaired.**
+- c1.08: by day the camera always runs, and the guard took that for a light in the booth: he found everybody, also whoever sat quite still. Now only the phone or the torch gives one away. 0 finds in the 11 runs after it.
+- c2.08 on Lost killed, and a death there cost the whole arcade again. The two figures never kill now.
+- c2.08: whoever never looked straight at the figures got no answer from them (one run stalled). Three seconds near them are enough now.
+- Automatic player (`BotHabits.cs`, `AutoplayBot.cs`): somebody who never hides does not pose on a plinth either; before a hiding place that an edge covers he takes one step nearer. Without that he missed the visitor of c2.22 in four whole runs (100 s instead of 155), so **times of c2.22 from those hours are too short**.
+
+**Runs** (all ended with 0 and without errors unless named). c2.06: straight, runs, wanders, slow, never hides. c2.08 and c2.10: straight, slow, never hides and looks away, runs on Lost, on Viewer caught on purpose with leaving and idling (5 deaths, all asked for). c1.08: straight, runs, slow and wandering, wandering, never hides on Lost. c1.02: straight and running only. Chapters 1 and 2 in a row: 4 runs, the last in the final state of chapter 1 (1,594 s, 0 deaths); one of them had a death in c2.07 (untouched scene). Chapter 2 in a row once more in the final state: 833 s, 0 deaths. Tests: Story 164 passed, World 143 passed; `InTheWayTests` is new (nobody stands in a wall or in the escalator, a way round exists). Core: 444 passed, 4 cannot run outside the editor.
+
+**Not proven.** Picture, sound, whether the three meetings frighten; a pause in the middle of them; the night for two in these scenes; the phone level was not compiled on its own; the two player edits were only tried with the runs above.
 
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
@@ -272,7 +301,7 @@ NOT reached: the plan. The two chapters are still a little over half of their pl
 
 **From the length team of chapters 4 and 5 (2 January).** z as in `layout.json`.
 1. **c4.21**, start at `c4.21`, from (-18.6, 5, -35) looking at the head of the stairs (-22.6, 5, -37): he sits on the top step in the light of room 14, then the lamp goes out. Is he a man who sits and waits, knees and feet on the step and not in it?
-2. **c4.21**, in the bed of room 14 after the black: he walks out of the door and sits down again.
+2. **c4.21**, beside the bed of room 14 when the picture comes back, and then from the closet door: he is on his last two steps to the stairs and sits down again. Does one understand that he has just gone out of this room?
 3. **c4.06**, from (-14, 5, -18) upright in the beam, looking at the screen: the shadow of a man on the picture, at the place where he stands; then the stopped film and sixty faces.
 4. **c4.06**, from the seat after the second dark: HOLD in the seat to the left, both hands on its knees, and the tag on it.
 5. **c4.24**, from the passage (26, -5, 0) when the lift opens: he stands in the cabin with his back to us; then he turns. Then from (41.5, -5, -9), without a lamp: he walks through the hall and the lamps come on over him.
@@ -362,7 +391,7 @@ Judged from: documents 00, 02, 03, 05 to 10, 13, 16, 18, the pictures of chapter
 7. **He is a plush toy when he is fully lit.** Place: death 3 above all, c3.02, c3.07, death 4, the closest pictures of c3.09 much less. Cause: front light and a red lamp at once; the face goes to pink. The signature bible, 1.1, forbids it: never fully lit and fully visible in one picture before c5.01. I do not share the praise for death 3 in `faults.md`: the staging is excellent, the light is not. Remedy, `Deaths/Death3.cs`: no torch on him; one workshop lamp from behind and the side at the edge of head and hands; the red only as a ring in one eye and on the needle; tools behind him down by half; face not above 45 percent grey. Danny in the hand mirror: same lamp, no red. Effort: S to M, look at it three times.
 8. **Two of eight deaths do not work.** Death 6 is played on top of the bed, death 8 takes a child of 1.2 m. Cause and lines in `faults.md`. Both are the last words of their chapter. Effort: S each.
 9. **Black where something should be feared.** c3.06 after the first second, c3.08 *lights on*, c3.07 while he pours. Remedy: a far lamp behind the figure, not more light on everything: in c3.08 the row of tubes really has to go on, one after the other, and the twelve stand in it. Effort: S in `lighting.json`, M with looking.
-10. **The day is too long by about two minutes.** c1.08: 210 s, 146 of them waiting. Take the second round of the guard 15 s earlier and let the shoes stop in front of the curtain once in between. Effort: S, `Ch1.Closing.cs`. And one thing that looks back before minute 15: in c1.02, when he leaves, the mascot is still waving in the picture, to nobody, and then turns its head to the lens. Effort: S.
+10. PARTLY DONE (2 January, 95 s of 120; see "Length and grip, chapters 1 and 2"). **The day is too long by about two minutes.** c1.08: 210 s, 146 of them waiting. Take the second round of the guard 15 s earlier and let the shoes stop in front of the curtain once in between. Effort: S, `Ch1.Closing.cs`. And one thing that looks back before minute 15: in c1.02, when he leaves, the mascot is still waving in the picture, to nobody, and then turns its head to the lens. Effort: S.
 11. DONE in the code (2 January), not seen yet. **Hands that hold nothing** hang as claws, stand over his head after the ladder (c5.21), and his headphones hang before the eyes in c5.03. Cause: `Player/FpArms.cs`, no rest pose; neck parts not hidden. Effort: M.
 12. **Nobody has judged the sound.** The crackle carries the whole story. Twelve people are told apart by measurement, feelings hardly. Remedy: five people, ten lines each without captions: who is it, how does he feel? Under 7 of 10: pitch and pace apart, not more crackle. Effort: S, a human is needed.
 13. DONE in the code (2 January), not seen yet. **The hand of a friend shows nothing** (gloves and stitch in the night for two are spoken of and not seen). Effort: S, the pictures exist.
@@ -404,3 +433,27 @@ Played without picture and sound (2 January), the code of today in a player of 1
 - Night for two, two players on this machine, twice: co2.03 to co2.06, both exit 0, 0 errors; then co2.03 to co2.07, where the host ended at co2.07 with exit 0 and the guest, left alone by that, was stopped by the script. Both were caught in every scene: the log lines `WORN` say that Danny's band went from his right wrist to his left, on his own hands and, in the same moment, on him as the friend sees him. Gloves and stitch did not come up in that run; they are only tested (`PairSkinTests`: every state has its picture, both machines read the same).
 - Tests outside the engine: Core 444 passed and 4 need the engine, Player 403 and 1, Story 161, Net 93. Areas and editor part type-checked.
 Not proven: no picture of any of it from the running game, nothing heard; the player used had neither the new pictures nor the sounds nor Zoe's arms. `PairWear` starts itself by `RuntimeInitializeOnLoadMethod`: a player whose code alone is exchanged needs it in `RuntimeInitializeOnLoads.json`, a new build has it by itself.
+
+## Attempts to break both nights (2 January)
+DONE. All runs are the automatic player with habits (runs, never hides, wanders, touches everything, fumbles, lays the controls down, leaves to the menu and comes back, gets caught at the worst moment), speed 4, without picture and sound. They prove that no scene shuts anybody in; they prove nothing about fear, look or feel. The repairs went in one after another, so the longest runs were made with a state before the last repairs.
+
+The single night, from the first scene to the ending:
+- `6_morning` (seed 501, 46 deaths), `4_red_light` (502, 11 deaths), `3_number_eight` (42 deaths): whole, no error. A second whole night (523, 41 deaths) ended in the red light instead of his hand, because that player had brought back two things and not three: the rule, not a fault.
+- `7_take_his_hand`: only from c4.10 with the counters given (531).
+- `5_viral`: from c3.07 with eight clips given (524, 23 deaths, no error). Never as one whole night: the whole night with this seed died 22 times in a row in c3.09 (repaired below) and was not repeated.
+
+The night for two, two programs on one machine:
+- `co_two`: whole with both pressing the same at once (seed 91 twice); whole with seven freezes and both killed hard; whole with delay, lost packets and the host killed in co2.07; from co2.01 with four freezes and both killed hard (the guest reached the ending, the host's tester gave up waiting for a friend who had laid his controls down for two minutes). Whole once more with the state after all repairs to the scenes (seeds 95 and 96, no error).
+- `co_one` by the car from co3.02, by his hand from co3.01. `co_none` from co3.01 with the host killed in co3.05. None of these three as one whole night.
+- Two different sets of lines: the guest is refused with the reason, nobody hangs.
+
+Real faults found and repaired at the cause:
+- c3.02: whoever had crossed the rows and came back round the house stood before a shut row for ever; being "across" was asked without the room.
+- c3.21: whoever hung the can back on its hook could not end the scene.
+- c3.09: whoever could not stand still was taken down there without end (22 times). After three deaths he looks for 13 s instead of 20, after six for 8 s, and nobody is taken any more.
+- co1.06: the shaft had two grips, and one of them wound alone for nothing.
+- co2.05: the crank laid down by the scene lay there for one and hung on its hook for the other.
+- co3.05: whoever was caught outside woke on the roof and never got back; whoever dropped out at the wheel left the car taken; a task was set after the scene was gone (exception); whoever went to the menu on the boards fell through them onto a roof without a way.
+- The testers themselves have learnt to pull a folded ladder down, to fetch again what was put down, and to climb over the boards again.
+
+Weak: with these habits one dies often (up to 46 times in a night); nobody has looked at whether that is still frightening.

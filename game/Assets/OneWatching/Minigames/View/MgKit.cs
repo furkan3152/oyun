@@ -10,7 +10,7 @@ namespace OneWatching.Minigames
     {
         public readonly Transform Root; readonly List<Object> own = new(); static readonly HashSet<string> warned = new();
         public readonly Material Paint, Dark, Cream, Bakelite, Steel, Copper, Ink, Rubber, Wood, LampOn, LampOff, SegOn, SegOff, Ceramic, Soot;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), BaseMap = Shader.PropertyToID("_BaseMap"), Metallic = Shader.PropertyToID("_Metallic"), Smooth = Shader.PropertyToID("_Smoothness");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), BaseMap = Shader.PropertyToID("_BaseMap"), Metallic = Shader.PropertyToID("_Metallic"), Smooth = Shader.PropertyToID("_Smoothness"), Macro = Shader.PropertyToID("_Macro"), Occlusion = Shader.PropertyToID("_OcclusionStrength");
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => warned.Clear();
         static void WarnOnce(string k) { if (warned.Add(k)) Debug.LogWarning("Minigames: " + k); }
 
@@ -25,11 +25,16 @@ namespace OneWatching.Minigames
 
         static Color Hex(int c) => new(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
         static Shader Find(string name) { var s = Shader.Find(name); if (s) return s; WarnOnce($"shader '{name}' is not in the build; add it to Always Included Shaders"); var rp = GraphicsSettings.currentRenderPipeline; return rp ? rp.defaultShader : Shader.Find("Standard"); }
+        /// <summary>The surface of the building: under it the torch is held back close by (OwLit.hlsl, OW_TORCH), so what he works on can be read.</summary>
+        static Material House()
+        {
+            var s = AssetCatalog.Get<Shader>("OneWatchingWorld"); if (!s) s = Shader.Find("OneWatching/World"); if (!s) return new Material(Find("Universal Render Pipeline/Lit")); var m = new Material(s); m.SetFloat(Macro, 0); m.SetFloat(Occlusion, 0); return m;
+        }
         public Material Lit(int hex, float metal, float smooth, string tex = null, float tile = 1)
         {
-            var m = Own(new Material(Find("Universal Render Pipeline/Lit"))); m.SetColor(BaseColor, Hex(hex)); m.SetFloat(Metallic, metal); m.SetFloat(Smooth, smooth); var t = tex == null ? null : AssetCatalog.Get<Texture2D>(tex); if (t) { m.SetTexture(BaseMap, t); m.SetTextureScale(BaseMap, Vector2.one * tile); m.SetColor(BaseColor, Color.Lerp(Hex(hex), Color.white, .35f)); } return m;
+            var m = Own(House()); m.SetColor(BaseColor, Hex(hex)); m.SetFloat(Metallic, metal); m.SetFloat(Smooth, smooth); var t = tex == null ? null : AssetCatalog.Get<Texture2D>(tex); if (t) { m.SetTexture(BaseMap, t); m.SetTextureScale(BaseMap, Vector2.one * tile); m.SetColor(BaseColor, Color.Lerp(Hex(hex), Color.white, .35f)); } return m;
         }
-        public Material LitMap(Texture tex, float smooth) { var m = Own(new Material(Find("Universal Render Pipeline/Lit"))); m.SetColor(BaseColor, Color.white); m.SetFloat(Smooth, smooth); m.SetFloat(Metallic, 0); m.SetTexture(BaseMap, tex); return m; }
+        public Material LitMap(Texture tex, float smooth) { var m = Own(House()); m.SetColor(BaseColor, Color.white); m.SetFloat(Smooth, smooth); m.SetFloat(Metallic, 0); m.SetTexture(BaseMap, tex); return m; }
         public Material Glow(Color c, Texture tex = null) { var m = Own(new Material(Find("Universal Render Pipeline/Unlit"))); m.SetColor(BaseColor, c); if (tex) m.SetTexture(BaseMap, tex); return m; }
 
         public MeshMaker M => new();
