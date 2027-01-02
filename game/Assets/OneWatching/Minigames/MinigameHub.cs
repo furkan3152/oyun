@@ -112,7 +112,7 @@ namespace OneWatching.Minigames
             {
                 r.Away = want; r.HasPoint = false; if (want) { if (r.Cam) p.ReleaseCamera(.3f); p.LookAt(Shoulder(r, p), .3f); r.Turned = 0f; } else { r.AwayLeft = .3f; r.Aimed = .4f; if (r.Cam) p.TakeCamera(r.CamPoint, .3f, 0, true); else p.LookAt(r.View.K.Root.TransformPoint(r.View.Aim), .3f); }
             }
-            else if (r.Away && (r.Turned += dt) > .38f) { r.Turned = 0f; p.LookAt(Shoulder(r, p), .3f); } // one glance goes from the one side to the other, if somebody is there
+            else if (r.Away && (r.Turned += dt) > .32f) { r.Turned = 0f; p.LookAt(Shoulder(r, p), .2f); } // one glance goes from the one side to the other, if somebody is there
             else if (!r.Away && !r.Cam && (r.Aimed -= dt) <= 0) { r.Aimed = .5f; var f = r.View.K.Root.TransformPoint(r.View.Aim); if (p.GazeAngle(f) > 2.5f) p.LookAt(f, .4f); } // something turned the head; turn it back
         }
         MgInput Read(Run r, float dt)

@@ -48,7 +48,7 @@ namespace OneWatching.UI
             parts.Add(skip = El.Div("skip row", new Shade(), skipKeys = El.Div("row"), skipMarks = El.Div("row", Shapes.PlayMark("skip-mark", Pal.Cream), Shapes.PlayMark("skip-mark", Pal.Cream))));
             o.Add(order = El.Div("order", El.Div(null, new Shade(), orderText = El.Txt("", "sign order-text")))); o.Add(caps = El.Div("fill")); o.Add(subs = El.Div("subs")); o.Add(toast = El.Div("toast", toastText = El.Txt("", "toast-text")));
             o.Add(title = El.Div("title", titleSmall = El.Txt("", "sign title-small"), titleLine = El.Div("title-line"), titlePlain = El.Txt("", "sign title-big plain")));
-            foreach (var e in new[] { noise, Rec, marker, dot, run, vote, prompt, order, toast, title, skip }) e.Show(false);
+            foreach (var e in new[] { noise, Rec, marker, dot, tasks, run, vote, prompt, order, toast, title, skip }) e.Show(false);
         }
 
         /// <summary>Everything except speech and orders.</summary>
@@ -173,7 +173,7 @@ namespace OneWatching.UI
                     var arrow = r.Placed ? Shapes.Chevron("cap-arrow") : null; var box = El.Div("cap", El.Div("cap-box", arrow, El.Txt(El.Safe(r.Text) + (r.Count is > 1 and < 6 ? $"  <b>x{r.Count}</b>" : ""), "cap-text").Font(26f * size)).Fill(Pal.Under(Mathf.Max(.5f, back)))); caps.Add(box); capRows.Add((box, arrow, r));
                 }
             }
-            if (capRows.Count == 0) return; taken.Clear(); for (int i = 0; i < subs.childCount; i++) taken.Add(Place(subs[i])); if (parts.visible) { taken.Add(Place(taskRows)); taken.Add(Place(promptKeys.parent)); } taken.Add(Place(toastText)); taken.Add(Options);
+            if (capRows.Count == 0) return; taken.Clear(); for (int i = 0; i < subs.childCount; i++) taken.Add(Place(subs[i])); if (parts.visible) { taken.Add(Place(taskRows)); taken.Add(Place(promptKeys.parent)); } taken.Add(Place(toastText)); taken.Add(Options); if (orderT >= 0) taken.Add(Place(orderText));
             for (int i = 0; i < capRows.Count; i++)
             {
                 var (box, arrow, r) = capRows[i]; var big = box[0].worldBound.size; if (!(big.x > 0f)) big = Vector2.zero; var at = WordRoom.Caption(CaptionPoint(r.Placed ? SoundDirection.Angle(eye, forward, r.Pos) : (float?)null, screen, Thumbs), big, screen, taken); taken.Add(new Rect(at - big / 2f, big));

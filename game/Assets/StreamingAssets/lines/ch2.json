@@ -1766,7 +1766,7 @@
   },
   "c2_10_ui_02_hint": {
     "who": "ui",
-    "text": "The panel is at the back of Bellamy's. One push.",
+    "text": "The engine wants all three switched in. The panel is at the back of Bellamy's: one push.",
     "vo": false,
     "kind": "objective_hint",
     "beat": "c2.10_music_is_on"

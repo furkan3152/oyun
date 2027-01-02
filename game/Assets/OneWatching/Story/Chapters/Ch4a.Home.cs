@@ -23,7 +23,7 @@ namespace OneWatching
             G.World?.Despawn(Lump); // whoever begins the evening again finds the bed flat, and the bag where it was
             // one in the room that is his, with something of his round its shoulders
             var chair = Seat(); float yaw = YawTo(chair, DeskPos()); if (Figure(Sitter, chair, yaw, "sit") != null && G.World != null && !G.World.Prop(Bag)) c.Spawn("clothes_heap", chair + Vector3.up * .92f - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * .16f, yaw, Bag, true);
-            if (c.NG && G.World != null && !G.World.Prop("second_bed") && G.Layout.Areas.TryGetValue("home_14", out var room)) c.Spawn("bed_single", new Vector3(room.XZ.xMax - .8f, StoryContext.Pos("home_14").y, room.XZ.yMin + 1.3f), 0f, "second_bed", true); // for whoever is here again
+            if (c.NG && G.World != null && !G.World.Prop("second_bed") && G.Layout.Areas.TryGetValue("home_14", out var room)) c.Spawn("bed_single", new Vector3(room.XZ.xMax - 2.6f, StoryContext.Pos("home_14").y, room.XZ.yMin + 1f), 90f, "second_bed", true); // for whoever is here again. Before the bookcase: in the corner it stood in the only doorway
             foreach (var s in sitters) { var at = Off(s.anchor, s.right, s.ahead); if (c.Loading || Unseen(at)) Figure(s.id, at, YawTo(at, StoryContext.Pos("home_cross")), s.pose); }
         }
         static Vector3 Seat() => PropAt(DeskChair, Off("home_14", -1f, -.6f)); static Vector3 DeskPos() => PropAt("home_floor_desk_home_2", Seat() + Vector3.back);
