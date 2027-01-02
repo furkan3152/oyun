@@ -166,6 +166,8 @@ namespace OneWatching
         {
             var p = G.Player; if (p?.Transform == null || G.Enemies == null) return ""; string said = ""; foreach (var m in G.Enemies.Mannequins) { if (m is not { State: MannequinState.Hunting } || !m.Transform) continue; var d = m.Transform.position - p.Transform.position; d.y = 0f; if (d.magnitude < 3f) said += FormattableString.Invariant($" {m.Id} {d.magnitude:0.0} m {Vector3.SignedAngle(p.Transform.forward, d, Vector3.up):0} deg"); } return said == "" ? "" : " near:" + said;
         }
+        /// <summary>How long the most impatient one at his back waits before it takes hold.</summary>
+        static float Waits(IPlayer p) { float least = 99f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) if (m is { State: MannequinState.Hunting, Lethal: true, Visible: true } && m.Transform && (m.Transform.position - p.Transform.position).sqrMagnitude < 9f) least = Mathf.Min(least, m.Patience); return least > 90f ? 0f : least; }
         Vector3? Hunter(IPlayer p)
         {
             Vector3? at = null; float best = 10f * 10f; if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Lethal: true, Visible: true } || !m.Transform) continue; float d = (m.Transform.position - p.Transform.position).sqrMagnitude; if (d < best) { best = d; at = m.Transform.position + Vector3.up * 1.3f; } } if (at is { } there && habits is { Away: true } && Unwise) at = p.EyePos * 2f - there; /* he cannot look */ return at;
@@ -186,7 +188,7 @@ namespace OneWatching
         /// <summary>His hands are in a panel and somebody comes up behind him: a look over the shoulder now and then, as anybody does who hears steps.</summary>
         void LooksBack(float dt)
         {
-            grip += dt; var p = G.Player; float turned = .8f; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : first is { Again: > 0 } ? 2f /* he knows by now what stands behind him */ : 2.4f; if (first != null && at is { } n && (n - p.EyePos).magnitude < 3f) { round = 1.6f; turned = .65f; } /* somebody at arm's length: he looks only as long as it takes to see, and works as long as he dares, or he would never get a switch over */ if (at != null && grip % round < turned) Hold("LookBack"); else Release();
+            grip += dt; var p = G.Player; float turned = .8f; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : first is { Again: > 0 } ? 2f /* he knows by now what stands behind him */ : 2.4f; if (first != null && at is { } n && (n - p.EyePos).magnitude < 3f) { round = 1.6f; turned = .65f; } /* somebody at arm's length: he looks only as long as it takes to see, and works as long as he dares, or he would never get a switch over */ if (at is { } close && (close - p.EyePos).magnitude < 3f) round = Mathf.Max(round, Waits(p) * .85f); /* one that gives him time: he has noticed how long */ if (at != null && grip % round < turned) Hold("LookBack"); else Release();
         }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
         /// <summary>A long way over two ladders takes longer than forty seconds: as long as he gets on he walks. After that he tries by turns.</summary>

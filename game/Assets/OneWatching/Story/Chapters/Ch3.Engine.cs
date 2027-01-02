@@ -31,6 +31,8 @@ namespace OneWatching
         static async Awaitable StartIt(StoryContext c)
         {
             if (EngineOn) return; c.Objective("c3_07_obj", "generator_fuel", "c3_07_ui_01_hint"); int awake = 0; float loud = -99f; bool warned = false, asked = false, teaching = false; float speed = c.ByDiff(.85f, 1.05f, 1.15f);
+            // Whoever has died at it once meets fewer of them, and on Viewer the first one of every attempt only comes and stands there.
+            bool again = G.Game is { DeathsHere: > 0 }; int most = again ? c.ByDiff(1, 2, Hall) : Hall; if (again && c.Diff == Difficulty.Viewer) c.Keep("engine_taught", false);
             var plate = Plate(c, "sign_starter", "plate_starter", "generator_main", .75f, 1.35f); c.Beside(async b => { await b.Until(() => b.Near("generator_main", 2.4f) || Flat(plate, b.Me) < 2.2f); if (b.First("c3_07_sign")) G.UI?.Toast(StoryContext.T("c3_07_sign"), 6f); });
             void Tells(string what)
             {
@@ -50,7 +52,7 @@ namespace OneWatching
             {
                 while (!EngineOn)
                 {
-                    await b.Wait(.3f); bool quiet = b.Now - loud > 12f; if (teaching) continue; bool taught = b.Get("engine_taught", false); int want = quiet ? 0 : taught ? awake : Mathf.Min(awake, 1), hunting = 0; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting }) hunting++;
+                    await b.Wait(.3f); bool quiet = b.Now - loud > 12f; if (teaching) continue; bool taught = b.Get("engine_taught", false); int want = quiet ? 0 : taught ? Mathf.Min(awake, most) : Mathf.Min(awake, 1), hunting = 0; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting }) hunting++;
                     if (quiet) { for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Hunting } m && !Shown(m.Transform.position)) { m.State = MannequinState.Prop; break; } continue; }
                     if (hunting >= want) continue; int best = -1; float d = float.MaxValue; for (int i = 0; i < Hall; i++) if (InHall(i) is { State: MannequinState.Prop } m) { float q = Flat(m.Transform.position, b.Me); if (q < d && q > 3f && !Shown(m.Transform.position)) { d = q; best = i; } }
                     if (best >= 0) { var go = InHall(best); go.Speed = speed; go.Lethal = taught; go.State = MannequinState.Hunting; b.Sfx("mannequin_scrape", go.Transform.position, .9f); if (!taught) { teaching = true; b.Beside(async t => { try { await StandsBehindHim(t, go); } finally { teaching = false; } }); } }
@@ -76,6 +78,7 @@ namespace OneWatching
             c.Keep("engine_taught", true); // he sees it, or he has had the time of two breaths to look
             bool saw = await c.Until(() => EngineOn || !m.Transform || Shown(m.Transform.position), 6f); if (EngineOn || !m.Transform) return; if (saw) { c.S.Progress(); await c.Wait(.6f); if (!c.S.Speaking && c.First("engine_saw")) c.TrySay("bark_moved_04"); await c.Until(() => EngineOn || !m.Transform || !Shown(m.Transform.position), 20f); await c.Wait(2f); }
             else { c.Sfx("mannequin_hand", at, 1f, 1.1f); await c.Wait(2f); }
+            await c.Until(() => EngineOn || !m.Transform || Airy <= 0f, 30f); // with both hands on the pump nobody is taken: that is where he is being told
             if (m.Transform) m.Lethal = true;
         }
         /// <summary>Lost: somebody has turned the valve back a quarter, and goes away along the pipes.</summary>

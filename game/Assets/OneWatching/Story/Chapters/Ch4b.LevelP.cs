@@ -118,7 +118,7 @@ namespace OneWatching
                 for (; step - 3 < round.Length; step++) { var to = StoryContext.Pos(round[step - 3]); p.LeadTo(to); await Arrives(b, p, to, 35f, null, 1.6f); await b.Wait(1.1f); }
                 var end = Far(); p.LeadTo(end); await Arrives(b, p, end, 45f, null, 1f); await b.Until(() => p.Transform == null || Unseen(p.Transform.position, 1.6f), 10f); p.Vanish();
             }
-            await HisEvening(c, p, Evening, Sees, Gone, away, c.ByDiff(2.4f, 1.7f, 1.1f)); c.Music(MusicState.Unease, 5f);
+            await HisEvening(c, p, Evening, Sees, Gone, away, c.ByDiff(3f, 2.6f, 2.2f)); /* a hall with two places to crawl into: the first look has to leave time to reach one, and every later one is shorter */ c.Music(MusicState.Unease, 5f);
         }
     }
 }

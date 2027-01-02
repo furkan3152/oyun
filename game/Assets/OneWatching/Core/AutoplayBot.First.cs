@@ -53,7 +53,7 @@ namespace OneWatching
         bool BeginsAnew(IPlayer p, float dt)
         {
             if (first == null || !p.Transform) return false; while (said.Count > 0 && said.Peek().till < t) said.Dequeue(); bool after = After(p), hunting = G.Enemies is { AnyoneHunting: true };
-            calm = after || hunting && p.HidingIn != null ? 0f : calm + dt; if (p.HidingIn == null) lingers = first.Of(FirstTime.Lingers);
+            calm = after || hunting && p.HidingIn != null ? 0f : calm + dt; if (p.HidingIn == null) { lingers = first.Of(FirstTime.Lingers); wanted = 0f; }
             string room = G.World?.RoomAt(p.Transform.position); dark = (G.World?.LightAt(p.Transform.position + Vector3.up * 1.2f, false) ?? 1f) < .15f;
             if (p.Locked || p.CameraTaken || p.IsPosing || p.View == ViewMode.Webcam || p.HidingIn != null || G.Story is { InCutscene: true } || G.UI?.Answering != null && answers || has && goal.Kind is "lead" or "pose" or "write" or "answer") { if (stand > 0f && !GameInput.Suspended && standsFor is not ("his death" or "reads the task")) stand = 0f; if (p.Locked || p.CameraTaken || p.HidingIn != null) wasAfter = after; firstRoom = room; return false; }
 
@@ -145,7 +145,8 @@ namespace OneWatching
         /// <summary>Hidden on his own account he counts from the moment nobody is heard any more, and never longer than a minute.</summary>
         void StaysHidden() { if (first != null && errand == "hide" && wasIn && calm < .1f && errandAge < 45f) stays = Mathf.Max(stays, lingers); }
         /// <summary>The story goes on, but he does not know that it is over: does he come out of his closet now?</summary>
-        bool ComesOut() { if (first == null) return goalAge > .5f; Count("sits on in hiding", Time.deltaTime); stall.Progress("first hides " + (int)t / 20); return goalAge > 45f || Mathf.Min(goalAge, calm) > lingers; }
+        float wanted; // how long the story has wanted him out: a goal that is set anew every few seconds must not keep him in there for ever
+        bool ComesOut() { if (first == null) return goalAge > .5f; wanted += Time.deltaTime; Count("sits on in hiding", Time.deltaTime); stall.Progress("first hides " + (int)t / 20); return wanted > 45f || Mathf.Min(wanted, calm) > lingers; }
 
         /// <summary>What he comes by: a thing that can be used, a door he has not tried. He decides once for each.</summary>
         bool Tempted(IPlayer p, string room)

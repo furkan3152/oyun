@@ -756,7 +756,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 
 **`c3.02_sixty_one`** · changed · minute 68, 4.5 min · 00:56 · tension 7 · Mannequin store
 - **Mind.** "It's just storage. It's a *lot* of storage." Players start counting by themselves. **Goal.** "Get through storage"
-- **Main way.** The engine is behind the far wall, past the studio. In between: four rows, pull-cord lamps, two at a time. On the bench Walt's stock list, 60, 60, 61, 60, *I'm going home*, and a piece of chalk on a string.
+- **Main way.** The engine is behind the far wall, past the studio. In between: four rows, pull-cord lamps, two at a time. On the bench Walt's stock list, 60, 60, 61, 60, *I'm going home*, and a piece of chalk on a string. Beyond the second row somebody counts by ear, and a rail of coats stands before the studio door: push while the chalk scratches, stand while it is still.
 - **Side way.** North door: backstage corridor, workshop, costume store, stage door. Longer, dry, full of empty clothes.
 - **Careful:** counts and ticks. **Reckless:** runs straight across; the odd one arrives in the studio a minute later and sits down in the audience. **Streaming:** films a row and gets a wrong count from the chat.
 - **Hide.** `hide_store_aisle` (cover, poor, 2 m) · `hide_store_cage` (box, good, 8 m); rows with company. **Ways out.** Stairs corridor, studio door, north door. **The studio door was never shut**.
@@ -796,7 +796,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 
 **`c3.05_chapel`** · stays · minute 82, 2.5 min · 01:28 · tension 1 · Chapel
 - **Mind.** Rest. "Please let this be nothing." **Goal.** none
-- **Main way.** Candles, five rows, the glass ceiling. Sit a minute, or go on.
+- **Main way.** Candles, five rows, the glass ceiling. Sit a minute with the book of intentions, or go on. Its last page is one hand, one line a year, and tonight's is not dry.
 - **Side way.** The seventh candle: put it upright again.
 - **Careful:** whispers. **Reckless:** keeps moving. **Streaming:** lowers the phone.
 - **Hide.** None, and none needed. **Ways out.** Two doors.
@@ -813,8 +813,8 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 - **Answer.** As in 02, plus the weight.
 
 **`c3.07_generator`** · changed · minute 85, 3.5 min · 01:38 · tension 8 · Generator
-- **Mind.** Knows exactly what will happen and does it anyway. The first real courage. **Goal.** "Start the generator: fuel, pressure, starter"
-- **Main way.** Three steps, each louder. Six seconds on the starter with the back turned.
+- **Mind.** Knows exactly what will happen and does it anyway. The first real courage. **Goal.** "Start the generator: fuel, air out, pressure, starter"
+- **Main way.** Four steps, each louder: the line has run dry, so the air is pumped out first, by hand, with his eyes on a glass as wide as a thumb. Six seconds on the starter with the back turned.
 - **Side way.** Wedge the starter with the mannequin hand, thumb down, and turn round. Players will be proud of that.
 - **Careful:** clears the lanes first. **Reckless:** holds and prays. **Streaming:** props up the phone to film his own back, and sees what comes.
 - **Hide.** `hide_gen_block` (cover, poor, 5 m) · `hide_gen_grate` (under, good, 7 m); the loud side, the good side. **Ways out.** Ring corridor, studio door.

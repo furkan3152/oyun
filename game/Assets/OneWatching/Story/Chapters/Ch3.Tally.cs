@@ -89,10 +89,12 @@ namespace OneWatching
             }
         }
 
-        /// <summary>The way for a tester through the second half: walks and pushes while it counts, stands while it listens. A beginner first has to be heard once.</summary>
+        /// <summary>The way for a tester through the second half: walks and pushes while it counts, stands while it listens. A beginner first has to be heard once, and a careful one stands until he is counted.</summary>
         static async Awaitable PastTheCount(StoryContext c, Count n)
         {
             bool Stops() => n.Tally is { Listening: true } t && !n.Held && (FirstTime.Now == null || t.Strikes > 0 || t.Bundles > 2); bool On() => Through(c) || !Beyond(c);
+            // Somebody careful does not trust the rhythm. Once he knows that it listens he does not stir any more, and it comes, and it counts him.
+            if (FirstTime.Now is { Pace: >= .75f } && n.Tally is { } it && (it.Strikes > 0 || it.Bundles > 2)) { using var still = c.Goal("wait", "store_stands"); await c.Until(() => On() || n.Tally == null, 60f); return; }
             if (Stops()) { using var s = c.Goal("wait", "store_listens"); await c.Until(() => On() || !Stops(), 9f); return; }
             if (n.Rail < 1f) { bool Near() => Flat(c.Me, RailGrip(n)) < (n.Rail > 0f ? 1.9f : 1.3f); bool near = Near(); using var g = near ? c.Goal("hold", "store_rail", RailGrip(n), 1.5f) : c.Goal("goto", "store_rail", RailNow(n) + Vector3.left + Vector3.back * .3f, .5f); await c.Until(() => On() || Stops() || n.Rail >= 1f || Near() != near, 20f); return; }
             using var on = c.Goal("goto", "studio_door", InStore(new Vector2(11.6f, -4.7f)), .8f); await c.Until(() => On() || Stops(), 30f);

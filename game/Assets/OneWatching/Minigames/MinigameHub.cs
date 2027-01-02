@@ -20,7 +20,7 @@ namespace OneWatching.Minigames
     [ServiceProvider(20), DefaultExecutionOrder(700)]
     public sealed class MinigameHub : MonoBehaviour, IMinigames
     {
-        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; /** the closed box that hangs there otherwise */ public GameObject Shut; /** the slip of paper in his hand, which would lie over the work */ public GameObject Slip; }
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed, Turned; public int Looks; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; /** the closed box that hangs there otherwise */ public GameObject Shut; /** the slip of paper in his hand, which would lie over the work */ public GameObject Slip; }
         Run run; readonly Dictionary<string, MgLogic> saved = new(); static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
         public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
@@ -97,13 +97,22 @@ namespace OneWatching.Minigames
         {
             var g = r.Logic; bool breath = g is Rhythm { Breath: true }; TouchOffers.PanelPoints = g is not (Crank or Rhythm); TouchOffers.Panel = (breath ? TouchOffers.Bit(GameAction.Breathe) : g is Crank or Rhythm ? TouchOffers.Bit(GameAction.Interact) : 0) | (r.View.InHand ? 0 : TouchOffers.Bit(GameAction.LookBack)) | (r.Args.Interruptible ? TouchOffers.Bit(GameAction.Crouch) : 0);
         }
+        /// <summary>The point he turns to: behind him, or to the hunter at his elbow.</summary>
+        static Vector3 Shoulder(Run r, IPlayer p)
+        {
+            Vector3 back = -r.View.K.Root.forward; back.y = 0f; back = back.sqrMagnitude > .01f ? back.normalized : -p.Transform.forward; around.Clear();
+            if (G.Enemies is { } e) foreach (var m in e.Mannequins) { if (m is not { State: MannequinState.Hunting, Visible: true } || !m.Transform) continue; var d = m.Transform.position - p.Transform.position; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude > .01f && d.magnitude < OverTheShoulder.Near) around.Add(Vector3.SignedAngle(back, d, Vector3.up)); }
+            return p.EyePos + Quaternion.Euler(0f, OverTheShoulder.Yaw(around, r.Looks++), 0f) * back * 4f + Vector3.down * .3f;
+        }
+        static readonly List<float> around = new();
         void LookBehind(Run r, bool phone, float dt)
         {
             var p = G.Player; if (p == null || r.View.InHand) return; bool want = !phone && GameInput.Held(GameAction.LookBack); r.AwayLeft -= dt;
             if (want != r.Away)
             {
-                r.Away = want; r.HasPoint = false; if (want) { if (r.Cam) p.ReleaseCamera(.3f); p.LookAt(p.EyePos - r.View.K.Root.forward * 4 + Vector3.down * .3f, .3f); } else { r.AwayLeft = .3f; r.Aimed = .4f; if (r.Cam) p.TakeCamera(r.CamPoint, .3f, 0, true); else p.LookAt(r.View.K.Root.TransformPoint(r.View.Aim), .3f); }
+                r.Away = want; r.HasPoint = false; if (want) { if (r.Cam) p.ReleaseCamera(.3f); p.LookAt(Shoulder(r, p), .3f); r.Turned = 0f; } else { r.AwayLeft = .3f; r.Aimed = .4f; if (r.Cam) p.TakeCamera(r.CamPoint, .3f, 0, true); else p.LookAt(r.View.K.Root.TransformPoint(r.View.Aim), .3f); }
             }
+            else if (r.Away && (r.Turned += dt) > .38f) { r.Turned = 0f; p.LookAt(Shoulder(r, p), .3f); } // one glance goes from the one side to the other, if somebody is there
             else if (!r.Away && !r.Cam && (r.Aimed -= dt) <= 0) { r.Aimed = .5f; var f = r.View.K.Root.TransformPoint(r.View.Aim); if (p.GazeAngle(f) > 2.5f) p.LookAt(f, .4f); } // something turned the head; turn it back
         }
         MgInput Read(Run r, float dt)

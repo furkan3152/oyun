@@ -16,10 +16,11 @@ namespace OneWatching.Minigames
         {
             Wires w => me.Finds(w.N + w.T), Fuses f => me.Finds(f.All.Count), // which of them are black, which tags belong together
             Breakers { Level: 1 } b => b.N * me.Of(FirstTime.Sums), // three numbers and a limit
-            Breakers b => b.N * me.Of(FirstTime.Sums) * (b.Legs ? 2f : 1f), // eight numbers, added up; with two legs every one of them twice
+            Breakers b => Live(b) * me.Of(FirstTime.Sums) * (b.Legs ? 2f : 1f), // eight numbers, added up; with two legs every one of them twice. What he has switched off before is no number any more
             Projector p => p.N * me.Of(FirstTime.Each) * 2f, // the path on the side plate, roller by roller
             _ => 0f
         };
+        static int Live(Breakers b) { int n = 0; foreach (int l in b.Leg) if (l != 0) n++; return n; }
         /// <summary>How many things he must tell apart to find the next one.</summary>
         static int Among(MgLogic g) => g switch { Wires w => w.Grab >= 0 ? w.T : w.N, Fuses f => f.Grab != null ? f.Need.Length : f.All.Count, Breakers b => b.N, Keypad => 12, _ => 2 };
         /** what he is at now: another number is another movement */ static int Key(MgLogic g, Vector2 a) => g is Projector p ? p.Threaded * 4 + (p.Grabbed ? 1 : 0) + (p.GateShut ? 2 : 0) : Mathf.RoundToInt(a.x * 60f) * 1000 + Mathf.RoundToInt(a.y * 60f);
