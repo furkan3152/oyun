@@ -127,6 +127,7 @@ WEAK: whoever quits while the epilogue runs starts again at the last door (point
 - From the last judge: EditMode `UI` and `Story` (captions, endings, lines); then pictures of c5.03 and Morning at text size 100 and 200 percent: two sound captions at once must not touch and must have their dark ground, and no task may stand over an ending. A line at the bottom without a speaker must stand in its row with a dark ground. A start directly at `end.4` and a load at `end.6` must show no task either.
 
 ## Who does what now (1 January, 23:20)
+**THE OWNER, 2 January, 17:20: one and a half to two hours are enough if the game is good (decision 21). STOP ADDING. Deep teams: finish and prove the scene in your hands, begin no new one, write your report. first:check and see:judge: do not ask for length; cut filler, repair faults, and check that no text in the game or the menu promises two to three hours.**
 So that nobody repairs the same place twice. Points are those of "From the last judge".
 - **Picture team (see:fix):** points 2, 7, 8, 9, the burnt washroom c2.22, `lighting.json` as a whole, the headphones before the eyes in c5.03, and everything in `faults.md` that is not named below. It also builds and looks at what the others below have written (sky, hands).
 - **Sky team (night:sky):** points 5 and 6: sky, roof, forecourt, morning. In `lighting.json` only the states and beats of roof, forecourt, `c5.07` and `end.*`.
