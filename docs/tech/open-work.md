@@ -5,7 +5,7 @@ The work folder outside the repository still exists. `tools/dev/run/` keeps the 
 ## Where each piece of work stands
 1. **Alone, the whole night:** played from c0.01 to the menu with all five endings by the automatic player, by two examiners, without picture and sound. EditMode 1976 of 1977 (one skipped) before the changes of the last hour. Section "people who play badly" of the integration notes.
 2. **Ten places where a person would give up** (list below): gone through one by one on 1 January, see there.
-3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game: never looked at.** The most important open thing.
+3. **Pictures of chapters 2 to 5, the endings and the deaths in the running game.** DONE (2 January, 4:45): every scene c2.01 to c5.07, the side scenes c2.90 and c4.90, the five endings and all eight deaths photographed in the running player (software drawing, middle quality) and every sheet looked at by the one who took them. Flat pictures `go/see/shots/<scene>_<n>.jpg`, sheets `go/see/sheets`, judgement scene by scene with cause and weight in `go/see/faults.md`, at its end how to take more. The player is of 1 January, 17:23: whatever was repaired later is NOT in these pictures. STILL OPEN: no graphics card has drawn it; c5.06 is over in 5 s for somebody who walks straight; glimpses see point 10 below and `faults.md`.
 4. **Night for two.** DONE (1 January, evening), as far as two automatic players on one machine without picture and sound can prove it. Every copy stayed between 1.2 and 1.35 GB from the first minute to the last, no exception in any log of the last round:
    - whole night, clean: both copies to `end.co_two`, 0 errors, twice (34 and 37 game minutes);
    - whole night with lag 200 ms, jitter 60, loss 3 %: both to `end.co_two`, 0 errors; once more with three cut-offs on top: the same;
@@ -196,6 +196,47 @@ NOT reached: the plan. The chapter is still far from 31 minutes for somebody who
 
 **Not proven.** No run on a real graphics card. That it cannot happen there is a conclusion from how the driver works, not a measurement. Ending 8, co-op night 3 and `Death3` were repaired by pattern and not looked at. The line in the run scripts that the driver "sometimes falls over" is wrong: a 139 from now on is a new finding, not something to run again.
 
+## Length and grip, chapters 4 and 5 (2 January)
+DONE in code, played by the automatic player without picture and sound. Nobody has seen, heard or felt it yet. Seconds; straight on unless said otherwise.
+
+| Scene | Planned | Before | After | What stands in the way now |
+|---|---|---|---|---|
+| c4.01 | 120 | 104 | 100 | untouched |
+| c4.02 | 180 | 58 to 72 | 62 to 69 | untouched, short |
+| c4.03 | 60 | 16 to 23 | 12 to 21 | untouched, short |
+| c4.04 | 150 | 90 | 81 | untouched |
+| c4.05 | 120 | 42 to 57 | 55 | untouched, short |
+| c4.06 | 150 | about 28 | 42 to 55 | his shadow on the picture stops the film; sit down in the last row, push through, or crouch outside |
+| c4.21 | 270 | 12 to 27 | 43 to 54 (wandering 129) | he sits on the top step; brought to bed once; only a lamp makes him get up; out through the closet |
+| c4.07 | 210 | 102 | 105 | untouched |
+| c4.08 | 120 | 164 | 158 to 163 | untouched |
+| c4.22 | 90 | 70 | 69 | untouched |
+| c4.23 | 270 | 197 to 308 | 192 to 200 | untouched |
+| c4.24 | 180 | 56 to 74 | 76 to 110 | the lift that was called brings him; let him get out, in the dark |
+| c4.25 | 150 | 121 | 130 to 160 | untouched |
+| c4.09 | 210 | 119 | 125 | untouched, short |
+| c4.10 | 240 | 71 to 84 | 108 to 117 | untouched by this team; why it is longer was not looked into |
+| c5.21 | 90 | 50 to 94 | 66 to 84 | untouched |
+| c5.01 | 90 | 50 | 41 to 53 | untouched |
+| c5.02 | 180 | 31 to 41 | 70 to 73 at real speed, no death | he is ahead of you; an open way out that is chained; a breath in first aid; out behind his back |
+| c5.03 | 60 | 7 to 23 | 12 | untouched (picture team) |
+| c5.04 | 120 | 18 to 20 | 36 to 39 (slow 63) | the flame bends before it can be taken |
+| c5.05 | 210 | 24 to 65 | 72 to 82 | untouched, short |
+| c5.06 | 30 | 1 to 3 | 3 | untouched |
+| c5.07 | 120 | 165 | not measured again | untouched |
+
+Where: `Ch5.Turn.cs` (new), `Ch4a.Home.cs`, `Ch4a.Cinema.cs`, `Ch4b.LevelP.cs`, `Ch5.Loop.cs`, `Ch5.Quiet.cs`; new lines in `ch4.json` and `ch5.json` are captions and objectives only, no voice needed. Tests: `LongerNightTests`, `LiftWarningTests`; Story 164 and World 143 passed, all areas compile.
+
+**Repaired on the way, outside these chapters:** after breaker A is out, the bedside lamps of Bellamy's Home were dead, so bedtime had no lamps at all. `OwnPower` in `Contracts.cs` and `WorldService.Lamps.cs` lets lamps burn without their panel. NOT checked: whether bedtime in the night for two (`CoopNight3`) has the same dead lamps.
+
+**Both chapters in a row (c4.01 to c5.07):** Creator 1786 s with 3 deaths, Viewer 1828 s with 3 deaths, no error, the story went on after each death. Planned for the same scenes: 3300 s.
+
+**Single scenes with habits:** @HABITS@
+
+**Deaths in c5.02:** at raised speed the automatic player is caught there in nearly every run, because one step of it is then 0.3 to 0.4 s long and it runs past the foot of the escalator. At real speed: @REAL@. Judge this chase only at real speed.
+
+NOT reached: the plan. The two chapters are still a little over half of their planned time for somebody who goes straight. The automatic player knows every answer at once; how much longer a person takes, nobody knows. Most is missing in c4.21, c4.02, c5.05, c4.10, c4.07 and c4.06.
+
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
 1. **c4.09**, on the seat (10.6, 14.1, 4.4), looking over the south wall: glow of a town, cloud that hardly moves, trees, the mast a little right of the middle with a slow red lamp (not blinking like an alarm), the back of MERRYFIELD at the right. The packet in his hand between two things out of the bag; paper and hands not burnt white.
@@ -309,7 +350,7 @@ Judged from: documents 00, 02, 03, 05 to 10, 13, 16, 18, the pictures of chapter
 ### What separates this from finished and very polished, by weight
 1. **No human hand has played it, no ear has heard it, no graphics card has drawn it.** Place: all. Cause: automatic players, software drawing. Remedy: one person who knows nothing, one evening, no help, film the hands; write down where he asks "what now?", where he laughs, where he takes off the headphones, and the clock at each chapter. Then a second one on a laptop. Before that a release build for Windows. Effort: S to prepare, but a human is needed. Everything below is cheaper to order after it.
 2. **The torch burns whatever is near; repair games are hidden in the wall; glass burns the halls white.** Place: c2.02, c2.04, c2.05, c2.07, c2.09, c2.22, c3.11, c3.21, c4.25, c5.07. Cause and exact lines: `faults.md` Everywhere 1 to 3. At 23:10 none of the three stood in the project (`Torch.cs` and `OneWatchingGlass.shader` and `MinigameHub.cs` unchanged). Effort: S each. This is the difference between "atmospheric" and "broken" in a third of the night.
-3. **Not seen by anybody:** c1.01 to c1.12 as they are today, c4.03, c4.05, c4.22, c4.23, c4.24, c5.04, c5.05, c5.06, the endings Viral, Number 8 and Take His Hand, a second night, the night for two. Among them are the home of the creature, the plinths and his hand, the heart of the story. Remedy: `go/see/queue.sh` with those scenes, after point 2. Effort: M.
+3. SEEN since (2 January, `faults.md`): c4.03, c4.05, c4.22, c4.23, c4.24, c5.04, c5.05, c5.06, Viral, Number 8, Take His Hand. Still unseen of this list: chapter 1 of today, a second night, the night for two. **Not seen by anybody:** c1.01 to c1.12 as they are today, c4.03, c4.05, c4.22, c4.23, c4.24, c5.04, c5.05, c5.06, the endings Viral, Number 8 and Take His Hand, a second night, the night for two. Among them are the home of the creature, the plinths and his hand, the heart of the story. Remedy: `go/see/queue.sh` with those scenes, after point 2. Effort: M.
 4. **The night is short for whoever goes straight, and its best rooms are crossings.** Whole nights with an automatic player who listens but does not look around: 72 and 78 minutes (planned 158). Chapter 2 takes 10 to 13 minutes (34), chapter 3 11 to 14 (31). A person is slower; how much, nobody knows. The worst: c3.02 *sixty-one* 8 to 11 s (270 planned), c4.21 *good night* 12 to 28 s (270), c2.06 7 to 10 (150), c2.08 11 (90), c2.10 17 (150), c3.08 12 to 15 (90), c5.04 20 to 30 (120). Cause: each ends when he has reached a door, and the way to the door is free. Not by locks, not by errands, but by somebody who is in the way:
    - c3.02, `Ch3.Store.cs`, `WalksThrough`: the lamp already goes out there. In that time let the figures at the edge of the cart-wide way step into it, ahead of him and only where he cannot see them (in `stock`, counted from 0: 5 and 6 in the first row, 17 and 18 in the second, 30 and 31 in the third; one row, not all). He pulls cord 3 or 4, sees who stands there, and goes round by the back row or the workshop. Whether he always has a way round must be checked in the layout first. My guess: 60 to 120 s. Effort: M; test that the automatic player and `Nav` find the way round.
    - c4.21, `Ch4a.Home.cs`, `bedtime`: begin with 14 instead of ending with it. Then he is in Danny's own room, beside the stairs, while the player comes, and one has to wait for him, go round or use the closet. My guess: 40 to 90 s, and everybody sees the scene. Effort: S, play it on all three difficulties.

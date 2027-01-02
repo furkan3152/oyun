@@ -92,7 +92,7 @@ namespace OneWatching
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { Asked(G.Player, dt); return; } asked = 0f;
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
-            Lights(p); if (Dies(p, dt) || Aside(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
+            Lights(p); if (Dies(p, dt) || Unfolds(p, dt) || Aside(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
             if ((goal.Target == default || goal.Travels) && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (Hesitates(p, dt)) return; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             // a paper he holds before his eyes: he reads it, then he puts it away
@@ -108,7 +108,7 @@ namespace OneWatching
                 case "hold": if (goal.Target == default || Walk(p, ReachForUse, false) || goalAge % 60f > 40f && !Gets(p)) { if (goal.Target != default) { p.BotMove(Vector3.zero, false); Face(p); } if (goal.Keeps) { if (held == "Interact") held = null; } else if (BotRules.Presses(goalAge)) { grip = held == "Interact" ? grip + dt : 0f; Hold("Interact"); if (grip > .5f && Hunter(p) is { } back) p.AimAt(back); /* the hand stays, the head turns */ } else if (held == "Interact") Release(); } break;
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
-                case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, ReachForUse); break;
+                case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, goalAge > 3f && p.InFocus == null ? .45f /* an edge covers it from here: one step nearer, as anybody would */ : ReachForUse); break;
                 case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
                 case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;
                 case "choose": Release(); if (goalAge > 0.4f) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
@@ -193,6 +193,19 @@ namespace OneWatching
             float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { if (held != null) Release(); /* the glance over the shoulder of the last job */ held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
         }
         // ---- what the plan makes him do beside the story
+        string folded; float foldedFor, foldedAt; readonly List<Vector3> down = new();
+        /// <summary>He is above and every ladder is folded up again: one pull at the nearest, as anybody would who reads what stands there.</summary>
+        bool Unfolds(IPlayer p, float dt)
+        {
+            if (folded == null)
+            {
+                if (t < foldedAt || !has || goal.Target == default || p.Locked || p.CameraTaken || p.IsPosing || p.HidingIn != null || G.World == null) return false; foldedAt = t + 1f; var me = p.Transform.position; IInteractable near = null;
+                foreach (var i in Interactables.All) if (i.Enabled && i.Id.StartsWith("ladder_", StringComparison.Ordinal) && i.Id.EndsWith("_pull", StringComparison.Ordinal) && Mathf.Abs(i.Focus.y - me.y) < 1.5f && (near == null || (i.Focus - me).sqrMagnitude < (near.Focus - me).sqrMagnitude)) { down.Clear(); if (G.World.TryPath(me, i.Focus, down)) near = i; }
+                down.Clear(); if (near == null || goal.Target.y > me.y - 1.5f || G.World.TryPath(me, goal.Target, down)) { foldedFor = 0f; return false; } if ((foldedFor += 1f) < 5f) return false; folded = near.Id; foldedFor = 0f; Release(); path.Clear(); planAt = 0; Debug.Log($"UNFOLDS {folded} in {beat}");
+            }
+            IInteractable pull = null; foreach (var i in Interactables.All) if (i.Id == folded && i.Enabled) pull = i; if (pull == null || (foldedFor += dt) > 60f) { folded = null; foldedFor = 0f; foldedAt = t + 3f; Release(); path.Clear(); planAt = 0; return false; }
+            var kept = goal; float age = goalAge; try { goalAge = foldedFor; goal = new BotGoal { Kind = "interact", Id = folded, Target = pull.Focus }; Use(p, Mathf.Min(ReachForUse, pull.Range * .8f)); return true; } finally { goal = kept; goalAge = age; }
+        }
         string side, owed; float sideAge, sideAt, inBeat, careless; bool fell; readonly Dictionary<string, int> tried = new();
         /// <summary>Something he wants although nobody asks him to: a cap on the floor, a candle, a picture. The story waits; it always does. Two attempts of half a minute, then he lets it be.</summary>
         bool Aside(IPlayer p, float dt)

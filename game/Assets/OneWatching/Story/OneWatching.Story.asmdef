@@ -2,7 +2,9 @@
   "name": "OneWatching.Story",
   "rootNamespace": "OneWatching",
   "references": [
-    "OneWatching.Core"
+    "OneWatching.Core",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
