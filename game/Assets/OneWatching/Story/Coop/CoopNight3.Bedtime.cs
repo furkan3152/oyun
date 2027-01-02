@@ -132,7 +132,7 @@ namespace OneWatching
         }
         static async Awaitable Hoists3(StoryContext c)
         {
-            Thing(c, "folded_stack", HoistTop + new Vector3(.7f, .02f, .5f), 0f, "rag"); Block(c, "rag_yellow", StoryContext.Pos("roof_hatch") + new Vector3(-.5f, .06f, 0f), new Vector3(.3f, .02f, .22f), Yellow); using var chain = Place("third_chain", () => Hoist + new Vector3(1.2f, 1.2f, 0f), "co3_02_ui_05", () => !Is(c, Hung3)); float t = 0f, click = 0f; if (Auto) c.Beside(async b => { if (I == Above(b) || Alone) await BotHolds(b, chain, () => Is(b, Hung3)); await b.Until(() => Is(b, Hung3)); await BotTo(b, HoistTop, 1.6f); });
+            Thing(c, "folded_stack", HoistTop + new Vector3(.7f, .02f, .5f), 0f, "rag"); Block(c, "rag_yellow", StoryContext.Pos("roof_hatch") + new Vector3(-.5f, .06f, 0f), new Vector3(.3f, .02f, .22f), Yellow); using var chain = Place("third_chain", () => Hoist + new Vector3(1.2f, 1.2f, 0f), "co3_02_ui_05", () => !Is(c, Hung3)); float t = 0f, click = 0f; if (Auto) c.Beside(async b => { if (I == Above(b) || Alone) await BotHolds(b, chain, () => Is(b, Hung3)); await b.Until(() => Is(b, Hung3)); while (true) { await b.Until(() => !OnRoof(I)); await BotTo(b, HoistTop, 1.6f); await b.Wait(.5f); } });
             while (true) { bool on = chain.Gripped; Haul(on); if (on) { t += c.Dt; click -= c.Dt; if (click <= 0f) { click = .7f; c.Sfx("chain_run", Hoist + Vector3.up * 1.5f, .6f); } if (t > 5f && !Is(c, Hung3)) { chain.LetGo(); Do(c, "chain"); t = 0f; c.Sfx("drum_set", HoistTop, .8f); } } await c.Frame(); }
         }
     }

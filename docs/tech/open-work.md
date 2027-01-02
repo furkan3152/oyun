@@ -268,6 +268,105 @@ Where: `Ch2.InTheWay.cs` (new), `Ch2.Light.cs`, `Ch2.Arcade.cs`, `Ch2.Film.cs`, 
 
 **Not proven.** Picture, sound, whether the three meetings frighten; a pause in the middle of them; the night for two in these scenes; the phone level was not compiled on its own; the two player edits were only tried with the runs above.
 
+## The whole night, checked by somebody who built none of it (2 January)
+DONE in code, played by the automatic player at speed 4 without picture and sound. Nobody has seen, heard or felt it.
+
+**Whole nights from c0.01 to an ending, 0 errors in each:**
+- Straight, last state of the code (Creator, seed 701): `6_morning`, 4409 s, 0 deaths. Before the repairs (601): 4409 s, 2 deaths.
+- Wanders, last state of the code (Creator, 603): `6_morning`, 5387 s, 2 deaths, both in c5.02 (at high speed). Before the last repairs the same seed gave `4_red_light`, 5762 s, 4 deaths.
+- Runs, never hides, meddles (Creator, 602): `6_morning`, 4561 s, 6 deaths (c3.09 three, c4.23 two, c5.02 one). Before the repairs below; not played again as a whole.
+
+Seconds of the three nights; straight and wandering with the last state, meddling before it. c5.02 is only right at real speed: 70 to 76.
+
+| Scene | Planned | Before the night teams | Straight | Meddles, runs, never hides | Wanders |
+|---|---|---|---|---|---|
+| c0.01 | 60 | not noted | 55 | 54 | 54 |
+| c0.02 | 120 | not noted | 89 | 86 | 87 |
+| c0.03 | 150 | not noted | 116 | 115 | 114 |
+| c1.01 | 150 | not noted | 95 | 92 | 81 |
+| c1.02 | 150 | 56 | 58 | 55 | 56 |
+| c1.21 | 120 | not noted | 93 | 84 | 86 |
+| c1.03 | 270 with c1.04 | not noted | 65 | 60 | 129 |
+| c1.04 | see c1.03 | 77 | 44 | 43 | 50 |
+| c1.07 | 120 | not noted | 72 | 128 | 82 |
+| c1.08 | 180 | 226 | 154 | 149 | 151 |
+| c1.09 | 210 | not noted | 83 | 80 | 89 |
+| c1.10 | 90 | not noted | 64 | 65 | 62 |
+| c1.11 | 150 | not noted | 59 | 57 | 95 |
+| c1.12 | 90 | not noted | 43 | 42 | 41 |
+| c2.01 | 120 | not noted | 40 | 40 | 64 |
+| c2.21 | 90 | not noted | 24 | 22 | 64 |
+| c2.02 | 150 | not noted | 137 | 131 | 102 |
+| c2.03 | 120 | not noted | 49 | 48 | 93 |
+| c2.04 | 210 | not noted | 54 | 47 | 58 |
+| c2.05 | 270 | not noted | 32 | 30 | 28 |
+| c2.06 | 150 | 10 | 23 | 21 | 22 |
+| c2.22 | 150 | 161 | 160 | 43 | 12 |
+| c2.07 | 240 | not noted | 36 | 44 | 81 |
+| c2.23 | 60 | not noted | 63 | 49 | 13 |
+| c2.08 | 90 | 14 | 14 | 16 | 18 |
+| c2.09 | 240 | not noted | 106 | 108 | 32 |
+| c2.10 | 150 | 23 | 60 | 53 | 10 |
+| c3.01 | 150 | 66 | 76 | 70 | 66 |
+| c3.02 | 270 | 11 | 22 | 19 | 86 |
+| c3.03 | 210 | 99 | 86 | 87 | 121 |
+| c3.21 | 210 | 39 | 25 | 57 | 132 |
+| c3.04 | 150 | 107 | 103 | 108 | 95 |
+| c3.05 | 150 | 51 | 54 | 52 | 107 |
+| c3.06 | 60 | 18 | 15 | 16 | 7 |
+| c3.07 | 210 | 65 | 65 | 40 | 94 |
+| c3.08 | 90 | 12 | 19 | 31 | 20 |
+| c3.09 | 180 | 79 | 82 | 236 | 34 |
+| c3.10 | 150 | 76 | 78 | 76 | 81 |
+| c3.11 | 30 | 56 | 97 | 57 | 74 |
+| c4.01 | 120 | 104 | 109 | 104 | 115 |
+| c4.02 | 180 | 58 to 72 | 59 | 65 | 124 |
+| c4.03 | 60 | 16 to 23 | 12 | 10 | 1 |
+| c4.04 | 150 | 90 | 70 | 78 | 118 |
+| c4.05 | 120 | 42 to 57 | 54 | 47 | 24 |
+| c4.06 | 150 | 28 | 36 | 39 | 31 |
+| c4.21 | 270 | 12 to 27 | 34 | 33 | 140 |
+| c4.07 | 210 | 102 | 100 | 99 | 101 |
+| c4.08 | 120 | 164 | 157 | 153 | 160 |
+| c4.22 | 90 | 70 | 68 | 85 | 86 |
+| c4.23 | 270 | 197 to 308 | 174 | 241 | 301 |
+| c4.24 | 180 | 56 to 74 | 80 | 78 | 57 |
+| c4.25 | 150 | 121 | 106 | 127 | 163 |
+| c4.09 | 210 | 119 | 119 | 135 | 404 |
+| c4.10 | 240 | 71 to 84 | 77 | 76 | 78 |
+| c5.21 | 90 | 50 to 94 | 56 | 54 | 86 |
+| c5.01 | 90 | 50 | 51 | 50 | 107 |
+| c5.02 | 180 | 31 to 41 | 76 | 90 | 104 |
+| c5.03 | 60 | 7 to 23 | 15 | 13 | 12 |
+| c5.04 | 120 | 18 to 20 | 25 | 37 | 124 |
+| c5.05 | 210 | 24 to 65 | 44 | 45 | 45 |
+| c5.06 | 30 | 1 to 3 | 3 | 3 | 7 |
+| c5.07 | 120 | 165 | 163 | 175 | 194 |
+
+**Repaired at the cause:**
+- **c2.01, a dead end:** the phone was laid 1.1 m to his right wherever he stood when the day ended; at the rail of the gallery that is outside it, and the night could not begin. One whole night hung there. `LiesBeside` looks for a side with nothing solid in between. Eight wandering ends of the day passed; none of them stood at the rail again, so that very place is held by the test only.
+- **c4.06 and c4.21 could be walked round** by escalator, west stairs or lift (c4.21 was over in 1 s), though the beat sheet says the short way is full. Now it is: `Ch4a.ShortWay.cs`. They are gone when he is down.
+- **c3.10 and c3.11 were lost** by whoever ran upstairs in c3.09: no tape 6, no flower, no lift. The task now stays until he comes down.
+- **c4.23 was lost** by whoever went down into the old cellar or through the boiler room: as deep as the garage, and taken for it. 39 s then, 193 to 301 s now.
+- **c4.05** ended for whoever was out of the room when it began.
+- **c4.21 on Lost:** he saw whoever lit the lamp through the open closet the moment he got up. He shuts the closet when he goes, and for 2.6 s after getting up he sees the lamp and nothing beside it. Three unasked deaths in a row before, none in the same run after.
+- **c3.08 after continuing:** the two at the door were missing (11 s, now 18).
+- **c3.02:** a remark had swallowed the statement that lets the counter hunt and counts him. `NoRemarkSwallowsAStatement` looks for the like everywhere. With walkers alive: seven runs, one death, on Lost.
+- The automatic player can pause (`-habit pauses`): 80 pauses in ten changed scenes broke nothing.
+
+Tests outside the engine: Story 168 of 168, World 143 of 143, Net 93 of 93 (before the last repairs), Core 444 of 448; the other four need the engine.
+
+**Not reproduced from the tables above:** straight on, c3.02 takes 19 to 24 s (said: 28 to 41), c3.08 18 to 30 (33 to 47), c4.10 74 to 77 (108 to 117), c5.05 44 (72 to 82), c5.04 24 to 36 (36 to 39), c4.06 31 to 38 (42 to 55).
+
+**Weak:**
+- 73 minutes for whoever goes straight, 90 for whoever wanders; planned are 158. Two to three hours are not proven.
+- c3.02, c3.06, c2.08, c4.03 and c5.03 are crossings for whoever runs. In c3.02 he hardly meets the one who counts.
+- The same device comes twice: carried to another place in the dark, gently (c2.10, c4.21); he comes out of the very door one wants (c2.10, c4.21, c4.24); two figures bar a door (c2.08, c3.02, c3.08), each with another answer.
+- By rule, not by fault, one may still leave out: c4.03 by the front (1 s), the ninety seconds of c2.09, and c3.09 by running upstairs. For the owner to decide.
+- c5.02 kills at high speed and not at real speed.
+
+**Not proven:** the night for two with these changes (read, not played); pictures, sound, fear; real low frame rates (speed 4 gives steps up to 0.3 s, coarser than the game allows itself); the phone level was not compiled on its own.
+
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
 1. **c4.09**, on the seat (10.6, 14.1, 4.4), looking over the south wall: glow of a town, cloud that hardly moves, trees, the mast a little right of the middle with a slow red lamp (not blinking like an alarm), the back of MERRYFIELD at the right. The packet in his hand between two things out of the bag; paper and hands not burnt white.
@@ -310,6 +409,12 @@ Where: `Ch2.InTheWay.cs` (new), `Ch2.Light.cs`, `Ch2.Arcade.cs`, `Ch2.Film.cs`, 
 6. **c5.02**, from (11.5, 5, 0) looking south and west: nobody behind, he comes along the gallery with open arms, and the door under the EXIT sign lies open with grey light behind it. Is the door seen before he is there?
 7. **c5.02**, from first aid (25.5, 5, 21) looking at the door, and then from its frame: he goes by, and stands at the exit with one hand on it, light on his face.
 8. **c5.04**, half a metre from the candles: the flame bends to the left and stands up again, before the prompt is there.
+
+**From the check of the whole night (2 January).** z as in `layout.json`.
+1. **c4.06**, from (12.5, 5, -4.6) at the head of the two escalators, looking west and down: figures one behind the other on both, faces up, no gap a man fits through, feet on the steps and not in them.
+2. **c4.06**, from (-32.3, 5, 9) at the head of the west stairs, looking down them: three abreast on the top steps; then from (14, 5, 0) the two before the lift, facing its doors. People who wait, not a fence.
+3. **c3.08 after continuing**, from the lever (21, -5, 13) towards (11, -5, 18): the two stand in the frame at once, and nobody is seen arriving there.
+4. **c4.21**, from the bed of room 14 when the picture comes back: the closet is shut.
 
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
