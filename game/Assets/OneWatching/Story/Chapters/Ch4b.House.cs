@@ -10,7 +10,8 @@ namespace OneWatching
         static readonly string[] sheets = { "hide_salon_back", "hide_salon_dryer", "hide_sheet_1", "hide_sheet_2", "hide_sheet_3", "hide_sheet_4", "hide_sheet_5", "hide_backdrop", "hide_kennel", "hide_table_8" };
         /// <summary>How far his evening has come, counted from one: he comes home, takes the lamp, sews, looks into the glass; five: he has gone again. Whoever is caught, or stops for tonight, wakes among the shops, has what he had, and he goes on where he was.</summary>
         const string HisSteps = "house_evening", HisThings = "house_had"; static string Carries() { string s = ""; foreach (var id in new[] { "repair_kit", "car_key", "crackers", "appointment_book" }) if (Has(id)) s += (s == "" ? "" : " ") + id; return s; }
-        static bool Below(StoryContext c) => c.Me.y < StoryContext.Pos("ew_site").y - 2.5f;
+        /** under the wing. The cellar of the old mall is as deep, and nobody has been in these rooms who went down there */ static bool Below(StoryContext c) => UnderTheWing(c.Me, StoryContext.Pos("ew_site"));
+        public static bool UnderTheWing(Vector3 feet, Vector3 site) => feet.y < site.y - 2.5f && feet.x > site.x - 1.5f;
         static Layout.PropDef Plan(string id) => G.Layout?.Props.Find(p => p.Id == id);
 
         /// <summary>Seven of eight. They have been sitting there since dinner time, and nobody has told them that it is over.</summary>
@@ -40,7 +41,7 @@ namespace OneWatching
 
         static async Awaitable HeLivesHere(StoryContext c)
         {
-            c.Objective("c4_23_ui_01", "ew_site", "c4_23_ui_01_hint"); using (c.Goal("goto", "ew_mid", StoryContext.Pos("ew_mid"), 2f)) await c.Until(() => In(c, Wing) || Below(c)); if (Below(c)) { await OnTheWay(c); return; } int evening = c.Loading ? c.Get(HisSteps, 0) : 0;
+            c.Objective("c4_23_ui_01", "ew_site", "c4_23_ui_01_hint"); using (c.Goal("goto", "ew_mid", StoryContext.Pos("ew_mid"), 2f)) await c.Until(() => In(c, Wing) || c.Speedrun && Below(c)); /* through the boiler room one gets under the wing without having been in it: then the stairs up are the way in */ if (c.Speedrun && Below(c)) { await OnTheWay(c); return; } int evening = c.Loading ? c.Get(HisSteps, 0) : 0;
             c.Music(MusicState.None, 4f); c.SideRoom("ew_pets"); c.SideRoom("ew_travel"); int looked = 0; bool he = false, sewed = false; Rooms(c, () => looked++, () => he); float since = c.Now, patience = evening > 0 ? 6f : c.Loading ? 50f : c.ByDiff(130f, 105f, 90f), full = -1f;
             bool Took() => Has("car_key") || Has("repair_kit") || Has("appointment_book"); bool Ready() => Below(c) || In(c, Wing) && (looked >= 2 && (Took() || c.Room == "ew_salon") || c.Now - since > patience || Full());
             bool kit = false, key = false; bool Full() { kit |= Has("repair_kit"); key |= Has("car_key"); if (!kit || !key) return false; if (full < 0f) full = c.Now; return c.Now - full > 15f; } // he has had in his hand all he came for: whoever runs through the rooms is not left standing in them

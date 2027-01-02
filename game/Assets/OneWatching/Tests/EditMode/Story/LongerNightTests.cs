@@ -15,6 +15,20 @@ namespace OneWatching.Tests
             var l = Layout.Load(); Vector3 lift = At(l, "lift_b_e_door"), door = At(l, "park_door"), aside = door + new Vector3(2.9f, .5f, 9f), wagon = At(l, "park_wagon"); Assert.AreEqual("car_park", l.RoomAt(aside)); Assert.Less((Flat(lift, door) + Flat(door, aside)) / 2.6f, 9.5f + 1.6f + Flat(lift, door) / 1.55f - 6f, "on foot, and still for six seconds"); var way = wagon - door; way.y = 0f; var to = aside - door; to.y = 0f; Assert.Greater((to - Vector3.Project(to, way)).magnitude, 7f);
         }
 
+        /// <summary>c2.01: the phone lay 1.1 m to his right wherever he stood, at the rail of the gallery therefore outside it, and the night could not begin.</summary>
+        [Test] public void ThePhoneLiesWhereHeCanTakeIt()
+        {
+            Vector3 me = new(10.6f, 5f, -2.6f), west = Vector3.left, north = Vector3.forward; var free = Ch2.LiesBeside(me, west, north, _ => true); Assert.Less(free.x, 10f, "as ever where nothing is in the way");
+            Assert.Greater(Ch2.LiesBeside(me, west, north, at => at.x > 10.2f).x, 10.2f, "the rail is at x = 10"); Assert.Less(Vector3.Distance(Ch2.LiesBeside(me, west, north, _ => false), me), .5f, "at his feet when all else is shut");
+        }
+
+        /// <summary>c4.23: the cellar of the old mall is as deep as the garage. Whoever goes down there has not left the rooms of the wing behind him; he has not been in them.</summary>
+        [Test] public void TheOldCellarIsNotUnderTheWing()
+        {
+            var l = Layout.Load(); var site = At(l, "ew_site"); foreach (var id in new[] { "studio_center", "stairs_b_door", "lift_b_door", "generator_main" }) Assert.IsFalse(Ch4b.UnderTheWing(At(l, id), site), id);
+            Assert.IsTrue(Ch4b.UnderTheWing(At(l, "park_stairs"), site)); Assert.IsFalse(Ch4b.UnderTheWing(At(l, "ew_stairs_top"), site)); Assert.IsFalse(Ch4b.UnderTheWing(At(l, "ew_mid"), site));
+        }
+
         /// <summary>c4.06 and c4.21: whoever takes the escalator, the west stairs or the lift would have left the cinema and the bedrooms out after ten seconds. They are full: nowhere a gap a man fits through, and nobody stands on the way that is open.</summary>
         [Test] public void TheShortWaysDownAreFull()
         {

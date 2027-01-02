@@ -37,8 +37,8 @@ Shader "OneWatching/Dust"
                 float3 drift = float3(sin(t * 0.21 + s.y * 40), -0.35 + 0.3 * sin(t * 0.13 + s.x * 31), cos(t * 0.17 + s.z * 37)) * 0.12 + float3(t * 0.012, -t * 0.02, 0);
                 float3 p = cam + (frac(s + (drift - cam) / _Box) - 0.5) * _Box; float3 v = p - cam; float dist = length(v);
                 float3 l = p - _OwFlashPos.xyz; float ld = max(length(l), 0.05);
-                float beam = _OwFlashPos.w * smoothstep(_OwFlashDir.w - 0.03, lerp(_OwFlashDir.w, 1, 0.5), dot(l / ld, _OwFlashDir.xyz)) * 3.0 / (0.6 + ld * ld * 0.35);
-                float edge = saturate(dist * 1.6 - 0.25) * saturate(1 - dist / (_Box * 0.5));
+                float beam = _OwFlashPos.w * smoothstep(_OwFlashDir.w - 0.03, lerp(_OwFlashDir.w, 1, 0.5), dot(l / ld, _OwFlashDir.xyz)) * min(3.0 / (0.6 + ld * ld * 0.35), 0.9); // never so bright that it glows: a mote close to the lamp was a white ball over the work
+                float edge = smoothstep(0.45, 1.3, dist) * saturate(1 - dist / (_Box * 0.5));
                 float twinkle = 0.55 + 0.45 * sin(t * (0.6 + s.x) + s.z * 60) * (1 - _OwParams.w);
                 half3 room = OwAmbient(OwZoneIndex(_ZoneId), float3(0, 1, 0)) * 0.6;
                 o.color = (beam * half3(1, 0.96, 0.88) + room) * (_Strength * edge * twinkle * 0.35) * GetPreExposureMultiplier();

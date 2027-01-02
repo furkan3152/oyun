@@ -74,6 +74,8 @@ namespace OneWatching
         {
             G.Player.Flashlight = false; if (G.World == null) return; var way = at - from; float d = Mathf.Max(.4f, way.magnitude); G.World.Hush = rest; G.World.AddLamp(Key, from, way, warm ? Warm : Cold, k * d * d / 26f, d + 3.2f, angle); if (lit) return; lit = true; C.OnLeave(() => { if (G.World == null) return; G.World.Hush = 1f; G.World.RemoveLamp(Key); });
         }
+        /// <summary>And out with it.</summary>
+        public void LampOut() => G.World?.RemoveLamp(Key);
         bool lit;
         int things; /// <summary>A thing for a hand: no weight, no walls.</summary>
         public GameObject Thing(string type, Vector3 at, float yaw = 0f) { var g = C.Spawn(type, at, yaw, "kill_" + type + ++things); if (g) foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; return g; }

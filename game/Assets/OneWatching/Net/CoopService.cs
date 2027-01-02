@@ -206,7 +206,7 @@ namespace OneWatching.Coop
                 if (!ran) { Go(CoopLink.Hosting); if (provider is DirectProvider) { var h = Me_(); h.WantedRole = (byte)Role; lan.Announce(h, transport.ConnectionData.Port); } return; }
                 Go(goodbye ? CoopLink.Solo : CoopLink.Reconnecting); if (goodbye) GoSolo(); return;
             }
-            if (link == CoopLink.Joining) return; if (!ran || joinedWith == null) { LastError = goodbye ? "co_err_host_left" : refused ? why : "co_err_lost"; Close(); return; }
+            if (link == CoopLink.Joining) return; if (!ran && called && joinedWith != null) { Go(CoopLink.Solo); return; } if (!ran || joinedWith == null) { LastError = goodbye ? "co_err_host_left" : refused ? why : "co_err_lost"; Close(); return; }
             if (link == CoopLink.Solo) { waitingForHost = false; _ = Knock(); return; } // the other one closed the game again before the night began
             if (goodbye || refused) { Go(CoopLink.Solo); GoSolo(); return; } Go(CoopLink.Reconnecting); _ = Knock();
         }
@@ -243,7 +243,7 @@ namespace OneWatching.Coop
         {
             if (link == CoopLink.Off) { if (InRun && night != null) TickDuo(Time.unscaledDeltaTime); return; } if (deadId != 0) { ulong d = deadId; deadId = 0; nm.DisconnectClient(d); } float dt = Time.unscaledDeltaTime;
             if (bad != null) while (bad.Next(Local, out var late, out bool sure)) Deliver(late, late.Length, sure); TickLine(dt);
-            if (IsHost && link == CoopLink.Hosting && InRun) Go(CoopLink.Solo);
+            if (IsHost && link == CoopLink.Hosting && InRun) Go(CoopLink.Solo); if (called && InRun) { called = false; if (!IsHost && link == CoopLink.Solo) GoSolo(); }
             if (partnerWire)
             {
                 if (!IsHost) { clock.Tick(dt); clockIn -= dt; if (clockIn <= 0) { clockIn = clock.Ready ? 0.5f : 0.1f; w.Begin(Msg.Clock).F64(Local); Send(false); } }

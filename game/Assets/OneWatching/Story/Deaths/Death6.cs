@@ -9,6 +9,8 @@ namespace OneWatching
         public override async Awaitable Play(StoryContext c, DeathShot d)
         {
             if (!DeathStage.Ready) return; var s = new DeathStage(c, d, true, .25f); if (s.He == null) return; var he = s.He; s.NoArms(); Bed(s, out var end, out var away, out float room); s.Front = -away; Vector3 start = end + s.Front * (Tall + .02f); float far = Mathf.Clamp((room - 1.1f) / 2.02f, .35f, 1f); s.Floor = start; s.Eye = start + Vector3.up * Low; s.On = s.Eye + s.Front + Vector3.down * .04f; s.Jump();
+            // his torch has rolled out of his hand and lies under the bed beside his head: along him to his shoes, and when he is pulled away from it, over ten fingers and what they leave in the floor
+            s.OneLamp(start + s.Front * .42f + s.Right * .36f + Vector3.up * .07f, end + s.Front * .25f + Vector3.up * .10f, .55f, true, .7f, 66f);
             // along the ground, face down; the feet reach the end of the bed
             var me = new Stunt(s, start - s.Front * (Tall - .10f) + Vector3.up * .115f, Quaternion.LookRotation(Vector3.down, s.Front), 9); me.Headless(); Vector3 lay = me.Ok ? me.T.position : start; float pulled = 0f, tug = 0f, seen = 0f; int n = 0; bool brief = d.Brief; float from = brief ? 3.05f : 0f; if (brief) { pulled = .3f; n = 1; } Vector3 Ankle(float x) => lay + s.Front * .10f + s.Right * x + away * pulled;
             var sheet = new Linen("sheet", Linen.Sheet) { A = end + s.Right * .56f + Vector3.up * .52f, B = end - s.Right * .56f + Vector3.up * .52f, Drop = Vector3.down * .47f, Out = away, Depth = .022f }; Blood.Room(sheet.Go.GetComponent<Renderer>(), end); c.OnLeave(sheet.Dispose); s.Hands.After = () => sheet.Draw(Time.deltaTime);
@@ -27,7 +29,7 @@ namespace OneWatching
                 seen = Mathf.Max(seen, Mathf.Clamp01((pulled - .42f) / Long)); nails.Down = over > .5f && !lamp ? nails.Down : seen;
             }
             void Pull(int i) { tug = 1f; if (brief && i == 0) return; Heard.Play("kill_drag", s.Eye, .8f + .05f * i, 1f + .05f * i); if (i > 0) Heard.Play("kill_nails", s.Eye + s.Front * .5f, .9f, .85f + .1f * i); c.Sfx(i == 0 ? "danny_gasp" : "danny_breath", s.Eye, 1f, 1.05f); G.Player.Shake(.14f, .3f); if (i == 2) c.Sfx("cloth_move", s.Eye, .8f); }
-            void Dark() { lamp = false; string area = G.Layout?.AreaAt(end + Vector3.up * .3f)?.Id ?? G.World?.RoomAt(end); c.Sfx("lamp_off", end + Vector3.up, .9f); if (area != null) G.World?.SetLamps(area, false, "peeky"); G.Player.Flashlight = false; he.EyesOn = false; }
+            void Dark() { lamp = false; string area = G.Layout?.AreaAt(end + Vector3.up * .3f)?.Id ?? G.World?.RoomAt(end); c.Sfx("lamp_off", end + Vector3.up, .9f); s.LampOut(); if (area != null) G.World?.SetLamps(area, false, "peeky"); G.Player.Flashlight = false; he.EyesOn = false; }
             if (brief) { await s.Short(Each, (.05f, () => c.Sfx("peeky_breath", s.Eye + away, .8f))); Dark(); await c.Wait(.25f); return; }
             await s.Open(.35f, .4f); c.Beside(async b => { await b.Wait(1.5f); s.Photo(); });
             await s.Run(5.95f, Each, (.05f, () => c.Sfx("danny_breath_hold", s.Eye)), (.55f, () => c.Sfx("peeky_step_soft", end + away * .8f, .9f)), (1.05f, () => c.Sfx("cloth_move", s.Eye, .5f)), (1.7f, () => c.Sfx("peeky_fur", end, .8f)), (2.15f, () => Heard.Play("kill_grip", Ankle(0f))), (4.9f, () => c.Sfx("peeky_giggle", end + away * 1.2f + Vector3.up, .5f, .85f)));

@@ -11,7 +11,7 @@ namespace OneWatching.Coop
     {
         readonly StoryFollow follow = new(); readonly SecretVault vault = new(); readonly MeetBook meets = new();
         readonly Dictionary<string, string> posts = new(), partnerPosts = new(); readonly Dictionary<string, (int danny, int zoe)> secrets = new();
-        int epoch; string lastHostBeat; bool startingFromHost;
+        int epoch; string lastHostBeat; bool startingFromHost, /** the host has begun and this copy is still loading: when the line goes now, the night begins all the same, and from there he knocks */ called;
 
         void ResetRules() { follow.Reset(); vault.Clear(); meets.Clear(); secrets.Clear(); ClearCaughtLocal(); ClearPartnerCaught(); epoch = 0; lastHostBeat = null; }
 
@@ -32,14 +32,14 @@ namespace OneWatching.Coop
             int seed = (int)r.U32(); int dif = r.U8(); string beat = r.Str(RemoteGuard.MaxKey); bool wakes = r.Bool(); var at = r.V3(); float yaw = r.Angle(); var b = Raw(ref r); if (!r.Ok || dif > (int)Difficulty.Lost || (beat != "" && !KnownBeat(beat)) || wakes && !RemoteGuard.InWorld(at)) return; var s = CoopState.FromBytes(b);
             if (waitingForHost && !offered && InRun && night != null && s != null && s.RunId == night.RunId && CoopState.Further(night, s)) { offered = true; Offer(); return; } // he has got further: the host answers with a new beginning
             waitingForHost = false; standIn.End(); runSeed = seed; Fresh(); Tables(); hadMe = false; iLoad = true; wakeAt = wakes ? at : null; wakeYaw = yaw; Go(CoopLink.Together); if (s != null && beat != "" && s.Beat != beat) s.Enter(beat);
-            startingFromHost = true; try { if (s != null) G.Game.StartNight((Difficulty)dif, s); else G.Game.NewRun(GameMode.Coop, (Difficulty)dif, beat == "" ? null : beat); } finally { startingFromHost = false; }
+            startingFromHost = true; try { if (s != null) G.Game.StartNight((Difficulty)dif, s); else G.Game.NewRun(GameMode.Coop, (Difficulty)dif, beat == "" ? null : beat); } finally { startingFromHost = false; } called = !InRun;
         }
         static bool KnownBeat(string b) { var l = G.Story?.BeatIds; if (l == null) return RemoteGuard.GoodName(b, RemoteGuard.MaxKey); for (int i = 0; i < l.Count; i++) if (l[i] == b) return true; return false; }
         void OnBeat(string beat)
         {
             if (!InRun) return; NightBeat(beat); if (link == CoopLink.Off || !IsHost) return; epoch = (epoch + 1) & 0xFFFF; lastHostBeat = beat; if (PartnerConnected) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(beat); Send(true); }
         }
-        void OnMenu() { hadMe = false; night = null; standIn.End(); if (link != CoopLink.Off && !startingFromHost && wasInRun) Leave(); wasInRun = false; }
+        void OnMenu() { hadMe = false; night = null; standIn.End(); if (link != CoopLink.Off && !startingFromHost && (wasInRun || called)) Leave(); wasInRun = false; if (!startingFromHost) called = false; }
         bool wasInRun;
 
         // ---- messages

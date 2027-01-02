@@ -94,7 +94,7 @@ namespace OneWatching
         {
             if (c.Speedrun) c.Clip("N09", () => Monitor(5) + Vector3.up * .4f, 26f, 8f); c.Objective("c4_05_ui_04", "console_fuse"); using var film = new Filmed(c, 0f, false); c.Beside(EmptyChair); var print = Off("panel_bellamys", .02f, .47f, 1.3f); if (G.World != null && !G.World.Prop("panel_print")) c.Spawn("blood_finger_tips", print, StoryContext.At("panel_bellamys").Yaw + 180f, "panel_print");
             c.Beside(async b => { await b.LookAt(Monitor(StoreAt), .7f, 9f); await b.Until(() => !b.S.Speaking); await b.Say("c4_05_danny_06"); });
-            bool Gone() => c.Room != "security" && !c.Near("security_desk", 11f); await c.Race(Work, async b => await b.Until(Gone)); // nobody stops him if he leaves it in
+            float told = 0f; bool Gone() { bool away = c.Room != "security" && !c.Near("security_desk", 11f); if (!away) told += c.Dt; return away && told > 6f; } /* whoever was out when it began has refused nothing */ await c.Race(Work, async b => await b.Until(Gone)); // nobody stops him if he leaves it in
             async Awaitable Work(StoryContext b)
             {
                 bool had = Pulled; await b.PullConsoleFuse(); if (!had) { await b.Wait(.6f); await b.Say("c4_05_danny_05"); }

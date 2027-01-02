@@ -136,6 +136,7 @@ So that nobody repairs the same place twice. Points are those of "From the last 
   - New: the six worn maps (`peeky_fur_*`, `peeky_parts_*`; the `_1996` ones are untouched), `Peeky.fbx` (only scratches and a crack on the two lenses added, 870 triangles; rig, weights, UVs and shapes are the same numbers as before), vertex colour A = the length of the fur in 1996, `_FurNew` in `OwChar.hlsl` and the four shaders, set in `Dress.cs`. Model, shader and `Dress.cs` belong together: with only one of them the Peeky of 1996 gets the wrong fur.
   - Picture team, please look at: (1) does the shader compile, and is he unchanged by day and in 1996 (chapter 1, tapes); (2) full light: `d3/e010`, `d4/e003` to `e006`, c3.09, death 3, `e_viralr/014`, `sc5_05`; the bald face, belly and knees are the lightest places and will burn first in the torch at arm's length; (3) the fur is about half as bright as it was (mean albedo about a half), so scenes lit for the yellow one may now lose him in the dark: give him a rim of light, do not brighten the maps; (4) the crack in his right eye and the scratches: too bright or flickering at a distance?; (5) the open seam at his right armpit, where the lacquered shoulder of the mannequin shows, when he lifts the arm.
   - Again: `build_peeky.py worn`, then `peeky_export.py mesh check` (`OW_OUT` = another folder to try it out). What he looks like is in `peeky_age.py`.
+- **Seen on 2 January, 07:55, in the first pictures of the new build (picture team, before the judge):** (1) n_d1 e005, e006, before that h3_07 e001, h4_03 e002: his own jacket, a red torn sheet, covers up to half of the view while he looks down or turns. Heaviest fault left in the picture. (2) c4.21 (m_d6): nearly every picture is black, he and the bedroom cannot be made out at 1 to 3 m; a night lamp or a lit door gap has to draw his outline. (3) The worn Peeky is right, frightening with the red light inside (n_d1 e009); where no lamp stands behind him he is a hole in the picture: a thin edge of light, never more light from the front. (4) n_d1 002 to 005: the torch still burns white on the wall beside it.
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
 
@@ -440,7 +441,7 @@ DONE. All runs are the automatic player with habits (runs, never hides, wanders,
 The single night, from the first scene to the ending:
 - `6_morning` (seed 501, 46 deaths), `4_red_light` (502, 11 deaths), `3_number_eight` (42 deaths): whole, no error. A second whole night (523, 41 deaths) ended in the red light instead of his hand, because that player had brought back two things and not three: the rule, not a fault.
 - `7_take_his_hand`: only from c4.10 with the counters given (531).
-- `5_viral`: from c3.07 with eight clips given (524, 23 deaths, no error). Never as one whole night: the whole night with this seed died 22 times in a row in c3.09 (repaired below) and was not repeated.
+- `5_viral`: whole, seed 524, 31 deaths, no error, with the code after all repairs. The same seed had died 22 times in a row in c3.09 before (repaired below).
 
 The night for two, two programs on one machine:
 - `co_two`: whole with both pressing the same at once (seed 91 twice); whole with seven freezes and both killed hard; whole with delay, lost packets and the host killed in co2.07; from co2.01 with four freezes and both killed hard (the guest reached the ending, the host's tester gave up waiting for a friend who had laid his controls down for two minutes). Whole once more with the state after all repairs to the scenes (seeds 95 and 96, no error).
@@ -454,6 +455,11 @@ Real faults found and repaired at the cause:
 - co1.06: the shaft had two grips, and one of them wound alone for nothing.
 - co2.05: the crank laid down by the scene lay there for one and hung on its hook for the other.
 - co3.05: whoever was caught outside woke on the roof and never got back; whoever dropped out at the wheel left the car taken; a task was set after the scene was gone (exception); whoever went to the menu on the boards fell through them onto a roof without a way.
+- c3.10: the dry daffodil was to be laid on the floor behind the low wall under Nell's window, a little further than an arm; now it lies on that wall. Two whole nights had missed the third return, and with it his hand, by this one.
+- The night for two: a host who went to the menu while his friend was still loading the first scene never got him back; the friend played on alone and did not knock any more. Now he knocks as after any other parting.
 - The testers themselves have learnt to pull a folded ladder down, to fetch again what was put down, and to climb over the boards again.
+
+
+Tests: EditMode 2053, passed 2052, failed 0, skipped 1 (`ChaseTests.Table`, a printed table). PlayMode 47, passed 30, failed 1, 16 only on demand. The one, `APractisedChapterEndsWhereItBegan`, stood still until its limit of an hour: the test before it pulls a controller out, and the game of the next test paused for that. The test's tidying up is repaired (`AutoplayTests.Tear`); it and the disturbing one ran again one after the other: 6 of 6 passed.
 
 Weak: with these habits one dies often (up to 46 times in a night); nobody has looked at whether that is still frightening.

@@ -13,9 +13,19 @@ namespace OneWatching
             if (c.Loading && !c.NG && c.Get(DeadCamera, "") == "") c.Spawn("danny_camera", By("atrium_center", 2.1f), StoryContext.At("atrium_center").Yaw + 180f, "danny_camera", true);
             if (c.Loading) { G.UI?.Hud(true); PutBag(c); }
         }
+        /// <summary>It lies where he can take it. Whoever spends the last seconds of the day at the rail of the gallery or beside a wall has it on the other side, or at his feet: behind the rail it would be out of reach for ever, and the night could not begin.</summary>
+        public static Vector3 LiesBeside(Vector3 feet, Vector3 right, Vector3 ahead, Func<Vector3, bool> reaches)
+        {
+            foreach (var at in new[] { feet + right * 1.1f - ahead * .5f, feet - right * 1.1f - ahead * .5f, feet + ahead * 1.1f, feet - ahead * 1.1f }) if (reaches(at)) return at; return feet + ahead * .3f;
+        }
+        /// <summary>Nothing solid in between, neither at the height of a rail nor of a kerb, and floor under it.</summary>
+        static bool Reaches(Vector3 feet, Vector3 at)
+        {
+            foreach (float y in new[] { .25f, .9f }) if (Physics.Linecast(feet + Vector3.up * y, at + (at - feet).normalized * .15f + Vector3.up * y, ~0, QueryTriggerInteraction.Ignore)) return false; return Physics.Raycast(at + Vector3.up * .4f, Vector3.down, .55f, ~0, QueryTriggerInteraction.Ignore);
+        }
         static async Awaitable FirstPerson(StoryContext c)
         {
-            var centre = StoryContext.Pos("atrium_center"); var set = c.Loading ? By("atrium_center", 1.5f, .9f) : c.Me + (G.Player?.Transform ? G.Player.Transform.right * 1.1f - G.Player.Transform.forward * .5f : Vector3.right); Vector3 bench = set + Vector3.up * .06f; bool found = false, answered = false, asked = false; float start = c.Now;
+            var centre = StoryContext.Pos("atrium_center"); var set = c.Loading ? By("atrium_center", 1.5f, .9f) : G.Player?.Transform is { } he && he ? LiesBeside(c.Me, he.right, he.forward, at => Reaches(c.Me, at)) : c.Me + Vector3.right; Vector3 bench = set + Vector3.up * .06f; bool found = false, answered = false, asked = false; float start = c.Now;
             // A lamp cools down somewhere under the roof, slower and slower. Nothing else is there, and nothing comes.
             c.Beside(async b => { float gap = .8f; while (gap < 14f) { b.Sfx("roof_tick", StoryContext.Up("atrium_center", 8.5f) + new Vector3(b.Roll("scene", -3f, 3f), 0f, b.Roll("scene2", -2f, 2f)), .5f); await b.Wait(gap *= 1.22f); } });
             void Said(string id) { if (id == "c2_01_chat_01") answered = true; } Ev.Answered += Said; c.OnLeave(() => Ev.Answered -= Said);

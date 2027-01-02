@@ -9,7 +9,7 @@ namespace OneWatching
         public override async Awaitable Play(StoryContext c, DeathShot d)
         {
             if (!DeathStage.Ready) return; var s = new DeathStage(c, d, false); s.NoArms(); var m = Nearest(s); if (m == null || !m.Transform) return; m.Visible = true; if (G.Enemies.Peeky is { } he && he.Transform && (he.Transform.position - s.Floor).sqrMagnitude < 7f) he.Vanish();
-            var front = Turned(s); var shears = new Shears(s); var work = Work.Comes; Limb r = null, l = null; float flinch = 0f; Trickle onBlade = null, onHand = null; bool brief = d.Brief; string room = G.World?.RoomAt(s.Floor); void Key() => s.OneLamp(s.P(1.15f, 2.3f, .75f), s.P(0f, 1.5f, .45f), .45f, false, .35f, 74f); Key(); /* until the light of the house comes on */
+            var front = Turned(s); var shears = new Shears(s); var work = Work.Comes; Limb r = null, l = null; float flinch = 0f; Trickle onBlade = null, onHand = null; bool brief = d.Brief; string room = G.World?.RoomAt(s.Floor); void Key() => s.OneLamp(s.P(1.1f, 2.15f, .42f), s.P(0f, 1.52f, .32f), .6f, false, .35f, 74f); Key(); /* until the light of the house comes on */
             void Place(float gap, string pose, bool hands)
             {
                 m.SetPose(pose); m.Teleport(s.P(0f, 0f, gap), DeathStage.Yaw(-s.Front)); m.TurnHeadTo(s.Eye); if (!hands) { r?.Let(); l?.Let(); r?.Learn(); l?.Learn(); return; }

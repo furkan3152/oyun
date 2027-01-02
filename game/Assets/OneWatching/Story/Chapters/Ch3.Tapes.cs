@@ -170,13 +170,14 @@ namespace OneWatching
         {
             if (!Seen(c, "T6"))
             {
-                if (Upstairs(c)) return;
-                await Quiet(c, 8f); c.Objective("c3_10_obj", "studio_control", "c3_10_obj_hint"); var desk = PropAt("tape_6", StoryContext.Up("studio_control", .8f)); bool behind = false;
+                if (Upstairs(c) && c.Speedrun) return; /* whoever has run up the stairs from the one who counts has not heard her yet: the last tape lies where it lay, and without it the lift, the flower and the rest of the night have no reason */
+                again: await Quiet(c, 8f); c.Objective("c3_10_obj", "studio_control", "c3_10_obj_hint"); var desk = PropAt("tape_6", StoryContext.Up("studio_control", .8f)); bool behind = false;
                 using (var cassette = c.Spot("tape_6", desk + Vector3.up * .05f, "t6_label", _ => { c.Sfx("vhs_insert", desk); c.S.Progress(); }, 0f, 2f))
                     await c.Race(async b => { await b.Use(cassette); using var g = b.Goal("interact", "use_control_desk", desk, 2f); await b.Cart("control_desk", linePlaces, null, () => desk); },
                         // Whoever leaves it lying hears it start behind his back, and it is her voice.
                         async b => { float t = 0f; int n = 0, hum = c.LoopAt("mg_hum", desk, .25f, 10f); c.Beside(async q => { await q.Until(() => behind || Seen(q, "T6")); G.Audio?.StopLoop(hum, .3f); }); while (t < Alone + 6f && !Upstairs(b)) { await b.Frame(); if (Among(b.Room, "studio_1996")) { t += b.Dt; if (n < Wakes.Length && t > (Alone + 6f) * Wakes[n]) { n++; b.Beside(async q => { b.Sfx("elec_spark", desk, .35f); Tube(q, "control_desk", desk + Vector3.up * .3f, true); await q.Wait(.8f); Tube(q, "control_desk", desk + Vector3.up * .3f, false); }); } } if (t > 4f && (!Among(b.Room, "studio_1996") || b.Near("studio_door", 3f))) break; } behind = true; });
-                if (Upstairs(c)) return; c.Sfx("vhs_play", desk); if (behind) { c.S.Place("nell", c.S.Point("desk", desk, Quaternion.identity)); await c.Wait(1.2f); await c.Say("t6_doll_01"); await c.Wait(.6f); }
+                if (Upstairs(c)) { if (c.Speedrun) return; using (c.Goal("goto", "studio_center", StoryContext.Pos("studio_center"), 2f)) await c.Until(() => !Upstairs(c)); goto again; }
+                c.Sfx("vhs_play", desk); if (behind) { c.S.Place("nell", c.S.Point("desk", desk, Quaternion.identity)); await c.Wait(1.2f); await c.Say("t6_doll_01"); await c.Wait(.6f); }
                 await c.Tape("T6", "studio_audience", LineTape); Strike(c); c.Done(); c.Set(Daffodil, c.Get(Daffodil, "")); DryDaffodil(c);
             }
             // Thirty seconds. No music, no comment, and he has nothing to say.
@@ -203,9 +204,11 @@ namespace OneWatching
         internal static Vector3 WindowSill()
         {
             const int Hard = 1 << 8 | 1 << 12 | 1 << 14; // the building, what stands in it and what blocks the eye, not whoever walks by
-            Vector3 eye = By("studio_window", .35f, 1.9f, 1.6f), at = By("studio_window", .35f, -.35f, .02f); for (int i = 0; i < 12; i++, at += Vector3.back * .12f)
+            Vector3 eye = By("studio_window", .35f, 1.9f, 1.6f), from = By("studio_window", .35f, -.35f, .02f), at = from; // first the low wall under the glass, where a hand can lay something down; only without one the floor behind it
+            for (int i = 0; i < 24; i++, at += Vector3.back * .12f)
             {
-                var top = Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out var h, 1.6f, Hard, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * .01f : at; if (!Physics.Linecast(eye, top + Vector3.up * .12f, Hard, QueryTriggerInteraction.Ignore)) return top;
+                if (i == 12) at = from;
+                var top = Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out var h, 1.6f, Hard, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * .01f : at; if (i < 12 && top.y < from.y + .2f) continue; if (!Physics.Linecast(eye, top + Vector3.up * .12f, Hard, QueryTriggerInteraction.Ignore)) return top;
             }
             return By("studio_window", .35f, .8f, .02f);
         }
