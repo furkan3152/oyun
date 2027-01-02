@@ -1653,7 +1653,7 @@
   },
   "c4_24_ui_03": {
     "who": "ui",
-    "text": "Let him get out first",
+    "text": "Let him get out. Stand in the dark.",
     "vo": false,
     "kind": "objective",
     "beat": "c4.24_level_p",

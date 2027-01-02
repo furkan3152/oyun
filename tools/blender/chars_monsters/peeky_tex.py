@@ -443,10 +443,10 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
                 cf = smooth(.020, -.055, l[:, 0]) * np.clip(.75 + 1.2 * n1, 0, 1)
                 c = mix(c, hx('#3c2f21'), cf * .62)                                                             # the sleeve has coloured the wrist
                 hc = NC.ridged(l * np.array([.5, 1, 1], F) + 7 + 3 * (u[:, 1:2] > 0), 34, 3)
-                hl = smooth(.016, .004, hc) * smooth(-.10, .12, n1)
+                hl = smooth(.0065, .0015, hc) * smooth(-.10, .12, n1)
                 c = mix(c, hx('#17110c'), hl * .85)                                                             # cracks that have taken in dirt
-                h = h - hl * .0003
-                ro = np.clip(ro + .22 * pal + .15 * cf, .05, .9)
+                h = h - hl * .00012
+                ro = np.clip(.40 + .35 * (ro - .40) + .10 * pal + .14 * smooth(.020, -.055, l[:, 0]), .05, .9)             # dull all over: patches of gloss would read as dents
                 # chips: finger tips, knuckles, the edge of the wrist
                 e = np.exp(-(tip / .012) ** 2) * 1.0 + np.exp(-(wr / .006) ** 2) * .55 + .35 * np.exp(-(sm / .004) ** 2)
                 v = e * .80 + NB.fbm(l + 5 * u[:, 1:2], 210, 3) * .95 + NA.fbm(l + 2 * u[:, 1:2], 70, 2) * .5

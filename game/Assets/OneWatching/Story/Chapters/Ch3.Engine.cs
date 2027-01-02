@@ -185,7 +185,9 @@ namespace OneWatching
         /// <summary>He wants to go, and he is held: a hand has hooked itself into the strap of his bag, as a coat gets caught on a door handle. It does not pull, he does. Whoever steps back towards it is free at once. They cannot move, it is light; it is only where the hand was when it became light.</summary>
         static async Awaitable HoldsHim(StoryContext c, Func<bool> gone)
         {
-            if (c.Speedrun || c.Get("strap_slipped", false)) return; await c.Wait(.6f); IMannequin hand = null; float d = 1.75f; for (int i = 0; i < Hall; i++) if (InHall(i) is { } m && Flat(m.Transform.position, c.Me) < d && !Shown(m.Transform.position)) { d = Flat(m.Transform.position, c.Me); hand = m; } if (hand == null) return;
+            if (c.Speedrun || c.Get("strap_slipped", false)) return; await c.Wait(.6f); IMannequin hand = null; float d = 1.9f;
+            // one he does not see: as soon as he turns to go, that is one of those behind him
+            Vector3 stood = c.Me; while (hand == null) { for (int i = 0; i < Hall - 2; i++) if (InHall(i) is { } m && Flat(m.Transform.position, c.Me) < d && !Shown(m.Transform.position)) { d = Flat(m.Transform.position, c.Me); hand = m; } if (gone() || hand == null && Flat(stood, c.Me) > 3f) return; if (hand == null) await c.Frame(); }
             hand.SetPose("reach"); Vector3 at = hand.Transform.position, strap = at + Vector3.up * 1.25f; float rope = Mathf.Max(1.3f, d + .25f), taut = 0f, slack = 0f, next = 0f, all = 0f; bool said = false, told = false; System.IDisposable way = null; bool pushed = false;
             try
             {

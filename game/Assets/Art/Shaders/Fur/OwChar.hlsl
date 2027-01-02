@@ -19,6 +19,7 @@ half4 _SheenColor;      // rgb light caught by loose fibres
 half4 _WrapColor;       // rgb what bleeds through at the shadow edge (skin, thin porcelain)
 float4 _FurBend;        // xyz world lag of the body, metres; w wind strength
 float4 _CrackAt;        // xyz object space origin of the damage, w radius (0 = everywhere)
+float _FurNew;          // 1: the length the fur had when it was new (vertex colour A) instead of what is left of it (R)
 float _FurLength;       // metres at vertex colour 1
 float _FurDensity;      // strands across the uv square
 float _ShellIndex;      // 0 = skin
@@ -127,6 +128,9 @@ Varyings OwVertex(Attributes i)
     float shell = 0;
 #if defined(OW_FUR)
     shell = OwShell();
+#endif
+#if defined(OW_FUR)
+    i.color.r = lerp(i.color.r, i.color.a, _FurNew);
 #endif
     o.positionOS = i.positionOS.xyz; o.color = i.color; float3 n;
     OwPositions(i, o.positionWS, n, o.tangentWS, shell, o.uv); o.normalWS = n; o.uv.xy = TRANSFORM_TEX(i.uv, _BaseMap); o.positionCS = TransformWorldToHClip(o.positionWS); return o;
@@ -326,7 +330,7 @@ ShadowVaryings OwShadowVertex(Attributes i)
 {
     ShadowVaryings o = (ShadowVaryings)0; UNITY_SETUP_INSTANCE_ID(i); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); float3 p, n; half4 t; float4 extra = 0; float shell = 0;
 #if defined(OW_FUR)
-    shell = 0.55; // only the skin casts, swollen to the middle of the fur
+    shell = 0.55; i.color.r = lerp(i.color.r, i.color.a, _FurNew); // only the skin casts, swollen to the middle of the fur
 #endif
     OwPositions(i, p, n, t, shell, extra);
 #if _CASTING_PUNCTUAL_LIGHT_SHADOW

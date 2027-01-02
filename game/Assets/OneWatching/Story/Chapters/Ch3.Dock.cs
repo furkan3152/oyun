@@ -45,7 +45,7 @@ namespace OneWatching
             if (G.Things?.Def(NightWork.Can) != null) await c.Fetch(NightWork.Can); if (c.First("c3_06_danny_03")) c.Beside(async b => { await b.Wait(1.2f); await Quiet(b); await b.Say("c3_06_danny_03"); });
             // With the can or with the can standing on the far side of the door: he has left the bay.
             bool Taken() { if (HasDiesel(c)) return true; var o = G.Things?.Object(NightWork.Can); return !o || !Among(G.World?.RoomAt(o.transform.position), "loading trailer"); }
-            using (c.Goal("goto", "svc_s_mid", StoryContext.Pos("svc_s_mid"), 1.6f)) await c.Until(() => !InBay() && Taken()); c.Done();
+            while (InBay() || !Taken()) { if (!Taken()) { await c.Fetch(NightWork.Can); await c.Frame(); } /* he can hang it back on its hook: then it is fetched once more */ using (c.Goal("goto", "svc_s_mid", StoryContext.Pos("svc_s_mid"), 1.6f)) await c.Until(() => !InBay() || !Taken()); } c.Done();
         }
 
         /// <summary>Behind the pallets. It walks while the chain runs and stands when the chain stands, so his own hands are the clock.</summary>

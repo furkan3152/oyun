@@ -21,13 +21,13 @@ namespace OneWatching
             turn.Step = 1; lap.Rests = true; he.PermanentChase = false; he.Appear(ahead, YawTo(ahead, corner), PeekyState.Display); he.SetPose("cover_tear"); he.Lethal = true; he.LookAt(G.Player.Transform); foreach (var id in new[] { "d_exit_corr", "d_exit_lobby" }) if (G.World?.Door(id) is { Locked: false } d) d.Open(.8f);
             c.Beside(Pulls5(turn)); bool told = false; void Again() { turn.Step = 0; lap.Rests = false; c.Keep(Turned5, true); if (told) c.Objective("c5_02_ui_01"); if (gift == "hide+" && c.Room == "wc_f") return; /* there he knocks */ c.Music(MusicState.Chase); hunt(); }
             // First one hears that there is nobody behind him. Then who is in front.
-            await c.Wait(.25f); c.Sfx("peeky_clap", ahead + Vector3.up * 1.4f, 1f); c.Caption("cap_clap_one", ahead + Vector3.up); he.SpeedScale = c.ByDiff(1.5f, 1.75f, 2f); he.LeadTo(By("gallery_s", 8.6f, .6f));
+            await c.Wait(.25f); c.Sfx("peeky_clap", ahead + Vector3.up * 1.4f, 1f); c.Caption("cap_clap_one", ahead + Vector3.up); he.SpeedScale = c.ByDiff(1f, 1.12f, 1.25f); he.LeadTo(By("gallery_s", 8.6f, .6f));
             while (!InWing(c))
             {
                 await c.Frame(); if (!he.Transform) { Again(); return; } float d = Flat(he.Transform.position, c.Me); if (d < 3.2f || Flat(c.Me, corner) > 11f || lap.Passed(2) || Him(By("gallery_s", 8.6f, .6f), .6f)) { Again(); return; } // he has run into his arms, or back the way he came: then it is a chase as before
             }
             // In here he does not run. There is only one door at the end, and he has the key.
-            turn.Step = 2; he.SpeedScale = c.ByDiff(1.25f, 1.5f, 1.75f); foreach (var to in new[] { mouth, StoryContext.Pos("exit_corridor_mid"), By("exit_door", -6f, -3.5f) }) { he.LeadTo(to); while (!Him(to, .9f)) { await c.Frame(); if (Seen5(c, he, 4.6f) || Gone5(c, he)) { Again(); return; } } }
+            turn.Step = 2; he.SpeedScale = c.ByDiff(.95f, 1.05f, 1.2f); float near = 0f; foreach (var to in new[] { mouth, StoryContext.Pos("exit_corridor_mid"), By("exit_door", -6f, -3.5f) }) { he.LeadTo(to); while (!Him(to, .9f)) { await c.Frame(); near = Seen5(c, he, 4.6f) ? near + c.Dt : Mathf.Max(0f, near - c.Dt); if (near > c.ByDiff(1.2f, .9f, .6f) || Gone5(c, he)) { Again(); return; } } }
             bool there = c.Room is "exit_lobby" or "exit_corridor"; if (there) { he.LookAt(G.Player.Transform); c.Sfx("lens_focus", he.Transform.position + Vector3.up * 2f, 1f); await c.Wait(c.ByDiff(2.2f, 1.5f, .9f)); if (!(c.Room is "first_aid" or "wc_f")) { Again(); return; } }
             turn.Step = 3; he.LookAt(null); c.Music(MusicState.None, 2.5f); float seen = 0f; while (true)
             {
@@ -45,7 +45,7 @@ namespace OneWatching
         /// <summary>He has him before his eyes, and near.</summary>
         static bool Seen5(StoryContext c, IPeeky he, float near) { if (!he.Transform || G.Player == null) return true; var eye = he.Transform.position + Vector3.up * 2f; var to = G.Player.EyePos - eye; to.y = 0f; return to.magnitude < near && Vector3.Angle(he.Transform.forward, to) < 70f && G.Player.VisibleFrom(eye) && (G.World?.CanSee(eye, G.Player.EyePos) ?? true); }
         /// <summary>He is out of this wing again, or well on his way there.</summary>
-        static bool Gone5(StoryContext c, IPeeky he) => !InWing(c) || he.Transform && c.Me.x < he.Transform.position.x - 11f && c.Room == "exit_corridor";
+        static bool Gone5(StoryContext c, IPeeky he) => !InWing(c) && !c.Near(StoryContext.Pos("exit_corridor_start"), 4f) || he.Transform && c.Me.x < he.Transform.position.x - 11f && c.Room == "exit_corridor";
         /// <summary>He throws himself at the bar. It was the same this evening, when it was funny.</summary>
         static Func<StoryContext, Awaitable> Pulls5(TurnState turn) => async b =>
         {
@@ -54,7 +54,7 @@ namespace OneWatching
         /// <summary>The way for a tester through all this.</summary>
         static async Awaitable Bot5Turn(StoryContext c, IPeeky he, TurnState turn)
         {
-            Vector3 dark = StoryContext.Pos("first_aid_bed") + Vector3.right * .9f; int Now() => c.Room == "first_aid" && !(turn.Step == 3 && he.Transform && Flat(he.Transform.position, ExitHand) < 2.4f) ? turn.Step == 1 || !turn.Tried ? 1 : 3 : turn.Step == 3 ? 4 : turn.Tried ? 2 : 1;
+            Vector3 dark = StoryContext.Pos("first_aid_bed") + Vector3.right * .9f; int Now() => c.Room == "first_aid" && !(turn.Step == 3 && he.Transform && Flat(he.Transform.position, ExitHand) < 2.4f) ? turn.Step == 1 || !turn.Tried ? 1 : Flat(c.Me, dark) < 1.6f ? 3 : 2 : turn.Step == 3 ? 4 : turn.Tried ? 2 : 1;
             while (turn.On)
             {
                 int now = Now(); using var g = now switch { 1 => c.Goal("goto", "exit_door", ExitHand, 1.2f), 2 => c.Goal("goto", "first_aid_bed", dark, 1.2f), 3 => c.Goal("wait", "he_goes_by"), _ => c.Goal("goto", "exit_corridor_start", StoryContext.Pos("exit_corridor_start"), 1.2f) }; await c.Until(() => !turn.On || Now() != now, 20f);

@@ -67,7 +67,7 @@ namespace OneWatching
         /// <summary>Told to hide he stands there and stares. After two deaths he has understood, and after a minute in which nobody has come as well.</summary>
         bool Stubborn(IPlayer p, float dt)
         {
-            if (habits is not { Never: true } || !Unwise || !has || goal.Kind != "hide" || p.HidingIn != null) return false; if ((unhidden += dt) > 60f) { if (unhidden - dt <= 60f) Debug.Log("NOBODY CAME for somebody who does not hide in " + Facts()); return false; }
+            if (habits is not { Never: true } || !Unwise || !has || !(goal.Kind == "hide" || goal.Kind == "pose" && goal.Id == "plinth" /* to stand among them is hiding as well */) || p.HidingIn != null) return false; if ((unhidden += dt) > 60f) { if (unhidden - dt <= 60f) Debug.Log("NOBODY CAME for somebody who does not hide in " + Facts()); return false; }
             if (held != null) Release(); p.BotMove(Vector3.zero, false); if (Hunter(p) is { } at) p.AimAt(at); return true;
         }
         /// <summary>He has just been told something new and looks round first.</summary>

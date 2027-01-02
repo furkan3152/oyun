@@ -26,6 +26,7 @@ Shader "OneWatching/Porcelain"
         _CrackScale("Cells across the uv square", Float) = 9
         _CrackDepth("Depth", Range(0,3)) = 1
         _CrackAt("Origin (object space), radius", Vector) = (0,0,0,0)
+        [HideInInspector] _FurNew("", Float) = 0
         [HideInInspector] _FurBend("", Vector) = (0,0,0,0)
         [HideInInspector] _FurLength("", Float) = 0
         [HideInInspector] _FurDensity("", Float) = 1

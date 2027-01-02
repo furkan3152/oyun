@@ -75,7 +75,7 @@ namespace OneWatching
             Station("engine_wedge", "starter_wedge", () => T("th_engine_wedge"), () => !Engine.Running && !Engine.Wedged && HasThing(Wedge) && StarterReady, PutWedge, hands: true);
             // the front shutter: the motor and the handle sit on the same shaft
             up = Station("shutter_up", NightPanels.Motor, () => T(Motor.Falling ? "th_motor_security" : "th_motor_up"), () => Front != null && ShutterMotor.Now(Panels) != ShutterMotor.Can.Gone && !Front.Dial.Done, null);
-            Station(GrilleSpot + FrontDoor, "shutter_shaft", () => T(!HasThing(Handle) ? "th_wind_handle" : ShutterMotor.Brake(Panels) ? "th_wind_brake" : "th_wind"), () => Front != null && !Front.Dial.Done && !Front.Dial.RunningBack, s => { if (!HasThing(Handle)) Sfx("shutter_stop", s); else if (ShutterMotor.Brake(Panels)) Sfx("mg_crank_slip", s); else WindFront(s); }, hands: true);
+            Station(GrilleSpot + FrontDoor, "shutter_shaft", () => T(!HasThing(Handle) ? "th_wind_handle" : ShutterMotor.Brake(Panels) ? "th_wind_brake" : "th_wind"), () => Front != null && !Front.Dial.Done && !Front.Dial.RunningBack && G.Story?.CurrentBeat?.StartsWith("co", StringComparison.Ordinal) != true /* in the night for two the shaft is work for two: the scene has its own grip there, and whoever took this one wound all alone for nothing */, s => { if (!HasThing(Handle)) Sfx("shutter_stop", s); else if (ShutterMotor.Brake(Panels)) Sfx("mg_crank_slip", s); else WindFront(s); }, hands: true);
             foreach (var d in G.Layout.Doors.Values)
             {
                 if (d.Kind != "shutter" || d.Exterior) continue; var def = d; var p = d.Pos + (d.AlongX ? Vector3.right : Vector3.forward) * (d.W / 2 - .25f) + Vector3.up * 1.2f;

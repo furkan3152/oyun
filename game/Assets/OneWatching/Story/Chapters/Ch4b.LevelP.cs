@@ -21,7 +21,7 @@ namespace OneWatching
         static async Awaitable LevelP(StoryContext c)
         {
             c.Objective("c4_24_ui_01", "park_wagon", "c4_24_ui_01_hint"); bool wagon = false, ramp = false, outside = false; float inside = 0f; var lamp = new OwnLamp(c); Vector3 wall = StoryContext.Up("park_ramp", 1.4f) + StoryContext.At("park_ramp").Forward * 1.6f, coins = StoryContext.Up("park_vending", 1.25f) + StoryContext.At("park_vending").Forward * .72f;
-            bool Up() => c.Me.y > StoryContext.Pos("park_mid").y + 3f; /** the cabin is his, until he has got out of it */ bool taken = false, came = false; bool Reached() => outside && (InLift(c) && !taken || Up()); c.Beside(async b => { await b.Until(() => !InLift(b)); outside = true; }); c.Beside(async b => { while (true) { await b.Frame(); if (In(b, Park)) inside += b.Dt; } });
+            bool Up() => c.Me.y > StoryContext.Pos("park_mid").y + 3f; /** the cabin is his, until he has got out of it */ bool taken = false, came = false, lift = false; bool Reached() => outside && (InLift(c) && !taken || Up()); c.Beside(async b => { await b.Until(() => !InLift(b)); outside = true; }); c.Beside(async b => { while (true) { await b.Frame(); if (In(b, Park)) inside += b.Dt; } });
 
             c.Beside(async b => { await Noticed(b, Wagon + Vector3.up * .8f, 4.2f, .7f, 26f); wagon = true; b.S.Progress(); await Quiet(b); if (b.First("he_washes_it")) await b.Say("c4_24_danny_01"); }); c.Beside(async b => { await Noticed(b, wall, 4.5f, .6f, 26f); ramp = true; b.S.Progress(); await Quiet(b); if (b.First("a_wall")) await b.Say("c4_24_danny_02"); });
             c.Beside(async b => { await b.Until(() => lamp.Times >= 2 && !lamp.Company && !b.S.Speaking); if (b.First("a_light")) await b.Say("c4_24_danny_03"); });
@@ -32,12 +32,12 @@ namespace OneWatching
             c.Beside(async b =>
             {
                 bool called = false; void Call(string id) { if (id == "d_lift_b_e_call") called = true; } Ev.Interacted += Call; b.OnLeave(() => Ev.Interacted -= Call); await b.Until(() => called || came); if (came) return; float since = b.Now; var shaft = Shaft; Vector3 cabin = new(shaft.center.x, StoryContext.Pos("lift_b_e_door").y, shaft.center.y); float Doors() => G.World?.Door("d_lift_b_e")?.Openness ?? 1f;
-                if (await b.Until(() => came || Doors() > .05f, 4.5f) || came) return; came = taken = true; b.OnLeave(() => taken = false); G.Audio?.Sfx("peeky_hum", cabin + Vector3.up * 9f, .8f); b.Caption("c4_24_cap_03", cabin + Vector3.up * 3f, 3.2f); b.Objective("c4_24_ui_03"); b.S.Progress(); b.Music(MusicState.Dread, 3f);
+                if (await b.Until(() => came || Doors() > .05f, 4.5f) || came) return; came = taken = lift = true; b.OnLeave(() => taken = false); G.Audio?.Sfx("peeky_hum", cabin + Vector3.up * 9f, .8f); b.Caption("c4_24_cap_03", cabin + Vector3.up * 3f, 3.2f); b.Objective("c4_24_ui_03"); b.S.Progress(); b.Music(MusicState.Dread, 3f);
                 await b.Until(() => Doors() > .05f || b.Now - since > 10f); if (Doors() < .05f) b.Sfx("peeky_hum", cabin + Vector3.up * 4f, .9f); await b.Until(() => Doors() > .02f, 20f);
                 await HisCar(b, lamp, () => Up() || InLift(b) && outside && !taken, cabin, () => { taken = false; if (wagon && ramp) b.Objective("c4_25_ui_01", "lift_b_e_door", "c4_25_ui_01_hint"); else b.Objective("c4_24_ui_01", "park_wagon", "c4_24_ui_01_hint"); });
             });
             foreach (var stop in new[] { "park_wagon", "park_ramp" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.4f)) await c.Until(() => Reached() || c.Near(stop, 1.9f) || (stop == "park_wagon" ? wagon : ramp)); if (!Reached()) c.Objective("c4_25_ui_01", "lift_b_e_door", "c4_25_ui_01_hint"); // the car goes nowhere. Then where does he go?
-            Ride(c, "lift_b_e_door", "d_lift_b_e", null, Reached, () => taken, StoryContext.Pos("lift_b_e_door") + new Vector3(6f, 0f, 1.45f)); await c.Until(Reached); c.Done(); await c.Wait(1.2f); if (HeHunts) { G.Enemies?.CalmAll(); c.Music(MusicState.Unease, 4f); } await c.Wait(1.2f);
+            Ride(c, "lift_b_e_door", "d_lift_b_e", null, Reached, () => taken || came && lift && He is { State: PeekyState.Display, Transform: { } t } && t && Flat(t.position, StoryContext.Pos("lift_b_e_door")) < 24f, StoryContext.Pos("park_door") + new Vector3(2.9f, 0f, 9f)); await c.Until(Reached); c.Done(); await c.Wait(1.2f); if (HeHunts) { G.Enemies?.CalmAll(); c.Music(MusicState.Unease, 4f); } await c.Wait(1.2f);
         }
 
         const string WagonLit = "wagon_lit";
@@ -66,9 +66,9 @@ namespace OneWatching
             Vector3 floor = StoryContext.Pos(anchor); var shaft = Shaft; var cabin = shaft.width > 0f ? new Vector3(shaft.center.x, floor.y, shaft.center.y) : floor + StoryContext.At(anchor).Forward * 2.4f; string call = door + "_call"; float Doors() => G.World?.Door(door)?.Openness ?? 1f;
             while (!there())
             {
-                if (waits != null && waits()) { using (b.Goal("goto", null, aside, .5f)) await b.Until(() => !waits() || Flat(aside, b.Me) < .6f, 8f); using (b.Goal("wait", "he_gets_out")) await b.Until(() => !waits()); await b.Frame(); continue; } // against the wall, without a lamp, and still
+                if (waits != null && waits()) { using (b.Goal("goto", null, aside, .5f)) await b.Until(() => !waits() || Flat(aside, b.Me) < .6f, 20f); using (b.Goal("wait", "he_gets_out")) await b.Until(() => !waits()); await b.Frame(); continue; } // in the hall, beside his way, without a lamp, and still
                 if (press != null && InLift(b)) { string id = press(); using (b.Goal("interact", id, Button(id)?.Focus ?? cabin + Vector3.up, 1.4f)) await b.Until(() => !InLift(b) || there(), 6f); }
-                else if (Doors() > .6f) using (b.Goal("goto", null, cabin, .7f)) await b.Until(() => InLift(b) || Doors() < .4f || there(), 6f); else using (b.Goal("interact", call, Button(call)?.Focus ?? floor + Vector3.up, 1.4f)) await b.Until(() => Doors() > .6f || there(), 6f); await b.Frame();
+                else if (Doors() > .6f) using (b.Goal("goto", null, cabin, .7f)) await b.Until(() => InLift(b) || Doors() < .4f || there(), 6f); else using (b.Goal("interact", call, Button(call)?.Focus ?? floor + Vector3.up, 1.4f)) await b.Until(() => Doors() > .6f || there() || waits != null && waits(), 6f); await b.Frame();
             }
         });
 
@@ -83,7 +83,7 @@ namespace OneWatching
             public bool Lit => On || G.Player is { Flashlight: true } || G.UI is { PhoneOpen: true };
             void Changed(string id, bool on, string who)
             {
-                if (!on || !id.StartsWith(Bays, StringComparison.Ordinal)) return; if (who == "player") { if (id != mine || Still > 1f) Times++; mine = id; return; }
+                if (!on || !id.StartsWith(Bays, StringComparison.Ordinal) && id != "sensor_svc_b_e") return; if (who == "player") { if (id != mine || Still > 1f) Times++; mine = id; return; }
                 if (who != "peeky" || c.Now < quiet) return; quiet = c.Now + 3.2f; Vector3 at = He?.Transform is { } t && t ? t.position + Vector3.up * 3f : StoryContext.Up("park_mid", 3f); c.Sfx("light_switch_far", at, .7f); G.UI?.Caption(StoryContext.T("c4_24_cap_01").Replace(", {direction}", ""), at, 2.6f);
             }
             async Awaitable Watch(StoryContext b)
@@ -104,7 +104,7 @@ namespace OneWatching
             async Awaitable Out(StoryContext b) { if (!sits) return; sits = false; Sound(b, "car_door", "door_latch_metal", door + Vector3.up, .7f); Sound(b, "car_springs", "mattress_dip", seat + Vector3.up * .4f, .6f, .85f); await b.Wait(.5f); p.Teleport(door, yaw - 90f); p.SetPose("stand", .2f); }
             async Awaitable Evening(StoryContext b)
             {
-                await Out(b); p.SpeedScale = .86f;
+                await Out(b); p.SpeedScale = cabin != null && step < 1 ? 1.15f : .86f;
                 if (step == -1) { await b.Wait(b.ByDiff(3f, 2.3f, 1.6f)); b.Sfx("peeky_fur", p.Transform.position + Vector3.up * 1.5f, .6f); step = 0; } // it is the other door that has opened. He has to turn round first
                 if (step == 0)
                 {

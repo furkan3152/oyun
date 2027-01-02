@@ -132,7 +132,10 @@ So that nobody repairs the same place twice. Points are those of "From the last 
 - **Sky team (night:sky):** points 5 and 6: sky, roof, forecourt, morning. In `lighting.json` only the states and beats of roof, forecourt, `c5.07` and `end.*`.
 - **Hands team (night:hands):** points 11, 13 and 14.
 - **Length teams (night:two, night:three, night:four):** point 4 and 10, chapter by chapter, in `Story/Chapters/Ch1*, Ch2*`, `Ch3*`, `Ch4*, Ch5*`.
-- **Creature team (creature):** the skin of Peeky (`Art/Chars/Monsters/Peeky`, textures and, if needed, the surface of the model), so that even in full light he is no plush toy. The light on him stays with the picture team (point 7).
+- **Creature team (creature):** the skin of Peeky (`Art/Chars/Monsters/Peeky`, textures and, if needed, the surface of the model), so that even in full light he is no plush toy. The light on him stays with the picture team (point 7). **DONE (2 January), seen only in Blender, never in the engine.**
+  - New: the six worn maps (`peeky_fur_*`, `peeky_parts_*`; the `_1996` ones are untouched), `Peeky.fbx` (only scratches and a crack on the two lenses added, 870 triangles; rig, weights, UVs and shapes are the same numbers as before), vertex colour A = the length of the fur in 1996, `_FurNew` in `OwChar.hlsl` and the four shaders, set in `Dress.cs`. Model, shader and `Dress.cs` belong together: with only one of them the Peeky of 1996 gets the wrong fur.
+  - Picture team, please look at: (1) does the shader compile, and is he unchanged by day and in 1996 (chapter 1, tapes); (2) full light: `d3/e010`, `d4/e003` to `e006`, c3.09, death 3, `e_viralr/014`, `sc5_05`; the bald face, belly and knees are the lightest places and will burn first in the torch at arm's length; (3) the fur is about half as bright as it was (mean albedo about a half), so scenes lit for the yellow one may now lose him in the dark: give him a rim of light, do not brighten the maps; (4) the crack in his right eye and the scratches: too bright or flickering at a distance?; (5) the open seam at his right armpit, where the lacquered shoulder of the mannequin shows, when he lifts the arm.
+  - Again: `build_peeky.py worn`, then `peeky_export.py mesh check` (`OW_OUT` = another folder to try it out). What he looks like is in `peeky_age.py`.
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
 
@@ -146,6 +149,30 @@ Points 5 and 6 of the last judge. How it works: integration notes, section 5, "T
 
 Proof: pictures from Blender at the true places of the cameras, with the same formula for the sky and the lamps of `lighting.json` (seat and edge of the roof, lens of Morning, Red Light, midnight), each looked at; shaders through the offline compiler; `SkyTests` (5 new), World 142 of 142, Story 161 of 161; `lighting/check.py` 6973 checks, 0 wrong. Played without pictures: c4.09 to c5.01 (exit 0), c5.07 to the end of *The Red Light* (0 errors), *Morning* (117 s, 0 errors).
 Weak: balance of sky and lamps inside the engine is calculated, not seen; the view up through the glass roof, the day, and the cost of the shader on a phone were not checked. The player used for the runs had the old models and no sky, so it proves the scenes, not the picture.
+
+## Length and grip, chapter 3 (2 January)
+DONE in code, played by the automatic player without picture and sound. Nobody has seen or felt it yet.
+
+| Scene | Planned | Straight, before | Straight, after | What stands in the way now |
+|---|---|---|---|---|
+| c3.01 | 150 | 66 | 28 (from the foot of the stairs) | untouched |
+| c3.02 | 270 | 11 | @02@ | the second row closes under the lamp; light out and look away; then somebody counts him |
+| c3.03 | 210 | 99 | @03@ | untouched |
+| c3.21 | 150 | 39 | @21@ | the can is inside the trailer; two feet under the door |
+| c3.04 | 150 | 107 | @04@ | untouched |
+| c3.05 | 150 | 51 | @05@ | untouched, no threat ever |
+| c3.06 | 60 | 18 | @06@ | the steps go ahead to the lift |
+| c3.07 | 210 | 65 | @07@ | untouched |
+| c3.08 | 90 | 12 | @08@ | lamps one by one, a hand in the strap, two in the studio door |
+| c3.09 | 180 | 79 | @09@ | untouched |
+| c3.10 | 150 | 76 | @10@ | untouched |
+| c3.11 | 30 | 56 | @11@ | untouched |
+
+Where: `Ch3.Gaps.cs` (new), `Ch3.Store.cs`, `Ch3.Dock.cs`, `Ch3.Chapel.cs`, `Ch3.Engine.cs`; 17 new lines in `ch3.json`, 7 of them with crackle voice. `StoreGapTests` holds the widths: shut is narrower than he is, opened is wider, the west wall stays free. The automatic player knows the answer at once, so a person is slower in c3.02, c3.21 and c3.08; how much, nobody knows.
+
+@RUNS@
+
+NOT reached: the plan. The chapter is still far from 31 minutes for somebody who goes straight. c3.06 stays a crossing of a quarter of a minute, c3.07, c3.09 and c3.10 take their time from the player and were left alone.
 
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
@@ -171,6 +198,14 @@ Weak: balance of sky and lamps inside the engine is calculated, not seen; the vi
 3. **Ladder:** c5.21, halfway up, at the top and two seconds after it: hands on the rungs; afterwards none over the head.
 4. **Night for two, both players:** `co2.04` with the band on the other wrist, then with gloves, then with the stitch (caught once, twice, three times): on the own hands the band round the end of the cuff and white gloves; on the friend, from 2 m, band, gloves, and the yellow stitch at the corner of the mouth. Once with a cut palm: red through the white.
 5. **co3.06,** face down between the two pairs of arms: a band on the same wrist of both. **Ending Two** in the car: each pulls off the gloves only if he wears some, under them the hand with the plaster.
+
+**From the length team of chapter 3 (2 January).**
+1. **c3.02**, from (-20, -5, 7) looking at (-21, -4, 12.6), six seconds after coming in: the closed row under `cord_2`, shoulder to shoulder, and the second pair under `cord_3` at (-13.6, -5, 12.6). Is it a wall of people or a heap? No arm through another.
+2. **c3.02**, the same place after the cord is pulled and the face was turned away: a gap a man fits through, one on each side beyond the line.
+3. **c3.21**, from the open crate at (2, -5, -34) looking at the dock door (2.3, -5, -24): two white feet in the lit slit of a metre, no head.
+4. **c3.21**, from under the door looking at `dock_hoist`: the figure with its hand on the chain.
+5. **c3.08**, from the lever (21, -5, 13), from the clunk of the breaker on, a picture every second: the lamps one after the other, the twelve not out there but round him.
+6. **c3.08**, from (13.5, -5, 18) looking at the studio door (11, -5, 18): two in the frame, and the door behind them; does the leaf go through them?
 
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
@@ -290,4 +325,9 @@ DONE in the code; what was only worked out and what was really played is said wi
 - **Band, gloves, plaster, stitch.** `Core/Duo/PairSkin.cs` reads from the state of the night what they wear, `Story/Coop/PairWear.cs` puts it on the own hands, the own body (mirrors) and the friend; the state is the same on both machines, so no new message was needed. The stitch is on the body only: one sees it on the friend, not on oneself. In the car at the end each pulls the gloves off. In co3.06 both pairs of arms have the band.
 - **Sounds.** `clap_second` after the clap in the car, from the doors. `friend_wake` where the figure stood when a friend comes back, and for himself. Hoist: the wheel runs (`hoist_wheel_loop`), runs heavy once he sits in it, the lever clicks in when somebody lets go, hands on the rope while he climbs, with the caption "[a rope, hand over hand]". Nobody has heard it.
 - **The epilogue.** Whoever quits after the last picture goes on there, with his ending (`SaveData.After`); the credits are not rolled a second time once they are over.
-PROOF
+Played without picture and sound (2 January), the code of today in a player of 1 January:
+- *Morning* from c5.07 to the menu: exit 0, black with voices 14 to 16 s. Left in the last door scene, left in *Morning*, each went on in the same scene.
+- Left while the two officers speak (end.6): came back to the officers, not to the door and not to *Morning*, then the menu, exit 0. Left later, while the number of views stands there: the run counts as over and **Continue** goes to the start of the last chapter, as before. Leaving during the credits themselves was not played, only tested (`RunRulesTests.WhoStopsBehindTheLastPictureGoesOnThere`).
+- Night for two, two players on this machine, twice: co2.03 to co2.06, both exit 0, 0 errors; then co2.03 to co2.07, where the host ended at co2.07 with exit 0 and the guest, left alone by that, was stopped by the script. Both were caught in every scene: the log lines `WORN` say that Danny's band went from his right wrist to his left, on his own hands and, in the same moment, on him as the friend sees him. Gloves and stitch did not come up in that run; they are only tested (`PairSkinTests`: every state has its picture, both machines read the same).
+- Tests outside the engine: Core 444 passed and 4 need the engine, Player 403 and 1, Story 161, Net 93. Areas and editor part type-checked.
+Not proven: no picture of any of it from the running game, nothing heard; the player used had neither the new pictures nor the sounds nor Zoe's arms. `PairWear` starts itself by `RuntimeInitializeOnLoadMethod`: a player whose code alone is exchanged needs it in `RuntimeInitializeOnLoads.json`, a new build has it by itself.

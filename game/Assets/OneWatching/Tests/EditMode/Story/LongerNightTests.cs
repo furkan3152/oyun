@@ -9,8 +9,11 @@ namespace OneWatching.Tests
     {
         static Vector3 At(Layout l, string id) => l.Anchors[id].Pos; static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
-        /// <summary>c4.24: the passage before the lift is wide enough for two, one of whom stands against the wall.</summary>
-        [Test] public void InThePassageHeCanBeLetBy() { var l = Layout.Load(); var door = At(l, "lift_b_e_door"); var aside = door + new Vector3(6f, .5f, 1.45f); Assert.AreEqual("svc_b_e", l.RoomAt(aside)); Assert.AreEqual("svc_b_e", l.RoomAt(door + new Vector3(6f, .5f, 0f))); }
+        /// <summary>c4.24: whoever lets him out of the lift stands in the dark of another bay than those he walks through, and is there before the doors open.</summary>
+        [Test] public void BesideHisWayThereIsADarkBay()
+        {
+            var l = Layout.Load(); Vector3 lift = At(l, "lift_b_e_door"), door = At(l, "park_door"), aside = door + new Vector3(2.9f, .5f, 9f), wagon = At(l, "park_wagon"); Assert.AreEqual("car_park", l.RoomAt(aside)); Assert.Less((Flat(lift, door) + Flat(door, aside)) / 2.6f, 9.5f + 1.6f + Flat(lift, door) / 1.55f - 6f, "on foot, and still for six seconds"); var way = wagon - door; way.y = 0f; var to = aside - door; to.y = 0f; Assert.Greater((to - Vector3.Project(to, way)).magnitude, 7f);
+        }
 
         /// <summary>c5.02: he comes from in front, far enough away, and the corridor is nearer than he is.</summary>
         [Test] public void TheCorridorIsNearerThanHeIs()

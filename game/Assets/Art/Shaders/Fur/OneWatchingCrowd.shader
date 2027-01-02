@@ -33,6 +33,7 @@ Shader "OneWatching/Crowd"
         [HideInInspector] _CrackScale("", Float) = 9
         [HideInInspector] _CrackDepth("", Float) = 1
         [HideInInspector] _CrackAt("", Vector) = (0,0,0,0)
+        [HideInInspector] _FurNew("", Float) = 0
     }
     SubShader
     {

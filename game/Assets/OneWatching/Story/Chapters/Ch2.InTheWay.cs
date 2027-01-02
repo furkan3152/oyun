@@ -43,7 +43,7 @@ namespace OneWatching
         static Vector3 AtTheHall(float side, float away = .7f) => new(HallDoor.x + side, StoryContext.Pos("cinema_box").y, HallDoor.z + ToTheFoyer * away);
         static void UshersStand(StoryContext c)
         {
-            if (c.Speedrun || Among(c.Room, "cinema") || InView(AtTheHall(0f) + Vector3.up * 1.4f)) return; float yaw = ToTheFoyer > 0f ? 0f : 180f; string pose = c.Get(ArmUp, false) ? "wave" : "stand"; foreach (var (id, side) in new[] { (UsherA, -.44f), (UsherB, .44f) }) if (Figure(id, AtTheHall(side), yaw, pose) is { } m) m.Lethal = c.Diff == Difficulty.Lost;
+            if (c.Speedrun || Among(c.Room, "cinema") || InView(AtTheHall(0f) + Vector3.up * 1.4f)) return; float yaw = ToTheFoyer > 0f ? 0f : 180f; string pose = c.Get(ArmUp, false) ? "wave" : "stand"; foreach (var (id, side) in new[] { (UsherA, -.44f), (UsherB, .44f) }) if (Figure(id, AtTheHall(side), yaw, pose) is { } m) m.Lethal = false; // never: a death here would cost the whole arcade again
         }
         static void UshersGo() { foreach (var id in new[] { UsherA, UsherB }) if (G.Enemies?.Mannequin(id) is { } m) { m.State = MannequinState.Prop; if (!InView(Face(m))) G.Enemies.Despawn(id); } }
         static async Awaitable Ushers(StoryContext c)
@@ -51,7 +51,7 @@ namespace OneWatching
             bool In() => Among(c.Room, "cinema"); IMannequin a = G.Enemies?.Mannequin(UsherA), b2 = G.Enemies?.Mannequin(UsherB); Vector3 door = AtTheHall(0f), through = AtTheHall(0f, -1.6f), back = AtTheHall(-3.4f, 3f); if (a == null || b2 == null) { using (c.Goal("goto", "past_them", through, 1.2f)) await c.Until(In); return; }
             bool Stands(IMannequin m) { if (!m.Transform) return false; var d = m.Transform.position - door; return Mathf.Abs(d.x) < 1f && Mathf.Abs(d.z) < 1.1f; } bool Shut() => Stands(a) && Stands(b2);
             foreach (var m in new[] { a, b2 }) if (m.Transform && !m.SeenNow) m.SetPose("wave"); // his hand in the air, once, and every arm in the house is up
-            c.Beside(async b => { await b.Until(() => b.Near(door, 6.5f) && b.Looking(Face(a), 30f)); foreach (var m in new[] { a, b2 }) if (m.Transform) m.State = MannequinState.Hunting; await b.Wait(1.2f); await Quiet(b); if (b.First("you_first")) b.TrySay("bark_refuse_01"); });
+            c.Beside(async b => { float here = 0f; await b.Until(() => b.Near(door, 6.5f) && (b.Looking(Face(a), 30f) || (here += b.Dt) > 3f)); foreach (var m in new[] { a, b2 }) if (m.Transform) m.State = MannequinState.Hunting; await b.Wait(1.2f); await Quiet(b); if (b.First("you_first")) b.TrySay("bark_refuse_01"); });
             c.Beside(async b => { float t = 0f; while (t < 22f) { await b.Frame(); if (b.Near(door, 8f) && Shut()) t += b.Dt; if (In()) return; } Sign("c2_08_ui_01", 6f); });
             // from too near they have nowhere to go to. Then one of them makes room, as one does for a guest: beside the frame, arm up
             c.Beside(async b => { float t = 0f; Vector3 aside = AtTheHall(-1.4f, .5f); while (t < 2.5f) { await b.Frame(); if (In()) return; t = b.Near(door, 3.6f) && Shut() && !a.SeenNow && !b2.SeenNow && !InView(aside + Vector3.up * 1.4f) ? t + b.Dt : 0f; } a.Teleport(aside, ToTheFoyer > 0f ? 0f : 180f); a.State = MannequinState.Prop; b.Sfx("mannequin_scrape", aside, .8f); b.Caption("cap_scrape", aside + Vector3.up); });
