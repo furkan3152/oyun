@@ -39,7 +39,7 @@ namespace OneWatching
             c.Spot("first_chair", Chair + Vector3.up * .7f, "co1_08_ui_04", _ => { c.Sfx("chair_scrape", Chair, .5f, 1.2f); c.Sfx("switch_click", Chair + Vector3.up * .6f, .7f, .8f); var g = G.World?.Prop("first_chair"); if (g) c.Beside(b => Swings(b, g.transform)); }, 0f, 2f, false);
             var signal = StoryContext.Up("roof_signal", 1.3f); c.Spot("first_signal", signal, "co1_08_ui_05", _ => { Tell(c, "call", "1"); c.Anim("phone_ear", .3f); }, 0f, 2.4f, true, () => !AnyTold(c, "call"));
             c.Spot("first_read", Winch + Vector3.up * .8f, "co1_08_ui_06", _ => { Tell(c, "tag", "1"); G.UI?.ShowNote("co1_08_note_01"); }, 0f, 1.9f, true, () => !AnyTold(c, "tag"));
-            bool reads = Mine == 0 || !Pair; if (Kit.Bot) c.Beside(async b => { if (reads) using (b.Goal("interact", "first_read", Winch + Vector3.up * .8f, 1.5f)) await b.Until(() => AnyTold(b, "tag"), 60f); using (b.Goal("interact", "first_signal", signal, 1.5f)) await b.Until(() => AnyTold(b, "call"), 60f); });
+            bool reads = Mine == 0 || !Pair; if (Kit.Bot) c.Beside(async b => { if (reads) while (!AnyTold(b, "tag")) using (b.Goal("interact", "first_read", Winch + Vector3.up * .8f, 1.5f)) await b.Until(() => AnyTold(b, "tag"), 60f); while (!AnyTold(b, "call")) using (b.Goal("interact", "first_signal", signal, 1.5f)) await b.Until(() => AnyTold(b, "call"), 60f); });
             while (true)
             {
                 if (!tag && (AnyTold(c, "tag") || (c.Two.Num(N) & 1) != 0)) { tag = true; c.ObjectiveAt("co1_08_ui_02", signal); c.S.Progress(); }

@@ -17,12 +17,19 @@ namespace OneWatching
         /// </summary>
         public static void Plain(Camera cam)
         {
+            cam.allowMSAA = false; var d = NoFloorMirror(cam); d.renderShadows = false; d.renderPostProcessing = false; d.antialiasing = AntialiasingMode.None; d.requiresColorOption = CameraOverrideOption.Off; d.requiresDepthOption = CameraOverrideOption.On;
+        }
+        /// <summary>
+        /// For every camera that draws without the finishing touches (post-processing): it draws straight into its target, and the mirrored floors need a picture in between. With both the render pipeline throws in every frame and this camera stays black.
+        /// </summary>
+        public static UniversalAdditionalCameraData NoFloorMirror(Camera cam)
+        {
             const int layer = 17; /* nobody else has a look there */ if (!plain)
             {
                 var g = new GameObject("Plain look") { layer = layer }; if (Application.isPlaying) Object.DontDestroyOnLoad(g); plain = g.AddComponent<Volume>(); plain.isGlobal = true; plain.priority = 100f; var p = ScriptableObject.CreateInstance<VolumeProfile>(); p.name = "Plain look"; p.hideFlags = HideFlags.DontSave;
                 p.Add<ScreenSpaceReflectionVolumeSettings>(true).mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled); p.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(true).intensity = 0f; plain.sharedProfile = p;
             }
-            cam.allowMSAA = false; var d = cam.GetUniversalAdditionalCameraData(); d.volumeLayerMask = 1 << layer; d.renderShadows = false; d.renderPostProcessing = false; d.antialiasing = AntialiasingMode.None; d.requiresColorOption = CameraOverrideOption.Off; d.requiresDepthOption = CameraOverrideOption.On;
+            var d = cam.GetUniversalAdditionalCameraData(); d.volumeLayerMask = 1 << layer; return d;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { taken = -1; plain = null; }
     }

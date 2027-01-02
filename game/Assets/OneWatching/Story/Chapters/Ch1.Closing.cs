@@ -117,6 +117,7 @@ namespace OneWatching
                 return true;
             }
 
+            c.Beside(async b => { while (Here(guard)) { await b.Until(() => !Here(guard) || b.Near(guard.Transform.position, 4.5f)); if (!Here(guard)) return; using (b.Goal("hide", Booth, StoryContext.Pos(Booth), 1.2f)) await b.Until(() => !Here(guard) || !b.Near(guard.Transform.position, 5f)); } }); // when the steps are near one holds one's breath
             if (c.Speedrun) { guard.Teleport(StoryContext.Pos("corridor_g_sw"), 90f); await Leg(front + Vector3.right * 1.6f, stride); } // one round: straight to the last part of it
             else
             {

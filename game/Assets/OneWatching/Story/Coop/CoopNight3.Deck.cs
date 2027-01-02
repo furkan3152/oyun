@@ -8,10 +8,19 @@ namespace OneWatching
         const float DeckW = 7f, DeckE = 15f, DeckN = 15.3f, DeckS = 24f; static bool OwnDeck => G.Layout == null || !G.Layout.Has("sign_winch");
         sealed class Rig { public Transform Drum, CrankA, CrankB, Seat, Rope, Board; public Vector3 SeatAt; }
         static Rig rig;
+        /// <summary>The boards go with a scene and come with the next one. Whoever stood on them while the night was taken up again has fallen onto the low roof below, and from there no way leads anywhere.</summary>
+        static async Awaitable OnBoards(StoryContext c)
+        {
+            float t = 0f, last = 0f; while (true)
+            {
+                var p = c.Me; float s = South(p); bool below = G.Player is { Dead: false } && Plays(I) && p.y > 3f && p.y < 12.6f && p.x > DeckW - 8f && p.x < DeckE + 8f && s > 15f && s < DeckS + 1f && Mathf.Abs(p.y - last) < .02f && G.Player.Transform.TryGetComponent<CharacterController>(out var feet) && feet.enabled && feet.isGrounded && G.World?.RoomAt(p) is null or "";
+                last = p.y; t = below ? t + c.Dt : 0f; if (t > .3f) { t = 0f; G.Player.Teleport(DeckTop, 180f); } await c.Frame();
+            }
+        }
         /// <summary>Floor, rail, letters, winch, chair. Both machines build it for themselves, from nothing but the places.</summary>
         static Rig Deck(StoryContext c, bool drumHangs, bool chair)
         {
-            var r = rig = new Rig(); c.OnLeave(() => { if (rig == r) rig = null; });
+            var r = rig = new Rig(); c.OnLeave(() => { if (rig == r) rig = null; }); if (OwnDeck) c.Beside(OnBoards);
             Vector3 P(float x, float y, float z) => new(x, y, -z); float midX = (DeckW + DeckE) * .5f, midZ = (DeckN + DeckS) * .5f;
             if (OwnDeck)
             {

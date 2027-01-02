@@ -190,7 +190,7 @@ namespace OneWatching
             if (goal.Target != default && !Walk(p, reach, false) && (goalAge % 60f < 40f || Gets(p))) return; p.BotMove(Vector3.zero, false); Face(p);
             if (Silent && p.InFocus == null) { if (held == "Interact") Release(); return; } // nothing before him, and she asks: a press now would be an answer
             // press and hold for a while, let go, try again: works for taps and for held interactions
-            float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
+            float k = goalAge % 6f; if (k < 5f) { if (held != "Interact") { if (held != null) Release(); /* the glance over the shoulder of the last job */ held = "Interact"; Press("Interact", true); } } else if (held == "Interact") { held = null; Press("Interact", false); }
         }
         // ---- what the plan makes him do beside the story
         string side, owed; float sideAge, sideAt, inBeat, careless; bool fell; readonly Dictionary<string, int> tried = new();

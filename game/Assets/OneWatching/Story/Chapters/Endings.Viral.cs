@@ -87,7 +87,7 @@ namespace OneWatching
         sealed class VideoWall
         {
             const int W = 320, H = 180, Side = 6; const float Every = 0.125f; readonly List<RenderTexture> frames = new(); RenderTexture wall; bool over, plays; public int Count => frames.Count; /** nobody has shown it: the scene was left before its end */ public void Unused() { if (!plays) Dispose(); }
-            public async Awaitable Record(StoryContext c, float seconds) { for (float t = 0f; t < seconds; t += Every) { var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { name = "wall" }; rt.Create(); if (!Kit.Grab(rt)) { rt.Release(); UnityEngine.Object.Destroy(rt); return; } frames.Add(rt); await c.Wait(Every); } }
+            public async Awaitable Record(StoryContext c, float seconds) { for (float t = 0f; t < seconds; t += Every) { if (frames.Count > 0 && !UnityEngine.Rendering.OnDemandRendering.willCurrentFrameRender) { await c.Wait(Every); continue; } /* a frame that is not drawn sends nothing off: see ExtraView */ var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { name = "wall" }; rt.Create(); if (!Kit.Grab(rt)) { rt.Release(); UnityEngine.Object.Destroy(rt); return; } frames.Add(rt); await c.Wait(Every); } }
             public Texture Play()
             {
                 plays = true;                 if ((SystemInfo.copyTextureSupport & UnityEngine.Rendering.CopyTextureSupport.Basic) == 0) { Texture one = frames[^1]; Ev.MenuEntered += Dispose; return one; }

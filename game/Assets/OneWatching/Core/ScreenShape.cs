@@ -38,7 +38,7 @@ namespace OneWatching
             bool want = Now != full; if (want && black == null)
             {
                 // nobody else clears what lies outside the picture
-                var g = new GameObject("Bars"); g.transform.SetParent(transform, false); black = g.AddComponent<Camera>(); black.depth = -100f; black.cullingMask = 0; black.clearFlags = CameraClearFlags.SolidColor; black.backgroundColor = Color.black; black.allowHDR = false; black.allowMSAA = false; var d = black.GetUniversalAdditionalCameraData(); d.renderShadows = false; d.renderPostProcessing = false; d.requiresColorOption = CameraOverrideOption.Off; d.requiresDepthOption = CameraOverrideOption.Off;
+                var g = new GameObject("Bars"); g.transform.SetParent(transform, false); black = g.AddComponent<Camera>(); black.depth = -100f; black.cullingMask = 0; black.clearFlags = CameraClearFlags.SolidColor; black.backgroundColor = Color.black; black.allowHDR = false; black.allowMSAA = false; var d = ExtraView.NoFloorMirror(black); d.renderShadows = false; d.renderPostProcessing = false; d.requiresColorOption = CameraOverrideOption.Off; d.requiresDepthOption = CameraOverrideOption.Off;
             }
             if (black != null && black.enabled != want) black.enabled = want;
         }

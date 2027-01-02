@@ -63,7 +63,7 @@ namespace OneWatching
             }
             public async Awaitable Crosses(StoryContext b)
             {
-                float lit = 0f, grace = b.ByDiff(.75f, .5f, .35f); while (!over)
+                float lit = 0f, grace = b.ByDiff(.3f, .22f, .14f); while (!over)
                 {
                     await b.Frame(); float u = InTheLight(b); film.Shade = u; if (u < 0f) { lit = Mathf.Max(0f, lit - b.Dt * .5f); continue; } if (lit <= 0f) b.Sfx("cloth_move", Machine, .35f, .8f); lit += b.Dt; if (lit < grace) continue; lit = 0f; await Hangs(b);
                 }
@@ -83,7 +83,7 @@ namespace OneWatching
             {
                 var p = G.Player; var e = G.Enemies; using (b.Freeze("last_row", true))
                 {
-                    await b.Stroll(Seat, 1.1f); b.Sfx("seat_flip", Seat, .6f); b.Sfx("cloth_move", b.Me + Vector3.up * .6f, .6f); p.ForceCrouch = true; b.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); p.LookAt(Wall + Vector3.up * 2.3f, .9f); await b.Wait(1.3f);
+                    if (b.Me.x > Seat.x + .4f) foreach (float x in new[] { 1.1f, 0f }) await b.Stroll(new Vector3(Seat.x + x, Seat.y, Seat.z + .85f), 1.4f); /* round the end of the row, not through it */ await b.Stroll(Seat, 1.1f); b.Sfx("seat_flip", Seat, .6f); b.Sfx("cloth_move", b.Me + Vector3.up * .6f, .6f); p.ForceCrouch = true; b.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); p.LookAt(Wall + Vector3.up * 2.3f, .9f); await b.Wait(1.3f);
                     if (e != null) { e.DarkFrame = false; e.SeatedWatch("cinema", null); } await b.Frame(); if (e != null) e.DarkFrame = true; await b.Wait(.6f); if (e != null) e.DarkFrame = false; film.Him = true; film.Dark = false; b.Sfx("projector_start", Machine, .9f); b.Mute(.7f, 1.5f); await b.Wait(b.Speedrun ? 1f : 4.6f);
                 }
                 // dark once more, on time, and a seat folds down right beside him

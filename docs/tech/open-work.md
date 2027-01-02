@@ -156,21 +156,21 @@ DONE in code, played by the automatic player without picture and sound. Nobody h
 | Scene | Planned | Straight, before | Straight, after | What stands in the way now |
 |---|---|---|---|---|
 | c3.01 | 150 | 66 | 28 (from the foot of the stairs) | untouched |
-| c3.02 | 270 | 11 | @02@ | the second row closes under the lamp; light out and look away; then somebody counts him |
-| c3.03 | 210 | 99 | @03@ | untouched |
-| c3.21 | 150 | 39 | @21@ | the can is inside the trailer; two feet under the door |
-| c3.04 | 150 | 107 | @04@ | untouched |
-| c3.05 | 150 | 51 | @05@ | untouched, no threat ever |
-| c3.06 | 60 | 18 | @06@ | the steps go ahead to the lift |
-| c3.07 | 210 | 65 | @07@ | untouched |
-| c3.08 | 90 | 12 | @08@ | lamps one by one, a hand in the strap, two in the studio door |
-| c3.09 | 180 | 79 | @09@ | untouched |
-| c3.10 | 150 | 76 | @10@ | untouched |
-| c3.11 | 30 | 56 | @11@ | untouched |
+| c3.02 | 270 | 11 | 28 to 41; slow and wandering on Lost 267 | the second row closes under the lamp; light out and look away; then somebody counts him |
+| c3.03 | 210 | 99 | 94 to 103 | untouched |
+| c3.21 | 150 | 39 | 53 to 74; with leaving and coming back 102 to 121 | the can is inside the trailer; two feet under the door |
+| c3.04 | 150 | 107 | 106 to 110 | untouched |
+| c3.05 | 150 | 51 | 53 to 59 | untouched, no threat ever |
+| c3.06 | 60 | 18 | 12 to 16 | the steps go ahead to the lift |
+| c3.07 | 210 | 65 | 66 to 79 | untouched |
+| c3.08 | 90 | 12 | 33 and 47 in the last state (20 before the last repair); slow 61, wandering 72 | lamps one by one, a hand in the strap, two in the studio door |
+| c3.09 | 180 | 79 | 85 to 88 | untouched |
+| c3.10 | 150 | 76 | 80 to 82 | untouched |
+| c3.11 | 30 | 56 | 70 to 109 | untouched |
 
-Where: `Ch3.Gaps.cs` (new), `Ch3.Store.cs`, `Ch3.Dock.cs`, `Ch3.Chapel.cs`, `Ch3.Engine.cs`; 17 new lines in `ch3.json`, 7 of them with crackle voice. `StoreGapTests` holds the widths: shut is narrower than he is, opened is wider, the west wall stays free. The automatic player knows the answer at once, so a person is slower in c3.02, c3.21 and c3.08; how much, nobody knows.
+Where: `Ch3.Gaps.cs` (new), `Ch3.Store.cs`, `Ch3.Dock.cs`, `Ch3.Chapel.cs`, `Ch3.Engine.cs`; 19 new lines in `ch3.json`, 7 of them with crackle voice. `StoreGapTests` holds the widths: shut is narrower than he is, opened is wider, the west wall stays free. The automatic player knows the answer at once, so a person is slower in c3.02, c3.21 and c3.08; how much, nobody knows.
 
-@RUNS@
+Before: one straight whole night. After: four straight runs of the chapter in a row (two of them running; the last one in the last state of the code: 763 s from the foot of the stairs to c4.01, before about 640 for the same stretch). All ended with 0 and without errors, 0 deaths. Further runs: chapter on Lost, slow and wandering, 9 deaths, 3 of them in c3.02 and 5 in c3.07, went on to the end; after that the first walker in c3.02 only comes and stands there, and a dead man gets 20 s of peace: the scene alone on Lost, slow and wandering, 0 deaths. Chapter with `caught,leaves`: 17 deaths, most of them on purpose, and leaving and continuing in the middle, to the end. c3.21 with `never,leaves,wanders` on Viewer stalled once: the automatic player kept "look back" pressed after the chain; repaired in `Core/AutoplayBot.cs`, same run again ended with 0. NOT played: a pause in the middle, a second night (`61` becomes `62`), less flicker, the speedrun, the version `obey-`.
 
 NOT reached: the plan. The chapter is still far from 31 minutes for somebody who goes straight. c3.06 stays a crossing of a quarter of a minute, c3.07, c3.09 and c3.10 take their time from the player and were left alone.
 
@@ -206,6 +206,16 @@ NOT reached: the plan. The chapter is still far from 31 minutes for somebody who
 4. **c3.21**, from under the door looking at `dock_hoist`: the figure with its hand on the chain.
 5. **c3.08**, from the lever (21, -5, 13), from the clunk of the breaker on, a picture every second: the lamps one after the other, the twelve not out there but round him.
 6. **c3.08**, from (13.5, -5, 18) looking at the studio door (11, -5, 18): two in the frame, and the door behind them; does the leaf go through them?
+
+**From the length team of chapters 4 and 5 (2 January).** z as in `layout.json`.
+1. **c4.21**, start at `c4.21`, from (-18.6, 5, -35) looking at the head of the stairs (-22.6, 5, -37): he sits on the top step in the light of room 14, then the lamp goes out. Is he a man who sits and waits, knees and feet on the step and not in it?
+2. **c4.21**, in the bed of room 14 after the black: he walks out of the door and sits down again.
+3. **c4.06**, from (-14, 5, -18) upright in the beam, looking at the screen: the shadow of a man on the picture, at the place where he stands; then the stopped film and sixty faces.
+4. **c4.06**, from the seat after the second dark: HOLD in the seat to the left, both hands on its knees, and the tag on it.
+5. **c4.24**, from the passage (26, -5, 0) when the lift opens: he stands in the cabin with his back to us; then he turns. Then from (41.5, -5, -9), without a lamp: he walks through the hall and the lamps come on over him.
+6. **c5.02**, from (11.5, 5, 0) looking south and west: nobody behind, he comes along the gallery with open arms, and the door under the EXIT sign lies open with grey light behind it. Is the door seen before he is there?
+7. **c5.02**, from first aid (25.5, 5, 21) looking at the door, and then from its frame: he goes by, and stands at the exit with one hand on it, light on his face.
+8. **c5.04**, half a metre from the candles: the flame bends to the left and stands up again, before the prompt is there.
 
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.

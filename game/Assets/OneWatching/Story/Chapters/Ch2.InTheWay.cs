@@ -80,7 +80,7 @@ namespace OneWatching
                 using (c.Goal("pose", "plinth", plinth.Pos, .5f)) while (done == 0 && p.Transform && p.State != PeekyState.Dormant && Up() && !Among(c.Room, "stairs_f"))
                 {
                     await c.Frame(); if (watching) continue; if (p.State == PeekyState.Display) p.Care("show", window + Vector3.up * 1.4f, 6f); if (!near && Flat(p.Transform.position, c.Me) < 4f && !Sees()) { near = true; c.TrySay(G.Player is { IsPosing: true } ? "bark_pose_01" : "bark_hide_02"); }
-                    seen = !dressed && Sees() ? seen + c.Dt : Mathf.Max(0f, seen - c.Dt * .5f); if (seen < limit) continue; dressed = true; seen = 0f; await Dressed(c, p, plinth); p.Care("show", window + Vector3.up * 1.4f, 4f);
+                    seen = !dressed && Sees() ? seen + c.Dt : Mathf.Max(0f, seen - c.Dt * .5f); if (seen < limit) continue; dressed = near = true; seen = 0f; await Dressed(c, p, plinth); p.Care("show", window + Vector3.up * 1.4f, 4f);
                 }
                 if (p.Transform && p.State != PeekyState.Dormant) { p.LeadTo(StoryContext.Pos("gallery_n")); c.Beside(async b => { await b.Until(() => !p.Transform || p.State == PeekyState.Dormant || Flat(p.Transform.position, b.Me) > 12f && !InView(p.Transform.position + Vector3.up * 1.7f)); G.Audio?.StopLoop(tune, 1f); if (p.Transform) p.Vanish(); p.EyesOn = true; }); await c.Until(() => !p.Transform || Flat(p.Transform.position, c.Me) > 5f || !Up(), 8f); }
             }

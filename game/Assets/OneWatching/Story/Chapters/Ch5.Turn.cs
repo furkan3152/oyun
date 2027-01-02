@@ -19,7 +19,7 @@ namespace OneWatching
             if (c.Get(Turned5, false)) return; Vector3 ahead = By("gallery_s", -5f, 0f), corner = By("gallery_s", 12.6f, -.1f), mouth = StoryContext.Pos("exit_corridor_start"); bool Him(Vector3 at, float near) => he.Transform && Flat(he.Transform.position, at) < near;
             await c.Until(() => lap.Passed(1)); if (!await c.Until(() => lap.Passed(2) || he.State == PeekyState.Chase && he.Transform && Flat(c.Me, corner) < 7.5f && Flat(c.Me, ahead) > 14f && Flat(he.Transform.position, c.Me) > 3f && Unseen(he.Transform.position, 1.6f) && Unseen(ahead, 1.6f)) || lap.Passed(2)) return;
             turn.Step = 1; lap.Rests = true; he.PermanentChase = false; he.Appear(ahead, YawTo(ahead, corner), PeekyState.Display); he.SetPose("cover_tear"); he.Lethal = true; he.LookAt(G.Player.Transform); foreach (var id in new[] { "d_exit_corr", "d_exit_lobby" }) if (G.World?.Door(id) is { Locked: false } d) d.Open(.8f);
-            c.Beside(Pulls5(turn)); bool told = false; void Again() { turn.Step = 0; lap.Rests = false; c.Keep(Turned5, true); if (told) c.Objective("c5_02_ui_01"); if (gift == "hide+" && c.Room == "wc_f") return; /* there he knocks */ c.Music(MusicState.Chase); hunt(); }
+            c.Beside(Pulls5(turn)); bool told = false; void Again() { bool stood = turn.Step == 3; turn.Step = 0; lap.Rests = false; c.Keep(Turned5, true); if (told) c.Objective("c5_02_ui_01"); if (gift == "hide+" && c.Room == "wc_f") return; /* there he knocks */ c.Music(MusicState.Chase); hunt(); if (stood) he.SpeedScale = c.ByDiff(.88f, .92f, .96f); /* he has looked at the light, and it takes him a while to be as angry again */ }
             // First one hears that there is nobody behind him. Then who is in front.
             await c.Wait(.25f); c.Sfx("peeky_clap", ahead + Vector3.up * 1.4f, 1f); c.Caption("cap_clap_one", ahead + Vector3.up); he.SpeedScale = c.ByDiff(1f, 1.12f, 1.25f); he.LeadTo(By("gallery_s", 8.6f, .6f));
             while (!InWing(c))
@@ -45,7 +45,7 @@ namespace OneWatching
         /// <summary>He has him before his eyes, and near.</summary>
         static bool Seen5(StoryContext c, IPeeky he, float near) { if (!he.Transform || G.Player == null) return true; var eye = he.Transform.position + Vector3.up * 2f; var to = G.Player.EyePos - eye; to.y = 0f; return to.magnitude < near && Vector3.Angle(he.Transform.forward, to) < 70f && G.Player.VisibleFrom(eye) && (G.World?.CanSee(eye, G.Player.EyePos) ?? true); }
         /// <summary>He is out of this wing again, or well on his way there.</summary>
-        static bool Gone5(StoryContext c, IPeeky he) => !InWing(c) && !c.Near(StoryContext.Pos("exit_corridor_start"), 4f) || he.Transform && c.Me.x < he.Transform.position.x - 11f && c.Room == "exit_corridor";
+        static bool Gone5(StoryContext c, IPeeky he) => !InWing(c) && !c.Near(StoryContext.Pos("exit_corridor_start"), 4f) || he.Transform && c.Me.x < he.Transform.position.x - 15f && c.Room == "exit_corridor";
         /// <summary>He throws himself at the bar. It was the same this evening, when it was funny.</summary>
         static Func<StoryContext, Awaitable> Pulls5(TurnState turn) => async b =>
         {

@@ -79,7 +79,7 @@ namespace OneWatching
         /// <summary>A second lens with a picture of its own: what a phone in the scene sees.</summary>
         public static (Camera eye, RenderTexture picture) Lens(StoryContext c, string name, int w, int h, float fov)
         {
-            var main = G.Player?.Cam; if (!main || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return default; var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Ending " + name, antiAliasing = 2 }; rt.Create(); var g = new GameObject("Ending " + name); g.transform.SetParent(c.S.Root, false); var eye = g.AddComponent<Camera>(); eye.CopyFrom(main); eye.targetTexture = rt; eye.depth = main.depth - 2f; eye.rect = new Rect(0f, 0f, 1f, 1f); eye.fieldOfView = fov; eye.nearClipPlane = 0.05f; eye.cullingMask &= ~(1 << 16 | 1 << 9);
+            var main = G.Player?.Cam; if (!main || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return default; var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Ending " + name, antiAliasing = 2 }; rt.Create(); var g = new GameObject("Ending " + name); g.transform.SetParent(c.S.Root, false); var eye = g.AddComponent<Camera>(); eye.CopyFrom(main); eye.targetTexture = rt; eye.depth = main.depth - 2f; eye.rect = new Rect(0f, 0f, 1f, 1f); eye.fieldOfView = fov; eye.nearClipPlane = 0.05f; eye.cullingMask &= ~(1 << 16 | 1 << 9); ExtraView.NoFloorMirror(eye);
             c.OnLeave(() => { if (g) UnityEngine.Object.Destroy(g); rt.Release(); UnityEngine.Object.Destroy(rt); }); return (eye, rt);
         }
         /// <summary>What hangs in a pane of glass: only its light is added, and the night shines through it.</summary>

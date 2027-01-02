@@ -58,7 +58,7 @@ namespace OneWatching
             c.S.Place("peeky", he.Transform); c.Objective("c5_02_ui_01"); c.Beside(b => OutBehindHim(b)); c.Beside(b => TurnTheirArms(b)); c.Beside(b => Bot5(b, lap, he, turn)); c.Beside(b => Turn5(b, he, lap, turn, gift, Hunt)); Versions(c, he, lap, gift, Hunt); Voice(c, he, lap); Behind(c, he, lap); c.Beside(b => CleansUp(b, he, Hunt, () => hunting));
 
             // He needs three seconds to put himself in order: one hand on the tear, and he turns round as somebody turns round at a door. A grille on his way costs him two more.
-            float head = (c.Loading ? 3.2f : 2.2f) + (c.Get(Barred, false) ? 2f : 0f); c.Beside(async b => { await b.Wait(head * .55f); if (he.Transform) he.LookAt(G.Player?.Transform); }); await c.Wait(head); c.Beside(async b => { await b.Wait(.7f); await b.Say("c5_02_danny_01"); }); Hunt();
+            float head = (c.Loading ? 3.2f : c.ByDiff(3.2f, 2.9f, 2.2f)) + (c.Get(Barred, false) ? 2f : 0f); c.Beside(async b => { await b.Wait(head * .55f); if (he.Transform) he.LookAt(G.Player?.Transform); }); await c.Wait(head); c.Beside(async b => { await b.Wait(.7f); await b.Say("c5_02_danny_01"); }); Hunt();
 
             bool stops = false; float lost = 0f, crossed = 0f; Vector3 was = c.Me;
             while (true)
