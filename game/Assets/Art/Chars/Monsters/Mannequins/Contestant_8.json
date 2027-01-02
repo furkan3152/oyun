@@ -1,0 +1,74 @@
+{
+ "materials": {
+  "mat_cloth_danny": {
+   "BC": "cloth_danny_albedo.jpg",
+   "N": "cloth_danny_normal.png",
+   "MOS": "cloth_danny_mask.png",
+   "double_sided": true
+  },
+  "mat_cloth_shoes_white": {
+   "BC": "cloth_shoes_white_albedo.jpg",
+   "N": "cloth_shoes_white_normal.png",
+   "MOS": "cloth_shoes_white_mask.png",
+   "double_sided": true
+  },
+  "mat_contestant_8_body": {
+   "BC": "contestant_8_body_albedo.jpg",
+   "N": "mannequin_m_body_normal.png",
+   "MOS": "mannequin_m_body_mask.png"
+  },
+  "mat_contestant_8_head": {
+   "BC": "contestant_8_head_albedo.jpg",
+   "N": "contestant_8_head_normal.png",
+   "MOS": "contestant_8_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_8_albedo.png"
+  },
+  "mat_sash": {
+   "BC": "mannequin_sash_albedo.png",
+   "N": "mannequin_sash_normal.png",
+   "MOS": "mannequin_sash_mask.png",
+   "double_sided": true
+  },
+  "mat_wig_danny": {
+   "BC": "wig_danny_albedo.png",
+   "N": "wig_danny_normal.png",
+   "MOS": "wig_danny_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_copy_film": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.942,
+  "triangles": {
+   "man_Head": 4600,
+   "man_Body": 3186,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 3898,
+   "Hood": 1024,
+   "Clothes.001": 900,
+   "Sash": 448,
+   "Hair": 1910
+  },
+  "poses": {
+   "pose_copy_film": "copy_film"
+  },
+  "number": 8,
+  "person": "Danny",
+  "dressed": [
+   "danny",
+   "shoes_white"
+  ]
+ }
+}

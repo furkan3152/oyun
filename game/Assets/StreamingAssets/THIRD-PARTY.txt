@@ -1,0 +1,496 @@
+1 WATCHING
+Things in this game that somebody else made, where they come from, and on what terms. Everything else was made for it.
+
+
+========================================================================
+WORD LIST (CC BY 4.0)
+========================================================================
+
+"List of Dirty, Naughty, Obscene, and Otherwise Bad Words", (c) Shutterstock, Inc.
+https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+Licensed under Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Changed: parts of the English, Turkish, German, Spanish and French lists, without the mild and the ambiguous words, stored as hashes.
+The authors of the list have nothing to do with this game. The list comes without any warranty.
+
+========================================================================
+VOICES
+========================================================================
+
+Every voice in this game is synthetic, made with VoxCPM2 (OpenBMB, https://huggingface.co/openbmb/VoxCPM2, Apache License 2.0) and our own crackle.
+No real person's voice was used or imitated. The model itself is not part of the game.
+
+========================================================================
+FOUND MATERIAL (CC0 1.0 or public domain)
+========================================================================
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/. No thanks are asked for; they are due all the same.
+
+Surfaces:
+  AcousticFoam001
+      https://ambientcg.com/view?id=AcousticFoam001
+  Bricks105
+      https://ambientcg.com/view?id=Bricks105
+  Bricks108A
+      https://ambientcg.com/view?id=Bricks108A
+  Cardboard004
+      https://ambientcg.com/view?id=Cardboard004
+  Carpet012
+      https://ambientcg.com/view?id=Carpet012
+  Chipboard004
+      https://ambientcg.com/view?id=Chipboard004
+  Concrete034
+      https://ambientcg.com/view?id=Concrete034
+  Concrete036
+      https://ambientcg.com/view?id=Concrete036
+  CorrugatedSteel005
+      https://ambientcg.com/view?id=CorrugatedSteel005
+  DiamondPlate008C
+      https://ambientcg.com/view?id=DiamondPlate008C
+  Fabric022
+      https://ambientcg.com/view?id=Fabric022
+  Ground048
+      https://ambientcg.com/view?id=Ground048
+  Leather037
+      https://ambientcg.com/view?id=Leather037
+  Marble016
+      https://ambientcg.com/view?id=Marble016
+  Metal009
+      https://ambientcg.com/view?id=Metal009
+  OfficeCeiling001
+      https://ambientcg.com/view?id=OfficeCeiling001
+  PaintedPlaster017
+      https://ambientcg.com/view?id=PaintedPlaster017
+  Planks037A
+      https://ambientcg.com/view?id=Planks037A
+  Plaster001
+      https://ambientcg.com/view?id=Plaster001
+  Rubber004
+      https://ambientcg.com/view?id=Rubber004
+  Rust009
+      https://ambientcg.com/view?id=Rust009
+  Terrazzo005
+      https://ambientcg.com/view?id=Terrazzo005
+  Terrazzo011
+      https://ambientcg.com/view?id=Terrazzo011
+  Tiles107
+      https://ambientcg.com/view?id=Tiles107
+  Tiles133A
+      https://ambientcg.com/view?id=Tiles133A
+  Tiles133C
+      https://ambientcg.com/view?id=Tiles133C
+  Travertine009
+      https://ambientcg.com/view?id=Travertine009
+  Wood094
+      https://ambientcg.com/view?id=Wood094
+  WoodFloor043
+      https://ambientcg.com/view?id=WoodFloor043
+  WoodFloor051
+      https://ambientcg.com/view?id=WoodFloor051
+  old_linoleum_flooring_01
+      https://polyhaven.com/a/old_linoleum_flooring_01
+  terracotta_floor_tiles
+      https://polyhaven.com/a/terracotta_floor_tiles
+
+Humans:
+  MPFB 2.0.18 data (hm08 base mesh, shape targets, expression targets, skin weights), MakeHuman team
+      https://extensions.blender.org/add-ons/mpfb/
+  MakeHuman system assets (casual suit 02, 03, 05, elegant suit 01, shoes 01, 02, 05, 06, teeth base, low-poly eyes, eyelashes 01, eyebrows 001 to 012, skins), MakeHuman team
+      https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+  Shirts 01: Sweater_Fisherman, T-shirt_basic_tucked (MRT); Polo t-shirt (Namuhekam)
+      https://files2.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip
+  Pants 01: Pants_Wool (MRT)
+      https://files2.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip
+  Shoes 01: Boots_Ankle, Boots_Ankle_Male, Flats, Ballet Flats, MJ-Shoes (MRT)
+      https://files2.makehumancommunity.org/asset_packs/shoes01/shoes01_cc0.zip
+  Suits 01: Fem_Suit2 (MRT)
+      https://files2.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip
+  Dress 01: Dress_Camisole_Full_Skirt, Shift Dress (MRT)
+      https://files2.makehumancommunity.org/asset_packs/dress01/dress01_cc0.zip
+  Glasses 01: TBM Glasses Frames 01 (spamrakuen)
+      https://files2.makehumancommunity.org/asset_packs/glasses01/glasses01_cc0.zip
+  Universal Animation Library, Standard (Quaternius)
+      https://opengameart.org/content/universal-animation-library
+  Universal Animation Library 2, Standard (Quaternius)
+      https://opengameart.org/content/universal-animation-library-2
+
+Mannequins:
+  MPFB 2.0.18, data folder only: hm08 base mesh, body and face targets, default weights (MakeHuman team). The add-on's GPL code is not used and not shipped
+      https://extensions.blender.org/add-ons/mpfb/
+  MakeHuman system assets, CC0 pack (Data Collection AB, Joel Palmius, Jonas Hauquier; every file header: "explicitly released as CC0 in september 2020")
+      https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+  DejaVu Sans, DejaVu Serif (rasterised lettering only)
+      https://dejavu-fonts.github.io/
+
+Peeky:
+  MakeHuman base mesh hm08, morph targets, default weights, taken from the data folder of MPFB 2.0.18
+      https://extensions.blender.org/add-ons/mpfb/
+  MakeHuman system assets, clothes/shoes01
+      https://files1.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+
+Props:
+  Wood095 (1K)
+      https://ambientcg.com/a/Wood095
+  Wood092 (1K)
+      https://ambientcg.com/a/Wood092
+  Wood060 (1K)
+      https://ambientcg.com/a/Wood060
+  Wood096 (1K)
+      https://ambientcg.com/a/Wood096
+  Metal009 (1K)
+      https://ambientcg.com/a/Metal009
+  Rust009 (1K)
+      https://ambientcg.com/a/Rust009
+  PaintedMetal012 (1K)
+      https://ambientcg.com/a/PaintedMetal012
+  Cardboard004 (1K)
+      https://ambientcg.com/a/Cardboard004
+  Marble012 (1K)
+      https://ambientcg.com/a/Marble012
+  Concrete034 (1K)
+      https://ambientcg.com/a/Concrete034
+  Rock030 (1K)
+      https://ambientcg.com/a/Rock030
+  Leather037 (1K)
+      https://ambientcg.com/a/Leather037
+  Fabric077 (1K)
+      https://ambientcg.com/a/Fabric077
+  Fabric080 (1K)
+      https://ambientcg.com/a/Fabric080
+  Fabric036 (1K)
+      https://ambientcg.com/a/Fabric036
+  Fabric085 (1K)
+      https://ambientcg.com/a/Fabric085
+  Fabric084 (1K)
+      https://ambientcg.com/a/Fabric084
+  Fabric023 (1K)
+      https://ambientcg.com/a/Fabric023
+  MakeHuman base mesh (from the MPFB 2.0.18 add-on data)
+      https://extensions.blender.org/add-ons/mpfb/
+  ribbed_corduroy (1K, Poly Haven)
+      https://polyhaven.com/a/ribbed_corduroy
+  wool_boucle (1K, Poly Haven)
+      https://polyhaven.com/a/wool_boucle
+  rough_linen (1K, Poly Haven)
+      https://polyhaven.com/a/rough_linen
+  gingham_check (1K, Poly Haven)
+      https://polyhaven.com/a/gingham_check
+  velour_velvet (1K, Poly Haven)
+      https://polyhaven.com/a/velour_velvet
+
+Sounds:
+  (defect) motor loop, qubodup
+      https://opengameart.org/content/defect-motor-loop
+  10 Clicks and Switches, StarNinjas
+      https://opengameart.org/content/10-clicks-and-switches
+  100 CC0 metal and wood SFX, rubberduck
+      https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  12 wet towel hitting/falling/punching floor sounds, qubodup
+      https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds
+  202 More Sound Effects, OwlishMedia
+      https://opengameart.org/content/202-more-sound-effects
+  35 wooden cracks/hits/destructions, Independent.nu
+      https://opengameart.org/content/35-wooden-crackshitsdestructions
+  40 CC0 water / splash / slime SFX, rubberduck
+      https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  50 RPG sound effects, Kenney
+      https://opengameart.org/content/50-rpg-sound-effects
+  51 UI sound effects (buttons, switches and clicks), Kenney
+      https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+  58 Random Sound Effects, TokyoGeisha
+      https://opengameart.org/content/58-random-sound-effects
+  68 Workshop Sounds, bart
+      https://opengameart.org/content/68-workshop-sounds
+  75 CC0 breaking / falling / hit sfx, rubberduck
+      https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  80 CC0 creature SFX, rubberduck
+      https://opengameart.org/content/80-cc0-creature-sfx
+  80 CC0 creture SFX #2, rubberduck
+      https://opengameart.org/content/80-cc0-creture-sfx-2
+  80 CC0 RPG SFX, rubberduck
+      https://opengameart.org/content/80-cc0-rpg-sfx
+  87 Clickety Clips, OwlishMedia
+      https://opengameart.org/content/87-clickety-clips
+  Applause in a large hall or church, eXpl0it3r
+      https://opengameart.org/content/applause-in-a-large-hall-or-church
+  Balloon Sounds, AntumDeluge
+      https://opengameart.org/content/balloon-sounds
+  Bicycle Horn, AntumDeluge
+      https://opengameart.org/content/bicycle-horn
+  boiling water loops, TinyWorlds
+      https://opengameart.org/content/boiling-water-loops
+  Breathing Tired, mikeask
+      https://opengameart.org/content/breathing-tired
+  Camera, themightyglider
+      https://opengameart.org/content/camera
+  Car engine start 01, looneybits
+      https://opengameart.org/content/car-engine-start-01
+  Children voices, Yaroslav_Novikov
+      https://opengameart.org/content/children-voices
+  Clock Wind Sounds, BMacZero
+      https://opengameart.org/content/clock-wind-sounds
+  Coin Drop, Vinrax
+      https://opengameart.org/content/coin-drop
+  Creaky Door Hinge Spooky, w.forster.1
+      https://opengameart.org/content/creaky-door-hinge-spooky
+  Creepy Incoherent Chanting, OwlishMedia
+      https://opengameart.org/content/creepy-incoherent-chanting
+  Crowd Shouting/Speaking Ambience, StarNinjas
+      https://opengameart.org/content/crowd-shoutingspeaking-ambience
+  Different steps on wood, stone, leaves, gravel and mud, TinyWorlds
+      https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  Door Lock Sounds, Cough-E
+      https://opengameart.org/content/door-lock-sounds
+  Electricity Sound Effects, BMacZero
+      https://opengameart.org/content/electricity-sound-effects-0
+  Fantozzi's Footsteps (Grass/Sand & Stone), Fantozzi
+      https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  Footsteps, GboxMikeFozzy
+      https://opengameart.org/content/footsteps-0
+  Footsteps Leather, Cloth, Armor, HaelDB
+      https://opengameart.org/content/footsteps-leather-cloth-armor
+  Fridge Loop 1, Kresiek The Furry
+      https://opengameart.org/content/fridge-loop-1
+  General Household Sound Effects, bretbernhoft
+      https://opengameart.org/content/general-household-sound-effects
+  Generator (loop), YCbCr
+      https://opengameart.org/content/generator-loop
+  Glass Break, Till Behrend
+      https://opengameart.org/content/glass-break
+  GOLD TAPE: 13 13.1 Cars, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/GOLD_TAPE_13_13.1_Cars
+  GOLD TAPE: 39 Miscellaneous, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/GOLD_TAPE_39_Miscellaneous
+  Group giggling, Nocturnal_Vanguard
+      https://opengameart.org/content/group-giggling
+  Lego Bricks, zq
+      https://opengameart.org/content/lego-bricks
+  Light Switch Turn On And Off SFX, FunnyDude
+      https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0
+  Machine shutting down, Cough-E
+      https://opengameart.org/content/machine-shutting-down
+  Mechanical Sounds, BMacZero
+      https://opengameart.org/content/mechanical-sounds
+  Metal Interactions, qubodup
+      https://opengameart.org/content/metal-interactions
+  NHFEA: Sound, Roars Games
+      https://opengameart.org/content/nhfea-sound
+  old elevator door, sinny
+      https://opengameart.org/content/old-elevator-door
+  Rain (loopable), Ylmir
+      https://opengameart.org/content/rain-loopable
+  Red Library: Cars 1, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Cars_1
+  Red Library: Creaks, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Creaks
+  Red Library: Foley Props 1, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Foley_Props_1
+  Red Library: Foley Props 2, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Foley_Props_2
+  Red Library: Foley Props 3, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Foley_Props_3
+  Red Library: Foley Props 4, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Foley_Props_4
+  Red Library: Metal, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Metal
+  Red Library: Trucks, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/Red_Library_Trucks
+  Reversing Time / Stuck in Time, isaiah658
+      https://opengameart.org/content/reversing-time-stuck-in-time
+  Rotating Bicycle Bell, AntumDeluge
+      https://opengameart.org/content/rotating-bicycle-bell
+  RPG Sound Pack, artisticdude
+      https://opengameart.org/content/rpg-sound-pack
+  Scrapes, AntumDeluge
+      https://opengameart.org/content/scrapes
+  SFX - Circuit breaker, CleytonKauffman
+      https://opengameart.org/content/sfx-circuit-breaker
+  Snap of the fingers sounds, Vinrax
+      https://opengameart.org/content/snap-of-the-fingers-sounds
+  Spring sounds, bart
+      https://opengameart.org/content/spring-sounds
+  Squeak toy sounds, bart
+      https://opengameart.org/content/squeak-toy-sounds
+  SSE Library: CHAINS, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/SSE_Library_CHAINS
+  SSE Library: MECHANICAL, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/SSE_Library_MECHANICAL
+  SSE Library: VEHICLES, USC Cinema / Sunset Editorial collection
+      https://archive.org/details/SSE_Library_VEHICLES
+  Steam boiler sound loop, bart
+      https://opengameart.org/content/steam-boiler-sound-loop
+  Steam release sounds, bart
+      https://opengameart.org/content/steam-release-sounds
+  Stone Door, bonebrah
+      https://opengameart.org/content/stone-door
+  Tape Recorder Opening and Closing Sound Effects, Spring Spring
+      https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects
+  The Designer's Choice UCS Collection - BIRDS, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Birds
+  The Designer's Choice UCS Collection - CERAMICS, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Ceramics
+  The Designer's Choice UCS Collection - CHAINS, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Chains
+  The Designer's Choice UCS Collection - CLOTH, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Cloth
+  The Designer's Choice UCS Collection - GORE, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Gore
+  The Designer's Choice UCS Collection - MECHANICAL, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Mechanical
+  The Designer's Choice UCS Collection - METAL, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Metal
+  The Designer's Choice UCS Collection - OBJECTS, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Objects
+  The Designer's Choice UCS Collection - PAPER, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Paper
+  The Designer's Choice UCS Collection - TOOLS, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Tools
+  The Designer's Choice UCS Collection - VEHICLES, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Vehicles
+  The Designer's Choice UCS Collection - WATER, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Water
+  The Designer's Choice UCS Collection - WOOD, Nicholas A. Judy
+      https://archive.org/details/Designers-Choice-Collection-Wood
+  Tick and Tock, cemkalyoncu
+      https://opengameart.org/content/tick-and-tock
+  Various Paper Sound Effects, Luckius
+      https://opengameart.org/content/various-paper-sound-effects
+  Various Sound Effects, laleksic
+      https://opengameart.org/content/various-sound-effects
+  Yellowstone sound library: American robin, dawn chorus, National Park Service
+      https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm
+  Zombie news in Radio, zisongbr
+      https://opengameart.org/content/zombie-news-in-radio
+
+========================================================================
+LETTERS (SIL Open Font License 1.1)
+========================================================================
+
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
+with Reserved Font Names "Bowlby" "Bowlby One" and "Bowlby One SC"
+
+Copyright (c) 2010, 2011 by vernon adams (vern@newtypography.co.uk), 
+with Reserved Font Name Corben.
+
+Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
+
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+
+Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16)
+
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+
+Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
+
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+
+Copyright (c) 2010, James Grieshaber (james@typeco.com)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Drawn into pictures and signs, no font file is part of the game: Inter, JetBrains Mono, Caladea (SIL Open Font License 1.1), DejaVu (Bitstream Vera licence).
+
+========================================================================
+CODE
+========================================================================
+
+Json.NET, Copyright (c) 2007 James Newton-King, The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Made with Unity. Unity is a trademark of Unity Technologies, which has no part in this game.

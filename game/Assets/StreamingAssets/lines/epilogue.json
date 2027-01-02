@@ -1,0 +1,298 @@
+{
+  "ep_01_ui_01": {
+    "who": "ui",
+    "text": "Item 1: memory card",
+    "vo": false,
+    "kind": "objective",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_ui_02": {
+    "who": "ui",
+    "text": "MERRYFIELD MALL · CCTV · 12 FILES · 0:00",
+    "vo": false,
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Mall tapes are blank. All twelve. This is what we got.",
+    "dir": "tired, coffee, end of a long shift; reads the case aloud so that it is done",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "This his intro?",
+    "dir": "chewing; the picture has just started",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Says he was alone.",
+    "dir": "reads from a form, no opinion",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "endings 4, 5, 6, 7"
+  },
+  "ep_01_detective_04": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "His mom says he was alone.",
+    "dir": "reads from a form, a little gentler",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "ending 3 only; replaces the previous line"
+  },
+  "ep_01_detective_05": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Mm-hm.",
+    "dir": "not listening, mouth full, eyes on his sandwich",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_06": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Then how tall is whoever's holding this?",
+    "dir": "only a stray thought, half to himself; the pause after it is long",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_07": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "There's shelves. Count the shelves.",
+    "dir": "a chair creaks forward; glad of something to count",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_08": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "...Nine feet?",
+    "dir": "lands wrong in his own mouth",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage"
+  },
+  "ep_01_detective_09": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "He's out of the shot.",
+    "dir": "quieter; has stopped chewing",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "footage continues after Danny walks off"
+  },
+  "ep_01_detective_10": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "...So why's it still moving?",
+    "dir": "low; the question is out before he knows he does not want it. The sound cuts on the last syllable",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "last line after endings 3, 4 and 5; after 4 the cut goes straight to the closet"
+  },
+  "ep_01_ui_03": {
+    "who": "ui",
+    "text": "Item 2",
+    "vo": false,
+    "beat": "ep.01_no_footage",
+    "when": "NG+"
+  },
+  "ep_01_ui_04": {
+    "who": "ui",
+    "text": "{run_length}",
+    "vo": false,
+    "beat": "ep.01_no_footage",
+    "when": "NG+, duration of Item 2"
+  },
+  "ep_01_detective_11": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "There's a second file.",
+    "dir": "flat, uneasy; a mouse click",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "NG+, replaces the last line"
+  },
+  "ep_01_detective_12": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Night guard says he saw sneakers. Under the curtain.",
+    "dir": "reads it out flat, finger on the line",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.4 only, after \"Says he was alone.\""
+  },
+  "ep_01_detective_13": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "When?",
+    "dir": "chewing, asks because one has to",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.4 only"
+  },
+  "ep_01_detective_14": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Nine.",
+    "dir": "reads; one word, one number",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.4 only"
+  },
+  "ep_01_detective_19": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "...Nine last night?",
+    "dir": "stops chewing; does the sum and does not like it",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.4 only; then a page is turned"
+  },
+  "ep_01_detective_15": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "He's got forty million on this.",
+    "dir": "not impressed, slightly impressed",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.5 only, after \"Says he was alone.\""
+  },
+  "ep_01_detective_16": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "So who'd he hire?",
+    "dir": "the only sensible question; pleased with it",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.5 only"
+  },
+  "ep_01_detective_17": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Found the card downstairs. All the dummies were sitting down.",
+    "dir": "reads, slows down at the end",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.7 only, after \"Says he was alone.\""
+  },
+  "ep_01_detective_20": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "...Did it just sit down?",
+    "dir": "leaning in; the first time he has really looked at the screen",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.7 only, last line, replaces \"...So why's it still moving?\"; the last clip is the studio, the picture sinks from nine feet to three"
+  },
+  "ep_01_detective_21": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Card stops at five-oh-eight.",
+    "dir": "reads off a counter",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda: black, after the last credit"
+  },
+  "ep_01_detective_22": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Broken?",
+    "dir": "hopes so; it would be less paperwork",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda"
+  },
+  "ep_01_detective_23": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "No. That's a hand.",
+    "dir": "has looked at it several times already; quiet",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda; a click, back, a click"
+  },
+  "ep_01_detective_24": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "He's reaching up.",
+    "dir": "describes it, nothing more",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda, after the clicks"
+  },
+  "ep_01_detective_25": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "How tall is he?",
+    "dir": "pen ready; it is a field on a form",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda; nobody answers"
+  },
+  "ep_01_detective_26": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "No. Somebody turned it off.",
+    "dir": "has checked; no feeling about it that he would admit to",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "ep.01_no_footage",
+    "when": "end.6, coda, when the player pressed [Film]; replaces ep_01_detective_23 to 25"
+  }
+}

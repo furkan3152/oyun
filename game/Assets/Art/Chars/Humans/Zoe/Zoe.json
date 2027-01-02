@@ -1,0 +1,56 @@
+{
+ "fbx": "Zoe/Zoe.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Zoe_Head": 10646,
+  "Zoe_Body": 12127,
+  "Zoe_Hair": 12320
+ },
+ "meshes": {
+  "Zoe_Head": [
+   "skin",
+   "hair"
+  ],
+  "Zoe_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Zoe_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Zoe_Body_BC.png",
+   "N": "T_Zoe_Body_N.png",
+   "MOS": "T_Zoe_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Zoe_Hair_BC.png",
+   "N": "T_Zoe_Hair_N.png",
+   "MOS": "T_Zoe_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Zoe_Head_BC.png",
+   "N": "T_Zoe_Head_N.png",
+   "MOS": "T_Zoe_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

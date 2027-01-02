@@ -1,0 +1,31 @@
+{
+ "_": "main: exposure to the mean that lighting.json gives for the room (zones.<room>.bake.main). emer: fixed gain, no lift: signs and candles make small pools and everything else stays black",
+ "*": {
+  "main": { "sat": 0.72, "rgb": [  0.97,  1.0,  1.06 ], "lift": 0.08, "pivot": 0.35, "knee": 1.7, "top": 3.8, "max": 24 },
+  "emer": { "gain": 1, "sat": 0.9, "knee": 0.6, "top": 1.4 }
+ },
+ "arcade": {
+  "main": { "sat": 0.9 }
+ },
+ "chapel": {
+  "main": { "target": 0.42, "sat": 0.8, "lift": 0.12 },
+  "emer": { "target": 0.03, "max": 30, "sat": 0.95, "knee": 0.8, "top": 2.0 },
+  "wide": 12
+ },
+ "studio_1996": {
+  "main": { "max": 30, "lift": 0.15 }
+ },
+ "cinema": {
+  "main": { "lift": 0.15 }
+ },
+ "volthouse": {
+  "main": { "lift": 0.15 }
+ },
+ "bedroom": {
+  "main": { "target": 0.14, "sat": 1, "lift": 0.15 }
+ },
+ "exterior": {
+  "main": { "target": 0.2 },
+  "emer": { "target": 0.05, "max": 14, "sat": 0.7 }
+ }
+}

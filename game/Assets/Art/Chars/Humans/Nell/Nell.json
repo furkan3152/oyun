@@ -1,0 +1,56 @@
+{
+ "fbx": "Nell/Nell.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Nell_Head": 10647,
+  "Nell_Body": 14093,
+  "Nell_Hair": 12224
+ },
+ "meshes": {
+  "Nell_Head": [
+   "skin",
+   "hair"
+  ],
+  "Nell_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Nell_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Nell_Body_BC.png",
+   "N": "T_Nell_Body_N.png",
+   "MOS": "T_Nell_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Nell_Hair_BC.png",
+   "N": "T_Nell_Hair_N.png",
+   "MOS": "T_Nell_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Nell_Head_BC.png",
+   "N": "T_Nell_Head_N.png",
+   "MOS": "T_Nell_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

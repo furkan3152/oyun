@@ -1,0 +1,2640 @@
+{
+  "co1_01_ui_01": {
+    "who": "ui",
+    "text": "Film the intro. Together.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_01": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "dir": "camera voice, full size, in a very small car; arms as wide as the window lets him",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car",
+    "when": "the clap, engine off"
+  },
+  "co1_01_zoe_01": {
+    "who": "zoe",
+    "text": "And I'm Zoe After Dark, so this one people will actually see.",
+    "dir": "smooth, practiced, dry, a grin under it; hands do not leave the wheel",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_02": {
+    "who": "zoe",
+    "text": "My name's first. It's alphabetical.",
+    "dir": "light, daring him; looks at the road",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_02": {
+    "who": "danny",
+    "text": "It is not alphabetical.",
+    "dir": "offended, half voice, still smiling for the camera; turns only his eyes",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_03": {
+    "who": "zoe",
+    "text": "By subscribers.",
+    "dir": "sweet as pie, slow",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_03": {
+    "who": "danny",
+    "text": "We clap so we can sync the audio. On three.",
+    "dir": "professional all of a sudden, explains it slowly",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_04": {
+    "who": "zoe",
+    "text": "We are so bad at this.",
+    "dir": "laughing, wiping her eyes with her sleeve; they have missed the clap twice",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car",
+    "when": "the clap has gone wrong twice"
+  },
+  "co1_01_chat_01": {
+    "who": "chat",
+    "user": "nightshift_kat",
+    "text": "whos the guy",
+    "vo": false,
+    "beat": "co1.01_in_the_car",
+    "order": 1
+  },
+  "co1_01_chat_02": {
+    "who": "chat",
+    "user": "zoes_lawyer",
+    "text": "ZOE FIRST ALWAYS",
+    "vo": false,
+    "beat": "co1.01_in_the_car",
+    "order": 2
+  },
+  "co1_01_zoe_05": {
+    "who": "zoe",
+    "text": "See that arm on the roof? I'm going to film you on that.",
+    "dir": "delighted, holds a phone picture across the wheel",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_04": {
+    "who": "danny",
+    "text": "It's for changing light bulbs.",
+    "dir": "flat, already losing; does not look at the picture a second time",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_06": {
+    "who": "zoe",
+    "text": "Key lives on the front tire. If one of us loses a jacket, the other one still gets home.",
+    "dir": "practical, quick; a house rule, said once a night",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_05": {
+    "who": "danny",
+    "text": "What's in the trunk?",
+    "dir": "idle, low, watching the wipers; just talking to talk",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_07": {
+    "who": "zoe",
+    "text": "Jack, iron bar, blanket. My dad packs for the end of the world.",
+    "dir": "fond, one can hear her roll her eyes",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_08": {
+    "who": "zoe",
+    "text": "Collab bands. Hold out a hand.",
+    "dir": "mock ceremony; a rubber band snaps",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Right hand   [{Talk}] Left hand",
+    "vo": false,
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_09": {
+    "who": "zoe",
+    "text": "One stream, two halves. Yours counts who's watching you. Mine counts who's watching me. Don't get jealous.",
+    "dir": "bragging, fast; taps one phone, then the other",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_06": {
+    "who": "danny",
+    "text": "You saw the elevator one, right?",
+    "dir": "too casual; has waited since the ring road to ask",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_zoe_10": {
+    "who": "zoe",
+    "text": "Obviously.",
+    "dir": "half a second late, sunny, eyes on the road",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_mom_01": {
+    "who": "mom",
+    "text": "Is somebody with you?",
+    "dir": "small, a kitchen behind her; careful not to sound as if she were asking",
+    "vo": true,
+    "audio_note": "phone on speaker, in a car",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_danny_07": {
+    "who": "danny",
+    "text": "Zoe's here, Mom.",
+    "dir": "embarrassed, leaning to the phone; a man of 29 with his mother on speaker",
+    "vo": true,
+    "audio_note": "in a car, rain",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_mom_02": {
+    "who": "mom",
+    "text": "Oh, good. Then I can go to bed.",
+    "dir": "real relief, one can hear her sit down; smiling",
+    "vo": true,
+    "audio_note": "phone on speaker, in a car",
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_03_crowd_01": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "text": "'Night, everybody.",
+    "vo": false,
+    "audio_ref": "c1_08_crowd_02",
+    "audio_note": "far, empty hall",
+    "beat": "co1.02_which_bed",
+    "when": "he has put out nineteen lamps and goes down the stairs; four seconds later the twentieth goes out"
+  },
+  "co1_02_ui_03": {
+    "who": "ui",
+    "text": "Hide until he's gone",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.02_which_bed"
+  },
+  "co1_02_ui_03_hint": {
+    "who": "ui",
+    "text": "Two people, twenty rooms. He puts out the lamps one by one.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co1.02_which_bed"
+  },
+  "co1_02_zoe_02": {
+    "who": "zoe",
+    "text": "Twenty bedrooms. Zero bathrooms.",
+    "dir": "whisper, reviewing the place like a hotel",
+    "vo": true,
+    "beat": "co1.02_which_bed"
+  },
+  "co1_02_danny_03": {
+    "who": "danny",
+    "text": "I call the one with the fake window.",
+    "dir": "whisper, happy, already testing a pillow",
+    "vo": true,
+    "beat": "co1.02_which_bed"
+  },
+  "co1_02_zoe_03": {
+    "who": "zoe",
+    "text": "I can see your entire sleeve.",
+    "dir": "tiny whisper across an aisle; proud of herself for seeing it",
+    "vo": true,
+    "beat": "co1.02_which_bed",
+    "when": "she is hidden and has him within 15 degrees for 2 s"
+  },
+  "co1_02_danny_04": {
+    "who": "danny",
+    "text": "Your hair's sticking out. The blue part.",
+    "dir": "tiny whisper, trying not to laugh; across an aisle",
+    "vo": true,
+    "beat": "co1.02_which_bed",
+    "when": "he is hidden and has her within 15 degrees for 2 s"
+  },
+  "co1_02_crowd_01": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Stairs are that way, folks.",
+    "dir": "deep, tired, kind; not even surprised. Points with the flashlight",
+    "vo": true,
+    "beat": "co1.02_which_bed",
+    "when": "somebody was found"
+  },
+  "co1_02_zoe_04": {
+    "who": "zoe",
+    "text": "That was a timer.",
+    "dir": "in the dark, after a long pause; low, wants it settled",
+    "vo": true,
+    "beat": "co1.02_which_bed",
+    "when": "3 s after lamp 20"
+  },
+  "co1_02_danny_05": {
+    "who": "danny",
+    "text": "On one lamp?",
+    "dir": "quiet in the dark, only asking; no blame in it",
+    "vo": true,
+    "beat": "co1.02_which_bed"
+  },
+  "co1_03_ui_02": {
+    "who": "ui",
+    "text": "Make camp. Together.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_ui_02_hint": {
+    "who": "ui",
+    "text": "The mattress in the guest room. An end each: [{Interact}]. Coffee corner, ball pit or front row.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_danny_03": {
+    "who": "danny",
+    "text": "Left. No, my left.",
+    "dir": "steering, laughing, one end of a mattress in his arms",
+    "vo": true,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_zoe_03": {
+    "who": "zoe",
+    "text": "You're walking backwards. Your left is my right.",
+    "dir": "out of breath, precise; the other end of the mattress",
+    "vo": true,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_danny_04": {
+    "who": "danny",
+    "text": "That can't be right.",
+    "dir": "honestly thinking about it; stands still for it",
+    "vo": true,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_zoe_04": {
+    "who": "zoe",
+    "text": "It's left.",
+    "dir": "dead flat, does not even slow down with the mattress",
+    "vo": true,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_02_ui_01": {
+    "who": "ui",
+    "text": "Best of three",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.04_best_of_three"
+  },
+  "co1_02_ui_02": {
+    "who": "ui",
+    "text": "DANNY {a} · ZOE {b}",
+    "vo": false,
+    "beat": "co1.04_best_of_three",
+    "where": "HUD scoreboard, all night"
+  },
+  "co1_02_danny_01": {
+    "who": "danny",
+    "text": "Put it in the title. Put it in the title!",
+    "dir": "crowing, runs a lap of honor with both arms up",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "Danny wins the stage game"
+  },
+  "co1_02_zoe_01": {
+    "who": "zoe",
+    "text": "And that's why I have four thousand subscribers.",
+    "dir": "winded, smug, hands on her knees; she has just won",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "Zoe wins the stage game"
+  },
+  "co1_02_danny_02": {
+    "who": "danny",
+    "text": "Four thousand one hundred. You said it in the car. Twice.",
+    "dir": "muttering, exact, a bad loser who can count",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "after Zoe's win line"
+  },
+  "co1_03_ui_01": {
+    "who": "ui",
+    "text": "Share the booth",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.04_best_of_three"
+  },
+  "co1_03_zoe_01": {
+    "who": "zoe",
+    "text": "Your elbow is in my entire face.",
+    "dir": "whispering, trying not to laugh; two people on a bench for one",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "on the bench, before the first picture of the evening"
+  },
+  "co1_03_danny_01": {
+    "who": "danny",
+    "text": "Both my arms are over here.",
+    "dir": "whispering; the laugh stops halfway through, he has counted arms",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "right after"
+  },
+  "co1_04_ui_01": {
+    "who": "ui",
+    "text": "Be a mannequin. Move when {partner} isn't looking.",
+    "vo": false,
+    "beat": "co1.04_best_of_three",
+    "when": "the one on the stage"
+  },
+  "co1_04_ui_02": {
+    "who": "ui",
+    "text": "Catch {partner} moving.",
+    "vo": false,
+    "beat": "co1.04_best_of_three",
+    "when": "the other one"
+  },
+  "co1_04_zoe_01": {
+    "who": "zoe",
+    "text": "You moved.",
+    "dir": "strict judge, across the shop floor",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "she catches him"
+  },
+  "co1_04_danny_01": {
+    "who": "danny",
+    "text": "I breathed.",
+    "dir": "through closed teeth, still posing",
+    "vo": true,
+    "audio_note": "lips shut",
+    "beat": "co1.04_best_of_three"
+  },
+  "co1_04_zoe_02": {
+    "who": "zoe",
+    "text": "They don't.",
+    "dir": "proud of the rule; it is a good one",
+    "vo": true,
+    "beat": "co1.04_best_of_three"
+  },
+  "co1_04_danny_02": {
+    "who": "danny",
+    "text": "You moved!",
+    "dir": "triumph, one finger out",
+    "vo": true,
+    "beat": "co1.04_best_of_three",
+    "when": "he catches her"
+  },
+  "co1_04_zoe_03": {
+    "who": "zoe",
+    "text": "That was wind.",
+    "dir": "lips not moving, dignified",
+    "vo": true,
+    "audio_note": "lips shut",
+    "beat": "co1.04_best_of_three"
+  },
+  "co1_05_ui_01": {
+    "who": "ui",
+    "text": "Count to thirty",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.05_thirty",
+    "when": "the seeker"
+  },
+  "co1_05_ui_02": {
+    "who": "ui",
+    "text": "Hide",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.05_thirty",
+    "when": "the hider"
+  },
+  "co1_05_danny_01": {
+    "who": "danny",
+    "text": "One mall. Two mall. Three mall. Four mall.",
+    "dir": "loud, sing-song, face in his arm, one a second; first of three pieces of the count, it goes on without a break",
+    "vo": true,
+    "audio_note": "muffled by his sleeve",
+    "beat": "co1.05_thirty",
+    "when": "he seeks"
+  },
+  "co1_05_danny_02": {
+    "who": "danny",
+    "text": "Twenty-nine. ...Thirty. Ha ha.",
+    "dir": "the lights have just gone out on \"twenty-eight\"; keeps counting out of pride. The laugh is a question",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "he seeks"
+  },
+  "co1_05_danny_03": {
+    "who": "danny",
+    "text": "Found you.",
+    "dir": "relieved, more than he wants to show; low",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "he seeks"
+  },
+  "co1_05_zoe_01": {
+    "who": "zoe",
+    "text": "One subscriber. Two subscriber. Three subscriber.",
+    "dir": "loud, bored, face in her arm, one a second; first of three pieces of the count, it goes on without a break",
+    "vo": true,
+    "audio_note": "muffled by her sleeve",
+    "beat": "co1.05_thirty",
+    "when": "she seeks"
+  },
+  "co1_05_zoe_02": {
+    "who": "zoe",
+    "text": "Twenty-nine. ...Thirty. Cute.",
+    "dir": "the lights have just gone out; she thinks it was him and gives him that one",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "she seeks"
+  },
+  "co1_05_zoe_03": {
+    "who": "zoe",
+    "text": "Found you.",
+    "dir": "quick, light on his face; glad, and at once cool about it",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "she seeks"
+  },
+  "co1_05_danny_04": {
+    "who": "danny",
+    "text": "Who was with you?",
+    "dir": "coming out of the coats, low, not joking",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "he hid"
+  },
+  "co1_05_zoe_04": {
+    "who": "zoe",
+    "text": "Who was with you?",
+    "dir": "coming out of the coats, low, not joking",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "she hid"
+  },
+  "co1_05_danny_05": {
+    "who": "danny",
+    "text": "When?",
+    "dir": "honest; the flashlight is still in his hand",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "she hid"
+  },
+  "co1_05_zoe_05": {
+    "who": "zoe",
+    "text": "When?",
+    "dir": "honest; the flashlight is still in her hand",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "he hid"
+  },
+  "co1_05_danny_06": {
+    "who": "danny",
+    "text": "He's right behind you.",
+    "dir": "whisper out of the coats, lips only; four meters from her and one from it",
+    "vo": true,
+    "audio_note": "in a clothes rack",
+    "beat": "co1.05_thirty",
+    "when": "he hides, she seeks, Peeky walks behind her"
+  },
+  "co1_05_zoe_06": {
+    "who": "zoe",
+    "text": "Right behind you. RIGHT behind you.",
+    "dir": "whisper out of the coats, no voice, the second time all teeth; four meters from him and one from it",
+    "vo": true,
+    "audio_note": "in a clothes rack",
+    "beat": "co1.05_thirty",
+    "when": "she hides, he seeks, Peeky walks behind him"
+  },
+  "co1_05_zoe_07": {
+    "who": "zoe",
+    "text": "There's nobody here.",
+    "dir": "low, has turned round; hangers are swinging. She looks at them until they stop",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "she seeks"
+  },
+  "co1_05_danny_07": {
+    "who": "danny",
+    "text": "There's nobody here, Zo.",
+    "dir": "low, has turned round; hangers are swinging. Would like her to come out now",
+    "vo": true,
+    "beat": "co1.05_thirty",
+    "when": "he seeks"
+  },
+  "co1_05_danny_08": {
+    "who": "danny",
+    "text": "Eleven mall. Twelve mall. Thirteen mall.",
+    "dir": "the same count further on, a little bored of it; loud, face in his arm, one a second. Heard from among the coats",
+    "vo": true,
+    "audio_note": "muffled by his sleeve, across the store",
+    "beat": "co1.05_thirty",
+    "when": "he seeks; the count at ten seconds"
+  },
+  "co1_05_danny_09": {
+    "who": "danny",
+    "text": "Twenty-five mall. Twenty-six mall. Twenty-seven...",
+    "dir": "the end of the count, louder, enjoying it; voice going up as if to let go",
+    "vo": true,
+    "audio_note": "muffled by his sleeve",
+    "beat": "co1.05_thirty",
+    "when": "he seeks; the count at twenty-four seconds, then co1_05_danny_02"
+  },
+  "co1_05_zoe_08": {
+    "who": "zoe",
+    "text": "Eleven subscriber. Twelve subscriber. Thirteen, I lost one.",
+    "dir": "the same count further on; loud, dry, one a second, the last bit thrown in. Heard from among the coats",
+    "vo": true,
+    "audio_note": "muffled by her sleeve, across the store",
+    "beat": "co1.05_thirty",
+    "when": "she seeks; the count at ten seconds"
+  },
+  "co1_05_zoe_09": {
+    "who": "zoe",
+    "text": "Twenty-five. Twenty-six. Twenty-seven...",
+    "dir": "the end of the count, faster than one a second, cheating; voice going up",
+    "vo": true,
+    "audio_note": "muffled by her sleeve",
+    "beat": "co1.05_thirty",
+    "when": "she seeks; the count at twenty-four seconds, then co1_05_zoe_02"
+  },
+  "co2_01_danny_01": {
+    "who": "danny",
+    "text": "Why's he coming at me?",
+    "dir": "high, backing up, both hands out; it only comes when he looks and he does not know that yet",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "he looks at him alone, the first time"
+  },
+  "co2_01_zoe_01": {
+    "who": "zoe",
+    "text": "Because you're looking at him!",
+    "dir": "yells it across an open floor; has only just seen how it works",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co1.06_seventy_each",
+    "when": "voice: always, once; after co2_01_danny_01"
+  },
+  "co1_06_ui_01": {
+    "who": "ui",
+    "text": "140 turns. Seventy each.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_ui_01_hint": {
+    "who": "ui",
+    "text": "The crank hangs at the info desk. One winds, one holds the ratchet.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_note_01": {
+    "who": "note",
+    "text": "ALL PUBLIC DOORS CHAINED FROM OUTSIDE PER CONTRACT.\nHALVORSEN SITE SERVICES",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_zoe_01": {
+    "who": "zoe",
+    "text": "That's the mascot guy.",
+    "dir": "low, wants to be right",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_danny_01": {
+    "who": "danny",
+    "text": "It's ten at night.",
+    "dir": "low, does not take his eyes off it",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_zoe_02": {
+    "who": "zoe",
+    "text": "Okay. He's committed.",
+    "dir": "nervous respect, half a laugh; it has put a collar straight and gone back to its place",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "he has put a collar straight and gone back to his place"
+  },
+  "co1_06_danny_02": {
+    "who": "danny",
+    "text": "Is that you?",
+    "dir": "straining at the crank, teeth together; the handle is moving the wrong way",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "it turns back and the number goes to 2"
+  },
+  "co1_06_zoe_03": {
+    "who": "zoe",
+    "text": "I'm holding it as hard as I can.",
+    "dir": "straining, both hands beside his; the first real fear, and it makes her polite",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_danny_03": {
+    "who": "danny",
+    "text": "Close mine for a second.",
+    "dir": "low, looking at his phone, hand held out for hers",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "dial at 0, 3 s"
+  },
+  "co1_06_zoe_05": {
+    "who": "zoe",
+    "text": "...Closed.",
+    "dir": "does it, screen against her chest; waits",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_danny_04": {
+    "who": "danny",
+    "text": "It says one.",
+    "dir": "no expression at all; turns it so that she can see",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_danny_05": {
+    "who": "danny",
+    "text": "You said you watched my videos.",
+    "dir": "low; it is the wrong moment and he knows it",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_zoe_06": {
+    "who": "zoe",
+    "text": "...I was going to.",
+    "dir": "small, not defending herself",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_zoe_04": {
+    "who": "zoe",
+    "text": "Okay. Roof.",
+    "dir": "changes the subject with her whole body, brisk; already walking",
+    "vo": true,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_zoe_07": {
+    "who": "zoe",
+    "text": "Why's he coming at me?",
+    "dir": "backing away, reasonable voice, one word a step",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "she looks at him alone, the first time"
+  },
+  "co1_06_danny_06": {
+    "who": "danny",
+    "text": "Because you're looking at him!",
+    "dir": "yells it across an open floor; it has only just come to him",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co1.06_seventy_each",
+    "when": "voice: always, once; after co1_06_zoe_07"
+  },
+  "co1_06_danny_07": {
+    "who": "danny",
+    "text": "Hey. Hey! She's with me!",
+    "dir": "running after an arm round a shoulder; loud, not very brave, does it anyway",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co1.06_seventy_each",
+    "when": "she is taken"
+  },
+  "co1_06_zoe_08": {
+    "who": "zoe",
+    "text": "Hey! Where are you taking him?",
+    "dir": "loud, brisk, as if to a guard who has made a mistake; running",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co1.06_seventy_each",
+    "when": "he is taken"
+  },
+  "co1_06_danny_08": {
+    "who": "danny",
+    "text": "He's combing my hair. Zo. He's combing my hair.",
+    "dir": "through closed teeth, not moving, eyes on her; keeps it conversational",
+    "vo": true,
+    "audio_note": "behind glass, lips shut",
+    "beat": "co1.06_seventy_each",
+    "when": "he sits in the window"
+  },
+  "co1_06_zoe_09": {
+    "who": "zoe",
+    "text": "He's doing my cuffs. Danny. Come in here now.",
+    "dir": "through closed teeth, not moving; an order",
+    "vo": true,
+    "audio_note": "behind glass, lips shut",
+    "beat": "co1.06_seventy_each",
+    "when": "she sits in the window"
+  },
+  "co1_06_danny_09": {
+    "who": "danny",
+    "text": "Ow. ...It's fine. It's just my hand.",
+    "dir": "looks at the palm; low, first for himself, then for her",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "his palm is cut"
+  },
+  "co1_06_zoe_10": {
+    "who": "zoe",
+    "text": "I'm bleeding. Great. On camera.",
+    "dir": "dry, a little shaky; holds it up to the light",
+    "vo": true,
+    "beat": "co1.06_seventy_each",
+    "when": "her palm is cut"
+  },
+  "co1_07_ui_01": {
+    "who": "ui",
+    "text": "Get that ladder down",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_01_hint": {
+    "who": "ui",
+    "text": "Push the washer under it. One of you up, one holds it still.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_danny_01": {
+    "who": "danny",
+    "text": "What do you see?",
+    "dir": "from below, both arms round a washing machine, face against the metal",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "he holds it"
+  },
+  "co1_07_zoe_01": {
+    "who": "zoe",
+    "text": "Walls. Just walls. ...Stop moving.",
+    "dir": "from above, head through a hatch; the second half comes too fast",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "he holds it"
+  },
+  "co1_07_danny_02": {
+    "who": "danny",
+    "text": "That's you moving.",
+    "dir": "straining under the weight; plain, true, no joke left over for it",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "he holds it"
+  },
+  "co1_07_zoe_02": {
+    "who": "zoe",
+    "text": "What do you see?",
+    "dir": "from below, straining, cheek on cold metal",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "she holds it"
+  },
+  "co1_07_danny_03": {
+    "who": "danny",
+    "text": "Dark. Dark. More... dark.",
+    "dir": "from above, turning his light; stops for a second before the last word",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "she holds it"
+  },
+  "co1_07_zoe_03": {
+    "who": "zoe",
+    "text": "Why are you shaking?",
+    "dir": "straining, low; she can feel it through the ladder",
+    "vo": true,
+    "audio_note": "up a ladder shaft",
+    "beat": "co1.07_hold_it_still",
+    "when": "she holds it"
+  },
+  "co1_08_ui_01": {
+    "who": "ui",
+    "text": "Take a look at it",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_ui_02": {
+    "who": "ui",
+    "text": "Straps. Crank. Drum.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co1.08_one_person",
+    "when": "after the tag"
+  },
+  "co1_08_sign_01": {
+    "who": "note",
+    "text": "ONE PERSON",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_sign_02": {
+    "who": "note",
+    "text": "WINCH 1\nCHAIR 1",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_note_01": {
+    "who": "note",
+    "text": "DRUM IN WORKSHOP, LOWER LEVEL, 11/2019. TWO TO LIFT.\nUP THROUGH HOME, RM 18. THE OTHER HATCH IS FOR PEOPLE.\nCRANK: INFO DESK, SAME AS SHUTTER. W.",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_dispatch_01": {
+    "who": "crowd",
+    "speaker": "911 Dispatch",
+    "voice": "dispatcher",
+    "text": "Every car's out on the floods. I can't promise morning. If there's a way out, take it. Call me from outside.",
+    "dir": "worn out, decent, talks between two other calls; means the last sentence as a favor",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "co1.08_one_person",
+    "when": "voice: always"
+  },
+  "co1_08_zoe_01": {
+    "who": "zoe",
+    "text": "So one of us sits.",
+    "dir": "reads the plate with her light, slowly",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_danny_01": {
+    "who": "danny",
+    "text": "And one of us winds.",
+    "dir": "tries the empty axle with his thumb",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_zoe_02": {
+    "who": "zoe",
+    "text": "And who winds the one who winds?",
+    "dir": "it was going to be a joke; hears it arrive as something else",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_danny_02": {
+    "who": "danny",
+    "text": "Whoever's down gets the bar out of your trunk and opens the doors. Easy.",
+    "dir": "convinced, for now; explains it with both hands",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_zoe_03": {
+    "who": "zoe",
+    "text": "She said, if there's a way out, take it.",
+    "dir": "quiet, looking at the chair; repeats it without the voice",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_danny_03": {
+    "who": "danny",
+    "text": "It's a really small chair.",
+    "dir": "looking down over the edge, low",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co1.08_one_person"
+  },
+  "co2_01_ui_02": {
+    "who": "ui",
+    "text": "Lifting straps. Home stock room.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_03": {
+    "who": "ui",
+    "text": "Hoist pin. Staff room.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_02_hint": {
+    "who": "ui",
+    "text": "Upper corridor, last door before the stairs. Your button lights the other corridor.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_03_hint": {
+    "who": "ui",
+    "text": "Ground floor, behind Toy Kingdom. Your button lights the other corridor.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_sign_01": {
+    "who": "note",
+    "text": "ONE FOR THE OTHER",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_danny_02": {
+    "who": "danny",
+    "text": "My button's broken.",
+    "dir": "walking, the phone at his ear, in the dark; annoyed",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.01_one_for_the_other",
+    "when": "he presses first"
+  },
+  "co2_01_zoe_02": {
+    "who": "zoe",
+    "text": "No, that's mine. Press it again.",
+    "dir": "suddenly lit, squinting; understands it before he does",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_zoe_03": {
+    "who": "zoe",
+    "text": "This button does nothing.",
+    "dir": "annoyed, pressing it again and again",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.01_one_for_the_other",
+    "when": "she presses first"
+  },
+  "co2_01_danny_03": {
+    "who": "danny",
+    "text": "It does me. Do it again.",
+    "dir": "grateful, blinking; the light has come on over him",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_danny_04": {
+    "who": "danny",
+    "text": "You can stop pressing it.",
+    "dir": "low, looks back down the corridor they came from; the light has gone on there again",
+    "vo": true,
+    "beat": "co2.01_one_for_the_other",
+    "when": "6 s after the light goes on behind them"
+  },
+  "co2_01_zoe_04": {
+    "who": "zoe",
+    "text": "I'm standing right here.",
+    "dir": "very quiet, hands full, beside him",
+    "vo": true,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_02_ui_02": {
+    "who": "ui",
+    "text": "Through the store. Lights off.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co2_02_ui_02_hint": {
+    "who": "ui",
+    "text": "Hold hands: [{Interact}]. Squeeze: [{Talk}]. Far left corner.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co2_02_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Hand",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co2_02_ui_04": {
+    "who": "ui",
+    "text": "[{Talk}] Squeeze",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co2_02_zoe_02": {
+    "who": "zoe",
+    "text": "No lights. Give me your hand.",
+    "dir": "barely voiced, a hand held back for his",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "she is in front"
+  },
+  "co2_02_danny_02": {
+    "who": "danny",
+    "text": "Light off. Hand.",
+    "dir": "barely voiced, a hand held back for hers",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "he is in front"
+  },
+  "co2_02_zoe_03": {
+    "who": "zoe",
+    "text": "There's a way left and a way right. ...See you on the other side.",
+    "dir": "barely voiced; does not want to let go and does",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "she is in front"
+  },
+  "co2_02_danny_03": {
+    "who": "danny",
+    "text": "One each. Ten seconds. See you there.",
+    "dir": "barely voiced; does not want to let go and does",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "he is in front"
+  },
+  "co2_02_zoe_04": {
+    "who": "zoe",
+    "text": "I thought that was you.",
+    "dir": "low, wiping her palm on her jacket, over and over",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "8 s after the lamp"
+  },
+  "co2_02_danny_04": {
+    "who": "danny",
+    "text": "I squeezed. Four times, I squeezed.",
+    "dir": "low, trying to laugh about it; the lamp still swings",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "8 s after the lamp and he pressed squeeze"
+  },
+  "co2_02_danny_05": {
+    "who": "danny",
+    "text": "It had stitches. Right here. Where that is.",
+    "dir": "low; points at a cut palm without touching it",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "he turned his view to the hand"
+  },
+  "co2_02_zoe_05": {
+    "who": "zoe",
+    "text": "Somebody sewed it. Same place as this one.",
+    "dir": "low, exact; holds a cut palm up beside where it was",
+    "vo": true,
+    "beat": "co2.02_hold_my_hand",
+    "when": "she turned her view to the hand"
+  },
+  "co2_03_ui_02": {
+    "who": "ui",
+    "text": "The drum",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_ui_02_hint": {
+    "who": "ui",
+    "text": "Straps on, both of you. Then lift: [{Interact}].",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_sign_01": {
+    "who": "note",
+    "text": "SIGN WINCH. CARRIES ONE.",
+    "vo": false,
+    "beat": "co2.03_one_hollow",
+    "when": "the underside is seen"
+  },
+  "co2_03_zoe_02": {
+    "who": "zoe",
+    "text": "That's my jacket. That's my exact jacket.",
+    "dir": "low, a finger on the chalk line; first proud, then not",
+    "vo": true,
+    "beat": "co2.03_one_hollow",
+    "when": "she looks at the lid first"
+  },
+  "co2_03_danny_02": {
+    "who": "danny",
+    "text": "No. That's a backpack.",
+    "dir": "sure of it; bends his head and is surer",
+    "vo": true,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_danny_03": {
+    "who": "danny",
+    "text": "There's only room for one in there.",
+    "dir": "low, looking into the crate; tries to say it as a remark about packing",
+    "vo": true,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_zoe_03": {
+    "who": "zoe",
+    "text": "One what?",
+    "dir": "a strap already on her shoulder; does not look into the crate",
+    "vo": true,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_zoe_01": {
+    "who": "zoe",
+    "text": "Do not ask me if they're moving.",
+    "dir": "low, tense, eyes fixed past his shoulder",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "after Danny's question"
+  },
+  "co2_03_danny_01": {
+    "who": "danny",
+    "text": "Are they moving?",
+    "dir": "low, at the first corner; asks at once, cannot see behind himself",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "first corner with the drum"
+  },
+  "co2_04_ui_01": {
+    "who": "ui",
+    "text": "Drum to the hoist",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.04_the_drum"
+  },
+  "co2_04_ui_01_hint": {
+    "who": "ui",
+    "text": "Hoist: loading bay. The chapel is on the way, if you need to sit.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.04_the_drum"
+  },
+  "co2_04_danny_01": {
+    "who": "danny",
+    "text": "Left. Little more. Good.",
+    "dir": "whisper, steering, the drum between them; one word a step",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "he walks forward, a left corner"
+  },
+  "co2_04_danny_02": {
+    "who": "danny",
+    "text": "Right. Right. Slow.",
+    "dir": "whisper, steering; the last word stretched",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "he walks forward, a right corner"
+  },
+  "co2_04_zoe_01": {
+    "who": "zoe",
+    "text": "Left. More. Stop there.",
+    "dir": "whisper, steering, the drum between them; short orders",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "she walks forward, a left corner"
+  },
+  "co2_04_zoe_02": {
+    "who": "zoe",
+    "text": "Right. Easy. Easy.",
+    "dir": "whisper, steering; calms the load, not him",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "she walks forward, a right corner"
+  },
+  "co2_04_danny_03": {
+    "who": "danny",
+    "text": "Did it just get lighter?",
+    "dir": "low, surprised, nearly pleased; his arms have come up by themselves",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "he walks backwards"
+  },
+  "co2_04_zoe_03": {
+    "who": "zoe",
+    "text": "Did it just get lighter?",
+    "dir": "low, surprised, nearly pleased; her arms have come up by themselves",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "she walks backwards"
+  },
+  "co2_04_danny_04": {
+    "who": "danny",
+    "text": "Keep walking. Just... keep walking.",
+    "dir": "no breath, looks past her shoulder and then hard at her face; does not let her turn",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "he sees the hands"
+  },
+  "co2_04_zoe_04": {
+    "who": "zoe",
+    "text": "Eyes on me. Keep going.",
+    "dir": "far too calm, low; her eyes stay on his",
+    "vo": true,
+    "beat": "co2.04_the_drum",
+    "when": "she sees the hands"
+  },
+  "co2_05_ui_01": {
+    "who": "ui",
+    "text": "Get the crank back",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.05_four_feet",
+    "when": "nobody has it"
+  },
+  "co2_05_ui_02": {
+    "who": "ui",
+    "text": "Be under the glass. Catch it.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.05_four_feet",
+    "when": "the friend is on the way to the desk"
+  },
+  "co2_05_ui_01_hint": {
+    "who": "ui",
+    "text": "Info desk. There's a brass vent in the glass floor, right over the chapel.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.05_four_feet"
+  },
+  "co2_05_danny_01": {
+    "who": "danny",
+    "text": "Drop it.",
+    "dir": "calls up through a brass grille, hands open",
+    "vo": true,
+    "audio_note": "up through a grate",
+    "beat": "co2.05_four_feet",
+    "when": "he is below"
+  },
+  "co2_05_zoe_01": {
+    "who": "zoe",
+    "text": "Drop it.",
+    "dir": "calls up through a brass grille, hands open",
+    "vo": true,
+    "audio_note": "up through a grate",
+    "beat": "co2.05_four_feet",
+    "when": "she is below"
+  },
+  "co2_05_danny_02": {
+    "who": "danny",
+    "text": "Got it! ...Come down. Now.",
+    "dir": "glad; the voice changes in the pause. He has seen a second pair of shoes on the glass",
+    "vo": true,
+    "audio_note": "up through a grate",
+    "beat": "co2.05_four_feet",
+    "when": "he caught it and has seen the shoes"
+  },
+  "co2_05_zoe_02": {
+    "who": "zoe",
+    "text": "Got it. Don't turn around. Walk.",
+    "dir": "very even, as one talks to somebody on a ledge; has seen a second pair of shoes on the glass",
+    "vo": true,
+    "audio_note": "up through a grate",
+    "beat": "co2.05_four_feet",
+    "when": "she caught it and has seen the shoes"
+  },
+  "co2_05_danny_03": {
+    "who": "danny",
+    "text": "He's outside the door. He's just... standing there. Backwards.",
+    "dir": "whisper to the phone, behind a door in a stone room; more puzzled with each word",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.05_four_feet",
+    "when": "he looked him away and is shut in"
+  },
+  "co2_05_zoe_03": {
+    "who": "zoe",
+    "text": "He's guarding the door. I think he thinks he's being nice.",
+    "dir": "whisper to the phone, behind a door in a stone room; does not like how sure she is",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co2.05_four_feet",
+    "when": "she looked him away and is shut in"
+  },
+  "co2_06_ui_01": {
+    "who": "ui",
+    "text": "Bring it up",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.06_how_heavy",
+    "when": "at the wheel"
+  },
+  "co2_06_ui_02": {
+    "who": "ui",
+    "text": "Hold the brake",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.06_how_heavy",
+    "when": "at the food court"
+  },
+  "co2_06_ui_01_hint": {
+    "who": "ui",
+    "text": "One of you upstairs at the food court, one down here at the wheel.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.06_how_heavy"
+  },
+  "co2_06_ui_03": {
+    "who": "ui",
+    "text": "[{Talk}] How heavy is it?",
+    "vo": false,
+    "beat": "co2.06_how_heavy",
+    "when": "neither of them is talking (lobby)"
+  },
+  "co2_06_danny_01": {
+    "who": "danny",
+    "text": "How heavy is it?",
+    "dir": "down the shaft, careful, exactly this and nothing else; there is somebody sitting on the load",
+    "vo": true,
+    "audio_note": "down a shaft",
+    "beat": "co2.06_how_heavy",
+    "when": "he is above"
+  },
+  "co2_06_zoe_01": {
+    "who": "zoe",
+    "text": "How heavy is it?",
+    "dir": "down the shaft, careful, exactly this and nothing else; there is somebody sitting on the load",
+    "vo": true,
+    "audio_note": "down a shaft",
+    "beat": "co2.06_how_heavy",
+    "when": "she is above"
+  },
+  "co2_06_danny_02": {
+    "who": "danny",
+    "text": "...Heavier than it was.",
+    "dir": "from below, straining; begins to understand on the last word",
+    "vo": true,
+    "audio_note": "down a shaft",
+    "beat": "co2.06_how_heavy",
+    "when": "he winds"
+  },
+  "co2_06_zoe_02": {
+    "who": "zoe",
+    "text": "...Heavier than it was.",
+    "dir": "from below, straining; begins to understand on the last word",
+    "vo": true,
+    "audio_note": "down a shaft",
+    "beat": "co2.06_how_heavy",
+    "when": "she winds"
+  },
+  "co4_01_danny_01": {
+    "who": "danny",
+    "text": "Is he close?",
+    "dir": "yells it across the atrium, running; cannot turn round",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co2.07_pass_him_on",
+    "when": "the chase, whoever has a hand free"
+  },
+  "co4_01_zoe_01": {
+    "who": "zoe",
+    "text": "Don't ask me that!",
+    "dir": "yells it back, running",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co2.07_pass_him_on",
+    "when": "right after"
+  },
+  "co2_07_ui_01": {
+    "who": "ui",
+    "text": "Photo booth. Both of you.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.07_pass_him_on"
+  },
+  "co2_07_ui_01_hint": {
+    "who": "ui",
+    "text": "He follows whoever looked at him last.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.07_pass_him_on"
+  },
+  "co2_07_danny_01": {
+    "who": "danny",
+    "text": "Hey! Big guy! Over here!",
+    "dir": "full chest voice across an open floor, terrified, does it anyway",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co2.07_pass_him_on",
+    "when": "once; he takes him over"
+  },
+  "co2_07_zoe_01": {
+    "who": "zoe",
+    "text": "Hey! Yellow! This way!",
+    "dir": "full voice across an open floor, terrified, does it anyway",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "co2.07_pass_him_on",
+    "when": "once; she takes him over"
+  },
+  "co1_03_danny_02": {
+    "who": "danny",
+    "text": "There's three people in this.",
+    "dir": "low, reads the photo strip, slowly; the flash still in his eyes",
+    "vo": true,
+    "audio_note": "in a photo booth",
+    "beat": "co2.08_one_breath",
+    "when": "both hold their half of the strip up to each other, after the four flashes"
+  },
+  "co1_03_zoe_02": {
+    "who": "zoe",
+    "text": "...Who's the tall one?",
+    "dir": "low, no joke in it at all",
+    "vo": true,
+    "audio_note": "in a photo booth",
+    "beat": "co2.08_one_breath",
+    "when": "right after"
+  },
+  "co4_03_danny_01": {
+    "who": "danny",
+    "text": "You can go first in the title.",
+    "dir": "low, wiped out, a laugh in it, means it; two people on a bench, one of them bleeding",
+    "vo": true,
+    "audio_note": "in a photo booth",
+    "beat": "co2.08_one_breath",
+    "when": "the long rest in the booth, before the save"
+  },
+  "co2_08_ui_01": {
+    "who": "ui",
+    "text": "Don't breathe. Both of you.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co2.08_one_breath"
+  },
+  "co2_08_ui_01_hint": {
+    "who": "ui",
+    "text": "Take turns: [{HoldBreath}].",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co2.08_one_breath"
+  },
+  "co2_08_zoe_01": {
+    "who": "zoe",
+    "text": "...It's alphabetical.",
+    "dir": "long after, tired, almost kind",
+    "vo": true,
+    "audio_note": "in a photo booth",
+    "beat": "co2.08_one_breath",
+    "when": "after co4_03_danny_01"
+  },
+  "co3_01_ui_02": {
+    "who": "ui",
+    "text": "Drum to the ladder. Home, room 18.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.01_he_helps"
+  },
+  "co3_01_danny_04": {
+    "who": "danny",
+    "text": "Did you move it?",
+    "dir": "plain question, low, while his hands do something else",
+    "vo": true,
+    "beat": "co3.01_he_helps"
+  },
+  "co3_01_zoe_04": {
+    "who": "zoe",
+    "text": "I thought you moved it.",
+    "dir": "plain answer, low, as if it were about the weather",
+    "vo": true,
+    "beat": "co3.01_he_helps"
+  },
+  "co3_01_zoe_05": {
+    "who": "zoe",
+    "text": "Why is this easy?",
+    "dir": "suspicious, walking, half voice; a door is being held open for them",
+    "vo": true,
+    "beat": "co3.01_he_helps",
+    "when": "after the held door"
+  },
+  "co3_01_danny_05": {
+    "who": "danny",
+    "text": "Don't. Don't say it.",
+    "dir": "superstitious, quick, low; would like her to say it too",
+    "vo": true,
+    "beat": "co3.01_he_helps"
+  },
+  "co3_02_zoe_01": {
+    "who": "zoe",
+    "text": "On three, or after three?",
+    "dir": "loud half voice from above, a rope in both fists",
+    "vo": true,
+    "audio_note": "from above",
+    "beat": "co3.02_bedtime",
+    "when": "before the first pull"
+  },
+  "co3_02_danny_01": {
+    "who": "danny",
+    "text": "There's a difference?",
+    "dir": "loud half voice from below, alarmed",
+    "vo": true,
+    "audio_note": "from below",
+    "beat": "co3.02_bedtime",
+    "when": "right after"
+  },
+  "co3_03_zoe_01": {
+    "who": "zoe",
+    "text": "...Did you move?",
+    "dir": "whisper after a long held breath; both have stood still on the walkway",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "on the walkway, both have stopped"
+  },
+  "co3_03_danny_01": {
+    "who": "danny",
+    "text": "...Did you?",
+    "dir": "whisper, does not turn his head",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "right after"
+  },
+  "co3_02_ui_02": {
+    "who": "ui",
+    "text": "Hook it on. Then get out of the way.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.02_bedtime",
+    "when": "below"
+  },
+  "co3_02_ui_03": {
+    "who": "ui",
+    "text": "Haul. Three pulls.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.02_bedtime",
+    "when": "above"
+  },
+  "co3_02_ui_03_hint": {
+    "who": "ui",
+    "text": "You can see over the walls. Your light shows {partner} where to go. He sees it too.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co3.02_bedtime"
+  },
+  "co3_02_ui_04": {
+    "who": "ui",
+    "text": "Roof",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.02_bedtime",
+    "when": "the drum is up"
+  },
+  "co3_02_zoe_02": {
+    "who": "zoe",
+    "text": "Wait. Wait. ...Now.",
+    "dir": "whisper from above, watching a lamp go from room to room; the last word fast",
+    "vo": true,
+    "audio_note": "from above",
+    "beat": "co3.02_bedtime",
+    "when": "she is above, he is two rooms away"
+  },
+  "co3_02_danny_02": {
+    "who": "danny",
+    "text": "Stay. Stay. ...Okay, go.",
+    "dir": "whisper from above, watching a lamp go from room to room; the last word fast",
+    "vo": true,
+    "audio_note": "from above",
+    "beat": "co3.02_bedtime",
+    "when": "he is above, Peeky is two rooms away"
+  },
+  "co3_02_danny_04": {
+    "who": "danny",
+    "text": "Thanks for holding it.",
+    "dir": "climbing, out of breath; says it down the ladder, politely",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "he climbs last"
+  },
+  "co3_02_zoe_04": {
+    "who": "zoe",
+    "text": "...I'm up here.",
+    "dir": "right above him, very low",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "voice: always; he climbs last"
+  },
+  "co3_02_zoe_05": {
+    "who": "zoe",
+    "text": "Thanks for holding it.",
+    "dir": "climbing, out of breath; says it down the ladder, politely",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "she climbs last"
+  },
+  "co3_02_danny_05": {
+    "who": "danny",
+    "text": "...Zo. I'm up here.",
+    "dir": "right above her, very low",
+    "vo": true,
+    "beat": "co3.02_bedtime",
+    "when": "voice: always; she climbs last"
+  },
+  "co3_04_ui_04": {
+    "who": "ui",
+    "text": "One sits. One winds.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.04_who_sits"
+  },
+  "co3_04_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Sit",
+    "vo": false,
+    "beat": "co3.04_who_sits"
+  },
+  "co3_04_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Wind",
+    "vo": false,
+    "beat": "co3.04_who_sits"
+  },
+  "co3_04_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Sit down for a minute",
+    "vo": false,
+    "beat": "co3.04_who_sits",
+    "when": "at the two places beside the letters"
+  },
+  "co3_04_danny_03": {
+    "who": "danny",
+    "text": "You go.",
+    "dir": "means it, mostly; looks at the crank, not at her",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co3.04_who_sits",
+    "when": "40 s, nobody sits, neither talks"
+  },
+  "co3_04_zoe_03": {
+    "who": "zoe",
+    "text": "You go.",
+    "dir": "means it, mostly; looks at the chair, not at him",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "co3.04_who_sits",
+    "when": "3 s after"
+  },
+  "co3_04_danny_04": {
+    "who": "danny",
+    "text": "Are you looking at me?",
+    "dir": "from the chair, calls up along a wall; thin, wants a yes",
+    "vo": true,
+    "audio_note": "open air, wind, from below",
+    "beat": "co3.04_who_sits",
+    "when": "he sits, turn 9"
+  },
+  "co3_04_zoe_04": {
+    "who": "zoe",
+    "text": "No. I'm at the crank.",
+    "dir": "from behind the edge, honest, a click of the ratchet between the sentences",
+    "vo": true,
+    "audio_note": "open air, wind, from above",
+    "beat": "co3.04_who_sits"
+  },
+  "co3_04_zoe_05": {
+    "who": "zoe",
+    "text": "Are you looking at me?",
+    "dir": "from the chair, calls up along a wall; thin, wants a yes",
+    "vo": true,
+    "audio_note": "open air, wind, from below",
+    "beat": "co3.04_who_sits",
+    "when": "she sits, turn 9"
+  },
+  "co3_04_danny_05": {
+    "who": "danny",
+    "text": "I can't. I'm winding.",
+    "dir": "from behind the edge, honest, short of breath from the crank",
+    "vo": true,
+    "audio_note": "open air, wind, from above",
+    "beat": "co3.04_who_sits"
+  },
+  "co3_05_ui_01": {
+    "who": "ui",
+    "text": "Bar. Jack. Doors.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.05_out_there_in_there",
+    "when": "outside"
+  },
+  "co3_05_ui_02": {
+    "who": "ui",
+    "text": "Down. Front doors.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.05_out_there_in_there",
+    "when": "inside"
+  },
+  "co3_05_ui_01_hint": {
+    "who": "ui",
+    "text": "The key is on the front tire. He can hear the horn.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_02_hint": {
+    "who": "ui",
+    "text": "Plant room, ladder, exit corridor. Bring the crank.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Horn",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_04": {
+    "who": "ui",
+    "text": "[{Flashlight}] Headlights",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Drive",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there",
+    "when": "in the car, key turned"
+  },
+  "co3_05_danny_01": {
+    "who": "danny",
+    "text": "I'm outside. I'm outside! ...I'm outside.",
+    "dir": "joy, wet asphalt under his hands; then he looks up at the roof and says it once more",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.05_out_there_in_there",
+    "when": "he landed"
+  },
+  "co3_05_zoe_01": {
+    "who": "zoe",
+    "text": "Okay. Okay. Key, trunk, bar, jack.",
+    "dir": "low, talks her hands into working; one item for each finger",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.05_out_there_in_there",
+    "when": "she landed"
+  },
+  "co3_05_zoe_02": {
+    "who": "zoe",
+    "text": "I'm on the stairs.",
+    "dir": "walking down, breath in it; nothing is wrong yet",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co3.05_out_there_in_there",
+    "when": "she is inside, he looks up at the roof"
+  },
+  "co3_05_danny_02": {
+    "who": "danny",
+    "text": "Then who's up there?",
+    "dir": "looks up, rain in his face; does not raise his voice",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.05_out_there_in_there",
+    "when": "he is outside"
+  },
+  "co3_05_danny_03": {
+    "who": "danny",
+    "text": "I'm on the stairs.",
+    "dir": "walking down, breath in it; nothing is wrong yet",
+    "vo": true,
+    "audio_note": "phone, to each other",
+    "beat": "co3.05_out_there_in_there",
+    "when": "he is inside, she looks up at the roof"
+  },
+  "co3_05_zoe_03": {
+    "who": "zoe",
+    "text": "Then who's up there?",
+    "dir": "looks up; does not raise her voice",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.05_out_there_in_there",
+    "when": "she is outside"
+  },
+  "co3_06_ui_01": {
+    "who": "ui",
+    "text": "Wind",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.06_forty_two",
+    "when": "inside"
+  },
+  "co3_06_ui_02": {
+    "who": "ui",
+    "text": "Jack. Twelve strokes.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.06_forty_two",
+    "when": "outside"
+  },
+  "co3_06_ui_02_hint": {
+    "who": "ui",
+    "text": "Under the edge. What {partner} winds, you hold.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "co3.06_forty_two"
+  },
+  "co3_06_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Lie down",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_06_ui_04": {
+    "who": "ui",
+    "text": "[{Interact}] Take his hand",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_06_danny_01": {
+    "who": "danny",
+    "text": "There's two of you under here.",
+    "dir": "on his knees, water in his sleeves; low, disbelief",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "he is outside, twelve strokes are done"
+  },
+  "co3_06_zoe_01": {
+    "who": "zoe",
+    "text": "There's two of you under here.",
+    "dir": "on her knees, water in her sleeves; low, disbelief",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "she is outside, twelve strokes are done"
+  },
+  "co3_06_danny_02": {
+    "who": "danny",
+    "text": "Which one's you? Left?",
+    "dir": "on his stomach, one cheek on the asphalt, between two pairs of hands",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "he is outside"
+  },
+  "co3_06_danny_03": {
+    "who": "danny",
+    "text": "Just squeeze! Squeeze!",
+    "dir": "gives up on words, loud",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "he is outside, after the question"
+  },
+  "co3_06_zoe_02": {
+    "who": "zoe",
+    "text": "Which one's you? Left?",
+    "dir": "on her stomach, one cheek on the asphalt, between two pairs of hands",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "she is outside"
+  },
+  "co3_06_zoe_03": {
+    "who": "zoe",
+    "text": "Just squeeze! Squeeze!",
+    "dir": "gives up on words, loud",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "she is outside, after the question"
+  },
+  "co3_06_danny_04": {
+    "who": "danny",
+    "text": "Left from me or from you?",
+    "dir": "flat on his back, steel over his forehead; hears how stupid it is while he says it",
+    "vo": true,
+    "audio_note": "behind a steel shutter",
+    "beat": "co3.06_forty_two",
+    "when": "he is inside"
+  },
+  "co3_06_zoe_04": {
+    "who": "zoe",
+    "text": "Left from me or from you?",
+    "dir": "flat on her back, steel over her forehead; hears how stupid it is while she says it",
+    "vo": true,
+    "audio_note": "behind a steel shutter",
+    "beat": "co3.06_forty_two",
+    "when": "she is inside"
+  },
+  "co3_06_danny_05": {
+    "who": "danny",
+    "text": "Look at him. I've got you.",
+    "dir": "steady for the first time tonight, low, chest voice",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "he holds the right hand"
+  },
+  "co3_06_zoe_05": {
+    "who": "zoe",
+    "text": "Keep looking. I've got you.",
+    "dir": "steady, low, no hurry at all",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "she holds the right hand"
+  },
+  "co3_06_danny_06": {
+    "who": "danny",
+    "text": "Got your hands. Come on!",
+    "dir": "joy, pulling, on his knees in the wet",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "he is outside, the first pair of arms"
+  },
+  "co3_06_zoe_06": {
+    "who": "zoe",
+    "text": "I'm still winding.",
+    "dir": "from inside, the crank does not stop; puzzled that he is so glad",
+    "vo": true,
+    "audio_note": "behind a steel shutter",
+    "beat": "co3.06_forty_two",
+    "when": "she is inside"
+  },
+  "co3_06_zoe_07": {
+    "who": "zoe",
+    "text": "I've got your hands!",
+    "dir": "joy, pulling, on her knees in the wet",
+    "vo": true,
+    "audio_note": "open air, rain",
+    "beat": "co3.06_forty_two",
+    "when": "she is outside, the first pair of arms"
+  },
+  "co3_06_danny_07": {
+    "who": "danny",
+    "text": "...I'm still winding.",
+    "dir": "from inside, the crank does not stop; low, he has understood",
+    "vo": true,
+    "audio_note": "behind a steel shutter",
+    "beat": "co3.06_forty_two",
+    "when": "he is inside"
+  },
+  "co4_03_ui_06": {
+    "who": "ui",
+    "text": "I SPENT 24 HOURS IN A DEAD MALL (ALONE)\n9.4M views",
+    "vo": false,
+    "beat": "co3.07_ending",
+    "when": "One: the upload"
+  },
+  "co4_03_danny_03": {
+    "who": "danny",
+    "text": "No, yeah. It was just me in there.",
+    "dir": "interview voice, smooth, eyes somewhere else",
+    "vo": true,
+    "beat": "co3.07_ending",
+    "when": "One, he is outside: the interview"
+  },
+  "co4_03_zoe_03": {
+    "who": "zoe",
+    "text": "Nope. I did the whole thing by myself.",
+    "dir": "interview voice, sunny, a beat too quick",
+    "vo": true,
+    "beat": "co3.07_ending",
+    "when": "One, she is outside: the interview"
+  },
+  "co3_07_zoe_01": {
+    "who": "zoe",
+    "text": "I wish we'd never done this.",
+    "dir": "to the windshield, empty, honest",
+    "vo": true,
+    "audio_note": "in a car",
+    "beat": "co3.07_ending",
+    "when": "Two"
+  },
+  "co3_07_danny_01": {
+    "who": "danny",
+    "text": "You said \"we.\"",
+    "dir": "small, the first real smile of the night in it",
+    "vo": true,
+    "audio_note": "in a car",
+    "beat": "co3.07_ending",
+    "when": "Two"
+  },
+  "co3_07_zoe_02": {
+    "who": "zoe",
+    "text": "Don't put that in.",
+    "dir": "dry, starts the car on \"that\"",
+    "vo": true,
+    "audio_note": "in a car",
+    "beat": "co3.07_ending",
+    "when": "Two"
+  },
+  "co3_07_danny_02": {
+    "who": "danny",
+    "text": "I wish I'd never done this. ...No. Again. I wish I'd NEVER done this!",
+    "dir": "the first take true, low; then he corrects it, and the second take is camera voice, happy",
+    "vo": true,
+    "beat": "co3.07_ending",
+    "when": "One, he is outside"
+  },
+  "co3_07_zoe_03": {
+    "who": "zoe",
+    "text": "I wish I'd never done this. ...Too sad. I wish I'd never DONE this!",
+    "dir": "the first take true, low; then she corrects it, and the second take is for her channel, happy",
+    "vo": true,
+    "beat": "co3.07_ending",
+    "when": "One, she is outside"
+  },
+  "co3_07_danny_03": {
+    "who": "danny",
+    "text": "I wish I'd never done this.",
+    "dir": "low, blanket up to the chin, back against a letter of the sign; first light",
+    "vo": true,
+    "audio_note": "open air, birds",
+    "beat": "co3.07_ending",
+    "when": "None"
+  },
+  "co3_07_zoe_04": {
+    "who": "zoe",
+    "text": "We. Say \"we.\"",
+    "dir": "low, not looking at him; it matters to her",
+    "vo": true,
+    "audio_note": "open air, birds",
+    "beat": "co3.07_ending",
+    "when": "None"
+  },
+  "co3_07_danny_04": {
+    "who": "danny",
+    "text": "...He put his belt on.",
+    "dir": "low, looking through the gap between two letters; no fear in it, only surprise",
+    "vo": true,
+    "audio_note": "open air, birds",
+    "beat": "co3.07_ending",
+    "when": "None"
+  },
+  "co4_04_ui_01": {
+    "who": "ui",
+    "text": "Item 1: memory card",
+    "vo": false,
+    "kind": "objective",
+    "beat": "co3.08_the_other_tape"
+  },
+  "co4_04_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "You keep saying \"we.\"",
+    "dir": "patient, across a table",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape"
+  },
+  "co4_04_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "There's one person on this footage.",
+    "dir": "gentle, turning the screen round",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape"
+  },
+  "co4_04_danny_01": {
+    "who": "danny",
+    "text": "Play the clap again. There's two claps.",
+    "dir": "urgent, sure of it, one finger on the table",
+    "vo": true,
+    "audio_note": "small room",
+    "beat": "co3.08_the_other_tape",
+    "when": "Danny's screen"
+  },
+  "co4_04_zoe_01": {
+    "who": "zoe",
+    "text": "Go back to the clap. That's two people.",
+    "dir": "urgent, sure of it",
+    "vo": true,
+    "audio_note": "small room",
+    "beat": "co3.08_the_other_tape",
+    "when": "Zoe's screen"
+  },
+  "co4_04_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "...Sounds like one to me.",
+    "dir": "has played it once more; almost sorry",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape",
+    "when": "after the clap from co1.01 has been played again"
+  },
+  "co3_08_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "The mall's own cameras are blank. All night. So what we have is your two phones.",
+    "dir": "dry, tired, reading; the same man as in the other night",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape"
+  },
+  "co3_08_danny_01": {
+    "who": "danny",
+    "text": "I was holding the camera.",
+    "dir": "low, small, as if that were a crime",
+    "vo": true,
+    "audio_note": "small room",
+    "beat": "co3.08_the_other_tape",
+    "when": "Danny's screen"
+  },
+  "co3_08_zoe_01": {
+    "who": "zoe",
+    "text": "I was holding the camera.",
+    "dir": "defensive, then not; hears it herself halfway through",
+    "vo": true,
+    "audio_note": "small room",
+    "beat": "co3.08_the_other_tape",
+    "when": "Zoe's screen"
+  },
+  "co3_08_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "That's two.",
+    "dir": "leaning closer; pleased for them",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape",
+    "when": "last clip"
+  },
+  "co3_08_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "So who's filming?",
+    "dir": "the other officer, chewing, after a pause; only asking",
+    "vo": true,
+    "audio_note": "body camera",
+    "beat": "co3.08_the_other_tape",
+    "when": "last clip"
+  },
+  "co_sys_ui_03": {
+    "who": "ui",
+    "text": "Look",
+    "vo": false,
+    "kind": "ping",
+    "beat": "sys"
+  },
+  "co_sys_ui_04": {
+    "who": "ui",
+    "text": "Don't look",
+    "vo": false,
+    "kind": "ping",
+    "beat": "sys"
+  },
+  "co_sys_ui_05": {
+    "who": "ui",
+    "text": "Wait",
+    "vo": false,
+    "kind": "ping",
+    "beat": "sys"
+  },
+  "co_sys_ui_06": {
+    "who": "ui",
+    "text": "Here",
+    "vo": false,
+    "kind": "ping",
+    "beat": "sys"
+  },
+  "co_tuck_danny_01": {
+    "who": "danny",
+    "text": "He moved my band. He made it neat.",
+    "dir": "low, looking at his wrist; half a laugh, no fun in it",
+    "vo": true,
+    "beat": "sys",
+    "when": "he has the first mark, 4 s after he is free"
+  },
+  "co_tuck_zoe_01": {
+    "who": "zoe",
+    "text": "He put my band on the other side. It's straighter.",
+    "dir": "flat, turning her hand in the light",
+    "vo": true,
+    "beat": "sys",
+    "when": "she has the first mark, 4 s after she is free"
+  },
+  "co_tuck_danny_02": {
+    "who": "danny",
+    "text": "They fit. That's what I don't like. They fit.",
+    "dir": "low, flexing white fingers; faster, then slower",
+    "vo": true,
+    "beat": "sys",
+    "when": "he has the second mark"
+  },
+  "co_tuck_zoe_02": {
+    "who": "zoe",
+    "text": "They don't come off.",
+    "dir": "practical, too fast; pulls at a white glove with her teeth",
+    "vo": true,
+    "beat": "sys",
+    "when": "she has the second mark"
+  },
+  "co_tuck_danny_03": {
+    "who": "danny",
+    "text": "What did he do to your face?",
+    "dir": "very quiet, his light on her",
+    "vo": true,
+    "beat": "sys",
+    "when": "she has the third mark and he sees her within 3 m"
+  },
+  "co_tuck_zoe_03": {
+    "who": "zoe",
+    "text": "Don't touch your mouth. Just... don't touch it.",
+    "dir": "very calm, low, her light on him; has a hand on his wrist",
+    "vo": true,
+    "beat": "sys",
+    "when": "he has the third mark and she sees him within 3 m"
+  },
+  "co_sys_ui_07": {
+    "who": "ui",
+    "text": "{n} watching you",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_sys_ui_08": {
+    "who": "ui",
+    "text": "REC",
+    "vo": false,
+    "beat": "sys",
+    "when": "beside the number, while the friend films and has you in the picture"
+  },
+  "co1_01_ui_03": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "co1.01_in_the_car"
+  },
+  "co1_01_cap_01": {
+    "who": "ui",
+    "text": "[clap]",
+    "vo": false,
+    "beat": "co1.01_in_the_car",
+    "when": "once in the car, and once more from the building"
+  },
+  "co1_03_ui_03": {
+    "who": "ui",
+    "text": "Take an end",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_cap_01": {
+    "who": "ui",
+    "text": "[a mattress drops]",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_03_cap_02": {
+    "who": "ui",
+    "text": "[a mattress slides down the escalator]",
+    "vo": false,
+    "beat": "co1.03_make_camp"
+  },
+  "co1_05_ui_03": {
+    "who": "ui",
+    "text": "Face the wall and count",
+    "vo": false,
+    "beat": "co1.05_thirty"
+  },
+  "co1_05_ui_04": {
+    "who": "ui",
+    "text": "Pull the curtain",
+    "vo": false,
+    "beat": "co1.05_thirty"
+  },
+  "co1_05_cap_01": {
+    "who": "ui",
+    "text": "[hangers swinging]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "the seeker has turned round"
+  },
+  "co1_05_cap_02": {
+    "who": "ui",
+    "text": "[coats, moved with care]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "a white glove hides the hider better"
+  },
+  "co1_05_cap_03": {
+    "who": "ui",
+    "text": "[phone buzzing]",
+    "vo": false,
+    "beat": "co1.05_thirty",
+    "when": "the hider was not found"
+  },
+  "co1_06_ui_02": {
+    "who": "ui",
+    "text": "Wind the crank",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_ui_03": {
+    "who": "ui",
+    "text": "Hold the ratchet",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_06_ui_04": {
+    "who": "ui",
+    "text": "Hold on",
+    "vo": false,
+    "beat": "co1.06_seventy_each",
+    "when": "it turns back"
+  },
+  "co1_06_cap_01": {
+    "who": "ui",
+    "text": "[the crank, turning back slowly]",
+    "vo": false,
+    "beat": "co1.06_seventy_each"
+  },
+  "co1_07_ui_02": {
+    "who": "ui",
+    "text": "Push the washer",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_03": {
+    "who": "ui",
+    "text": "Climb up",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_04": {
+    "who": "ui",
+    "text": "Feel for the ring",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_ui_05": {
+    "who": "ui",
+    "text": "Hold it still",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_cap_01": {
+    "who": "ui",
+    "text": "[small wheels, sliding]",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_07_cap_02": {
+    "who": "ui",
+    "text": "[a fall]",
+    "vo": false,
+    "beat": "co1.07_hold_it_still"
+  },
+  "co1_08_ui_03": {
+    "who": "ui",
+    "text": "Touch the rope",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_ui_04": {
+    "who": "ui",
+    "text": "Try the chair",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_ui_05": {
+    "who": "ui",
+    "text": "Call for help",
+    "vo": false,
+    "beat": "co1.08_one_person",
+    "when": "one bar of signal"
+  },
+  "co1_08_ui_06": {
+    "who": "ui",
+    "text": "Read the tag",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_08_cap_01": {
+    "who": "ui",
+    "text": "[a greased rope, slipping]",
+    "vo": false,
+    "beat": "co1.08_one_person"
+  },
+  "co1_06_ui_05": {
+    "who": "ui",
+    "text": "Stay together",
+    "vo": false,
+    "beat": "co1.06_seventy_each",
+    "kind": "objective",
+    "when": "he stands in the opening"
+  },
+  "co2_01_ui_04": {
+    "who": "ui",
+    "text": "Take the straps",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_05": {
+    "who": "ui",
+    "text": "Take the brake pin",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_07": {
+    "who": "ui",
+    "text": "Put it down",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other"
+  },
+  "co2_01_ui_09": {
+    "who": "ui",
+    "text": "West stairs. Bring it with you.",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other",
+    "kind": "objective"
+  },
+  "co2_01_ui_10": {
+    "who": "ui",
+    "text": "Down to the storage door",
+    "vo": false,
+    "beat": "co2.01_one_for_the_other",
+    "kind": "objective"
+  },
+  "co2_03_ui_04": {
+    "who": "ui",
+    "text": "Put your strap on",
+    "vo": false,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_03_ui_05": {
+    "who": "ui",
+    "text": "Lift",
+    "vo": false,
+    "beat": "co2.03_one_hollow"
+  },
+  "co2_04_ui_02": {
+    "who": "ui",
+    "text": "Take your end",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co2_05_ui_04": {
+    "who": "ui",
+    "text": "Drop it through the vent",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co2_05_ui_05": {
+    "who": "ui",
+    "text": "Hold your hand out",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co2_05_ui_06": {
+    "who": "ui",
+    "text": "Pick up the crank",
+    "vo": false,
+    "beat": "co2.05_four_feet",
+    "kind": "objective"
+  },
+  "co2_06_ui_04": {
+    "who": "ui",
+    "text": "Tip the drum in",
+    "vo": false,
+    "beat": "co2.06_how_heavy"
+  },
+  "co_cap_lighter": {
+    "who": "ui",
+    "text": "[lighter]",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co_cap_rope": {
+    "who": "ui",
+    "text": "[a rope, hand over hand]",
+    "vo": false,
+    "beat": "co2.06_how_heavy"
+  },
+  "co_cap_heavier": {
+    "who": "ui",
+    "text": "[heavier]",
+    "vo": false,
+    "beat": "co2.04_the_drum"
+  },
+  "co_cap_hum_stops": {
+    "who": "ui",
+    "text": "[the humming stops]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_joint": {
+    "who": "ui",
+    "text": "[a joint clicks]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_plastic": {
+    "who": "ui",
+    "text": "[plastic being folded]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co_cap_feet_two": {
+    "who": "ui",
+    "text": "[a second pair of feet on the glass]",
+    "vo": false,
+    "beat": "co2.05_four_feet"
+  },
+  "co_cap_finger": {
+    "who": "ui",
+    "text": "[a switch, pressed by somebody else]",
+    "vo": false,
+    "beat": "co2.02_hold_my_hand"
+  },
+  "co3_02_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Haul",
+    "vo": false,
+    "beat": "co3.02_bedtime"
+  },
+  "co3_02_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Hook it on",
+    "vo": false,
+    "beat": "co3.02_bedtime"
+  },
+  "co3_04_ui_08": {
+    "who": "ui",
+    "text": "[{Interact}] Get up",
+    "vo": false,
+    "beat": "co3.04_who_sits"
+  },
+  "co3_05_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Open the trunk",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Take the bar",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_08": {
+    "who": "ui",
+    "text": "[{Interact}] Take the jack",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_09": {
+    "who": "ui",
+    "text": "[{Interact}] Hit the chain",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_10": {
+    "who": "ui",
+    "text": "[{Interact}] Pull the doors open",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_11": {
+    "who": "ui",
+    "text": "[{Interact}] Wedge them",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_05_ui_12": {
+    "who": "ui",
+    "text": "[{Interact}] Get in",
+    "vo": false,
+    "beat": "co3.05_out_there_in_there"
+  },
+  "co3_06_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Push the jack in",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_06_ui_06": {
+    "who": "ui",
+    "text": "[{Interact}] Jack",
+    "vo": false,
+    "beat": "co3.06_forty_two"
+  },
+  "co3_07_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "co3.07_ending"
+  }
+}

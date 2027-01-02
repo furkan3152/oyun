@@ -1,0 +1,16 @@
+{
+  "name": "OneWatching.Net",
+  "rootNamespace": "OneWatching",
+  "references": [
+    "OneWatching.Core",
+    "Unity.Netcode.Runtime",
+    "Unity.Networking.Transport",
+    "Unity.Collections",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false
+}

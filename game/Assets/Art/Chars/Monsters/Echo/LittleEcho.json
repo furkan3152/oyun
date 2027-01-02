@@ -1,0 +1,81 @@
+{
+ "materials": {
+  "mat_echo_head": {
+   "BC": "little_echo_head_albedo.jpg",
+   "N": "little_echo_head_normal.png",
+   "MOS": "little_echo_head_mask.png"
+  },
+  "mat_echo_body": {
+   "BC": "little_echo_body_albedo.jpg",
+   "N": "little_echo_body_normal.png",
+   "MOS": "little_echo_body_mask.png"
+  },
+  "mat_echo_dress": {
+   "BC": "little_echo_dress_albedo.jpg",
+   "N": "little_echo_dress_normal.png",
+   "MOS": "little_echo_dress_mask.png",
+   "double_sided": true
+  },
+  "mat_echo_trim": {
+   "BC": "Assets/Art/Chars/Monsters/Mannequins/mannequin_trim_albedo.png",
+   "MOS": "Assets/Art/Chars/Monsters/Mannequins/mannequin_trim_mask.png"
+  },
+  "mat_echo_hair": {
+   "BC": "little_echo_hair_albedo.png",
+   "N": "little_echo_hair_normal.png",
+   "MOS": "little_echo_hair_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "echo_idle": {
+   "loop": false
+  },
+  "echo_eyes_closed": {
+   "loop": false
+  },
+  "echo_one_eye": {
+   "loop": false
+  },
+  "echo_blink": {
+   "loop": false
+  },
+  "echo_talk": {
+   "loop": true
+  },
+  "echo_arms_up": {
+   "loop": false
+  },
+  "echo_head_turn": {
+   "loop": false
+  },
+  "echo_ring_pull": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 0.45,
+  "triangles": {
+   "echo_Head": 3600,
+   "echo_Body": 1735,
+   "Parts": 4410,
+   "Dress": 4680,
+   "Hair": 1920
+  },
+  "bones": [
+   "Root",
+   "Body",
+   "Head",
+   "Mouth",
+   "PullRing",
+   "EyelidL",
+   "LeftArm",
+   "EyelidR",
+   "RightArm"
+  ],
+  "eyelids": "rotate EyelidL / EyelidR about the local-to-character x axis by 62 degrees to shut; the left one lags",
+  "mouth": "rotate Mouth about x, up to 10 degrees",
+  "ring": "move PullRing backwards, 0.115 m of string"
+ }
+}

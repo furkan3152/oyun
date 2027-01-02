@@ -1,0 +1,388 @@
+{
+ "fbx": "Peeky.fbx",
+ "animations": "Peeky_Anims.fbx",
+ "fps": 30,
+ "scale": 1.0,
+ "height_rest": 2.3,
+ "height_straight": 2.55,
+ "materials": {
+  "mat_peeky_fur": {
+   "BC": "peeky_fur_albedo.jpg",
+   "N": "peeky_fur_normal.jpg",
+   "MOS": "peeky_fur_mask.png"
+  },
+  "mat_peeky_parts": {
+   "BC": "peeky_parts_albedo.png",
+   "N": "peeky_parts_normal.png",
+   "MOS": "peeky_parts_mask.png"
+  },
+  "mat_peeky_porcelain": {
+   "BC": "peeky_parts_albedo.png",
+   "N": "peeky_parts_normal.png",
+   "MOS": "peeky_parts_mask.png"
+  }
+ },
+ "hidden": [
+  "Peeky_Inner"
+ ],
+ "variant_1996": {
+  "blendshape": "suit_1996",
+  "textures": "_1996",
+  "scale": 0.86
+ },
+ "postures": {
+  "Stand": {
+   "HipY": -0.01,
+   "HipZ": 0,
+   "HipPitch": 0,
+   "Spine": 0,
+   "Ground": 0,
+   "HandX": 0.45,
+   "HandZ": 0.07,
+   "FootX": 0.154,
+   "FootZ": -0.02,
+   "Roll": 0
+  },
+  "Walk": {
+   "HipY": -0.05,
+   "HipZ": 0,
+   "HipPitch": 2,
+   "Spine": 3,
+   "Ground": 0,
+   "HandX": 0.45,
+   "HandZ": 0.07,
+   "FootX": 0.12,
+   "FootZ": 0,
+   "Roll": 0
+  },
+  "Gallop": {
+   "HipY": -0.33,
+   "HipZ": 0.08,
+   "HipPitch": 32,
+   "Spine": 35,
+   "Ground": 1,
+   "HandX": 0.36,
+   "HandZ": 0.66,
+   "FootX": 0.12,
+   "FootZ": 0.05,
+   "Roll": 0
+  },
+  "Crouch": {
+   "HipY": -0.52,
+   "HipZ": -0.16,
+   "HipPitch": 18,
+   "Spine": 34,
+   "Ground": 0.5,
+   "HandX": 0.44,
+   "HandZ": 0.55,
+   "FootX": 0.17,
+   "FootZ": 0.06,
+   "Roll": 0
+  },
+  "Peek": {
+   "HipY": -0.035,
+   "HipZ": -0.08,
+   "HipPitch": 1,
+   "Spine": 3,
+   "Ground": 0,
+   "HandX": 0.45,
+   "HandZ": 0.1,
+   "FootX": 0.13,
+   "FootZ": -0.08,
+   "Roll": 9
+  },
+  "Sit": {
+   "HipY": -1.105,
+   "HipZ": -0.2,
+   "HipPitch": -14,
+   "Spine": 13,
+   "Ground": 0,
+   "HandX": 0.27,
+   "HandZ": 0.8,
+   "FootX": 0.2,
+   "FootZ": 0.62,
+   "Roll": 0
+  },
+  "Prone": {
+   "HipY": -1.05,
+   "HipZ": -0.75,
+   "HipPitch": 82,
+   "Spine": 4,
+   "Ground": 1,
+   "HandX": 0.52,
+   "HandZ": 0.8,
+   "FootX": 0.17,
+   "FootZ": -1.86,
+   "Roll": 0
+  },
+  "Lean": {
+   "HipY": -0.1,
+   "HipZ": -0.09,
+   "HipPitch": 17,
+   "Spine": 33,
+   "Ground": 0,
+   "HandX": 0.42,
+   "HandZ": 0.2,
+   "FootX": 0.154,
+   "FootZ": -0.02,
+   "Roll": 0
+  }
+ },
+ "tris": {
+  "Peeky_Eyes": 4114,
+  "Peeky_Fur": 33144,
+  "Peeky_Hands": 7312,
+  "Peeky_Inner": 4679,
+  "Peeky_Mouth": 4008,
+  "Peeky_Trim": 11556
+ },
+ "blendshapes": {
+  "Peeky_Eyes": [
+   "smile_wide",
+   "jaw_open",
+   "sad",
+   "head_tear",
+   "suit_1996",
+   "lens_iris"
+  ],
+  "Peeky_Fur": [
+   "smile_wide",
+   "jaw_open",
+   "sad",
+   "head_tear",
+   "suit_1996"
+  ],
+  "Peeky_Hands": [],
+  "Peeky_Inner": [],
+  "Peeky_Mouth": [
+   "smile_wide",
+   "jaw_open",
+   "sad",
+   "suit_1996"
+  ],
+  "Peeky_Trim": [
+   "smile_wide",
+   "jaw_open",
+   "sad",
+   "head_tear",
+   "suit_1996"
+  ]
+ },
+ "clips": {
+  "idle_sway": {
+   "loop": true,
+   "frames": 240,
+   "length": 8.0
+  },
+  "idle_peek": {
+   "loop": false,
+   "frames": 130,
+   "length": 4.3333,
+   "hold_from": 86
+  },
+  "walk_heavy": {
+   "loop": true,
+   "frames": 40,
+   "length": 1.3333,
+   "speed": 0.84,
+   "events": {
+    "footstep_L": 2,
+    "footstep_R": 22
+   }
+  },
+  "run_chase": {
+   "loop": true,
+   "frames": 20,
+   "length": 0.6667,
+   "speed": 6.0,
+   "events": {
+    "foot_L": 0,
+    "foot_R": 10,
+    "hand_R": 4,
+    "hand_L": 14
+   }
+  },
+  "stoop_door": {
+   "loop": false,
+   "frames": 80,
+   "length": 2.6667,
+   "speed": 0.84,
+   "events": {
+    "footstep_L": 2,
+    "footstep_R": 22,
+    "hand_on_frame": 14
+   }
+  },
+  "inspect_face": {
+   "loop": false,
+   "frames": 130,
+   "length": 4.3333,
+   "hold_from": 112
+  },
+  "grab": {
+   "loop": false,
+   "frames": 45,
+   "length": 1.5,
+   "hold_from": 36,
+   "events": {
+    "hit": 10
+   }
+  },
+  "kill_lunge": {
+   "loop": false,
+   "frames": 50,
+   "length": 1.6667,
+   "events": {
+    "scream": 13,
+    "hit": 17,
+    "bite": 37
+   },
+   "shapes": {
+    "jaw_open": [
+     [
+      0,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      12,
+      0.18
+     ],
+     [
+      14,
+      0.55
+     ],
+     [
+      17,
+      1
+     ],
+     [
+      33,
+      1
+     ],
+     [
+      37,
+      0.62
+     ],
+     [
+      41,
+      1
+     ],
+     [
+      50,
+      1
+     ]
+    ],
+    "lens_iris": [
+     [
+      0,
+      0.2
+     ],
+     [
+      8,
+      0.9
+     ],
+     [
+      13,
+      0
+     ],
+     [
+      50,
+      0
+     ]
+    ]
+   }
+  },
+  "wave": {
+   "loop": false,
+   "frames": 96,
+   "length": 3.2,
+   "loop_from": 16,
+   "loop_to": 64
+  },
+  "cover_eyes_peekaboo": {
+   "loop": false,
+   "frames": 150,
+   "length": 5.0,
+   "events": {
+    "cover": 16,
+    "peek": 70,
+    "boo": 102
+   },
+   "shapes": {
+    "lens_iris": [
+     [
+      0,
+      0.2
+     ],
+     [
+      66,
+      0.2
+     ],
+     [
+      72,
+      1
+     ],
+     [
+      98,
+      1
+     ],
+     [
+      104,
+      0
+     ],
+     [
+      150,
+      0.2
+     ]
+    ]
+   }
+  },
+  "dance_1996": {
+   "loop": true,
+   "frames": 128,
+   "length": 4.2667,
+   "events": {
+    "beat": 16
+   }
+  },
+  "sit_down": {
+   "loop": false,
+   "frames": 90,
+   "length": 3.0,
+   "hold_from": 70,
+   "events": {
+    "thump": 34
+   }
+  },
+  "hold_hand_walk": {
+   "loop": true,
+   "frames": 48,
+   "length": 1.6,
+   "speed": 0.62,
+   "events": {
+    "footstep_L": 2,
+    "footstep_R": 26
+   }
+  },
+  "collapse_sleep": {
+   "loop": false,
+   "frames": 120,
+   "length": 4.0,
+   "hold_from": 100,
+   "events": {
+    "knees": 20,
+    "thump": 33,
+    "head_drop": 52
+   }
+  },
+  "stand_statue": {
+   "loop": true,
+   "frames": 60,
+   "length": 2.0
+  }
+ }
+}

@@ -1,0 +1,533 @@
+{
+  "ui_player_pose": {
+    "who": "ui",
+    "text": "[{Pose}] Stand still",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hold_breath": {
+    "who": "ui",
+    "text": "[{HoldBreath}] Hold your breath",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_leave": {
+    "who": "ui",
+    "text": "[{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_film": {
+    "who": "ui",
+    "text": "[{Film}] Film it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_any": {
+    "who": "ui",
+    "text": "[{Interact}] Hide",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_booth": {
+    "who": "ui",
+    "text": "[{Interact}] Hide behind the photo booth curtain",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_curtain": {
+    "who": "ui",
+    "text": "[{Interact}] Hide behind the curtain",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_castle": {
+    "who": "ui",
+    "text": "[{Interact}] Crawl into the castle",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_stall": {
+    "who": "ui",
+    "text": "[{Interact}] Lock yourself in",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_locker": {
+    "who": "ui",
+    "text": "[{Interact}] Fit into the locker",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_ballpit": {
+    "who": "ui",
+    "text": "[{Interact}] Sink into the ball pit",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_fridge": {
+    "who": "ui",
+    "text": "[{Interact}] Climb into the dead fridge",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_wardrobe": {
+    "who": "ui",
+    "text": "[{Interact}] Get in with the coats",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_crate": {
+    "who": "ui",
+    "text": "[{Interact}] Fold yourself into the crate",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_rack": {
+    "who": "ui",
+    "text": "[{Interact}] Step in between the coats",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_rail": {
+    "who": "ui",
+    "text": "[{Interact}] Hang yourself in with the garment bags",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_under": {
+    "who": "ui",
+    "text": "[{Interact}] Crawl under it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_box": {
+    "who": "ui",
+    "text": "[{Interact}] Climb in",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_row": {
+    "who": "ui",
+    "text": "[{Interact}] Lie down between the seats",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_sheet": {
+    "who": "ui",
+    "text": "[{Interact}] Get under the sheet",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hide_deaf": {
+    "who": "ui",
+    "text": "[{Interact}] Climb in and pull it shut",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_rack": {
+    "who": "ui",
+    "text": "[{Peek}] Part the coats   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_rail": {
+    "who": "ui",
+    "text": "[{Peek}] Part the bags   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_curtain": {
+    "who": "ui",
+    "text": "[{Peek}] Open it a finger   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_curtain_good": {
+    "who": "ui",
+    "text": "[{Peek}] Open it a finger   [{Crouch}] Feet up   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_stall": {
+    "who": "ui",
+    "text": "[{Peek}] Look under the door   [{Interact}] Unlock",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_stall_good": {
+    "who": "ui",
+    "text": "[{Peek}] Look under the door   [{Crouch}] Feet up   [{Interact}] Unlock",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_under": {
+    "who": "ui",
+    "text": "[{Peek}] Slide to the edge   [{Interact}] Crawl out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_box": {
+    "who": "ui",
+    "text": "[{Move}] Shift it   [{Peek}] Eye to the hole   [{Interact}] Climb out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_box_still": {
+    "who": "ui",
+    "text": "[{Peek}] Eye to the hole   [{Interact}] Climb out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_locker": {
+    "who": "ui",
+    "text": "[{Peek}] Eyes to the slats   [{HoldBreath}] Hold your breath   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_booth": {
+    "who": "ui",
+    "text": "[{Peek}] Look round the curtain   [{Interact}] Step out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_row": {
+    "who": "ui",
+    "text": "[{Move}] Crawl along the row   [{Peek}] Look over the seats   [{Interact}] Get up",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_ballpit": {
+    "who": "ui",
+    "text": "[{Move}] Wade   [{Peek}] Come up to look   [{Interact}] Climb out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_sheet": {
+    "who": "ui",
+    "text": "[{Move}] One small step   [{HoldBreath}] Keep the cloth still   [{Interact}] Come out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_sheet_still": {
+    "who": "ui",
+    "text": "[{HoldBreath}] Keep the cloth still   [{Interact}] Come out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_in_deaf": {
+    "who": "ui",
+    "text": "[{Peek}] Open it a finger and listen   [{Interact}] Climb out",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_ladder_up": {
+    "who": "ui",
+    "text": "[{Interact}] Climb up",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_ladder_down": {
+    "who": "ui",
+    "text": "[{Interact}] Climb down",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hand_take": {
+    "who": "ui",
+    "text": "[{Interact}] Take his hand",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hand_let_go": {
+    "who": "ui",
+    "text": "[{Interact}] Let go",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take": {
+    "who": "ui",
+    "text": "[{Interact}] Take it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_backpack": {
+    "who": "ui",
+    "text": "[{Interact}] Put the backpack on",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_winding_handle": {
+    "who": "ui",
+    "text": "[{Interact}] Take the winding handle",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_flashlight": {
+    "who": "ui",
+    "text": "[{Interact}] Take Gary's torch",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_walkie": {
+    "who": "ui",
+    "text": "[{Interact}] Take the walkie-talkie",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_walt_map": {
+    "who": "ui",
+    "text": "[{Interact}] Take Walt's map",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_echo_doll": {
+    "who": "ui",
+    "text": "[{Interact}] Take the doll",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_windup_mouse": {
+    "who": "ui",
+    "text": "[{Interact}] Take the wind-up mouse",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_fuse_card": {
+    "who": "ui",
+    "text": "[{Interact}] Take the card of fuses",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_fuse": {
+    "who": "ui",
+    "text": "[{Interact}] Take the fuse",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_coin_tin": {
+    "who": "ui",
+    "text": "[{Interact}] Take the tin of coins",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_chalk": {
+    "who": "ui",
+    "text": "[{Interact}] Take the chalk",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_porcelain_hand": {
+    "who": "ui",
+    "text": "[{Interact}] Take the hand",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_fuel_can": {
+    "who": "ui",
+    "text": "[{Interact}] Lift the can. Both hands",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_repair_kit": {
+    "who": "ui",
+    "text": "[{Interact}] Take the mending kit",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_car_key": {
+    "who": "ui",
+    "text": "[{Interact}] Take the car key",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_note_4": {
+    "who": "ui",
+    "text": "[{Interact}] Take the list",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_clipboard": {
+    "who": "ui",
+    "text": "[{Interact}] Take the clipboard",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_appointment_book": {
+    "who": "ui",
+    "text": "[{Interact}] Take the appointment book",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_crackers": {
+    "who": "ui",
+    "text": "[{Interact}] Take the crackers",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_take_gauze": {
+    "who": "ui",
+    "text": "[{Interact}] Take the gauze",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hang": {
+    "who": "ui",
+    "text": "[{Interact}] Put it back",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hang_winding_handle": {
+    "who": "ui",
+    "text": "[{Interact}] Hang it back",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hang_flashlight": {
+    "who": "ui",
+    "text": "[{Interact}] Back in the cradle",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hang_walkie": {
+    "who": "ui",
+    "text": "[{Interact}] Back in the cradle",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_put_down": {
+    "who": "ui",
+    "text": "[{Throw}] Put it down",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_wind_mouse": {
+    "who": "ui",
+    "text": "[{Interact}] Wind it up and let it go",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_read_map": {
+    "who": "ui",
+    "text": "[{Interact}] Unfold the map",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_chalk_mark": {
+    "who": "ui",
+    "text": "[{Interact}] Mark it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_whisper_doll": {
+    "who": "ui",
+    "text": "[{Interact}] Tell her something and set her down",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_listen_walkie": {
+    "who": "ui",
+    "text": "[{Interact}] Press and listen",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_power_bank": {
+    "who": "ui",
+    "text": "Hold [{Flashlight}] to plug in her power bank",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hand_throw": {
+    "who": "ui",
+    "text": "[{Throw}] Into the bag   Hold [{Throw}] to throw it",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_player_hand_keep": {
+    "who": "ui",
+    "text": "[{Throw}] Into the bag   Hold [{Throw}] to put it down",
+    "when": "player prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_hide_occupied": {
+    "who": "ui",
+    "text": "Occupied",
+    "vo": false,
+    "beat": "sys"
+  }
+}

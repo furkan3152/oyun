@@ -1,0 +1,69 @@
+{
+ "materials": {
+  "mat_cloth_nell": {
+   "BC": "cloth_nell_albedo.jpg",
+   "N": "cloth_nell_normal.png",
+   "MOS": "cloth_nell_mask.png",
+   "double_sided": true
+  },
+  "mat_contestant_7_body": {
+   "BC": "contestant_7_body_albedo.jpg",
+   "N": "mannequin_f_body_normal.png",
+   "MOS": "mannequin_f_body_mask.png"
+  },
+  "mat_contestant_7_head": {
+   "BC": "contestant_7_head_albedo.jpg",
+   "N": "contestant_7_head_normal.png",
+   "MOS": "contestant_7_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_7_albedo.png"
+  },
+  "mat_sash": {
+   "BC": "mannequin_sash_albedo.png",
+   "N": "mannequin_sash_normal.png",
+   "MOS": "mannequin_sash_mask.png",
+   "double_sided": true
+  },
+  "mat_wig_nell": {
+   "BC": "wig_nell_albedo.png",
+   "N": "wig_nell_normal.png",
+   "MOS": "wig_nell_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_wave_low": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.914,
+  "triangles": {
+   "man_Head": 4200,
+   "man_Body": 3099,
+   "Lashes": 144,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 2999,
+   "Shoes": 760,
+   "Brooch": 160,
+   "Sash": 448,
+   "Hair": 1980
+  },
+  "poses": {
+   "pose_wave_low": "wave_low"
+  },
+  "number": 7,
+  "person": "Nell",
+  "dressed": [
+   "nell",
+   "cream"
+  ]
+ }
+}

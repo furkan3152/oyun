@@ -1,0 +1,55 @@
+{
+ "fbx": "Officer/Officer.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Officer_Head": 10465,
+  "Officer_Body": 39735,
+  "Officer_Hair": 17360
+ },
+ "meshes": {
+  "Officer_Head": [
+   "skin"
+  ],
+  "Officer_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Officer_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Officer_Body_BC.png",
+   "N": "T_Officer_Body_N.png",
+   "MOS": "T_Officer_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Officer_Hair_BC.png",
+   "N": "T_Officer_Hair_N.png",
+   "MOS": "T_Officer_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Officer_Head_BC.png",
+   "N": "T_Officer_Head_N.png",
+   "MOS": "T_Officer_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

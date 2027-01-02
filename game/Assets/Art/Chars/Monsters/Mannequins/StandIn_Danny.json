@@ -1,0 +1,73 @@
+{
+ "materials": {
+  "mat_band_collab": {
+   "BC": "Assets/Art/Props/Textures/T_w4_things.png",
+   "double_sided": true
+  },
+  "mat_cloth_danny": {
+   "BC": "cloth_danny_albedo.jpg",
+   "N": "cloth_danny_normal.png",
+   "MOS": "cloth_danny_mask.png",
+   "double_sided": true
+  },
+  "mat_cloth_shoes_white": {
+   "BC": "cloth_shoes_white_albedo.jpg",
+   "N": "cloth_shoes_white_normal.png",
+   "MOS": "cloth_shoes_white_mask.png",
+   "double_sided": true
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_albedo.png"
+  },
+  "mat_stand_in_danny_body": {
+   "BC": "mannequin_m_body_albedo.jpg",
+   "N": "mannequin_m_body_normal.png",
+   "MOS": "mannequin_m_body_mask.png"
+  },
+  "mat_stand_in_danny_head": {
+   "BC": "stand_in_danny_head_albedo.jpg",
+   "N": "stand_in_danny_head_normal.png",
+   "MOS": "stand_in_danny_head_mask.png"
+  },
+  "mat_wig_danny": {
+   "BC": "wig_danny_albedo.png",
+   "N": "wig_danny_normal.png",
+   "MOS": "wig_danny_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_stand_in_danny": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.939,
+  "triangles": {
+   "man_Head": 4200,
+   "man_Body": 1522,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 3899,
+   "Hood": 1024,
+   "Clothes.001": 900,
+   "Band": 192,
+   "Headphones": 1052,
+   "Hair": 1936
+  },
+  "poses": {
+   "pose_stand_in_danny": "stand"
+  },
+  "stands_for": "Danny",
+  "dressed": [
+   "danny",
+   "shoes_white"
+  ],
+  "band": "left"
+ }
+}

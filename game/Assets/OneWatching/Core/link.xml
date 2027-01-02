@@ -1,0 +1,14 @@
+<linker>
+  <!-- Services and chapters are found by reflection ([ServiceProvider], Chapter), so nothing in our own assemblies may be stripped. -->
+  <assembly fullname="OneWatching.Core" preserve="all" />
+  <assembly fullname="OneWatching.World" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Player" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Characters" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Minigames" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.UI" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Audio" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Story" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Net" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Net.Ugs" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="OneWatching.Modes" preserve="all" ignoreIfMissing="1" />
+</linker>

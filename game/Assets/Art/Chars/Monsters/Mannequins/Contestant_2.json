@@ -1,0 +1,68 @@
+{
+ "materials": {
+  "mat_cloth_yolanda": {
+   "BC": "cloth_yolanda_albedo.jpg",
+   "N": "cloth_yolanda_normal.png",
+   "MOS": "cloth_yolanda_mask.png",
+   "double_sided": true
+  },
+  "mat_contestant_2_body": {
+   "BC": "contestant_2_body_albedo.jpg",
+   "N": "mannequin_f_body_normal.png",
+   "MOS": "mannequin_f_body_mask.png"
+  },
+  "mat_contestant_2_head": {
+   "BC": "contestant_2_head_albedo.jpg",
+   "N": "contestant_2_head_normal.png",
+   "MOS": "contestant_2_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_2_albedo.png"
+  },
+  "mat_sash": {
+   "BC": "mannequin_sash_albedo.png",
+   "N": "mannequin_sash_normal.png",
+   "MOS": "mannequin_sash_mask.png",
+   "double_sided": true
+  },
+  "mat_wig_yolanda": {
+   "BC": "wig_yolanda_albedo.png",
+   "N": "wig_yolanda_normal.png",
+   "MOS": "wig_yolanda_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_present": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.897,
+  "triangles": {
+   "man_Head": 4600,
+   "man_Body": 4094,
+   "Lashes": 144,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 2700,
+   "Shoes": 760,
+   "Sash": 448,
+   "Hair": 1979
+  },
+  "poses": {
+   "pose_present": "present"
+  },
+  "number": 2,
+  "person": "Yolanda",
+  "dressed": [
+   "yolanda",
+   "oxblood"
+  ]
+ }
+}

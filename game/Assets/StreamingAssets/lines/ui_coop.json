@@ -1,0 +1,323 @@
+{
+  "co_err_port": {
+    "who": "ui",
+    "text": "Couldn't open a session. Another program may be using the port.",
+    "when": "host: no free port",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_unreachable": {
+    "who": "ui",
+    "text": "Nobody answered. Check the code, and that you're on the same network.",
+    "when": "join timed out",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_lost": {
+    "who": "ui",
+    "text": "The connection dropped.",
+    "when": "guest: line lost and not recovered",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_host_left": {
+    "who": "ui",
+    "text": "Your partner closed the session.",
+    "when": "guest: host left",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_kicked": {
+    "who": "ui",
+    "text": "The connection was closed because the data didn't add up.",
+    "when": "validation failed for too long",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_err_network": {
+    "who": "ui",
+    "text": "The network connection went away. Check your adapter and try again.",
+    "when": "transport failure",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_pending": {
+    "who": "ui",
+    "text": "{partner} is on the way. They join at the next checkpoint.",
+    "when": "host toast, partner reconnected late",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_you_pending": {
+    "who": "ui",
+    "text": "You join at the next checkpoint.",
+    "when": "guest, waiting",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_back": {
+    "who": "ui",
+    "text": "{partner} is back.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_left": {
+    "who": "ui",
+    "text": "{partner} is not connected. A mannequin does their part.",
+    "when": "toast, partner disconnected; a mannequin takes the nearest plinth",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_host_left": {
+    "who": "ui",
+    "text": "{partner} is not connected. A mannequin does their part.",
+    "when": "toast on the guest's machine, host disconnected",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_reconnecting": {
+    "who": "ui",
+    "text": "Connection lost. Trying again.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_paused": {
+    "who": "ui",
+    "text": "{partner} is in the menu. The mall isn't waiting.",
+    "when": "toast, partner opened the pause menu",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_caught_me": {
+    "who": "ui",
+    "text": "He's getting you ready. {partner} can take your hand.",
+    "when": "you are posed on a plinth, 30 s",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_freed_me": {
+    "who": "ui",
+    "text": "{partner} got you out.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_rescue_prompt": {
+    "who": "ui",
+    "text": "Take {partner}'s hand",
+    "when": "hold prompt at the plinth",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_rescue_goal": {
+    "who": "ui",
+    "text": "He has {partner}",
+    "when": "objective with marker, 30 s",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_ping_look_danny": {
+    "who": "danny",
+    "text": "Look at it!",
+    "dir": "fast and low, chest voice; an order between friends, not a scream",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_look_zoe": {
+    "who": "zoe",
+    "text": "Eyes on it. Now.",
+    "dir": "clipped, low, already scared for him",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_dont_danny": {
+    "who": "danny",
+    "text": "Don't look at him.",
+    "dir": "whisper, teeth together, not moving himself",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_dont_zoe": {
+    "who": "zoe",
+    "text": "Don't look. Do not look.",
+    "dir": "whisper; the second one slower",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_wait_danny": {
+    "who": "danny",
+    "text": "Wait. Wait, wait.",
+    "dir": "under his breath, one hand up behind his back",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_wait_zoe": {
+    "who": "zoe",
+    "text": "Hold on. Stop.",
+    "dir": "quiet, flat, head tilted, listening",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_here_danny": {
+    "who": "danny",
+    "text": "Over here!",
+    "dir": "half a whisper that wants to be a shout; an arm up",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_ping_here_zoe": {
+    "who": "zoe",
+    "text": "Danny! Here.",
+    "dir": "loud whisper, then small",
+    "vo": true,
+    "beat": "sys",
+    "when": "co-op ping, tap"
+  },
+  "co_stop_here": {
+    "who": "ui",
+    "text": "Good place to stop. It's saved.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_stop_not_saved": {
+    "who": "ui",
+    "text": "{partner}'s game couldn't save. Give it a moment before you stop.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_stop_not_saved_me": {
+    "who": "ui",
+    "text": "Your game couldn't save. Check your disk space before you stop.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_lost": {
+    "who": "ui",
+    "text": "Lost the connection to {partner}. Trying to get it back.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_partner_away": {
+    "who": "ui",
+    "text": "{partner} hasn't touched anything for a minute.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_wait_or_go": {
+    "who": "ui",
+    "text": "{partner} isn't connected. The code still works.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_wait_or_go_guest": {
+    "who": "ui",
+    "text": "{partner} isn't connected. When {partner} opens the game again, you'll find each other.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_open_again": {
+    "who": "ui",
+    "text": "Open the room again",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_two_nights": {
+    "who": "ui",
+    "text": "You two have two versions of this night. This one is further along.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_photo_save": {
+    "who": "ui",
+    "text": "Save my half as a picture",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_wait": {
+    "who": "ui",
+    "text": "Wait for {partner}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "co_go_on": {
+    "who": "ui",
+    "text": "Go on",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_voice": {
+    "who": "ui",
+    "text": "Are you two talking right now?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_voice_help": {
+    "who": "ui",
+    "text": "If you're on a call, Danny and Zoe keep quiet and leave the talking to you.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_hidden": {
+    "who": "ui",
+    "text": "Code hidden",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_show": {
+    "who": "ui",
+    "text": "Show for 10 seconds",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_show_help": {
+    "who": "ui",
+    "text": "Anyone who sees the code can try to join you.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_found": {
+    "who": "ui",
+    "text": "A game nearby",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_line_open": {
+    "who": "ui",
+    "text": "Ready. A friend anywhere can join with this code.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_line_house": {
+    "who": "ui",
+    "text": "This code only works on your own network. For a friend elsewhere, open port 7777 on your router, or use a private network tool you both trust.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_line_shared": {
+    "who": "ui",
+    "text": "Your provider shares one address between many homes, so nobody can call you directly. Let your friend host.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_line_port": {
+    "who": "ui",
+    "text": "Ask my router for a port",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_coop_line_port_help": {
+    "who": "ui",
+    "text": "Opens one port while you host, and closes it when you leave.",
+    "vo": false,
+    "beat": "sys"
+  }
+}

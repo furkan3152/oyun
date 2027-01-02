@@ -1,0 +1,65 @@
+{
+ "materials": {
+  "mat_cloth_greg": {
+   "BC": "cloth_greg_albedo.jpg",
+   "N": "cloth_greg_normal.png",
+   "MOS": "cloth_greg_mask.png",
+   "double_sided": true
+  },
+  "mat_cloth_shoes_white": {
+   "BC": "cloth_shoes_white_albedo.jpg",
+   "N": "cloth_shoes_white_normal.png",
+   "MOS": "cloth_shoes_white_mask.png",
+   "double_sided": true
+  },
+  "mat_contestant_3_body": {
+   "BC": "contestant_3_body_albedo.jpg",
+   "N": "mannequin_m_body_normal.png",
+   "MOS": "mannequin_m_body_mask.png"
+  },
+  "mat_contestant_3_head": {
+   "BC": "contestant_3_head_albedo.jpg",
+   "N": "contestant_3_head_normal.png",
+   "MOS": "contestant_3_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_3_albedo.png"
+  },
+  "mat_sash": {
+   "BC": "mannequin_sash_albedo.png",
+   "N": "mannequin_sash_normal.png",
+   "MOS": "mannequin_sash_mask.png",
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_hand_on_hip": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.935,
+  "triangles": {
+   "man_Head": 6300,
+   "man_Body": 3854,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 3099,
+   "Clothes.001": 900,
+   "Sash": 448
+  },
+  "poses": {
+   "pose_hand_on_hip": "hand_on_hip"
+  },
+  "number": 3,
+  "person": "Greg",
+  "dressed": [
+   "greg",
+   "shoes_white"
+  ]
+ }
+}

@@ -1,0 +1,86 @@
+{
+  "ui_world_open": {
+    "who": "ui",
+    "text": "Open",
+    "when": "door prompt",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_close": {
+    "who": "ui",
+    "text": "Close",
+    "when": "door prompt, open door",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_locked": {
+    "who": "ui",
+    "text": "Locked",
+    "when": "not used in the world",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_peek": {
+    "who": "ui",
+    "text": "Peek",
+    "when": "door prompt while crouching",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_ease_shut": {
+    "who": "ui",
+    "text": "Ease it shut",
+    "when": "door prompt while crouching at a door that is ajar",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_lift_grille": {
+    "who": "ui",
+    "text": "Lift the grille",
+    "when": "a grille somebody let down to a hand above the floor",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_light_button": {
+    "who": "ui",
+    "text": "Light",
+    "when": "button of a corridor lamp that goes out by itself",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_light_timer": {
+    "who": "ui",
+    "text": "Wind the light",
+    "when": "clockwork timer beside a corridor lamp",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_ladder_pull": {
+    "who": "ui",
+    "text": "Pull the ladder down",
+    "when": "folded ladder, from above",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_lift_call": {
+    "who": "ui",
+    "text": "Call the elevator",
+    "when": "button beside a lift door",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_lift_floor": {
+    "who": "ui",
+    "text": "Floor",
+    "when": "button inside the lift; the letter of the plate follows",
+    "vo": false,
+    "beat": "sys"
+  },
+  "ui_world_lift_blank": {
+    "who": "ui",
+    "text": "The button without a letter",
+    "when": "button inside the lift with a blank plate, worn more than the others",
+    "vo": false,
+    "beat": "sys"
+  }
+}

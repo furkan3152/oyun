@@ -1,0 +1,79 @@
+{
+ "materials": {
+  "mat_band_collab": {
+   "BC": "Assets/Art/Props/Textures/T_w4_things.png",
+   "double_sided": true
+  },
+  "mat_cloth_shoes_black": {
+   "BC": "cloth_shoes_black_albedo.jpg",
+   "N": "cloth_shoes_black_normal.png",
+   "MOS": "cloth_shoes_black_mask.png",
+   "double_sided": true
+  },
+  "mat_cloth_zoe": {
+   "BC": "cloth_zoe_albedo.jpg",
+   "N": "cloth_zoe_normal.png",
+   "MOS": "cloth_zoe_mask.png",
+   "double_sided": true
+  },
+  "mat_mannequin_f_body": {
+   "BC": "mannequin_f_body_albedo.jpg",
+   "N": "mannequin_f_body_normal.png",
+   "MOS": "mannequin_f_body_mask.png"
+  },
+  "mat_mannequin_f_head": {
+   "BC": "mannequin_f_head_albedo.jpg",
+   "N": "mannequin_f_head_normal.png",
+   "MOS": "mannequin_f_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_albedo.png"
+  },
+  "mat_wig_missy": {
+   "BC": "wig_missy_albedo.png",
+   "N": "wig_missy_normal.png",
+   "MOS": "wig_missy_mask.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "mat_wig_zoe": {
+   "BC": "wig_zoe_albedo.png",
+   "N": "wig_zoe_normal.png",
+   "MOS": "wig_zoe_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_stand_in_zoe": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.907,
+  "triangles": {
+   "man_Head": 5000,
+   "man_Body": 3130,
+   "Lashes": 144,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 2999,
+   "Clothes.001": 899,
+   "Band": 192,
+   "Hair": 2160
+  },
+  "poses": {
+   "pose_stand_in_zoe": "stand"
+  },
+  "stands_for": "Zoe",
+  "dressed": [
+   "zoe",
+   "shoes_black"
+  ],
+  "band": "right"
+ }
+}

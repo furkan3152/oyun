@@ -1,0 +1,227 @@
+{
+  "touch_move": {
+    "who": "ui",
+    "text": "Left thumb",
+    "beat": "sys"
+  },
+  "touch_look": {
+    "who": "ui",
+    "text": "Right thumb",
+    "beat": "sys"
+  },
+  "touch_run": {
+    "who": "ui",
+    "text": "Push further",
+    "beat": "sys"
+  },
+  "touch_crouch": {
+    "who": "ui",
+    "text": "Crouch",
+    "beat": "sys"
+  },
+  "touch_interact": {
+    "who": "ui",
+    "text": "Use",
+    "beat": "sys"
+  },
+  "touch_flashlight": {
+    "who": "ui",
+    "text": "Light",
+    "beat": "sys"
+  },
+  "touch_pose": {
+    "who": "ui",
+    "text": "Freeze",
+    "beat": "sys"
+  },
+  "touch_holdbreath": {
+    "who": "ui",
+    "text": "Hold breath",
+    "beat": "sys"
+  },
+  "touch_breathe": {
+    "who": "ui",
+    "text": "Breathe",
+    "beat": "sys"
+  },
+  "touch_film": {
+    "who": "ui",
+    "text": "Film",
+    "beat": "sys"
+  },
+  "touch_phone": {
+    "who": "ui",
+    "text": "Phone",
+    "beat": "sys"
+  },
+  "touch_pause": {
+    "who": "ui",
+    "text": "Pause",
+    "beat": "sys"
+  },
+  "touch_skip": {
+    "who": "ui",
+    "text": "Forward",
+    "beat": "sys"
+  },
+  "touch_talk": {
+    "who": "ui",
+    "text": "Sign",
+    "beat": "sys"
+  },
+  "touch_peek": {
+    "who": "ui",
+    "text": "Lean",
+    "beat": "sys"
+  },
+  "touch_lookback": {
+    "who": "ui",
+    "text": "Look back",
+    "beat": "sys"
+  },
+  "touch_throw": {
+    "who": "ui",
+    "text": "Throw",
+    "beat": "sys"
+  },
+  "touch_sign_0": {
+    "who": "ui",
+    "text": "LOOK",
+    "beat": "sys"
+  },
+  "touch_sign_1": {
+    "who": "ui",
+    "text": "DON'T LOOK",
+    "beat": "sys"
+  },
+  "touch_sign_2": {
+    "who": "ui",
+    "text": "WAIT",
+    "beat": "sys"
+  },
+  "touch_sign_3": {
+    "who": "ui",
+    "text": "HERE",
+    "beat": "sys"
+  },
+  "ui_tab_touch": {
+    "who": "ui",
+    "text": "TOUCH",
+    "beat": "sys"
+  },
+  "ui_tab_touch_help": {
+    "who": "ui",
+    "text": "Buttons on the glass, speed, vibration. Slide sideways on a line to change it.",
+    "beat": "sys"
+  },
+  "ui_set_sens_touch": {
+    "who": "ui",
+    "text": "Look speed",
+    "beat": "sys"
+  },
+  "ui_set_sens_touch_help": {
+    "who": "ui",
+    "text": "How far he turns when your right thumb moves. Slow is for aiming, a quick swipe turns him round.",
+    "beat": "sys"
+  },
+  "ui_set_touch_vibration": {
+    "who": "ui",
+    "text": "Vibration",
+    "beat": "sys"
+  },
+  "ui_set_touch_vibration_help": {
+    "who": "ui",
+    "text": "The phone shakes with his heart. Off: it lies still.",
+    "beat": "sys"
+  },
+  "ui_set_touch_aim": {
+    "who": "ui",
+    "text": "Wide reach",
+    "beat": "sys"
+  },
+  "ui_set_touch_aim_help": {
+    "who": "ui",
+    "text": "Things he can use are easier to pick out. It never helps you look at what you should look at.",
+    "beat": "sys"
+  },
+  "ui_set_touch_left": {
+    "who": "ui",
+    "text": "Left-handed",
+    "beat": "sys"
+  },
+  "ui_set_touch_left_help": {
+    "who": "ui",
+    "text": "Buttons and looking on the left, walking on the right.",
+    "beat": "sys"
+  },
+  "ui_set_touch_size": {
+    "who": "ui",
+    "text": "Button size",
+    "beat": "sys"
+  },
+  "ui_set_touch_size_help": {
+    "who": "ui",
+    "text": "The smallest is as wide as a fingertip.",
+    "beat": "sys"
+  },
+  "ui_set_touch_in": {
+    "who": "ui",
+    "text": "Buttons further in",
+    "beat": "sys"
+  },
+  "ui_set_touch_in_help": {
+    "who": "ui",
+    "text": "Moves them from the edge toward the middle, for short thumbs and large tablets.",
+    "beat": "sys"
+  },
+  "ui_set_touch_up": {
+    "who": "ui",
+    "text": "Buttons higher",
+    "beat": "sys"
+  },
+  "ui_set_touch_up_help": {
+    "who": "ui",
+    "text": "Moves them up, for a hand that holds the device in the middle.",
+    "beat": "sys"
+  },
+  "ui_set_touch_alpha": {
+    "who": "ui",
+    "text": "Button strength",
+    "beat": "sys"
+  },
+  "ui_set_touch_alpha_help": {
+    "who": "ui",
+    "text": "How clearly they stand on the picture.",
+    "beat": "sys"
+  },
+  "ui_set_touch_gyro": {
+    "who": "ui",
+    "text": "Turn the device to look",
+    "beat": "sys"
+  },
+  "ui_set_touch_gyro_help": {
+    "who": "ui",
+    "text": "Small turns of the phone turn his head as well. Not while he stands still on a plinth.",
+    "beat": "sys"
+  },
+  "ui_set_touch_gyro_sens": {
+    "who": "ui",
+    "text": "Turning speed",
+    "beat": "sys"
+  },
+  "ui_set_touch_gyro_sens_help": {
+    "who": "ui",
+    "text": "How far he turns when the device turns.",
+    "beat": "sys"
+  },
+  "ui_touch_skip": {
+    "who": "ui",
+    "text": "Tap: skip",
+    "beat": "sys"
+  },
+  "ui_touch_memory": {
+    "who": "ui",
+    "text": "This device has little memory. The game may close by itself.",
+    "beat": "sys"
+  }
+}

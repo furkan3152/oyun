@@ -1,0 +1,196 @@
+{
+  "e1_danny_01": {
+    "who": "danny",
+    "text": "Mom? I'm here.",
+    "dir": "comes in at the front door, the bag hits the floor; the words of his intro with nothing on them, only a son",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "e1_mom_01": {
+    "who": "mom",
+    "text": "Oh! Good. Sit, sit, it's hot.",
+    "dir": "flustered, delighted, from the hall; a laptop has just been clicked shut",
+    "vo": true,
+    "audio_note": "through the house",
+    "beat": "c1.07b_supper"
+  },
+  "e1_danny_02": {
+    "who": "danny",
+    "text": "Oh. We're still on.",
+    "dir": "mild, has noticed us; no show at all. Walks over and closes the laptop",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "e1_mom_03": {
+    "who": "mom",
+    "text": "You didn't take the warm one.",
+    "dir": "from the kitchen, putting plates down; she can hear what he is not wearing",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c1.07b_supper"
+  },
+  "e1_danny_03": {
+    "who": "danny",
+    "text": "Mom. It's June.",
+    "dir": "through his open bedroom door, grinning, the bag still on his back",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "e1_mom_04": {
+    "who": "mom",
+    "text": "Your dad filmed your whole third birthday. Forty minutes of you eating a cupcake.",
+    "dir": "from the kitchen over the plates; laughing before she gets to the end",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c1.07b_supper",
+    "when": "through the open door, while she puts down the second plate"
+  },
+  "e1_danny_04": {
+    "who": "danny",
+    "text": "Who's gonna watch forty minutes of that?",
+    "dir": "laughing, from the next room, half inside a drawer",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "e1_mom_05": {
+    "who": "mom",
+    "text": "I watched it last week.",
+    "dir": "simple, not sad; a fork is laid down",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c1.07b_supper"
+  },
+  "e1_danny_06": {
+    "who": "danny",
+    "text": "Actually, I gotta run back real quick. I forgot something.",
+    "dir": "cheerful, already turned round, through his own bedroom door; he believes it",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "after the third plate; he has not taken off his bag"
+  },
+  "e1_mom_06": {
+    "who": "mom",
+    "text": "It'll get cold.",
+    "dir": "from the kitchen; not a complaint. She knows",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c1.07b_supper"
+  },
+  "e1_danny_07": {
+    "who": "danny",
+    "text": "Are we expecting somebody?",
+    "dir": "counting plates through the doorway, amused, then not quite",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "NG+, after the fourth plate"
+  },
+  "e1_mom_07": {
+    "who": "mom",
+    "text": "You never know who's hungry.",
+    "dir": "warm, sets down one more plate",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c1.07b_supper",
+    "when": "NG+, after the fourth plate; answers e1_danny_07"
+  },
+  "e2_danny_01": {
+    "who": "danny",
+    "text": "Okay. New plan. I live here now.",
+    "dir": "whisper, settling in, reasonable; twenty seconds of nothing and he likes it here",
+    "vo": true,
+    "audio_note": "in a hiding place",
+    "beat": "c2.95_occupied",
+    "when": "20 s in the same hiding place, nothing hunts him"
+  },
+  "e2_danny_02": {
+    "who": "danny",
+    "text": "Rent's good. It's quiet. I could get a little lamp.",
+    "dir": "whisper, warming to it; looks round a space of one square meter",
+    "vo": true,
+    "audio_note": "in a hiding place",
+    "beat": "c2.95_occupied",
+    "when": "32 s"
+  },
+  "e2_danny_03": {
+    "who": "danny",
+    "text": "...Is that a pretzel?",
+    "dir": "whisper; all the fear pushed out by plain confusion",
+    "vo": true,
+    "audio_note": "in a hiding place",
+    "beat": "c2.95_occupied",
+    "when": "45 s, it slides under the door or curtain"
+  },
+  "e2_danny_04": {
+    "who": "danny",
+    "text": "It's warm. Why is it warm? ...Oh, it's so good.",
+    "dir": "whisper, chewing, suspicious; then lost to it",
+    "vo": true,
+    "audio_note": "in a hiding place, mouth full",
+    "beat": "c2.95_occupied",
+    "when": "52 s"
+  },
+  "e2_danny_05": {
+    "who": "danny",
+    "text": "Okay, so we're doing two now.",
+    "dir": "whisper, touched; a second one has come under the door",
+    "vo": true,
+    "audio_note": "in a hiding place",
+    "beat": "c2.95_occupied",
+    "when": "NG+, replaces 'Is that a pretzel?'"
+  },
+  "e2_danny_06": {
+    "who": "danny",
+    "text": "...Occupied.",
+    "dir": "tiny, polite, the voice one has in a restroom stall",
+    "vo": true,
+    "audio_note": "in a hiding place",
+    "beat": "c2.95_occupied",
+    "when": "75 s, No. 3 has opened and gently closed"
+  },
+  "e2_crowd_01": {
+    "who": "crowd",
+    "text": "[a door opens]",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "sound caption"
+  },
+  "e2_crowd_02": {
+    "who": "crowd",
+    "text": "[it closes, politely]",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "sound caption"
+  },
+  "e2_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "is there a light in there",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "25 s, count is 1. skip if a voicemail played in the last 60 s"
+  },
+  "e2_chat_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "did you eat it",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "58 s"
+  },
+  "e2_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you did not say thank you",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "64 s"
+  },
+  "e2_chat_04": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "it is all right . stay as long as you want",
+    "vo": false,
+    "beat": "c2.95_occupied",
+    "when": "70 s"
+  }
+}

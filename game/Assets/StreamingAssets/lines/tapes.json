@@ -1,0 +1,731 @@
+{
+  "t1_label": {
+    "who": "ui",
+    "text": "1. OPENING DAY",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_osd_01": {
+    "who": "ui",
+    "text": "JUN 13 1996  7:00 PM",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_01": {
+    "who": "ricky",
+    "text": "Good evening, Merryfield! I'm Ricky Valentine, and this is The Living Window!",
+    "dir": "huge, stretched vowels, velvet; opens his arms with his voice and rides the applause. A mall full of families, he owns it",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_02": {
+    "who": "ricky",
+    "text": "Eight contestants! Twenty-four hours! Last one standing goes on TV!",
+    "dir": "three punches, each bigger; leaves room after every one for the crowd to answer",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_03": {
+    "who": "ricky",
+    "text": "Now, the rules are easy, folks. Don't move, and smile. That's it! That's show business!",
+    "dir": "lets them in on a secret, half to the crowd; then the laugh line, a wink in \"show business\"",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_04": {
+    "who": "ricky",
+    "text": "And who do we have here? Lucky Number Seven! What's your name, sweetheart?",
+    "dir": "leaning in, sugary, slower; one girl now, not a crowd",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_nell_01": {
+    "who": "nell",
+    "text": "I'm Nell! Hi! The big yellow guy's my brother. Hi, Sammy!",
+    "dir": "nineteen, nervous and happy, too close to the mic; waves on \"Hi, Sammy\" and giggles out the end",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_05": {
+    "who": "ricky",
+    "text": "She brought family! And she brought a friend! Say hello, little lady!",
+    "dir": "delighted, tilts the microphone down to a doll; the voice one has for pets",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Hello! Good luck!",
+    "dir": "the doll's line, new out of the box; sunny, clean, a crowd says aww after it",
+    "vo": true,
+    "audio_note": "same take as c2_04_doll_01; brand-new toy speaker, vhs",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_06": {
+    "who": "ricky",
+    "text": "Looks like Number Eight got cold feet, folks!",
+    "dir": "waves a hand at an empty stand, easy laugh, moves right along; it costs him nothing",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ricky_07": {
+    "who": "ricky",
+    "text": "Now, they can't clap for themselves, so you'll have to do it! Let me hear you!",
+    "dir": "working the room, starts low, ends in a shout with his arms up",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_crowd_01": {
+    "who": "crowd",
+    "speaker": "Man in the crowd",
+    "voice": "crowd_man",
+    "text": "C'mon, clap!",
+    "dir": "friendly father type, elbow in his neighbor's ribs; smiling, close, over the noise",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t1_ngp_ricky": {
+    "who": "ricky",
+    "text": "Welcome back, folks!",
+    "dir": "the same sparkle as the greeting, half the volume, straight down the lens; somebody he knows has come in",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day",
+    "when": "NG+"
+  },
+  "t1_nell_02": {
+    "who": "nell",
+    "text": "What if I gotta stop?",
+    "dir": "sunny, only being practical; hands behind her back",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day",
+    "when": "after \"That's show business!\""
+  },
+  "t1_ricky_08": {
+    "who": "ricky",
+    "text": "Then you raise your hand, sweetheart! But you won't!",
+    "dir": "to the crowd, not to her; huge smile, the second sentence quicker than the first",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t2_label": {
+    "who": "ui",
+    "text": "2. HOUR 9: HIGHLIGHTS",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_osd_01": {
+    "who": "ui",
+    "text": "JUN 14 1996  4:06 AM",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_osd_02": {
+    "who": "ui",
+    "text": "JUN 14 1996  2:07 PM",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_ricky_01": {
+    "who": "ricky",
+    "text": "Nine hours, folks! Nobody's sat down, nobody's eaten, and nobody's complaining!",
+    "dir": "hoarse, twice as cheerful to make up for it; nine hours in, the applause has holes and he talks into them",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_01": {
+    "who": "crowd",
+    "speaker": "You",
+    "voice": "crowd_player",
+    "text": "Excuse me, is she...",
+    "dir": "young man, polite, unsure, close, first person; the last word is talked over and he lets it be",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_02": {
+    "who": "crowd",
+    "speaker": "Woman in the crowd",
+    "voice": "crowd_woman",
+    "text": "Shh, honey. She's working.",
+    "dir": "woman in her sixties, sweet, patting your arm; her eyes never leave the window. Weight on \"working\"",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_03": {
+    "who": "crowd",
+    "speaker": "Man in the crowd",
+    "voice": "crowd_man",
+    "text": "I know! Isn't she good?",
+    "dir": "man in his thirties, delighted, half shouting over applause; has taken the tap on his shoulder for joy",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_04": {
+    "who": "crowd",
+    "speaker": "Event staff",
+    "voice": "event_staff",
+    "text": "They can quit any time they want, hon. It's a contest.",
+    "dir": "staff girl with a headset, kind, busy; already looking at somebody else",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_05": {
+    "who": "crowd",
+    "speaker": "Man in the crowd",
+    "voice": "crowd_man",
+    "text": "Is this gonna go much longer? I'm parked in the fire lane.",
+    "dir": "man in his forties, mild, to his wife; not joking",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_ricky_02": {
+    "who": "ricky",
+    "text": "Oh, she's got jokes! Number Seven's got jokes, folks!",
+    "dir": "really tickled, laughs over a roar of laughter; repeats it because they liked it. Take one clean copy, it comes back in tape six",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_cap_doll": {
+    "who": "ui",
+    "text": "[the doll says something]",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_cap_roar": {
+    "who": "ui",
+    "text": "[the crowd roars with laughter]",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_06": {
+    "who": "crowd",
+    "speaker": "Night guard",
+    "voice": "guard_young",
+    "text": "You all right, miss?",
+    "dir": "thirty-six, Southern, shy; on his round, one hand on the glass. He speaks low because the building sleeps",
+    "vo": true,
+    "audio_note": "vhs, night, thin crowd",
+    "beat": "c3.04_tape_hour_nine",
+    "when": "4:06 AM part, the crowd is thin"
+  },
+  "t2_nell_01": {
+    "who": "nell",
+    "text": "I'm fine.",
+    "dir": "lips not moving; sunny on top, no air under it. The same two notes a man will use tonight at his own bedroom door",
+    "vo": true,
+    "audio_note": "vhs, night, thin crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t2_crowd_07": {
+    "who": "crowd",
+    "speaker": "Night guard",
+    "voice": "guard_young",
+    "text": "Okay. ...'Night, everybody.",
+    "dir": "wants to believe it; a step, then the goodnight over his shoulder, a whistle knocking on a zipper. The tune he will still have at sixty-six",
+    "vo": true,
+    "audio_note": "vhs, night, thin crowd",
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t3_label": {
+    "who": "ui",
+    "text": "3. SIGN-UPS",
+    "vo": false,
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_osd_01": {
+    "who": "ui",
+    "text": "JUN 13 1996  6:38 PM",
+    "vo": false,
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_prompt_sign": {
+    "who": "ui",
+    "text": "[{Interact}] Sign the sheet",
+    "vo": false,
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_prompt_wait": {
+    "who": "ui",
+    "text": "[{Interact}] Wait in line",
+    "vo": false,
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_written": {
+    "who": "ui",
+    "text": "De",
+    "vo": false,
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_obj": {
+    "who": "ui",
+    "text": "See what's on the tape",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_ricky_01": {
+    "who": "ricky",
+    "text": "Sign your name, get your number, get famous! It's that easy!",
+    "dir": "barking at shoppers going by, a warm-up, off to one side; every \"your\" a gift",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_nell_01": {
+    "who": "nell",
+    "text": "Are you nervous? Don't be. You literally just stand there.",
+    "dir": "turns round in line to a stranger; chatty, kind, up and down on her heels",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_crowd_01": {
+    "who": "crowd",
+    "speaker": "Sign-up table",
+    "voice": "signup_woman",
+    "text": "Last line, hon. Print it nice and big.",
+    "dir": "woman at a folding table, gum, taps the sheet with a pen; friendly by habit",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_ricky_02": {
+    "who": "ricky",
+    "text": "And you'll be our lucky eight!",
+    "dir": "slaps a sticker on your sleeve; close and loud, mint on his breath",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_crowd_02": {
+    "who": "crowd",
+    "speaker": "Woman outside",
+    "voice": "woman_outside",
+    "text": "Hon? Dinner!",
+    "dir": "woman in her forties calling out of a car window, two honks before it; impatient, loving. Ordinary, do not point at it",
+    "vo": true,
+    "audio_note": "vhs, far, outdoors",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t3_ricky_03": {
+    "who": "ricky",
+    "text": "Don't go far, Number Eight! We start at seven!",
+    "dir": "calls after you across the whole floor, still smiling, already behind you",
+    "vo": true,
+    "audio_note": "vhs, hand mic, far",
+    "beat": "c2.90_tape_number_eight"
+  },
+  "t4_label": {
+    "who": "ui",
+    "text": "4. MASCOT TRYOUT",
+    "vo": false,
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_osd_01": {
+    "who": "ui",
+    "text": "MAY 4 1996  11:20 AM",
+    "vo": false,
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_obj": {
+    "who": "ui",
+    "text": "Make her laugh",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_sam_01": {
+    "who": "sam",
+    "text": "It smells like soup in here.",
+    "dir": "twenty-three, a mascot head on, voice boxed in; very grave. He knows it will get her",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_nell_01": {
+    "who": "nell",
+    "text": "Do the walk. Sammy, do the walk!",
+    "dir": "laughing already, bossy little sister; one clap",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_nell_02": {
+    "who": "nell",
+    "text": "Stop, stop, I can't breathe!",
+    "dir": "helpless, happy, wheezing with laughter; only happy, nothing else in it",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_sam_02": {
+    "who": "sam",
+    "text": "Are you laughing? I can't tell if you're laughing.",
+    "dir": "playful, turning the wrong way to find her",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_sam_03": {
+    "who": "sam",
+    "text": "I can't see a thing in here.",
+    "dir": "bumps into something, amused, goes on dancing",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_nell_03": {
+    "who": "nell",
+    "text": "You don't have to see me. I can see you.",
+    "dir": "gets her breath, wipes her eyes; offhand, sweet, thrown away",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_crowd_01": {
+    "who": "crowd",
+    "speaker": "Events manager",
+    "voice": "events_manager",
+    "text": "Don't talk in the suit, pal. Peeky doesn't talk. Peeky smiles.",
+    "dir": "bored man with a clipboard and a coffee; policy, no threat",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t4_crowd_02": {
+    "who": "crowd",
+    "speaker": "Events manager",
+    "voice": "events_manager",
+    "text": "All right. You're hired. Don't throw up in it.",
+    "dir": "the same man, already walking off",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t5_label": {
+    "who": "ui",
+    "text": "5. LITTLE ECHO: STORE DEMO",
+    "vo": false,
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_osd_01": {
+    "who": "ui",
+    "text": "JUN 12 1996  3:45 PM",
+    "vo": false,
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_prompt_whisper": {
+    "who": "ui",
+    "text": "[{Interact}] Whisper",
+    "vo": false,
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_obj": {
+    "who": "ui",
+    "text": "Record her lines",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_crowd_01": {
+    "who": "crowd",
+    "speaker": "Toy store clerk",
+    "voice": "clerk",
+    "text": "Go on, whisper something. She'll say it right back.",
+    "dir": "woman of seventy behind a counter, gentle; has given this demo a thousand times and still likes it",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_nell_01": {
+    "who": "nell",
+    "text": "Hello! Good luck!",
+    "dir": "her own voice, no speaker; the doll's rhythm to the letter, because this is where the doll got it",
+    "vo": true,
+    "audio_note": "same take as c2_04_doll_01 without the toy speaker, vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_crowd_02": {
+    "who": "crowd",
+    "speaker": "Toy store clerk",
+    "voice": "clerk",
+    "text": "First try! That's two. You've got room for one more.",
+    "dir": "impressed, a soft clap on the counter",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_nell_02": {
+    "who": "nell",
+    "text": "I'll save it.",
+    "dir": "light, tucks the doll under her arm",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_crowd_03": {
+    "who": "crowd",
+    "speaker": "Toy store clerk",
+    "voice": "clerk",
+    "text": "For what?",
+    "dir": "only making conversation, winding the little key",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t5_nell_03": {
+    "who": "nell",
+    "text": "I don't know. In case.",
+    "dir": "a shrug and a smile; not important to her at all",
+    "vo": true,
+    "audio_note": "vhs",
+    "beat": "c4.91_tape_little_echo"
+  },
+  "t6_label": {
+    "who": "ui",
+    "text": "6. HOUR 19: RAW",
+    "vo": false,
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_osd_01": {
+    "who": "ui",
+    "text": "JUN 14 1996  2:07 PM",
+    "vo": false,
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Sammy? I don't feel good.",
+    "dir": "whispered, small, polite, a little ashamed to bother him; close to the doll, so that nobody else hears. Never a cry",
+    "vo": true,
+    "audio_note": "clean toy speaker, vhs",
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_ricky_02": {
+    "who": "ricky",
+    "text": "Oh, she's got jokes! Number Seven's got jokes, folks!",
+    "vo": false,
+    "audio_ref": "t2_ricky_02",
+    "audio_note": "vhs, hand mic; the same take as in tape two, so that one hears it is a habit",
+    "beat": "c3.10_tape_the_line",
+    "when": "right after the doll line, over the laugh"
+  },
+  "t6_crowd_01": {
+    "who": "crowd",
+    "speaker": "Girl at the back",
+    "voice": "girl_back",
+    "text": "Hey. I think she's sick.",
+    "dir": "girl of about eighteen, back of the crowd; raises her voice a little, not sure she is allowed to",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_crowd_02": {
+    "who": "crowd",
+    "speaker": "Woman in the crowd",
+    "voice": "crowd_woman",
+    "text": "Shh, hon.",
+    "dir": "the same sweet voice as in tape two; does not even turn round",
+    "vo": true,
+    "audio_note": "vhs, in the crowd",
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_ricky_01": {
+    "who": "ricky",
+    "text": "Give it up for Number Seven, folks! Give it up!",
+    "dir": "total sincerity over swelling applause; he has not noticed either",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_cap_laugh": {
+    "who": "ui",
+    "text": "[the crowd laughs]",
+    "vo": false,
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_cap_applause": {
+    "who": "ui",
+    "text": "[applause]",
+    "vo": false,
+    "beat": "c3.10_tape_the_line"
+  },
+  "t6_ricky_03": {
+    "who": "ricky",
+    "text": "Look at that, she's waving! Wave back, folks!",
+    "dir": "delighted, half a beat too fast; waves back himself",
+    "vo": true,
+    "audio_note": "vhs, hand mic",
+    "beat": "c3.10_tape_the_line",
+    "when": "Nell has raised one hand"
+  },
+  "t6_ui_01": {
+    "who": "ui",
+    "text": "[{Interact}] Wave",
+    "vo": false,
+    "beat": "c3.10_tape_the_line",
+    "when": "replaces the clap prompt"
+  },
+  "t6_crowd_03": {
+    "who": "crowd",
+    "speaker": "Girl at the back",
+    "voice": "girl_back",
+    "text": "She's not—",
+    "dir": "louder than before, all her courage in it; cut off by the roar",
+    "vo": true,
+    "audio_note": "vhs, in the crowd, cut off mid-word",
+    "beat": "c3.10_tape_the_line",
+    "when": "while everybody waves"
+  },
+  "t7_label": {
+    "who": "ui",
+    "text": "7. PEEKY CAM",
+    "vo": false,
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_osd_01": {
+    "who": "ui",
+    "text": "JUN 14 1996  2:05 PM",
+    "vo": false,
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_obj": {
+    "who": "ui",
+    "text": "Keep them happy",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_prompt_dance": {
+    "who": "ui",
+    "text": "[{HoldBreath}] Dance",
+    "vo": false,
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_sam_01": {
+    "who": "sam",
+    "text": "Fogged up again. Okay. Okay. Big smile.",
+    "dir": "worn out, nineteen hours in, breath loud against the mask; puts the smile on although nobody can see it",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_ricky_01": {
+    "who": "ricky",
+    "text": "Hour nineteen, folks! Give it up for Number Seven!",
+    "dir": "booming, outside; heard through foam and plush, more bass than words",
+    "vo": true,
+    "audio_note": "vhs, heard from inside the foam head",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_crowd_01": {
+    "who": "crowd",
+    "speaker": "Events manager",
+    "voice": "events_manager",
+    "text": "Don't stop, pal! They're eating it up!",
+    "dir": "shouts encouragement at the big yellow suit; heard from inside it",
+    "vo": true,
+    "audio_note": "vhs, heard from inside the foam head",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_sam_02": {
+    "who": "sam",
+    "text": "Listen to that, Nell. They love you.",
+    "dir": "panting, proud, grinning in the dark; she cannot hear him and he does not mind",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_sam_03": {
+    "who": "sam",
+    "text": "Five more hours, okay? Then pancakes. I'm buying.",
+    "dir": "between two dance steps, no breath, cheerful for her sake",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_doll_01": {
+    "who": "nell",
+    "speaker": "Little Echo",
+    "text": "Sammy? I don't feel good.",
+    "vo": false,
+    "audio_ref": "t6_doll_01",
+    "audio_note": "same take, almost lost under the crowd",
+    "beat": "c4.90_tape_inside",
+    "when": "player has stopped dancing for 10 s"
+  },
+  "t7_sam_04": {
+    "who": "sam",
+    "text": "...Nell?",
+    "dir": "has stopped dancing; the cheering has gone thin. A simple question, not loud",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c4.90_tape_inside",
+    "when": "after the doll, only if the player stopped dancing"
+  },
+  "t7_sam_05": {
+    "who": "sam",
+    "text": "That's my sister, everybody! That's my sister!",
+    "dir": "shouts it at a crowd that cannot hear him; nothing but pride",
+    "vo": true,
+    "audio_note": "vhs, inside a foam head",
+    "beat": "c4.90_tape_inside",
+    "when": "tape ends and the player never stopped dancing"
+  },
+  "t7_cap_cheer": {
+    "who": "ui",
+    "text": "[muffled cheering]",
+    "vo": false,
+    "beat": "c4.90_tape_inside"
+  },
+  "t7_cap_stop": {
+    "who": "ui",
+    "text": "[the cheering thins]",
+    "vo": false,
+    "beat": "c4.90_tape_inside"
+  },
+  "t_prompt_ask": {
+    "who": "ui",
+    "text": "[{Interact}] Ask for help",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  },
+  "t_prompt_clap": {
+    "who": "ui",
+    "text": "[{Interact}] Clap",
+    "vo": false,
+    "beat": "c3.03_tape_opening_day"
+  },
+  "t_prompt_dance": {
+    "who": "ui",
+    "text": "[{Interact}] Dance",
+    "vo": false,
+    "beat": "c2.91_tape_mascot_tryout"
+  },
+  "t_prompt_tap": {
+    "who": "ui",
+    "text": "[{Interact}] Tap their shoulder",
+    "vo": false,
+    "beat": "c3.04_tape_hour_nine"
+  }
+}

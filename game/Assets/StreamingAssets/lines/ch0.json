@@ -1,0 +1,668 @@
+{
+  "c0_01_ui_01": {
+    "who": "ui",
+    "text": "DON'T MOVE.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c0.01_cold_open",
+    "when": "objective"
+  },
+  "c0_01_ui_02": {
+    "who": "ui",
+    "text": "Hold still",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "prompt: pose"
+  },
+  "c0_01_ui_03": {
+    "who": "ui",
+    "text": "Hold your breath",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "prompt: breath"
+  },
+  "c0_01_ricky_01": {
+    "who": "ricky",
+    "speaker": "Voice",
+    "text": "Don't move, sweetheart. You're doing great.",
+    "dir": "close, smiling, sugary; quiet, no hurry, bent down just beside the lens. She is nineteen and he talks to her as one talks to a child. A full floor is watching and he has felt her shake",
+    "vo": true,
+    "audio_note": "stage mic",
+    "beat": "c0.01_cold_open"
+  },
+  "c0_01_crowd_01": {
+    "who": "crowd",
+    "speaker": "Crowd",
+    "text": "[crowd] Awww!",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "sound caption, player flinches"
+  },
+  "c0_01_crowd_02": {
+    "who": "crowd",
+    "speaker": "Crowd",
+    "text": "[crowd cheers]",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "sound caption, player holds still 5 s"
+  },
+  "c0_01_ricky_02": {
+    "who": "ricky",
+    "speaker": "Voice",
+    "text": "Oop! That's all right. They love you anyway.",
+    "dir": "amused, forgiving, half to the crowd; a step further off than before, warm. The girl has just flinched and the crowd has laughed",
+    "vo": true,
+    "audio_note": "stage mic",
+    "beat": "c0.01_cold_open",
+    "when": "first flinch"
+  },
+  "c0_01_ricky_03": {
+    "who": "ricky",
+    "speaker": "Voice",
+    "text": "Look at that. Nobody's going anywhere.",
+    "dir": "proud, a little too pleased, soft; almost to himself, off to one side. She has stood still for half a minute; the lights are about to go",
+    "vo": true,
+    "audio_note": "stage mic",
+    "beat": "c0.01_cold_open",
+    "when": "0:28, just before the lights go"
+  },
+  "c0_01_crowd_03": {
+    "who": "crowd",
+    "text": "[one person clapping]",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "sound caption, 0:35"
+  },
+  "c0_01_ui_04": {
+    "who": "ui",
+    "text": "1 watching",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "HUD, after the hand"
+  },
+  "c0_01_ui_05": {
+    "who": "ui",
+    "text": "7",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "name tag"
+  },
+  "c0_01_ui_06": {
+    "who": "ui",
+    "text": "8",
+    "vo": false,
+    "beat": "c0.01_cold_open",
+    "when": "name tag, NG+"
+  },
+  "c0_02_mom_01": {
+    "who": "mom",
+    "text": "Pot roast's almost done. It's the fourteenth, honey.",
+    "dir": "gentle, casual on purpose; a tiny stop before \"It's the fourteenth.\" She stands in the hall with a dish towel and does not try the handle. Normal volume, through the door",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.02_refresh"
+  },
+  "c0_02_danny_01": {
+    "who": "danny",
+    "text": "Five minutes!",
+    "dir": "automatic, half a call over his shoulder without turning round; eyes on the screen, no unkindness in it",
+    "vo": true,
+    "beat": "c0.02_refresh"
+  },
+  "c0_02_mom_02": {
+    "who": "mom",
+    "text": "That's what you said five minutes ago.",
+    "dir": "fond, already walking away, the last words from the kitchen end of the hall; she has had this exact talk most evenings since April",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.02_refresh"
+  },
+  "c0_02_danny_02": {
+    "who": "danny",
+    "text": "Okay. Big moment. Aaand... refresh.",
+    "dir": "quiet mock game-show voice for nobody; alone at the desk, one finger on the button, enjoying it a bit",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "first refresh"
+  },
+  "c0_02_danny_03": {
+    "who": "danny",
+    "text": "Eleven.",
+    "dir": "flat, reads a number off a screen; all the show gone out of it in one breath",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "after first refresh"
+  },
+  "c0_02_danny_04": {
+    "who": "danny",
+    "text": "Maybe it's stuck.",
+    "dir": "low, reasonable, nearly believes it; already clicking again",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "after second refresh"
+  },
+  "c0_02_danny_05": {
+    "who": "danny",
+    "text": "...It's not stuck.",
+    "dir": "a short breath out through the nose, almost a laugh; quiet",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "after third refresh"
+  },
+  "c0_02_danny_06": {
+    "who": "danny",
+    "text": "Three hundred and twelve subscribers. Where are you guys? Are you okay?",
+    "dir": "joking with the number, light and dry; \"Are you okay?\" comes out more sincere than he meant. Low, close, tired",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "player hovers the subscriber count"
+  },
+  "c0_02_danny_07": {
+    "who": "danny",
+    "text": "If you put eleven people in this room, it'd be a lot of people.",
+    "dir": "thinking out loud, slow, trying to be fair to himself; the page has just refreshed by itself and nothing changed",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "idle, first auto-refresh"
+  },
+  "c0_02_danny_08": {
+    "who": "danny",
+    "text": "...It's not a big room.",
+    "dir": "dry, quieter; he has looked round the room",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "idle, right after"
+  },
+  "c0_02_danny_09": {
+    "who": "danny",
+    "text": "'You looked tired at six twelve.' ...Cool. Totally normal.",
+    "dir": "reads the first part slowly, word by word; then too easy. Low; he leans back from the screen a little",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "comment opened"
+  },
+  "c0_02_danny_10": {
+    "who": "danny",
+    "text": "Okay. That guy's gonna kill me someday.",
+    "dir": "dry, to himself, clicking it away; a joke he would take back in nine hours",
+    "vo": true,
+    "beat": "c0.02_refresh"
+  },
+  "c0_02_danny_11": {
+    "who": "danny",
+    "text": "Twelve. Huh. Somebody new.",
+    "dir": "surprised, quietly pleased; reads it twice before he says it. Low",
+    "vo": true,
+    "beat": "c0.02_refresh",
+    "when": "NG+, replaces the first 'Eleven.'"
+  },
+  "c0_02_ui_01": {
+    "who": "ui",
+    "text": "DannyIsHere",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "channel name"
+  },
+  "c0_02_ui_02": {
+    "who": "ui",
+    "text": "312 subscribers",
+    "vo": false,
+    "beat": "c0.02_refresh"
+  },
+  "c0_02_ui_03": {
+    "who": "ui",
+    "text": "I Ate Every Free Sample In Town (They Learned My Name)",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "latest upload, title"
+  },
+  "c0_02_ui_04": {
+    "who": "ui",
+    "text": "Views: 11",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "analytics, page cut off right below"
+  },
+  "c0_02_ui_05": {
+    "who": "ui",
+    "text": "Views: 12",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "analytics, NG+; and, alone on black, the last thing after every ending: c0_02_ui_04 turns into it with one mouse click"
+  },
+  "c0_02_ui_06": {
+    "who": "ui",
+    "text": "Unique viewers: 2",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "analytics, NG+"
+  },
+  "c0_02_ui_07": {
+    "who": "ui",
+    "text": "Refresh",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "button"
+  },
+  "c0_02_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "watched it 4 times. you looked tired at 6:12",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "lands at least 60 s after Mom's last line and 60 s before her next one in c0.03"
+  },
+  "c0_02_chat_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "what is the name of that cheese",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "older upload, visible if scrolled"
+  },
+  "c0_02_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "your lamp is on again ..",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "older upload, visible if scrolled"
+  },
+  "c0_02_note_01": {
+    "who": "note",
+    "text": "EAT.\n—Mom",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "Post-it on the monitor"
+  },
+  "c0_02_note_02": {
+    "who": "note",
+    "text": "06/14",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "printed date on the framed photo"
+  },
+  "c0_02_note_03": {
+    "who": "note",
+    "text": "DANNY\nMARCH '97 –",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "shoebox of small video tapes on the shelf, his mother's round hand; readable if one looks at the shelf, never lit. Nothing stands after the dash"
+  },
+  "c0_02_note_04": {
+    "who": "note",
+    "text": "KITCHEN\nCABLES\nWEDDINGS\nKITCHEN 2",
+    "vo": false,
+    "beat": "c0.02_refresh",
+    "when": "moving boxes along the wall, his own block letters, tape uncut"
+  },
+  "c0_03_ui_01": {
+    "who": "ui",
+    "text": "Pack your bag",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c0.03_go_live",
+    "when": "objective"
+  },
+  "c0_03_ui_02": {
+    "who": "ui",
+    "text": "Pack your bag: camera, power bank, auto-follow rig",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c0.03_go_live",
+    "when": "objective, 4 min hint"
+  },
+  "c0_03_ui_03": {
+    "who": "ui",
+    "text": "24 HOURS IN A SUPERSTORE",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "rival video title"
+  },
+  "c0_03_ui_04": {
+    "who": "ui",
+    "text": "2.1M views",
+    "vo": false,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_crowd_01": {
+    "who": "crowd",
+    "speaker": "Video",
+    "voice": "rival_creator",
+    "text": "Twenty-four hours in a superstore. It is hour one, and I have already found the beds.",
+    "dir": "slick young man filming himself, loud, selling every word; plays from tinny laptop speakers across the desk",
+    "vo": true,
+    "audio_note": "laptop",
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_01": {
+    "who": "danny",
+    "text": "Two point one million people watched a man take a nap. I take naps.",
+    "dir": "dry, reads the number off the screen, then talks to the bag he is pulling out from under the desk. Jealous and knows it",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_02": {
+    "who": "danny",
+    "text": "Merryfield closes for good tonight. Who's gonna kick me out? Tomorrow it's not even a mall.",
+    "dir": "talking himself into it, faster with each sentence; quiet, so she will not hear it through the wall",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_03": {
+    "who": "danny",
+    "text": "Camera. Fully charged, for once in its life.",
+    "dir": "checking a list out loud, pleased; low, hands busy",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "camera picked up"
+  },
+  "c0_03_danny_04": {
+    "who": "danny",
+    "text": "Power bank. Because I learn from my mistakes. ...One of them.",
+    "dir": "mock proud; then a short stop, and honest. Low, hands in the bag",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "power bank picked up"
+  },
+  "c0_03_note_01": {
+    "who": "note",
+    "text": "AUTO-FOLLOW RIG\nNever film alone again!",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "box copy, readable while it goes in the bag"
+  },
+  "c0_03_ui_05": {
+    "who": "ui",
+    "text": "Thumbnails",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "album"
+  },
+  "c0_03_ui_06": {
+    "who": "ui",
+    "text": "Food (rejected)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "album"
+  },
+  "c0_03_ui_07": {
+    "who": "ui",
+    "text": "Normal",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "album, locked"
+  },
+  "c0_03_ui_08": {
+    "who": "ui",
+    "text": "me, shocked (left)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Thumbnails, photo caption"
+  },
+  "c0_03_ui_09": {
+    "who": "ui",
+    "text": "me, shocked (right)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Thumbnails, photo caption"
+  },
+  "c0_03_ui_10": {
+    "who": "ui",
+    "text": "me pointing at nothing. add something later",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Thumbnails, photo caption"
+  },
+  "c0_03_ui_11": {
+    "who": "ui",
+    "text": "soup",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Food, photo caption"
+  },
+  "c0_03_ui_12": {
+    "who": "ui",
+    "text": "soup, but from above",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Food, photo caption"
+  },
+  "c0_03_ui_13": {
+    "who": "ui",
+    "text": "do not post the lasagna",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "Food, photo caption"
+  },
+  "c0_03_ui_14": {
+    "who": "ui",
+    "text": "Enter code",
+    "vo": false,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_ui_15": {
+    "who": "ui",
+    "text": "Nope.",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "wrong code"
+  },
+  "c0_03_danny_05": {
+    "who": "danny",
+    "text": "...Not today.",
+    "dir": "quiet, nothing performed, no joke; the thumb has already moved away from the album. Close",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "first tap on the locked album"
+  },
+  "c0_03_mom_01": {
+    "who": "mom",
+    "text": "I left you a little plate out here. Just a taste.",
+    "dir": "sing-song, coaxing; louder than she needs to be, a plate being set down on the hall floor or the little table. He is filming himself packing",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.03_go_live",
+    "when": "second item packed"
+  },
+  "c0_03_mom_02": {
+    "who": "mom",
+    "text": "Danny? It's getting cold.",
+    "dir": "softer than before, still standing there; no reproach. Through the door; he has not come out for the plate",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.03_go_live",
+    "when": "title screen opens"
+  },
+  "c0_03_ui_16": {
+    "who": "ui",
+    "text": "Name your stream",
+    "vo": false,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_ui_17": {
+    "who": "ui",
+    "text": "24 HOURS ALONE IN A DEAD MALL (I'M FINE)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "title option 1"
+  },
+  "c0_03_ui_18": {
+    "who": "ui",
+    "text": "I Moved Into A Mall And Nobody Stopped Me",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "title option 2"
+  },
+  "c0_03_ui_19": {
+    "who": "ui",
+    "text": "mall",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "title option 3"
+  },
+  "c0_03_danny_06": {
+    "who": "danny",
+    "text": "I'd click that. I would click that, right?",
+    "dir": "reads back the title he has just typed; sure of it, then asks nobody. Low",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "title chosen"
+  },
+  "c0_03_ui_22": {
+    "who": "ui",
+    "text": "Standing Very Still: The Movie",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "NG+ title, ending 3 seen"
+  },
+  "c0_03_ui_23": {
+    "who": "ui",
+    "text": "Trying To Sleep With A Light On",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "NG+ title, ending 4 seen"
+  },
+  "c0_03_ui_24": {
+    "who": "ui",
+    "text": "Same Video But Better",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "NG+ title, ending 5 seen"
+  },
+  "c0_03_ui_25": {
+    "who": "ui",
+    "text": "My Ride's Here",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "NG+ title, ending 6 seen"
+  },
+  "c0_03_ui_26": {
+    "who": "ui",
+    "text": "Making One Friend At The Mall",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "NG+ title, ending 7 seen"
+  },
+  "c0_03_danny_07": {
+    "who": "danny",
+    "text": "Going out for a bit!",
+    "dir": "calls through the house, too casual, one hand already on the front door; he has said this at fifteen in the same tone and hears it",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "bag full"
+  },
+  "c0_03_mom_03": {
+    "who": "mom",
+    "text": "Okay! Take the warm jacket.",
+    "dir": "cheerful, from the kitchen, water running; two rooms away, nearly a shout. She does not come out to look",
+    "vo": true,
+    "audio_note": "far, through the house",
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_08": {
+    "who": "danny",
+    "text": "...It's June.",
+    "dir": "under his breath, smiling a little; hand on the door",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_09": {
+    "who": "danny",
+    "text": "It's a mall. What's gonna happen, I buy a candle?",
+    "dir": "getting himself up for it, a small laugh in it; on the front steps, last breath before he goes live",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_ui_28": {
+    "who": "ui",
+    "text": "Go Live",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "button"
+  },
+  "c0_03_zoe_01": {
+    "who": "zoe",
+    "speaker": "Zoe After Dark",
+    "text": "Merryfield's dead by Saturday. You and me, night owls. Do not go without me. I'll know.",
+    "dir": "dry, bossy, looking forward to it and not saying so; walking somewhere, phone close to her mouth, a street behind her",
+    "vo": true,
+    "audio_note": "voice message on a phone",
+    "beat": "c0.03_go_live",
+    "when": "first look at the phone, solo story only"
+  },
+  "c0_03_ui_29": {
+    "who": "ui",
+    "text": "saturday!!",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "he types it to her with one thumb while he picks up his bag"
+  },
+  "c0_03_danny_10": {
+    "who": "danny",
+    "text": "Yeah. It's on.",
+    "dir": "grinning, sure he has the shot; then he hears what she asked and the grin runs out on \"on\"",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "answer to \"...Is it on right now?\""
+  },
+  "c0_03_mom_04": {
+    "who": "mom",
+    "text": "...Oh. Hi.",
+    "dir": "shy, a half-step closer to the door; she says it to the camera, not to him, the way one says hello to a stranger's baby",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_danny_11": {
+    "who": "danny",
+    "text": "...Nah. Not usable.",
+    "dir": "low, kind about it, thumb already on delete; he will not think about this again tonight",
+    "vo": true,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_mom_05": {
+    "who": "mom",
+    "text": "Do you need it again?",
+    "dir": "ready, standing by, no irony; nobody has asked her for anything yet. Close to the wood",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c0.03_go_live",
+    "when": "NG+, after Viral; before he has asked for anything"
+  },
+  "c0_03_ui_30": {
+    "who": "ui",
+    "text": "Delete clip",
+    "vo": false,
+    "beat": "c0.03_go_live"
+  },
+  "c0_03_ui_31": {
+    "who": "ui",
+    "text": "Posted",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "third album on the phone; opens as pairs: posted / original"
+  },
+  "c0_03_ui_32": {
+    "who": "ui",
+    "text": "on vacation!!\noriginal: beach_sunset_SAMPLE.jpg (watermark removed)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "album Posted, pair 1"
+  },
+  "c0_03_ui_33": {
+    "who": "ui",
+    "text": "new ride\noriginal: luxury_car_STOCK_1180.jpg (watermark removed)",
+    "vo": false,
+    "beat": "c0.03_go_live",
+    "when": "album Posted, pair 2"
+  },
+  "c0_03_danny_12": {
+    "who": "danny",
+    "text": "Everybody does that.",
+    "dir": "quick, low, not to anyone; closes the album while he says it",
+    "vo": true,
+    "beat": "c0.03_go_live",
+    "when": "both pairs opened, first time only"
+  }
+}

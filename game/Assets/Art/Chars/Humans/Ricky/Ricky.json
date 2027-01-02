@@ -1,0 +1,56 @@
+{
+ "fbx": "Ricky/Ricky.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Ricky_Head": 10592,
+  "Ricky_Body": 15569,
+  "Ricky_Hair": 8246
+ },
+ "meshes": {
+  "Ricky_Head": [
+   "skin",
+   "hair"
+  ],
+  "Ricky_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Ricky_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Ricky_Body_BC.png",
+   "N": "T_Ricky_Body_N.png",
+   "MOS": "T_Ricky_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Ricky_Hair_BC.png",
+   "N": "T_Ricky_Hair_N.png",
+   "MOS": "T_Ricky_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Ricky_Head_BC.png",
+   "N": "T_Ricky_Head_N.png",
+   "MOS": "T_Ricky_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

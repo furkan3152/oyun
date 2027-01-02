@@ -1,0 +1,12 @@
+{
+  "name": "OneWatching.Modes",
+  "rootNamespace": "OneWatching",
+  "references": [
+    "OneWatching.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false
+}

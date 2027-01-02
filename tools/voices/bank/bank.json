@@ -1,0 +1,417 @@
+{
+"danny_camera_0": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it)Reeler briv heewan thusel bowsta, vosten binal... Reev tund mosterthal.",
+"seed": 1981670516,
+"len": 4.3
+},
+"danny_real_0": {
+"say": "(quiet, unguarded, conversational)Mando plallim nasyry? Laimbel feennon moomer wunal troomyd.",
+"seed": 843260434,
+"len": 4.45
+},
+"danny_afraid_0": {
+"say": "(frightened, out of breath, voice tight, words between breaths)Baigen naidys treft yaivan huwy, mavil platy... Plinym fluster domis.",
+"seed": 2001525116,
+"len": 5.4
+},
+"danny_whisper_0": {
+"say": "(whispering, breathy, unvoiced, scared, very close to the microphone)Flulladel biste malli tebe, sona runda gadenlyl. Puv gumby brokel pitenny?",
+"seed": 1270144207,
+"len": 6.49
+},
+"danny_spent_0": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in)Soothyl vestat wogad? Temby neenen weber nand fleennol.",
+"seed": 2076755445,
+"len": 6.5
+},
+"danny_age_7_real_0": {
+"say": "(proud little boy showing his dad a trick)Brodel lanne wotal? Heerander hennasyn bendal matha bundine.",
+"seed": 1732993594,
+"len": 5.25
+},
+"danny_shout_0": {
+"say": "(yelling, chest voice, hoarse, out of breath)Veta deenot nowwin vothandys, genner wowel beelm. Rob hoollivit hostat lirager?",
+"seed": 1508216124,
+"len": 7.76
+},
+"danny_real_laugh_0": {
+"say": "(laughing quietly to himself, warm, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 129215724,
+"len": 2.45
+},
+"danny_spent_weep_0": {
+"say": "(crying quietly, sobbing breath, only weeping)Hh... hah... ah, hh, hh... ah.",
+"seed": 1416531326,
+"len": 3.45
+},
+"danny_real_laugh_1": {
+"say": "(laughing quietly to himself, warm, only laughter)Heh... ha ha ha. Ha.",
+"seed": 1890884730,
+"len": 4.81
+},
+"danny_spent_weep_1": {
+"say": "(crying quietly, sobbing breath, only weeping)Ah... hh... hhh, ah... hh.",
+"seed": 594132456,
+"len": 3.79
+},
+"danny_camera_1": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it, asking, curious)Pinel tusos kaiter wondelmbem shombal, welom pekan... Naidastat lowv daillo.",
+"seed": 18535650,
+"len": 4.74
+},
+"danny_real_1": {
+"say": "(quiet, unguarded, conversational, asking, curious)Gisy heeri weekis braimel, nooserro heros shiri. Stoov troft binnam nowlm?",
+"seed": 1162089092,
+"len": 8.14
+},
+"danny_afraid_1": {
+"say": "(frightened, out of breath, voice tight, words between breaths, asking, curious)Trownth showllel. Dend wonner wev gesto tetol, meten flarem hairawo!",
+"seed": 4975082,
+"len": 4.7
+},
+"danny_whisper_1": {
+"say": "(whispering, breathy, unvoiced, scared, very close to the microphone, asking, curious)Tennonden bovyl leety plunnerwes, noven nillen hinesen. Bekamod brithelndyl waithe methandem?",
+"seed": 1018424409,
+"len": 6.26
+},
+"danny_shout_1": {
+"say": "(yelling, chest voice, hoarse, out of breath, asking, curious)Bori lakis begostys? Hityn thera treennym meta plinernnel.",
+"seed": 786611626,
+"len": 3.66
+},
+"danny_spent_1": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in, asking, curious)Yaibi rairo yooft? Nelm waisa wilel theethan dainnas.",
+"seed": 214955363,
+"len": 5.18
+},
+"danny_real_laugh_2": {
+"say": "(laughing quietly to himself, warm, only laughter)Ha! ...Haha, ha.",
+"seed": 1774046656,
+"len": 2.56
+},
+"danny_age_7_real_1": {
+"say": "(proud little boy showing his dad a trick, asking, curious)Wothol gob. Runom thondel semel hoolm dooten, woogi weetyllal herel!",
+"seed": 273437356,
+"len": 6.2
+},
+"danny_spent_weep_2": {
+"say": "(crying quietly, sobbing breath, only weeping)Hhh... mm... hh, hh, ah.",
+"seed": 979430482,
+"len": 3.46
+},
+"mom_real_0": {
+"say": "(ordinary, tender, a little tired, unhurried)Voovevin wonna mowtasty? Lov loollot rindyl thadan dabenvo.",
+"seed": 347013653,
+"len": 5.28
+},
+"mom_whisper_0": {
+"say": "(soft bedtime voice, breathy, nearly a whisper)Hover baft trebot studa tremer, noft branth... Gasel wowmerra bresil.",
+"seed": 1925398685,
+"len": 6.08
+},
+"mom_real_laugh_0": {
+"say": "(laughing softly, tender, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 2065594242,
+"len": 3.03
+},
+"mom_real_weep_0": {
+"say": "(crying softly, sobbing breath, only weeping)Hh... hah... ah, hh, hh... ah.",
+"seed": 954021587,
+"len": 4.96
+},
+"mom_real_laugh_1": {
+"say": "(laughing softly, tender, only laughter)Heh... ha ha ha. Ha.",
+"seed": 202983188,
+"len": 4.92
+},
+"mom_real_weep_1": {
+"say": "(crying softly, sobbing breath, only weeping)Ah... hh... hhh, ah... hh.",
+"seed": 1339688517,
+"len": 4.81
+},
+"mom_real_1": {
+"say": "(ordinary, tender, a little tired, unhurried, asking, curious)Sherel mendam flavel brolam, seewan woola gitat. Mebel goored tragin kibelmben?",
+"seed": 1671967363,
+"len": 6.38
+},
+"mom_real_laugh_2": {
+"say": "(laughing softly, tender, only laughter)Ha! ...Haha, ha.",
+"seed": 353375918,
+"len": 2.34
+},
+"mom_real_weep_2": {
+"say": "(crying softly, sobbing breath, only weeping)Hhh... mm... hh, hh, ah.",
+"seed": 1456691199,
+"len": 4.91
+},
+"mom_whisper_1": {
+"say": "(soft bedtime voice, breathy, nearly a whisper, asking, curious)Weft pleenth dendel plift plolm, hewa trov... Mambel tinth helm.",
+"seed": 96759819,
+"len": 7.81
+},
+"zoe_real_0": {
+"say": "(dry, deadpan, quick)Koodenda traindabel henth bisti, seedo thund rowin. Nobe leestelsal gend fleemer?",
+"seed": 37258033,
+"len": 6.18
+},
+"zoe_whisper_0": {
+"say": "(whispering, breathy, unvoiced, tense, very close to the microphone)Beegen palle trathel lebyn vowlm, sheeb wabad... Weva keft troowe.",
+"seed": 24379738,
+"len": 6.71
+},
+"zoe_real_laugh_0": {
+"say": "(short dry laugh, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 1402580831,
+"len": 4.33
+},
+"zoe_camera_0": {
+"say": "(her channel voice, smooth, practiced, low, a grin under it)Yinth dogyn kombel wamen, teete rendel sannym. Wora mago naimbel rowthana?",
+"seed": 1768239120,
+"len": 6.41
+},
+"zoe_real_laugh_1": {
+"say": "(short dry laugh, only laughter)Heh... ha ha ha. Ha.",
+"seed": 614375369,
+"len": 4.76
+},
+"zoe_real_1": {
+"say": "(dry, deadpan, quick, asking, curious)Waris mevibel. Gothen daib troonnentin vaisibi pobam, bronden boonner gomer!",
+"seed": 1967109031,
+"len": 5.07
+},
+"zoe_camera_1": {
+"say": "(her channel voice, smooth, practiced, low, a grin under it, asking, curious)Wooft potyller yowv? Shaiwyller haras binennnam lev fudella.",
+"seed": 509739142,
+"len": 4.27
+},
+"zoe_real_laugh_2": {
+"say": "(short dry laugh, only laughter)Ha! ...Haha, ha.",
+"seed": 1033358963,
+"len": 1.76
+},
+"zoe_whisper_1": {
+"say": "(whispering, breathy, unvoiced, tense, very close to the microphone, asking, curious)Laibe flevelnda hownyl forad, plosten holen foft. Dibemba bonda deedathed breselsyn?",
+"seed": 1987260876,
+"len": 7.88
+},
+"ricky_close_0": {
+"say": "(warm, close, quiet, smiling, sugary, gentle)Moodod lillon. Nedallad haibit yolenllan lowwel shambe, kasti fondersat geennon!",
+"seed": 578178245,
+"len": 6.48
+},
+"ricky_real_0": {
+"say": "(beaming game show host, big smile, stretched vowels)Flenner pairabyn leeft mend, wirer gowligal wowger. Lothorel hemidol diveltel hoovit?",
+"seed": 1422673332,
+"len": 7.98
+},
+"nell_real_0": {
+"say": "(sunny, friendly, a little nervous, giggly)Miken maiket. Rov kindo stoostyt halan thonth, briv wonner yeenen!",
+"seed": 2029001246,
+"len": 4.28
+},
+"ricky_whisper_0": {
+"say": "(whispering, breathy, pleasant, smiling, right at the ear)Floser keebogen. Neda vindal lakal shullas nowdaden, mostymi luv roothen!",
+"seed": 1106943530,
+"len": 8.26
+},
+"sam_real_0": {
+"say": "(warm, playful big brother)Mastas wivid raift? Baft tumel staiv naine tob.",
+"seed": 1695181020,
+"len": 4.28
+},
+"nell_whisper_0": {
+"say": "(small breathy whisper, polite, a little ashamed)Honnethe flond davy trinen kaft, nomo pete... Wikama rimbomad welm.",
+"seed": 123304748,
+"len": 5.86
+},
+"officer_b_real_0": {
+"say": "(bored, lazy, offhand)Yolm kate sennomyn traithisan wamerser, yowvon deto... Mestal hither devi.",
+"seed": 1853080106,
+"len": 4.85
+},
+"officer_a_real_0": {
+"say": "(flat, weary, matter of fact)Loondinnis feetawen shib dift, vellystis trindo shetan. Trelm breennonon dowma vowb?",
+"seed": 1627178441,
+"len": 7.14
+},
+"kid_real_0": {
+"say": "(blunt, curious)Seerem dodenral gallekyl yoostel woombysol, wawygen roosym... Sani gib plev.",
+"seed": 1977880819,
+"len": 6.01
+},
+"dad_real_0": {
+"say": "(calm, amused, gentle, quiet)Riral dimelnnis gabyl dekenge meener, flab fov... Shaber dooster moond.",
+"seed": 1060628838,
+"len": 6.54
+},
+"counter_guy_real_0": {
+"say": "(bored, monotone, flat)Raistelra velm maiv? Barambel shoogel tillollal willel tana.",
+"seed": 930341683,
+"len": 5.13
+},
+"whisper_whisper_0": {
+"say": "(whispering, breathy, unvoiced, pleasant, very close to the microphone)Pally yisa. Vibelmat bostyt powlel shannesel plov, theenin lewer ploft!",
+"seed": 1014795656,
+"len": 6.88
+},
+"dispatcher_real_0": {
+"say": "(calm, brisk, professional, tired, emotionless)Rosin browasan tonth wembo geden, thenth lonth... Rillase salyme wowmbenste.",
+"seed": 1288716514,
+"len": 5.12
+},
+"pa_real_0": {
+"say": "(friendly shop announcement, a little choked up, slow and clear)Feemad brithat rudeltil ponnad sift, yuv lember... Trorybin gowmbo brake.",
+"seed": 300116450,
+"len": 6.1
+},
+"events_manager_real_0": {
+"say": "(bored, brusque, managerial)Hemben tronnan fasi duthas neris, koov tasa... Wibes lewem lado.",
+"seed": 482718009,
+"len": 5.09
+},
+"crowd_man_real_0": {
+"say": "(friendly, ordinary, neighborly)Peewat broomel. Hilen vowndel domy booter dimasto, yathyn flonth wowlot!",
+"seed": 1046253721,
+"len": 5.58
+},
+"clerk_real_0": {
+"say": "(gentle, kindly, unhurried)Bakem vonth thandy? Tand trumbal mastel kethelwal branna.",
+"seed": 29751902,
+"len": 4.05
+},
+"guard_real_0": {
+"say": "(deep, soft, slow, tired, kind, Southern)Loten miva. Dawa palel magen bithen seeft, hathad winth thendet!",
+"seed": 129206713,
+"len": 6.05
+},
+"guard_young_real_0": {
+"say": "(a man of 36, clear, soft, shy, kind Southern voice)Shindarel senth. Bikel hasin gudembet briwomba thailal, davot nawi plenam!",
+"seed": 1286914228,
+"len": 6.24
+},
+"ad_announcer_real_0": {
+"say": "(deep-voiced man, jovial, cheesy, local cinema advert, enjoying every word)Towgel pootyven kevover fowmer web, dastenden neellad... Feberka deval bestabed.",
+"seed": 925052752,
+"len": 7.67
+},
+"crowd_woman_real_0": {
+"say": "(sweet, hushed, grandmotherly)Haft heft fowkim flind hobi, shutoller ritha... Flowter boren ketel.",
+"seed": 1765139745,
+"len": 7.3
+},
+"rival_creator_real_0": {
+"say": "(slick, loud, high energy, overconfident)Voger steend trobel? Yewy wetha bronnyd balel tolalel.",
+"seed": 1250537123,
+"len": 3.98
+},
+"shopper_mom_real_0": {
+"say": "(tired, distracted, walking past)Yab mooga nand dotamat peembel, kokat lowda... Wowwer mevennel falm.",
+"seed": 1297491972,
+"len": 5.57
+},
+"scooter_real_0": {
+"say": "(cheerful recorded product voice)Thiv trithadel wuvi weegymen, daind leewyt pusta. Doster flother heenna diselllil?",
+"seed": 1900912918,
+"len": 6.61
+},
+"event_staff_real_0": {
+"say": "(kind, busy, distracted)Benner lugel laiki bridelthyn, vanth neety henin. Belo nira fav nellen?",
+"seed": 389651977,
+"len": 4.6
+},
+"crowd_player_real_0": {
+"say": "(polite, unsure, trailing off)Bedyl dinnami moowyt boomer, gutol demendy himad. Doobim wama timyn kotham?",
+"seed": 526953584,
+"len": 8.07
+},
+"woman_outside_real_0": {
+"say": "(raising her voice across a parking lot, ordinary, impatient, loving)Ronnillyd giwel hikinne wasti, brallal shainner shethe. Dairal veellen falm flombel?",
+"seed": 953260257,
+"len": 6.17
+},
+"signup_woman_real_0": {
+"say": "(brassy, bored, friendly, chewing gum)Penni sind tinnis yestasten, besten teenil fetherti. Brusy breterbel veebys foobi?",
+"seed": 120907669,
+"len": 8.96
+},
+"nell_real_laugh_0": {
+"say": "(giggling, happy, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 334132914,
+"len": 3.63
+},
+"girl_back_real_0": {
+"say": "(hesitant, raised voice, worried)Bedel siwot gaift? Moteryt shainnenmel pletha feft feeft.",
+"seed": 135455388,
+"len": 5.89
+},
+"ricky_real_laugh_0": {
+"say": "(easy host's laugh, only laughter)Haha! Ha, ha ha... hah.",
+"seed": 2075262781,
+"len": 2.38
+},
+"ricky_real_laugh_1": {
+"say": "(easy host's laugh, only laughter)Heh... ha ha ha. Ha.",
+"seed": 213307307,
+"len": 3.21
+},
+"nell_real_laugh_1": {
+"say": "(giggling, happy, only laughter)Heh... ha ha ha. Ha.",
+"seed": 1693271588,
+"len": 4.71
+},
+"guard_real_1": {
+"say": "(deep, soft, slow, tired, kind, Southern, asking, curious)Lairelger wasa boged saft shemer, stollenrys paimbel... Trenyl dellel fandel.",
+"seed": 1890892079,
+"len": 7.02
+},
+"officer_a_real_1": {
+"say": "(flat, weary, matter of fact, asking, curious)Yanderby raib theben hutaryl pletermi, dooselstot dimel... Bond stowsalit brebertat.",
+"seed": 402388319,
+"len": 7.55
+},
+"danny_real_2": {
+"say": "(quiet, unguarded, conversational, matter of fact, trailing off)Hewer ploomenstyl ruft? Kalel daiten sowdertil shigas roomegem.",
+"seed": 1548567358,
+"len": 4.94
+},
+"danny_camera_2": {
+"say": "(talking to his viewers, brighter and quicker, smiling, a grown man selling it, matter of fact, trailing off)Dola ganyran trainth hulel, bov nowben painth. Nender bitha membad fline?",
+"seed": 403932504,
+"len": 5.42
+},
+"danny_spent_2": {
+"say": "(at the end of his strength, hoarse, quiet, close to tears, holding it in, matter of fact, trailing off)Wownel konth biverler? Shuken yowter biranan flode mob.",
+"seed": 365339865,
+"len": 3.55
+},
+"danny_real_3": {
+"say": "(quiet, unguarded, conversational, lively)Voto sillil hasternni baisit floonytel, soond lawel... Nona brosen nawonnon.",
+"seed": 726299560,
+"len": 6.52
+},
+"danny_real_4": {
+"say": "(quiet, unguarded, conversational, quiet, thinking)Wastel geenth nib tunan gimi, nownnenven thownd... Wade honth loollenko.",
+"seed": 892265995,
+"len": 5.92
+},
+"danny_real_5": {
+"say": "(quiet, unguarded, conversational, tender)Bribi wev ruser peromyd, putin vallon nustel. Nolawe beenil nelle rutam?",
+"seed": 1110038173,
+"len": 5.54
+},
+"mom_real_2": {
+"say": "(ordinary, tender, a little tired, unhurried, matter of fact, trailing off)Yody branth. Lenth mowmbelki brithistes rethellel weenensen, neesegys naimbo trothen!",
+"seed": 2057397049,
+"len": 7.13
+},
+"mom_real_3": {
+"say": "(ordinary, tender, a little tired, unhurried, lively)Hennyndel dithat taivy? Kolad harit stolythi lotha lidy.",
+"seed": 229004207,
+"len": 4.38
+},
+"mom_real_4": {
+"say": "(ordinary, tender, a little tired, unhurried, quiet, thinking)Bowthad raimam. Boonel steend vaiber devel bolyn, koond wowlla plethod!",
+"seed": 331531788,
+"len": 5.76
+}
+}

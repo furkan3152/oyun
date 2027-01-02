@@ -1,0 +1,69 @@
+{
+ "materials": {
+  "mat_cloth_dawn": {
+   "BC": "cloth_dawn_albedo.jpg",
+   "N": "cloth_dawn_normal.png",
+   "MOS": "cloth_dawn_mask.png",
+   "double_sided": true
+  },
+  "mat_contestant_6_body": {
+   "BC": "contestant_6_body_albedo.jpg",
+   "N": "mannequin_f_body_normal.png",
+   "MOS": "mannequin_f_body_mask.png"
+  },
+  "mat_contestant_6_head": {
+   "BC": "contestant_6_head_albedo.jpg",
+   "N": "contestant_6_head_normal.png",
+   "MOS": "contestant_6_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_6_albedo.png"
+  },
+  "mat_sash": {
+   "BC": "mannequin_sash_albedo.png",
+   "N": "mannequin_sash_normal.png",
+   "MOS": "mannequin_sash_mask.png",
+   "double_sided": true
+  },
+  "mat_wig_dawn": {
+   "BC": "wig_dawn_albedo.png",
+   "N": "wig_dawn_normal.png",
+   "MOS": "wig_dawn_mask.png",
+   "cutout": true,
+   "double_sided": true
+  }
+ },
+ "clips": {
+  "pose_shush": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.91,
+  "triangles": {
+   "man_Head": 4200,
+   "man_Body": 1713,
+   "Lashes": 144,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 2699,
+   "Shoes": 760,
+   "Glasses": 720,
+   "Sash": 448,
+   "Hair": 2448
+  },
+  "poses": {
+   "pose_shush": "shush"
+  },
+  "number": 6,
+  "person": "Dawn",
+  "dressed": [
+   "dawn",
+   "leather"
+  ]
+ }
+}

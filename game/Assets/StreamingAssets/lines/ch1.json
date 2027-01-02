@@ -1,0 +1,2654 @@
+{
+  "c1_01_ui_01": {
+    "who": "ui",
+    "text": "Film the intro",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.01_intro_takes",
+    "when": "objective"
+  },
+  "c1_01_ui_02": {
+    "who": "ui",
+    "text": "Film the intro by the fountain",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.01_intro_takes",
+    "when": "objective, 4 min hint"
+  },
+  "c1_01_ui_03": {
+    "who": "ui",
+    "text": "Film",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "prompt, start/stop"
+  },
+  "c1_01_ui_04": {
+    "who": "ui",
+    "text": "TAKE 1",
+    "vo": false,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_ui_05": {
+    "who": "ui",
+    "text": "TAKE 2",
+    "vo": false,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_ui_06": {
+    "who": "ui",
+    "text": "TAKE 3",
+    "vo": false,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_ui_07": {
+    "who": "ui",
+    "text": "3 watching",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "HUD"
+  },
+  "c1_01_note_01": {
+    "who": "note",
+    "text": "LAST DAY!\nEVERYTHING MUST GO\n(not the mannequins)",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "banner over the entrance, second line hand-lettered"
+  },
+  "c1_01_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "hello danny . it is working now",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "first message of the stream"
+  },
+  "c1_01_chat_02": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "is this the whole show",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "before take 1"
+  },
+  "c1_01_chat_03": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "good fountain. they dont build em like that",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "before take 1"
+  },
+  "c1_01_danny_01": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and... I'm—",
+    "dir": "big bright camera voice from nothing, full volume, arms up; cut off mid-word because somebody small has walked into the shot",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "take 1"
+  },
+  "c1_01_crowd_01": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "Are you famous?",
+    "dir": "eight years old, blunt, really wants to know; chin nearly on the lens, normal volume",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_02": {
+    "who": "danny",
+    "text": "Not— no. Not yet.",
+    "dir": "thrown, polite, half his size again; the camera voice has dropped out from under him",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_crowd_02": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "Okay.",
+    "dir": "eight, loses all interest in one word; already turning away",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_03": {
+    "who": "danny",
+    "text": "Great. Good talk. Take two.",
+    "dir": "picks himself up; camera voice, one clap of the hands on \"Take two\"",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_04": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and I'm spending twenty-four hours inside a... a...",
+    "dir": "camera voice, starts huge; then one can hear the brain stop. The last \"a\" just hangs there",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "take 2"
+  },
+  "c1_01_danny_05": {
+    "who": "danny",
+    "text": "Big indoor... store pile. What is the word? I've been saying it all day.",
+    "dir": "camera voice coming apart, laughing at himself, hands making the shape of it; faster and faster",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_chat_04": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "mall",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "take 2, he can't find the word"
+  },
+  "c1_01_danny_06": {
+    "who": "danny",
+    "text": "Mall! Thank you. It's a mall.",
+    "dir": "enormous relief, camera voice; eyes on the chat, a real thank-you to somebody he will never meet",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "after bigwalt"
+  },
+  "c1_01_danny_16": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and I'm spending twenty-four... What are they called? There's a clock for them.",
+    "dir": "camera voice, starts huge; stops on a different word than last time and is more puzzled than he wants to be. \"There's a clock for them\" is an honest question",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "NG+, take 2, replaces c1_01_danny_04 to _06; then c1_01_danny_07"
+  },
+  "c1_01_danny_07": {
+    "who": "danny",
+    "text": "You'd remember, right?",
+    "dir": "small, the show is switched off; straight into the lens, close, a little afraid of the answer",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "NG+, take 2, replaces the chat rescue"
+  },
+  "c1_01_danny_08": {
+    "who": "danny",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "dir": "THE signature intro. camera voice, bright and warm, a half-beat of suspense after \"and\", then arms wide on \"I'm here!\" The best one of the day and he knows it. Take one clean copy with nothing behind it",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "take 3"
+  },
+  "c1_01_danny_09": {
+    "who": "danny",
+    "text": "Merryfield Mall. Last day ever. Tonight they lock the doors, and I'll be on the wrong side.",
+    "dir": "gleeful, leaning in, letting the camera in on a crime; low volume, high voice, quicker toward the end",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_10": {
+    "who": "danny",
+    "text": "We're live, and it's all on the card. So if nobody shows up, I still have to watch it.",
+    "dir": "quick, jokey, camera voice; the last half is true and he hears it one word too late",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_11": {
+    "who": "danny",
+    "text": "Okay, cut.",
+    "dir": "brisk, flat, already himself again; what he says a hundred times a week. Clean copy, it comes back at the window tonight",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_12": {
+    "who": "danny",
+    "text": "...God, this is so stupid.",
+    "dir": "low, tired, nobody's voice; very close, one long breath before it. The picture is black, he thinks the sound is off too",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "after [Film], 4 s of black"
+  },
+  "c1_01_danny_13": {
+    "who": "danny",
+    "text": "And we're back! Did you miss me? Be honest, there's only three of you.",
+    "dir": "camera voice, the smile snaps on with the picture; no trace of the last four seconds",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_chat_05": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "it isnt stupid",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "5 s after the picture returns"
+  },
+  "c1_01_danny_14": {
+    "who": "danny",
+    "text": "...I muted that. I'm pretty sure I muted that.",
+    "dir": "the smile is still up and the voice is not; quieter the second time. He has read one line in the chat",
+    "vo": true,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_danny_15": {
+    "who": "danny",
+    "text": "That's... that's your cue.",
+    "dir": "stage whisper out of the corner of his mouth, smile held for the lens; patient",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "idle, player hasn't pressed [Film]"
+  },
+  "c1_01_chat_06": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "ask the kid to host",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "after the kid leaves"
+  },
+  "c1_01_chat_07": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "youve got a tag sticking out. other side. no the first side",
+    "vo": false,
+    "beat": "c1.01_intro_takes"
+  },
+  "c1_01_chat_08": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "take 3 was fine",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "after take 3"
+  },
+  "c1_01_chat_09": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "didnt miss you. didnt leave either",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "after 'did you miss me'"
+  },
+  "c1_01_danny_17": {
+    "who": "danny",
+    "text": "One for safety.",
+    "dir": "breezy, brisk, crew talk he learned from videos; to himself, setting his feet again",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "before the part that starts \"Merryfield Mall.\""
+  },
+  "c1_01_danny_18": {
+    "who": "danny",
+    "text": "Did the floor just burp?",
+    "dir": "delighted, looking down, weight on his heels; the floor has hummed for five seconds and stopped",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "the floor hums for five seconds between take one and two"
+  },
+  "c1_01_note_02": {
+    "who": "note",
+    "text": "DON'T LOSE YOUR TICKET!",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "ticket machine for the car park at the entrance"
+  },
+  "c1_01_note_03": {
+    "who": "note",
+    "text": "SEE YOU IN SPRING 2020!",
+    "vo": false,
+    "beat": "c1.01_intro_takes",
+    "when": "on the hoarding of the East Wing"
+  },
+  "c1_01_crowd_03": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "How old are you?",
+    "dir": "eight; looks him up and down first. A technical question",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "after \"Not— no. Not yet.\", before c1_01_crowd_02 (\"Okay.\")"
+  },
+  "c1_01_danny_19": {
+    "who": "danny",
+    "text": "...Twenty-nine.",
+    "dir": "as if he had to look it up; the camera smile is still on and has nothing to do. Lower than anything he has said here",
+    "vo": true,
+    "beat": "c1.01_intro_takes",
+    "when": "answers c1_01_crowd_03"
+  },
+  "c1_02_ui_01": {
+    "who": "ui",
+    "text": "Get a selfie with Peeky",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.02_mascot_selfie",
+    "when": "objective"
+  },
+  "c1_02_ui_02": {
+    "who": "ui",
+    "text": "Get a selfie with Peeky by the big yellow statue",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.02_mascot_selfie",
+    "when": "objective, 4 min hint"
+  },
+  "c1_02_ui_03": {
+    "who": "ui",
+    "text": "Finger guns",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "pose"
+  },
+  "c1_02_ui_04": {
+    "who": "ui",
+    "text": "Big shocked face",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "pose"
+  },
+  "c1_02_ui_05": {
+    "who": "ui",
+    "text": "Just stand there",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "pose"
+  },
+  "c1_02_ui_06": {
+    "who": "ui",
+    "text": "Take photo",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "prompt"
+  },
+  "c1_02_note_01": {
+    "who": "note",
+    "text": "Hi! I'm PEEKY!\nI see you!",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "plaque on the statue"
+  },
+  "c1_02_danny_01": {
+    "who": "danny",
+    "text": "This is Peeky. He's been here since the nineties. I don't think he's blinked since the nineties.",
+    "dir": "tour guide to camera, fond; one hand on the plinth, half turned to the big yellow thing behind him",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_02": {
+    "who": "danny",
+    "text": "He only comes over if you look at him. So he's the opposite of a cat.",
+    "dir": "delighted, working it out as he says it, to camera over his shoulder; the mascot has just stopped because he turned away",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie",
+    "when": "after the player looks away once"
+  },
+  "c1_02_danny_03": {
+    "who": "danny",
+    "text": "Okay, get in here, big man. Say 'cheese.' Or don't. You've got it covered.",
+    "dir": "wedding photographer patter, forty weddings of it, arm out; loud enough for the back row, all charm and no thought",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_04": {
+    "who": "danny",
+    "text": "Aw. Okay. Big hug.",
+    "dir": "muffled by plush, really pleased; the arms have just closed round him",
+    "vo": true,
+    "audio_note": "muffled by plush",
+    "beat": "c1.02_mascot_selfie",
+    "when": "the hug starts"
+  },
+  "c1_02_danny_05": {
+    "who": "danny",
+    "text": "...Okay, buddy. That's— yep. You can let go now.",
+    "dir": "still friendly, the laugh running out from word to word; pressed against fur, one arm trapped, short breath",
+    "vo": true,
+    "audio_note": "muffled by plush",
+    "beat": "c1.02_mascot_selfie",
+    "when": "the hug has gone on too long"
+  },
+  "c1_02_danny_06": {
+    "who": "danny",
+    "text": "He smells like popcorn and a basement.",
+    "dir": "quiet, to camera, one step away from it, straightening his jacket; he does not turn his back on the thing",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_crowd_01": {
+    "who": "crowd",
+    "speaker": "Woman",
+    "voice": "shopper_mom",
+    "text": "Who are you waving at? Come on, sweetie.",
+    "dir": "tired mother in her thirties, walking past with bags; does not look up, does not see who is waving back",
+    "vo": true,
+    "audio_note": "passing by",
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_chat_01": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "PEEKY!!! oh i love him",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_chat_02": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "who gets paid to do that",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_chat_03": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "doors are only 8 foot. he has to duck",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_chat_04": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "hes so sad when you look away i cant take it",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "player looks away"
+  },
+  "c1_02_chat_05": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "hes fine. hes a suit",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_chat_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "that is not your real smile",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "after the photo"
+  },
+  "c1_02_chat_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "he held on a long time ..",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "20 s after the hug"
+  },
+  "c1_02_chat_08": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "aw he likes you",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "during the hug"
+  },
+  "c1_02_chat_09": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "pat his back. thats how you end a hug",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "hug, last beat"
+  },
+  "c1_02_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Pick it up",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "the kid's cap on the tiles; the family is walking away, 25 s"
+  },
+  "c1_02_crowd_02": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "That's my hat.",
+    "dir": "eight, blunt; not cross, a fact",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_07": {
+    "who": "danny",
+    "text": "I know. That's why I'm holding it.",
+    "dir": "crouches to say it, on one level with the kid; low, dry, takes him seriously",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_crowd_03": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "You can have this. I have two.",
+    "dir": "eight, businesslike; peels a gold star off a sheet and holds it out",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie"
+  },
+  "c1_02_danny_08": {
+    "who": "danny",
+    "text": "Huh. Short hug.",
+    "dir": "almost let down; looks at the hand being held out to him instead. Quiet, nothing for the video",
+    "vo": true,
+    "beat": "c1.02_mascot_selfie",
+    "when": "NG+, after Take His Hand; he let go at once and held out his hand"
+  },
+  "c1_02_note_02": {
+    "who": "note",
+    "text": "PLEASE WAIT HERE",
+    "vo": false,
+    "beat": "c1.02_mascot_selfie",
+    "when": "a square of tape on the floor in front of the mascot; nobody is queuing. The same square lies in c3.08 (slot 10)"
+  },
+  "c1_bits_ui_01": {
+    "who": "ui",
+    "text": "Get two more bits",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.03_giant_burger",
+    "when": "objective header"
+  },
+  "c1_bits_ui_02": {
+    "who": "ui",
+    "text": "Get one more bit",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.03_giant_burger",
+    "when": "objective header, one left"
+  },
+  "c1_bits_danny_01": {
+    "who": "danny",
+    "text": "Great. So the video is just me standing here. People love that.",
+    "dir": "camera voice, cheerful, dead inside; the closing announcement is already in his ear and he has nothing in the can",
+    "vo": true,
+    "beat": "c1.03_giant_burger",
+    "when": "mall about to close, bits missing"
+  },
+  "c1_03_ui_01": {
+    "who": "ui",
+    "text": "Eat the Merryfield Monster",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.03_giant_burger",
+    "when": "objective"
+  },
+  "c1_03_ui_01_hint": {
+    "who": "ui",
+    "text": "Eat the Merryfield Monster at the food court counter",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.03_giant_burger",
+    "when": "objective, 4 min hint"
+  },
+  "c1_03_ui_02": {
+    "who": "ui",
+    "text": "Hold to bite. Release on the beat.",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "prompt"
+  },
+  "c1_03_note_01": {
+    "who": "note",
+    "text": "THE MERRYFIELD MONSTER\nFinish it and your picture goes on the wall.\nDon't finish it, same deal.",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "menu board"
+  },
+  "c1_03_note_02": {
+    "who": "note",
+    "text": "HAPPY LAST DAY LINDA!\nNineteen years. You never once let me pay for a coffee. —Walt\nThe fryer won't miss you but I will. —Kim",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "card on the counter"
+  },
+  "c1_03_note_03": {
+    "who": "note",
+    "text": "Hi Linda. I don't work here. Good luck! —Danny",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "added to the card after he signs"
+  },
+  "c1_03_crowd_01": {
+    "who": "crowd",
+    "speaker": "Counter Guy",
+    "voice": "counter_guy",
+    "text": "You gotta sign this first.",
+    "dir": "food court worker in his twenties, bored through and through; slides something across the counter without looking up",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_danny_01": {
+    "who": "danny",
+    "text": "What is it, a waiver?",
+    "dir": "excited, hopes it is a waiver; leaning over the counter, half to camera",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_crowd_02": {
+    "who": "crowd",
+    "speaker": "Counter Guy",
+    "voice": "counter_guy",
+    "text": "It's a card. It's Linda's last day.",
+    "dir": "as if that were obvious",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_danny_02": {
+    "who": "danny",
+    "text": "Isn't it everybody's last day?",
+    "dir": "gentle, honestly confused; the show has gone out of it",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_crowd_03": {
+    "who": "crowd",
+    "speaker": "Counter Guy",
+    "voice": "counter_guy",
+    "text": "Yeah, but we like Linda.",
+    "dir": "completely flat; the warmest thing he will say this year",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_danny_03": {
+    "who": "danny",
+    "text": "Four patties. Nine onion rings. An egg. Nobody asked for the egg.",
+    "dir": "hushed nature-documentary awe to camera; leaning closer to the plate with each item, a beat before the egg",
+    "vo": true,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_danny_04": {
+    "who": "danny",
+    "text": "I wish I'd never done this.",
+    "dir": "mouth completely full, miserable, funny because he means it; a hand up in front of his face. Take one clean copy, it comes back out of a phone that somebody else is holding",
+    "vo": true,
+    "audio_note": "mouth full",
+    "beat": "c1.03_giant_burger",
+    "when": "halfway through the burger; everybody hears it, whether he finishes or not"
+  },
+  "c1_03_danny_05": {
+    "who": "danny",
+    "text": "I won. It doesn't feel like I won.",
+    "dir": "breathing hard, both hands on the table, low; no triumph anywhere",
+    "vo": true,
+    "beat": "c1.03_giant_burger",
+    "when": "12 good bites"
+  },
+  "c1_03_danny_06": {
+    "who": "danny",
+    "text": "The burger wins. And you know what? It wanted it more.",
+    "dir": "gracious loser at a press conference, in real pain; pushes the tray away an inch",
+    "vo": true,
+    "beat": "c1.03_giant_burger",
+    "when": "3 misses or time out"
+  },
+  "c1_03_danny_07": {
+    "who": "danny",
+    "text": "Weird question. Did we already do the burger?",
+    "dir": "stops with his hand in the air; low, puzzled, asks the lens as if it had been there",
+    "vo": true,
+    "beat": "c1.03_giant_burger",
+    "when": "NG+, burger eaten in a past run"
+  },
+  "c1_03_chat_01": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "thats a two hander danny",
+    "vo": false,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_chat_02": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "ELBOWS OFF THE TABLE. FINISH STRONG",
+    "vo": false,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_chat_03": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "hes gonna lose to a sandwich",
+    "vo": false,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_chat_04": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "sign lindas card!!",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "card on the counter"
+  },
+  "c1_03_chat_05": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "nine onion rings is a lot of rings",
+    "vo": false,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_chat_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "please chew ..",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "third bite"
+  },
+  "c1_03_chat_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "drink some water now danny",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "after win or loss"
+  },
+  "c1_03_chat_08": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "i ate two of those in 03. dont ask",
+    "vo": false,
+    "beat": "c1.03_giant_burger"
+  },
+  "c1_03_chat_09": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "ok that was something",
+    "vo": false,
+    "beat": "c1.03_giant_burger",
+    "when": "after the win"
+  },
+  "c1_04_ui_01": {
+    "who": "ui",
+    "text": "Out-stare a mannequin",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.04_mannequin_contest",
+    "when": "objective"
+  },
+  "c1_04_ui_01_hint": {
+    "who": "ui",
+    "text": "Out-stare the mannequin in Bellamy's window",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.04_mannequin_contest",
+    "when": "objective, 4 min hint"
+  },
+  "c1_04_ui_02": {
+    "who": "ui",
+    "text": "Hold still. Don't touch anything.",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "prompt"
+  },
+  "c1_04_danny_01": {
+    "who": "danny",
+    "text": "Him versus me. Fifteen seconds. He does this for a living, so.",
+    "dir": "boxing announcer at a whisper, to camera; already standing still from the neck down",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest"
+  },
+  "c1_04_danny_02": {
+    "who": "danny",
+    "text": "I'm talking without moving my lips. This is a skill I have. It's my only one.",
+    "dir": "ventriloquist, teeth shut, consonants mushy, very proud; does not breathe where he should",
+    "vo": true,
+    "audio_note": "lips shut",
+    "beat": "c1.04_mannequin_contest",
+    "when": "at 5 s"
+  },
+  "c1_04_danny_03": {
+    "who": "danny",
+    "text": "I didn't blink.",
+    "dir": "teeth shut, offended; somebody in the chat says he blinked",
+    "vo": true,
+    "audio_note": "lips shut",
+    "beat": "c1.04_mannequin_contest",
+    "when": "after chat, 12 s"
+  },
+  "c1_04_danny_04": {
+    "who": "danny",
+    "text": "...Ha. Okay. Good one.",
+    "dir": "the teeth forget to stay shut on the laugh; the joke was on him and it was good",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest",
+    "when": "after 'not you'"
+  },
+  "c1_04_danny_05": {
+    "who": "danny",
+    "text": "That was a stretch. Stretching's legal.",
+    "dir": "caught; argues with a referee who is not there, rolling the shoulder to prove it",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest",
+    "when": "player moves, first attempt"
+  },
+  "c1_04_danny_06": {
+    "who": "danny",
+    "text": "Undefeated.",
+    "dir": "very serious, low, one inch of fist; still standing exactly where he stood",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest",
+    "when": "win"
+  },
+  "c1_04_danny_08": {
+    "who": "danny",
+    "text": "He wins. And he's not even gonna rub it in. That's class.",
+    "dir": "out of breath from standing still, gracious; nods to the mannequin",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest",
+    "when": "second attempt lost"
+  },
+  "c1_04_danny_07": {
+    "who": "danny",
+    "text": "Guess somebody called in sick.",
+    "dir": "offhand, passing, half for the video; an empty stand in the row and a card with a number",
+    "vo": true,
+    "beat": "c1.04_mannequin_contest",
+    "when": "looking at plinth 8"
+  },
+  "c1_04_chat_01": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "FEET SET. EYES FRONT",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest"
+  },
+  "c1_04_chat_02": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "15 seconds is nothing",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest"
+  },
+  "c1_04_chat_03": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "youre doing great sweetheart",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "at 8 s"
+  },
+  "c1_04_chat_04": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "he blinked",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "at 12 s"
+  },
+  "c1_04_chat_05": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "not you",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "after 'I didn't blink.'"
+  },
+  "c1_04_chat_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you are breathing too fast",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "at 14 s"
+  },
+  "c1_04_chat_07": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "those are nice pants on him tho",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest"
+  },
+  "c1_04_chat_08": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "my money was on the pants guy",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "after a win"
+  },
+  "c1_04_chat_09": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "THATS A FOUL. RUN IT BACK",
+    "vo": false,
+    "beat": "c1.04_mannequin_contest",
+    "when": "player moves"
+  },
+  "c1_05_ui_01": {
+    "who": "ui",
+    "text": "Get the cabinet running",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.05_free_play",
+    "when": "objective"
+  },
+  "c1_05_ui_01_hint": {
+    "who": "ui",
+    "text": "Get the cabinet running. The arcade's power panel is inside.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.05_free_play",
+    "when": "objective, 4 min hint"
+  },
+  "c1_05_ui_02": {
+    "who": "ui",
+    "text": "Turn two off to wake one up",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "prompt"
+  },
+  "c1_05_cab_attract": {
+    "who": "ui",
+    "text": "NOBODY'S PLAYING",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "attract screen"
+  },
+  "c1_05_cab_hold": {
+    "who": "ui",
+    "text": "HOLD STILL",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "the face is turning"
+  },
+  "c1_05_cab_caught": {
+    "who": "ui",
+    "text": "HE SAW YOU",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "cabinet, caught"
+  },
+  "c1_05_cab_won": {
+    "who": "ui",
+    "text": "YOU MADE IT",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "cabinet, reached the end"
+  },
+  "c1_05_cab_table": {
+    "who": "ui",
+    "text": "HIGH SCORES",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "cabinet"
+  },
+  "c1_05_cab_sam": {
+    "who": "ui",
+    "text": "SAM",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "all seven slots; the eighth line is empty"
+  },
+  "c1_05_cab_you": {
+    "who": "ui",
+    "text": "YOU",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "NG+, top slot"
+  },
+  "c1_05_danny_01": {
+    "who": "danny",
+    "text": "So it can't run everything at once. Yeah. Same.",
+    "dir": "head in the panel, low, sympathetic; to the wiring, not to us",
+    "vo": true,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_danny_02": {
+    "who": "danny",
+    "text": "Hey! I fixed it! Somebody tell my—",
+    "dir": "loud, unguarded, ten years younger; turns round to the room with it and there is nobody there. Stops dead on \"my\"",
+    "vo": true,
+    "beat": "c1.05_free_play",
+    "when": "cabinet lights up"
+  },
+  "c1_05_danny_03": {
+    "who": "danny",
+    "text": "...Anyway. Video games.",
+    "dir": "one beat later; camera voice put back on by hand, a shade too light",
+    "vo": true,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_danny_04": {
+    "who": "danny",
+    "text": "Sam, Sam, Sam, Sam, Sam. ...Sam, go outside.",
+    "dir": "reads down the list, slower each time, amused; then worried for the guy",
+    "vo": true,
+    "beat": "c1.05_free_play",
+    "when": "high score table"
+  },
+  "c1_05_chat_01": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "left breaker first. LEFT. theres my guy",
+    "vo": false,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_chat_02": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "sam needs a hobby",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "high score table"
+  },
+  "c1_05_chat_03": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "well. another hobby",
+    "vo": false,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_chat_04": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "i held the record on this one",
+    "vo": false,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_chat_05": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "your name isnt sam",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "after rkowalski_"
+  },
+  "c1_05_chat_06": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "somebody unplugged it",
+    "vo": false,
+    "beat": "c1.05_free_play"
+  },
+  "c1_05_chat_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you rub your hands when you are cold",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "at the panel"
+  },
+  "c1_05_chat_08": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "seriously good work. most people just hit it",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "after the fix"
+  },
+  "c1_05_mom_01": {
+    "who": "mom",
+    "speaker": "Mom",
+    "text": "Carrots or green beans with it",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "text message"
+  },
+  "c1_05_danny_05": {
+    "who": "danny",
+    "speaker": "Danny",
+    "text": "beans",
+    "vo": false,
+    "beat": "c1.05_free_play",
+    "when": "text message"
+  },
+  "c1_06_ui_01": {
+    "who": "ui",
+    "text": "Film the glass floor",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.06_glass_floor",
+    "when": "objective"
+  },
+  "c1_06_ui_01_hint": {
+    "who": "ui",
+    "text": "Film the glass floor in the middle of the atrium",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.06_glass_floor",
+    "when": "objective, 4 min hint"
+  },
+  "c1_06_ui_02": {
+    "who": "ui",
+    "text": "Crouch and hold the shot",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "prompt"
+  },
+  "c1_06_note_01": {
+    "who": "note",
+    "text": "FIELDSTONE CHAPEL, 1871\nMerryfield was built around it.\nPlease do not throw coins.",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "brass plaque"
+  },
+  "c1_06_note_02": {
+    "who": "note",
+    "text": "(it does help with the roof though)",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "small sticker under the plaque, ballpoint"
+  },
+  "c1_06_danny_01": {
+    "who": "danny",
+    "text": "There's a church under the mall. You think they validate?",
+    "dir": "flat on his belly on the glass, voice a little squashed, to camera; delighted, then deadpan about the parking",
+    "vo": true,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_danny_02": {
+    "who": "danny",
+    "text": "People throw coins at it. At a church.",
+    "dir": "appalled, amused; tapping the glass over a quarter with one finger",
+    "vo": true,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_danny_03": {
+    "who": "danny",
+    "text": "Somebody lit a candle. ...How do you even get down there?",
+    "dir": "soft, forgets the camera halfway; the second half is a real question and he looks for a stair",
+    "vo": true,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_danny_04": {
+    "who": "danny",
+    "text": "I kind of like it. They could've just paved it.",
+    "dir": "quiet, plain, one cheek on the glass; the nearest thing to his own voice so far today",
+    "vo": true,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_crowd_01": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "What are we looking at?",
+    "dir": "eight, has lain down next to him without asking; whispers because it seems to be that kind of place",
+    "vo": true,
+    "beat": "c1.06_glass_floor",
+    "when": "idle"
+  },
+  "c1_06_danny_05": {
+    "who": "danny",
+    "text": "I don't know yet.",
+    "dir": "whispers back, sincere; neither of them looks up",
+    "vo": true,
+    "beat": "c1.06_glass_floor",
+    "when": "idle, after the kid"
+  },
+  "c1_06_chat_01": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "thats 3 inch glass. holds a truck",
+    "vo": false,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_chat_02": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "then why is he crawling",
+    "vo": false,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_chat_03": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "put the camera closer id like to see",
+    "vo": false,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_chat_04": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i have seen you sleep like that",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "he's face down on the glass, 6 s in"
+  },
+  "c1_06_chat_05": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "excuse me",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "right after"
+  },
+  "c1_06_chat_06": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "uh",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "right after"
+  },
+  "c1_06_chat_07": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "my sister got married down there. rained the whole time",
+    "vo": false,
+    "beat": "c1.06_glass_floor"
+  },
+  "c1_06_chat_08": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "it is a nice candle",
+    "vo": false,
+    "beat": "c1.06_glass_floor",
+    "when": "candle in frame"
+  },
+  "c1_07_ui_01": {
+    "who": "ui",
+    "text": "Find a place to hide before closing",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.07_dinners_ready",
+    "when": "objective"
+  },
+  "c1_07_ui_02": {
+    "who": "ui",
+    "text": "Find a place to hide before closing. The photo booth has a curtain.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.07_dinners_ready",
+    "when": "objective, 4 min hint"
+  },
+  "c1_07_ui_03": {
+    "who": "ui",
+    "text": "Mom",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "incoming call"
+  },
+  "c1_07_ui_04": {
+    "who": "ui",
+    "text": "Answer",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "prompt"
+  },
+  "c1_07_ui_05": {
+    "who": "ui",
+    "text": "Push",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "prompt, main doors"
+  },
+  "c1_07_mom_01": {
+    "who": "mom",
+    "text": "Hey. It's ready.",
+    "dir": "soft, happy he picked up; oven door, a radio two rooms off",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_01": {
+    "who": "danny",
+    "text": "Mom, I'm kind of working.",
+    "dir": "turned away from the camera, one shoulder up, voice down; patient at the start of it",
+    "vo": true,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_mom_02": {
+    "who": "mom",
+    "text": "Did you eat anything?",
+    "dir": "lightly suspicious; she is moving a pan",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_02": {
+    "who": "danny",
+    "text": "...Define 'anything.'",
+    "dir": "caught, a smile in it, low",
+    "vo": true,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_mom_03": {
+    "who": "mom",
+    "text": "Where are you?",
+    "dir": "a bit too casual; the pan has stopped",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_03": {
+    "who": "danny",
+    "text": "Merryfield.",
+    "dir": "flat, braced for it",
+    "vo": true,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_mom_04": {
+    "who": "mom",
+    "text": "...Huh. I never liked that place.",
+    "dir": "a pause with something in it; then she lets it go, lighter than she feels",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_04": {
+    "who": "danny",
+    "text": "I'm a grown man, Mom. I'm not getting picked up. Don't come down here, okay? Promise me.",
+    "dir": "turned to the wall, low, more tired than angry; \"Promise me\" almost kind. Shoppers are walking past and he is still live",
+    "vo": true,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_mom_05": {
+    "who": "mom",
+    "text": "I promise. I'll wait for you.",
+    "dir": "simple, warm, no guilt in it; slower on \"I'll wait for you\"",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_05": {
+    "who": "danny",
+    "text": "That was my manager.",
+    "dir": "camera voice, turning back, a bad liar; tugs his jacket straight",
+    "vo": true,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_pa_01": {
+    "who": "pa",
+    "text": "Attention, shoppers. Merryfield closes at nine. If you were gonna buy it, now's the time.",
+    "dir": "woman near sixty, friendly, reading from a card and then not; a little choked up, hides it in a joke",
+    "vo": true,
+    "audio_note": "pa, mall still full",
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_danny_06": {
+    "who": "danny",
+    "text": "I mean... I could just go home. Nobody'd even know.",
+    "dir": "hand flat on the door, quiet, half serious; it is warm outside and the bus stop is just across the lot",
+    "vo": true,
+    "beat": "c1.07_dinners_ready",
+    "when": "first push on main_doors"
+  },
+  "c1_07_danny_07": {
+    "who": "danny",
+    "text": "Nope. Twenty-four hours. I said it on the internet.",
+    "dir": "shakes it off out loud, turning round; quick, to himself first and to camera on the last sentence",
+    "vo": true,
+    "beat": "c1.07_dinners_ready",
+    "when": "player walks away from the doors"
+  },
+  "c1_07_mom_06": {
+    "who": "mom",
+    "speaker": "Mom",
+    "text": "I put foil on it.",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "text message, 40 s after the call"
+  },
+  "c1_07_chat_01": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "tell your manager hi",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "after 'That was my manager.'"
+  },
+  "c1_07_chat_02": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "somebodys got dinner waiting :)",
+    "vo": false,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_chat_03": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "hide in shoes. nobody ever checks shoes",
+    "vo": false,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_chat_04": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "i checked shoes",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "after marcy.g"
+  },
+  "c1_07_chat_05": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "booth curtain sticks. lift then pull",
+    "vo": false,
+    "beat": "c1.07_dinners_ready"
+  },
+  "c1_07_chat_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you can still go home . nobody would mind",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "at least 60 s after the call ends; never before"
+  },
+  "c1_07_mom_07": {
+    "who": "mom",
+    "text": "Do you want me to come get you, after? It's just, it'll be dark.",
+    "dir": "offers it as if it were nothing; stumbles over \"It's just\". She hates driving in the dark and does not say so",
+    "vo": true,
+    "audio_note": "phone",
+    "beat": "c1.07_dinners_ready",
+    "when": "before \"Don't come down here, okay?\""
+  },
+  "c1_07_ui_06": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: End call",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "there from \"Where are you?\" on"
+  },
+  "c1_07_note_01": {
+    "who": "note",
+    "text": "HANDOVER\nCHAIN AFTER LAST PERSON OUT",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "the chain hangs open on the outside handle of the main doors"
+  },
+  "c1_07_danny_08": {
+    "who": "danny",
+    "text": "'After last person out.' Cozy.",
+    "dir": "reads the tag out, dry, already moving on",
+    "vo": true,
+    "beat": "c1.07_dinners_ready",
+    "when": "looks at the tag"
+  },
+  "c1_07_ui_07": {
+    "who": "ui",
+    "text": "[{Interact}] Put it in the box",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "at the info desk with the stuffed rabbit from the edge of the fountain, or with the cap if the family is gone; until closing"
+  },
+  "c1_07_note_02": {
+    "who": "note",
+    "text": "LOST & FOUND",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "on the box on the info desk"
+  },
+  "c1_07_zoe_01": {
+    "who": "zoe",
+    "text": "saturday question. do you own any light that is not a ring",
+    "vo": false,
+    "beat": "c1.07_dinners_ready",
+    "when": "banner at the top of his phone, before the call; he swipes it away. A text, no voice"
+  },
+  "c1_07_crowd_01": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Forget something?",
+    "dir": "man of sixty-six, deep, slow, Southern; holds the half-closed grille up with one arm and does not mind. Three meters off",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "Danny comes back from supper"
+  },
+  "c1_07_danny_09": {
+    "who": "danny",
+    "text": "...Yeah.",
+    "dir": "low; looks past him into the mall and does not know what it was",
+    "vo": true,
+    "beat": "c1.07b_supper"
+  },
+  "c1_07_danny_10": {
+    "who": "danny",
+    "text": "I'll be back before it's cold.",
+    "dir": "over his shoulder, front door already open; easy, means every word",
+    "vo": true,
+    "beat": "c1.07b_supper",
+    "when": "after \"It'll get cold.\""
+  },
+  "c1_08_ui_01": {
+    "who": "ui",
+    "text": "Stay hidden until the guard leaves",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.08_closing_time",
+    "when": "objective"
+  },
+  "c1_08_ui_01_hint": {
+    "who": "ui",
+    "text": "Stay in the photo booth until the guard leaves",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.08_closing_time",
+    "when": "objective, 4 min hint"
+  },
+  "c1_08_ui_02": {
+    "who": "ui",
+    "text": "Hold your breath",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "prompt"
+  },
+  "c1_08_pa_01": {
+    "who": "pa",
+    "text": "Attention, shoppers. Merryfield Mall is now closed. Not for the night. Just... closed.",
+    "dir": "the same woman; reads the first sentence, not the rest. Slow, long gaps, the building emptying under her",
+    "vo": true,
+    "audio_note": "pa, big empty hall",
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_pa_02": {
+    "who": "pa",
+    "text": "Thank you for thirty-four years.",
+    "dir": "barely holds it; one swallow before \"thirty-four\". Then the click of the mic",
+    "vo": true,
+    "audio_note": "pa, big empty hall",
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_danny_01": {
+    "who": "danny",
+    "text": "This is fine. People pay four dollars to sit in here.",
+    "dir": "whisper, knees to his chest, trying to be funny for the chat; the bench creaks under him",
+    "vo": true,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_danny_02": {
+    "who": "danny",
+    "text": "Why does he have a whistle? Who's he gonna whistle at?",
+    "dir": "whisper, faster, panic rising through a laugh; a whistle has just echoed outside the curtain",
+    "vo": true,
+    "beat": "c1.08_closing_time",
+    "when": "guard's whistle heard"
+  },
+  "c1_08_crowd_01": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Sir. Come on.",
+    "dir": "long sigh first; tired, embarrassed for him, not angry. One hand holds the curtain, a meter away",
+    "vo": true,
+    "beat": "c1.08_closing_time",
+    "when": "player is spotted"
+  },
+  "c1_08_danny_03": {
+    "who": "danny",
+    "text": "Sorry! Bathroom!",
+    "dir": "too loud, terrible lie, already walking backwards with both hands up",
+    "vo": true,
+    "beat": "c1.08_closing_time",
+    "when": "after being spotted"
+  },
+  "c1_08_crowd_02": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "'Night, everybody.",
+    "dir": "soft, alone, says it to a row of shop windows as he has for thirty-two years; walking, ten meters off. Take one clean copy, it comes back at the end",
+    "vo": true,
+    "audio_note": "far, empty hall",
+    "beat": "c1.08_closing_time",
+    "when": "on his last pass"
+  },
+  "c1_08_danny_04": {
+    "who": "danny",
+    "text": "Ooh, free pictures.",
+    "dir": "whisper, pleased; a strip of paper has dropped into the tray",
+    "vo": true,
+    "beat": "c1.08_closing_time",
+    "when": "guard gone, strip drops"
+  },
+  "c1_08_danny_05": {
+    "who": "danny",
+    "text": "...What am I looking at?",
+    "dir": "whisper, tilts the strip to the light; the fun drains out before the last word",
+    "vo": true,
+    "beat": "c1.08_closing_time",
+    "when": "fourth photo"
+  },
+  "c1_08_note_01": {
+    "who": "note",
+    "text": "SMILE! 4 POSES\n1. Nice one\n2. Silly one\n3. One for Grandma\n4. Surprise!",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "sign inside the booth"
+  },
+  "c1_08_chat_01": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "omg omg omg",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_02": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "his SHOES. pull in your SHOES",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_03": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "QUIET ON THE BENCH",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_04": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "hes gonna get caught",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_05": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i wont say anything danny",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "guard close"
+  },
+  "c1_08_chat_06": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "aw he fixed the curtain",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "guard straightens the curtain"
+  },
+  "c1_08_chat_07": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "that man is having a day",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_08": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "hes worked there 32 years",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "guard says goodnight"
+  },
+  "c1_08_cap_01": {
+    "who": "ui",
+    "text": "[the shoes stop]",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
+  "c1_08_chat_09": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you can breathe now",
+    "vo": false,
+    "beat": "c1.08_closing_time",
+    "when": "guard gone"
+  },
+  "c1_08_crowd_03": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "I'm still in here!",
+    "dir": "to a lamp, raised voice, an old quarrel he enjoys; from behind a door across the hall",
+    "vo": true,
+    "audio_note": "far, through a door",
+    "beat": "c1.08_closing_time",
+    "when": "far off, the toilet lamp has gone out on him"
+  },
+  "c1_08_crowd_04": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Front one's a hundred and forty. Did it once, in '09.",
+    "tts": "Front one's a hundred and forty. Did it once, in oh-nine.",
+    "dir": "puffing between the halves, winding a crank, friendly; to the shop windows, fifteen meters off",
+    "vo": true,
+    "audio_note": "far, empty hall",
+    "beat": "c1.08_closing_time",
+    "when": "he winds down the Toy Kingdom grille by hand"
+  },
+  "c1_08_crowd_05": {
+    "who": "crowd",
+    "speaker": "Guard",
+    "voice": "guard",
+    "text": "Couldn't lift my coffee for a week.",
+    "dir": "small laugh to himself, breath coming back; hangs the crank on its hook",
+    "vo": true,
+    "audio_note": "far, empty hall",
+    "beat": "c1.08_closing_time",
+    "when": "right after, he hangs the handle back on its hook"
+  },
+  "c1_09_ui_01": {
+    "who": "ui",
+    "text": "Do whatever you want",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.09_mall_is_yours",
+    "when": "objective"
+  },
+  "c1_09_ui_01_hint": {
+    "who": "ui",
+    "text": "Do whatever you want: popcorn, ball pit, PA mic, sock slide",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.09_mall_is_yours",
+    "when": "objective, 4 min hint"
+  },
+  "c1_09_ui_02": {
+    "who": "ui",
+    "text": "Use mic",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "prompt"
+  },
+  "c1_09_ui_03": {
+    "who": "ui",
+    "text": "40 watching",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "HUD"
+  },
+  "c1_09_ui_04": {
+    "who": "ui",
+    "text": "300 watching",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "HUD"
+  },
+  "c1_09_danny_01": {
+    "who": "danny",
+    "text": "Hello? ...HELLO! Oh, this is the best thing I've ever done.",
+    "dir": "a careful one, then a yell, then giddy; to camera, listening for the echo between each. First time in his life nobody can tell him to keep it down",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_danny_02": {
+    "who": "danny",
+    "text": "Free popcorn. And it's still warm! God, I love this place.",
+    "dir": "mouth half full, in heaven, to camera; talks around it",
+    "vo": true,
+    "audio_note": "mouth full",
+    "beat": "c1.09_mall_is_yours",
+    "when": "popcorn"
+  },
+  "c1_09_danny_03": {
+    "who": "danny",
+    "text": "I have a bad back and no insurance. CANNONBALL!",
+    "dir": "dignified, reads it off like a disclaimer; then a scream in mid-air. After the landing a small honest groan",
+    "vo": true,
+    "beat": "c1.09_mall_is_yours",
+    "when": "ball pit"
+  },
+  "c1_09_danny_04": {
+    "who": "danny",
+    "text": "Attention, shoppers. There are no shoppers. Everything's free. Take a chair.",
+    "dir": "smooth announcer over the speakers, one hand behind his ear; enjoys \"Take a chair\" enormously",
+    "vo": true,
+    "audio_note": "pa, big empty hall",
+    "beat": "c1.09_mall_is_yours",
+    "when": "PA mic, first use"
+  },
+  "c1_09_danny_05": {
+    "who": "danny",
+    "text": "Would all my friends please report to the front desk. ...I'll wait.",
+    "dir": "smooth announcer again; then the pause runs longer than the joke, and the last three words are smaller",
+    "vo": true,
+    "audio_note": "pa, big empty hall",
+    "beat": "c1.09_mall_is_yours",
+    "when": "PA mic, second use"
+  },
+  "c1_09_pa_01": {
+    "who": "pa",
+    "speaker": "PA",
+    "text": "[his own announcement, half a beat late]",
+    "vo": false,
+    "audio_ref": "c1_09_danny_04",
+    "audio_note": "mall speakers, big empty hall, half a beat after his own mouth",
+    "beat": "c1.09_mall_is_yours",
+    "when": "sound caption, NG+"
+  },
+  "c1_09_danny_06": {
+    "who": "danny",
+    "text": "Sorry, church!",
+    "dir": "laughing, sliding past at speed in his socks over the glass; the voice goes by from left to right",
+    "vo": true,
+    "beat": "c1.09_mall_is_yours",
+    "when": "sock slide"
+  },
+  "c1_09_danny_07": {
+    "who": "danny",
+    "text": "Forty? That's a classroom. I'm a substitute teacher.",
+    "dir": "camera voice, thrilled, cracks a little on \"classroom\"; reads the number twice",
+    "vo": true,
+    "beat": "c1.09_mall_is_yours",
+    "when": "count passes 40"
+  },
+  "c1_09_danny_08": {
+    "who": "danny",
+    "text": "By myself? No. I've got, like, three hundred of you.",
+    "dir": "camera voice, reading the chat, arms wide to the empty mall; happy, does not stop at the question",
+    "vo": true,
+    "beat": "c1.09_mall_is_yours",
+    "when": "after 'are you by yourself'"
+  },
+  "c1_09_chat_01": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "HES IN HES IN HES IN",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_chat_02": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "wait is this real",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_chat_03": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "been here since there were three of us",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "after lena_kay"
+  },
+  "c1_09_chat_04": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "sent this to everyone i know so like four people",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_chat_05": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "butter. BUTTER. theres a pump",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "popcorn"
+  },
+  "c1_09_chat_06": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "i would simply never leave",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_chat_07": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "he yelled cannonball into two feet of ball pit",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "ball pit"
+  },
+  "c1_09_chat_08": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "10/10 no splash",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "ball pit"
+  },
+  "c1_09_chat_09": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "when i was little i lost a shoe in there",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "ball pit"
+  },
+  "c1_09_chat_10": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "what size",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "after marcy.g"
+  },
+  "c1_09_chat_11": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "I WANT A CHAIR",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "PA mic"
+  },
+  "c1_09_chat_12": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "im reporting to the front desk",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "PA mic, second use"
+  },
+  "c1_09_chat_13": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "me too. be right there",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "PA mic, second use"
+  },
+  "c1_09_chat_14": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "BEND THE KNEES",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "sock slide"
+  },
+  "c1_09_chat_15": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "why is the statue in time out lol",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "statue in frame"
+  },
+  "c1_09_chat_16": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "are you by yourself",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "count near 300"
+  },
+  "c1_09_chat_17": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "there is popcorn in your hood",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "30 s after popcorn"
+  },
+  "c1_09_chat_18": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "this is weirdly nice. im staying up",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours"
+  },
+  "c1_09_ui_05": {
+    "who": "ui",
+    "text": "[{Interact}] Sleep here",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "at the sofa, the ball pit and the front row"
+  },
+  "c1_09_note_01": {
+    "who": "note",
+    "text": "DON'T FORCE IT",
+    "vo": false,
+    "beat": "c1.09_mall_is_yours",
+    "when": "taped to the playhouse grille, a metre above the floor"
+  },
+  "c1_10_ui_01": {
+    "who": "ui",
+    "text": "Beat your best lap",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.10_scooter_run",
+    "when": "objective"
+  },
+  "c1_10_ui_01_hint": {
+    "who": "ui",
+    "text": "Beat your best lap on the scooter",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.10_scooter_run",
+    "when": "objective, 4 min hint"
+  },
+  "c1_10_ui_02": {
+    "who": "ui",
+    "text": "BEST LAP",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "HUD"
+  },
+  "c1_10_ui_03": {
+    "who": "ui",
+    "text": "LAP",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "HUD"
+  },
+  "c1_10_ui_04": {
+    "who": "ui",
+    "text": "900 watching",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "HUD"
+  },
+  "c1_10_note_01": {
+    "who": "note",
+    "text": "PROPERTY OF MALL SECURITY\nNot a toy. (Gary.)",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "label on the scooter"
+  },
+  "c1_10_danny_01": {
+    "who": "danny",
+    "text": "This belongs to mall security. I'm borrowing it. For journalism.",
+    "dir": "whispered, solemn, to camera; a hand on the scooter as on a horse",
+    "vo": true,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_danny_02": {
+    "who": "danny",
+    "text": "Three, two, one— go! Go! ...It goes four miles an hour.",
+    "dir": "launch energy; then flat, at walking pace, wind nowhere",
+    "vo": true,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_danny_03": {
+    "who": "danny",
+    "text": "Cone! Sorry! Cone! ...Not sorry!",
+    "dir": "yelled over his shoulder, laughing, bouncing; the last one is a lie and he is proud of it",
+    "vo": true,
+    "beat": "c1.10_scooter_run",
+    "when": "cones hit"
+  },
+  "c1_10_danny_04": {
+    "who": "danny",
+    "text": "New record! It's the only record!",
+    "dir": "screaming with joy, arms up, scooter still rolling",
+    "vo": true,
+    "beat": "c1.10_scooter_run",
+    "when": "lap finished"
+  },
+  "c1_10_danny_05": {
+    "who": "danny",
+    "text": "Nine hundred. That's nine hundred people. On purpose.",
+    "dir": "stops performing; low, stunned, cannot get the smile off. He says \"On purpose\" as if somebody might correct him",
+    "vo": true,
+    "beat": "c1.10_scooter_run",
+    "when": "count passes 900"
+  },
+  "c1_10_pa_01": {
+    "who": "pa",
+    "speaker": "Scooter",
+    "voice": "scooter",
+    "text": "Low battery. Just like you!",
+    "dir": "chirpy product voice from a cheap little speaker; no idea what it is saying",
+    "vo": true,
+    "audio_note": "tiny speaker",
+    "beat": "c1.10_scooter_run",
+    "when": "idle"
+  },
+  "c1_10_chat_01": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "justice for gary",
+    "vo": false,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_chat_02": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "top speed: grandma",
+    "vo": false,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_chat_03": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "LEAN INTO IT",
+    "vo": false,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_chat_04": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "that cone had a family",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "cone hit"
+  },
+  "c1_10_chat_05": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "again again again",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "lap 1 done"
+  },
+  "c1_10_chat_06": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "that motor wasnt built for this",
+    "vo": false,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_chat_07": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you are not wearing a helmet",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "lap 1"
+  },
+  "c1_10_chat_08": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "900???",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "count passes 900"
+  },
+  "c1_10_chat_09": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "i sent it to my mom",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "count passes 900"
+  },
+  "c1_10_chat_10": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "somebody clip this",
+    "vo": false,
+    "beat": "c1.10_scooter_run"
+  },
+  "c1_10_chat_11": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "told you. three of us",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "count passes 900"
+  },
+  "c1_10_chat_12": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "look at his face. hes so happy",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "count passes 900"
+  },
+  "c1_10_chat_13": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "now that is the real one",
+    "vo": false,
+    "beat": "c1.10_scooter_run",
+    "when": "she means the smile; after deb.from.shoes. never explained"
+  },
+  "c1_11_ui_01": {
+    "who": "ui",
+    "text": "One more shot, then sleep",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.11_whos_filming",
+    "when": "objective"
+  },
+  "c1_11_ui_02": {
+    "who": "ui",
+    "text": "One more shot at Bellamy's window, then sleep",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.11_whos_filming",
+    "when": "objective, 4 min hint"
+  },
+  "c1_11_ui_03": {
+    "who": "ui",
+    "text": "REC",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "camera OSD, stays on"
+  },
+  "c1_11_danny_01": {
+    "who": "danny",
+    "text": "One more shot, then bed. Bed is a ball pit.",
+    "dir": "winding down, content, a little hoarse from yelling; low, half for the video",
+    "vo": true,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_danny_02": {
+    "who": "danny",
+    "text": "Eyes front, sir. You're on the clock.",
+    "dir": "ribbing the mannequin through the glass, one knuckle on the pane; dry, low, in a very good mood",
+    "vo": true,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_danny_03": {
+    "who": "danny",
+    "text": "It's an auto-follow rig. Forty bucks. Do not buy it.",
+    "dir": "breezy, automatic, barely looks up from the chat; has said it before. Nothing at all is wrong",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "after 'tripods dont walk lol'"
+  },
+  "c1_11_danny_04": {
+    "who": "danny",
+    "text": "So that's day one. You guys were... that was really nice, actually. Goodnight.",
+    "dir": "starts as an outro in camera voice, turns honest in the middle, gets shy of it; \"Goodnight\" is quick",
+    "vo": true,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_danny_06": {
+    "who": "danny",
+    "text": "Okay, cut.",
+    "vo": false,
+    "audio_ref": "c1_01_danny_11",
+    "audio_note": "the take from this morning, not one breath different; from his own mouth",
+    "beat": "c1.11_whos_filming",
+    "when": "end of the outro; [Film] prompt opens, REC stays on"
+  },
+  "c1_11_danny_05": {
+    "who": "danny",
+    "text": "...Huh.",
+    "dir": "small, close; a red light is on that he has just switched off. He is not afraid, only stopped",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "after 'Okay, cut.' (c1_01) and [Film]; REC stays on"
+  },
+  "c1_11_chat_01": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "ball pit bed is smart actually",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_02": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "bellamys always gave me the creeps",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_03": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "is that one looking at him",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "mannequin in frame"
+  },
+  "c1_11_chat_04": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "thats just how they set the neck",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_05": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "whos behind you",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "after the mannequin joke"
+  },
+  "c1_11_chat_06": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "the glass. its just his reflection",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_07": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "wait who's filming",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "5 s after"
+  },
+  "c1_11_chat_08": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "tripod??",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_09": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "tripods dont walk lol",
+    "vo": false,
+    "beat": "c1.11_whos_filming"
+  },
+  "c1_11_chat_10": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "buying it",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "right after the rig line, before the pan"
+  },
+  "c1_11_chat_11": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "my friend has one of those. it mostly falls over",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "right after the rig line, BEFORE the shot pans. nothing in chat may react to the pan"
+  },
+  "c1_11_chat_13": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you should sleep now . i will stay up",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "during the outro"
+  },
+  "c1_11_chat_14": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "NOOO dont go",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "during the outro"
+  },
+  "c1_11_chat_15": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "GOOD GAME DANNY",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "during the outro"
+  },
+  "c1_11_chat_16": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "night danny",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "during the outro"
+  },
+  "c1_11_chat_17": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "same time tomorrow",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "during the outro"
+  },
+  "c1_11_chat_18": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "its still on",
+    "vo": false,
+    "beat": "c1.11_whos_filming",
+    "when": "REC stays on"
+  },
+  "c1_11_danny_07": {
+    "who": "danny",
+    "text": "She's waving. ...Hi.",
+    "dir": "low, amused; the hand is up before he has thought about it. \"Hi\" is polite",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "No. 7 is in the picture, one hand half raised"
+  },
+  "c1_11_danny_08": {
+    "who": "danny",
+    "text": "One more shot, then bed. Bed is a couch.",
+    "dir": "the same evening with a couch in it: sleepy, happy, a little hoarse; low, half for the video",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "he put the sleeping bag on the sofa"
+  },
+  "c1_11_danny_09": {
+    "who": "danny",
+    "text": "One more shot, then bed. Bed is the front row.",
+    "dir": "the same evening with a cinema in it: sleepy, happy, a little hoarse; low, half for the video",
+    "vo": true,
+    "beat": "c1.11_whos_filming",
+    "when": "he put the sleeping bag in the cinema"
+  },
+  "c1_12_ui_01": {
+    "who": "ui",
+    "text": "84%",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "camera battery OSD"
+  },
+  "c1_12_danny_01": {
+    "who": "danny",
+    "text": "What door? There's no...",
+    "dir": "reads it off the phone, amused, turns; the voice trails off as the first light goes out at the far end",
+    "vo": true,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "after 'i can see a door behind you'"
+  },
+  "c1_12_danny_02": {
+    "who": "danny",
+    "text": "Eighty-four percent. What do you mean, eighty-f—",
+    "tts": "Eighty-four percent. What do you mean, eighty",
+    "dir": "annoyed, tapping the camera, close; not scared yet. Broken off in the middle of the word by the dark",
+    "vo": true,
+    "audio_note": "cut off mid-word",
+    "beat": "c1.12_eighty_four_percent"
+  },
+  "c1_12_danny_03": {
+    "who": "danny",
+    "text": "...Hello?",
+    "dir": "six seconds into the dark; small, very close, one held breath before it. Waits for an answer",
+    "vo": true,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "6 s into black"
+  },
+  "c1_12_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i can see a door behind you",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "before the first light goes"
+  },
+  "c1_12_chat_02": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "bedtime mode",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent"
+  },
+  "c1_12_chat_03": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "thats not the breaker. breakers dont go one at a time",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "lights going out in order"
+  },
+  "c1_12_chat_04": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "danny",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "third light"
+  },
+  "c1_12_chat_05": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "danny??",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "fourth light"
+  },
+  "c1_12_chat_06": {
+    "who": "chat",
+    "user": "softpretzel_",
+    "text": "is this part of it",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "last light"
+  },
+  "c1_12_chat_07": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "danny move",
+    "vo": false,
+    "beat": "c1.12_eighty_four_percent",
+    "when": "last message before the picture dies"
+  },
+  "c1_21_ui_01": {
+    "who": "ui",
+    "text": "Hide. He's counting to twenty.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c1.21_ready_or_not",
+    "when": "objective"
+  },
+  "c1_21_ui_01_hint": {
+    "who": "ui",
+    "text": "Hide anywhere in Bellamy's.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c1.21_ready_or_not",
+    "when": "after 4 min without progress"
+  },
+  "c1_21_crowd_01": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "You hide. I count. I'm really good at counting.",
+    "dir": "eight, a front tooth missing; matter of fact, explains the rules to a grown-up who is new here",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "he plants himself in front of Danny outside Bellamy's; his mother stands at the till, six meters off"
+  },
+  "c1_21_crowd_02": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "Eighteen, nineteen, nineteen and a half...",
+    "dir": "loud, hands over his eyes, cheating; from beyond two racks of coats",
+    "vo": true,
+    "audio_note": "across the store",
+    "beat": "c1.21_ready_or_not",
+    "when": "Danny is still looking for a place"
+  },
+  "c1_21_crowd_03": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "I saw your shoes.",
+    "dir": "flat, not even proud; bent down, face under the hem",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "found under a curtain, a rack or a table"
+  },
+  "c1_21_crowd_04": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "The hangers were talking.",
+    "dir": "explains something obvious; parts the coats with both hands",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "found in a rack"
+  },
+  "c1_21_crowd_05": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "You breathe really loud.",
+    "dir": "honest, a little sorry for him",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "found anywhere, breath not held"
+  },
+  "c1_21_danny_01": {
+    "who": "danny",
+    "text": "I moved pianos for a living. I just lost to a guy with a missing tooth.",
+    "dir": "on his knees between the coats, laughing, out of breath, low; talks to the boy as to a colleague",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "after c1_21_crowd_12"
+  },
+  "c1_21_crowd_06": {
+    "who": "crowd",
+    "speaker": "Mother",
+    "voice": "shopper_mom",
+    "text": "He was right here. He was right behind me.",
+    "dir": "turns round from the till; cross at first, then not cross any more. Then she sees a grown man with a camera. Six meters off, voice going up",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "while the boy hides"
+  },
+  "c1_21_danny_02": {
+    "who": "danny",
+    "text": "He's in the coats.",
+    "dir": "low, quick, both hands where she can see them; gives him away kindly",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "the player chooses to say it"
+  },
+  "c1_21_crowd_07": {
+    "who": "crowd",
+    "speaker": "Mother",
+    "voice": "shopper_mom",
+    "text": "Don't do that. Don't you ever do that.",
+    "dir": "into his hair, holding on too tight; hardly any voice left on the second one",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "she has found him, or he has climbed out by himself after 10 s"
+  },
+  "c1_21_danny_03": {
+    "who": "danny",
+    "text": "That's my desk. That is literally my desk. Ninety-nine dollars.",
+    "dir": "laughs; then a bit less. He stands beside a teenager's desk with his own coffee ring missing",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "optional, room 14 upstairs"
+  },
+  "c1_21_crowd_08": {
+    "who": "crowd",
+    "speaker": "Clerk",
+    "voice": "girl_back",
+    "text": "Careful with that closet. It goes somewhere.",
+    "dir": "young shop girl, bored, sticking on prices with a gun, a click between the sentences; does not look up",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "optional, a girl with a price gun, room 14"
+  },
+  "c1_21_crowd_09": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "Okay, you're good. But I'm better.",
+    "dir": "honest praise; then business, chin up",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "found although nothing gave the player away"
+  },
+  "c1_21_crowd_10": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "You have to hide.",
+    "dir": "patient, all the weight on the last word; he will wait",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "the player has not hidden at all"
+  },
+  "c1_21_crowd_11": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "He's not playing.",
+    "dir": "looks past Danny, straight at us; plain, sure of it, no accusation",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "second playthrough, while Danny is found; he looks into the lens"
+  },
+  "c1_21_ui_02": {
+    "who": "ui",
+    "text": "[{Interact}] Tell her",
+    "vo": false,
+    "beat": "c1.21_ready_or_not",
+    "when": "his mother stands by the counter, for 10 s"
+  },
+  "c1_21_crowd_12": {
+    "who": "crowd",
+    "speaker": "Boy",
+    "voice": "kid",
+    "text": "You really hid. My dad does it from the couch.",
+    "dir": "the first sentence with real respect; the second is plain information about his father",
+    "vo": true,
+    "beat": "c1.21_ready_or_not",
+    "when": "after he has found Danny and said how"
+  },
+  "c1_21_note_01": {
+    "who": "note",
+    "text": "TEEN ROOM\nCOMPLETE\nDESK $99",
+    "vo": false,
+    "beat": "c1.21_ready_or_not",
+    "when": "sign over the bed of room 14, Bellamy's Home; the same sign in c4.21"
+  }
+}

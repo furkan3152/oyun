@@ -1,0 +1,60 @@
+{
+ "fbx": "Mom/Mom.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Mom_Head": 10646,
+  "Mom_Body": 14376,
+  "Mom_Hair": 19824,
+  "Mom_Coat": 7765
+ },
+ "meshes": {
+  "Mom_Head": [
+   "skin",
+   "hair"
+  ],
+  "Mom_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Mom_Hair": [
+   "hair"
+  ],
+  "Mom_Coat": [
+   "cloth"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Mom_Body_BC.png",
+   "N": "T_Mom_Body_N.png",
+   "MOS": "T_Mom_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Mom_Hair_BC.png",
+   "N": "T_Mom_Hair_N.png",
+   "MOS": "T_Mom_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Mom_Head_BC.png",
+   "N": "T_Mom_Head_N.png",
+   "MOS": "T_Mom_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

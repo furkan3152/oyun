@@ -1,0 +1,15 @@
+{
+ "materials": {
+  "mat_peeky_plush": {
+   "BC": "peeky_plush_albedo.jpg",
+   "N": "peeky_plush_normal.png",
+   "MOS": "peeky_plush_mask.png",
+   "double_sided": true
+  }
+ },
+ "facts": {
+  "triangles": 7480,
+  "height": 0.237,
+  "note": "sitting; origin under the seat, faces +Z in Unity"
+ }
+}

@@ -1,0 +1,360 @@
+{
+ "fbx": "Anims/Human_Anims.fbx",
+ "fps": 30,
+ "note": "shared skeleton, humanoid, in place; speed = metres per second that matches the planted foot of the 1.76 m adult",
+ "clips": {
+  "idle_casual": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "source": "UAL1 Idle_Loop"
+  },
+  "walk": {
+   "loop": true,
+   "length": 1.1,
+   "frames": 34,
+   "speed": 1.346,
+   "source": "UAL1 Walk_Loop"
+  },
+  "walk_scared": {
+   "loop": true,
+   "length": 1.5333,
+   "frames": 47,
+   "speed": 0.966,
+   "source": "UAL1 Walk_Loop, posture and arms changed"
+  },
+  "run": {
+   "loop": true,
+   "length": 0.8,
+   "frames": 25,
+   "speed": 6.724,
+   "source": "UAL1 Jog_Fwd_Loop"
+  },
+  "run_panic": {
+   "loop": true,
+   "length": 0.6667,
+   "frames": 21,
+   "speed": 0.83,
+   "source": "UAL1 Sprint_Loop, head and shoulders loosened, open hands"
+  },
+  "crouch_idle": {
+   "loop": true,
+   "length": 2.9333,
+   "frames": 89,
+   "source": "UAL1 Crouch_Idle_Loop"
+  },
+  "crouch_walk": {
+   "loop": true,
+   "length": 1.7,
+   "frames": 52,
+   "speed": 0.886,
+   "source": "UAL1 Crouch_Fwd_Loop"
+  },
+  "hold_hand_walk": {
+   "loop": true,
+   "length": 1.3333,
+   "frames": 41,
+   "speed": 1.111,
+   "left_hand_at": [
+    0.42,
+    -0.05,
+    1.32
+   ],
+   "source": "UAL1 Walk_Loop + held arm"
+  },
+  "dance_arcade": {
+   "loop": true,
+   "length": 3.0,
+   "frames": 91,
+   "source": "UAL1 Dance_Loop"
+  },
+  "repair_kneel": {
+   "loop": true,
+   "length": 2.9667,
+   "frames": 90,
+   "source": "UAL1 Fixing_Kneeling, middle part closed to a loop"
+  },
+  "open_door": {
+   "loop": false,
+   "length": 2.0,
+   "frames": 61,
+   "hand": "left",
+   "source": "UAL1 Interact"
+  },
+  "die_fall_back": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "source": "UAL1 Death01",
+   "note": "extra clip: falls on the back (not for characters with a backpack)"
+  },
+  "get_up_back": {
+   "loop": false,
+   "length": 1.5333,
+   "frames": 47,
+   "source": "UAL2 LayToIdle",
+   "note": "extra clip: from lying on the back"
+  },
+  "sit_idle": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "seat": 0.46,
+   "source": "UAL1 Sitting_Idle_Loop"
+  },
+  "sit_talk": {
+   "loop": true,
+   "length": 2.9333,
+   "frames": 89,
+   "seat": 0.46,
+   "source": "UAL1 Sitting_Talking_Loop",
+   "note": "extra clip"
+  },
+  "talk_phone": {
+   "loop": true,
+   "length": 2.9333,
+   "frames": 89,
+   "source": "UAL2 Idle_TalkingPhone_Loop",
+   "note": "extra clip: phone at the ear"
+  },
+  "idle_fold_arms": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "source": "UAL2 Idle_FoldArms_Loop",
+   "note": "extra clip"
+  },
+  "talk_casual": {
+   "loop": true,
+   "length": 5.8667,
+   "frames": 177,
+   "source": "UAL1 Idle_Talking_Loop",
+   "note": "extra clip"
+  },
+  "walk_formal": {
+   "loop": true,
+   "length": 1.3333,
+   "frames": 41,
+   "speed": 1.11,
+   "source": "UAL1 Walk_Formal_Loop",
+   "note": "extra clip: detective, doctor, Ricky"
+  },
+  "idle_scared": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "source": "keyed by hand (pose functions)"
+  },
+  "talk_camera_1": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "note": "\"Hey! It is Danny and I am here!\" big hello, clap, arms wide",
+   "source": "keyed by hand (pose functions)"
+  },
+  "talk_camera_2": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "note": "explaining, counting, small lean-in secret",
+   "source": "keyed by hand (pose functions)"
+  },
+  "talk_camera_3": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "note": "hype: both arms up, point at the thing behind him, shrug",
+   "source": "keyed by hand (pose functions)"
+  },
+  "selfie": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "prop": "phone in PropR, screen towards the face",
+   "source": "keyed by hand (pose functions)"
+  },
+  "wave": {
+   "loop": true,
+   "length": 2.4,
+   "frames": 73,
+   "source": "keyed by hand (pose functions)"
+  },
+  "clap_loop": {
+   "loop": true,
+   "length": 2.0,
+   "frames": 61,
+   "events": "hands meet at 0.0 0.5 1.0 1.5 s",
+   "source": "keyed by hand (pose functions)"
+  },
+  "cheer": {
+   "loop": true,
+   "length": 1.6,
+   "frames": 49,
+   "source": "keyed by hand (pose functions)"
+  },
+  "sit_type_laptop": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "seat": 0.46,
+   "desk": 0.72,
+   "source": "keyed by hand (pose functions)"
+  },
+  "eat": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "prop": "food in PropR",
+   "note": "standing; bite at 1.0 s",
+   "source": "keyed by hand (pose functions)"
+  },
+  "ride_scooter": {
+   "loop": true,
+   "length": 3.0,
+   "frames": 91,
+   "note": "kick-scooter/mobility scooter handlebars at y -0.38 z 0.98; feet on deck z 0.0",
+   "seat": "None",
+   "source": "keyed by hand (pose functions)"
+  },
+  "jump_joy": {
+   "loop": false,
+   "length": 1.6,
+   "frames": 49,
+   "note": "take-off .45 s, landing .95 s",
+   "source": "keyed by hand (pose functions)"
+  },
+  "hide_curl": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "sits on the floor against something behind him, knees hugged",
+   "source": "keyed by hand (pose functions)"
+  },
+  "peek": {
+   "loop": false,
+   "length": 4.0,
+   "frames": 121,
+   "note": "leans out to his left round a corner, freezes, snaps back; corner at x +0.18",
+   "source": "keyed by hand (pose functions)"
+  },
+  "look_around": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "source": "keyed by hand (pose functions)"
+  },
+  "phone_look": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "prop": "phone in PropR, screen towards the face",
+   "source": "keyed by hand (pose functions)"
+  },
+  "film_with_phone": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "prop": "phone in PropR (landscape), screen towards the face",
+   "source": "keyed by hand (pose functions)"
+  },
+  "push_door_locked": {
+   "loop": true,
+   "length": 2.6,
+   "frames": 79,
+   "note": "shoves a locked push-bar door at z 1.0, 0.42 m ahead; hits at .35 .9 1.6 s",
+   "source": "keyed by hand (pose functions)"
+  },
+  "crank": {
+   "loop": true,
+   "length": 1.2,
+   "frames": 37,
+   "note": "wheel/crank centre (0,-0.42,1.05) radius 0.13, clockwise seen by him",
+   "source": "keyed by hand (pose functions)"
+  },
+  "pose_mannequin_a": {
+   "loop": true,
+   "length": 2.0,
+   "frames": 61,
+   "note": "hand on hip, chin up; rigid",
+   "source": "keyed by hand (pose functions)"
+  },
+  "pose_mannequin_b": {
+   "loop": true,
+   "length": 2.0,
+   "frames": 61,
+   "note": "one arm raised as if waving to a crowd; rigid",
+   "source": "keyed by hand (pose functions)"
+  },
+  "pose_mannequin_c": {
+   "loop": true,
+   "length": 2.0,
+   "frames": 61,
+   "note": "both palms presenting something; rigid",
+   "source": "keyed by hand (pose functions)"
+  },
+  "pray_kneel": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "note": "both knees on the floor, hands folded",
+   "source": "keyed by hand (pose functions)"
+  },
+  "trip_fall": {
+   "loop": false,
+   "length": 1.8,
+   "frames": 55,
+   "note": "starts from run contact, ends prone (matches get_up start); hands hit at 0.62 s",
+   "source": "keyed by hand (pose functions)"
+  },
+  "get_up": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "note": "prone to standing; ends in idle_casual frame 0 (0.30 m behind his face, feet at origin)",
+   "source": "keyed by hand (pose functions)"
+  },
+  "grabbed_struggle": {
+   "loop": true,
+   "length": 2.0,
+   "frames": 61,
+   "note": "held by the shoulders from the front/above, kicking and pushing",
+   "source": "keyed by hand (pose functions)"
+  },
+  "die_collapse": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "note": "knees buckle, folds, falls onto his left side; ends lying",
+   "source": "keyed by hand (pose functions)"
+  },
+  "crying_sit": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "on the floor, legs bent, face in hands",
+   "source": "keyed by hand (pose functions)"
+  },
+  "hospital_rock": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "seat": 0.5,
+   "note": "sits on a bed edge, rocks slowly, arms wrapped",
+   "source": "keyed by hand (pose functions)"
+  },
+  "stand_still_smile": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "note": "far too still; only the breath",
+   "source": "keyed by hand (pose functions)"
+  },
+  "turn_head_slow": {
+   "loop": false,
+   "length": 5.0,
+   "frames": 151,
+   "note": "body rigid, head turns 80 deg to his left over 3 s, then tilts",
+   "source": "keyed by hand (pose functions)"
+  }
+ }
+}

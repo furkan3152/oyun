@@ -1,0 +1,68 @@
+{
+ "fbx": "Doctor/Doctor.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Doctor_Head": 10537,
+  "Doctor_Body": 14703,
+  "Doctor_Hair": 8578
+ },
+ "meshes": {
+  "Doctor_Head": [
+   "skin",
+   "hair"
+  ],
+  "Doctor_Body": [
+   "cloth_b",
+   "cloth_a",
+   "cloth",
+   "skin"
+  ],
+  "Doctor_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Doctor_Body_BC.png",
+   "N": "T_Doctor_Body_N.png",
+   "MOS": "T_Doctor_Body_MOS.png"
+  },
+  "cloth_a": {
+   "BC": "T_Doctor_ClothA_BC.png",
+   "N": "T_Doctor_ClothA_N.png",
+   "MOS": "T_Doctor_ClothA_MOS.png"
+  },
+  "cloth_b": {
+   "BC": "T_Doctor_ClothB_BC.png",
+   "N": "T_Doctor_ClothB_N.png",
+   "MOS": "T_Doctor_ClothB_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Doctor_Hair_BC.png",
+   "N": "T_Doctor_Hair_N.png",
+   "MOS": "T_Doctor_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Doctor_Head_BC.png",
+   "N": "T_Doctor_Head_N.png",
+   "MOS": "T_Doctor_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

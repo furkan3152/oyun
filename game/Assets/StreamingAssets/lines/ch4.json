@@ -1,0 +1,2028 @@
+{
+  "c4_01_note_01": {
+    "who": "note",
+    "text": "Dale,\nif you want the cameras, they run on the demo wall at VoltHouse. Stay out of my chair.\nGary",
+    "vo": false,
+    "beat": "c4.01_night_lock"
+  },
+  "c4_01_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "is there a chair near you . you could sit for a minute",
+    "vo": false,
+    "beat": "c4.01_night_lock",
+    "when": "at least 60 s before voicemail 4"
+  },
+  "c4_01_danny_07": {
+    "who": "danny",
+    "text": "Go to bed, Mom.",
+    "dir": "fond, worn out, half a smile; to the phone as he puts it away. Her message has just ended",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "when": "voicemail 4 ends"
+  },
+  "c4_01_ui_04": {
+    "who": "ui",
+    "text": "Raise the shutter: hold UP",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.01_night_lock",
+    "when": "objective"
+  },
+  "c4_01_ui_04_hint": {
+    "who": "ui",
+    "text": "Somebody in security is holding DOWN.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.01_night_lock",
+    "when": "after 4 min without progress"
+  },
+  "c4_01_ui_05": {
+    "who": "ui",
+    "text": "DOWN: SECURITY",
+    "vo": false,
+    "beat": "c4.01_night_lock",
+    "when": "small lamp on the shutter panel"
+  },
+  "c4_01_danny_08": {
+    "who": "danny",
+    "text": "I did it. I actually did it.",
+    "dir": "a laugh he did not plan, breath short from the crank; the second time he believes it. A strip of parking lot light on his shoes",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "when": "the shutter starts to rise"
+  },
+  "c4_01_danny_09": {
+    "who": "danny",
+    "text": "Come on. Come on. ...No, up. Up.",
+    "dir": "urges it, then pushes the button harder as if that helped; the steel is coming down again and he bends to keep seeing out",
+    "vo": true,
+    "audio_note": "beside a running shutter",
+    "beat": "c4.01_night_lock",
+    "when": "it goes down again"
+  },
+  "c4_01_danny_10": {
+    "who": "danny",
+    "text": "Somebody's up there.",
+    "dir": "level, low, a voice we have not heard from him; looks from the lamp to one lit window upstairs",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "when": "looks from the lamp to the lit window"
+  },
+  "c4_01_danny_11": {
+    "who": "danny",
+    "text": "Hey! Wrong button!",
+    "dir": "loud, joking, up across the whole hall; then he waits, and the wait is not joking",
+    "vo": true,
+    "audio_note": "big empty hall",
+    "beat": "c4.01_night_lock",
+    "when": "optional, shouts up"
+  },
+  "c4_01_cap_01": {
+    "who": "ui",
+    "text": "[somebody hums three notes over the speakers]",
+    "vo": false,
+    "beat": "c4.01_night_lock",
+    "when": "answer to him, or 10 s after the second DOWN"
+  },
+  "c4_01_note_02": {
+    "who": "note",
+    "text": "Dale,\nif you want the cameras, they run on the demo wall at VoltHouse. Stay out of my chair.\nGary",
+    "vo": false,
+    "beat": "c4.01_night_lock",
+    "when": "information desk"
+  },
+  "c4_01_danny_12": {
+    "who": "danny",
+    "text": "Cameras. Demo wall. ...Gary, I love you.",
+    "dir": "grateful, low, already moving; the card goes in his pocket",
+    "vo": true,
+    "beat": "c4.01_night_lock",
+    "when": "has read it"
+  },
+  "c4_02_note_01": {
+    "who": "note",
+    "text": "VOLTHOUSE\nGET PLUGGED IN!\nNow hiring! (Ask for Randy.)",
+    "vo": false,
+    "beat": "c4.02_tv_wall",
+    "where": "door poster"
+  },
+  "c4_02_danny_01": {
+    "who": "danny",
+    "text": "I applied here once. They said they'd call.",
+    "dir": "a small huff, walking in; an old bruise played as a joke, low",
+    "vo": true,
+    "beat": "c4.02_tv_wall"
+  },
+  "c4_02_danny_02": {
+    "who": "danny",
+    "text": "Oh, hey, that's me. That's...",
+    "dir": "pleased for one second, as one waves at oneself in a shop window; then the brain catches up",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "Danny's feed first appears"
+  },
+  "c4_02_danny_03": {
+    "who": "danny",
+    "text": "That's right now.",
+    "dir": "breath gone, very quiet; does not move",
+    "vo": true,
+    "beat": "c4.02_tv_wall"
+  },
+  "c4_02_danny_04": {
+    "who": "danny",
+    "text": "Okay. Waving. I'm waving.",
+    "dir": "whispering, testing, arm up; the voice shakes when the arm on the screen comes up too",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "player keeps watching own feed"
+  },
+  "c4_02_danny_05": {
+    "who": "danny",
+    "text": "The camera's dead. I watched it die.",
+    "dir": "fast whisper, arguing with the screen; behind him there is nobody",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "player turns around and nobody's there"
+  },
+  "c4_02_danny_06": {
+    "who": "danny",
+    "text": "Not looking. Not looking at the TV either. New rule. Great.",
+    "dir": "through his teeth, eyes on the carpet; counts it off as if he were writing it down",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "Peeky fed through a screen for the first time"
+  },
+  "c4_02_danny_07": {
+    "who": "danny",
+    "text": "Did a vacuum just shove me?",
+    "dir": "whispered outrage; something flat has bumped his heel and hums away",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "first vacuum bump"
+  },
+  "c4_02_danny_09": {
+    "who": "danny",
+    "text": "...I hadn't done that yet.",
+    "dir": "tiny, frozen, after a long silence in the dark. On the last screen the arm went up before his did",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "every TV showed him, then went off"
+  },
+  "c4_02_chat_01": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "WAIT is that live",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_02": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "ok but whos holding it",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_03": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "turn around turn around turn around",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_04": {
+    "who": "chat",
+    "user": "deb.from.shoes",
+    "text": "he is SO good at this",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_05": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "is this part of the show",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood, low sanity"
+  },
+  "c4_02_chat_07": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "theres two of him",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_08": {
+    "who": "chat",
+    "user": "jojo.wav",
+    "text": "thats a weird angle",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_09": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "why is it so high up",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_10": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "turn the tv off. TURN THE TV OFF",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood"
+  },
+  "c4_02_chat_06": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i can see the back of your head .. you need a haircut",
+    "vo": false,
+    "spot": "N08",
+    "beat": "c4.02_tv_wall",
+    "when": "N08 flood, last message as the crowd drains"
+  },
+  "c4_02_ui_03": {
+    "who": "ui",
+    "text": "See who's up there",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.02_tv_wall",
+    "when": "objective"
+  },
+  "c4_02_ui_03_hint": {
+    "who": "ui",
+    "text": "The cameras run on the TV wall at VoltHouse.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.02_tv_wall",
+    "when": "after 4 min without progress"
+  },
+  "c4_02_ui_04": {
+    "who": "ui",
+    "text": "SECURITY · MONITOR 1",
+    "vo": false,
+    "beat": "c4.02_tv_wall",
+    "when": "label of the picture he is looking for"
+  },
+  "c4_02_danny_10": {
+    "who": "danny",
+    "text": "There's nobody in the chair. ...Why's the chair moving?",
+    "dir": "low, leaning in to the glass; the first half is hope, the second is not",
+    "vo": true,
+    "beat": "c4.02_tv_wall",
+    "when": "the picture SECURITY, MONITOR 1"
+  },
+  "c4_03_ui_01": {
+    "who": "ui",
+    "text": "Go through Toy Kingdom",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.03_toy_alarm"
+  },
+  "c4_03_ui_01_hint": {
+    "who": "ui",
+    "text": "Go through Toy Kingdom to the escalator. Throw a toy to draw them off.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.03_toy_alarm",
+    "when": "objective, 4 min hint"
+  },
+  "c4_03_danny_01": {
+    "who": "danny",
+    "text": "These shelves were empty.",
+    "dir": "bare whisper; has stopped walking",
+    "vo": true,
+    "beat": "c4.03_toy_alarm"
+  },
+  "c4_03_danny_02": {
+    "who": "danny",
+    "text": "No, shh. Shh! Stop clapping!",
+    "dir": "panicked whisper to a wind-up monkey, both hands round it, as if it were a baby in a church",
+    "vo": true,
+    "audio_note": "over clapping toys",
+    "beat": "c4.03_toy_alarm",
+    "when": "first toy triggers the rest"
+  },
+  "c4_03_danny_03": {
+    "who": "danny",
+    "text": "...They liked it.",
+    "dir": "out of breath, back against the wall, low; forty toys have applauded him and he wishes they had not. No smile in it",
+    "vo": true,
+    "beat": "c4.03_toy_alarm",
+    "when": "player reaches the escalator"
+  },
+  "c4_03_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "that is a lot of clapping . did you do something good",
+    "vo": false,
+    "beat": "c4.03_toy_alarm",
+    "when": "after the toy alarm, if the player triggered it"
+  },
+  "c4_03_danny_04": {
+    "who": "danny",
+    "text": "...Okay. Come here.",
+    "dir": "low, crouching, one arm out; no joke for her this time",
+    "vo": true,
+    "beat": "c4.03_toy_alarm",
+    "when": "he had left the doll behind in c2.04; she sits at the stock-room door, facing the way he went; prompt is c2_04_ui_take"
+  },
+  "c4_04_danny_02": {
+    "who": "danny",
+    "text": "Mascot. Position eliminated, nineteen ninety-seven.",
+    "dir": "reads a list off the wall, flat; slows down on the year",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office"
+  },
+  "c4_04_danny_03": {
+    "who": "danny",
+    "text": "...So who hugged me?",
+    "dir": "very quiet, really asking; stands quite still",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office"
+  },
+  "c4_04_ui_02": {
+    "who": "ui",
+    "text": "LOST & FOUND",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "where": "shelf label"
+  },
+  "c4_04_ui_03": {
+    "who": "ui",
+    "text": "TONIGHT 9:14 PM · CAM 2\nTONIGHT 11:52 PM · CAM 5",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "where": "recording list"
+  },
+  "c4_04_danny_04": {
+    "who": "danny",
+    "text": "Okay, there's the hallway. And there's... where am I?",
+    "dir": "leans in, sure of himself, a finger on the screen; then the finger has nowhere to go",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office",
+    "when": "first recording"
+  },
+  "c4_04_danny_05": {
+    "who": "danny",
+    "text": "That's my flashlight. I'm holding that.",
+    "dir": "insists, a little louder, looks down at his own hand",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office",
+    "when": "second recording"
+  },
+  "c4_04_danny_06": {
+    "who": "danny",
+    "text": "It even stops where I stopped.",
+    "dir": "empty; a long gap first. Quiet, the picture has stopped where he stopped",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office",
+    "when": "second recording ends"
+  },
+  "c4_04_danny_07": {
+    "who": "danny",
+    "text": "How many people are... no. Behind me. Check behind me first.",
+    "dir": "low; catches his own hand going for the phone and is scared of the hand, not of the dark",
+    "vo": true,
+    "beat": "c4.04_security_office",
+    "when": "sanity below 45, on the way out"
+  },
+  "c4_04_chat_01": {
+    "who": "chat",
+    "user": "rkowalski_",
+    "text": "so wheres danny",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_02": {
+    "who": "chat",
+    "user": "marcy.g",
+    "text": "hes supposed to be ON camera thats the whole thing",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_03": {
+    "who": "chat",
+    "user": "coach_phil",
+    "text": "GOOD EFFORT DANNY. GOOD EFFORT",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_04": {
+    "who": "chat",
+    "user": "tina_m",
+    "text": "give it up for him!!",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood, low sanity"
+  },
+  "c4_04_chat_06": {
+    "who": "chat",
+    "user": "lena_kay",
+    "text": "whos holding the flashlight",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_07": {
+    "who": "chat",
+    "user": "notkevin",
+    "text": "hes sitting RIGHT THERE how is he not on there",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_08": {
+    "who": "chat",
+    "user": "hallmonitor",
+    "text": "check the date on it",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_09": {
+    "who": "chat",
+    "user": "bigwalt",
+    "text": "nothing wrong with those cameras",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_10": {
+    "who": "chat",
+    "user": "sleepy_vic",
+    "text": "ok goodnight everyone",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood"
+  },
+  "c4_04_chat_05": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i can see you just fine",
+    "vo": false,
+    "spot": "N09",
+    "beat": "c4.04_security_office",
+    "when": "N09 flood, last message"
+  },
+  "c4_04_note_01": {
+    "who": "note",
+    "text": "AFTER HOURS THIS RINGS AT GARY'S",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "when": "card under the glass of the desk phone"
+  },
+  "c4_04_ui_04": {
+    "who": "ui",
+    "text": "[{Interact}] Eat the yogurt",
+    "vo": false,
+    "beat": "c4.04_security_office"
+  },
+  "c4_04_danny_08": {
+    "who": "danny",
+    "text": "Sorry, Gary.",
+    "dir": "mouth full, sincere; spoon in the yogurt",
+    "vo": true,
+    "audio_note": "mouth full",
+    "beat": "c4.04_security_office"
+  },
+  "c4_04_ui_05": {
+    "who": "ui",
+    "text": "Talk to whoever is in there",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.04_security_office",
+    "when": "objective"
+  },
+  "c4_04_ui_05_hint": {
+    "who": "ui",
+    "text": "The door's open.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.04_security_office",
+    "when": "after 4 min without progress"
+  },
+  "c4_04_danny_09": {
+    "who": "danny",
+    "text": "Hello? Sir? ...The chair's warm.",
+    "dir": "polite, knocking on the open door as he says it; then his hand is on the seat and the voice drops",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office",
+    "when": "inside, hand on the seat"
+  },
+  "c4_04_note_02": {
+    "who": "note",
+    "text": "Fish fed.\nNot by me.",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "when": "last entry in Gary's logbook"
+  },
+  "c4_04_note_03": {
+    "who": "note",
+    "text": "FINAL BILL\nOUTGOING CALLS END 06/13\nNIGHT FORWARDING ENDS 06/30",
+    "vo": false,
+    "beat": "c4.04_security_office",
+    "when": "phone bill on the security desk; the phone can be rung and cannot call out"
+  },
+  "c4_04_danny_10": {
+    "who": "danny",
+    "text": "There's a guy. There's a guy living here. ...Okay. That's just a guy.",
+    "dir": "relief, holds on to it with both hands; talks himself round, warmer each time he says \"guy\"",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.04_security_office",
+    "when": "after the second recording"
+  },
+  "c4_05_danny_01": {
+    "who": "danny",
+    "text": "Forty percent. Come on. Nobody move. I'm asking nicely.",
+    "dir": "straining on the lever, nearly playful; words between the notches",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds"
+  },
+  "c4_05_danny_02": {
+    "who": "danny",
+    "text": "Whose hand is that?",
+    "dir": "goes still in the middle of the pull; quiet, close to the screen",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the white hand enters camera 2"
+  },
+  "c4_05_danny_03": {
+    "who": "danny",
+    "text": "No! Don't touch that! Don't touch—",
+    "dir": "shouts at a monitor, helpless; he is forty meters and two floors away from it",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the hand flips the breaker"
+  },
+  "c4_05_danny_04": {
+    "who": "danny",
+    "text": "...He patted it.",
+    "dir": "in the dark, offended and terrified in equal parts; low",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "lights die"
+  },
+  "c4_05_ui_04": {
+    "who": "ui",
+    "text": "Take away their DOWN button",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.05_four_feeds",
+    "when": "objective"
+  },
+  "c4_05_ui_05": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Pull the console fuse",
+    "vo": false,
+    "beat": "c4.05_four_feeds",
+    "when": "at the console"
+  },
+  "c4_05_ui_06": {
+    "who": "ui",
+    "text": "WEST · EAST · UPPER · BELOW\nTWO AT A TIME",
+    "vo": false,
+    "beat": "c4.05_four_feeds",
+    "when": "four switches on the console"
+  },
+  "c4_05_ui_07": {
+    "who": "ui",
+    "text": "SECTIONS: STARTING {percent}%",
+    "vo": false,
+    "beat": "c4.05_four_feeds",
+    "when": "while the two sections come up"
+  },
+  "c4_05_danny_05": {
+    "who": "danny",
+    "text": "No fuse, no DOWN. Go ahead, press it.",
+    "dir": "pleased with himself, low, to the man who is not there; pockets the fuse",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "fuse in his hand"
+  },
+  "c4_05_danny_06": {
+    "who": "danny",
+    "text": "Where'd everybody go?",
+    "dir": "light, looking for them on the screen; then he hears what he has asked",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the storage feed shows an empty hall"
+  },
+  "c4_05_danny_07": {
+    "who": "danny",
+    "text": "There. ...He's making a bed.",
+    "dir": "leans towards the screen, low; whatever he had expected, it was not this",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he has found him on a monitor"
+  },
+  "c4_05_danny_08": {
+    "who": "danny",
+    "text": "He felt that. Okay. Short looks.",
+    "dir": "breath held, then quick and practical; has just looked away himself",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the first camera has been turned to the wall"
+  },
+  "c4_05_danny_09": {
+    "who": "danny",
+    "text": "That one's not on Gary's list.",
+    "dir": "reads the number on the monitor, slower with every word",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the grey monitor shows a teenager's room"
+  },
+  "c4_05_danny_10": {
+    "who": "danny",
+    "text": "He went in the closet. ...He's still in the closet.",
+    "dir": "the first half reports, the second half, after a while, does not",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he saw him go in"
+  },
+  "c4_05_danny_11": {
+    "who": "danny",
+    "text": "Where'd you go. Where'd you go?",
+    "dir": "eyes jump from screen to screen; the second time it is a real question",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he has lost him"
+  },
+  "c4_05_cap_01": {
+    "who": "ui",
+    "text": "[a dead monitor comes on, {direction}]",
+    "vo": false,
+    "beat": "c4.05_four_feeds",
+    "when": "the room camera"
+  },
+  "c4_05_ui_08": {
+    "who": "ui",
+    "text": "See where he goes",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.05_four_feeds",
+    "when": "objective"
+  },
+  "c4_05_ui_08_hint": {
+    "who": "ui",
+    "text": "Find him on the monitors. Look, then look away.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.05_four_feeds",
+    "when": "after a while without progress"
+  },
+  "c4_06_ui_01": {
+    "who": "ui",
+    "text": "Get back to Bellamy's",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.06_walk_it_from_memory"
+  },
+  "c4_06_danny_02": {
+    "who": "danny",
+    "text": "You were closer to the wall.",
+    "dir": "tiny whisper to a mannequin in passing; a complaint",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "passes the first mannequin"
+  },
+  "c4_06_danny_03": {
+    "who": "danny",
+    "text": "Buddy. That's not even a good one.",
+    "dir": "whispered through closed teeth, eyes elsewhere; he cannot help himself",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "Peeky seen holding a pose, not centered"
+  },
+  "c4_06_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "it is so dark now .. keep a hand on the wall",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "count is 1, midway down the stairs"
+  },
+  "c4_06_reply_01": {
+    "who": "danny",
+    "text": "I got it. I got the wall.",
+    "dir": "whisper to the phone against his chest; his palm really is on the wall",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "[Interact] Answer"
+  },
+  "c4_06_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "good",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "3 s after the answer"
+  },
+  "c4_06_ui_02_hint": {
+    "who": "ui",
+    "text": "Along the gallery, through the movie theater, down through Bellamy's Home.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "after 4 min without progress"
+  },
+  "c4_06_ui_03": {
+    "who": "ui",
+    "text": "They are waiting for everybody to sit down.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the film hangs, and he has stood in the dark for 22 s"
+  },
+  "c4_06_ui_04": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Push past",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the rear door, while the one with HOLD on its tag keeps it shut"
+  },
+  "c4_06_cap_01": {
+    "who": "ui",
+    "text": "[the film stops. Nobody complains]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "he has walked through the light"
+  },
+  "c4_06_cap_02": {
+    "who": "ui",
+    "text": "[a seat folds down, {direction}]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the last row, for him"
+  },
+  "c4_06_cap_03": {
+    "who": "ui",
+    "text": "[the seat next to you]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "dark again; somebody sits down beside him"
+  },
+  "c4_06_danny_04": {
+    "who": "danny",
+    "text": "Wall. Movies. Beds. Stairs. You know this. You just saw it.",
+    "dir": "under his breath, a rhyme to walk by; a word to a step, his hand on the wall",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "steps out into the dark"
+  },
+  "c4_06_danny_05": {
+    "who": "danny",
+    "text": "...It sold out.",
+    "dir": "no voice, only breath; the hall is full of people who came to see him",
+    "vo": true,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the hall is full"
+  },
+  "c4_07_ui_01": {
+    "who": "ui",
+    "text": "Restore circuit A",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_ui_01_hint": {
+    "who": "ui",
+    "text": "Restore circuit A at the Bellamy's panel",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.07_help_arrives",
+    "when": "objective, 4 min hint"
+  },
+  "c4_07_danny_01": {
+    "who": "danny",
+    "text": "Wait, I know this one. I actually know this one.",
+    "dir": "low, a wire between his teeth, both hands in the panel; surprised at his own hands. Nobody has had to tell him what comes next",
+    "vo": true,
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_01": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Police! Anybody in here?",
+    "dir": "routine call into a building he takes to be empty; full voice, thirty meters off",
+    "vo": true,
+    "audio_note": "far, big empty hall",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_danny_02": {
+    "who": "danny",
+    "text": "Oh my God. Oh my God, yes—",
+    "dir": "choked whisper of relief, comes up like water; cut off as a soft hand lands on his shoulder",
+    "vo": true,
+    "audio_note": "cut off mid-word",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_ui_02": {
+    "who": "ui",
+    "text": "DON'T MOVE.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_02": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Sign says closed. Looks closed.",
+    "dir": "bored, chewing, walking closer; a flashlight clicks",
+    "vo": true,
+    "audio_note": "far, big empty hall",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_03": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "Huh. Creepy window.",
+    "dir": "mild, light going along the figures from left to right",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_04": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Lady's called six times. Says her son's in here.",
+    "dir": "reads it off a card, no hurry; stands still to do it",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_05": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "How old's her son?",
+    "dir": "idle; the light has already moved on to the next pair of shoes",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_06": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "That one looks real.",
+    "dir": "close to the pane now, light full on Danny's face; idly curious",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_07": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "They all look real. That's the job.",
+    "dir": "over his shoulder, already turning away; not unkind",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_detective_08": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Come on, it's dead in here. Put the shutter down, would ya?",
+    "dir": "walking off, chewing, the last words at the doors",
+    "vo": true,
+    "audio_note": "far, big empty hall",
+    "beat": "c4.07_help_arrives"
+  },
+  "c4_07_danny_03": {
+    "who": "danny",
+    "text": "Help! I'm right—",
+    "dir": "full voice from the bottom of his chest, cut off mid-word by plush over his mouth",
+    "vo": true,
+    "audio_note": "cut off mid-word",
+    "beat": "c4.07_help_arrives",
+    "when": "player calls out or moves; reload"
+  },
+  "c4_07_detective_09": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "And put the chain back. It's not our mall.",
+    "dir": "further off, a tidy man; after it the chain, link by link",
+    "vo": true,
+    "audio_note": "far, big empty hall",
+    "beat": "c4.07_help_arrives",
+    "when": "after \"Put the shutter down, would ya?\"; then the chain, link by link"
+  },
+  "c4_07_detective_10": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "They got little cameras in 'em. That's new.",
+    "dir": "idle, bends to look at the phone in the hand of the one on the left; moves on",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives",
+    "when": "the player holds the phone up while the officers look"
+  },
+  "c4_07_detective_11": {
+    "who": "detective",
+    "speaker": "Officer 2",
+    "voice": "officer_b",
+    "text": "Twenty-nine. He's got a show.",
+    "dir": "reads the first sentence off; the second one like a diagnosis",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives",
+    "when": "answers c4_07_detective_05"
+  },
+  "c4_07_detective_12": {
+    "who": "detective",
+    "speaker": "Officer 1",
+    "voice": "officer_a",
+    "text": "...Then it's part of the show.",
+    "dir": "a breath, relieved; the case is closed",
+    "vo": true,
+    "audio_note": "behind glass",
+    "beat": "c4.07_help_arrives",
+    "when": "right after c4_07_detective_11"
+  },
+  "c4_08_ui_01": {
+    "who": "ui",
+    "text": "RUN",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.08_credits"
+  },
+  "c4_08_danny_01": {
+    "who": "danny",
+    "text": "Wait! Hey! Hey, I'm here!",
+    "dir": "screaming at closed steel, fists on it; the words of his intro and nothing left of the show. The voice tears on \"here\"",
+    "vo": true,
+    "beat": "c4.08_credits"
+  },
+  "c4_08_mom_01": {
+    "who": "mom",
+    "text": "I'll wait for you.",
+    "dir": "warm, simple, a hand flat on the bedroom door; a shade too clean, as if it had been said once and kept. It plays twice, the same take",
+    "vo": true,
+    "audio_note": "door",
+    "beat": "c4.08_credits",
+    "when": "plays twice; use the SAME file both times"
+  },
+  "c4_08_danny_02": {
+    "who": "danny",
+    "text": "So yeah. That's twenty-four hours. Go hug your mom or whatever.",
+    "dir": "relaxed camera voice, sunny, smoother than he has ever been; does not breathe between the sentences",
+    "vo": true,
+    "audio_note": "television",
+    "beat": "c4.08_credits"
+  },
+  "c4_08_ui_02": {
+    "who": "ui",
+    "text": "24 HOURS IN A DEAD MALL (I SURVIVED)",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_03": {
+    "who": "ui",
+    "text": "Starring\nDANNY as himself",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_04": {
+    "who": "ui",
+    "text": "With\nMOM as Mom",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_05": {
+    "who": "ui",
+    "text": "Pot roast\nMOM",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_06": {
+    "who": "ui",
+    "text": "Mannequins\nTHEMSELVES",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_07": {
+    "who": "ui",
+    "text": "Filmed by\n ",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits; the name is left blank and the gap is held"
+  },
+  "c4_08_ui_08": {
+    "who": "ui",
+    "text": "And thank you\nFOR STAYING",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits"
+  },
+  "c4_08_ui_09": {
+    "who": "ui",
+    "text": "Audience\nR. KOWALSKI\nDEB (FROM SHOES!)\nTINA M.\nBIG WALT\nMARCY G.\nCOACH PHIL",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "where": "credits, idle loop"
+  },
+  "c4_08_ui_11": {
+    "who": "ui",
+    "text": "[On a TV:] \"Go hug your mom or whatever.\"",
+    "vo": false,
+    "audio_ref": "c4_08_danny_02",
+    "audio_note": "television, from the next room",
+    "beat": "c4.08_credits",
+    "when": "player has backed out of the TV",
+    "caption": true
+  },
+  "c4_08_danny_03": {
+    "who": "danny",
+    "text": "...I never said that.",
+    "dir": "flat, hoarse, low; his own voice in his own dark room",
+    "vo": true,
+    "beat": "c4.08_credits"
+  },
+  "c4_08_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "where did you go . it went white",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "when": "first message after the TV; count is 1"
+  },
+  "c4_08_reply_01": {
+    "who": "danny",
+    "text": "I thought I was home.",
+    "dir": "low, still shaking, close to the phone; no joke comes, and he lets it not come",
+    "vo": true,
+    "beat": "c4.08_credits",
+    "when": "[Interact] Answer"
+  },
+  "c4_08_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "not yet",
+    "vo": false,
+    "beat": "c4.08_credits",
+    "when": "6 s after the answer"
+  },
+  "c4_08_danny_04": {
+    "who": "danny",
+    "text": "He hung it back up. He put it back where it goes.",
+    "dir": "slow, low, no joke left; on the screen a handle hangs on its hook",
+    "vo": true,
+    "beat": "c4.08_credits",
+    "when": "the handle on the screen, on its hook"
+  },
+  "c4_09_ui_01": {
+    "who": "ui",
+    "text": "Eat something",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.09_crackers"
+  },
+  "c4_09_danny_01": {
+    "who": "danny",
+    "text": "Dinner.",
+    "dir": "sits down on the floor with it; low, to nobody, announces it as she would",
+    "vo": true,
+    "beat": "c4.09_crackers"
+  },
+  "c4_09_ui_03": {
+    "who": "ui",
+    "text": "Power bank. A sticky note: CHARGED THIS FOR YOU",
+    "vo": false,
+    "beat": "c4.09_crackers"
+  },
+  "c4_09_ui_04": {
+    "who": "ui",
+    "text": "Photo strip",
+    "vo": false,
+    "beat": "c4.09_crackers"
+  },
+  "c4_09_danny_02": {
+    "who": "danny",
+    "text": "What was I looking at?",
+    "dir": "chewing, slow, tilting the strip to the light; honestly cannot tell any more",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "looks at the photo strip"
+  },
+  "c4_09_ui_06": {
+    "who": "ui",
+    "text": "Gauze",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "he moves it to the bottom of the bag and says nothing. With 'reduce sensitive content' on, replace with: Gloves"
+  },
+  "c4_09_ui_07": {
+    "who": "ui",
+    "text": "Auto-follow rig. Still in the shrink-wrap.",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "he turns it over twice and puts it back; no line"
+  },
+  "c4_09_ui_08": {
+    "who": "ui",
+    "text": "3:12 AM",
+    "vo": false,
+    "beat": "c4.09_crackers"
+  },
+  "c4_09_danny_04": {
+    "who": "danny",
+    "text": "Three twelve. ...It was three twelve when I sat down.",
+    "dir": "not alarmed, only noting it; low, thumb still on the screen",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "looks at the phone clock a second time"
+  },
+  "c4_09_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "what are you having for dinner",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "early in the beat"
+  },
+  "c4_09_danny_05": {
+    "who": "danny",
+    "text": "Go to bed, numbers guy. It's late.",
+    "dir": "tired kindness, nearly a smile, to the phone; a clean start and a clean end, it comes back inside her last message",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "always plays once, before voicemail 5 can start; normally after 'what are you having', crackers half eaten"
+  },
+  "c4_09_chat_02": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "i am not tired",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "ten seconds later; at least 60 s before voicemail 5"
+  },
+  "c4_09_reply_01": {
+    "who": "danny",
+    "text": "Peanut butter crackers.",
+    "dir": "presents it like the menu of a good place; dry, low, warm underneath",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "[Interact] Answer"
+  },
+  "c4_09_reply_chat_01": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "that is not dinner",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "4 s after the answer"
+  },
+  "c4_09_chat_03": {
+    "who": "chat",
+    "user": "user_4471829",
+    "text": "you can sit down . nobody minds",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "everybody sees this one; before he sits down"
+  },
+  "c4_09_ui_09_hint": {
+    "who": "ui",
+    "text": "You've got crackers.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.09_crackers",
+    "when": "after 4 min without progress"
+  },
+  "c4_09_ui_10_hint": {
+    "who": "ui",
+    "text": "That door only opens from the other side. The ladder goes back up.",
+    "vo": false,
+    "beat": "c4.09_crackers",
+    "when": "he has climbed down into the exit corridor"
+  },
+  "c4_09_danny_06": {
+    "who": "danny",
+    "text": "He's not in it. He's not in any of them.",
+    "dir": "to himself, low, a long gap in the middle; the old picture has just gone dark under a palm. He has always known it and only sees it now",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "after the home video, if he keeps sitting"
+  },
+  "c4_09_danny_07": {
+    "who": "danny",
+    "text": "...I'm not posting that.",
+    "dir": "sure for once, quiet, no regret in it",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "right after"
+  },
+  "c4_09_danny_08": {
+    "who": "danny",
+    "text": "Is this your card?",
+    "dir": "very small, a magician's voice he had at seven, done by a grown man for nobody; one card held up",
+    "vo": true,
+    "beat": "c4.09_crackers",
+    "when": "keepsake cards; he holds one up to the empty roof"
+  },
+  "c4_10_ui_01": {
+    "who": "ui",
+    "text": "Get a signal",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.10_unique_viewers"
+  },
+  "c4_10_ui_01_hint": {
+    "who": "ui",
+    "text": "Get a signal. Move the phone around until you get a bar.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.10_unique_viewers",
+    "when": "objective, 4 min hint"
+  },
+  "c4_10_danny_01": {
+    "who": "danny",
+    "text": "One bar. Nobody breathe.",
+    "dir": "whisper, arm stretched up, perfectly still; a laugh is somewhere under it",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers"
+  },
+  "c4_10_ui_02": {
+    "who": "ui",
+    "text": "Mom · 1 new voicemail",
+    "vo": false,
+    "beat": "c4.10_unique_viewers"
+  },
+  "c4_10_ui_03": {
+    "who": "ui",
+    "text": "Views\n11",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics"
+  },
+  "c4_10_ui_04": {
+    "who": "ui",
+    "text": "Unique viewers\n1",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics"
+  },
+  "c4_10_ui_05": {
+    "who": "ui",
+    "text": "Unique viewers\n2",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics, NG+"
+  },
+  "c4_10_ui_06": {
+    "who": "ui",
+    "text": "Average percentage viewed\n100%",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics"
+  },
+  "c4_10_ui_07": {
+    "who": "ui",
+    "text": "Most replayed\n6:12",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics"
+  },
+  "c4_10_ui_08": {
+    "who": "ui",
+    "text": "Watching on\nComputer, 100%",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "analytics"
+  },
+  "c4_10_mom_01": {
+    "who": "mom",
+    "text": "This is Mom",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "old thread, 5 months ago",
+    "order": 1
+  },
+  "c4_10_danny_02": {
+    "who": "danny",
+    "text": "i know mom it says your name",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "order": 2
+  },
+  "c4_10_mom_02": {
+    "who": "mom",
+    "text": "If a person watches a video two times does it count as two",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "old thread, 2 months ago",
+    "order": 3
+  },
+  "c4_10_danny_03": {
+    "who": "danny",
+    "text": "basically yeah. why",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "order": 4
+  },
+  "c4_10_mom_03": {
+    "who": "mom",
+    "text": "No reason",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "order": 5
+  },
+  "c4_10_mom_04": {
+    "who": "mom",
+    "text": "Dinner's at 7. You don't have to come out. I can leave it by the door",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "where": "old thread, last week",
+    "order": 6
+  },
+  "c4_10_ui_09": {
+    "who": "ui",
+    "text": "im fine go to bed",
+    "vo": false,
+    "kind": "choice",
+    "beat": "c4.10_unique_viewers",
+    "when": "typed text, night_text fine",
+    "choice": "im_fine"
+  },
+  "c4_10_ui_10": {
+    "who": "ui",
+    "text": "can you come get me",
+    "vo": false,
+    "kind": "choice",
+    "beat": "c4.10_unique_viewers",
+    "when": "typed text, night_text come and stage",
+    "choice": "come_get_me"
+  },
+  "c4_10_danny_04": {
+    "who": "danny",
+    "text": "...I ate, by the way.",
+    "dir": "a long silence first; fixes his hood, looks into the phone and gets no further than this",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers",
+    "when": "after the text; stream still live, count 1; not if he has answered `what are you having for dinner`"
+  },
+  "c4_06_reply_02": {
+    "who": "danny",
+    "text": "I did. The whole way.",
+    "dir": "on the roof; proud, small, as after a first length without touching the side",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers",
+    "when": "late answer to `it is so dark now .. keep a hand on the wall`"
+  },
+  "c4_10_ui_14": {
+    "who": "ui",
+    "text": "can you co",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "appears as the player presses keys, stops, is deleted letter by letter; night_text fine"
+  },
+  "c4_10_danny_05": {
+    "who": "danny",
+    "text": "...She hates driving at night.",
+    "dir": "low; an excuse, and true, and full of love. The letters go back one by one while he says it",
+    "vo": true,
+    "audio_note": "open air, wind",
+    "beat": "c4.10_unique_viewers",
+    "when": "while the letters are being deleted"
+  },
+  "c4_10_ui_15": {
+    "who": "ui",
+    "text": "main doors. leave your headlights on",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "second message, right after \"can you come get me\"; night_text stage"
+  },
+  "c4_10_ui_16": {
+    "who": "ui",
+    "text": "[{Interact}] Send",
+    "vo": false,
+    "beat": "c4.10_unique_viewers"
+  },
+  "c4_10_ui_17": {
+    "who": "ui",
+    "text": "Sending...",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "under the text, 3:12; stays until c5.21"
+  },
+  "c4_10_ui_18": {
+    "who": "ui",
+    "text": "Wi-Fi calling is on. Add an emergency address to make calls.",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "he tries to ring her after the text; again whenever he tries to call out later"
+  },
+  "c4_10_zoe_01": {
+    "who": "zoe",
+    "text": "saturday still on? bringing the good light",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "the first message the one bar lets in, sent 11:40 PM; he does not open it. A text, no voice"
+  },
+  "c4_10_ui_19": {
+    "who": "ui",
+    "text": "Mom.",
+    "vo": false,
+    "beat": "c4.10_unique_viewers",
+    "when": "his list, one word"
+  },
+  "c4_21_ui_01_hint": {
+    "who": "ui",
+    "text": "Follow the main aisle to the store stairs.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.21_good_night",
+    "when": "after 4 min without progress"
+  },
+  "c4_21_ui_02": {
+    "who": "ui",
+    "text": "He sits up until every light is out. Light one, and he gets up.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "he has sat on the top step for half a minute and nobody has lit a lamp"
+  },
+  "c4_21_danny_01": {
+    "who": "danny",
+    "text": "That's my room. That's a ninety-nine-dollar version of my room.",
+    "dir": "whisper, dizzy; turns once on the spot",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "room 14"
+  },
+  "c4_21_danny_02": {
+    "who": "danny",
+    "text": "That's my sleeping bag.",
+    "dir": "whisper, less than the one before; somebody sits at the desk with it round the shoulders",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "the figure at the desk"
+  },
+  "c4_21_danny_03": {
+    "who": "danny",
+    "text": "Not the closet.",
+    "dir": "low, quick; a child's answer in a grown man's voice, and it surprises him",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "in front of the closet of room 14; the player may overrule him"
+  },
+  "c4_21_danny_04": {
+    "who": "danny",
+    "text": "...He tucked me in.",
+    "dir": "bewildered, close to laughing, hardly any voice; flat on his back, blanket to his chin",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "after the hand under the bed, once he is gone"
+  },
+  "c4_21_danny_05": {
+    "who": "danny",
+    "text": "He went in there. And then he was downstairs.",
+    "dir": "whisper, putting it together; almost pleased, then not",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "in front of the closet, if he saw it on the monitor"
+  },
+  "c4_21_danny_06": {
+    "who": "danny",
+    "text": "Sorry. That one's mine.",
+    "dir": "whisper, polite, as to a stranger on a train; pulls it off its shoulders and expects an answer",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "he takes the sleeping bag"
+  },
+  "c4_21_danny_07": {
+    "who": "danny",
+    "text": "He just wants somebody in that bed.",
+    "dir": "whisper, lying still; it dawns on him while he says it",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "after he has been tucked in, and that one sits on the stairs again"
+  },
+  "c4_21_danny_08": {
+    "who": "danny",
+    "text": "...Good night, me.",
+    "dir": "hardly any voice; dry, and then it is not funny",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "that one has tucked in the sleeping bag and gone"
+  },
+  "c4_21_ui_03": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Take your sleeping bag",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "at the figure at the desk"
+  },
+  "c4_21_ui_04": {
+    "who": "ui",
+    "text": "Give him somebody to tuck in",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "objective, after he has been tucked in"
+  },
+  "c4_21_ui_04_hint": {
+    "who": "ui",
+    "text": "Your sleeping bag is round somebody's shoulders.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.21_good_night",
+    "when": "after a while without progress"
+  },
+  "c4_21_ui_05": {
+    "who": "ui",
+    "text": "Light the lamp, and be somewhere else",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "objective, the bed is full"
+  },
+  "c4_21_ui_05_hint": {
+    "who": "ui",
+    "text": "He comes through the hall. The closet has slats, and a back.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.21_good_night",
+    "when": "after a while without progress"
+  },
+  "c4_21_ui_06": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Put it under the blanket",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "at the bed of room 14, the sleeping bag over his arm"
+  },
+  "c4_21_cap_03": {
+    "who": "ui",
+    "text": "[three notes, for somebody else]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "he tucks in the sleeping bag"
+  },
+  "c4_21_cap_04": {
+    "who": "ui",
+    "text": "[a hand pats an empty blanket]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "he finds nobody in the bed"
+  },
+  "c4_21_cap_01": {
+    "who": "ui",
+    "text": "[a lamp clicks off, {direction}]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "each lamp he puts out"
+  },
+  "c4_21_cap_02": {
+    "who": "ui",
+    "text": "[the mattress dips]",
+    "vo": false,
+    "beat": "c4.21_good_night",
+    "when": "hidden under a bed"
+  },
+  "c4_22_danny_01": {
+    "who": "danny",
+    "text": "What was the plan? I carried couches for a year to buy that camera. Nobody was ever gonna...",
+    "dir": "to the ceiling, low, slow; no joke left and no self-pity either. The last sentence just stops",
+    "vo": true,
+    "beat": "c4.22_eight_plates",
+    "when": "20 s on the floor"
+  },
+  "c4_22_danny_02": {
+    "who": "danny",
+    "text": "Numbers guy's still up. Doesn't he have work tomorrow?",
+    "dir": "same volume, eyes still on the ceiling; worried about somebody else for a moment, and it does him good",
+    "vo": true,
+    "beat": "c4.22_eight_plates",
+    "when": "right after"
+  },
+  "c4_22_cap_01": {
+    "who": "ui",
+    "text": "[plates, set down one at a time]",
+    "vo": false,
+    "beat": "c4.22_eight_plates",
+    "when": "walkie-talkie"
+  },
+  "c4_22_cap_02": {
+    "who": "ui",
+    "text": "[a chair is pulled out]",
+    "vo": false,
+    "beat": "c4.22_eight_plates",
+    "when": "walkie-talkie, after the eighth plate"
+  },
+  "c4_22_danny_03": {
+    "who": "danny",
+    "text": "Six. Seven. ...Eight.",
+    "dir": "counts plates because he cannot stop; a gap before the last one",
+    "vo": true,
+    "beat": "c4.22_eight_plates",
+    "when": "with the last three plates"
+  },
+  "c4_22_danny_04": {
+    "who": "danny",
+    "text": "Hello?",
+    "dir": "careful, almost friendly; button down, chin lifted",
+    "vo": true,
+    "beat": "c4.22_eight_plates",
+    "when": "optional, into the walkie-talkie"
+  },
+  "c4_22_ui_01": {
+    "who": "ui",
+    "text": "how does he get out?",
+    "vo": false,
+    "beat": "c4.22_eight_plates",
+    "when": "his list: everything crossed out, one new line"
+  },
+  "c4_23_ui_01": {
+    "who": "ui",
+    "text": "Find out how he gets in and out",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.23_he_lives_here",
+    "when": "objective"
+  },
+  "c4_23_ui_01_hint": {
+    "who": "ui",
+    "text": "Through the construction door, into the East Wing.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.23_he_lives_here",
+    "when": "after 4 min without progress"
+  },
+  "c4_23_danny_01": {
+    "who": "danny",
+    "text": "He waters the plants.",
+    "dir": "quiet, not a joke; touches the soil, it is wet",
+    "vo": true,
+    "beat": "c4.23_he_lives_here",
+    "when": "first planter"
+  },
+  "c4_23_danny_02": {
+    "who": "danny",
+    "text": "Ninety-six, ninety-seven... It's every year. It's the same picture every year.",
+    "dir": "walks along them, low, faster; then stands still on the second \"every year\"",
+    "vo": true,
+    "beat": "c4.23_he_lives_here",
+    "when": "the portraits"
+  },
+  "c4_23_note_01": {
+    "who": "note",
+    "text": "FRIDAY\nCurtis\nYolanda\nGreg\nMissy\nArnie\nDawn\nNell\n<s>De</s>  Danny",
+    "vo": false,
+    "beat": "c4.23_he_lives_here",
+    "when": "appointment book, this week"
+  },
+  "c4_23_danny_03": {
+    "who": "danny",
+    "text": "That's my dinner.",
+    "dir": "wrong-footed, low; points at it with his chin",
+    "vo": true,
+    "beat": "c4.23_he_lives_here",
+    "when": "crackers at the eighth plate"
+  },
+  "c4_23_danny_04": {
+    "who": "danny",
+    "text": "He was sewing. He was just... sewing.",
+    "dir": "not afraid for a moment, low, sounds sorry to have come in",
+    "vo": true,
+    "beat": "c4.23_he_lives_here",
+    "when": "he has gone, the sheet is off"
+  },
+  "c4_23_ui_02": {
+    "who": "ui",
+    "text": "SAYER",
+    "vo": false,
+    "beat": "c4.23_he_lives_here",
+    "when": "tag of the car key"
+  },
+  "c4_09_note_01": {
+    "who": "note",
+    "text": "Machine eats dollars. It's not personal.",
+    "vo": false,
+    "beat": "c4.24",
+    "where": "taped to the vending machine"
+  },
+  "c4_09_ui_02": {
+    "who": "ui",
+    "text": "B4 · PEANUT BUTTER CRACKERS · $1.25",
+    "vo": false,
+    "beat": "c4.24"
+  },
+  "c4_24_ui_01": {
+    "who": "ui",
+    "text": "He has a car. Find it.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.24_level_p",
+    "when": "objective"
+  },
+  "c4_24_ui_01_hint": {
+    "who": "ui",
+    "text": "The east stairs go down to Level P.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.24_level_p",
+    "when": "after 4 min without progress"
+  },
+  "c4_24_danny_01": {
+    "who": "danny",
+    "text": "He washes it.",
+    "dir": "respect, unwilling; a finger along the fender, no dust",
+    "vo": true,
+    "audio_note": "parking level, long echo",
+    "beat": "c4.24_level_p",
+    "when": "the wagon"
+  },
+  "c4_24_note_01": {
+    "who": "note",
+    "text": "LEVEL P\n14 JUN 1996",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "ticket on the dashboard"
+  },
+  "c4_24_ui_02": {
+    "who": "ui",
+    "text": "LOST TICKET\nAMOUNT DUE $87,656.00",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "pay machine"
+  },
+  "c4_24_ui_03": {
+    "who": "ui",
+    "text": "Let him get out. Stand in the dark.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.24_level_p",
+    "when": "the player has called the lift and hears that somebody is in it"
+  },
+  "c4_24_danny_02": {
+    "who": "danny",
+    "text": "That's a wall. They built a wall.",
+    "dir": "tired, final; one palm on the blocks",
+    "vo": true,
+    "audio_note": "parking level, long echo",
+    "beat": "c4.24_level_p",
+    "when": "the ramp"
+  },
+  "c4_24_danny_03": {
+    "who": "danny",
+    "text": "Quit following me. I'm talking to a light.",
+    "dir": "hissed over his shoulder; then drier, about himself",
+    "vo": true,
+    "audio_note": "parking level, long echo",
+    "beat": "c4.24_level_p",
+    "when": "his lamp comes on again"
+  },
+  "c4_24_cap_01": {
+    "who": "ui",
+    "text": "[a light clicks on, {direction}]",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "each bay lamp that is not his"
+  },
+  "c4_24_cap_02": {
+    "who": "ui",
+    "text": "[springs. A seat belt.]",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "he sits down in the car"
+  },
+  "c4_24_cap_03": {
+    "who": "ui",
+    "text": "[somebody hums in the lift, {direction}]",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "the lift has been called and comes down from the top, with him in it"
+  },
+  "c4_25_ui_01": {
+    "who": "ui",
+    "text": "See where he goes",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.25_above",
+    "when": "objective"
+  },
+  "c4_25_ui_01_hint": {
+    "who": "ui",
+    "text": "The elevator has a button with no number.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.25_above",
+    "when": "after 4 min without progress"
+  },
+  "c4_25_danny_01": {
+    "who": "danny",
+    "text": "That's my bed.",
+    "dir": "flat, low; looks straight down from the third chair",
+    "vo": true,
+    "beat": "c4.25_above",
+    "when": "looks down from the third chair"
+  },
+  "c4_25_danny_02": {
+    "who": "danny",
+    "text": "He didn't eat any of it.",
+    "dir": "puzzled, half mouth, a hand over the full tub without taking any",
+    "vo": true,
+    "beat": "c4.25_above",
+    "when": "the popcorn, full to the rim"
+  },
+  "c4_25_danny_03": {
+    "who": "danny",
+    "text": "...He's got a better angle than me.",
+    "dir": "a joke that does not work, and he lets it lie; low, sitting in the last chair",
+    "vo": true,
+    "beat": "c4.25_above",
+    "when": "sits on the last chair"
+  },
+  "c4_01_danny_03": {
+    "who": "danny",
+    "text": "...No. That's a different lock.",
+    "dir": "quiet, catches himself; no joke. His thumb has typed four numbers by itself",
+    "vo": true,
+    "beat": "c4.92_what_he_filmed",
+    "when": "player enters 0614"
+  },
+  "c4_92_ui_01": {
+    "who": "ui",
+    "text": "Normal\n4 videos",
+    "vo": false,
+    "beat": "c4.92_normal_album",
+    "where": "album"
+  },
+  "c4_92_ui_02": {
+    "who": "ui",
+    "text": "Nope.",
+    "vo": false,
+    "beat": "c4.92_normal_album",
+    "when": "wrong code"
+  },
+  "c4_92_crowd_01": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "Okay, bud. We're rolling.",
+    "dir": "calm, amused, close to the microphone because he is holding the camera",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_danny_01": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "Hey! It's Danny, and... I'm here!",
+    "dir": "seven, enormous, missing teeth; the first time he ever says it, and he has thought about it all day",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_crowd_02": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "You sure are.",
+    "dir": "quiet laugh, delighted; tries not to shake the picture",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_danny_02": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "Is this your card?",
+    "dir": "seven, deep dramatic magician voice, one eyebrow",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_crowd_03": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "Buddy, that's a coaster.",
+    "dir": "gentle, nearly laughing, keeps the camera still",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_danny_03": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "I messed up.",
+    "dir": "seven, all the air out of him; looks at the coaster",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_crowd_04": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "I got you, bud. Keep going.",
+    "dir": "easy, certain, no weight on it at all; he has said this many times and will again",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album"
+  },
+  "c4_92_danny_04": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "Okay, now close your eyes. No looking till I say—",
+    "dir": "seven, thrilled, giving orders; cut off mid-word, the clip just ends",
+    "vo": true,
+    "audio_note": "camcorder 2004, cut off mid-word",
+    "beat": "c4.92_normal_album",
+    "when": "last clip"
+  },
+  "c4_92_danny_05": {
+    "who": "danny",
+    "voice": "danny_age_7",
+    "text": "The camera too!",
+    "dir": "seven, strict; this is important",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album",
+    "when": "last clip, after 'Okay, now close your eyes.'"
+  },
+  "c4_92_crowd_05": {
+    "who": "crowd",
+    "speaker": "Dad",
+    "voice": "dad",
+    "text": "It's closed, bud. I got you. Keep going.",
+    "dir": "his palm is over the lens, smiling in the dark; close, low, muffled a little",
+    "vo": true,
+    "audio_note": "camcorder 2004",
+    "beat": "c4.92_normal_album",
+    "when": "last line of the last clip"
+  },
+  "c4_10_ui_12": {
+    "who": "ui",
+    "text": "Delivered 4:41 AM",
+    "vo": false,
+    "beat": "c5.21_last_round",
+    "when": "with the winding handle in his hand; one buzz; stands under the text he sent from the roof"
+  }
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Prints for the shop pieces and the small things of the chapters: T_w2_things.png (cartons, table of the train, racing cabinet, labels, cards) and the lit pictures added to T_w2_emi.png (dial, marquee, attract picture).
+usage: w2_home_small_tex.py   (run after w2_home_tex.py; T_w2_board_A.jpg is made from T_cardboard_A.jpg)"""
+import math, random, json, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+import w2_home_tex as H
+from w2_home_tex import *
+from pdraw import *
+INK, CREAMP, WINEP, BOT, NAV, BRS = '2B2623', 'E9DFC8', '6A2A33', '34503F', '2C3850', 'A78142'
+def plainboard():
+    """the cardboard of the first wave without its mustard: brown board, thirty years in a stock room"""
+    a = np.asarray(Image.open(f'{OUT}/T_cardboard_A.jpg').convert('RGB'), np.float32); g = np.median(np.stack([a[..., 0], a[..., 1], a[..., 1]], -1), -1) * .5 + a.mean(-1) * .5; g = g / g.mean(); g = 1 + (g - 1) * 1.15; warm = (a[..., 0] - a[..., 2]) ; warm = (warm - warm.mean()) / 255
+    out = np.stack([166 * g * (1 + .10 * warm), 134 * g, 99 * g * (1 - .18 * warm)], -1); Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(f'{OUT}/T_w2_board_A.jpg', quality=88)
+def board(w, h, seed=0, k=1.0):
+    """the board of mat_w2h_carton itself, so that printed and plain sides belong to one box"""
+    im = Image.open(f'{OUT}/T_w2_board_A.jpg').convert('RGB'); s = int(k); im = im.resize((s, s), Image.LANCZOS); out = Image.new('RGB', (w, h)); r = random.Random(seed); ox, oy = r.randrange(s), r.randrange(s)
+    for x in range(-ox, w, s):
+        for y in range(-oy, h, s): out.paste(im, (x, y))
+    return out.convert('RGBA')
+def stamp(bg, cv, op=.86, seed=0):
+    """one-colour flexo print: the ink soaks in unevenly, the ribs of the board show"""
+    im = cv.done(); a = np.asarray(im, np.float32); n = np.asarray(Image.effect_noise(im.size, 60).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255; al = a[..., 3] / 255 * op * np.clip(.62 + n * .72, 0, 1); al *= 1 - .10 * (np.arange(im.size[0])[None, :] % 5 < 1)
+    b = np.asarray(bg, np.float32).copy(); b[..., :3] = b[..., :3] * (1 - al[..., None]) + a[..., :3] * al[..., None]; return Image.fromarray(b.astype(np.uint8), 'RGBA')
+def clear(w, h, S=2): c = Cv(w, h, '000000', S); c.im = Image.new('RGBA', c.im.size, (0, 0, 0, 0)); c.d = ImageDraw.Draw(c.im); return c
+def arrows(c, x, y, s, col=INK):
+    for k in (-1, 1): X = x + k * s * .34; c.poly([(X, y - s * .5), (X + s * .24, y - s * .12), (X + s * .1, y - s * .12), (X + s * .1, y + s * .36), (X - s * .1, y + s * .36), (X - s * .1, y - s * .12), (X - s * .24, y - s * .12)], col)
+    c.rect(x - s * .66, y + s * .42, s * 1.32, s * .07, col)
+def glass(c, x, y, s, col=INK):
+    c.poly([(x - s * .26, y - s * .5), (x + s * .26, y - s * .5), (x + s * .20, y - s * .05), (x + s * .05, y + s * .06), (x + s * .05, y + s * .36), (x + s * .22, y + s * .44), (x + s * .22, y + s * .49), (x - s * .22, y + s * .49), (x - s * .22, y + s * .44), (x - s * .05, y + s * .36), (x - s * .05, y + s * .06), (x - s * .20, y - s * .05)], col)
+def brolly(c, x, y, s, col=INK):
+    c.poly([(x + s * .5 * math.cos(a), y - s * .5 * math.sin(a)) for a in [math.pi * i / 16 for i in range(17)]] + [(x - s * (.5 - i * .125), y + (s * .05 if i % 2 else 0)) for i in range(9)], col); c.line([(x, y), (x, y + s * .36), (x + s * .05, y + s * .42), (x + s * .12, y + s * .40), (x + s * .14, y + s * .33)], col, s * .05)
+def set_drawing(c, x, y, w, h, col=INK):
+    c.rect(x, y, w, h * .74, None, 3, col, 3.2); c.rect(x + w * .05, y + h * .055, w * .9, h * .62, None, 7, col, 2.2); c.rect(x + w * .02, y + h * .76, w * .96, h * .20, None, 2, col, 2.6); [c.line([(x + w * (.06 + .02 * i), y + h * .79), (x + w * (.06 + .02 * i), y + h * .93)], col, 1.2) for i in range(16)]; [c.line([(x + w * (.62 + .02 * i), y + h * .79), (x + w * (.62 + .02 * i), y + h * .93)], col, 1.2) for i in range(16)]; c.rect(x + w * .43, y + h * .81, w * .14, h * .08, None, 1, col, 1.6); c.line([(x + w * .12, y + h * .5), (x + w * .42, y + h * .12)], col, 1.2); c.line([(x + w * .18, y + h * .52), (x + w * .40, y + h * .24)], col, 1)
+def things():
+    R = {}; r = random.Random(11)
+    # ---- carton of the big set: front (hand hole left open for the model at 64 % of the height), side
+    W, Hh = 720, 600; c = clear(W, Hh); c.rect(26, 26, W - 52, Hh - 52, None, 4, WINEP, 5); c.txt(48, 74, 'NORVANE', 62, WINEP, 'blackit', 'lm'); c.txt(W - 48, 66, '46', 74, WINEP, 'black', 'rm'); c.txt(W - 48, 114, 'INCH DIAGONAL', 13, WINEP, 'bold', 'rm'); c.txt(50, 118, 'REAR PROJECTION COLOR TELEVISION', 20, WINEP, 'bold', 'lm')
+    set_drawing(c, 60, 262, 268, 230); arrows(c, 430, 330, 92); glass(c, 530, 326, 96); brolly(c, 626, 338, 92); c.txt(528, 412, 'THIS SIDE UP  ·  GLASS  ·  KEEP DRY', 17, INK, 'bold', fit=290); c.rect(388, 440, 284, 74, None, 0, INK, 2.4); c.txt(400, 460, 'MODEL  NV-46RP    WALNUT', 15, INK, 'mono', 'lm', fit=260); c.txt(400, 480, 'NET WT 214 LB     2 PERSONS', 15, INK, 'mono', 'lm', fit=260); c.txt(400, 500, 'DO NOT LAY ON ITS SIDE', 15, INK, 'mono', 'lm', fit=260)
+    c.txt(60, 540, 'HANDLE WITH CARE. KEEP UPRIGHT AT ALL TIMES.', 17, WINEP, 'bold', 'lm'); R['w2c_front'] = stamp(board(W, Hh, 1, 400), c, .84)
+    W = 408; c = clear(W, Hh); c.rect(26, 26, W - 52, Hh - 52, None, 4, WINEP, 5); c.txt(W / 2, 80, 'NORVANE', 52, WINEP, 'blackit', fit=300); arrows(c, 130, 340, 100); glass(c, 270, 336, 104); c.txt(W / 2, 430, 'LIFT HERE  ·  LIFT TOGETHER', 17, INK, 'bold', fit=310); c.rect(54, 462, W - 108, 58, None, 0, INK, 2.4); [c.rect(70 + sum((2, 4, 3, 6, 2, 5)[j % 6] for j in range(i)) , 472, (1.4, 2.6, 1.4, 3.6, 1.2, 2.2)[i % 6], 38, INK) for i in range(52)]; R['w2c_side'] = stamp(board(W, Hh, 2, 400), c, .84)
+    # ---- robot vacuum: box front (square) and edge
+    def vac(c, x, y, s, a=1): c.ell(x, y + s * .06, s * 1.02, s * .60, '1C2624'); c.ell(x, y, s, s * .58, 'D9D4C8'); c.ell(x, y - s * .02, s * .92, s * .52, 'EFEADF'); c.ell(x, y - s * .03, s * .60, s * .33, '3A3D42'); c.ell(x, y - s * .16, s * .20, s * .11, '6C6F74'); c.ell(x, y - s * .175, s * .15, s * .075, '24272B'); c.ell(x + s * .30, y + s * .10, s * .05, s * .03, '8FC7A0')
+    c = Cv(320, 320, BOT, 3); c.grad('55705E', '22382D'); [c.line([(-20, 190 + i * 26), (340, 176 + i * 30)], '6E5A40', 13) for i in range(6)]; c.d.rectangle([0, 0, 960, 540], fill=hx('54705D')); c.grad('6D8571', '3F5A49', 0, 0, 320, 180); c.line([(0, 180), (320, 180)], '2A4034', 3); c.rect(196, 60, 92, 120, '2F473A'); c.rect(204, 68, 76, 112, '1B2A23'); vac(c, 150, 214, 92); c.txt(22, 40, 'DustMate', 46, CREAMP, 'serif', 'lm'); c.txt(24, 72, 'THE ROBOT VACUUM', 14, CREAMP, 'bold', 'lm', sp=1); c.rect(0, 282, 320, 38, CREAMP); c.txt(160, 301, 'It learns every room.', 21, BOT, 'serif'); c.ell(272, 246, 32, 32, WINEP); c.txt(272, 238, 'NOW', 14, CREAMP, 'bold'); c.txt(272, 254, '$59', 20, CREAMP, 'black'); R['w2c_vac'] = crowd_noise(c.done(), .2, 3)
+    c = Cv(320, 108, BOT, 3); c.grad('4C6655', '2C4537'); vac(c, 262, 58, 42); c.txt(18, 40, 'DustMate', 34, CREAMP, 'serif', 'lm'); c.txt(19, 68, 'ROBOT VACUUM  ·  WHITE', 11, CREAMP, 'bold', 'lm'); c.txt(19, 86, 'Runs by itself, every night.', 12, 'BCC6B4', 'serifit', 'lm'); R['w2c_vacside'] = crowd_noise(c.done(), .2, 4)
+    c = Cv(230, 160, CREAMP, 3); c.rect(6, 6, 218, 148, None, 3, WINEP, 3); c.txt(115, 40, 'LAST PIECES', 27, WINEP, 'black', fit=196); c.txt(115, 86, '$59', 56, INK, 'black'); c.txt(115, 132, 'ALL SALES FINAL', 14, INK, 'bold'); R['w2c_vacsign'] = crowd_noise(c.done(), .4, 5)
+    # ---- the painted top of the train table, 1.72 x 1.07 m
+    W, Hh = 640, 398; c = Cv(W, Hh, '7F8E68', 2); r = random.Random(4)
+    for i in range(260): x, y = r.random() * W, r.random() * Hh; c.ell(x, y, r.uniform(8, 40), r.uniform(5, 22), r.choice(('7A8A64', '84936C', '76875F', '8A9770')))
+    c.im = c.im.filter(ImageFilter.GaussianBlur(9)); c.d = ImageDraw.Draw(c.im)
+    pond = [(500 + 62 * math.cos(a) * (1 + .18 * math.sin(3 * a)), 118 + 34 * math.sin(a) * (1 + .2 * math.cos(2 * a))) for a in [math.pi * i / 24 for i in range(48)]]; c.poly([(500 + (x - 500) * 1.12, 118 + (y - 118) * 1.18) for x, y in pond], 'B7A983'); c.poly(pond, '6F8C90'); c.poly([(500 + (x - 500) * .7, 114 + (y - 118) * .6) for x, y in pond], '7D9A9C')
+    def road(pts, w=22): c.line(pts, '5B5A56', w); c.line(pts, '6B6A65', w - 4); L = [(a, b) for a, b in zip(pts, pts[1:])]; [c.line([(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (a[0] + (b[0] - a[0]) * (t + .035), a[1] + (b[1] - a[1]) * (t + .035))], 'D8CFB6', 1.6) for a, b in L for t in [i * .08 for i in range(12)]]
+    road([(0, 262), (150, 270), (300, 256), (460, 268), (640, 262)]); road([(196, 266), (190, 340), (196, 398)]); road([(330, 256), (322, 150), (330, 0)]); c.rect(60, 296, 92, 62, '9A8F7C', 2); [c.rect(68 + i * 20, 300, 12, 24, None, 0, 'D8CFB6', 1.4) for i in range(4)]
+    for i in range(70): x, y = r.random() * W, r.random() * Hh; (c.ell(x, y, 2.2, 1.6, r.choice(('C9B98A', 'B88A86', 'D8CFB6'))) if abs(y - 262) > 20 else None)
+    im = c.done(); a = np.asarray(im, np.float32); n = np.asarray(Image.effect_noise(im.size, 70).filter(ImageFilter.GaussianBlur(5)), np.float32)[..., None] / 128; a[..., :3] = a[..., :3] * (.86 + .14 * n); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'); d = ImageDraw.Draw(im)
+    for i in range(46): x, y = r.random() * W, r.random() * Hh; q = r.random() * 6.3; l = r.uniform(6, 34); d.line([(x, y), (x + l * math.cos(q), y + l * math.sin(q))], fill=(176, 160, 126, 150), width=1)
+    R['w2c_table'] = im
+    # ---- racing cabinet: side art (1.75 x 1.95 m as one picture; the shape is cut out by the model), dash
+    W, Hh = 500, 557; c = Cv(W, Hh, '1D2230', 2); c.grad('20283A', '14161D'); sun = (330, 236); [c.ell(sun[0], sun[1], 118 - i * 9, 118 - i * 9, q) for i, q in enumerate(('3A2A35', '4A2C35', '5E3036', '743A38', '8A4A3C', '9C5E44'))]; [c.rect(200, 236 + i * 13, 270, 4 + i * .9, '1B2030') for i in range(9)]
+    hor = 356; c.poly([(0, 330), (60, 300), (110, 322), (170, 286), (236, 318), (300, 300), (372, 326), (430, 304), (500, 322), (500, 370), (0, 370)], '12151E'); c.rect(0, hor, W, Hh - hor, '1A1D26'); c.poly([(318, hor), (342, hor), (560, Hh), (-60, Hh)], '2B2C33'); [c.poly([(330 - 1.4 * k ** 1.25, hor + 6 * k ** 1.32), (330 + .4 * k, hor + 6 * k ** 1.32), (330 + .3 * k - 1.0 * k ** 1.3, hor + 6 * (k + .55) ** 1.32), (330 - 2.6 * k ** 1.25, hor + 6 * (k + .55) ** 1.32)], 'CBB88C') for k in range(1, 14)]
+    for s, q in ((0, 'A97C3C'), (9, 'C9B98A'), (18, '7A2C34')): c.line([(0, 470 - s), (150, 420 - s), (330, 352 - s * .4), (500, 330 - s * .2)], q, 5)
+    c.txt(30, 120, 'LAST', 74, 'E2D5B2', 'blackit', 'lm', skew=.12); c.txt(30, 186, 'EXIT', 74, 'E2D5B2', 'blackit', 'lm', skew=.12); c.poly([(226, 92), (326, 92), (330, 150), (276, 214), (222, 150)], 'E2D5B2'); c.poly([(232, 98), (320, 98), (323, 147), (276, 204), (229, 147)], '33506A'); c.rect(232, 98, 88, 22, '7A2C34'); c.txt(276, 109, 'NIGHT', 15, 'E2D5B2', 'bold'); c.txt(276, 154, '90', 54, 'E2D5B2', 'black'); R['w2c_simside'] = crowd_noise(c.done(), .55, 6)
+    c = Cv(260, 96, '1B1D22', 3); c.rect(3, 3, 254, 90, None, 8, '6B6E74', 1.5)
+    for x, t, k in ((66, 'MPH', 12), (194, 'RPM', 8)): c.ell(x, 50, 38, 38, '101114', '8B8E92', 1.6); [c.line([(x + 32 * math.cos(q), 50 - 32 * math.sin(q)), (x + 26 * math.cos(q), 50 - 26 * math.sin(q))], 'D8CFB6', 1.4) for q in [math.radians(220 - 260 * i / k) for i in range(k + 1)]]; c.txt(x, 66, t, 9, 'D8CFB6', 'bold'); c.line([(x, 50), (x + 26 * math.cos(math.radians(214)), 50 - 26 * math.sin(math.radians(214)))], 'B2543A', 2.2); c.ell(x, 50, 4, 4, '6B6E74')
+    c.txt(130, 30, 'FUEL', 9, 'D8CFB6', 'bold'); c.rect(114, 40, 32, 6, None, 0, 'D8CFB6', 1); c.rect(115, 41, 5, 4, 'B2543A'); c.txt(130, 70, 'E      F', 9, 'D8CFB6', 'bold'); R['w2c_dash'] = c.done()
+    c = Cv(200, 130, 'D8CFB6', 3); c.rect(4, 4, 192, 122, None, 3, INK, 2); c.txt(100, 24, 'HOW TO DRIVE', 17, WINEP, 'black'); c.para(14, 40, '1  Sit down. Pull the curtain.\n2  Insert two tokens.\n3  Keep both hands on it.\n4  Stay seated until it stops.', 12, 180, INK, 'med', 1.42); R['w2c_howto'] = crowd_noise(c.done(), .3, 7)
+    # ---- posts, cards, labels
+    c = Cv(130, 300, 'D9D0BB', 3); c.rect(0, 0, 130, 64, BOT); c.txt(65, 24, 'CHARGE', 25, CREAMP, 'black', fit=112); c.txt(65, 47, 'WHILE YOU WAIT', 11, CREAMP, 'bold', fit=112); c.rect(43, 84, 44, 78, None, 7, INK, 3); c.rect(49, 94, 32, 52, '9FB3A0', 1); c.poly([(68, 100), (54, 124), (64, 124), (60, 142), (77, 116), (67, 116)], INK); c.rect(59, 151, 12, 4, INK, 2); c.para(12, 178, 'Free of charge.\nStay where you\ncan see it.', 14, 110, INK, 'med', 1.3); c.line([(12, 244), (118, 244)], INK, 1); c.para(12, 254, 'Management is not\nliable for phones\nleft alone.', 10, 110, '5C554B', 'reg', 1.25); R['w2c_charge'] = crowd_noise(c.done(), .45, 8)
+    c = Cv(300, 84, 'B08D4E', 3); c.grad('BE9C5C', '9A783C'); c.rect(5, 5, 290, 74, None, 3, '4A3A1E', 1.5); c.txt(150, 32, 'Everybody gets a turn.', 23, '33270F', 'serif'); c.txt(150, 58, 'Please leave the trains here.', 16, '33270F', 'serifr'); R['w2c_turn'] = c.done()
+    c = Cv(220, 90, 'CFDAD6', 3); c.grad('D9E2DE', 'B4C6C4'); [c.poly([(0, 90), (0, y), (38, y - 22), (74, y - 4), (120, y - 30), (164, y - 6), (220, y - 20), (220, 90)], q) for y, q in ((66, '9FB6B4'), (78, '7E9A98'))]; c.txt(110, 26, 'Fernhollow', 24, '2E4A4C', 'serif', fit=196); c.txt(110, 46, 'SPRING WATER', 11, '2E4A4C', 'bold', sp=2); c.txt(110, 80, '16.9 FL OZ (500 mL)', 9, 'E9F0EC', 'bold'); R['w2c_water'] = c.done()
+    c = Cv(230, 150, 'EFE8D6', 3); c.txt(115, 78, 'OCCUPIED', 45, '26221F', 'hand', fit=196, rot=1.6); c.line([(24, 108), (110, 104), (204, 107)], '26221F', 2.2); R['w2c_occupied'] = crowd_noise(c.done(), .5, 9)
+    c = Cv(190, 120, 'F0EADB', 3); c.rect(6, 6, 178, 108, None, 2, WINEP, 1.6); c.para(16, 34, 'PLEASE RING\nFOR SERVICE', 24, 158, WINEP, 'serif', 1.25, 'm'); R['w2c_bell'] = crowd_noise(c.done(), .35, 10)
+    c = Cv(130, 170, '8A2C2C', 3); c.grad('93302E', '75241F'); c.txt(65, 26, 'FIRE', 34, 'EFE6D4', 'black'); c.rect(12, 56, 106, 58, 'E9DFCB', 3); c.txt(65, 74, 'PULL', 24, '7A2622', 'black'); c.poly([(65, 106), (50, 90), (80, 90)], '7A2622'); c.txt(65, 140, 'LOCAL ALARM', 12, 'EFE6D4', 'bold'); c.txt(65, 155, 'CALL FIRE DEPT.', 10, 'EFE6D4', 'bold'); R['w2c_pull'] = crowd_noise(c.done(), .3, 12)
+    c = Cv(240, 160, 'F1ECDD', 3); c.txt(120, 56, 'OUT OF SERVICE', 28, INK, 'black', fit=208); c.line([(20, 84), (220, 84)], INK, 2); c.txt(120, 108, 'Halvorsen Site Services', 17, INK, 'serif', fit=200); R['w2c_oos'] = crowd_noise(c.done(), .3, 13)
+    c = Cv(330, 100, 'EFE9DC', 3); c.rect(0, 0, 330, 24, '8A4F58'); c.rect(0, 84, 330, 16, '8A4F58'); [(c.txt(x, 52, 'Dairy Hollow', 21, '6A2A33', 'serif'), c.txt(x, 73, 'cherry on the bottom', 11, '4B4238', 'serifit'), c.ell(x - 74, 46, 6, 6, '7A2C34'), c.ell(x - 72, 57, 5.4, 5.4, '6A2430')) for x in (90, 255)]; R['w2c_yogurt'] = c.done()
+    c = Cv(150, 62, 'D8C79A', 3); [c.line([(0, y), (150, y + r.uniform(-1, 1))], 'CDBB8C', 1) for y in range(3, 62, 5)]; c.txt(74, 32, "GARY'S", 38, '28303E', 'hand', rot=2, fit=126); R['w2c_gary'] = c.done()
+    H.pack(R, (2048, 1024), 'T_w2_things', 'things')
+def emi():
+    R = {}; get = {}
+    def dial(N=236):
+        c = Cv(N, N, 'E6D9B4', 4); m = N / 2; c.ell(m, m, m * 1.5, m * 1.5, 'E9DCB8'); [c.ell(m, m, m * (1 - i * .06), m * (1 - i * .06), q) for i, q in enumerate(('E9DDBB', 'EFE4C4', 'F3E9CC', 'F6EDD3'))]; c.ell(m, m, m * .955, m * .955, None, '2A2622', 1.6)
+        for i in range(60): q = math.radians(i * 6); a, b, w = (.93, .80, 5.2) if i % 15 == 0 else (.93, .83, 3.6) if i % 5 == 0 else (.93, .895, 1.3); c.line([(m + m * a * math.sin(q), m - m * a * math.cos(q)), (m + m * b * math.sin(q), m - m * b * math.cos(q))], '26221F', w)
+        for k in range(1, 13): q = math.radians(k * 30); c.txt(m + m * .665 * math.sin(q), m - m * .665 * math.cos(q), str(k), N * .115, '26221F', 'serif')
+        im = c.done(); d = ImageDraw.Draw(im, 'RGBA'); r = random.Random(2); [d.ellipse([m + r.uniform(-60, 60) - 1, N - 16 - abs(r.gauss(0, 9)) - 1, m + r.uniform(-60, 60) + 1, N - 14], fill=(90, 74, 44, 60)) for _ in range(0)]; return im
+    c = Cv(400, 88, '1A1C26', 3); c.grad('23293A', '14161E'); c.txt(20, 46, 'LAST EXIT', 50, 'F1DFB0', 'blackit', 'lm', fit=270, skew=.1); c.poly([(318, 10), (376, 10), (378, 44), (347, 80), (316, 44)], 'F1DFB0'); c.poly([(322, 14), (372, 14), (374, 42), (347, 74), (320, 42)], '3E6480'); c.txt(347, 44, '90', 32, 'F1DFB0', 'black'); [c.line([(20, 78 + i * 0), (296, 78)], 'A9483C', 3) for i in range(1)]; mar = c.done()
+    c = Cv(320, 236, '0C0F18', 3); c.grad('1A2036', '0A0C12', 0, 0, 320, 120); hor = 112; c.rect(0, hor, 320, 130, '10131A'); c.poly([(152, hor), (168, hor), (300, 236), (20, 236)], '23252D'); [c.poly([(160 - .5 * k, hor + 4 * k ** 1.3), (160 + .5 * k, hor + 4 * k ** 1.3), (160 + .8 * k, hor + 4 * (k + .5) ** 1.3), (160 - .8 * k, hor + 4 * (k + .5) ** 1.3)], 'D9C78E') for k in range(1, 15)]
+    [(c.line([(160 + s * (8 + 11 * k), hor + 4 * k ** 1.3), (160 + s * (8 + 11 * k), hor + 4 * k ** 1.3 - 3 * k)], '5A5C66', 1 + k * .2), c.ell(160 + s * (8 + 11 * k), hor + 4 * k ** 1.3 - 3 * k, 1 + k * .22, 1 + k * .22, 'C96A4A')) for k in range(1, 12) for s in (-1, 1)]; c.rect(210, 44, 84, 44, '2F5A44', 3, 'D8D2B8', 1.4); c.txt(252, 58, 'LAST EXIT', 13, 'E8E2C8', 'bold'); c.txt(252, 75, '1/4 MILE', 12, 'E8E2C8', 'bold'); c.line([(222, 88), (222, hor + 6)], '4A4C54', 2); c.line([(282, 88), (282, hor + 6)], '4A4C54', 2); c.txt(70, 60, 'INSERT', 25, 'E9C86A', 'mono'); c.txt(70, 86, '2 TOKENS', 21, 'E9C86A', 'mono'); c.txt(12, 14, '1UP 000000', 13, 'B9C6CC', 'mono', 'lm'); c.txt(308, 14, 'BEST 088460', 13, 'B9C6CC', 'mono', 'rm')
+    im = c.done().filter(ImageFilter.GaussianBlur(.5)); a = np.asarray(im, np.float32).copy(); a[1::3, :, :3] *= .72; scr = Image.fromarray(a.astype(np.uint8), 'RGBA'); old = H.pack
+    def pack2(d, size, name, key): d.update(w2e_dial=dial(), w2e_marquee=mar, w2e_sim=scr); old(d, size, name, key)
+    H.pack = pack2; H.atlas_emi(); H.pack = old
+if __name__ == '__main__': plainboard(); things(); emi()

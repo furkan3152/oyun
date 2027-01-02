@@ -1,0 +1,48 @@
+{
+ "fbx": "Kid_a/Kid_a.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Kid_a_Head": 3330,
+  "Kid_a_Body": 5192,
+  "Kid_a_Hair": 3648
+ },
+ "meshes": {
+  "Kid_a_Head": [
+   "skin",
+   "hair"
+  ],
+  "Kid_a_Body": [
+   "cloth_b",
+   "cloth_a",
+   "skin"
+  ],
+  "Kid_a_Hair": [
+   "hair"
+  ]
+ },
+ "materials": {
+  "cloth_a": {
+   "BC": "T_Kid_a_ClothA_BC.png",
+   "N": "T_Kid_a_ClothA_N.png",
+   "MOS": "T_Kid_a_ClothA_MOS.png"
+  },
+  "cloth_b": {
+   "BC": "T_Kid_a_ClothB_BC.png",
+   "N": "T_Kid_a_ClothB_N.png",
+   "MOS": "T_Kid_a_ClothB_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Kid_a_Hair_BC.png",
+   "N": "T_Kid_a_Hair_N.png",
+   "MOS": "T_Kid_a_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Kid_a_Head_BC.png",
+   "N": "T_Kid_a_Head_N.png",
+   "MOS": "T_Kid_a_Head_MOS.png"
+  }
+ },
+ "blendshapes": []
+}

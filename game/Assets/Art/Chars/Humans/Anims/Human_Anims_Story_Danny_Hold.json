@@ -1,0 +1,15 @@
+{
+ "fbx": "Anims/Human_Anims_Story_Danny_Hold.fbx",
+ "fps": 30,
+ "note": "made on the body of Danny; hands and feet meet exactly when that body plays them",
+ "clips": {
+  "slide_down_wall": {
+   "loop": false,
+   "length": 150.0,
+   "frames": 4501,
+   "note": "root starts .12 m in front of the seat and is moved back to it in 1.1 s; his back meets the glass at .5, he sits at 1.45. After that he stays, breathes and looks up now and then; long, because it plays once",
+   "source": "keyed by hand",
+   "body": "Danny"
+  }
+ }
+}

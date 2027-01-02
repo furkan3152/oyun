@@ -1,0 +1,176 @@
+"""Single moments the story, world and minigame code asks for by name."""
+from mat import *
+import m_mech as mm
+G = "Props & story moments"; GM = "Minigames (mg_*)"
+def K(name, **k): k.setdefault("group", G); k.setdefault("dist", 16); k.setdefault("cls", "foley"); return sfx(name, **k)
+def Q(name, **k): k.setdefault("group", GM); k.setdefault("dist", 14); k.setdefault("cls", "foley"); return sfx(name, **k)
+def L(name, **k): k.setdefault("group", G); k.setdefault("dist", 14); k.setdefault("cls", "loop"); return loop(name, **k)
+def cl(k, r, s=1.0): return vary(A("clips87", f"click{k}"), r, s)
+def servo(r, s, a, b): return norm(motor(trapz(s, .05, .06, a, b, r, .03), r, 9, 8, .6)) * trapz(s, .02, .03, 0, 1)
+# ---------------------------------------------------------------- hands
+@K("pick_up", n=4, dist=10, src=["more202|Cloth", "clips87|click"], desc="take a loose object: hand, small knock, sleeve")
+def _(r, i): return mix((norm(fur(r, .28, np.sin(np.pi * t_(.28) / .28) ** 1.3, 1)), 0, -5), (vary(A("breaking", f"wood_hit_0{1 + i % 3}"), r, 3), .06, -7), (tick(r, r.uniform(900, 1700), .004, 300), .07, -7))
+@K("put_down", n=4, dist=12, src=["breaking|wood_hit"], desc="set an object down gently")
+def _(r, i): return mix((vary(A("breaking", f"wood_hit_0{1 + i % 3}"), r, 2), 0, 0), (thump(r, r.uniform(95, 130), .02, .1), .002, -4), (vary(A("breaking", f"wood_hit_0{1 + (i + 1) % 3}"), r, 3), .05 + .02 * i, -10), (norm(fur(r, .25, np.exp(-t_(.25) / .06), 1)), .02, -15))
+@K("item_pick", n=2, dist=10, src=["more202|Cloth", "zipper|"], desc="key item taken and stowed, with a tiny warm confirmation")
+def _(r, i): return mix((REG["pick_up"]["fn"](r, i), 0, 0), (pluck(.7, 587.3, r, .4, .2), .12, -10), (pluck(.8, 880, r, .4, .25), .2, -11))
+@K("bag_in", n=3, dist=10, src=["more202|Cloth", "zipper|"], desc="something goes into the backpack")
+def _(r, i): return mix((norm(fur(r, .45, np.sin(np.pi * t_(.45) / .45) ** .8 * (.5 + .7 * smooth_rand(.45, r, 14)), 1.1)), 0, 0), (vary(A("breaking", f"wood_hit_0{1 + i}"), r, 2), .2, -8), (thump(r, 110, .03, .14), .22, -5), (tick(r, 2600, .002, 900), .4, -14))
+@K("bag_drop", dist=16, desc="backpack dropped on carpet: cloth thud, buckles")
+def _(r, i): return room(mix((thump(r, 72, .05, .25), 0, 0), (norm(fur(r, .4, np.exp(-t_(.4) / .07), .9)), 0, -3), (tick(r, 2400, .003, 800), .03, -9), (tick(r, 2100, .003, 760), .09, -13), (thump(r, 85, .03, .15), .16, -10)), "small", .2, .25)
+@K("prop_drop", n=6, cls="prop", dist=26, src=["breaking|hit", "metalwood|wood_falling", "metalwood|metal_falling"], desc="physics prop hits the floor (the game scales volume by speed)")
+def _(r, i): return room(mix((vary(A("metalwood", ["wood_falling_01", "wood_falling_03", "metal_falling_01", "wood_falling_05", "metal_falling_02", "wood_falling_02"][i]), r, 2), 0, 0), (thump(r, r.uniform(75, 110), .035, .18), 0, -3)), "atrium", .2, 1)
+@K("throw_land", n=4, cls="prop", dist=32, src=["metalwood|wood_falling", "metalwood|metal_falling"], desc="thrown decoy lands and skitters: clearly loud, carries far")
+def _(r, i):
+    b = vary(A("metalwood", ["wood_hit_01", "metal_hit_02", "wood_hit_03", "metal_hit_04"][i]), r, 1); x = [(b, 0, 0), (thump(r, 90, .04, .18), 0, -3)]; t = .16; g = -4
+    for k in range(4): x.append((vary(b, r, 3), t, g)); t += .13 * .78 ** k; g -= 3.5
+    x.append((mm.whoosh(r, .3, 1800, 600, .2), .12, -21)); return room(mix(*x), "atrium", .32, 1.8)
+@K("pen_write", n=2, dist=8, src=["laleksic|match"], desc="ballpoint signature on card, 1.2 s")
+def _(r, i):
+    s = 1.2; v = np.maximum(0, smooth_rand(s, r, 8, -.25, 1)) ** .8; x = svf(r.standard_normal(n_(s)), 2300 + 2600 * v, 1.6, "bp") * v; return peq(norm(x) + .25 * norm(bp(r.standard_normal(n_(s)) * v ** 2, 300, 900)), 1100, 5, 2)
+@K("paper_slide", n=4, dist=8, src=["paperlu|paper", "misc58|Paper"], desc="photo / paper slid over a table")
+def _(r, i): s = .32 + .05 * i; v = np.sin(np.pi * (t_(s) / s) ** .7); return norm(svf(r.standard_normal(n_(s)), 1500 + 3000 * v, .8, "bp") * v ** 1.3 * (.7 + .5 * smooth_rand(s, r, 60))) + .3 * fit(A("misc58", "Paper"), n_(s)) * v
+@K("shrink_wrap", n=2, dist=10, src=["more202|Plastic", "house|crunchingpapertowels01"], desc="crinkling shrink-wrap that nobody mentions")
+def _(r, i): x = [(vary(A("more202", f"Plastic_0{k}"), r, 2), .22 * (k - 1) + r.uniform(0, .05), -r.uniform(0, 5)) for k in range(1, 5)]; return hp(mix(*x, (cloud(.9, r, lambda q: svf(q.standard_normal(200), q.uniform(3500, 9000), 2, "bp") * np.exp(-np.arange(200) / 28), 130, (.03, 1)), 0, -5)), 500)
+# ---------------------------------------------------------------- Danny's room / home
+@K("mouse_click", n=3, dist=8, src=["clicks10|click"], desc="mouse button, press + release")
+def _(r, i): return mix((vary(A("clicks10", f"click.{1 + i}"), r, 1), 0, 0), (tick(r, 3300, .0014, 1200, .03), .085, -9))
+@K("laptop_shut", n=2, dist=12, src=["taperec|closing"], desc="laptop lid closed")
+def _(r, i): return room(mix((thump(r, 150, .02, .1), 0, -2), (modal(strike(.15, r, .4, .5), [540, 1150, 1920, 3100], [.012, .009, .006, .004], [1, .8, .6, .4]), 0, 0), (cl(47, r), .01, -8), (mm.whoosh(r, .16, 300, 1400, .8), -.0, -20)), "small", .2, .2)
+@K("light_switch_far", n=2, cls="stepsoft", dist=14, src=["lightsw|"], desc="hall light switch behind Danny's door")
+def _(r, i): return room(lp(A("lightsw", ""), 2200), "small", .5, .4, dry=.7)
+@K("knock_soft", n=2, dist=18, src=["breaking|wood_hit"], desc="Mom knocks: two soft knuckles on a hollow door")
+def _(r, i):
+    def k(g): return (mix((modal(strike(.2, r, .3, .5), np.array([172, 296, 455, 720, 1130]) * r.uniform(.98, 1.02), [.022, .017, .012, .008, .005], [1, .9, .6, .4, .25]), 0, 0), (vary(A("breaking", "wood_hit_01"), r, 1), 0, -9)), g)
+    x = []; t = 0
+    for j in range(3): y, g = k(-j); x.append((y, t, g)); t += .19 + r.uniform(0, .03)
+    return room(mix(*x), "small", .3, .35)
+@K("fork_down", n=2, dim="2D", dist=0, src=["house|forkonplate01"], desc="fork laid on the plate")
+def _(r, i): b = chinks(); q = b[i * 3]; return room(mix((q, 0, 0), (vary(b[i * 3 + 1], r, 2), .07, -7), (vary(b[i * 3 + 2], r, 2), .11, -13), (thump(r, 210, .015, .08), .004, -12)), "small", .25, .3)
+@K("plate_set", n=2, dim="2D", dist=0, src=["house|forkonplate01", "breaking|wood_hit"], desc="plate set on a wooden table")
+def _(r, i): return room(mix((porc_hit(r, 1.15, .45, 1.0, .3, .8), 0, 0), (vary(A("breaking", "wood_hit_02"), r, 1), 0, -3), (porc_hit(r, .9, .5, 1.3, .2), .06, -9), (chinks()[7 + i], .16, -15)), "small", .25, .3)
+@L("dinner_table_loop", dim="2D", dist=0, src=["house|forkonplate01", "house|clangingglass02", "clock2|tick"], desc="two people eating and not quite talking: forks, a glass, chair, clock (24 s). Nothing else in the mix")
+def _(r, i):
+    import m_amb; s = 24; o = m_amb.cutlery(r, s, 17); w = np.zeros((n_(s), 2)); [m_amb.ev(w, porc_hit(r, 1.0, .35, 1.4, .3, .9), a, .5, p) for a, p in ((5.6, -.5), (16.9, .4))]; [m_amb.ev(w, fit(mm.creak(r, .6, 30, .3), n_(.6)), a, .10, -.3) for a in (11.3,)]; return m_amb.sumlev((o, 0), (w, -8), (m_amb.clock(r, s), -13), (m_amb.air(r, s, 60, 700, -5, .1), -14))
+@K("tray_down", cls="prop", dist=16, src=["metalwood|metal_sheet", "house|clangingglass02"], desc="food tray with the Merryfield Monster lands on the table")
+def _(r, i): return room(mix((vary(A("metalwood", "metal_sheet_04"), r, 1), 0, -8), (thump(r, 90, .045, .2), 0, 0), (modal(strike(.2, r, .4, .5), [380, 760, 1240, 2100], [.02, .015, .01, .006], [1, .8, .5, .3]), 0, 0), (porc_hit(r, 1.1, .5, 1.2), .02, -7), (thump(r, 150, .02, .1), .13, -9)), "shop", .22, .5)
+@K("bus_door", cls="prop", dim="2D", dist=0, src=["steam|", "metalwood|metal_close"], desc="bus: air brake, folding doors, engine pulls away (5 s)")
+def _(r, i):
+    import m_elec; s = 5.0; t = t_(s); br = lambda d, a: norm(bp(r.standard_normal(n_(d)), 1300, 9500, 1) * np.minimum(1, t_(d) / .01) * np.exp(-t_(d) / a)); e = m_elec.engine(r, s, np.interp(t, [0, 2.2, 4.2, s], [620, 640, 1500, 1350]), np.interp(t, [0, 2.2, 2.8, s], [.6, .6, 1.2, 1])) * np.interp(t, [0, .3, 2.4, 3.4, s], [0, .6, .7, 1, 0]); return room(mix((lp(e, 1500), 0, -3), (br(.8, .25), .05, -4), (mm.sheet(r, 95, 50, .2, .3, .5), .75, -5), (br(.5, .12), 1.75, -6), (mm.sheet(r, 85, 50, .25, .35, .6), 1.95, -2)), "small", .15, .4, st=True)
+# ---------------------------------------------------------------- mall moments
+@K("light_row_off", n=3, cls="impact", dist=60, src=["breaker|switch"], desc="a whole row of ceiling lights drops: contactor clunk, tubes die, atrium answers")
+def _(r, i): return room(mix((A("breaker", "switch off"), 0, 0), (thump(r, 62 - 4 * i, .10, .5, .8, .35), 0, 1), (mm.sheet(r, 80, 60, .3, .3, 1), .004, -7), (norm(REG["lamp_off"]["fn"](r, 0)), .02, -8), (norm(REG["lamp_off"]["fn"](r, 1)), .07, -11)), "atrium", .75, 2.6)
+@K("tv_on", n=2, cls="device", dist=14, desc="mall TV switches on") 
+def _(r, i): return REG["crt_on"]["fn"](r, i)
+@K("tv_off", n=2, cls="device", dist=14, desc="mall TV switches off")
+def _(r, i): return REG["crt_off"]["fn"](r, i)
+@K("vcr_play", dim="2D", dist=0, cls="prop", src=["taperec|tape_recorder_closing", "clips87|click"], desc="tape goes in and plays: insert, key, picture tears open (3.4 s) - flashback transition")
+def _(r, i): return mix((REG["vhs_insert"]["fn"](r, 0), 0, 0), (REG["vhs_play"]["fn"](r, 0), 2.35, 1), (REG["vhs_glitch"]["fn"](r, 1), 2.9, -8))
+@K("guard_whistle", n=4, cls="prop", dist=36, desc="the guard whistles two or three bars of nothing while he walks (human whistle, original fragments)")
+def _(r, i):
+    ph = [[(0, .5, 79), (.55, .25, 81), (.85, .7, 76)], [(0, .3, 76), (.33, .3, 79), (.66, .3, 81), (1.0, .9, 79)], [(0, .8, 83), (.9, .3, 81), (1.25, .8, 79)], [(0, .25, 74), (.28, .25, 76), (.56, 1.0, 79)]][i]; T = 2.3; f = np.full(n_(T), hz(ph[0][2])); a = np.zeros(n_(T))
+    for b, d, m in ph: k, e = n_(b), n_(b + d); f[k:] = hz(m); u = np.linspace(0, 1, e - k); a[k:e] = np.maximum(a[k:e], np.minimum(1, u / .12) * np.minimum(1, (1 - u) / .25) * r.uniform(.7, 1))
+    f = lp(f - f[0], 14, 1) + f[0]; t = t_(T); f = f * (1 + .012 * np.sin(TAU * 5.4 * t) * np.minimum(1, t / .4) + .004 * smooth_rand(T, r, 20, -1, 1)); y = np.sin(phase(f)) + .05 * np.sin(2 * phase(f)); nz = svf(r.standard_normal(len(t)), f, 7, "bp"); return room((y * a + .16 * norm(nz) * a + .02 * bp(r.standard_normal(len(t)), 2000, 7000) * a), "atrium", .45, 2.2)
+@K("cone_hit", n=3, cls="prop", dist=24, desc="scooter knocks over a rubber traffic cone")
+def _(r, i): return room(mix((modal(strike(.3, r, .2, .6), np.array([150, 262, 420, 690]) * r.uniform(.9, 1.1), [.022, .017, .012, .007], [1, .8, .6, .4]), 0, 0), (thump(r, 92, .035, .16), 0, -1), (thump(r, 120, .02, .1), .17 + .03 * i, -6), (norm(bp(r.standard_normal(n_(.35)), 500, 2600, 1) * np.exp(-t_(.35) / .09)), .1, -12)), "atrium", .28, 1.5)
+@K("lap_bell", cls="device", dist=40, src=["bikebell|bicycle"], desc="lap complete: ride bell twice")
+def _(r, i): b = bellt(1.6, 1318.5, r, .8, 1.1); return room(mix((b, 0, 0), (bellt(1.8, 1318.5 * 1.004, r, .9, 1.1), .16, 0), (tick(r, 2600, .002, 900), 0, -6)), "atrium", .35, 1.8)
+@L("sock_slide_loop", dim="2D", dist=0, cls="loop", desc="socks sliding over polished glass (3 s)")
+def _(r, i): s = 3; x = make_loop(bp(pink(s + 1, r), 450, 3800, 1), s); sq = loop_fx(r.standard_normal(n_(s)) * smooth_rand(s, r, 3, loop=True) ** 3, lambda q: svf(q, 1250, 9, "bp")); return norm(x) * (.8 + .3 * smooth_rand(s, r, 6, loop=True)) + .16 * norm(sq)
+@K("ballpit_splash", cls="impact", dist=30, desc="cannonball into the ball pit")
+def _(r, i): return REG["ballpit_dive"]["fn"](r, 0)
+@K("pose_release", n=2, dist=16, desc="co-op: a frozen partner comes loose: porcelain lets go, breath, cloth")
+def _(r, i): import m_human; return room(mix((REG["mannequin_snap"]["fn"](r, i), 0, -3), (norm(fur(r, .5, np.sin(np.pi * t_(.5) / .5), 1)), .08, -6), (m_human.breath(r, .7, "gasp", 1.3), .16, 0)), "shop", .2, .5)
+@K("booth_flash", n=2, cls="device", dist=18, src=["camerath|photo"], desc="photo booth flash")
+def _(r, i): return REG["photobooth_flash"]["fn"](r, i)[n_(.45):]
+@K("booth_print", dist=14, src=["mech7|mechanical_clicks"], desc="photo strip printed and dropped")
+def _(r, i): return REG["photobooth_print"]["fn"](r, 0)
+# ---------------------------------------------------------------- arcade / claw, by story name
+def chip(*a): import m_toys; return m_toys.chip(*a)
+def cab(x): return room(speaker(x, "arcade"), "shop", .25, .5)
+@K("arcade_wake", cls="device", dist=30, src=["breaker|switch"], desc="cabinet row boots: relay, CRT thunk, rising self-test")
+def _(r, i): return mix((A("breaker", "switch on"), 0, -3), (REG["crt_on"]["fn"](r, 0), .15, -2), (cab(chip(r, [48, None, 60, None, 72, 76, 79, 84, None, 84, 91], "sq", .25, .11, 0, .12)), .7, 0))
+@K("arcade_blip", n=3, cls="device", dist=18, desc="Hold Still cabinet: turn survived")
+def _(r, i): return cab(chip(r, [76 + 2 * i, 83 + 2 * i], "sq", .5, .05, 0, .07))
+@K("arcade_turn", cls="device", dist=20, desc="Hold Still cabinet: it is about to turn round (warning, two falling notes and a rattle)")
+def _(r, i): return cab(np.concatenate([chip(r, [70, 64], "sq", .125, .13, 0, .14), chip(r, [52] * 5, "tri", .5, .05, 0, .04)]))
+@K("arcade_caught", cls="device", dist=22, desc="Hold Still cabinet: caught, melody falls over")
+def _(r, i): return cab(warp(chip(r, [79, 78, 77, 71, 65, 59, 53, 47], "sq", .25, .09, .01, .12), np.linspace(1.05, .8, n_(1.1))))
+@K("arcade_won", cls="device", dist=24, desc="Hold Still cabinet: won, the seven notes")
+def _(r, i): return cab(tune(SMILE, .21, lambda f, d: fades(np.round(sg.square(TAU * f * t_(d * .9), .25) * np.exp(-t_(d * .9) / .14) * 12) / 12, .001, .006) * .6, 2.2, wrap=False, tr=0))
+@K("claw_run", cls="prop", dist=16, desc="claw attempt: gantry left-right, drop, grab, return (2.6 s)")
+def _(r, i): return room(mix((servo(r, .75, 110, 240), 0, -5), (servo(r, .7, 140, 330), .85, -4), (thump(r, 95, .035, .18), 1.55, -1), (REG["claw_grab"]["fn"](r, 0), 1.6, -3), (servo(r, .8, 100, 260), 1.75, -5)), "shop", .2, .4)
+@K("claw_miss", n=2, cls="device", dist=16, desc="claw opens on nothing: clack and a sad two-note")
+def _(r, i): return mix((REG["claw_grab"]["fn"](r, 0), 0, 0), (cab(chip(r, [64, 59 - i], "sq", .25, .16, 0, .16)), .25, -4))
+# ---------------------------------------------------------------- Good Luck dolls: twelve notes make the tune
+def tine(f, r): return mix((fm(2.2, f * 2, 1, .15, .55), 0, 0), (fm(1.2, f * 2 * 2.756, 1, .1, .18), 0, -11), (fm(.6, f * 2 * 5.4, 1, .1, .06), 0, -20))
+for _n in range(12):
+    def _f(r, i, m=SMILE12[_n][2]): return room(mix((tine(hz(m), r), .02, 0), (tick(r, 2500, .0025, 900), 0, -14), (tick(r, 1900, .002, 700), .09, -20)), "shop", .3, .8)
+    K(f"doll_note_{_n + 1:02d}", cls="device", dist=14, group="Good Luck dolls", desc=f"doll {_n + 1} of 12: music-box note {_n + 1} of \"Smile at Merryfield\"")(_f)
+@K("doll_jingle_full", cls="device", dist=20, group="Good Luck dolls", desc="all twelve dolls: the whole phrase, and it resolves (9 s)")
+def _(r, i): return room(tune(SMILE12, BEAT, lambda f, d: tine(f, r), 9.4, wrap=False) + tune([(0, 4, 53), (4, 4, 50), (8, 2, 53), (10, 2, 48), (12, 4, 53)], BEAT, lambda f, d: .4 * tine(f, r), 9.4, wrap=False), "shop", .35, 1.2, st=True)
+# ================================================================ minigames without a recording of their own elsewhere
+@Q("mg_drop", n=3, src=["breaking|wood_hit"], desc="part let go, falls back on the bench")
+def _(r, i): return mix((vary(A("breaking", f"hit_0{5 + i}"), r, 2), 0, 0), (thump(r, 150, .018, .09), 0, -5), (tick(r, 1600, .003, 480), .07, -11))
+@Q("mg_screw", n=4, src=["workshop|"], desc="one screwdriver turn in a terminal")
+def _(r, i): s = .11; v = np.sin(np.pi * t_(s) / s); n = np.zeros(n_(s)); [add(n, tick(r, r.uniform(2400, 3600), .0014, 1300, .02), k * s / 7, r.uniform(.4, 1)) for k in range(6)]; return norm(n) + .4 * norm(svf(r.standard_normal(n_(s)), 2900, 2, "bp") * v)
+@Q("mg_tight", n=2, desc="screw is tight: creak, then a hard stop")
+def _(r, i): s = .16; v = np.linspace(1, .3, n_(s)); return mix((norm(friction(s, r, .3 * v, 1.2, 640 + 60 * i, 14, .3) * v), 0, -7), (tick(r, 1300, .006, 330, .1), .15, 0), (modal(strike(.2, r, .7, .2), [1240, 2710, 4300], [.02, .012, .008], [1, .6, .4]), .15, -5))
+@Q("mg_main", cls="prop", dist=34, src=["breaker|switch on"], desc="main switch: long lever travel, contact, the panel takes load")
+def _(r, i): import m_elec; return room(mix((norm(mm.creak(r, .3, 40, .6)), 0, -15), (A("breaker", "switch on"), .27, 0), (thump(r, 66, .09, .4, .8, .35), .27, 1), (mm.sheet(r, 88, 60, .3, .35, .9), .275, -5), (m_elec.arc(r, .1, np.exp(-t_(.1) / .02), .2), .272, -9), (norm(m_elec.mains(1.2, r, {1: 1, 2: .6, 3: .4, 4: .2})) * seg(1.2, [(0, 0), (.05, 1), (1.2, 0)]), .28, -12)), "corridor", .35, 1.1)
+@Q("mg_lockout", cls="device", dist=26, desc="lock-out alarm of the keypad / panel: two-tone piezo")
+def _(r, i): t = t_(.36); return room(speaker(sg.square(phase(np.where(t < .18, 2050, 1630))) * np.minimum(1, np.minimum(t / .003, (.36 - t) / .01)), "cam"), "small", .25, .3)
+@Q("mg_knob", n=4, src=["clips87|click"], desc="detent of a tuning knob")
+def _(r, i): return lp(cl(["84", "79", "60", "19"][i], r), 6500)
+@Q("mg_lock", n=2, src=["clips87|click", "doorlock|DoorLock"], desc="value locked in: relay picks up")
+def _(r, i): return room(mix((A("doorlock", "DoorLock"), 0, 0), (tick(r, 1330, .006, 260, .1), .03, -4), (thump(r, 120, .02, .1), .03, -5)), "small", .15, .2)
+@Q("mg_ratchet", n=5, src=["winch|", "eqclick|"], desc="one tooth of the shutter crank pawl")
+def _(r, i): return mix((tick(r, 1150 * r.uniform(.94, 1.06), .006, 240, .1), 0, 0), (modal(strike(.18, r, .8, .3), np.array([560, 880, 1720, 2900]) * r.uniform(.97, 1.03), [.014, .012, .008, .005], [.8, 1, .7, .4]), 0, -2), (thump(r, 125, .02, .1), .002, -5))
+@Q("mg_crank_turn", n=4, dist=24, src=["creaky|creaky"], desc="quarter turn of the exit crank under load")
+def _(r, i): s = .45; v = np.sin(np.pi * t_(s) / s) ** .7; return room(mix((mm.creak(r, s, 30, .5 * v), 0, -4), (mm.sheet(r, 120, 40, .12, .25, .4), .33, -6), (norm(bp(r.standard_normal(n_(s)), 300, 1600, 1) * v), 0, -11), (thump(r, 85, .04, .2), .34, -5)), "corridor", .2, .4)
+@Q("mg_crank_slip", n=2, cls="scare", dist=44, src=["metalwood|metal_close"], desc="pawl lets go: teeth rattle past, shutter drops a hand's width")
+def _(r, i):
+    x = []; t = 0; d = .075
+    for k in range(9): x.append((REG["mg_ratchet"]["fn"](r, 0), t, -7 + .6 * k)); t += d; d *= .86
+    return room(mix(*x, (A("metalwood", "metal_close_01"), t, 0), (mm.sheet(r, 66, 80, .5, .4, 1.5), t, 0), (thump(r, 50, .12, .6), t, 1)), "corridor", .45, 1.8)
+@Q("mg_film_snap", n=3, src=["clips87|click"], desc="film perforations seat on a sprocket")
+def _(r, i): return mix((cl(["12.", "33", "64"][i], r), 0, 0), (norm(bp(r.standard_normal(n_(.05)), 2500, 9000) * np.exp(-t_(.05) / .010)), .006, -8), (tick(r, 1900, .003, 700), .024, -4))
+@Q("mg_film_slip", n=2, desc="film jumps off the sprocket and flaps")
+def _(r, i):
+    x = []; t = 0
+    for k in range(11): x.append((norm(bp(r.standard_normal(n_(.03)), 1100, 6000, 1) * np.exp(-t_(.03) / .006)), t, -.8 * k - r.uniform(0, 3))); t += .042 * (1 + .07 * k) + r.uniform(0, .008)
+    return room(mix(*x), "small", .2, .2)
+@Q("mg_gate", src=["taperec|closing"], desc="projector film gate closed and latched")
+def _(r, i): return room(mix((tick(r, 1100, .006, 340, .1), 0, -4), (mm.sheet(r, 240, 40, .08, .5, .3), .09, 0), (cl(47, r), .095, -2)), "small", .2, .25)
+@Q("mg_choke", n=2, dim="2D", dist=0, src=["creature2|"], desc="swallowed too fast: cough with a full mouth")
+def _(r, i):
+    def cough(d): t = t_(d); e = np.minimum(1, t / .008) * np.exp(-t / .07); return norm(formants(glottis(170 * np.exp(-t / .2), r, .2, .5, .5, 4000) * .6 + r.standard_normal(len(t)), (520, 1150, 2300, 3300), (190, 260, 400, 500), (1, .8, .5, .3)) * e)
+    return lp(mix((cough(.3), 0, 0), (cough(.26), .27, -3), (norm(fur(r, .1, np.ones(n_(.1)))) * 0, 0, 0)), 2800, 1)
+@Q("mg_done", src=["breaker|switch on"], desc="repair complete: solid clunk and a hum that settles")
+def _(r, i): import m_elec; return room(mix((A("breaker", "switch on"), 0, 0), (thump(r, 90, .05, .22), 0, -2), (norm(m_elec.mains(.9, r, {1: 1, 2: .5, 3: .3})) * seg(.9, [(0, 0), (.06, 1), (.9, 0)]), .04, -13), (pluck(.8, 587.3, r, .4, .25), .1, -12), (pluck(.9, 880, r, .4, .3), .17, -12)), "small", .25, .3)
+@Q("mg_paper", n=3, src=["misc58|Paper", "paperlu|"], desc="film leader / paper handled")
+def _(r, i): return REG["paper_slide"]["fn"](r, i)
+# ---------------------------------------------------------------- places that make their own sound
+GP = "Places (looping props)"
+@L("fountain_loop", group=GP, cls="loop", dist=24, src=["water40|loop_water"], desc="atrium fountain by day: falling water, coins of light (12 s)")
+def _(r, i): s = 12; a = S("water40", "loop_water_02"); b = S("water40", "loop_water_03"); f = lambda x: make_loop(np.tile(make_loop(x, len(x) / SR - .4, .4), int(np.ceil((s + 2) * SR / (len(x) - n_(.4)))) + 1), s, 1.5); return norm(hp(f(a), 180)) + .6 * norm(hp(f(pitch(b, -3)), 300)) + .25 * norm(cloud(s, r, lambda q: modal(strike(.05, q, .5, .4), np.array([680, 1230, 2100]) * q.uniform(.6, 1.7), [.008, .006, .004], [1, .6, .3]), 22, (.05, 1), loop=True))
+@L("vending_loop", group=GP, cls="quietloop", dist=9, src=["fridge|amb_fridge"], desc="vending machine: compressor and a tired lamp ballast (14 s)")
+def _(r, i): s = 14; t = t_(s); x = S("fridge", "amb_fridge", 1, 1 + s + 1.5); return norm(peq(loop_fx(make_loop(pitch(np.r_[x, x, x], 2), s, 1.4), lambda q: hp(q, 60)), 240, 4, 2)) + .10 * sum(a * np.sin(TAU * 120 * k * t) for k, a in ((1, 1), (2, .6), (3, .5), (5, .3), (8, .2)))
+@L("kettle_loop", group=GP, cls="quietloop", dist=9, src=["house|boilingwater01", "boil|cooking_with_cover"], desc="Mom's kettle working up to the boil (10 s)")
+def _(r, i): s = 10; return norm(make_loop(S("house", "boilingwater01", 2, 2 + s + 1.6), s, 1.5)) + .3 * norm(loop_fx(make_loop(pink(s + 1, r), s), lambda q: bp(q, 500, 1900, 1)))
+@L("clock_loop", group=GP, cls="quietloop", dist=8, src=["clock2|tick"], desc="kitchen wall clock, 60 bpm (8 s)")
+def _(r, i): import m_amb; return mono(m_amb.clock(r, 8))
+@L("cabinets_scream_loop", group=GP, cls="crowd", dist=40, desc="eight arcade cabinets losing their minds at once (arcade trap, 6 s)")
+def _(r, i):
+    import m_toys; s = 6; o = np.zeros(n_(s))
+    for k in range(8):
+        base = int(r.integers(55, 80)); q = r.choice([.06, .075, .09, .12]); x = np.concatenate([chip(r, [base + int(r.choice([0, 1, 6, 7, 12, 13])) for _ in range(12)], r.choice(["sq", "tri"]), r.choice([.125, .25, .5]), q, 0, q * 1.2) for _ in range(int(np.ceil(s / (12 * q))) + 1)]); x = norm(fit(x, n_(s + .3))); p = int(r.integers(0, n_(s))); y = make_loop(np.r_[x, x][: n_(s + .4)], s, .2); o += np.roll(y, p) * r.uniform(.5, 1)
+    return loop_room(loop_fx(o, lambda x: speaker(sat(x, 1.4), "arcade")), "shop", .4, st=False)
+@K("siren_far", cls="device", group=GP, dist=90, desc="police siren a long way outside, wind takes half of it (9 s)")
+def _(r, i):
+    s = 9; t = t_(s); w = (t / 3.6 + .1) % 1; f = (620 + 780 * np.where(w < .3, (w / .3) ** .6, (1 - (w - .3) / .7) ** 1.3)) * np.interp(t, [0, s], [1.02, .96]); x = sg.sawtooth(phase(lp(f - f[0], 6, 1) + f[0]), .5) ** 3; x = norm(formants(x, (900, 1900, 2900), (200, 300, 400), (1, .6, .3))) * (.35 + .9 * smooth_rand(s, r, 1.4)); wd = norm(bp(pink(s, r), 150, 900, 1)) * (.5 + .7 * smooth_rand(s, r, .7)); return room(mix((x, 0, 0), (wd, 0, -7)) * seg(s, [(0, 0), (1.5, .6), (4, 1), (6, .7), (s, 0)]), "atrium", .7, 2.0, dry=.5, hpf=250)
+@K("radio_chatter", n=3, group=GP, cls="device", dist=16, src=["static|"], desc="guard's walkie-talkie: squelch, voice shapes without words, squelch tail")
+def _(r, i):
+    d = 1.1 + .5 * i; v = norm(babble(d, r, 118 + 12 * i, rate=5.2, pause=.04)); v = fit(v, n_(d)); sq = lambda q: norm(bp(r.standard_normal(n_(q)), 700, 4200, 1)); y = mix((sq(.09), 0, -4), (sat(bp(v, 420, 2900, 2) * 3, 2), .1, -2), (sq(d) * .2, .1, -9), (sq(.22) * np.minimum(1, np.linspace(6, 0, n_(.22))), d + .11, -3), (tick(r, 1700, .003, 500), d + .34, -8)); return room(speaker(y, "pa"), "small", .15, .3)
+@K("steps_above", n=4, group=GP, cls="prop", dist=22, desc="somebody walks on the glass floor above you: heavy, muffled, one step")
+def _(r, i): return room(mix((norm(modal(strike(.5, r, .2, .8), np.array([71, 104, 148, 214, 330]) * r.uniform(.98, 1.02), [.10, .085, .06, .045, .03], [1, .9, .7, .4, .25])), 0, 0), (thump(r, 52, .06, .3), 0, -2), (lp(porc_scrape(r, .3, .4 * np.exp(-t_(.3) / .1), .7, .4), 900), .16, -14)), "atrium", .5, 1.8)

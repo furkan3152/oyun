@@ -1,0 +1,627 @@
+{
+  "tw_privacy": {
+    "who": "ui",
+    "text": "Reads your channel's public chat without logging in. The game never asks for a password and can't write in your chat. Names and messages are only kept in memory and are gone when you quit. Only your channel name is remembered, and you can clear it here.",
+    "when": "privacy note above the connect button",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_off": {
+    "who": "ui",
+    "text": "Off",
+    "when": "streamer mode status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_connecting": {
+    "who": "ui",
+    "text": "Connecting to {channel}",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_live": {
+    "who": "ui",
+    "text": "Reading {channel}",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_retry": {
+    "who": "ui",
+    "text": "Chat dropped. Trying again in {seconds} s.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_nochannel": {
+    "who": "ui",
+    "text": "There's no channel called {channel}.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_badname": {
+    "who": "ui",
+    "text": "Channel names use letters, numbers and _.",
+    "when": "status",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_status_suspended": {
+    "who": "ui",
+    "text": "{channel} can't be read right now.",
+    "when": "status, channel suspended",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_name_hidden": {
+    "who": "ui",
+    "text": "viewer",
+    "when": "chat name replaced by the filter or by the setting",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_open": {
+    "who": "ui",
+    "text": "Chat decides: {prompt}",
+    "when": "toast when a vote opens",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_option": {
+    "who": "ui",
+    "text": "Type {number} for {option}",
+    "when": "pinned chat line, one per option",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_done": {
+    "who": "ui",
+    "text": "Chat picked: {option}",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_vote_none": {
+    "who": "ui",
+    "text": "Nobody voted.",
+    "when": "toast",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_split": {
+    "who": "ui",
+    "text": "{chapter}  {time}  {delta}",
+    "when": "toast at a split",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rank": {
+    "who": "ui",
+    "text": "{chapter}: {rank}  {time}",
+    "when": "toast at the end of a chapter",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_best": {
+    "who": "ui",
+    "text": "New best time: {time}",
+    "when": "toast at the end of a run",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_final": {
+    "who": "ui",
+    "text": "{time}",
+    "when": "toast at the end of a run, not a best",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_unstuck": {
+    "who": "ui",
+    "text": "Something went wrong. Back to the checkpoint, your clock is refunded.",
+    "when": "anti-softlock",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_practice": {
+    "who": "ui",
+    "text": "Practice run. Times aren't saved.",
+    "when": "run did not start at the beginning or the clock was changed",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_0": {
+    "who": "ui",
+    "text": "11 Views",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_1": {
+    "who": "ui",
+    "text": "Recording",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_2": {
+    "who": "ui",
+    "text": "Good Luck",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_3": {
+    "who": "ui",
+    "text": "The Living Window",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_4": {
+    "who": "ui",
+    "text": "Don't Look",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_chapter_5": {
+    "who": "ui",
+    "text": "Hour 24",
+    "when": "chapter name",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_fixed": {
+    "who": "ui",
+    "text": "The Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_fixed_help": {
+    "who": "ui",
+    "text": "The same night for everyone.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_any": {
+    "who": "ui",
+    "text": "Any Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night_any_help": {
+    "who": "ui",
+    "text": "A different night every time. The number is on your card.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_out": {
+    "who": "ui",
+    "text": "Out",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_everything": {
+    "who": "ui",
+    "text": "Everything",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_real": {
+    "who": "ui",
+    "text": "Real time {time}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_seed": {
+    "who": "ui",
+    "text": "Night {seed}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_watch": {
+    "who": "ui",
+    "text": "Watch the ending",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_proof": {
+    "who": "ui",
+    "text": "This card proves nothing. A video does.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_dare": {
+    "who": "ui",
+    "text": "What does Danny do next?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_bed": {
+    "who": "ui",
+    "text": "Where does Danny sleep?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_speakers": {
+    "who": "ui",
+    "text": "What comes over the speakers?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_initials": {
+    "who": "ui",
+    "text": "Whose name goes on the high score?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_q_lift": {
+    "who": "ui",
+    "text": "Leave the elevator music on?",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_sofa": {
+    "who": "ui",
+    "text": "The sofas at Bellamy's",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_pit": {
+    "who": "ui",
+    "text": "The ball pit",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_row": {
+    "who": "ui",
+    "text": "The last row of the cinema",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_box": {
+    "who": "ui",
+    "text": "A music box",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_chime": {
+    "who": "ui",
+    "text": "The closing chime",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_toy": {
+    "who": "ui",
+    "text": "A toy",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_dan": {
+    "who": "ui",
+    "text": "DAN",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_mom": {
+    "who": "ui",
+    "text": "MOM",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_aaa": {
+    "who": "ui",
+    "text": "AAA",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_yes": {
+    "who": "ui",
+    "text": "Yes",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_no": {
+    "who": "ui",
+    "text": "No",
+    "vo": false,
+    "beat": "sys"
+  },
+  "tw_o_louder": {
+    "who": "ui",
+    "text": "Louder",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_go": {
+    "who": "ui",
+    "text": "Start",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_go_practice": {
+    "who": "ui",
+    "text": "Practice. The clock runs, but the time goes in no table.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal": {
+    "who": "ui",
+    "text": "Goal",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_out": {
+    "who": "ui",
+    "text": "Through the front doors, whichever ending waits there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_number_eight": {
+    "who": "ui",
+    "text": "Thirty seconds on the eighth plinth.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_his_hand": {
+    "who": "ui",
+    "text": "Take it.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_everything": {
+    "who": "ui",
+    "text": "Seven tapes, ten clips of the night, both albums. Then any ending.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_goal_part": {
+    "who": "ui",
+    "text": "One chapter at a time has no goal but its end.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_night": {
+    "who": "ui",
+    "text": "Night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_level": {
+    "who": "ui",
+    "text": "Difficulty",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part": {
+    "who": "ui",
+    "text": "Chapter",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part_none": {
+    "who": "ui",
+    "text": "Whole night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_part_help": {
+    "who": "ui",
+    "text": "Practice one chapter. It keeps its own best time.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_seed": {
+    "who": "ui",
+    "text": "Type a night",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_seed_help": {
+    "who": "ui",
+    "text": "The number from somebody's card gives you the same night. Practice only.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rules": {
+    "who": "ui",
+    "text": "Rules",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_rules_help": {
+    "who": "ui",
+    "text": "What you can do in any order, and what you can't.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_mine": {
+    "who": "ui",
+    "text": "YOUR TIMES  {level}  {night}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_practice_of": {
+    "who": "ui",
+    "text": "Practice: {chapter}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_red_light": {
+    "who": "ui",
+    "text": "The Red Light",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_morning": {
+    "who": "ui",
+    "text": "Morning",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_viral": {
+    "who": "ui",
+    "text": "Viral",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_number_eight": {
+    "who": "ui",
+    "text": "Number 8",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_cat_his_hand": {
+    "who": "ui",
+    "text": "His Hand",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free": {
+    "who": "ui",
+    "text": "IN ANY ORDER",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_1": {
+    "who": "ui",
+    "text": "Any two of the four dares.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_2": {
+    "who": "ui",
+    "text": "Your bag first or the front doors first.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_3": {
+    "who": "ui",
+    "text": "Every way that is open indoors is open from the first minute in the dark.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_4": {
+    "who": "ui",
+    "text": "The fuel can whenever you like. Drop it and it stands at the generator door a minute and a half later.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_5": {
+    "who": "ui",
+    "text": "The first two tapes stop nobody. The others can be missed, like every clip and every keepsake.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_free_6": {
+    "who": "ui",
+    "text": "Stairs or elevator, west corridor or rear corridor.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed": {
+    "who": "ui",
+    "text": "IN THIS ORDER",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_1": {
+    "who": "ui",
+    "text": "Circuits A, B and C, one after the other.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_2": {
+    "who": "ui",
+    "text": "The generator wants all three circuits and the fuel.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_3": {
+    "who": "ui",
+    "text": "The way above the ceiling is there once the generator has run.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_4": {
+    "who": "ui",
+    "text": "The front crank turns back at 40 until the last hour.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_5": {
+    "who": "ui",
+    "text": "The handle comes before the front doors.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_fixed_6": {
+    "who": "ui",
+    "text": "The message from the roof stays a draft until you stand there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_best": {
+    "who": "ui",
+    "text": "New best",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_ending": {
+    "who": "ui",
+    "text": "Ending: {ending}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_deaths": {
+    "who": "ui",
+    "text": "Deaths {count}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_build": {
+    "who": "ui",
+    "text": "Version {build}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_also": {
+    "who": "ui",
+    "text": "Also counts for: {tables}",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_other": {
+    "who": "ui",
+    "text": "A different ending from the one you set out for. It counts there.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_on": {
+    "who": "ui",
+    "text": "Done",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_again": {
+    "who": "ui",
+    "text": "Run again",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_save": {
+    "who": "ui",
+    "text": "Save this card",
+    "vo": false,
+    "beat": "sys"
+  },
+  "sr_card_saved": {
+    "who": "ui",
+    "text": "Saved in the game's own folder. Streamer Mode in the menu shows where.",
+    "vo": false,
+    "beat": "sys"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "story_ui_ch0": {
+    "who": "ui",
+    "text": "11 Views",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_ch1": {
+    "who": "ui",
+    "text": "Recording",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_take_camera": {
+    "who": "ui",
+    "text": "Pack the camera",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_take_bank": {
+    "who": "ui",
+    "text": "Pack the power bank",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_take_rig": {
+    "who": "ui",
+    "text": "Pack the auto-follow rig",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_open_phone": {
+    "who": "ui",
+    "text": "Check phone",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_take_doll": {
+    "who": "ui",
+    "text": "Take",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_open_panel": {
+    "who": "ui",
+    "text": "Open the panel",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_order": {
+    "who": "ui",
+    "text": "Order the Monster",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_stare": {
+    "who": "ui",
+    "text": "Challenge him",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_cabinet": {
+    "who": "ui",
+    "text": "Look at the dead cabinet",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_glass": {
+    "who": "ui",
+    "text": "Look down",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_sign": {
+    "who": "ui",
+    "text": "Sign Linda's card",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_sit": {
+    "who": "ui",
+    "text": "Sit down. Accept your fate.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_play": {
+    "who": "ui",
+    "text": "Play",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_cabinet_hint": {
+    "who": "ui",
+    "text": "Hold {Interact} to walk. Let go when the face turns.",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_claw": {
+    "who": "ui",
+    "text": "Try the claw",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_strip": {
+    "who": "ui",
+    "text": "Take the pictures",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_popcorn": {
+    "who": "ui",
+    "text": "Free popcorn",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_jump": {
+    "who": "ui",
+    "text": "Cannonball",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_slide": {
+    "who": "ui",
+    "text": "Slide",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_ride": {
+    "who": "ui",
+    "text": "Borrow it",
+    "vo": false,
+    "beat": "sys"
+  },
+  "story_ui_close_laptop": {
+    "who": "ui",
+    "text": "Close the laptop",
+    "vo": false,
+    "beat": "sys"
+  }
+}

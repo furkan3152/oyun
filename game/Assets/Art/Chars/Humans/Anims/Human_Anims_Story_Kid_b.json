@@ -1,0 +1,16 @@
+{
+ "fbx": "Anims/Human_Anims_Story_Kid_b.fbx",
+ "fps": 30,
+ "note": "made on the body of Kid_b; hands and feet meet exactly when that body plays them",
+ "clips": {
+  "kneel_hug_boy": {
+   "loop": false,
+   "length": 4.6,
+   "frames": 139,
+   "note": "the boy in it: pulled in at .8, up on his toes, arms stiff at first, then on her back; let go at 3.6. The .81 m between the two are the same",
+   "partner": "kneel_hug",
+   "source": "keyed by hand",
+   "body": "Kid_b"
+  }
+ }
+}

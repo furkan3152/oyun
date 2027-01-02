@@ -1,0 +1,52 @@
+{
+ "materials": {
+  "mat_cloth_shoes_brown": {
+   "BC": "cloth_shoes_brown_albedo.jpg",
+   "N": "cloth_shoes_brown_normal.png",
+   "MOS": "cloth_shoes_brown_mask.png",
+   "double_sided": true
+  },
+  "mat_cloth_suit_brown": {
+   "BC": "cloth_suit_brown_albedo.jpg",
+   "N": "cloth_suit_brown_normal.png",
+   "MOS": "cloth_suit_brown_mask.png",
+   "double_sided": true
+  },
+  "mat_mannequin_m_body": {
+   "BC": "mannequin_m_body_albedo.jpg",
+   "N": "mannequin_m_body_normal.png",
+   "MOS": "mannequin_m_body_mask.png"
+  },
+  "mat_mannequin_m_head": {
+   "BC": "mannequin_m_head_albedo.jpg",
+   "N": "mannequin_m_head_normal.png",
+   "MOS": "mannequin_m_head_mask.png"
+  },
+  "mat_mannequin_trim": {
+   "BC": "mannequin_trim_albedo.png",
+   "MOS": "mannequin_trim_mask.png"
+  },
+  "mat_number": {
+   "BC": "mannequin_number_albedo.png"
+  }
+ },
+ "clips": {
+  "pose_talking": {
+   "loop": false
+  }
+ },
+ "facts": {
+  "height": 1.939,
+  "triangles": {
+   "man_Head": 6300,
+   "man_Body": 2982,
+   "Tag": 8,
+   "Cord": 166,
+   "Clothes": 3898,
+   "Clothes.001": 900
+  },
+  "poses": {
+   "pose_talking": "talking"
+  }
+ }
+}

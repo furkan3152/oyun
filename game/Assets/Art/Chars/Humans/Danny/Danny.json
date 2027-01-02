@@ -1,0 +1,64 @@
+{
+ "fbx": "Danny/Danny.fbx",
+ "scale": 1.0,
+ "tris": {
+  "Danny_Head": 10655,
+  "Danny_Body": 19613,
+  "Danny_Hair": 10228,
+  "Danny_Backpack": 2480,
+  "Danny_Headphones": 1688
+ },
+ "meshes": {
+  "Danny_Head": [
+   "skin",
+   "hair"
+  ],
+  "Danny_Body": [
+   "cloth",
+   "skin"
+  ],
+  "Danny_Hair": [
+   "hair"
+  ],
+  "Danny_Backpack": [
+   "cloth"
+  ],
+  "Danny_Headphones": [
+   "cloth"
+  ]
+ },
+ "materials": {
+  "cloth": {
+   "BC": "T_Danny_Body_BC.png",
+   "N": "T_Danny_Body_N.png",
+   "MOS": "T_Danny_Body_MOS.png"
+  },
+  "hair": {
+   "BC": "T_Danny_Hair_BC.png",
+   "N": "T_Danny_Hair_N.png",
+   "MOS": "T_Danny_Hair_MOS.png",
+   "cutout": true,
+   "double_sided": true
+  },
+  "skin": {
+   "BC": "T_Danny_Head_BC.png",
+   "N": "T_Danny_Head_N.png",
+   "MOS": "T_Danny_Head_MOS.png"
+  }
+ },
+ "blendshapes": [
+  "blink",
+  "mouth_open",
+  "mouth_wide",
+  "mouth_o",
+  "smile",
+  "sad",
+  "fear",
+  "brow_up",
+  "brow_down",
+  "pain",
+  "cry",
+  "look_l",
+  "look_r"
+ ]
+}

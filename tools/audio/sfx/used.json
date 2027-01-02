@@ -1,0 +1,561 @@
+{
+ "applause_hall": [
+  "applause-clapping-church-crowd-immersive.wav"
+ ],
+ "balloon": [
+  "balloon_pop.flac"
+ ],
+ "bikebell": [
+  "bicycle-1.wav"
+ ],
+ "bikehorn": [
+  "bicycle-horn-1.wav"
+ ],
+ "bmac_clock": [
+  "multiwind1.wav",
+  "multiwind2.wav",
+  "singlewind1.wav"
+ ],
+ "bmac_elec": [
+  "spark.wav"
+ ],
+ "bmac_mech": [
+  "squeakyclick1.wav",
+  "squeakyclick2.wav"
+ ],
+ "boil": [
+  "cooking_with_cover_01.ogg"
+ ],
+ "boiler": [
+  "generator_loop.wav"
+ ],
+ "breaker": [
+  "switch off.wav",
+  "switch on.wav"
+ ],
+ "breaking": [
+  "bfh1_glass_breaking_01.ogg",
+  "bfh1_glass_breaking_02.ogg",
+  "bfh1_glass_breaking_03.ogg",
+  "bfh1_glass_breaking_04.ogg",
+  "bfh1_glass_breaking_05.ogg",
+  "bfh1_glass_breaking_06.ogg",
+  "bfh1_glass_falling_01.ogg",
+  "bfh1_glass_falling_02.ogg",
+  "bfh1_glass_falling_03.ogg",
+  "bfh1_glass_falling_04.ogg",
+  "bfh1_glass_hit_01.ogg",
+  "bfh1_glass_hit_02.ogg",
+  "bfh1_hit_03.ogg",
+  "bfh1_hit_05.ogg",
+  "bfh1_hit_06.ogg",
+  "bfh1_hit_07.ogg",
+  "bfh1_rock_falling_01.ogg",
+  "bfh1_rock_falling_02.ogg",
+  "bfh1_rock_falling_03.ogg",
+  "bfh1_rock_falling_04.ogg",
+  "bfh1_rock_falling_05.ogg",
+  "bfh1_rock_falling_06.ogg",
+  "bfh1_wood_hit_01.ogg",
+  "bfh1_wood_hit_02.ogg",
+  "bfh1_wood_hit_03.ogg"
+ ],
+ "breath_tired": [
+  "breathing tired.wav"
+ ],
+ "camerath": [
+  "photo.ogg"
+ ],
+ "carstart": [
+  "generic_car_startengine.wav"
+ ],
+ "chant": [
+  "ethereal_chant_Subclip 09_09.wav"
+ ],
+ "clicks10": [
+  "click.1.ogg",
+  "click.2.ogg",
+  "click.3.ogg",
+  "click.5.ogg"
+ ],
+ "clips87": [
+  "click12.wav",
+  "click19.wav",
+  "click20.wav",
+  "click33.wav",
+  "click35.wav",
+  "click47.wav",
+  "click49.wav",
+  "click53.wav",
+  "click54.wav",
+  "click60.wav",
+  "click64.wav",
+  "click75.wav",
+  "click79.wav",
+  "click8.wav",
+  "click84.wav"
+ ],
+ "clock2": [
+  "tick.wav"
+ ],
+ "coindrop": [
+  "coin_drop.wav"
+ ],
+ "creaky": [
+  "creaky_door_hinge.wav"
+ ],
+ "creature1": [
+  "breath.ogg"
+ ],
+ "creature2": [
+  "monster_19.ogg"
+ ],
+ "crowdshout": [
+  "crowd_shouting_0.ogg"
+ ],
+ "dc_birds": [
+  "BIRDSong-Samsung Galaxy Smartphone, CU_Carolina Wren, Chirping_The Designer's Choice_GNRL1.flac",
+  "BIRDSong-Samsung Galaxy Smartphone, CU_House Finch, Calls, Amongst Other BIrds_Nicholas Judy_TDC.flac"
+ ],
+ "dc_ceramics": [
+  "CERMHndl-Blue Snowball Microphone, CU_Bowl, Ceramic, Pick Up, Put Down_The Designer's Choice_GNRL2.flac",
+  "CERMHndl-Samsung Galaxy Smartphone, CU_Cookie Jar, Open, Close_Nicholas Judy_TDC.flac",
+  "CERMImpt-Blue Snowball Microphone, CU_Ceramic, Clink_The Designer's Choice_GNRL2.flac"
+ ],
+ "dc_chains": [
+  "CHAINHndl-Blue Snowball Microphone, CU_Chains, Pick Up, Drop_The Designer's Choice_GNRL2.flac",
+  "CHAINMvmt-Blue Snowball Microphone, CU_Chains, Rustling, On Wood_The Designer's Choice_GNRL2.flac"
+ ],
+ "dc_cloth": [
+  "CLOTHImpt-Blue Snowball Microphone, CU_Glove Slap_Nicholas Judy_TDC.flac",
+  "CLOTHImpt-Samsung Galaxy Smartphone, CU_Swish, Impact, Fight_Nicholas Judy_TDC.flac"
+ ],
+ "dc_gore": [
+  "GOREBone-Blue Snowball Microphone, MCU_Breaking Bones, Simulated Using Celery Sticks_Nicholas Judy_TDC.flac",
+  "GOREBone-Samsung Galaxy Smartphone, CU_Breaking Bones, Flesh Crunching_Nicholas Judy_TDC.flac",
+  "GOREBone-Samsung Galaxy Smartphone, CU_Neck, Snap_Nicholas Judy_TDC.flac"
+ ],
+ "dc_mech": [
+  "MECHLock-Samsung Galaxy Smartphone, CU_Combination Lock, Locking_Nicholas Judy_TDC.flac",
+  "MECHRtch-Blue Snowball Microphone, CU_Wrench_Nicholas Judy_TDC.flac"
+ ],
+ "dc_metal": [
+  "METLImpt-Blue Snowball Microphone, CU_Bolt, Drop_Nicholas Judy_TDC.flac",
+  "METLImpt-Blue Snowball Microphone_Metal, Clank, Thin_Nicholas Judy_TDC.flac",
+  "METLImpt-Samsung Galaxy Smartphone, CU_Big Metal Pail, Clanks_Nicholas Judy_TDC.flac",
+  "METLImpt-Samsung Galaxy Smartphone, CU_Wrench, Drop, On Concrete_The Designer's Choice_GNRL2.flac"
+ ],
+ "dc_objects": [
+  "OBJCoin-Samsung Galaxy Smartphone, CU_Nickel, Drop, Spin 02_Nicholas Judy_TDC.flac",
+  "OBJCoin-Samsung Galaxy Smartphone, CU_Quarter, Drop, Spin 02_Nicholas Judy_TDC.flac",
+  "OBJCoin-Samsung Galaxy Smartphone, CU_Quarter, Drop, Spin 03_Nicholas Judy_TDC.flac",
+  "OBJCoin-Samsung Galaxy Smartphone, CU_Quarter, Drop, Spin 07_Nicholas Judy_TDC.flac",
+  "OBJCont-Blue Snowball Microphone, CU_Box, Cardboard, Lift Flaps, Close, Open, Slow, Fast_Nicholas Judy_TDC.flac",
+  "OBJFurn-Blue Snowball Microphone, MCU_Pillow, Drop_Nicholas Judy_TDC.flac",
+  "OBJFurn-Blue Snowball Microphone, MCU_Pillow, Fluff_Nicholas Judy_TDC.flac",
+  "OBJFurn-Samsung Galaxy Smartphone, CU_Chair Scrapes_Nicholas Judy_TDC.flac",
+  "OBJFurn-Samsung Galaxy Smartphone, CU_Chair, Couch, Sit Down_Nicholas Judy_TDC.flac",
+  "OBJHsehld-Samsung Galaxy Smartphone_Window, Mirror, Wiping Squeaks_Nicholas Judy_TDC.flac",
+  "OBJOffc-Blue Snowball Microphone_Scissors Cutting Cardboard_Nicholas Judy_TDC.flac",
+  "OBJOffc-Samsung Galaxy Smartphone_Scissors, Snipping_Nicholas Judy_TDC.flac",
+  "OBJTape-Samsung Galaxy Smartphone, CU_Rip_Nicholas Judy_TDC.flac",
+  "OBJWrite-Blue Snowball Microphone, MCU_Marker, Dry Erase, Squeaking_Nicholas Judy_TDC.flac",
+  "OBJWrite-Blue Snowball Microphone_Permanent Marker, Writing_Nicholas Judy_TDC.flac"
+ ],
+ "dc_paper": [
+  "PAPRRip-Blue Snowball Microphone_Paper, Slow_Nicholas Judy_TDC.flac"
+ ],
+ "dc_tools": [
+  "TOOLGrdn-Samsung Galaxy Smartphone, CU_Pruners, Cut, No Branch, Crab Claws_Nicholas Judy_TDC.flac",
+  "TOOLHand-Samsung Galaxy Smartphone, CU_Wire Cutter, Cutting_Nicholas Judy_TDC.flac"
+ ],
+ "dc_vehicles": [
+  "VEHDoor-Samsung Galaxy Smartphone, CU_Truck, Open, Close_Nicholas Judy_TDC.flac",
+  "VEHDoor-Samsung Galaxy Smartphone_Car Door, Close_Nicholas Judy_TDC.flac",
+  "VEHDoor-Samsung Galaxy Smartphone_Car Door, Open_Nicholas Judy_TDC.flac",
+  "VEHHorn-Samsung Galaxy Smartphone, CU_Toyota Highlander, Honking, Various, Outdoors_Nicholas Judy_TDC.flac",
+  "VEHMech-Samsung Galaxy Smartphone, CU_Seatbelt, Click, Release, Zuzzes_Nicholas Judy_TDC.flac",
+  "VEHMech-Samsung Galaxy Smartphone, CU_Windshield Wipers, Interior_Nicholas Judy_TDC.flac",
+  "VEHSkid-CU_Car Approach, Tires Screech To Stop_Nicholas Judy_TDC.flac"
+ ],
+ "dc_water": [
+  "WATRPlmb-Samsung Galaxy Smartphone_Sink, Faucet, On, Run, Off_Nicholas Judy_TDC.flac"
+ ],
+ "dc_wood": [
+  "WOODImpt-Samsung Galaxy Smartphone, CU_Board Hits_Nicholas Judy_TDC.flac"
+ ],
+ "defmotor": [
+  "fan_interval.wav"
+ ],
+ "doorlock": [
+  "DoorLock.wav",
+  "DoorOpen.wav",
+  "LockedDoorHandleJiggle.wav",
+  "UnlockDoor.wav"
+ ],
+ "foot_fant": [
+  "Fantozzi-StoneL1.ogg",
+  "Fantozzi-StoneL2.ogg",
+  "Fantozzi-StoneL3.ogg",
+  "Fantozzi-StoneR1.ogg",
+  "Fantozzi-StoneR2.ogg",
+  "Fantozzi-StoneR3.ogg"
+ ],
+ "foot_gbox": [
+  "01-footstep_0.ogg",
+  "02-footstep.ogg",
+  "03-footstep.ogg",
+  "04-footstep.ogg",
+  "05-footstep.ogg",
+  "06-footstep.ogg"
+ ],
+ "foot_haeldb": [
+  "step_cloth1.ogg",
+  "step_cloth2.ogg",
+  "step_cloth3.ogg",
+  "step_cloth4.ogg",
+  "step_metal.ogg"
+ ],
+ "foot_tiny": [
+  "gravel.ogg",
+  "wood01.ogg",
+  "wood02.ogg",
+  "wood03.ogg"
+ ],
+ "fridge": [
+  "amb_fridge_loop_1.wav"
+ ],
+ "genloop": [
+  "loop_generator_1.mp3"
+ ],
+ "giggle_group": [
+  "group_giggling.ogg"
+ ],
+ "glassbreak": [
+  "glass_breaking.wav"
+ ],
+ "gold13": [
+  "G13.1-06-Car Crank, Idle, Car Doors.flac",
+  "G13.1-29-Car Door Shuts and Drive Away.flac"
+ ],
+ "gold39": [
+  "G39-10-Metal Spring Stretching.flac"
+ ],
+ "house": [
+  "airconditioner01.wav",
+  "boilingwater01.wav",
+  "clangingglass02.wav",
+  "computerfans01.wav",
+  "forkonplate01.wav",
+  "industrialblower01.wav",
+  "kitchensink01.wav",
+  "kitchenstovefan01.wav",
+  "vacuumcleaner01.wav"
+ ],
+ "kenney_rpg": [
+  "beltHandle2.ogg",
+  "cloth1.ogg",
+  "cloth2.ogg",
+  "cloth3.ogg",
+  "cloth4.ogg",
+  "clothBelt.ogg",
+  "clothBelt2.ogg",
+  "creak3.ogg",
+  "doorClose_1.ogg",
+  "doorClose_2.ogg",
+  "doorClose_3.ogg",
+  "doorClose_4.ogg",
+  "doorOpen_1.ogg",
+  "doorOpen_2.ogg",
+  "footstep00.ogg",
+  "footstep01.ogg",
+  "footstep02.ogg",
+  "footstep03.ogg",
+  "footstep04.ogg",
+  "footstep05.ogg",
+  "footstep06.ogg",
+  "footstep07.ogg",
+  "footstep08.ogg",
+  "footstep09.ogg"
+ ],
+ "kenney_ui": [
+  "switch10.wav",
+  "switch11.wav",
+  "switch2.wav",
+  "switch3.wav"
+ ],
+ "kids": [
+  "children.wav"
+ ],
+ "laleksic": [
+  "grind_stone.wav",
+  "match.wav"
+ ],
+ "lego": [
+  "Brick 02.wav",
+  "Brick 06.wav"
+ ],
+ "lightsw": [
+  "light_switch_turn_off.mp3",
+  "light_switch_turn_on.mp3"
+ ],
+ "machdown": [
+  "MachinePowerOff.ogg"
+ ],
+ "metalint": [
+  "metal_button_press1.wav",
+  "metal_button_press2.wav"
+ ],
+ "metalwood": [
+  "keys_05.ogg",
+  "keys_06.ogg",
+  "metal_close_01.ogg",
+  "metal_falling_01.ogg",
+  "metal_falling_02.ogg",
+  "metal_hit_01.ogg",
+  "metal_hit_02.ogg",
+  "metal_hit_03.ogg",
+  "metal_hit_04.ogg",
+  "metal_hit_05.ogg",
+  "metal_open_01.ogg",
+  "metal_sheet_01.ogg",
+  "metal_sheet_02.ogg",
+  "metal_sheet_03.ogg",
+  "metal_sheet_04.ogg",
+  "metal_sheet_05.ogg",
+  "metal_sheet_06.ogg",
+  "metal_slam_01.ogg",
+  "metal_spring_01.ogg",
+  "wood_falling_01.ogg",
+  "wood_falling_02.ogg",
+  "wood_falling_03.ogg",
+  "wood_falling_04.ogg",
+  "wood_falling_05.ogg",
+  "wood_hit_01.ogg",
+  "wood_hit_03.ogg",
+  "wood_misc_09.ogg",
+  "wood_slam_01.ogg",
+  "wood_squeak_01.ogg"
+ ],
+ "misc58": [
+  "Crunch_01.wav",
+  "Crunch_02.wav",
+  "Crunch_03.wav",
+  "Crunch_04.wav",
+  "Crunch_05.wav",
+  "Hand_Clap_01.wav",
+  "Hand_Clap_02.wav",
+  "Hand_Clap_03.wav",
+  "Paper_Crunch_01.wav",
+  "Pop_01.wav",
+  "Pop_02.wav"
+ ],
+ "more202": [
+  "Cloth_01.wav",
+  "Cloth_02.wav",
+  "Cloth_03.wav",
+  "Cloth_04.wav",
+  "Cloth_06.wav",
+  "Cloth_07.wav",
+  "Key_Lock_Door_01.wav",
+  "Key_Lock_Door_08.wav",
+  "Key_Lock_Door_12.wav",
+  "Key_Lock_Door_48.wav",
+  "Kitchen_08.wav",
+  "Kitchen_09.wav",
+  "Kitchen_12.wav",
+  "Kitchen_16.wav",
+  "Kitchen_24.wav",
+  "Money_02.wav",
+  "Money_03.wav",
+  "Money_05.wav",
+  "Money_06.wav",
+  "Money_09.wav",
+  "Money_11.wav",
+  "Money_12.wav",
+  "Money_14.wav",
+  "Money_15.wav",
+  "Money_17.wav",
+  "Money_20.wav",
+  "Money_23.wav",
+  "Money_26.wav",
+  "Money_29.wav",
+  "Money_32.wav",
+  "Plastic_01.wav",
+  "Plastic_02.wav",
+  "Plastic_03.wav",
+  "Plastic_04.wav",
+  "Plastic_05.wav",
+  "Plastic_07.wav",
+  "Velcro_01.wav",
+  "Velcro_03.wav"
+ ],
+ "nhfea": [
+  "as_d_near.wav",
+  "as_d_roar.wav",
+  "as_h_breath.wav",
+  "as_h_heart.wav"
+ ],
+ "nps_birds": [
+  "yell-YELLAMRO20160506SM3.mp3",
+  "yell-YELLDawnChorus.mp3"
+ ],
+ "oldelev": [
+  "old_elevator_door.mp3"
+ ],
+ "paperlu": [
+  "Paper Sound - 1.wav",
+  "Paper Sound - 3.wav"
+ ],
+ "radio": [
+  "radio_news_zombies.mp3"
+ ],
+ "rain1": [
+  "3.ogg"
+ ],
+ "red_cars1": [
+  "R03-15-Old Auto Door Open and Close.flac"
+ ],
+ "red_creaks": [
+  "R17-41-Wooden Chair.flac",
+  "R29-31-Slow Wood Floor Creaks.flac"
+ ],
+ "red_foley1": [
+  "R12-62-Bridle and Leather Foley.flac",
+  "R17-26-Canvas Bag.flac"
+ ],
+ "red_foley2": [
+  "R18-05-Put On and Take Off Coat.flac",
+  "R18-14-Heavy Clothing Movement in Room.flac",
+  "R18-34-Drag Body Across Floor.flac",
+  "R21-40a-Bed or Chair Movement.flac",
+  "R22-34-Light Wood Creaks.flac"
+ ],
+ "red_foley3": [
+  "R22-43-Small Wood Drawer Close.flac"
+ ],
+ "red_foley4": [
+  "R04-38-Crackling and Crunching.flac",
+  "R27-04-Knives Hit and Slide.flac"
+ ],
+ "red_metal": [
+  "R16-30-Large Metal Squeak.flac",
+  "R16-33-Chains Dragging.flac",
+  "R16-43-Metal Rattling and Dragging.flac",
+  "R27-37-Metal Clanks and Hits.flac"
+ ],
+ "red_trucks": [
+  "R19-48-Old Large Truck Start Idle Out.flac"
+ ],
+ "rpg80": [
+  "book_01.ogg",
+  "chain_01.ogg",
+  "chain_02.ogg",
+  "chain_03.ogg"
+ ],
+ "rpgpack": [
+  "cloth.wav"
+ ],
+ "scrapes": [
+  "scrape-1.wav",
+  "scrape-2.wav",
+  "scrape-3.wav",
+  "scrape-4.wav",
+  "scrape-5.wav",
+  "scrape-6.wav",
+  "scrape-7.wav",
+  "scrape-8.wav"
+ ],
+ "snaps": [
+  "snap_of_the_fingers2.wav",
+  "snap_of_the_fingers3.wav"
+ ],
+ "springs": [
+  "door spring - Region #1.wav",
+  "door spring - Region #2.wav"
+ ],
+ "squeaktoy": [
+  "squeak toy - squeak1.wav",
+  "squeak toy - squeak2.wav",
+  "squeak toy - squeak3.wav",
+  "squeak toy - squeak5.wav"
+ ],
+ "sse_chains": [
+  "CHAINMvmt_Rattling chains or spurs; high metal clinks_CS_USC.flac"
+ ],
+ "sse_mech": [
+  "MECHLock_Lock opens; could be door; gun or other small_CS_USC.flac"
+ ],
+ "sse_veh": [
+  "VEHSkid_Car drives in and stops; brakes squeak_CS_USC.flac"
+ ],
+ "steam": [
+  "steam hisses - Marker #1.wav",
+  "steam hisses - Marker #2.wav",
+  "steam hisses - Marker #3.wav",
+  "steam hisses - Marker #4.wav",
+  "steam hisses - Marker #5.wav"
+ ],
+ "stonedoor": [
+  "stone_door.ogg"
+ ],
+ "taperec": [
+  "tape_recorder_closing.wav",
+  "tape_recorder_opening.wav"
+ ],
+ "towel": [
+  "wet_towel_on_floor-01.flac",
+  "wet_towel_on_floor-02.flac",
+  "wet_towel_on_floor-03.flac",
+  "wet_towel_on_floor-04.flac",
+  "wet_towel_on_floor-05.flac",
+  "wet_towel_on_floor-07.flac"
+ ],
+ "trev": [
+  "Reverse-Time-Loop-isaiah658.wav"
+ ],
+ "water40": [
+  "bubble_01.ogg",
+  "bubble_02.ogg",
+  "bubble_03.ogg",
+  "loop_bubbles_1.ogg",
+  "loop_water_01.ogg",
+  "loop_water_02.ogg",
+  "loop_water_03.ogg",
+  "slime_03.ogg",
+  "slime_04.ogg",
+  "slime_05.ogg",
+  "slime_06.ogg",
+  "slime_07.ogg",
+  "slime_08.ogg",
+  "slime_09.ogg",
+  "slime_10.ogg",
+  "slime_11.ogg",
+  "slime_12.ogg",
+  "slime_13.ogg",
+  "slime_15.ogg",
+  "splash_01.ogg",
+  "splash_02.ogg",
+  "splash_03.ogg",
+  "splash_05.ogg",
+  "splash_06.ogg",
+  "splash_08.ogg",
+  "splash_09.ogg",
+  "splash_11.ogg",
+  "splash_12.ogg",
+  "splash_13.ogg",
+  "splash_14.ogg"
+ ],
+ "wood35": [
+  "crack04.mp3.flac"
+ ],
+ "workshop": [
+  "workshop - dragging metal.wav",
+  "workshop - loud clatter.wav",
+  "workshop - quiet scrape.wav",
+  "workshop - scrape2.wav",
+  "workshop - scrape3.wav",
+  "workshop - scrape4.wav",
+  "workshop - scrape5.wav"
+ ]
+}

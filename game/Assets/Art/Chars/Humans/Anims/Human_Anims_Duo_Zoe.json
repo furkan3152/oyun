@@ -1,0 +1,270 @@
+{
+ "fbx": "Anims/Human_Anims_Duo_Zoe.fbx",
+ "fps": 30,
+ "note": "the night for two, made on the body of Zoe; hands and feet meet exactly when that body plays them",
+ "clips": {
+  "booth_two_zoe": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "seat": [
+    0,
+    0.47,
+    0
+   ],
+   "note": "on the bench of the photo booth, half a bench for each: one hand over mouth and nose, no breath, the eyes on the curtain; the other holds the sleeve next to it. Danny sits left in the picture, she right: put the roots .40 apart",
+   "partner": "booth_two",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "brake_hold_zoe": {
+   "loop": true,
+   "length": 3.0,
+   "frames": 91,
+   "lever": [
+    -0.05,
+    1.08,
+    0.4
+   ],
+   "note": "the right hand keeps the lever of the brake down in front of him, the left lies on the post; the whole weight behind it; every now and then the thing jerks; he looks down into the shaft",
+   "partner": "brake_hold",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "carry_back_zoe": {
+   "loop": true,
+   "length": 1.1,
+   "frames": 34,
+   "speed": -0.7,
+   "grip": [
+    0,
+    0.735,
+    0.315
+   ],
+   "note": "the other end: walks backwards, looks over the shoulder, .70 m/s; starts half a step later, so that the two do not kick each other",
+   "partner": "carry_back",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "carry_drop_zoe": {
+   "loop": false,
+   "length": 1.3,
+   "frames": 40,
+   "events": "{'gone': 0.1}",
+   "note": "the weight is gone from the hands at .10: half a step to catch himself, hands open, then he looks where it fell",
+   "partner": "carry_drop",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "carry_forward_zoe": {
+   "loop": true,
+   "length": 1.1,
+   "frames": 34,
+   "speed": 0.7,
+   "grip": [
+    0,
+    0.735,
+    0.315
+   ],
+   "note": "carries the drum or a mattress end, load in front, walks towards it: .70 m/s. Grip .735 high, .315 in front, both hands; the straps take the rest",
+   "partner": "carry_forward",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "carry_pick_up_zoe": {
+   "loop": false,
+   "length": 1.8,
+   "frames": 55,
+   "events": "{'grip': 0.6, 'up': 1.35}",
+   "note": "down to it with a straight back, hands on the rim .46 high at .60, a look at the other one, and up together: ends in the pose carry_forward starts from",
+   "partner": "carry_pick_up",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "chair_sit_zoe": {
+   "loop": true,
+   "length": 4.0,
+   "frames": 121,
+   "seat": [
+    0,
+    0.49,
+    0
+   ],
+   "note": "in the hanging chair: belt across the lap, both hands round the front ropes at .23, feet on the little board; it swings a little, and he looks out, not down",
+   "partner": "chair_sit",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "hand_give_zoe": {
+   "loop": false,
+   "length": 1.2,
+   "frames": 37,
+   "events": "{'there': 0.55}",
+   "palm": [
+    0.2,
+    1.0,
+    0.47
+   ],
+   "note": "holds the left hand out, palm up, without looking at it: the eyes stay where the danger is. Stays out from .55 on",
+   "partner": "hand_give",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "hand_lead_zoe": {
+   "loop": true,
+   "length": 1.1,
+   "frames": 34,
+   "speed": 1.0,
+   "partner_at": [
+    -0.1,
+    0,
+    -0.8
+   ],
+   "note": "goes first; the right hand stays behind, .45 back and .86 high, and holds on. 1.0 m/s. The other one plays hand_led .80 m behind",
+   "partner": "hand_lead",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "hand_led_zoe": {
+   "loop": true,
+   "length": 1.1,
+   "frames": 34,
+   "speed": 1.0,
+   "note": "is led: the left hand in the hand in front, .45 ahead and .86 high; the free one feels for the wall",
+   "partner": "hand_led",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "jack_lie_zoe": {
+   "loop": true,
+   "length": 1.2,
+   "frames": 37,
+   "jack": [
+    -0.05,
+    0.1,
+    0.74
+   ],
+   "turns": 1,
+   "note": "on the stomach, on the left elbow; the right hand turns the screw of a jack that stands .74 m in front of the hips; every round costs him",
+   "partner": "jack_lie",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "lie_arms_zoe": {
+   "loop": true,
+   "length": 4.8,
+   "frames": 145,
+   "reach": [
+    0,
+    0.06,
+    0.93
+   ],
+   "note": "flat on the stomach in front of the steel, head to the front, root under the hips: both arms through a gap as low as a hand, as far as they go, palms up; the cheek is on the ground and the face turned to the right",
+   "partner": "lie_arms",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "mattress_back_zoe": {
+   "loop": true,
+   "length": 1.0667,
+   "frames": 33,
+   "speed": -0.8,
+   "note": "in front of it, backwards, head turned to where the way goes",
+   "partner": "mattress_back",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "mattress_forward_zoe": {
+   "loop": true,
+   "length": 1.0667,
+   "frames": 33,
+   "speed": 0.8,
+   "note": "behind the mattress: one hand under its lower edge on the left side, one flat on the right side; looks past it. .80 m/s",
+   "partner": "mattress_forward",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "sit_letters_two_zoe": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "seat": [
+    0,
+    0.4,
+    0
+   ],
+   "note": "on the board behind the letters: elbows on the knees, hands hanging into each other, watching the road; once a look to the other one. .90 m from root to root",
+   "partner": "sit_letters_two",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "slide_out_zoe": {
+   "loop": false,
+   "length": 2.4,
+   "frames": 73,
+   "root_moves": 1.2,
+   "note": "on the back, feet first to the front, pulled by the ankles (scene: root 1.2 m to the front between .2 and 1.7): the arms stay behind him, the head bumps over the sill at .9, then he lifts it and sees by whom",
+   "partner": "slide_out",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "tucked_bed_zoe": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "note": "on the back in a bed that somebody else has made, head towards +y (behind the root), root = under the hips on top of the mattress: arms outside the cover, straight, palms down, mouth shut, eyes open",
+   "partner": "tucked_bed",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "tucked_window_zoe": {
+   "loop": true,
+   "length": 6.0,
+   "frames": 181,
+   "seat": [
+    0,
+    0.45,
+    0
+   ],
+   "note": "set down on a chair in a window by somebody who cares how it looks: knees together, hands laid one on the other, chin straight. Only the chest moves, and the eyes",
+   "partner": "tucked_window",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "washer_climb_zoe": {
+   "loop": false,
+   "length": 2.6,
+   "frames": 79,
+   "events": "{'foot_in': 0.75, 'inside': 2.2}",
+   "note": "backwards into it, from the open back: hand on the lid, sits down on the floor of it, draws the legs in, folds up; ends in washer_hold. The machine stands round the root, its front = the front of the player; he starts .0 m from its middle, so let the scene hide the lid while he sinks, or push the machine over him",
+   "partner": "washer_climb",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "washer_hold_zoe": {
+   "loop": true,
+   "length": 5.0,
+   "frames": 151,
+   "note": "inside the shell of a washing machine: knees under the chin, arms round the shins, breath through the mouth, one eye at the round glass",
+   "partner": "washer_hold",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  },
+  "wind_wheel_zoe": {
+   "loop": true,
+   "length": 1.4,
+   "frames": 43,
+   "turns": 1,
+   "wheel": [
+    0,
+    1.1,
+    0.5,
+    0.285
+   ],
+   "note": "wheel of .57 m on a post, its middle 1.10 m high and .50 in front: the right hand goes round with the knob, the left one takes the rim from it in the lower half",
+   "partner": "wind_wheel",
+   "source": "keyed by hand",
+   "body": "Zoe"
+  }
+ }
+}
