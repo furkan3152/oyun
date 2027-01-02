@@ -125,8 +125,10 @@ namespace OneWatching
         {
             async Awaitable Press(StoryContext b) { int i = InCorridor(I); if (i < 0 || G.Layout == null || !G.Layout.Switches.TryGetValue(i == 0 ? SwUp : SwDown, out var d)) return; Vector3 best = d.At[0].Pos; foreach (var a in d.At) if (Flat(a.Pos, b.Me) < Flat(best, b.Me)) best = a.Pos; int before = b.Two.Num(i == 0 ? M : N); using (b.Goal("interact", d.Id, best, 1.8f)) await b.Until(() => b.Two.Num(i == 0 ? M : N) > before, 14f); }
             async Awaitable Fetch(StoryContext b, string id, Vector3 at) { while (b.Two.Num(id) is 0 or 3) using (b.Goal("interact", "take_" + id, at + Vector3.up * .3f, 2.2f)) await b.Until(() => b.Two.Num(id) is not (0 or 3), 20f); }
-            string first = I == 1 ? Straps : Pin; await Fetch(c, first, first == Straps ? AtStraps : AtPin); if (Alone) { string other = first == Straps ? Pin : Straps; await Fetch(c, other, other == Straps ? AtStraps : AtPin); }
+            Again: string first = I == 1 ? Straps : Pin; if (c.Two.Num(first) == 2 - I) first = first == Straps ? Pin : Straps; /* his friend has taken that one */ await Fetch(c, first, first == Straps ? AtStraps : AtPin); if (Alone) { string other = first == Straps ? Pin : Straps; await Fetch(c, other, other == Straps ? AtStraps : AtPin); }
             bool up = c.Me.y > 2.5f; using (c.Goal("goto", "two_corridor", up ? F(4f, -25.5f) : G0(12f, -25.5f), 1.2f)) await c.Until(() => InCorridor(I) >= 0, 60f); await Press(c); await BotTo(c, up ? EndUp : EndDown, 1.4f); await Press(c); await BotTo(c, up ? MeetUp : MeetDown, 1.5f);
+            // at the stairs, and he stays there; what he has put down on the way he goes and fetches again
+            while (Mine(c, Straps) || Mine(c, Pin)) { var meet = c.Me.y > 2.5f ? MeetUp : MeetDown; if (!c.Near(meet, 3f) && c.Me.y > -1.5f) await BotTo(c, meet, 1.5f); await c.Frame(); } goto Again;
         }
 
         static float third = -1f;

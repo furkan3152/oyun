@@ -97,7 +97,7 @@ namespace OneWatching
             bool Behind() => G.Player != null && (G.Player.HidingIn != null || G.Player.Cover != null && G.Player.IsCrouching);
             bool Seen()
             {
-                if (Free()) return false; var p = G.Player; bool hidden = p.HidingIn != null; Vector3 g = guard.Transform.position, eye = g + Vector3.up * 1.6f; if (p.HidingIn == Booth && c.Near(g, 9f) && ((G.UI?.PhoneOpen ?? false) || p.IsFilming || p.Flashlight)) return true; // whispering to the chat: the phone lights the cloth from inside
+                if (Free()) return false; var p = G.Player; bool hidden = p.HidingIn != null; Vector3 g = guard.Transform.position, eye = g + Vector3.up * 1.6f; if (p.HidingIn == Booth && c.Near(g, 9f) && ((G.UI?.PhoneOpen ?? false) || p.View == ViewMode.First && p.IsFilming /* by day the camera always runs: that alone is no light */ || p.Flashlight)) return true; // whispering to the chat: the phone lights the cloth from inside
                 return GuardSense.Notices(g, guard.Transform.forward, c.Me, hidden, p.HoldingBreath, p.IsCrouching, !hidden && p.VisibleFrom(eye) && (G.World?.CanSee(eye, p.EyePos) ?? true), p.NoiseLevel);
             }
             async Awaitable Take()
