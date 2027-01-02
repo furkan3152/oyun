@@ -21,15 +21,23 @@ namespace OneWatching
         static async Awaitable LevelP(StoryContext c)
         {
             c.Objective("c4_24_ui_01", "park_wagon", "c4_24_ui_01_hint"); bool wagon = false, ramp = false, outside = false; float inside = 0f; var lamp = new OwnLamp(c); Vector3 wall = StoryContext.Up("park_ramp", 1.4f) + StoryContext.At("park_ramp").Forward * 1.6f, coins = StoryContext.Up("park_vending", 1.25f) + StoryContext.At("park_vending").Forward * .72f;
-            bool Up() => c.Me.y > StoryContext.Pos("park_mid").y + 3f; bool Reached() => outside && (InLift(c) || Up()); c.Beside(async b => { await b.Until(() => !InLift(b)); outside = true; }); c.Beside(async b => { while (true) { await b.Frame(); if (In(b, Park)) inside += b.Dt; } });
+            bool Up() => c.Me.y > StoryContext.Pos("park_mid").y + 3f; /** the cabin is his, until he has got out of it */ bool taken = false, came = false; bool Reached() => outside && (InLift(c) && !taken || Up()); c.Beside(async b => { await b.Until(() => !InLift(b)); outside = true; }); c.Beside(async b => { while (true) { await b.Frame(); if (In(b, Park)) inside += b.Dt; } });
 
             c.Beside(async b => { await Noticed(b, Wagon + Vector3.up * .8f, 4.2f, .7f, 26f); wagon = true; b.S.Progress(); await Quiet(b); if (b.First("he_washes_it")) await b.Say("c4_24_danny_01"); }); c.Beside(async b => { await Noticed(b, wall, 4.5f, .6f, 26f); ramp = true; b.S.Progress(); await Quiet(b); if (b.First("a_wall")) await b.Say("c4_24_danny_02"); });
             c.Beside(async b => { await b.Until(() => lamp.Times >= 2 && !lamp.Company && !b.S.Speaking); if (b.First("a_light")) await b.Say("c4_24_danny_03"); });
             Prints.Put(c, ("c4_24_note_01", Wagon + Nose * .82f + Drivers * .36f + Vector3.up * 1f, 3f), ("c4_24_ui_02", PropAt("park_lobby_pay_machine_1", StoryContext.Pos("park_pay")) + Vector3.up * 1.3f, 2.4f), ("c4_09_note_01", coins + Vector3.up * .35f, 2.2f)); Machine(c, coins); HeadLamps(c);
 
-            c.Beside(async b => { await b.Until(() => wagon && ramp || inside > b.ByDiff(95f, 75f, 50f)); await b.Until(() => In(b, Park)); await b.Wait(b.Speedrun ? 1f : 5f); await Quiet(b); await HisCar(b, lamp, () => Up() || InLift(b) && outside); });
+            c.Beside(async b => { await b.Until(() => came || In(b, Park) && inside > b.ByDiff(95f, 75f, 50f) + (wagon && ramp ? 25f : 0f)); if (came) return; came = true; await Quiet(b); await HisCar(b, lamp, () => Up() || InLift(b) && outside); });
+            // Whoever is quicker than he is calls the lift, and it comes from where it always waits: from him. First one hears who hums in it.
+            c.Beside(async b =>
+            {
+                bool called = false; void Call(string id) { if (id == "d_lift_b_e_call") called = true; } Ev.Interacted += Call; b.OnLeave(() => Ev.Interacted -= Call); await b.Until(() => called || came); if (came) return; float since = b.Now; var shaft = Shaft; Vector3 cabin = new(shaft.center.x, StoryContext.Pos("lift_b_e_door").y, shaft.center.y); float Doors() => G.World?.Door("d_lift_b_e")?.Openness ?? 1f;
+                if (await b.Until(() => came || Doors() > .05f, 4.5f) || came) return; came = taken = true; b.OnLeave(() => taken = false); G.Audio?.Sfx("peeky_hum", cabin + Vector3.up * 9f, .8f); b.Caption("c4_24_cap_03", cabin + Vector3.up * 3f, 3.2f); b.Objective("c4_24_ui_03"); b.S.Progress(); b.Music(MusicState.Dread, 3f);
+                await b.Until(() => Doors() > .05f || b.Now - since > 10f); if (Doors() < .05f) b.Sfx("peeky_hum", cabin + Vector3.up * 4f, .9f); await b.Until(() => Doors() > .02f, 20f);
+                await HisCar(b, lamp, () => Up() || InLift(b) && outside && !taken, cabin, () => { taken = false; if (wagon && ramp) b.Objective("c4_25_ui_01", "lift_b_e_door", "c4_25_ui_01_hint"); else b.Objective("c4_24_ui_01", "park_wagon", "c4_24_ui_01_hint"); });
+            });
             foreach (var stop in new[] { "park_wagon", "park_ramp" }) using (c.Goal("goto", stop, StoryContext.Pos(stop), 1.4f)) await c.Until(() => Reached() || c.Near(stop, 1.9f) || (stop == "park_wagon" ? wagon : ramp)); if (!Reached()) c.Objective("c4_25_ui_01", "lift_b_e_door", "c4_25_ui_01_hint"); // the car goes nowhere. Then where does he go?
-            Ride(c, "lift_b_e_door", "d_lift_b_e", null, Reached); await c.Until(Reached); c.Done(); await c.Wait(1.2f); if (HeHunts) { G.Enemies?.CalmAll(); c.Music(MusicState.Unease, 4f); } await c.Wait(1.2f);
+            Ride(c, "lift_b_e_door", "d_lift_b_e", null, Reached, () => taken, StoryContext.Pos("lift_b_e_door") + new Vector3(6f, 0f, 1.45f)); await c.Until(Reached); c.Done(); await c.Wait(1.2f); if (HeHunts) { G.Enemies?.CalmAll(); c.Music(MusicState.Unease, 4f); } await c.Wait(1.2f);
         }
 
         const string WagonLit = "wagon_lit";
@@ -53,11 +61,12 @@ namespace OneWatching
         }
 
         /// <summary>The way for a tester, step by step: call it, step in, press.</summary>
-        static void Ride(StoryContext c, string anchor, string door, Func<string> press, Func<bool> there) => c.Beside(async b =>
+        static void Ride(StoryContext c, string anchor, string door, Func<string> press, Func<bool> there, Func<bool> waits = null, Vector3 aside = default) => c.Beside(async b =>
         {
             Vector3 floor = StoryContext.Pos(anchor); var shaft = Shaft; var cabin = shaft.width > 0f ? new Vector3(shaft.center.x, floor.y, shaft.center.y) : floor + StoryContext.At(anchor).Forward * 2.4f; string call = door + "_call"; float Doors() => G.World?.Door(door)?.Openness ?? 1f;
             while (!there())
             {
+                if (waits != null && waits()) { using (b.Goal("goto", null, aside, .5f)) await b.Until(() => !waits() || Flat(aside, b.Me) < .6f, 8f); using (b.Goal("wait", "he_gets_out")) await b.Until(() => !waits()); await b.Frame(); continue; } // against the wall, without a lamp, and still
                 if (press != null && InLift(b)) { string id = press(); using (b.Goal("interact", id, Button(id)?.Focus ?? cabin + Vector3.up, 1.4f)) await b.Until(() => !InLift(b) || there(), 6f); }
                 else if (Doors() > .6f) using (b.Goal("goto", null, cabin, .7f)) await b.Until(() => InLift(b) || Doors() < .4f || there(), 6f); else using (b.Goal("interact", call, Button(call)?.Focus ?? floor + Vector3.up, 1.4f)) await b.Until(() => Doors() > .6f || there(), 6f); await b.Frame();
             }
@@ -84,17 +93,19 @@ namespace OneWatching
         }
 
         // ---- he comes to sit in his car, as every night
-        static async Awaitable HisCar(StoryContext c, OwnLamp lamp, Func<bool> away)
+        /// <param name="cabin">he comes down in the lift, with his face to the wrong door</param> <param name="passed">he is out, and it is free</param>
+        static async Awaitable HisCar(StoryContext c, OwnLamp lamp, Func<bool> away, Vector3? cabin = null, Action passed = null)
         {
-            var p = He; if (p == null || away()) return; Vector3 west = StoryContext.Pos("park_door"), east = StoryContext.Pos("park_stairs"); Vector3 Far() => Flat(west, c.Me) > Flat(east, c.Me) ? west : east; await c.Until(() => away() || Unseen(Far()), 30f); if (away()) return;
-            var from = Far(); float yaw = Quaternion.LookRotation(Nose).eulerAngles.y; Vector3 door = Wagon + Drivers * 1.55f + Nose * .1f, seat = Wagon + Drivers * .4f; c.Music(MusicState.Dread, 3f); lamp.Company = true; c.OnLeave(() => lamp.Company = false); p.Appear(from, YawTo(from, Wagon), PeekyState.Display); p.Lethal = false; p.EyesOn = false; c.OnLeave(() => { if (He is { } h) { h.EyesOn = true; h.SpeedScale = 1f; } });
-            using var dark = c.Goal("hide", Nearest(c, low), StoryContext.Pos(Nearest(c, low) ?? "park_mid"), 1.2f); int step = 0; bool sits = false; string[] round = { "park_mid", "park_ramp", "park_booth", "park_door", "park_mid", "park_boot" };
+            var p = He; if (p == null || away()) return; Vector3 west = StoryContext.Pos("park_door"), east = StoryContext.Pos("park_stairs"); Vector3 Far() => Flat(west, c.Me) > Flat(east, c.Me) ? west : east; if (cabin == null) await c.Until(() => away() || Unseen(Far()), 30f); if (away()) return;
+            var from = cabin ?? Far(); float yaw = Quaternion.LookRotation(Nose).eulerAngles.y; Vector3 door = Wagon + Drivers * 1.55f + Nose * .1f, seat = Wagon + Drivers * .4f; c.Music(MusicState.Dread, 3f); lamp.Company = true; c.OnLeave(() => lamp.Company = false); p.Appear(from, cabin != null ? 270f : YawTo(from, Wagon), PeekyState.Display); p.Lethal = false; p.EyesOn = false; c.OnLeave(() => { if (He is { } h) { h.EyesOn = true; h.SpeedScale = 1f; } });
+            using var dark = cabin != null ? (IDisposable)null : c.Goal("hide", Nearest(c, low), StoryContext.Pos(Nearest(c, low) ?? "park_mid"), 1.2f); int step = cabin != null ? -1 : 0; if (passed != null) c.Beside(async b => { await b.Until(() => p.Transform == null || Flat(p.Transform.position, from) > 11.5f); passed(); }); bool sits = false; string[] round = { "park_mid", "park_ramp", "park_booth", "park_door", "park_mid", "park_boot" };
 
             bool Sees() => !sits && LooksAt(p, 24f, 78f) && (lamp.Lit || p.Transform && Flat(p.Transform.position, c.Me) < 2.4f && lamp.Still < .8f); bool Gone() => G.Player?.HidingIn != null || !lamp.Lit && lamp.Still > 1.1f;
             async Awaitable Out(StoryContext b) { if (!sits) return; sits = false; Sound(b, "car_door", "door_latch_metal", door + Vector3.up, .7f); Sound(b, "car_springs", "mattress_dip", seat + Vector3.up * .4f, .6f, .85f); await b.Wait(.5f); p.Teleport(door, yaw - 90f); p.SetPose("stand", .2f); }
             async Awaitable Evening(StoryContext b)
             {
                 await Out(b); p.SpeedScale = .86f;
+                if (step == -1) { await b.Wait(b.ByDiff(3f, 2.3f, 1.6f)); b.Sfx("peeky_fur", p.Transform.position + Vector3.up * 1.5f, .6f); step = 0; } // it is the other door that has opened. He has to turn round first
                 if (step == 0)
                 {
                     p.LeadTo(door); await Arrives(b, p, door, 60f, null, .8f); Sound(b, "car_door", "door_latch_metal", door + Vector3.up, .7f); await b.Wait(.7f); if (!Unseen(door, 1.4f)) for (int i = 1; i <= 24; i++) if (G.World?.Switch(Bays + "_" + i) is { On: true } s && !lamp.On) s.Off(); // he sits so still that the lamp over his car goes out

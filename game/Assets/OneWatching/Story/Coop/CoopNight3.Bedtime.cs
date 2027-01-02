@@ -80,15 +80,17 @@ namespace OneWatching
             using var hook = Place("third_hook", () => RopeFoot + Vector3.up * .9f, "co3_02_ui_06", () => !Is(c, Hooked) && hauled < .02f, once: false, used: _ => { c.Sfx("crank_catch", RopeFoot + Vector3.up, .9f); c.Anim("hand_reach", .2f); Do(c, "hook"); }); if (Auto) c.Beside(b => HideBot(b, hook)); await c.Until(() => !Mine());
         }
         /** whole pulls. Not a hair before the pawl has caught: whoever lets go then loses half of it */ static int Pulled(StoryContext c) => c.Decides && haul != null ? haul.Done : c.Two.Num(N) / 100;
-        static async Awaitable HaulBot(StoryContext c, StorySpot rope) { if (!High(I)) await BotTo(c, AtRope, 1.2f); while (Above(c) == I) { await c.Until(() => Is(c, Hooked) || Above(c) != I); using (c.Goal("wait", "third_hums")) await c.Until(() => c.Two.Num(T) == 1, 20f); int at = Pulled(c); using (c.Goal("hold", rope.Id, rope.Focus, 1.4f)) await c.Until(() => Pulled(c) > at || Above(c) != I, 14f); await c.Wait(1f); } }
+        static async Awaitable HaulBot(StoryContext c, StorySpot rope) { while (Above(c) == I) { if (!High(I)) await BotTo(c, AtRope, 1.2f); await c.Until(() => Is(c, Hooked) || Above(c) != I || !High(I)); if (!High(I)) continue; using (c.Goal("wait", "third_hums")) await c.Until(() => c.Two.Num(T) == 1, 20f); int at = Pulled(c); using (c.Goal("hold", rope.Id, rope.Focus, 1.4f)) await c.Until(() => Pulled(c) > at || Above(c) != I, 14f); await c.Wait(1f); } }
         static async Awaitable HideBot(StoryContext c, StorySpot hook) { while (Above(c) != I) { if (!Is(c, Hooked)) await BotUses(c, hook, () => Is(c, Hooked) || Above(c) == I); using (c.Goal("hide", "hide_home_hamper", StoryContext.Pos("hide_home_hamper"), 1.2f)) await c.Until(() => !Is(c, Hooked) || Above(c) == I, 60f); } }
         /** where the light of his lamp meets the floor of the shop, or null */ static Vector3? Spot3(int who) { if (!Torch(who) || !High(who)) return null; var eye = EyeOf(who); var way = LookOf(who); if (way.y > -.2f) return null; var p = eye + way * ((eye.y - 5f) / -way.y); return Flat(p, eye) < 26f ? p : null; }
 
         /// <summary>Where it is decided: his round, the pull that is heard, the lamp that stands still for too long, the bed somebody lies in.</summary>
         static readonly LampSpot spot3 = new(); static TuckedIn tucked; static float near3, breath3;
+        static float swapped;
         static bool Rounds(StoryContext c)
         {
-            int up = Above(c), low = 1 - up; if (round == null || haul == null || Waits3) return false; if (Alone != haulAlone) { haul = new RopeHaul(haulAlone = Alone); haul.Set(c.Two.Num(N) / 100f); round = new BedRound(rooms, c.Two.Num(M)); } if (Alone && c.Two.Num(Up) != I + 1) c.Two.Set(Up, I + 1); bool hooked = Is(c, Hooked), pulls = Holds(up) && High(up);
+            int up = Above(c), low = 1 - up; swapped = !Alone && !High(up) && High(low) && Plays(low) ? swapped + c.Dt : 0f; if (swapped > 3f) { swapped = 0f; c.Two.Set(Up, low + 1); return false; } // they have changed places: the rope belongs to whoever stands at it
+            if (round == null || haul == null || Waits3) return false; if (Alone != haulAlone) { haul = new RopeHaul(haulAlone = Alone); haul.Set(c.Two.Num(N) / 100f); round = new BedRound(rooms, c.Two.Num(M)); } if (Alone && c.Two.Num(Up) != I + 1) c.Two.Set(Up, I + 1); bool hooked = Is(c, Hooked), pulls = Holds(up) && High(up);
             if (hookWait.Tick(c.Dt, !hooked && High(up), Alone, c.Two.Refusals) && !Seen(RopeFoot)) { Set(c, Hooked); Set(c, HookedByHim); c.Sfx("crank_catch", RopeFoot + Vector3.up, .7f); }
             var cue = haul.Tick(c.Dt, hooked, pulls); int n = Mathf.RoundToInt(haul.Work * 100f); if (n / 5 != c.Two.Num(N) / 5 || haul.Up) Num(c, N, n); if (cue != HaulCue.None && (cue & HaulCue.Click) != 0) round.Hears(RopeFoot, RopeHaul.Noise); if ((cue & HaulCue.Slips) != 0) { c.Sfx("mg_crank_slip", RopeTop, .8f); round.Hears(RopeFoot, .9f); }
             if (spot3.Tick(c.Dt, Spot3(up)) && spot3.Time < 60f && Spot3(up) is { } lamp) round.Hears(lamp, 1f, true); if (Plays(low) && Noise(low) > .5f && At(low) is { } l && l.y < 9f) round.Hears(l, Noise(low));
@@ -116,12 +118,12 @@ namespace OneWatching
             int low = 1 - Above(c); if (Alone || !Plays(low)) { atFoot += c.Dt; return atFoot > 5f; } bool climbs = At(low) is { } p && p.y > 6.2f && p.y < 9.4f && Flat(p, RopeFoot) < 2.5f; if (climbs && He is { } he) { if (!Is(c, Sky)) { Set(c, Sky); if (He.State == PeekyState.Dormant || !He.Visible) he.Appear(HeHolds, 0f, PeekyState.Display); else { he.Teleport(HeHolds, 0f); he.State = PeekyState.Display; } he.Lethal = false; he.SetPose("reach", .4f); } } // he does not come after them
             if (High(low) && Is(c, Sky)) { Say(c, low == 0 ? HeldD : HeldZ); atFoot += c.Dt; if (atFoot > 1.5f && He is { } q) { q.SetPose("wave_low", .5f); } return atFoot > 7f; } return High(low) && (atFoot += c.Dt) > 6f;
         }
-        static async Awaitable Climbs3(StoryContext c) { bool heard = false; if (Auto) c.Beside(b => BotTo(b, AtRope, 2f)); while (true) { if (Is(c, Sky) && !heard) { heard = true; c.Sfx("ladder_hold", HeHolds + Vector3.up * 1.2f, .9f); G.Player?.Shake(.03f, .5f); } await c.Frame(); } }
+        static async Awaitable Climbs3(StoryContext c) { bool heard = false; if (Auto) c.Beside(b => BotStays(b, AtRope, 2f)); while (true) { if (Is(c, Sky) && !heard) { heard = true; c.Sfx("ladder_hold", HeHolds + Vector3.up * 1.2f, .9f); G.Player?.Shake(.03f, .5f); } await c.Frame(); } }
 
         /// <summary>One behind the other, eighty metres. For twenty seconds the street lies open below, and nobody follows.</summary>
         static async Awaitable Walks3(StoryContext c)
         {
-            if (c.Decides) { HeGoes(); for (int i = 0; i < crowd.Length; i++) Figure(c, crowd[i], Faces[i], 0f, "stand"); } if (Auto) c.Beside(b => BotTo(b, Hoist, 2f)); float still = 0f, scrape = 0f; Vector3 was = c.Me;
+            if (c.Decides) { HeGoes(); for (int i = 0; i < crowd.Length; i++) Figure(c, crowd[i], Faces[i], 0f, "stand"); } if (Auto) c.Beside(b => BotStays(b, Hoist, 2f)); float still = 0f, scrape = 0f; Vector3 was = c.Me;
             while (true)
             {
                 if (c.Decides) { for (int i = 0; i < crowd.Length; i++) if (G.Enemies?.Mannequin(crowd[i]) is { } m && m.Transform) { int w = At(0) is { } p && At(1) is { } q ? (Flat(p, m.Transform.position) < Flat(q, m.Transform.position) ? 0 : 1) : Plays(0) ? 0 : 1; if (At(w) is { } eye) m.TurnHeadTo(eye + Vector3.up * 1.5f); } bool both = Two && Him.Speed < .15f && Flat(c.Me, was) < .02f && c.Me.y > 9f && South(c.Me) > -9f; still = both ? still + c.Dt : 0f; if (still > 1.8f) Say(c, Moved); }

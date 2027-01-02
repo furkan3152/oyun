@@ -52,7 +52,7 @@ namespace OneWatching
         public void Take(string id) { if (!Known(id) || !book.Take(id)) return; Save(); Ev.ThingChanged?.Invoke(id, "taken"); if (objects.TryGetValue(id, out var o) && o) o.SetActive(false); }
         public void Place(string id, Vector3? pos = null, float yaw = 0f)
         {
-            if (!Known(id)) return; if (G.Player != null && G.Player.Held == id) Ev.ThingChanged?.Invoke(id, "taken"); if (pos is Vector3 p) book.Lay(id, p, yaw); else book.Back(id); back?.Touched(id); Save(); Show(id); if (pos == null) Ev.ThingChanged?.Invoke(id, "back");
+            if (!Known(id)) return; if (G.Player != null && G.Player.Held == id) Ev.ThingChanged?.Invoke(id, "taken"); if (pos is Vector3 p) book.Lay(id, p, yaw); else book.Back(id); back?.Touched(id); Save(); Show(id); Ev.ThingChanged?.Invoke(id, pos == null ? "back" : "laid"); // also when a scene puts it somewhere: the other machine has to hear of it
         }
         public void Hook(string id, string anchor) { if (!Known(id)) return; book.HookAt(id, anchor); back?.Hook(id, HookPos(id)); Save(); if (night && book.At(id) == ThingAt.Hook) Show(id); }
         public void Need(string id, string anchor) { if (!Known(id)) return; book.NeedAt(id, anchor); back?.Need(id, NeedPos(id)); Save(); }

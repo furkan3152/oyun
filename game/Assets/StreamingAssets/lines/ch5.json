@@ -114,6 +114,14 @@
     "beat": "c5.02_the_loop",
     "when": "round sticker on the toe of his right shoe after the second catch"
   },
+  "c5_02_ui_03": {
+    "who": "ui",
+    "text": "Get out behind his back",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c5.02_the_loop",
+    "when": "he stands at the chained exit with his hand on the door, and the player is in the dark beside the corridor"
+  },
   "c5_03_danny_01": {
     "who": "danny",
     "text": "Don't. Please. Man, you're too heavy.",

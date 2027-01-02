@@ -149,16 +149,18 @@ namespace OneWatching
         {
             await c.Wait(.5f); for (int i = 0; i < work.Length; i++) { if (Lamp(work[i]) is { } l) { l.On = true; c.Sfx("breaker_clunk", l.Position, .45f + i * .15f, 1f - i * .04f); } await c.Wait(i == work.Length - 2 ? 1.5f : 1.05f); }
         }
-        static readonly Vector3[] inFrame = { new(.75f, 0f, -.36f), new(.75f, 0f, .36f) }, aside = { new(1.5f, 0f, -1.5f), new(1.5f, 0f, 1.5f) };
+        static readonly Vector3[] inFrame = { new(.75f, 0f, -.36f), new(.75f, 0f, .36f) }, aside = { new(1.5f, 0f, -1.5f), new(1.5f, 0f, 1.5f), new(.6f, 0f, -1.6f), new(.6f, 0f, 1.5f), new(2.5f, 0f, -.9f), new(2.5f, 0f, .9f) };
         /// <summary>The door to the studio, and two of them in it, side by side, as if they had been told to. It is light and nobody can move, so he has to lift them out of the way himself. But the engine carries more than it likes: each time he lets go of one it coughs, and a breath later the light is gone for a moment. Whoever has his eyes on the one he has put away keeps it there; whoever looks at the next one already has the first back in its place. After the second he can also just go. Twice each, then they have had enough. The other door of the hall stands open all the time.</summary>
         static async Awaitable TwoAtTheDoor(StoryContext c, bool calm, Func<bool> gone)
         {
             if (G.Layout?.Doors.TryGetValue("d_studio_gen", out var d) != true) return; Vector3 door = d.Pos; var who = new[] { InHall(Hall - 1), InHall(Hall - 2) }; if (who[0] == null || who[1] == null) return; var stands = new bool[2]; var back = new int[2]; float from = c.Now;
             bool Free(Vector3 at) => !InView(at + Vector3.up) && Flat(at, c.Me) > .75f;
             void Put(int i, Vector3 at, string pose) { who[i].SetPose(pose); who[i].Teleport(at, YawTo(at, at + Vector3.right)); who[i].TurnHeadTo(G.Player?.EyePos ?? c.Me); }
+            // to his own side, and never where Danny himself stands or the other one
+            Vector3 Aside(int i) { for (int k = i; k < aside.Length; k += 2) if (Flat(door + aside[k], c.Me) > .8f && Flat(door + aside[k], who[1 - i].Transform.position) > .6f && Fits(door + aside[k])) return door + aside[k]; return door + aside[i + 4]; }
             while (!(stands[0] && stands[1])) { for (int i = 0; i < 2; i++) { var at = door + inFrame[i]; if (stands[i] || InView(who[i].Transform.position + Vector3.up) && Shown(who[i].Transform.position) || !Free(at) && Shown(at) || Flat(at, c.Me) < 1.5f) continue; stands[i] = true; Put(i, at, i == 0 ? "stand" : "look_over_shoulder"); } if (gone() || c.Now - from > 12f) break; await c.Frame(); }
             if (!stands[0] && !stands[1]) return; int moved = -1; float cough = 0f; bool talked = false;
-            for (int k = 0; k < 2; k++) { int i = k; if (!stands[i]) continue; c.Spot("door_figure_" + (i + 1), door + inFrame[i] + Vector3.up * 1.2f, "c3_08_ui_03", _ => { stands[i] = false; moved = i; cough = .5f; c.Sfx("mannequin_scrape", door + inFrame[i] + Vector3.up * .3f, .8f); Put(i, door + aside[i], "stand"); c.S.Progress(); }, 1.1f, 2f, false, () => stands[i]); }
+            for (int k = 0; k < 2; k++) { int i = k; if (!stands[i]) continue; c.Spot("door_figure_" + (i + 1), door + inFrame[i] + Vector3.up * 1.2f, "c3_08_ui_03", _ => { stands[i] = false; moved = i; cough = .5f; c.Sfx("mannequin_scrape", door + inFrame[i] + Vector3.up * .3f, .8f); Put(i, Aside(i), "stand"); c.S.Progress(); }, 1.1f, 2f, false, () => stands[i]); }
             c.Beside(async b => { await b.Until(() => gone() || Flat(door, b.Me) < 3.2f); for (float t = 0f; !gone() && t < 34f; t += b.Dt) await b.Frame(); if (!gone() && (stands[0] || stands[1])) G.UI?.Toast(StoryContext.T("c3_08_ui_03_hint"), 7f); });
             c.Beside(async b =>
             {

@@ -71,12 +71,12 @@ namespace OneWatching
             }
             async Awaitable Hangs(StoryContext b)
             {
-                hangs = true; reels?.Dispose(); reels = null; film.Shade = -1f; film.Dark = true; var e = G.Enemies; b.Sfx("projector_stop", Machine, 1f); b.Mute(.92f, .4f); if (e != null) { e.SeatedWatch("cinema", G.Player?.Transform); e.DarkFrame = true; } b.Caption("c4_06_cap_01", Machine, 2.4f); var door = G.World?.Door("d_cin_rear"); b.Set(DoorHeld, true); bool pushed = false; float since = b.Now;
+                hangs = true; reels?.Dispose(); reels = null; film.Shade = -1f; film.Dark = true; var e = G.Enemies; b.Sfx("projector_stop", Machine, 1f); b.Mute(.92f, .4f); if (e != null) { e.SeatedWatch("cinema", G.Player?.Transform); e.DarkFrame = true; } b.Caption("c4_06_cap_01", Machine, 2.4f); var door = G.World?.Door("d_cin_rear"); b.Set(DoorHeld, true); bool pushed = false; float since = b.Now; const string row = "hide_row_back"; void Row(bool theirs) { if (theirs ? HidePlaces.IsFree(row) : HidePlaces.By(row) == "hold") { if (theirs) HidePlaces.Occupy(row, "hold"); else HidePlaces.Free(row); } } Row(true); b.OnLeave(() => Row(false)); /* nobody ducks behind that row now: he is asked to sit in it */
                 await b.Wait(1.1f); door?.Close(.9f); b.Sfx("door_peek_metal", StoryContext.Up("cinema_rear", 1f), .7f); await b.Wait(1.3f); b.Sfx("seat_flip", Seat + Vector3.up * .5f, 1f); b.Caption("c4_06_cap_02", Seat, 3f);
                 using var sit = b.Spot("last_row", Seat + Vector3.up * .5f, "co3_04_ui_05", _ => sat = true, 0f, 1.8f); using var push = b.Spot("rear_held", StoryContext.Up("cinema_rear", 1.05f) + StoryContext.At("cinema_rear").Forward * .7f, "c4_06_ui_04", _ => pushed = true, b.ByDiff(2.4f, 3.2f, 4f), 1.7f);
                 bool told = false; float away = 0f; while (!sat && !pushed && away < 1.5f) { await b.Frame(); away = b.Room == "cinema" ? 0f : away + b.Dt; if (!told && b.Now - since > 22f) { told = true; b.ObjectiveAt("c4_06_ui_03", Seat, "c4_06_ui_02_hint"); } }
-                if (sat) await Sits(b); else if (pushed) Pushes(b); else { b.Set(DoorHeld, false); film.Dark = false; b.Mute(.7f, 1f); Runs(); hangs = false; return; } // he has gone out again: the film goes on without him, and he may come in once more
-                over = true; hangs = false; if (told) b.Objective("c4_06_ui_01", "cinema_box", "c4_06_ui_02_hint");
+                if (sat) await Sits(b); else if (pushed) Pushes(b); else { b.Set(DoorHeld, false); film.Dark = false; b.Mute(.7f, 1f); Runs(); Row(false); hangs = false; return; } // he has gone out again: the film goes on without him, and he may come in once more
+                over = true; hangs = false; if (pushed) Row(false); if (told) b.Objective("c4_06_ui_01", "cinema_box", "c4_06_ui_02_hint");
             }
             /// <summary>He sits with them, and the film goes on. There is somebody in it now who does not clap. And the one who kept the door needs it no longer: he has found a place too.</summary>
             async Awaitable Sits(StoryContext b)

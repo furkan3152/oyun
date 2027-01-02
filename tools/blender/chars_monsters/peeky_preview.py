@@ -322,6 +322,7 @@ def fur(ob, count, clean=False, box_=None, width=.00030, length=.042, seed=1, cl
     ca.data.foreach_get('color_srgb', c)
     R, Mt = c.reshape(-1, 4)[:, 0], c.reshape(-1, 4)[:, 2]
     if clean:
+        R = c.reshape(-1, 4)[:, 3]                                # the length of 1996
         R = np.where(R > .02, np.maximum(R, .24), R)
         Mt = Mt * .1
     g = np.random.default_rng(seed)

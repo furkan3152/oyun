@@ -175,6 +175,42 @@ def lens(i):
     return out
 
 
+def scratches(i):
+    """what thirty years of sleeves and floors have done to the glass: dull hairs all over it, and in his right eye a crack from rim to rim.
+    Real hairs of geometry on the dome, because the shader of the lens takes no picture"""
+    M, t = H.eye_frames()[i]
+    g = np.random.default_rng(77 + i)
+    R0, sag = .0224, .0050
+
+    def dome(q):
+        q = np.asarray(q, float)
+        a = np.arcsin(np.clip(np.hypot(q[:, 0], q[:, 1]) / R0 * np.sin(1.0), 0, 1))
+        return np.stack([q[:, 0], -(.0040 + sag * (np.cos(a) - np.cos(1.0)) / (1 - np.cos(1.0)) + .00005), q[:, 1]], 1)
+    L = []
+    if i == 1:
+        for pts, r in ((((-.0205, .0060), (-.0120, .0052), (-.0060, .0016), (.0010, .0012), (.0075, -.0045), (.0125, -.0058), (.0180, -.0112)), .00021),
+                       (((-.0060, .0016), (-.0048, -.0050), (-.0070, -.0110), (-.0058, -.0200)), .00016), (((.0075, -.0045), (.0098, .0030), (.0150, .0075)), .00013)):
+            p = np.array(pts)
+            s = np.linspace(0, len(p) - 1, 5 * (len(p) - 1) + 1)
+            q = np.stack([np.interp(s, np.arange(len(p)), p[:, k]) for k in (0, 1)], 1)
+            q[1:-1] += g.normal(0, .00022, (len(q) - 2, 2))
+            L.append((q, r))
+    for _ in range(9):
+        c, a, l, b = g.uniform(-.013, .013, 2), g.normal(.5 if i else 2.4, .45), g.uniform(.004, .011), g.uniform(-25, 25)
+        s = np.linspace(-.5, .5, 6) * l
+        q = c + np.stack([s * np.cos(a) - b * s * s * np.sin(a), s * np.sin(a) + b * s * s * np.cos(a)], 1)
+        if np.hypot(*q.T).max() < .0208:
+            L.append((q, g.uniform(.00007, .00011)))
+    out = []
+    for q, r in L:
+        p = sweep(dome(q), np.full(len(q), r), 3, 'thread_white', caps=False)
+        p.xf(M, t)
+        with_keys(p, anchor=H.eye_center(i), bone='eye_' + 'LR'[i])
+        p.tag = 'eye'
+        out.append(p)
+    return out
+
+
 def head_threads(clean=False):
     """the smile, thread by thread. The middle is the original embroidery; the rest was added over the years with whatever there was."""
     out = []

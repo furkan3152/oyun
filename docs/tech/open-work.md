@@ -132,8 +132,20 @@ So that nobody repairs the same place twice. Points are those of "From the last 
 - **Sky team (night:sky):** points 5 and 6: sky, roof, forecourt, morning. In `lighting.json` only the states and beats of roof, forecourt, `c5.07` and `end.*`.
 - **Hands team (night:hands):** points 11, 13 and 14.
 - **Length teams (night:two, night:three, night:four):** point 4 and 10, chapter by chapter, in `Story/Chapters/Ch1*, Ch2*`, `Ch3*`, `Ch4*, Ch5*`.
+- **Creature team (creature):** the skin of Peeky (`Art/Chars/Monsters/Peeky`, textures and, if needed, the surface of the model), so that even in full light he is no plush toy. The light on him stays with the picture team (point 7).
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
+
+## Sky, roof, forecourt, morning (2 January): DONE in code and models, NOT seen in the engine
+Points 5 and 6 of the last judge. How it works: integration notes, section 5, "The sky".
+- **Sky:** half sphere with cloud, glow of the town, outline of trees and roofs, mast with a slow red lamp; colours from the state (`sky.dome`, `sky.later`). Inside the house only through doors and glass roof, otherwise black.
+- **Lot (`night_view`, 57,500 triangles, lighter copy 44,300, before 40,600):** wet paving with joints and a dry strip under the canopy, puddles, tar seams, cracks, worn lines, trees and four lit windows, the back of MERRYFIELD on its frame. Wet ground mirrors the sky.
+- **Light:** `lot_lamp` .15 in end.3 to end.6, new lamp `doors_rim` (an edge for whoever stands in the doorway), `doors_back` in *The Red Light* before Gary comes in and stronger when Danny turns to the lens; new state `midnight` for end.3.
+- **Morning:** the lens a metre nearer and half a metre to the right; the first grey and then yellow come while the scene runs; she steps to his side before the coat; the black at the end about 6 s shorter.
+- **c4.09:** the packet in his hand between two things out of the bag, his eyes go over the wall, his lamp is off and the telephone lies beside him. **c4.10:** after the black of the hour the sky is greyer.
+
+Proof: pictures from Blender at the true places of the cameras, with the same formula for the sky and the lamps of `lighting.json` (seat and edge of the roof, lens of Morning, Red Light, midnight), each looked at; shaders through the offline compiler; `SkyTests` (5 new), World 142 of 142, Story 161 of 161; `lighting/check.py` 6973 checks, 0 wrong. Played without pictures: c4.09 to c5.01 (exit 0), c5.07 to the end of *The Red Light* (0 errors), *Morning* (117 s, 0 errors).
+Weak: balance of sky and lamps inside the engine is calculated, not seen; the view up through the glass roof, the day, and the cost of the shader on a phone were not checked. The player used for the runs had the old models and no sky, so it proves the scenes, not the picture.
 
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
@@ -153,6 +165,13 @@ Read a file again right before each edit; the type check must be clean after eve
 4. **c2.08:** from the mouth of the foyer (-17.4, 5, -13) towards `d_cinema_hall`: two figures shoulder to shoulder, left arm up, readable as two that bar a door; then one beside the frame, as a doorman.
 5. **c2.10:** from `cinema_foyer` towards `stairs_f_door`: the door opens and he comes out of it; from the plinth `pose_cinema`, how he works on the figure beside one; and being put there by him (walk straight at him): chin, lens.
 
+**From the hands team (2 January).** The build needs new imports: `Art/Chars/Humans/Zoe_FP` (arms of Zoe, never in a build so far), the pictures `T_*_FP_Hands_<state>` and `T_*_Head_<state>`, `band_collab.fbx`, and the sounds `friend_wake`, `clap_second`, `hoist_*`; then the materials of `Zoe_FP` and the asset catalog. Without them nothing breaks: Zoe has Danny's arms as before, hands stay clean.
+1. **Empty hands**, alone: c1.01 standing still, walking and running without the torch. Standing: no hand in the picture. Running: a loose fist comes in at the lower edge, right and left in turn. Nowhere open fingers in the air.
+2. **Something in the hand:** the crank (c2.04), a sheet of paper (c2.02), the walkie-talkie, the torch, the phone: the fingers lie round it, the thumb on top of the paper, no gap of a finger between skin and thing.
+3. **Ladder:** c5.21, halfway up, at the top and two seconds after it: hands on the rungs; afterwards none over the head.
+4. **Night for two, both players:** `co2.04` with the band on the other wrist, then with gloves, then with the stitch (caught once, twice, three times): on the own hands the band round the end of the cuff and white gloves; on the friend, from 2 m, band, gloves, and the yellow stitch at the corner of the mouth. Once with a cut palm: red through the white.
+5. **co3.06,** face down between the two pairs of arms: a band on the same wrist of both. **Ending Two** in the car: each pulls off the gloves only if he wears some, under them the hand with the plaster.
+
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
 
@@ -170,8 +189,8 @@ DONE, each with its proof:
 - **Take His Hand, part C:** once he sits, the house comes back. `c.Mute(-1f)` means: he is there and takes no sound away (`MuteBook.Spared`); he stays where and how he is. To be heard.
 
 Files nothing asks for: `python3 tools/dev/unused.py` (175 files, 29 MB, with the menu columns). For the lead to decide, none was deleted:
-- hands `T_<Danny|Zoe>[_FP]_Head/Hands_<cut|plaster|plaster_dirty|gloves|gloves_spot>…`, 44 pictures, 15 MB. Danny's cut and bandage are drawn by `DannyHand.cs` in another way, so his `cut` and `plaster` can go; whether Zoe's hand shows a cut in the night for two was not looked at. **The gloves and the stitch are a gap:** in the night for two `night.Marked` counts band, glove and stitch and says them, and nobody can see them on the friend.
-- sounds that document 16 asks for and no code plays: `friend_wake`, `clap_second`, `hoist_wheel_loop`, `hoist_wheel_heavy_loop`, `hoist_brake_click`, `hoist_brake_off`, `hoist_rope_hand_1..3`.
+- hands `T_<Danny|Zoe>[_FP]_Head/Hands_<cut|plaster|plaster_dirty|gloves|gloves_spot>…`: DONE (2 January), the night for two asks for all of them by `PairSkin` (the names are put together while it runs, so `unused.py` still lists them). None can go.
+- sounds of document 16 that no code played: DONE (2 January), see "Hands, marks of the friend, the epilogue".
 - other sounds without a caller: `keypad_ok`, `keypad_error`, `pa_chime`, `pa_chime_wrong`, `pa_dead_air_loop`, `cam_focus`, `cam_glitch`, `cam_battery_low`, `cctv_pan`, `elec_arc`, `elec_panel_loop`, `flash_flicker`, `thunder`, `siren_far`, `kids_far`, `claw_*`, `wire_*`, `valve_lock`, `tv_off`, `vhs_rewind_loop`, `time_rewind`, `zoe_gasp`, `jackinbox`, `toy_*`, `balloon_*`, `plastic_fold`, `pose_release`, `cross_*`, `drum_roll_loop`, `laptop_shut`, `fork_down`, `brass_ring`, `ui_countdown`, `ui_pedestal`, `ui_save`, `ui_viewer_*`.
 - `Art/Textures/tilegrime_*`, `tilesmall_*`, `Art/UI/ui_reflection.png`; the lists `Human_Anims*.json` and `Audio/VO/durations.json` are for the tools; `tools/blender/chars_humans/menu_danny.py` belongs to the old menu; `tools/dev/dev` is a link to its own folder.
 
@@ -236,10 +255,10 @@ Judged from: documents 00, 02, 03, 05 to 10, 13, 16, 18, the pictures of chapter
 8. **Two of eight deaths do not work.** Death 6 is played on top of the bed, death 8 takes a child of 1.2 m. Cause and lines in `faults.md`. Both are the last words of their chapter. Effort: S each.
 9. **Black where something should be feared.** c3.06 after the first second, c3.08 *lights on*, c3.07 while he pours. Remedy: a far lamp behind the figure, not more light on everything: in c3.08 the row of tubes really has to go on, one after the other, and the twelve stand in it. Effort: S in `lighting.json`, M with looking.
 10. **The day is too long by about two minutes.** c1.08: 210 s, 146 of them waiting. Take the second round of the guard 15 s earlier and let the shoes stop in front of the curtain once in between. Effort: S, `Ch1.Closing.cs`. And one thing that looks back before minute 15: in c1.02, when he leaves, the mascot is still waving in the picture, to nobody, and then turns its head to the lens. Effort: S.
-11. **Hands that hold nothing** hang as claws, stand over his head after the ladder (c5.21), and his headphones hang before the eyes in c5.03. Cause: `Player/FpArms.cs`, no rest pose; neck parts not hidden. Effort: M.
+11. DONE in the code (2 January), not seen yet. **Hands that hold nothing** hang as claws, stand over his head after the ladder (c5.21), and his headphones hang before the eyes in c5.03. Cause: `Player/FpArms.cs`, no rest pose; neck parts not hidden. Effort: M.
 12. **Nobody has judged the sound.** The crackle carries the whole story. Twelve people are told apart by measurement, feelings hardly. Remedy: five people, ten lines each without captions: who is it, how does he feel? Under 7 of 10: pitch and pace apart, not more crackle. Effort: S, a human is needed.
-13. **The hand of a friend shows nothing** (gloves and stitch in the night for two are spoken of and not seen). Effort: S, the pictures exist.
-14. **Quitting in the epilogue** starts at the last door again. Effort: S.
+13. DONE in the code (2 January), not seen yet. **The hand of a friend shows nothing** (gloves and stitch in the night for two are spoken of and not seen). Effort: S, the pictures exist.
+14. DONE in the code (2 January), not seen yet. **Quitting in the epilogue** starts at the last door again. Effort: S.
 
 ### Wishes of the owner that are not or only half fulfilled
 - **2 to 3 hours of story:** half. Written for it, not proven; see 4. The line in the menu promises it.
@@ -262,4 +281,13 @@ Judged from: documents 00, 02, 03, 05 to 10, 13, 16, 18, the pictures of chapter
 - `check_refs.py` knows the endings for two from document 16.
 Type check: everything ok, editor part and tests too (compiled, not run). Lines: 2886, 0 wrong. None of it has run in the engine.
 
-The black with voices after Morning is meant (document 09 calls it a coda of ten seconds). In the one run that was looked at it took 28 s: shorten it if a person gets restless there. The same log says `waits=178` for that scene, longer than the scene itself; that number is not explained.
+The black with voices after Morning: DONE, now about a quarter of a minute. `waits=178` is explained: the menu was reached, and the automatic player with `-continue` paid no attention to it and sat there until its own limit. A person sees the menu as always and cannot hang there.
+
+## Hands, marks of the friend, the epilogue (hands team, 2 January)
+DONE in the code; what was only worked out and what was really played is said with each point.
+- **Rest.** An empty hand hangs out of the picture, standing, walking and crouching; while he runs a loose fist comes in at the lower edge. Around crank, walkie-talkie, torch, phone and paper the fingers have bends of their own, worked out from the joints of the model (`Grasp`, `Seat` in `Player/Logic/HandLogic.cs`). On the ladder the hands are bound to the rungs (`LadderHands`) and go back to rest with it. Proof: tests `HandsLogicTests`, `PlayerLogicTests`; the model bent by the same numbers and drawn from the true camera. Not proven: nothing of it was looked at in the running game.
+- **Zoe's own arms and body.** Whoever plays Zoe had Danny's. `FpArms` and `DannyBody` take hers when they are in the catalog.
+- **Band, gloves, plaster, stitch.** `Core/Duo/PairSkin.cs` reads from the state of the night what they wear, `Story/Coop/PairWear.cs` puts it on the own hands, the own body (mirrors) and the friend; the state is the same on both machines, so no new message was needed. The stitch is on the body only: one sees it on the friend, not on oneself. In the car at the end each pulls the gloves off. In co3.06 both pairs of arms have the band.
+- **Sounds.** `clap_second` after the clap in the car, from the doors. `friend_wake` where the figure stood when a friend comes back, and for himself. Hoist: the wheel runs (`hoist_wheel_loop`), runs heavy once he sits in it, the lever clicks in when somebody lets go, hands on the rope while he climbs, with the caption "[a rope, hand over hand]". Nobody has heard it.
+- **The epilogue.** Whoever quits after the last picture goes on there, with his ending (`SaveData.After`); the credits are not rolled a second time once they are over.
+PROOF

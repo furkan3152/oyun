@@ -19,6 +19,7 @@ namespace OneWatching
             public Transform Root; public int Who; public bool Own, Fp; string state; bool right, banded; GameObject band; Renderer[] bandSkins; SkinnedMeshRenderer arm; readonly Dictionary<Material, Material> was = new(); float again; readonly List<SkinnedMeshRenderer> skins = new();
             public void Look(string look, bool on, bool onRight)
             {
+                if (Debug.isDebugBuild && (look != state || on != banded || onRight != right)) Debug.Log($"WORN {(Who == 0 ? "danny" : "zoe")}, {(Own ? Fp ? "own hands" : "own body" : "seen by the friend")}: '{look}', band {(!on ? "not yet" : onRight ? "right" : "left")}");
                 again -= Poll; if (look != state || again <= 0f) { state = look; again = 2f; Paint(); } if (on != banded || onRight != right || on && !band) { banded = on; right = onRight; Tie(); }
                 if (band && Own && !Fp) Layer(G.Player is { View: ViewMode.First } ? OtherEyes : PlayerLayer); // his own sleeves are not in his picture, the mirrors have a whole him
             }
@@ -38,7 +39,7 @@ namespace OneWatching
             void Tie()
             {
                 if (band) Object.Destroy(band); band = null; if (!banded || !Root || AssetCatalog.Get<GameObject>(BandProp) is not { } src) return; string side = right ? "Right" : "Left"; arm = null; int low = -1, hand = -1, idx = -1, rng = -1; Transform[] bones = null;
-                foreach (var r in Root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (!r.sharedMesh) continue; bones = r.bones; int At(string n) => Array.FindIndex(bones, b => b && b.name == side + n); low = At("LowerArm"); hand = At("Hand"); idx = At("IndexProximal"); rng = At("RingProximal"); if (low >= 0 && hand >= 0 && idx >= 0 && rng >= 0) { arm = r; break; } } if (!arm) return;
+                foreach (var r in Root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (!r.sharedMesh) continue; bones = r.bones; int Joint(string n) => Array.FindIndex(bones, b => b && b.name == side + n); low = Joint("LowerArm"); hand = Joint("Hand"); idx = Joint("IndexProximal"); rng = Joint("RingProximal"); if (low >= 0 && hand >= 0 && idx >= 0 && rng >= 0) { arm = r; break; } } if (!arm) return;
                 var bind = arm.sharedMesh.bindposes; if (bind.Length <= Mathf.Max(Mathf.Max(low, hand), Mathf.Max(idx, rng))) { arm = null; return; } Vector3 P(int b) => bind[b].inverse.MultiplyPoint3x4(Vector3.zero); // measured where the sleeve was sewn on, whatever the arm does now
                 Vector3 wrist = P(hand), along = (wrist - P(low)).normalized, thumb = Vector3.ProjectOnPlane(P(idx) - P(rng), along).normalized; var bone = bones[low]; band = Object.Instantiate(src, bone, false); band.name = BandProp; foreach (var c in band.GetComponentsInChildren<Collider>()) Object.Destroy(c);
                 band.transform.localPosition = bind[low].MultiplyPoint3x4(wrist + along * Out + thumb * Aside); band.transform.localRotation = Quaternion.LookRotation(bind[low].MultiplyVector(thumb), bind[low].MultiplyVector(along)); var k = bone.lossyScale; band.transform.localScale = new Vector3(Wide.x / Mathf.Max(1e-4f, k.x), Wide.y / Mathf.Max(1e-4f, k.y), Wide.z / Mathf.Max(1e-4f, k.z));

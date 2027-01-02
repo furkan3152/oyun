@@ -5,7 +5,7 @@ import bpy, mathutils
 from sdf import *
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-OUT = os.path.join(REPO, 'game/Assets/Art/Chars/Monsters')
+OUT = os.environ.get('OW_OUT') or os.path.join(REPO, 'game/Assets/Art/Chars/Monsters')     # OW_OUT: try things out without touching the game
 SCR = os.environ.get('OW_SCRATCH', '/tmp/ow-work')
 TMP = os.path.join(SCR, 'chars_monsters')
 PREV = os.path.join(SCR, 'previews')
@@ -271,8 +271,9 @@ def fix_normals(ob):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def unwrap(ob, fchart=None, angle=60, margin=0.004, fscale=None, prerotate=False):
-    """fchart: per-face chart ids -> seams at chart borders + unwrap; else smart project. fscale: per-face uv density."""
+def unwrap(ob, fchart=None, angle=60, margin=0.004, fscale=None, prerotate=False, skip=None):
+    """fchart: per-face chart ids -> seams at chart borders + unwrap; else smart project. fscale: per-face uv density.
+    skip: per-face, these get no place of their own (the others lie as if they were not there)."""
     me = ob.data
     if not me.uv_layers:
         me.uv_layers.new(name='UVMap')
@@ -288,6 +289,8 @@ def unwrap(ob, fchart=None, angle=60, margin=0.004, fscale=None, prerotate=False
             seam[i] = len(c) != 2 or c[0] != c[1]
         a = me.attributes.get('uv_seam') or me.attributes.new('uv_seam', 'BOOLEAN', 'EDGE')
         a.data.foreach_set('value', seam)
+    if skip is not None:
+        me.polygons.foreach_set('hide', np.asarray(skip, bool))
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     if fchart is not None:
@@ -314,9 +317,12 @@ def unwrap(ob, fchart=None, angle=60, margin=0.004, fscale=None, prerotate=False
     bpy.ops.uv.pack_islands(rotate=True, margin=margin, shape_method='CONCAVE')
     bpy.ops.object.mode_set(mode='OBJECT')
     uv = get_uv(me)
-    lo, hi = uv.min(0), uv.max(0)
+    use = uv if skip is None else uv[np.repeat(~np.asarray(skip, bool), np.array([p.loop_total for p in me.polygons]))]
+    lo, hi = use.min(0), use.max(0)
     uv = (uv - lo) / (hi - lo).max() * (1 - 2 * margin) + margin
     me.uv_layers.active.data.foreach_set('uv', uv.astype(np.float32).ravel())
+    if skip is not None:
+        me.polygons.foreach_set('hide', np.zeros(len(me.polygons), bool))
 
 
 def get_uv(me):

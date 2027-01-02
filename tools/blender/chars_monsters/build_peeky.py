@@ -297,7 +297,8 @@ def groups(cv, cv96, cl, cl96, BW):
     for i in (0, 1):
         dv = e96[i] - H.eye_center(i)
         eyes += [to_1996(p, p.P + dv) for p in X.lens(i)]
-    return [('Peeky_Trim', trim), ('Peeky_Hands', [X.hand(1), X.hand(-1)]), ('Peeky_Mouth', mouth), ('Peeky_Eyes', eyes), ('Peeky_Inner', X.inner_face())]
+    scr = [gone(p, e96[i] + A_(0, .03, 0)) for i in (0, 1) for p in X.scratches(i)]                # behind the glass and no larger than a point while he is new
+    return [('Peeky_Trim', trim), ('Peeky_Hands', [X.hand(1), X.hand(-1)]), ('Peeky_Mouth', mouth), ('Peeky_Eyes', eyes), ('Peeky_Inner', X.inner_face()), ('on the glass', scr)]
 
 
 # ================================================================= maps
@@ -436,6 +437,9 @@ def main():
     fo.data.vertices.foreach_set('co', real.ravel())
     fo.data.update()
     gid = np.concatenate([[g] * len(ps) for g, (_, ps) in enumerate(G)]).astype(int)
+    late = gid == 5                                          # came after the textures of 1996: borrows a place in them instead of moving everything else
+    gid[late] = 3
+    G = G[:3] + [(G[3][0], G[3][1] + G[5][1]), G[4]]
     po, pa = build_object('parts', allp, mm)
     open_ = np.array([p.mat in ('throat', 'foam') or p.tag == 'open' for p in allp])[pa['fpid']]
     fn = lambda: get(po.data.polygons, 'normal')
@@ -453,7 +457,13 @@ def main():
             'leather': .9, 'sock': .4, 'inner': 1.25, 'inner_eye': 1.2}
     fs = np.array([dens.get(p.mat, .85) for p in allp])[pa['fpid']]
     log('uv parts', len(pa['fpid']))
-    unwrap(po, angle=60, margin=.0012, fscale=fs)
+    lf = late[pa['fpid']]
+    unwrap(po, angle=60, margin=.0012, fscale=fs, skip=lf)
+    uv = get_uv(po.data)
+    lt = np.array([p.loop_total for p in po.data.polygons])
+    fp = np.repeat(np.array([p.mat == 'thread_white' for p in allp])[pa['fpid']] & ~lf, lt)
+    uv[np.repeat(lf, lt)] = uv[np.nonzero(fp)[0][:4]].mean(0)                          # the middle of one face of the white thread
+    po.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
     pn_all = vnormals(po.data).copy()
     ntri = lambda o: (o.data.calc_loop_triangles(), len(o.data.loop_triangles))[1]
     log('triangles: fur', ntri(fo), 'parts', ntri(po), {g: sum(sum(len(f) - 2 for f in p.F) for p in ps) for g, ps in G})
@@ -488,14 +498,14 @@ def main():
         ap = np.clip(Rp.attr(aop), 0, 1).astype(F)
         pid = Rp.face(pa['fpid'])
         pc, pl, pu, pn = (Rp.attr(k) for k in (pa['P'], pa['L'], pa['U'], pn_all))
-        for clean in (False, True):
+        for clean in (False,) if 'worn' in sys.argv else (False, True):
             log('paint parts', clean)
             col, h, me, ro, di = big(lambda s: T.paint_parts(names, pid[s], pc[s], nd(pn[s]), pl[s], pu[s], ap[s], clean), len(pc))
             maps(os.path.join(TEX, 'peeky_parts' + ('_1996' if clean else '')), Rp, col, h, me, ro, ap, di, SP)
         # ---- vertex colours: R fur length, G occlusion, B matting and dirt
         f = T.fields(real, tb['N'], tb['P0'], tb['N0'], tb['head'], False, tb['ins'])
         va = aof
-        set_colors(fo, np.stack([f['R'], va, np.clip(.65 * f['mat'] + .35 * f['hem'] + .3 * f['tide'] + .3 * f['eye'], 0, 1), np.ones(len(va))], 1))
+        set_colors(fo, np.stack([f['R'], va, np.clip(.65 * f['mat'] + .35 * f['hem'] + .3 * f['tide'] + .3 * f['eye'], 0, 1), f['day']], 1))            # A: the length it had in 1996, see _FurNew in OwChar.hlsl
         vp = aop
         set_colors(po, np.stack([0 * vp, vp, 0 * vp, 0 * vp + 1], 1))
     # ---- blendshapes of the cloth

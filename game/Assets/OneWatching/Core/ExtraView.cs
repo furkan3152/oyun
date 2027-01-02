@@ -7,8 +7,8 @@ namespace OneWatching
     public static class ExtraView
     {
         static int taken = -1; static Volume plain;
-        /// <summary>Has another one been drawn in this frame already?</summary>
-        public static bool Free => taken != Time.frameCount;
+        /// <summary>Nobody has drawn one in this frame yet, and the frame itself is drawn. In frames that are left out (OnDemandRendering) nothing is sent to the graphics card: what is drawn beside the eyes would pile up until the next picture, hundreds of mirrors in one go.</summary>
+        public static bool Free => taken != Time.frameCount && OnDemandRendering.willCurrentFrameRender;
         /// <summary>This frame is mine. False: somebody was quicker, the picture waits for the next one.</summary>
         public static bool Take() { if (!Free) return false; taken = Time.frameCount; return true; }
         /// <summary>

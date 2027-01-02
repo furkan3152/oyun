@@ -1651,6 +1651,14 @@
     "beat": "c4.24_level_p",
     "when": "pay machine"
   },
+  "c4_24_ui_03": {
+    "who": "ui",
+    "text": "Let him get out first",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.24_level_p",
+    "when": "the player has called the lift and hears that somebody is in it"
+  },
   "c4_24_danny_02": {
     "who": "danny",
     "text": "That's a wall. They built a wall.",
@@ -1682,6 +1690,13 @@
     "vo": false,
     "beat": "c4.24_level_p",
     "when": "he sits down in the car"
+  },
+  "c4_24_cap_03": {
+    "who": "ui",
+    "text": "[somebody hums in the lift, {direction}]",
+    "vo": false,
+    "beat": "c4.24_level_p",
+    "when": "the lift has been called and comes down from the top, with him in it"
   },
   "c4_25_ui_01": {
     "who": "ui",

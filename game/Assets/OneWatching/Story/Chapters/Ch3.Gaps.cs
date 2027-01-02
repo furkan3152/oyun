@@ -19,7 +19,7 @@ namespace OneWatching
     // c3.02, what happens to whoever only wants to get across. Once it is dark before him for a second, and then the rows have no gap any more. Light holds them, and this time it holds them in his way.
     public sealed partial class Ch3
     {
-        const string StoreShut = "store_shut", Counted = "store_counted";
+        const string StoreHunted = "store_hunted", StoreShut = "store_shut", Counted = "store_counted";
         /// <summary>Who steps into a gap: the row behind it. Whoever is ticked stays where he is, and the next one goes.</summary>
         static readonly int[] steps = { 29, 30, 31, 32, 34, 28, 35, 26, 25 }, frame = { 17, 18, 19, 22, 23 }; const int WideCord = 1, NarrowCord = 2;
         static Vector3 InStore(Vector2 at) => By("storage_center", at.x, at.y);
@@ -46,7 +46,7 @@ namespace OneWatching
                 while (left.Count > 0 && c.Now < until) { for (int j = left.Count - 1; j >= 0; j--) { var (g, k) = left[j]; var to = InStore(g.Shut[k]); if (Stock(g.Who[k]) is not { } m || Shown(m.Transform.position) || Shown(to) || Flat(to, c.Me) < 1.5f) continue; StandIn(g, k, g.Shut[k], c.Me); if (j % 2 == 0) c.Sfx("mannequin_scrape", to, .7f); left.RemoveAt(j); } await c.Frame(); }
                 while (c.Now < until) await c.Frame(); LooksAfterHim(c); c.Sfx("switch_click", cord, .9f); BothLamps(n); c.Beside(async b => { await Noticed(b, () => gaps[0].Middle + Vector3.up * 1.4f, 9f, .5f, 24f); await Quiet(b); if (!Beyond(b) && b.First("c3_02_danny_06")) await b.Say("c3_02_danny_06"); });
             }
-            else { Choose(gaps, n); foreach (int b in n.Burning) Light(b, false); n.Burning.Clear(); BothLamps(n); foreach (var g in gaps) for (int k = 0; k < g.Who.Count; k++) if (!Shown(InStore(g.Shut[k])) || c.Loading) StandIn(g, k, g.Shut[k], c.Me); }
+            else { Choose(gaps, n); n.CalmUntil = Mathf.Max(n.CalmUntil, c.Now + 20f); foreach (int b in n.Burning) Light(b, false); n.Burning.Clear(); BothLamps(n); foreach (var g in gaps) for (int k = 0; k < g.Who.Count; k++) if (!Shown(InStore(g.Shut[k])) || c.Loading) StandIn(g, k, g.Shut[k], c.Me); }
             n.Shut = gaps; c.Beside(b => Helps(b, n));
             while (!Beyond(c) && !Through(c))
             {

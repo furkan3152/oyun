@@ -44,7 +44,7 @@ namespace OneWatching
             public const float Metres = 165f, Longest = 150f; int passed; Vector3 last; public float Run { get; private set; } public float Seconds { get; private set; }
             public Lap(StoryContext c) { last = c.Me; if (!c.Loading) return; passed = c.Get(LapGates, 0); float share = LapWalk.Share(passed, gates.Length); Run = Metres * share; Seconds = Longest * share; }
             public bool Passed(int gate) => (passed & 1 << gate) != 0; public bool Done => passed == (1 << gates.Length) - 1 || Run > Metres && Seconds > 40f || Seconds > Longest;
-            public void Tick(StoryContext c) { var me = c.Me; float d = (me - last).magnitude; last = me; if (d < 2f) Run += d; Seconds += c.Dt; for (int i = 0; i < gates.Length; i++) if (!Passed(i) && c.Near(gates[i], i == 3 ? 8f : 6f)) { passed |= 1 << i; c.Keep(LapGates, passed); c.Reached(LapGate, i + 1); } }
+            /** aside from the way: neither metres nor seconds of it */ public bool Rests; public void Tick(StoryContext c) { var me = c.Me; float d = (me - last).magnitude; last = me; if (!Rests) { if (d < 2f) Run += d; Seconds += c.Dt; } for (int i = 0; i < gates.Length; i++) if (!Passed(i) && c.Near(gates[i], i == 3 ? 8f : 6f)) { passed |= 1 << i; c.Keep(LapGates, passed); c.Reached(LapGate, i + 1); } }
         }
         static List<Vector3> Way()
         {
@@ -53,9 +53,9 @@ namespace OneWatching
 
         static async Awaitable TheLoop(StoryContext c)
         {
-            var he = G.Enemies?.Peeky; var h = G.World?.Hazards; if (he == null || h == null || G.Player == null) return; var lap = new Lap(c); bool over = false; c.OnLeave(() => over = true); string gift = c.Version("14"); bool hunting = false; float strain = Mathf.Max(.12f, h.GlassCrack);
+            var he = G.Enemies?.Peeky; var h = G.World?.Hazards; if (he == null || h == null || G.Player == null) return; var lap = new Lap(c); bool over = false; c.OnLeave(() => over = true); string gift = c.Version("14"); bool hunting = false; var turn = new TurnState(); if (!c.Loading) c.Keep(Turned5, false); float strain = Mathf.Max(.12f, h.GlassCrack);
             void Hunt() { if (over || he.Transform == null) return; hunting = true; he.Lethal = true; he.SpeedScale = 1f; he.LookAt(null); he.PermanentChase = true; he.State = PeekyState.Chase; }
-            c.S.Place("peeky", he.Transform); c.Objective("c5_02_ui_01"); c.Beside(b => OutBehindHim(b)); c.Beside(b => TurnTheirArms(b)); c.Beside(b => Bot5(b, lap)); Versions(c, he, lap, gift, Hunt); Voice(c, he, lap); Behind(c, he, lap); c.Beside(b => CleansUp(b, he, Hunt, () => hunting));
+            c.S.Place("peeky", he.Transform); c.Objective("c5_02_ui_01");  c.Beside(b => OutBehindHim(b)); c.Beside(b => TurnTheirArms(b)); c.Beside(b => Bot5(b, lap, he, turn)); c.Beside(b => Turn5(b, he, lap, turn, gift, Hunt)); Versions(c, he, lap, gift, Hunt); Voice(c, he, lap); Behind(c, he, lap); c.Beside(b => CleansUp(b, he, Hunt, () => hunting));
 
             // He needs three seconds to put himself in order: one hand on the tear, and he turns round as somebody turns round at a door. A grille on his way costs him two more.
             float head = (c.Loading ? 3.2f : 2.2f) + (c.Get(Barred, false) ? 2f : 0f); c.Beside(async b => { await b.Wait(head * .55f); if (he.Transform) he.LookAt(G.Player?.Transform); }); await c.Wait(head); c.Beside(async b => { await b.Wait(.7f); await b.Say("c5_02_danny_01"); }); Hunt();
@@ -70,14 +70,14 @@ namespace OneWatching
                 // It holds a mannequin. He knows that: as long as Danny is on it he stands at its rim and lets it speak.
                 bool rim = on && OnGlass(him, 2.4f); if (rim && !stops && he.State == PeekyState.Chase) { stops = true; he.State = PeekyState.Display; he.LookAt(G.Player.Transform); he.SetPose("lean", .3f); c.Sfx("glass_stress", GlassMiddle, .8f); }
                 if (stops) { if (rim) continue; stops = false; he.SetPose("stand", .2f); Hunt(); }
-                if (hunting && he.State is PeekyState.Lurk or PeekyState.Dormant && G.Player.HidingIn == null) { lost += c.Dt; if (lost > 1.5f) { lost = 0f; if (he.State == PeekyState.Dormant) { var at = StoryContext.Pos(gates[NearestGate(me, 12f)]); if (Unseen(at)) he.Appear(at, YawTo(at, me), PeekyState.Display); } Hunt(); } } else lost = 0f;
+                if (hunting && !turn.On && he.State is PeekyState.Lurk or PeekyState.Dormant && G.Player.HidingIn == null) { lost += c.Dt; if (lost > 1.5f) { lost = 0f; if (he.State == PeekyState.Dormant) { var at = StoryContext.Pos(gates[NearestGate(me, 12f)]); if (Unseen(at)) he.Appear(at, YawTo(at, me), PeekyState.Display); } Hunt(); } } else lost = 0f;
             }
         }
         static int NearestGate(Vector3 me, float notCloser) { int best = 0; float d = float.MaxValue; for (int i = 0; i < gates.Length; i++) { float q = (StoryContext.Pos(gates[i]) - me).magnitude; if (q > notCloser && q < d) { d = q; best = i; } } return best; }
         /// <summary>The way for a tester: the lap, point by point, then the glass.</summary>
-        static async Awaitable Bot5(StoryContext c, Lap lap)
+        static async Awaitable Bot5(StoryContext c, Lap lap, IPeeky he, TurnState turn)
         {
-            var way = Way(); for (int i = c.Loading ? LapWalk.Nearest(way, c.Me) : 0; i < way.Count; i++) { var p = way[i]; if (lap.Done) break; if (Flat(p, GlassMiddle) < 7f && Mathf.Abs(p.y - GlassMiddle.y) < 1f && !lap.Passed(0) && OnGlass(p, .5f)) continue; using (c.Goal("goto", null, p, 2f)) await c.Until(() => c.Near(p, 2.4f) || lap.Done, 25f); } while (true) { using (c.Goal("goto", "atrium_glass", StoryContext.Pos("atrium_glass"), 1f)) await c.Until(() => OnGlass(c.Me), 8f); await c.Wait(.5f); }
+            var way = Way(); for (int i = c.Loading ? LapWalk.Nearest(way, c.Me) : 0; i < way.Count; i++) { var p = way[i]; if (lap.Done) break; if (Flat(p, StoryContext.Pos("esc_bottom")) < 1.5f && Mathf.Abs(p.y - StoryContext.Pos("esc_bottom").y) < 1f) continue; /* between two signs: straight on to the stairs */ if (Flat(p, GlassMiddle) < 7f && Mathf.Abs(p.y - GlassMiddle.y) < 1f && !lap.Passed(0) && OnGlass(p, .5f)) continue; using (c.Goal("goto", null, p, 2f)) await c.Until(() => c.Near(p, 2.4f) || lap.Done || turn.On, 25f); if (turn.On) { await Bot5Turn(c, he, turn); i--; } } while (true) { using (c.Goal("goto", "atrium_glass", StoryContext.Pos("atrium_glass"), 1f)) await c.Until(() => OnGlass(c.Me), 8f); await c.Wait(.5f); }
         }
 
         // ---- figures that show the way
@@ -112,7 +112,7 @@ namespace OneWatching
             void Topples(int i, Vector3 along) { var g = cones[i].go; if (!g || cones[i].down) return; cones[i] = (g, true); Vector3 at = g.transform.position + along * .7f; LapCones.Topple(g, at, YawTo(Vector3.zero, along)); LapCones.Now(c, g, YawTo(Vector3.zero, along)); c.Sfx("cone_hit", at, .9f); Lies(g); }
             // the tin, thrown or put down; the mouse, wound up and let run: wherever they are now
             traps.Add(new Trap { Kind = "tin", Deed = "stack", Seconds = 3.2f, Reach = 2.6f, At = () => thrown && G.Things.Object(Tin) is { } o && o ? o.transform.position : null }); traps.Add(new Trap { Kind = "mouse", Deed = "wind", Seconds = 3f, Reach = 2.4f, At = () => wound && G.Things.Object(Mouse) is { } o && o ? o.transform.position : null });
-            void Changed(string id, string what) { if (HasIt(id)) return; if (id == Tin) thrown = true; else if (id == Mouse) wound = true; } Ev.ThingChanged += Changed; c.OnLeave(() => Ev.ThingChanged -= Changed);
+            void Changed(string id, string what) { if (what == "laid" || HasIt(id)) return; if (id == Tin) thrown = true; else if (id == Mouse) wound = true; } Ev.ThingChanged += Changed; c.OnLeave(() => Ev.ThingChanged -= Changed);
             Vector3 stack = PropAt("food_court_food_table_9", StoryContext.Pos("food_center")) + new Vector3(0f, .76f, .3f), floor = stack + new Vector3(0f, -.75f, 1.2f); var pile = AssetCatalog.Has<GameObject>("tray_stack") ? Thing(c, "tray_stack", stack, 0f, "lap_trays", false) : null; if (pile) traps.Add(new Trap { Kind = "trays", Deed = "stack", Reach = 2.2f, At = () => trays ? floor : null, After = () => G.World?.Despawn("lap_mess") });
             if (own) c.Beside(async b => { while (true) { await b.Wait(.25f); if (b.S.Speaking || he.State != PeekyState.Caring) continue; if (he.Transform && NearFallen(he.Transform.position)) { await b.Wait(.4f); if (b.First("c5_02_danny_02")) await b.Say("c5_02_danny_02"); return; } } }); bool NearFallen(Vector3 at) { foreach (var k in cones) if (k.down && k.go && Flat(k.go.transform.position, at) < 3f) return true; return false; }
 

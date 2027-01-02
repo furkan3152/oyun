@@ -11875,8 +11875,8 @@
    "rgbm": false,
    "exponent": 1,
    "size": 1024,
-   "tris": 40599,
-   "texels_per_m": 14.1,
+   "tris": 57502,
+   "texels_per_m": 13.2,
    "fixtures": [],
    "cols": [],
    "low": "night_view_low"
@@ -20294,7 +20294,7 @@
    "nstr": 0.3,
    "emi": "#ffb765",
    "estr": 9.0,
-   "layer": "emer",
+   "layer": "main",
    "files": {
     "albedo": "Textures/smooth_a.jpg",
     "normal": "Textures/smooth_n.jpg",
@@ -20310,7 +20310,7 @@
    "nstr": 0.3,
    "emi": "#e8b878",
    "estr": 0.5,
-   "layer": "emer",
+   "layer": "own",
    "files": {
     "albedo": "Textures/smooth_a.jpg",
     "normal": "Textures/smooth_n.jpg",
@@ -20446,6 +20446,77 @@
     "albedo": "Textures/laminate_a.jpg",
     "normal": "Textures/laminate_n.jpg",
     "mask": "Textures/laminate_m.png"
+   }
+  },
+  "mat_joint_wet": {
+   "set": "asphalt",
+   "col": "#1d1c1a",
+   "tile": 2.0,
+   "metal": 0,
+   "smooth": 0.9,
+   "nstr": 0.5,
+   "estr": 0.0,
+   "files": {
+    "albedo": "Textures/asphalt_a.jpg",
+    "normal": "Textures/asphalt_n.jpg",
+    "mask": "Textures/asphalt_m.png"
+   }
+  },
+  "mat_paver_dry": {
+   "set": "concretefloor",
+   "col": "#6b675e",
+   "tile": 3.0,
+   "metal": 0,
+   "smooth": 0.6,
+   "nstr": 1.0,
+   "estr": 0.0,
+   "files": {
+    "albedo": "Textures/concretefloor_a.jpg",
+    "normal": "Textures/concretefloor_n.jpg",
+    "mask": "Textures/concretefloor_m.png"
+   }
+  },
+  "mat_paver_wet": {
+   "set": "concretefloor",
+   "col": "#54514b",
+   "tile": 3.0,
+   "metal": 0,
+   "smooth": 1.25,
+   "nstr": 0.7,
+   "estr": 0.0,
+   "files": {
+    "albedo": "Textures/concretefloor_a.jpg",
+    "normal": "Textures/concretefloor_n.jpg",
+    "mask": "Textures/concretefloor_m.png"
+   }
+  },
+  "mat_puddle_paver": {
+   "set": "concretefloor",
+   "col": "#3a3834",
+   "tile": 3.0,
+   "metal": 0,
+   "smooth": 1.5,
+   "nstr": 0.05,
+   "estr": 0.0,
+   "mset": "smooth",
+   "files": {
+    "albedo": "Textures/concretefloor_a.jpg",
+    "normal": "Textures/concretefloor_n.jpg",
+    "mask": "Textures/smooth_m.png"
+   }
+  },
+  "mat_tar_seam": {
+   "set": "asphalt",
+   "col": "#121211",
+   "tile": 2.0,
+   "metal": 0,
+   "smooth": 1.3,
+   "nstr": 0.3,
+   "estr": 0.0,
+   "files": {
+    "albedo": "Textures/asphalt_a.jpg",
+    "normal": "Textures/asphalt_n.jpg",
+    "mask": "Textures/asphalt_m.png"
    }
   }
  },

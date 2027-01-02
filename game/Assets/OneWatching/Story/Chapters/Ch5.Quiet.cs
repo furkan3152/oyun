@@ -20,7 +20,7 @@ namespace OneWatching
 
         static async Awaitable Quietly(StoryContext c)
         {
-            var p = G.Player; if (p == null) return; Vector3 up = c.Me + Vector3.up * 5.4f + Vector3.back * .6f; bool sat = false, took = false, leaning = false; var flameAt = CandleAt + candleUp; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); int ringing = c.Loop("tinnitus_loop", p.Transform, .5f, 5f); c.Mute(.75f, 0f);
+            var p = G.Player; if (p == null) return; Vector3 up = c.Me + Vector3.up * 5.4f + Vector3.back * .6f; bool sat = false, took = false, leaning = false, before = false, may = false; var flameAt = CandleAt + candleUp; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); int ringing = c.Loop("tinnitus_loop", p.Transform, .5f, 5f); c.Mute(.75f, 0f);
             if (c.Speedrun) { G.Audio?.StopLoop(ringing, 3f); c.Beside(b => b.Fade(0f, .6f)); await c.Say("c5_04_danny_01"); } // he is on his feet before he knows that he fell
             else using (c.Freeze("lying"))
             {
@@ -39,12 +39,13 @@ namespace OneWatching
             Vector3 beside = By("chapel_candles", -1.6f, .4f); async Awaitable Bend(StoryContext b, float k, Vector3 to, float seconds) { for (float t = 0f; t < seconds && !took; t += b.Dt) { float s = t / seconds; Lean(CandleN, k * Mathf.Sin(s * Mathf.PI) * (1f + .12f * Mathf.Sin(s * 31f)), to); await b.Frame(); } if (!took) Lean(CandleN, 0f, to); }
             c.Beside(async b =>
             {
-                await b.Until(() => sat || took || b.S.BeatTime > 26f); if (took) return; if (sat) { await b.Wait(1.6f); b.Sfx("cloth_move", beside + Vector3.up * .5f, .14f); await Bend(b, .55f, flameAt - beside, 2.4f); await b.Wait(2f); } leaning = true;
+                // his hand is on its way already, and somebody is quicker: cloth, low, on the other side of the candles, and the flame lies down for a breath as it does when one sits down beside it. Only then it is free
+                await b.Until(() => sat || (before = Flat(flameAt, b.Me) < 2.5f && InView(flameAt)) || b.S.BeatTime > 45f); if (sat || before) { if (sat) await b.Wait(1.6f); else { b.Mute(.5f, .6f); await b.Wait(.7f); } b.Sfx("cloth_move", beside + Vector3.up * .5f, .14f); await Bend(b, .55f, flameAt - beside, before ? 3.4f : 2.4f); if (before) b.Mute(0f, 3f); await b.Wait(before ? 1.1f : 2f); } may = leaning = true;
                 while (!took) { b.Sfx("far_creak", NorthDoor, .16f); await Bend(b, .72f, NorthDoor - flameAt, 4.2f); await b.Until(() => took || GameInput.IdleSeconds > 58f, 7f); }
             });
             c.Beside(async b => { await b.Until(() => sat || leaning); var see = new HoldMeter(.8f, 1f); while (!see.Tick(b.Looking(flameAt, 17f) && Flat(flameAt, b.Me) < 7f && InView(flameAt), b.Dt)) { if (took) return; await b.Frame(); } await Quiet(b); if (b.First("c5_04_danny_04")) await b.Say("c5_04_danny_04"); });
             var pew = By("chapel_center", -1.05f, .85f); var sit = c.Spot("sit_again", pew + Vector3.up * .5f, "c3_05_choice_sit", _ => c.Beside(async b => { await SitsDown(b, pew, () => sat = true); }), 0f, 1.8f); c.Beside(async b => { while (!await b.Idle(34f, 5f)) if (sat || took) return; if (sat || took || !InChapel(b) || Bot) return; sit.Dispose(); await SitsDown(b, pew, () => sat = true); }); // whoever does nothing sits down where he sat before
-            var take = c.Spot("take_candle", flameAt, "c3_10_ui_01", _ => c.Beside(async b => { took = true; await b.Say("c5_04_danny_05"); }), 0f, 2.1f); await c.Frame();
+            var take = c.Spot("take_candle", flameAt, "c3_10_ui_01", _ => c.Beside(async b => { took = true; await b.Say("c5_04_danny_05"); }), 0f, 2.1f, true, () => may); await c.Frame(); using (c.Goal("goto", "chapel_candles", flameAt, 2f)) await c.Until(() => may || Out(c), 75f);
 
             using (c.Goal("interact", "take_candle", flameAt, 1.5f)) await c.Until(() => took || Out(c), 75f); if (took) { c.Sfx("item_pick", flameAt, .4f); InHisHand(c); c.S.Progress(); }
             // He may also leave without it. Somebody who has taken nothing owes nothing.

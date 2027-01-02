@@ -1651,7 +1651,7 @@ These are estimates by hand, probably too low rather than too high. The second v
 ### 7.2 Step 2. Getting lost and coming back
 - **Code:** `CoopState.cs` with `step` and job block, hash; `Beat.Setup(beat, step)`; `PairJob.cs` with patience and whose eyes count; `StandIn.cs` networked, ledger entry; `CoopService.cs`: absent after .5 s, late return at once, knocking guest, host comes back; `CoopService.Rules.cs`: no catch while reconnecting, visions out; `SaveData.cs`: `coop_<runId>.sav`, two-sided save with `SaveAck`; lobby: two nights. Tests 2, 5, 7 on three grey beats of four steps each.
 - **Art:** Stand-in Danny: `Mannequin_M_A` with hoodie, open canvas jacket, headphones, wig; Stand-in Zoe: `Mannequin_F_A` with bomber jacket and bob; both with `band_collab`; poses `stand_ready`, `crouch_curtain`, `hold_washer`, `arms_forward`, `sit_chair`, `lie_bed`, `lean_edge`. First person clip `wake_inside` (1.6 s, white fingers become the own). Prop `blanket` (1.4 × 1.0, cloth, on a body and over two).
-- **Sound:** `friend_wake` (1.6), `blanket_on` (1.0), `blanket_off` (.6).
+- **Sound:** `friend_wake` (1.6: heard where the figure stands when a friend comes back into it, and by himself), `blanket_on` (1.0), `blanket_off` (.6).
 - **Voices:** none. Texts of 1.7.5.
 - **Done when** somebody pulls the plug out of the wall twenty times in an evening and the other one never loses more than a minute.
 

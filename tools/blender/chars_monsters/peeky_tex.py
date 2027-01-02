@@ -2,6 +2,7 @@
 dust), so nothing repeats and nothing breaks at a uv border. Restraint: few, specific marks; low saturation."""
 from peeky_rig import *
 import peeky_head as H
+import peeky_age as AGE
 
 NA, NB, NC = Noise(3), Noise(41), Noise(97)
 FC = H.FC.astype(F)
@@ -203,15 +204,21 @@ def fields(P, N, P0, N0, head, clean, inside):
     f['R'] = np.clip(R, 0, 1) * (1 - inside)
     f['ph'], f['th'], f['r'] = ph, th, r
     f['arm'] = arm
-    return f
+    return f if clean else AGE.fields(f, P, N, P0, N0, head, inside, arm_axis)
+
+
+def is_zip(D, S, K):
+    return (K == 2) & (D < .016)
 
 
 def paint_fur(P, N, P0, N0, head, inside, ao, clean):
-    """-> colour (sRGB), height (m), roughness, dirt"""
+    """-> colour (sRGB), height (m), roughness, dirt, metal. Here: the suit of 1996. What it is today: peeky_age.py"""
     P, N, P0, N0 = (np.asarray(a, F) for a in (P, N, P0, N0))
     f = fields(P, N, P0, N0, head, clean, inside)
     n = len(P)
     hd = head > .5
+    if not clean:
+        return AGE.paint(f, P, N, P0, N0, hd, inside, ao, is_zip)
     q = np.where(hd[:, None], np.stack([np.radians(f['ph']) * f['r'] * np.cos(np.radians(f['th'])), f['r'] * 0 + 3, np.radians(f['th']) * f['r']], 1), P0).astype(F)
     # strands lie down along the cloth
     q2 = q + np.stack([NA(P0, 38), NA(P0, 38, 9.1), 0 * f['r']], 1).astype(F) * .004
@@ -225,17 +232,8 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     m = f['mat']
     bald, bel, pat = f['bald'], f['belly'], f['patch']
     # ---- base colour
-    if clean:
-        c = mix(hx('#cda257'), hx('#dab469'), .5 + .6 * f['big'])
-        c = mix(c, hx('#e2d4b6'), bel)
-    else:
-        c = mix(hx('#a68a52'), hx('#c0a566'), np.clip(.5 + .75 * f['big'] + .25 * f['mid'], 0, 1))
-        c = mix(c, hx('#b19a70'), f['sun'] * .55)
-        c = mix(c, mix(hx('#d2c8ac'), hx('#b9ab86'), np.clip(.40 + .9 * f['big'] + .4 * m, 0, 1)), bel)
-        for i, p in enumerate(PATCHES):
-            c = mix(c, hx(p[5]), pat * (f['patch_i'] == i) * .92)
-        c = mix(c, c * hx('#ccb493') * 1.02, np.clip(m * .42, 0, 1) * (1 - .45 * bel))                                   # grease of thirty years of hugs
-        c = mix(c, hx('#705b3b'), np.clip(m - .85, 0, 1) * .8 * (1 - .5 * bel))
+    c = mix(hx('#cda257'), hx('#dab469'), .5 + .6 * f['big'])
+    c = mix(c, hx('#e2d4b6'), bel)
     # strands
     v = 1 + st * .20
     v *= 1 + (lock - .45) * .17 * m                              # quiet on purpose: strong clumps read as bark from five metres away
@@ -246,58 +244,35 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     wv = np.sin(q[:, 0] * 2900 + 3 * NA(P0, 60)) * np.sin(q[:, 2] * 2900 + q[:, 1] * 2100)
     knit = mix(hx('#7d705a'), hx('#8f8168'), .5 + .5 * wv + .4 * f['mid'])
     c = mix(c, knit, bald)
-    # ---- eyes and mouth: handled, breathed on, never cleaned
-    if clean:
-        c = c * (1 - .20 * f['eye'] ** 1.5)[:, None]
-        c = c * (1 - .20 * f['smile'])[:, None]
-    else:
-        ey = f['eye'] ** 1.2
-        c = mix(c, hx('#2e251b'), np.clip(ey * (.95 + .5 * f['mid']), 0, .93))
-        sm = np.exp(-(f['smile_d'] / .016) ** 2)
-        c = mix(c, hx('#4a3a27'), np.clip(sm * (.55 + .7 * f['mid'] + .3 * f['big']), 0, .8))
-        c = mix(c, hx('#5a4730'), np.clip(f['drool'] * (.55 + .9 * NB(P0 * np.array([1, 1, .15], F), 120)), 0, .55))
-        # ---- water
-        c = c * (1 - .16 * f['wet'])[:, None]
-        c = mix(c, hx('#5c4529'), f['tide'] * .62)
-        c = mix(c, hx('#54462f'), f['hem'] * (.62 + .5 * f['mid']))
-        mud = smooth(.10, .50, NB.fbm(P, 24, 3) + f['hem'] * .55 - .28) * f['hem']
-        c = mix(c, hx('#41352a'), mud * .8)
-        # ---- dust lies on what faces up, soot gathers where cloth touches cloth
-        c = mix(c, hx('#a39c8c'), f['dust'] * .42)
-        c = mix(c, hx('#4c3d2a'), np.clip((.52 - ao) * 1.1, 0, .42))
-        # specks of ceiling paint on his left shoulder
-        w1, w2, wi = worley(P0, 1 / .021, 9)
-        spk = (w1 < .10 + .10 * (wi - .5)) & (wi > .55) & (P0[:, 2] > 1.52) & (P0[:, 0] > .02) & (N[:, 2] > .15) & ~hd
-        c = np.where(spk[:, None], hx('#cfc9ba') * (.85 + .2 * wi)[:, None], c)
+    # ---- eyes and mouth
+    c = c * (1 - .20 * f['eye'] ** 1.5)[:, None]
+    c = c * (1 - .20 * f['smile'])[:, None]
     # ---- sewing
     D, S, K = f['seam_d'], f['seam_s'], f['seam_k']
     h = np.zeros(n, F)
     puck = np.sin(S * 2 * np.pi / .0105 + 3 * NA(P0, 25)) * np.exp(-(D / .013) ** 2)
     edge = f['patch_d']
-    k_ = .6 if clean else 1.0
+    k_ = .6
     c = c * (1 - .52 * k_ * np.exp(-(D / .0022) ** 2))[:, None]
     c = c * (1 - .10 * k_ * puck)[:, None]
-    # hand stitches across the seam, no two alike
-    per = .0085 if clean else .0125
+    per = .0085
     cell = np.floor(S / per)
     rnd = np.modf(np.abs(np.sin(cell * 12.9898 + K * 78.233)) * 43758.5453)[0].astype(F)
-    u = S / per - cell - .5 - (0 if clean else (rnd - .5) * .35) + (0 if clean else 1) * (rnd - .5) * D / per * 1.2
-    ln = .0030 if clean else .0034 + .0040 * rnd
-    dash = smooth(.13, .07, np.abs(u) * (1 if clean else .75)) * smooth(ln, ln * .75, D) * (rnd > (.0 if clean else .13)) * (K != 2)
-    thr = hx('#8a6a35') if clean else hx('#54432c')
-    c = mix(c, thr * (1 + .25 * np.sin((S + D) * 5200))[:, None], dash * .85)
+    u = S / per - cell - .5
+    dash = smooth(.13, .07, np.abs(u)) * smooth(.0030, .0030 * .75, D) * (rnd > .0) * (K != 2)
+    c = mix(c, hx('#8a6a35') * (1 + .25 * np.sin((S + D) * 5200))[:, None], dash * .85)
     be = f['belly_edge']
     c = c * (1 - .40 * k_ * np.exp(-(be / .0018) ** 2))[:, None]
     # the zip in his back
-    z_ = (K == 2) & (D < .016)
+    z_ = is_zip(D, S, K)
     tape = z_ * smooth(.0115, .0100, D)
-    c = mix(c, hx('#33291f') if not clean else hx('#6b5128'), tape)
+    c = mix(c, hx('#6b5128'), tape)
     tooth = z_ * smooth(.0040, .0030, D) * (np.sin(S * 2 * np.pi / .0036) > -.1)
-    c = mix(c, hx('#7a7263') if not clean else hx('#b8ae98'), tooth * .9)
-    # ---- inside: backing cloth and old foam dust
+    c = mix(c, hx('#b8ae98'), tooth * .9)
+    # ---- inside: backing cloth
     inn = inside > .5
     bk = mix(hx('#4a4030'), hx('#5d513d'), .5 + f['mid'] + .3 * wv) * (.55 + .45 * ao)[:, None]
-    c = np.where(inn[:, None], bk if not clean else mix(bk, hx('#a08a62'), .5), c)
+    c = np.where(inn[:, None], mix(bk, hx('#a08a62'), .5), c)
     # ---- height
     h += st * .00055 * (1 - bald)
     h += (lock * .0030 - (1 - gap) * .0007) * m * (1 - bald)
@@ -306,16 +281,16 @@ def paint_fur(P, N, P0, N0, head, inside, ao, clean):
     h += .0012 * pat - .0020 * np.exp(-(edge / .0022) ** 2) - .0014 * np.exp(-(be / .002) ** 2)
     h += np.where(z_, tooth * .0012 - tape * .0010, 0)
     h += .0012 * NB.fbm(P0, 55, 2) * (1 - bald) - .0022 * bald
-    rough = .92 - .16 * m * (0 if clean else 1) - .14 * f['wet'] + .04 * f['dust'] - .05 * st
+    rough = .92 - .14 * f['wet'] + .04 * f['dust'] - .05 * st
     rough = np.where(tooth > .5, .45, rough)
     dirt = np.clip(.75 * f['hem'] + .45 * m + .5 * f['tide'] + .35 * f['eye'], 0, 1)
     c = np.clip(c, 0, 1)
-    c = c + (c.mean(1, keepdims=True) - c) * GREY                                         # thirty years of dust in the pile
+    c = c + (c.mean(1, keepdims=True) - c) * GREY
     return c, h, np.clip(rough, .3, 1), dirt.astype(F), (tooth > .5) * .7
 
 
 # ================================================================= everything that is not fur
-THREAD = {'brown': ('#4d3922', '#4d3922'), 'black': ('#26221f', '#26221f'), 'red': ('#7c4238', '#8f3a30'), 'white': ('#a89f8a', '#ddd6c6'), 'green': ('#5a6348', '#5f7048'), 'lace': ('#6a5a40', '#c0ab7c')}
+THREAD = {'brown': ('#4d3922', '#4d3922'), 'black': ('#26221f', '#26221f'), 'red': ('#5a2f28', '#8f3a30'), 'white': ('#a89f8a', '#ddd6c6'), 'green': ('#5a6348', '#5f7048'), 'lace': ('#6a5a40', '#c0ab7c')}
 BADGE = None
 
 
@@ -399,7 +374,7 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
             ro = .46 + .2 * n1
         elif mt == 'lens_inner':
             r = u[:, 1]
-            c = mix(hx('#0a0b10'), hx('#241c33'), np.exp(-((r - .010) / .003) ** 2))
+            c = mix(hx('#0a0b10'), hx('#241c33') if clean else hx('#1b1a1c'), np.exp(-((r - .010) / .003) ** 2))
             c = mix(c, hx('#15302c'), np.exp(-((r - .0055) / .002) ** 2) * .8)
             ro[:] = .12
         elif mt == 'blade':
@@ -431,7 +406,7 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
             ro[:] = .95
         elif mt == 'foam':
             w1, w2, wi = worley(p, 1 / .0045)
-            c = mix(hx('#a08347'), hx('#6d5428'), np.clip(.5 + 1.3 * n1 + (w1 - .5) * .5, 0, 1))
+            c = mix(hx('#a08347'), hx('#6d5428'), np.clip(.5 + 1.3 * n1 + (w1 - .5) * .5, 0, 1)) if clean else mix(hx('#4b3d26'), hx('#2c2317'), np.clip(.5 + 1.3 * n1 + (w1 - .5) * .5, 0, 1))      # old foam goes brown and crumbles
             c = mix(c, hx('#2d2416'), smooth(.25, .05, w1) * .7)
             h = w1 * .0012
             ro[:] = .97
@@ -460,6 +435,18 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
             if not clean:
                 c = mix(c, hx('#6d5638'), np.exp(-(sm / .0045) ** 2) * np.clip(.40 + n2, 0, .7))
                 c = mix(c, hx('#5b482f'), np.clip((.70 - a) * 1.2, 0, .55))
+                c = mix(c, c.mean(1, keepdims=True) * np.array([.98, .95, .88], F), .45)                       # the warmth has gone out of the lacquer
+                pal = smooth(.006, -.012, l[:, 2]) * np.clip(.62 + 1.5 * NB.fbm(l + 3 * u[:, 1:2], 55, 3), 0, 1)
+                pal = np.maximum(pal, np.exp(-(tip / .020) ** 2) * .75 * np.clip(.7 + n2 + n1, 0, 1))
+                c = mix(c, hx('#33291d'), pal * .72)                                                            # palms and finger ends: grease, black in every joint
+                c = mix(c, hx('#2a1712'), np.exp(-(sm / .0024) ** 2) * np.clip(.45 + 1.2 * n1, 0, .85))          # what will not come out of the joints
+                cf = smooth(.020, -.055, l[:, 0]) * np.clip(.75 + 1.2 * n1, 0, 1)
+                c = mix(c, hx('#3c2f21'), cf * .62)                                                             # the sleeve has coloured the wrist
+                hc = NC.ridged(l * np.array([.5, 1, 1], F) + 7 + 3 * (u[:, 1:2] > 0), 34, 3)
+                hl = smooth(.016, .004, hc) * smooth(-.10, .12, n1)
+                c = mix(c, hx('#17110c'), hl * .85)                                                             # cracks that have taken in dirt
+                h = h - hl * .0003
+                ro = np.clip(ro + .22 * pal + .15 * cf, .05, .9)
                 # chips: finger tips, knuckles, the edge of the wrist
                 e = np.exp(-(tip / .012) ** 2) * 1.0 + np.exp(-(wr / .006) ** 2) * .55 + .35 * np.exp(-(sm / .004) ** 2)
                 v = e * .80 + NB.fbm(l + 5 * u[:, 1:2], 210, 3) * .95 + NA.fbm(l + 2 * u[:, 1:2], 70, 2) * .5
@@ -499,13 +486,13 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
             ro[:] = .95
         elif mt == 'satin':
             s, t = u[:, 0], u[:, 1]
-            c0 = hx('#6b3f39') if not clean else hx('#9a4238')
+            c0 = hx('#4a2c2a') if not clean else hx('#9a4238')
             wv = np.sin(t * 260) * .5 + np.sin(s * 900) * .5
             c = c0 * (1 + .10 * wv + .35 * n1)[:, None]
             ed = np.minimum(t, 1 - t)
             c = c * (1 - .25 * smooth(.09, .05, ed) * smooth(.02, .05, ed))[:, None]
             if not clean:
-                c = mix(c, hx('#80685a'), np.clip(.35 + 1.1 * n1, 0, .7))                         # faded
+                c = mix(c, hx('#574a43'), np.clip(.35 + 1.1 * n1, 0, .7))                         # faded
                 wl = NB.fbm(p, 22, 3)
                 st = smooth(.05, .10, wl)
                 ring = np.exp(-((wl - .06) / .018) ** 2)
@@ -517,7 +504,7 @@ def paint_parts(names, pid, P, N, L, U, ao, clean):
             s, t = u[:, 0], u[:, 1]
             front = u[:, 2] > -.5
             tx = sample(badge_mask(), s, t) * front
-            c = mix(hx('#a3957a'), hx('#8b7b5e'), np.clip(.5 + 1.3 * n1, 0, 1)) if not clean else np.tile(hx('#dcd0b4'), (k, 1))
+            c = mix(hx('#857c69'), hx('#685d4a'), np.clip(.5 + 1.3 * n1, 0, 1)) if not clean else np.tile(hx('#dcd0b4'), (k, 1))
             felt = n2
             c = c * (1 + .3 * felt)[:, None]
             em = np.sin((s * 104 + t * 58 * .6) * 7.2)                                           # satin stitch

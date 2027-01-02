@@ -87,7 +87,7 @@ namespace OneWatching
         static async Awaitable DeckBot(StoryContext c, string plan, StorySpot seat, StorySpot crank, StorySpot letters)
         {
             await BotToDeck(c); bool sit = plan == "sit" || plan == "role" && I == 0 && !Alone; if (plan == "letters") { await BotUses(c, letters, () => Letters(c, I)); using (c.Goal("wait", "third_letters_rest")) await c.Until(() => false); }
-            if (sit) { await BotUses(c, seat, () => c.Two.Sits == I); using (c.Goal("look", "third_edge", ChairUp + Vector3.up * 2f)) await c.Until(() => false); } await BotTo(c, WindA, 1f); await c.Until(() => c.Two.Sits >= 0 || Alone); await BotHolds(c, crank, () => winch is { Down: true } || c.Two.Num(N) >= 1590);
+            if (sit) while (true) { if (c.Two.Sits != I) { await BotTo(c, ChairUp + new Vector3(-1f, 0f, 1f), .9f); await BotUses(c, seat, () => c.Two.Sits == I); } using (c.Goal("look", "third_edge", ChairUp + Vector3.up * 2f)) await c.Until(() => c.Two.Sits != I); await c.Wait(1f); } // who has got up sits down again await BotTo(c, WindA, 1f); await c.Until(() => c.Two.Sits >= 0 || Alone); await BotHolds(c, crank, () => winch is { Down: true } || c.Two.Num(N) >= 1590);
         }
         /// <summary>For the one in the chair, and only for him: over the edge the head of his friend, very still.</summary>
         static Transform HeadOver(StoryContext c)

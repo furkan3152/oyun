@@ -256,7 +256,7 @@ This is the only door in the game that says no (rule in `13-progression.md`), an
 8. Over his shoulder she sees the camera. A hand goes to her hair. "...Is it on right now?"
 9. Danny turns round. He comes to us, looks up into the lens like the seven-year-old in the last home video, and he is not afraid of us. "Okay. Close your eyes." **And the picture comes down to him.** By itself, half a beat late, slowly, as far as it can, the way a very tall man bends down to hear what somebody is saying. For the palm it is still a stretch.
 10. **[Film]:** the picture goes at once. If not, he waits two and a half seconds and knows us by now. "...The camera too." His palm comes up and covers the lens: headlights, red through his fingers, the edge of the bandage. Then black. In c4.92 his father did exactly this.
-11. **Black, sound only**, outdoors: "Is it off?" "Yeah. It's off." "You hungry?" "Starving." "Is there any pot roast left?" "Oh, honey. It's so dry." One car door. The other. The car leaves. Birds. `0 watching` stays for four seconds. Then that goes too.
+11. **Black, sound only**, outdoors: "Is it off?" "Yeah. It's off." "You hungry?" "Starving." "Is there any pot roast left?" "Oh, honey. It's so dry." One car door. The other. The car leaves. Birds. `0 watching` stays for four seconds. Then that goes too. The whole black lasts about a quarter of a minute: the steps start under the third line, the pot roast is said on the way to the car.
 
 **Last image:** light through his fingers. **Credits:** in silence with birds, no music until the last page. `Filmed by`, and nothing under it. **Coda:** ten seconds of voices on black after the last credit (3.7).
 **It heals through:** Mom. It costs her the thing she promised him. And through a man of 29 who let his mother pick him up.
@@ -386,6 +386,8 @@ The window with the plinths stays as **scenery**: Bellamy's window at night, sev
 **The very last thing after every ending**, when credits, officers and coda are over: black, one mouse click, `Views: 11`, and the number turns to `Views: 12`. No voice, no music, three seconds, then the menu. After the next ending it goes from 12 to 13. A new game shows the same number in c0.02, and there he wonders about it: "Twelve. Huh. Somebody new."
 
 "Wipe My Memory" removes all traces, the habits and the played endings. Streamer mode shows the same traces; none of them contains anything private.
+
+**Who quits behind the last picture** (credits, officers, coda) comes back exactly there with **Continue**: an ending that was reached is never played again and never lost. What was heard is not heard twice, the credits are not rolled again once they are through.
 
 **After the credits** the game goes to the menu, never straight into a new run. **Continue** then asks "From where?" and lists the chapters of this run by name, "As it was then. What came after it is lost.": each starts from its first checkpoint with everything that had been done by then, so another ending can be reached without the whole night: Chapter 4 for the text, Chapter 5 for the plinth and the hand. It shows no numbers and no hint. The next new game is the second playthrough of beat sheet 0.10.
 

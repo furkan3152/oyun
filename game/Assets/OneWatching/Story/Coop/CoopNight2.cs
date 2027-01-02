@@ -57,7 +57,7 @@ namespace OneWatching
         static void Gone(params string[] ids) { if (G.Authority) foreach (var i in ids) if (G.Enemies?.Mannequin(i) != null) G.Enemies.Despawn(i); }
         /// <summary>A thing in somebody's hands, drawn by every machine for itself: before his belt, and with him.</summary>
         static void Held(Transform t, int who, float forward = .42f, float up = .92f, float side = 0f) { var b = Body(who); if (!t || !b) return; t.position = b.position + b.forward * forward + b.right * side + Vector3.up * up; t.rotation = Quaternion.Euler(0f, b.eulerAngles.y, 0f); }
-        static GameObject Thing(StoryContext c, string type, Vector3 at, float yaw, string id) { var g = c.Spawn(type, at, yaw, "vision_" + id); if (g) foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; return g; } // both machines have their own: the net leaves everything with this name alone
+        static GameObject Thing(StoryContext c, string type, Vector3 at, float yaw, string id) { var g = c.Spawn(type, at, yaw, "vision_" + id); if (g) { foreach (var k in g.GetComponentsInChildren<Collider>(true)) k.enabled = false; foreach (var o in g.GetComponentsInChildren<UnityEngine.AI.NavMeshObstacle>(true)) o.enabled = false; /* what nobody bumps into shuts no way either: the drum between the two cut the walkway in half */ } return g; } // both machines have their own: the net leaves everything with this name alone
         /// <summary>A plain block, for what nobody has modelled yet: boards of the cab, a rib, a ring.</summary>
         static Transform Block(StoryContext c, string name, Vector3 at, Vector3 size, Color colour, Transform parent = null, PrimitiveType shape = PrimitiveType.Cube)
         {
@@ -66,6 +66,8 @@ namespace OneWatching
         }
         static Shader lit; static readonly Color Steel = new(.33f, .34f, .36f), Brass = new(.55f, .43f, .2f), Wood = new(.36f, .27f, .18f), Dark = new(.03f, .03f, .035f), Chalk = new(.8f, .79f, .74f);
         /// <summary>The automatic player goes there and stays. A goal that is moved is given anew, or he would stand where it was.</summary>
+        /// <summary>He goes there and comes back to it, whatever takes him away in between. Only for the work of one step: it ends with it.</summary>
+        static async Awaitable BotStays(StoryContext c, Vector3 at, float r = 1f) { while (true) { await BotTo(c, at, r); await c.Until(() => !c.Near(at, r + 1f)); } }
         static async Awaitable BotTo(StoryContext c, Vector3 at, float r = 1f) { using (c.Goal("goto", "two_way", at, r)) await c.Until(() => c.Near(at, r)); }
         static void Sound(StoryContext c, string sfx, Vector3 at, float vol = 1f, string caption = null, float pitch = 1f) { c.Sfx(sfx, at, vol, pitch); if (caption != null) c.Caption(caption, at, 2.2f); }
         /** both machines say what they heard; the figures and he hear it where it is decided */ static void Loud(StoryContext c, Vector3 at, float loud, int who) { if (c.Decides) G.Enemies?.MakeNoise(at, loud, who == I ? "player" : "partner"); }

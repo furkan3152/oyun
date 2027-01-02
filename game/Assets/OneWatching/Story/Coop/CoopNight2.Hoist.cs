@@ -98,7 +98,7 @@ namespace OneWatching
         /// <summary>He gets out, lifts the drum over the sill, puts it down gently, tag up, and straightens up. Those are the eight seconds they have.</summary>
         static async Awaitable Upstairs(StoryContext c)
         {
-            upAt = c.S.BeatTime; if (Auto && Above(I)) c.Beside(b => BotTo(b, AcrossUp, 2f)); bool him = c.Two.Num(Who) == Upper() + 1 && He is { Visible: true }; if (c.Decides && him) { He.SetPose("reach_low", .4f); } c.Sfx("cloth_move", GetsOffAbove, .8f); await c.Wait(3.4f); Sound(c, "put_down", DrumAbove, .9f); await c.Wait(1.6f); if (Above(I)) G.UI?.Toast(StoryContext.T("co2_03_sign_01"), 3f); if (c.Decides && him) { He.SetPose("stand", .4f); if (Body(Upper()) is { } t) He.LookAt(t); }
+            upAt = c.S.BeatTime; if (Auto && Above(I)) c.Beside(b => BotStays(b, AcrossUp, 2f)); bool him = c.Two.Num(Who) == Upper() + 1 && He is { Visible: true }; if (c.Decides && him) { He.SetPose("reach_low", .4f); } c.Sfx("cloth_move", GetsOffAbove, .8f); await c.Wait(3.4f); Sound(c, "put_down", DrumAbove, .9f); await c.Wait(1.6f); if (Above(I)) G.UI?.Toast(StoryContext.T("co2_03_sign_01"), 3f); if (c.Decides && him) { He.SetPose("stand", .4f); if (Body(Upper()) is { } t) He.LookAt(t); }
         }
         static async Awaitable HoistBot(StoryContext c)
         {

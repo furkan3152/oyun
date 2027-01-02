@@ -36,7 +36,7 @@ namespace OneWatching
         static void Apart3(StoryContext c, int outer)
         {
             if (G.Coop is { } o) { o.BehindSteel = (CoopRole)outer; c.OnLeave(() => { if (G.Coop != null) G.Coop.BehindSteel = null; }); }
-            c.Beside(async b => { while (true) { if (G.Player is { Dead: false } p && b.Me.y < 3f && Plays(I)) { float s = South(b.Me); if (outer == I && s < 23.2f) p.Teleport(OutThere, 0f); else if (outer != I && s > 25f && through6 <= 0f) p.Teleport(Shaft + new Vector3(0f, 0f, .7f), 180f); } await b.Frame(); } });
+            c.Beside(async b => { while (true) { if (G.Player is { Dead: false } p && Plays(I)) { float s = South(b.Me); /* the place to rest is still up at the hatch: from there nobody comes out to the car again */ if (outer == I && (s < 23.2f || b.Me.y > 3f)) p.Teleport(OutThere, 0f); else if (outer != I && b.Me.y < 3f && s > 25f && through6 <= 0f) p.Teleport(Shaft + new Vector3(0f, 0f, .7f), 180f); } await b.Frame(); } });
         }
 
         static void Told05(StoryContext c, int who, string act)
@@ -57,7 +57,7 @@ namespace OneWatching
         {
             if (Waits3) return false; int outer = Outer(c), inner = 1 - outer; bool here = Plays(inner), gone = !here && Alone; // gone: only the one outside is left, and somebody else is on the stairs
             bool sits = inner == I ? G.Coop is { Caught: true } : G.Coop is { PartnerCaught: true }; calls = sits && hornAt > 0f ? calls + c.Dt : 0f; if (calls > 1.2f) { calls = 0f; G.Coop.LetsGo(); } if (Is(c, HornOn)) { hornAt = 8f; if ((waits05 += c.Dt) > .8f) { waits05 = 0f; Loud(c, Shaft, 1f, outer); } }
-            if (Alone && outer != I) { alone05 += c.Dt; if (alone05 > 11f && !Seen(AtChain)) { alone05 = 0f; var f = Front(c); if (!Did(c, FrontWork.Jack)) c.Two.Set(N, (int)(f | FrontWork.Key | FrontWork.Trunk | FrontWork.Bar | FrontWork.Jack)); else if (!Did(c, FrontWork.Chain)) Told05(c, outer, "blow"); else Told05(c, outer, Did(c, FrontWork.Leaves) ? "wedge" : "leaves"); } }
+            if (Alone && outer != I) { if (Is(c, InCar | HornOn)) Set(c, InCar | HornOn, false); /* he has gone out of the night with his hand on the horn */ alone05 += c.Dt; if (alone05 > 11f && !Seen(AtChain)) { alone05 = 0f; var f = Front(c); if (!Did(c, FrontWork.Jack)) c.Two.Set(N, (int)(f | FrontWork.Key | FrontWork.Trunk | FrontWork.Bar | FrontWork.Jack)); else if (!Did(c, FrontWork.Chain)) Told05(c, outer, "blow"); else Told05(c, outer, Did(c, FrontWork.Leaves) ? "wedge" : "leaves"); } }
             if (!Is(c, HandGone)) { Offers(c, inner, gone); return false; } Hunts(c, inner, gone); Passing(c, inner);
             bool ready = Did(c, FrontWork.All & ~FrontWork.Bar); bool stands = gone || IsAt(inner, Shaft, 1.9f) && (Is(c, HasCrank) || inner == I && G.Things?.Has(Crank) == true || inner != I && G.Things?.Where(Crank) == ThingAt.Other); return ready && stands && !Is(c, InCar);
         }
@@ -119,7 +119,7 @@ namespace OneWatching
         // ---- outside
         static async Awaitable OutThere05(StoryContext c)
         {
-            c.Music(MusicState.None, 3f); Say(c, Landed); var head = HeadOver(c); void Goal05() => c.ObjectiveAt("co3_05_ui_01", Did(c, FrontWork.Jack) ? AtChain : CarAt, "co3_05_ui_01_hint"); Goal05(); bool drives = false, honks = false, looked = false; float up = 0f, sent = 0f; Pinned seat = null; var drive = new DriveOut(); drive.Set(c.Two.Num(A) / 1000f); var blows = new ChainBlows(); blows.Set(c.Two.Num(M)); int engine = -1; Thing(c, "car_key", car05.Place(-.85f, 1.45f, .62f), 0f, "key_on_tire"); bool key = Did(c, FrontWork.Key); Vector3 eyeIn() => car05.Place(-.36f, -.1f, 1.12f);
+            if (Is(c, InCar)) Do(c, "out"); if (Is(c, HornOn)) Do(c, "horn0"); /* whoever drops out at the wheel comes back beside the car, and nobody sits in it until he gets in again */ c.Music(MusicState.None, 3f); Say(c, Landed); var head = HeadOver(c); void Goal05() => c.ObjectiveAt("co3_05_ui_01", Did(c, FrontWork.Jack) ? AtChain : CarAt, "co3_05_ui_01_hint"); Goal05(); bool drives = false, honks = false, looked = false; float up = 0f, sent = 0f; Pinned seat = null; var drive = new DriveOut(); drive.Set(c.Two.Num(A) / 1000f); var blows = new ChainBlows(); blows.Set(c.Two.Num(M)); int engine = -1; Thing(c, "car_key", car05.Place(-.85f, 1.45f, .62f), 0f, "key_on_tire"); bool key = Did(c, FrontWork.Key); Vector3 eyeIn() => car05.Place(-.36f, -.1f, 1.12f);
             void Once(string id, Func<Vector3> at, string text, FrontWork gives, FrontWork needs, string act, string sfx) => Place(c, id, at, text, () => !drives && !Did(c, gives) && Did(c, needs), once: false, used: _ => { c.Sfx(sfx, at(), .9f); c.Anim("hand_reach", .2f); Do(c, act); c.S.Progress(); Kit.Later(.6f, Goal05); });
             Once("third_key", () => car05.Place(-.85f, 1.45f, .62f), "ui_player_take_car_key", FrontWork.Key, FrontWork.None, "key", "keys_jingle"); Once("third_trunk", () => car05.Place(0f, -2.3f, .95f), "co3_05_ui_06", FrontWork.Trunk, FrontWork.Key, "trunk", "car_door_open"); Once("third_bar", () => car05.Place(.25f, -2.1f, .8f), "co3_05_ui_07", FrontWork.Bar, FrontWork.Trunk, "bar", "handle_ground"); Once("third_jack", () => car05.Place(-.3f, -2.1f, .8f), "co3_05_ui_08", FrontWork.Jack, FrontWork.Bar, "jack", "handle_ground");
             Once("third_leaves", () => ChainAt + Vector3.up * 1.1f, "co3_05_ui_10", FrontWork.Leaves, FrontWork.Chain, "leaves", "handle_ground"); Once("third_wedge", () => ChainAt + new Vector3(.8f, .4f, 0f), "co3_05_ui_11", FrontWork.Wedged, FrontWork.Leaves, "wedge", "door_wedge");
@@ -137,12 +137,12 @@ namespace OneWatching
         }
         static async Awaitable OutBot(StoryContext c, StorySpot chain, StorySpot getIn, StorySpot getOut, StorySpot go, StorySpot horn, Func<bool> sits)
         {
-            async Awaitable Use3(string id, Vector3 at, FrontWork f) { while (!Did(c, f)) using (c.Goal("interact", id, at, 1.3f)) await c.Until(() => Did(c, f), 25f); }
+            async Awaitable Outs() { while (sits()) using (c.Goal("interact", getOut.Id, getOut.Focus, 2f)) await c.Until(() => !sits(), 8f); } async Awaitable Use3(string id, Vector3 at, FrontWork f) { while (!Did(c, f)) { await Outs(); using (c.Goal("interact", id, at, 1.3f)) await c.Until(() => Did(c, f) || sits(), 25f); } }
             await Use3("third_key", car05.Place(-.85f, 1.45f, .62f), FrontWork.Key); if (BotPlan.Tonight is { Drives: true }) { while (!sits()) using (c.Goal("interact", getIn.Id, getIn.Focus, 1.3f)) await c.Until(sits, 25f); using (c.Goal("look", "third_road", LotLine + Vector3.up)) await c.Wait(1f); while (true) using (c.Goal("hold", go.Id, default, 9f)) await c.Wait(13.5f); }
             await Use3("third_trunk", car05.Place(0f, -2.3f, .95f), FrontWork.Trunk); await Use3("third_bar", car05.Place(.25f, -2.1f, .8f), FrontWork.Bar); await Use3("third_jack", car05.Place(-.3f, -2.1f, .8f), FrontWork.Jack);
-            await BotHolds(c, chain, () => Did(c, FrontWork.Chain)); await Use3("third_leaves", ChainAt + Vector3.up * 1.1f, FrontWork.Leaves); await Use3("third_wedge", ChainAt + new Vector3(.8f, .4f, 0f), FrontWork.Wedged); while (true)
+            while (!Did(c, FrontWork.Chain)) { await Outs(); await BotHolds(c, chain, () => Did(c, FrontWork.Chain) || sits()); } await Use3("third_leaves", ChainAt + Vector3.up * 1.1f, FrontWork.Leaves); await Use3("third_wedge", ChainAt + new Vector3(.8f, .4f, 0f), FrontWork.Wedged); while (true)
             {
-                bool sat() => G.Coop is { PartnerCaught: true }; int led = c.Two.Num(Leg); using (c.Goal("wait", "third_friend_" + led)) await c.Until(() => sat() || c.Two.Num(Leg) != led); if (!sat()) continue; // he can hear the horn
+                bool sat() => G.Coop is { PartnerCaught: true }; int led = c.Two.Num(Leg); using (c.Goal("wait", "third_friend_" + led)) await c.Until(() => sat() || c.Two.Num(Leg) != led); if (!sat()) { await Outs(); continue; } // he can hear the horn
                 await c.Wait(3f); while (sat()) using (c.Goal("hold", horn.Id, horn.Focus, 1.3f)) await c.Until(() => !sat(), 12f);
                 while (sits()) using (c.Goal("interact", getOut.Id, getOut.Focus, 2f)) await c.Until(() => !sits(), 8f); // the horn can be reached from the seat as well
             }
