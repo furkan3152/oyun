@@ -92,12 +92,12 @@ namespace OneWatching
 
         static async Awaitable FourFeeds(StoryContext c)
         {
-            if (c.Speedrun) c.Clip("N09", () => Monitor(5) + Vector3.up * .4f, 26f, 8f); c.Objective("c4_05_ui_04", "console_fuse"); using var film = new Filmed(c, 0f, false); c.Beside(EmptyChair); var print = Off("panel_bellamys", .02f, .47f, 1.3f); if (G.World != null && !G.World.Prop("panel_print")) c.Spawn("blood_finger_tips", print, StoryContext.At("panel_bellamys").Yaw + 180f, "panel_print");
+            if (c.Speedrun) c.Clip("N09", () => Monitor(5) + Vector3.up * .4f, 26f, 8f); using var film = new Filmed(c, 0f, false); c.Beside(EmptyChair); var print = Off("panel_bellamys", .02f, .47f, 1.3f); if (G.World != null && !G.World.Prop("panel_print")) c.Spawn("blood_finger_tips", print, StoryContext.At("panel_bellamys").Yaw + 180f, "panel_print");
             c.Beside(async b => { await b.LookAt(Monitor(StoreAt), .7f, 9f); await b.Until(() => !b.S.Speaking); await b.Say("c4_05_danny_06"); });
             float told = 0f; bool Gone() { bool away = c.Room != "security" && !c.Near("security_desk", 11f); if (!away) told += c.Dt; return away && told > 6f; } /* whoever was out when it began has refused nothing */ await c.Race(Work, async b => await b.Until(Gone)); // nobody stops him if he leaves it in
             async Awaitable Work(StoryContext b)
             {
-                bool had = Pulled; await b.PullConsoleFuse(); if (!had) { await b.Wait(.6f); await b.Say("c4_05_danny_05"); }
+                bool had = Pulled; if (!had) await b.Race(Follow, async d => await d.Until(() => Pulled)); /* he may have had the fuse in his hand meanwhile */ had |= b.Early; b.Objective("c4_05_ui_04", "console_fuse"); await b.PullConsoleFuse(); if (!had) { await b.Wait(.6f); await b.Say("c4_05_danny_05"); }
                 b.Beside(async d => { await d.Until(() => Chosen > 0 && (NightWork.Now?.Sections?.Percent ?? 0) >= 40); await d.Until(() => !d.S.Speaking); await d.Say("c4_05_danny_01"); });
                 await b.Race(d => d.ChooseSections(), async d => { while (true) { await d.Idle(45f); if (Chosen >= ConsoleSections.Carries) return; TwoSections(false); await d.Wait(1f); } }); await b.Wait(b.Early ? 1.5f : 7f); await b.Until(() => !b.S.Speaking, 8f); await Hand(b);
             }

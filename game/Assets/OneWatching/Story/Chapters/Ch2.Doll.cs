@@ -5,7 +5,7 @@ namespace OneWatching
     // c2.04. The information desk, still in order. Then a voice behind a grille, and for two minutes somebody needs him. And the evening of June 13, 1996, on a tape under the counter.
     public sealed partial class Ch2
     {
-        const string Sits = "echo_sits", Rung = "bell_rung";
+        const string MapRead = "map_read", Sits = "echo_sits", Rung = "bell_rung";
         static bool InShop(StoryContext c) => c.Room == "toy_kingdom";
 
         // ---- the desk: a handle on its hook, a torch in its cradle, a walkie-talkie with its light on, a map, a bell. He may help himself whenever he comes by
@@ -40,7 +40,7 @@ namespace OneWatching
         }
         static async Awaitable ReadsMap(StoryContext c)
         {
-            G.UI?.Toast(StoryContext.T("c2_04_ui_map"), 2.2f); c.Sfx("paper_slide", G.Player?.EyePos, .8f); G.UI?.AddNote("note_01"); G.UI?.ShowNote("note_01"); await c.Wait(1.6f); await Quiet(c); await c.Say("c2_04_danny_01");
+            G.UI?.Toast(StoryContext.T("c2_04_ui_map"), 2.2f); c.Sfx("paper_slide", G.Player?.EyePos, .8f); c.Set(MapRead, true); G.UI?.AddNote("note_01"); G.UI?.ShowNote("note_01"); await c.Wait(1.6f); await Quiet(c); await c.Say("c2_04_danny_01");
         }
         /// <summary>It goes through the whole dark building. It comes back from the far end, and that is all that comes.</summary>
         static async Awaitable RingForService(StoryContext c, Vector3 at)
@@ -89,9 +89,9 @@ namespace OneWatching
             // Two steps overhead. Above this gallery is only the roof.
             c.Beside(async b => { if (Below(b, "exit_corridor_start")) return; await b.Until(() => b.Room == "concourse_f" || Below(b, "exit_corridor_start"), 60f); if (b.Room != "concourse_f" || !b.First("steps_overhead")) return; await b.Wait(1.8f); var over = b.Me + Vector3.up * 4.6f; b.Sfx("steps_above", over, .8f); b.Caption("cap_peeky_step", over); await b.Wait(4f); });
             c.Beside(AtTheGrille); bool quietly = c.Early;
-            bool Missing() => !HasIt("walt_map") || !c.Get(Squeezed, false); var grille = G.World?.Door("d_toys"); bool Closed() => grille != null && !grille.Passable && !InShop(c) && c.Room != "toys_stock";
+            bool KnowsMap() => HasIt("walt_map") || c.Get(MapRead, false); /* he has read it and may hang it back */ bool Missing() => !KnowsMap() || !c.Get(Squeezed, false); var grille = G.World?.Door("d_toys"); bool Closed() => grille != null && !grille.Passable && !InShop(c) && c.Room != "toys_stock";
 
-            await Steps(c, () => !c.Get(Squeezed, false) && Closed() && !HasIt("winding_handle") ? Take("winding_handle") : !HasIt("walt_map") ? Take("walt_map") : default);
+            await Steps(c, () => !c.Get(Squeezed, false) && Closed() && !HasIt("winding_handle") ? Take("winding_handle") : !KnowsMap() ? Take("walt_map") : default);
             while (!c.Get(Squeezed, false))
             {
                 if (Closed()) await c.Race(async b => await b.Wind("d_toys"), async b => await b.Until(() => !Closed() || b.Get(Squeezed, false)));

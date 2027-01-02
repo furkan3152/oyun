@@ -42,10 +42,11 @@ namespace OneWatching
         {
             Below(c, "storage_door", MusicState.Dread); PutStock(int.MaxValue); for (int i = 0; i < cords.Length; i++) { var l = Lamp(cords[i].plan, cords[i].old); if (l != null) { l.Blink(0f, 0f); l.On = i == 1; } }
             // the one who waits on the bench has been waiting for a while
-            c.Spawn("blood_temple_run", StockAt(OnTheBench) + new Vector3(-.12f, 1.22f, .04f), 270f, "blood_bench", true); foreach (var (f, _) in tags) c.Spawn("tag_foot", StockAt(f) + new Vector3(.12f, .06f, -.1f), f * 23 % 40, "tag_" + stockIds[f], true);
+            c.Spawn("blood_temple_run", StockAt(OnTheBench) + new Vector3(-.12f, 1.22f, .04f), 270f, "blood_bench", true); foreach (var (f, _) in tags) c.Spawn("tag_foot", StockAt(f) + new Vector3(.12f, .06f, -.1f), f * 23 % 40, "tag_" + stockIds[f], true); PutRail(c, c.Speedrun || c.Get(RailAside, false));
         }
         static void StoreEnd(StoryContext c)
         {
+            PutRail(c, true); // on the other side nobody finds the door barred, whichever way he has taken
             // Whoever has started to walk goes home when nobody looks, and so does whoever has stood in a gap. The ones he has ticked never started.
             for (int i = 0; i < Standing; i++) if (Stock(i) is { } m && (m.State is MannequinState.Hunting or MannequinState.Stalker || m.State == MannequinState.Prop && i != Fallen && Flat(m.Transform.position, StockAt(i)) > .6f)) m.State = MannequinState.Returned;
         }
@@ -53,7 +54,7 @@ namespace OneWatching
         /// <summary>What one visit to the store knows. Nothing of it is needed later but what stands in the flags.</summary>
         sealed class Count
         {
-            public ulong Ticked; public int Ticks, Who = Odd, Near = -1; public bool Found, Turned; public float CalmUntil, Next = 25f; public readonly float[] Looked = new float[Standing + 1]; public readonly List<int> Burning = new() { 1 }, Busy = new(); public int Walking; public Gap[] Shut; public bool Still, Wakes;
+            public ulong Ticked; public int Ticks, Who = Odd, Near = -1; public bool Found, Turned; public float CalmUntil, Next = 25f; public readonly float[] Looked = new float[Standing + 1]; public readonly List<int> Burning = new() { 1 }, Busy = new(); public int Walking; public Gap[] Shut; public bool Still, Wakes, Rolls, Held; public Tally Tally; /** how far the coats have been rolled from the door, 0 to 1 */ public float Rail;
             public bool Has(int i) => (Ticked >> i & 1) != 0; public void Tick(int i) { if (Has(i)) return; Ticked |= 1ul << i; Ticks++; }
         }
         static bool Burns(Count n, int row) => n.Burning.Contains(row);
@@ -64,7 +65,7 @@ namespace OneWatching
             string version = c.Version("8"); var n = new Count(); if (ulong.TryParse(c.Get(Ticks, ""), out var had)) { for (int i = 0; i <= Odd; i++) if ((had >> i & 1) != 0) n.Tick(i); } n.Found = c.Get(HoldFound, false);
             c.Objective("c3_02_ui_01", "studio_door", "c3_02_ui_01_hint"); c.SideRoom("workshop"); c.Clip("N05", () => StoryContext.Up("storage_center", 1.35f), 24f, 11f);
             WhenFilmed(c, "N05", (.4f, "c3_02_n05_06"), (1.6f, "c3_02_n05_04"), (3.2f, "c3_02_n05_08"), (4.6f, "c3_02_n05_01"), (5.8f, "c3_02_n05_02"), (7.6f, "c3_02_n05_10"), (9.4f, "c3_02_n05_05"), (11.4f, "c3_02_n05_03"), (13.4f, "c3_02_n05_09"), (15.6f, "c3_02_n05_07"));
-            Cords(c, n); PlaceOdd(c, version, n); if (c.NG) Figure("stock_62", By("storage_center", spare[0].x, spare[0].y), 4f, "arms_crossed");
+            Cords(c, n); Rail(c, n); PlaceOdd(c, version, n); if (c.NG) Figure("stock_62", By("storage_center", spare[0].x, spare[0].y), 4f, "arms_crossed");
             var tag = new StorySpot("tag", () => TagAt(n), () => StoryContext.T("c3_02_ui_tag")) { Range = 1.9f, Once = false, When = () => n.Near >= 0 && !n.Has(n.Near) && (G.Things?.Def("chalk") == null || G.Things.Has("chalk")), Used = _ => Ticked(c, version, n) }.Add(); c.OnLeave(tag.Dispose);
             c.Beside(b => Gaps(b, n)); c.Beside(b => Crosses(b, n)); LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
             await c.Until(() => Through(c));
@@ -110,7 +111,7 @@ namespace OneWatching
                     var m = Stock(i); Vector3 at = m != null ? m.Transform.position : i == Odd ? OddAt(version, n) : StockAt(i); float d = Flat(at, c.Me); if (d > 12f) continue; float a = p.GazeAngle(at + Vector3.up * (d < 2.4f ? .5f : 1.3f));
                     if (d < near && a < 48f) { near = d; best = i; } if (a < centre && Shown(at)) { centre = a; seen = i; }
                 }
-                n.Near = best; if (seen >= 0) n.Looked[seen] += step; if (n.Found || moved) continue; first = Among(c.Room, "mannequin_storage") ? first + step : first;
+                n.Near = best; if (seen >= 0) n.Looked[seen] += step; if (n.Found || moved || n.Tally != null) continue; first = Among(c.Room, "mannequin_storage") ? first + step : first;
                 // It has moved, or it has not. Only one of the sixty-one ever does, and only once.
                 if (version == "look+" && n.Ticks >= 3) { int most = -1; for (int i = 0; i < Standing; i++) if (i != OnTheBench && i != Fallen && !n.Has(i) && (most < 0 || n.Looked[i] > n.Looked[most])) most = i; if (most >= 0) { n.Who = most; moved = true; } }
                 else if (Stock(Odd) is { } o && Hidden(o.Transform.position))

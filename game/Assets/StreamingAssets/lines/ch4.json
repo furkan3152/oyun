@@ -651,6 +651,74 @@
     "beat": "c4.05_four_feeds",
     "when": "the storage feed shows an empty hall"
   },
+  "c4_05_danny_07": {
+    "who": "danny",
+    "text": "There. ...He's making a bed.",
+    "dir": "leans towards the screen, low; whatever he had expected, it was not this",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he has found him on a monitor"
+  },
+  "c4_05_danny_08": {
+    "who": "danny",
+    "text": "He felt that. Okay. Short looks.",
+    "dir": "breath held, then quick and practical; has just looked away himself",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the first camera has been turned to the wall"
+  },
+  "c4_05_danny_09": {
+    "who": "danny",
+    "text": "That one's not on Gary's list.",
+    "dir": "reads the number on the monitor, slower with every word",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "the grey monitor shows a teenager's room"
+  },
+  "c4_05_danny_10": {
+    "who": "danny",
+    "text": "He went in the closet. ...He's still in the closet.",
+    "dir": "the first half reports, the second half, after a while, does not",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he saw him go in"
+  },
+  "c4_05_danny_11": {
+    "who": "danny",
+    "text": "Where'd you go. Where'd you go?",
+    "dir": "eyes jump from screen to screen; the second time it is a real question",
+    "vo": true,
+    "audio_note": "small office",
+    "beat": "c4.05_four_feeds",
+    "when": "he has lost him"
+  },
+  "c4_05_cap_01": {
+    "who": "ui",
+    "text": "[a dead monitor comes on, {direction}]",
+    "vo": false,
+    "beat": "c4.05_four_feeds",
+    "when": "the room camera"
+  },
+  "c4_05_ui_08": {
+    "who": "ui",
+    "text": "See where he goes",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.05_four_feeds",
+    "when": "objective"
+  },
+  "c4_05_ui_08_hint": {
+    "who": "ui",
+    "text": "Find him on the monitors. Look, then look away.",
+    "vo": false,
+    "kind": "objective_hint",
+    "beat": "c4.05_four_feeds",
+    "when": "after a while without progress"
+  },
   "c4_06_ui_01": {
     "who": "ui",
     "text": "Get back to Bellamy's",
@@ -1469,6 +1537,14 @@
     "vo": true,
     "beat": "c4.21_good_night",
     "when": "after the hand under the bed, once he is gone"
+  },
+  "c4_21_danny_05": {
+    "who": "danny",
+    "text": "He went in there. And then he was downstairs.",
+    "dir": "whisper, putting it together; almost pleased, then not",
+    "vo": true,
+    "beat": "c4.21_good_night",
+    "when": "in front of the closet, if he saw it on the monitor"
   },
   "c4_21_cap_01": {
     "who": "ui",

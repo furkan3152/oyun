@@ -141,6 +141,7 @@ So that nobody repairs the same place twice. Points are those of "From the last 
 - **Seen on 2 January, 10:10 (p_*):** c5.03 with the headphones gone is superb (p_c5_03 e004). c4.21 (p_d6): the torch helps on the boards, but he himself is still only a red ear in the black (e001, e003), and the stretch after it is black. c5.04 001/007: what fills the view at 0:47? c4.22: the attendant stands with his face between two posts, the eight plates are not seen.
 - **Seen on 2 January, 10:30 (p_c2_22):** the washroom with his mirror image is very strong (004 to 006), the usher before screen 2 too (025). Faults: (1) c2.22 in the cubicle, 007 to 012: 75 seconds of plain black, the view stands on a bare wall. The gap under the door with the lamp going on and off and the two worn shoes IS this scene: the view in `hide_stall_w` has to rest on the gap, and the light must come through it. (2) From c2.07 on he carries a lit white slab in the left hand (left half a strip of coloured shop names, right half empty; the map with wrong texture coordinates, and far too bright?) and the box SIX CARTRIDGE FUSES in the right one, for minutes, through c2.23, c2.08, c2.09, in place of the torch. The map belongs in the hand only while he reads it, the fuses in the bag after they were taken; the right hand is for the torch. (3) c2.09 028 to 034: for over a minute the view stands on the same wall with the reddish spot of the projector; is this the place where one waits, and is there something to see?
 - **Seen on 2 January, 11:50 (r_*):** c5.03 over him (e005), c2.05 the crouched figure (010), c2.09 the empty house with the film (004 to 008), c2.04: very strong. Left: c4.21 still hardly shows him (e001: a red ear; e004, e007: plain black, e016 and e019 in the death too); c3.06 003 black brick; c3.21 006; c5.05 002, 004: the view stands on a wall edge with two claw hands at both sides and the call from his mother before it; c4.22 the door stands with the ray on the floor, the plates are not in the picture (may be the idle player). c2.04 006: the dolls' boxes too bright still, acceptable.
+- **first:measure DONE (2 January):** habit, five nights, table and the list of scenes that fall short: section "First-time player".
 - **First-time player (first:measure, then deep:two, deep:three, deep:four, first:check):** how long a person needs, and depth for the scenes that fall short. They own `Story/Chapters/Ch1*` to `Ch5*` for new content from now on; the picture team keeps light, deaths and bodies.
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
@@ -370,6 +371,170 @@ Tests outside the engine: Story 168 of 168, World 143 of 143, Net 93 of 93 (befo
 - c5.02 kills at high speed and not at real speed.
 
 **Not proven:** the night for two with these changes (read, not played); pictures, sound, fear; real low frame rates (speed 4 gives steps up to 0.3 s, coarser than the game allows itself); the phone level was not compiled on its own.
+
+## First-time player
+DONE (2 January): the habit `first` of the automatic player, five whole nights with it. It is a model of a person, not a person. No scene was changed.
+
+**In short:** planned 158 minutes, straight 73, somebody who plays for the first time about 92 (quick) to 127 (careful). Most is missing in c3.02, c4.21, c2.05, c5.05 and c4.10. c2.07 is too hard for somebody slow.
+
+**How it was measured.** `-habit first -pace 0` (quick, used to such games) or `1` (slow, careful): an automatic player who knows nothing but what the game has told him. Code: `Core/FirstTime.cs` (all numbers), `Core/AutoplayBot.First.cs` (what he does), `Minigames/Logic/FirstHands.cs` (his hands at the repairs). Every second he stands still has a name; the log counts them for each scene (`FIRST c2.01 listens=…`) and says what he looks for and why (`LOOKS FOR …`). No number was chosen for the sake of the length; the planned 158 minutes appear nowhere in it.
+
+| What he does | Quick | Careful | Why |
+|---|---|---|---|
+| Reads pages, orders, captions, choices | 240 words a minute | 200 | measured: adults read 200 to 260, silently |
+| Opens a page, finds the first word; half of it again to put it away | 0.6 s | 1.4 s | judged |
+| Answers what he waits for | 0.3 s | 0.7 s | measured: simple reaction 0.25, with a choice 0.35 to 0.6 |
+| Answers what he did not expect | 0.7 s | 1.8 s | measured for the lower end, judged above |
+| Points at something | 0.1 s and 0.10 s for every doubling of distance over width | 0.20 s | measured (Fitts) |
+| Finds one among several | 0.15 s for each, half of them | 0.4 s | one or two looks of a quarter second |
+| A press or a drag goes wrong | 4 of 100 | 10 of 100 | 4 is the usual rate of pointing; the rest judged |
+| Takes one of two alike | 5 of 100 | 15 of 100 | judged |
+| A room he has not been in, by day and again by night | 1.5 s | 4 s, a quarter more in the dark | the camera goes across it; judged |
+| A new order: what does he want of me | 0.6 s | 2 s | judged |
+| Which way was that | 0.8 s | 3 s | judged |
+| Looks at a place where it might be | 0.8 s | 2.4 s | judged |
+| Wrong places before he finds it: in the room he is in | 1 | 5 | judged; only if he does not see it (lit and in view within 22 m, or dark within 7 m) |
+| Wrong rooms, when a word names the place and signs hang there | 0 | 2 | judged |
+| Wrong rooms, when neither word nor sign points there | 1 | 4 | judged; the nearest he can walk to |
+| A noise: he stands and listens | 1.5 s | 5 s | judged; at most every 12 s, and less often for each further one |
+| Stays hidden after nobody is heard | 3 s | 12 s | judged |
+| Stops for a sentence of somebody else | 1 of 5 | 3 of 5 | judged; otherwise he walks at 85 or 55 of 100 while he reads |
+| Walks | 96 of 100 | 85 of 100; in the dark where he has never been 60 | judged; runs only when hunted or told to |
+| Uses what he comes by | 35 of 100 | 85 of 100 | judged; each thing once |
+| Tries a locked door | 1 of 5 | 3 of 5 | judged; each door once |
+| Looks at a message | 1 of 2 | 19 of 20 | judged |
+| The page of his death | 3 s | 8 s | judged |
+
+At a repair he first reads the line at the foot and the plate (the numbers of eight breakers, the tags of the wires, the path of the film), then he searches, moves, rests a moment before he presses, slips, mixes up. Where only a needle answers him he sees it late and turns too far. At the television there is nothing but snow while one knob is wrong, so he turns one from end to end and the other a little. What he has worked out before he died he works out faster: a little under half of the thinking is left after each death, never less than a fifth.
+
+Seconds for one repair, mean of 12 (Creator):
+
+| Repair, level | Machine | Quick | Careful |
+|---|---|---|---|
+| Wires 1 / 2 / 3 | 8 / 10 / 13 | 17 / 23 / 30 | 29 / 39 / 55 |
+| Fuses 1 / 2 / 3 | 2 / 3 / 4 | 14 / 21 / 28 | 30 / 47 / 61 |
+| Breakers 1 / 2 / 3 | 1 / 1 / 2 | 11 / 22 / 30 | 21 / 43 / 65 |
+| Valve 1 / 2 / 3 | 5 / 6 / 12 | 10 / 12 / 19 | 12 / 14 / 23 |
+| Door code | 1 | 9 | 19 |
+| Television, 1 / 2 / 3 knobs | 3 / 4 / 4 | 7 / 26 / 313 | 10 / 43 / 380 |
+| Crank 1 / 2 / 3 | 11 / 12 / 18 | 15 / 17 / 22 | 24 / 25 / 31 |
+| Film 1 / 2 / 3 | 2 / 3 / 3 | 14 / 18 / 20 | 26 / 32 / 37 |
+
+**Seconds for each scene** (deaths in brackets; what is played again after a death is in the time; "straight" is the whole night of the straight automatic player from "The whole night, checked by somebody who built none of it"). The last column: the middle of quick and careful, in hundredths of the plan.
+
+| Scene | Planned | Straight | Quick, 1 and 2 and 3 | Careful, 1 and 2 | Middle of plan |
+|---|---|---|---|---|---|
+| c0.01 | 60 | 54 | 54, 54, 54 | 54, 54 | 89 % |
+| c0.02 | 120 | 89 | 88, 88, 86 | 89, 89 | 73 % |
+| c0.03 | 150 | 116 | 122, 123, 124 | 128, 128 | 83 % |
+| c1.01 | 150 | 94 | 99, 100, 100 | 105, 103 | 67 % |
+| c1.02 | 150 | 58 | 60, 61, 60 | 59, 58 | 39 % |
+| c1.21 | 120 | 93 | 124, 121, 121 | 175, 175 | 123 % |
+| c1.03 to c1.06 | 270 | 109 | 136, 135, 135 | 207, 206 | 63 % |
+| c1.07 | 120 | 72 | 76, 81, 77 | 121, 122 | 83 % |
+| c1.08 | 180 | 153 | 150, 149, 151 | 151, 151 | 83 % |
+| c1.09 | 210 | 83 | 170, 152, 152 | 303, 316 | 111 % |
+| c1.10 | 90 | 63 | 87, 74, 74 | 93, 93 | 95 % |
+| c1.11 | 150 | 58 | 92, 94, 93 | 153, 157 | 82 % |
+| c1.12 | 90 | 42 | 49, 48, 47 | 57, 58 | 58 % |
+| c2.01 | 120 | 40 | 40, 40, 40 | 43, 40 | 34 % |
+| c2.21 | 90 | 23 | 45, 48, 50 | 60, 61 | 59 % |
+| c2.02 | 150 | 137 | 156, 98, 162 | 168, 174 | 103 % |
+| c2.03 | 120 | 48 | 48, 67, 50 | 48, 47 | 42 % |
+| c2.04 | 210 | 54 | 118, 78, 67 | 279, 170 | 74 % |
+| c2.05 | 270 | 31 | 88, 77, 76 | 120, 97 | 34 % |
+| c2.06 | 150 | 23 | 37, 34, 34 | 51, 48 | 28 % |
+| c2.22 | 150 | 159 | 185, 201, 214 | 290, 308 | 166 % |
+| c2.07 | 240 | 35 | 134 (1), 112 (1), 191 (2) | 467 (5), 373 (3) | 117 % |
+| c2.23 | 60 | 63 | 68, 68, 70 | 89, 90 | 132 % |
+| c2.08 | 90 | 14 | 27, 29, 30 | 47, 46 | 41 % |
+| c2.09 | 240 | 106 | 124, 127, 124 | 148, 146 | 56 % |
+| c2.10 | 150 | 60 | 60, 59, 60 | 66, 68 | 42 % |
+| c3.01 | 150 | 75 | 76, 76, 76 | 88, 94 | 55 % |
+| c3.02 | 270 | 21 | 43, 43, 56 | 42, 49 | 17 % |
+| c3.03 | 210 | 86 | 110, 108, 110 | 118, 136 | 56 % |
+| c3.21 | 210 | 24 | 127, 125, 129 | 214, 222 | 82 % |
+| c3.04 | 150 | 103 | 26, 180, 6 | 63, 73 | 46 % |
+| c3.05 | 150 | 53 | 38, 68, 37 | 48, 52 | 32 % |
+| c3.06 | 60 | 14 | 20, 17, 18 | 35, 25 | 40 % |
+| c3.07 | 210 | 65 | 170 (2), 137 (1), 75 | 85, 70 | 48 % |
+| c3.08 | 90 | 18 | 27, 30, 26 | 41, 84 | 50 % |
+| c3.09 | 180 | 81 | 80, 80, 78 | 79, 78 | 43 % |
+| c3.10 | 150 | 78 | 110, 110, 81 | 110, 110 | 70 % |
+| c3.11 | 30 | 96 | 70, 70, 67 | 94, 95 | 272 % |
+| c4.01 | 120 | 108 | 108, 109, 108 | 114, 114 | 92 % |
+| c4.02 | 180 | 59 | 109, 81, 103 | 198, 180 | 79 % |
+| c4.03 | 60 | 12 | 23, 25, 24 | 45, 41 | 56 % |
+| c4.04 | 150 | 69 | 133, 100, 104 | 157, 148 | 88 % |
+| c4.05 | 120 | 53 | 53, 75, 52 | 36, 35 | 39 % |
+| c4.06 | 150 | 35 | 81, 75, 77 | 154, 147 | 76 % |
+| c4.21 | 270 | 34 | 49, 53, 31 | 365 (3), 48 | 46 % |
+| c4.07 | 210 | 99 | 106, 109, 113 | 111, 115 | 52 % |
+| c4.08 | 120 | 157 | 157, 157, 158 | 156, 158 | 130 % |
+| c4.22 | 90 | 67 | 67, 67, 67 | 67, 67 | 74 % |
+| c4.23 | 270 | 174 | 230, 245, 255 | 394, 399 | 118 % |
+| c4.24 | 180 | 79 | 203 (1), 194 (1), 201 (1) | 126, 121 | 89 % |
+| c4.25 | 150 | 105 | 157, 162, 168 | 159, 133 | 102 % |
+| c4.09 | 210 | 118 | 110, 119, 126 | 130, 130 | 58 % |
+| c4.10 | 240 | 77 | 84, 84, 84 | 96, 97 | 37 % |
+| c5.21 | 90 | 56 | 75, 74, 104 | 90, 82 | 94 % |
+| c5.01 | 90 | 51 | 70, 68, 68 | 79, 78 | 81 % |
+| c5.02 | 180 | 75 | 77, 78, 78 | 88, 88 | 46 % |
+| c5.03 | 60 | 15 | 14, 14, 14 | 13, 14 | 22 % |
+| c5.04 | 120 | 24 | 38, 37, 37 | 54, 53 | 37 % |
+| c5.05 | 210 | 44 | 45, 45, 45 | 68 (1), 45 | 24 % |
+| c5.06 | 30 | 3 | 4, 5, 4 | 10, 12 | 26 % |
+| c5.07 | 120 | 163 | 179, 178, 181 | 226, 193 | 162 % |
+| the ending | 300 | 111 | 110, 110, 110 | 110, 110 | 36 % |
+| **All, minutes** | 158 | 73 | 94, 94, 92 | 127, 118 | 68 % |
+
+**What counts as missing** is the plan minus the middle of quick and careful, without the time of deaths that come from one bad place. A short scene is no fault by itself. The order is the order of missing seconds. The sorting is mine, from the plan, the code and the log (`WAIT` says for each scene how long he does something and how long he only waits); nobody has felt any of it.
+
+**Lacks things to do** (he walks through, or one action settles it)
+1. c3.02, about 225 s missing. 37 s of walking, two cords, one gap. Counting the sixty is never asked of him and never needed, so also the careful one is through in under 50 s. The largest hole of the night.
+2. c4.21, about 215 s missing for whoever lives. One lamp, the closet, down the stairs. Long only for whoever dies there. Planned three minutes of hiding from him; there are about 30 s.
+3. c2.05, about 170 s missing. The three wires take 17 to 29 s; finding the panel is the rest. The shop itself asks nothing.
+4. c5.05, about 165 s missing. Step up, 20 s of pose, go. The same as in c3.09, and by then he can do it.
+5. c4.10, about 150 s missing. He does something for 4 to 9 s; the rest is listening and waiting. Here more waiting would not help.
+6. c2.06, about 110 s missing. Half of what is there is looking for the way.
+7. c3.09, about 100 s missing. The pose is right; before it and after it there is nothing (the wardrobe from which one sees him count is used by nobody who follows the order).
+8. c1.02, about 90 s missing. By day; one photo. Better short than stretched.
+9. c4.05, about 70 s missing. Two switches, then he watches.
+
+**Lacks threat** (he is busy, but nothing can go wrong)
+1. c3.07, about 130 s missing for whoever lives. The repair is good; who works straight on is through in 70 to 85 s before anybody reaches him.
+2. c5.02, about 95 s missing. The long chase, planned three minutes, is over after 75 to 90 s, and quick and careful need nearly the same: it runs by itself.
+3. c2.10, about 85 s missing. He meets him once at the stairs; of the light that goes out behind one there is little to fear.
+4. c2.08, c3.08, c4.03, each 25 to 55 s missing. One meeting each, none of which costs anything.
+
+**Lacks things to find**
+1. c4.07, about 100 s missing. He stands on the plinth and listens; there is nothing to look at but the beams.
+2. c2.09, about 105 s missing. 80 s of sitting before a film. The rows, the lost shoe, the sleeping bag could be found if something sent him there.
+3. c3.05, about 100 s missing. 5 to 14 s of doing. Planned as a rest, so nothing may threaten: names, the candle, the box.
+4. c3.03, about 90 s missing. Wardrobe and rules are found only by the curious one.
+5. c4.09, about 90 s missing. The bag is the scene; the round along the edge gives nothing.
+6. c2.01 and c5.04, about 75 s each; c2.03 and c3.01, about 65 s each; c3.04, about 80 s (he often misses it altogether, see below); c1.03 to c1.06, about 100 s (by day, two of four).
+
+**Fine although short:** c0.01 to c1.01, c1.07, c1.08, c1.10, c1.12, c2.21, c3.06, c3.10, c4.01, c4.02, c4.22, c5.01, c5.03, c5.06 and the ending (1.8 minutes where five are planned: pictures and credits, nobody misses play there). **Three quarters of the plan or more, and busy:** c2.04, c3.21, c4.06. **At the plan or over it:** c1.09, c1.11, c1.21, c2.02, c2.07, c2.22, c2.23, c3.11, c4.04, c4.08, c4.23, c4.24, c4.25, c5.07. Nothing should be added there; c2.22, c3.11, c4.08 and c5.07 are already long, and most of c2.22 is waiting.
+
+**What the whole night takes a person.** The quick one needs 92 to 94 minutes, the careful one 118 to 127. My estimate for most first players: 95 to 140 minutes from c0.01 to the last picture, most likely around 115. That an ordinary first run reaches 158 is unlikely. How sure: the order of magnitude (well over the 73 of the straight player, well under 158) fairly sure, since the nights agree within ten minutes of each other and reading, repairs and ways make up most of it; the single minute not at all. Most of the constants are judged and not measured, and in the careful one they all lean to the slow side at once.
+
+**What is not in it.** Longer: the menu, breaks, standing still out of fear, turning back out of fear, getting lost in a chase, driving the scooter and playing the cabinet by hand (the automatic player does both), turning the chin back by reflex on the plinth, giving up and trying another day. Shorter: whoever skips the messages and the pages altogether. Not modelled at all: whether he is bored.
+
+**Faults and dead ends found on the way (no scene was changed):**
+- **c2.07 is too hard for a slow beginner.** Careful: five and three deaths in the whole nights, four in each of three single runs, six at the real speed of the clock, so it does not come from the speed of the test. Middle three, quick one or two. He never thinks of leaving the box and leading them away; a person might. Something at his back takes him after about 1.1 s without a look (`UnseenGrace` .38 and .7), and a slow hand needs longer than that for one switch of eight. Either the figures stay further off while he is at the box, or what he has switched stays switched after a death.
+- c2.04: whoever takes Walt's map and hangs it back on its hook waits for ever; no order tells him to take it again (`Ch2.Doll.cs`, `await c.Until(() => !Missing())`).
+- c4.10: the signal on the roof is the television with a knob and not the phone held up, because no code "phone" is given (`PlayOnce(MinigameKind.Signal, "roof_signal")`).
+- Television with three knobs (c3.04 on Lost): one picture and no sign which knob is wrong; five to six minutes of blind search. Each knob needs an answer of its own.
+- c3.04: "Who's clapping?" sends whoever searches through the chapel, and there c3.05 begins: in four of the five nights the scene was over after 6 to 73 s, the tape of hour nine is skipped without his having chosen that.
+- c3.11: the words point to the emergency exit, the goal is lift B.
+- c4.24: in all three quick nights one death: he runs for the lockers of level P when Peeky gets out of the lift, in his sight. The careful one is slower and lives. Chance or trap, not looked into.
+- c4.21: hiding in the closet of room 14 while he is already on his way kills; as the closet is also the way out, this looks unfair. Three deaths in one careful night, none in the other.
+- The straight player dies in c3.09 and c5.05 by his own fault (he turns the chin back), so his times there are chance.
+
+**Proof.** Whole nights c0.01 to the menu, Creator, at speed 4 (2 while hunted, 1 in c5.02), without picture and sound: quick 94 (seed 821, 4 deaths), 94 (823, 3), 92 (825, 3); careful 127 (822, 9), 118 (824, 3). All ended with `6_morning` and 0 errors. Single scenes at speed 1 and 4 to tell real deaths from those of the speed: c2.07 careful 6 deaths at speed 1; c4.21 careful 0 and 0; c3.07 quick 0 and 0. c2.07 after the last change, speed 4: careful 4, 4 and 4 deaths, middle 3, quick 2. The first two quick nights still had a fault of the habit (he opened the engine valve again out of curiosity: one or two deaths in c3.07, 50 to 90 s too long); the third is after the repair. All careful nights are from before the last change (shorter looks over the shoulder when somebody is at arm's length). Tests: `FirstTimeTests`, `FirstHandsTests`; outside the engine Minigames 339 passed; Core 453 passed, 4 failed (they call the engine and failed there before as well: `TheHandFindsThePhone`, `NoThingHidesARoom`, `TheKeyLeavesTheEnvironment`, `TheSameNightEndsTheSameWay`). The PlayMode test that now also plays the habit `first` was compiled, not run. The phone level compiles.
+
+Again: `-autoplay -habit first -pace 0..1 -checkpoint c0.01 -until menu -speed 4 -seed 821`, then read `BEAT`, `DEATH`, `FIRST`, `LOOKS FOR`, `WAIT` in the log.
 
 ## Pictures wanted
 **From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.

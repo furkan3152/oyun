@@ -89,7 +89,7 @@ namespace OneWatching
             float need = c.ByDiff(8f, 8f, 12f), still = 0f; int nearer = 0; bool peeked = false;
             if (!gone)
             {
-                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); G.Player?.LookAt(Stall() + Vector3.up * .2f, .8f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
+                p.LeadTo(Stall()); await c.Until(() => !p.Transform || Flat(p.Transform.position, Stall()) < .5f || !Hid(), 7f); G.Player?.LookAt(Stall() + Vector3.up * .36f, .8f); p.LookAt(c.S.Point("stall", StoryContext.Up("hide_stall_w", 1f), Quaternion.identity)); mine = false;
                 await c.Until(() => lamp is not { On: true } || !Hid() || mine, c.Speedrun ? 2.5f : 21f); if (!mine && Hid()) { if (lamp is { On: true }) lamp.Off(); c.Caption("c2_22_cap_01", StoryContext.Up("wc_w_basin", 2.6f)); await c.Wait(.6f); } mine = false; using var g = c.Goal("wait");
                 while (still < need && Hid() && nearer < 3)
                 {

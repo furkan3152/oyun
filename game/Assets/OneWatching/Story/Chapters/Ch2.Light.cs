@@ -12,7 +12,7 @@ namespace OneWatching
         {
             Night(c, "bellamys_door"); G.Enemies?.CalmAll(); if (c.Early || c.NG && c.Loading && Fixed(NightPanels.A)) return;
             // Ten metres off, between him and the street, one hand on a hanger. A figure among coats; there are a good many of them in here.
-            Figure(Copy, AtTheRack, YawTo(AtTheRack, TheRack), "reach"); var feet = StoryContext.At("fitting_2"); Figure("bell_fitting", feet.Pos, feet.Yaw, "stand");
+            Figure(Copy, AtTheRack, YawTo(AtTheRack, TheRack), "reach"); var feet = StoryContext.At("fitting_2"); var shy = Figure(InFitting, feet.Pos, feet.Yaw, "stand"); if (c.Get("hand_off", false) && shy != null) { Handless(shy); HandLies(c, shy); }
         }
         static async Awaitable ThreeWires(StoryContext c)
         {
@@ -22,12 +22,13 @@ namespace OneWatching
             {
                 c.Beside(async b => { await b.Until(Inside); await b.Wait(.5f); await b.Until(() => !b.S.Watched, 8f); /* not into the one moment in which the shop is not empty */ await Quiet(b); if (b.First("open_grille")) await b.Say("c2_05_danny_07"); await b.Wait(1.6f); b.Sfx("cloth_move", TheRack, .5f); b.Caption("c2_05_cap_01", TheRack); });
                 c.Beside(async b => { await b.Until(() => G.Enemies?.Mannequin(Copy) is { } m && b.Near(m.Transform.position, 5f) && b.Looking(Face(m, 1.4f), 26f)); if (!b.First("dont_get_up")) return; await b.Wait(.5f); await Quiet(b); await b.Say("c2_05_danny_01"); });
-                using (c.BesideUntil(b => WhileHeWorks(b, m => it = m))) await c.Panel(NightPanels.A);
+                await PieceOfWire(c); using (c.BesideUntil(b => WhileHeWorks(b, m => it = m))) await c.Panel(NightPanels.A);
+                if (c.Get(WireFrom, "") == Steel) c.Beside(async b => { var box = StoryContext.Up(NightPanels.A, 1.3f); await b.Wait(3.5f); for (int i = 0; i < 3; i++) { b.Sfx("roof_tick", box, .5f, 1.5f); if (i == 0) b.Caption("c2_05_cap_02", box, 2.5f); await b.Wait(.7f + i * .5f); } }); // a hanger is steel. It carries the lamps, and it lets one know
             }
             c.Done(); c.Mute(0f, .4f); it ??= Beside(c); if (it != null) await YouWereOverThere(c, it);
             // Three ways out: under the grille into the light he has just made, or through the stock doors, or down the shop's own stairs. All of them count.
             using (c.Goal("goto", "bellamys_door", StoryContext.Pos("bellamys_door"), 1.5f)) await c.Until(() => c.Room != "" && !Inside() && G.Player?.HidingIn == null); await Quiet(c, 6f);
-            if (G.Enemies?.Mannequin(Copy) is { } left) left.State = MannequinState.Returned; // it does not come after him. It goes back to its coats when nobody looks
+            foreach (var id in new[] { Copy, InFitting }) if (G.Enemies?.Mannequin(id) is { State: MannequinState.Hunting } left) left.State = MannequinState.Returned; // it does not come after him. It goes back to its coats when nobody looks
         }
 
         /// <summary>First wire: nothing. Second: one scrape, and nothing has changed. Third: no sound at all, not even the building.</summary>
@@ -46,15 +47,15 @@ namespace OneWatching
         /// <summary>One moment, five versions, and the answer is the same for the whole night. Nobody has seen it move, because it does not move while it is seen.</summary>
         static IMannequin Beside(StoryContext c)
         {
-            var p = G.Player; if (G.Enemies == null || p == null || !p.Transform) return null; string how = c.Version("3"); var old = G.Enemies.Mannequin(Copy); if (old != null && InView(Face(old, 1.2f), .02f)) return old; // he is looking at it over his shoulder: then it stays where it is
-            G.Enemies.Despawn(Copy); if (how == "hide+" && G.Enemies.FillHide("hide_rack_2") is { } inside) { inside.SetPose("peek_fingers"); return inside; }
+            var p = G.Player; if (G.Enemies == null || p == null || !p.Transform) return null; string how = c.Version("3"); bool robbed = c.Get("hand_off", false) && G.Enemies.Mannequin(InFitting) is { Transform: { } }; if (robbed) how = "robbed"; // whoever took the wire off its wrist gets that one, and no other var old = G.Enemies.Mannequin(Copy); if (old != null && InView(Face(old, 1.2f), .02f)) return old; // he is looking at it over his shoulder: then it stays where it is
+            if (!robbed) G.Enemies.Despawn(Copy); if (how == "hide+" && G.Enemies.FillHide("hide_rack_2") is { } inside) { inside.SetPose("peek_fingers"); return inside; }
             Vector3 me = c.Me, back = -new Vector3(p.LookDir.x, 0f, p.LookDir.z).normalized, side = Vector3.Cross(Vector3.up, back); Vector3 near = me + back * .75f + side * .95f; if (Physics.Raycast(me + Vector3.up, near - me, 1.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) near = me + back * 1.05f - side * .8f;
-            var at = how == "hide-" ? By("bellamys_door", .7f) : near; var it = Figure(Copy, at, YawTo(at, me), how switch { "look+" => "head_turn", "hide-" => "copy_run", "show+" => "copy_film", _ => "copy_crouch" }); if (it != null) it.Lethal = false; return it;
+            if (robbed) { var one = G.Enemies.Mannequin(InFitting); if (InView(Face(one, 1.2f), .02f)) return one; one.Teleport(near, YawTo(near, me)); one.SetPose("reach"); Handless(one); one.Lethal = false; return one; } var at = how == "hide-" ? By("bellamys_door", .7f) : near; var it = Figure(Copy, at, YawTo(at, me), how switch { "look+" => "head_turn", "hide-" => "copy_run", "show+" => "copy_film", _ => "copy_crouch" }); if (it != null) it.Lethal = false; return it;
         }
         static async Awaitable YouWereOverThere(StoryContext c, IMannequin it)
         {
             float h = it.PoseName is "copy_crouch" or "peek_fingers" ? 1.05f : 1.55f; Vector3 At() => Face(it, h); Filmed(c, "N02", "c2_05_n02_", At, 24f, 12f); await c.LookAt(At(), .3f, 25f, 14f); if (!it.Transform) return;
-            c.Mute(.8f, .1f); await c.Wait(.5f); await c.Say("c2_05_danny_05"); c.Keep(Learned, true); c.Mute(0f, 2f); c.Chat("c2_05_chat_01"); await c.Wait(.6f); await c.Say("c2_05_danny_06"); if (it.Id == Copy && it.Transform) { it.Lethal = false; it.State = MannequinState.Hunting; }
+            c.Mute(.8f, .1f); await c.Wait(.5f); await c.Say("c2_05_danny_05"); c.Keep(Learned, true); c.Mute(0f, 2f); c.Chat("c2_05_chat_01"); await c.Wait(.6f); await c.Say("c2_05_danny_06"); if (it.Id is Copy or InFitting && it.Transform) { it.Lethal = false; it.State = MannequinState.Hunting; }
         }
 
         // ---- c2.06 : under the last lamp. I look, it stops: that is what he has just learned, and here it is wrong

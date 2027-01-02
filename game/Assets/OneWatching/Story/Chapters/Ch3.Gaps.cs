@@ -76,31 +76,12 @@ namespace OneWatching
         {
             while (!Through(c))
             {
-                var shut = n.Shut; if (shut == null || Beyond(c) || shut[0].Made) { if (shut != null && shut[0].Made && !Beyond(c)) { using var through = c.Goal("goto", "store_gap_through", shut[0].Middle + Vector3.forward * 2.8f, .5f); await c.Until(() => Through(c) || Beyond(c) || n.Shut == null, 25f); await c.Frame(); continue; } using var on = c.Goal("goto", "studio_door", By("studio_door", -10.2f, -5.5f), .8f); await c.Until(() => Through(c) || !Beyond(c) && n.Shut != null && !n.Shut[0].Made || n.Still, 400f); if (n.Still) { using var s = c.Goal("wait", "counted"); await c.Until(() => !n.Still); } continue; }
+                var shut = n.Shut; if (Beyond(c)) { await PastTheCount(c, n); await c.Frame(); continue; } if (shut == null) { using var on = c.Goal("goto", "store_gap_through", InStore(new Vector2(-.2f, -3.2f)), .5f); await c.Until(() => Through(c) || Beyond(c) || n.Shut != null, 30f); await c.Frame(); continue; }
+                if (shut[0].Made) { using var through = c.Goal("goto", "store_gap_through", shut[0].Middle + Vector3.forward * 2.8f, .5f); await c.Until(() => Through(c) || Beyond(c) || n.Shut == null, 25f); await c.Frame(); continue; }
                 var g = shut[0]; if (!System.Array.Exists(g.Who.ToArray(), i => Stock(i) is { } m && Shown(m.Transform.position)) && Flat(g.Middle, c.Me) > 4f) { using var go = c.Goal("goto", "store_gap", g.Middle, 3f); await c.Until(() => Through(c) || Flat(g.Middle, c.Me) < 4f, 20f); await c.Frame(); continue; }
                 if (Burns(n, g.Cord)) { using var pull = c.Goal("interact", "cord_" + (g.Cord + 1), Lamp(cords[g.Cord].plan, cords[g.Cord].old)?.Position + Vector3.down * 1.15f ?? g.Middle + Vector3.up * 1.7f, 1.5f); await c.Until(() => Through(c) || !Burns(n, g.Cord), 20f); await c.Frame(); continue; }
                 using (c.Goal("look_away", "store_gap_away", g.Middle + Vector3.up * 1.3f)) await c.Until(() => Through(c) || g.Made || Burns(n, g.Cord), 12f); await c.Frame();
             }
-        }
-
-        /// <summary>Somebody counts them, in the dark, with a piece of chalk. It comes along the row towards him and goes on behind him. Whoever stands still is stock, and nobody does anything to stock. Whoever walks has been heard by all the others.</summary>
-        static async Awaitable CountsHim(StoryContext c, Count n)
-        {
-            if (c.Get(Counted, false) || n.Found) return; if (Through(c) || Flat(c.Me, InStore(new Vector2(8.8f, -5f))) < 2.4f) return;
-            bool east = c.Me.x > StoryContext.Pos("storage_center").x + 3f; Vector3 from = InStore(new Vector2(east ? -2.5f : 8.3f, -2.6f)); const int Before = 5, After = 4; n.Still = true; n.CalmUntil = Mathf.Max(n.CalmUntil, c.Now + 9f); c.Mute(.55f, .6f); bool stood = true; float since = c.Now;
-            try
-            {
-                for (int i = 0; i < Before; i++) { var at = Vector3.Lerp(from, c.Me, i / (float)Before) + Vector3.up * .5f; c.Sfx("chalk_tick", at, .6f + i * .08f); if (i is 0 or 2) c.Caption("c3_02_cap_01", at, 2.2f); var was = c.Me; await c.Wait(.85f); if (Through(c)) return; if (i >= 2 && Flat(was, c.Me) > .5f) { stood = false; break; } }
-                c.Keep(Counted, true); G.Run?.Mind.Note(Habit.HIDE, stood, "c3.02.stood");
-                if (!stood)
-                {
-                    // It is quiet. That is worse. Then they turn, all of them, and two rows away somebody starts to walk.
-                    await c.Wait(.5f); c.Sfx("mannequin_turn_many", c.Me + Vector3.up, 1f); LooksAfterHim(c); n.CalmUntil = 0f; n.Wakes = true; return;
-                }
-                var p = G.Player; Vector3 ear = (p?.EyePos ?? c.Me) + Vector3.down * .35f - Flatten(p?.LookDir ?? Vector3.forward) * .35f; c.Sfx("cloth_move", ear, .5f); await c.Wait(.2f); c.Sfx("chalk_tick", ear, 1f); G.UI?.Toast(StoryContext.T(c.NG ? "c3_02_ngp_62" : "c3_02_ui_61"), 3.5f); n.CalmUntil = Mathf.Max(n.CalmUntil, c.Now + 45f); await c.Wait(.9f); n.Still = false;
-                Vector3 me2 = c.Me, on = InStore(new Vector2(east ? 9.2f : -8f, -3.4f)); for (int i = 1; i <= After; i++) { c.Sfx("chalk_tick", Vector3.Lerp(me2, on, i / (float)After) + Vector3.up * .5f, .7f - i * .1f); await c.Wait(.8f); } if (!Through(c)) { await Quiet(c); await c.Say("c3_02_danny_08"); }
-            }
-            finally { n.Still = false; c.Mute(0f, 2f); }
         }
     }
 }

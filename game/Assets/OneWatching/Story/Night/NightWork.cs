@@ -14,13 +14,15 @@ namespace OneWatching
         public EngineJob Engine { get; private set; } = new(); public ConsoleSections Sections { get; private set; } public ShutterMotor Motor { get; private set; } = new();
         /// <summary>Changes the repair of a panel before it opens (co-op: two hands on one panel). Forgotten with the run.</summary>
         public readonly Dictionary<string, Action<MinigameArgs>> Tune = new();
+        /// <summary>What a panel still lacks before anybody can repair it: the words at its door, or null when nothing. Whoever opens it all the same is told by Ev.Interacted(id + Short). Forgotten with the run and after a death: a scene says it in its Setup.</summary>
+        public readonly Dictionary<string, Func<string>> Lacks = new(); public const string Short = "_short"; string Lacking(string id) => !Panels.Done(id) && Lacks.TryGetValue(id, out var f) ? f() : null;
         readonly List<StorySpot> spots = new(); NightPlan plan; string beat, at, engineSaved, sectionsSaved, dialSaved, mending; bool busy; CancellationTokenSource run; StorySpot starter, filler, up; float noise, tick; Layout planOf;
         static NightPanels Panels => G.Run?.Panels; static bool HasThing(string id) => G.Things != null && G.Things.Has(id); static Difficulty Diff => G.Game?.Difficulty ?? Difficulty.Creator; static string T(string id) => StoryState.T(id);
 
         void Awake() => Now = this;
         void OnEnable() { Ev.RunStarted += Clear; Ev.MenuEntered += Clear; Ev.BeatStarted += OnBeat; Ev.PanelChanged += OnPanel; Ev.SwitchChanged += OnSwitch; Ev.BookChanged += OnBook; }
         void OnDisable() { Ev.RunStarted -= Clear; Ev.MenuEntered -= Clear; Ev.BeatStarted -= OnBeat; Ev.PanelChanged -= OnPanel; Ev.SwitchChanged -= OnSwitch; Ev.BookChanged -= OnBook; Clear(); if (Now == this) Now = null; }
-        void Clear() { run?.Cancel(); run?.Dispose(); run = null; foreach (var s in spots) s.Dispose(); spots.Clear(); starter = filler = up = null; busy = false; beat = at = mending = null; Tune.Clear(); Engine = new(); Sections = null; Motor = new(); engineSaved = sectionsSaved = dialSaved = null; }
+        void Clear() { run?.Cancel(); run?.Dispose(); run = null; foreach (var s in spots) s.Dispose(); spots.Clear(); starter = filler = up = null; busy = false; beat = at = mending = null; Tune.Clear(); Lacks.Clear(); Engine = new(); Sections = null; Motor = new(); engineSaved = sectionsSaved = dialSaved = null; }
         /// <summary>The work of the night can be done. False by day, and in a mall whose layout.json has no steps.</summary>
         public bool Working => spots.Count > 0;
         /// <summary>After a death or a load: whatever was not in the flags of the checkpoint never happened. The next beat reads them.</summary>
@@ -29,7 +31,7 @@ namespace OneWatching
         void OnBook(string key)
         {
             if (beat == null || G.Game == null || spots.Count == 0) return;
-            if (key == null) { var b = beat; var tune = new Dictionary<string, Action<MinigameArgs>>(Tune); Clear(); foreach (var (k, v) in tune) Tune[k] = v; OnBeat(b); }
+            if (key == null) { var b = beat; var tune = new Dictionary<string, Action<MinigameArgs>>(Tune); var lacks = new Dictionary<string, Func<string>>(Lacks); Clear(); foreach (var (k, v) in tune) Tune[k] = v; foreach (var (k, v) in lacks) Lacks[k] = v; OnBeat(b); }
             else if (key == "engine_job" && SaveJson.Safe<EngineJob>(G.Game.Get(key, "")) is { } e) { Engine.Join(e); Save(); }
             else if (key == "console_sections" && SaveJson.Safe<ConsoleSections>(G.Game.Get(key, "")) is { } s && Sections != null) { var was = Sections; Sections = s; foreach (var n in s.All) if (s.Lit(n) != was.Lit(n)) Lamps(n, s.Lit(n), "partner"); Save(); }
         }
@@ -91,12 +93,12 @@ namespace OneWatching
         void Done(string id) { Save(); Ev.Interacted?.Invoke(id); }
 
         // ---- panels
-        string PanelText(string id) { string w = Panels.WaitsFor(id); return w != null ? T("th_waiting").Replace("{panel}", Letter(w)) : T(Panels.Done(id) ? "th_panel_switch" : id == NightPanels.C ? "th_panel_film" : "th_panel_open"); }
+        string PanelText(string id) { string w = Panels.WaitsFor(id); return w != null ? T("th_waiting").Replace("{panel}", Letter(w)) : Lacking(id) ?? T(Panels.Done(id) ? "th_panel_switch" : id == NightPanels.C ? "th_panel_film" : "th_panel_open"); }
         /// <summary>A, B, C: the order in which the battery takes them.</summary>
         static string Letter(string id) { int i = 0; foreach (var o in Panels.Order) { if (o == id) return ((char)('A' + i)).ToString(); i++; } return "?"; }
         async void Panel(string id, MinigameKind kind, int level)
         {
-            var s = spots.Find(x => x.Id == id); if (Panels.WaitsFor(id) != null) { Sfx("switch_click", s); return; }
+            var s = spots.Find(x => x.Id == id); if (Panels.WaitsFor(id) != null) { Sfx("switch_click", s); return; } if (Lacking(id) != null) { Sfx("mg_screw", s, .6f); Ev.Interacted?.Invoke(id + Short); return; }
             // a hand switched it off, a hand switches it on: one push, never the repair again
             if (!Panels.Done(id)) { mending = id; var r = await Play(kind, new MinigameArgs { Level = level, Anchor = id }, a => { if (Tune.TryGetValue(id, out var t)) t(a); }); mending = null; if (!r.Ok || Panels == null) return; }
             if (Panels.Early(id, plan, beat)) G.Run?.Mind.Note(Habit.PROBE, true, Beats.Short(beat) + ".early_" + id); Sfx("breaker_clunk", s); Noise(s, .4f); Panels.Work(id, beat); Done(id);

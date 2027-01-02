@@ -92,7 +92,7 @@ namespace OneWatching
         static bool Down(StoryContext c) => Among(c.Room, "svc_west stairs_b") || c.Me.y < StoryContext.Pos("corridor_g_w").y - 1.6f;
         static void MusicSetup(StoryContext c)
         {
-            if (c.Diff == Difficulty.Lost && !c.Get("a_went_out", false)) { c.Set("a_went_out", true); if (G.Run != null && G.Run.Panels.On(NightPanels.A)) c.SwitchOff(NightPanels.A); } bool dead = G.Run != null && !G.Run.Panels.On(NightPanels.A);
+            if ((c.Diff == Difficulty.Lost || c.Get(WireFrom, "") == Steel && !c.Speedrun) && !c.Get("a_went_out", false)) { c.Set("a_went_out", true); if (G.Run != null && G.Run.Panels.On(NightPanels.A)) c.SwitchOff(NightPanels.A); } bool dead = G.Run != null && !G.Run.Panels.On(NightPanels.A);
             Night(c, "cinema_box", dead ? MusicState.None : MusicState.MallDay, dead ? LightPreset.Blackout : LightPreset.ClosedNight); G.Enemies?.CalmAll(); if (!dead) G.Audio?.MusicParam("detune", -12f); c.OnLeave(() => { G.Audio?.MusicParam("detune", 0f); G.Audio?.MusicParam("drag", 0f); }); Lamp("hoist_hand", true); // somebody hung it there so that nobody falls
             UshersGo(); string how = c.Version("6"); Vector3 way = StoryContext.Pos("stairs_g_door"); foreach (var w in windows)
             {
@@ -101,7 +101,7 @@ namespace OneWatching
         }
         static async Awaitable WhyIsTheMusicOn(StoryContext c)
         {
-            c.Objective("c2_10_obj", "stairs_b_door", "c2_10_ui_01_hint"); if (G.Run != null && !G.Run.Panels.On(NightPanels.A)) { await c.Race(async b => await b.Panel(NightPanels.A), async b => await b.Until(() => Down(b))); if (Down(c)) { c.Done(); return; } c.Light(LightPreset.ClosedNight, 1.5f); c.Music(MusicState.MallDay, 1f); G.Audio?.MusicParam("detune", -12f); }
+            c.Objective("c2_10_obj", "stairs_b_door", "c2_10_ui_01_hint"); if (G.Run != null && !G.Run.Panels.On(NightPanels.A)) { if (c.Get(WireFrom, "") == Steel) { if (c.Diff != Difficulty.Lost) c.Objective("c2_10_ui_02", NightPanels.A, "c2_10_ui_02_hint"); c.Beside(async b => { await b.Until(() => b.Near(NightPanels.A, 3.2f)); var box = StoryContext.Up(NightPanels.A, 1.3f); b.Sfx("roof_tick", box, .6f, 1.5f); b.Caption("c2_05_cap_02", box, 2.5f); await Quiet(b); if (b.First("the_hanger")) await b.Say("c2_10_danny_06"); }); } await c.Race(async b => await b.Panel(NightPanels.A), async b => await b.Until(() => Down(b))); if (Down(c)) { c.Done(); return; } c.Objective("c2_10_obj", "stairs_b_door", "c2_10_ui_01_hint"); c.Light(LightPreset.ClosedNight, 1.5f); c.Music(MusicState.MallDay, 1f); G.Audio?.MusicParam("detune", -12f); }
             string how = c.Version("6"); var gone = new List<Vector3>(); bool dark = false; c.Sfx("power_up", c.Me + Vector3.up * 5f, .8f); G.UI?.Toast(StoryContext.T("c2_10_ui_power"), 3.5f); if (c.First("why_the_music")) c.Beside(async b => { await b.Wait(1.3f); await Quiet(b); await b.Say("c2_10_danny_01"); });
             passing = true; c.Beside(HeComesUp); c.Beside(b => OutOfTheWindows(b, gone, () => dark)); c.Beside(b => PastTheWindows(b, gone, how)); c.Beside(Coughs); c.Beside(HandLamp); c.Beside(BoothFlash); if (how == "look+") c.Beside(OneOfThem); if (how == "obey+") c.Beside(async b => { await b.Until(() => b.Near("stairs_f_door", 13f) || b.Near("corridor_g_w", 13f)); Sign("mind_note_01", 4.5f); });
 
