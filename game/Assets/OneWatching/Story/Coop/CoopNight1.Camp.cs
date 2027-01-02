@@ -45,7 +45,7 @@ namespace OneWatching
             while (true)
             {
                 // the automatic player takes hold once and walks to the front row, as if his hand had stayed closed
-                if (Kit.Bot) { bot |= spot.Gripped || Flat(End(Free()), c.Me) < 1.5f && Mathf.Abs(at.y - c.Me.y) < 1.5f; if (bot) Ev.BotGoal?.Invoke(new BotGoal { Kind = "goto", Id = Camps[2], Target = StoryContext.Pos(Camps[2]), Radius = 1f }); else Ev.BotGoal?.Invoke(new BotGoal { Kind = "hold", Id = spot.Id, Target = spot.Focus, Radius = 1f }); }
+                if (Kit.Bot) { if (bot && Flat(at, c.Me) > 3.5f) bot = false; /* no arm is that long: he went somewhere else */ bot |= spot.Gripped || Flat(End(Free()), c.Me) < 1.5f && Mathf.Abs(at.y - c.Me.y) < 1.5f; if (bot) Ev.BotGoal?.Invoke(new BotGoal { Kind = "goto", Id = Camps[2], Target = StoryContext.Pos(Camps[2]), Radius = 1f }); else Ev.BotGoal?.Invoke(new BotGoal { Kind = "hold", Id = spot.Id, Target = spot.Focus, Radius = 1f }); }
                 bool mine = Plays(Mine) && (spot.Gripped || bot), his = Plays(1 - Mine) && Him.Haul; if (o != null) o.Hauling = mine; Vector3 me = c.Me, friend = Him.Position, wish = o?.MyWish ?? Vector3.zero; bool danny = Mine == 0;
                 carry.Tick(c.Dt, danny ? mine : his, danny ? his : mine, danny ? wish : Him.Wish, danny ? Him.Wish : wish, Vector3.zero, out var cue);
                 if (mine == ran) { ran = !mine; c.Allow(run: ran, pose: ran, hide: ran); }

@@ -19,7 +19,7 @@ namespace OneWatching.Tests
             try { yield return Play(BotPlan.Of(plan).Ending, "-checkpoint", "c0.01", "-until", "menu", "-plan", plan); } finally { Ev.BeatStarted -= On; } Assert.IsEmpty(string.Join(", ", gone), "nobody has seen these");
         }
         /// <summary>The same nights as people play them: he runs and uses whatever lies about, he hides and wanders off, he turns his back, he goes home in the middle of every scene, he is caught in every scene.</summary>
-        [UnityTest, Timeout(Limit)] public IEnumerator ClumsyPeopleGetHomeToo([Values("leaves", "caught", "runs,meddles", "hides,wanders,slow", "never,away")] string habit) => Play(null, "-checkpoint", "c0.01", "-until", "menu", "-plan", "morning", "-seed", "11", "-habit", habit);
+        [UnityTest, Timeout(Limit)] public IEnumerator ClumsyPeopleGetHomeToo([Values("leaves", "caught", "runs,meddles", "hides,wanders,slow", "never,away", "first")] string habit) => Play(null, "-checkpoint", "c0.01", "-until", "menu", "-plan", "morning", "-seed", "11", "-habit", habit);
         [UnityTest, Timeout(Limit)] public IEnumerator HeDiesInEveryWayAndStillGetsHome() => Play(Endings.Morning, "-checkpoint", "c1.12", "-until", "menu", "-plan", "morning", "-die");
         /// <summary>The way behind the wall lies beside the road of the story: the bot is put there.</summary>
         [UnityTest, Timeout(3600000)] public IEnumerator TheSmallRoomBehindTheScreenLeadsBack() => Play(null, "-checkpoint", "c4.90_tape_inside", "-until", "c5.21", "-plan", "hand");

@@ -7,14 +7,14 @@ namespace OneWatching
     /// <summary>How clumsy the unattended player is (-habit runs,hides,...). The plan says what he wants of the night, the habits say how people really play: they run, they hide when nobody asked, they turn their back, they try every handle, they go home in the middle of a sentence.</summary>
     public sealed class BotHabits
     {
-        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught", "idles", "fumbles", "pauses" };
+        public static readonly string[] Names = { "runs", "walks", "hides", "never", "away", "slow", "wanders", "meddles", "leaves", "caught", "idles", "fumbles", "pauses", "first" };
         readonly HashSet<string> on; public System.Random Dice { get; }
         /** he runs wherever he may */ public bool Runs => on.Contains("runs"); /** and never */ public bool Walks => on.Contains("walks"); /** he hides again and again */ public bool Hides => on.Contains("hides");
         /** he does not hide when he should, until it has cost him two lives */ public bool Never => on.Contains("never"); /** he turns away from whoever is after him, just as long */ public bool Away => on.Contains("away"); /** he stands and looks round before he does anything */ public bool Slow => on.Contains("slow");
         /** he goes back to where he has been, and into rooms nobody sent him to */ public bool Wanders => on.Contains("wanders"); /** he uses what lies about, not what he is asked to use */ public bool Meddles => on.Contains("meddles");
         /** once in every scene he quits to the menu and continues */ public bool Leaves => on.Contains("leaves"); /** once in every scene he is caught, with his hands full if he can */ public bool Caught => on.Contains("caught");
         /** he lays the controls down in the middle of it, for up to four minutes */ public bool Idles => on.Contains("idles"); /** his fingers are everywhere: keys nobody asked for, and he lets go of those he should hold */ public bool Fumbles => on.Contains("fumbles");
-        /** he stops the game every few seconds, in the middle of whatever it is */ public bool Pauses => on.Contains("pauses"); public bool Errands => Hides || Wanders || Meddles;
+        /** he stops the game every few seconds, in the middle of whatever it is */ public bool Pauses => on.Contains("pauses"); /** he plays this night for the first time and knows nothing (AutoplayBot.First.cs, FirstTime.cs) */ public bool First => on.Contains("first"); public bool Errands => Hides || Wanders || Meddles;
         public BotHabits(string list, int seed)
         {
             on = new HashSet<string>((list ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries)); Dice = new System.Random(seed); foreach (var w in on) if (!Names.Contains(w)) throw new ArgumentException($"-habit '{w}': there is only {string.Join(", ", Names)}");
@@ -85,10 +85,10 @@ namespace OneWatching
         /// <summary>Something nobody asked him to do. The story waits, or it goes on without him; both must be all right.</summary>
         bool Errand(IPlayer p, float dt)
         {
-            if (habits is not { Errands: true }) return false; string room = p.Transform ? G.World?.RoomAt(p.Transform.position) : null; if (room != null && (trail.Count == 0 || trail[^1].room != room)) trail.Add((room, p.Transform.position));
+            if (habits is not { Errands: true } && errand == null) return false; StaysHidden(); string room = p.Transform ? G.World?.RoomAt(p.Transform.position) : null; if (room != null && (trail.Count == 0 || trail[^1].room != room)) trail.Add((room, p.Transform.position));
             if (p.Locked || p.CameraTaken || p.IsPosing || G.Story is { InCutscene: true } || p.View == ViewMode.Webcam || owed != null || side != null) { EndErrand(); return false; }
             if (errand == null && (t < errandAt || errands >= 4 && G.Enemies is not { AnyoneHunting: true } || !Chooses(p))) return false; errandAge += dt; stall.Progress($"errand {errand} {errandId}");
-            if (GameInput.Suspended) { Release(); if ((reading += dt) > 2.5f) { reading = 0f; G.UI?.BotChoose(0); } return true; } if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); Duck(p);
+            if (GameInput.Suspended) { Release(); if ((reading += dt) > PageTime(2.5f)) { reading = 0f; PageGone(); G.UI?.BotChoose(0); } return true; } if (G.UI is { PhoneOpen: true }) G.UI.ClosePhone(); Duck(p);
             if (errandAge > (errand == "hide" && !wasIn ? 25f : 50f)) { if (errand != "meddle") Debug.Log($"ERRAND {errand} {errandId} given up in {Facts()}"); EndErrand(); goalAge = 0f; hesitate = -1f; return false; }
             var kept = goal; float age = goalAge; bool had = has; try
             {
@@ -96,7 +96,7 @@ namespace OneWatching
                 {
                     case "hide": if (p.HidingIn != null) { if (!wasIn) { wasIn = true; Release(); } if ((stays -= dt) > 0f) { if (stays % 6f > 3f) Hold("HoldBreath"); else Release(); } else { if (held != null) Release(); Tap("Interact"); } } else if (wasIn) { EndErrand(); return false; } else Use(p, ReachForUse); return true;
                     case "wander": goal.Kind = "goto"; if (wasIn || Walk(p, 1f, false)) { wasIn = true; if (held != null) Release(); p.AimAt(p.EyePos + Quaternion.Euler(0f, errandAge * 50f, 0f) * Vector3.forward * 5f); if ((stays -= dt) < 0f) { EndErrand(); return false; } } return true;
-                    default: if (used || errandAge > 12f) { EndErrand(); return false; } Use(p, ReachForUse); return true;
+                    default: if (used || errandAge > errandMost) { EndErrand(); return false; } Use(p, ReachForUse); return true;
                 }
             }
             finally { goal = kept; goalAge = errand == null ? 0f : age; has = had; if (errand == null) hesitate = -1f; } // back from somewhere else he has the whole way before him again

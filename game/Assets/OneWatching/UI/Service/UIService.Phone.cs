@@ -31,11 +31,11 @@ namespace OneWatching
         public void AddMessage(string from, string lineId)
         {
             string who = string.Equals(from, T.Or("who_mom", "Mom"), StringComparison.OrdinalIgnoreCase) || string.Equals(from, "mom", StringComparison.OrdinalIgnoreCase) ? "mom" : from; bool mine = PhoneModel.IsMine(from) || string.Equals(from, T.Or("who_danny", "Danny"), StringComparison.OrdinalIgnoreCase); string text = Side.Line(lineId); text = T.Has(text) ? T.S(text) : lineId;
-            if (!phoneState.Model.AddMessage(mine ? "danny" : who, lineId, text, Minute, Signal)) return; if (mine) { SavePhone(); Click("phone_message_out"); } else Notify("phone_message_in", PhoneView.Who(who) + ": " + text);
+            if (!phoneState.Model.AddMessage(mine ? "danny" : who, lineId, text, Minute, Signal)) return; if (mine) { SavePhone(); Click("phone_message_out"); } else { FirstTime.Now?.Writes(text); Notify("phone_message_in", PhoneView.Who(who) + ": " + text); }
         }
         public void AddNote(string id) { if (phoneState.Model.AddNote(id)) SavePhone(); }
         public void UnlockAlbum(string id) { if (id == "posted_lights") StartCoroutine(Snap(true)); if (phoneState.Model.Unlock((id ?? "").Replace("album_", ""))) SavePhone(); }
-        public void ShowNote(string noteId) { AddNote(noteId); if (Top is NotesView) return; Click("ui_note"); Push(new NotesView(noteId)); }
+        public void ShowNote(string noteId) { AddNote(noteId); if (Top is NotesView) return; Click("ui_note"); FirstTime.Now?.Shows(T.S(NotesView.LineOf(noteId))); Push(new NotesView(noteId)); }
         void SavePhone() { if (G.Game == null || G.Game.InMenu) return; var s = phoneState.Model.ToJson(); if (s == phoneSaved) return; phoneSaved = s; G.Game.Set("phone_seen", s); G.Game.Keep("phone_seen"); }
         void LoadPhone() { phoneSaved = G.Game?.Get("phone_seen", ""); phoneState.Model = PhoneModel.FromJson(phoneSaved); }
         void ResetPhone() { otherLock = false; pools.Clear(); answers.Ask(null, 0, null); EndCall(); EndWriting(); StopVoicemail(); signal.Load(null); phoneState.List = null; listSaved = ""; phoneState.Banner = null; delivered = 0; }
@@ -161,7 +161,7 @@ namespace OneWatching
                 if (!PhoneLine.Rings(Signal)) { Debug.LogWarning($"UI: '{who}' cannot ring, the phone has no line ({Signal})"); return "nosignal"; } EndCall(); StopVoicemail(); callKey.Drop(); var c = ring = new Incoming(who, args.Seconds); ringKind = Signal == PhoneSignal.WifiCalling ? "ui_phone_wificall" : "ui_phone_mobile"; Refresh(); phone.Show(true); if (!phoneUp) phone.Go(PhonePage.Home, true); phone.ShowCall(c, ringKind); Click("phone_buzz");
                 try { while (c.Rings) await Awaitable.NextFrameAsync(ct); } finally { if (this != null && c.Rings && ring == c) EndCall(); } args.Event?.Invoke(c.Result); return c.Result;
             }
-            OpenPhone(PhonePage.Messages); var w = writing = new SelfWriting(() => { args.Event?.Invoke("first"); return args.Write; }, G.Game?.Cmd != null && G.Game.Cmd.Autoplay ? .5f : args.WriteAlone); int n = 0;
+            OpenPhone(PhonePage.Messages); var w = writing = new SelfWriting(() => { args.Event?.Invoke("first"); return args.Write; }, G.Game?.Cmd != null && G.Game.Cmd.Autoplay ? FirstTime.Now?.Of(FirstTime.Thinks) ?? .5f : args.WriteAlone); int n = 0;
             w.Letter = on => Click("phone_type"); w.Typed = i => args.Event?.Invoke("typed:" + i); w.Send = t => { phoneState.Model.AddMessage("danny", "write:" + t, t, Minute, Signal); SavePhone(); Click("phone_message_out"); phone.WriteSent(); args.Event?.Invoke("sent:" + ++n); };
             phone.Write(w, args.Thread); GameInput.Suspend("phone_write"); try { while (!w.Done && writing == w) await Awaitable.NextFrameAsync(ct); } finally { GameInput.Resume("phone_write"); if (this != null && writing == w) EndWriting(); } return "sent";
         }

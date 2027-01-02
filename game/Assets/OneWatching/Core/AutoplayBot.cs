@@ -21,7 +21,7 @@ namespace OneWatching
             path = new PathFollower((int)GameState.Args.Num("seed", 1)); shotDir = GameState.Args.Str("shotdir"); if (shotDir != null) { Directory.CreateDirectory(shotDir); Debug.developerConsoleEnabled = false; }
             Application.runInBackground = true; Application.logMessageReceived += OnLog;
             Ev.BotGoal += OnGoal; Ev.BeatStarted += OnBeat; Ev.EndingReached += OnEnding; Ev.PlayerDied += OnDeath; Ev.PlayerRevived += Release; Ev.MenuEntered += OnMenu;
-            Listen(true); every = GameState.Args.Num("shotevery", 0f); sparse = shotDir != null && GameState.Args.Has("sparse"); answers = GameState.Args.Has("answer"); if (GameState.Args.Has("habit")) habits = new BotHabits(GameState.Args.Str("habit"), (int)GameState.Args.Num("seed", 1)); trace = GameState.Args.Has("trace"); plan = BotPlan.Of(GameState.Args.Str("plan")); if (plan != null) { answers |= plan.Answers; Debug.Log($"PLAN {plan.Name}, wanted {plan.Ending}"); }
+            Listen(true); every = GameState.Args.Num("shotevery", 0f); sparse = shotDir != null && GameState.Args.Has("sparse"); answers = GameState.Args.Has("answer"); if (GameState.Args.Has("habit")) habits = new BotHabits(GameState.Args.Str("habit"), (int)GameState.Args.Num("seed", 1)); BecomesFirst(); trace = GameState.Args.Has("trace"); plan = BotPlan.Of(GameState.Args.Str("plan")); if (plan != null) { answers |= plan.Answers; Debug.Log($"PLAN {plan.Name}, wanted {plan.Ending}"); }
         }
         // Everything that counts as progress. Named, so that a bot that is gone lets go of the events: its goal and its fingers must not touch the next run.
         void Listen(bool on)
@@ -29,21 +29,21 @@ namespace OneWatching
             if (on) { Ev.LineStarted += OnSpeech; Ev.LineFinished += OnLine; Ev.Interacted += OnUse; Ev.ItemChanged += OnItem; Ev.MinigameFinished += OnGame; Ev.FilmSpotDone += OnFilm; Ev.ObjectiveDone += OnDone; Ev.PanelChanged += OnPanel; Ev.ThingChanged += OnThing; Ev.SwitchChanged += OnSwitch; Ev.Answered += OnAnswer; Ev.ShutterTurned += OnTurn; }
             else { Ev.LineStarted -= OnSpeech; Ev.LineFinished -= OnLine; Ev.Interacted -= OnUse; Ev.ItemChanged -= OnItem; Ev.MinigameFinished -= OnGame; Ev.FilmSpotDone -= OnFilm; Ev.ObjectiveDone -= OnDone; Ev.PanelChanged -= OnPanel; Ev.ThingChanged -= OnThing; Ev.SwitchChanged -= OnSwitch; Ev.Answered -= OnAnswer; Ev.ShutterTurned -= OnTurn; }
         }
-        void OnSpeech(string id, float seconds) => wait.Speaks(seconds);
+        void OnSpeech(string id, float seconds) { wait.Speaks(seconds); FirstSpeech(id, seconds); }
         void OnLine(string id) => stall.Progress("line " + id); void OnItem(string id, int n) => stall.Progress($"item {id} {n}"); void OnGame(MinigameKind k, MinigameResult r) => stall.Progress($"minigame {k} {t:0}"); void OnDone(string id) => stall.Progress("done " + id); void OnPanel(string id, bool on, string by) => stall.Progress($"panel {id} {on}"); void OnThing(string id, string what) => stall.Progress($"thing {id} {what}");
         void OnSwitch(string id, bool on, string by) => stall.Progress($"switch {id} {on}"); void OnAnswer(string id) => stall.Progress("answer " + id); void OnTurn(string id, float turns) => stall.Progress($"turns {(int)turns / 5}"); void OnUse(string id) { if (errand != null && errandId == id) used = true; stall.Progress("use " + id); if (has && goal.Id == id && goal.Kind is not ("hold" or "hide")) Finish(); /* a hand that has to stay there has only begun, and who has got into a locker is not done hiding */ } void OnFilm(string id) { stall.Progress("film " + id); if (has && goal.Kind == "film") Finish(); }
         void Start() { if (GameState.Args.Has("mute")) AudioListener.volume = 0; }
-        void OnDestroy() { if (path == null) return; GameInput.VirtualReset(); Listen(false); Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
+        void OnDestroy() { if (path == null) return; NoLongerFirst(); GameInput.VirtualReset(); Listen(false); Application.logMessageReceived -= OnLog; Ev.BotGoal -= OnGoal; Ev.BeatStarted -= OnBeat; Ev.EndingReached -= OnEnding; Ev.PlayerDied -= OnDeath; Ev.PlayerRevived -= Release; Ev.MenuEntered -= OnMenu; }
 
         void OnLog(string text, string stack, LogType type)
         {
             if (type == LogType.Error || type == LogType.Assert) errors++;
             if (type == LogType.Exception) Quit(3, "exception in " + beat + ": " + text);
         }
-        void Spent() { if (beat != null) Debug.Log(wait.Tell(beat)); wait.Clear(); }
+        void Spent() { if (beat != null) { Debug.Log(wait.Tell(beat)); TellFirst(beat); } wait.Clear(); }
         void OnBeat(string id)
         {
-            Spent(); beat = id; Finish(); inBeat = 0f; NewScene(); owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20 && GameState.Args.Str("walk")?.Contains("mash") != true) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
+            Spent(); beat = id; Finish(); inBeat = 0f; places.Clear(); looked.Clear(); NewScene(); owed = null; stall.Fresh(); if (id != begun) { begun = id; again = 0; } else if (++again > 20 && GameState.Args.Str("walk")?.Contains("mash") != true) { Quit(2, $"begins again and again ({deaths} deaths) in " + Facts()); return; } Debug.Log(FormattableString.Invariant($"BEAT {id} t={t:0.0}"));
             if (shotDir != null) { pending.Enqueue((id, t + 0.5f)); pending.Enqueue((id + "_b", t + 6f)); }
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
@@ -59,13 +59,13 @@ namespace OneWatching
         static string Night() => G.Run?.Night is { } n ? $"answers {n.Count(NightCounters.Answers)}, clips {n.Count(NightCounters.Clips)}, refusals {n.Count(NightCounters.Refusals)}, returns {n.Count(NightCounters.Returns)}, doll {G.Game?.Get("doll_in_bag", false)}, text '{G.Game?.Get("night_text", "")}', hand {G.Game?.Get("hand_taken", false)}, plinth {G.Game?.Get("plinth_seconds", 0)}" : "no night";
         void OnDeath(string cause)
         {
-            deaths++; string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f;
+            deaths++; string scene = G.Player?.Transform ? DeathPlan.Of(G.Layout, G.World?.RoomAt(G.Player.Transform.position), beat) : null; Finish(); if (side != null) tried[side] = tried.TryGetValue(side, out var n) ? n + 1 : 1; side = null; die?.Seen(scene); owed = null; inBeat = 0f; FirstDeath();
             Debug.Log($"DEATH {cause} scene={scene ?? "-"}{(fell ? " (nobody came)" : "")} beat={beat} n={deaths} t={t:0.0}{(die != null ? " missing=" + string.Join(",", die.Missing) : "")}"); fell = false;
         }
         void OnGoal(BotGoal g)
         {
             if (has && g.Kind == goal.Kind && g.Id == goal.Id) { goal = g; return; }
-            bool again = !told.Add(beat + g.Kind + g.Id); Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = again ? -1f : habits.Between(3f, 14f); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
+            bool again = !told.Add(beat + g.Kind + g.Id); Finish(); goal = g; has = true; goalAge = 0; planAt = 0; if (habits != null) hesitate = again ? -1f : habits.Between(3f, 14f); FirstGoal(g); stall.Progress($"goal {beat} {g.Kind} {g.Id}");
         }
         void Finish() { has = false; path?.Clear(); Release(); }
         void Release() { if (held != null) { Press(held, false); held = null; } GameInput.VirtualMove(Vector2.zero); G.Player?.BotMove(Vector3.zero, false); }
@@ -87,17 +87,17 @@ namespace OneWatching
             if (trace && t >= traceAt) { traceAt = t + 2f; Debug.Log(FormattableString.Invariant($"TRACE t={t:0.0} dt={dt:0.00} quiet={stall.Quiet:0} ") + Facts()); }
             if (t >= lookAt) { lookAt = t + 1f; CheckReach(); }
             if (rests) return; Fumbling(); if (IsCaught(G.Player)) return; if (breath && !(has && goal.Kind == "pose")) { breath = false; Press("HoldBreath", false); } // off the plinth he breathes again
-            if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
+            Slows(dt); if (G.Minigames != null && G.Minigames.Active) { LooksBack(dt); G.Minigames.AutoSolve(); return; }
             // -answer: he answers his mother whenever she asks. Without it he never does
             if (answers && G.UI?.Answering != null && G.Player is { Dead: false } && !(has && goal.Kind is "interact" or "hold" or "hide" or "pose")) { Asked(G.Player, dt); return; } asked = 0f;
             var p = G.Player; if (p == null || (G.Game != null && G.Game.Busy) || p.Dead) return;
             if (die == null && GameState.Args.Has("die") && G.Layout is { Deaths: { Count: > 0 } } mall) die = new BotDeaths(GameState.Args.Str("die"), mall.Deaths.ConvertAll(d => d.Id));
-            Lights(p); if (Dies(p, dt) || Unfolds(p, dt) || Aside(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
+            Lights(p); if (Dies(p, dt) || Unfolds(p, dt) || Aside(p, dt) || BeginsAnew(p, dt) || Errand(p, dt) || Stubborn(p, dt) || !has || OnEight(p)) return;
             if ((goal.Target == default || goal.Travels) && goal.Kind is "interact" or "hold") foreach (var i in Interactables.All) if (i.Id == goal.Id) { goal.Target = i.Focus; break; } // a scene may name a thing without its place
             goalAge += dt; if (Hesitates(p, dt)) return; if (G.UI != null && G.UI.PhoneOpen && goal.Kind != "phone") G.UI.ClosePhone();
             // a paper he holds before his eyes: he reads it, then he puts it away
-            if (GameInput.Suspended && BotRules.LeavesHiding(goal.Kind)) { Release(); if ((reading += dt) > NoteTime) { reading = 0f; G.UI?.BotChoose(0); } return; } reading = 0f; Duck(p);
-            if (p.HidingIn != null && BotRules.LeavesHiding(goal.Kind)) { if (goalAge > .5f) { if (held != null) Release(); Tap("Interact"); } return; } // the story goes on somewhere else, so he comes out, as anybody would
+            if (GameInput.Suspended && BotRules.LeavesHiding(goal.Kind)) { Release(); if ((reading += dt) > PageTime(NoteTime)) { reading = 0f; PageGone(); G.UI?.BotChoose(0); } return; } reading = 0f; PageGone(); Duck(p);
+            if (p.HidingIn != null && BotRules.LeavesHiding(goal.Kind)) { if (ComesOut()) { if (held != null) Release(); Tap("Interact"); } return; } // the story goes on somewhere else, so he comes out, as anybody would
             // the card of fuses hangs in the open board right before his eyes: he takes it along, or two televisions stay dark for minutes later in the night
             if (goal.Kind is "wait" or "answer" or "goto" && p.InFocus?.Id == "fuse_card" && p.HidingIn == null && G.Game is { } bag && bag.ItemCount("fuse") == 0 && !bag.Get("fuse_card_taken", false)) { if (held != null) Release(); Tap("Interact"); return; }
             switch (goal.Kind)
@@ -109,9 +109,9 @@ namespace OneWatching
                 case "answer": if (Silent) { if (held == "Interact") Release(); if (Hunter(p) is { } comes) p.AimAt(comes); } else Asked(p, dt); break;
                 case "write": Release(); break; // the text writes itself
                 case "hide": if (p.HidingIn != null) { Release(); if (goalAge > 1) Hold("HoldBreath"); } else Use(p, goalAge > 3f && p.InFocus == null ? .45f /* an edge covers it from here: one step nearer, as anybody would */ : ReachForUse); break;
-                case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
+                case "pose": if (!p.IsPosing && !Walk(p, 0.5f, false)) break; if (first != null && p.IsPosing) { Hold("Pose"); breath = Breathes(p); Press("HoldBreath", breath); break; } Face(p); Hold("Pose"); breath = p.IsPosing && p.PoseSeconds > 1f && !p.BreathCovered; Press("HoldBreath", breath); break;
                 case "film": if (goal.Target != default) { if (!Walk(p, Mathf.Max(goal.Radius, 5f), false)) break; Face(p); } if (!p.IsFilming) Tap("Film"); break;
-                case "choose": Release(); if (goalAge > 0.4f) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
+                case "choose": Release(); if (goalAge > ChooseTime()) { G.UI?.BotChoose(int.TryParse(goal.Id, out int i) ? i : 0); goalAge = 0; } break;
                 case "phone": Release(); if (G.UI != null && !G.UI.PhoneOpen && goalAge > 0.5f) G.UI.OpenPhone(Enum.TryParse(goal.Id, true, out PhonePage page) ? page : PhonePage.Home); break;
                 case "look" when habits is { Errands: true } && goal.Target != default && (goal.Target - p.EyePos).magnitude > 12f: Walk(p, 4f, false); break; // he has gone somewhere else in the meantime
                 case "look_away": var away = p.EyePos * 2 - goal.Target; away.y = p.EyePos.y - 0.6f; p.AimAt(away); break;
@@ -180,7 +180,7 @@ namespace OneWatching
         /// <summary>His hands are in a panel and somebody comes up behind him: a look over the shoulder now and then, as anybody does who hears steps.</summary>
         void LooksBack(float dt)
         {
-            grip += dt; var p = G.Player; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : 2.4f; if (at != null && grip % round < .8f) Hold("LookBack"); else Release();
+            grip += dt; var p = G.Player; var at = p is { Dead: false } && p.Transform ? Hunter(p) : null; float round = at is { } h && (h - p.EyePos).magnitude < 3f ? 1.5f : first is { Again: > 0 } ? 2f /* he knows by now what stands behind him */ : 2.4f; if (at != null && grip % round < .8f) Hold("LookBack"); else Release();
         }
         void Face(IPlayer p) => p.AimAt(goal.Target == default ? p.EyePos + p.Transform.forward : goal.Target);
         /// <summary>A long way over two ladders takes longer than forty seconds: as long as he gets on he walks. After that he tries by turns.</summary>
@@ -296,7 +296,7 @@ namespace OneWatching
             if (dir == Vector3.zero) { dir = flat.normalized; planAt = 0; }
             if (Climbs(p, pos) || Opens(p, pos)) return false;
             if (!slow && handle == null) { var look = path.Next(target); look.y = pos.y + 1.55f; if ((look - pos).sqrMagnitude > 0.6f) p.AimAt(look); }
-            p.BotMove(dir, habits is { Runs: true } || habits is not { Walks: true } && !slow && flat.magnitude > 6f); return false;
+            if (first != null) { p.BotMove(dir * FirstSpeed(p), Runs(p)); return false; } p.BotMove(dir, habits is { Runs: true } || habits is not { Walks: true } && !slow && flat.magnitude > 6f); return false;
         }
 
         void Shot(string name) { try { ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"{++shots:000}_{name}.png")); } catch (Exception x) { Debug.LogWarning("bot: no screenshot: " + x.Message); } }

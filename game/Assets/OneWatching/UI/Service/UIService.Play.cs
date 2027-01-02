@@ -21,7 +21,7 @@ namespace OneWatching
         }
         /// <summary>The voice stopped. The words stay until they have been read; ResetPlay (death, menu) takes them away at once.</summary>
         public void ClearSubtitles() => subtitles.Release();
-        public void Caption(string lineId, Vector3? pos, float seconds = 2f) { if (!On(Cfg.Captions) || string.IsNullOrEmpty(lineId)) return; captions.Add(lineId, (T.Has(lineId) ? T.S(lineId) : lineId).Replace(", {direction}", ""), pos, seconds); } // where it comes from is the arrow beside it
+        public void Caption(string lineId, Vector3? pos, float seconds = 2f) { FirstTime.Now?.Hears(lineId, pos); if (!On(Cfg.Captions) || string.IsNullOrEmpty(lineId)) return; captions.Add(lineId, (T.Has(lineId) ? T.S(lineId) : lineId).Replace(", {direction}", ""), pos, seconds); } // where it comes from is the arrow beside it
 
         // ---- objectives. TaskList is the truth when the story sends one; Objective alone still makes a list
         IReadOnlyList<(string id, string text, bool done)> tasks; bool fromList; readonly List<(string id, string text, bool done)> own = new(); readonly Dictionary<string, Vector3> targets = new(); string order;
@@ -141,7 +141,7 @@ namespace OneWatching
             var c = new DeathTitles.Case { Cause = info.Cause, Room = info.Room, Looked = info.LookedSeconds, Battery = G.Player != null ? G.Player.Battery / 100f : 1f, Total = deaths, Here = info.DeathsHere, Chapter = ch, Speedrun = G.Game != null && G.Game.Mode == GameMode.Speedrun };
             int n = DeathTitles.Pick(c, usedTitles, seed); usedTitles.Add(n); string title = T.S($"death_title_{n:00}"); Vector2 subject = Killer(info.Cause); Texture2D photo = Cheap(info.Frame);
             var rt = Thumb(ThumbLayout.Make(title, subject, seed), photo, G.Modes?.StreamerActive == true ? G.Modes.DeathCredit : null); await Awaitable.NextFrameAsync(); if (this == null) return; await Awaitable.NextFrameAsync(); if (this == null) return;
-            string looked = info.LookedSeconds > 0 ? T.S("death_look", Num.Looked(info.LookedSeconds)) : null; bool over = false; Click("ui_thumbnail"); captions.Clear(); DeathPage p = null; p = Push(new DeathPage(rt, title, looked, bot ? .4f : 11f, info.Views), () => over = true); p.Save = () => p.Saved(SaveThumb() ? T.S("ui_death_saved") : T.S("ui_death_notsaved"));
+            string looked = info.LookedSeconds > 0 ? T.S("death_look", Num.Looked(info.LookedSeconds)) : null; bool over = false; Click("ui_thumbnail"); captions.Clear(); DeathPage p = null; p = Push(new DeathPage(rt, title, looked, bot ? FirstTime.Now?.DeathPage() ?? .4f : 11f, info.Views), () => over = true); p.Save = () => p.Saved(SaveThumb() ? T.S("ui_death_saved") : T.S("ui_death_notsaved"));
             try { while (!over) await Awaitable.NextFrameAsync(ct); } finally { if (this != null) { if (p.IsOpen) p.Close(); if (thumbDoc != null) { thumbDoc.rootVisualElement?.Clear(); thumbDoc.gameObject.SetActive(false); } if (photo != null) Destroy(photo); } }
         }
         RenderTexture Thumb(ThumbLayout l, Texture photo, string credit)

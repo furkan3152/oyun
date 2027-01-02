@@ -75,7 +75,7 @@ namespace OneWatching
         void Apply()
         {
             if (model == null) return; bool show = !hidden; if (show != drawn) { drawn = show; foreach (var r in all) if (r) r.enabled = show; }
-            foreach (var s in skins) { var m = first && s.Torso != null ? s.Torso : s.Full; if (s.R.sharedMesh != m) s.R.sharedMesh = m; s.R.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; s.R.enabled = show && !(first && above && s.Torso); /* whoever looks up does not see himself: collar and straps would lie before his eyes as great dark arches */ s.R.gameObject.layer = !first ? Phys.Player : s.Torso ? Phys.FirstPerson : Phys.OtherEyes; if (s.Whole) s.Whole.enabled = show && first; }
+            foreach (var s in skins) { var m = first && s.Torso != null ? s.Torso : s.Full; if (s.R.sharedMesh != m) s.R.sharedMesh = m; s.R.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; s.R.enabled = show && !(first && above && s.Torso); /* one sees oneself when one looks down, and crouching only far down. Else collar, straps and a bent chest hang before the eyes as great brown arches */ s.R.gameObject.layer = !first ? Phys.Player : s.Torso ? Phys.FirstPerson : Phys.OtherEyes; if (s.Whole) s.Whole.enabled = show && first; }
             foreach (var r in headParts) if (r) { r.enabled = show; r.gameObject.layer = first ? Phys.OtherEyes : Phys.Player; r.shadowCastingMode = first ? ShadowCastingMode.Off : ShadowCastingMode.On; } for (int i = 0; i < faceNow.Length; i++) faceNow[i] = -1f;
             // In first person the body stands a little behind the eyes, or looking down would show the inside of a collar.
             model.transform.localPosition = first ? new Vector3(0f, 0f, -0.16f) : Vector3.zero;
@@ -97,7 +97,7 @@ namespace OneWatching
 
         public void Tick(BodyInput i, float dt)
         {
-            if (model == null) return; if (first) { float y = G.Player?.Cam ? G.Player.Cam.transform.forward.y : 0f; if (above ? y < .22f : y > .30f) { above = !above; Apply(); } } if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
+            if (model == null) return; if (first) { float y = G.Player?.Cam ? G.Player.Cam.transform.forward.y : 0f; float from = Mathf.Lerp(-.16f, -.74f, i.Crouch); if (above ? y < from - .05f : y > from + .03f) { above = !above; Apply(); } } if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
             voice = Ease.To(voice, Speaking && G.Audio != null ? Mathf.Clamp01(G.Audio.VoiceLevel) : 0f, 0.03f, dt); i.Voice = voice; var f = motion.Tick(i, dt); if (!rigged) return;
             Set(0, Mathf.Max(motion.Blink, Lids * (1f - i.Panic))); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) { InHand(films, false); return; }
             solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);

@@ -33,12 +33,12 @@ namespace OneWatching.Minigames
             for (int s = 0; s < n && !Done; s++)
             {
                 var j = i; j.Move = move; if (s > 0) { j.Down = j.Up = false; j.Digit = -1; }
-                if (auto) { j = new MgInput { Digit = -1 }; Auto(ref j); j.Down = j.Held && !autoHeld; j.Up = !j.Held && autoHeld; autoHeld = j.Held; }
+                if (auto) { j = new MgInput { Digit = -1 }; aimed = null; Auto(ref j); Hands?.Bend(this, ref j, aimed, i.Away); j.Down = j.Held && !autoHeld; j.Up = !j.Held && autoHeld; autoHeld = j.Held; }
                 if (i.Away && !auto) { j = new MgInput { Away = true, Digit = -1, Up = !Away }; }
                 Away = j.Away; Ptr += j.Move; Ptr = new Vector2(Mathf.Clamp(Ptr.x, -Area.x, Area.x), Mathf.Clamp(Ptr.y, -Area.y, Area.y)); Seconds += StepLen; Step(StepLen, j);
             }
         }
-        bool autoHeld; Vector2 pendingMove;
+        bool autoHeld; Vector2 pendingMove; /** the automatic player has the hands of a beginner: null, it has those of a machine */ public FirstHands Hands;
         protected abstract void Step(float dt, in MgInput i);
         /// <summary>The bot's hands for this step.</summary>
         protected abstract void Auto(ref MgInput o);

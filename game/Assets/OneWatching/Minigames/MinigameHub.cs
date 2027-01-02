@@ -40,7 +40,7 @@ namespace OneWatching.Minigames
         {
             args ??= new MinigameArgs(); ct.ThrowIfCancellationRequested(); while (run != null) { run.Stop = true; await Awaitable.NextFrameAsync(ct); }
             string key = $"{kind}|{args.Anchor}|{args.Level}|{args.Seed}|{args.Code}|{args.From:0.00}|{args.To:0.00}|{args.Shutter}"; var diff = G.Game?.Difficulty ?? Difficulty.Creator; if (!saved.TryGetValue(key, out var logic) || logic.Diff != diff) logic = MgLogic.Create(kind, args, diff, args.Seed); saved.Remove(key);
-            var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); run = r; bool dead = false;
+            var r = new Run { Kind = kind, Args = args, Logic = logic, Seen = logic.Mistakes, Auto = G.Game != null && G.Game.Cmd != null && G.Game.Cmd.Autoplay }; logic.Assist = G.Settings != null && G.Settings.On(Cfg.RhythmAssist); logic.Hands = r.Auto && FirstTime.Now is { } beginner ? new FirstHands(beginner) : null; run = r; bool dead = false;
             try
             {
                 Open(r); while (!logic.Done && !r.Stop) await Awaitable.NextFrameAsync(ct);

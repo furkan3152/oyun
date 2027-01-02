@@ -76,7 +76,9 @@ namespace OneWatching
         static async Awaitable Plates(StoryContext c)
         {
             var me = G.Player; bool Left() => !In(c, "volthouse"); bool Site() => c.Near("ew_site", 3.2f) || In(c, "ew_street ew_court ew_salon ew_portrait ew_pets ew_travel ew_end ew_rear"); bool floor = me != null && !Left() && !c.Speedrun; Vector3 lies = c.Me, beside = c.Me;
-            if (floor) { var side = Quaternion.Euler(0f, me.Transform.eulerAngles.y, 0f); beside = c.Me + side * new Vector3(.48f, .03f, .3f); me.ForceCrouch = true; me.Flashlight = false; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .5f); string model = G.Things?.Def("walkie")?.Type ?? "walkie"; if (AssetCatalog.Has<GameObject>(model)) c.Spawn(model, beside, side.eulerAngles.y + 35f, "walkie_floor"); }
+            if (floor) { var side = Quaternion.Euler(0f, me.Transform.eulerAngles.y, 0f); beside = c.Me + side * new Vector3(.24f, .03f, .86f); me.ForceCrouch = true; me.Flashlight = false; c.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .5f); string model = G.Things?.Def("walkie")?.Type ?? "walkie"; if (AssetCatalog.Has<GameObject>(model)) c.Spawn(model, beside, side.eulerAngles.y + 35f, "walkie_floor");
+                // what there is to see is a thing that listens, with one small lamp, on the floor before him
+                const string led = "walkie_led"; G.World?.AddLamp(led, beside + Vector3.up * .13f + side * new Vector3(-.03f, 0f, -.05f), Vector3.down, new Color(1f, .42f, .16f), .018f, 1.3f); c.OnLeave(() => G.World?.RemoveLamp(led)); c.Beside(async b => { await b.Wait(5f); if (floor) G.Player?.LookAt(beside, 1.6f); await b.Until(() => !floor); G.World?.RemoveLamp(led); }); }
             var radio = c.S.Point("radio", beside, Quaternion.identity); c.Loop("walkie_bubbles", radio, .3f, 7f);
             c.Beside(async b => { if (floor) { await b.Until(() => Flat(b.Me, lies) > .8f); floor = false; me.ForceCrouch = false; b.Sfx("item_pick", beside, .5f); G.World?.Despawn("walkie_floor"); } while (true) { radio.position = b.Me + Vector3.up * 1.05f; await b.Frame(); } }); // he does not leave it lying there
 
@@ -90,7 +92,7 @@ namespace OneWatching
             float every = c.Speedrun ? .9f : 3.1f, counts = 0f; bool answered = false;
             for (int i = 1; i <= 8; i++)
             {
-                if (i == 8 && left()) await c.Until(site, 50f); c.Sfx("plate_set", radio.position, .5f, .97f + i % 3 * .02f); if (i == 1) c.Caption("c4_22_cap_01", radio.position, 4f);
+                if (i == 8 && left()) await c.Until(site, 50f); c.Sfx("plate_set", radio.position, .5f, .97f + i % 3 * .02f); if (i == 1) { c.Caption("c4_22_cap_01", radio.position, 4f); if (G.Player is { IsCrouching: true }) G.Player.LookAt(radio.position, .9f); }
                 if (i == 6 && !c.S.Speaking) counts = c.SayOver("c4_22_danny_03"); float pause = counts > 0f && i is 6 or 7 ? Mathf.Clamp(counts * (i == 6 ? .3f : .5f), .8f, 2.6f) : every; if (site()) pause = Mathf.Min(pause, .7f); await c.Wait(pause);
                 if (asked() && !answered) { answered = true; await c.Wait(3.4f); } // somebody listens, with a plate in his hand. Then he goes on
             }
