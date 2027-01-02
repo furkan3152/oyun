@@ -2517,6 +2517,12 @@
     "vo": false,
     "beat": "co2.04_the_drum"
   },
+  "co_cap_rope": {
+    "who": "ui",
+    "text": "[a rope, hand over hand]",
+    "vo": false,
+    "beat": "co2.06_how_heavy"
+  },
   "co_cap_heavier": {
     "who": "ui",
     "text": "[heavier]",

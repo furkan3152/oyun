@@ -44,8 +44,11 @@ namespace OneWatching
             // his mother has seen enough. He waves at somebody who stands where the camera is, and a little to the side of it
             Vector3 passing = spot.Pos - side * 3.9f, exit = passing + toward * 8.6f; if (Here(boy)) boy.Teleport(waiting + toward * 1.6f, Yaw(toward)); mother?.LookAt(null); mother?.MoveTo(passing + toward * 0.6f, 1.15f); if (Here(boy)) await c.Walk(boy, passing - toward * 1.6f, 1.25f);
             boy?.LookAt(c.S.Point("nobody", cam.position + cam.right * 0.9f - cam.forward * 0.5f, Quaternion.identity)); boy?.Play("wave"); await c.Wait(2.4f); mother?.LookAt(boy?.Transform); await c.Say("c1_02_crowd_01"); boy?.LookAt(null); DropCap(c); boy?.MoveTo(exit - toward * 1f, 1.3f); await c.Wait(0.5f); mother?.MoveTo(exit, 1.2f);
-            if (peeky != null) { peeky.SetPose("idle", 0.6f); peeky.State = PeekyState.Perform; peeky.LeadTo(PeekysPost); }
-            await c.Say("c1_02_danny_06"); c.Done(); c.EndShot(1f); // the cap is on the tiles, and nobody says so
+            // Danny walks out of the picture, and the picture stays. The mascot waves at where they all were. Then it has found the one who is still looking
+            if (peeky != null) { peeky.SetPose("wave", 0.6f); peeky.State = PeekyState.Perform; peeky.LookAt(c.S.Point("nobody_left", beside + side * 2.5f + toward * 4f + Vector3.up * 1.2f, Quaternion.identity)); }
+            c.Beside(async b => { await b.Wait(0.4f); await b.Stroll(spot.Pos - toward * 2.6f); }); await c.Say("c1_02_danny_06"); // the cap is on the tiles, and nobody says so
+            if (peeky != null) { await c.Wait(1f); peeky.SetPose("idle", 0.35f); await c.Wait(0.5f); c.Mute(0.55f, 0.25f); peeky.LookAt(cam); await c.Wait(1.5f); c.Mute(0f, 1.2f); }
+            c.Done(); c.EndShot(1f); if (peeky != null) { peeky.LookAt(null); peeky.LeadTo(PeekysPost); }
         }
         static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
 

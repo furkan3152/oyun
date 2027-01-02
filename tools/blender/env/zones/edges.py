@@ -431,8 +431,9 @@ def plant(z):
     z.vent('e', 0, 1.4, .9, .6); safety(z)
 mats.emi('emi_night_gap', '#aeb3ba', .6, 'emer', light=False); mat('mat_epoxy_grey', 'concretefloor', '#8f8b80', 3., 0, 1., .8)
 # =================================================================== under the sky
-mats.emi('emi_nightsky', '#ffffff', .25, 'emer', set='nightsky', light=False); mats.M['emi_nightsky']['etex'] = 'nightsky'; [(mats.emi('emi_glassroof' + k, '#ffffff', e, 'emer', set='glassroof', light=False), mats.M['emi_glassroof' + k].update(etex='glassroof')) for k, e in (('', .34), ('_dim', .1))]; mats.emi('emi_sodium', '#ffb765', 9., 'emer', light=False); mats.emi('emi_window_far', '#e8b878', .5, 'emer', light=False)
+mats.emi('emi_nightsky', '#ffffff', .25, 'emer', set='nightsky', light=False); mats.M['emi_nightsky']['etex'] = 'nightsky'; [(mats.emi('emi_glassroof' + k, '#ffffff', e, 'emer', set='glassroof', light=False), mats.M['emi_glassroof' + k].update(etex='glassroof')) for k, e in (('', .34), ('_dim', .1))]; mats.emi('emi_sodium', '#ffb765', 9., 'main', light=False); mats.emi('emi_window_far', '#e8b878', .5, 'own', light=False)
 mat('mat_silhouette', 'smooth', '#0b0b0b', 1., 0, .1, .1); mat('mat_puddle', 'gravel', '#86857f', 2., 0, 1.3, .07, mset='smooth'); mat('mat_puddle_lot', 'asphalt', '#8c8b86', 4., 0, 1.3, .06, mset='smooth'); mat('mat_zinc', 'laminate', '#8e8f8a', 1.2, .4, .85, 1.); mat('mat_paver', 'concretefloor', '#8a857a', 3., 0, .5, 1.)
+mat('mat_paver_wet', 'concretefloor', '#54514b', 3., 0, 1.25, .7); mat('mat_paver_dry', 'concretefloor', '#6b675e', 3., 0, .6, 1.); mat('mat_joint_wet', 'asphalt', '#1d1c1a', 2., 0, .9, .5); mat('mat_puddle_paver', 'concretefloor', '#3a3834', 3., 0, 1.5, .05, mset='smooth'); mat('mat_tar_seam', 'asphalt', '#121211', 2., 0, 1.3, .3)
 def puddle(r, x, zz, s):
     """water in a hollow: one closed soft outline, wider than deep"""
     ph = [r.uniform(0, 6.28) for _ in range(4)]; n = 48; R = lambda a: s * (1 + .20 * math.sin(2 * a + ph[0]) + .11 * math.sin(3 * a + ph[1]) + .06 * math.sin(5 * a + ph[2]) + .03 * math.sin(8 * a + ph[3])); return Polygon([(x + 1.3 * R(a) * math.cos(a), zz + R(a) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))])
@@ -493,13 +494,38 @@ def tree(z, r, x, zz, h, face='-z'):
     go(x, 0, r.uniform(-.06, .06), h * .28, h * .018, 6); z.flat(unary_union(P).simplify(.02), face, zz, 'mat_silhouette', w=.05)
 @zone
 def night_view(z):
-    """What lies round the mall at night: the lot, wet, with one sodium lamp that still burns; a road on which nobody comes; wires, bare trees, two lit windows a long way off, and the light of a town that is somewhere else.
+    """What lies round the mall at night: the lot, wet, with one sodium lamp that still burns; a road on which nobody comes; wires, bare trees, four lit windows a long way off. The sky behind it, with the light of a town that is somewhere else, belongs to the game (shader OneWatching/Sky). In front of the doors the paving, wet, with its joints; on the lower roof the back of the big sign.
+    No lightmap: lamps die and the morning comes while one looks at it.
     Stands over the flat lot of `exterior` and is seen through the front doors and from the roof"""
     z.y = 0; z.st = 'G'; r = random.Random(3); lot = sbox(-62, 28.78, 62, 64)
     P = [puddle(r, x, zz, s) for x, zz, s in ((5.8, 34.5, 1.7), (-2.6, 38, 2.4), (1.6, 44.6, 1.5), (11, 41, 1.9), (-11, 34, 1.4), (-16, 46, 2.6), (22, 37, 2.2), (-28, 39, 2.0), (30, 50, 2.6), (3, 55, 2.8), (-6, 60, 1.6))]; ln = []
     for i in range(-15, 16): ln += [sbox(i * 2.8 - .06, 34.6, i * 2.8 + .06, 40), sbox(i * 2.8 - .06, 46, i * 2.8 + .06, 56.4)]
     ln += [sbox(-42.1, 51.14, 42.1, 51.26)]; old = [affinity.translate(q, .55, .3) for q in ln[::3]]
-    z.partition(lot, [(unary_union(old), 'mat_roadline_old'), (unary_union(ln), 'mat_roadline')] + [(p, 'mat_puddle_lot') for p in P], 'mat_asphalt_wet', '+y', 0.)
+    # thirty-four years of tyres: the paint has gone where they turn, and what broke was closed with tar
+    def crumbs(n, box, a, b): return unary_union([puddle(r, r.uniform(box[0], box[2]), r.uniform(box[1], box[3]), r.uniform(a, b)) for _ in range(n)])
+    def crack(x, zz, n, step, turn): 
+        q = [(x, zz)]; g = turn
+        for _ in range(n): g += r.uniform(-.5, .5); q.append((q[-1][0] + step * math.cos(g), q[-1][1] + step * math.sin(g)))
+        return LineString(q).buffer(r.uniform(.022, .045), cap_style=1, resolution=2)
+    gone = unary_union([crumbs(150, (-43, 34.4, 43, 40.2), .08, .42), crumbs(170, (-43, 45.8, 43, 56.6), .08, .42)]); ln = [q.difference(gone) for q in ln]; old = [q.difference(gone) for q in old]
+    tar = [crack(r.uniform(-30, 30), r.uniform(29.5, 58), r.randint(5, 14), .9, r.choice((0, 1.57, .6))) for _ in range(26)] + [sbox(-62, 42.9, 62, 42.98), sbox(-9.03, 28.78, -8.95, 64), sbox(13.0, 28.78, 13.08, 64)]
+    patch = [sbox(-3.9, 30.1, -.7, 32.6), sbox(6.6, 35.4, 9.1, 39.9), sbox(-15.4, 36.2, -12.6, 38.0)]
+    z.partition(lot, [(unary_union(patch), 'mat_joint_wet'), (unary_union(old), 'mat_roadline_old'), (unary_union(ln), 'mat_roadline_old'), (unary_union(tar), 'mat_tar_seam'), (sbox(-40, 28.84, 40, 28.95).difference(crumbs(70, (-40, 28.8, 40, 29.0), .05, .3)), 'mat_roadline_old')] + [(p, 'mat_puddle_lot') for p in P], 'mat_asphalt_wet', '+y', 0.)
+    # the paving before the doors: slabs of a metre and a half, every second row moved by half; dry under the canopy except where people came in
+    pave = sbox(-40, 24.13, 81, 28.78); J_ = [sbox(-40, q - .009, 81, q + .009) for q in (25.1, 26.6, 28.1)]
+    for k, (a, b) in enumerate(((24.13, 25.1), (25.1, 26.6), (26.6, 28.1), (28.1, 28.78))): J_ += [sbox(x - .008, a, x + .008, b) for x in np.arange(-39.4 + .75 * (k % 2), 81, 1.5)]
+    dry = sbox(-7.3, 24.13, 7.3, 28.0).difference(unary_union([crumbs(46, (-7.6, 27.5, 7.6, 28.2), .1, .36), crumbs(9, (-7.5, 24.2, -6.7, 28), .15, .4), crumbs(9, (6.7, 24.2, 7.5, 28), .15, .4)] + [crumbs(7, (-.9 + .1 * k, 24.2 + .55 * k, .7 + .05 * k, 25.0 + .55 * k), .07, .2) for k in range(7)]))
+    drip = unary_union([puddle(r, x, 28.2 + r.uniform(-.04, .05), q) for x, q in ((-5.9, .3), (-4.1, .22), (-2.3, .42), (-.2, .2), (1.5, .48), (3.9, .26), (6.3, .36))]); wide = [puddle(r, x, zz, q) for x, zz, q in ((-10.2, 26.4, .9), (10.9, 25.7, .7), (17.4, 27.0, 1.1), (-18.3, 25.6, .8), (-26, 27, 1.0), (29, 26, .9))]
+    z.partition(pave, [(dry, 'mat_paver_dry'), (unary_union(J_), 'mat_joint_wet'), (drip, 'mat_puddle_paver')] + [(p, 'mat_puddle_paver') for p in wide], 'mat_paver_wet', '+y', 0.)
+    # the back of the big sign: backs of tin letters on a frame that leans on the lower roof. From the lot it says the name, from here it is a fence of holes
+    with z.at(T(-2.4, 14.5, 23.3)):
+        t, w = font.text('MERRYFIELD', 2.5, .2); t = affinity.translate(t, 0, 0); z.extrude(t, -.16, .0, 'mat_metalpaint_grey', back=True)
+        for yy in (.35, 2.1): z.box(-w / 2 - .5, yy - .05, -.3, w / 2 + .5, yy + .05, -.18, 'mat_rust', b=0, w=.3)
+        n_ = 9
+        for k in range(n_):
+            x = -w / 2 - .3 + (w + .6) * k / (n_ - 1); z.box(x - .05, -4.9, -.42, x + .05, 2.5, -.3, 'mat_rust', b=0, w=.3); z.tube([(x, 2.0, -.36), (x, -4.88, -3.6)], .035, 'mat_rust', 6, w=.3); z.tube([(x, -.9, -.36), (x, -4.88, -1.9)], .028, 'mat_rust', 6, w=.3)
+            if k: z.tube([(x, -.6, -.36), (x - (w + .6) / (n_ - 1), -4.6, -.36)], .02, 'mat_rust', 5, w=.2)
+        z.box(-w / 2 - .5, -.55, -.95, w / 2 + .5, -.5, -.35, 'mat_rust', b=0, w=.3)
     far = sbox(-170, -150, 170, 170).difference(unary_union([lot, sbox(-40, -52, 81, 28.78)])); road = sbox(-170, 68, 170, 76); z.partition(far, [(sbox(-170, 64, 170, 68), 'mat_soil_dark'), (road, 'mat_asphalt_wet'), (unary_union([sbox(-168 + i * 9, 71.9, -165 + i * 9, 72.08) for i in range(38)]), 'mat_roadline_old')], 'mat_soil_dark', '+y', -.012, .07)
     for a in ((-62, 63.8, -9, 64.05), (-2, 63.8, 62, 64.05)): z.box(a[0], 0, a[1], a[2], .15, a[3], 'mat_concrete', b=.02, w=.4)
     for i, x in enumerate((-22.4, 11.2, 33.6)):      # islands with what was planted in 1992
@@ -509,7 +535,6 @@ def night_view(z):
     for x, zz, on in ((4.7, 31.6, 1), (-22.4, 43, 0), (33.6, 43, 0), (11.2, 43, 0), (-44, 58, 0), (44, 58, 0)):
         H_ = 5.6 if on else 8.4; dx = -.5 if on else 0; z.cyl(x, 0, zz, .24, .62, 'mat_concrete', 16); z.tube([(x, .6, zz), (x, H_ - .5, zz)], .075, 'mat_metalpaint_grey', 10); z.tube([(x, H_ - .5, zz), (x + dx * .3, H_ - .16, zz - .1), (x + dx, H_ - .1, zz - .6 if on else zz - .9)], .045, 'mat_metalpaint_grey', 8)
         hx, hz = x + dx, (zz - .6 if on else zz - .9); z.box(hx - .17, H_ - .2, hz - .42, hx + .17, H_ - .04, hz + .22, 'mat_metalpaint_grey', b=.04); z.flat(rrect(hx - .13, hz - .36, hx + .13, hz + .06, .03), '-y', H_ - .203, 'emi_sodium' if on else 'mat_plastic_cream', w=.2)
-        if on: z.light('spot', (hx, H_ - .24, hz - .15), '#ffb468', 1200, 'emer', (.14,), angle=158, blend=.7)
     # the sign by the road: names out of fashion, then empty boards
     x, zz = -19.5, 61.4; [z.box(x + s * 2.1 - .16, 0, zz - .16, x + s * 2.1 + .16, 10.2, zz + .16, 'mat_metalpaint_grey', b=.02, w=.5) for s in (-1, 1)]; z.box(x - 2.7, 7.6, zz - .3, x + 2.7, 10.4, zz + .3, 'mat_enamel_oxblood', b=.05, w=.5)
     with z.at(T(x, 0, zz - .3), RY(180)): t, w = font.text('MERRYFIELD', .58, .2); z.extrude(affinity.translate(t, 0, 9.3), 0, .06, 'mat_plastic_cream'); t, w = font.text('MALL', .95, .2); z.extrude(affinity.translate(t, 0, 7.95), 0, .06, 'mat_plastic_cream')
@@ -519,11 +544,10 @@ def night_view(z):
     for i, (x, zz) in enumerate(pl): z.tube([(x, 0, zz), (x + .1, 9.4, zz)], .13, 'mat_silhouette', 6, w=.05); z.box(x - .06, 8.6, zz - 1.1, x + .16, 8.75, zz + 1.1, 'mat_silhouette', b=0, w=.05)
     for (a, za), (b, zb) in zip(pl[:-1], pl[1:]):
         for o in (-1, 0, 1): z.tube([(a + (b - a) * t, 8.8 - 1.5 * 4 * t * (1 - t) * .5, za + o) for t in np.linspace(0, 1, 9)], .022, 'mat_silhouette', 3, caps=False, w=.05)
-    for i in range(24): tree(z, r, -150 + i * 13 + r.uniform(-4, 4), 92 + r.uniform(-5, 26), r.uniform(8, 14))
-    for i in range(12): x = -140 + i * 25 + r.uniform(-5, 5); tree(z, r, x, -94 - r.uniform(0, 20), r.uniform(9, 15), '+z')
-    hill = lambda s, h0, a: Polygon([(-168, -.2)] + [(-168 + i * 6, h0 + a * math.sin(i * .19 + s) + a * .5 * math.sin(i * .47 + 2 * s) + r.uniform(0, .5)) for i in range(57)] + [(168, -.2)]); z.flat(hill(1.3, 4.2, 1.6), '-z', 134, 'mat_silhouette', w=.03); z.flat(hill(4.1, 5.5, 2.2), '+z', -136, 'mat_silhouette', w=.03); z.flat(hill(2.2, 4.4, 1.7), '-x', 140, 'mat_silhouette', w=.03); z.flat(hill(.4, 4.4, 1.5), '+x', -140, 'mat_silhouette', w=.03)
-    for i, (x, w, h, lit) in enumerate(((-96, 9, 3.4, 0), (-74, 11, 3.2, 1), (-38, 9, 3.6, 0), (28, 12, 3.2, 0), (52, 10, 3.4, 0), (83, 11, 3.6, 1), (112, 9, 3.2, 0))):
-        zz = 106 + (i * 7 % 5) * 2; z.flat(Polygon([(x - w / 2, 0), (x + w / 2, 0), (x + w / 2, h), (x + w / 2 + .5, h - .1), (x + w * .1, h + 2.6), (x - w * .1, h + 2.6), (x - w / 2 - .5, h - .1), (x - w / 2, h)]), '-z', zz, 'mat_silhouette', w=.05)
+    for i in range(24): tree(z, r, -150 + i * 13 + r.uniform(-4, 4), 90 + r.uniform(-4, 18), r.uniform(7, 12))
+    for i in range(12): x = -140 + i * 25 + r.uniform(-5, 5); tree(z, r, x, -82 - r.uniform(0, 18), r.uniform(8, 13), '+z')
+    for i, (x, w, h, lit) in enumerate(((-96, 9, 3.4, 0), (-74, 11, 3.2, 0), (-31, 9, 3.6, 1), (17, 12, 3.2, 1), (52, 10, 3.4, 0), (83, 11, 3.6, 0), (112, 9, 3.2, 0))):
+        zz = 98 + (i * 7 % 5) * 2; z.flat(Polygon([(x - w / 2, 0), (x + w / 2, 0), (x + w / 2, h), (x + w / 2 + .5, h - .1), (x + w * .1, h + 2.6), (x - w * .1, h + 2.6), (x - w / 2 - .5, h - .1), (x - w / 2, h)]), '-z', zz, 'mat_silhouette', w=.05)
         if lit: [z.flat(sbox(x + q, 1.1, x + q + .9, 2.2), '-z', zz - .05, 'emi_window_far', w=.05) for q in (-2.2, -1.1)]; z.flat(sbox(x - 1.35, 1.1, x - 1.05, 2.2), '-z', zz - .07, 'mat_silhouette', w=.05)
     # the building itself, as the roof sees it: lower roofs, their walls towards the lot
     M = 'mat_gravel'
@@ -533,12 +557,6 @@ def night_view(z):
     block(-31, -52.2, 9.2, -12.3, 0, 12.9); block(-36.2, -12.2, -14.3, 23.98, 6.7, 10.1); block(-14.2, 15.2, 34, 23.98, 6.7, 10.1, 'swe'); block(9.3, -27.2, 34, -12.3, 0, 10.1, 'nwe'); block(34.3, -27.2, 81, 14, 0, 5.6)
     for x, zz, w, d, h in ((-26, -40, 3, 2, 1.7), (-14, -22, 2.4, 1.6, 1.3), (-2, -34, 3, 2, 1.7), (46, -12, 4, 2.2, 1.5), (62, 4, 3, 2, 1.5), (-26, 4, 3, 2.2, 1.5), (24, 19, 2, 1.4, 1.2)):
         y_ = 12.4 if zz < -13 and x < 9 else 5.1 if x > 34 else 9.6; z.box(x - w / 2, y_, zz - d / 2, x + w / 2, y_ + h, zz + d / 2, 'mat_zinc', b=.03, skip='-y', w=.2); z.cyl(x - w * .2, y_ + h, zz, d * .3, .2, 'mat_darkmetal', 12, w=.2)
-    # sky: a dome with the horizon a little below the ground's edge
-    n, m, R, V, U = 48, 14, 168., [], []
-    for j in range(m + 1):
-        e = (j / m) ** 1.35 * math.pi / 2; V.append([(R * math.cos(e) * math.cos(2 * math.pi * i / n), R * math.sin(e) * .82 - 2.2, R * math.cos(e) * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]); U.append([(i / n, min(.998, max(.002, e / (math.pi / 2)))) for i in range(n + 1)])
-    V, U = A(V), A(U); f = lambda G: np.concatenate([np.stack([G[:-1, :-1], G[:-1, 1:], G[1:, 1:]], 2).reshape(-1, 3, G.shape[-1]), np.stack([G[:-1, :-1], G[1:, 1:], G[1:, :-1]], 2).reshape(-1, 3, G.shape[-1])]); q, u = f(V), f(U); nn = -unit(q); fl = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * nn.sum(1)).sum(1) < 0; q[fl], u[fl], nn[fl] = q[fl][:, ::-1], u[fl][:, ::-1], nn[fl][:, ::-1]; z.add(q, 'emi_nightsky', nn, uv=u, uv2=u * 2, w=.2)
-    sky(z, (-120, -120, 120, 130), 62, .020)
 mat('mat_soil_dark', 'soil', '#4d4a40', 2.4, 0, .5, 1.)
 # =================================================================== behind the shut doors
 @zone

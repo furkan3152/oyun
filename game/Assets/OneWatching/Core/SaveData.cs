@@ -60,6 +60,8 @@ namespace OneWatching
         public Dictionary<string, SaveData> Branches;
         /// <summary>The ending this run has come to. Null while it is still open.</summary>
         public string Ended;
+        /// <summary>What of the evening after the last picture he has not seen yet: 1 from the credits on, 2 from the two officers on. 0: all of it, or there is none.</summary>
+        public int After;
         /// <summary>Which night for two this is, eight digits, the same on both machines. Null for the solo night and for old files.</summary>
         [JsonIgnore] public string NightId => Mode == GameMode.Coop && Flags != null && Flags.TryGetValue(NightKey, out var t) && t.Type == JTokenType.String && IsNight((string)t) ? (string)t : null; public const string NightKey = "night_id", StateKey = "night_state";
         /** it becomes part of a file name, so nothing but these digits */ public static bool IsNight(string s) { if (s == null || s.Length != 8) return false; foreach (char c in s) if (!(c is >= '0' and <= '9' or >= 'a' and <= 'f')) return false; return true; }

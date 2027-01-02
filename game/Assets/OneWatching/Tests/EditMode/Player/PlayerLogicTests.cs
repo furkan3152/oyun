@@ -100,7 +100,7 @@ namespace OneWatching.Tests.Player
     public class HandPoseTests
     {
         /// <summary>Fingertips (18 cm from the wrist, less when curled) must be inside a 16:9 picture after the arm has reached as far as it can.</summary>
-        static bool InPicture(HandPose h, float fov) { Vector3 s = new(0.165f, -0.245f, -0.045f), w = h.Pos; ArmIk.Solve(s, ref w, 0.235f, 0.215f, Vector3.down, out _); Vector3 tip = w + h.Fingers * Mathf.Lerp(0.18f, 0.09f, h.Curl / 80f); float v = Mathf.Tan(GazeMath.VerticalFov(fov) * 0.5f * Mathf.Deg2Rad); return tip.z > 0.05f && Mathf.Abs(tip.y) < tip.z * v && Mathf.Abs(tip.x) < tip.z * v * 16f / 9f; }
+        static bool InPicture(HandPose h, float fov) { Vector3 s = new(0.165f, -0.245f, -0.045f), w = h.Pos; ArmIk.Solve(s, ref w, 0.2615f, 0.2662f, Vector3.down, out _); Vector3 tip = w + h.Fingers * Mathf.Lerp(0.18f, 0.09f, h.Curl / 80f); float v = Mathf.Tan(GazeMath.VerticalFov(fov) * 0.5f * Mathf.Deg2Rad); return tip.z > 0.05f && Mathf.Abs(tip.y) < tip.z * v && Mathf.Abs(tip.x) < tip.z * v * 16f / 9f; }
         [Test] public void HandsWithSomethingToDoAreInThePicture([Values(75f, 90f, 105f)] float fov)
         {
             var all = new Dictionary<string, HandPose> { ["torch"] = HandPose.Torch, ["phone"] = Filming(fov), ["phone low"] = Reading(fov), ["run"] = HandPose.RunFront, ["corner"] = HandPose.Corner, ["mouth"] = HandPose.Mouth, ["reach"] = HandPose.Reach, ["carry"] = HandPose.CarryOne, ["carry two"] = HandPose.CarryTwo, ["window"] = HandPose.Window, ["push"] = HandPose.Push };
@@ -114,7 +114,7 @@ namespace OneWatching.Tests.Player
         /// <summary>Empty hands in front of a camera look like claws. From the wrist to the tips nothing of them may show, not even when a quick look lifts them by five centimetres.</summary>
         [Test] public void EmptyHandsHangBelowThePicture([Values(75f, 90f, 105f)] float fov)
         {
-            float v = Mathf.Tan(GazeMath.VerticalFov(fov) * .5f * Mathf.Deg2Rad); foreach (var h in new[] { HandPose.Rest, HandPose.Crouch }) { Vector3 w = h.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .235f, .215f, Vector3.down, out _); for (int i = 0; i <= 6; i++) { var p = w + h.Fingers * (.19f * i / 6f) + Vector3.up * .05f; Assert.Less(p.y + .025f, -p.z * v, $"{i}/6 of the hand at {fov}"); } }
+            float v = Mathf.Tan(GazeMath.VerticalFov(fov) * .5f * Mathf.Deg2Rad); foreach (var h in new[] { HandPose.Rest, HandPose.Crouch }) { Vector3 w = h.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .2615f, .2662f, Vector3.down, out _); for (int i = 0; i <= 6; i++) { var p = w + h.Fingers * (.19f * i / 6f) + Vector3.up * .05f; Assert.Less(p.y + .025f, -p.z * v, $"{i}/6 of the hand at {fov}"); } }
         }
         static HandPose Filming(float fov) { PhoneHold.Out(PhoneHold.Film, 0f, GazeMath.VerticalFov(fov), out var c, out var t); return PhoneHold.Hand(c, t); }
         static HandPose Reading(float fov) { PhoneHold.Read(GazeMath.VerticalFov(fov), 16f / 9f, Vector2.zero, PhoneFrame.Tilt, out var c, out var t); return PhoneHold.Hand(c, t); }

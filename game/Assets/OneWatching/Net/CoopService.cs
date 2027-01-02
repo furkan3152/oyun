@@ -81,7 +81,7 @@ namespace OneWatching.Coop
         {
             if (!helloReady)
             {
-                uint h = 0; try { h = Handshake.Fnv(Shipped.Bytes("layout.json") ?? throw new FileNotFoundException("layout.json")); foreach (var (file, text) in Shipped.All("lines")) h = Handshake.Fnv(text, Handshake.Fnv(file, h)); /* the same mall with another story in it: what one of them hears the other one has never heard of */ h = Handshake.Fnv(Shipped.Text("mind.json"), h); } catch (IOException e) { Debug.LogWarning("Co-op: the files of the game are not readable for the version check: " + e.Message); }
+                uint h = 0; try { h = Handshake.ContentOf(Shipped.Bytes("layout.json") ?? throw new FileNotFoundException("layout.json"), Shipped.All("lines"), Shipped.Text("mind.json")); } catch (IOException e) { Debug.LogWarning("Co-op: the files of the game are not readable for the version check: " + e.Message); }
                 hello = new Hello { Protocol = Handshake.Protocol, Build = Application.version.Length > 24 ? Application.version.Substring(0, 24) : Application.version, Content = h }; helloReady = true;
             }
             return hello;

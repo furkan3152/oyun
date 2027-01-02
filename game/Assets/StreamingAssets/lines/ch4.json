@@ -706,6 +706,42 @@
     "beat": "c4.06_walk_it_from_memory",
     "when": "after 4 min without progress"
   },
+  "c4_06_ui_03": {
+    "who": "ui",
+    "text": "They are waiting for everybody to sit down.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the film hangs, and he has stood in the dark for 22 s"
+  },
+  "c4_06_ui_04": {
+    "who": "ui",
+    "text": "Hold [{Interact}]: Push past",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the rear door, while the one with HOLD on its tag keeps it shut"
+  },
+  "c4_06_cap_01": {
+    "who": "ui",
+    "text": "[the film stops. Nobody complains]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "he has walked through the light"
+  },
+  "c4_06_cap_02": {
+    "who": "ui",
+    "text": "[a seat folds down, {direction}]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "the last row, for him"
+  },
+  "c4_06_cap_03": {
+    "who": "ui",
+    "text": "[the seat next to you]",
+    "vo": false,
+    "beat": "c4.06_walk_it_from_memory",
+    "when": "dark again; somebody sits down beside him"
+  },
   "c4_06_danny_04": {
     "who": "danny",
     "text": "Wall. Movies. Beds. Stairs. You know this. You just saw it.",
@@ -1393,6 +1429,14 @@
     "kind": "objective_hint",
     "beat": "c4.21_good_night",
     "when": "after 4 min without progress"
+  },
+  "c4_21_ui_02": {
+    "who": "ui",
+    "text": "He sits up until every light is out. Light one, and he gets up.",
+    "vo": false,
+    "kind": "objective",
+    "beat": "c4.21_good_night",
+    "when": "he has sat on the top step for half a minute and nobody has lit a lamp"
   },
   "c4_21_danny_01": {
     "who": "danny",

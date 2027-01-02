@@ -88,7 +88,7 @@ namespace OneWatching
             await c.Wait(5f); Dark(c, "volthouse", 0f, 2f, "corridor_g_ne", 0.6f); await c.Wait(1.6f); c.Sfx("shutter_down", StoryContext.Up("corridor_g_ne", 1.5f), 0.45f); G.World?.Door("d_volt")?.Close(3f);
         }
 
-        /// <summary>He comes round twice, forty seconds apart, and it always ends at the booth.</summary>
+        /// <summary>He comes round twice, not half a minute apart, and it always ends at the booth.</summary>
         /// <returns>whether Danny walked up to him</returns>
         static async Awaitable<bool> Gary(StoryContext c, Vector3 booth)
         {
@@ -121,18 +121,20 @@ namespace OneWatching
             else
             {
             // far off: a lamp that has forgotten him
-            await c.Wait(9f); await c.Until(() => !c.S.Speaking, 8f); guard.Play("wave"); await c.Say("c1_08_crowd_03"); await c.Wait(1f);
+            await c.Wait(5f); await c.Until(() => !c.S.Speaking, 8f); guard.Play("wave"); await c.Say("c1_08_crowd_03"); await c.Wait(1f);
             // Toy Kingdom by hand. The motor died in spring
-            var toys = G.World?.Door("d_toys"); await Leg(StoryContext.Pos("toys_door") + Vector3.right * 2.7f, 1.7f); Dark(c, "toy_kingdom", 0f, 1.5f, "toys_door", 0.7f); guard.Play("repair"); c.Beside(b => b.Say("c1_08_crowd_04")); toys?.MoveTo(0f, 13f); Vector3 crank = guard.Transform.position + Vector3.up; for (float t = 0; t < 13f; t += 0.9f) { c.Sfx("mg_crank_turn", crank, 0.65f, 0.95f); if ((int)(t / 0.9f) % 4 == 3) c.Sfx("shutter_rattle", crank, 0.4f); await c.Wait(0.9f); if (Seen()) { await Take(); break; } } toys?.Close(0.4f); c.Sfx("shutter_slam", crank, 0.4f);
+            var toys = G.World?.Door("d_toys"); await Leg(StoryContext.Pos("toys_door") + Vector3.right * 2.7f, 1.7f); Dark(c, "toy_kingdom", 0f, 1.5f, "toys_door", 0.7f); guard.Play("repair"); c.Beside(b => b.Say("c1_08_crowd_04")); toys?.MoveTo(0f, 8f); Vector3 crank = guard.Transform.position + Vector3.up; for (float t = 0; t < 8f; t += 0.9f) { c.Sfx("mg_crank_turn", crank, 0.65f, 0.95f); if ((int)(t / 0.9f) % 4 == 3) c.Sfx("shutter_rattle", crank, 0.4f); await c.Wait(0.9f); if (Seen()) { await Take(); break; } } toys?.Close(0.4f); c.Sfx("shutter_slam", crank, 0.4f);
             guard.Play("idle"); await Leg(StoryContext.Pos("info_desk") + new Vector3(1.4f, 0f, 1.1f), 1.6f); await c.Say("c1_08_crowd_05"); c.Sfx("keys_jingle", StoryContext.Up("info_desk", 1.2f), 0.5f); if (Handle) G.Things.Place("winding_handle");
 
             // first round: the coffee corner, and past the booth without looking. Whoever sits behind the sofa is found here
             foreach (var stop in c.ByDiff(new[] { "corridor_g_sw" }, new[] { "corridor_g_sw", "coffee_counter" }, new[] { "corridor_g_se", "corridor_g_sw", "coffee_counter" })) { if (stop == "coffee_counter" && G.Player?.Cover == "hide_coffee_sofa") { await Leg(c.Me + Vector3.forward * 1.2f, stride); await Take(); } else if (!await Leg(StoryContext.Pos(stop) + (stop == "coffee_counter" ? Vector3.forward * 3f : Vector3.zero), stride) && caught < 3) await Leg(StoryContext.Pos("corridor_g_sw"), stride); }
-            if (G.Player is { Cover: "hide_coffee_sofa" }) await Take(); Dark(c, "coffee", 0f, 1.2f, "coffee_counter", 0.7f); if (!Free()) G.Run?.Mind.Note(Habit.HIDE, Behind(), "c1.08.round_1"); Breath(c, ref told); await Leg(front + Vector3.right * 1.6f, stride); float first = c.Now;
+            if (G.Player is { Cover: "hide_coffee_sofa" }) await Take(); Dark(c, "coffee", 0f, 1.2f, "coffee_counter", 0.7f); if (!Free()) G.Run?.Mind.Note(Habit.HIDE, Behind(), "c1.08.round_1"); Breath(c, ref told); bool by = await Leg(front + Vector3.right * 1.6f, stride); float first = c.Now;
+            // and there the shoes stop. No lamp, no word: somebody has heard something, or has forgotten something. Then they go on
+            if (by && Behind()) { whistle = Mathf.Max(whistle, 9f); c.Caption("c1_08_cap_01", guard.Transform.position); for (float t = 0; t < 2.4f; t += c.Dt) { await c.Frame(); if (Seen()) { await Take(); break; } } }
             // Bellamy's: a metre is left. Thirty-two years' habit
             await Leg(Door + new Vector3(3.1f, 0f, -0.7f), stride); Dark(c, "bellamys", 0f, 1.5f, "bellamys_door", 0.8f); var bell = G.World?.Door("d_bellamys"); bell?.OpenBy(1.1f, 4f); c.Sfx("shutter_down", Door + Vector3.up * 1.5f, 0.6f); await c.Wait(4.2f);
             // then the street itself, section by section, from the far end towards him, like the first minute of the game. The music runs down with the power
-            G.World?.ShutRows(booth, 16f, 0.12f, LightPreset.ClosedNight); c.Beside(async b => { for (float t = 0; t < 16f; t += b.Dt) { G.Audio?.MusicParam("detune", t / 16f); await b.Frame(); } b.Music(MusicState.None, 2f); G.Audio?.MusicParam("detune", 0f); }); await Leg(StoryContext.Pos("corridor_g_nw"), stride); await c.Until(() => c.Now - first > 38f, 40f);
+            G.World?.ShutRows(booth, 12f, 0.12f, LightPreset.ClosedNight); c.Beside(async b => { for (float t = 0; t < 12f; t += b.Dt) { G.Audio?.MusicParam("detune", t / 12f); await b.Frame(); } b.Music(MusicState.None, 2f); G.Audio?.MusicParam("detune", 0f); }); await Leg(StoryContext.Pos("corridor_g_nw"), stride); await c.Until(() => c.Now - first > 23f, 25f);
             }
 
             // second round
@@ -145,7 +147,7 @@ namespace OneWatching
                 c.Mute(0.8f, 0.4f); guard.LookAt(c.S.Point("shoes", seat + Vector3.up * 0.12f, Quaternion.identity)); await c.Wait(0.8f); if (Seen()) { G.Audio?.WorldMute(0f, 0.6f); await Take(); continue; } await c.Wait(1f); looked = true;
             }
             guard.LookAt(c.S.Point("curtain", booth + Vector3.up * 1.4f, Quaternion.identity)); await c.Wait(0.5f); guard.Play("fix_curtain"); c.Sfx("curtain_soft", front + Vector3.up * 1.4f); await c.Wait(2.2f); G.Audio?.WorldMute(0f, 1.5f); c.Chat("c1_08_chat_06"); if (c.Speedrun) { c.Beside(async b => { guard.LookAt(null); guard.MoveTo(StoryContext.Pos("spawn_main"), 1.6f); await b.Until(() => !Here(guard) || !guard.Moving, 24f); }); return refused; }
-            guard.LookAt(null); Vector3 doors = StoryContext.Pos("spawn_main"); guard.MoveTo(doors, 1.35f); c.ChatLater("c1_08_chat_07", 7f); await c.Wait(2.6f); await c.Until(() => !c.S.Speaking); guard.Talk(true); await c.Say("c1_08_crowd_02"); guard.Talk(false); c.ChatLater("c1_08_chat_08", 1.2f); // to nobody, or to everybody who ever worked here
+            guard.LookAt(null); Vector3 doors = StoryContext.Pos("spawn_main"); guard.MoveTo(doors, 1.55f); c.ChatLater("c1_08_chat_07", 7f); await c.Wait(2.6f); await c.Until(() => !c.S.Speaking); guard.Talk(true); await c.Say("c1_08_crowd_02"); guard.Talk(false); c.ChatLater("c1_08_chat_08", 1.2f); // to nobody, or to everybody who ever worked here
             await c.Until(() => !Here(guard) || (guard.Transform.position - doors).magnitude < 1.5f || !guard.Moving, 24f); c.S.Place("crowd", null); G.Enemies?.Despawn("guard"); return refused;
         }
         static void Breath(StoryContext c, ref bool told) { if (told || G.Player?.HidingIn == null) return; told = true; G.UI?.Toast("[" + GameInput.Label(GameAction.HoldBreath) + "] " + StoryContext.T("c1_08_ui_02"), 5f); }
@@ -160,11 +162,11 @@ namespace OneWatching
 
         /// <summary>It stands at the kerb left of the doors, where it always stands. Through the glass one sees it until the steel is down.</summary>
         static RoadCar GarysTruck(StoryContext c) { var a = StoryContext.At("main_doors"); return new RoadCar(c, "truck", a.Pos + a.Forward * 9.2f + Vector3.left * 7.2f, Vector3.right); }
-        /// <summary>Inside the glass: a thumb on DOWN for twenty-five seconds. Then a car, and it is quiet for as long as it takes to notice.</summary>
+        /// <summary>Inside the glass: a thumb on DOWN for a quarter of a minute. Then a car, and it is quiet for as long as it takes to notice.</summary>
         static async Awaitable Outside(StoryContext c, RoadCar truck)
         {
-            Vector3 doors = StoryContext.Up("main_doors", 1.8f); c.Light(LightPreset.ClosedNight, 1f); G.World?.Door("d_main")?.Close(0.6f); c.Sfx("door_lock", doors, 0.8f); await c.Wait(1.4f); c.Sfx("shutter_down", doors, 0.8f); int steel = c.LoopAt("elec_hum_loop", doors, 0.6f, 45f); for (int i = 0; i < 11; i++) { c.Sfx("shutter_rattle", doors + Vector3.down * (i * 0.12f), 0.55f, 0.9f); await c.Wait(2.05f); }
-            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(2.4f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); c.Beside(b => UnderTheSteel(b, truck)); await c.Wait(4.5f);
+            Vector3 doors = StoryContext.Up("main_doors", 1.8f); c.Light(LightPreset.ClosedNight, 1f); G.World?.Door("d_main")?.Close(0.6f); c.Sfx("door_lock", doors, 0.8f); await c.Wait(1.4f); c.Sfx("shutter_down", doors, 0.8f); int steel = c.LoopAt("elec_hum_loop", doors, 0.6f, 45f); for (int i = 0; i < 7; i++) { c.Sfx("shutter_rattle", doors + Vector3.down * (i * 0.18f), 0.55f, 0.9f); await c.Wait(2.05f); }
+            G.Audio?.StopLoop(steel, 0.2f); c.Sfx("shutter_slam", doors, 0.6f); await c.Wait(1.2f); if (AssetCatalog.Has<AudioClip>("car_leaves")) c.Sfx("car_leaves", doors + StoryContext.At("main_doors").Forward * 14f, 0.6f); c.Beside(b => UnderTheSteel(b, truck)); await c.Wait(3.6f);
         }
         /// <summary>All one sees of it is under the steel: the light of its lamps goes along the gap, from one side to the other, and is gone.</summary>
         static async Awaitable UnderTheSteel(StoryContext c, RoadCar truck)

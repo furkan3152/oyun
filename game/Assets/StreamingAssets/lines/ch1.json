@@ -1659,6 +1659,12 @@
     "beat": "c1.08_closing_time",
     "when": "guard says goodnight"
   },
+  "c1_08_cap_01": {
+    "who": "ui",
+    "text": "[the shoes stop]",
+    "vo": false,
+    "beat": "c1.08_closing_time"
+  },
   "c1_08_chat_09": {
     "who": "chat",
     "user": "user_4471829",

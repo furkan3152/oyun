@@ -14,7 +14,7 @@ namespace OneWatching
             new(-9.2f, -2.4f), new(-7.8f, -2.4f), new(-6.4f, -2.4f), new(-5f, -2.4f), new(-3.6f, -2.4f), new(-2.2f, -2.4f), new(-.8f, -2.4f), new(1.8f, -2.4f), new(3.2f, -2.4f), new(4.6f, -2.4f), new(6f, -2.4f), new(7.4f, -2.4f),
             new(.7f, -5f), new(-3.8f, -7.3f), new(-2.4f, -7.3f), new(-1f, -7.3f), new(3.2f, -7.3f), new(4.6f, -7.3f), new(7.2f, -7.3f), new(8.6f, -7.3f), new(-9.2f, -9.9f), new(-4.3f, -9.9f), new(-2.9f, -9.9f), new(-1.5f, -9.9f),
         };
-        const int Standing = 48, Row = 12, Odd = 48, OnTheBench = 9, Fallen = 36; const string OddId = "stock_hold";
+        const int Standing = 48, Odd = 48, OnTheBench = 9, Fallen = 36; const string OddId = "stock_hold";
         /// <summary>Where one more can stand without being in anybody's way: beside the studio door, at the back wall, in the first row.</summary>
         static readonly Vector2[] spare = { new(8.8f, -2.4f), new(0f, -9.9f), new(-8.05f, 6.4f) };
         static readonly string[] stockIds = Ids(), stockPose = { "stand", "hand_on_hip", "arms_crossed", "stand", "display_coat", "look_over_shoulder", "stand", "present" };
@@ -46,14 +46,14 @@ namespace OneWatching
         }
         static void StoreEnd(StoryContext c)
         {
-            // Whoever has started to walk goes home when nobody looks. The ones he has ticked never started.
-            for (int i = 0; i < Standing; i++) if (Stock(i) is { State: MannequinState.Hunting or MannequinState.Stalker } m) m.State = MannequinState.Returned;
+            // Whoever has started to walk goes home when nobody looks, and so does whoever has stood in a gap. The ones he has ticked never started.
+            for (int i = 0; i < Standing; i++) if (Stock(i) is { } m && (m.State is MannequinState.Hunting or MannequinState.Stalker || m.State == MannequinState.Prop && i != Fallen && Flat(m.Transform.position, StockAt(i)) > .6f)) m.State = MannequinState.Returned;
         }
 
         /// <summary>What one visit to the store knows. Nothing of it is needed later but what stands in the flags.</summary>
         sealed class Count
         {
-            public ulong Ticked; public int Ticks, Who = Odd, Near = -1; public bool Found, Turned; public float CalmUntil, Next = 25f; public readonly float[] Looked = new float[Standing + 1]; public readonly List<int> Burning = new() { 1 }; public int Walking;
+            public ulong Ticked; public int Ticks, Who = Odd, Near = -1; public bool Found, Turned; public float CalmUntil, Next = 25f; public readonly float[] Looked = new float[Standing + 1]; public readonly List<int> Burning = new() { 1 }, Busy = new(); public int Walking; public Gap[] Shut; public bool Still, Wakes;
             public bool Has(int i) => (Ticked >> i & 1) != 0; public void Tick(int i) { if (Has(i)) return; Ticked |= 1ul << i; Ticks++; }
         }
         static bool Burns(Count n, int row) => n.Burning.Contains(row);
@@ -66,19 +66,9 @@ namespace OneWatching
             WhenFilmed(c, "N05", (.4f, "c3_02_n05_06"), (1.6f, "c3_02_n05_04"), (3.2f, "c3_02_n05_08"), (4.6f, "c3_02_n05_01"), (5.8f, "c3_02_n05_02"), (7.6f, "c3_02_n05_10"), (9.4f, "c3_02_n05_05"), (11.4f, "c3_02_n05_03"), (13.4f, "c3_02_n05_09"), (15.6f, "c3_02_n05_07"));
             Cords(c, n); PlaceOdd(c, version, n); if (c.NG) Figure("stock_62", By("storage_center", spare[0].x, spare[0].y), 4f, "arms_crossed");
             var tag = new StorySpot("tag", () => TagAt(n), () => StoryContext.T("c3_02_ui_tag")) { Range = 1.9f, Once = false, When = () => n.Near >= 0 && !n.Has(n.Near) && (G.Things?.Def("chalk") == null || G.Things.Has("chalk")), Used = _ => Ticked(c, version, n) }.Add(); c.OnLeave(tag.Dispose);
-            if (!c.Loading || !n.Found) c.Beside(b => WalksThrough(b, n)); LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
-            using (c.Goal("goto", "studio_door", By("studio_door", -10.2f, -5.5f), .8f)) await c.Until(() => Through(c));
+            c.Beside(b => Gaps(b, n)); c.Beside(b => Crosses(b, n)); LieThere(c); c.Beside(b => Watch(b, version, n)); c.Beside(b => Wander(b, n)); if (c.Diff == Difficulty.Viewer) c.Beside(async b => { await b.Wait(75f); if (!n.Found && Stock(n.Who) is { } o && Flat(o.Transform.position, b.Me) < 14f) b.Glance(o.Transform.position + Vector3.up * 1.3f, .3f, 1.8f); });
+            await c.Until(() => Through(c));
             if (!n.Found) c.Probe("count", n.Ticks > 5); c.Done();
-        }
-
-        /// <summary>Whoever only wants to get across: the lamp behind him goes out by its cord, and when it burns again those between him and the door look after him. They have not taken a step.</summary>
-        static async Awaitable WalksThrough(StoryContext c, Count n)
-        {
-            await c.Until(() => Among(c.Room, "mannequin_storage")); var from = c.Me; float since = c.Now; await c.Until(() => n.Ticks > 0 || n.Found || Through(c) || Flat(from, c.Me) > 6.5f); if (n.Ticks > 0 || n.Found || Through(c) || c.Now - since > 14f) return; n.Next = Mathf.Min(n.Next, 9f);
-            Vector3 look = Flatten(G.Player?.LookDir ?? Vector3.forward), behind = c.Me - look * 3.2f; int row = -1; float d = float.MaxValue; foreach (int b in n.Burning) { var l = Lamp(cords[b].plan, cords[b].old); if (l == null) continue; float q = Flat(l.Position, behind); if (q < d) { d = q; row = b; } } var cord = row < 0 ? behind + Vector3.up * 1.6f : By("storage_center", cords[row].at.x, cords[row].at.y, 1.75f);
-            c.Sfx("switch_click", cord, 1f, .9f); if (row >= 0) Light(row, false); await c.Wait(.7f); c.Sfx("mannequin_turn_many", behind + Vector3.up, .7f); c.Caption("cap_scrape", behind + Vector3.up); var eye = G.Player?.EyePos ?? c.Me;
-            for (int i = 0; i < Standing; i++) if (i != Fallen && i != OnTheBench && Stock(i) is { State: MannequinState.Prop } m && Flat(m.Transform.position, c.Me) < 11f && !Shown(m.Transform.position)) { m.TurnHeadTo(eye); if (Vector3.Dot(m.Transform.position - c.Me, look) < 0f && !InView(m.Transform.position + Vector3.up * 1.2f)) m.Teleport(m.Transform.position, YawTo(m.Transform.position, c.Me)); }
-            await c.Wait(.8f); if (row >= 0 && n.Burning.Contains(row)) { c.Sfx("switch_click", cord, .8f); Light(row, true); }
         }
 
         // ---- four cords, and current for two
@@ -152,7 +142,7 @@ namespace OneWatching
         }
 
         // ---- the ones that walk
-        /// <summary>Only out of rows without a lamp, never one he has ticked, never at somebody who stands still.</summary>
+        /// <summary>Only from where no lamp with a cord burns, never one he has ticked, never at somebody who stands still.</summary>
         static async Awaitable Wander(StoryContext c, Count n)
         {
             var rest = new Rest(); int most = c.ByDiff(2, 4, 6); float speed = c.ByDiff(.85f, 1.05f, 1.25f), clock = 0f;
@@ -160,10 +150,10 @@ namespace OneWatching
             {
                 await c.Frame(); bool still = rest.Tick(c, 6f); bool here = Among(c.Room, "mannequin_storage"); if (here && !still && c.Now > n.CalmUntil) clock += c.Dt;
                 if (n.Walking > 0 && (c.Now < n.CalmUntil || !here && Through(c))) { for (int i = 0; i < Standing; i++) if (Stock(i) is { State: MannequinState.Hunting } w) w.State = MannequinState.Returned; n.Walking = 0; }
-                if (clock < n.Next || n.Walking >= most || !here) continue; n.Next = clock + c.ByDiff(22f, 15f, 10f); int best = -1; float d = float.MaxValue;
+                if (n.Wakes) { n.Wakes = false; n.Next = clock; } if (clock < n.Next || n.Walking >= most || !here) continue; n.Next = clock + c.ByDiff(22f, 15f, 10f); int best = -1; float d = float.MaxValue;
                 for (int i = 0; i < Standing; i++)
                 {
-                    if (i == n.Who || i == OnTheBench || i == Fallen || n.Has(i) || Burns(n, i / Row) || Stock(i) is not { State: MannequinState.Prop } m) continue; var at = m.Transform.position; float q = Flat(at, c.Me); if (q < 6f || q > d || Shown(at)) continue; d = q; best = i;
+                    if (i == n.Who || i == OnTheBench || i == Fallen || n.Has(i) || n.Busy.Contains(i) || Stock(i) is not { State: MannequinState.Prop } m) continue; var at = m.Transform.position; float q = Flat(at, c.Me); if (q < 6f || q > d || Shown(at) || UnderLamp(at)) continue; d = q; best = i;
                 }
                 if (best < 0) continue; var go = Stock(best); go.Speed = speed; go.State = MannequinState.Hunting; n.Walking++;
             }

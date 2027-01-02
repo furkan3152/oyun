@@ -23,6 +23,11 @@ namespace OneWatching.Tests
             Assert.AreEqual((byte)Msg.Avatar, r.U8()); Assert.AreEqual(7, r.U8()); Assert.IsTrue(r.Bool()); Assert.AreEqual(65000, r.U16()); Assert.AreEqual(4000000000, r.U32()); Assert.AreEqual(1.5f, r.F32()); Assert.AreEqual(123456.789, r.F64());
             Assert.Less((r.V3() - new Vector3(-12.34f, 1.7f, 88.2f)).magnitude, .02f); Assert.Less(Mathf.Abs(Angles.Delta(r.Angle(), 271.3f)), .01f); Assert.AreEqual(.4f, r.Unit(), .005f); Assert.AreEqual("çığ 1", r.Str(64)); Assert.IsTrue(r.Ok && r.AtEnd);
         }
+        [Test] public void AnotherStoryInTheSameMallIsAnotherGame()
+        {
+            byte[] mall = { 1, 2, 3 }; uint Of(string a, string b, string mind) => Handshake.ContentOf(mall, new[] { ("a.json", a), ("b.json", b) }, mind); uint h = Of("one", "two", "m");
+            Assert.AreEqual(h, Of("one", "two", "m")); Assert.AreNotEqual(h, Of("one", "two!", "m")); Assert.AreNotEqual(h, Of("one", "two", "n")); Assert.AreNotEqual(h, Handshake.ContentOf(new byte[] { 1, 2, 4 }, new[] { ("a.json", "one"), ("b.json", "two") }, "m"));
+        }
         [Test] public void GarbageNeverThrows() { var rnd = new System.Random(5); for (int n = 0; n < 20000; n++) { var b = new byte[rnd.Next(0, 90)]; rnd.NextBytes(b); var r = new WireReader(b, b.Length); AvatarFrame.Read(ref r); r.Str(32); r.V3(); r.F64(); Handshake.Read(b, out _); Beacon.Read(b, b.Length, out _, out _, out _); } }
         [Test] public void ShortPacketIsNotOk() { var r = new WireReader(new byte[] { 1, 2 }, 2); r.U32(); Assert.IsFalse(r.Ok); }
     }

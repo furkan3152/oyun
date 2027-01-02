@@ -1,7 +1,7 @@
 # 06 Lighting plan
 
 Binding for whoever places, bakes, switches or grades light. Law: `05-art-direction.md` 1c and `08-mall-logic.md` 4. Places and times: `14-night-map.md`, `02-beat-sheet.md`.
-The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 21 states, 163 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
+The numbers live in `game/Assets/StreamingAssets/lighting.json` (77 rooms, 53 fittings, 22 states, 164 story lamps, 455 ceiling lamps, 75 battery heads, 72 beats, 12 sequences). **This file is generated** by `tools/blender/lighting/doc.py` from that file and `plan.txt`. Change `design.py` (fittings, districts, states) or `beats.py` (lamps, beats, sequences), then run `make.py`, `check.py`, `doc.py`.
 
 ## 1. What light does to the player
 
@@ -91,6 +91,9 @@ The night takes light away in one order and gives it back in another. The player
 | `studio_spot` | One spot | c3.09, c3.10, c5.06 | story 0.02 | signs 0.35, heads 0 | moon 0, glass 0 #000000, sun 0 | What is left when the rows have gone out |
 | `bedroom` | His room | c0.02, c0.03, c4.08, the endings | story | signs 0, heads 0 | moon 0.25, glass 0.2 #a7b0be, sun 0 | Desk lamp warm, monitor cold, one warm line under the door |
 | `roof_night` | Roof before dawn | c4.09, c4.10 |  | signs 0, heads 0 | moon 0.5, glass 2 #596069, sun 0 | Sky. Behind the parapet it is not quite black any more; the glass roof glows from below |
+| `midnight` | Midnight at the doors | end.3 | vending | signs 0.55, heads 0 | moon 0.8, glass 0.28 #a7b0be, sun 0 | The cut, a week later, with clearer air: from inside one looks out over the lot as far as the four windows |
+
+**The sky** (`sky.dome` and `sky.later` of a state, `World/Heaven.cs`, `OneWatching/Sky`). A half sphere that gives no light: top, edge, glow of the town, side of the morning, cloud, lamp of the mast. It is drawn behind everything and only where the eye is out of doors or looks through the front doors or the glass roof; through any other gap it is black. What stands still under it (wet paving, puddles) mirrors the same colours. `later` is where it goes while a scene runs: a scene says so with the lamp name `sky`, 0 to 1. Only `roof_night` and `dawn` have one: the roof goes from the glow of a town to the first grey, *Morning* from grey to the first yellow. The state without a dome takes one that fits its preset.
 
 ### Exact values for the picture
 
@@ -119,6 +122,7 @@ Tone mapping is AgX in all states, graded in high range (48 cube): the low range
 | `studio_spot` | Flashback1996 | 0.95 | 14 | -2 | 6 / 2 | #ffffff | #7e7f84 #8a8272 -6 | 0.2 | 0.3 | 0.24 | #120c08 0.015 | #14100d #0a0706 x2 |
 | `bedroom` | Open | 0.5 | 14 | 2 | 0 / 0 | #ffffff | #7c7f84 #8a8172 -5 | 0.14 | 0.22 | 0.1 | #060506 0.002 | #100f10 #0c0b0d x2 |
 | `roof_night` | Generator | 1.2 | 12 | -6 | -1 / 0 | #ffffff | #7c7f85 #828282 -8 | 0.12 | 0.2 | 0.12 | #0b0d0f 0.006 | #15171b #0a0b0c x1 |
+| `midnight` | Blackout | 1.6 | 16 | -8 | -1 / 0 | #ffffff | #7c7f84 #83807d -10 | 0.12 | 0.26 | 0.2 | #050506 0.006 | #0b0c0e #060606 x5 |
 
 Fog in service rooms is multiplied by 1.4. Walking into a room of another kind adds an exposure step, sliding over 1.2 s: home -0.10, service +0.05, store +0.15, hall +0.20, chapel +0.10, wing +0.10, park +0.10, attic +0.20. A beat may add `ev`. Night is exposed about one stop brighter than first planned, and contrast is 14 to 16: the exposure lifts what is lit, the contrast keeps the rest dark. With less exposure the brightest spot stays a dull grey and a small screen shows only mud. Contrast without the exposure crushes the lower third to nothing.
 
@@ -692,17 +696,17 @@ Order in each block: what is cut out against light, where the eye goes, where he
 
 ### Endings
 
-**end.3** · state `cut` · key `lot_lamp` · 2 lamps, shadows from `lot_lamp`
+**end.3** · state `midnight` · key `lot_lamp` · 2 lamps, shadows from `lot_lamp`
 - Silhouette: a hood against the one lamp of the lot; her face is dark until her phone lights it. Eye: the sheet on the glass, then the phone that comes up.
 - Walk: nowhere: he stands. Hiding: none needed.
 - Changes: Saturday, shortly before midnight. car_far_l and car_far_r at a quarter all the time, to full in 0.7 s when his hand is up, then they start to move. zoe_phone lights his hand, once.
 - Also burning: `moon_roof`.
 
-**end.4** · state `dawn` · key `gap_doors_2` · 12 lamps, shadows from `gap_doors_2`, `dawn_roof`
+**end.4** · state `dawn` · key `gap_doors_2` · 13 lamps, shadows from `gap_doors_2`, `dawn_roof`
 - Silhouette: sneakers against the first blue; then three men in one doorway. Eye: the flashlight that goes along the glass, stops, comes back and rests on his shoes.
 - Walk: out, over the chain. Hiding: none needed.
 - Changes: car_l and car_r up to a half in 5 s while the truck comes, out with its engine. The hand lamps of Gary and the officers do the rest.
-- Also burning: `gap_doors`, `dawn_roof`, `lot_lamp`.
+- Also burning: `gap_doors`, `dawn_roof`, `lot_lamp` 0.15, `doors_rim`.
 
 
 ### Chapter p
@@ -722,17 +726,17 @@ Order in each block: what is cut out against light, where the eye goes, where he
 - Changes: the stripes get narrow, and the last one goes over the clock.
 - Also burning: `desk_monitor`, `door_line`.
 
-**end.5** · state `dawn` · key `gap_doors_2` · 12 lamps, shadows from `gap_doors_2`, `dawn_roof`
+**end.5** · state `dawn` · key `gap_doors_2` · 13 lamps, shadows from `gap_doors_2`, `dawn_roof`
 - Silhouette: a small coat over a nightgown in front of two high beams. Eye: his face, lit from below by the phone.
 - Walk: half a step to the left, so that the light falls on her. Hiding: none needed.
 - Changes: car_l and car_r from 0 to full in 2 s and they stay: well placed, as ordered. danny_phone burns in all three takes.
-- Also burning: `gap_doors`, `dawn_roof`, `lot_lamp`.
+- Also burning: `gap_doors`, `dawn_roof`, `lot_lamp` 0.15, `doors_rim`.
 
-**end.6** · state `dawn` · key `gap_doors_2` · 11 lamps, shadows from `gap_doors_2`
+**end.6** · state `dawn` · key `gap_doors_2` · 12 lamps, shadows from `gap_doors_2`
 - Silhouette: somebody running in front of two headlights, until she is at the glass: there her own beams come back from the hall and give her a face. Eye: the sun on the glass.
 - Walk: out. Hiding: none.
 - Changes: car_l and car_r from 0 to full in 2 s, and they stay; doors_back with them. dawn turns from grey to the first real yellow of the night: colour of gap_doors_2 to #ffd9a8 in 20 s.
-- Also burning: `lot_lamp`, `dawn_roof`.
+- Also burning: `lot_lamp` 0.15, `dawn_roof`, `doors_rim`.
 
 **end.7** · state `studio_spot` · key `st_window` · 3 lamps, shadows from `st_window`
 - Silhouette: two, hand in hand, from behind. Eye: the lamp that is still on.
@@ -961,6 +965,7 @@ Table lamps of Bellamy's Home (`lamp_home_1` to `lamp_home_20`, 2700 K, 1.5, ran
 | `gap_doors` | entrance | sky_glass | door:d_main | 0 0.16 24.6 | 0 0 19 | #b3bfd0 | 5 | 8 | 150/90 | no |
 | `gap_doors_2` | entrance | sky_glass | door:d_main | 0 1.9 25.2 | 0 0.3 14 | #c3ccd9 | 34 | 18 | 100/60 | yes |
 | `doors_back` | entrance | sky_glass | door:d_main | 1.9 2.3 18.6 | -0.5 1.4 24.5 | #d3d3cf | 12 | 11 | 46/18 | no |
+| `doors_rim` | entrance | sky_glass | door:d_main | -2.3 2.7 25.9 | 0.1 1.5 23.2 | #b9c4d2 | 9 | 7 | 70/40 | no |
 | `lot_lamp` | entrance | street_lamp | door:d_main | 4.2 5.2 31 | 0 0 21 | #ffbb72 | 60 | 18 | 120/60 | no |
 | `gap_dock` | loading | sky_glass | door:d_dock | 2.3 -4.86 24.4 | 2.3 -5 19.5 | #a3adbb | 2.6 | 7 | 150/90 | no |
 | `win_bell_l` | bellamys | window_spot | fx:bellamys | -27.38 3.68 -14.07 | -26.6 0.9 -12.6 | #ffdbaf | 28 | 8 | 56/26 | yes |

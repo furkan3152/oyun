@@ -50,10 +50,11 @@ namespace OneWatching
             idleFor -= dt; stall.Progress("idles " + (int)idleFor / 20); if (idleFor <= 0f) Debug.Log("IDLES no more in " + Facts()); return idleFor > 0f;
         }
         void Finger(bool down) { if (fumble == null) return; Press(fumble, down); if (!down) { if (held == fumble) held = null; fumble = null; } }
+        /** a camera he has lifted by mistake he puts down again, sooner or later: both hands are needed */ float filmed;
         /// <summary>One wrong key after another beside what he is doing.</summary>
         void Fumbling()
         {
-            if (habits is not { Fumbles: true } || beat == null || G.Game is { Busy: true } or { InMenu: true }) return; if (fumble != null) { if (t < fumbleEnd) return; Finger(false); fumbleAt = t + habits.Between(.1f, 5f); return; }
+            if (habits is not { Fumbles: true } || beat == null || G.Game is { Busy: true } or { InMenu: true }) return; if (G.Player is { IsFilming: true } && has && goal.Kind != "film" && side == null) { if ((filmed += Time.deltaTime) > 6f) { filmed = 0f; Tap("Film"); } } else filmed = 0f; if (fumble != null) { if (t < fumbleEnd) return; Finger(false); fumbleAt = t + habits.Between(.1f, 5f); return; }
             if (t < fumbleAt) return; fumble = keys[habits.Dice.Next(keys.Length)]; fumbleEnd = t + (habits.Dice.Next(4) == 0 ? habits.Between(.5f, 4f) : .1f); if (held != null && habits.Dice.Next(2) == 0) Release(); Finger(true);
         }
         /// <summary>He is caught at the worst moment: hands in a panel, something in his arms, behind a curtain, on the phone. If there is no such moment, at any.</summary>

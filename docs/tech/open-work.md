@@ -135,6 +135,24 @@ So that nobody repairs the same place twice. Points are those of "From the last 
 - **Play team (play:break):** breaks and repairs what stands; leaves staging and length to the teams above.
 Read a file again right before each edit; the type check must be clean after every edit, because the others build from the same folder.
 
+## Pictures wanted
+**From the sky team (2 January).** The build needs the new shader `OneWatching/Sky`, `World`, `Terrazzo` and `Screen` compiled anew (they share `OwSky.hlsl`), and `night_view.fbx` with its lighter copy imported anew. Without them the background stays black and the lot is the old one: no fault of the scene.
+1. **c4.09**, on the seat (10.6, 14.1, 4.4), looking over the south wall: glow of a town, cloud that hardly moves, trees, the mast a little right of the middle with a slow red lamp (not blinking like an alarm), the back of MERRYFIELD at the right. The packet in his hand between two things out of the bag; paper and hands not burnt white.
+2. **c4.10**, at `roof_signal`, once before and once after the black of the hour: after it the edge is grey and the glow is gone. A difference nobody has to look for, and still night.
+3. **end.6 Morning**, every ten seconds from Mom at the door to the black: lot with joints, puddles and worn lines; the light grows from grey to the first yellow; he stays visible while she puts the coat on him; her face stays hidden.
+4. **end.4 The Red Light**, picture 025 of the last run: an edge on Gary's head and shoulder before he comes in, Danny's face readable and not green when he turns to the lens.
+5. **end.5 Viral** and **end.3 Number 8**: the paving is no pale slab, `lot_lamp` makes a pool and not a sheet; Number 8 sees the houses with their windows.
+6. **Nothing where nothing belongs:** food court, loading dock, car park, `cat_ring`, and the whole front hall from the inside with the shutter down: no grey point in any joint. From `concourse_f` up through the glass roof: sky, with no hard line where it ends.
+7. **By day:** through the doors in c1.01 and c1.07, and the false morning c4.08: bright as before, no night trees, no mast.
+8. On the weakest phone level (`-tier`): puddles and sky still there.
+
+**From the first length team (chapters 1 and 2, 2 January).** All first person unless said otherwise.
+1. **c1.02, the last picture:** start at `c1.02`, take the photo, let the boy go. The held camera after Danny has walked out of it: the mascot alone, waving; then its head on the lens. Is the turn seen, and is the face that of a costume in daylight?
+2. **c1.08:** from inside `hide_photo_booth`, the first round: the shoes that stop beside the booth before the curtain.
+3. **c2.06:** from (-9, 0, -7) towards `esc_bottom`: he stands between the two dead escalators, in front of them and not in them; then, looking past him, he bends over the cone at (6.5, 0, -0.3 or -8.1) and it stands.
+4. **c2.08:** from the mouth of the foyer (-17.4, 5, -13) towards `d_cinema_hall`: two figures shoulder to shoulder, left arm up, readable as two that bar a door; then one beside the frame, as a doorman.
+5. **c2.10:** from `cinema_foyer` towards `stairs_f_door`: the door opens and he comes out of it; from the plinth `pose_cinema`, how he works on the figure beside one; and being put there by him (walk straight at him): chin, lens.
+
 ## After that
 Whole EditMode and PlayMode suites once; release builds for Windows and Linux; frame rate on a real graphics card; release signing key (kept outside the repository); text of the pull request. iPhone needs a Mac and an Apple account.
 

@@ -16,6 +16,27 @@ namespace OneWatching.PlayerLogic
         }
     }
 
+    /// <summary>Two hands on the rungs. Each holds one rung while the body goes past it and then takes the next but one; never both at once. They know the ladder, not the picture: above the last rung there is nothing to hold, and they stay below while he climbs out.</summary>
+    public static class LadderHands
+    {
+        /** a fresh grip, this far above the eye */ public const float Above = .14f; const float moves = .7f;
+        /// <summary>Height of the hand above the foot of the ladder.</summary>
+        /// <param name="eye">his eyes above the foot</param><param name="first">the lowest rung</param><param name="length">floor to floor</param><param name="off">0 on the rung, 1 half way to the next</param>
+        public static float At(float eye, bool right, float first, float length, out float off)
+        {
+            float last = Mathf.Floor((length - .1f - first) / ClimbModel.Rung), h = (eye + Above - first) / ClimbModel.Rung, one = right ? 0f : 1f, n = Mathf.Floor((h - one) / 2f) * 2f + one, t = Mathf.InverseLerp(moves, 1f, (h - n) * .5f), from = Mathf.Min(n, last - (((last - n) % 2f + 2f) % 2f)), to = Mathf.Min(n + 2f, last - (((last - n) % 2f + 2f) % 2f));
+            off = from < to ? Mathf.Sin(t * Mathf.PI) : 0f; return first + ClimbModel.Rung * Mathf.Lerp(from, to, Ease.S(t));
+        }
+        static readonly Vector3 fingers = new Vector3(-.1f, .75f, .65f).normalized, back = new Vector3(.05f, .55f, -.8f).normalized;
+        /// <summary>The hand as seen by an eye here that looks straight at the ladder.</summary>
+        /// <param name="eye">in the ladder's axes, from its foot: x to the right, y up, z to the rungs</param><param name="rungs">where they are on that z</param>
+        public static HandPose Pose(Vector3 eye, bool right, float first, float length, float rungs)
+        {
+            float y = At(eye.y, right, first, length, out float off); var g = Grasp.Bar; Vector3 f = fingers, b = back; float side = right ? 1f : -1f; Vector3 bar = new(side * (side * .15f - eye.x), y - eye.y, rungs - eye.z - .05f * off); // written for a right hand like every pose
+            return new HandPose { Pos = bar - f * g.At.x - b * g.At.y, Fingers = f, Back = b, Curl = 40f, Thumb = 40f, Hold = 1f - .6f * off, With = g };
+        }
+    }
+
     /// <summary>A grille that hangs a metre up: walking into it is enough, he ducks and comes up again behind it.</summary>
     public sealed class DuckModel
     {

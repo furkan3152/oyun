@@ -258,6 +258,58 @@
     "beat": "c3.02_sixty_one",
     "when": "first chalk tick"
   },
+  "c3_02_danny_06": {
+    "who": "danny",
+    "text": "That was a gap. I was walking at a gap.",
+    "dir": "low, stopped in mid step; the second sentence is a complaint to nobody",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "the lamp is back and they stand shoulder to shoulder in his way"
+  },
+  "c3_02_danny_07": {
+    "who": "danny",
+    "text": "...Thank you. I guess.",
+    "dir": "whisper, manners against his will; they have made room while he looked away",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "the row has opened behind his back"
+  },
+  "c3_02_danny_08": {
+    "who": "danny",
+    "text": "I'm not stock. I'm not... don't write me down.",
+    "dir": "breath he has held too long, words falling over each other at the end",
+    "vo": true,
+    "beat": "c3.02_sixty_one",
+    "when": "somebody has counted along the row, and him with it"
+  },
+  "c3_02_ui_03_hint": {
+    "who": "ui",
+    "text": "Nobody moves under a lamp. Put it out, and don't watch them.",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "forty seconds before a shut row"
+  },
+  "c3_02_ui_61": {
+    "who": "ui",
+    "text": "61",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "the chalk has ticked him off"
+  },
+  "c3_02_ngp_62": {
+    "who": "ui",
+    "text": "62",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "the same in a later night"
+  },
+  "c3_02_cap_01": {
+    "who": "ui",
+    "text": "[chalk, counting along the row]",
+    "vo": false,
+    "beat": "c3.02_sixty_one",
+    "when": "somebody counts in the dark"
+  },
   "c3_03_danny_01": {
     "who": "danny",
     "text": "Be a cooking show. Please be a cooking show.",
@@ -504,6 +556,22 @@
     "beat": "c3.06_someone_on_the_glass",
     "when": "lifts the can"
   },
+  "c3_06_danny_04": {
+    "who": "danny",
+    "text": "There's no power. It can't come down. There's no power.",
+    "dir": "whisper, quick, arguing with himself; the last one is the realization that he is on his way to change that",
+    "vo": true,
+    "audio_note": "bare corridor",
+    "beat": "c3.06_someone_on_the_glass",
+    "when": "above the shaft somebody has stepped into the lift"
+  },
+  "c3_06_cap_01": {
+    "who": "ui",
+    "text": "[overhead, the lift takes somebody's weight]",
+    "vo": false,
+    "beat": "c3.06_someone_on_the_glass",
+    "when": "the steps have gone ahead of him to the shaft"
+  },
   "c3_07_obj": {
     "who": "ui",
     "text": "Start the generator: fuel, pressure, starter",
@@ -711,6 +779,59 @@
     "vo": true,
     "audio_note": "over an engine",
     "beat": "c3.08_lights_on"
+  },
+  "c3_08_danny_05": {
+    "who": "danny",
+    "text": "Okay. Okay. That's my bag. Let go of the bag.",
+    "dir": "very calm, the way one talks to a dog; does not turn round",
+    "vo": true,
+    "audio_note": "over an engine",
+    "beat": "c3.08_lights_on",
+    "when": "something holds him by the strap"
+  },
+  "c3_08_cap_01": {
+    "who": "ui",
+    "text": "[the strap of the backpack creaks]",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "a hand is hooked in it"
+  },
+  "c3_08_ui_02_hint": {
+    "who": "ui",
+    "text": "Don't pull. Step back towards it.",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "he has pulled for some seconds"
+  },
+  "c3_08_ui_03": {
+    "who": "ui",
+    "text": "Move them aside",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "two of them stand in the studio door"
+  },
+  "c3_08_ui_03_hint": {
+    "who": "ui",
+    "text": "The light coughs when you let go. Keep your eyes on the one you moved.",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "he has been at the door for a while"
+  },
+  "c3_08_danny_06": {
+    "who": "danny",
+    "text": "No. I put you over there. I just put you over there.",
+    "dir": "patient, like a man with a child that will not stay in bed; the second sentence is smaller",
+    "vo": true,
+    "audio_note": "over an engine",
+    "beat": "c3.08_lights_on",
+    "when": "the one he has moved stands in the door again"
+  },
+  "c3_08_cap_02": {
+    "who": "ui",
+    "text": "[out in the hall, the lift has started to move]",
+    "vo": false,
+    "beat": "c3.08_lights_on",
+    "when": "the current is back, and somebody was waiting for it"
   },
   "c3_09_obj": {
     "who": "ui",
@@ -927,6 +1048,28 @@
     "vo": true,
     "beat": "c3.21_the_dock",
     "when": "he finds the mannequin hand in the straw"
+  },
+  "c3_21_danny_06": {
+    "who": "danny",
+    "text": "It's not on the dock. So nobody unloaded it.",
+    "dir": "working it out, tired; looks along the bay and ends at the big door",
+    "vo": true,
+    "beat": "c3.21_the_dock",
+    "when": "the place beside the hoist is empty"
+  },
+  "c3_21_ui_02_hint": {
+    "who": "ui",
+    "text": "What came in last is still behind the big door. The chain lifts it.",
+    "vo": false,
+    "beat": "c3.21_the_dock",
+    "when": "he stands in the bay and has no can"
+  },
+  "c3_21_cap_03": {
+    "who": "ui",
+    "text": "[the chain, one link]",
+    "vo": false,
+    "beat": "c3.21_the_dock",
+    "when": "he stands in the trailer and nobody is at the hoist"
   },
   "c3_11_danny_01": {
     "who": "danny",

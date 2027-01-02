@@ -12,7 +12,7 @@ namespace OneWatching.PlayerLogic
         public string Type; public Grip Grip; /** no light, no phone, no running */ public bool TwoHands; /** goes into the backpack */ public bool Bag = true; /** goes on the back, never into the hand */ public bool Worn; public bool Throwable;
         /** loudness where it lands, and of putting it down */ public float Impact = .4f, Down = .08f; public string TakeSound = "item_pick", DownSound = "put_down", HitSound = "prop_drop";
         /** loudness of every running step while he has it on him */ public float Rattle; public string RattleSound; /** throwing it throws one of many: the rest stays in the hand */ public int Pieces;
-        /** metres between two drops while it is carried */ public float Leaks; /** it is a lamp: wide and warm */ public bool Lamp;
+        /** metres between two drops while it is carried */ public float Leaks; /** it is a lamp: wide and warm */ public bool Lamp; /** how it sits in one hand; what nobody thought of stands on his palm */ public Seat Seat = Seat.Palm;
         static readonly Dictionary<string, ThingKind> all = Build();
         public static ThingKind Of(string type) => type != null && all.TryGetValue(type, out var k) ? k : small; static readonly ThingKind small = new() { Type = "small", Throwable = true };
         public static IEnumerable<ThingKind> All => all.Values; public static bool Known(string type) => type != null && all.ContainsKey(type);
@@ -20,21 +20,21 @@ namespace OneWatching.PlayerLogic
         {
             var d = new Dictionary<string, ThingKind>(StringComparer.Ordinal); void Add(ThingKind k) => d[k.Type] = k;
             Add(new() { Type = "backpack", Bag = false, Worn = true, TakeSound = "backpack", DownSound = "bag_drop", HitSound = "bag_drop", Down = .14f });
-            Add(new() { Type = "winding_handle", Throwable = true, Impact = .75f, Down = .2f, HitSound = "handle_drop" });
+            Add(new() { Type = "winding_handle", Seat = new() { Grab = new(-.099f, .018f, .07f), Thumb = Vector3.back, Tips = Vector3.right }, Throwable = true, Impact = .75f, Down = .2f, HitSound = "handle_drop" });
             Add(new() { Type = "flashlight", Lamp = true, Impact = .5f });
-            Add(new() { Type = "walkie", Throwable = true, Impact = .45f });
-            Add(new() { Type = "walt_map", Grip = Grip.Read, TakeSound = "paper_slide", DownSound = "paper_slide", Down = .02f }); Add(new() { Type = "note_4", Grip = Grip.Read, TakeSound = "paper_slide", DownSound = "paper_slide", Down = .02f }); Add(new() { Type = "clipboard", Grip = Grip.Read, TakeSound = "paper_slide", Down = .06f }); Add(new() { Type = "appointment_book", Grip = Grip.Read, TakeSound = "paper_slide", Down = .06f });
+            Add(new() { Type = "walkie", Seat = new() { With = Grasp.Thick, Grab = new(0f, .07f, 0f) }, Throwable = true, Impact = .45f });
+            Add(new() { Type = "walt_map", Seat = Seat.Flat, Grip = Grip.Read, TakeSound = "paper_slide", DownSound = "paper_slide", Down = .02f }); Add(new() { Type = "note_4", Seat = Seat.Flat, Grip = Grip.Read, TakeSound = "paper_slide", DownSound = "paper_slide", Down = .02f }); Add(new() { Type = "clipboard", Seat = Seat.Flat, Grip = Grip.Read, TakeSound = "paper_slide", Down = .06f }); Add(new() { Type = "appointment_book", Seat = Seat.Flat, Grip = Grip.Read, TakeSound = "paper_slide", Down = .06f });
             Add(new() { Type = "echo_doll", Throwable = true, Impact = .35f });
-            Add(new() { Type = "windup_mouse", Throwable = true, Impact = .4f });
-            Add(new() { Type = "fuse_card" }); Add(new() { Type = "fuse", Throwable = true, Impact = .3f });
+            Add(new() { Type = "windup_mouse", Seat = new() { With = Grasp.Thick, Grab = new(0f, .022f, 0f), Thumb = Vector3.forward, Tips = Vector3.up }, Throwable = true, Impact = .4f });
+            Add(new() { Type = "fuse_card", Seat = Seat.Flat }); Add(new() { Type = "fuse", Seat = new() { With = Grasp.Thick, Grab = new(0f, .028f, 0f), Thumb = Vector3.right, Tips = Vector3.up }, Throwable = true, Impact = .3f });
             Add(new() { Type = "coin_tin", Throwable = true, Impact = .55f, Down = .16f, TakeSound = "coins_rattle", DownSound = "coins_rattle", HitSound = "coin_land", Rattle = .75f, RattleSound = "coins_rattle", Pieces = 11 });
-            Add(new() { Type = "chalk", Throwable = true, Impact = .2f });
-            Add(new() { Type = "porcelain_hand", Throwable = true, Impact = .8f, Down = .12f, HitSound = "porcelain_drop" });
+            Add(new() { Type = "chalk", Seat = Seat.Flat, Throwable = true, Impact = .2f });
+            Add(new() { Type = "porcelain_hand", Seat = new() { With = Grasp.Thick, Grab = new(0f, .03f, -.06f), Thumb = Vector3.forward, Tips = Vector3.up }, Throwable = true, Impact = .8f, Down = .12f, HitSound = "porcelain_drop" });
             // it takes both hands: that is the whole price of it
             Add(new() { Type = "fuel_can", Grip = Grip.Low, TwoHands = true, Bag = false, Impact = .7f, Down = .3f, TakeSound = "fuel_can_lift", DownSound = "fuel_can_down", HitSound = "fuel_can_down", Leaks = .9f });
             // put on, and forgotten
             Add(new() { Type = "gauze", Bag = false, Worn = true, TakeSound = "cloth_move" });
-            Add(new() { Type = "repair_kit" }); Add(new() { Type = "car_key", Throwable = true, Impact = .3f, TakeSound = "keys_jingle", HitSound = "keys_jingle" }); Add(new() { Type = "crackers", Throwable = true, Impact = .15f });
+            Add(new() { Type = "repair_kit" }); Add(new() { Type = "car_key", Seat = Seat.Flat, Throwable = true, Impact = .3f, TakeSound = "keys_jingle", HitSound = "keys_jingle" }); Add(new() { Type = "crackers", Seat = new() { With = Grasp.Rod, Grab = new(0f, .018f, 0f), Thumb = Vector3.right, Tips = Vector3.up }, Throwable = true, Impact = .15f });
             return d;
         }
     }

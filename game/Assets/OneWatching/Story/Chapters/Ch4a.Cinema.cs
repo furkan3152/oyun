@@ -36,16 +36,68 @@ namespace OneWatching
             {
                 // Everything else goes quiet. One hears a machine, and nobody.
                 c.Mute(.7f, 3f); c.LoopAt("projector_loop", StoryContext.Up("cinema_projector", 2.6f), .8f, 26f); c.Loop("popcorn_loop", c.S.Point("popcorn", StoryContext.Up("cinema_popcorn", 1.4f), Quaternion.identity), .35f, 12f); c.SfxAt("far_music", "cinema_popcorn", .35f, 2.8f);
-                using var film = new Audience(); c.OnLeave(film.Dispose); film.Show(); c.Beside(async b => { while (true) { film.Clap(b.Now); await b.Frame(); } }); using var reels = c.Reels((dark, fade) => film.Dark = dark);
+                using var film = new Audience(); c.OnLeave(film.Dispose); film.Show(); c.Beside(async b => { while (true) { film.Clap(b.Now); await b.Frame(); } }); using var hall = new Showing(c, film); c.Beside(hall.Crosses);
                 c.Beside(async b => { await b.Until(() => b.Room == "cinema"); await b.Wait(1.4f); await b.Say("c4_06_danny_05"); });
                 // Bright: he may walk, they look at the film. Dark: sixty heads turn, and whoever stands is one of them.
-                while (!Out(c)) { bool dark = G.Enemies is { DarkFrame: true }; using var g = dark && c.Room == "cinema" ? c.Goal("wait", "reel") : c.Goal("goto", "cinema_rear", StoryContext.Pos("cinema_rear") + StoryContext.At("cinema_rear").Forward * 2.4f, 1f); await c.Until(() => Out(c) || G.Enemies is { DarkFrame: var d } && d != dark, 8f); }
+                while (!Out(c)) { int now = hall.Next(c); using var g = now switch { 2 => c.Goal("interact", "last_row", Showing.Seat + Vector3.up * .5f, 1.6f), 1 => c.Goal("wait", "reel"), _ => c.Goal("goto", "cinema_rear", StoryContext.Pos("cinema_rear") + StoryContext.At("cinema_rear").Forward * 2.4f, 1f) }; await c.Until(() => Out(c) || hall.Next(c) != now, 8f); }
             }
             c.Mute(0f, 3f); await c.Wait(.6f);
         }
 
         /// <summary>The door has a closer and wants to fall shut. It does not get to.</summary>
-        static async Awaitable HoldTheDoor(StoryContext c) { while (true) { if (G.World?.Door("d_cin_rear") is { } d && d.Openness < .85f) d.Open(.5f); await c.Wait(1.5f); } }
+        static async Awaitable HoldTheDoor(StoryContext c) { while (true) { if (!c.Get(DoorHeld, false) && G.World?.Door("d_cin_rear") is { } d && d.Openness < .85f) d.Open(.5f); await c.Wait(1.5f); } }
+
+        /** the one at the rear door keeps it shut just now; or has let go of it for good */ const string DoorHeld = "cin_rear_held", Rude = "cinema_rude";
+        /// <summary>The way to the rear door goes through the light of the machine. Whoever crosses it upright is on the picture, in front of sixty people, and a film with somebody standing in it is not shown. They wait. The last row has kept a seat for him. He can sit down until they have forgotten him, or put his shoulder to the door and let them stand up behind him, or go out again and come back on his knees: under the light there is room for a child.</summary>
+        sealed class Showing : IDisposable
+        {
+            readonly StoryContext c; readonly Audience film; IDisposable reels; bool hangs, sat, over; static Vector3 Machine => StoryContext.Up("cinema_projector", 2.4f); static Vector3 Wall => StoryContext.Pos("cinema_screen");
+            /** the end of the last row, on the side of the door; one stands before it */ public static Vector3 Seat { get { var at = PropAt("cinema_row_9a", StoryContext.Pos("cinema_rear") + new Vector3(-.6f, 0f, -2f)); return new Vector3(at.x - .5f, at.y, at.z + .95f); } }
+            static Vector3 Beside => Seat + new Vector3(.55f, 0f, -.62f);
+            public Showing(StoryContext c, Audience film) { this.c = c; this.film = film; c.Set(DoorHeld, false); c.Set(Rude, false); Runs(); } void Runs() { reels?.Dispose(); reels = c.Reels((dark, fade) => film.Dark = dark); } public void Dispose() { reels?.Dispose(); reels = null; }
+            /** 0 on to the door, 1 stand still, 2 sit down */ public int Next(StoryContext b) => hangs ? sat ? 1 : 2 : G.Enemies is { DarkFrame: true } && b.Room == "cinema" ? 1 : 0;
+            /// <summary>How far he stands in the light: 0..1 across the picture, or less than 0.</summary>
+            static float InTheLight(StoryContext b)
+            {
+                if (b.Room != "cinema" || G.Player is not { HidingIn: null, IsCrouching: false } || G.Enemies is { DarkFrame: true }) return -1f; Vector3 from = Machine, me = b.Me; float along = Mathf.Abs(me.x - from.x), wide = .35f + along * .16f, off = me.z - from.z; if (along < 1.2f || Mathf.Abs(me.x - Wall.x) < .8f || Mathf.Abs(off) > wide) return -1f; return Mathf.Clamp01(.5f + off / wide * .5f);
+            }
+            public async Awaitable Crosses(StoryContext b)
+            {
+                float lit = 0f, grace = b.ByDiff(.75f, .5f, .35f); while (!over)
+                {
+                    await b.Frame(); float u = InTheLight(b); film.Shade = u; if (u < 0f) { lit = Mathf.Max(0f, lit - b.Dt * .5f); continue; } if (lit <= 0f) b.Sfx("cloth_move", Machine, .35f, .8f); lit += b.Dt; if (lit < grace) continue; lit = 0f; await Hangs(b);
+                }
+                while (true) { await b.Frame(); film.Shade = InTheLight(b); } // once it has been settled nobody minds any more
+            }
+            async Awaitable Hangs(StoryContext b)
+            {
+                hangs = true; reels?.Dispose(); reels = null; film.Shade = -1f; film.Dark = true; var e = G.Enemies; b.Sfx("projector_stop", Machine, 1f); b.Mute(.92f, .4f); if (e != null) { e.SeatedWatch("cinema", G.Player?.Transform); e.DarkFrame = true; } b.Caption("c4_06_cap_01", Machine, 2.4f); var door = G.World?.Door("d_cin_rear"); b.Set(DoorHeld, true); bool pushed = false; float since = b.Now;
+                await b.Wait(1.1f); door?.Close(.9f); b.Sfx("door_peek_metal", StoryContext.Up("cinema_rear", 1f), .7f); await b.Wait(1.3f); b.Sfx("seat_flip", Seat + Vector3.up * .5f, 1f); b.Caption("c4_06_cap_02", Seat, 3f);
+                using var sit = b.Spot("last_row", Seat + Vector3.up * .5f, "co3_04_ui_05", _ => sat = true, 0f, 1.8f); using var push = b.Spot("rear_held", StoryContext.Up("cinema_rear", 1.05f) + StoryContext.At("cinema_rear").Forward * .7f, "c4_06_ui_04", _ => pushed = true, b.ByDiff(2.4f, 3.2f, 4f), 1.7f);
+                bool told = false; float away = 0f; while (!sat && !pushed && away < 1.5f) { await b.Frame(); away = b.Room == "cinema" ? 0f : away + b.Dt; if (!told && b.Now - since > 22f) { told = true; b.ObjectiveAt("c4_06_ui_03", Seat, "c4_06_ui_02_hint"); } }
+                if (sat) await Sits(b); else if (pushed) Pushes(b); else { b.Set(DoorHeld, false); film.Dark = false; b.Mute(.7f, 1f); Runs(); hangs = false; return; } // he has gone out again: the film goes on without him, and he may come in once more
+                over = true; hangs = false; if (told) b.Objective("c4_06_ui_01", "cinema_box", "c4_06_ui_02_hint");
+            }
+            /// <summary>He sits with them, and the film goes on. There is somebody in it now who does not clap. And the one who kept the door needs it no longer: he has found a place too.</summary>
+            async Awaitable Sits(StoryContext b)
+            {
+                var p = G.Player; var e = G.Enemies; using (b.Freeze("last_row", true))
+                {
+                    await b.Stroll(Seat, 1.1f); b.Sfx("seat_flip", Seat, .6f); b.Sfx("cloth_move", b.Me + Vector3.up * .6f, .6f); p.ForceCrouch = true; b.OnLeave(() => { if (G.Player != null) G.Player.ForceCrouch = false; }); p.LookAt(Wall + Vector3.up * 2.3f, .9f); await b.Wait(1.3f);
+                    if (e != null) { e.DarkFrame = false; e.SeatedWatch("cinema", null); } await b.Frame(); if (e != null) e.DarkFrame = true; await b.Wait(.6f); if (e != null) e.DarkFrame = false; film.Him = true; film.Dark = false; b.Sfx("projector_start", Machine, .9f); b.Mute(.7f, 1.5f); await b.Wait(b.Speedrun ? 1f : 4.6f);
+                }
+                // dark once more, on time, and a seat folds down right beside him
+                b.Sfx("projector_stop", Machine, .8f); film.Dark = true; if (e != null) e.DarkFrame = true; await b.Wait(.7f); b.Sfx("seat_flip", Beside, 1f); b.Sfx("mannequin_hand", Beside + Vector3.up * .7f, .5f); b.Caption("c4_06_cap_03", Beside, 2.6f);
+                if (e?.Mannequin("hold") is { } m && m.Transform && Unseen(Beside, .9f) && Unseen(m.Transform.position)) { m.SetPose("sit"); m.Teleport(Beside, YawTo(Beside, Wall)); m.State = MannequinState.Prop; if (G.World?.Prop("hold_tag") is { } tag) tag.transform.position = Beside + new Vector3(-.2f, .92f, .1f); }
+                await b.Wait(1.1f); b.Set(DoorHeld, false); G.World?.Door("d_cin_rear")?.Open(.9f); b.Sfx("door_peek_metal", StoryContext.Up("cinema_rear", 1f), .5f); if (e != null) e.DarkFrame = false; film.Turns = true; film.Dark = false; b.Sfx("projector_start", Machine, .8f); Runs();
+                sat = false; b.Beside(async q => { await q.Until(() => GameInput.Move.sqrMagnitude > .04f || Flat(q.Me, Seat) > .4f || q.S.Beat == null || G.Game?.Cmd is { Autoplay: true }, 90f); if (G.Player != null) G.Player.ForceCrouch = false; q.Anim("idle"); q.Sfx("seat_flip", Seat, .5f); });
+            }
+            /// <summary>He does not wait. The door gives, slowly, and behind him they get up, as people do when somebody has spoilt it for everybody.</summary>
+            void Pushes(StoryContext b)
+            {
+                b.Set(DoorHeld, false); b.Set(Rude, true); G.World?.Door("d_cin_rear")?.Open(.5f); b.Sfx("door_metal_slam", StoryContext.Up("cinema_rear", 1f), .8f); b.Sfx("mannequin_snap", Machine, .8f); if (G.Enemies?.Mannequin("hold") is { } m) m.State = MannequinState.Hunting; b.Beside(async q => { await q.Wait(1.2f); for (int i = 0; i < 5; i++) { q.Sfx("seat_flip", Seat + new Vector3(-1.35f * i, .5f, -1f), .8f); q.Sfx("mannequin_step_carpet", Seat + new Vector3(-1.35f * i, 0f, -1f), .8f); await q.Wait(.45f); } });
+            }
+        }
 
         /// <summary>One, two or three on the way he has learned by heart, each of them a step beside it. There is always room to pass.</summary>
         static void Block(StoryContext c, string version)
@@ -106,7 +158,7 @@ namespace OneWatching
         /// <summary>What nobody ever cut away: the people of 1996, being shown when to clap. Four soft pictures, drawn once; the machine shows them one after the other.</summary>
         sealed class Audience : IDisposable
         {
-            const int W = 192, H = 84; readonly Texture2D[] frames = new Texture2D[4]; int shown = -1; bool gone; public bool Dark;
+            const int W = 192, H = 84; readonly Texture2D[] frames = new Texture2D[4]; int shown = -1; bool gone; public bool Dark; /** the shadow of a head on the picture, 0..1 from side to side; below 0 nobody stands in the light */ public float Shade = -1f; /** one of them sits as he sits, and does not clap */ public bool Him; /** and looks out of the picture */ public bool Turns; readonly Color32[][] raw = new Color32[4][]; readonly Color32[] over = new Color32[W * H]; Texture2D marked;
             public void Show()
             {
                 var px = new float[W * H]; var out32 = new Color32[W * H]; for (int f = 0; f < frames.Length; f++)
@@ -121,16 +173,27 @@ namespace OneWatching
                         }
                     }
                     for (int i = 0; i < px.Length; i++) { float u = i % W / (float)W - .5f, v = i / W / (float)H - .5f, k = Mathf.Clamp01(px[i] * (1.12f - 1.1f * (u * u + v * v)) + (float)(rng.Value - .5) * .05f); out32[i] = new Color32((byte)(k * 226f), (byte)(k * 238f), (byte)(k * 255f), 255); }
-                    var t = frames[f] = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "audience " + f, wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(out32); t.Apply(false, true);
+                    var t = frames[f] = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "audience " + f, wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(out32); t.Apply(false, true); raw[f] = (Color32[])out32.Clone();
                 }
             }
             static void Blob(float[] px, float cx, float cy, float rx, float ry, float tone)
             {
                 int x0 = Mathf.Max(0, (int)(cx - rx - 1f)), x1 = Mathf.Min(W - 1, (int)(cx + rx + 1f)), y0 = Mathf.Max(0, (int)(cy - ry - 1f)), y1 = Mathf.Min(H - 1, (int)(cy + ry + 1f)); for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) { float dx = (x - cx) / rx, dy = (y - cy) / ry, k = Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * 3f); px[y * W + x] = Mathf.Lerp(px[y * W + x], tone, k); }
             }
+            static void Mark(Color32[] px, float cx, float cy, float rx, float ry, float tone)
+            {
+                int x0 = Mathf.Max(0, (int)(cx - rx - 1f)), x1 = Mathf.Min(W - 1, (int)(cx + rx + 1f)), y0 = Mathf.Max(0, (int)(cy - ry - 1f)), y1 = Mathf.Min(H - 1, (int)(cy + ry + 1f)); var to = new Color32((byte)(tone * 226f), (byte)(tone * 238f), (byte)(tone * 255f), 255); for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) { float dx = (x - cx) / rx, dy = (y - cy) / ry, k = Mathf.Clamp01((1f - Mathf.Sqrt(dx * dx + dy * dy)) * 3f); if (k > 0f) px[y * W + x] = Color32.Lerp(px[y * W + x], to, k); }
+            }
+            /// <summary>What was not on the film: his shadow from below, and, when he has sat down with them, he.</summary>
+            Texture2D Marked(int f)
+            {
+                Array.Copy(raw[f], over, over.Length); if (Him) { float x = W * .69f, y = H * .3f; Mark(over, x, y - 17f, 15f, 15f, .17f); Mark(over, x, y + 2.5f, 9.6f, 11.5f, .15f); Mark(over, x + (Turns ? 0f : 2.4f), y, 6.4f, 8.6f, Turns ? .82f : .5f); if (Turns) { Mark(over, x - 2.6f, y + 1f, 1.3f, 1.2f, .1f); Mark(over, x + 2.6f, y + 1f, 1.3f, 1.2f, .1f); } Mark(over, x - 3f, y - 25f, 3.4f, 2.6f, .6f); Mark(over, x + 3f, y - 25f, 3.4f, 2.6f, .6f); }
+                if (Shade >= 0f) { float x = W * Mathf.Clamp(Shade, .04f, .96f); Mark(over, x, -6f, 30f, 22f, .015f); Mark(over, x, 24f, 12f, 15f, .015f); }
+                if (!marked) marked = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "audience marked", wrapMode = TextureWrapMode.Clamp }; marked.SetPixels32(over); marked.Apply(false, false); return marked;
+            }
             /// <summary>Four pictures a second; their hands come together, and one hears only the machine.</summary>
-            public void Clap(float now) { if (gone) return; int want = Dark ? 99 : (int)(now * 5f) % frames.Length; if (want == shown) return; shown = want; G.World?.SetScreen("cinema_screen", Dark ? Texture2D.blackTexture : frames[want]); }
-            public void Dispose() { if (gone) return; gone = true; G.World?.SetScreen("cinema_screen", null); foreach (var f in frames) if (f) UnityEngine.Object.Destroy(f); }
+            public void Clap(float now) { if (gone) return; bool own = !Dark && (Him || Shade >= 0f); int f = (int)(now * 5f) % frames.Length, want = Dark ? 99 : own ? 100 + f + 4 * (int)(now * 12f) : f; if (want == shown) return; shown = want; G.World?.SetScreen("cinema_screen", Dark ? Texture2D.blackTexture : own ? Marked(f) : frames[f]); }
+            public void Dispose() { if (gone) return; gone = true; G.World?.SetScreen("cinema_screen", null); foreach (var f in frames) if (f) UnityEngine.Object.Destroy(f); if (marked) UnityEngine.Object.Destroy(marked); }
         }
     }
 }

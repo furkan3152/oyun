@@ -10,7 +10,7 @@ namespace OneWatching
         const string WrongSeat = "cinema_seat_wrong", Screen = "cinema_screen", RearDoor = "d_cin_rear";
         static void FilmSetup(StoryContext c)
         {
-            Night(c, "cinema_box"); G.Enemies?.CalmAll(); if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant) p.Vanish(); if (G.Enemies?.Mannequin(Walker) is { } m) m.State = MannequinState.Prop;
+            Night(c, "cinema_box"); G.Enemies?.CalmAll(); if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant) p.Vanish(); if (G.Enemies?.Mannequin(Walker) is { } m) m.State = MannequinState.Prop; UshersGo();
             if (!c.Get("seat_down", false)) SeatIs(false); // folded up like all the others, until the film is over
             if (c.Get(Camp, "sofa") == "cinema") { G.World?.Despawn("his_bed"); var row = StoryContext.At("camp_row"); c.Spawn("folded_stack", By("camp_row", .35f), row.Yaw, "his_bed", true); } // somebody has folded his sleeping bag. He says nothing about it, and neither do we
         }
@@ -94,7 +94,7 @@ namespace OneWatching
         {
             if (c.Diff == Difficulty.Lost && !c.Get("a_went_out", false)) { c.Set("a_went_out", true); if (G.Run != null && G.Run.Panels.On(NightPanels.A)) c.SwitchOff(NightPanels.A); } bool dead = G.Run != null && !G.Run.Panels.On(NightPanels.A);
             Night(c, "cinema_box", dead ? MusicState.None : MusicState.MallDay, dead ? LightPreset.Blackout : LightPreset.ClosedNight); G.Enemies?.CalmAll(); if (!dead) G.Audio?.MusicParam("detune", -12f); c.OnLeave(() => { G.Audio?.MusicParam("detune", 0f); G.Audio?.MusicParam("drag", 0f); }); Lamp("hoist_hand", true); // somebody hung it there so that nobody falls
-            string how = c.Version("6"); Vector3 way = StoryContext.Pos("stairs_g_door"); foreach (var w in windows)
+            UshersGo(); string how = c.Version("6"); Vector3 way = StoryContext.Pos("stairs_g_door"); foreach (var w in windows)
             {
                 Vector3 at = Stands(w); string pose = c.NG && w.Id == "window_1" ? "danny" : how == "obey+" ? "point_forward" : how == "show+" ? "copy_film" : w.Pose; var m = Figure(w.Id, at, how == "obey+" ? YawTo(at, way) : Faces(w), pose, MannequinState.Prop, w.Number); if (m == null) continue; if (!m.SeenNow) { m.Teleport(at, how == "obey+" ? YawTo(at, way) : Faces(w)); m.SetPose(pose); } if (how == "show+") m.TurnHeadTo(StoryContext.Up(w.Street, 1.6f));
             }
@@ -103,7 +103,7 @@ namespace OneWatching
         {
             c.Objective("c2_10_obj", "stairs_b_door", "c2_10_ui_01_hint"); if (G.Run != null && !G.Run.Panels.On(NightPanels.A)) { await c.Race(async b => await b.Panel(NightPanels.A), async b => await b.Until(() => Down(b))); if (Down(c)) { c.Done(); return; } c.Light(LightPreset.ClosedNight, 1.5f); c.Music(MusicState.MallDay, 1f); G.Audio?.MusicParam("detune", -12f); }
             string how = c.Version("6"); var gone = new List<Vector3>(); bool dark = false; c.Sfx("power_up", c.Me + Vector3.up * 5f, .8f); G.UI?.Toast(StoryContext.T("c2_10_ui_power"), 3.5f); if (c.First("why_the_music")) c.Beside(async b => { await b.Wait(1.3f); await Quiet(b); await b.Say("c2_10_danny_01"); });
-            c.Beside(b => OutOfTheWindows(b, gone, () => dark)); c.Beside(b => PastTheWindows(b, gone, how)); c.Beside(Coughs); c.Beside(HandLamp); c.Beside(BoothFlash); if (how == "look+") c.Beside(OneOfThem); if (how == "obey+") c.Beside(async b => { await b.Until(() => b.Near("stairs_f_door", 13f) || b.Near("corridor_g_w", 13f)); Sign("mind_note_01", 4.5f); });
+            passing = true; c.Beside(HeComesUp); c.Beside(b => OutOfTheWindows(b, gone, () => dark)); c.Beside(b => PastTheWindows(b, gone, how)); c.Beside(Coughs); c.Beside(HandLamp); c.Beside(BoothFlash); if (how == "look+") c.Beside(OneOfThem); if (how == "obey+") c.Beside(async b => { await b.Until(() => b.Near("stairs_f_door", 13f) || b.Near("corridor_g_w", 13f)); Sign("mind_note_01", 4.5f); });
 
             // Two percent every ten seconds, and then the dark, from the east. Whoever is quick meets it on the stairs
             float all = c.Speedrun ? 15f : 150f, t = 0f, stairs = 0f, sink = 30f, tell = 5f; var lit = new List<(ILamp lamp, float full)>(); foreach (var id in new[] { "win_toys", "play_night", "win_bell_r", "starlite", "win_bell_l" }) if (G.World?.Lamp(id) is { } l) lit.Add((l, l.Intensity)); c.OnLeave(() => { foreach (var (l, full) in lit) l.Intensity = full; }); bool warned = false;
@@ -119,7 +119,7 @@ namespace OneWatching
         }
         static void MusicEnd(StoryContext c)
         {
-            c.Music(MusicState.None, 1.5f); c.Light(LightPreset.Blackout, .6f); G.Audio?.MusicParam("detune", 0f); G.Audio?.MusicParam("drag", 0f); foreach (var id in new[] { "win_toys", "win_bell_r", "win_bell_l" }) Lamp(id, false); if (G.Enemies?.Peeky is { } p && p.State == PeekyState.Display) p.Vanish();
+            c.Music(MusicState.None, 1.5f); c.Light(LightPreset.Blackout, .6f); G.Audio?.MusicParam("detune", 0f); G.Audio?.MusicParam("drag", 0f); foreach (var id in new[] { "win_toys", "win_bell_r", "win_bell_l" }) Lamp(id, false); if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant) { p.Vanish(); p.EyesOn = true; }
             foreach (var w in windows) if (G.Enemies?.Mannequin(w.Id) is { } m) { m.State = MannequinState.Prop; if (Flat(m.Transform.position, Stands(w)) > 1f && !InView(Face(m))) G.Enemies.Despawn(w.Id); } // gaps in the windows. Where they are now, nobody has written down
         }
 
@@ -133,7 +133,7 @@ namespace OneWatching
         /// <summary>He walks the street behind the glass and sets them out: always in the next window, the lens turned away, one scrape. One figure less in each.</summary>
         static async Awaitable OutOfTheWindows(StoryContext c, List<Vector3> gone, Func<bool> dark)
         {
-            int leave = c.ByDiff(2, 3, 5); string last = null, moved = null; void Moved(string id, string to) => moved = id; Ev.ShopMoved += Moved; c.OnLeave(() => Ev.ShopMoved -= Moved); await c.Wait(16f);
+            int leave = c.ByDiff(2, 3, 5); string last = null, moved = null; void Moved(string id, string to) => moved = id; Ev.ShopMoved += Moved; c.OnLeave(() => Ev.ShopMoved -= Moved); await c.Wait(8f); await c.Until(() => !passing || Down(c)); await c.Wait(5f);
             for (int n = 0; n < leave && !dark();)
             {
                 bool any = false; float after = 0f; for (int k = 0; k < windows.Length; k++) // the nearest one that he does not see

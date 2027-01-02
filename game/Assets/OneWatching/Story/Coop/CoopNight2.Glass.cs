@@ -22,10 +22,10 @@ namespace OneWatching
         static void GlassSetup(StoryContext c, int step)
         {
             Begin(c, I == 0 ? "stairs_g_door" : "chapel_center", MusicState.Dread); if (c.Loading && G.Player != null) G.Player.Teleport(I == 0 && step == 0 ? AtDesk + Vector3.forward * 1.2f : UnderVent + Vector3.right * 1.4f, I == 0 && step == 0 ? 180f : 270f); G.World?.Door("d_chapel")?.Open(.1f);
-            if (c.Decides && step == 0 && CrankOf() < 0) G.Things?.Place(Crank); // it hangs at the desk again. He puts things back
+            if (c.Decides && step == 0 && CrankOf() < 0) { if (Is(c, Falls)) { G.Things?.Place(Crank, Lies2, 60f); Set(c, Down); } else G.Things?.Place(Crank); } // it hangs at the desk again. He puts things back
             Voices(c, (DropDanny, L("co2_05_danny_01")), (DropZoe, L("co2_05_zoe_01")), (GotDanny, L("co2_05_danny_02")), (GotZoe, L("co2_05_zoe_02")), (DoorDanny, L("co2_05_danny_03")), (DoorZoe, L("co2_05_zoe_03")));
             var ring = Block(c, "vent", Vent + Vector3.up * .015f, new Vector3(.62f, .02f, .62f), Brass); for (int i = -2; i <= 2; i++) Block(c, "slot", new Vector3(i * .17f, .6f, 0f), new Vector3(.08f, .4f, .8f), Dark, ring); Block(c, "vent_below", new Vector3(Vent.x, -.42f, Vent.z), new Vector3(.62f, .02f, .62f), Brass);
-            Hears(c, (who, act) => { if (act == "drop") Set(c, Falls); else if (act == "caught") Set(c, Down); }); Behind2(c); Falling(c);
+            Hears(c, (who, act) => { if (act == "drop") Set(c, Falls); else if (act == "caught") Set(c, Down); }); Behind2(c); Falling(c); if (step == 0) StaysBelow(c);
         }
         /// <summary>Three metres behind whoever walks up there. He goes when that one goes, and waits when that one waits. Seen from below for a moment and a half, he comes away from him.</summary>
         static void Behind2(StoryContext c) => c.Beside(async b =>
@@ -51,7 +51,7 @@ namespace OneWatching
             await b.Until(() => Is(b, Falls)); if (Is(b, Down)) return; var g = Thing(b, "winding_handle", Vent + Vector3.up * .06f, 90f, "crank_falls"); Sound(b, "chain_link", Vent, .9f, "cap_crank_slip"); await b.Wait(Warns); b.Sfx("prop_drop", Vent, .6f); float t = 0f, floor = UnderVent.y; var from = Vent; bool mine = false; var end = new Vector3(Vent.x, floor + .05f, Vent.z);
             while (t < FallSeconds) { t += b.Dt; float k = Mathf.Clamp01(t / FallSeconds); if (g) { g.transform.position = Vector3.Lerp(from, end, k * k); g.transform.Rotate(260f * b.Dt, 90f * b.Dt, 0f); } if (k > .72f && catching?.Gripped == true) { mine = true; break; } await b.Frame(); } if (g) g.SetActive(false);
             if (mine) { G.Things?.Give(Crank); b.Sfx("item_pick", b.Me + Vector3.up * 1.3f, 1f); G.Player?.Shake(.05f, .2f); Do(b, "caught"); Say(b, I == 0 ? GotDanny : GotZoe); return; }
-            if (!b.Decides) return; await b.Until(() => CrankOf() >= 0, Two ? 1f : .05f); if (CrankOf() >= 0) { Set(b, Down); return; } G.Things?.Place(Crank, UnderVent + new Vector3(.4f, .03f, .2f), 60f); Sound(b, "handle_drop", UnderVent, 1f, "cap_handle"); Loud(b, UnderVent, .7f, I); Set(b, Down);
+            if (!b.Decides) return; await b.Until(() => CrankOf() >= 0, Two ? 1f : .05f); if (CrankOf() >= 0) { Set(b, Down); return; } G.Things?.Place(Crank, Lies2, 60f); Sound(b, "handle_drop", UnderVent, 1f, "cap_handle"); Loud(b, UnderVent, .7f, I); Set(b, Down);
         });
         static StorySpot catching;
 
@@ -70,11 +70,29 @@ namespace OneWatching
             }
         }
         static void Drops(StoryContext c) { if (G.Things == null || !G.Things.Has(Crank)) return; G.Things.Take(Crank); Do(c, "drop"); }
+        /** where it lies when nobody has caught it */ static Vector3 Lies2 => UnderVent + new Vector3(.4f, .03f, .2f);
+        /// <summary>It has gone through the hole and nobody has it: the one who caught it has dropped out or was carried off, or the night went on from the disk. It lies below, where everybody is told to look, and not on its hook upstairs.</summary>
+        static void StaysBelow(StoryContext c) => c.Beside(async b =>
+        {
+            float lost = 0f; while (true)
+            {
+                await b.Wait(.5f); if (!b.Decides || b.Two.Step > 0 || !Is(b, Falls) || G.Things == null || G.Coop is { Link: CoopLink.Reconnecting } || CrankOf() >= 0 || G.Things.Where(Crank) == ThingAt.Lies) { lost = 0f; continue; }
+                if ((lost += .5f) < 4f) continue; lost = 0f; G.Things.Place(Crank, Lies2, 60f); Set(b, Down);
+            }
+        });
         static async Awaitable GlassBot(StoryContext c)
         {
-            bool Has() => G.Things != null && G.Things.Has(Crank); bool fetches = I == 0 || Alone;
-            if (fetches) { if (!Has() && !Is(c, Falls)) { var hook = G.Things?.HookPos(Crank) ?? AtDesk; using (c.Goal("interact", Crank, hook, 2f)) await c.Until(() => Has() || Is(c, Falls) || CrankOf() >= 0, 90f); } if (Has()) { await BotTo(c, AtVent, .7f); await c.Wait(4f); using (c.Goal("interact", "two_drop", Vent + Vector3.up * .25f, 2.2f)) await c.Until(() => Is(c, Falls), 20f); } if (!Alone) return; }
-            await BotTo(c, UnderVent, .9f); using (c.Goal("hold", "two_catch", new Vector3(Vent.x, -3.4f, Vent.z), 2.4f)) await c.Until(() => Is(c, Down)); if (CrankOf() < 0) { var at = UnderVent + new Vector3(.4f, .1f, .2f); using (c.Goal("interact", Crank, at, 2f)) await c.Until(() => CrankOf() >= 0); }
+            bool Has() => G.Things != null && G.Things.Has(Crank); while (true) // who is above and who is below can change in the middle
+            {
+                await c.Frame(); bool up = I == 0 || Alone; if (Is(c, Down) && CrankOf() >= 0) continue;
+                if (up && !Is(c, Falls))
+                {
+                    if (!Has()) { if (CrankOf() >= 0) continue; var hook = G.Things?.Object(Crank) is { } o && o ? o.transform.position : AtDesk; using (c.Goal("interact", Crank, hook, 2f)) await c.Until(() => Has() || Is(c, Falls) || CrankOf() >= 0, 30f); continue; }
+                    await BotTo(c, AtVent, .7f); await c.Wait(4f); using (c.Goal("interact", "two_drop", Vent + Vector3.up * .25f, 2.2f)) await c.Until(() => Is(c, Falls) || !Has(), 20f); continue;
+                }
+                if (up && !Alone) continue; await BotTo(c, UnderVent, .9f); if (!Is(c, Down)) using (c.Goal("hold", "two_catch", new Vector3(Vent.x, -3.4f, Vent.z), 2.4f)) await c.Until(() => Is(c, Down) || Alone && !Is(c, Falls));
+                if (Is(c, Down) && CrankOf() < 0) { var at = G.Things?.Object(Crank) is { } o && o ? o.transform.position + Vector3.up * .07f : Lies2; using (c.Goal("interact", Crank, at, 2f)) await c.Until(() => CrankOf() >= 0, 30f); }
+            }
         }
         static async Awaitable GotIt(StoryContext c)
         {

@@ -6,6 +6,7 @@
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl"
 #include "OwZones.hlsl"
+#include "OwSky.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
 float4 _BaseMap_ST;
@@ -191,6 +192,7 @@ half4 ForwardFragment(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : 
 
     // Indoors there is no sky to reflect: the average of what lights this point stands in for the room.
     half3 env = irradiance * 0.55 + OwCeilingReflection(zone, i.positionWS, r, brdf.roughness);
+    UNITY_BRANCH if (nGeo.y > 0.5 && OwUnderSky(zone)) env = OwSkyMirror(r); // wet asphalt and puddles have the sky in them
     half4 ssr = GetScreenSpaceReflection(d.normalizedScreenSpaceUV, i.positionWS, brdf.perceptualRoughness);
     env = lerp(env, ssr.rgb * GetInvPreExposureMultiplier(), ssr.a);
     URP_LIGHT_ACCUM3 color = EnvironmentBRDF(brdf, irradiance, env, fresnel) * ao.indirectAmbientOcclusion;

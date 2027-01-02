@@ -48,7 +48,7 @@ namespace OneWatching
             if (GameState.Args.Str("until") is string u && Beats.Short(u) == Beats.Short(id)) Quit(0, "reached " + id);
         }
         /// <summary>The story gave the player back to the menu: the end of what is written, or something broke. Only the first is a success, and only if it was asked for.</summary>
-        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || gone > 0 || quitting || GameState.Args.Has("continue") || GameState.Args.Has("walk")) return; bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase); Quit(asked ? 0 : 2, "back in the menu after " + beat); }
+        void OnMenu() { if (string.IsNullOrEmpty(beat) || endAt > 0 || gone > 0 || quitting || reached_ == null && GameState.Args.Has("continue") || GameState.Args.Has("walk")) return; /* with -continue he plays on after an ending, but behind the credits there is only the menu: that is the end and no standstill */ bool asked = string.Equals(GameState.Args.Str("until"), "menu", StringComparison.OrdinalIgnoreCase) || reached_ != null && GameState.Args.Str("until") == null; Quit(asked ? 0 : 2, "back in the menu after " + beat); }
         void OnEnding(string id) { Debug.Log($"ENDING {id} t={t:0.0} deaths={deaths} errors={errors}"); if (shotDir != null) pending.Enqueue((id + "_end", t)); reached_ = id; if (!GameState.Args.Has("continue") && !GameState.Args.Has("walk")) endAt = t + 3f; } bool noWay, breath; float lightAt, endAt = -1, asked, reading, grip; string reached_, begun; int again;
         /// <summary>The night is over. Was it the one that was asked for?</summary>
         void Judge()

@@ -5,15 +5,20 @@ namespace OneWatching
     /// <summary>Remembers where a carried thing came from. If it is left behind out of sight, it quietly goes home.</summary>
     sealed class PropHome
     {
-        public readonly GameObject Prop; readonly Vector3 pos; readonly Quaternion rot; readonly Transform parent; readonly Collider[] cols; readonly bool[] colOn; readonly int layer; readonly Vector3 centre; Rigidbody body; bool ownBody, wasKinematic; Transform holder; bool two, flying; float alone, airTime, noise; Vector3 last; Grip grip; /** id of a thing of the night that was thrown: it stays where it lands */ public string Thing; public string HitSound = "toy_blocks"; /** it fell out of the building */ public bool Lost { get; private set; }
+        public readonly GameObject Prop; readonly Vector3 pos; readonly Quaternion rot; readonly Transform parent; readonly Collider[] cols; readonly bool[] colOn; readonly int layer; readonly Vector3 centre; Rigidbody body; bool ownBody, wasKinematic; Transform holder; bool two, flying; float alone, airTime, noise; Vector3 last; Grip grip; Seat seat = Seat.Palm; readonly Bounds box; readonly float scale; /** metres from its foot to its top */ public float High => box.size.y * scale; /** id of a thing of the night that was thrown: it stays where it lands */ public string Thing; public string HitSound = "toy_blocks"; /** it fell out of the building */ public bool Lost { get; private set; }
         public PropHome(GameObject p)
         {
             Prop = p; pos = p.transform.position; rot = p.transform.rotation; parent = p.transform.parent; layer = p.layer; cols = p.GetComponentsInChildren<Collider>(); colOn = new bool[cols.Length]; body = p.GetComponent<Rigidbody>(); if (body) wasKinematic = body.isKinematic;
-            var r = p.GetComponentInChildren<Renderer>(); centre = r != null ? p.transform.InverseTransformPoint(r.bounds.center) : Vector3.zero;
+            var r = p.GetComponentInChildren<Renderer>(); centre = r != null ? p.transform.InverseTransformPoint(r.bounds.center) : Vector3.zero; scale = Mathf.Max(.001f, p.transform.lossyScale.x); box = Box(p.transform);
         }
-        public void Pick(bool twoHands, Grip how, FpArms arms, DannyBody danny, bool first)
+        /// <summary>The thing in its own axes, however it lies.</summary>
+        static Bounds Box(Transform t)
         {
-            two = twoHands; grip = how; flying = false; Lost = false; alone = 0f; for (int i = 0; i < cols.Length; i++) if (cols[i]) { colOn[i] = cols[i].enabled || colOn[i]; cols[i].enabled = false; } if (body) { if (!body.isKinematic) { body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero; } body.isKinematic = true; } Attach(first, arms, danny);
+            Bounds b = default; bool any = false; foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) { if (f.sharedMesh == null) continue; var m = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var q = t.InverseTransformPoint(f.transform.TransformPoint(m.center + Vector3.Scale(m.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))); if (any) b.Encapsulate(q); else { b = new Bounds(q, Vector3.zero); any = true; } } } return b;
+        }
+        public void Pick(bool twoHands, Grip how, Seat sits, FpArms arms, DannyBody danny, bool first)
+        {
+            two = twoHands; grip = how; seat = sits; flying = false; Lost = false; alone = 0f; for (int i = 0; i < cols.Length; i++) if (cols[i]) { colOn[i] = cols[i].enabled || colOn[i]; cols[i].enabled = false; } if (body) { if (!body.isKinematic) { body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero; } body.isKinematic = true; } Attach(first, arms, danny);
         }
         void Attach(bool first, FpArms arms, DannyBody danny)
         {
@@ -23,6 +28,8 @@ namespace OneWatching
         {
             var want = first ? (two || !arms.Ready ? arms.Between : arms.PropR) : two || danny.HandR == null ? danny.Between : danny.HandR; if (holder != want || (holder != null && Prop.transform.parent != holder)) Attach(first, arms, danny); var t = Prop.transform; float k = Ease.K(0.07f, dt);
             int seen = first ? Phys.FirstPerson : danny.Drawn ? Phys.Prop : Phys.OtherEyes; if (Prop.layer != seen) Phys.SetLayer(t, seen); // by day he is sometimes not in the picture: then nothing hangs in the air where he stands
+            // In his own hand before his own eyes the fingers are round it: it lies as they do.
+            if (first && want == arms.PropR) { arms.Put(seat, box, scale, out var put, out var turned); t.rotation = Quaternion.Slerp(t.rotation, turned, k); t.position = Vector3.Lerp(t.position, put, k); return; }
             // Held by its middle and kept level with the view, whatever pivot the model came with.
             Quaternion face = G.Player != null && G.Player.Cam != null ? Quaternion.LookRotation(Vector3.Slerp(G.Player.Cam.transform.forward, Vector3.ProjectOnPlane(G.Player.Cam.transform.forward, Vector3.up), 0.6f)) : holder.rotation; t.rotation = Quaternion.Slerp(t.rotation, face * Quaternion.Euler(grip == Grip.Read ? 38f : 0f, 180f, 0f), k); Vector3 c = t.TransformPoint(centre), at = holder.position; if (grip == Grip.Low) at += face * new Vector3(0f, -0.17f, -0.04f); t.position += (at - c) * k;
         }

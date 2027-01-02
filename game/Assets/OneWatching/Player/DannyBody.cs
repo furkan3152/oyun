@@ -27,7 +27,7 @@ namespace OneWatching
         public void TryLoad()
         {
             if (tried) return; tried = true;
-            var src = AssetCatalog.Get<GameObject>("Danny"); if (src == null) { Debug.LogWarning("Player: model 'Danny' is missing; he has no visible body or hands."); return; }
+            /* the same bones and the same faces: whoever plays Zoe is Zoe in a mirror */ var src = AssetCatalog.Get<GameObject>(Side.Pick("Danny", AssetCatalog.Has<GameObject>("Zoe") ? "Zoe" : "Danny")); if (src == null) { Debug.LogWarning("Player: model 'Danny' is missing; he has no visible body or hands."); return; }
             model = UnityEngine.Object.Instantiate(src, owner, false); model.name = "Body"; model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); Phys.SetLayer(model.transform, Phys.Player);
             foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false; Rig.Straighten(model);
             var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);

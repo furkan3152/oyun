@@ -58,6 +58,7 @@ namespace OneWatching
         void IStory.Start(string beatId) => Begin(beatId);
         public void Stop() { Halt(); state.Leave(); state.Enter(null, false); state.SetLive(false); state.ForgetObjective(); StoryContext.ForgetStage(); }
         /// <summary>Jumps over a part that can be left out. A part that must be seen runs forward instead.</summary>
+        public void GoalAgain() => state?.Retell();
         public void SkipCutscene() { state.Breaks++; skip.Push(); }
         float stood; const float Moment = 1f, Brisk = 4f;
         void TickSkip(float dt)
@@ -91,8 +92,9 @@ namespace OneWatching
                     if (loading) Clean(); state.Enter(b, loading); bool ok = false; Supply(b); if (loading) { state.Ending = null; state.Desk.Reload(x => order.IsBefore(order.Resolve(x), id)); } if (EndingBook.Current.Of(id) is { } last) { state.Ending = last; state.ForgetObjective(); G.UI?.TaskList(null); } // the door is open: no task stands over an ending, and none over its black
                     if (loading) Assume(id, c);
                     if (!loading && (b.When != null && !b.When(c) || G.Modes != null && G.Modes.ShouldSkipBeat(id))) { b.End?.Invoke(c); MarkDone(id); id = order.After(id); continue; }
+                    if (loading && G.Game is { After: > 0 } left && state.Ending is { } seen) { left.HoldBlack = true; G.World?.SetStep(b.Step ?? id); await NightEnds(seen, gen, left.After); return; } // he stopped behind the last picture
                     if (G.Run is { } night) { night.Mind.Border(Beats.Chapter(id)); night.Mind.ReadAtBeat(); }
-                    if (b.Checkpoint && !loading) { NightWork.Now?.Save(); G.Game?.SaveCheckpoint(id); }
+                    if ((b.Checkpoint || state.Ending != null && G.Game is { Mode: GameMode.Story }) && !loading) /* an ending is a place to go on from: whoever stops in it does not open the door again */ { NightWork.Now?.Save(); G.Game?.SaveCheckpoint(id); }
                     G.World?.SetStep(b.Step ?? id); Ev.BeatStarted?.Invoke(id); // whoever hears of the beat finds the building as it wants it
                     try { c.Early = b.Already?.Invoke(c) ?? false; b.Setup?.Invoke(c); if (G.Layout != null) c.PutOutDolls(order); if (b.Run != null) await b.Run(c); ok = true; }
                     catch (OperationCanceledException) { if (gen != generation) return; ok = redirect != null; } // stopped: whoever stopped it has already cleaned up, the table belongs to the next scene
@@ -120,13 +122,14 @@ namespace OneWatching
         }
         const string OtherTape = "co3.08_the_other_tape"; /** the name of the one who is still in there */ static string StayedBehind() { int who = (G.Coop?.State?.Num(LastHour.Left) ?? 0) - 1; if (who < 0) who = G.Game?.Get(LastHour.Left, 0) - 1 ?? 0; return who == 1 ? "ZOE" : "DANNY"; }
         /// <summary>After the last picture: counted and saved, the credits, the two officers, and one more view. Then the menu.</summary>
-        async Awaitable NightEnds(EndingBook.Ending e, int gen)
+        /// <param name="from">0: the ending has just been reached; else what SaveData.After says</param>
+        async Awaitable NightEnds(EndingBook.Ending e, int gen, int from = 0)
         {
-            cts = new CancellationTokenSource(); var t = cts.Token; var c = scene = new StoryContext(this, state, t); state.SetLive(false); state.SetRec(false); G.Game?.FinishEnding(e.Id); _ = G.UI?.Fade(1f, 0f, t); var behind = state.CreditsPicture; state.CreditsPicture = null; bool two = EndingBook.Current.IsOfTwo(e.Id);
+            cts = new CancellationTokenSource(); var t = cts.Token; var c = scene = new StoryContext(this, state, t); state.SetLive(false); state.SetRec(false); if (from == 0) G.Game?.FinishEnding(e.Id); _ = G.UI?.Fade(1f, 0f, t); var behind = state.CreditsPicture; state.CreditsPicture = null; bool two = EndingBook.Current.IsOfTwo(e.Id);
             async Awaitable Part(Func<Awaitable> what) { try { await what(); } catch (OperationCanceledException) { } catch (Exception x) { LastError = x; Debug.LogException(x); } }
-            if (G.UI != null) await Part(async () => await G.UI.Page("credits", new PageArgs { Thread = two ? new[] { e.Id, StayedBehind() } : new[] { e.Id }, Frame = behind }, t)); if (gen != generation) return;
+            if (G.UI != null && from < 2) await Part(async () => await G.UI.Page("credits", new PageArgs { Thread = two ? new[] { e.Id, StayedBehind() } : new[] { e.Id }, Frame = behind }, t)); if (gen != generation) return; G.Game?.AfterCame(2);
             if (two) await Part(async () => { if (order.Resolve(OtherTape) is { } tape) await Play(beats[tape], c); }); /* not told to anybody: the net would take it for a new place to go on from, and each of them watches alone */ else if (e.Epilogue is "after" or "coda") await Part(async () => await Inside(Epilogue, c)); if (gen != generation) return;
-            if (G.UI != null) await Part(async () => await G.UI.Page("views", new PageArgs(), t)); if (gen != generation) return;
+            G.Game?.AfterCame(0); if (G.UI != null) await Part(async () => await G.UI.Page("views", new PageArgs(), t)); if (gen != generation) return;
             state.Leave(); running = false; state.Ending = null; G.Game?.QuitToMenu();
         }
 

@@ -6,6 +6,8 @@ namespace OneWatching
     {
         readonly PlayerController player; public readonly Layout.Link Link; public readonly bool Top; public readonly Vector3 Foot, Head;
         public LadderSpot(Layout.Link l, bool top, PlayerController p) { Link = l; Top = top; player = p; Id = l.Id + (top ? "_top" : "_foot"); bool aHigh = l.A.y > l.B.y; Foot = aHigh ? l.B : l.A; Head = aHigh ? l.A : l.B; }
+        /// <summary>The lowest rung above the foot, and how far before it they are: the ladders this house builds itself, or the one on the wall.</summary>
+        public void Rungs(out float first, out float away) { first = .3f; away = .12f; foreach (var p in G.Layout.Props) if (p.Type == "ladder_fixed" && Mathf.Abs(p.Pos.x - Foot.x) < 1f && Mathf.Abs(p.Pos.z - Foot.z) < 1f && Mathf.Abs(p.Pos.y - Foot.y) < 1f) { first = .15f; away = Mathf.Max(Mathf.Abs(p.Pos.x - Foot.x), Mathf.Abs(p.Pos.z - Foot.z)) - .115f; } }
         string text; public string Id { get; } public string Prompt => text ??= Words.First(Top ? "ui_player_ladder_down" : "ui_player_ladder_up"); public float HoldSeconds => 0f; public float Range => 1.9f; public bool NeedsHands => true; public bool Enabled => player.OnFoot && G.World != null && G.World.LadderDown(Link.Id); public Vector3 Focus => Top ? hatch ??= Hatch() : Foot + Vector3.up * 1.2f; public void OnInteract() => player.Climb(this);
         /// <summary>What his hand goes to up there. Where something is built over the opening, it is the lid: whoever looks for the ladder inside it sees only the box.</summary>
         Vector3? hatch; Vector3 Hatch() => Physics.Raycast(Head + Vector3.up * 1.5f, Vector3.down, out var h, 1.25f, Phys.Solid, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * .06f : Head + Vector3.up * .25f;

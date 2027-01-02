@@ -8,7 +8,7 @@ namespace OneWatching
     public sealed partial class Ch1 : Chapter
     {
         public override string Id => "ch1"; public override int Order => 1;
-        const string Bits = "bits"; const float OpenFor = 14f * 60f, LastCall = 45f;
+        const string Bits = "bits"; const float OpenFor = 14f * 60f, LastCall = 32f;
         public override IEnumerable<Beat> Beats()
         {
             yield return new Beat { Id = "c1.01_intro_takes", Checkpoint = true, Setup = c => Day(c, "spawn_main"), Run = Intro };
@@ -65,7 +65,7 @@ namespace OneWatching
             if (!free) { c.Objective(head); c.Tasks(Enumerable.Range(0, 4).Where(i => (mask >> i & 1) == 0).Select(i => ("bit" + i, bits[i].objective, false)).ToArray()); }
             int first = -1; for (int i = 0; i < 4; i++) { if ((mask >> i & 1) != 0) continue; int k = i; if (first < 0) first = i; c.Spot("bit" + i, Point(i), bits[i].prompt, _ => chosen = k, 0f, 2.6f); }
             if (have == 1) { var two = Enumerable.Range(0, 4).Where(i => (mask >> i & 1) == 0).OrderBy(i => (i * 5 + justDone) % 7).Take(2).ToArray(); c.Vote("tw_q_dare", two.Select(i => bits[i].objective).ToArray(), (b, w) => { if (chosen < 0) b.Objective(head, bits[two[w]].anchor); }); } // the mark goes there. He goes where he likes
-            using (free ? c.Goal("wait", "last_call") : c.Goal("interact", "bit" + first, Point(first), 2.6f)) await c.Until(() => chosen >= 0, wait);
+            using (free ? c.Goal("wait", "last_call") : c.Goal("interact", "bit" + first, Point(first), 2.6f)) { float open = c.Now; await c.Until(() => chosen >= 0 || free && c.Now - open > 12f && GameInput.IdleSeconds > 6f, wait); } // whoever stands about has had enough of the afternoon; whoever is on his way to something has time
             if (chosen < 0 && !free) await c.Say("c1_bits_danny_01"); if (!free) c.Done(); c.Next = chosen >= 0 ? bits[chosen].beat : "c1.07_dinners_ready";
         }
         /// <summary>Where a hand would go: the counter, the shop window from outside, the cabinet, the plaque.</summary>

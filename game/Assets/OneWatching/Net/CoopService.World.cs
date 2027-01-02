@@ -69,7 +69,7 @@ namespace OneWatching.Coop
         // ---- every frame
         void TickWorld(float dt)
         {
-            Tables(); if (!tablesReady || !InRun || iLoad || theyLoad || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; if (wakeAt is { } bed) { wakeAt = null; if (Me.HidingIn == null && Floor(bed)) Me.Teleport(bed, wakeYaw); } w.Begin(Msg.Joined); Send(true); TellEverything(); }
+            Tables(); if (!tablesReady || !InRun || iLoad || theyLoad || !PartnerConnected || (!IsHost && !clock.Ready)) return; if (!IsHost && !readySent && Me != null) { readySent = true; if (wakeAt is { } bed) { wakeAt = null; if (Me.HidingIn == null && Floor(bed)) Me.Teleport(bed, wakeYaw); G.Audio?.Sfx("friend_wake", null, .8f); } w.Begin(Msg.Joined); Send(true); TellEverything(); }
             avatarIn -= dt; if (avatarIn <= 0) { avatarIn = Mathf.Max(avatarIn + AvatarEvery, 0); SendAvatar(); if (!IsHost) SendSeen(false); }
             if (IsHost)
             {

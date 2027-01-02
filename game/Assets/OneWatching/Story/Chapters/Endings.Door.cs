@@ -42,5 +42,8 @@ namespace OneWatching
         public const string High = "car_l car_r", Far = "car_far_l car_far_r";
         /// <summary>From one share of the plan to another. "from" keeps two hands on one switch from jumping.</summary>
         public static async Awaitable Lamps(StoryContext b, string ids, float from, float to, float seconds) { for (float t = 0f; t < seconds; t += b.Dt) { PlanLamps.Set(ids, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds))); await b.Frame(); } PlanLamps.Set(ids, to); }
+        static readonly Color grey = new(0.765f, 0.8f, 0.851f), yellow = new(1f, 0.851f, 0.659f); // lighting.json has the grey; the yellow is the first of the whole night
+        /// <summary>It gets light outside while they talk. Nobody mentions it. The sky goes to what the plan calls "later", and the light in the doorway goes with it.</summary>
+        public static async Awaitable Daybreak(StoryContext b, float seconds) { for (float t = 0f; t < seconds; t += b.Dt) { Light(t / seconds); await b.Frame(); } Light(1f); static void Light(float k) { PlanLamps.Set("sky", k); PlanLamps.Set("gap_doors_2", Mathf.Lerp(0.4f, 1f, k)); if (G.World?.Lamp("gap_doors_2") is { } l) l.Color = Color.Lerp(grey, yellow, Mathf.InverseLerp(0.45f, 1f, k)); } }
     }
 }

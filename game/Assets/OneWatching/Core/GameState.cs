@@ -150,22 +150,24 @@ namespace OneWatching
             var m = run.Night.Mind; m.AlwaysNeutral = run.Mode != GameMode.Story; m.Seen = run.Mode == GameMode.Story ? MindMemory.Seen(meta) : null; ForceHabits();
         }
         public void Continue() => Continue(GameMode.Story);
-        /// <summary>A run that has come to an ending goes on at the start of its last chapter; the menu asks for another one with ChapterStarts and ContinueFrom.</summary>
+        /// <summary>A run that was left during the credits or the officers goes on there: an ending that has been reached is not played a second time. One that is over goes on at the start of its last chapter; the menu asks for another one with ChapterStarts and ContinueFrom.</summary>
         public void Continue(GameMode mode)
         {
             var d = Saved(mode); if (mode == GameMode.Coop && G.Coop?.FriendsNight is { } theirs) { StartNight(d?.Difficulty ?? Difficulty.Creator, theirs); return; } // the friend got further
             if (d == null) { Debug.LogWarning("GameState: nothing to continue"); return; }
-            if (d.Ended != null && d.ChapterStarts() is { Count: > 0 } l) d = d.From(l[^1]); GoOn(d);
+            if (d.Ended != null && d.After == 0 && d.ChapterStarts() is { Count: > 0 } l) d = d.From(l[^1]); GoOn(d);
         }
-        public IReadOnlyList<string> ChapterStarts => Saved(GameMode.Story) is { Ended: not null } d ? d.ChapterStarts() : Array.Empty<string>();
+        public IReadOnlyList<string> ChapterStarts => Saved(GameMode.Story) is { Ended: not null, After: 0 } d ? d.ChapterStarts() : Array.Empty<string>();
         public void ContinueFrom(string beatId) { var d = Saved(GameMode.Story)?.From(beatId); if (d == null) { Debug.LogWarning("GameState: this run has not been in " + beatId); return; } GoOn(d); }
         void GoOn(SaveData d)
         {
-            endedForTwo = false; EmptyHands(); d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
+            endedForTwo = false; EmptyHands(); if (d.Ended == null || d.Mode != GameMode.Story) d.After = 0; if (d.After == 0) d.Ended = null; run = new RunState(); run.Load(d); SetUpMind(); if (!restedOnce) { restedOnce = true; run.Night.Mind.Rest(); takenUpAt = Time.unscaledTime; } Commit(d); SetMeta("zero_watching", false); Begin(ct => EnterRun(d.Beat, true, ct));
         }
         static bool restedOnce; float checkpointAt = -999f, takenUpAt = -999f;
         public void RestartFromCheckpoint() { if (run.Checkpoint == null || inMenu) return; Begin(ct => Respawn(null, ct)); }
         public void QuitToMenu() => Begin(ToMenu);
+        public int After => Mode == GameMode.Story && run.Checkpoint is { Ended: not null } d ? d.After : 0;
+        public void AfterCame(int part) { if (Mode != GameMode.Story || Saved(Mode) is not { Ended: not null } d || d.After == part) return; d.After = part; Commit(d); }
         /// <summary>The night is over. An id that is no ending of endings.json (going home for dinner) counts nothing.</summary>
         public void FinishEnding(string endingId)
         {

@@ -11,7 +11,7 @@ namespace OneWatching
         public void Carry(GameObject prop) { if (prop == null || prop == carried) return; if (held != null) Stow(); if (carried != null) Drop(); var info = prop.GetComponentInChildren<ICarryable>(); Take(prop, info, info != null ? info.TwoHands : Large(prop), "cloth_move"); }
         void Take(GameObject prop, ICarryable info, bool two, string sfx)
         {
-            carried = prop; carryInfo = info; carryTwoHands = two; var h = Home(prop); if (h == null) homes.Add(h = new PropHome(prop)); h.Pick(two, held != null ? heldKind.Grip : Grip.One, arms, danny, view == ViewMode.First);
+            carried = prop; carryInfo = info; carryTwoHands = two; var h = Home(prop); if (h == null) homes.Add(h = new PropHome(prop)); h.Pick(two, held != null ? heldKind.Grip : Grip.One, held != null ? heldKind.Seat : Seat.Palm, arms, danny, view == ViewMode.First);
             carryInfo?.OnCarried(true); G.Audio?.Sfx(sfx, prop.transform.position, 0.7f); Ev.CarryChanged?.Invoke(prop); throwHeld = 0f;
         }
         static bool Large(GameObject prop) { var b = RoughBounds(prop); return Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)) > 0.32f; }

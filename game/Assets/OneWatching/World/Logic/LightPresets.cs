@@ -51,7 +51,7 @@ namespace OneWatching.World
         public static ZoneLook Waiting(LightPreset p, ZoneLook z) { if (p is LightPreset.ClosedNight or LightPreset.Blackout or LightPreset.Generator) z.Main = 0; return z; }
         /// <summary>What such a lamp gives when it lights: the same as by day.</summary>
         public static float Lit(Kind k) => Mathf.Max(.45f, Look(LightPreset.Open, k).Main);
-        static ZoneLook Street(LightPreset p) { bool day = p == LightPreset.Open || p == LightPreset.FakeMorning; var z = new ZoneLook { Main = day ? .2f : .8f, Emer = day ? .3f : 1, Tint = C(1, .8f, .55f) }; if (day) Ambient(ref z, p == LightPreset.Open ? C(1, .72f, .5f) : Sunrise, .8f); else Ambient(ref z, Moon, .02f); return z; }
+        static ZoneLook Street(LightPreset p) { bool day = p == LightPreset.Open || p == LightPreset.FakeMorning; /* the lamps under the canopy and the sign hang on the mains: when the mall is dark, its front is dark. The row of lamps in the lot has been dead for years; the one that burns stands in lighting.json */ var z = new ZoneLook { Main = day ? .2f : p == LightPreset.ClosedNight ? .25f : 0, Emer = day ? .3f : .05f, Tint = C(1, .8f, .55f) }; if (day) Ambient(ref z, p == LightPreset.Open ? C(1, .72f, .5f) : Sunrise, .8f); else Ambient(ref z, Moon, .02f); return z; }
         static void Ambient(ref ZoneLook z, Color c, float a) { z.Sky = c * a; z.Ground = Color.Lerp(c, C(.55f, .5f, .46f), .4f) * (a * .55f); z.Sky.a = z.Ground.a = 1; }
 
         public static Air AirOf(LightPreset p) => p switch
@@ -84,6 +84,8 @@ namespace OneWatching.World
             public float Exposure, Contrast, Saturation, Temperature, TintShift, Bloom, Threshold, Scatter, Vignette, Grain, SplitBalance; public Color Filter, Shadows, Highlights; public string Tone;
             /// <summary>How the finished maps are shown: strength, how steep they are, and the light that is left of them at night.</summary>
             public float Maps = 1, Steep = 1, Pools;
+            /// <summary>The sky of this state, and what it has become when the scene lets time pass. null: the sky of the preset.</summary>
+            public Skies? Dome, Later;
         }
         public sealed class Beat { public string Id, State, Key; public Dictionary<string, float> Lamps = new(); public Dictionary<string, Show> Zones = new(); public string[] Shadows = Array.Empty<string>(); public float Ev; }
 
@@ -116,7 +118,7 @@ namespace OneWatching.World
                 var fog = s["fog"]; var amb = s["ambient"]; var post = s["post"]; var sky = s["sky"]; var maps = s["maps"]; var bat = s["battery"]; Enum.TryParse((string)s["engine_preset"], out LightPreset preset);
                 var n = new State { Id = id, Preset = preset, Tint = Hex(s["tint"], Color.white), Unsteady = F(s["unsteady"]), Fog = Hex(fog?["hex"], Color.black), Density = F(fog?["density"], .01f), Service = F(fog?["service"], 1.4f), Haze = F(fog?["haze"], 1), Sky = Hex(amb?["sky"], Color.black), Ground = Hex(amb?["ground"], Color.black), Level = F(amb?["level"], 1), Moon = F(sky?["moon"]), Sun = F(sky?["sun"]), Glass = Hex(sky?["glass"]?["hex"], Color.black), GlassLevel = F(sky?["glass"]?["level"]), Signs = F(bat?["sign"]), Heads = F(bat?["heads"]),
                     Exposure = F(post["postExposure"]), Contrast = F(post["contrast"]), Saturation = F(post["saturation"]), Temperature = F(post["temperature"]), TintShift = F(post["tint"]), Bloom = F(post["bloomIntensity"]), Threshold = F(post["bloomThreshold"], 1.1f), Scatter = F(post["bloomScatter"], .62f), Vignette = F(post["vignette"]), Grain = F(post["grain"]), SplitBalance = F(post["splitBalance"]), Filter = Hex(post["colorFilter"], Color.white), Shadows = Hex(post["splitShadows"], Color.grey), Highlights = Hex(post["splitHighlights"], Color.grey), Tone = (string)post["tonemapping"], Maps = F(maps?["main"], 1), Steep = F(maps?["steep"], 1), Pools = F(maps?["pools"], 1) };
-                if (amb?["kinds"] is JObject k) foreach (var (kind, v) in k) n.Kinds[kind] = F(v, 1); p.States[id] = n;
+                n.Dome = Skies.Parse(sky?["dome"], Skies.Of(preset)); n.Later = Skies.Parse(sky?["later"], n.Dome ?? Skies.Of(preset)); if (amb?["kinds"] is JObject k) foreach (var (kind, v) in k) n.Kinds[kind] = F(v, 1); p.States[id] = n;
             }
             if (o["resolved"] is JObject res) foreach (var (id, zones) in res) if (p.States.TryGetValue(id, out var s)) foreach (var (z, v) in (JObject)zones) s.Zones[z] = ShowOf(v);
             foreach (var (id, e) in (JObject)o["beats"]) { var n = new Beat { Id = id, State = (string)e["state"], Key = (string)e["key"], Ev = F(e["ev"]) }; if (e["lamps"] is JObject l) foreach (var (lamp, v) in l) n.Lamps[lamp] = F(v, 1); if (e["zones"] is JObject z) foreach (var (zone, v) in z) n.Zones[zone] = ShowOf(v); if (e["shadow"] is JArray sh) n.Shadows = sh.Select(x => (string)x).ToArray(); p.Beats[id] = n; }

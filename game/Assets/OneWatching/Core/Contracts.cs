@@ -70,6 +70,8 @@ namespace OneWatching
         // ---- second wave
         NightRun Run => null;
         /// <summary>"From where?" after an ending: the first checkpoint of every chapter this run has reached, in order.</summary>
+        /// <summary>Set while a run is taken up again behind its last picture: 1 at the credits, 2 at the officers. The ending itself has long been counted.</summary>
+        int After => 0; /** how far the evening after the ending has come: 2 the credits are over, 0 everything is */ void AfterCame(int part) { }
         IReadOnlyList<string> ChapterStarts => Array.Empty<string>(); /** goes on from one of them, as it was then */ void ContinueFrom(string beatId) => Continue();
         // ---- the night for two (16, 1.7). Beats read and write G.Coop.State and never these
         /// <summary>The state this run was started with, or null.</summary>
@@ -127,7 +129,7 @@ namespace OneWatching
         /// <summary>Lamps go out one after another in the given order (area, room or lamp ids), one every so many seconds; Ev.LampOut for each. A new order replaces the old one, null stops it. What is out stays out until SetLamps or ResetState.</summary>
         void PutOut(IReadOnlyList<string> order, float every, string who = "peeky") { }
         /// <summary>Switches the lamps of an area, a room or one lamp by hand, any time.</summary>
-        void SetLamps(string id, bool on, string who = "player") { } bool LampsOn(string id) => true;
+        void SetLamps(string id, bool on, string who = "player") { } /** the lamps whose names begin like this burn without their panel, until it is taken back: the made-up rooms in the night after he has pressed A out */ void OwnPower(string lamps, bool on) { } bool LampsOn(string id) => true;
     }
     /// <summary>A lamp that lights for somebody and goes out by itself.</summary>
     public interface ISwitch { string Id { get; } /** "button","timer","motion" */ string Kind { get; } bool On { get; } float SecondsLeft { get; } /** false: a broken one, or no power */ bool Works { get; set; } void Press(string who = "player"); void Off(); }
@@ -357,7 +359,7 @@ namespace OneWatching
     }
 
     public interface IStory { /** one of the eight deaths (DeathPlan.Of), after the running scene has been stopped. brief: he has seen it before in this run. False: nobody has written it, the enemies play their own */ async Awaitable<bool> Death(string scene, string cause, bool brief, CancellationToken ct) { await Awaitable.NextFrameAsync(ct); return false; }
-        string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
+        string CurrentBeat { get; } string CurrentChapter { get; } void Start(string beatId); void Stop(); void SkipCutscene(); /** somebody had asked for something else in between (a friend in his hands): what the scene wants is said again */ void GoalAgain() { } IReadOnlyList<string> BeatIds { get; } bool InCutscene { get; } }
     public interface INet
     {
         bool Active { get; } bool IsHost { get; } string RoomCode { get; } bool PartnerConnected { get; }

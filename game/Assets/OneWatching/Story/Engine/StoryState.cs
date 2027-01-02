@@ -49,6 +49,7 @@ namespace OneWatching
 
         // ---- goals (autoplay bot, stall watch)
         readonly List<BotGoal> goals = new(); public BotGoal Goal => goals.Count > 0 ? goals[goals.Count - 1] : new BotGoal { Kind = "wait", Id = Beat?.Id };
+        internal void Retell() => Ev.BotGoal?.Invoke(Goal);
         internal void Push(BotGoal g) { goals.Add(g); Ev.BotGoal?.Invoke(g); }
         internal void Pop(BotGoal g) { int i = goals.FindLastIndex(x => x.Kind == g.Kind && x.Id == g.Id); if (i < 0) return; bool top = i == goals.Count - 1; goals.RemoveAt(i); if (top) Ev.BotGoal?.Invoke(Goal); }
 

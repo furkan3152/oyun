@@ -88,6 +88,8 @@ namespace OneWatching.Coop
         }
         public static string LineId(GateResult r) => r switch { GateResult.NotOurs => "co_err_not_ours", GateResult.Version => "co_err_version", GateResult.Content => "co_err_content", GateResult.Full => "co_err_full", GateResult.Busy => "co_err_busy", _ => null };
         public static uint Fnv(string s, uint h = 2166136261) { if (s != null) foreach (char c in s) { h ^= c; h *= 16777619; } return h; }
+        /// <summary>One number for what both have to have alike: the mall, every line of the story, and what he makes of their habits. The same mall with another story in it is another game.</summary>
+        public static uint ContentOf(byte[] mall, System.Collections.Generic.IEnumerable<(string file, string text)> lines, string mind) { uint h = Fnv(mall); foreach (var (file, text) in lines) h = Fnv(text, Fnv(file, h)); return Fnv(mind, h); }
         public static uint Fnv(byte[] d, uint h = 2166136261) { foreach (byte c in d) { h ^= c; h *= 16777619; } return h; }
     }
 }

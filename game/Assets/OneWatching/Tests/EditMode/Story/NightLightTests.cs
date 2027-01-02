@@ -17,7 +17,7 @@ namespace OneWatching.Tests
         [Test] public void EveryLampAScenePutsItsHandOnIsInThePlan()
         {
             var own = new HashSet<string>(Malls.Night.SelectMany(m => m.l.Lights.Keys)); var ask = new Regex("(?:PlanLamps\\.(?:Set|Sink)\\((?:[a-z]\\w*, )?|World\\?\\.Lamp\\(|const string High = |, Far = )\"([a-z0-9_ ]+)\""); int n = 0;
-            foreach (var f in Sources) foreach (Match m in ask.Matches(File.ReadAllText(f))) foreach (var id in m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)) { n++; Assert.IsTrue(id.StartsWith("bedroom_", StringComparison.Ordinal) || Plan.Lamps.ContainsKey(id) || Plan.Heads.Any(h => h.Id == id) || own.Contains(id), $"{Path.GetFileName(f)}: no lamp '{id}'"); }
+            foreach (var f in Sources) foreach (Match m in ask.Matches(File.ReadAllText(f))) foreach (var id in m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)) { n++; Assert.IsTrue(id.StartsWith("bedroom_", StringComparison.Ordinal) || /* not a lamp but the clock of the sky: 0 as the state has it, 1 what the state calls "later" */ id == "sky" && Plan.States.Values.Count(x => x.Later.HasValue) >= 2 || Plan.Lamps.ContainsKey(id) || Plan.Heads.Any(h => h.Id == id) || own.Contains(id), $"{Path.GetFileName(f)}: no lamp '{id}'"); }
             Assert.Greater(n, 40);
         }
         [Test] public void EveryEndingHasALightOfItsOwn()

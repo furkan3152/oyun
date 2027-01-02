@@ -45,7 +45,7 @@ namespace OneWatching
             }
 
             Vector3 before = body.position; bool wasGrounded = grounded;
-            if (cc.enabled)
+            if (cc.enabled && !(G.Game != null && G.Game.InMenu)) // the floor of a scene is gone in the menu: nobody falls through the world behind it
             {
                 // At eight times speed a frame can be a quarter second long. Small steps keep corners, stairs and doors honest.
                 int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(dt / 0.04f, planar.magnitude * dt / 0.2f)), 1, 12); float s = dt / n;

@@ -10,7 +10,7 @@ namespace OneWatching
         public override IEnumerable<Beat> Beats() { yield return Car(); yield return Beds(); yield return Camp(); yield return Game(); yield return Thirty(); yield return Seventy(); yield return Washer(); yield return Roof(); }
 
         // ---- what the night remembers of this stretch
-        const string Number = "number", Mattress = "mattress", /** 1 right, 2 left */ WristD = "wrist_d", WristZ = "wrist_z", /** 1 Danny seeks, 2 Zoe */ Seeks = "first_seeks", Strip = "strip", /** two numbers a scene may use and gives back */ N = "first_n", M = "first_m", Handle = "winding_handle";
+        const string Number = "number", Mattress = "mattress", /** 1 right, 2 left */ WristD = PairSkin.WristD, WristZ = PairSkin.WristZ, /** 1 Danny seeks, 2 Zoe */ Seeks = "first_seeks", Strip = "strip", /** two numbers a scene may use and gives back */ N = "first_n", M = "first_m", Handle = "winding_handle";
         static void Free(StoryContext c, CoopState night) { night.Set(N, 0); night.Set(M, 0); } static void Num(StoryContext c, string id, int v) { if (c.Decides && c.Two.Num(id) != v) c.Two.Set(id, v); }
 
         // ---- the two of them. Whatever is asked here has the same answer on both machines, a line's length apart: that is why both can speak the same line without being told to

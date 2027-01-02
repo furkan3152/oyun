@@ -53,7 +53,45 @@ namespace OneWatching.Tests.Player
             foreach (var s in HideStyle.All) { Need(s.InSound); Need(s.OutSound); Need(s.StirSound); } foreach (var t in ThingKind.All) { Need(t.TakeSound); Need(t.DownSound); Need(t.HitSound); } foreach (var n in new[] { "seat_flip", "coins_rattle", "fuel_drip", "dust_cloth", "chalk_tick", "walkie_bubbles", "doll_whisper", "doll_hello", "peeky_hum", "pa_feedback", "paper_slide" }) Need(n); CollectionAssert.IsEmpty(mute);
         }
         [Test] public void TheTrailLeadsBack() { FuelTrail.Clear(); try { FuelTrail.Show(new[] { Vector3.zero, new Vector3(1f, 0f, 0f), new Vector3(2f, 0f, 0f) }); Assert.AreEqual(new Vector3(1f, 0f, 0f), FuelTrail.Near(new Vector3(1.2f, 0f, .1f), 2f)); Assert.IsNull(FuelTrail.Near(new Vector3(9f, 0f, 0f), 2f)); } finally { FuelTrail.Clear(); } }
-        [Test] public void HandsOnALadderTakeTurns() { Assert.AreEqual(HandPose.Rung(0f).Pos.y, HandPose.Rung(.9999f).Pos.y, .01f, "no jump"); Assert.Greater(HandPose.Rung(.3f).Pos.y, HandPose.Rung(0f).Pos.y + .3f); for (float p = 0f; p < 1f; p += .05f) Assert.Less(Mathf.Min(HandPose.Rung(p).Pos.y, HandPose.Rung(p + .5f).Pos.y), .1f, "one hand always holds below"); }
+        [Test] public void HandsOnALadderTakeTurns([Values(.15f, .3f)] float first)
+        {
+            const float length = 5f; float eyeAt = 1.62f; float[] was = { float.NaN, float.NaN }; int grips = 0;
+            for (float h = 0f; h <= length; h += .01f)
+            {
+                int still = 0; for (int s = 0; s < 2; s++)
+                {
+                    float y = LadderHands.At(h + eyeAt, s == 0, first, length, out float off); if (!float.IsNaN(was[s])) Assert.Less(Mathf.Abs(y - was[s]), .06f, $"no jump at {h}"); if (off < .001f) { still++; float n = (y - first) / ClimbModel.Rung; Assert.AreEqual(Mathf.Round(n), n, .01f, $"it holds a rung, not the air, at {h}"); } else grips++; was[s] = y;
+                    Assert.Less(y, h + eyeAt + LadderHands.Above + .01f, "never over his head"); Assert.LessOrEqual(y, length - .09f, "the ladder ends at the floor above");
+                }
+                Assert.Greater(still, 0, $"one hand always holds on, at {h}");
+            }
+            Assert.Greater(grips, 50);
+        }
+        /// <summary>The ladder pose ends with the ladder: on the last rungs and when he steps off nothing of his hands stands before his eyes.</summary>
+        [Test] public void AboveTheLadderNoHandIsInThePicture([Values(75f, 90f, 105f)] float fov, [Values(true, false)] bool right)
+        {
+            float v = Mathf.Tan(GazeMath.VerticalFov(fov) * .5f * Mathf.Deg2Rad); foreach (float h in new[] { 4.3f, 4.7f, 5f }) { var p = LadderHands.Pose(new Vector3(0f, h + 1.62f, -.24f), right, .3f, 5f, .12f); Vector3 w = p.Pos; ArmIk.Solve(new Vector3(.165f, -.245f, -.045f), ref w, .2615f, .2662f, Vector3.down, out _); for (int i = 0; i <= 6; i++) { var t = w + p.Fingers * (.12f * i / 6f); Assert.Less(t.y, -Mathf.Max(0f, t.z) * v, $"at {h}"); } }
+        }
+        [Test] public void OnTheLadderBothHandsReachTheirRungs([Values(true, false)] bool right)
+        {
+            for (float h = 0f; h < 2.5f; h += .05f) { var p = LadderHands.Pose(new Vector3(0f, h + 1.62f, -.24f), right, .3f, 5f, .12f); Assert.Less(Vector3.Distance(new Vector3(.165f, -.245f, -.045f), p.Pos), (.2615f + .2662f) * .985f, $"at {h}"); Assert.Greater(p.Hold, .35f); Assert.AreSame(Grasp.Bar, p.With); }
+        }
+        /// <summary>Fingers go round a thing: no open hand with something floating on it. Only a box stands on the palm.</summary>
+        [Test] public void WhatHeCarriesIsInHisHand()
+        {
+            var boxes = new HashSet<string> { "echo_doll", "coin_tin", "repair_kit" }; foreach (var k in ThingKind.All)
+            {
+                if (k.Worn || k.Lamp || k.TwoHands) continue; var s = k.Seat; var p = s.Pose(.3f); if (s.How == Seat.Way.Palm) { Assert.IsTrue(boxes.Contains(k.Type), k.Type); Assert.Less(p.Pos.y + .3f, -.1f, "it does not stand before his eyes"); continue; }
+                Assert.AreEqual(1f, p.Hold, k.Type); Assert.AreSame(s.With, p.With, k.Type); if (s.How == Seat.Way.Flat) continue;
+                s.Put(p.Pos, p.Fingers, p.Back, new Quaternion(0f, 0f, 0f, 1f), new Bounds(Vector3.zero, Vector3.one * .1f), 1f, out var at, out var turn); Vector3 thumb = Vector3.Cross(p.Fingers, p.Back), held = at + turn * s.Grab - p.Pos;
+                Assert.Less(Vector3.Distance(held, p.Fingers * s.With.At.x + p.Back * s.With.At.y + thumb * s.With.At.z), .002f, k.Type); Assert.AreEqual(s.With.At.x, Vector3.Dot(held, p.Fingers), .005f, k.Type); Assert.Greater(Vector3.Dot(turn * s.Thumb, thumb.normalized), .98f, k.Type);
+            }
+        }
+        /// <summary>A hand on its way from the torch to a page goes through numbers in between.</summary>
+        [Test] public void TheGraspDoesNotJump()
+        {
+            var g = Grasp.Loose(Grasp.Torch); g.Toward(Grasp.Paper, .5f); Assert.AreEqual((Grasp.Torch.Bend[1].y + Grasp.Paper.Bend[1].y) * .5f, g.Bend[1].y, .01f); Assert.AreEqual(66f, Grasp.Torch.Bend[1].y, "the pattern itself stays"); var m = HandPose.Mix(HandPose.Rest, HandPose.Read, .1f); Assert.AreSame(Grasp.Paper, m.With); m = HandPose.Mix(HandPose.Torch, HandPose.Read, .1f); Assert.IsNull(m.With);
+        }
     }
     public class ChalkOnHisBackTests
     {

@@ -8,6 +8,12 @@ namespace OneWatching
     {
         const string Emptied = "bag_emptied"; static Vector3 Lap(float right, float ahead, float up = .06f) => Off("roof_seat", right, ahead, up);
         static bool sits;
+        /// <summary>Over the low wall: the lot, the mast, the light of a town that is somewhere else. His eyes go there by themselves whenever his hands have nothing to do.</summary>
+        static void FarAway(StoryContext c, float seconds = 4f, float strength = .4f) { var seat = StoryContext.At("roof_seat"); Vector3 far = seat.Pos + seat.Rot * new Vector3(6f, 0f, 60f); c.Glance(new Vector3(far.x, seat.Pos.y + 4.4f, far.z), strength, seconds); }
+        /// <summary>The packet, in his hand whenever that hand is free. It gets lighter.</summary>
+        static void Packet(bool on) { if (G.Player == null || G.Things?.Def("crackers") == null) return; if (on && G.Player.Held == null) G.Player.Hold("crackers"); else if (!on && G.Player.Held == "crackers") G.Player.Hold(null); }
+        /// <summary>The telephone lies beside him with its face up. By the lamp a hand's breadth away everything on his lap was white.</summary>
+        static void ByThePhone(StoryContext c) { if (G.Player != null) G.Player.Flashlight = false; if (G.World?.Lamp("phone_mom") is not { } l) return; l.Color = new Color(.72f, .82f, 1f); l.On = true; l.Intensity = .14f; c.OnLeave(() => { l.Intensity = 0f; l.On = false; }); }
         static void Sits(StoryContext c, bool on) { if (G.Player == null) return; bool was = sits; sits = G.Player.ForceCrouch = on; if (!on) return; c.OnLeave(() => { sits = false; if (G.Player != null) G.Player.ForceCrouch = false; }); if (!was) c.Beside(GetsUp); }
         /// <summary>Whoever walks away from what lies on his lap stands up for it: else he would creep through the whole building, and a creeping hand opens every door only a crack.</summary>
         static async Awaitable GetsUp(StoryContext c)
@@ -39,13 +45,13 @@ namespace OneWatching
             c.Beside(WrongLadder);
             c.Objective("c4_09_ui_01", "roof_seat", "c4_09_ui_09_hint"); Vector3 seat = StoryContext.Pos("roof_seat"); c.LoopAt("amb_outside", StoryContext.Up("roof_edge", 1f), .45f, 60f); bool down = false; c.FromHer("c4_09_chat_03", 5f);
             using (var here = c.Spot("roof_sit", seat + Vector3.up * .4f, "co3_04_ui_05", _ => down = true, 0f, 2.2f)) using (c.Goal("interact", "roof_sit", here.Focus, 1.6f)) { await c.Until(() => down || c.Near(seat, 6f) && Rests(c, 25f) || Rests(c, 60f)); }
-            using (c.Freeze("sits_down", true)) { await c.Stroll(seat, 1f); Sits(c, true); c.Anim("sit_eat"); c.Sfx("cloth_move", seat + Vector3.up * .4f, .6f); await c.Wait(1.4f); } c.S.Progress(); await c.Say("c4_09_danny_01"); await c.Wait(.6f); c.Sfx("shrink_wrap", Lap(.1f, .4f, .4f), .3f, 1.5f);
+            using (c.Freeze("sits_down", true)) { await c.Stroll(seat, 1f); Sits(c, true); c.Anim("sit_eat"); c.Sfx("cloth_move", seat + Vector3.up * .4f, .6f); await c.Wait(1.4f); ByThePhone(c); } FarAway(c, 6f, .5f); Packet(true); c.OnLeave(() => Packet(false)); c.S.Progress(); await c.Say("c4_09_danny_01"); await c.Wait(.6f); c.Sfx("shrink_wrap", Lap(.1f, .4f, .4f), .3f, 1.5f);
             c.Beside(async b => { for (int i = 0; i < 9; i++) { b.Sfx("eat_crunch", b.Me + Vector3.up, .45f, .97f + i % 3 * .03f); await b.Wait(11f + i * 2f); } }); c.Beside(AFigureOfSpeech); c.Beside(async b => { await b.Wait(4f); b.Question("c4_09_chat_01", 4f); });
 
             await c.Wait(5f); await OutOfTheBag(c); await HomeVideo(c); c.Done(); c.S.Progress();
             // For whoever goes on sitting there
             if (!c.Speedrun) using (c.Goal("wait", "roof")) { await c.Until(() => GameInput.Move.magnitude > .4f, 6f); if (GameInput.Move.magnitude <= .4f) { await Quiet(c); await c.Say("c4_09_danny_06"); await c.Wait(1.6f); await c.Say("c4_09_danny_07"); } }
-            await c.Until(() => !c.Answering && c.Get("numbers_guy", false), 45f); await Quiet(c); Sits(c, false); c.Anim("get_up"); c.Sfx("cloth_move", c.Me + Vector3.up * .6f, .5f); await c.Wait(1.2f);
+            await c.Until(() => !c.Answering && c.Get("numbers_guy", false), 45f); await Quiet(c); Packet(false); Sits(c, false); c.Anim("get_up"); c.Sfx("cloth_move", c.Me + Vector3.up * .6f, .5f); await c.Wait(1.2f);
         }
         /// <summary>He says it once, whatever else happens: she keeps it.</summary>
         static async Awaitable AFigureOfSpeech(StoryContext c) { await c.Wait(9f); await c.Until(() => !c.Answering, 30f); await c.Wait(5f); await Quiet(c); await c.Say("c4_09_danny_05"); c.Set("numbers_guy", true); c.FromHer("c4_09_chat_02", 10f); }
@@ -56,7 +62,7 @@ namespace OneWatching
             float yaw = StoryContext.At("roof_seat").Yaw; string kept = c.Get("keepsake", "photo"); GameObject Out(string type, Vector3 at, float turn, string id, bool stays = false) => AssetCatalog.Has<GameObject>(type) ? c.Spawn(type, at, yaw + turn, id, stays) : null; Out("backpack", Lap(-.62f, .3f, .02f), 20f, "lap_bag"); c.Sfx("bag_drop", Lap(-.62f, .3f), .5f); Vector3 bag = Lap(-.55f, .32f, .3f), hand = Lap(.05f, .55f, .35f);
             async Awaitable Next(string id, string prompt, Action does, float quiet = 1.5f)
             {
-                bool now = false; using (var s = c.Spot(id, bag, prompt, _ => now = true, 0f, 2f)) using (c.Goal("interact", id, bag, 1.6f)) { float t0 = c.Now; await c.Until(() => now || c.Now - t0 > 3f && GameInput.IdleSeconds > 11f); } c.Sfx("bag_in", bag, .5f); c.Anim("desk_reach"); await c.Wait(.5f); does(); c.S.Progress(); await c.Wait(quiet); await Quiet(c);
+                bool now = false; using (var s = c.Spot(id, bag, prompt, _ => now = true, 0f, 2f)) using (c.Goal("interact", id, bag, 1.6f)) { float t0 = c.Now; await c.Until(() => now || c.Now - t0 > 3f && GameInput.IdleSeconds > 11f); } Packet(false); c.Sfx("bag_in", bag, .5f); c.Anim("desk_reach"); await c.Wait(.5f); does(); c.S.Progress(); await c.Wait(quiet); Packet(true); c.Anim("sit_eat"); FarAway(c); await Quiet(c);
             }
             await Next("lap_1", "c4_09_ui_03", () => { Out("power_bank", Lap(.3f, .5f), 12f, "lap_bank"); c.Sfx("put_down", Lap(.3f, .5f), .5f); G.UI?.Toast(StoryContext.T("c4_09_ui_03"), 4f); }, 4f);
             await Next("lap_2", "c4_09_ui_04", () => { Out("photo_strip", Lap(.1f, .62f), -8f, "lap_strip"); c.Sfx("paper_slide", hand, .6f); c.Anim("look_at_photo"); c.Glance(Lap(.1f, .62f), .3f, 2.5f); }, 1.6f); await c.Say("c4_09_danny_02"); await c.Wait(1.2f);
@@ -71,9 +77,9 @@ namespace OneWatching
         /// <summary>The trick from 2004. A palm over the lens, and a boy who is very busy, and a man on the gravel who knows every sound of it.</summary>
         static async Awaitable HomeVideo(StoryContext c)
         {
-            var phone = c.S.Point("home_video", Lap(.05f, .5f, .45f), Quaternion.identity); c.Glance(phone.position, .35f, 5f); c.Sfx("vhs_play", phone.position, .4f); int tape = c.LoopAt("vhs_run_loop", phone.position, .22f, 6f); await c.Wait(1f); async Awaitable Line(string id) { float len = c.S.StartLine(id, phone); await c.Wait(Mathf.Max(len, .8f)); }
+            Packet(false); var phone = c.S.Point("home_video", Lap(.05f, .5f, .45f), Quaternion.identity); c.Glance(phone.position, .35f, 5f); c.Sfx("vhs_play", phone.position, .4f); int tape = c.LoopAt("vhs_run_loop", phone.position, .22f, 6f); await c.Wait(1f); async Awaitable Line(string id) { float len = c.S.StartLine(id, phone); await c.Wait(Mathf.Max(len, .8f)); }
             await Quiet(c); await Line("c4_92_danny_04"); await Line("c4_92_danny_05"); await c.Wait(.3f); c.Sfx("cloth_move", phone.position, .5f, .8f); await Line("c4_92_crowd_05"); string[] busy = { "prop_drop", "cloth_move", "coin_land", "put_down", "toy_rattle", "cloth_move" }; for (int i = 0; i < busy.Length; i++) { c.Sfx(busy[i], phone.position, .28f, 1.1f); await c.Wait(1.1f + i % 3 * .5f); }
-            G.Audio?.StopLoop(tape, .1f); c.Sfx("vhs_rewind_stop", phone.position, .3f); c.Set("palm_seen", true); await c.Wait(2.5f);
+            G.Audio?.StopLoop(tape, .1f); c.Sfx("vhs_rewind_stop", phone.position, .3f); c.Set("palm_seen", true); Packet(true); FarAway(c, 5f); await c.Wait(2.5f);
         }
 
         // ---- c4.10
@@ -106,7 +112,7 @@ namespace OneWatching
             if (c.Diff != Difficulty.Lost) c.HandList("c4_10_ui_19"); if (c.Speedrun) return;
 
             // He sits until the sky turns grey
-            using (c.Freeze("until_grey")) { Sits(c, true); c.Anim("sit"); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .5f); await c.Wait(5f); await c.Fade(1f, 3f); await c.Wait(2f); await c.Fade(0f, 3f); Sits(c, false); c.Anim("get_up"); await c.Wait(1.2f); }
+            using (c.Freeze("until_grey")) { Sits(c, true); c.Anim("sit"); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .5f); FarAway(c, 7f, .5f); await c.Wait(5f); await c.Fade(1f, 3f); if (G.World?.Lamp("sky") is { } sky) sky.Intensity = 1f; /* an hour: the town has gone out of the clouds, and the edge is grey */ await c.Wait(2.2f); FarAway(c, 7f, .6f); await c.Fade(0f, 3f); await c.Wait(2.5f); Sits(c, false); c.Anim("get_up"); await c.Wait(1.2f); }
         }
     }
 }

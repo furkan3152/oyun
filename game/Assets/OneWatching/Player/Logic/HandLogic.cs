@@ -4,24 +4,24 @@ namespace OneWatching.PlayerLogic
     /// <summary>Where one hand rests, in camera space, for a right hand. The left hand mirrors x.</summary>
     public struct HandPose
     {
-        public Vector3 Pos, Fingers, Back; public float Curl, Thumb; /** 1: the fingers lie as Grasp says, not as Curl and Thumb do */ public float Hold; /** 1: a loose fist with nothing in it */ public float Fist;
-        public HandPose(Vector3 pos, Vector3 fingers, Vector3 back, float curl, float thumb) { Pos = pos; Fingers = fingers.normalized; Back = back.normalized; Curl = curl; Thumb = thumb; Hold = 0f; Fist = 0f; }
-        public static HandPose Mix(in HandPose a, in HandPose b, float k) => new() { Pos = Vector3.Lerp(a.Pos, b.Pos, k), Fingers = Vector3.Slerp(a.Fingers, b.Fingers, k), Back = Vector3.Slerp(a.Back, b.Back, k), Curl = Mathf.Lerp(a.Curl, b.Curl, k), Thumb = Mathf.Lerp(a.Thumb, b.Thumb, k), Hold = Mathf.Lerp(a.Hold, b.Hold, k), Fist = Mathf.Lerp(a.Fist, b.Fist, k) };
+        public Vector3 Pos, Fingers, Back; public float Curl, Thumb; /** 1: the fingers lie as Grasp says, not as Curl and Thumb do */ public float Hold; /** 1: a loose fist with nothing in it */ public float Fist; /** what the fingers lie round while Hold is 1; null: the thing this hand always has */ public Grasp With;
+        public HandPose(Vector3 pos, Vector3 fingers, Vector3 back, float curl, float thumb) { Pos = pos; Fingers = fingers.normalized; Back = back.normalized; Curl = curl; Thumb = thumb; Hold = 0f; Fist = 0f; With = null; }
+        public static HandPose Mix(in HandPose a, in HandPose b, float k) => new() { Pos = Vector3.Lerp(a.Pos, b.Pos, k), Fingers = Vector3.Slerp(a.Fingers, b.Fingers, k), Back = Vector3.Slerp(a.Back, b.Back, k), Curl = Mathf.Lerp(a.Curl, b.Curl, k), Thumb = Mathf.Lerp(a.Thumb, b.Thumb, k), Hold = Mathf.Lerp(a.Hold, b.Hold, k), Fist = Mathf.Lerp(a.Fist, b.Fist, k), With = b.Hold > 0f && (k >= .5f || a.Hold <= 0f) ? b.With : a.With };
+        /// <summary>The same hand seen from somewhere else.</summary>
+        public HandPose Turned(Quaternion q) { Pos = q * Pos; Fingers = q * Fingers; Back = q * Back; return this; }
         public HandPose Mirror() { Pos.x = -Pos.x; Fingers.x = -Fingers.x; Back.x = -Back.x; return this; }
 
         static HandPose P(float x, float y, float z, float fx, float fy, float fz, float bx, float by, float bz, float curl, float thumb) => new(new Vector3(x, y, z), new Vector3(fx, fy, fz), new Vector3(bx, by, bz), curl, thumb);
-        static HandPose Held(HandPose p) { p.Hold = 1f; return p; } static HandPose Closed(HandPose p) { p.Fist = 1f; return p; }
-        // Empty hands hang at his sides, below the picture: they come up when they have something to do, and swing in when he runs.
-        public static readonly HandPose Rest = P(.24f, -.40f, .26f, -.10f, -.25f, .95f, .95f, .25f, .1f, 34, 16), RunFront = Closed(P(.17f, -.17f, .39f, -.15f, .60f, .75f, .95f, .1f, .2f, 72, 45)), RunBack = Closed(P(.25f, -.31f, .24f, -.1f, .1f, 1f, .95f, .3f, .1f, 72, 45));
+        static HandPose Held(HandPose p) { p.Hold = 1f; return p; } static HandPose Round(Grasp g, HandPose p) { p.Hold = 1f; p.With = g; return p; } static HandPose Closed(HandPose p) { p.Fist = 1f; return p; }
+        // Empty hands hang at his sides, below the picture: they come up when they have something to do. When he runs, a fist seen from its back comes over the lower edge at the front end of its swing, and no more than that: higher up and seen from the side it was a claw.
+        public static readonly HandPose Rest = P(.24f, -.40f, .26f, -.10f, -.25f, .95f, .95f, .25f, .1f, 34, 16), RunFront = Closed(P(.185f, -.222f, .40f, -.10f, .15f, 1f, .55f, .80f, .2f, 72, 45)), RunBack = Closed(P(.24f, -.36f, .25f, -.1f, .1f, 1f, .55f, .80f, .2f, 72, 45));
         /// <summary>The torch while he runs (0 to 1): the arm pumps, the hand does not let go of it.</summary>
         public static HandPose TorchRun(in HandPose arm, float run) { var p = Torch; p.Pos = Vector3.Lerp(Torch.Pos, arm.Pos, .45f * Mathf.Clamp01(run)); return p; }
         /** the barrel lies across the palm, the fingers come up round its left side and close over it, the thumb is along it; high enough that wrist and cuff are in the picture */ public static readonly HandPose Torch = Held(P(.255f, -.145f, .37f, -.936f, -.037f, .349f, .064f, -.996f, .068f, 60, 40));
         public static readonly HandPose Crouch = P(.25f, -.40f, .27f, -.15f, -.20f, .95f, .75f, .60f, .1f, 26, 14), Corner = P(.21f, -.03f, .39f, .12f, .97f, .18f, -.15f, .05f, -1f, 16, 10), Mouth = P(.045f, -.108f, .175f, -.95f, .25f, .05f, .1f, -.1f, 1f, 22, 18), Chest = P(.07f, -.255f, .235f, -.92f, .30f, .12f, .1f, .15f, 1f, 20, 16);
-        public static readonly HandPose Reach = P(.10f, -.10f, .44f, -.05f, .20f, 1f, .35f, .92f, .1f, 20, 12), CarryOne = P(.19f, -.185f, .38f, -.25f, .25f, .93f, .75f, -.62f, .1f, 52, 30), CarryTwo = P(.17f, -.18f, .37f, -.55f, -.05f, .83f, .82f, -.50f, .3f, 34, 20);
-        /// <summary>A can hangs from both hands, low in the picture. Paper is held up to be read.</summary>
-        public static readonly HandPose CarryLow = P(.085f, -.30f, .36f, -.25f, -.55f, .80f, .80f, .30f, .4f, 82, 44), Read = P(.12f, -.13f, .36f, -.35f, .75f, .55f, .75f, .1f, .65f, 44, 34);
-        /// <summary>One hand on a ladder: up fast to the next rung, down slowly with the body. phase 0..1 over two rungs.</summary>
-        public static HandPose Rung(float phase) { phase = Mathf.Repeat(phase, 1f); float y = phase < .3f ? Mathf.Lerp(-.22f, .16f, Ease.S(phase / .3f)) : Mathf.Lerp(.16f, -.22f, (phase - .3f) / .7f); return P(.15f, y, .36f - (phase < .3f ? .05f * Mathf.Sin(phase / .3f * Mathf.PI) : 0f), -.1f, .75f, .65f, .05f, .55f, -.8f, phase < .3f ? 40f : 80f, 40); }
+        public static readonly HandPose Reach = P(.10f, -.10f, .44f, -.05f, .20f, 1f, .35f, .92f, .1f, 20, 12), /** something with a handle or no thicker than one: all fingers round it */ CarryOne = Round(Grasp.Rod, P(.215f, -.175f, .37f, -.50f, .05f, .86f, .80f, .45f, .35f, 60, 40)), CarryTwo = P(.17f, -.18f, .37f, -.55f, -.05f, .83f, .82f, -.50f, .3f, 34, 20);
+        /// <summary>A can hangs from both hands, low in the picture. Paper and everything flat is held up to be read: fingers behind it, thumb at its edge. A box stands on the open hand.</summary>
+        public static readonly HandPose CarryLow = P(.085f, -.30f, .36f, -.25f, -.55f, .80f, .80f, .30f, .4f, 82, 44), Read = Round(Grasp.Paper, P(.225f, -.225f, .37f, -.72f, .609f, .324f, 0f, -.469f, .883f, 40, 24)), Palm = P(.20f, -.25f, .33f, -.30f, .05f, .95f, .15f, -.98f, 0f, 14, 10);
         public static readonly HandPose Window = P(.27f, -.13f, .38f, .25f, .85f, .45f, .55f, .25f, -.75f, 14, 8), Push = P(.13f, -.045f, .36f, .10f, .93f, .35f, .05f, .25f, -1f, 26, 14), Down = P(.24f, -.42f, .22f, 0f, -.6f, .8f, .95f, .2f, 0f, 30, 15);
     }
 
@@ -38,7 +38,42 @@ namespace OneWatching.PlayerLogic
         public static readonly Grasp Torch = new() { Bend = new Vector3[] { new(15f, 56f, 33f), new(39f, 66f, 36f), new(49f, 61f, 34f) }, Fan = new[] { -5f, 2.7f, -4.8f }, Thumb = new Vector3[] { new(.636f, -.703f, .317f), new(.666f, -.511f, .543f), new(.601f, -.398f, .693f) }, Roll = 25f, At = new(.112f, -.042f, 0f), Along = new Vector3(.414f, -.056f, .905f).normalized };
         /// <summary>Closed round nothing: the little finger hangs on the ring finger's joints, so none of them goes past seventy degrees. The thumb lies over the index finger.</summary>
         public static readonly Grasp Fist = new() { Bend = new Vector3[] { new(54f, 68f, 38f), new(58f, 70f, 40f), new(58f, 64f, 36f) }, Fan = new[] { -2f, 0f, 2f }, Thumb = new Vector3[] { new(.74f, -.55f, .39f), new(.80f, -.60f, .02f), new(.66f, -.66f, -.36f) }, Roll = -20f };
+        /// <summary>A rung, a crank, something as thick as a walkie talkie: the bends at which these fingers touch a round bar of 12, 20 and 24 millimetres, measured on the joints of his hand.</summary>
+        public static readonly Grasp Bar = new() { Bend = new Vector3[] { new(64f, 33f, 62f), new(67f, 43f, 65f), new(55f, 33f, 67f) }, Fan = Fist.Fan, Thumb = Fist.Thumb, Roll = Fist.Roll, At = new(.104f, -.0385f, 0f), Along = Vector3.forward };
+        public static readonly Grasp Rod = new() { Bend = new Vector3[] { new(57f, 25f, 57f), new(61f, 30f, 63f), new(50f, 23f, 61f) }, Fan = Fist.Fan, Thumb = Fist.Thumb, Roll = Fist.Roll, At = new(.104f, -.044f, 0f), Along = Vector3.forward };
+        public static readonly Grasp Thick = new() { Bend = new Vector3[] { new(51f, 21f, 52f), new(57f, 23f, 59f), new(47f, 18f, 56f) }, Fan = new[] { 2f, 0f, -3f }, Thumb = new Vector3[] { new(.55f, -.80f, .25f), new(.62f, -.76f, .20f), new(.70f, -.71f, -.05f) }, Roll = 10f, At = new(.104f, -.050f, 0f), Along = Vector3.forward };
+        /// <summary>Flat things: the fingers lie stretched behind them.</summary>
+        public static readonly Grasp Paper = new() { Bend = new Vector3[] { new(-13f, 2f, 2f), new(-13f, 2f, 2f), new(-13f, 2f, 2f) }, Fan = new[] { 3f, 0f, -3f }, Thumb = new Vector3[] { new(.50f, -.86f, .07f), new(.66f, -.75f, -.05f), new(.97f, .05f, -.25f) }, Roll = -40f, At = new(.142f, -.057f, .012f), Along = Vector3.forward };
+        /// <summary>A hand that never jumps from one grasp to the next: these numbers move there.</summary>
+        public static Grasp Loose(Grasp g) => new() { Bend = (Vector3[])g.Bend.Clone(), Fan = (float[])g.Fan.Clone(), Thumb = (Vector3[])g.Thumb.Clone(), Roll = g.Roll, At = g.At, Along = g.Along };
+        public void Toward(Grasp g, float k) { for (int i = 0; i < 3; i++) { Bend[i] = Vector3.Lerp(Bend[i], g.Bend[i], k); Fan[i] = Mathf.Lerp(Fan[i], g.Fan[i], k); Thumb[i] = Vector3.Lerp(Thumb[i], g.Thumb[i], k); } Roll = Mathf.Lerp(Roll, g.Roll, k); }
         public static Grasp Of(float side) => side < 0f ? Phone : Torch;
+    }
+
+    /// <summary>How something carried in one hand sits in it. Everything is said in the axes of the model and of the hand, so the thing goes where the hand goes.</summary>
+    public sealed class Seat
+    {
+        public enum Way { Fist, Flat, Palm }
+        public Way How; public Grasp With = Grasp.Rod; /** on the model: the point his hand is round, what points to the thumb, what points to the fingertips */ public Vector3 Grab, Thumb = Vector3.up, Tips = Vector3.forward;
+        public static readonly Seat Palm = new() { How = Way.Palm }, Flat = new() { How = Way.Flat, With = Grasp.Paper };
+        /// <param name="high">of the thing, in metres: what stands on his palm must not stand before his eyes</param>
+        public HandPose Pose(float high)
+        {
+            if (How == Way.Flat) return HandPose.Read; if (How == Way.Fist) { var f = HandPose.CarryOne; f.With = With; return f; }
+            var p = HandPose.Palm; p.Pos.y = Mathf.Clamp(-.13f - high, -.50f, -.20f); return p;
+        }
+        // leant back from the eye like a page one reads
+        static readonly Vector3 top = new(0f, .883f, .469f), front = new(0f, .469f, -.883f);
+        /// <summary>Where the model goes. wrist, along the fingers, out of the back of the hand: as they are now; view: the turn of the eye.</summary>
+        /// <param name="box">of the model, in its own axes</param>
+        public void Put(Vector3 wrist, Vector3 along, Vector3 back, Quaternion view, Bounds box, float scale, out Vector3 at, out Quaternion turn)
+        {
+            Vector3 thumb = Vector3.Cross(along, back), grab, hold = With.At; // a right hand
+            if (How == Way.Fist) { turn = Q.Look(along, thumb) * Q.Inv(Q.Look(Tips, Thumb)); grab = Grab; }
+            else if (How == Way.Flat) { turn = view * Q.Axis(Vector3.forward, 3f) * Q.Look(-top, front); var e = box.extents; grab = box.center + new Vector3(-(e.x - Mathf.Min(.045f / scale, e.x * .7f)), 0f, e.z * scale > .05f ? e.z * .35f : 0f); }
+            else { turn = view * Q.Look(Vector3.back, Vector3.up); grab = new Vector3(box.center.x, box.min.y, box.center.z); hold = new Vector3(.095f, -.024f, 0f); }
+            at = wrist + along * hold.x + back * hold.y + thumb * hold.z - turn * (grab * scale);
+        }
     }
 
     /// <summary>

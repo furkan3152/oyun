@@ -22,6 +22,7 @@ namespace OneWatching
         static void WashSetup(StoryContext c) { Night(c, "wc_lobby"); if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant && !(p.Transform && InView(p.Transform.position + Vector3.up * 1.6f))) p.Vanish(); if (c.NG && !c.Get(Washed, false)) FoldedTowel(c); }
         static async Awaitable SmallRoom(StoryContext c)
         {
+            if (G.Enemies?.Peeky is { Transform: { } } late && late.State != PeekyState.Dormant) c.Beside(async b => { await b.Until(() => !InView(late.Transform.position + Vector3.up * 1.6f) || InToilets(b)); if (!InToilets(b)) late.Vanish(); }); // he has gone back to his street
             if (c.Early) return; c.Objective("c2_22_ui_01", "wc_lobby", "c2_22_ui_01_hint");
             // Nobody is made to wash his hands. Whoever is upstairs already has gone past.
             using (c.Goal("goto", "wc_w_basin", StoryContext.Pos("wc_w_basin"), 1.4f)) await c.Until(() => InToilets(c) || Among(c.Room, "concourse_f playhouse arcade cinema_foyer food_court stairs_g stairs_f svc_f_n"));

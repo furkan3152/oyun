@@ -98,7 +98,7 @@ namespace OneWatching
         }
         static async Awaitable IDidThat(StoryContext c)
         {
-            bool Rail() => c.Near("gallery_rail", 2.7f); bool Bench() => c.Near("bench_charge", 2.3f); bool plugged = false, posted = false; float here = 0f, t0 = c.Now; int films = c.S.FilmPresses; var post = By("bench_charge", 1f, 1f, .98f); c.Spawn("traffic_cone", By("esc_bottom", 7f, 3.9f), 0f, "cone_upright", true); // from the evening. Somebody has set it up again, square to the tiles
+            bool Rail() => c.Near("gallery_rail", 2.7f); bool Bench() => c.Near("bench_charge", 2.3f); bool plugged = false, posted = false; float here = 0f, t0 = c.Now; int films = c.S.FilmPresses; var post = By("bench_charge", 1f, 1f, .98f); ConeStands(c); // from the evening. Somebody has set it up again, square to the tiles; whoever looked at the floor in c2.06 knows who
             if (G.World?.Lamp("vend_f") is { } drinks) c.LoopAt("vending_loop", drinks.Position, .3f, 14f); if (c.NG) c.Spawn("smartphone", By("bench_charge", .45f, .35f, .47f), StoryContext.At("bench_charge").Yaw + 80f, "second_phone");
             c.Beside(async b => { await b.Until(Rail); await b.Wait(1.4f); b.Sfx("doll_note", b.Me + Vector3.up * 6f, .18f); await Quiet(b); if (!b.First("eleven_lights")) return; await b.Say("c2_23_danny_02"); await b.Wait(1.8f); await b.Say("c2_23_danny_01"); });
             c.Spot("charge", post, "ui_act_interact", _ => { plugged = true; c.Sfx("phone_charge", post, .8f); c.Beside(async b => { while (G.Player != null && G.Player.Battery < 40f && b.Near(post, 4f)) { G.Player.Battery = Mathf.Min(40f, G.Player.Battery + 3.4f * b.Dt); await b.Frame(); } }); }, 0f, 2f, true, () => Fixed(NightPanels.B));
@@ -117,18 +117,18 @@ namespace OneWatching
         const string Walker = "walkway_figure", ArmUp = "taught_arm"; static Vector3 BehindGlass => By("play_door", 2.75f, -7.2f); static Vector3 Pane => By("play_door", 1.52f, -7.1f, 1.72f); static Vector3 OnTheWalkway => By("play_door", -2.6f, -7.6f);
         static void GlassSetup(StoryContext c)
         {
-            Night(c, "arcade_door", MusicState.Dread); if (Among(c.Room, "cinema_foyer cinema")) return; var way = StoryContext.At("play_door").Yaw + 180f; var p = G.Enemies?.Peeky; if (p != null && p.State == PeekyState.Dormant) { p.Appear(BehindGlass, way, PeekyState.Display); p.Lethal = false; }
+            Night(c, "arcade_door", MusicState.Dread); UshersStand(c); if (Among(c.Room, "cinema_foyer cinema")) return; var way = StoryContext.At("play_door").Yaw + 180f; var p = G.Enemies?.Peeky; if (p != null && p.State == PeekyState.Dormant) { p.Appear(BehindGlass, way, PeekyState.Display); p.Lethal = false; }
             bool arm = c.Get(ArmUp, false); Figure(Walker, Ground(OnTheWalkway), way + 90f, arm ? "wave" : "stand"); if (c.NG) G.World?.FogGlass(Pane, .3f, .5f, 1f); // tonight the smile is there already, on this side of the glass
         }
         static async Awaitable CornerOfYourEye(StoryContext c)
         {
             c.Objective("c2_08_obj", "cinema_box", "c2_08_obj_hint"); var p = G.Enemies?.Peeky; var m = G.Enemies?.Mannequin(Walker);
             if (p is { Visible: true, Transform: { } } && m is { Transform: { } } && !Among(c.Room, "cinema_foyer cinema")) c.Beside(b => DressesTheWindow(b, p, m));
-            using (c.Goal("goto", "cinema_box", StoryContext.Pos("cinema_box"), 2f)) await c.Until(() => Among(c.Room, "cinema_foyer cinema") && !watching); c.Done(); await Quiet(c, 5f);
+            using (c.Goal("goto", "cinema_box", StoryContext.Pos("cinema_box"), 2f)) await c.Until(() => Among(c.Room, "cinema_foyer cinema") && !watching); if (!c.Speedrun) await Ushers(c); await c.Until(() => !watching); c.Done(); await Quiet(c, 5f);
         }
         static void GlassEnd(StoryContext c)
         {
-            if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant) { if (!(p.Transform && InView(p.Transform.position + Vector3.up * 1.7f))) p.Vanish(); p.LookAt(null); } if (G.Enemies?.Mannequin(Walker) is { } m) m.State = MannequinState.Prop;
+            UshersGo(); if (G.Enemies?.Peeky is { } p && p.State != PeekyState.Dormant) { if (!(p.Transform && InView(p.Transform.position + Vector3.up * 1.7f))) p.Vanish(); p.LookAt(null); } if (G.Enemies?.Mannequin(Walker) is { } m) m.State = MannequinState.Prop;
         }
         static async Awaitable DressesTheWindow(StoryContext c, IPeeky p, IMannequin m)
         {

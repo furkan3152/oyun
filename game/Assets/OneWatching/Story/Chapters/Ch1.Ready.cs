@@ -43,7 +43,7 @@ namespace OneWatching
             c.Objective("c1_21_ui_01", null, "c1_21_ui_01_hint"); if (Here(boy)) { boy.MoveTo(Corner, 2.2f); c.Beside(async b => { await b.Until(() => !Here(boy) || !boy.Moving, 8f); if (!Here(boy)) return; boy.Teleport(boy.Transform.position, 180f); boy.Play("cover_eyes"); }); }
             string place = G.Layout != null && G.Layout.Has("hide_rack_1") ? "hide_rack_1" : "hide_fitting_1"; bool Hidden() => G.Player != null && (G.Player.HidingIn != null || G.Player.Cover != null && G.Player.IsCrouching); float t = 0f, since = 0f, at = 0f; bool counted = false;
             using (c.Goal("hide", place, StoryContext.Pos(place), 1.2f))
-                while (t < 21f && !(t > 10f && since > 2.5f)) { await c.Frame(); t += c.Dt; if (Hidden()) { if (since == 0f) at = t; since += c.Dt; } else since = 0f; if (!counted && t > 13f && since < 1f) { counted = true; c.Beside(b => b.Say("c1_21_crowd_02")); } }
+                while (t < 21f && !(t > 8f && since > 2.5f)) { await c.Frame(); t += c.Dt; if (Hidden()) { if (since == 0f) at = t; since += c.Dt; } else since = 0f; if (!counted && t > 13f && since < 1f) { counted = true; c.Beside(b => b.Say("c1_21_crowd_02")); } }
             if (!Here(boy)) return Hidden(); await c.Until(() => !c.S.Speaking, 4f); boy.Play("idle"); bool held = true; float listened = 0f;
 
             // the wrong place first, as everybody does

@@ -9,7 +9,7 @@ namespace OneWatching.World
         /// <param name="room">where the view starts; below 0 = where the camera stands. A mirror image starts behind the wall.</param>
         public RoomMask Mask(Camera c, int room = -1)
         {
-            var eye = c.transform.position; stand = null; if (eye.x > 150) { System.Array.Fill(holes, new Vector4(-1, -1, 1, 1)); return RoomMask.Bit(mall.BedZone); } if (room < 0) { room = mall.Rooms.Index(mall.Layout.RoomAt(eye)); if (room >= 0) stand = mall.Rooms[room]; /* not for a mirror: its eye stands where nobody can stand */ } var v = mall.Rooms.Visible(room, eye, c.projectionMatrix * c.worldToCameraMatrix, holes); if (entrance < 0 || v.Has(entrance)) v |= RoomMask.Bit(mall.StreetZone); return v;
+            var eye = c.transform.position; stand = null; if (eye.x > 150) { System.Array.Fill(holes, new Vector4(-1, -1, 1, 1)); return RoomMask.Bit(mall.BedZone); } if (room < 0) { room = mall.Rooms.Index(mall.Layout.RoomAt(eye)); if (room >= 0) stand = mall.Rooms[room]; /* not for a mirror: its eye stands where nobody can stand */ } var v = mall.Rooms.Visible(room, eye, c.projectionMatrix * c.worldToCameraMatrix, holes); if (entrance < 0 || v.Has(entrance) || room >= 0 && mall.Rooms[room].Outdoor) v |= RoomMask.Bit(mall.StreetZone); return v;
         }
         /// <param name="at">the room he is in, or -1</param>
         public void Look(Camera c, float dt, int at)

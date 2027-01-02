@@ -5,7 +5,7 @@ namespace OneWatching.World
     // Lamps that somebody switches: buttons, the timer, movement lamps, the lamps of the furniture shop, and the hand that puts them out one by one.
     public sealed partial class WorldService
     {
-        SwitchBoard board; readonly LampOrder order = new(); readonly Dictionary<string, Lamp> bays = new(); readonly List<string> handLamps = new(); readonly Dictionary<string, bool> handOn = new(); readonly HashSet<string> handRooms = new(); readonly List<WallPoint> buttons = new(); float looseAt; Material signOn, signOff;
+        SwitchBoard board; readonly LampOrder order = new(); readonly Dictionary<string, Lamp> bays = new(); readonly List<string> handLamps = new(); readonly Dictionary<string, bool> handOn = new(); readonly HashSet<string> handRooms = new(), ownPower = new(); readonly List<WallPoint> buttons = new(); float looseAt; Material signOn, signOff;
         void BuildLamps()
         {
             var l = mall.Layout; board = new SwitchBoard(l, mall.Rooms); board.Changed += OnSwitch;
@@ -49,14 +49,16 @@ namespace OneWatching.World
         // A lamp somebody left on burns when its circuit has current. That changes with the beats.
         void HandLamps(bool quiet)
         {
-            foreach (var id in handLamps) { if (!lamps.TryGetValue(id, out var l)) continue; bool on = handOn[id] && Live(mall.Layout.Lights[id].Circuit); if (l.On == on) continue; if (quiet) l.Silent(on); else l.On = on; }
+            foreach (var id in handLamps) { if (!lamps.TryGetValue(id, out var l)) continue; bool on = handOn[id] && Fed(id); if (l.On == on) continue; if (quiet) l.Silent(on); else l.On = on; }
             foreach (var r in handRooms) Hand(mall.Rooms.Index(r), r, 0);
         }
         void Hand(int zone, string room, float fade) { if (zone < 0) return; bool dark = looks[zone].Main < .1f; rig.Lamp(zone, dark && Live(CircuitOf(room)) ? LightPresets.Lit(kinds[zone]) : 0, fade); ambientMoves = true; }
+        bool Fed(string lamp) { foreach (var s in ownPower) if (lamp.StartsWith(s, System.StringComparison.Ordinal)) return true; return Live(mall.Layout.Lights[lamp].Circuit); }
+        public void OwnPower(string lamps, bool on) { if (on ? ownPower.Add(lamps) : ownPower.Remove(lamps)) HandLamps(false); }
         public void SetLamps(string id, bool on, string who = "player")
         {
             var set = Lamps(id); if (!set.Any) { Sh.Once($"no lamps '{id}'"); return; } bool was = LampsOn(id);
-            foreach (var n in set.Lamps) { if (handOn.ContainsKey(n)) { handOn[n] = on; lamps[n].On = on && Live(mall.Layout.Lights[n].Circuit); } else if (lamps.TryGetValue(n, out var l)) l.On = on; }
+            foreach (var n in set.Lamps) { if (handOn.ContainsKey(n)) { handOn[n] = on; lamps[n].On = on && Fed(n); } else if (lamps.TryGetValue(n, out var l)) l.On = on; }
             foreach (var r in set.Rooms) { int z = mall.Rooms.Index(r); if (z < 0) continue; if (!on) { handRooms.Remove(r); board.Quiet(r); rig.Lamp(z, 0); } rig.Gate(z, on, .06f); if (on && !board.Covers(r)) { handRooms.Add(r); Hand(z, r, .06f); } G.Audio?.Sfx("switch_click", LampNear(r), .6f); }
             ambientMoves = true; if (LampsOn(id) != was) Ev.SwitchChanged?.Invoke(id, on, who);
         }
@@ -81,7 +83,7 @@ namespace OneWatching.World
         }
         // Signs of the shops go with the shops; every other green sign has a battery.
         void Signs(LightPreset p) { if (signOn == null) return; bool on = p is LightPreset.Open or LightPreset.FakeMorning; foreach (var r in mall.DaySigns) if (r) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) if (m[i] == signOn || m[i] == signOff) m[i] = on ? signOn : signOff; r.sharedMaterials = m; } }
-        void ResetLamps() { if (ticking != 0) G.Audio?.StopLoop(ticking, 0); ticking = 0; order.Start(null, 0, null); board.Reset(); handRooms.Clear(); foreach (var id in handLamps) handOn[id] = true; for (int i = 0; i < mall.Rooms.Count; i++) { rig.Lamp(i, 0); rig.Gate(i, true); } }
+        void ResetLamps() { if (ticking != 0) G.Audio?.StopLoop(ticking, 0); ticking = 0; order.Start(null, 0, null); board.Reset(); handRooms.Clear(); ownPower.Clear(); foreach (var id in handLamps) handOn[id] = true; for (int i = 0; i < mall.Rooms.Count; i++) { rig.Lamp(i, 0); rig.Gate(i, true); } }
         void EndLamps() { foreach (var b in buttons) b.Remove(); buttons.Clear(); }
     }
 }

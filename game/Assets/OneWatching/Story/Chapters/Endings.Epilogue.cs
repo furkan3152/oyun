@@ -21,8 +21,8 @@ namespace OneWatching
             using var hold = c.Freeze("officers"); using var goal = c.Goal("wait", "officers"); string ending = Which(c); await c.Fade(1f, 0f);
             if (ending == Endings.Morning)
             {
-                // black. They run it back once and look again
-                await c.Wait(1.4f); foreach (var id in EvidenceCut.Coda(c.Get(EndMorning.Stopped, false))) if (id == "") { for (int i = 0; i < 3; i++) { c.Sfx("mouse_click", null, 0.5f, i == 1 ? 0.92f : 1f); await c.Wait(i == 1 ? 0.9f : 0.45f); } } else await c.Say(id, 0f, 0.55f); await c.Wait(2.6f); return; // nobody answers
+                // black, and no longer than it takes to say it. They run it back once and look again
+                await c.Wait(0.5f); foreach (var id in EvidenceCut.Coda(c.Get(EndMorning.Stopped, false))) if (id == "") { for (int i = 0; i < 3; i++) { c.Sfx("mouse_click", null, 0.5f, i == 1 ? 0.92f : 1f); await c.Wait(i == 1 ? 0.7f : 0.35f); } } else await c.Say(id, 0f, 0.25f); await c.Wait(1.5f); return; // nobody answers
             }
             using var card = new Card(c, EvidenceCut.For(ending)); float share = 0f; bool closed = false, spoken = false; int room = c.LoopAt("amb_pc_fan", c.Me, 0.12f, 60f);
             c.Beside(async b => { await Voices(b, () => closed ? 1f : share, EvidenceCut.Words(ending, c.NG)); spoken = true; });

@@ -50,6 +50,8 @@ The night takes light away in one order and gives it back in another. The player
 
 {{states}}
 
+**The sky** (`sky.dome` and `sky.later` of a state, `World/Heaven.cs`, `OneWatching/Sky`). A half sphere that gives no light: top, edge, glow of the town, side of the morning, cloud, lamp of the mast. It is drawn behind everything and only where the eye is out of doors or looks through the front doors or the glass roof; through any other gap it is black. What stands still under it (wet paving, puddles) mirrors the same colours. `later` is where it goes while a scene runs: a scene says so with the lamp name `sky`, 0 to 1. Only `roof_night` and `dawn` have one: the roof goes from the glow of a town to the first grey, *Morning* from grey to the first yellow. The state without a dome takes one that fits its preset.
+
 ### Exact values for the picture
 
 Tone mapping is AgX in all states, graded in high range (48 cube): the low range table turns dark rooms into coloured patches. What is almost black loses its colour in the picture, as it does for the eye, bloom threshold 1.1 and scatter 0.62, vignette smoothness 0.4 and colour #030304, grain Medium1 with response 0.8, no chromatic aberration outside a camera view. "Preset now" is the `LightPreset` the engine has today; a state is a finer step of it.

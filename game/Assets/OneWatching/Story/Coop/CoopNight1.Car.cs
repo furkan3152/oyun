@@ -37,7 +37,7 @@ namespace OneWatching
         {
             bool did = false, his = !Pair; string clap = Kit.Sound("clap_single", "clap_one"); Vector3 lap = car.Place(0f, .5f, 1f); void Mark(float loud) { c.Sfx(clap, lap, loud); }
             using (c.Verb("first_clap", "co1_01_ui_03", _ => { did = true; Tell(c, "clap", "1"); Mark(.9f); }, true)) await c.Until(() => { if (!his && Told(c, 1 - Mine, "clap") != "") { his = true; friend?.Play("clap", .1f); Mark(.8f); } return did && his; }, 3f);
-            if (!did) { Tell(c, "clap", "1"); Mark(.9f); } c.Caption("co1_01_cap_01", lap, 1.2f); await c.Wait(1.4f); Vector3 doors = StoryContext.Up("main_doors", 1.4f); c.Sfx(clap, doors, .28f, .82f); c.Caption("co1_01_cap_01", doors, 1.4f); await c.Wait(1.6f);
+            if (!did) { Tell(c, "clap", "1"); Mark(.9f); } c.Caption("co1_01_cap_01", lap, 1.2f); await c.Wait(1.4f); Vector3 doors = StoryContext.Up("main_doors", 1.4f); if (Kit.Recorded("clap_second")) c.Sfx("clap_second", doors, 1f); else c.Sfx(clap, doors, .28f, .82f); c.Caption("co1_01_cap_01", doors, 1.4f); await c.Wait(1.6f);
         }
     }
 }

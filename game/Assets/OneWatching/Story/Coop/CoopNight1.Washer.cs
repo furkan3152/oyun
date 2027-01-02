@@ -31,7 +31,7 @@ namespace OneWatching
             void Watch(StoryContext c)
             {
                 int up = Above(); if (up < 0) { was = default; return; } var look = LookOf(up); float turn = was == default || c.Dt <= 0f ? 0f : Vector3.Angle(was, look) / c.Dt; was = look; smooth = Mathf.Lerp(smooth, turn, 1f - Mathf.Exp(-9f * c.Dt)); int low = 1 - up; bool help = !Pair || !Plays(low); if (help) return;
-                Vector3 wish = low == Mine ? G.Coop?.MyWish ?? Vector3.zero : Him.Wish; bool before = hold.Sliding; var now = hold.Tick(c.Dt, smooth, Holds(low), wish.sqrMagnitude > .06f); if (now == WasherHold.Is.Slides && !before) c.Two.Set(N, Mathf.Min(Slides, c.Two.Num(N) + 1)); else if (now == WasherHold.Is.Falls) c.Two.Set(M, Mathf.Min(Slides, c.Two.Num(M) + 1));
+                Vector3 wish = low == Mine ? G.Coop?.MyWish ?? Vector3.zero : Him.Wish; bool before = hold.Sliding; var now = hold.Tick(c.Dt, c.Two.Num(M) > 3 ? smooth * .5f : smooth /* after four falls it stands in the hollow it has made */, Holds(low), wish.sqrMagnitude > .06f); if (now == WasherHold.Is.Slides && !before) c.Two.Set(N, Mathf.Min(Slides, c.Two.Num(N) + 1)); else if (now == WasherHold.Is.Falls) c.Two.Set(M, Mathf.Min(Slides, c.Two.Num(M) + 1));
             }
             async Awaitable UpAndDown(StoryContext c)
             {

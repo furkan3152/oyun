@@ -56,7 +56,7 @@ namespace OneWatching
         /// <summary>After an ending: the save the menu finds. Marked as ended, so that Continue asks where to go on from. Null when nothing was saved yet.</summary>
         public SaveData AfterEnding(string ending)
         {
-            if (Checkpoint == null) return null; var d = SaveJson.Parse<SaveData>(SaveJson.Text(Checkpoint)); d.Ended = Endings.Index(ending) > 0 ? ending : null; return d;
+            if (Checkpoint == null) return null; var d = SaveJson.Parse<SaveData>(SaveJson.Text(Checkpoint.Ended == null ? Back() : Checkpoint)); d.Ended = Endings.Index(ending) > 0 ? ending : null; d.After = d.Ended != null && Mode == GameMode.Story ? 1 : 0; if (d.Ended != null) d.Flags["ending"] = ending; return d;
         }
     }
 }

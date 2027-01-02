@@ -215,7 +215,7 @@ namespace OneWatching.Coop
             catch (OperationCanceledException) { } finally { waking = false; ClearCaughtLocal(); Me?.Unlock("coop_wake"); }
         }
         void ClearCaughtLocal() { if (!caughtLocal) return; caughtLocal = false; Me?.Unlock("coop_caught"); }
-        void ClearPartnerCaught() { if (!caughtPartner) return; caughtPartner = false; G.UI?.ObjectiveDone("co_rescue"); }
+        void ClearPartnerCaught() { if (!caughtPartner) return; caughtPartner = false; G.UI?.ObjectiveDone("co_rescue"); G.Story?.GoalAgain(); }
         void HoldSleeve() { if (sleeve.Held || caughtLocal) return; sleeve.Hold(); var me = Me; me?.LeaveHiding(); me?.Lock("coop_sleeve"); Tell(SleeveOn, I); }
         void TickSleeve(float dt)
         {

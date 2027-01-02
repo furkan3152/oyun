@@ -289,7 +289,8 @@ N=$PWD/tools/world/layout_next.json
 for plan in morning redlight hand viral eight; do xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_$plan -layout $N -plan $plan -until menu -shotdir /tmp/ow-$plan -logFile /tmp/ow-$plan.log; echo "$plan $?"; done
 grep -hE "^BOT|ENDING|OUT OF REACH|Exception|Story:" /tmp/ow-{morning,redlight,hand,viral,eight}.log
 #    -habit: how clumsy he is, several with commas, dice from -seed. runs, walks, hides (often, without reason), never (hides), away (looks away from whoever hunts him),
-#      slow, wanders (back to other rooms), meddles (uses whatever is near), leaves (goes to the menu once in every scene and continues from the disk), caught (dies once in every scene from chapter 2 on).
+#      slow, wanders (back to other rooms), meddles (uses whatever is near), leaves (goes to the menu once in every scene and continues from the disk), caught (dies once in every scene from chapter 2 on, and in the night for two from co2.01 on),
+#      idles (in one scene of three he stands still for 30 to 240 s of the game), fumbles (presses keys nobody asked for and lets go of what he should hold). leaves works for two as well: the one goes to the menu and comes back to the other.
 #    -die: he is caught once in each of the eight ways, in the scenes the table of the mall names, and then gets home. Ways that are missing at the end are exit 2. -die "3,7" only these.
 xvfb-run -a "$G" -autoplay -speed 8 -mute -wipe -profile bot_die -layout $N -checkpoint c1.12 -plan morning -die -until menu -shotdir /tmp/ow-die -logFile /tmp/ow-die.log; echo "die $?"
 #    Blood reduced, a second night, the three difficulties: by hand from the menu, or with a prepared profile and -continue.
@@ -475,6 +476,14 @@ Look at these first, because only the real engine can show them:
 - `tools/blender/env/signs.py` holds every word of the building against the board behind it. Run it after a change to a sign.
 - `door_glass_*`: the etched band is at 1.10 m now, it ran through every face behind the glass. Lamp `doors_back` (`end.6` only) is on no list of a beat: `Endings.Morning.cs` raises it with the car.
 
+**The sky (2 January). Checked with pictures from Blender and with the offline compiler, not in the engine**
+- `World/Heaven.cs` owns two things that no room owns: the half sphere (`Art/Shaders/OneWatchingSky.shader`) and the lot with its trees, houses and the back of the big sign (`night_view`, hidden by day). Both are in `mall.Shared`: the half sphere shows with `street`, `roof`, `concourse_f`, the lot with `street`, `roof`. Without the shader in the catalog nothing is built and the background stays black, as before.
+- **Not by the colour of the camera.** The shader asks for every point whether the eye is out of doors (south of z -24, or above 13 m) or looks through the front (x up to 6.7, up to 3.1 m) or through the glass roof (18 x 10 m at 10.5 m). If not: black. These numbers stand in the shader; `SkyTests` compares them with the plan, so a door that moves fails there.
+- A state says `sky.dome` and, if it gets lighter, `sky.later`. A scene moves it with `PlanLamps.Set("sky", 1f, seconds)` or `World.Lamp("sky").Intensity`; it is no lamp and stands on no list. c4.10 (behind the black of the hour) and `FrontDoor.Daybreak` (*Morning*) do.
+- `OwSky.hlsl`: what lies flat and wet south of the doors or on the roof mirrors the sky of the moment instead of the box of the room. One comparison for everything else.
+- The ambient light of lot and roof never falls below what the sky gives (`WorldService.Ambient`).
+- Layer `own` in the manifest: glows whatever the mall does. The four far windows.
+
 ## 6. Numbers worth a second look after the first real playthrough
 
 | what | now | why |
@@ -501,4 +510,9 @@ Rules found by letting the host or the guest drop out in the middle of a night. 
 - **A floor a scene builds for itself is gone for some frames between two scenes.** `Deck` puts whoever stood on it back onto it. The same goes for crates a scene took away: `PutsBack` waits until nobody stands behind them.
 - `ICoop.BehindSteel`: this player is behind the steel and cannot be grabbed. `ICoop.LetsGo()`: a noise from outside (horn, blow) frees the one who is held. `BotGoal.Keeps`: the scene works the key itself, the automatic player does not let go of it every 14 s.
 - `-checkpoint co3.05` takes the short name as well, for the host; the guest is sent to the same scene.
+- **A thing that has left its place stays where it went.** In co2.05 the crank fell through the hole, the one who caught it dropped out, and it hung on its hook upstairs again while both were told to look below. Whoever decides looks every half second whether anybody has it (`StaysBelow`).
+- **Patience is not set back by letting go.** In co2.06 whoever wound alone, let go because nothing moved and tried again began his 90 s anew each time. Only the help of the other one clears `OnePatience`. A friend who has not touched anything for a minute (`ICoop.Away`) is waited for 3 s, not 90.
+- **What can be gripped counts as gripped.** `PairBeat` judges "he stands at it" with at least the reach of the arm (`StorySpot.Arm`). In co1.07 somebody held the washer from its far side and it did not count.
+- **Whoever has freed a friend, or lost him, goes on with the scene.** The rescue only borrows the goal; `IStory.GoalAgain()` says the one of the scene again.
+- Two copies play together only when the mall, all lines and `mind.json` are the same (`Handshake.ContentOf`); else the one who joins is told `co_err_content`.
 - `StoryContext.Until` gives a frame back when a loop runs in a circle without one, and writes "A scene runs in a circle without a frame". That was the endless memory of co2.02.

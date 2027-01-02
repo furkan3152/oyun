@@ -52,12 +52,12 @@ namespace OneWatching.World
         // Light from everywhere, for what has no lightmap. Follows the power of the zone, so a dead room is dead for people too.
         void Ambient(float dt)
         {
-            if (!ambientMoves && dt > 0) return; bool still = true;
+            bool moved = air.Heaven.Moved; if (!ambientMoves && !moved && dt > 0) return; bool still = true;
             for (int i = 0; i < looks.Length; i++)
             {
                 if (skyDelay[i] > 0) { skyDelay[i] -= dt; still = false; } else if (skyTime[i] < skyDur[i]) { skyTime[i] += dt; still = false; } float k = skyDur[i] <= 0 ? skyDelay[i] > 0 ? 0 : 1 : Mathf.SmoothStep(0, 1, skyTime[i] / skyDur[i]); skyNow[i] = Color.Lerp(skyFrom[i], looks[i].Sky, k); groundNow[i] = Color.Lerp(groundFrom[i], looks[i].Ground, k);
                 float want = looks[i].Main, have = i < mall.Rooms.Count ? rig.MainAt(i, mall.Rooms[i].Center) : rig.Get(i, LightLayer.Main), ratio = want > .02f ? Mathf.Clamp(have / want, .12f, 2) : 1, extra = Mathf.Max(0, have - Mathf.Max(want, .02f)) * (want > .02f ? 0 : .2f); if (skyDelay[i] > 0 || skyTime[i] < skyDur[i]) ratio = Mathf.Lerp(1, ratio, k); var tint = rig.Tint(i);
-                sky[i] = skyNow[i] * ratio + tint * extra; ground[i] = groundNow[i] * ratio + tint * (extra * .5f);
+                sky[i] = skyNow[i] * ratio + tint * extra; ground[i] = groundNow[i] * ratio + tint * (extra * .5f); if (air.Heaven.Outdoors(i)) { /* out of doors the sky is the lamp */ sky[i] = Vector4.Max(sky[i], air.Heaven.Light); ground[i] = Vector4.Max(ground[i], air.Heaven.Back); }
             }
             Shader.SetGlobalVectorArray(Sh.Sky, sky); Shader.SetGlobalVectorArray(Sh.Ground, ground); ambientMoves = !still;
         }

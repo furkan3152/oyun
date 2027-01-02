@@ -6,7 +6,7 @@ namespace OneWatching
     // ways that are no floor: ladders, a grille that hangs a metre up, and a hand that leads
     public sealed partial class PlayerController
     {
-        readonly ClimbModel climb = new(); readonly DuckModel duck = new(); LadderSpot ladder; float ladderYaw, climbShow; bool ladderDown;
+        readonly ClimbModel climb = new(); readonly DuckModel duck = new(); LadderSpot ladder; float ladderYaw, climbShow, ladderFirst = .3f, ladderOut = .12f; Vector3 ladderFoot; bool ladderDown;
         void BuildWays()
         {
             foreach (var l in G.Layout.Links) if (l.Kind == "ladder") { Offer(new LadderSpot(l, true, this)); Offer(new LadderSpot(l, false, this)); }
@@ -17,14 +17,14 @@ namespace OneWatching
         internal void Climb(LadderSpot l)
         {
             if (!MayClimb) return; film.Stop(); rhythm.Stop(); if (carried != null && held == null) Drop(); else if (held != null) Stow(); Vector3 to = l.Foot - body.position; to.y = 0f; ladderYaw = to.sqrMagnitude > .02f ? Ease.YawPitch(l.Top ? -to : to).x : yaw; ladderYaw = FaceWall(l, ladderYaw);
-            ladder = l; ladderDown = l.Top; stance = Stance.Climbing; cc.enabled = false; duck.Reset(); planar = vel = Vector3.zero; running = false; crouch01 = 0f; climb.Begin(l.Head.y - l.Foot.y, l.Link.Seconds, l.Top); Blend(.4f); lookTween = new LookTween { Active = true, Target = l.Foot + Vector3.up * (climb.Height + StandEye + (l.Top ? -.8f : .5f)) + Quaternion.Euler(0f, ladderYaw, 0f) * Vector3.forward, Len = .5f, Yaw0 = yaw, Pitch0 = pitch }; OnRungs();
+            ladder = l; ladderFoot = l.Foot; l.Rungs(out ladderFirst, out ladderOut); ladderDown = l.Top; stance = Stance.Climbing; cc.enabled = false; duck.Reset(); planar = vel = Vector3.zero; running = false; crouch01 = 0f; climb.Begin(l.Head.y - l.Foot.y, l.Link.Seconds, l.Top); Blend(.4f); lookTween = new LookTween { Active = true, Target = l.Foot + Vector3.up * (climb.Height + StandEye + (l.Top ? -.8f : .5f)) + Quaternion.Euler(0f, ladderYaw, 0f) * Vector3.forward, Len = .5f, Yaw0 = yaw, Pitch0 = pitch }; OnRungs();
         }
         /// <summary>He faces the rungs; a ladder that is only painted on the plan leans on the nearest wall.</summary>
         static float FaceWall(LadderSpot l, float otherwise)
         {
             float best = .9f, y = otherwise; for (int i = 0; i < 8; i++) { var d = Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward; if (Physics.Raycast(l.Foot + Vector3.up * (i < 4 ? 1.2f : 1.35f) - d * .05f, d, out var h, .95f, Phys.Solid, QueryTriggerInteraction.Ignore) && h.distance < best - .02f) { best = h.distance; y = i * 90f; } } return y;
         }
-        void OnRungs() { body.position = ladder.Foot + Vector3.up * climb.Height - Quaternion.Euler(0f, ladderYaw, 0f) * Vector3.forward * .24f; body.rotation = Quaternion.Euler(0f, ladderYaw, 0f); bodyYaw = ladderYaw; }
+        void OnRungs() { body.position = ladder.Foot + Vector3.up * climb.Height - Quaternion.Euler(0f, ladderYaw, 0f) * Vector3.forward * Mathf.Max(.24f, .31f - ladderOut); body.rotation = Quaternion.Euler(0f, ladderYaw, 0f); bodyYaw = ladderYaw; }
         void TickClimb(float dt)
         {
             eyeHeight = StandEye; stamina.Tick(false, Panic01, dt); bool can = InControl && !(G.UI != null && G.UI.PhoneOpen); float move = !can ? 0f : BotMoves ? ladderDown ? -1f : 1f : GameInput.Move.y; bool fast = GameInput.Held(GameAction.Run); float y = body.position.y; var end = climb.Tick(move, fast, dt, out int rungs); OnRungs(); vel = new Vector3(0f, (body.position.y - y) / dt, 0f);

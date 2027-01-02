@@ -69,7 +69,7 @@ namespace OneWatching.Coop
                 case Msg.Panel: case Msg.Switch: case Msg.Thing: case Msg.Book: case Msg.Dial: ReadNight(m, ref r); break;
                 case Msg.State when !host: ReadState(ref r); break;
                 case Msg.Tuck: ReadTuck(ref r); break;
-                case Msg.Joined when host: if (theyLoad) { theyLoad = false; standIn.End(); Say("co_partner_back"); } watch.Back(); Resend(); TellEverything(); if (night != null) SendState(Whole); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
+                case Msg.Joined when host: if (theyLoad) { theyLoad = false; if (standIn.Transform is { } figure && figure) G.Audio?.Sfx("friend_wake", figure.position + Vector3.up * 1.4f, 1f); /* in the middle of the figure somebody draws breath */ standIn.End(); Say("co_partner_back"); } watch.Back(); Resend(); TellEverything(); if (night != null) SendState(Whole); if (lastHostBeat != null) { w.Begin(Msg.Beat).U16((ushort)epoch).Str(lastHostBeat); Send(true); } break; // the guest's mall is loaded
                 case Msg.Seen when host: ReadSeen(ref r); break;
                 case Msg.Names when !host: ReadNames(ref r); break;
                 case Msg.Horde when !host: ReadHorde(ref r); break;

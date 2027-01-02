@@ -83,7 +83,7 @@ namespace OneWatching
 
         // ---- c4.05 : the only fuse he takes out tonight
         static readonly string[] feeds = { "cam_6", "cam_17", "cam_18", "hand_cam", "cam_21", "cam_22", "cam_25", "cam_8" }; const int HandAt = 3, StoreAt = 6;
-        static void HouseLit(bool on) { for (int i = 1; i <= 20; i++) G.World?.SetLamps("home_" + i, on, "peeky"); }
+        /** the beds are sold with the lamp burning, panel or no panel: otherwise nobody could put them out */ static void HouseLit(bool on) { G.World?.OwnPower("lamp_home_", on); for (int i = 1; i <= 20; i++) G.World?.SetLamps("home_" + i, on, "peeky"); }
         static void HandCam(float fov) { if (G.Layout == null || !G.Layout.Cameras.TryGetValue("cam_2", out var k)) return; G.World?.AddCamera("hand_cam", k.Pos, Off("panel_bellamys", 0f, .5f, 1.25f), fov); } // camera 2 hangs on the breaker it looks at, not on a section: it sees whatever he chooses
         static void FeedsSetup(StoryContext c) { Night(c, "security_desk", 34000, MusicState.None); HouseLit(true); HandCam(62f); Watch(feeds); }
         static void FeedsAssume(StoryContext c) { c.ConsoleFuseIsOut(); TwoSections(true); c.SwitchOff(NightPanels.A, "peeky"); }

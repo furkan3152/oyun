@@ -83,7 +83,7 @@ namespace OneWatching
                 var go = G.World?.Prop(prop); if (!go || prop == "note_4" && G.Things?.Def("stock_list") != null) continue; string n = note, l = line; c.Spot("read_" + prop, go.transform.position + Vector3.up * .04f, title, _ => Reads(c, n, l), 0f, 1.9f, once: false);
             }
             void Thing(string id, string what) { if (what is not ("given" or "taken")) return; if (id == "stock_list") Reads(c, "note_04", "c3_02_danny_01"); else if (id == "consignment_note") Reads(c, "c3_21_note_02", null); else if (id == NightWork.Wedge && c.First("c3_21_danny_05")) c.Beside(async b => { await b.Wait(.5f); await Quiet(b); await b.Say("c3_21_danny_05"); }); }
-            Ev.ThingChanged += Thing; c.OnLeave(() => Ev.ThingChanged -= Thing); OldBlood(c); c.Beside(Trailer); c.Beside(Carts); c.Beside(async b => { while (PutStock(2) > 0) await b.Frame(); });
+            Ev.ThingChanged += Thing; c.OnLeave(() => Ev.ThingChanged -= Thing); OldBlood(c); CanWaits(c); c.Beside(Trailer); c.Beside(Carts); c.Beside(async b => { while (PutStock(2) > 0) await b.Frame(); });
         }
         /// <summary>Old and brown, and nobody says a word about it. The setting for blood keeps these: they are stains.</summary>
         static void OldBlood(StoryContext c)

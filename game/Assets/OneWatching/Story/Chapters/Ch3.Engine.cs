@@ -127,10 +127,10 @@ namespace OneWatching
                 // It coughs twice. In between it is as dark as before, and that is when they take the last step.
                 foreach (var id in hallIds) if (G.Enemies?.Mannequin(id) is { } m) m.State = MannequinState.Prop;
                 if (c.Speedrun) Gather(c); else if (!calm) { c.Power("generator", .12f, .15f); await c.Wait(.5f); c.Power("generator", 0f, .1f); await c.Wait(.5f); Gather(c); await c.Wait(1.2f); c.Power("generator", .18f, .2f); c.Sfx("generator_pull", Lever, .6f); await c.Wait(.6f); c.Power("generator", 0f, .1f); await c.Wait(1.6f); } else { Gather(c); await c.Wait(2.4f); }
-                c.Sfx("breaker_clunk", StoryContext.Up("generator_panel", 1.4f)); c.Light(LightPreset.Generator, c.Speedrun ? .6f : 2.4f); if (!c.Speedrun) await c.Wait(.4f); c.Sfx("power_up", Lever, .8f);
+                c.Sfx("breaker_clunk", StoryContext.Up("generator_panel", 1.4f)); c.Light(LightPreset.Generator, c.Speedrun ? .6f : 2.4f); if (!c.Speedrun) { foreach (var id in work) if (Lamp(id) is { } l) l.On = false; c.Beside(OneByOne); if (version != "obey-") c.Beside(b => TwoAtTheDoor(b, calm, Out)); await c.Wait(.4f); } c.Sfx("power_up", Lever, .8f);
             }
             if (c.First("c3_08_danny_01")) { c.Music(MusicState.MallDay, .4f); c.Beside(async b => { await b.Wait(4.2f); b.Music(MusicState.None, .05f); }); if (!c.Speedrun) await c.Wait(1.3f); await c.Say("c3_08_danny_01"); }
-            c.Aside("mind_mom_20"); if (version == "obey+") c.Beside(StandsOnIt); if (version == "obey-") Clear(c); else if (version == "care-" && !c.Get(FallenUp, false) && InHall(1) is { } near)
+            c.Beside(SomebodyComes); if (version is not ("obey+" or "obey-")) c.Beside(b => HoldsHim(b, Out)); c.Aside("mind_mom_20"); if (version == "obey+") c.Beside(StandsOnIt); if (version == "obey-") Clear(c); else if (version == "care-" && !c.Get(FallenUp, false) && InHall(1) is { } near)
             {
                 // The one he stepped over in the store has got up by itself. It stands nearest, and the paper tag is still on its foot.
                 if (Stock(Fallen) != null) G.Enemies.Despawn(stockIds[Fallen]); near.SetPose("reach_low"); c.Spawn("tag_foot", near.Transform.position + near.Transform.right * .12f + near.Transform.forward * .1f + Vector3.up * .06f, near.Transform.eulerAngles.y, "tag_risen", true);
@@ -142,6 +142,65 @@ namespace OneWatching
             // Whoever goes from one to the next and looks at each is somebody who wants to know.
             int near4 = 0; ulong met = 0; c.Beside(async b => { while (true) { await b.Wait(.25f); for (int i = 0; i < Hall; i++) if ((met >> i & 1) == 0 && InHall(i) is { } m && Flat(m.Transform.position, b.Me) < 1.5f && b.Looking(m.Transform.position + Vector3.up * 1.4f, 18f)) { met |= 1ul << i; near4++; } } });
             using var g = c.Goal("goto", "studio_center", StoryContext.Pos("studio_center"), 3f); await c.Until(Out); c.Probe("round_them", near4 >= 5); c.Done();
+        }
+        static readonly string[] work = { "gen_work_3", "gen_work_4", "gen_work_2", "gen_work_1" };
+        /// <summary>The work lamps take the current one after the other, the far one first. Each shows a place where one of them stood, and nobody stands there. The last one hangs over him.</summary>
+        static async Awaitable OneByOne(StoryContext c)
+        {
+            await c.Wait(.5f); for (int i = 0; i < work.Length; i++) { if (Lamp(work[i]) is { } l) { l.On = true; c.Sfx("breaker_clunk", l.Position, .45f + i * .15f, 1f - i * .04f); } await c.Wait(i == work.Length - 2 ? 1.5f : 1.05f); }
+        }
+        static readonly Vector3[] inFrame = { new(.75f, 0f, -.36f), new(.75f, 0f, .36f) }, aside = { new(1.5f, 0f, -1.5f), new(1.5f, 0f, 1.5f) };
+        /// <summary>The door to the studio, and two of them in it, side by side, as if they had been told to. It is light and nobody can move, so he has to lift them out of the way himself. But the engine carries more than it likes: each time he lets go of one it coughs, and a breath later the light is gone for a moment. Whoever has his eyes on the one he has put away keeps it there; whoever looks at the next one already has the first back in its place. After the second he can also just go. Twice each, then they have had enough. The other door of the hall stands open all the time.</summary>
+        static async Awaitable TwoAtTheDoor(StoryContext c, bool calm, Func<bool> gone)
+        {
+            if (G.Layout?.Doors.TryGetValue("d_studio_gen", out var d) != true) return; Vector3 door = d.Pos; var who = new[] { InHall(Hall - 1), InHall(Hall - 2) }; if (who[0] == null || who[1] == null) return; var stands = new bool[2]; var back = new int[2]; float from = c.Now;
+            bool Free(Vector3 at) => !InView(at + Vector3.up) && Flat(at, c.Me) > .75f;
+            void Put(int i, Vector3 at, string pose) { who[i].SetPose(pose); who[i].Teleport(at, YawTo(at, at + Vector3.right)); who[i].TurnHeadTo(G.Player?.EyePos ?? c.Me); }
+            while (!(stands[0] && stands[1])) { for (int i = 0; i < 2; i++) { var at = door + inFrame[i]; if (stands[i] || InView(who[i].Transform.position + Vector3.up) && Shown(who[i].Transform.position) || !Free(at) && Shown(at) || Flat(at, c.Me) < 1.5f) continue; stands[i] = true; Put(i, at, i == 0 ? "stand" : "look_over_shoulder"); } if (gone() || c.Now - from > 12f) break; await c.Frame(); }
+            if (!stands[0] && !stands[1]) return; int moved = -1; float cough = 0f; bool talked = false;
+            for (int k = 0; k < 2; k++) { int i = k; if (!stands[i]) continue; c.Spot("door_figure_" + (i + 1), door + inFrame[i] + Vector3.up * 1.2f, "c3_08_ui_03", _ => { stands[i] = false; moved = i; cough = .5f; c.Sfx("mannequin_scrape", door + inFrame[i] + Vector3.up * .3f, .8f); Put(i, door + aside[i], "stand"); c.S.Progress(); }, 1.1f, 2f, false, () => stands[i]); }
+            c.Beside(async b => { await b.Until(() => gone() || Flat(door, b.Me) < 3.2f); for (float t = 0f; !gone() && t < 34f; t += b.Dt) await b.Frame(); if (!gone() && (stands[0] || stands[1])) G.UI?.Toast(StoryContext.T("c3_08_ui_03_hint"), 7f); });
+            c.Beside(async b =>
+            {
+                while (!gone())
+                {
+                    await b.Frame(); if (Flat(door, b.Me) > 4.5f) continue; if (cough > 0f && moved >= 0 && (stands[0] || stands[1])) { using var look = b.Goal("look", "door_figure_aside", who[moved].Transform.position + Vector3.up * 1.3f); await b.Until(() => gone() || cough <= 0f, 8f); continue; }
+                    int next = stands[0] ? 0 : stands[1] ? 1 : -1; if (next < 0 || cough > 0f) continue; using var use = b.Goal("interact", "door_figure_" + (next + 1), who[next].Transform.position + Vector3.up * 1.2f, 1.6f); await b.Until(() => gone() || !stands[next], 20f);
+                }
+            });
+            while (!gone())
+            {
+                await c.Frame(); if (cough <= 0f) continue; await c.Wait(cough); c.Sfx("generator_pull", Lever, .8f); await c.Wait(1.25f); c.Power("generator", calm ? .35f : 0f, calm ? .35f : .08f); await c.Wait(calm ? .5f : .3f);
+                for (int i = 0; i < 2; i++) { var at = door + inFrame[i]; if (stands[i] || back[i] >= 2 || InView(who[i].Transform.position + Vector3.up * 1.3f) || Flat(at, c.Me) < .7f || gone()) continue; back[i]++; stands[i] = true; Put(i, at, "reach"); c.Sfx("mannequin_hand", at + Vector3.up, .9f); if (!talked) { talked = true; c.Beside(async b => { await b.Wait(.7f); await Quiet(b, 4f); if (!gone() && b.First("c3_08_danny_06")) await b.Say("c3_08_danny_06"); }); } }
+                await c.Wait(.15f); c.Power("generator", 1f, .2f); cough = 0f;
+            }
+        }
+        /// <summary>What the current is good for as well. Somebody has stood in the cabin upstairs since the chapel, and now it moves.</summary>
+        static async Awaitable SomebodyComes(StoryContext c)
+        {
+            if (!c.Get(LiftWaits, false) || c.Speedrun) return; await c.Wait(2.5f); var top = Shaft(4.5f); int runs = c.LoopAt("lift_move_loop", top, .6f, 34f); c.Caption("c3_08_cap_02", Shaft(2f), 3.2f); c.Set(LiftWaits, false); await c.Wait(5f); G.Audio?.StopLoop(runs, .5f); c.Sfx("lift_stop", Shaft(1f), .8f); await c.Wait(.8f); c.Sfx("lift_ding", Shaft(2f), .7f);
+        }
+        /// <summary>He wants to go, and he is held: a hand has hooked itself into the strap of his bag, as a coat gets caught on a door handle. It does not pull, he does. Whoever steps back towards it is free at once. They cannot move, it is light; it is only where the hand was when it became light.</summary>
+        static async Awaitable HoldsHim(StoryContext c, Func<bool> gone)
+        {
+            if (c.Speedrun || c.Get("strap_slipped", false)) return; await c.Wait(.6f); IMannequin hand = null; float d = 1.75f; for (int i = 0; i < Hall; i++) if (InHall(i) is { } m && Flat(m.Transform.position, c.Me) < d && !Shown(m.Transform.position)) { d = Flat(m.Transform.position, c.Me); hand = m; } if (hand == null) return;
+            hand.SetPose("reach"); Vector3 at = hand.Transform.position, strap = at + Vector3.up * 1.25f; float rope = Mathf.Max(1.3f, d + .25f), taut = 0f, slack = 0f, next = 0f, all = 0f; bool said = false, told = false; System.IDisposable way = null; bool pushed = false;
+            try
+            {
+                while (!gone())
+                {
+                    await c.Frame(); var p = G.Player; if (p == null) return; float now = Flat(at, c.Me); all += c.Dt; if (now > rope + 1.6f) return; // something else has moved him: a stumble, a menu
+                    if (now > rope - .12f)
+                    {
+                        if (taut == 0f) { p.AllowAbilities(run: false); c.Sfx("strap_creak", strap, 1f); c.Caption("c3_08_cap_01", strap, 2.6f); } taut += c.Dt; slack = 0f; if (now > rope) p.Pull((at - c.Me).normalized * Mathf.Min(3f, 2.7f + (now - rope) * 4f));
+                        if ((next -= c.Dt) <= 0f) { next = 1.3f; if (taut > .4f) c.Sfx("strap_creak", strap, .8f); }
+                    }
+                    else if (taut > 0f && now < Mathf.Max(1f, rope - .5f)) slack += c.Dt;
+                    if (taut > 1f && !said) { said = true; if (c.First("c3_08_danny_05")) c.Beside(async b => { await Quiet(b, 5f); await b.Say("c3_08_danny_05"); }); } if (taut > 1.4f && !pushed) { pushed = true; way = c.Goal("goto", "strap", at, 1.3f); } if (taut > 5f && !told) { told = true; G.UI?.Toast(StoryContext.T("c3_08_ui_02_hint"), 5f); }
+                    if (slack > .25f || taut > 20f) { c.Sfx("cloth_move", strap, .9f); c.Sfx("mannequin_hand", strap, .6f, 1.1f); c.Keep("strap_slipped", true); c.S.Progress(); return; }
+                }
+            }
+            finally { way?.Dispose(); G.Player?.AllowAbilities(); }
         }
         /// <summary>For somebody who does not do as he is told: the short way stands open. They have made room for him.</summary>
         static void Clear(StoryContext c)

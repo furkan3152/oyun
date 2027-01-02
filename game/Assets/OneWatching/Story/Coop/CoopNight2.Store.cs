@@ -77,7 +77,7 @@ namespace OneWatching
 
         static async Awaitable ToTheRow(StoryContext c)
         {
-            c.ObjectiveAt("co2_02_ui_02", StoreOut, "co2_02_ui_02_hint"); MyTorch(c); if (Auto) c.Beside(b => BotTo(b, I == 0 ? B(-22.5f, -11.4f) : B(-21f, -11.4f), .7f));
+            c.ObjectiveAt("co2_02_ui_02", StoreOut, "co2_02_ui_02_hint"); MyTorch(c); if (Auto) c.Beside(async b => { var row = I == 0 ? B(-22.5f, -11.4f) : B(-21f, -11.4f); while (true) { await BotTo(b, row, .7f); await b.Until(() => !b.Near(row, 2f)); } }); // whoever is carried away comes again
             // who walks in front has something to say: hand first, then the lanes
             await c.Until(() => InStore(I)); await c.Wait(1.5f); bool front = !Two || At(1 - I) is not { } o || South(c.Me) < South(o); if (front && !Told(c, HandDanny | HandZoe)) Say(c, I == 0 ? HandDanny : HandZoe);
             bool shown = false; float hum = 0f; void Felt() { hum = .12f; } if (G.Coop is { } co) { co.Squeezed += Felt; c.OnLeave(() => co.Squeezed -= Felt); }

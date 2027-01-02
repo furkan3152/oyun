@@ -1154,6 +1154,12 @@
     "kind": "objective_hint",
     "beat": "c2.08_corner_of_your_eye"
   },
+  "c2_08_ui_01": {
+    "who": "ui",
+    "text": "They stay where they are for as long as you look at them",
+    "vo": false,
+    "beat": "c2.08_corner_of_your_eye"
+  },
   "c2_08_danny_01": {
     "who": "danny",
     "text": "Corner of your eye.",
