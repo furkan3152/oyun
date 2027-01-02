@@ -27,7 +27,7 @@ namespace OneWatching
                 }
             };
         }
-        static void CampSetup(StoryContext c, int step) { c.Stage(new Stage { At = "home_cross", Light = LightPreset.ClosedNight, Music = MusicState.NightFun, Viewers = 31 }); c.Allow(); for (int i = 1; i <= LampRound.Rooms; i++) G.World?.SetLamps(LampOf(i), i == 15, "player"); if (step > 0) Lay(c); }
+        static void CampSetup(StoryContext c, int step) { c.Stage(new Stage { At = "home_cross", Light = LightPreset.ClosedNight, Music = MusicState.NightFun, Viewers = 31 }); c.Allow(); G.World?.OwnPower("lamp_home_", true); for (int i = 1; i <= LampRound.Rooms; i++) G.World?.SetLamps(LampOf(i), i == 15, "player"); if (step > 0) Lay(c); }
 
         /// <summary>The thing itself: a model when there is one, else the size of one.</summary>
         static Transform Body(StoryContext c)
