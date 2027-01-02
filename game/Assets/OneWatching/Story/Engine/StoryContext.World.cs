@@ -100,18 +100,18 @@ namespace OneWatching
         /// <summary>A tape: the building turns into its own past, seen from a body that is not Danny's. The running scene waits meanwhile, nobody of tonight stands about in it, and the way back is guaranteed, however it ends. Against the clock it lasts ten seconds, or until he has answered: a tape that asks something asks after three.</summary>
         public async Awaitable Tape(string tapeId, string at, Func<StoryContext, Awaitable> body, string crowd = "audience_1996", bool canWalk = false)
         {
-            if (S.Reel != null) return; var before = current; Vector3 pos = Me; float yaw = G.Player?.Transform ? G.Player.Transform.eulerAngles.y : 0f; bool light = G.Player?.Flashlight ?? false, over = false; var a = At(at); var mine = new List<Action>(); var tonight = new List<IActor>(); IDisposable held = null;
+            if (S.Reel != null) return; var before = current; Vector3 pos = Me; float yaw = G.Player?.Transform ? G.Player.Transform.eulerAngles.y : 0f; bool light = G.Player?.Flashlight ?? false, over = false; var a = At(at); var mine = new List<Action>(); var tonight = new List<IActor>(); GameObject tonightHeld = null; /* what he carries tonight is not in a hand of 1996 */ IDisposable held = null;
             // Also when somebody goes to the menu in the middle of it: the scene is left, and with it the tape.
             void Over()
             {
-                if (over) return; over = true; for (int i = mine.Count - 1; i >= 0; i--) { try { mine[i](); } catch (Exception e) { Debug.LogException(e); } } mine.Clear(); held?.Dispose(); if (S.Reel == mine) S.Reel = null; if (S.CameraTaken) EndShot(0f);
+                if (over) return; over = true; if (tonightHeld) tonightHeld.SetActive(true); for (int i = mine.Count - 1; i >= 0; i--) { try { mine[i](); } catch (Exception e) { Debug.LogException(e); } } mine.Clear(); held?.Dispose(); if (S.Reel == mine) S.Reel = null; if (S.CameraTaken) EndShot(0f);
                 G.World?.SetEra(Era.Now); foreach (var x in tonight) if (x.Transform) x.Visible = true; if (before != null) { G.World?.SetPreset(before.Light, 0f); G.Enemies?.SetCrowd(before.Crowd); Music(before.Music, 2f); S.SetLive(before.Live); S.SetRec(before.Rec); }
                 if (G.Player != null) { G.Player.Teleport(pos, yaw); G.Player.FlashlightAvailable = before?.Flashlight ?? true; G.Player.Flashlight = light; G.Player.AllowAbilities(); }
             }
             S.OnLeave(Over); S.Reel = mine; var tape = Child(Token); tape.reel = mine;
             try
             {
-            float brisk = Speedrun ? .35f : 1f; G.Audio?.Sfx("vcr_play"); await tape.Fade(1f, 0.6f * brisk); S.SetLive(false); S.SetRec(false); G.World?.SetEra(Era.Y1996); G.World?.SetPreset(LightPreset.Flashback1996, 0f); if (G.Enemies?.Mannequins is { } figures) foreach (var m in figures) if (m.Visible) tonight.Add(m); foreach (var m in tonight) m.Visible = false; G.Enemies?.SetCrowd(crowd); Music(MusicState.Flashback, 1f);
+            float brisk = Speedrun ? .35f : 1f; G.Audio?.Sfx("vcr_play"); await tape.Fade(1f, 0.6f * brisk); S.SetLive(false); S.SetRec(false); if (G.Player?.Carried is { activeSelf: true } own) { tonightHeld = own; own.SetActive(false); } G.World?.SetEra(Era.Y1996); G.World?.SetPreset(LightPreset.Flashback1996, 0f); if (G.Enemies?.Mannequins is { } figures) foreach (var m in figures) if (m.Visible) tonight.Add(m); foreach (var m in tonight) m.Visible = false; G.Enemies?.SetCrowd(crowd); Music(MusicState.Flashback, 1f);
             if (G.Player != null) { G.Player.Flashlight = false; G.Player.FlashlightAvailable = false; G.Player.Teleport(a.Pos, a.Yaw); G.Player.AllowAbilities(false, false, false, false, false, false); }
             held = canWalk ? null : tape.Cage(a.Pos, 0.7f);
             bool skipKnown = !Speedrun && (NG || Get("tape." + tapeId, false)); int breaks = S.Breaks; await tape.Fade(0f, 1.1f * brisk);

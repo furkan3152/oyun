@@ -43,6 +43,7 @@ namespace OneWatching.Chars
                 string t = n.Contains("fur") ? "peeky_fur" : "peeky_parts"; if (skin == Skin.Peeky1996) Maps(m, t + "_1996"); else if (plain && !rec) Maps(m, t);
                 m.SetFloat("_VertexAO", 1); if (fur) { m.SetFloat("_Dirt", skin == Skin.Peeky1996 ? .05f : .85f); m.SetFloat("_Matting", skin == Skin.Peeky1996 ? .08f : .75f); m.SetFloat("_FurNew", skin == Skin.Peeky1996 ? 1 : 0); if (!m.GetTexture("_BaseMap")) m.SetColor("_BaseColor", skin == Skin.Peeky1996 ? new Color(.86f, .58f, .12f) : new Color(.52f, .36f, .13f)); }
                 else if (plain && !m.GetTexture("_BaseMap")) { var c = n.Contains("bow") ? new Color(.05f, .22f, .21f) : china ? new Color(.83f, .80f, .74f) : new Color(.035f, .035f, .04f); m.SetColor("_BaseColor", c); m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", .55f); }
+                if (skin == Skin.Peeky && m.HasProperty("_RimOnly")) m.SetFloat("_RimOnly", -2.4f); /* as dark as he has become he would be a hole in the picture: the light of the room comes round his edge. No room light, no edge */
                 if (china) { m.SetFloat("_Coat", 1); m.SetFloat("_CoatSmoothness", .93f); m.SetFloat("_CrackAmount", .05f); }
                 if (rec) { m.SetColor("_BaseColor", new Color(.10f, .006f, .004f)); m.SetColor("_EmissionColor", Color.black); }
             }

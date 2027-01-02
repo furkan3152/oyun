@@ -57,7 +57,8 @@
 .task-tick { width: 10px; height: 10px; background-color: #f4f1ea; }
 .task-text { font-size: 26px; max-width: 390px; color: #f4f1ea; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
 .task.done .task-text { color: rgba(244, 241, 234, 0.8); }
-.order { position: absolute; left: 0; right: 0; top: 31%; align-items: center; }
+/* over the heads: in the middle stands the face it is about */
+.order { position: absolute; left: 0; right: 0; top: 10%; align-items: center; }
 .order-text { font-size: 104px; color: #ffffff; text-shadow: 0 4px 14px rgba(0, 0, 0, 0.8); -unity-text-align: middle-center; }
 .prompt { position: absolute; left: 0; right: 0; top: 61%; align-items: center; transform-origin: center top; }
 .prompt-keys { flex-wrap: wrap; justify-content: center; }

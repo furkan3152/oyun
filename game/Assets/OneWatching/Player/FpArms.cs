@@ -28,6 +28,8 @@ namespace OneWatching
             string her = Side.Pick<string>(null, "Zoe_FP"), who = her != null && AssetCatalog.Has<GameObject>(her) ? her : "Danny_FP"; bool own = AssetCatalog.Has<GameObject>(who); // sleeves and hands made for this view, origin at the eye; without them the arms are cut from the body
             var src = AssetCatalog.Get<GameObject>(own ? who : "Danny"); if (src == null) return;
             model = UnityEngine.Object.Instantiate(src, cam, false); model.name = "Arms"; model.transform.SetLocalPositionAndRotation(own ? Vector3.zero : new Vector3(0f, -1.55f, -0.05f), Quaternion.identity); foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) UnityEngine.Object.Destroy(a); Rig.Straighten(model);
+            // The eye stands before the open end of the sleeve: where only the outer side is drawn, the wall behind shines through the cloth as a white splinter.
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].HasProperty("_Cull") && ms[i].GetFloat("_Cull") > 0f) ms[i] = new Material(ms[i]) { name = ms[i].name, hideFlags = HideFlags.DontSave, }; foreach (var m in ms) if (m && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f); r.sharedMaterials = ms; }
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is SkinnedMeshRenderer s) || s.sharedMesh == null) { r.enabled = false; continue; }

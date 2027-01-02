@@ -24,6 +24,7 @@ namespace OneWatching
             if (c.Speedrun) { G.Audio?.StopLoop(ringing, 3f); c.Beside(b => b.Fade(0f, .6f)); await c.Say("c5_04_danny_01"); } // he is on his feet before he knows that he fell
             else using (c.Freeze("lying"))
             {
+                const string hole = "hole_light"; G.World?.AddLamp(hole, up + Vector3.down * 1.1f, Vector3.down, new Color(.55f, .68f, 1f), .3f, 5.5f); void Dark() => G.World?.RemoveLamp(hole); c.OnLeave(Dark); c.Beside(async b => { await b.Wait(13f); for (float k = 1f; k > 0f; k -= b.Dt / 6f) { if (G.World?.Lamp(hole) is { } l) l.Intensity = .3f * k; await b.Frame(); } Dark(); }); // the moon comes through the hole he fell through, and goes
                 p.ForceCrouch = true; p.LookAt(up, .01f); c.Beside(b => b.Fade(0f, 3.2f)); await c.Wait(2.2f); c.Sfx("glass_break_small", c.Me + new Vector3(.8f, .4f, .6f), .5f); await c.Wait(1.6f); c.Sfx("danny_breath", p.EyePos, .7f); await c.Wait(1.2f); c.Mute(.3f, 4f); c.Beside(async b => { for (float t = 0f; t < 9f; t += b.Dt) { G.Audio?.LoopParam(ringing, .5f * (1f - t / 9f), 1f); await b.Frame(); } G.Audio?.StopLoop(ringing, .4f); });
                 await c.Say("c5_04_danny_01"); c.Sfx("cloth_move", c.Me + Vector3.up * .4f, .6f); p.LookAt(CandleAt, 1.6f); p.ForceCrouch = false; await c.Wait(1.3f);
             }
@@ -69,6 +70,8 @@ namespace OneWatching
         }
         /// <summary>Where the N burned stands nothing now, and it is a little darker there.</summary>
         static void PlaceIsEmpty(StoryContext c) { if (c.Get(Borrowed, "") == "") return; PlanLamps.Set("candle_n", 0f); if (CandleN is not { } n || !n) return; n.SetActive(false); c.OnLeave(() => { if (n) n.SetActive(true); }); }
-        static void Carries(StoryContext c) { var g = G.World?.Prop("borrowed_candle"); if (!g && AssetCatalog.Has<GameObject>("candle_n")) g = Thing(c, "candle_n", c.Me + Vector3.up, 0f, "borrowed_candle"); if (!g) return; if (Flame(g) is { } f) f.SetActive(true); G.Player?.Carry(g); }
+        static void Carries(StoryContext c) { var g = G.World?.Prop("borrowed_candle"); if (!g && AssetCatalog.Has<GameObject>("candle_n")) g = Thing(c, "candle_n", c.Me + Vector3.up, 0f, "borrowed_candle"); if (!g) return; if (Flame(g) is { } f) f.SetActive(true); G.Player?.Carry(g); if (G.Player != null) G.Player.Flashlight = false; ByItsLight(c); }
+        /// <summary>As long as he carries the flame it is his lamp: a small warm room that goes with him, and no beam. The torch can still be lit by hand.</summary>
+        static void ByItsLight(StoryContext c) => c.Beside(async b => { bool on = false; b.OnLeave(() => PlanLamps.Set("candle_hand", 0f)); while (true) { bool has = G.Player?.Carried is { } g && g && g.name == "borrowed_candle"; if (has || on) PlanLamps.Set("candle_hand", has ? 1f + .1f * Mathf.Sin(b.Now * 11f) * Mathf.Sin(b.Now * 3.7f) : 0f); on = has; await b.Frame(); } });
     }
 }

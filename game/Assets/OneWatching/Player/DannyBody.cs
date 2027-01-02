@@ -31,10 +31,10 @@ namespace OneWatching
             model = UnityEngine.Object.Instantiate(src, owner, false); model.name = "Body"; model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); Phys.SetLayer(model.transform, Phys.Player);
             foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); foreach (var a in model.GetComponentsInChildren<Animator>()) a.enabled = false; Rig.Straighten(model);
             var root = model.transform; HandR = Rig.Find(root, "PropR") ?? Rig.Find(root, "RightHand"); HandL = Rig.Find(root, "PropL") ?? Rig.Find(root, "LeftHand"); all = model.GetComponentsInChildren<Renderer>(true);
-            foreach (var r in all) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].HasProperty("_RimOnly")) { if (!mine.TryGetValue(ms[i], out var m)) { mine[ms[i]] = m = new Material(ms[i]); m.SetFloat("_RimOnly", -Edge); } ms[i] = m; } r.sharedMaterials = ms; }
+            foreach (var r in all) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].HasProperty("_RimOnly")) { if (!mine.TryGetValue(ms[i], out var m)) { mine[ms[i]] = m = new Material(ms[i]); m.SetFloat("_RimOnly", -Edge); m.SetFloat("_Cull", 0f); /* his open jacket is seen from inside when he looks down */ } ms[i] = m; } r.sharedMaterials = ms; }
             foreach (var r in all)
             {
-                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; /* the box a body is left out by was measured standing: sitting before the camera or lying down he would lose his body and his shadow */ var box = s.localBounds; box.Expand(3.2f); s.localBounds = box; var torso = Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
+                if (r is SkinnedMeshRenderer s && s.sharedMesh != null) { s.updateWhenOffscreen = false; /* the box a body is left out by was measured standing: sitting before the camera or lying down he would lose his body and his shadow */ var box = s.localBounds; box.Expand(3.2f); s.localBounds = box; /* round his neck they hang right before his eyes when he looks up or lies: for him they are not there, for everybody else they are */ bool neck = s.name.IndexOf("headphones", StringComparison.OrdinalIgnoreCase) >= 0; var torso = neck ? null : Rig.Cut(s, n => !Rig.IsArm(n) && !Rig.IsHead(n), "torso"); var whole = torso ? Twin(s) : null; skins.Add(new Skin { R = s, Whole = whole, Full = s.sharedMesh, Torso = torso }); Face(s); if (whole) Face(whole); }
                 else if (Rig.Under(r.transform, "Head")) headParts.Add(r);
             }
             var joints = new Vector3[BodySolver.Count]; rigged = true; Quaternion inv = Quaternion.Inverse(root.rotation);
@@ -87,7 +87,7 @@ namespace OneWatching
             var c = AssetCatalog.Get<AnimationClip>("Danny@" + clip) ?? AssetCatalog.Get<AnimationClip>("danny_" + clip);
             var act = DannyActs.Get(clip); if (c == null && act is { StandIn: true }) c = AssetCatalog.Get<AnimationClip>(clip); if (c == null && act is { FaceOnly: true }) { motion.Play(clip, fade); return; } // a grimace leaves the hands where they are
             if (c == null) { EndClip(); if (motion.Play(clip, fade)) return; c = AssetCatalog.Get<AnimationClip>(clip); } // last, the clips everybody shares
-            if (c != null && model != null) { motion.Stop(fade); motion.Wear(clip); clips ??= NewClips(); clips.Animator.enabled = true; clipOn = true; bool loops = c.isLooping; clips.Play(c, clips.Current == null ? 0f : fade, 1f, null, false, true, loops ? null : EndClip); return; }
+            if (c != null && model != null) { motion.Stop(fade); motion.Wear(clip); clips ??= NewClips(); clips.Animator.enabled = true; clipOn = true; films = clip == "film_with_phone"; bool loops = c.isLooping; clips.Play(c, clips.Current == null ? 0f : fade, 1f, null, false, true, loops ? null : EndClip); return; }
             if (unknown.Add(clip)) Debug.LogWarning($"Player: Danny has no act or clip '{clip}'.");
         }
         readonly HashSet<string> unknown = new();
@@ -99,13 +99,18 @@ namespace OneWatching
         {
             if (model == null) return; if (clipOn) clips.Tick(dt); bool clip = clipOn; // a clip moves the bones; eyes, mouth and what he feels go on
             voice = Ease.To(voice, Speaking && G.Audio != null ? Mathf.Clamp01(G.Audio.VoiceLevel) : 0f, 0.03f, dt); i.Voice = voice; var f = motion.Tick(i, dt); if (!rigged) return;
-            Set(0, Mathf.Max(motion.Blink, Lids * (1f - i.Panic))); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) return;
+            Set(0, Mathf.Max(motion.Blink, Lids * (1f - i.Panic))); Set(1, motion.Smile); Set(2, Mathf.Max(voice * 0.8f, motion.Face.w)); Set(3, Mathf.Max(Mathf.InverseLerp(0.45f, 0.95f, i.Panic), motion.Face.z)); Set(4, motion.Face.x); Set(5, motion.Face.y); if (clip) { InHand(films, false); return; }
             solver.Solve(f); var root = model.transform; Quaternion q = root.rotation; bones[0].position = root.TransformPoint(solver.Pos[0]);
             for (int b = 0; b < bones.Length; b++) bones[b].rotation = q * solver.Rot[b] * rest[b];
             Eyes(dt);
             Curl(0, bones[BodySolver.HandL].rotation * Quaternion.Inverse(rest[BodySolver.HandL]), f.CurlL); Curl(1, bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]), f.CurlR); Thumbs(dt);
-            if (motion.Phone && !phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (src != null) { phone = UnityEngine.Object.Instantiate(src, HandR, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); Phys.SetLayer(phone.transform, Phys.Player); held = new HeldPhone(phone); } }
-            if (phone) { bool on = motion.Phone && drawn && !first; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Quaternion h = bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]); if (motion.Upright) phone.transform.SetPositionAndRotation(HandR.position, Quaternion.LookRotation(h * Vector3.down, h * Vector3.right)); else { PhoneHold.PhoneAtTheEnd(bones[BodySolver.HandR].position, h * Quaternion.LookRotation(Vector3.right, Vector3.up), out var c, out var t); held.Lay(c, t); } } }
+            InHand(motion.Phone, motion.Upright);
+        }
+        bool films; /// <summary>The phone as long as a movement needs one, drawn or recorded.</summary>
+        void InHand(bool want, bool upright)
+        {
+            if (want && !phoneTried) { phoneTried = true; var src = AssetCatalog.Get<GameObject>("phone"); if (src != null) { phone = UnityEngine.Object.Instantiate(src, HandR, false); phone.name = "Phone"; foreach (var c in phone.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c); Phys.SetLayer(phone.transform, Phys.Player); held = new HeldPhone(phone); } }
+            if (phone) { bool on = want && drawn && !first; if (phone.activeSelf != on) phone.SetActive(on); if (on) { Quaternion h = bones[BodySolver.HandR].rotation * Quaternion.Inverse(rest[BodySolver.HandR]); if (upright) phone.transform.SetPositionAndRotation(HandR.position, Quaternion.LookRotation(h * Vector3.down, h * Vector3.right)); else { PhoneHold.PhoneAtTheEnd(bones[BodySolver.HandR].position, h * Quaternion.LookRotation(Vector3.right, Vector3.up), out var c, out var t); held.Lay(c, t); } } }
         }
         /// <summary>A tired man's lids: open all the way he would stare.</summary>
         const float Lids = .16f;

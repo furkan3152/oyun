@@ -31,6 +31,8 @@ namespace OneWatching.Tests
         /// <summary>No service is left, whatever state it was in.</summary>
         internal static void Tear()
         {
+            // a pad that was pulled out pauses the game as soon as he can play: that would be the game of the next test, and nobody would ever go on
+            if (GameInput.PadGone) UnityEngine.InputSystem.InputSystem.RemoveDevice(UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>());
             Ev.EndingReached -= OnEnd; G.Story?.Stop(); if (Bootstrap.Root) UnityEngine.Object.DestroyImmediate(Bootstrap.Root); G.Game = null; G.World = null; G.Player = null; G.Enemies = null; G.Audio = null; G.UI = null; G.Story = null; G.Net = null; G.Minigames = null; G.Modes = null; G.Things = null; G.Settings = null; G.Layout = null; G.Lines = null;
             Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.ScriptOnly); Time.timeScale = 1f; AudioListener.volume = 1f; AudioListener.pause = false; AutoplayBot.RunningInTests = false; GameState.UseArgs();
         }

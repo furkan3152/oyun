@@ -35,7 +35,7 @@ namespace OneWatching
         {
             var he = G.Enemies?.Peeky; var p = G.Player; if (he == null || p == null || !Is(Eight)) return; var show = new Show(); bool woke = c.Get(Woke, false), away = false; c.S.Place("peeky", he.Transform); c.S.Place("nell", c.S.Point("bag", p.EyePos, Quaternion.identity)); c.OnLeave(() => c.S.Place("nell", null));
             c.Objective("c5_05_ui_01", null, "c5_05_ui_01_hint"); c.Clip("N10", () => StoryContext.Up(Eight, 1.1f), 18f, 12f); Posts(c); c.Beside(b => Applause(b, show)); Tag8(c); c.Beside(b => Fuse8(b, he, show)); c.Beside(b => Spot8(b, show));
-            if (c.Get(Borrowed, "") == "hand") c.Beside(async b => { await b.Until(() => InStudio(b) && b.Near("studio_door", 3.2f)); await b.Wait(1.1f); if (!p.Carried || p.Carried.name != "borrowed_candle") return; b.Set(Borrowed, "door"); p.Drop(); CandleByTheDoor(b); b.Sfx("put_down", StoryContext.Pos("studio_door"), .4f); });
+            if (c.Get(Borrowed, "") == "hand") ByItsLight(c); if (c.Get(Borrowed, "") == "hand") c.Beside(async b => { await b.Until(() => InStudio(b) && b.Near("studio_door", 3.2f)); await b.Wait(1.1f); if (!p.Carried || p.Carried.name != "borrowed_candle") return; b.Set(Borrowed, "door"); p.Drop(); CandleByTheDoor(b); b.Sfx("put_down", StoryContext.Pos("studio_door"), .4f); });
             if (woke) { p.EnterPose(Eight, true); await c.Wait(1.8f); await c.Say("c5_05_danny_04"); await c.Wait(.6f); }
 
             // Until he stands on it, is through the door, or has been looked over.

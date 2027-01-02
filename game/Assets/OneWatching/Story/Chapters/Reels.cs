@@ -134,7 +134,7 @@ namespace OneWatching
             readonly VisualElement mist; float shown = -1f;
             public SuitEyes(StoryContext c)
             {
-                var s = new Slate(c, "suit_eyes"); mist = Slate.Drawn(s.Root, 0f, 0f, 0f, 0f, (p, w, h) => { for (int i = 0; i < 5; i++) { p.fillColor = new Color(.78f, .8f, .74f, .13f); foreach (float x in new[] { -1f, 1f }) { p.BeginPath(); Slate.Oval(p, w * .5f + x * 395f, h * (.6f + i * .035f), 470f - i * 60f, 400f - i * 62f); p.Fill(); } } }); mist.style.opacity = 0f;
+                var s = new Slate(c, "suit_eyes"); mist = Slate.Drawn(s.Root, 0f, 0f, 0f, 0f, (p, w, h) => { const int Rings = 26; /* so many that no edge of one is seen */ for (int n = 0; n < Rings; n++) { float i = n * 5f / Rings; p.fillColor = new Color(.78f, .8f, .74f, .027f); foreach (float x in new[] { -1f, 1f }) { p.BeginPath(); Slate.Oval(p, w * .5f + x * 395f + 14f * Mathf.Sin(n * 1.3f + x), h * (.6f + i * .035f), 480f - i * 70f, 410f - i * 70f, .05f * Mathf.Sin(n * 2.1f)); p.Fill(); } } }); mist.style.opacity = 0f;
                 Slate.Drawn(s.Root, 0f, 0f, 0f, 0f, (p, w, h) =>
                 {
                     const float D = 395f; Vector2 m = new(w * .5f, h * .49f); void Holes(float g) { foreach (float x in new[] { -1f, 1f }) Slate.Oval(p, m.x + x * D, m.y, 372f + g, 402f + g, x * .08f); }

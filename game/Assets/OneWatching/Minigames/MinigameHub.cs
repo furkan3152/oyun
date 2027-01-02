@@ -20,7 +20,7 @@ namespace OneWatching.Minigames
     [ServiceProvider(20), DefaultExecutionOrder(700)]
     public sealed class MinigameHub : MonoBehaviour, IMinigames
     {
-        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; /** the closed box that hangs there otherwise */ public GameObject Shut; }
+        sealed class Run { public MinigameKind Kind; public MinigameArgs Args; public MgLogic Logic; public MgView View; public bool Stop, Auto, Away, Released, Cam; public float Hint = 9, LookT, AwayLeft, Shown = -1, End, Aimed; public int Loop, Seen; public string Prompt; public Transform CamPoint; public Vector2 LastPoint; public bool HasPoint; public readonly StuckHand Stuck = new(); public Light Lamp; public Vector3 LampHome; /** the closed box that hangs there otherwise */ public GameObject Shut; /** the slip of paper in his hand, which would lie over the work */ public GameObject Slip; }
         Run run; readonly Dictionary<string, MgLogic> saved = new(); static readonly HashSet<string> warned = new(); bool cursorHidden; float ambientT, rumbleT;
         public static bool LessFlicker => G.Settings != null && G.Settings.On(Cfg.ReduceFlicker);
         /// <summary>How bright unlit things like steam may be at the panel, .05..1.</summary>
@@ -60,6 +60,7 @@ namespace OneWatching.Minigames
                 Vector3 foot; bool known = false; if (!string.IsNullOrEmpty(r.Args.Anchor) && G.Layout != null) { try { var a = G.Layout.Get(r.Args.Anchor); foot = a.Pos; fwd = Flat(a.Forward); known = true; } catch (KeyNotFoundException) { foot = default; if (warned.Add("anchor:" + r.Args.Anchor)) Debug.LogWarning($"Minigames: anchor '{r.Args.Anchor}' does not exist; the panel opens in front of the player"); } } else foot = default;
                 if (!known) foot = p != null ? p.Transform.position : Vector3.zero; var from = foot + Vector3.up * v.Height; var turn = Quaternion.LookRotation(fwd);
                 // the closed box on the wall makes room for the open one; and he stands so near to it that the wall is looked for from behind him
+                if (p?.Carried is { activeSelf: true } slip && !ThingBook.TwoHands(G.Things?.Def(p.Held)?.Type)) { slip.SetActive(false); r.Slip = slip; }
                 if (v.Wall && known && G.World?.Prop(r.Args.Anchor) is { activeSelf: true } shut) { shut.SetActive(false); r.Shut = shut; Physics.SyncTransforms(); }
                 if (v.Wall && Before(from, fwd, out var hit)) root.SetPositionAndRotation(hit.point + hit.normal * .008f, Quaternion.LookRotation(-Flat(hit.normal)));
                 else { root.SetPositionAndRotation(from + fwd * (v.Wall ? .72f : .86f), turn); v.K.Post(v.Height, .1f); }
@@ -79,7 +80,7 @@ namespace OneWatching.Minigames
         void TearDown(Run r)
         {
             TouchOffers.Panel = 0; TouchOffers.PanelPoints = false;
-            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); if (r.Shut) r.Shut.SetActive(true); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
+            G.Audio?.StopLoop(r.Loop, .25f); var p = G.Player; if (r.Cam) p?.ReleaseCamera(.45f); if (r.View != null && !r.View.InHand) p?.Unlock("minigame"); if (r.CamPoint) Destroy(r.CamPoint.gameObject); if (r.Shut) r.Shut.SetActive(true); if (r.Slip) r.Slip.SetActive(true); r.View?.K?.Destroy(); if (r.Prompt != null) G.UI?.Prompt(null); GameInput.ClearToggle(GameAction.Interact); if (cursorHidden) { cursorHidden = false; if (Cursor.lockState == CursorLockMode.None) Cursor.visible = true; } StopRumble();
         }
         void Follow(Run r) { var c = G.Player?.Cam; if (!c) c = Camera.main; if (c) r.View.K.Root.SetPositionAndRotation(c.transform.position, c.transform.rotation); }
 

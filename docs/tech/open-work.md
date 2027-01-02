@@ -227,7 +227,7 @@ DONE in code, played by the automatic player without picture and sound. Nobody h
 
 Where: `Ch5.Turn.cs` (new), `Ch4a.Home.cs`, `Ch4a.Cinema.cs`, `Ch4b.LevelP.cs`, `Ch5.Loop.cs`, `Ch5.Quiet.cs`; new lines in `ch4.json` and `ch5.json` are captions and objectives only, no voice needed. Tests: `LongerNightTests`, `LiftWarningTests`; Story 164 and World 143 passed, all areas compile.
 
-**Repaired on the way, outside these chapters:** after breaker A is out, the bedside lamps of Bellamy's Home were dead, so bedtime had no lamps at all. `OwnPower` in `Contracts.cs` and `WorldService.Lamps.cs` lets lamps burn without their panel. NOT checked: whether bedtime in the night for two (`CoopNight3`) has the same dead lamps.
+**Repaired on the way, outside these chapters:** after breaker A is out, the bedside lamps of Bellamy's Home were dead, so bedtime had no lamps at all. `OwnPower` in `Contracts.cs` and `WorldService.Lamps.cs` lets lamps burn without their panel. In the night for two (`CoopNight3`) the lamps are not dead: read, not played: nobody ever puts A out there, and a night that begins later takes it as repaired.
 
 **Both chapters in a row (c4.01 to c5.07):** Creator 1786 s with 3 deaths, Viewer 1828 s with 3 deaths, no error, the story went on after each death. Planned for the same scenes: 3300 s.
 

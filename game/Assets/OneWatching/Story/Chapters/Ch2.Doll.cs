@@ -132,7 +132,7 @@ namespace OneWatching
             c.Spawn("party_table", table, toHall, "signup_table"); c.Spawn("note_contestants", sheet, toHall + 6f, "signup_paper"); c.Spawn("stanchion_rope", By(gate, -9.6f, 2.1f), toDoors + 90f, "signup_rope_1"); c.Spawn("stanchion_rope", By(gate, -7.6f, 2.1f), toDoors + 90f, "signup_rope_2");
             var ricky = Tapes(c, "ricky", "t3_ricky", By(gate, -11.9f, 3.4f), toHall, "ricky", "present"); var lady = Tapes(c, "woman", "signup_lady", By(gate, -11.5f, 1.9f), toHall, null, "stand"); var nell = Tapes(c, "nell", "t3_nell", By(gate, -9.7f, 1.2f), toDoors, "nell", "hand_on_hip");
             for (int i = 1; i <= 6; i++) Tapes(c, i % 2 == 0 ? "man" : "young_woman", "signup_" + i, By(gate, -9.7f + i * 1.05f, 1.2f + (i % 3 - 1) * .12f), toDoors, null, i % 3 == 0 ? "arms_crossed" : "stand");
-            TapeCard("t3_label", "t3_osd_01", "t3_obj"); G.Player?.LookAt(sheet, 1.2f); c.LoopAt("crowd_walla_loop", StoryContext.Up(gate, 2f), .5f, 45f); await c.Wait(1.6f); c.Beside(async b => await Speak(b, "t3_ricky_01", ricky));
+            TapeCard("t3_label", "t3_osd_01", "t3_obj"); G.Player?.LookAt(By(gate, -11.3f, 2.5f, 1.5f), 1.2f); /* faces first, then the list */ c.LoopAt("crowd_walla_loop", StoryContext.Up(gate, 2f), .5f, 45f); await c.Wait(1.6f); c.Beside(async b => { await Speak(b, "t3_ricky_01", ricky); if (!b.Near(outside, 4f)) G.Player?.LookAt(sheet, 1.2f); });
             bool signed = false, waits = false, left = false; float t0 = c.Now; bool AtDoors() => c.Near(outside, 2.6f);
             c.Spot("signup_sign", sheet, "t3_prompt_sign", _ => signed = true, 0f, 2.2f);
             using (c.Goal("interact", "signup_sign", sheet, 1.6f)) await c.Until(() => signed || AtDoors() || c.Now - t0 > 60f);

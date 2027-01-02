@@ -45,7 +45,11 @@ namespace OneWatching.PlayerLogic
                 }
                 case HideView.Window: return Grey(.07f + .05f * Mathf.Sin(yaw * .7f), 1f - Edge(yaw, 40f, 5f) * Edge(-yaw, 58f, 2f) * Band(pitch, -22f, 80f, 3f), .02f);
                 case HideView.Balls: return Balls(yaw, pitch, seed, peek ? 16f : -27f);
-                case HideView.Cloth: { float fold = .5f + .5f * Mathf.Sin(yaw * .11f + 2f * Mathf.Sin(yaw * .031f + pitch * .02f + seed)); return Grey(.34f + .14f * fold, (.84f + .1f * fold) * Band(pitch, -90f, 58f, 8f), .02f); }
+                case HideView.Cloth:
+                {
+                    // Two edges meet before his face and do not quite close: a slit he can look through, wider at the bottom, with a darker hem. The rest is thin enough for a shadow that passes
+                    float mid = -3f + 2.2f * Mathf.Sin(pitch * .06f + seed), wide = Mathf.Lerp(2.2f, 5.2f, Mathf.InverseLerp(-30f, 42f, pitch)) * Band(pitch, -34f, 64f, 14f), off = Mathf.Abs(yaw - mid), slit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(wide * .72f, wide, off)), hem = 1f - .55f * (1f - Mathf.Clamp01((off - wide) / 2.4f)); float fold = .5f + .5f * Mathf.Sin(yaw * .11f + 2f * Mathf.Sin(yaw * .031f + pitch * .02f + seed)); return Grey((.34f + .14f * fold) * hem, (.76f + .14f * fold) * slit * Band(pitch, -90f, 58f, 8f), .02f);
+                }
                 case HideView.Dark: return Grey(.02f, peek ? 1f - Mathf.Clamp01((3.2f - ay) / .9f) * Band(pitch, -34f, 40f, 4f) : 1f, 0f);
                 default: return new Color(0f, 0f, 0f, 0f);
             }

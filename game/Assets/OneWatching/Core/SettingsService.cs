@@ -132,7 +132,7 @@ namespace OneWatching
         {
             look = ScriptableObject.CreateInstance<VolumeProfile>(); look.name = "BaseLook"; look.hideFlags = HideFlags.DontSave;
             var tone = look.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.Neutral; // keeps yellow yellow; ACES turns it orange
-            bloom = look.Add<Bloom>(true); bloom.threshold.value = 1.05f; bloom.intensity.value = .35f; bloom.scatter.value = .62f; bloom.clamp.value = 24f; bloom.tint.value = Color.white; bloom.highQualityFiltering.value = false; bloom.dirtIntensity.value = 0;
+            bloom = look.Add<Bloom>(true); bloom.threshold.value = 1.05f; bloom.intensity.value = .35f; bloom.scatter.value = .62f; bloom.clamp.value = 5f; /* a screw that mirrors a lamp is no lamp: above this nothing glows wider */ bloom.tint.value = Color.white; bloom.highQualityFiltering.value = false; bloom.dirtIntensity.value = 0;
             grain = look.Add<FilmGrain>(true); grain.type.value = FilmGrainLookup.Medium2; grain.response.value = .75f;
             blur = look.Add<MotionBlur>(true); blur.intensity.value = .35f; blur.clamp.value = .03f; blur.quality.value = MotionBlurQuality.Medium;
             lift = look.Add<LiftGammaGain>(false); lift.gamma.overrideState = true;

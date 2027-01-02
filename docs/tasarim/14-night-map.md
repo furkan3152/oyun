@@ -865,7 +865,7 @@ Main fear: the dark itself. From here on they must also be *lit* to stand still.
 Main fear: the familiar. The first half asks "Who is up there?", the second "How does he get in and out?" Both questions are the player's own.
 
 **`c4.01_night_lock`** · changed · minute 96, 2 min · 02:04 · tension 6 · Entrance
-- **Mind.** "I did it. I actually did it." The most confident moment of the night. **Goal.** "Hold UP"
+- **Mind.** "I did it. I actually did it." The most confident moment of the night. **Goal.** "Raise the shutter: hold UP"
 - **Main way.** The button works. The motor hums, slats clatter, a line of night shows under the steel. It stops, and goes down again. He holds UP. It rises. It goes down. A small lamp on the panel: DOWN: SECURITY. Somebody up there has a thumb on the other button. No anger, just DOWN. The speakers click, and somebody hums three notes. Voicemail 4.
 - **Side way.** The handle: the motor's brake holds against him.
 - **Careful:** watches the lit window upstairs. **Reckless:** tries to dive; the gap never passes twenty centimetres. **Streaming:** shouts a joke up there, and gets the hum.
@@ -1519,7 +1519,7 @@ Ids as in `StreamingAssets/lines`. There are no recordings of story lines in `ga
 | `c3_11_obj_hint` | up to the food court floor | "Take the service elevator up. The button is by the front doors." |
 | `c3_11_ui_keypad`, `c4_01_ui_02` | NIGHT LOCK ACTIVE... | lamp on the panel: "DOWN: SECURITY" |
 | `c3_11_danny_01` | "Security office. ...Sure." | move to c4.01, it fits better there |
-| `c4_01_ui_01`, `_hint`, `_ui_03` | get the code, ENTER CODE | "Hold UP" / "Somebody in security is holding DOWN." / retire |
+| `c4_01_ui_01`, `_hint`, `_ui_03` | get the code, ENTER CODE | "Raise the shutter: hold UP" / "Somebody in security is holding DOWN." / retire |
 | `c4_01_note_01` | code under the desk, camera 4 | "Dale, if you want the cameras, they run on the demo wall at VoltHouse. Stay out of my chair. Gary" |
 | `c4_01_danny_01`, `_02`, `_04`, `_05` | night lock, code | retire. New: "Come on. Come on. ...No, up. *Up.*" / "Somebody's up there." `_03` moves to the album |
 | `c4_01_danny_06` | "Camera four. Demo wall. ...Gary, I love you." | "Cameras. Demo wall. ...Gary, I love you." |

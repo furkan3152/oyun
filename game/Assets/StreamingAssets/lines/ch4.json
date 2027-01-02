@@ -23,7 +23,7 @@
   },
   "c4_01_ui_04": {
     "who": "ui",
-    "text": "Hold UP",
+    "text": "Raise the shutter: hold UP",
     "vo": false,
     "kind": "objective",
     "beat": "c4.01_night_lock",

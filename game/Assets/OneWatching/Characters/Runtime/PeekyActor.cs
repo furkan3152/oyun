@@ -360,7 +360,7 @@ namespace OneWatching.Chars
             else if (brain.Hand.Out && brain.Hand.Drawn) { } else if (brain.Hand.Offered)
             {
                 // Behind his back, open, palm up. The fingers move a little: somebody who waits without turning round.
-                leadHand = At(.36f, .98f, -.52f); rig.Reach(1, leadHand, D(.12f, -.2f, -1), D(.1f, -1, .1f), .16f + .10f * Mathf.Max(0, Mathf.Sin(windClock * 1.3f))); r = true;
+                leadHand = At(.40f, 1.14f, -.66f); /* held out as far as it goes, at the height of his belt and clear of it: it is the one thing in the picture */ rig.Reach(1, leadHand, D(.10f, .05f, -1), D(.1f, -1, .1f), .16f + .10f * Mathf.Max(0, Mathf.Sin(windClock * 1.3f))); r = true;
             }
             else if (brain.State == PeekyState.Led && !scripted) { var at = Target(out _); var side = (t.position - at); side.y = 0; leadHand = at + side.normalized * .30f + Vector3.up * .92f; if (brain.Hand.Pull is { } way && !brain.HasLead) leadHand += Qx.Yaw(t.eulerAngles.y + way) * Vector3.forward * (.24f + .05f * Mathf.Sin(windClock * 2.1f)); rig.Reach(1, leadHand, Qx.Flat(at - t.position).normalized + Vector3.down * .5f, D(0, 1, 0), .5f); r = true; }
             else if (Busy) CareReach(ref l, ref r);
